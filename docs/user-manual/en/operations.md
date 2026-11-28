@@ -37,6 +37,17 @@ operator runs — not the Python internals.
   On the **backend**: `ALLOWED_ORIGINS=https://<app-host>`, `ENVIRONMENT=production`,
   `COOKIE_DOMAIN` empty, and `FORWARDED_ALLOW_IPS` (below) — the API host
   stays reachable directly, so this one matters here.
+- **Online booking with separate frontend and API hosts:** the public booking
+  page now sends its API requests to its own host. Existing split-host
+  deployments (including the default Coolify configuration) must either route
+  the documented public booking API paths and methods from that host to the
+  backend, or set `NUXT_API_PROXY=true` and set
+  `NUXT_API_BASE_URL_SERVER` to the backend URL reachable by the frontend.
+  The staff frontend may keep its existing `NUXT_PUBLIC_API_BASE_URL`.
+  The Nuxt proxy forwards all `/api/v1` paths: if a separate booking host is
+  exposed publicly, its outer proxy must allow only the booking public paths
+  and methods listed in the online booking technical overview. Same-origin
+  booking requests do not require a new `ALLOWED_ORIGINS` entry.
 - **`FORWARDED_ALLOW_IPS` — which proxies may set the client IP.** The
   login rate limit and the session's `client_ip` both come from
   `X-Forwarded-For`, which is a header the client can write. uvicorn

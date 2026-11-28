@@ -39,6 +39,17 @@ Cubre los comandos que ejecuta un operador — no los internos de Python.
   **backend**: `ALLOWED_ORIGINS=https://<host-app>`, `ENVIRONMENT=production`,
   `COOKIE_DOMAIN` vacío y `FORWARDED_ALLOW_IPS` (más abajo): el host de la
   API sigue accesible directamente, así que aquí esta variable importa.
+- **Reserva online con frontend y API en hosts distintos:** la página pública
+  envía ahora las peticiones de reserva a su propio host. Los despliegues
+  existentes con hosts separados (incluida la configuración predeterminada de
+  Coolify) deben dirigir desde ese host a la API las rutas y métodos públicos
+  documentados, o activar `NUXT_API_PROXY=true` y configurar
+  `NUXT_API_BASE_URL_SERVER` con la URL del backend accesible desde el frontend.
+  El frontend del personal puede conservar su `NUXT_PUBLIC_API_BASE_URL`.
+  El proxy de Nuxt reenvía todas las rutas `/api/v1`: si se expone un host
+  separado para reservas, su proxy exterior debe permitir solo las rutas y
+  métodos públicos de reserva indicados en la documentación técnica. Las
+  peticiones de reserva del mismo origen no necesitan añadir `ALLOWED_ORIGINS`.
 - **`FORWARDED_ALLOW_IPS` — qué proxies pueden fijar la IP del cliente.**
   El límite de intentos de login y el `client_ip` de la sesión salen los
   dos de `X-Forwarded-For`, una cabecera que el cliente puede escribir.
