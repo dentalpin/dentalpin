@@ -10,9 +10,10 @@ row — queued, or skipped with an explicit reason, never nothing.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 import pytest_asyncio
@@ -100,7 +101,10 @@ async def test_send_budget_reminders_job_creates_outbox_row(
     clinic = reminder_setup["clinic"]
     budget = reminder_setup["budget"]
 
-    await send_budget_reminders()
+    # The job is an hourly gate; run it at 09:00 on the clinic's clock
+    # (the fixture clinic keeps the default Europe/Madrid zone).
+    nine_local = datetime.combine(date.today(), time(9), tzinfo=ZoneInfo("Europe/Madrid"))
+    await send_budget_reminders(now=nine_local)
 
     rows = await _reminder_rows(db_session, clinic.id)
     assert len(rows) == 1
