@@ -1,5 +1,7 @@
 # Changelog
 
+- Public booking now uses the page origin for API, ALTCHA and logo; development Compose enables the same-origin API proxy.
+
 ## Unreleased
 
 - fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show

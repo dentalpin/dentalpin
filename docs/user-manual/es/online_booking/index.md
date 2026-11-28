@@ -12,3 +12,5 @@ La página pública ([página de reserva](screens/booking-page.md)) forma parte 
 El calendario destaca solo los días con huecos y permite avanzar por semanas. El teléfono y el correo son obligatorios. El personal autorizado puede cambiar el logotipo, color, textos, URL de la política de privacidad y las webs autorizadas a incrustar la página desde «Ajustes de la página pública».
 
 La página pública identifica la clínica en el título y el texto alternativo del logo, y explica cuándo debe aceptarse la política de privacidad.
+
+La página de reserva puede publicarse en un nombre distinto al de la aplicación del personal. Configura el proxy público para servir la página y dirigir las rutas públicas de reserva a la API en ese mismo nombre; consulta la lista exacta de rutas con la persona administradora. Tanto Caddy en un único origen como el proxy opcional de Nuxt admiten esta configuración. No es necesario añadir el nombre público de reserva a los orígenes CORS de la API.
