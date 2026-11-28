@@ -37,3 +37,4 @@
 - One migration per PR: `ob_0004` holds every column of the public page (no state that never shipped).
 
 - The public config includes the clinic name for the document title and logo accessible name. Filled controls choose black or white by WCAG contrast.
+Patient creation during acceptance sets the generic welcome flag to false; appointment confirmation remains independent.

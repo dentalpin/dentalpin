@@ -22,3 +22,5 @@ Administrators manage the booking interval, window, minimum notice and an ordere
 Booking quotas are checked while holding the clinic lock and use the clinic local calendar. Quotas, per-contact limits and buffers count only the configured professional: their live holds, accepted requests whose appointment is theirs, and (for buffers) their appointments; other professionals never use up a quota or widen a blocked slot. An accepted request counts on its appointment's clinic-local day, so a visit reception moved counts on the new day, and it stops counting once the appointment is cancelled or marked no-show ([#1310](https://github.com/dentalpin/dentalpin/issues/1310)). Hold buffers are snapshotted; optional contact fields are erased with contact data. Redirects, the privacy-policy URL and embed origins require HTTPS.
 
 The public configuration includes the clinic name for accessible branding. Filled controls select a contrast-safe foreground and disabled submission is explained.
+
+Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.

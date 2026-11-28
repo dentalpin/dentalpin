@@ -4,6 +4,7 @@
 
 - fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show
 - Improve public booking contrast, accessible names, disabled-state guidance and expired-link recovery.
+- Avoid the generic patient welcome message when creating a patient during booking acceptance.
 
 - fix(#1211): booking emails date the slot in the requester's language (or the clinic's) instead of a fixed `dd/mm/yyyy`.
 - fix(#1226): the logo field in the public page settings is labelled "Logo" and its button reads "Upload PNG, JPG or WebP" (new `onlineBooking.logo` key in all twelve locales) instead of repeating one text as label and button.
