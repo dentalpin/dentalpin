@@ -38,3 +38,4 @@
 
 - The public config includes the clinic name for the document title and logo accessible name. Filled controls choose black or white by WCAG contrast.
 - Public booking fetches and ALTCHA/logo URLs are relative to the page origin, independent of staff `apiBaseUrl`. The page fetches on mount, not during SSR. Expose only the public booking API paths on that origin; direct development frontend access uses the enabled Nuxt API proxy.
+- Height messages target only the referrer origin when it matches embed_origins; no wildcard fallback. HTTP loopback origins are permitted in development only.
