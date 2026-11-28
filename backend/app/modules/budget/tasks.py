@@ -17,7 +17,7 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 
 from app.core.auth.models import Clinic
 from app.core.utils.dates import clinic_zone, clinic_zone_for
@@ -116,6 +116,10 @@ async def _send_reminders_for_clinic(clinic_id: UUID, today: date, sem: asyncio.
                         Budget.clinic_id == clinic_id,
                         Budget.status == "sent",
                         Budget.deleted_at.is_(None),
+                        # Past valid_until but not yet swept by expire_budgets
+                        # (02:00 UTC, which comes after 09:00 local east of
+                        # UTC): the patient link already answers 410.
+                        or_(Budget.valid_until.is_(None), Budget.valid_until >= today),
                     )
                 )
             ).all()

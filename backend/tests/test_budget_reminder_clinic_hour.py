@@ -25,7 +25,9 @@ from app.modules.patients.models import Patient
 _DAY = date(2031, 3, 5)
 
 
-async def _clinic_with_old_quote(db: AsyncSession, user: User, zone: str) -> Budget:
+async def _clinic_with_old_quote(
+    db: AsyncSession, user: User, zone: str, valid_until: date = _DAY + timedelta(days=30)
+) -> Budget:
     clinic = Clinic(
         id=uuid4(),
         name=f"Clinic {zone}",
@@ -48,7 +50,7 @@ async def _clinic_with_old_quote(db: AsyncSession, user: User, zone: str) -> Bud
         budget_number=f"PRES-{uuid4().hex[:6]}",
         status="sent",
         valid_from=_DAY - timedelta(days=8),
-        valid_until=_DAY + timedelta(days=30),
+        valid_until=valid_until,
         created_by=user.id,
         total=Decimal("150.00"),
     )
@@ -89,3 +91,23 @@ async def test_each_clinic_gets_its_reminders_at_nine_local_time(
     # 15:00 UTC: 09:00 in Mexico City.
     await send_budget_reminders(now=datetime(2031, 3, 5, 15, 0, tzinfo=UTC))
     assert await _reminded(db_session, mexico)
+
+
+@pytest.mark.asyncio
+async def test_a_quote_past_valid_until_gets_no_reminder(db_session: AsyncSession) -> None:
+    """09:00 local can come before the 02:00 UTC expiry sweep (east of UTC)."""
+    user = User(
+        email=f"rem-{uuid4().hex[:8]}@test.com", password_hash="x", first_name="R", last_name="I"
+    )
+    db_session.add(user)
+    await db_session.flush()
+    tokyo = (
+        await _clinic_with_old_quote(
+            db_session, user, "Asia/Tokyo", valid_until=_DAY - timedelta(days=1)
+        )
+    ).id
+    await db_session.commit()
+
+    # 00:00 UTC is 09:00 in Tokyo on _DAY; the quote ran out the day before.
+    await send_budget_reminders(now=datetime(2031, 3, 5, 0, 0, tzinfo=UTC))
+    assert not await _reminded(db_session, tokyo)
