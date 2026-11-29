@@ -10,7 +10,7 @@ Values are inserted as plain text: whitespace is collapsed to one line and
 Markdown-significant characters are backslash-escaped, so a patient named
 ``*Ana*`` or ``1. Foo`` cannot inject formatting into ``render_consent_body``
 (which already escapes HTML). A missing value becomes a visible blank
-line of four em dashes (``————``): not Markdown syntax, so it renders as
+of four em dashes (``————``): not Markdown syntax, so it renders as
 written and reads naturally in the edit box, and the professional notices and
 types it while editing.
 """
