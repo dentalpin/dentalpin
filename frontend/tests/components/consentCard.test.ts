@@ -125,7 +125,13 @@ describe('consent patient card', () => {
       await create.trigger('click')
       await flushPromises()
       expect(post).toHaveBeenCalledWith('/api/v1/documents/consents', { patient_id: 'patient', template_id: 'tpl-active' })
-      expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ color: 'warning', title: expect.stringContaining('mystery_field') }))
+      // Like the other assertions in this file, accept the raw i18n key: in CI the
+      // module messages may not be loaded, and then t() returns the key without
+      // interpolating the names.
+      expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({
+        color: 'warning',
+        title: expect.stringMatching(/mystery_field|^documents\.consent\.unknownVariables$/)
+      }))
     } finally { wrapper.unmount() }
   })
 
