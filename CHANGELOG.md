@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Reports:** the billing dashboard's Pending no longer drops when a paid invoice is credited; it now matches the aging card (#1312).
 - **NAV Online Számla:** credit notes are reported with per-line modification references and the right modification index, and a partial credit note goes to NAV as MODIFY instead of STORNO (#1069).
 - **Notifications:** an invalid reminder "hours before" value is rejected on save, and one clinic's bad setting no longer stops appointment reminders for other clinics (#1243).
 - **Notifications, webhooks:** a message or webhook interrupted by a restart while sending is now retried instead of staying "sending" forever (#1280).

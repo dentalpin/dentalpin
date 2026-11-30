@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1312): billing summary `total_pending` reads the aging buckets' open receivables (no credit notes, each invoice netted with its own credit notes) minus payments. An issued credit note on a paid invoice was summed as a negative balance and cancelled other patients' unpaid invoices.
 - fix(#1201): the aging buckets (`/reports/billing/aging`, its CSV and the copilot `financial_report` tool) use billing's `open_receivable_conditions`, so an issued credit note no longer shows as a negative outstanding document stuck in 90+; each open invoice is netted with its live credit notes (a fully credited invoice drops out, a partly credited one carries the rest).
 - fix(#1090): the billing summary's `overdue_count` and the overdue invoice list use billing's `overdue_invoice_conditions`, so an issued credit note no longer counts as overdue.
 
