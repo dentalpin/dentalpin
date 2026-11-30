@@ -30,6 +30,12 @@ Routes mounted at `/api/v1/payments/`.
 | `/reports/aging-receivables` | GET | `payments.reports.read` |
 | `/reports/refunds` | GET | `payments.reports.read` |
 
+`GET /reports/trends` lists every bucket from the one holding
+`date_from` (Monday / 1st of month / 1 Jan) through `date_to`, empty
+ones as zero, in the clinic's calendar days: `TrendAreaChart` and the
+sparklines place points by index. A range over `MAX_TREND_BUCKETS`
+(3660) buckets for its granularity answers 422.
+
 `GET /` filters in SQL before pagination: `method` may repeat
 (`?method=cash&method=card`, OR'd; a single value still works),
 `search` matches patient "first last" or `reference` (ILIKE, LIKE

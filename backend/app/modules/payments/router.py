@@ -433,7 +433,10 @@ async def reports_trends(
     date_to: date = Query(...),
     granularity: Literal["day", "week", "month", "year"] = "month",
 ) -> ApiResponse[PaymentsTrends]:
-    data = await PaymentReportsService.trends(
-        db, ctx.clinic_id, ctx.clinic.currency, date_from, date_to, granularity
-    )
+    try:
+        data = await PaymentReportsService.trends(
+            db, ctx.clinic_id, ctx.clinic.currency, date_from, date_to, granularity
+        )
+    except ValueError as exc:
+        raise _bad_request(exc) from exc
     return ApiResponse(data=data)

@@ -228,6 +228,14 @@ const trendRefundsSeries = computed(() => {
 
 const heroSparkline = computed(() => trendSeries.value.map(p => p.y))
 
+// Every bucket of the range comes back, empty ones as 0: the chart is
+// empty when no bucket had money in or out, not when the list is.
+const trendIsEmpty = computed(() =>
+  !(trendsData.value?.points ?? []).some(
+    p => Number(p.collected || 0) !== 0 || Number(p.refunded || 0) !== 0
+  )
+)
+
 function formatBucketLabel(iso: string): string {
   const d = parseDateOnly(iso)
   if (Number.isNaN(d.getTime())) return iso
@@ -571,7 +579,7 @@ const allReportsEmpty = computed(() => {
           <USkeleton class="h-[220px] w-full" />
         </div>
         <EmptyState
-          v-else-if="!trendSeries.length"
+          v-else-if="trendIsEmpty"
           icon="i-lucide-line-chart"
           :title="t('payments.reports.empty.noTrend')"
         />

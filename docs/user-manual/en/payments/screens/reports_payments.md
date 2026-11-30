@@ -61,7 +61,9 @@ The dashboard reads top-down:
    in `/payments`, refunded adds `has_refunds=true`.
 3. **Collection trend** — area chart of net per bucket with a dashed
    refund overlay. Granularity toggle (day / week / month) on the
-   header. Click any point to drill down to that bucket.
+   header. Every day, week or month of the period is plotted, those
+   without payments or refunds at zero, so the points sit at their
+   real dates. Click any point to drill down to that bucket.
 4. **By method** — donut + legend. Click a slice → `/payments?method=…`.
 5. **By professional** — top 8 bars of treatment performed (earned),
    not collected. Click jumps to `/payments` in the period.
