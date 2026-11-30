@@ -44,7 +44,7 @@ See [`./permissions.md`](./permissions.md) for the full role mapping.
 ## Events
 
 - **Emits:** _(none)_
-- **Subscribes:** `appointment.cancelled`, `appointment.completed`, `appointment.scheduled`, `patient.archived`, `treatment_plan.treatment_completed`
+- **Subscribes:** `appointment.cancelled`, `appointment.completed`, `appointment.no_show`, `appointment.scheduled`, `patient.archived`, `treatment_plan.treatment_completed`
 
 See [`./events.md`](./events.md) for the per-event detail (when the
 module participates in the event bus).

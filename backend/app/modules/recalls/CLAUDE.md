@@ -83,6 +83,7 @@ when redaction is on.
 | `appointment.scheduled`              | `on_appointment_scheduled`       | Auto-link a pending recall (same patient, due_month ≤ appt month) when `auto_link_on_appointment_scheduled` is on. |
 | `appointment.completed`              | `on_appointment_completed`       | Mark linked recall as `done`. |
 | `appointment.cancelled`              | `on_appointment_cancelled`       | Unlink, revert `contacted_scheduled` → `pending`. |
+| `appointment.no_show`                | `on_appointment_no_show`         | Same as a cancellation: unlink, revert `contacted_scheduled` → `pending`, so the patient is called again and the next visit can link and close the recall (#1308). |
 | `treatment_plan.treatment_completed` | `on_treatment_plan_completed`    | Logging-only stub. Suggestion is pulled by the frontend via `GET /suggestions/next`; keeps state stateless and avoids stale dismissals. |
 | `patient.archived`                   | `on_patient_archived`            | Active recalls (`pending`/`contacted_no_answer`/`contacted_scheduled`) → `needs_review`. |
 | `gdpr.erasure.executed` | `erasure.RecallsErasureContributor` (contributor, not a subscribed handler) | Clears the patient's contact-attempt notes whose channel matches an erased contact category; the recall and its clinical `reason_note` stay (#546, ADR 0038). |
