@@ -10,7 +10,9 @@ the router frames as SSE. Provider is injectable for tests.
 from __future__ import annotations
 
 import secrets
+import sys
 from collections.abc import AsyncIterator
+from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -98,6 +100,19 @@ COPILOT_GUARDRAILS = GuardrailConfig(
     require_approval_for=[],
     auto_require_approval_for_destructive=False,
     blocked_tools=[],
+)
+
+# The morning digest and the Pending drawer make a fixed set of read-only
+# calls chosen by server code, not by a model loop, and they reuse one
+# long-lived session (per recipient / per clinic). The chat's
+# per-minute and per-session caps would count every morning or drawer
+# open against that session for the life of the process and then block
+# all calls, silently emptying the digest / drawer (#1277). Lift both
+# caps here; the chat keeps ``COPILOT_GUARDRAILS``.
+FIXED_READ_GUARDRAILS = replace(
+    COPILOT_GUARDRAILS,
+    max_actions_per_minute=sys.maxsize,
+    max_actions_per_session=sys.maxsize,
 )
 
 
