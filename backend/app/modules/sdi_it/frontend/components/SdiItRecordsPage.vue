@@ -6,7 +6,7 @@ import { errorMessage } from '~~/app/utils/error'
 const { t } = useI18n()
 const toast = useToast()
 const { can } = usePermissions()
-const { fetchRecords, downloadXml, markExported, requeue, importReceipt, processNow, fetchSettings } = useSdiIt()
+const { fetchRecords, downloadXml, markExported, requeue, importReceipt, processNow, fetchTransport } = useSdiIt()
 
 const records = ref<SdiRecord[]>([])
 const total = ref(0)
@@ -46,9 +46,9 @@ async function load() {
 
 onMounted(async () => {
   try {
-    transport.value = (await fetchSettings()).transport
+    transport.value = await fetchTransport()
   } catch {
-    // settings.read may be missing for this role; the list still loads
+    // the list still loads; the PEC action stays hidden
   }
   await load()
 })
