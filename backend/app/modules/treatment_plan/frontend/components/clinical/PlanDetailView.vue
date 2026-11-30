@@ -730,6 +730,7 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
             :doctor-editable="mayWrite"
             :plan-status="plan.status"
             :plan-professional-id="plan.assigned_professional_id ?? null"
+            :patient-id="plan.patient_id"
             @item-hover="hoveredItemId = $event"
             @item-complete="handleCompleteItem"
             @item-remove="handleRemoveItem"

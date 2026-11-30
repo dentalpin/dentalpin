@@ -131,6 +131,24 @@ async def on_appointment_cancelled(data: dict[str, Any], *, db: AsyncSession) ->
     (or freeing it for a cancellation that rolled back) both put the call
     list out of sync with the agenda.
     """
+    await _release_appointment(data, db=db)
+
+
+async def on_appointment_no_show(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """A missed visit frees the recall like a cancellation does (#1308).
+
+    Without it the recall stayed ``contacted_scheduled`` and linked to the
+    no-show for ever: off the call list, skipped by auto-link, and never
+    closed by the patient's next completed visit.
+
+    Transactional, for the same reason as :func:`on_appointment_cancelled`.
+    """
+    await _release_appointment(data, db=db)
+
+
+async def _release_appointment(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Unlink the appointment from its open recalls and send a
+    ``contacted_scheduled`` recall back to ``pending``."""
     appointment_id = _safe_uuid(data.get("appointment_id"))
     clinic_id = _safe_uuid(data.get("clinic_id"))
     if not (appointment_id and clinic_id):

@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/scheduling.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Informes de agenda y ocupación
@@ -38,7 +38,9 @@ real) por profesional, gabinete y día de la semana.
 - **Por día de la semana** — patrón semanal de carga. Identifica
   días flojos y días sobrecargados.
 - **Funnel y primeras visitas** — del paciente nuevo a la primera
-  cita y a la siguiente. Vista de captación.
+  cita y a la siguiente. Vista de captación. Un paciente cuenta como
+  nuevo en el periodo de su primera visita; las citas canceladas y las
+  no presentadas (no-show) no son visitas.
 - **Puntualidad y tiempos de espera** — diferencia entre la hora
   agendada y la hora de inicio real; tiempo medio de espera del
   paciente. Útil para mejorar la experiencia.

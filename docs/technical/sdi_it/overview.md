@@ -63,6 +63,7 @@ the XML download uses `useApi().raw` (blob). Permissions in
 ## API surface
 
 - `GET /api/v1/sdi_it/settings`, `PUT /api/v1/sdi_it/settings`
+- `GET /api/v1/sdi_it/transport` (the transport alone, for the records page)
 - `GET /api/v1/sdi_it/records`
 - `GET /api/v1/sdi_it/records/{record_id}/xml`
 - `POST /api/v1/sdi_it/records/{record_id}/exported`

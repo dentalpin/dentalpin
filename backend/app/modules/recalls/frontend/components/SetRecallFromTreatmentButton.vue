@@ -2,26 +2,36 @@
 import { computed, ref } from 'vue'
 import type { RecallReason } from '../composables/useRecalls'
 
-// Slot entry into `odontogram.condition.actions`. Host ctx (per
-// `clinical_notes.TreatmentNoteButton`) is
-// ``{ treatmentId, toothNumber?, status? }`` — patient_id isn't in
-// the ctx, so we fetch it lazily on click via the treatment API.
+// Slot entry into `odontogram.condition.actions`. Hosts pass
+// ``{ treatmentId, patientId, toothNumber?, status?, treatmentCategoryKey? }``.
+// The button reads patient + category from the ctx only: it used to
+// fetch ``GET /odontogram/treatments/{id}``, which needs
+// ``odontogram.treatments.read`` and answered 403 for the hygienist,
+// assistant and receptionist who hold ``recalls.write`` (#1272).
 const props = defineProps<{
   ctx: {
     treatmentId?: string
+    patientId?: string | null
     toothNumber?: number | null
     status?: string
+    treatmentCategoryKey?: string | null
   }
 }>()
 
 const { t } = useI18n()
-const api = useApi()
 
 const open = ref(false)
-const patientId = ref<string | null>(null)
-const treatmentCategoryKey = ref<string | null>(null)
+// Mount the modal on first click only: plan lists render one button per item.
+const opened = ref(false)
+
+function onClick() {
+  opened.value = true
+  open.value = true
+}
 
 const treatmentId = computed(() => props.ctx?.treatmentId ?? null)
+const patientId = computed(() => props.ctx?.patientId ?? null)
+const treatmentCategoryKey = computed(() => props.ctx?.treatmentCategoryKey ?? null)
 
 const reason = computed<RecallReason>(() => {
   switch (treatmentCategoryKey.value) {
@@ -32,28 +42,10 @@ const reason = computed<RecallReason>(() => {
     default: return 'treatment_followup'
   }
 })
-
-async function onClick() {
-  if (!treatmentId.value) return
-  // Resolve patient + category key from the treatment row before
-  // opening the modal. Done lazily so the slot button itself stays
-  // cheap on the diagnosis sidebar.
-  try {
-    const res = await api.get<{
-      data: { patient_id: string, catalog_item?: { category?: { key?: string } } | null }
-    }>(`/api/v1/odontogram/treatments/${treatmentId.value}`)
-    patientId.value = res.data.patient_id
-    treatmentCategoryKey.value = res.data.catalog_item?.category?.key ?? null
-    open.value = true
-  } catch {
-    // Endpoint may not exist on every host; fail silent rather than
-    // leaving an obviously broken button.
-  }
-}
 </script>
 
 <template>
-  <div v-if="treatmentId">
+  <div v-if="treatmentId && patientId">
     <UButton
       icon="i-lucide-bell-plus"
       :aria-label="t('recalls.setRecall')"
@@ -64,7 +56,7 @@ async function onClick() {
       @click="onClick"
     />
     <SetRecallModal
-      v-if="patientId"
+      v-if="opened"
       v-model:open="open"
       :patient-id="patientId"
       :initial-reason="reason"

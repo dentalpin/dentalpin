@@ -14,7 +14,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.agents.models import Agent, AgentSession
@@ -53,6 +52,7 @@ from .service import (
     CopilotSettingsService,
     NudgeService,
     PendingService,
+    get_or_create_copilot_agent,
 )
 
 router = APIRouter()
@@ -92,14 +92,7 @@ def _frame(ev) -> str | None:
 
 
 async def _get_or_create_agent(db: AsyncSession, clinic_id: UUID) -> Agent:
-    existing = await db.scalar(
-        select(Agent).where(Agent.clinic_id == clinic_id, Agent.type == "copilot").limit(1)
-    )
-    if existing is not None:
-        return existing
-    return await AgentService.create_agent(
-        db, clinic_id, name="Copilot", type="copilot", mode="autonomous"
-    )
+    return await get_or_create_copilot_agent(db, clinic_id)
 
 
 # --- Sessions -----------------------------------------------------------

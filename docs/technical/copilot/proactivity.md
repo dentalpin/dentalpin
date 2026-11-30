@@ -39,6 +39,18 @@ locale resolved from `clinics.settings.communication_language`.
   permissions are `get_role_permissions(recipient role)`. Never query
   other modules' tables from the task. This is what keeps RBAC parity
   and `depends = []` true for free.
+- **No new rows per run**: the digest attaches to the clinic's single
+  copilot agent (`get_or_create_copilot_agent`, shared with chat and the
+  Pending drawer) and reuses one session per recipient (metadata
+  `surface=copilot_digest`, `supervisor_id` = recipient). Before #1277
+  each run inserted a "Copilot digest" agent + session per recipient;
+  those rows are kept as history and the oldest copilot agent is the one
+  reused. The digest's tool calls still count in `GET /copilot/metrics`
+  (the agent is `type="copilot"`).
+- **No chat rate caps on the digest**: the context uses
+  `FIXED_READ_GUARDRAILS` (denylist only). The guardrail counters are
+  per session and per process, so the chat's 100-per-session cap would
+  block the reused digest session after ~34 mornings.
 - **Off-books**: the digest contains agenda + recalls + budgets-sent.
   Do not add paid/invoiced sections or any "outstanding" figure.
 - **Idempotency**: the hourly gate means at most one send per clinic

@@ -32,6 +32,13 @@ class SdiSettingsResponse(BaseModel):
     next_send_after: datetime | None = None
 
 
+class SdiTransportResponse(BaseModel):
+    """The one settings field the records page needs, readable with
+    ``sdi_it.records.read`` (the full settings stay admin-only, #1275)."""
+
+    transport: str
+
+
 class SdiSettingsUpdate(BaseModel):
     enabled: bool | None = None
     transport: str | None = Field(default=None, pattern=r"^(manual|pec)$")

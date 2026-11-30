@@ -169,6 +169,8 @@ async def limit_reached(
     Quotas belong to the configured professional: a request counts while it is
     a live hold of theirs, or once accepted when the appointment is theirs
     (reception may have given it to someone else, which frees their quota).
+    An accepted request counts on its appointment's day, so a visit reception
+    moved counts on the new day; a cancelled or no-show one stops counting (#1310).
     """
     day_start, day_end = _local_day(day, zone)
     monday = day - timedelta(days=day.weekday())
@@ -189,14 +191,17 @@ async def limit_reached(
             .outerjoin(Appointment, Appointment.id == BookingRequest.appointment_id)
             .where(
                 BookingRequest.clinic_id == clinic_id,
-                BookingRequest.start_time >= begin,
-                BookingRequest.start_time < finish,
+                func.coalesce(Appointment.start_time, BookingRequest.start_time) >= begin,
+                func.coalesce(Appointment.start_time, BookingRequest.start_time) < finish,
                 or_(
                     and_(live_hold(now), BookingRequest.professional_id == config.professional_id),
                     and_(
                         BookingRequest.status == "accepted",
                         func.coalesce(Appointment.professional_id, BookingRequest.professional_id)
                         == config.professional_id,
+                        func.coalesce(Appointment.status, "scheduled").notin_(
+                            ("cancelled", "no_show")
+                        ),
                     ),
                 ),
             )

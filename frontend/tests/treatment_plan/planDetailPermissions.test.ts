@@ -71,7 +71,7 @@ const Prop = (name: string, props: string[]) => defineComponent({
 
 const stubs = {
   OdontogramChart: Prop('OdontogramChart', ['mode', 'patientId', 'planId', 'planTitle', 'highlightedTeethProp', 'highlightedGlobalIds']),
-  PlanTreatmentList: Prop('PlanTreatmentList', ['items', 'highlightedItems', 'readonly', 'allowComplete', 'planStatus', 'planProfessionalId', 'doctorEditable']),
+  PlanTreatmentList: Prop('PlanTreatmentList', ['items', 'highlightedItems', 'readonly', 'allowComplete', 'planStatus', 'planProfessionalId', 'doctorEditable', 'patientId']),
   PlanNotesTimeline: Prop('PlanNotesTimeline', ['planId', 'patientId', 'items', 'readonly']),
   UDropdownMenu: Prop('UDropdownMenu', ['items']),
   ConfirmPlanModal: true,
@@ -157,6 +157,11 @@ describe('PlanDetailView gates each action on its own permission (#1270)', () =>
   it('only roles with plans.reactivate see Reactivate', async () => {
     const w = await mountAs('assistant', 'closed')
     expect(labels(w)).not.toContain('treatmentPlans.actions.reactivate')
+  })
+
+  it('forwards the plan patient to the item list for the per-item slot ctx (#1272)', async () => {
+    const w = await mountAs('hygienist', 'active')
+    expect(w.findComponent({ name: 'PlanTreatmentList' }).props('patientId')).toBe('p-1')
   })
 
   it('an explicit readonly still hides every action, even for the dentist', async () => {
