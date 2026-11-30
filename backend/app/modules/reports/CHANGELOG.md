@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1314): the per-professional quote acceptance rate (`/reports/budgets/by-professional`) uses the summary card's accepted / (accepted + rejected) formula; it divided by every quote created, drafts included. Both share `_acceptance_rate`.
 - fix(#1201): the aging buckets (`/reports/billing/aging`, its CSV and the copilot `financial_report` tool) use billing's `open_receivable_conditions`, so an issued credit note no longer shows as a negative outstanding document stuck in 90+; each open invoice is netted with its live credit notes (a fully credited invoice drops out, a partly credited one carries the rest).
 - fix(#1090): the billing summary's `overdue_count` and the overdue invoice list use billing's `overdue_invoice_conditions`, so an issued credit note no longer counts as overdue.
 
