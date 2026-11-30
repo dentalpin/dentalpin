@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 from .events import (
     on_appointment_cancelled,
     on_appointment_completed,
+    on_appointment_no_show,
     on_appointment_scheduled,
     on_patient_archived,
     on_treatment_plan_completed,
@@ -85,6 +86,7 @@ class RecallsModule(BaseModule):
             "appointment.scheduled": on_appointment_scheduled,
             "appointment.completed": on_appointment_completed,
             "appointment.cancelled": on_appointment_cancelled,
+            "appointment.no_show": on_appointment_no_show,
             "treatment_plan.treatment_completed": on_treatment_plan_completed,
             "patient.archived": on_patient_archived,
         }

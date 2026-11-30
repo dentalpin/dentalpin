@@ -30,6 +30,7 @@ transaction (issue #183).
 | `appointment.scheduled` | `events.on_appointment_scheduled` | transactional | Auto-link the single matching pending recall (bails out when ambiguous). |
 | `appointment.completed` | `events.on_appointment_completed` | transactional | Mark the linked recall done. |
 | `appointment.cancelled` | `events.on_appointment_cancelled` | transactional | Unlink and send the recall back to `pending`. |
+| `appointment.no_show` | `events.on_appointment_no_show` | transactional | Same as a cancellation: unlink and send the recall back to `pending` (#1308). |
 | `patient.archived` | `events.on_patient_archived` | transactional | Move active recalls to `needs_review`. |
 | `treatment_plan.treatment_completed` | `events.on_treatment_plan_completed` | own-session (payload-only) | Logs only — suggestions are pulled by the frontend. |
 
