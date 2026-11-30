@@ -161,7 +161,7 @@ async def create_appointment(db, clinic_id, data):
 |-------|---------|
 | `appointment.scheduled` | clinic_id, appointment_id, patient_id, patient_email, patient_name, start_time, professional_name |
 | `appointment.cancelled` | clinic_id, appointment_id, patient_id, patient_email, patient_name, reason |
-| `patient.created` | clinic_id, patient_id, patient_email, patient_name |
+| `patient.created` | clinic_id, patient_id, optional send_welcome (boolean) |
 | `budget.sent` | clinic_id, budget_id, patient_id, patient_email, patient_name, budget_number, total |
 | `budget.accepted` | clinic_id, budget_id, patient_id, patient_email, patient_name |
 

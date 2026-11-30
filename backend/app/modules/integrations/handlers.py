@@ -65,7 +65,8 @@ class IntegrationsHandlers:
     async def on_patient_created(data: dict[str, Any], *, db: AsyncSession) -> None:
         from app.core.events import EventType
 
-        await IntegrationsHandlers._enqueue(EventType.PATIENT_CREATED, data, db=db)
+        payload = {key: value for key, value in data.items() if key != "send_welcome"}
+        await IntegrationsHandlers._enqueue(EventType.PATIENT_CREATED, payload, db=db)
 
     @staticmethod
     async def on_appointment_completed(data: dict[str, Any], *, db: AsyncSession) -> None:

@@ -107,3 +107,62 @@ async def test_accept_new_patient_suppresses_only_generic_welcome(
     created = [data for event, data in events if event == EventType.PATIENT_CREATED]
     assert len(created) == 1 and created[0]["send_welcome"] is False
     assert any(event == EventType.APPOINTMENT_SCHEDULED for event, _ in events)
+
+
+@pytest.mark.asyncio
+async def test_accept_new_patient_queues_appointment_without_welcome(
+    client, db_session, auth_headers, test_clinic, monkeypatch
+):
+    from app.core.events import EventType, event_bus
+    from app.modules.notifications.handlers import NotificationHandlers
+    from app.modules.notifications.models import ClinicNotificationSettings, CommunicationMessage
+
+    monkeypatch.setitem(
+        event_bus._handlers, EventType.PATIENT_CREATED, [NotificationHandlers.on_patient_created]
+    )
+    monkeypatch.setitem(
+        event_bus._handlers,
+        EventType.APPOINTMENT_SCHEDULED,
+        [NotificationHandlers.on_appointment_scheduled],
+    )
+    db_session.add(
+        ClinicNotificationSettings(
+            clinic_id=test_clinic.id,
+            settings={
+                "welcome": {"enabled": True, "auto_send": True},
+                "appointment_confirmation": {"enabled": True, "auto_send": True},
+            },
+        )
+    )
+    staff = await professional(db_session, test_clinic.id)
+    item = await _confirmed_request(db_session, test_clinic.id, staff.id)
+    item.contact_email = "synthetic@example.com"
+    await db_session.commit()
+
+    response = await client.post(
+        f"/api/v1/online_booking/requests/{item.id}/accept",
+        headers={**auth_headers, "X-Clinic-ID": str(test_clinic.id)},
+        json={
+            "first_name": "Synthetic",
+            "last_name": "Patient",
+            "professional_id": str(staff.id),
+            "duration_minutes": 30,
+        },
+    )
+    assert response.status_code == 200, response.text
+    await db_session.refresh(item)
+    messages = (
+        (
+            await db_session.execute(
+                select(CommunicationMessage).where(
+                    CommunicationMessage.patient_id == item.patient_id
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert any(
+        m.template_key == "appointment_confirmation" and m.status == "queued" for m in messages
+    )
+    assert all(m.template_key != "welcome" for m in messages)
