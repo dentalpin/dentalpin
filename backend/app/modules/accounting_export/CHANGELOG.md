@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1315): `cobros.csv` refund rows use billing's split, so the rows of one refund add up to it and match each invoice's paid amount.
 - fix(#988): `cobros.csv` exports each refund as a negative row (the invoice's share of the refund, on the clinic's day of the refund). A refunded payment used to stay listed as collected.
 
 - feat(i18n): Hindi (`hi`) locale for the module's frontend layer.

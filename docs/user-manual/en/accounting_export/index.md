@@ -1,6 +1,6 @@
 ---
 module: accounting_export
-last_verified_commit: f70d47ff
+last_verified_commit: 3f8c2f36
 ---
 
 # Accountant export
@@ -29,7 +29,9 @@ The ZIP contains two CSV files:
   rate, VAT amount, total and status.
 - `cobros.csv` — payment date, invoice, amount, method and reference. A
   refund appears as its own row with a **negative** amount, on the day it
-  was refunded.
+  was refunded. When one payment covered several invoices, the refund is
+  split between them in cents, and the rows add up to the refund exactly
+  and match the amount paid shown on each invoice.
 
 ## Quick reference
 

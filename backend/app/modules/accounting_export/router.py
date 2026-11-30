@@ -48,7 +48,9 @@ async def preview(
     )
     inv_rows = AccountingExportService.invoice_rows(invoices)
     pay_rows = AccountingExportService.payment_rows(
-        invoices, await clinic_zone_for(db, ctx.clinic_id)
+        invoices,
+        await AccountingExportService.refund_shares(db, ctx.clinic_id, invoices),
+        await clinic_zone_for(db, ctx.clinic_id),
     )
     base, cuota, total = AccountingExportService.totals(inv_rows)
     return ApiResponse(
@@ -78,7 +80,10 @@ async def run(
         db, ctx.clinic_id, date_from, date_to, _statuses(status)
     )
     content = AccountingExportService.build_zip(
-        invoices, separator, await clinic_zone_for(db, ctx.clinic_id)
+        invoices,
+        await AccountingExportService.refund_shares(db, ctx.clinic_id, invoices),
+        separator,
+        await clinic_zone_for(db, ctx.clinic_id),
     )
     suffix = f"{date_from or 'inicio'}_{date_to or 'fin'}"
     return Response(

@@ -163,6 +163,17 @@ that event was never published.
   subtracted proportionally there; any other surface (reports' patient
   summary, lists) must reuse it / `compute_paid_summaries_for_invoices`
   instead of summing `invoice_payments.amount` raw.
+- **A refund is split over the payment's links in cents, once**
+  (`split_refund` / `allocate_refunds` / `refund_shares_for_payments`,
+  #1315). Shares are the steps of the HALF_UP-rounded running total over
+  *all* links of the payment in `(created_at, id)` order, so they add up to
+  the refund; never round a share per link on its own. Several refunds are
+  split on their running total in `(refunded_at, id)` order, never one by
+  one (that drifted: a fully refunded invoice showed -0.01 paid); a share
+  that would step to -0.01 is taken from that refund's largest share
+  instead. The accountant export reads the same split. Because a changed link can move a cent onto another invoice,
+  `reconcile_payment` recomputes the status of every invoice still linked
+  to the payment, not only the touched ones.
 
 ## Related ADRs
 

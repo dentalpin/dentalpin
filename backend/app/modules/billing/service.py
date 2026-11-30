@@ -1,6 +1,6 @@
 """Billing module service layer - business logic."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
@@ -111,6 +111,126 @@ async def compute_paid_summary(
     """Return the operational payment summary for one invoice."""
     summaries = await compute_paid_summaries_for_invoices(db, clinic_id, [invoice_id])
     return summaries[invoice_id]
+
+
+_CENT = Decimal("0.01")
+
+
+def split_refund(
+    refund: Decimal, payment_amount: Decimal, links: Sequence[tuple[UUID, Decimal]]
+) -> dict[UUID, Decimal]:
+    """Split a refunded amount of a payment over its invoice links, in cents (#1315).
+
+    Each link carries its share of the payment (``link amount / payment
+    amount``). Rounding every share on its own lost or invented cents: a
+    50.00 refund over three thirds became 16.67 × 3. Shares are instead
+    the steps of the rounded running total (ROUND_HALF_UP), so they add up
+    to ``refund`` exactly when the links cover the whole payment, and to
+    the rounded share of the links otherwise (the rest stays with the
+    unimputed part of the payment). Never above a link's own amount.
+
+    ``links`` is ``(link_id, amount)`` in a stable order, oldest link first
+    (``created_at, id``): a link added later never moves the cents of the
+    earlier ones. Several refunds go through ``allocate_refunds``, which
+    splits their running total, not each refund on its own.
+    """
+    if not payment_amount or payment_amount <= 0:
+        return {link_id: Decimal("0.00") for link_id, _ in links}
+    shares: dict[UUID, Decimal] = {}
+    running = Decimal("0")
+    allocated = Decimal("0.00")
+    for link_id, amount in links:
+        running += amount
+        target = (refund * running / payment_amount).quantize(_CENT, rounding=ROUND_HALF_UP)
+        shares[link_id] = shares.get(link_id, Decimal("0.00")) + target - allocated
+        allocated = target
+    return shares
+
+
+def allocate_refunds(
+    refunds: Sequence[tuple[UUID, Decimal]],
+    payment_amount: Decimal,
+    links: Sequence[tuple[UUID, Decimal]],
+) -> dict[UUID, dict[UUID, Decimal]]:
+    """``{link_id: {refund_id: share}}`` for the refunds of one payment.
+
+    ``refunds`` in the order they happened (``refunded_at, id``). Splitting
+    each refund on its own lets the half-up cent land on the same early link
+    every time, so a payment refunded in parts drifted: a fully refunded
+    invoice showed -0.01 paid. Each link's running total is instead
+    ``split_refund`` of the refunds' running total, so after a full refund
+    every link is back to zero. A refund's shares are the steps of that
+    total, never negative: where a step would be -0.01 the link keeps its
+    cent and the largest share of that refund gives it up, so the shares of
+    every refund still add up to it.
+    """
+    given = {link_id: Decimal("0.00") for link_id, _ in links}
+    result: dict[UUID, dict[UUID, Decimal]] = {link_id: {} for link_id in given}
+    refunded = Decimal("0")
+    for refund_id, amount in refunds:
+        refunded += amount
+        target = split_refund(refunded, payment_amount, links)
+        step = {link_id: target[link_id] - given[link_id] for link_id in given}
+        debt = sum((-v for v in step.values() if v < 0), Decimal("0"))
+        step = {link_id: max(v, Decimal("0.00")) for link_id, v in step.items()}
+        order = list(given)
+        while debt > 0:
+            link_id = max(order, key=lambda k: (step[k], -order.index(k)))
+            take = min(debt, step[link_id])
+            step[link_id] -= take
+            debt -= take
+        for link_id, share in step.items():
+            given[link_id] += share
+            result[link_id][refund_id] = share
+    return result
+
+
+async def refund_shares_for_payments(
+    db: AsyncSession, clinic_id: UUID, payment_ids: Iterable[UUID]
+) -> dict[UUID, dict[UUID, Decimal]]:
+    """``{link_id: {refund_id: share}}`` for every invoice link of the payments.
+
+    The split needs *all* links of a payment, not only those of the
+    invoices on screen or in the export period, or the cents would land
+    differently per caller. See ``allocate_refunds``.
+    """
+    payment_ids = list(set(payment_ids))
+    if not payment_ids:
+        return {}
+    refund_rows = await db.execute(
+        select(RefundModel.id, RefundModel.payment_id, RefundModel.amount)
+        .where(RefundModel.clinic_id == clinic_id, RefundModel.payment_id.in_(payment_ids))
+        .order_by(RefundModel.refunded_at, RefundModel.id)
+    )
+    refunds_by_payment: dict[UUID, list[tuple[UUID, Decimal]]] = {}
+    for refund_id, payment_id, amount in refund_rows.all():
+        refunds_by_payment.setdefault(payment_id, []).append((refund_id, amount))
+    if not refunds_by_payment:
+        return {}
+
+    pay_rows = await db.execute(
+        select(PaymentModel.id, PaymentModel.amount).where(
+            PaymentModel.clinic_id == clinic_id, PaymentModel.id.in_(list(refunds_by_payment))
+        )
+    )
+    payment_amount = dict(pay_rows.all())
+    link_rows = await db.execute(
+        select(InvoicePayment.id, InvoicePayment.payment_id, InvoicePayment.amount)
+        .where(
+            InvoicePayment.clinic_id == clinic_id,
+            InvoicePayment.payment_id.in_(list(refunds_by_payment)),
+        )
+        .order_by(InvoicePayment.created_at, InvoicePayment.id)
+    )
+    links_by_payment: dict[UUID, list[tuple[UUID, Decimal]]] = {}
+    for link_id, payment_id, amount in link_rows.all():
+        links_by_payment.setdefault(payment_id, []).append((link_id, amount))
+
+    result: dict[UUID, dict[UUID, Decimal]] = {}
+    for payment_id, links in links_by_payment.items():
+        full = payment_amount.get(payment_id, Decimal("0"))
+        result.update(allocate_refunds(refunds_by_payment[payment_id], full, links))
+    return result
 
 
 class InvoiceNumberService:
@@ -1276,7 +1396,8 @@ async def compute_paid_summaries_for_invoices(
     Returns ``{invoice_id: (total_paid, balance_due)}``. Operational invoices
     without payments have the full balance due. Historical invoices have
     zero paid and zero due. Refunds reduce paid amounts in proportion to
-    each link's share of the original payment.
+    each link's share of the original payment, split in cents by
+    ``split_refund`` so the shares of one refund add up to it.
     """
     if not invoice_ids:
         return {}
@@ -1294,51 +1415,31 @@ async def compute_paid_summaries_for_invoices(
     if not totals:
         return summaries
 
-    # Imputed amounts per (invoice, payment).
-    imp_rows = await db.execute(
+    # Imputed amounts per link, netted by each link's share of the
+    # payment's refunds (#1315: one split, shared with the export).
+    link_rows = await db.execute(
         select(
+            InvoicePayment.id,
             InvoicePayment.invoice_id,
             InvoicePayment.payment_id,
-            func.sum(InvoicePayment.amount),
-        )
-        .where(
+            InvoicePayment.amount,
+        ).where(
             InvoicePayment.clinic_id == clinic_id,
             InvoicePayment.invoice_id.in_(totals),
         )
-        .group_by(InvoicePayment.invoice_id, InvoicePayment.payment_id)
     )
+    links = link_rows.all()
+    shares = await refund_shares_for_payments(db, clinic_id, {row[2] for row in links})
 
-    imputed_by_invoice: dict[UUID, dict[UUID, Decimal]] = {}
-    payment_ids: set[UUID] = set()
-    for invoice_id, payment_id, amount in imp_rows.all():
-        imputed_by_invoice.setdefault(invoice_id, {})[payment_id] = amount
-        payment_ids.add(payment_id)
-
-    payment_amount: dict[UUID, Decimal] = {}
-    refunded_per_payment: dict[UUID, Decimal] = {}
-    if payment_ids:
-        pay_rows = await db.execute(
-            select(PaymentModel.id, PaymentModel.amount).where(PaymentModel.id.in_(payment_ids))
-        )
-        payment_amount = {row[0]: row[1] for row in pay_rows.all()}
-
-        ref_rows = await db.execute(
-            select(RefundModel.payment_id, func.sum(RefundModel.amount))
-            .where(RefundModel.payment_id.in_(payment_ids))
-            .group_by(RefundModel.payment_id)
-        )
-        refunded_per_payment = {row[0]: row[1] or Decimal("0") for row in ref_rows.all()}
+    net_by_invoice: dict[UUID, Decimal] = {}
+    for link_id, invoice_id, _payment_id, amount in links:
+        refunded = sum(shares.get(link_id, {}).values(), Decimal("0"))
+        net_by_invoice[invoice_id] = net_by_invoice.get(invoice_id, zero) + amount - refunded
 
     for invoice_id, total in totals.items():
-        net_paid = zero
-        for payment_id, imputed in imputed_by_invoice.get(invoice_id, {}).items():
-            full = payment_amount.get(payment_id, imputed)
-            refunded = refunded_per_payment.get(payment_id, Decimal("0"))
-            adjustment = refunded * (imputed / full) if full > 0 else Decimal("0")
-            net_paid += imputed - adjustment
-        # In cents, as a proportional refund share isn't: the balance is what
-        # the collect endpoint (cents only, #989) is offered and checks against.
-        net_paid = net_paid.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        # Already in cents (link amounts and refund shares are); the balance
+        # is what the collect endpoint (cents only, #989) is offered.
+        net_paid = net_by_invoice.get(invoice_id, zero).quantize(_CENT, rounding=ROUND_HALF_UP)
         summaries[invoice_id] = (net_paid, total - net_paid)
     return summaries
 

@@ -20,6 +20,10 @@ generates no fiscal documents (that is billing/verifactu territory).
   payments) are fetched through `InvoiceService.list_for_export` in the
   `billing` module. This module imports no billing/payments models and
   declares `depends = ["billing", "payments"]`.
+- **Refund rows use billing's split.** A refund is a negative `cobros.csv`
+  row per invoice the payment covered, with the share billing nets from
+  that invoice's paid amount (`refund_shares_for_payments`, #1315). The
+  shares of one refund add up to it in cents.
 - **Formats via stdlib.** CSV with stdlib `csv` (configurable `,`/`;`
   separator; `;` emits comma decimals + UTF-8 BOM for Excel-ES), bundled
   with stdlib `zipfile`. No third-party dependencies.
