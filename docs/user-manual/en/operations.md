@@ -39,11 +39,14 @@ operator runs — not the Python internals.
   stays reachable directly, so this one matters here.
 - **Online booking with separate frontend and API hosts:** the public booking
   page now sends its API requests to its own host. Existing split-host
-  deployments (including the default Coolify configuration) must either route
+  deployments must either route
   the documented public booking API paths and methods from that host to the
   backend, or set `NUXT_API_PROXY=true` and set
   `NUXT_API_BASE_URL_SERVER` to the backend URL reachable by the frontend.
-  The staff frontend may keep its existing `NUXT_PUBLIC_API_BASE_URL`.
+  When using the proxy, include the frontend address in the backend's
+  `FORWARDED_ALLOW_IPS`; otherwise visitors share one booking rate limit.
+  Coolify enables the proxy by default. The staff frontend may keep its
+  existing `NUXT_PUBLIC_API_BASE_URL`.
   The Nuxt proxy forwards all `/api/v1` paths: if a separate booking host is
   exposed publicly, its outer proxy must allow only the booking public paths
   and methods listed in the online booking technical overview. Same-origin

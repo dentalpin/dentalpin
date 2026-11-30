@@ -41,11 +41,13 @@ Cubre los comandos que ejecuta un operador — no los internos de Python.
   API sigue accesible directamente, así que aquí esta variable importa.
 - **Reserva online con frontend y API en hosts distintos:** la página pública
   envía ahora las peticiones de reserva a su propio host. Los despliegues
-  existentes con hosts separados (incluida la configuración predeterminada de
-  Coolify) deben dirigir desde ese host a la API las rutas y métodos públicos
+  existentes con hosts separados deben dirigir desde ese host a la API las rutas y métodos públicos
   documentados, o activar `NUXT_API_PROXY=true` y configurar
   `NUXT_API_BASE_URL_SERVER` con la URL del backend accesible desde el frontend.
-  El frontend del personal puede conservar su `NUXT_PUBLIC_API_BASE_URL`.
+  Con el proxy, incluye la dirección del frontend en `FORWARDED_ALLOW_IPS`
+  del backend; de lo contrario, los visitantes comparten el límite de reservas.
+  Coolify activa el proxy por defecto. El frontend del personal puede conservar
+  su `NUXT_PUBLIC_API_BASE_URL`.
   El proxy de Nuxt reenvía todas las rutas `/api/v1`: si se expone un host
   separado para reservas, su proxy exterior debe permitir solo las rutas y
   métodos públicos de reserva indicados en la documentación técnica. Las

@@ -1,5 +1,9 @@
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { usePublicBooking } from '#module-layers/online_booking/frontend/composables/usePublicBooking'
+
+const runtime = vi.hoisted(() => ({ apiBaseUrl: '' }))
+mockNuxtImport('useRuntimeConfig', () => () => ({ public: { apiBaseUrl: runtime.apiBaseUrl } }))
 
 const clinic = '11111111-1111-4111-8111-111111111111'
 const root = `/api/v1/online_booking/public/${clinic}`
@@ -9,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('public booking API origin', () => {
   it.each(['https://staff.internal.example', 'https://booking.example.org'])(
     'uses page-relative paths with staff API configured as %s', async (staffOrigin) => {
-      vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBaseUrl: staffOrigin } }))
+      runtime.apiBaseUrl = staffOrigin
       const fetch = vi.fn().mockResolvedValue({ data: {} })
       vi.stubGlobal('$fetch', fetch)
       const api = usePublicBooking(clinic)
