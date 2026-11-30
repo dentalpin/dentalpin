@@ -29,8 +29,12 @@ const refunds = computed(() =>
   }))
 )
 
+// The trend lists every day of the range, empty ones as 0, so "no data"
+// means no day had money in or out, not a short list.
 const isEmpty = computed(() =>
-  !props.state.loading && series.value.length < 2
+  !props.state.loading
+  && (series.value.length < 2
+    || !series.value.some((p, i) => p.y !== 0 || refunds.value[i]?.y !== 0))
 )
 
 function formatX(x: string): string {

@@ -12,6 +12,8 @@ from app.core.auth.models import User
 from app.core.utils.dates import clinic_day_range, clinic_zone_for
 from app.modules.agenda.models import Appointment
 
+from .patients import VISIT_STATUSES
+
 
 async def _clinic_days(
     db: AsyncSession, clinic_id: UUID, date_from: date, date_to: date
@@ -109,7 +111,9 @@ class SchedulingReportService:
     ) -> dict[str, Any]:
         """Get first visits (new patients) statistics.
 
-        A first visit is the first appointment for a patient in the clinic.
+        A first visit is a patient's first appointment in the clinic that
+        counts as a visit: cancelled and no-show appointments never do,
+        the same rule as ``PatientStatsService.visit_frequency`` (#1316).
         """
         day_start, day_end = await _clinic_days(db, clinic_id, date_from, date_to)
         # Get patients whose first appointment falls within the period
@@ -121,7 +125,7 @@ class SchedulingReportService:
             )
             .where(
                 Appointment.clinic_id == clinic_id,
-                Appointment.status.notin_(["cancelled"]),
+                Appointment.status.in_(VISIT_STATUSES),
             )
             .group_by(Appointment.patient_id)
             .subquery()

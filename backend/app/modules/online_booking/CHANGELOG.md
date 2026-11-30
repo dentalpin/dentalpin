@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show
 - Improve public booking contrast, accessible names, disabled-state guidance and expired-link recovery.
 
 - fix(#1211): booking emails date the slot in the requester's language (or the clinic's) instead of a fixed `dd/mm/yyyy`.

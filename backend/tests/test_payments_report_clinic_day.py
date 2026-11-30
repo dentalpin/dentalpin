@@ -106,7 +106,8 @@ async def test_trends_bucket_an_evening_refund_on_its_local_day(
         db_session, test_clinic.id, "MXN", DAY, NEXT_DAY, "day"
     )
     assert [(p.bucket_start, p.collected, p.refunded) for p in trends.points] == [
-        (DAY, Decimal("100.00"), Decimal("40.00"))
+        (DAY, Decimal("100.00"), Decimal("40.00")),
+        (NEXT_DAY, Decimal("0"), Decimal("0")),
     ]
 
 

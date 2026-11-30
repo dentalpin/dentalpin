@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: 3f8c2f36
 ---
 
 # Billing reports
@@ -33,7 +33,9 @@ reconciliation, and VAT filing.
   header and applies to every section except the *as-of-now* ones
   (overdue, gaps).
 - **Summary** — total invoiced, invoice count, and average per
-  invoice for the range.
+  invoice for the range. **Pending** is what open invoices still owe
+  today: the same invoices as *Aging*, each net of its own credit
+  notes and payments. A credit note never offsets another invoice.
 - **By payment method** — breakdown of what has been invoiced by
   method. **Note:** the *collected* breakdown lives in
   [payment reports](../../payments/screens/reports_payments.md);

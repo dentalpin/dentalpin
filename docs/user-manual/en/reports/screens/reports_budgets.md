@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Budget reports
@@ -26,11 +26,13 @@ understand which treatments convert best.
 
 - **Summary** — totals per state in the range (`draft`, `sent`,
   `accepted`, `rejected`, `expired`, `cancelled`), monetary
-  totals, and overall conversion rate (`accepted / sent`).
+  totals, and the acceptance rate: accepted / (accepted + rejected).
+  Drafts and quotes still open, completed, expired or cancelled do not
+  count; with no accepted or rejected quote the rate is 0%.
 - **By status** — distribution across statuses for the selected
   range.
-- **By professional** — conversion rate and monetary volume per
-  assigned professional. Useful for internal benchmarking and
+- **By professional** — acceptance rate (same formula as the summary
+  card) and monetary volume per professional. Useful for internal benchmarking and
   coaching.
 - **By treatment** — which catalog items appear most often and
   which have the worst conversion.

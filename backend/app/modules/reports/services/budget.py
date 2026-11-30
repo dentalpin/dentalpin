@@ -25,6 +25,16 @@ async def _clinic_days(
     return clinic_day_range(await clinic_zone_for(db, clinic_id), date_from, date_to)
 
 
+def _acceptance_rate(accepted: int, rejected: int) -> float:
+    """Accepted / (accepted + rejected) as a 0-100 percentage, 0.0 if none decided.
+
+    One formula for the clinic card and the per-professional rows (#1314):
+    drafts, completed, expired and cancelled quotes are not counted.
+    """
+    decided = accepted + rejected
+    return round(accepted / decided * 100, 1) if decided > 0 else 0.0
+
+
 class BudgetReportService:
     """Service for budget reports."""
 
@@ -82,10 +92,6 @@ class BudgetReportService:
         )
         totals = result.one()
 
-        # Calculate acceptance rate
-        decided = totals.accepted_count + totals.rejected_count
-        acceptance_rate = (totals.accepted_count / decided * 100) if decided > 0 else 0.0
-
         # Calculate average value
         average_value = (
             totals.total_amount / totals.total_created if totals.total_created > 0 else Decimal("0")
@@ -102,7 +108,7 @@ class BudgetReportService:
             "pending_count": totals.pending_count,
             "completed_count": totals.completed_count,
             "completed_amount": totals.completed_amount,
-            "acceptance_rate": round(acceptance_rate, 1),
+            "acceptance_rate": _acceptance_rate(totals.accepted_count, totals.rejected_count),
             "average_value": average_value,
         }
 
@@ -113,7 +119,10 @@ class BudgetReportService:
         date_from: date,
         date_to: date,
     ) -> list[dict[str, Any]]:
-        """Get budget breakdown by professional (creator or assigned)."""
+        """Get budget breakdown by professional (creator or assigned).
+
+        ``acceptance_rate`` uses the same formula as ``get_summary``.
+        """
         day_start, day_end = await _clinic_days(db, clinic_id, date_from, date_to)
         # Use created_by as the professional
         result = await db.execute(
@@ -123,6 +132,9 @@ class BudgetReportService:
                 func.coalesce(func.sum(Budget.total), Decimal("0")).label("total_amount"),
                 func.coalesce(func.sum(case((Budget.status == "accepted", 1), else_=0)), 0).label(
                     "accepted_count"
+                ),
+                func.coalesce(func.sum(case((Budget.status == "rejected", 1), else_=0)), 0).label(
+                    "rejected_count"
                 ),
             )
             .where(
@@ -150,10 +162,7 @@ class BudgetReportService:
                 "budget_count": row.budget_count,
                 "total_amount": row.total_amount,
                 "accepted_count": row.accepted_count,
-                "acceptance_rate": round(
-                    (row.accepted_count / row.budget_count * 100) if row.budget_count > 0 else 0,
-                    1,
-                ),
+                "acceptance_rate": _acceptance_rate(row.accepted_count, row.rejected_count),
             }
             for row in rows
         ]
