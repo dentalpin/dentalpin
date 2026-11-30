@@ -313,3 +313,48 @@ async def test_clearing_a_credential_of_an_enabled_pec_transport_answers_400(
     assert res.status_code == 200 and res.json()["data"]["enabled"] is True
     res = await client.put(SETTINGS, json={"pec_address": None}, headers=auth_headers)
     assert res.status_code == 400
+
+
+async def _role_headers(db, clinic, role: str) -> dict[str, str]:
+    from app.core.auth.models import ClinicMembership, User
+    from app.core.auth.service import create_access_token, hash_password
+
+    user = User(
+        id=uuid4(),
+        email=f"{role}-{uuid4().hex[:8]}@example.com",
+        password_hash=hash_password("RolePass12345678"),
+        first_name=role,
+        last_name="Test",
+        is_active=True,
+        token_version=0,
+    )
+    db.add(user)
+    await db.flush()
+    db.add(ClinicMembership(id=uuid4(), user_id=user.id, clinic_id=clinic.id, role=role))
+    await db.commit()
+    return {"Authorization": f"Bearer {create_access_token(user.id, token_version=0)}"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["dentist", "receptionist"])
+async def test_records_roles_read_the_transport_without_settings_read(
+    client: AsyncClient, auth_headers, db_session, test_clinic, role
+):
+    """#1275: the records page needs the transport (the PEC "process now"
+    action); records.read must reach it, while the full settings stay admin-only."""
+    res = await client.put(SETTINGS, json={"transport": "pec"}, headers=auth_headers)
+    assert res.status_code == 200, res.text
+    headers = await _role_headers(db_session, test_clinic, role)
+
+    assert (await client.get(SETTINGS, headers=headers)).status_code == 403
+    res = await client.get("/api/v1/sdi_it/transport", headers=headers)
+    assert res.status_code == 200, res.text
+    assert res.json()["data"] == {"transport": "pec"}
+
+
+@pytest.mark.asyncio
+async def test_transport_defaults_to_manual_without_settings(
+    client: AsyncClient, auth_headers, test_clinic
+):
+    res = await client.get("/api/v1/sdi_it/transport", headers=auth_headers)
+    assert res.status_code == 200 and res.json()["data"] == {"transport": "manual"}
