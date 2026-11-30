@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1317): `GET /reports/trends` returns every day/week/month/year bucket of the range, empty ones as zero, so charts place points at their dates; a range over 3660 buckets answers 422.
 - fix: a payment created without `payment_date` is dated on the clinic's day. The schema defaulted it with `date.today`, the server's (UTC) day, so a payment recorded in the evening west of UTC (or the morning east of it) was dated a day off.
 - fix(#1230): the record-payment modal ignores a second submit while the first `POST /payments` is pending. Enter on the form bypassed the disabled footer button, so a second Enter (or key-repeat) booked the payment twice.
 - fix(#1183): the copilot `record_payment` tool now applies the REST allocation checks (budget needs `target_id`, on-account forbids it, allocations must sum to the amount) and refuses a bad call before touching the database.

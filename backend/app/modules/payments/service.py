@@ -716,6 +716,12 @@ async def _clinic_day_range(
     return clinic_day_range(await clinic_zone_for(db, clinic_id), date_from, date_to)
 
 
+# Upper bound on the points /reports/trends returns: every bucket in the
+# range is listed, so an unbounded day range would build a huge response.
+# Ten years by day; any range a clinic charts fits at week/month/year.
+MAX_TREND_BUCKETS = 3660
+
+
 class PaymentReportsService:
     """Clinic-wide payment reports.
 
@@ -1081,6 +1087,45 @@ class PaymentReportsService:
     ) -> PaymentsTrends:
         # Compute bucket starts in Python from raw rows; portable across
         # SQL dialects and avoids dialect-specific date_trunc usage.
+        def bucket(d: date) -> date:
+            if granularity == "week":
+                return d - timedelta(days=d.weekday())
+            if granularity == "month":
+                return d.replace(day=1)
+            if granularity == "year":
+                return d.replace(month=1, day=1)
+            return d
+
+        def next_bucket(b: date) -> date:
+            if granularity == "week":
+                return b + timedelta(days=7)
+            if granularity == "month":
+                return (b.replace(day=28) + timedelta(days=4)).replace(day=1)
+            if granularity == "year":
+                return b.replace(year=b.year + 1)
+            return b + timedelta(days=1)
+
+        # Every bucket in the range comes back, empty ones as zero: the
+        # charts and sparklines place points by index, so a skipped day
+        # would close the gap and space the rest evenly (#1317). Buckets
+        # are clinic calendar dates, so stepping them never meets DST.
+        first = bucket(date_from)
+        if date_to < first:
+            count = 0
+        elif granularity == "week":
+            count = (date_to - first).days // 7 + 1
+        elif granularity == "month":
+            count = (date_to.year - first.year) * 12 + date_to.month - first.month + 1
+        elif granularity == "year":
+            count = date_to.year - first.year + 1
+        else:
+            count = (date_to - first).days + 1
+        if count > MAX_TREND_BUCKETS:
+            raise ValueError(
+                f"Range spans {count} {granularity} buckets; "
+                f"the maximum is {MAX_TREND_BUCKETS}. Use a coarser granularity."
+            )
+
         zone = await clinic_zone_for(db, clinic_id)
         dt_from, dt_to = clinic_day_range(zone, date_from, date_to)
         coll_rows = await db.execute(
@@ -1098,17 +1143,6 @@ class PaymentReportsService:
             )
         )
 
-        def bucket(d: date) -> date:
-            if granularity == "day":
-                return d
-            if granularity == "week":
-                return d - timedelta(days=d.weekday())
-            if granularity == "month":
-                return d.replace(day=1)
-            if granularity == "year":
-                return d.replace(month=1, day=1)
-            return d
-
         agg: dict[date, dict[str, Decimal]] = defaultdict(
             lambda: {"collected": Decimal("0"), "refunded": Decimal("0")}
         )
@@ -1117,15 +1151,22 @@ class PaymentReportsService:
         for refunded_at, amount in refunds_rows.all():
             agg[bucket(refunded_at.astimezone(zone).date())]["refunded"] += amount
 
-        points = [
-            TrendPoint(
-                bucket_start=b,
-                collected=v["collected"],
-                refunded=v["refunded"],
-                net=v["collected"] - v["refunded"],
+        points: list[TrendPoint] = []
+        b = first
+        for i in range(count):
+            v = agg.get(b)
+            collected = v["collected"] if v else Decimal("0")
+            refunded = v["refunded"] if v else Decimal("0")
+            points.append(
+                TrendPoint(
+                    bucket_start=b,
+                    collected=collected,
+                    refunded=refunded,
+                    net=collected - refunded,
+                )
             )
-            for b, v in sorted(agg.items())
-        ]
+            if i < count - 1:
+                b = next_bucket(b)
 
         return PaymentsTrends(
             granularity=granularity,  # type: ignore[arg-type]

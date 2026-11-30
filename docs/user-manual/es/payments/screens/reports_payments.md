@@ -62,6 +62,9 @@ La pantalla se lee de arriba abajo:
 3. **Evolución del cobro** — gráfico de área del neto por bucket con
    una línea discontinua de devoluciones encima. El selector de
    granularidad (día / semana / mes) está a la derecha del título.
+   Se dibujan todos los días, semanas o meses del periodo, los que no
+   tienen cobros ni devoluciones a cero, así cada punto queda en su
+   fecha real.
    Hacer clic en un punto abre `/payments` para ese bucket.
 4. **Por método** — donut con leyenda. Clic en un sector →
    `/payments?method=…`.
