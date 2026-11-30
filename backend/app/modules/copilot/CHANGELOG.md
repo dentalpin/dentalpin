@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1277): the morning digest reuses the clinic's copilot agent and one session per recipient instead of inserting a new "Copilot digest" agent and session every run; legacy duplicates are kept and the oldest copilot agent is reused. The digest and the Pending drawer now use `FIXED_READ_GUARDRAILS` (denylist only, no per-minute / per-session cap), so a reused session no longer goes empty after ~34 mornings or ~50 drawer opens in one process (#1319).
 - docs(#1104): note at `_system_prompt` that a future `cache_control` breakpoint belongs on the constant prompt, before the per-minute clock line; the architecture doc now mentions that line.
 - fix(#1177): copilot amounts without an explicit currency (Pendientes budgets, billing report, invoices, expenses) now use the clinic currency instead of always euros, and counts such as `total_patients`, `total_appointments`, `completed_total` or a list's `total` render as numbers, not money.
 
