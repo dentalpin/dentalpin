@@ -115,3 +115,49 @@ async def test_pending_reuses_single_session(
         s for s in sessions if (s.session_metadata or {}).get("surface") == "copilot_pending"
     ]
     assert len(pending) == 1
+
+
+async def _seed_overdue_recall(client: AsyncClient, headers: dict, patient_id) -> None:
+    res = await client.post(
+        "/api/v1/recalls/",
+        json={"patient_id": str(patient_id), "due_month": "2020-01-01", "reason": "hygiene"},
+        headers=headers,
+    )
+    assert res.status_code == 201, res.text
+
+
+@pytest.mark.asyncio
+async def test_pending_keeps_items_after_many_opens(
+    client: AsyncClient, auth_headers: dict, test_clinic, test_patient, monkeypatch
+) -> None:
+    """The per-clinic Pending session is reused, so the chat's lifetime
+    guardrail cap (100 calls per session, in-process) must not apply:
+    on main the drawer went empty from the 51st open until a restart."""
+    from types import SimpleNamespace
+
+    from app.core.agents import guardrails
+
+    await _seed_overdue_recall(client, auth_headers, test_patient.id)
+    clock = [1000.0]
+    monkeypatch.setattr(guardrails, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    counts = []
+    for _ in range(60):
+        clock[0] += 61  # past the per-minute window
+        res = await client.get("/api/v1/copilot/pending", headers=auth_headers)
+        assert res.status_code == 200, res.text
+        counts.append(len(res.json()["data"]["items"]))
+    assert counts == [1] * 60
+
+
+@pytest.mark.asyncio
+async def test_pending_keeps_items_when_opened_often_within_a_minute(
+    client: AsyncClient, auth_headers: dict, test_clinic, test_patient
+) -> None:
+    """Several staff opening the drawer in the same minute share one
+    session; the chat's 10-calls-per-minute cap emptied it from the 6th open."""
+    await _seed_overdue_recall(client, auth_headers, test_patient.id)
+    counts = []
+    for _ in range(12):
+        res = await client.get("/api/v1/copilot/pending", headers=auth_headers)
+        counts.append(len(res.json()["data"]["items"]))
+    assert counts == [1] * 12

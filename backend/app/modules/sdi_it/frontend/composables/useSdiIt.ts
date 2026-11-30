@@ -70,6 +70,12 @@ export function useSdiIt() {
     return (await api.get<ApiResponse<SdiSettings>>('/api/v1/sdi_it/settings')).data
   }
 
+  /** The transport alone, readable with ``sdi_it.records.read``: the records
+   *  page must not call ``/settings``, which is admin-only and toasts a 403 (#1275). */
+  async function fetchTransport(): Promise<SdiSettings['transport']> {
+    return (await api.get<ApiResponse<{ transport: SdiSettings['transport'] }>>('/api/v1/sdi_it/transport')).data.transport
+  }
+
   async function saveSettings(payload: Record<string, unknown>): Promise<SdiSettings> {
     return (await api.put<ApiResponse<SdiSettings>>('/api/v1/sdi_it/settings', payload, { errorToast: false })).data
   }
@@ -122,5 +128,5 @@ export function useSdiIt() {
     return (await api.post<ApiResponse<Record<string, number>>>('/api/v1/sdi_it/queue/process-now', {})).data
   }
 
-  return { fetchSettings, saveSettings, testPec, fetchRecords, fetchLatestForInvoice, downloadXml, markExported, requeue, importReceipt, processNow }
+  return { fetchSettings, fetchTransport, saveSettings, testPec, fetchRecords, fetchLatestForInvoice, downloadXml, markExported, requeue, importReceipt, processNow }
 }

@@ -24,5 +24,8 @@
   green before touching element order in `services/xml_builder.py`.
 - **A receipt is marked seen only after its commit** (#1079): the poll reads
   UNSEEN only, so fetch with `BODY.PEEK` and flag through `mark_seen`.
+- **`/settings` is admin-only** (`settings.read`). Pages open to
+  `records.read` (dentist, receptionist) read `GET /transport` instead:
+  `useApi` toasts a 403 even when caught (#1275).
 - Transport drivers: `manual` (this PR), `pec` (planned). Both feed the
   same record states: `pending → exported → delivered | undeliverable | rejected`.
