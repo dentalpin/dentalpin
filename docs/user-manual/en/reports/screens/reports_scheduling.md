@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/scheduling.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Agenda and occupancy reports
@@ -39,7 +39,9 @@ and day of week.
 - **By day of week** — weekly load pattern. Spots quiet and
   overloaded days.
 - **Funnel and first visits** — from new patient to first
-  appointment and the next one. Acquisition view.
+  appointment and the next one. Acquisition view. A patient counts as
+  new in the period of their first visit; cancelled and missed
+  (no-show) appointments are not visits.
 - **Punctuality and waiting times** — difference between scheduled
   start and actual start; average patient wait time. Useful for UX
   improvements.

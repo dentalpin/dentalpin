@@ -74,7 +74,12 @@ Subscription only — copilot never imports the publisher (ADR 0003), so
   `tool_result` in `copilot_messages`); the user resolves it via the
   confirmations endpoint. The core `AgentApprovalQueue` is reserved for
   the later service/supervisor mode. `COPILOT_GUARDRAILS` disables the
-  queue triggers but keeps rate limits + denylist.
+  queue triggers but keeps rate limits + denylist. The digest and the
+  Pending drawer use `FIXED_READ_GUARDRAILS` instead: same denylist, no
+  per-minute / per-session cap. They make fixed server-chosen reads on a
+  reused session, and the in-process counters are never pruned, so the
+  chat caps would block them for good after ~34 mornings / 50 drawer
+  opens (#1277).
 - **History is real space.** `copilot_messages` store real values; the
   redactor tokenizes only on the way to the provider. Tokens are
   deterministic *per conversation* (salted, `redaction_salt` column),
@@ -109,7 +114,10 @@ Subscription only — copilot never imports the publisher (ADR 0003), so
   skips when it doesn't resolve to an active clinic member. Data is
   gathered ONLY via `tool_registry.call()` with the recipient's role
   permissions — never query other modules' tables from the task. Config
-  UI at `/settings/integrations/copilot`. Design:
+  UI at `/settings/integrations/copilot`. Each run reuses the clinic's
+  one copilot agent (`service.get_or_create_copilot_agent`, oldest
+  `type="copilot"` row) and one session per recipient
+  (`surface=copilot_digest`) — never a new agent per morning (#1277). Design:
   `docs/technical/copilot/proactivity.md` + ADR 0014.
 - **Nudges are event-driven, not LLM.** `events.on_appointment_cancelled`
   writes a `copilot_nudges` row; the drawer (`CopilotNudges.vue`) renders
@@ -125,8 +133,9 @@ Subscription only — copilot never imports the publisher (ADR 0003), so
 - **Pendientes aggregates via tools, not imports** (ADR 0015).
   `PendingService` calls `recalls.list_due_recalls` / `budget.list_budgets`
   through the registry with the caller's role — same path as chat/digest,
-  so RBAC parity holds and `depends = []` stays true. It reuses one
-  per-clinic agent + one session (metadata `surface=copilot_pending`) so a
+  so RBAC parity holds and `depends = []` stays true. It reuses the
+  per-clinic agent (`get_or_create_copilot_agent`, same as chat/digest)
+  + one session (metadata `surface=copilot_pending`) so a
   drawer open doesn't insert rows each time. Read-only: items deep-link to
   the owning module; the agent writes nothing here.
   `GET /pending` returns `{items, sections}`: each source is called with

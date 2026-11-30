@@ -33,7 +33,7 @@
 - Availability accepts an optional reason ID and checks its duration; the interval controls start-time increments. Clinic closures come from schedules.
 - Uploaded logos accept PNG, JPEG and WebP only: 512 KiB input, 1024×1024 maximum, no animation. Inspect format and dimensions before loading pixels and re-encode to metadata-free PNG. Only sanitized PNGs are stored and public.
 
-- Quotas are checked under the clinic lock in clinic-local day/week boundaries. Active contacts match normalized email or E.164 phone. Buffers are snapshotted on the request. Optional comments and names follow contact retention.
+- Quotas are checked under the clinic lock in clinic-local day/week boundaries. An accepted request counts on its appointment's day and not at all once that appointment is cancelled or no-show (#1310). Active contacts match normalized email or E.164 phone. Buffers are snapshotted on the request. Optional comments and names follow contact retention.
 - One migration per PR: `ob_0004` holds every column of the public page (no state that never shipped).
 
 - The public config includes the clinic name for the document title and logo accessible name. Filled controls choose black or white by WCAG contrast.

@@ -11,7 +11,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Subquery, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -25,6 +25,55 @@ BUCKETS: tuple[tuple[str, int | None, int | None], ...] = (
     ("61-90", 61, 90),
     ("90+", 91, None),
 )
+
+
+def open_receivables(clinic_id: UUID) -> Subquery:
+    """The clinic's open receivables, each netted with its live credit notes.
+
+    One row per invoice: ``id``, ``patient_id``, ``due_date`` and ``net``
+    (invoice total plus its issued/partial/paid, not-deleted credit notes,
+    which are negative). Open = billing's ``open_receivable_conditions``
+    (issued or partial, not imported history, never a credit note, #1201);
+    soft-deleted rows never count, and an invoice credited down to zero or
+    below drops out. The aging buckets and the billing summary's
+    ``total_pending`` both read this, so the two never disagree (#1312).
+    Invoice axis only: the netting uses no payment data.
+    """
+    from app.modules.billing.service import open_receivable_conditions
+
+    credit_note = aliased(Invoice)
+    credited = (
+        select(
+            credit_note.credit_note_for_id.label("invoice_id"),
+            func.sum(credit_note.total).label("credited"),
+        )
+        .where(
+            credit_note.clinic_id == clinic_id,
+            credit_note.credit_note_for_id.is_not(None),
+            credit_note.status.notin_(("draft", "cancelled", "voided")),
+            credit_note.deleted_at.is_(None),
+        )
+        .group_by(credit_note.credit_note_for_id)
+        .subquery()
+    )
+    # Credit note totals are negative, so adding them nets the invoice.
+    net = Invoice.total + func.coalesce(credited.c.credited, 0)
+    return (
+        select(
+            Invoice.id,
+            Invoice.patient_id,
+            Invoice.due_date,
+            net.label("net"),
+        )
+        .outerjoin(credited, credited.c.invoice_id == Invoice.id)
+        .where(
+            Invoice.clinic_id == clinic_id,
+            *open_receivable_conditions(),
+            Invoice.deleted_at.is_(None),
+            net > 0,
+        )
+        .subquery()
+    )
 
 
 class FinancialReportService:
@@ -51,42 +100,16 @@ class FinancialReportService:
         credited one drops out. Netting stays on the invoice axis (no
         payment data).
         """
-        from app.modules.billing.service import open_receivable_conditions
-
         today = await clinic_today_for(db, clinic_id)
-        credit_note = aliased(Invoice)
-        credited = (
-            select(
-                credit_note.credit_note_for_id.label("invoice_id"),
-                func.sum(credit_note.total).label("credited"),
-            )
-            .where(
-                credit_note.clinic_id == clinic_id,
-                credit_note.credit_note_for_id.is_not(None),
-                credit_note.status.notin_(("draft", "cancelled", "voided")),
-                credit_note.deleted_at.is_(None),
-            )
-            .group_by(credit_note.credit_note_for_id)
-            .subquery()
-        )
-        # Credit note totals are negative, so adding them nets the invoice.
-        net = Invoice.total + func.coalesce(credited.c.credited, 0)
+        receivables = open_receivables(clinic_id)
         rows = (
             await db.execute(
                 select(
-                    Invoice.due_date,
-                    Invoice.patient_id,
-                    func.sum(net).label("total"),
-                    func.count(Invoice.id).label("count"),
-                )
-                .outerjoin(credited, credited.c.invoice_id == Invoice.id)
-                .where(
-                    Invoice.clinic_id == clinic_id,
-                    *open_receivable_conditions(),
-                    Invoice.deleted_at.is_(None),
-                    net > 0,
-                )
-                .group_by(Invoice.due_date, Invoice.patient_id)
+                    receivables.c.due_date,
+                    receivables.c.patient_id,
+                    func.sum(receivables.c.net).label("total"),
+                    func.count(receivables.c.id).label("count"),
+                ).group_by(receivables.c.due_date, receivables.c.patient_id)
             )
         ).all()
 
