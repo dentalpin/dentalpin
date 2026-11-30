@@ -90,8 +90,12 @@ Snooze bumps `due_month` forward N months, keeps status `pending`.
   `appointment.completed.followup` slot. Recalls registers a
   "Schedule a recall?" prompt.
 - **Treatment plan / odontogram per item** — slot
-  `odontogram.condition.actions` (existing). Pre-fills reason from
-  the treatment's category.
+  `odontogram.condition.actions` (existing). Hosts pass `patientId`
+  in the slot ctx; the button opens the modal from the ctx alone and
+  never reads the odontogram treatment, so any `recalls.write` role
+  can use it (#1272). Pre-fills the reason from an optional
+  `treatmentCategoryKey` ctx field; no host sends it yet, so the
+  reason defaults to `treatment_followup`.
 - **Auto-suggest** — recalls listens to
   `treatment_plan.treatment_completed`. If the clinic's mapping has
   the treatment's category → a reason, surfaces a non-blocking
