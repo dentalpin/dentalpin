@@ -201,6 +201,58 @@ async def test_an_accepted_request_counts_for_the_professional_who_got_the_appoi
     assert await slots(db_session, test_clinic.id, config, tomorrow_at(9).date(), now) == []
 
 
+@pytest.mark.parametrize(
+    ("appointment_status", "counts"),
+    [("cancelled", False), ("no_show", False), ("completed", True)],
+)
+@pytest.mark.asyncio
+async def test_a_cancelled_or_no_show_appointment_frees_the_quota(
+    db_session, test_clinic, open_hours, appointment_status, counts
+):
+    """Reception cancelling the visit (or marking a no-show) gives the day back (#1310)."""
+    now = datetime.now(UTC)
+    config, configured, _ = await setup(db_session, test_clinic.id, daily_limit=1)
+    booked = appointment(test_clinic.id, configured.id, tomorrow_at(9))
+    booked.status = appointment_status
+    db_session.add(booked)
+    await db_session.flush()
+    db_session.add(
+        request(
+            test_clinic.id,
+            tomorrow_at(9),
+            configured.id,
+            status="accepted",
+            appointment_id=booked.id,
+        )
+    )
+    await db_session.commit()
+    available = await slots(db_session, test_clinic.id, config, tomorrow_at(9).date(), now)
+    assert (available == []) is counts
+
+
+@pytest.mark.asyncio
+async def test_a_moved_appointment_counts_on_its_own_day(db_session, test_clinic, open_hours):
+    """The quota follows the appointment, not the day the visitor first chose (#1310)."""
+    now = datetime.now(UTC)
+    config, configured, _ = await setup(db_session, test_clinic.id, daily_limit=1)
+    moved = appointment(test_clinic.id, configured.id, tomorrow_at(10) + timedelta(days=2))
+    db_session.add(moved)
+    await db_session.flush()
+    db_session.add(
+        request(
+            test_clinic.id,
+            tomorrow_at(10),
+            configured.id,
+            status="accepted",
+            appointment_id=moved.id,
+        )
+    )
+    await db_session.commit()
+    assert await slots(db_session, test_clinic.id, config, tomorrow_at(10).date(), now)
+    moved_day = (tomorrow_at(10) + timedelta(days=2)).date()
+    assert await slots(db_session, test_clinic.id, config, moved_day, now) == []
+
+
 @pytest.mark.asyncio
 async def test_accepted_buffer_follows_the_moved_appointment(db_session, test_clinic, open_hours):
     now = datetime.now(UTC)

@@ -35,6 +35,11 @@ const props = withDefaults(defineProps<{
    * apart from `readonly` because a plan lock does not freeze reassignment.
    */
   doctorEditable?: boolean
+  /**
+   * Patient of the parent plan. Forwarded in the per-item action slot ctx so
+   * slot buttons (recalls' "Set recall") need not read the treatment (#1272).
+   */
+  patientId?: string | null
 }>(), {
   doctorEditable: true
 })
@@ -361,7 +366,8 @@ const { format: formatCurrency } = useCurrency()
                 :ctx="{
                   treatmentId: item.treatment_id,
                   toothNumber: itemTeeth(item)[0] ?? null,
-                  status: item.status
+                  status: item.status,
+                  patientId: patientId ?? null
                 }"
               />
               <UButton
@@ -456,7 +462,8 @@ const { format: formatCurrency } = useCurrency()
                 :ctx="{
                   treatmentId: item.treatment_id,
                   toothNumber: itemTeeth(item)[0] ?? null,
-                  status: item.status
+                  status: item.status,
+                  patientId: patientId ?? null
                 }"
               />
             </div>
