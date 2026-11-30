@@ -788,7 +788,7 @@ const resultBodyValues = computed(() => {
               {{ t(`onlineBooking.public.${errorKey}`) }}
             </p>
 
-            <p v-if="privacyHref && !form.consent" id="booking-consent-hint" class="text-sm" aria-live="polite">
+            <p v-if="privacyHref && !form.consent" id="booking-consent-hint" class="text-sm">
               {{ t('onlineBooking.public.consentHint') }}
             </p>
             <div class="flex flex-wrap items-center justify-end gap-3">
