@@ -93,7 +93,12 @@ Registered in `frontend/plugins/slots.client.ts`:
 
 - `patient.summary.actions` — "Set recall" button on patient hero.
 - `patient.summary.feed` — recall pill + recent history.
-- `odontogram.condition.actions` — per-treatment "Set recall".
+- `odontogram.condition.actions` — per-treatment "Set recall". Needs
+  `treatmentId` + `patientId` in the ctx (both hosts — odontogram
+  `ConditionsList`, treatment_plan `PlanTreatmentList` — send them);
+  renders nothing without `patientId`. Never fetch the treatment from
+  the odontogram API here: that route needs `odontogram.treatments.read`,
+  which the hygienist/assistant/receptionist lack (#1272).
 - `appointment.completed.followup` — close-out prompt (modal body).
 - `dashboard.attention` — due / overdue / conversion widget.
 - `settings.sections` — reason intervals + category map editor.
