@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Reports:** the quote acceptance rate per professional now uses the same accepted / (accepted + rejected) formula as the clinic card, so drafts no longer pull it down (#1314).
 - **Reports:** "New patients" no longer counts a missed (no-show) appointment as the patient's first visit (#1316).
 - **Recalls:** a missed appointment (no-show) puts its recall back on the call list instead of leaving it scheduled for ever (#1308).
 - **Online booking:** cancelling or moving an accepted online booking now frees its day's quota, and a moved visit counts on its new day (#1310).

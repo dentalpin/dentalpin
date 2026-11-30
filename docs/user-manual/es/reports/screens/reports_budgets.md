@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Informes de presupuestos
@@ -27,11 +27,14 @@ mejor.
 
 - **Resumen** — totales por estado en el rango (`draft`, `sent`,
   `accepted`, `rejected`, `expired`, `cancelled`), totales
-  monetarios y tasa de conversión global (`accepted / sent`).
+  monetarios y tasa de aceptación: aceptados / (aceptados +
+  rechazados). Los borradores y los presupuestos abiertos, completados,
+  caducados o cancelados no cuentan; sin ninguno aceptado ni rechazado
+  la tasa es 0 %.
 - **Por estado** — distribución de presupuestos por estado, sobre el
   rango elegido.
-- **Por profesional** — tasa de conversión y volumen monetario por
-  profesional asignado. Útil para benchmarking interno y formación.
+- **Por profesional** — tasa de aceptación (misma fórmula que la
+  tarjeta de resumen) y volumen monetario por profesional. Útil para benchmarking interno y formación.
 - **Por tratamiento** — qué ítems del catálogo aparecen con más
   frecuencia y cuáles tienen peor conversión.
 
