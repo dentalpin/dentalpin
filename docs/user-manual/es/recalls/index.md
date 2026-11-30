@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Recordatorios (recalls)
@@ -36,7 +36,9 @@ publica eventos `recall.*` que un módulo futuro de comunicación
   activos pasan a la cola **Necesita revisión** (no se borran).
 - **Agenda** — al programar una cita para un paciente con recalls
   pendientes se enlaza automáticamente el más antiguo (si solo hay
-  uno). Al completar la cita el recall pasa a *hecho*.
+  uno). Al completar la cita el recall pasa a *hecho*. Si la cita se
+  cancela o el paciente no acude, el recall vuelve a *pendiente* en la
+  lista de llamadas para volver a llamarle.
 - **Planes de tratamiento** — el evento
   `treatment_plan.treatment_completed` activa una sugerencia de
   recall asociada al tratamiento (visible en *Próximas sugerencias*

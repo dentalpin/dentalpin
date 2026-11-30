@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: b1b82f5
+last_verified_commit: 3f8c2f36
 ---
 
 # Recalls
@@ -36,7 +36,9 @@ queue and publishes `recall.*` events. A future outreach module
   the **Needs review** bucket (they are not deleted).
 - **Agenda** — when a new appointment is scheduled for a patient who
   has a single pending recall, the recall is auto-linked. Completing
-  the appointment marks the recall as *done*.
+  the appointment marks the recall as *done*. If the appointment is
+  cancelled or the patient does not show up, the recall goes back to
+  *pending* on the call list so the patient is called again.
 - **Treatment plans** — the `treatment_plan.treatment_completed`
   event drives a recall suggestion tied to the treatment (visible in
   *Next suggestions* on the list).
