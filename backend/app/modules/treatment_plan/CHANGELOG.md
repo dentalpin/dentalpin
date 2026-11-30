@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1272): `PlanTreatmentList` takes the plan's `patientId` and passes it in the `odontogram.condition.actions` slot ctx.
 - fix(#1245): the plan list and pipeline searches: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
 - fix(#1276): the plan auto-close cron reads each clinic's threshold inside that clinic's error handling; a stored `null` or invalid value uses the 30-day default instead of stopping the job for every clinic.
 - fix(#1270): the plan screen gates Confirm, Cancel plan, Reactivate, item edits and the other actions on the permission each route requires, instead of one `readonly` flag (unset on the standalone page, derived from `odontogram.write` in the patient file).
