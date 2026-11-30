@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Copilot:** the morning digest no longer adds a new "Copilot digest" agent and session every day (#1277), and the Pending drawer no longer goes empty after about 50 opens or several opens within a minute until the server restarts (#1319).
 - **Recalls:** hygienists, assistants and receptionists can set a recall from a treatment-plan item; the bell answered "Access denied" before (#1272).
 - **SDI (Italy):** the SDI files page no longer shows "Access denied" to dentists and receptionists, and receptionists see "Send now" when the practice uses PEC (#1275).
 - **NAV Online Számla:** credit notes are reported with per-line modification references and the right modification index, and a partial credit note goes to NAV as MODIFY instead of STORNO (#1069).

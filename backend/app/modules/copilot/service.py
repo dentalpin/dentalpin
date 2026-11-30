@@ -21,6 +21,30 @@ from .serde import content_to_json
 _FAILED_STATUSES = ("FAILED", "BLOCKED")
 
 
+async def get_or_create_copilot_agent(db: AsyncSession, clinic_id: UUID) -> Agent:
+    """The clinic's single copilot agent, created on first use.
+
+    Chat, the Pending drawer and the morning digest all attach their
+    sessions to this one row. Clinics that already hold several
+    ``type="copilot"`` agents (the digest created one per recipient per
+    morning before #1277) keep them as history; the oldest is used, so
+    every caller picks the same row.
+    """
+    from app.core.agents.service import AgentService
+
+    agent = await db.scalar(
+        select(Agent)
+        .where(Agent.clinic_id == clinic_id, Agent.type == "copilot")
+        .order_by(Agent.created_at, Agent.id)
+        .limit(1)
+    )
+    if agent is None:
+        agent = await AgentService.create_agent(
+            db, clinic_id, name="Copilot", type="copilot", mode="autonomous"
+        )
+    return agent
+
+
 class CopilotSettingsService:
     """Per-clinic provider/model/budget, lazy-created on first read."""
 
@@ -230,15 +254,9 @@ class PendingService:
         from app.core.agents.tools.registry import tool_registry
         from app.core.auth.rbac import granted_permissions_for
 
-        from .bridge import COPILOT_GUARDRAILS
+        from .bridge import FIXED_READ_GUARDRAILS
 
-        agent = await db.scalar(
-            select(Agent).where(Agent.clinic_id == clinic_id, Agent.type == "copilot").limit(1)
-        )
-        if agent is None:
-            agent = await AgentService.create_agent(
-                db, clinic_id, name="Copilot", type="copilot", mode="autonomous"
-            )
+        agent = await get_or_create_copilot_agent(db, clinic_id)
         # Reuse a single per-clinic "pending" session so a drawer open
         # doesn't insert a session row every time.
         session = await db.scalar(
@@ -266,7 +284,7 @@ class PendingService:
             tools=tool_registry,
             db=db,
             supervisor_id=user_id,
-            guardrail_config=COPILOT_GUARDRAILS,
+            guardrail_config=FIXED_READ_GUARDRAILS,
         )
 
     @staticmethod
