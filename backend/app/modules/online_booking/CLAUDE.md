@@ -38,3 +38,4 @@
 - The public config includes the clinic name for the document title and logo accessible name. Filled controls choose black or white by WCAG contrast.
 - Public booking fetches and ALTCHA/logo URLs are relative to the page origin, independent of staff `apiBaseUrl`. The page fetches on mount, not during SSR. Expose only the public booking API paths on that origin; direct development frontend access uses the enabled Nuxt API proxy.
 - The settings form handles 422 validation errors inline, naming the affected field and suppressing the generic API toast.
+- Patient creation during acceptance sets the generic welcome flag to false; appointment confirmation remains independent.

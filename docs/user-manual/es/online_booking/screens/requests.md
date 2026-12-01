@@ -36,3 +36,5 @@ Los administradores pueden abrir **Ajustes de la página pública** para activar
 En Ajustes, configura las reglas, los márgenes por motivo y los límites diarios, semanales y por contacto. Los límites vacíos no restringen. Los límites y márgenes solo cuentan las solicitudes y citas del profesional responsable. Una reserva aceptada cuenta en el día de su cita: si mueves la visita cuenta en el nuevo día, y si la cancelas o la marcas como no presentada libera la plaza. Elige si preguntar si ya es paciente y si permitir un comentario; el formulario pide no incluir datos médicos. La URL opcional de redirección debe utilizar HTTPS.
 
 Al guardar ajustes, los errores de validación indican el campo afectado. La duración de cada motivo admite hasta 480 minutos.
+
+Al crear un paciente al aceptar una solicitud no se envía el mensaje genérico de bienvenida.

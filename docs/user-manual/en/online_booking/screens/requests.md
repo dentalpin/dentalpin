@@ -36,3 +36,5 @@ Administrators can open **Public page settings** to enable booking and configure
 In Settings, configure rules, per-reason buffers and daily, weekly and contact limits. Empty limits are unlimited. Limits and buffers apply only to the responsible professional's own requests and appointments. An accepted booking counts on the day of its appointment; if you move the visit it counts on the new day, and if you cancel it or mark it as a no-show it frees the place. Choose whether to ask about existing patients and allow a comment; the form asks patients not to include medical information. The optional redirect URL must use HTTPS.
 
 When saving settings, validation errors identify the affected field. Each visit reason duration is limited to 480 minutes.
+
+Creating a patient while accepting a request does not send the generic patient welcome message.
