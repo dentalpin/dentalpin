@@ -104,6 +104,9 @@ services:
       # .env (plus the same origin in ALLOWED_ORIGINS) to reach the app
       # from a phone or another machine.
       NUXT_PUBLIC_API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+      # Public booking uses same-origin /api/v1; proxy it when accessing
+      # the development frontend directly on port 3000.
+      NUXT_API_PROXY: ${NUXT_API_PROXY:-true}
       NODE_OPTIONS: --max-old-space-size=4096
       # Set NUXT_DEVTOOLS=false for a stable local e2e run — devtools
       # full-page reloads abort Playwright navigation (#260).
