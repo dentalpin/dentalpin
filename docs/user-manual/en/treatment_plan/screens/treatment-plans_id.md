@@ -105,6 +105,10 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
 3. If no budget was linked, **Generate budget** creates a new one
    on the `budget` module.
 
+If an active plan's accepted budget is cancelled, **Generate budget**
+creates a new one with only the items not yet done. When the patient
+accepts it, the remaining sessions take the new prices and discounts.
+
 ## Mark items as performed
 
 > Requires `treatment_plan.plans.write`.

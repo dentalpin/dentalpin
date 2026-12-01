@@ -106,6 +106,11 @@ pestaña **Boca completa**:
 3. Si no había presupuesto enlazado, **Generar presupuesto** crea
    uno nuevo en el módulo `budget`.
 
+Si se cancela el presupuesto aceptado de un plan activo, **Generar
+presupuesto** crea uno nuevo solo con los ítems aún no realizados.
+Cuando el paciente lo acepta, las sesiones pendientes toman los nuevos
+precios y descuentos.
+
 ## Marcar ítems como ejecutados
 
 > Requiere `treatment_plan.plans.write`.

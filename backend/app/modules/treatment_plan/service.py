@@ -2126,13 +2126,17 @@ class TreatmentPlanService:
         performed before the acceptance leave nothing to do, so the plan
         completes right away (#1335).
 
-        Idempotent: if the plan is already active, returns the current
-        plan without raising.
+        An already active plan stays active, but its pending sessions are
+        still repriced: the plan's accepted quote was cancelled and a
+        regenerated one accepted (#1337). Idempotent: repricing the same
+        quote again yields the same amounts.
         """
         plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
         if not plan:
             return None
         if plan.status == "active":
+            TreatmentPlanService._reprice_sessions(plan, line_amounts or {})
+            await db.flush()
             return plan
 
         if plan.status == "closed" and plan.closure_reason == "rejected_by_patient":

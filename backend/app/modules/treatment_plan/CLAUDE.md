@@ -104,7 +104,7 @@ Clinical-note created events (`clinical_notes.{administrative,diagnosis,treatmen
 | Event | Handler | Effect |
 |---|---|---|
 | `appointment.completed`         | `on_appointment_completed`  | for each linked item ticked `completed_in_appointment`: active plan → `complete_item` (next pending session → `item_session_completed`, finalizes on the last one, #1185); otherwise marks the item completed directly (ungated) |
-| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167), then runs the completion check: a plan whose items were all performed before the acceptance ends `completed` (#1335) |
+| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167) — also on an already active plan, whose regenerated quote was accepted after the first was cancelled (#1337) — then runs the completion check: a plan whose items were all performed before the acceptance ends `completed` (#1335) |
 | `budget.rejected`               | `on_budget_rejected`        | pending → closed (closure_reason=rejected_by_patient) |
 | `budget.renegotiated`           | `on_budget_renegotiated`    | pending → draft via `reopen_from_budget` (never writes the budget row) |
 | `budget.cancelled`              | `on_budget_cancelled`       | pending → draft via `reopen_from_budget`; no-op without `plan_id` |
@@ -218,6 +218,9 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   prorated global discount), matched by `treatment_id`. Completed
   sessions keep their amount (payments already booked it); cancelled
   ones are inert. Cent drift lands on the last pending session.
+  `generate-budget` leaves completed items out of the new quote, so a
+  quote regenerated on an active plan never bills finished work twice
+  (#1337).
 - **A treatment's price is booked exactly once** — by sessions or by
   the odontogram, never both. Finalization calls
   `TreatmentService.perform(publish_price=False)` so the performed
