@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1343): a saved default payment term is used by the next new invoice without a page reload (the generic `SettingsModuleForm` merges the saved values into the cached clinic settings).
 - fix(#1315): a refund of one payment is split over its invoices in cents that add up to the refund (`allocate_refunds` splits the running total of its refunds, so a payment refunded in parts returns every invoice to zero, and no share is negative); `reconcile_payment` recomputes every invoice still linked to the payment.
 - fix: an invoice payment (`POST /invoices/{id}/payments`) without `payment_date` is dated on the clinic's day, not the server's UTC day (filled by `payments.record_payment`).
 - fix(#1245): the invoice search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
