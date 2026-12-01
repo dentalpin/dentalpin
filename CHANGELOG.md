@@ -22,6 +22,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Agenda:** the kanban professionals strip no longer shows everyone as off while the clinic's date differs from UTC's, and shows a professional between two shifts as on break (#1338, #1339).
 - **Billing / Accountant export:** a refund of one payment covering several invoices is split in cents that add up to the refund, and the invoice pages and `cobros.csv` show the same split (#1315).
 - **Payments reports:** the daily "Cash collected" chart and the collection trend no longer skip days without payments, so points sit at their real dates (#1317).
 - **Reports:** the billing dashboard's Pending no longer drops when a paid invoice is credited; it now matches the aging card (#1312).
