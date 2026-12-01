@@ -1,4 +1,4 @@
-import { test, expect } from './_fixtures'
+import { test, expect, login } from './_fixtures'
 
 /**
  * /payments — New payment patient search (issue #179).
@@ -123,7 +123,7 @@ test.describe('payments — new payment patient search', () => {
     await expect(loggedIn.getByText(/a cuenta|on account/i).first()).toBeVisible({ timeout: 5_000 })
   })
 
-  test('hygienist (payments read-only) cannot reach New payment', async ({ page }) => {
+  test('hygienist (payments read-only) cannot reach New payment', async ({ page, browser }) => {
     const ctx = page.context()
     const form = new URLSearchParams({ username: 'hygienist@demo.clinic', password: 'demo1234' })
     const loginRes = await ctx.request.post(`${API_BASE}/api/v1/auth/login`, {
@@ -131,12 +131,30 @@ test.describe('payments — new payment patient search', () => {
       headers: { 'content-type': 'application/x-www-form-urlencoded' }
     })
     if (!loginRes.ok()) test.skip(true, 'hygienist seed user not available')
-    const tokens = (await loginRes.json()) as { access_token: string }
-    await ctx.addCookies([{ name: 'access_token', value: tokens.access_token, url: 'http://localhost:3000' }])
 
     await page.goto('/payments')
     await page.waitForLoadState('networkidle')
 
+    // The session is real: a read-only role still lands on /payments
+    // instead of being bounced to /login. Without this, the absence
+    // assertion below also passes for an anonymous visitor (#1228).
+    await expect(page).toHaveURL(/\/payments/)
+
     await expect(page.getByRole('button', { name: /New payment/i })).toHaveCount(0)
+
+    // Positive control: the same locator resolves for a role allowed to
+    // create payments, so the assertion above fails when the gate breaks
+    // instead of pinning the anonymous state.
+    const controlContext = await browser.newContext({
+      baseURL: new URL(page.url()).origin
+    })
+    const controlPage = await controlContext.newPage()
+    try {
+      await login(controlPage, 'receptionist')
+      await controlPage.goto('/payments')
+      await expect(controlPage.getByRole('button', { name: /New payment/i }).first()).toBeVisible()
+    } finally {
+      await controlContext.close()
+    }
   })
 })
