@@ -134,8 +134,12 @@ switches for booleans, number inputs with bounds, textareas for
 multiline strings, selects for enums, disabled fields when not writable
 and a save button that PATCHes only the writable fields the user changed.
 An empty required integer blocks the save with an inline error instead of
-being silently dropped. Both form calls suppress the shared toaster and
-surface their own empty-spin state and error message.
+being silently dropped. After a successful save the returned values are
+merged into the cached clinic (`useClinic().patchSettings`, under
+`settings[<module>]`), so screens that read module settings from
+`currentClinic.settings` (the billing default payment term on new
+invoices) use them without a page reload. Both form calls suppress the
+shared toaster and surface their own empty-spin state and error message.
 
 A module registers a settings page from its client plugin:
 
