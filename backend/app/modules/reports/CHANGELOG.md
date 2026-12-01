@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1313): billing summary `total_paid` counts on `Payment.payment_date`, the collection day `get_by_payment_method` and the payments reports use, instead of the imputation link's `created_at`. A backdated payment (or an advance swept into an invoice on issue day) landed on a different day in the two cards of `/reports/billing`.
 - fix(#1317): the dashboard "Cash collected" chart shows its empty state when no day had payments or refunds, now that the trend lists empty days as zero.
 - fix(#1312): billing summary `total_pending` reads the aging buckets' open receivables (no credit notes, each invoice netted with its own credit notes) minus payments. An issued credit note on a paid invoice was summed as a negative balance and cancelled other patients' unpaid invoices.
 - fix(#1314): the per-professional quote acceptance rate (`/reports/budgets/by-professional`) uses the summary card's accepted / (accepted + rejected) formula; it divided by every quote created, drafts included. Both share `_acceptance_rate`.

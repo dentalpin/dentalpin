@@ -356,10 +356,12 @@ class PurchaseOrderPDFService:
             """
 
         # Dates in the locale's own order and separators (#1180).
+        # ``expected_date`` is a plain DATE; ``created_at`` is a UTC
+        # timestamptz, dated on the clinic's day like the footer (#1341).
         expected = (
             format_pdf_date(response["expected_date"], locale) if response["expected_date"] else "—"
         )
-        created = format_pdf_date(response["created_at"], locale)
+        created = format_pdf_date(response["created_at"].astimezone(clinic_tz), locale)
         generated_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         watermark = ""

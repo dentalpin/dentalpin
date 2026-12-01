@@ -72,6 +72,11 @@ reopen and budget generation; `plans.confirm`, `plans.close` and
 read-only view — callers must not derive it from another module's
 permission (the patient file used to pass `!odontogram.write`).
 
+The draft card in the patient file's plans list
+(`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
+→ `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
+"Activate" action: `PATCH /status` refuses `draft → active`.
+
 ## Events emitted
 
 | Event | When | Notes |

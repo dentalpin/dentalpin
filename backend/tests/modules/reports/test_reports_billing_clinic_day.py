@@ -1,10 +1,12 @@
-"""The billing report's "paid in period" cuts on the clinic's days.
+"""The billing report's "paid in period" belongs to the collection day.
 
-``InvoicePayment.created_at`` is an instant; ``get_summary`` windowed it with
-UTC midnights while ``total_invoiced`` uses the invoice's local
-``issue_date``. In a Mexico City clinic (UTC-6) a payment imputed at 19:00
-on the 14th (01:00 UTC on the 15th) was missing from the 14th's report and
-counted on the 15th.
+A payment collected on the 14th and imputed at 19:00 local (01:00 UTC on
+the 15th) belongs to the 14th. ``get_summary`` once windowed the
+imputation link's ``created_at`` with UTC midnights while
+``total_invoiced`` used the invoice's local ``issue_date``, so that
+evening was missing from the 14th's report and counted on the 15th
+(#919). Since #1313 the axis is ``Payment.payment_date``, the same one
+``get_by_payment_method`` and the payments reports use.
 """
 
 from __future__ import annotations
