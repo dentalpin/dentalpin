@@ -2107,6 +2107,9 @@ class TreatmentPlanService:
         On either transition the pending sessions are repriced from
         ``line_amounts`` (see ``_reprice_sessions``) so the earned ledger
         books the discounted price the patient signed, not the catalog one.
+        After that the plan goes through ``_check_and_complete_plan``: items
+        performed before the acceptance leave nothing to do, so the plan
+        completes right away (#1335).
 
         Idempotent: if the plan is already active, returns the current
         plan without raising.
@@ -2151,6 +2154,8 @@ class TreatmentPlanService:
                     "clinic_id": str(clinic_id),
                 },
             )
+            # Items performed before the acceptance (#1335).
+            await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
             return plan
 
         if plan.status != "pending":
@@ -2174,6 +2179,10 @@ class TreatmentPlanService:
                 "clinic_id": str(clinic_id),
             },
         )
+        # Items may have been performed while the quote was pending (the
+        # odontogram/appointment paths are ungated); with nothing left the
+        # plan completes now, as no later item completion will check (#1335).
+        await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
         return plan
 
     @staticmethod
