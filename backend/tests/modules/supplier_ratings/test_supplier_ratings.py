@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
+from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
 from app.modules.inventory.schemas import InventoryItemCreate
 from app.modules.inventory.service import InventoryService
+from app.modules.purchase_orders.models import PurchaseOrder
 from app.modules.purchase_orders.schemas import (
     PurchaseOrderCreate,
     PurchaseOrderLineCreate,
@@ -177,6 +179,41 @@ async def test_metrics_on_time_and_reject_rates(db_session: AsyncSession, test_c
     assert metrics.received_quantity == Decimal("36")
     assert metrics.rejected_quantity == Decimal("3")
     assert metrics.reject_rate == Decimal("0.08")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("clinic_tz", "received_at", "on_time"),
+    [
+        # 2026-12-03 17:00 in Los Angeles, already 12-04 in UTC: on its due day.
+        ("America/Los_Angeles", datetime(2026, 12, 4, 1, 0, tzinfo=UTC), 1),
+        # 2026-12-04 09:00 in Auckland, still 12-03 in UTC: a day late.
+        ("Pacific/Auckland", datetime(2026, 12, 3, 20, 0, tzinfo=UTC), 0),
+    ],
+)
+async def test_on_time_uses_the_clinic_day(
+    db_session: AsyncSession, test_clinic: Clinic, clinic_tz, received_at, on_time
+):
+    """#1340: the receipt date is read on the clinic's clock, not the DB session's."""
+    test_clinic.timezone = clinic_tz
+    await db_session.commit()
+    _, supplier = await _make_supplier(db_session, test_clinic.id)
+    item = await _make_item(db_session, test_clinic.id)
+    order = await _make_order(
+        db_session, test_clinic.id, supplier.id, item.id, qty=5, expected_date=date(2026, 12, 3)
+    )
+    await _receive_all(db_session, test_clinic.id, order, good=5)
+    await db_session.execute(
+        update(PurchaseOrder).where(PurchaseOrder.id == order.id).values(received_at=received_at)
+    )
+    await db_session.commit()
+
+    # Pin the session zone (the shipped stack runs UTC) for this transaction only.
+    await db_session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+    result, _ = await SupplierRatingsService.get_ratings(db_session, test_clinic.id, supplier.id)
+    metrics = result["metrics"]
+    assert metrics.received_with_due_date == 1
+    assert metrics.on_time_deliveries == on_time
 
 
 @pytest.mark.asyncio
