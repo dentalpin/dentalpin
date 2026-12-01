@@ -133,6 +133,8 @@ services:
     environment:
       SERVICE_FQDN_FRONTEND_3000: ${FRONTEND_FQDN}
       NUXT_PUBLIC_API_BASE_URL: ${BACKEND_URL}
+      # Public booking calls /api/v1 on the page origin (#1304).
+      NUXT_API_PROXY: ${NUXT_API_PROXY:-true}
       NUXT_PUBLIC_DEMO_MODE: ${NUXT_PUBLIC_DEMO_MODE:-false}
     depends_on:
       backend:

@@ -21,8 +21,8 @@ const api = vi.hoisted(() => ({
   availability: vi.fn(),
   createRequest: vi.fn(),
   confirm: vi.fn(),
-  challengeUrl: 'http://localhost:8000/api/v1/online_booking/public/x/challenge',
-  logoUrl: 'http://localhost:8000/api/v1/online_booking/public/x/logo'
+  challengeUrl: '/api/v1/online_booking/public/x/challenge',
+  logoUrl: '/api/v1/online_booking/public/x/logo'
 }))
 const locale = vi.hoisted(() => ({ value: 'en' }))
 const loadLocaleMessages = vi.hoisted(() => vi.fn(async () => {}))
@@ -126,6 +126,7 @@ describe('public booking page', () => {
     expect(wrapper.find('[data-testid="booking-logo"]').attributes('src')).toBe(api.logoUrl)
     expect(wrapper.find('[data-testid="booking-logo"]').attributes('alt')).toBe('Synthetic Clinic')
     await vi.waitFor(() => expect(document.title).toBe('Book at Synthetic Clinic'))
+    await vi.waitFor(() => expect(wrapper.find('altcha-widget').attributes('challenge')).toBe(api.challengeUrl))
     expect(wrapper.findAll('#booking-reason option').map(option => option.text())).toEqual(['First visit', 'Check-up'])
     expect(wrapper.find('#booking-existing').exists()).toBe(true)
     expect(wrapper.find('#booking-comment').exists()).toBe(true)

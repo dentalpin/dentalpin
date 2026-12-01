@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TreatmentPlan, TreatmentPlanStatus } from '~~/app/types'
 import type { UiColor } from '~~/app/config/severity'
+import { PERMISSIONS } from '~~/app/config/permissions'
 
 const props = defineProps<{
   plan: TreatmentPlan
@@ -9,12 +10,23 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'view': [plan: TreatmentPlan]
-  'activate': [plan: TreatmentPlan]
+  'confirm': [plan: TreatmentPlan]
   'schedule': [plan: TreatmentPlan]
   'generate-budget': [plan: TreatmentPlan]
 }>()
 
 const { t } = useI18n()
+const { can } = usePermissions()
+
+// A draft leaves draft only through Confirm (POST /confirm, which creates
+// the quote) — the same action and permission as the plan detail view
+// (#1332). The old "Activate" button sent PATCH status=active, which the
+// state machine always refuses.
+const canConfirm = computed(() =>
+  props.plan.status === 'draft'
+  && totalCount.value > 0
+  && can(PERMISSIONS.treatmentPlans.confirm)
+)
 
 // Progress calculations
 const totalCount = computed(() => props.plan.item_count || 0)
@@ -135,13 +147,14 @@ const { format: formatCurrency } = useCurrency()
       </UButton>
 
       <UButton
-        v-if="plan.status === 'draft' && totalCount > 0"
+        v-if="canConfirm"
         size="xs"
         variant="soft"
         color="primary"
-        @click="emit('activate', plan)"
+        icon="i-lucide-check-circle-2"
+        @click="emit('confirm', plan)"
       >
-        {{ t('treatmentPlans.activate') }}
+        {{ t('treatmentPlans.actions.confirm') }}
       </UButton>
 
       <UButton

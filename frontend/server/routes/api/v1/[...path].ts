@@ -6,7 +6,7 @@
  * host-only and `SameSite=Lax` + the CSRF double-submit work unchanged.
  *
  * Opt-in via `NUXT_API_PROXY=true`; off, the route 404s and the browser
- * calls the API origin directly (Docker, Coolify). Setup:
+ * calls the API origin directly. Setup:
  * docs/user-manual/en/operations.md §1.
  */
 export default defineEventHandler((event) => {
