@@ -247,6 +247,8 @@ uvicorn app.main:app --reload
 cd frontend
 npm install
 npm run dev
+# For public booking, proxy same-origin requests to the local backend:
+NUXT_API_PROXY=true NUXT_API_BASE_URL_SERVER=http://localhost:8000 npm run dev
 ```
 
 ### Database Management
