@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1341): the PDF header dates the order on the clinic's day (`created_at` converted to the clinic zone before formatting), matching the footer. An evening order in Los Angeles printed tomorrow's date.
+
 - fix(#1180): purchase-order PDF dates follow the PDF locale through the shared `app.core.pdf_locales` helpers; es/en keep dd/mm/yyyy.
 
 - fix(#952): receiving, transitioning and editing an order lock its row first. Two simultaneous receipts of the full quantity both passed the over-receipt check, booked the stock twice and stored two receipts; a cancel racing a receive was silently overwritten.

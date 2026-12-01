@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ApiResponse } from '~~/app/types'
+import type { ApiResponse, Clinic } from '~~/app/types'
 import { errorDetail } from '~~/app/utils/error'
 import type { ModuleSettings, SettingDeclaration } from '~~/app/utils/settingsForm'
 import { initialFormValues, writableValues } from '~~/app/utils/settingsForm'
@@ -9,6 +9,7 @@ const props = defineProps<{ module: string }>()
 const { t } = useI18n()
 const api = useApi()
 const toast = useToast()
+const clinic = useClinic()
 
 const data = ref<ModuleSettings | null>(null)
 const form = reactive<Record<string, unknown>>({})
@@ -51,6 +52,17 @@ function invalidInteger(setting: SettingDeclaration): boolean {
     && (form[setting.key] === '' || form[setting.key] === null || form[setting.key] === undefined)
 }
 
+// Screens read module settings from the cached clinic (e.g. the billing
+// default payment term on new invoices); merge the saved values in so they
+// apply without a page reload (#1343). Merge, not replace: the response
+// omits keys this user cannot read.
+function syncClinicSettings(values: Record<string, unknown>) {
+  const settings = clinic.currentClinic.value?.settings as Record<string, unknown> | undefined
+  const cached = settings?.[props.module]
+  const namespace = cached && typeof cached === 'object' && !Array.isArray(cached) ? cached : {}
+  clinic.patchSettings({ [props.module]: { ...namespace, ...values } } as Partial<Clinic['settings']>)
+}
+
 async function save() {
   if (!data.value) return
   if (data.value.settings.some(invalidInteger)) return
@@ -65,6 +77,7 @@ async function save() {
     )
     data.value = response.data
     Object.assign(form, initialFormValues(response.data))
+    syncClinicSettings(response.data.values)
     toast.add({ title: t('settings.moduleSettings.saved'), color: 'success' })
   } catch (e: unknown) {
     toast.add({

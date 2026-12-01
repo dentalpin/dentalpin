@@ -55,7 +55,7 @@
     "resourcesRequired": "Select a professional and a valid duration.",
     "settingsTitle": "Public page settings",
     "settingsHint": "Configure the booking rules and save changes before viewing the public page.",
-    "accentColor": "Main color (hex)",
+    "accentColor": "Kolor główny (hex)",
     "titleEs": "Title in Spanish",
     "titleEn": "Title in English",
     "introEs": "Introduction in Spanish",
@@ -140,7 +140,7 @@
       "expired": "Link wygasł lub został już wykorzystany. Proszę wybrać nowy termin.",
       "selectSlot": "Proszę wybrać dostępną godzinę.",
       "verify": "Proszę ukończyć weryfikację, aby kontynuować.",
-      "consentHint": "Zaakceptuj politykę prywatności, aby kontynuować."
+      "consentHint": "Proszę zaakceptować politykę prywatności, aby kontynuować."
     },
     "privacyUrl": "Adres URL polityki prywatności (https)",
     "embedOrigins": "Strony uprawnione do osadzania tej strony (jedno źródło https w wierszu)",

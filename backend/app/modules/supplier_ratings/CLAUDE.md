@@ -35,7 +35,7 @@ self-correct as orders are received.
 | `po_count` | PO headers for the supplier |
 | `received_count` | POs with `status='received'` |
 | `received_with_due_date` | received POs that had an `expected_date` |
-| `on_time_deliveries` | received POs with `received_at::date <= expected_date` |
+| `on_time_deliveries` | received POs whose `received_at` date on the clinic's clock (`timezone(clinic.timezone, received_at)::date`) is `<= expected_date` |
 | `on_time_rate` | `on_time_deliveries / received_with_due_date` (None if 0) |
 | `received_quantity` | `SUM(quantity_received)` over receipt lines, all qualities |
 | `rejected_quantity` | same, only `quality='rejected'` |

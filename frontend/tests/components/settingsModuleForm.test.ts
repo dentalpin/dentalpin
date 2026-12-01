@@ -1,7 +1,9 @@
 import { flushPromises } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import SettingsModuleForm from '~/components/settings/SettingsModuleForm.vue'
+import { useClinicState } from '~/composables/useClinic'
 import BillingSettingsPage from '../../module_layers/billing/frontend/components/BillingSettingsPage.vue'
 
 const api = vi.hoisted(() => ({
@@ -16,6 +18,8 @@ const api = vi.hoisted(() => ({
 mockNuxtImport('useApi', () => () => api)
 mockNuxtImport('useToast', () => () => ({ add: vi.fn() }))
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
+// Authenticated with a clinic already cached: useClinic must not refetch.
+mockNuxtImport('useAuth', () => () => ({ isAuthenticated: ref(true) }))
 
 const payload = {
   module: 'billing',
@@ -148,6 +152,38 @@ describe('SettingsModuleForm', () => {
     expect(api.patch).toHaveBeenCalledWith('/api/v1/settings/billing', {
       values: { default_payment_term_days: 60 }
     }, { errorToast: false })
+  })
+
+  it('updates the cached clinic settings after a save (#1343)', async () => {
+    const { currentClinic } = useClinicState()
+    currentClinic.value = {
+      id: 'clinic-1',
+      settings: {
+        slot_duration_min: 20,
+        billing: { default_payment_term_days: 45, bank_account_info: 'ES99' }
+      }
+    } as never
+    // The response only carries the values this user may read; a hidden
+    // key (bank_account_info here) must survive in the cache.
+    const { bank_account_info: _hidden, ...visible } = payload.values
+    api.patch.mockResolvedValue({
+      data: { ...payload, values: { ...visible, default_payment_term_days: 0 } }
+    })
+    const wrapper = await mountSuspended(SettingsModuleForm, {
+      props: { module: 'billing' }
+    })
+    await flushPromises()
+
+    await wrapper.find('input[type="number"]').setValue('0')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    // New invoices read the default term from this cache; it must not
+    // keep the old 45 until a page reload.
+    expect(currentClinic.value?.settings.billing?.default_payment_term_days).toBe(0)
+    expect(currentClinic.value?.settings.billing?.bank_account_info).toBe('ES99')
+    expect(currentClinic.value?.settings.slot_duration_min).toBe(20)
+    currentClinic.value = null
   })
 
   it('blocks save and reports a required integer left empty', async () => {

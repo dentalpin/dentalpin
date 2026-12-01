@@ -12,10 +12,11 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from fastapi import status as http_status
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.utils.dates import clinic_zone_for
 from app.modules.contacts.models import Contact
 from app.modules.purchase_orders.models import PurchaseOrder, PurchaseReceipt, PurchaseReceiptLine
 
@@ -58,6 +59,10 @@ class SupplierRatingsService:
         metrics: dict[UUID, SupplierRatingMetrics] = {}
 
         # --- Delivery / on-time, straight off the PO header ---
+        # The receipt's calendar day on the clinic's clock, not the DB
+        # session's: an evening delivery on the due date is on time (#1340).
+        zone = (await clinic_zone_for(db, clinic_id)).key
+        received_day = func.date(func.timezone(zone, PurchaseOrder.received_at))
         delivery_rows = (
             await db.execute(
                 select(
@@ -74,7 +79,7 @@ class SupplierRatingsService:
                     .filter(
                         PurchaseOrder.status == RECEIVED,
                         PurchaseOrder.expected_date.is_not(None),
-                        cast(PurchaseOrder.received_at, Date) <= PurchaseOrder.expected_date,
+                        received_day <= PurchaseOrder.expected_date,
                     )
                     .label("on_time_deliveries"),
                 )

@@ -40,7 +40,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`
 - `POST  /treatment-plans/{id}/confirm`     — `plans.confirm`; draft → pending
 - `POST  /treatment-plans/{id}/reopen`      — pending → draft, cancels linked budget
-- `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed
+- `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed; cancels a linked draft/sent budget (not an accepted one, #1333)
 - `POST  /treatment-plans/{id}/reactivate`  — `plans.reactivate`; closed → draft
 - `POST  /treatment-plans/{id}/contact-log` — record reception touchpoint
 - `GET   /treatment-plans/pipeline`         — bandeja (5 tabs)
@@ -72,6 +72,11 @@ reopen and budget generation; `plans.confirm`, `plans.close` and
 read-only view — callers must not derive it from another module's
 permission (the patient file used to pass `!odontogram.write`).
 
+The draft card in the patient file's plans list
+(`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
+→ `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
+"Activate" action: `PATCH /status` refuses `draft → active`.
+
 ## Events emitted
 
 | Event | When | Notes |
@@ -99,7 +104,7 @@ Clinical-note created events (`clinical_notes.{administrative,diagnosis,treatmen
 | Event | Handler | Effect |
 |---|---|---|
 | `appointment.completed`         | `on_appointment_completed`  | for each linked item ticked `completed_in_appointment`: active plan → `complete_item` (next pending session → `item_session_completed`, finalizes on the last one, #1185); otherwise marks the item completed directly (ungated) |
-| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167) |
+| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167), then runs the completion check: a plan whose items were all performed before the acceptance ends `completed` (#1335) |
 | `budget.rejected`               | `on_budget_rejected`        | pending → closed (closure_reason=rejected_by_patient) |
 | `budget.renegotiated`           | `on_budget_renegotiated`    | pending → draft via `reopen_from_budget` (never writes the budget row) |
 | `budget.cancelled`              | `on_budget_cancelled`       | pending → draft via `reopen_from_budget`; no-op without `plan_id` |
@@ -171,6 +176,9 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   back into this module. `reopen()` itself cancels the linked budget with
   `publish_event=False` for the symmetric reason. (Both used to be about
   lock avoidance; sharing the publisher's session removed that half.)
+  `close()` does the same for a quote still in `draft`/`sent` (#1333),
+  so a withdrawn plan's quote cannot be signed; it never cancels an
+  `accepted` quote.
 - **The plan owns the lines of its linked quote (issue #176).** The
   budget module answers 409 to manual add/remove on a plan-linked quote;
   the only way a line reaches that quote is through this module's

@@ -1974,6 +1974,21 @@ class TreatmentPlanService:
         if "closed" not in VALID_PLAN_TRANSITIONS.get(plan.status, set()):
             raise ValueError(f"Cannot close plan in status '{plan.status}'")
 
+        # Withdraw a quote that is still open (draft/sent) so the patient
+        # can no longer sign it for a plan the clinic closed (#1333). Same
+        # carve-out and publish_event=False as reopen(). Accepted quotes
+        # are left alone.
+        if plan.budget_id and plan.budget is not None and plan.budget.status in {"draft", "sent"}:
+            from app.modules.budget.workflow import BudgetWorkflowService
+
+            await BudgetWorkflowService.cancel_budget(
+                db,
+                plan.budget,
+                user_id,
+                reason="Plan closed",
+                publish_event=False,
+            )
+
         previous_status = plan.status
         plan.status = "closed"
         plan.closure_reason = closure_reason
@@ -2107,6 +2122,9 @@ class TreatmentPlanService:
         On either transition the pending sessions are repriced from
         ``line_amounts`` (see ``_reprice_sessions``) so the earned ledger
         books the discounted price the patient signed, not the catalog one.
+        After that the plan goes through ``_check_and_complete_plan``: items
+        performed before the acceptance leave nothing to do, so the plan
+        completes right away (#1335).
 
         Idempotent: if the plan is already active, returns the current
         plan without raising.
@@ -2151,6 +2169,8 @@ class TreatmentPlanService:
                     "clinic_id": str(clinic_id),
                 },
             )
+            # Items performed before the acceptance (#1335).
+            await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
             return plan
 
         if plan.status != "pending":
@@ -2174,6 +2194,10 @@ class TreatmentPlanService:
                 "clinic_id": str(clinic_id),
             },
         )
+        # Items may have been performed while the quote was pending (the
+        # odontogram/appointment paths are ungated); with nothing left the
+        # plan completes now, as no later item completion will check (#1335).
+        await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
         return plan
 
     @staticmethod
