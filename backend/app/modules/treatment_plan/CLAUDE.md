@@ -223,9 +223,11 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   `TreatmentService.perform(publish_price=False)` so the performed
   event carries `unit_price: null` (sessions already booked the money);
   conversely, `on_treatment_performed` (odontogram-first) cancels the
-  item's pending sessions so they can't book on top of the full-price
-  row payments just wrote. Breaking either side double-charges the
-  patient.
+  item's pending sessions so they can't book on top of the row payments
+  just wrote. Breaking either side double-charges the patient. That row
+  books the accepted quote line's amount (payments reads the `accepted`
+  budget, #1334), i.e. what the cancelled sessions carried, not the
+  catalog `unit_price` the event holds.
 - **Completion still emits an audit event.** `treatment_plan.item_completed_without_note`
   fires whenever an item is completed; the timeline reconciles it with a
   follow-up `clinical_notes.treatment_created` event when the client
