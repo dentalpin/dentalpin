@@ -174,7 +174,7 @@ describe('online booking reception', () => {
 
   it.each([
     [['body', 'reasons', 2, 'duration_minutes'], 'Input should be less than or equal to 480', 'onlineBooking.reasonDuration (3)'],
-    [['body', 'embed_origins', 0], 'Expected HTTPS origin', 'onlineBooking.embedOrigins (1)']
+    [['body', 'embed_origins'], 'Expected HTTPS origin', 'onlineBooking.embedOrigins']
   ])('shows a field-specific 422 error', async (loc, message, field) => {
     wrapper = await mountSuspended(RequestsPage)
     await clickByText(wrapper, 'onlineBooking.settingsTitle')
@@ -184,6 +184,39 @@ describe('online booking reception', () => {
     await vi.waitFor(() => expect(wrapper!.find('[role="alert"]').text()).toContain(field))
     expect(wrapper!.find('[role="alert"]').text()).toContain(message)
     expect(put).toHaveBeenCalledWith('/api/v1/online_booking/settings', expect.anything(), { errorToast: false })
+  })
+
+  it.each(['Invalid professional', 'Existing reasons must be retained; deactivate them instead'])(
+    'shows the service validation message: %s', async (message) => {
+      wrapper = await mountSuspended(RequestsPage)
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.rules'))
+      put.mockRejectedValueOnce({ statusCode: 422, data: { message } })
+      await clickByText(wrapper, 'onlineBooking.saveSettings')
+      await vi.waitFor(() => expect(wrapper!.find('[role="alert"]').text()).toContain(message))
+      expect(wrapper!.find('[role="alert"]').text()).not.toContain('onlineBooking.settingsError')
+    }
+  )
+
+  it('strips the Pydantic prefix and labels fields without exposing raw keys', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.rules'))
+    put.mockRejectedValueOnce({ statusCode: 422, data: { detail: [
+      { loc: ['body', 'title_es'], msg: 'Value error, Invalid title' },
+      { loc: ['body', 'slot_minutes'], msg: 'Invalid interval' },
+      { loc: ['body', 'reasons'], msg: 'Invalid reasons' },
+      { loc: ['body', 'reasons', 0, 'buffer_before'], msg: 'Invalid buffer' },
+      { loc: ['body', 'daily_limit'], msg: 'Invalid limit' }
+    ] } })
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(wrapper!.find('[role="alert"]').text()).toContain('onlineBooking.titleEs: Invalid title'))
+    const alert = wrapper!.find('[role="alert"]').text()
+    expect(alert).toContain('onlineBooking.slotInterval: Invalid interval')
+    expect(alert).toContain('onlineBooking.visitReasons: Invalid reasons')
+    expect(alert).toContain('onlineBooking.bufferBefore (1): Invalid buffer')
+    expect(alert).toContain('onlineBooking.perDay: Invalid limit')
+    expect(alert).not.toContain('Value error, ')
   })
 
   it('saves public branding without losing other settings', async () => {

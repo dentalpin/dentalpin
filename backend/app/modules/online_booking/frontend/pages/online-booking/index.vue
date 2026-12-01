@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
-import { errorMessage, errorStatus } from '~~/app/utils/error'
+import { errorDetail, errorMessage, errorStatus } from '~~/app/utils/error'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -120,10 +120,16 @@ async function openSettings() {
 }
 function settingsValidationError(error: unknown): string {
   const details = (error as { data?: { detail?: unknown } })?.data?.detail
-  if (!Array.isArray(details)) return t('onlineBooking.settingsError')
+  if (!Array.isArray(details)) return errorDetail(error) ?? t('onlineBooking.settingsError')
   const labels: Record<string, string> = {
-    duration_minutes: 'reasonDuration', embed_origins: 'embedOrigins', public_url: 'publicUrl',
-    privacy_url: 'privacyUrl', redirect_url: 'redirectUrl', accent_color: 'accentColor'
+    enabled: 'enabled', professional_id: 'assignedProfessional', public_url: 'publicUrl',
+    accent_color: 'accentColor', title_es: 'titleEs', title_en: 'titleEn', intro_es: 'introEs', intro_en: 'introEn',
+    slot_minutes: 'slotInterval', first_visit_minutes: 'reasonDuration', checkup_minutes: 'reasonDuration',
+    window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
+    weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
+    embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
+    reasons: 'visitReasons', id: 'visitReasons', name_es: 'nameEs', name_en: 'nameEn',
+    duration_minutes: 'reasonDuration', active: 'reasonActive', buffer_before: 'bufferBefore', buffer_after: 'bufferAfter'
   }
   const issues = details.flatMap((issue: { loc?: unknown, msg?: unknown }) => {
     if (!Array.isArray(issue.loc)) return []
@@ -132,7 +138,7 @@ function settingsValidationError(error: unknown): string {
     const field = labels[key] ? t(`onlineBooking.${labels[key]}`) : key
     const index = issue.loc.find(part => typeof part === 'number')
     const name = typeof index === 'number' ? `${field} (${index + 1})` : field
-    return [typeof issue.msg === 'string' ? `${name}: ${issue.msg}` : name]
+    return [typeof issue.msg === 'string' ? `${name}: ${issue.msg.replace(/^Value error, /, '')}` : name]
   })
   return issues.length ? issues.join('; ') : t('onlineBooking.settingsError')
 }
