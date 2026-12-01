@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.core.auth.models import User
-from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
+from app.core.utils.dates import clinic_today_for
 from app.modules.billing.models import Invoice, InvoiceItem, InvoicePayment, InvoiceSeries
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import VatType
@@ -242,27 +242,32 @@ class BillingReportService:
             Decimal("0"),
         )
 
-        # ``created_at`` is an instant: cut it on the clinic's days, like the
-        # invoices' local ``issue_date`` above (#919).
-        paid_from, paid_to = clinic_day_range(
-            await clinic_zone_for(db, clinic_id), date_from, date_to
-        )
-
         # Total paid in period for billed invoices. Computed from the
         # InvoicePayment link table — this represents the fiscal "cobrado
         # via factura" view (legitimate, fiscal-axis report). The
         # patient-centric "total collected" lives in the payments
         # module's own reports.
+        #
+        # Cut on ``Payment.payment_date``, the collection day the user
+        # entered, like ``get_by_payment_method`` and the payments
+        # reports (#1313). The link's ``created_at`` is when the payment
+        # was imputed (an advance swept into an invoice on issue day),
+        # not when the money came in, so it put backdated payments on
+        # the wrong day and split the two billing cards (#919 cut the
+        # link instant on the clinic's days; the axis itself was wrong).
+        from app.modules.payments.models import Payment as PaymentModel
+
         result = await db.execute(
             select(
                 func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")).label("total_paid"),
             )
+            .join(PaymentModel, PaymentModel.id == InvoicePayment.payment_id)
             .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
             .where(
                 InvoicePayment.clinic_id == clinic_id,
                 Invoice.is_historical.is_(False),
-                InvoicePayment.created_at >= paid_from,
-                InvoicePayment.created_at < paid_to,
+                PaymentModel.payment_date >= date_from,
+                PaymentModel.payment_date <= date_to,
             )
         )
         payments_totals = result.one()
