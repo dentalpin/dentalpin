@@ -37,7 +37,7 @@ the numbers always match the PO ledger and self-correct as deliveries land.
 | `po_count` | Total purchase orders placed with the supplier. |
 | `received_count` | POs that reached `status='received'`. |
 | `received_with_due_date` | Received POs that carried an `expected_date`. |
-| `on_time_deliveries` | Received POs whose `received_at::date <= expected_date`. |
+| `on_time_deliveries` | Received POs whose `received_at` date on the clinic's clock (`timezone(clinic.timezone, received_at)::date`) is `<= expected_date`. A delivery booked in on the evening of its due date counts as on time in any time zone. |
 | `on_time_rate` | `on_time_deliveries / received_with_due_date` (None if denominator is 0). |
 | `received_quantity` | Sum of `quantity_received` over all receipt lines, all qualities. |
 | `rejected_quantity` | Same, but only lines marked `quality='rejected'`. |
