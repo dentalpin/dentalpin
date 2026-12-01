@@ -1955,6 +1955,77 @@ def test_reprice_sessions_keeps_completed_amounts() -> None:
     assert pend_b.amount == Decimal("0.01")
 
 
+@pytest.mark.asyncio
+async def test_regenerated_quote_skips_done_items_and_reprices_active_plan(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+):
+    """#1337: active plan, accepted quote cancelled, "Generate budget" again.
+    The new quote leaves out the completed item, and accepting it reprices
+    the pending sessions (the plan is already active, which used to return
+    before ``_reprice_sessions``). Completed sessions keep their amount."""
+    from app.modules.treatment_plan.service import TreatmentPlanService
+
+    tp = "/api/v1/treatment_plan/treatment-plans"
+    signature = {"signature": {"signed_by_name": "Rosa Vega", "relationship_to_patient": "patient"}}
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16, 17])
+    budget_id = await _activate_plan(client, auth_headers, db_session, plan_id)
+    plan = (await client.get(f"{tp}/{plan_id}", headers=auth_headers)).json()["data"]
+    done, todo = sorted(plan["items"], key=lambda i: i["sequence_order"])
+
+    r = await client.patch(
+        f"{tp}/{plan_id}/items/{done['id']}/complete", headers=auth_headers, json={}
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/cancel", headers=auth_headers, json={"reason": "x"}
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    r = await client.post(f"{tp}/{plan_id}/generate-budget", headers=auth_headers)
+    assert r.status_code == 201, r.text
+    new_id = r.json()["data"]["budget_id"]
+    await _sync(db_session)
+    lines = (await client.get(f"/api/v1/budget/budgets/{new_id}", headers=auth_headers)).json()[
+        "data"
+    ]["items"]
+    assert [line["treatment_id"] for line in lines] == [todo["treatment_id"]]
+
+    r = await client.put(
+        f"/api/v1/budget/budgets/{new_id}/items/{lines[0]['id']}",
+        headers=auth_headers,
+        json={"discount_type": "percentage", "discount_value": "50"},
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+    r = await client.post(
+        f"/api/v1/budget/budgets/{new_id}/accept", headers=auth_headers, json=signature
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    def amounts(p: dict) -> dict[str, list[str]]:
+        return {i["id"]: [s["amount"] for s in i["sessions"]] for i in p["items"]}
+
+    plan = (await client.get(f"{tp}/{plan_id}", headers=auth_headers)).json()["data"]
+    assert plan["status"] == "active"
+    before = amounts(plan)
+    assert before[todo["id"]] == ["250.00"]
+    assert before[done["id"]] == [s["amount"] for s in done["sessions"]]
+
+    # The same acceptance arriving twice changes nothing.
+    await TreatmentPlanService.accept_from_budget(
+        db_session,
+        UUID(str(setup["clinic_id"])),
+        UUID(plan_id),
+        {UUID(todo["treatment_id"]): Decimal("250.00")},
+    )
+    await _sync(db_session)
+    plan = (await client.get(f"{tp}/{plan_id}", headers=auth_headers)).json()["data"]
+    assert amounts(plan) == before
+
+
 # ---------------------------------------------------------------------------
 # Issue #176 / #177 — the plan owns the lines of its linked quote
 # ---------------------------------------------------------------------------

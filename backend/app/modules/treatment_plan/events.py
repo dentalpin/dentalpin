@@ -165,8 +165,9 @@ async def on_budget_accepted(data: dict[str, Any], *, db: AsyncSession) -> None:
     silent divergence between the two modules — the error used to be logged
     and swallowed.
 
-    Idempotent: ``TreatmentPlanService.accept_from_budget`` is a no-op
-    when the plan is already active. The plan_id is read from the
+    Idempotent: on an already active plan
+    ``TreatmentPlanService.accept_from_budget`` only reprices the pending
+    sessions, so the same payload twice yields the same amounts. The plan_id is read from the
     snapshot payload so we never need to query treatment_plan from a
     different module's perspective.
     """
