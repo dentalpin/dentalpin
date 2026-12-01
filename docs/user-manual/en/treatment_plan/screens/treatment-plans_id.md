@@ -204,6 +204,10 @@ the plan read-only. Adding treatments from the odontogram also needs
   Check that `budget.accepted` is flowing (the `budget` module must
   be installed and the budget actually accepted). The
   `on_budget_accepted` handler moves it to *active*.
+- **Patient accepted the budget and the plan went straight to
+  completed.** Every item was already done (performed on the
+  odontogram or in an appointment) before the acceptance, so there
+  was nothing left to do.
 - **Cannot delete an item.** The item is already marked as done.
   Completed items remain as history.
 - **Cannot complete an item.** Your role lacks
