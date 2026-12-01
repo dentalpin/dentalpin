@@ -3,7 +3,7 @@
  * PlansListView - Display list of treatment plans for a patient
  *
  * Uses TreatmentPlanMiniCard for each plan.
- * Provides actions: view, activate, generate budget.
+ * Provides actions: view, confirm (drafts), generate budget.
  */
 
 import type { TreatmentPlan } from '~~/app/types'
@@ -21,7 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'view-plan': [planId: string]
   'create-plan': []
-  'activate-plan': [plan: TreatmentPlan]
+  'confirm-plan': [plan: TreatmentPlan]
   'generate-budget': [plan: TreatmentPlan]
   'schedule': [plan: TreatmentPlan]
   'update:page': [value: number]
@@ -115,7 +115,6 @@ const hasPlans = computed(() => props.plans.length > 0)
             :plan="plan"
             is-active
             @view="emit('view-plan', plan.id)"
-            @activate="emit('activate-plan', plan)"
             @generate-budget="emit('generate-budget', plan)"
             @schedule="emit('schedule', plan)"
           />
@@ -140,7 +139,6 @@ const hasPlans = computed(() => props.plans.length > 0)
             :key="plan.id"
             :plan="plan"
             @view="emit('view-plan', plan.id)"
-            @activate="emit('activate-plan', plan)"
             @generate-budget="emit('generate-budget', plan)"
             @schedule="emit('schedule', plan)"
           />
@@ -165,7 +163,7 @@ const hasPlans = computed(() => props.plans.length > 0)
             :key="plan.id"
             :plan="plan"
             @view="emit('view-plan', plan.id)"
-            @activate="emit('activate-plan', plan)"
+            @confirm="emit('confirm-plan', plan)"
             @schedule="emit('schedule', plan)"
           />
         </div>

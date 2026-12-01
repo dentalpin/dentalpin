@@ -208,6 +208,10 @@ requiere además `odontogram.treatments.write`.
   fluyendo (el módulo `budget` ha de estar instalado y el
   presupuesto realmente aceptado). El handler
   `on_budget_accepted` lo mueve a *activo*.
+- **El paciente aceptó el presupuesto y el plan pasó directamente a
+  completado.** Todos los ítems ya estaban hechos (realizados en el
+  odontograma o en una cita) antes de la aceptación, así que no
+  quedaba nada por hacer.
 - **No puedo borrar un ítem.** El ítem ya está marcado como hecho.
   Los ítems completados quedan como histórico.
 - **No me deja completar un ítem.** Tu rol no tiene

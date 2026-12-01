@@ -72,6 +72,11 @@ reopen and budget generation; `plans.confirm`, `plans.close` and
 read-only view — callers must not derive it from another module's
 permission (the patient file used to pass `!odontogram.write`).
 
+The draft card in the patient file's plans list
+(`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
+→ `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
+"Activate" action: `PATCH /status` refuses `draft → active`.
+
 ## Events emitted
 
 | Event | When | Notes |
@@ -99,7 +104,7 @@ Clinical-note created events (`clinical_notes.{administrative,diagnosis,treatmen
 | Event | Handler | Effect |
 |---|---|---|
 | `appointment.completed`         | `on_appointment_completed`  | for each linked item ticked `completed_in_appointment`: active plan → `complete_item` (next pending session → `item_session_completed`, finalizes on the last one, #1185); otherwise marks the item completed directly (ungated) |
-| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167) |
+| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167), then runs the completion check: a plan whose items were all performed before the acceptance ends `completed` (#1335) |
 | `budget.rejected`               | `on_budget_rejected`        | pending → closed (closure_reason=rejected_by_patient) |
 | `budget.renegotiated`           | `on_budget_renegotiated`    | pending → draft via `reopen_from_budget` (never writes the budget row) |
 | `budget.cancelled`              | `on_budget_cancelled`       | pending → draft via `reopen_from_budget`; no-op without `plan_id` |
