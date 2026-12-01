@@ -42,11 +42,12 @@ export interface CabinetUpdate {
   is_active?: boolean
 }
 
+// In an update, null clears the field; an absent key leaves it unchanged.
 export interface ClinicAddress {
-  street?: string
-  city?: string
-  postal_code?: string
-  country?: string
+  street?: string | null
+  city?: string | null
+  postal_code?: string | null
+  country?: string | null
 }
 
 export interface ClinicUpdate {
@@ -54,8 +55,8 @@ export interface ClinicUpdate {
   tax_id?: string
   legal_name?: string
   address?: ClinicAddress
-  phone?: string
-  email?: string
+  phone?: string | null
+  email?: string | null
   timezone?: string
   currency?: string
 }

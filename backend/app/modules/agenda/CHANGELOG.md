@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1338): the kanban professionals strip reads today's working hours for the clinic's date, not the UTC date; clinics whose date differs from UTC's (New Zealand mornings, California evenings) no longer see every professional as off.
+- fix(#1339): the kanban strip shows `on_break` for the gap between two of a professional's shifts; before the first and after the last shift it stays `off`. It never showed a break before.
 - fix(#1237): an inactive cabinet no longer takes new appointments (create, move and assign answer 400) and is left out of the appointment picker and agenda resources unless a loaded appointment still sits in it; the kanban board does not accept a drop onto it, and a migration import can still replay history into it.
 - fix(#1242): reject an appointment whose end is not after its start on create, update (checked against the stored time when only one is sent) and the copilot book/reschedule tools.
 - fix(#1234): picking a different patient in the appointment modal clears the planned treatments chosen for the previous one; they used to stay and the save failed with "does not belong to patient". Reopening the same modal for another appointment keeps that appointment's linked treatments.

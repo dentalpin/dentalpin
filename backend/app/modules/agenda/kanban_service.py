@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -79,10 +80,15 @@ async def _fetch_schedule_states(
     clinic_id: UUID,
     professional_ids: list[UUID],
     target: datetime,
+    tz: ZoneInfo,
 ) -> dict[UUID, str]:
     """Return ``professional_id -> state`` where ``state`` is ``"on_break"``
     (the professional has working hours today but this minute is a closed
     block inside them) or ``"off"`` (outside working hours entirely).
+
+    "Today" is the clinic's date at ``target`` (#1338): the resolver lays
+    the shifts out on the clinic's clock, so the UTC date would ask for
+    the wrong day whenever the two differ.
 
     Uses the ``schedules`` module when installed; otherwise returns an
     empty dict so every professional defaults to ``free`` / ``in_treatment``.
@@ -92,7 +98,7 @@ async def _fetch_schedule_states(
     except Exception:
         return {}
 
-    target_day = target.date()
+    target_day = target.astimezone(tz).date()
     out: dict[UUID, str] = {}
     for pid in professional_ids:
         try:
@@ -102,19 +108,20 @@ async def _fetch_schedule_states(
         except Exception:
             continue
 
-        # Find the range containing ``target``. If inside an "open" range
-        # → keep default (free/in_treatment); if "closed" (break inside
-        # working hours) → on_break; otherwise off.
+        # Find the range containing ``target``. Inside an "open" range →
+        # keep default (free/in_treatment). Outside one, the resolver
+        # reports ``professional_off`` / ``clinic_closed`` for every gap
+        # (#1339): it is a break only with open ranges on both sides,
+        # before the first shift or after the last one it is off.
         state = "off"
-        any_open_today = any(r.state == "open" for r in ranges)
         for r in ranges:
             if r.start <= target <= r.end:
                 if r.state == "open":
                     state = "free"
-                elif r.state == "closed" and any_open_today:
+                elif any(o.state == "open" and o.end <= target for o in ranges) and any(
+                    o.state == "open" and o.start >= target for o in ranges
+                ):
                     state = "on_break"
-                else:
-                    state = "off"
                 break
         if state != "free":
             out[pid] = state
@@ -142,7 +149,7 @@ class KanbanDayService:
 
         pros = await _fetch_professionals(db, clinic_id)
         active = await _fetch_active_treatments(db, clinic_id, day_start, day_end)
-        schedule_states = await _fetch_schedule_states(db, clinic_id, [p[0] for p in pros], now)
+        schedule_states = await _fetch_schedule_states(db, clinic_id, [p[0] for p in pros], now, tz)
 
         professionals_payload = []
         for pid, first_name, last_name in pros:

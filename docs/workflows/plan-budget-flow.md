@@ -240,6 +240,8 @@ El paciente lleva 2 meses sin venir y no responde llamadas.
 
 Resultado: Plan `Activo` → `Cerrado`. Items no completados quedan archivados pero registrados.
 
+Si cierras un plan `Pendiente` cuyo presupuesto sigue en borrador o enviado, el presupuesto pasa a `Cancelado` y el enlace público ya no permite firmarlo. Un presupuesto aceptado no se toca.
+
 ### 🟢 Reactivar un plan cerrado
 
 El paciente que rechazó hace 6 meses vuelve y quiere retomar.

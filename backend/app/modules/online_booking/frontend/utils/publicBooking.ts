@@ -81,3 +81,20 @@ export function accentForeground(hex: string): string {
   const luminance = 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
   return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
 }
+
+/** Resolve a framed parent's origin only when it is explicitly allowlisted. */
+export function allowedParentOrigin(referrer: string, origins: string[]): string | null {
+  try {
+    const origin = new URL(referrer).origin
+    return origins.includes(origin) ? origin : null
+  } catch {
+    return null
+  }
+}
+
+export function postBookingHeight(parent: Pick<Window, 'postMessage'>, referrer: string, origins: string[], height: number): void {
+  const origin = allowedParentOrigin(referrer, origins)
+  if (origin && Number.isFinite(height) && height > 0) {
+    parent.postMessage({ type: 'dentalpin:booking:height', height: Math.ceil(height) }, origin)
+  }
+}

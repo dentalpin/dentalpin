@@ -16,3 +16,21 @@ La página pública identifica la clínica en el título y el texto alternativo 
 La página de reserva puede publicarse en un nombre distinto al de la aplicación del personal. Configura el proxy público para servir la página y dirigir las rutas públicas de reserva a la API en ese mismo nombre; consulta la lista exacta de rutas con la persona administradora. Tanto Caddy en un único origen como el proxy opcional de Nuxt admiten esta configuración. No es necesario añadir el nombre público de reserva a los orígenes CORS de la API.
 
 **Despliegues existentes con hosts separados:** ahora la reserva necesita que el host de la página dirija las rutas públicas de reserva a la API, o que el frontend active `NUXT_API_PROXY=true` con `NUXT_API_BASE_URL_SERVER` apuntando al backend accesible. Consulta la guía de operaciones antes de actualizar.
+
+### Iframe adaptable
+
+Autoriza el origen anfitrión en los ajustes de reserva. La página anfitriona puede ajustar el iframe verificando el origen y el emisor:
+
+```html
+<iframe id="booking" src="https://booking.example/p/booking/CLINIC_UUID" title="Reservar una cita"></iframe>
+<script>
+const frame = document.querySelector('#booking');
+window.addEventListener('message', (event) => {
+  if (event.origin !== 'https://booking.example' || event.source !== frame.contentWindow) return;
+  if (event.data?.type === 'dentalpin:booking:height' && Number.isFinite(event.data.height))
+    frame.style.height = `${event.data.height}px`;
+});
+</script>
+```
+
+La página anfitriona debe enviar un referrer que incluya su origen; sin él o si no está autorizado, no se envía la altura. HTTP local solo se admite en desarrollo.
