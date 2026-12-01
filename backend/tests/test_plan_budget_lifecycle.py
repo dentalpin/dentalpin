@@ -315,14 +315,7 @@ async def test_accept_resent_budget_noop_for_other_closure_reasons(
         json={"closure_reason": "patient_abandoned"},
     )
     assert r.status_code == 200, r.text
-    # Commit the close before cancelling: in production these are
-    # separate requests; without it the cancel handler would see the
-    # plan as still-pending and block on our uncommitted plan row.
-    await _sync(db_session)
-    r = await client.post(
-        f"/api/v1/budget/budgets/{budget_id}/cancel", headers=auth_headers, json={}
-    )
-    assert r.status_code == 200, r.text
+    # Closing the plan cancels its still-open quote (#1333).
     await _sync(db_session)
 
     r = await client.post(f"/api/v1/budget/budgets/{budget_id}/resend", headers=auth_headers)
@@ -617,6 +610,67 @@ async def test_reopen_publishes_no_budget_cancelled(
     assert plan["status"] == "draft"
     r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
     assert r.json()["data"]["status"] == "cancelled"
+
+
+@pytest.mark.asyncio
+async def test_close_cancels_the_open_quote_without_echo(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Closing a plan withdraws its sent quote, so it can no longer be
+    signed (#1333). Like reopen, no budget.cancelled echo."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    await _send_budget(client, auth_headers, budget_id)
+
+    with _Spy("budget.cancelled") as spy:
+        r = await client.post(
+            f"/api/v1/treatment_plan/treatment-plans/{plan_id}/close",
+            headers=auth_headers,
+            json={"closure_reason": "cancelled_by_clinic"},
+        )
+    assert r.status_code == 200, r.text
+    assert spy.captured == []
+    await _sync(db_session)
+
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "cancelled"
+
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/accept",
+        headers=auth_headers,
+        json={"signature": {"signed_by_name": "Rosa Vega", "relationship_to_patient": "patient"}},
+    )
+    assert r.status_code == 400, r.text
+    await _sync(db_session)
+
+    plan = await _get_plan(client, auth_headers, plan_id)
+    assert plan["status"] == "closed"
+    assert plan["closure_reason"] == "cancelled_by_clinic"
+
+
+@pytest.mark.asyncio
+async def test_close_leaves_an_accepted_quote_alone(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Only draft/sent quotes are withdrawn on close; an accepted one is
+    signed paper and stays as it is (#1333, see #1336)."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    await _accept_budget(client, auth_headers, budget_id)
+    await _sync(db_session)
+
+    r = await client.post(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/close",
+        headers=auth_headers,
+        json={"closure_reason": "patient_abandoned"},
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "accepted"
 
 
 @pytest.mark.asyncio

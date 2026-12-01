@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: 91fa4d26
 ---
 
 # Detalle del plan de tratamiento
@@ -165,7 +165,9 @@ añadirlos al plan se crea automáticamente una sesión por cada paso.
 
 1. **Cerrar** — elige motivo: rechazado, expirado, cancelado,
    abandono u *otro*. Publica `treatment_plan.closed` con
-   `closure_reason`.
+   `closure_reason`. Si el presupuesto sigue en borrador o enviado,
+   se cancela con el plan y el paciente ya no puede firmarlo; un
+   presupuesto aceptado no se toca.
 2. **Reactivar** — vuelve al estado `draft`. Publica
    `treatment_plan.reactivated`. Al **volver a confirmar** se genera
    un presupuesto nuevo (el rechazado/caducado anterior queda como

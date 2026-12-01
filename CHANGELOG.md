@@ -28,6 +28,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).
 - **Supplier ratings:** a delivery received on the evening of its due date now counts as on time in clinics west of UTC, and a delivery received the next morning counts as late in clinics east of UTC (#1340).
 - **Treatment plans:** a plan whose treatments were all done before the patient accepted the quote now completes on acceptance instead of staying active (#1335).
+- **Treatment plans:** closing a plan now cancels its unsigned quote, so the patient can no longer accept a quote for a plan the clinic closed (#1333).
 - **Billing / Accountant export:** a refund of one payment covering several invoices is split in cents that add up to the refund, and the invoice pages and `cobros.csv` show the same split (#1315).
 - **Payments reports:** the daily "Cash collected" chart and the collection trend no longer skip days without payments, so points sit at their real dates (#1317).
 - **Reports:** the billing dashboard's Pending no longer drops when a paid invoice is credited; it now matches the aging card (#1312).

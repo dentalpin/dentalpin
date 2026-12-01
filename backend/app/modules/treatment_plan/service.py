@@ -1974,6 +1974,21 @@ class TreatmentPlanService:
         if "closed" not in VALID_PLAN_TRANSITIONS.get(plan.status, set()):
             raise ValueError(f"Cannot close plan in status '{plan.status}'")
 
+        # Withdraw a quote that is still open (draft/sent) so the patient
+        # can no longer sign it for a plan the clinic closed (#1333). Same
+        # carve-out and publish_event=False as reopen(). Accepted quotes
+        # are left alone.
+        if plan.budget_id and plan.budget is not None and plan.budget.status in {"draft", "sent"}:
+            from app.modules.budget.workflow import BudgetWorkflowService
+
+            await BudgetWorkflowService.cancel_budget(
+                db,
+                plan.budget,
+                user_id,
+                reason="Plan closed",
+                publish_event=False,
+            )
+
         previous_status = plan.status
         plan.status = "closed"
         plan.closure_reason = closure_reason
