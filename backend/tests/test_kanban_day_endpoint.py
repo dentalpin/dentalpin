@@ -185,3 +185,74 @@ async def test_strip_excludes_appointments_on_other_days(
     dentist_pill = next(p for p in snap["professionals"] if p["id"] == str(world["dentist_id"]))
     assert dentist_pill["state"] != "in_treatment"
     assert dentist_pill["current_appointment_id"] is None
+
+
+# --- Schedule-derived states on the clinic's clock (#1338, #1339) --------
+
+
+def _frozen_now(at: datetime) -> type[datetime]:
+    class _Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return at.astimezone(tz) if tz else at.replace(tzinfo=None)
+
+    return _Frozen
+
+
+async def _scheduled_clinic(db: AsyncSession, timezone: str, *, split_shift: bool) -> dict:
+    """A clinic on Mon–Fri default hours with one dentist inheriting them."""
+    from app.modules.schedules.services.clinic_hours import ClinicHoursService
+
+    world = await _world(db)
+    clinic = await db.get(Clinic, world["clinic_id"])
+    clinic.timezone = timezone
+    await ClinicHoursService.create_default_weekly(db, clinic.id, split_shift=split_shift)
+    await db.commit()
+    return world
+
+
+async def _dentist_state(db: AsyncSession, world: dict, at: datetime, monkeypatch) -> str:
+    from app.modules.agenda import kanban_service
+
+    monkeypatch.setattr(kanban_service, "datetime", _frozen_now(at))
+    snap = await KanbanDayService.snapshot(db, world["clinic_id"], date(2026, 12, 3))
+    return next(p for p in snap["professionals"] if p["id"] == str(world["dentist_id"]))["state"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "timezone,at",
+    [
+        # Thursday 2026-12-03, hours 09:00–18:00 local.
+        ("Europe/Madrid", datetime(2026, 12, 3, 9, 0, tzinfo=UTC)),  # 10:00, same date
+        ("Pacific/Auckland", datetime(2026, 12, 2, 21, 0, tzinfo=UTC)),  # 10:00, UTC Wed
+        ("America/Los_Angeles", datetime(2026, 12, 4, 1, 0, tzinfo=UTC)),  # 17:00, UTC Fri
+    ],
+)
+async def test_strip_reads_hours_for_the_clinic_date(
+    db_session: AsyncSession, monkeypatch, timezone: str, at: datetime
+) -> None:
+    """#1338: hours were resolved for the UTC date, so a clinic whose date
+    differed from UTC's saw every professional inside their shift as off."""
+    world = await _scheduled_clinic(db_session, timezone, split_shift=False)
+    assert await _dentist_state(db_session, world, at, monkeypatch) == "free"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "at,expected",
+    [
+        # Madrid, Thursday 2026-12-03, split shift 09:00–14:00 / 16:00–20:00.
+        (datetime(2026, 12, 3, 7, 0, tzinfo=UTC), "off"),  # 08:00, before the first shift
+        (datetime(2026, 12, 3, 10, 0, tzinfo=UTC), "free"),  # 11:00
+        (datetime(2026, 12, 3, 14, 0, tzinfo=UTC), "on_break"),  # 15:00, between shifts
+        (datetime(2026, 12, 3, 20, 0, tzinfo=UTC), "off"),  # 21:00, after the last shift
+    ],
+)
+async def test_strip_shows_break_between_shifts_only(
+    db_session: AsyncSession, monkeypatch, at: datetime, expected: str
+) -> None:
+    """#1339: the gap between two shifts is on_break; before the first and
+    after the last shift the professional is off."""
+    world = await _scheduled_clinic(db_session, "Europe/Madrid", split_shift=True)
+    assert await _dentist_state(db_session, world, at, monkeypatch) == expected
