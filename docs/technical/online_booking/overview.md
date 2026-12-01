@@ -24,3 +24,7 @@ Booking quotas are checked while holding the clinic lock and use the clinic loca
 The public configuration includes the clinic name for accessible branding. Filled controls select a contrast-safe foreground and disabled submission is explained.
 
 The public page can use a hostname separate from the staff application. Its config, availability, challenge, logo, requests and confirm URLs are relative to that page's origin; the page loads them in `onMounted`, not in SSR. Route `/p/booking/{clinicId}` to the frontend and allow only the module's public `/api/v1/online_booking/public/{clinicId}/...` routes and their documented methods to the backend on that origin. Same-origin requests do not require adding the public hostname to `ALLOWED_ORIGINS`. The repository Caddy configuration routes `/api/*` to the backend; split-host installations can instead use `NUXT_API_PROXY=true` and `NUXT_API_BASE_URL_SERVER` for Nitro's internal backend route. Development Compose enables this proxy by default so the frontend on port 3000 continues to work with the backend on port 8000; direct host development must enable it and configure its backend URL. Do not expose authenticated API routes on a public perimeter proxy.
+
+Settings validation errors (HTTP 422) are displayed inline using their field paths; generic API error toasts are suppressed for this operation.
+
+Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.
