@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1333): closing a plan cancels its linked draft/sent quote (no `budget.cancelled` echo), so the patient can no longer sign it; accepted quotes are left alone.
 - fix(#1272): `PlanTreatmentList` takes the plan's `patientId` and passes it in the `odontogram.condition.actions` slot ctx.
 - fix(#1245): the plan list and pipeline searches: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
 - fix(#1276): the plan auto-close cron reads each clinic's threshold inside that clinic's error handling; a stored `null` or invalid value uses the 30-day default instead of stopping the job for every clinic.
