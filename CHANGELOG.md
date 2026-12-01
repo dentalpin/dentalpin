@@ -15,6 +15,7 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Documents:** consent templates and consents accept basic formatting (headings, bold, italic, bullet and numbered lists). The tablet signing page and the signed PDF show the same server-rendered result; HTML, links and images stay plain text; numbered lists keep the numbers typed (#1171).
 - **Documents:** the public consent signing page asks for the signer's ID document (DNI/NIE or passport). It is required when signing as a guardian or representative (a missing one is refused with a 422), optional for the patient, and is stored on the consent evidence as ASCII letters, digits and `-./` (full-width forms and native-script digits are converted, spaces removed; other characters are refused with a 422), printed next to the signer name in the signed PDF and returned by the staff evidence endpoint. Migration `doc_0004` adds the nullable `consent_evidence.signer_id_document` column; consents signed before it are unaffected. GDPR erasure retains it with the rest of the signature evidence (#1171).
+- **Online booking:** the embedded booking page reports its height to an allowlisted parent so the host page can resize the iframe; HTTP loopback URLs are accepted in development only (#1296).
 
 ### Changed
 
@@ -22,6 +23,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
+- **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
+- **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).
+- **Supplier ratings:** a delivery received on the evening of its due date now counts as on time in clinics west of UTC, and a delivery received the next morning counts as late in clinics east of UTC (#1340).
 - **Treatment plans:** a plan whose treatments were all done before the patient accepted the quote now completes on acceptance instead of staying active (#1335).
 - **Billing / Accountant export:** a refund of one payment covering several invoices is split in cents that add up to the refund, and the invoice pages and `cobros.csv` show the same split (#1315).
 - **Payments reports:** the daily "Cash collected" chart and the collection trend no longer skip days without payments, so points sit at their real dates (#1317).

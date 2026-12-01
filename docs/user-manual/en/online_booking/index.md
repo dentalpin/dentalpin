@@ -16,3 +16,21 @@ The public page names the clinic in the document title and logo alternative text
 The booking page may be published on a different hostname from the staff application. Configure the public proxy to serve the page and forward the booking public API routes on that same hostname; contact your administrator for the exact route allowlist. Caddy's single-origin setup and the optional Nuxt API proxy both support this arrangement. The booking hostname does not need to be added to the API's CORS origins.
 
 **Existing split-host deployments:** public booking now requires the page host to forward the public booking API routes, or the frontend to enable `NUXT_API_PROXY=true` with `NUXT_API_BASE_URL_SERVER` pointing to its reachable backend. See the operations guide before upgrading.
+
+### Responsive iframe
+
+Allow the host origin in booking settings. The host can resize the iframe after verifying the message origin and sender:
+
+```html
+<iframe id="booking" src="https://booking.example/p/booking/CLINIC_UUID" title="Book an appointment"></iframe>
+<script>
+const frame = document.querySelector('#booking');
+window.addEventListener('message', (event) => {
+  if (event.origin !== 'https://booking.example' || event.source !== frame.contentWindow) return;
+  if (event.data?.type === 'dentalpin:booking:height' && Number.isFinite(event.data.height))
+    frame.style.height = `${event.data.height}px`;
+});
+</script>
+```
+
+The parent must send a referrer that includes its origin; if absent or not allowlisted, no height message is sent. Local HTTP origins are accepted only in development.
