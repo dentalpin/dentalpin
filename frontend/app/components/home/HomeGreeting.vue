@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PERMISSIONS } from '~/config/permissions'
+import { intlLocale } from '~/utils/intlLocale'
 
 const { t, locale } = useI18n()
 const { user } = useAuth()
@@ -37,7 +38,7 @@ const title = computed(() => {
 })
 
 const formattedDate = computed(() =>
-  now.value.toLocaleDateString(locale.value, {
+  now.value.toLocaleDateString(intlLocale(locale.value), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

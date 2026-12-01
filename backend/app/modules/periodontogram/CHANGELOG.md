@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1091): a new exam now treats teeth with a performed `missing` finding or `extraction` in the odontogram as absent, so BoP/PI/CAL use the right denominator.
 
 - fix(#910): the timeline dates a closed exam on the clinic's calendar day. It used the UTC day, so an evening exam in a UTC-6 clinic showed under the next day.

@@ -10,6 +10,7 @@ import type { PaymentRecord } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import type { GatewayInfo } from '../composables/useRazorpay'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   open: boolean
@@ -40,7 +41,7 @@ const refundableAmount = computed(() => Number(props.payment.net_amount ?? 0))
 
 function formatDate(s: string | null | undefined): string {
   if (!s) return '—'
-  return new Date(s).toLocaleString(locale.value)
+  return new Date(s).toLocaleString(intlLocale(locale.value))
 }
 
 function stateColor(state: string): 'success' | 'error' | 'warning' | 'neutral' {

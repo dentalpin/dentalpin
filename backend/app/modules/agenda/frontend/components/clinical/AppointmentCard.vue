@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Appointment } from '~~/app/types'
 import { parseWallClock } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Cabinet {
   id?: string
@@ -71,12 +72,12 @@ const patientName = computed(() => {
 
 const startLabel = computed(() => {
   const d = parseWallClock(props.appointment.start_time)
-  return d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 })
 
 const endLabel = computed(() => {
   const d = parseWallClock(props.appointment.end_time)
-  return d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 })
 
 const plannedMinutes = computed(() => {
@@ -110,7 +111,7 @@ const timerLabel = computed(() => {
   if (apt.status === 'completed') {
     const d = new Date(apt.current_status_since)
     return t('appointments.timer.completedAt', {
-      time: d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+      time: d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
     })
   }
   if (apt.status === 'cancelled') return t('appointments.timer.cancelledAt')

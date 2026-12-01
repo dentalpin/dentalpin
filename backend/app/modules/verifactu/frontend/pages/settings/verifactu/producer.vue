@@ -9,6 +9,7 @@
 import type { ProducerInfoUpdate, VerifactuSettings, ProducerDefaults } from '../../../composables/useVerifactu'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const { t, locale } = useI18n()
 const { getSettings, getProducerDefaults, updateProducer, revokeDeclaration } = useVerifactu()
@@ -58,7 +59,7 @@ const signedAtFormatted = computed(() => {
   if (!at) return null
   // The on-screen status follows the UI language; the printed declaration
   // below stays Spanish because it is the AEAT legal text.
-  return new Date(at).toLocaleString(locale.value, { dateStyle: 'long', timeStyle: 'short' })
+  return new Date(at).toLocaleString(intlLocale(locale.value), { dateStyle: 'long', timeStyle: 'short' })
 })
 
 const formFilled = computed(() =>

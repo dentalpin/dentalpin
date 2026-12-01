@@ -12,6 +12,7 @@
 import type { Professional, Cabinet } from '~~/app/types'
 import type { ResourceKind, DaySummary } from '../../composables/useFreeSlots'
 import { formatDuration } from '../../composables/useFreeSlots'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -58,7 +59,7 @@ function professionalLabel(p: ProfessionalWithColor): string {
 }
 
 function formatNextFreeTime(d: Date): string {
-  return d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 function minDurationLabel(value: number): string {

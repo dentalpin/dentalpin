@@ -21,6 +21,7 @@ import type {
   RefundsReport
 } from '~~/app/types'
 import { parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -245,7 +246,7 @@ function formatBucketLabel(iso: string): string {
       : granularity.value === 'week'
         ? { day: '2-digit', month: 'short' }
         : { month: 'short', year: '2-digit' }
-  return d.toLocaleDateString(locale.value, opts)
+  return d.toLocaleDateString(intlLocale(locale.value), opts)
 }
 
 // --- Drill-down navigation ---------------------------------------------

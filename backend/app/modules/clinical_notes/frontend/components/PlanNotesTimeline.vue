@@ -14,6 +14,7 @@
 
 import type { ClinicalNoteEntry, PlannedTreatmentItem, NoteType } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   planId: string
@@ -263,7 +264,7 @@ function resolveTreatmentName(item: PlannedTreatmentItem): string | null {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString(locale.value)
+    return new Date(iso).toLocaleString(intlLocale(locale.value))
   } catch {
     return iso
   }

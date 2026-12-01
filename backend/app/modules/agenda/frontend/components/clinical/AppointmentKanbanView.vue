@@ -2,6 +2,7 @@
 import type { Appointment, AppointmentStatus } from '~~/app/types'
 import { parseWallClock } from '~~/app/utils/wallClock'
 import { errorDetail } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Cabinet {
   id?: string
@@ -414,7 +415,7 @@ function headerSubtitle(col: ColumnDef): string {
 // Date navigation.
 // ---------------------------------------------------------------------
 function formattedDate(): string {
-  return props.currentDate.toLocaleDateString(locale.value, {
+  return props.currentDate.toLocaleDateString(intlLocale(locale.value), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -600,7 +601,7 @@ function isInvalidHint(col: ColumnDef): boolean {
                 >
                   {{ t('appointments.kanban.nextIn', {
                     time: parseWallClock(nextForCabinet(entry.cabinet.name)!.start_time)
-                      .toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+                      .toLocaleTimeString(intlLocale(locale), { hour: '2-digit', minute: '2-digit' })
                   }) }}
                 </div>
               </div>

@@ -11,6 +11,7 @@
 
 import type { PaymentAllocation, PaymentMethod } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface BudgetCtx {
   budget: {
@@ -76,9 +77,9 @@ function relDate(iso: string): string {
   const diffMs = d.getTime() - now.getTime()
   const diffDays = Math.round(diffMs / 86_400_000)
   if (Math.abs(diffDays) > 30) {
-    return d.toLocaleDateString(currentLocale.value)
+    return d.toLocaleDateString(intlLocale(currentLocale.value))
   }
-  const rtf = new Intl.RelativeTimeFormat(currentLocale.value, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(currentLocale.value), { numeric: 'auto' })
   if (Math.abs(diffDays) >= 1) return rtf.format(diffDays, 'day')
   const diffH = Math.round(diffMs / 3_600_000)
   if (Math.abs(diffH) >= 1) return rtf.format(diffH, 'hour')

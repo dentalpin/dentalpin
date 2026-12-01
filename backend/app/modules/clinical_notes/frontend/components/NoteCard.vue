@@ -14,6 +14,7 @@ import type {
   NoteAttachment,
   NoteType
 } from '~~/app/types'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   noteId: string
@@ -60,7 +61,7 @@ function formatRelative(iso: string): string {
     if (diffH < 24) return t('clinicalNotes.time.hoursAgo', { n: diffH })
     const diffD = Math.round(diffH / 24)
     if (diffD < 7) return t('clinicalNotes.time.daysAgo', { n: diffD })
-    return new Date(iso).toLocaleDateString(locale.value)
+    return new Date(iso).toLocaleDateString(intlLocale(locale.value))
   } catch {
     return iso
   }
@@ -68,7 +69,7 @@ function formatRelative(iso: string): string {
 
 function formatAbsolute(iso: string): string {
   try {
-    return new Date(iso).toLocaleString(locale.value)
+    return new Date(iso).toLocaleString(intlLocale(locale.value))
   } catch {
     return iso
   }

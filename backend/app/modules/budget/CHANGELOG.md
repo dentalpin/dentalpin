@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix: a quote created without `valid_from` starts on the clinic's day, not the server's UTC day.
 - fix(#1245): the quote search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
 - fix(#1276): a stored `null` (or invalid) `budget_expiry_days` falls back to the 30-day default instead of failing quote creation, resend and duplicate.

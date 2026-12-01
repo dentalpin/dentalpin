@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
 import { errorDetail, errorMessage, errorStatus } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -352,7 +353,7 @@ function changePage(delta: number) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: currentClinic.value?.timezone || 'UTC'

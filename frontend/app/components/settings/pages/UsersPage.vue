@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UserRole, UserUpdate } from '~/types'
 import type { ClinicUser } from '~/composables/useUsers'
+import { intlLocale } from '~/utils/intlLocale'
 
 const { t, locale } = useI18n()
 const auth = useAuth()
@@ -378,7 +379,7 @@ async function handleDelete() {
           </template>
           <div class="space-y-4">
             <p class="text-body text-muted">
-              {{ t('settings.invite.linkHelp', { name: `${invite.user.first_name} ${invite.user.last_name}`, date: new Date(invite.expiresAt).toLocaleDateString(locale) }) }}
+              {{ t('settings.invite.linkHelp', { name: `${invite.user.first_name} ${invite.user.last_name}`, date: new Date(invite.expiresAt).toLocaleDateString(intlLocale(locale)) }) }}
             </p>
             <UInput
               :model-value="invite.url"

@@ -15,6 +15,7 @@
 import { useCurrency } from '~~/app/composables/useCurrency'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { toCents } from '../../utils/money'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface PendingCharge {
   entry_id: string
@@ -47,7 +48,7 @@ const visibleCharges = computed(() => props.charges.slice(0, 5))
 const overflow = computed(() => Math.max(0, props.charges.length - visibleCharges.value.length))
 
 function formatDate(iso: string): string {
-  return parseDateOnly(iso).toLocaleDateString(locale.value, {
+  return parseDateOnly(iso).toLocaleDateString(intlLocale(locale.value), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

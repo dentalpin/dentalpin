@@ -5,6 +5,7 @@ import type {
   SystemicDiseaseEntry
 } from '~~/app/types'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 export type Severity = AllergyEntry['severity']
 export type BadgeColor = 'error' | 'warning' | 'success' | 'info' | 'neutral'
@@ -167,7 +168,7 @@ export function formatPatientDate(dateStr: string | null | undefined, locale = '
   if (!dateStr) return null
   const d = parseDateOnly(dateStr)
   if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return d.toLocaleDateString(intlLocale(locale), { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 export function nextAppointmentProximity(

@@ -8,6 +8,7 @@
 import type { TreasuryAccount, TreasuryEntry } from '../../composables/useTreasury'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -48,7 +49,7 @@ const activeAccounts = computed(() => accounts.value.filter(a => a.is_active))
 function formatMoney(value: string | number): string {
   const currency = currentClinic.value?.currency || 'EUR'
   try {
-    return new Intl.NumberFormat(locale.value, { style: 'currency', currency }).format(Number(value))
+    return new Intl.NumberFormat(intlLocale(locale.value), { style: 'currency', currency }).format(Number(value))
   } catch {
     return String(value)
   }
@@ -69,7 +70,7 @@ function normAmount(raw: string): string {
 function formatDate(iso: string): string {
   const tz = currentClinic.value?.timezone
   try {
-    return new Intl.DateTimeFormat(locale.value, {
+    return new Intl.DateTimeFormat(intlLocale(locale.value), {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',

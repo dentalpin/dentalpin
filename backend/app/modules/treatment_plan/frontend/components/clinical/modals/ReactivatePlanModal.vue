@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { intlLocale } from '~~/app/utils/intlLocale'
+
 /**
  * ReactivatePlanModal — closed → draft. Shows the previous closure
  * date + reason for context.
@@ -22,7 +24,7 @@ const { t, locale } = useI18n()
 const formattedDate = computed(() => {
   if (!props.closedAt) return '—'
   try {
-    return new Date(props.closedAt).toLocaleDateString(locale.value, {
+    return new Date(props.closedAt).toLocaleDateString(intlLocale(locale.value), {
       day: '2-digit',
       month: 'short',
       year: 'numeric'

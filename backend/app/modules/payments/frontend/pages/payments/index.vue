@@ -2,6 +2,7 @@
 import type { PaymentMethod, PaymentRecord, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /payments — list page.
@@ -226,7 +227,7 @@ function allocationBreakdown(p: PaymentRecord): Array<{ label: string, amount: s
 
 function formatDate(s: string | undefined): string {
   if (!s) return '—'
-  return parseDateOnly(s).toLocaleDateString(locale.value)
+  return parseDateOnly(s).toLocaleDateString(intlLocale(locale.value))
 }
 </script>
 

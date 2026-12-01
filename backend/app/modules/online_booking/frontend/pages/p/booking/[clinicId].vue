@@ -36,6 +36,7 @@ import {
   todayIn,
   validClinicId
 } from '../../../utils/publicBooking'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ layout: 'public', publicChrome: false })
 useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
@@ -186,7 +187,7 @@ const weekDays = computed(() => {
     list.push({
       day,
       enabled: (days.value[day] || []).length > 0,
-      label: new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
+      label: new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${day}T12:00:00Z`))
     })
   }
@@ -195,7 +196,7 @@ const weekDays = computed(() => {
 
 const weekLabel = computed(() => {
   if (!firstDay.value) return ''
-  const format = new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const format = new Intl.DateTimeFormat(intlLocale(locale.value), { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const begin = offsetDay(firstDay.value, weekOffset.value)
   const end = offsetDay(firstDay.value, Math.min(weekOffset.value + 6, maxDays.value - 1))
   return `${format.format(new Date(`${begin}T12:00:00Z`))} – ${format.format(new Date(`${end}T12:00:00Z`))}`
@@ -225,11 +226,11 @@ const slotMessage = computed(() => {
 })
 
 function formatTime(iso: string) {
-  return new Intl.DateTimeFormat(locale.value, { timeZone: timezone.value, hour: '2-digit', minute: '2-digit' })
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { timeZone: timezone.value, hour: '2-digit', minute: '2-digit' })
     .format(new Date(iso))
 }
 function formatDayOf(iso: string) {
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     timeZone: timezone.value, weekday: 'long', day: 'numeric', month: 'long'
   }).format(new Date(iso))
 }

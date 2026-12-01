@@ -8,6 +8,7 @@ import type { Prescription, PrescriptionItem, PrescriptionTemplate } from '../..
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
@@ -49,7 +50,7 @@ function fail(e: unknown) {
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(parseDateOnly(iso))
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'medium' }).format(parseDateOnly(iso))
 }
 
 async function refresh() {

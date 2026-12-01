@@ -11,6 +11,7 @@ import type { Appointment, Professional } from '~~/app/types'
 import type { TimelineEntry, FreeSlotEntry, BusyEntry, BlockedEntry } from '../../composables/useFreeSlots'
 import { formatDuration } from '../../composables/useFreeSlots'
 import { parseWallClock } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -41,7 +42,7 @@ function isBlocked(e: TimelineEntry): e is BlockedEntry {
 }
 
 function formatTime(d: Date): string {
-  return d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 function professionalFor(id: string): ProfessionalWithColor | undefined {

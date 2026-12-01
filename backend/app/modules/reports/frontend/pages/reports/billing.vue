@@ -10,6 +10,7 @@ import type {
 import type { InvoiceAgingBucket, IssuedTrendPoint } from '../../composables/useReports'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
@@ -155,7 +156,7 @@ onMounted(() => {
 
 // Format date
 function formatDate(dateStr: string): string {
-  return parseDateOnly(dateStr).toLocaleDateString(locale.value, {
+  return parseDateOnly(dateStr).toLocaleDateString(intlLocale(locale.value), {
     year: 'numeric',
     month: 'short',
     day: 'numeric'

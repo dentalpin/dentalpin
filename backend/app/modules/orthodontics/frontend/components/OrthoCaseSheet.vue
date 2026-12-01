@@ -11,6 +11,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 import { useActiveModulesState, useModules } from '~~/app/composables/useModules'
 import { orthoMonth } from '../utils/orthoMonth'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{ caseId: string }>()
 
@@ -84,12 +85,12 @@ const schedAmount = ref(0)
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(parseDateOnly(iso))
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'medium' }).format(parseDateOnly(iso))
 }
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 }
 
 function planStatusLabel(status: string): string {

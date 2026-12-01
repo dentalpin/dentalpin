@@ -8,6 +8,7 @@
  * Emits `saved` after a successful create; `update:open` to close.
  */
 import type { UserCreate, UserRole } from '~/types'
+import { intlLocale } from '~/utils/intlLocale'
 
 const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{ (e: 'update:open', v: boolean): void, (e: 'saved'): void }>()
@@ -89,7 +90,7 @@ const whatsappHref = computed(() => {
 })
 
 const expiresLabel = computed(() =>
-  invite.value ? new Date(invite.value.expiresAt).toLocaleDateString(locale.value) : ''
+  invite.value ? new Date(invite.value.expiresAt).toLocaleDateString(intlLocale(locale.value)) : ''
 )
 </script>
 

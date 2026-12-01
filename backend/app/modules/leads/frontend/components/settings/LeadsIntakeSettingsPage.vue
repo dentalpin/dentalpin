@@ -4,6 +4,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import { useLeadsSettings, type LeadSettings } from '../../composables/useLeadsSettings'
 import RotateKeyConfirmModal from './RotateKeyConfirmModal.vue'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * Settings -> Integrations -> "Formulario web".
@@ -199,7 +200,7 @@ async function copy(value: string | null | undefined) {
 }
 
 function lastUsedLabel(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString(locale.value) : t('leads.settings.never')
+  return iso ? new Date(iso).toLocaleString(intlLocale(locale.value)) : t('leads.settings.never')
 }
 </script>
 
