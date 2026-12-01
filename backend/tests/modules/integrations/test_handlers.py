@@ -42,6 +42,22 @@ async def test_on_patient_created_enqueues_delivery(db_session: AsyncSession, te
 
 
 @pytest.mark.asyncio
+async def test_on_patient_created_omits_internal_welcome_flag(
+    db_session: AsyncSession, test_clinic
+):
+    await _subscription(db_session, test_clinic.id)
+    event = {"clinic_id": str(test_clinic.id), "patient_id": "p1", "send_welcome": False}
+
+    await IntegrationsHandlers.on_patient_created(event, db=db_session)
+    await db_session.commit()
+
+    delivery = (await db_session.execute(select(WebhookDelivery))).scalar_one()
+    assert delivery.payload["patient_id"] == "p1"
+    assert set(delivery.payload) == {"clinic_id", "patient_id", "occurred_at"}
+    assert event["send_welcome"] is False
+
+
+@pytest.mark.asyncio
 async def test_on_patient_created_no_subscription_no_delivery(
     db_session: AsyncSession, test_clinic
 ):

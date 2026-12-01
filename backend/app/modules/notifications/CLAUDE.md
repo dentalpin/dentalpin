@@ -128,7 +128,7 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 
 ## Events consumed
 
-- `patient.created`
+- `patient.created` — suppresses welcome only when `send_welcome` is explicitly false; a missing flag preserves existing behavior.
 - `patient.updated` — cancels pending WhatsApp drafts in the same transaction when the patient is marked Do not contact.
 - `appointment.scheduled` / `appointment.cancelled`
 - `budget.sent` / `budget.accepted` / `budget.reminder_sent`

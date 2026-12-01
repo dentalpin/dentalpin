@@ -104,7 +104,12 @@ treatment's session rows already booked**, and nothing when they cover it.
 Performing a sessioned treatment on the odontogram after one of its
 sessions was completed would otherwise count that session twice — the
 event carries the full price, and treatment_plan only cancels the
-*pending* sessions (#891).
+*pending* sessions (#891). The price it starts from is the accepted
+budget line's ex-tax amount (line + prorated global discount, the same
+`net_amount` treatment_plan reprices the sessions to) when an `accepted`
+budget has a line for the treatment, else the event's `unit_price`
+(the catalog snapshot). Otherwise a discounted plan item performed on the
+odontogram booked the undiscounted price (#1334).
 Idempotency is DB-level: `uq_earned_treatment_session` (session rows) +
 partial index `uq_earned_treatment_null_session` (NULL rows, `pay_0004`
 — plain unique constraints treat NULLs as distinct).
