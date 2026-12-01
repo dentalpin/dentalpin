@@ -1819,6 +1819,121 @@ async def test_last_session_finalizes_a_treatment_already_marked_performed(
     assert sum(earned.values()) == Decimal("800.00")
 
 
+async def _accept_with_line_discount(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    plan_id: str,
+    percent: int | None,
+) -> None:
+    """Confirm the plan, discount its single quote line by ``percent`` %, accept."""
+    r = await client.post(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/confirm", headers=auth_headers, json={}
+    )
+    assert r.status_code == 200, r.text
+    budget_id = r.json()["data"]["budget_id"]
+    await _sync(db_session)
+    if percent is not None:
+        budget = (
+            await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+        ).json()["data"]
+        r = await client.put(
+            f"/api/v1/budget/budgets/{budget_id}/items/{budget['items'][0]['id']}",
+            headers=auth_headers,
+            json={"discount_type": "percentage", "discount_value": percent},
+        )
+        assert r.status_code == 200, r.text
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/accept",
+        headers=auth_headers,
+        json={"signature": {"signed_by_name": "Rosa Vega", "relationship_to_patient": "patient"}},
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+
+async def _odontogram_perform(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, treatment_id: str
+) -> dict:
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{treatment_id}/perform", headers=auth_headers, json={}
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+    return await _earned_by_session(db_session, treatment_id)
+
+
+@pytest.mark.asyncio
+async def test_odontogram_perform_books_the_accepted_discounted_price(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+):
+    """#1334: 500 crown, 20 % off on the accepted quote. Performing it on the
+    odontogram booked the 500 catalog snapshot; completing it in the plan books 400."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    await _accept_with_line_discount(client, auth_headers, db_session, plan_id, 20)
+    treatment_id = (
+        await client.get(f"/api/v1/treatment_plan/treatment-plans/{plan_id}", headers=auth_headers)
+    ).json()["data"]["items"][0]["treatment_id"]
+
+    earned = await _odontogram_perform(client, auth_headers, db_session, treatment_id)
+    assert earned == {None: Decimal("400.00")}
+
+
+@pytest.mark.asyncio
+async def test_odontogram_perform_after_a_session_books_the_accepted_rest(
+    client: AsyncClient, auth_headers: dict, setup_multi_session: dict, db_session: AsyncSession
+):
+    """#1334: 800 crown (200 + 600) at 20 % off → sessions 160 + 480. Session 1
+    booked 160; the odontogram perform books the 480 left, not 800 - 160."""
+    plan_id, item_id, _ = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+    await _accept_with_line_discount(client, auth_headers, db_session, plan_id, 20)
+    item = (
+        await client.get(f"/api/v1/treatment_plan/treatment-plans/{plan_id}", headers=auth_headers)
+    ).json()["data"]["items"][0]
+    sessions = sorted(item["sessions"], key=lambda s: s["sequence"])
+    r = await client.patch(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}"
+        f"/sessions/{sessions[0]['id']}/complete",
+        headers=auth_headers,
+        json={},
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    earned = await _odontogram_perform(client, auth_headers, db_session, item["treatment_id"])
+    assert earned[None] == Decimal("480.00")
+    assert sum(earned.values()) == Decimal("640.00")
+
+
+@pytest.mark.asyncio
+async def test_odontogram_perform_without_discount_books_the_catalog_price(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+):
+    """#1334 control: an accepted quote without a discount still books 500."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    await _accept_with_line_discount(client, auth_headers, db_session, plan_id, None)
+    treatment_id = (
+        await client.get(f"/api/v1/treatment_plan/treatment-plans/{plan_id}", headers=auth_headers)
+    ).json()["data"]["items"][0]["treatment_id"]
+
+    earned = await _odontogram_perform(client, auth_headers, db_session, treatment_id)
+    assert earned == {None: Decimal("500.00")}
+
+
+@pytest.mark.asyncio
+async def test_odontogram_perform_outside_any_plan_books_the_snapshot(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+):
+    """#1334 control: a treatment in no plan / no accepted quote books its snapshot."""
+    treatment_id = await _create_treatment(client, auth_headers, setup)
+    await _sync(db_session)
+
+    earned = await _odontogram_perform(client, auth_headers, db_session, treatment_id)
+    assert earned == {None: Decimal("500.00")}
+
+
 # ---------------------------------------------------------------------------
 # Issue #167 — completion gated on plan status; sessions repriced on acceptance
 # ---------------------------------------------------------------------------
