@@ -315,14 +315,7 @@ async def test_accept_resent_budget_noop_for_other_closure_reasons(
         json={"closure_reason": "patient_abandoned"},
     )
     assert r.status_code == 200, r.text
-    # Commit the close before cancelling: in production these are
-    # separate requests; without it the cancel handler would see the
-    # plan as still-pending and block on our uncommitted plan row.
-    await _sync(db_session)
-    r = await client.post(
-        f"/api/v1/budget/budgets/{budget_id}/cancel", headers=auth_headers, json={}
-    )
-    assert r.status_code == 200, r.text
+    # Closing the plan cancels its still-open quote (#1333).
     await _sync(db_session)
 
     r = await client.post(f"/api/v1/budget/budgets/{budget_id}/resend", headers=auth_headers)
@@ -620,6 +613,67 @@ async def test_reopen_publishes_no_budget_cancelled(
 
 
 @pytest.mark.asyncio
+async def test_close_cancels_the_open_quote_without_echo(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Closing a plan withdraws its sent quote, so it can no longer be
+    signed (#1333). Like reopen, no budget.cancelled echo."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    await _send_budget(client, auth_headers, budget_id)
+
+    with _Spy("budget.cancelled") as spy:
+        r = await client.post(
+            f"/api/v1/treatment_plan/treatment-plans/{plan_id}/close",
+            headers=auth_headers,
+            json={"closure_reason": "cancelled_by_clinic"},
+        )
+    assert r.status_code == 200, r.text
+    assert spy.captured == []
+    await _sync(db_session)
+
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "cancelled"
+
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/accept",
+        headers=auth_headers,
+        json={"signature": {"signed_by_name": "Rosa Vega", "relationship_to_patient": "patient"}},
+    )
+    assert r.status_code == 400, r.text
+    await _sync(db_session)
+
+    plan = await _get_plan(client, auth_headers, plan_id)
+    assert plan["status"] == "closed"
+    assert plan["closure_reason"] == "cancelled_by_clinic"
+
+
+@pytest.mark.asyncio
+async def test_close_leaves_an_accepted_quote_alone(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Only draft/sent quotes are withdrawn on close; an accepted one is
+    signed paper and stays as it is (#1333, see #1336)."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    await _accept_budget(client, auth_headers, budget_id)
+    await _sync(db_session)
+
+    r = await client.post(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/close",
+        headers=auth_headers,
+        json={"closure_reason": "patient_abandoned"},
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "accepted"
+
+
+@pytest.mark.asyncio
 async def test_reopen_with_expired_budget_does_not_500(
     db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
 ) -> None:
@@ -824,3 +878,96 @@ async def test_reactivating_a_rejected_plan_leaves_a_hand_deleted_treatment(
         f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments", headers=auth_headers
     )
     assert treatment_id not in [t["id"] for t in r.json()["data"]]
+
+
+# ---------------------------------------------------------------------------
+# #1335 — items performed while the quote was pending
+# ---------------------------------------------------------------------------
+
+
+async def _perform(client: AsyncClient, auth_headers: dict, treatment_id: str) -> None:
+    r = await client.patch(
+        f"/api/v1/odontogram/treatments/{treatment_id}/perform", headers=auth_headers, json={}
+    )
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.asyncio
+async def test_accepting_a_fully_performed_plan_completes_it(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Every item done before acceptance: the plan ends completed, not active (#1335)."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16, 17])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    for item in (await _get_plan(client, auth_headers, plan_id))["items"]:
+        await _perform(client, auth_headers, item["treatment_id"])
+    await _sync(db_session)
+    plan = await _get_plan(client, auth_headers, plan_id)
+    assert plan["status"] == "pending"
+    assert [i["status"] for i in plan["items"]] == ["completed", "completed"]
+
+    await _send_budget(client, auth_headers, budget_id)
+    with _Spy("treatment_plan.status_changed") as spy:
+        await _accept_budget(client, auth_headers, budget_id)
+    await _sync(db_session)
+
+    plan = await _get_plan(client, auth_headers, plan_id)
+    assert plan["status"] == "completed"
+    # Same event as a normal completion, after the activation.
+    assert [(e["old_status"], e["new_status"]) for e in spy.captured] == [
+        ("pending", "active"),
+        ("active", "completed"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_accepting_a_partly_performed_plan_keeps_it_active(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16, 17])
+    budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    items = sorted(
+        (await _get_plan(client, auth_headers, plan_id))["items"],
+        key=lambda i: i["sequence_order"],
+    )
+    await _perform(client, auth_headers, items[0]["treatment_id"])
+    await _sync(db_session)
+
+    await _send_budget(client, auth_headers, budget_id)
+    await _accept_budget(client, auth_headers, budget_id)
+    await _sync(db_session)
+
+    plan = await _get_plan(client, auth_headers, plan_id)
+    assert plan["status"] == "active"
+    by_id = {i["id"]: i for i in plan["items"]}
+    assert by_id[items[1]["id"]]["status"] == "pending"
+    assert [s["status"] for s in by_id[items[1]["id"]]["sessions"]] == ["pending"]
+
+
+@pytest.mark.asyncio
+async def test_accepting_a_resent_quote_completes_a_fully_performed_plan(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """The rejected_by_patient revival lands on active too, so it runs the same check."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    old_budget_id = await _confirm_plan(client, auth_headers, plan_id)
+    await _sync(db_session)
+    item = (await _get_plan(client, auth_headers, plan_id))["items"][0]
+    await _perform(client, auth_headers, item["treatment_id"])
+    await _sync(db_session)
+    await _send_budget(client, auth_headers, old_budget_id)
+    await _reject_budget(client, auth_headers, old_budget_id)
+    await _sync(db_session)
+    assert (await _get_plan(client, auth_headers, plan_id))["status"] == "closed"
+
+    r = await client.post(f"/api/v1/budget/budgets/{old_budget_id}/resend", headers=auth_headers)
+    assert r.status_code in (200, 201), r.text
+    new_budget_id = r.json()["data"]["id"]
+    await _sync(db_session)
+    await _send_budget(client, auth_headers, new_budget_id)
+    await _accept_budget(client, auth_headers, new_budget_id)
+    await _sync(db_session)
+
+    assert (await _get_plan(client, auth_headers, plan_id))["status"] == "completed"
