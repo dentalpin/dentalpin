@@ -969,14 +969,21 @@ async def update_clinic_metadata(
         clinic.tax_id = data.tax_id
     if data.legal_name is not None:
         clinic.legal_name = data.legal_name or None
-    if data.phone is not None:
-        clinic.phone = data.phone
-    if data.email is not None:
+    # phone and email are nullable: an explicit null clears them, an absent
+    # key leaves them alone (#1342).
+    if data.phone is not None or "phone" in data.model_fields_set:
+        clinic.phone = data.phone or None
+    if data.email is not None or "email" in data.model_fields_set:
         clinic.email = data.email
     if data.address is not None:
         existing_address = clinic.address or {}
         new_address = data.address.model_dump(exclude_unset=True)
-        clinic.address = {**existing_address, **new_address}
+        # A key sent as null (or "") clears that line; absent keys and keys the
+        # form does not edit (e.g. sdi_code, pec) are kept.
+        merged = {**existing_address, **new_address}
+        clinic.address = {
+            k: v for k, v in merged.items() if not (k in new_address and v in (None, ""))
+        }
         # ``settings.country`` (ISO2) is what billing hooks / verifactu read;
         # keep it in sync with the address country when it is a valid code.
         country = (new_address.get("country") or "").upper()
