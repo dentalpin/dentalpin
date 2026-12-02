@@ -27,7 +27,8 @@ None — auto-deduction on `odontogram.treatment.performed` is handled
 by the `treatment_consumables` module via subscription inversion
 (#226): it reads its own links table, resolves links with its own ORM
 model, and calls `InventoryService.apply_consumption` as a clean
-public primitive.  See `docs/technical/treatment_consumables/events.md`.
+public primitive (and `InventoryService.reverse_consumption` when the
+treatment is deleted or set back to planned, #1359).  See `docs/technical/treatment_consumables/events.md`.
 
 ## Transaction model
 

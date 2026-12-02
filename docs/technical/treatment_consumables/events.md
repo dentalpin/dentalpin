@@ -26,7 +26,28 @@ knowledge of treatment_consumables; it just applies pre-resolved
 deductions, clamped at zero, idempotent per treatment (see
 `docs/technical/inventory/events.md` and `overview.md`).
 
+### `odontogram.treatment.deleted` / `odontogram.treatment.status_changed`
+
+Constants: `EventType.ODONTOGRAM_TREATMENT_DELETED`,
+`EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED`. Handlers:
+`events.on_treatment_deleted`, `events.on_treatment_status_changed`
+(the latter only when `old_status == "performed"` and `new_status` is
+not, #1359).
+
+Payload keys read: `clinic_id`, `treatment_id` (both required —
+malformed means no-op), `changed_by`/`deleted_by` (actor attribution).
+
+Both call `InventoryService.reverse_consumption`, which reads the
+treatment's own `consumption` ledger rows by reference — not this
+module's current links, which may have changed since — and books one
+`correction` movement per item for exactly what was applied (a
+deduction clamped at zero reverses zero). A treatment that deducted
+nothing, or was already reversed, is a no-op. Performing it again
+afterwards deducts again. Mirrors payments un-booking the revenue
+(#896).
+
 ## Transaction model
 
 Transactional handler (ADR 0019): runs on the publisher's session, so a
-rolled-back treatment performance rolls its deductions back with it.
+rolled-back treatment performance rolls its deductions back with it, and
+a rolled-back delete or status change rolls back its reversal.

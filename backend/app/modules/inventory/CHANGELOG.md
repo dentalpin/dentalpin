@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1359): `reverse_consumption` books a `correction` movement for exactly what a treatment's auto-deduction applied (read from its ledger rows by reference). A consumption is now skipped only while the same reference's deduction is outstanding, so a reverted treatment deducts again when performed again; `inv_0003` replaces the partial unique index `uq_stock_movements_consumption_ref` with the plain `ix_stock_movements_reference`.
+
 - fix(#1151): `PATCH /{id}` with `name`, `category`, `unit`, `min_quantity` or `is_active` set to `null` is a 422 instead of a 500.
 
 - fix(#1050): the edit form sends `stock_quantity` only when it was changed; resending the loaded value undid receipts and adjustments made meanwhile.

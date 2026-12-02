@@ -25,9 +25,15 @@ Stock changes are guarded at the DB level: a
 the single write path every quantity change goes through (it also
 appends the `stock_movements` ledger row in the same transaction).
 Never read-modify-write without the lock — this is the PR #153 race
-post-mortem. Auto-deduction idempotency: partial unique index
-`uq_stock_movements_consumption_ref` + check-then-act under the row
-lock, `ON CONFLICT DO NOTHING` as the concurrency backstop.
+post-mortem. Auto-deduction idempotency: check-then-act under the row
+lock — a `consumption` for the same (reference, item) is skipped while
+it is outstanding (more consumption rows than reversals).
+`reverse_consumption` books the reversal (`reason='correction'`, same
+`treatment_performance` reference, exactly the applied delta), after
+which the same treatment deducts again (#1359). `inv_0003` replaced the
+partial unique index `uq_stock_movements_consumption_ref` with the plain
+`ix_stock_movements_reference`, since one reference may now own several
+consumption rows.
 
 - **An absolute set can be stale.** The row lock can't see that, so the
   edit form only sends `stock_quantity` when the user changed it (#1050).
@@ -63,7 +69,9 @@ path under redaction. Tool ids return as native UUIDs for jsonify.
 
 None — auto-deduction on `odontogram.treatment.performed` lives in
 `treatment_consumables` (subscription inversion, #226), which calls
-`InventoryService.apply_consumption` with pre-resolved links.
+`InventoryService.apply_consumption` with pre-resolved links, and
+`InventoryService.reverse_consumption` when the treatment is deleted or
+set back to planned (#1359).
 
 ## Lifecycle
 
