@@ -5,6 +5,7 @@ Moved from ``app.modules.clinical.service`` in Fase B.1 chunk 2.
 
 from __future__ import annotations
 
+import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -56,6 +57,33 @@ _SEARCH_FIELDS = (
 )
 _FULL_NAME = func.concat(Patient.first_name, " ", Patient.last_name)
 
+# Phone mode (#1373). A search made only of digits and phone punctuation
+# (``+``, spaces, ``-``, ``.``, brackets) with at least this many digits
+# is also compared against a digits-only copy of ``Patient.phone``. Fewer
+# digits (a year, a house number) stay plain text search.
+_PHONE_MIN_DIGITS = 6
+_PHONE_SHAPE = re.compile(r"[\d\s+\-.()]+")
+_NON_DIGITS = re.compile(r"\D")
+# Same rule as ``leads/matching.py`` (``phone_key``): only the trailing 9
+# digits are compared, so a country prefix ("+34", "+1") on either side
+# doesn't matter. ``patients`` is foundational and cannot import leads;
+# keep the two in step, and the frontend twin
+# ``frontend/app/utils/phoneKey.ts`` (duplicate-phone warnings).
+_PHONE_KEY_LENGTH = 9
+_PHONE_DIGITS = func.regexp_replace(func.coalesce(Patient.phone, ""), r"\D", "", "g")
+
+
+def _phone_condition(search: str):
+    """Digits-only match of a phone-shaped search, or ``None``."""
+    if not _PHONE_SHAPE.fullmatch(search):
+        return None
+    digits = _NON_DIGITS.sub("", search)
+    if len(digits) < _PHONE_MIN_DIGITS:
+        return None
+    # Substring, not equality: a partly typed number still finds the
+    # patient, like the plain search does.
+    return _PHONE_DIGITS.contains(digits[-_PHONE_KEY_LENGTH:], autoescape=True)
+
 
 def _search_condition(search: str | None):
     """Build the WHERE clause for a free-text patient search.
@@ -65,6 +93,9 @@ def _search_condition(search: str | None):
     fields). This makes "first last" — and the reversed "last first" —
     find a patient whose name is split across ``first_name`` and
     ``last_name``, which a single substring ILIKE could never do.
+
+    A phone-shaped search also matches the stored phone on digits only,
+    whatever its spacing or country prefix (see ``_phone_condition``).
     """
     if not search or not search.strip():
         return None
@@ -78,7 +109,13 @@ def _search_condition(search: str | None):
                 _FULL_NAME.icontains(term, autoescape=True),
             )
         )
-    return and_(*per_term)
+    name_match = and_(*per_term)
+    # Added to the plain search, not swapped in: digits may also be part
+    # of a national ID.
+    phone_match = _phone_condition(search.strip())
+    if phone_match is None:
+        return name_match
+    return or_(name_match, phone_match)
 
 
 class PatientService:
