@@ -1692,3 +1692,55 @@ async def test_invalid_surface_prices_answer_422(
         headers=auth_headers,
     )
     assert updated.status_code == 422, updated.text
+
+
+@pytest.mark.asyncio
+async def test_list_items_returns_up_to_the_page_size_the_router_allows(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """#1371: the settings catalog page and sistema_ts ask for page_size=500.
+
+    The router accepts 500 but the service clamped to 100, so a catalog with
+    more than 100 items lost the rest while the response still said 500.
+    """
+    cat_response = await client.post(
+        "/api/v1/catalog/categories",
+        json={"key": "big_category", "names": {"es": "Grande", "en": "Big"}},
+        headers=auth_headers,
+    )
+    category_id = cat_response.json()["data"]["id"]
+
+    count = 130
+    for i in range(count):
+        response = await client.post(
+            "/api/v1/catalog/items",
+            json={
+                "category_id": category_id,
+                "internal_code": f"BIG-{i:03d}",
+                "names": {"es": f"Item {i}", "en": f"Item {i}"},
+                "vat_type": "exempt",
+                "vat_rate": 0,
+                "treatment_scope": "tooth",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, response.text
+
+    response = await client.get(
+        f"/api/v1/catalog/items?page=1&page_size=500&category_id={category_id}",
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == count
+    assert data["page_size"] == 500
+    codes = [item["internal_code"] for item in data["data"]]
+    assert len(codes) == count
+    assert codes[-1] == f"BIG-{count - 1:03d}"
+
+    # Past the router's limit is still a 422, not a silent clamp.
+    response = await client.get(
+        "/api/v1/catalog/items?page_size=501",
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
