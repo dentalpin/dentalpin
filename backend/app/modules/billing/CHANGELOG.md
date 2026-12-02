@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1372): the invoice search splits the query into terms and every term must match the invoice number or the patient's first or last name, so "First Last", "Last First" and part of a double surname find the patient, as in the patient list. The whole string used to be matched against each field, so a full name found nothing.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1343): a saved default payment term is used by the next new invoice without a page reload (the generic `SettingsModuleForm` merges the saved values into the cached clinic settings).
 - fix(#1315): a refund of one payment is split over its invoices in cents that add up to the refund (`allocate_refunds` splits the running total of its refunds, so a payment refunded in parts returns every invoice to zero, and no share is negative); `reconcile_payment` recomputes every invoice still linked to the payment.

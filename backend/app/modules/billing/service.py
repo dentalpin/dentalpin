@@ -881,13 +881,16 @@ class InvoiceService:
         if search:
             from app.modules.patients.models import Patient
 
-            conditions.append(
-                or_(
-                    Invoice.invoice_number.icontains(search, autoescape=True),
-                    Patient.first_name.icontains(search, autoescape=True),
-                    Patient.last_name.icontains(search, autoescape=True),
+            # Every term must match one field, as in the patient search, so
+            # "First Last" and "Last First" both find the patient (#1372).
+            for term in search.split():
+                conditions.append(
+                    or_(
+                        Invoice.invoice_number.icontains(term, autoescape=True),
+                        Patient.first_name.icontains(term, autoescape=True),
+                        Patient.last_name.icontains(term, autoescape=True),
+                    )
                 )
-            )
             search_join_needed = True
 
         count_stmt = select(func.count(Invoice.id))

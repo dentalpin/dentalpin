@@ -48,8 +48,9 @@ registra un cobro nuevo, se reasigna o se emite un reembolso.
 - **Filtros activos en la URL** — método, paciente, rango de fechas,
   *Con reembolsos*, *Con saldo a cuenta*. Compartir el enlace
   comparte los filtros.
-- **La búsqueda** encuentra por nombre del paciente o referencia del
-  cobro en todos los cobros, no solo en la página visible. Con varios
+- **La búsqueda** encuentra por nombre del paciente (nombre y
+  apellidos en cualquier orden) o referencia del cobro en todos los
+  cobros, no solo en la página visible. Con varios
   métodos marcados se muestran los cobros de cualquiera de ellos; el
   contador y el paginador reflejan el total filtrado.
 - **Orden:** por defecto por fecha de cobro descendente. Disponible

@@ -61,7 +61,7 @@ budget.
   Picking *Expiring soon* sets `valid_until_after=today` and
   `valid_until_before=today+7`.
 - **Search** — the search box maps to `?search=` and matches budget
-  number and patient. Filters live in the URL: a shared link is a
+  number and patient (first and last name in either order). Filters live in the URL: a shared link is a
   shared filter.
 - **Versioning.** Every renegotiation creates a new version without
   deleting the previous one. The list shows only the current version

@@ -24,6 +24,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Billing / Budgets / Payments:** the invoice, budget and payment list searches find a patient by first and last name in either order ("Daniel García" or "García Daniel") and by part of a double surname, as the patient list does (#1372).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).

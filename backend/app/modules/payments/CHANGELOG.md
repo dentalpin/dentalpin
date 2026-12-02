@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1372): the payment search splits the query into terms and every term must match the patient's first or last name or the reference, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1334): the NULL-session earned row (`odontogram.treatment.performed`) books the accepted budget line's ex-tax amount (line + prorated global discount) when an `accepted` budget has a line for the treatment, instead of the catalog `unit_price`. A discounted plan item performed on the odontogram booked the undiscounted price (500 instead of 400 at 20 % off), while completing it in the plan booked 400.
 - fix(#1317): `GET /reports/trends` returns every day/week/month/year bucket of the range, empty ones as zero, so charts place points at their dates; a range over 3660 buckets answers 422.

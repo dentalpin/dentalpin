@@ -54,7 +54,8 @@ open invoices to issue, email, or void them.
 - **Fiscal numbering.** Only **issuing** an invoice assigns the
   series number. Deleting a draft does not consume a number;
   voiding an issued invoice leaves it in the audit history.
-- **Search and filters.** Search by number, patient, or tax ID.
+- **Search and filters.** Search by number or patient (first and
+  last name in either order, e.g. "García Daniel").
   Filters: status, issue date range, series, and *with budget*.
 - **Compliance.** When the `verifactu` module is installed,
   issuing an invoice queues the AEAT submission through the

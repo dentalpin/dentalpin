@@ -96,14 +96,19 @@ class PaymentService:
             filters.append(Payment.method.in_(list(methods)))
         if patient_id:
             filters.append(Payment.patient_id == patient_id)
-        term = (search or "").strip()
-        if term:
-            # Patient "first last" or the payment reference, case-insensitive
-            # substring. ``autoescape`` keeps a typed ``%`` / ``_`` literal.
-            full_name = func.concat(Patient.first_name, " ", Patient.last_name)
+        # Every term must match the patient's first or last name or the
+        # payment reference, as in the patient search, so "First Last" and
+        # "Last First" both find the patient (#1372). Case-insensitive
+        # substring; ``autoescape`` keeps a typed ``%`` / ``_`` literal.
+        for term in (search or "").split():
             filters.append(
                 or_(
-                    Payment.patient.has(full_name.icontains(term, autoescape=True)),
+                    Payment.patient.has(
+                        or_(
+                            Patient.first_name.icontains(term, autoescape=True),
+                            Patient.last_name.icontains(term, autoescape=True),
+                        )
+                    ),
                     Payment.reference.icontains(term, autoescape=True),
                 )
             )
