@@ -693,6 +693,64 @@ async def test_search_returns_the_items_own_vat_type(
 
 
 @pytest.mark.asyncio
+async def test_search_matches_name_values_not_locale_keys(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """A search matches the localized names, not the JSON keys (#1374).
+
+    Casting ``names`` to text also matched ``{"es": ..., "en": ...}``'s
+    keys, so "es", "en" or "fr" listed every item.
+    """
+    cat = await client.post(
+        "/api/v1/catalog/categories",
+        json={"key": "k1374", "names": {"es": "Categoria", "en": "Category"}},
+        headers=auth_headers,
+    )
+    category_id = cat.json()["data"]["id"]
+    for code, names in (
+        ("K1374-A", {"es": "Corona", "en": "Crown", "fr": "Couronne"}),
+        ("K1374-B", {"es": "Implante", "en": "Implant", "fr": "Implant"}),
+        ("K1374-C", {"es": "Resina", "en": "Resin", "fr": "Composite"}),
+    ):
+        created = await client.post(
+            "/api/v1/catalog/items",
+            json={
+                "category_id": category_id,
+                "internal_code": code,
+                "names": names,
+                "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+                "treatment_scope": "tooth",
+            },
+            headers=auth_headers,
+        )
+        assert created.status_code == 201, created.text
+
+    async def listed(term: str) -> set[str]:
+        res = await client.get(f"/api/v1/catalog/items?search={term}", headers=auth_headers)
+        assert res.status_code == 200
+        return {i["internal_code"] for i in res.json()["data"]}
+
+    async def searched(term: str) -> set[str]:
+        res = await client.get(f"/api/v1/catalog/items/search?q={term}", headers=auth_headers)
+        assert res.status_code == 200
+        return {i["internal_code"] for i in res.json()["data"]}
+
+    for lookup in (listed, searched):
+        # A locale key or JSON punctuation matches nothing it does not name.
+        assert await lookup("es") == {"K1374-C"}
+        assert await lookup("en") == set()
+        assert await lookup("fr") == set()
+        assert await lookup('":"') == set()
+        # Names still match in every language, case-insensitively.
+        assert await lookup("coron") == {"K1374-A"}
+        assert await lookup("crown") == {"K1374-A"}
+        assert await lookup("couronne") == {"K1374-A"}
+        assert await lookup("IMPLANT") == {"K1374-B"}
+        # And the code still matches.
+        assert await lookup("K1374-B") == {"K1374-B"}
+
+
+@pytest.mark.asyncio
 async def test_list_items_with_category_filter(
     client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
 ):
