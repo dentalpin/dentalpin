@@ -36,7 +36,13 @@ class ReorderService:
 
     @staticmethod
     async def _usage_90d(db: AsyncSession, clinic_id: UUID) -> dict[UUID, Decimal]:
-        """Sum of negative deltas (consumption) in the last 90 days, per item."""
+        """Sum of negative deltas in the last 90 days, per item.
+
+        ``correction`` rows are excluded (#1360): they are absolute stock
+        sets through ``PATCH /inventory/{id}`` that fix a wrong count, not
+        demand. Every other negative row (consumption, manual adjustment,
+        a negative restock) still counts.
+        """
         cutoff = datetime.now(UTC) - timedelta(days=LOOKBACK_DAYS)
         rows = (
             await db.execute(
@@ -47,6 +53,7 @@ class ReorderService:
                 .where(
                     StockMovement.clinic_id == clinic_id,
                     StockMovement.delta < 0,
+                    StockMovement.reason != "correction",
                     StockMovement.created_at >= cutoff,
                 )
                 .group_by(StockMovement.inventory_item_id)

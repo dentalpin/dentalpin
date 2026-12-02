@@ -222,6 +222,33 @@ async def test_min_quantity_floors_reorder_point(db_session: AsyncSession, test_
 
 
 @pytest.mark.asyncio
+async def test_stock_correction_is_not_usage(db_session: AsyncSession, test_clinic: Clinic):
+    """A PATCHed stock fix is not demand; consumption and manual adjustments are (#1360)."""
+    _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=7)
+    # Opening stock typed as 1000 instead of 60, fixed through PATCH (-940 correction).
+    item = await _make_item(db_session, test_clinic.id, name="Gloves", stock=1000, min_quantity=20)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    await InventoryService.update_item(
+        db_session, test_clinic.id, item.id, InventoryItemUpdate(stock_quantity=Decimal("60"))
+    )
+    await InventoryService.adjust_stock(
+        db_session, test_clinic.id, item.id, Decimal("-45"), reason="consumption"
+    )
+    await InventoryService.adjust_stock(
+        db_session, test_clinic.id, item.id, Decimal("-9"), reason="adjustment"
+    )
+
+    # usage 45 + 9 = 54 -> daily 0.60; point max(20, ceil(0.60 * 7)) = 20;
+    # stock 6 -> suggest 20 + ceil(0.60 * 30) - 6 = 32.
+    suggestion = (await _suggestions(db_session, test_clinic.id))[item.id]
+    assert suggestion["usage_90d"] == Decimal("54")
+    assert suggestion["daily_usage"] == Decimal("0.60")
+    assert suggestion["stock_quantity"] == Decimal("6")
+    assert suggestion["reorder_point"] == Decimal("20")
+    assert suggestion["suggested_quantity"] == Decimal("32")
+
+
+@pytest.mark.asyncio
 async def test_inactive_link_excluded_from_sourcing(db_session: AsyncSession, test_clinic: Clinic):
     _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=5)
     item = await _make_item(db_session, test_clinic.id, name="Delisted", stock=0)
