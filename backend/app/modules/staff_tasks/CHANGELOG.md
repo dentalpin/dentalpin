@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1364): `list_tasks` sorts open and claimed tasks first and done and cancelled tasks after them. It sorted on `completed_at`, which only `done` stamps, so a cancelled task was listed among the open work by due date and could lead the board.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1151): `PATCH /{id}` with `title`, `priority` or `status` set to `null` is a 422 instead of a 500.
 
