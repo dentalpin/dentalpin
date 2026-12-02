@@ -7,6 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.schemas import NotNull
+
 
 class AccountCreate(BaseModel):
     name: str = Field(min_length=1, max_length=60)
@@ -15,10 +17,13 @@ class AccountCreate(BaseModel):
 
 
 class AccountUpdate(BaseModel):
-    """All-optional: PATCH semantics with exclude_unset (M4)."""
+    """All-optional: PATCH semantics with exclude_unset (M4).
 
-    name: str | None = Field(default=None, min_length=1, max_length=60)
-    is_active: bool | None = None
+    Both map to NOT NULL columns: an explicit null is a 422 (#1365).
+    """
+
+    name: NotNull[str] = Field(default=None, min_length=1, max_length=60)
+    is_active: NotNull[bool] = None
 
 
 class AccountResponse(BaseModel):

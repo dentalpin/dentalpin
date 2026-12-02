@@ -10,13 +10,15 @@ radius until clinics widen grants via roles).
 
 - `GET    /accounts` — list with derived balances; `treasury.read`
 - `POST   /accounts` — create (409 on duplicate name); `treasury.write`
-- `PATCH  /accounts/{id}` — rename/deactivate (all-optional + `exclude_unset`); `treasury.write`
+- `PATCH  /accounts/{id}` — rename/deactivate (all-optional + `exclude_unset`; an explicit `null` is a 422, #1365); `treasury.write`
 - `DELETE /accounts/{id}` — delete only when the account has no entries (409 otherwise, deactivate instead); `treasury.write`
 - `GET    /accounts/{id}/entries` — statement; `treasury.read`
 - `POST   /transfers` — paired legs, same group; `treasury.write`
 - `POST   /accounts/{id}/corrections` — manual adjustment, memo required; `treasury.write`
 
 409s come from UNIQUE constraints, never select-then-insert (L6).
+Only `uq_treasury_accounts_clinic_name` maps to the duplicate-name 409;
+any other integrity error re-raises (#1365).
 
 ## Events published
 
