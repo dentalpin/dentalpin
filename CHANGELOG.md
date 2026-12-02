@@ -19,6 +19,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Changed
 
+- **Frontend:** dates, times and amounts format through a shared `intlLocale()` helper, so a language can pin its calendar and digits (groundwork for the Persian locale, #1329); no change for any shipped language.
 - **Online booking:** split-host deployments must route public booking API requests on the page host or enable the frontend API proxy; Coolify enables it by default (#1304).
 
 ### Fixed

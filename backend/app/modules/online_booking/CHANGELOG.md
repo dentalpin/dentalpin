@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show
 - **Deployment change:** public booking now uses the page origin for API, ALTCHA and logo. Split frontend/API deployments must forward the public booking API routes on the page host or enable the Nuxt API proxy. Development and Coolify Compose enable that proxy.
 - fix: identify invalid settings fields when the server returns a validation error.

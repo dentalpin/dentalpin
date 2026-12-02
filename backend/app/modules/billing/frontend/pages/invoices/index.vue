@@ -5,6 +5,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { invoiceDaysOverdue, isInvoiceOverdue } from '../../utils/invoiceOverdue'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /invoices — list page.
@@ -142,7 +143,7 @@ const activeFilterCount = computed(() => {
 
 function formatDate(s: string | undefined | null): string {
   if (!s) return '—'
-  return parseDateOnly(s).toLocaleDateString(locale.value)
+  return parseDateOnly(s).toLocaleDateString(intlLocale(locale.value))
 }
 
 function patientName(inv: InvoiceListItem): string {

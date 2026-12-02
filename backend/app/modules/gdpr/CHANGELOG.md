@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1187): `execute_partial_erasure` records the confirming user (`ctx.supervisor_id`) as `executed_by` instead of the agent id, and refuses when the context has no supervisor.
 - fix(#1151): `PATCH /requests/{id}` with `status: null` and `PATCH /retention/{id}` with `retention_years` or `is_active` set to `null` are a 422 instead of a 500.
 

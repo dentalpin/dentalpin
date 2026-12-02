@@ -20,6 +20,7 @@ import { useFreeSlots } from '../../composables/useFreeSlots'
 import type { AvailabilityPayload } from '../../composables/useScheduleAvailability'
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
 import { parseWallClock } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -255,11 +256,11 @@ const weekDays = computed<Date[]>(() => {
 })
 
 function formatWeekdayShort(date: Date): string {
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'narrow' }).format(date)
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'narrow' }).format(date)
 }
 
 function formatHeaderDate(date: Date): string {
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     weekday: 'long',
     day: 'numeric',
     month: 'short',

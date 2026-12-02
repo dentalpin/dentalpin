@@ -19,6 +19,7 @@
 import { computed, ref } from 'vue'
 import type { PerioIndices, PerioSnapshotSummary } from '../types'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   indices: PerioIndices | null
@@ -49,7 +50,7 @@ const saveState = computed<'saving' | 'dirty' | 'saved'>(() => {
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return ''
   try {
-    return parseDateOnly(iso).toLocaleDateString(locale.value, {
+    return parseDateOnly(iso).toLocaleDateString(intlLocale(locale.value), {
       day: '2-digit',
       month: 'short',
       year: 'numeric'

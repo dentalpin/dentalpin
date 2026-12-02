@@ -2,6 +2,7 @@
 import SummaryCard from '~~/app/components/shared/SummaryCard.vue'
 import TrendAreaChart from '~~/app/components/charts/TrendAreaChart.vue'
 import type { PaymentsTrends } from '../../composables/useReports'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props {
   state: {
@@ -40,7 +41,7 @@ const isEmpty = computed(() =>
 function formatX(x: string): string {
   try {
     const d = new Date(`${x}T00:00:00`)
-    return new Intl.DateTimeFormat(locale.value, {
+    return new Intl.DateTimeFormat(intlLocale(locale.value), {
       day: '2-digit',
       month: 'short'
     }).format(d)

@@ -11,6 +11,7 @@
 import type { Appointment, PaginatedResponse, PatientExtended } from '~~/app/types'
 import { clinicToday, parseWallClock } from '~~/app/utils/wallClock'
 import { clinicDayOffset } from '../../utils/date'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Ctx {
   patient: PatientExtended
@@ -47,12 +48,12 @@ const dayLabel = computed(() => {
   if (days === 0) return t('appointments.today', 'Hoy')
   if (days === 1) return t('appointments.yesterday', 'Ayer')
   return parseWallClock(lastVisit.value.start_time)
-    .toLocaleDateString(locale.value, { day: 'numeric', month: 'short', year: 'numeric' })
+    .toLocaleDateString(intlLocale(locale.value), { day: 'numeric', month: 'short', year: 'numeric' })
 })
 
 const timeLabel = computed(() => {
   if (!lastVisit.value) return ''
-  return parseWallClock(lastVisit.value.start_time).toLocaleTimeString(locale.value, {
+  return parseWallClock(lastVisit.value.start_time).toLocaleTimeString(intlLocale(locale.value), {
     hour: '2-digit',
     minute: '2-digit'
   })

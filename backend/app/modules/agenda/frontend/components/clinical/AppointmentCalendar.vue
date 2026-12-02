@@ -2,6 +2,7 @@
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import { formatLocalDate } from '../../utils/date'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const notesIndicator = useAppointmentNotesIndicator()
 
@@ -147,7 +148,7 @@ const weekDays = computed(() => {
 
 // Format day header
 function formatDayHeader(date: Date): string {
-  const dayName = date.toLocaleDateString(locale.value, { weekday: 'short' })
+  const dayName = date.toLocaleDateString(intlLocale(locale.value), { weekday: 'short' })
   const dayNum = date.getDate()
   return `${dayName} ${dayNum}`
 }
@@ -505,8 +506,8 @@ const weekRangeText = computed(() => {
   const end = new Date(start)
   end.setDate(end.getDate() + 6)
 
-  const startStr = start.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
-  const endStr = end.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
+  const startStr = start.toLocaleDateString(intlLocale(locale.value), { month: 'short', day: 'numeric' })
+  const endStr = end.toLocaleDateString(intlLocale(locale.value), { month: 'short', day: 'numeric', year: 'numeric' })
 
   return `${startStr} - ${endStr}`
 })

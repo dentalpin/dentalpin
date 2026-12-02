@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1151): `PATCH /{id}` with `title`, `priority` or `status` set to `null` is a 422 instead of a 500.
 
 - fix(#956): `update_task` locks the task and re-reads it before checking the transition. Two simultaneous claims both passed `open -> claimed`, each assigned its own caller and published `staff_task.status_changed` twice.

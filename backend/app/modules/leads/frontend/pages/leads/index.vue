@@ -3,6 +3,7 @@ import type { SemanticRole } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { useLeads, type Lead, type LeadStatus } from '../../composables/useLeads'
 import { hasAvailability } from '../../utils/leadAvailability'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /leads — the enquiry queue.
@@ -137,8 +138,8 @@ function initials(fullName: string): string {
 /** Relative for the last week, an absolute date beyond that. */
 function receivedLabel(iso: string): string {
   const days = Math.round((new Date(iso).getTime() - Date.now()) / 86_400_000)
-  if (Math.abs(days) < 7) return new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }).format(days, 'day')
-  return new Date(iso).toLocaleDateString(locale.value)
+  if (Math.abs(days) < 7) return new Intl.RelativeTimeFormat(intlLocale(locale.value), { numeric: 'auto' }).format(days, 'day')
+  return new Date(iso).toLocaleDateString(intlLocale(locale.value))
 }
 
 // --- Drawer / modal wiring ------------------------------------------------

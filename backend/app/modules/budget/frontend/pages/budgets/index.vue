@@ -3,6 +3,7 @@ import type { BudgetListItem, BudgetStatus, ApiResponse, PaginatedResponse } fro
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import { parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /budgets — list page.
@@ -260,7 +261,7 @@ async function professionalResolver(id: string) {
 // --- Row helpers ---------------------------------------------------------
 function formatDate(s: string | undefined | null): string {
   if (!s) return '—'
-  return parseDateOnly(s).toLocaleDateString(locale.value)
+  return parseDateOnly(s).toLocaleDateString(intlLocale(locale.value))
 }
 
 function patientName(p: PatientBrief | undefined): string {

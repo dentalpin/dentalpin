@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1332): the draft plan card in the patient file offers Confirm (`ConfirmPlanModal` → `POST /confirm`, shown with `plans.confirm`) instead of "Activate", which sent `PATCH /status` `active` and always failed with 400.
 - fix(#1335): accepting the quote now runs the completion check, so a plan whose items were all performed while it was pending ends `completed` instead of staying `active`.
 - fix(#1333): closing a plan cancels its linked draft/sent quote (no `budget.cancelled` echo), so the patient can no longer sign it; accepted quotes are left alone.

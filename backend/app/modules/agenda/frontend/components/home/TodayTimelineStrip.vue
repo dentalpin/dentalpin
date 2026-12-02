@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Appointment } from '~~/app/types'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 defineProps<{ ctx?: unknown }>()
 
@@ -72,7 +73,7 @@ const nowLeftPct = computed(() => {
 })
 
 const nowLabel = computed(() =>
-  now.value.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  now.value.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 )
 
 interface Lane { id: string, label: string, color: string, appts: Appointment[] }
@@ -96,7 +97,7 @@ const professionalLanes = computed<Lane[]>(() => {
 })
 
 function formatApptTime(iso: string): string {
-  return parseWallClock(iso).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return parseWallClock(iso).toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 }
 
 function statusIcon(a: Appointment): string | null {

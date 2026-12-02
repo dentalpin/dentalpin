@@ -6,6 +6,7 @@ import {
   useManualWhatsApp
 } from '../composables/useManualWhatsApp'
 import type { ManualWhatsAppTray } from '../composables/useManualWhatsApp'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -23,7 +24,7 @@ const busy = ref(false)
 const failed = ref(false)
 const configureOpen = ref(false)
 const canWrite = computed(() => can(PERMISSIONS.whatsappManual.write))
-const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, {
+const dateFormatter = computed(() => new Intl.DateTimeFormat(intlLocale(locale.value), {
   dateStyle: 'medium',
   timeStyle: 'short',
   timeZone: currentClinic.value?.timezone

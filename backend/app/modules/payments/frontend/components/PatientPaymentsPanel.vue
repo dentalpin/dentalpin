@@ -20,6 +20,7 @@ import type { SemanticRole } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import PendingChargesCard from './payments/PendingChargesCard.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface PendingCharge {
   entry_id: string
@@ -156,7 +157,7 @@ function entryAmountSign(entry: PatientLedgerEntry): string {
 }
 
 function formatDate(iso: string): string {
-  return parseDateOnly(iso).toLocaleDateString(locale.value, {
+  return parseDateOnly(iso).toLocaleDateString(intlLocale(locale.value), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'

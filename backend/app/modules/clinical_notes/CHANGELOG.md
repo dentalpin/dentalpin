@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1155): correction to the appointment-owner entry below: `patient_timeline` has no string-derived dispatch, so the two appointment note events reached no subscriber until `patient_timeline` subscribed them explicitly.
 
 - Audit authenticated reads of patient and plan clinical notes. (#903).

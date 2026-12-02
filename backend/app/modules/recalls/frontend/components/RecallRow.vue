@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { Recall } from '../composables/useRecalls'
 import { errorDetail } from '~~/app/utils/error'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props { recall: Recall }
 const props = defineProps<Props>()
@@ -37,7 +38,7 @@ const phoneHref = computed(() =>
 
 const monthLabel = computed(() => {
   const date = parseDateOnly(props.recall.due_month)
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     year: 'numeric',
     month: 'long'
   }).format(date)

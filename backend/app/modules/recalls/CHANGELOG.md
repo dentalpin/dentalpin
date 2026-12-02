@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1308): a no-show now unlinks the appointment and sends a `contacted_scheduled` recall back to `pending`, like a cancellation; before, the recall stayed scheduled and linked for ever, so the next visit could neither link nor close it.
 - fix(#1272): the per-treatment "Set recall" bell opens the modal from the slot ctx (`patientId`) instead of reading `GET /odontogram/treatments/{id}`, which answered 403 for hygienist, assistant and receptionist.
 - fix(#1244): `PUT /settings` answers 422 for a reason interval that is not a whole number of months in 0..60 (the panel's range; 0 = no suggestion). `GET /suggestions/next` skips a stored out-of-range interval instead of suggesting an already-overdue month or failing with a 500 on `date` overflow.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix: a case created without `start_date` starts on the clinic's day, not the server's UTC day.
 - fix: a control's `next_due` (case list, control responses, the `ortho_review` recall, the `control_registered` event) counts weeks from the control's day on the clinic's calendar. It took the UTC date, so west of UTC an evening control (20:30 in New York is past midnight UTC) was due a day late.
 - fix(#1186): editing the latest control's next_control_weeks or performed_at now moves the ortho_review recall (same latest-control and paused rules as registration).

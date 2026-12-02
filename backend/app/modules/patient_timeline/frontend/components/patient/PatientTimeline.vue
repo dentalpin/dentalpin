@@ -3,6 +3,7 @@ import type { TimelineEntry } from '~~/app/types'
 import { resolveSlot } from '~~/app/composables/useModuleSlots'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { teWithFallback, timelineEntryTitle } from '../../utils/timelineTitle'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props {
   patientId: string
@@ -57,7 +58,7 @@ const showTreatmentSlot = computed(
 // Format with the UI locale (its codes are BCP 47 tags), so every shipped
 // language gets its own weekday/month names and 24 h vs AM/PM (#1175).
 function formatTime(date: Date): string {
-  return date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 }
 
 function formatEntryDate(dateStr: string): string {
@@ -66,11 +67,11 @@ function formatEntryDate(dateStr: string): string {
   if (bucket === 'today') return `${t('patients.timeline.groups.today')} · ${formatTime(date)}`
   if (bucket === 'yesterday') return `${t('patients.timeline.groups.yesterday')} · ${formatTime(date)}`
   if (bucket === 'thisWeek') {
-    return date.toLocaleDateString(locale.value, {
+    return date.toLocaleDateString(intlLocale(locale.value), {
       weekday: 'long', hour: '2-digit', minute: '2-digit'
     })
   }
-  return date.toLocaleDateString(locale.value, {
+  return date.toLocaleDateString(intlLocale(locale.value), {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   })
 }

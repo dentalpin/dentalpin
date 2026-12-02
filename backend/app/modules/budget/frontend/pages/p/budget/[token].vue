@@ -15,6 +15,7 @@ import SignatureCanvas from '~~/app/components/shared/SignatureCanvas.vue'
 import type { PublicBudgetItem } from '../../../composables/usePublicBudget'
 import BudgetVerifyForm from '../../../components/public/BudgetVerifyForm.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ layout: 'public' })
 
@@ -150,7 +151,7 @@ function formatMoney(amount: number | string | null | undefined, currency: strin
   const n = typeof amount === 'string' ? Number(amount) : (amount ?? 0)
   const cur = currency || 'EUR'
   try {
-    return new Intl.NumberFormat(locale.value, { style: 'currency', currency: cur }).format(n)
+    return new Intl.NumberFormat(intlLocale(locale.value), { style: 'currency', currency: cur }).format(n)
   } catch {
     return `${n.toFixed(2)} ${cur}`
   }
@@ -159,7 +160,7 @@ function formatMoney(amount: number | string | null | undefined, currency: strin
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—'
   try {
-    return parseDateOnly(iso).toLocaleDateString(locale.value, {
+    return parseDateOnly(iso).toLocaleDateString(intlLocale(locale.value), {
       day: '2-digit',
       month: 'long',
       year: 'numeric'

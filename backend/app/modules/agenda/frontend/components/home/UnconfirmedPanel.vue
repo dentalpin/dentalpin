@@ -3,6 +3,7 @@ import type { Appointment } from '~~/app/types'
 import { parseWallClock } from '~~/app/utils/wallClock'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 defineProps<{ ctx?: unknown }>()
 
@@ -50,7 +51,7 @@ async function confirm(a: Appointment) {
 }
 
 function formatTime(iso: string): string {
-  return parseWallClock(iso).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return parseWallClock(iso).toLocaleTimeString(intlLocale(locale.value), { hour: '2-digit', minute: '2-digit' })
 }
 
 function isoDay(iso: string): string {

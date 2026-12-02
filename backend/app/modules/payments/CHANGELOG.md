@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1334): the NULL-session earned row (`odontogram.treatment.performed`) books the accepted budget line's ex-tax amount (line + prorated global discount) when an `accepted` budget has a line for the treatment, instead of the catalog `unit_price`. A discounted plan item performed on the odontogram booked the undiscounted price (500 instead of 400 at 20 % off), while completing it in the plan booked 400.
 - fix(#1317): `GET /reports/trends` returns every day/week/month/year bucket of the range, empty ones as zero, so charts place points at their dates; a range over 3660 buckets answers 422.
 - fix: a payment created without `payment_date` is dated on the clinic's day. The schema defaulted it with `date.today`, the server's (UTC) day, so a payment recorded in the evening west of UTC (or the morning east of it) was dated a day off.

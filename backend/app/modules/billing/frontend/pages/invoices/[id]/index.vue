@@ -8,6 +8,7 @@ import type { EntityAction } from '~~/app/components/shared/EntityActionBar.vue'
 import type { TotalLine } from '~~/app/components/shared/EntityTotalsCard.vue'
 import type { InfoItem } from '~~/app/components/shared/EntityInfoCard.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const route = useRoute()
 const router = useRouter()
@@ -116,7 +117,7 @@ onMounted(async () => {
 // Format date
 function formatDate(dateStr: string | undefined): string {
   if (!dateStr) return '-'
-  return parseDateOnly(dateStr).toLocaleDateString(locale.value)
+  return parseDateOnly(dateStr).toLocaleDateString(intlLocale(locale.value))
 }
 
 // Days overdue (positive when due_date is past). Only meaningful for

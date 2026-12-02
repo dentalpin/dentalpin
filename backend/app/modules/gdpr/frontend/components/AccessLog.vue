@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PaginatedResponse } from '~~/app/types'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 type AuditEntry = {
   id: string
@@ -39,7 +40,7 @@ const filter = computed(() => ({
   start: start.value || undefined,
   end: end.value || undefined
 }))
-const formatter = computed(() => new Intl.DateTimeFormat(locale.value, {
+const formatter = computed(() => new Intl.DateTimeFormat(intlLocale(locale.value), {
   dateStyle: 'short',
   timeStyle: 'medium',
   timeZone: currentClinic.value?.timezone || 'UTC'

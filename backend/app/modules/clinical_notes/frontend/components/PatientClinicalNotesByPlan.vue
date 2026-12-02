@@ -11,6 +11,7 @@
 
 import type { PlanNotesGroup } from '~~/app/types'
 import type { UiColor } from '~~/app/config/severity'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   ctx: { patientId: string }
@@ -36,7 +37,7 @@ watch(() => props.ctx?.patientId, refresh, { immediate: true })
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString(locale.value)
+    return new Date(iso).toLocaleString(intlLocale(locale.value))
   } catch {
     return iso
   }

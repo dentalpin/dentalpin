@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1187): `create_prescription_draft` takes the clinic's communication language as the draft locale instead of a hard-coded `es`, and rejects an empty `medication_name` like the REST schema.
 - fix(#1180): the per-locale date pattern moved to `app.core.pdf_locales.pdf_date_format`, shared with every PDF; output unchanged.
 

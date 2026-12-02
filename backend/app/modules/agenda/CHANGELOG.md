@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1338): the kanban professionals strip reads today's working hours for the clinic's date, not the UTC date; clinics whose date differs from UTC's (New Zealand mornings, California evenings) no longer see every professional as off.
 - fix(#1339): the kanban strip shows `on_break` for the gap between two of a professional's shifts; before the first and after the last shift it stays `off`. It never showed a break before.
 - fix(#1237): an inactive cabinet no longer takes new appointments (create, move and assign answer 400) and is left out of the appointment picker and agenda resources unless a loaded appointment still sits in it; the kanban board does not accept a drop onto it, and a migration import can still replay history into it.
