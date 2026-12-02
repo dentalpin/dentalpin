@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1362): the PDF rounds each line amount to cents (`ROUND_HALF_UP`) before summing, so the total equals the sum of the printed rows. Two lines of 1.5 × 3.33 printed 5.00 + 5.00 under a 9.99 total.
+
 - fix(#1341): the PDF header dates the order on the clinic's day (`created_at` converted to the clinic zone before formatting), matching the footer. An evening order in Los Angeles printed tomorrow's date.
 
 - fix(#1180): purchase-order PDF dates follow the PDF locale through the shared `app.core.pdf_locales` helpers; es/en keep dd/mm/yyyy.

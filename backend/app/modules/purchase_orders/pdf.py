@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
@@ -311,6 +311,9 @@ _LABELS = {
 _LABELS["pt-BR"] = _LABELS["pt"]
 
 
+_CENT = Decimal("0.01")
+
+
 class PurchaseOrderPDFService:
     """Self-contained WeasyPrint PDF for a purchase order."""
 
@@ -342,7 +345,12 @@ class PurchaseOrderPDFService:
         rows = ""
         grand_total = Decimal("0")
         for idx, line in enumerate(response["lines"], 1):
-            line_total = (line["unit_price"] or Decimal("0")) * line["quantity_ordered"]
+            # Round each amount to cents before summing so the total is
+            # the sum of the printed rows: fractional quantities (1.5 ×
+            # 3.33) printed 5.00 + 5.00 under a 9.99 total (#1362).
+            line_total = ((line["unit_price"] or Decimal("0")) * line["quantity_ordered"]).quantize(
+                _CENT, rounding=ROUND_HALF_UP
+            )
             grand_total += line_total
             rows += f"""
                 <tr>
