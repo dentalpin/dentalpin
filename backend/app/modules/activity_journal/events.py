@@ -44,6 +44,7 @@ _ACTOR_KEYS = (
     "resent_by",  # budget.superseded
     "accepted_by",  # budget.accepted (ctx.user_id at the publish site)
     "recommended_by",  # recall.created
+    "generated_by",  # document.generated (absent on a public consent signature)
 )
 
 # Payload keys that identify the row the event is about (after

@@ -150,6 +150,11 @@ async def test_signed_pdf_immutable_representative_and_revocation(
         .all()
     )
     assert len(journal) == 1
+    # The patient signed on a public link: no staff user acted, so the row is
+    # unattributed rather than credited to the preparer (#1409).
+    assert journal[0].actor_id is None
+    assert journal[0].payload["authored_by"]
+    assert "created_by" not in journal[0].payload
     assert (
         await client.post(
             "/api/v1/documents/public/consents/current/sign",
