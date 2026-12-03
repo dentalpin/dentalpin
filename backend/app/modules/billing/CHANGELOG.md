@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1388): creating a new default invoice series (`POST /series`) now sets `is_default = False` on existing defaults of the same `series_type`. `create_series` previously locked existing defaults with `FOR UPDATE` without clearing their flag, leaving two active defaults and causing `get_default_series` to fail with `MultipleResultsFound` when issuing an invoice without an explicit series.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1343): a saved default payment term is used by the next new invoice without a page reload (the generic `SettingsModuleForm` merges the saved values into the cached clinic settings).
 - fix(#1315): a refund of one payment is split over its invoices in cents that add up to the refund (`allocate_refunds` splits the running total of its refunds, so a payment refunded in parts returns every invoice to zero, and no share is negative); `reconcile_payment` recomputes every invoice still linked to the payment.
