@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.core.agents import Tool, ToolCategory
 
-from .schemas import DocumentCreate
+from .schemas import DocumentCreate, validation_detail
 
 
 class GenerateDocumentArgs(BaseModel):
@@ -41,14 +41,6 @@ class GenerateDocumentArgs(BaseModel):
     )
 
 
-def _validation_detail(exc: ValidationError) -> str:
-    """Compact, LLM-readable summary of a pydantic ValidationError."""
-    return "; ".join(
-        f"{'.'.join(str(part) for part in err['loc'])}: {err['msg']}"
-        for err in exc.errors(include_url=False)
-    )
-
-
 async def _generate_document(ctx, params: GenerateDocumentArgs) -> dict:
     """Create and generate a document for the given patient.
 
@@ -68,7 +60,7 @@ async def _generate_document(ctx, params: GenerateDocumentArgs) -> dict:
             content=params.content,
         )
     except ValidationError as exc:
-        return {"error": "invalid", "detail": _validation_detail(exc)}
+        return {"error": "invalid", "detail": validation_detail(exc)}
 
     doc = await DocumentService.create_document(
         ctx.db,

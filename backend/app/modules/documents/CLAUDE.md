@@ -213,6 +213,12 @@ Nuxt layer at `frontend/` with:
 - **The PDF footer lives in the `@page` bottom margin** (#1039): a fixed
   box inside the content area printed over the text of every full page.
 
+- **PATCH validates content like POST (#1410).** `content` on
+  `PATCH /documents/{id}` replaces the stored one, so
+  `update_document` runs it through `schemas.normalize_content` (the
+  helper `DocumentCreate` uses) for the document's type; a misfit is a
+  422 and nothing is stored. The edit modal sends every type's keys;
+  the others are dropped, as on create.
 - **An edit drops the PDF (#1006).** Changing the title or content of any
   document clears `file_path` and returns a generated one to draft. A
   `PATCH status=generated` is a 422 unless it restores an unedited document

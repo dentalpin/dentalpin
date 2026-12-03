@@ -38,7 +38,10 @@ free text entered in the form — there is no catalog coupling.
 
 Content is stored as JSONB — each document type has a Pydantic schema
 that validates the structure, but the column itself is schemaless for
-forward compatibility.
+forward compatibility. The schema is applied on create
+(`POST /documents`, the `generate_document` tool) and on edit
+(`PATCH /documents/{id}` replaces `content` as a whole); content that
+does not fit is a 422.
 
 ## Integrity guarantees
 
