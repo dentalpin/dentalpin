@@ -24,6 +24,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Clinical notes:** notes written on a treatment that was later removed from its plan, or on a deleted plan, stay in the patient's notes feed, marked as removed (#1401).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).

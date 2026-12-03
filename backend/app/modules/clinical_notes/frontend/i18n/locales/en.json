@@ -62,7 +62,8 @@
       "treatment": "Treatment",
       "treatmentOnTooth": "{label} (tooth {n})",
       "plan": "Plan",
-      "planNamed": "Plan: {label}"
+      "planNamed": "Plan: {label}",
+      "removed": "{label} (removed)"
     },
     "actions": {
       "showMore": "Show more",

@@ -62,7 +62,8 @@
       "treatment": "علاج",
       "treatmentOnTooth": "{label} (السن {n})",
       "plan": "خطة",
-      "planNamed": "الخطة: {label}"
+      "planNamed": "الخطة: {label}",
+      "removed": "{label} (محذوف)"
     },
     "actions": {
       "showMore": "عرض المزيد",

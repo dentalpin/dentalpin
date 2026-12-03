@@ -62,7 +62,8 @@
       "treatment": "Tratamiento",
       "treatmentOnTooth": "{label} (diente {n})",
       "plan": "Plan",
-      "planNamed": "Plan: {label}"
+      "planNamed": "Plan: {label}",
+      "removed": "{label} (eliminado)"
     },
     "actions": {
       "showMore": "Ver más",

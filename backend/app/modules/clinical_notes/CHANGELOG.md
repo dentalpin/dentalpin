@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1401): notes on a removed plan item, a deleted or closed plan's treatments, or a deleted plan stay in the patient Summary feed (flagged `linked.removed`, shown as "(removed)") and `GET /notes` answers for a removed owner instead of 404.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1155): correction to the appointment-owner entry below: `patient_timeline` has no string-derived dispatch, so the two appointment note events reached no subscriber until `patient_timeline` subscribed them explicitly.
 

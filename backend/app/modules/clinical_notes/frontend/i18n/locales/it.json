@@ -62,7 +62,8 @@
       "treatment": "Trattamento",
       "treatmentOnTooth": "{label} (dente {n})",
       "plan": "Piano",
-      "planNamed": "Piano: {label}"
+      "planNamed": "Piano: {label}",
+      "removed": "{label} (rimosso)"
     },
     "actions": {
       "showMore": "Mostra di più",
