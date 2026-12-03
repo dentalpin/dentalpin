@@ -25,7 +25,7 @@ const {
   updateNote,
   deleteNote
 } = useClinicalNotes()
-const { user } = useAuth()
+const { canEditNote } = useNoteEditRights()
 
 const PAGE_SIZE = 20
 const entries = ref<RecentNoteEntry[]>([])
@@ -180,7 +180,7 @@ async function handleDelete(entry: RecentNoteEntry) {
 }
 
 function canEditEntry(entry: RecentNoteEntry): boolean {
-  return canWrite.value && !!entry.author?.id && entry.author.id === user.value?.id
+  return canEditNote(entry.author?.id)
 }
 
 function openLinked(linked: ClinicalNoteLinked) {

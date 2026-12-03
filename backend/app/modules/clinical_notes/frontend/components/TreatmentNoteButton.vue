@@ -29,7 +29,7 @@ const {
   updateNote,
   deleteNote
 } = useClinicalNotes()
-const { user } = useAuth()
+const { canEditNote } = useNoteEditRights()
 
 const open = ref(false)
 const notes = ref<ClinicalNote[]>([])
@@ -130,7 +130,7 @@ async function handleDelete(entry: RecentNoteEntry) {
 }
 
 function canEditEntry(entry: RecentNoteEntry): boolean {
-  return canWrite.value && !!entry.author?.id && entry.author.id === user.value?.id
+  return canEditNote(entry.author?.id)
 }
 
 const visibleCount = computed(() => notes.value.length)

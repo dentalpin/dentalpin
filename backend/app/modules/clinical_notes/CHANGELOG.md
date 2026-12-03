@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1403): an admin sees edit and delete on notes written by someone else, matching the API's author-or-admin rule. The five note surfaces share one predicate, `useNoteEditRights().canEditNote()`, instead of five author-only copies.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1155): correction to the appointment-owner entry below: `patient_timeline` has no string-derived dispatch, so the two appointment note events reached no subscriber until `patient_timeline` subscribed them explicitly.
 
