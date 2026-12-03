@@ -164,6 +164,7 @@ class DocumentService:
         if paired_document_id is not None:
             other = await DocumentService.get_document(db, clinic_id, paired_document_id)
             if other is not None:
+                await PhotoService._clear_pair_link(db, other)
                 other.paired_document_id = document.id
                 await db.flush()
 
@@ -220,6 +221,7 @@ class DocumentService:
         db: AsyncSession,
         document: Document,
     ) -> None:
+        await PhotoService._clear_pair_link(db, document)
         document.status = "archived"
         await db.flush()
         await event_bus.publish(
@@ -405,6 +407,10 @@ class PhotoService:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Documents must belong to the same patient",
             )
+        if a.paired_document_id != b.id:
+            await PhotoService._clear_pair_link(db, a)
+        if b.paired_document_id != a.id:
+            await PhotoService._clear_pair_link(db, b)
         a.paired_document_id = b.id
         b.paired_document_id = a.id
         await db.flush()
@@ -424,12 +430,7 @@ class PhotoService:
         doc = await DocumentService.get_document(db, clinic_id, document_id)
         if not doc:
             raise HTTPException(status_code=404, detail="Document not found")
-        partner_id = doc.paired_document_id
-        doc.paired_document_id = None
-        if partner_id:
-            partner = await DocumentService.get_document(db, clinic_id, partner_id)
-            if partner is not None and partner.paired_document_id == doc.id:
-                partner.paired_document_id = None
+        partner_id = await PhotoService._clear_pair_link(db, doc)
         await db.flush()
         if partner_id:
             await event_bus.publish(
@@ -463,9 +464,24 @@ class PhotoService:
             )
 
     @staticmethod
-    async def _set_pair(db: AsyncSession, document: Document, partner_id: UUID) -> None:
-        document.paired_document_id = partner_id
+    async def _clear_pair_link(db: AsyncSession, document: Document) -> UUID | None:
+        partner_id = document.paired_document_id
+        if partner_id is None:
+            return None
+        document.paired_document_id = None
         partner = await DocumentService.get_document(db, document.clinic_id, partner_id)
+        if partner is not None and partner.paired_document_id == document.id:
+            partner.paired_document_id = None
+        return partner_id
+
+    @staticmethod
+    async def _set_pair(db: AsyncSession, document: Document, partner_id: UUID) -> None:
+        if document.paired_document_id != partner_id:
+            await PhotoService._clear_pair_link(db, document)
+        partner = await DocumentService.get_document(db, document.clinic_id, partner_id)
+        if partner is not None and partner.paired_document_id != document.id:
+            await PhotoService._clear_pair_link(db, partner)
+        document.paired_document_id = partner_id
         if partner is not None:
             partner.paired_document_id = document.id
 
