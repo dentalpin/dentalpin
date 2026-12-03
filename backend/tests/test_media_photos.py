@@ -260,3 +260,116 @@ async def test_patch_photo_metadata(
     updated = response.json()["data"]
     assert updated["media_subtype"] == "before"
     assert updated["tags"] == ["composite", "tooth-26"]
+
+
+@pytest.mark.asyncio
+async def test_repairing_photo_clears_previous_partners(
+    client: AsyncClient, auth_headers: dict[str, str], photo_setup: dict
+) -> None:
+    patient_id = photo_setup["patient_id"]
+    a = await _upload_photo(client, auth_headers, patient_id, title="a")
+    b = await _upload_photo(client, auth_headers, patient_id, title="b")
+    c = await _upload_photo(client, auth_headers, patient_id, title="c")
+    d = await _upload_photo(client, auth_headers, patient_id, title="d")
+
+    r1 = await client.post(
+        f"/api/v1/media/documents/{a['id']}/pair/{b['id']}", headers=auth_headers
+    )
+    assert r1.status_code == 200
+    r2 = await client.post(
+        f"/api/v1/media/documents/{c['id']}/pair/{d['id']}", headers=auth_headers
+    )
+    assert r2.status_code == 200
+
+    # Re-pair A with C: both B and D must lose their stale links to A and C.
+    r3 = await client.post(
+        f"/api/v1/media/documents/{a['id']}/pair/{c['id']}", headers=auth_headers
+    )
+    assert r3.status_code == 200
+
+    fetched_a = (
+        await client.get(f"/api/v1/media/documents/{a['id']}", headers=auth_headers)
+    ).json()["data"]
+    fetched_b = (
+        await client.get(f"/api/v1/media/documents/{b['id']}", headers=auth_headers)
+    ).json()["data"]
+    fetched_c = (
+        await client.get(f"/api/v1/media/documents/{c['id']}", headers=auth_headers)
+    ).json()["data"]
+    fetched_d = (
+        await client.get(f"/api/v1/media/documents/{d['id']}", headers=auth_headers)
+    ).json()["data"]
+    assert fetched_a["paired_document_id"] == c["id"]
+    assert fetched_c["paired_document_id"] == a["id"]
+    assert fetched_b["paired_document_id"] is None
+    assert fetched_d["paired_document_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_patch_metadata_and_upload_pair_clear_previous_partner(
+    client: AsyncClient, auth_headers: dict[str, str], photo_setup: dict
+) -> None:
+    patient_id = photo_setup["patient_id"]
+    a = await _upload_photo(client, auth_headers, patient_id, title="a")
+    b = await _upload_photo(client, auth_headers, patient_id, title="b")
+    c = await _upload_photo(client, auth_headers, patient_id, title="c")
+
+    await client.post(f"/api/v1/media/documents/{a['id']}/pair/{b['id']}", headers=auth_headers)
+
+    # Re-pair A -> C via PATCH photo-metadata: B must be unpaired.
+    patch_res = await client.patch(
+        f"/api/v1/media/documents/{a['id']}/photo-metadata",
+        headers=auth_headers,
+        json={"paired_document_id": c["id"]},
+    )
+    assert patch_res.status_code == 200
+    fetched_b = (
+        await client.get(f"/api/v1/media/documents/{b['id']}", headers=auth_headers)
+    ).json()["data"]
+    assert fetched_b["paired_document_id"] is None
+
+    # Upload D paired to C: A must be unpaired from C.
+    upload_res = await client.post(
+        f"/api/v1/media/patients/{patient_id}/photos",
+        headers=auth_headers,
+        files={"file": ("d.png", _png_bytes(), "image/png")},
+        data={
+            "title": "d",
+            "media_kind": "photo",
+            "media_category": "intraoral",
+            "media_subtype": "frontal",
+            "paired_document_id": c["id"],
+        },
+    )
+    assert upload_res.status_code == 201, upload_res.text
+    fetched_a = (
+        await client.get(f"/api/v1/media/documents/{a['id']}", headers=auth_headers)
+    ).json()["data"]
+    assert fetched_a["paired_document_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_deleting_paired_photo_clears_surviving_partner(
+    client: AsyncClient, auth_headers: dict[str, str], photo_setup: dict
+) -> None:
+    patient_id = photo_setup["patient_id"]
+    a = await _upload_photo(client, auth_headers, patient_id, title="a")
+    b = await _upload_photo(client, auth_headers, patient_id, title="b")
+
+    await client.post(f"/api/v1/media/documents/{a['id']}/pair/{b['id']}", headers=auth_headers)
+
+    deleted = await client.delete(f"/api/v1/media/documents/{a['id']}", headers=auth_headers)
+    assert deleted.status_code == 204
+
+    fetched_b = (
+        await client.get(f"/api/v1/media/documents/{b['id']}", headers=auth_headers)
+    ).json()["data"]
+    assert fetched_b["paired_document_id"] is None
+
+    paired_list = await client.get(
+        f"/api/v1/media/patients/{patient_id}/photos",
+        params={"pair_status": "paired"},
+        headers=auth_headers,
+    )
+    assert paired_list.status_code == 200
+    assert paired_list.json()["data"] == []
