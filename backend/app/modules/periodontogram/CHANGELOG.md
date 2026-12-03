@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1390): explicit `null` on required boolean fields in periodontogram tooth/site `PATCH` (`is_present`, `is_implant`, `bleeding_on_probing`, `plaque`, `suppuration`) now returns `422` via `NotNull[bool]` instead of hitting `NOT NULL` columns (`500 NotNullViolationError` on update, or silently defaulting on initial site insert).
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1091): a new exam now treats teeth with a performed `missing` finding or `extraction` in the odontogram as absent, so BoP/PI/CAL use the right denominator.
 

@@ -13,6 +13,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.schemas import NotNull
+
 from .constants import SITE_CODES, SnapshotStatus
 
 SiteCodeLiteral = Literal["MV", "V", "DV", "ML", "L", "DL"]
@@ -36,9 +38,10 @@ class SitePatch(BaseModel):
 
     probing_depth_mm: int | None = Field(default=None, ge=0, le=15)
     gingival_margin_mm: int | None = Field(default=None, ge=-5, le=10)
-    bleeding_on_probing: bool | None = None
-    plaque: bool | None = None
-    suppuration: bool | None = None
+    # NotNull[...] fields map to NOT NULL columns: an explicit null is a 422.
+    bleeding_on_probing: NotNull[bool] = None
+    plaque: NotNull[bool] = None
+    suppuration: NotNull[bool] = None
 
 
 class ToothValue(BaseModel):
@@ -58,8 +61,9 @@ class ToothValue(BaseModel):
 class ToothPatch(BaseModel):
     """Patch payload for ``PATCH /teeth/{tooth_number}``. All fields optional."""
 
-    is_present: bool | None = None
-    is_implant: bool | None = None
+    # NotNull[...] fields map to NOT NULL columns: an explicit null is a 422.
+    is_present: NotNull[bool] = None
+    is_implant: NotNull[bool] = None
     mobility: int | None = Field(default=None, ge=0, le=3)
     prognosis: PrognosisLiteral | None = None
     furcation_buccal: FurcationLiteral | None = None
