@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1404): the directory page pages through every contact (20 per page, using the list `total`); it loaded only the first 100. A new search or type filter starts again from page 1.
 - fix(#1245): the contact search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
 - fix(#976): `PATCH` with `null` for `name`, `contact_type` or `is_active` is a 422 (was a 500 from the NOT NULL column).
 

@@ -28,6 +28,9 @@ const items = ref<Contact[]>([])
 const loading = ref(false)
 const filterType = ref<ContactType | typeof ALL_TYPES>(ALL_TYPES)
 const search = ref('')
+const page = ref(1)
+const pageSize = 20
+const total = ref(0)
 
 async function load() {
   loading.value = true
@@ -35,17 +38,27 @@ async function load() {
     const res = await contactsApi.list({
       contact_type: filterType.value === ALL_TYPES ? undefined : filterType.value,
       search: search.value,
-      page: 1,
-      page_size: 100
+      page: page.value,
+      page_size: pageSize
     })
     items.value = res.data
+    total.value = res.total
+    // Deleting the last row of the last page leaves it empty: step back.
+    if (res.data.length === 0 && page.value > 1 && res.total > 0) {
+      page.value = Math.ceil(res.total / pageSize)
+    }
   } finally {
     loading.value = false
   }
 }
 
 onMounted(load)
-watch([filterType, search], load)
+watch(page, load)
+// A new filter starts from page 1; the page watcher reloads when it moves.
+watch([filterType, search], () => {
+  if (page.value === 1) load()
+  else page.value = 1
+})
 
 // --- Add/edit contact modal ---
 const showModal = ref(false)
@@ -207,6 +220,17 @@ const columns = [
         </div>
       </template>
     </UTable>
+
+    <div
+      v-if="total > pageSize"
+      class="flex justify-center"
+    >
+      <UPagination
+        v-model:page="page"
+        :total="total"
+        :items-per-page="pageSize"
+      />
+    </div>
 
     <UModal v-model:open="showModal">
       <template #content>
