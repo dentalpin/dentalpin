@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.schemas import NotNull
 
@@ -44,6 +44,14 @@ class LabOrderCreate(BaseModel):
     sent_date: date
     expected_date: date | None = None
     notes: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _expected_not_before_sent(self) -> "LabOrderCreate":
+        # #1398 — the update path checks the same rule against the stored
+        # sent_date in LabOrderService.update_order.
+        if self.expected_date is not None and self.expected_date < self.sent_date:
+            raise ValueError("expected_date cannot be earlier than sent_date")
+        return self
 
 
 class LabOrderUpdate(BaseModel):
