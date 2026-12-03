@@ -34,9 +34,15 @@ class ProfessionalHoursService:
         return result.scalar_one_or_none() is not None
 
     @staticmethod
-    async def get_or_create_weekly(
+    async def get_weekly(
         db: AsyncSession, clinic_id: UUID, user_id: UUID
-    ) -> ProfessionalWeeklySchedule:
+    ) -> ProfessionalWeeklySchedule | None:
+        """Return the professional's weekly row, or None. Never writes.
+
+        No row means "inherit the clinic's hours" in the availability
+        resolver, while a row with no shifts means "off every day", so a
+        read must not create one (#1395).
+        """
         result = await db.execute(
             select(ProfessionalWeeklySchedule)
             .options(selectinload(ProfessionalWeeklySchedule.shifts))
@@ -45,7 +51,14 @@ class ProfessionalHoursService:
                 ProfessionalWeeklySchedule.user_id == user_id,
             )
         )
-        weekly = result.scalar_one_or_none()
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def get_or_create_weekly(
+        db: AsyncSession, clinic_id: UUID, user_id: UUID
+    ) -> ProfessionalWeeklySchedule:
+        """Fetch or create the weekly row. Only for writes (PUT)."""
+        weekly = await ProfessionalHoursService.get_weekly(db, clinic_id, user_id)
         if weekly is not None:
             return weekly
 

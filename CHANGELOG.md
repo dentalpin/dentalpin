@@ -24,6 +24,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Schedules:** opening a professional's schedule in Settings no longer marks them off every day when they have no hours of their own; they keep the clinic's hours until a schedule is saved (#1395).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).
