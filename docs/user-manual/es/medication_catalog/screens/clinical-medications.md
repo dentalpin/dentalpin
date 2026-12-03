@@ -28,7 +28,9 @@ alfabéticamente y paginada (20 por página).
 - **Añadir / editar**: nombre, dosis, unidad, forma, «requiere
   receta» y estado activo. Los nombres son únicos por clínica sin
   distinguir mayúsculas: un duplicado muestra un error en lugar de
-  crear dos entradas.
+  crear dos entradas. Los espacios, tabuladores y espacios de no
+  separación al principio o al final de un nombre pegado se eliminan, y
+  un nombre en blanco se rechaza.
 - **Eliminar** con confirmación. Las recetas ya emitidas conservan su
   propia copia de los datos.
 - **Cargar conjunto inicial**: añade la lista dental de 56

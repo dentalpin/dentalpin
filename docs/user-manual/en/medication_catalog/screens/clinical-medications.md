@@ -27,7 +27,9 @@ alphabetically and paginated (20 per page).
 - **Filter** by pharmaceutical form or show active items only.
 - **Add / edit** — name, dose, unit, form, "Rx required" and active
   status. Names are unique per clinic regardless of case: a duplicate
-  shows an error instead of creating two entries.
+  shows an error instead of creating two entries. Spaces, tabs and
+  non-breaking spaces at either end of a pasted name are removed, and a
+  blank name is rejected.
 - **Delete** with confirmation. Already-issued prescriptions keep their
   own copy of the data.
 - **Load starter set** — adds the 56-item dental medication list.
