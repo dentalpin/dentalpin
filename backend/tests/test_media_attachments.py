@@ -225,3 +225,45 @@ async def test_registry_resolves_clinical_note_owner(
     )
     assert resolved is not None
     assert str(resolved) == attach_setup["patient_id"]
+
+
+@pytest.mark.asyncio
+async def test_deleted_document_drops_out_of_attachments_and_cannot_be_linked(
+    client: AsyncClient, auth_headers: dict[str, str], attach_setup: dict
+) -> None:
+    """#1431: deleting a document hides its attachments and blocks new links."""
+    linked = await client.post(
+        "/api/v1/media/attachments",
+        headers=auth_headers,
+        json={
+            "document_id": attach_setup["document_id"],
+            "owner_type": "patient",
+            "owner_id": attach_setup["patient_id"],
+        },
+    )
+    assert linked.status_code == 201
+
+    deleted = await client.delete(
+        f"/api/v1/media/documents/{attach_setup['document_id']}", headers=auth_headers
+    )
+    assert deleted.status_code == 204
+
+    listing = await client.get(
+        "/api/v1/media/attachments",
+        headers=auth_headers,
+        params={"owner_type": "patient", "owner_id": attach_setup["patient_id"]},
+    )
+    assert listing.status_code == 200
+    assert listing.json()["data"] == []
+
+    relink = await client.post(
+        "/api/v1/media/attachments",
+        headers=auth_headers,
+        json={
+            "document_id": attach_setup["document_id"],
+            "owner_type": "patient",
+            "owner_id": attach_setup["patient_id"],
+            "display_order": 1,
+        },
+    )
+    assert relink.status_code == 404, relink.text
