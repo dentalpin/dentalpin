@@ -27,7 +27,8 @@ Form to send work to an external laboratory for a patient.
 - **Tooth / reference**, **impression type**, **antagonist
   information** and **Vita Classical shade** — optional prosthodontic
   details that help the laboratory reproduce the case.
-- **Sent date** (required) and **expected return date**.
+- **Sent date** (required) and **expected return date**. The expected
+  return date cannot be earlier than the sent date.
 - **Notes** — free-text instructions for the laboratory.
 
 ## Behaviour

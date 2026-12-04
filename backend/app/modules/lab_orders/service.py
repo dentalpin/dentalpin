@@ -189,6 +189,15 @@ class LabOrderService:
             await LabOrderService._assert_contact(db, clinic_id, payload.lab_contact_id)
         old_status = order.status
         data = payload.model_dump(exclude_unset=True)
+        # #1398 — ``sent_date`` is not patchable, so dates in the payload
+        # are checked against the stored one.
+        for field in ("expected_date", "received_date"):
+            value = data.get(field)
+            if value is not None and value < order.sent_date:
+                raise HTTPException(
+                    http_status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    f"{field} cannot be earlier than sent_date",
+                )
         # Stamp only on the transition *into* received — a repeated PATCH
         # with status=received must not overwrite the original receipt date.
         if (
@@ -197,6 +206,15 @@ class LabOrderService:
             and old_status != "received"
         ):
             data["received_date"] = await clinic_today_for(db, clinic_id)
+        # #1398 — leaving ``received`` drops the receipt date, so a "ready"
+        # or "sent" order does not keep a date it was never received on.
+        # An explicit ``received_date`` in the same payload is respected.
+        if (
+            old_status == "received"
+            and data.get("status", "received") != "received"
+            and "received_date" not in data
+        ):
+            data["received_date"] = None
         for field, value in data.items():
             setattr(order, field, value)
         await db.flush()
