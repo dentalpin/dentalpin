@@ -23,5 +23,6 @@ abiertos, punto de pedido y cantidad sugerida.
 
 - **Seleccionar** sugerencias y generar borradores — uno por
   proveedor. El resultado lista los creados.
-- Solo aparecen artículos con consumo reciente, enlace y stock bajo el
-  punto. Una tabla vacía significa que no hay nada que pedir.
+- Solo aparecen artículos con consumo reciente, enlace y stock igual o
+  inferior al punto (la misma regla que el filtro de stock bajo del
+  inventario). Una tabla vacía significa que no hay nada que pedir.

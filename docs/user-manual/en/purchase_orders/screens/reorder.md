@@ -24,6 +24,7 @@ suggested quantity.
 
 - **Select** suggestions and generate draft purchase orders — one per
   supplier. The result lists the created drafts.
-- Only items with recent usage, a vendor link and stock below the
-  reorder point appear. An empty table means nothing needs ordering,
+- Only items with recent usage, a vendor link and stock at or below
+  the reorder point appear (the same rule as the inventory low-stock
+  filter). An empty table means nothing needs ordering,
   not an error.
