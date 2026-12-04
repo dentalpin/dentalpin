@@ -75,7 +75,9 @@ async def _make_link(db, clinic_id, supplier_id, item_id, *, price="3.00") -> ob
     return link
 
 
-async def _add_consumption(db: AsyncSession, clinic_id, item_id, qty: int, days_ago: int) -> None:
+async def _add_consumption(
+    db: AsyncSession, clinic_id, item_id, qty: int | Decimal, days_ago: int
+) -> None:
     """Append a past consumption movement directly to the ledger."""
     db.add(
         StockMovement(
@@ -214,9 +216,9 @@ async def test_min_quantity_floors_reorder_point(db_session: AsyncSession, test_
     assert suggestion["reorder_point"] == Decimal("20")
     assert suggestion["suggested_quantity"] == Decimal("45")  # 20 + 30 cover - 5 stock
 
-    # At or above the reorder point -> no suggestion.
+    # Above the reorder point -> no suggestion.
     await InventoryService.update_item(
-        db_session, test_clinic.id, item.id, InventoryItemUpdate(stock_quantity=Decimal("20"))
+        db_session, test_clinic.id, item.id, InventoryItemUpdate(stock_quantity=Decimal("21"))
     )
     assert item.id not in await _suggestions(db_session, test_clinic.id)
 
@@ -246,6 +248,44 @@ async def test_stock_correction_is_not_usage(db_session: AsyncSession, test_clin
     assert suggestion["stock_quantity"] == Decimal("6")
     assert suggestion["reorder_point"] == Decimal("20")
     assert suggestion["suggested_quantity"] == Decimal("32")
+
+
+@pytest.mark.asyncio
+async def test_stock_at_reorder_point_is_suggested(db_session: AsyncSession, test_clinic: Clinic):
+    """Stock exactly at min_quantity is low stock in inventory, so reorder suggests it (#1361)."""
+    _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=None)
+    item = await _make_item(
+        db_session, test_clinic.id, name="Anesthetic", stock=10, min_quantity=10
+    )
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    await _add_consumption(db_session, test_clinic.id, item.id, 90, 3)
+    assert item.is_low_stock
+
+    suggestion = (await _suggestions(db_session, test_clinic.id))[item.id]
+    assert suggestion["reorder_point"] == Decimal("10")
+    assert suggestion["suggested_quantity"] == Decimal("30")  # 10 + 30 cover - 10 stock
+
+    # Stock plus open orders exactly at the point counts the same way.
+    other = await _make_item(db_session, test_clinic.id, name="Gauze", stock=6, min_quantity=10)
+    await _make_link(db_session, test_clinic.id, supplier.id, other.id)
+    await _add_consumption(db_session, test_clinic.id, other.id, 90, 3)
+    await _open_order(db_session, test_clinic.id, supplier.id, other.id, qty=4)
+    suggestion = (await _suggestions(db_session, test_clinic.id))[other.id]
+    assert suggestion["on_order"] == Decimal("4")
+    assert suggestion["suggested_quantity"] == Decimal("30")  # 10 + 30 cover - (6 + 4)
+
+
+@pytest.mark.asyncio
+async def test_at_point_without_cover_is_not_suggested(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """At the point with usage that rounds to no cover would suggest 0: skipped."""
+    _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=None)
+    item = await _make_item(db_session, test_clinic.id, name="Etchant", stock=5, min_quantity=5)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    # 0.4 / 90 days -> daily_usage 0.00 -> cover 0 -> suggested 5 + 0 - 5 = 0.
+    await _add_consumption(db_session, test_clinic.id, item.id, Decimal("0.4"), 3)
+    assert item.id not in await _suggestions(db_session, test_clinic.id)
 
 
 @pytest.mark.asyncio
