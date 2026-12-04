@@ -22,7 +22,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const { can } = usePermissions()
 const { listForOwner, createNote, updateNote, deleteNote } = useClinicalNotes()
-const { user } = useAuth()
+const { canEditNote } = useNoteEditRights()
 const { metaFor } = useNoteTypeMeta()
 
 const APPOINTMENT_NOTE_TYPES: NoteType[] = [
@@ -103,7 +103,7 @@ async function handleDelete(entry: ClinicalNote) {
 }
 
 function canEditEntry(entry: ClinicalNote): boolean {
-  return canWrite.value && entry.author_id === user.value?.id
+  return canEditNote(entry.author_id)
 }
 
 watch(appointmentId, refresh, { immediate: true })

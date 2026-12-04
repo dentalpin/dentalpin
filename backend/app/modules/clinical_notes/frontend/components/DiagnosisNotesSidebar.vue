@@ -35,7 +35,7 @@ const {
   updateNote,
   deleteNote
 } = useClinicalNotes()
-const { user } = useAuth()
+const { canEditNote } = useNoteEditRights()
 
 const PAGE_SIZE = 20
 const entries = ref<RecentNoteEntry[]>([])
@@ -138,7 +138,7 @@ async function handleDelete(entry: RecentNoteEntry) {
 }
 
 function canEditEntry(entry: RecentNoteEntry): boolean {
-  return canWrite.value && !!entry.author?.id && entry.author.id === user.value?.id
+  return canEditNote(entry.author?.id)
 }
 
 // Resolve a note to the teeth it visually belongs to so hover/focus on a
