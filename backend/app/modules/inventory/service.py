@@ -85,10 +85,15 @@ class InventoryService:
         include_inactive: bool = False,
         page: int = 1,
         page_size: int = 20,
+        search: str | None = None,
     ) -> tuple[list[InventoryItem], int]:
         stmt = select(InventoryItem).where(InventoryItem.clinic_id == clinic_id)
         if not include_inactive:
             stmt = stmt.where(InventoryItem.is_active)
+        if search:
+            # Name substring, case-insensitive; the procurement pickers
+            # search on the server instead of loading one page (#1375).
+            stmt = stmt.where(InventoryItem.name.icontains(search, autoescape=True))
         if category:
             stmt = stmt.where(InventoryItem.category == category)
         if low_stock_only:
