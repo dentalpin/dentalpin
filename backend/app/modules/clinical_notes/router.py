@@ -142,7 +142,10 @@ async def list_notes(
 ) -> ApiResponse[list[ClinicalNoteResponse]]:
     """List clinical notes for a single owner (patient / treatment / plan)."""
     try:
-        patient_id = await resolve_owner_patient(db, ctx.clinic_id, owner_type, owner_id)
+        # include_deleted: a removed treatment/plan keeps its notes (#1401).
+        patient_id = await resolve_owner_patient(
+            db, ctx.clinic_id, owner_type, owner_id, include_deleted=True
+        )
         notes = await NoteService.list_for_owner(db, ctx.clinic_id, owner_type, owner_id)
     except NoteOwnerError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e

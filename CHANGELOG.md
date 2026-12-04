@@ -43,6 +43,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Activity log:** generating a document is logged as done by the user who generated it, not the document's author, and a consent the patient signs on the public link is no longer logged as done by the staff member who prepared it (#1409).
 - **Agenda:** a change made right after opening an appointment, such as a new duration, is no longer undone when the editor finishes loading, and saving keeps it (#1406).
 - **Documents:** editing a prescription, certificate, referral or radiology request checks its content the same way creating one does, so a prescription can no longer be saved with a medication line that prints as "-" on the PDF (#1410).
+- **Clinical notes:** notes written on a treatment that was later removed from its plan, or on a deleted plan, stay in the patient's notes feed, marked as removed (#1401).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).

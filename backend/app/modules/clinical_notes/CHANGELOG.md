@@ -4,6 +4,7 @@
 
 - fix(#1402): the treatment note popover (`TreatmentNoteButton`) passes the `author` returned by `GET /notes` to `NoteCard` instead of rebuilding it with `full_name: null`, so it no longer shows every author as "Unknown author".
 - fix(#1403): an admin sees edit and delete on notes written by someone else, matching the API's author-or-admin rule. The five note surfaces share one predicate, `useNoteEditRights().canEditNote()`, instead of five author-only copies.
+- fix(#1401): notes on a removed plan item, a deleted or closed plan's treatments, or a deleted plan stay in the patient Summary feed (flagged `linked.removed`, shown as "(removed)") and `GET /notes` answers for a removed owner instead of 404.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1155): correction to the appointment-owner entry below: `patient_timeline` has no string-derived dispatch, so the two appointment note events reached no subscriber until `patient_timeline` subscribed them explicitly.
 

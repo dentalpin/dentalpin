@@ -2284,6 +2284,8 @@ export interface ClinicalNoteLinked {
   id: string | null
   label: string | null
   tooth_number: number | null
+  /** The owning treatment or plan was removed; its notes stay attached (#1401). */
+  removed?: boolean
 }
 
 export interface RecentNoteEntry {

@@ -62,7 +62,8 @@
       "treatment": "சிகிச்சை",
       "treatmentOnTooth": "{label} (பல் {n})",
       "plan": "திட்டம்",
-      "planNamed": "திட்டம்: {label}"
+      "planNamed": "திட்டம்: {label}",
+      "removed": "{label} (நீக்கப்பட்டது)"
     },
     "actions": {
       "showMore": "மேலும் காட்டு",
