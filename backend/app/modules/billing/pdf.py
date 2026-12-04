@@ -1312,13 +1312,13 @@ class InvoicePDFService:
 
         labels_fa = {
             "invoice": "فاکتور",
-            "credit_note": "اعلامیه بستانکاری",
-            "credit_note_for": "اعلامیه بستانکاری برای",
+            "credit_note": "فاکتور برگشتی",
+            "credit_note_for": "فاکتور برگشتی برای",
             "draft": "پیش‌نویس",
             "issue_date": "تاریخ صدور",
             "due_date": "تاریخ سررسید",
-            "billing_info": "اطلاعات صورتحساب",
-            "billing_name": "نام در صورتحساب",
+            "billing_info": "اطلاعات صورت‌حساب",
+            "billing_name": "نام در صورت‌حساب",
             "tax_id": "شناسه مالیاتی",
             "address": "نشانی",
             "patient": "بیمار",
