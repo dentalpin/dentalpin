@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1375): the order and vendor-item forms pick suppliers and inventory items with a server-searched picker (`ProcurementRemoteSelect`). They loaded one page of 100 sorted by name, so the 101st row could not be ordered or linked. A value already in the form keeps its label (looked up by id when the form reopens).
+
 - fix(#1341): the PDF header dates the order on the clinic's day (`created_at` converted to the clinic zone before formatting), matching the footer. An evening order in Los Angeles printed tomorrow's date.
 
 - fix(#1180): purchase-order PDF dates follow the PDF locale through the shared `app.core.pdf_locales` helpers; es/en keep dd/mm/yyyy.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1375): `GET /` takes `search` (name substring, case-insensitive) so the procurement pickers can reach every item instead of the first 100.
+
 - fix(#1151): `PATCH /{id}` with `name`, `category`, `unit`, `min_quantity` or `is_active` set to `null` is a 422 instead of a 500.
 
 - fix(#1050): the edit form sends `stock_quantity` only when it was changed; resending the loaded value undid receipts and adjustments made meanwhile.
