@@ -45,3 +45,7 @@ el pago del mes. Cada control puede guardar su próximo control como
 recordatorio automático. Al finalizar o trasladar el caso, ese
 recordatorio se cancela y el paciente sale de la lista de llamadas;
 reabrir un caso finalizado lo recupera a partir del último control.
+La ficha muestra también el ortodoncista del
+caso, sus notas de diagnóstico y el motivo indicado en el último cambio de
+estado; cada control del historial muestra su número de alineador y el
+texto de "otros procedimientos" cuando se rellenaron.

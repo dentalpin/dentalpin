@@ -43,3 +43,7 @@ where the month's payment is recorded. Each control can save its next
 control as an automatic reminder. Finishing or transferring out the
 case cancels that reminder, so the patient leaves the recalls call
 list; reopening a finished case brings it back from the latest control.
+The sheet also shows the case's
+orthodontist, its diagnosis notes and the reason given at the last status
+change; each control in the history shows its aligner number and its
+"other procedures" text when they were filled in.
