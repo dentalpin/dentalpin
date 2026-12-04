@@ -96,6 +96,9 @@ through the declared dependency. No other cross-module coupling.
   publisher, never poisons the upload session).
 - Consumes `patient.archived` → cascade soft-archive of the patient's studies,
   reject of their pending RVG suggestions, drop of their identity links.
+- Consumes `document.deleted` → soft-archive of the studies indexed on that
+  document and their annotations. Own session, fire-and-log: media publishes
+  it without `db=`, so a `db` handler would make the bus raise in the delete.
 
 ## Lifecycle
 

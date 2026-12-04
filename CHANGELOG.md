@@ -50,6 +50,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Activity log:** a quote the patient accepts on the public link is no longer logged as accepted by the staff member who created it (#1420).
 - **Documents:** a prescription's per-medication notes (for example "take with food") print on the PDF under the drug name; they were saved but never printed (#1425).
 - **Orthodontics:** finishing or transferring out a case cancels the patient's pending next-control recall, so the patient no longer stays on the recalls call list; reopening a finished case brings the recall back (#1429).
+- **Imaging viewer:** deleting an X-ray file now archives its study and the study's annotations, so the patient's study list no longer shows a study that opens as "Study not found" (#1432).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
