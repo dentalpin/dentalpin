@@ -82,7 +82,9 @@ async def _generate_document(ctx, params: GenerateDocumentArgs) -> dict:
     if doc is None:
         return {"error": "patient_not_found"}
     # Generate the PDF
-    generated = await DocumentService.generate_pdf(ctx.db, ctx.clinic_id, doc.id)
+    generated = await DocumentService.generate_pdf(
+        ctx.db, ctx.clinic_id, doc.id, generated_by=ctx.supervisor_id
+    )
     return {
         "id": generated.id,  # native UUID — the registry's jsonify coerces
         "document_type": generated.document_type,

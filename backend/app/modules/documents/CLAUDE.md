@@ -147,9 +147,13 @@ reference an out-of-clinic patient.
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, created_by?}` | After successful PDF render **and** file write (transactional, `db=db`) |
+| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, generated_by?, authored_by?}` | After successful PDF render **and** file write (transactional, `db=db`) |
 
-`activity_journal` picks up `document.generated` for timeline entries.
+`activity_journal` picks up `document.generated` for timeline entries and
+attributes it to `generated_by` (the user who rendered it). The author is
+`authored_by`, never `created_by`: the journal reads `created_by` as the
+actor. A public consent signature has no `generated_by`, so the row has
+no actor (#1409).
 
 ### Consumed
 

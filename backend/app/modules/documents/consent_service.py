@@ -471,8 +471,12 @@ class ConsentService:
                 "document_type": doc.document_type,
                 "title": doc.title,
             }
+            # The patient signs on a public link, so no staff user acted:
+            # no ``generated_by``, and the author goes under ``authored_by``
+            # (outside the journal's actor keys) so the row stays
+            # unattributed instead of naming the preparer (#1409).
             if doc.created_by is not None:
-                payload["created_by"] = str(doc.created_by)
+                payload["authored_by"] = str(doc.created_by)
             await event_bus.publish(EventType.DOCUMENT_GENERATED, payload, db=db)
         return {"data": {"signed": True}}
 

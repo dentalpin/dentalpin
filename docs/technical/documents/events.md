@@ -8,10 +8,19 @@ module: documents
 
 | Event | Payload | When |
 |---|---|---|
-| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, created_by?}` | After successful PDF generation in `DocumentService.generate_pdf` or the original signature in `ConsentService.sign_consent` (transactional, `db=db`); revocation does not publish |
+| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, generated_by?, authored_by?}` | After successful PDF generation in `DocumentService.generate_pdf` or the original signature in `ConsentService.sign_consent` (transactional, `db=db`); revocation does not publish |
 
 `activity_journal` picks up `document.generated` to create a
 timeline entry documenting the document creation.
+
+`generated_by` is the user who rendered the PDF (`ctx.user_id` on
+`POST /documents/generate`, the supervising user for the copilot tool)
+and is the journal's actor. `authored_by` is the document's author
+(`created_by` on the row), which may be someone else; it is
+deliberately not a journal actor key. A consent signed by the patient
+on the public link carries no `generated_by`, so its journal row has no
+actor (no staff user acted) (#1409). The payload carries no
+`created_by`: the journal reads that key as the actor.
 
 ### Why publish
 

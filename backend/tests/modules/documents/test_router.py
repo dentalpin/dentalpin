@@ -8,7 +8,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth.models import Clinic
+from app.core.auth.models import Clinic, ClinicMembership, User
+from app.core.auth.service import create_access_token, hash_password
 from app.modules.activity_journal.models import ActivityJournalEntry
 from app.modules.patients.models import Patient
 
@@ -242,6 +243,61 @@ async def test_generate_writes_activity_journal_row(
     assert str(entry.source_entity_id) == doc_id
     assert entry.actor_id is not None
     assert entry.payload["title"] == "Referred to ortho"
+
+
+@pytest.mark.asyncio
+async def test_generate_journals_the_generating_user_not_the_author(
+    client, auth_headers, test_clinic: Clinic, test_patient, db_session: AsyncSession
+) -> None:
+    """User B rendering user A's document is B's action (#1409)."""
+    me = await client.get("/api/v1/auth/me", headers=auth_headers)
+    author_id = me.json()["data"]["user"]["id"]
+    other = User(
+        email="generator@example.com",
+        password_hash=hash_password("TestPass1234"),
+        first_name="Gen",
+        last_name="Erator",
+    )
+    db_session.add(other)
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(id=uuid4(), user_id=other.id, clinic_id=test_clinic.id, role="dentist")
+    )
+    await db_session.commit()
+    other_headers = {
+        "Authorization": f"Bearer {create_access_token(other.id, token_version=other.token_version)}"
+    }
+
+    created = await client.post(
+        "/api/v1/documents",
+        headers=auth_headers,
+        json={
+            "patient_id": str(test_patient.id),
+            "document_type": "medical_certificate",
+            "title": "Sick leave",
+            "content": {"diagnosis": "flu", "description": "2 days rest"},
+        },
+    )
+    assert created.status_code == 201, created.text
+    generated = await client.post(
+        "/api/v1/documents/generate",
+        headers=other_headers,
+        json={"document_id": created.json()["data"]["id"]},
+    )
+    assert generated.status_code == 200, generated.text
+
+    entry = (
+        await db_session.execute(
+            select(ActivityJournalEntry).where(
+                ActivityJournalEntry.clinic_id == test_clinic.id,
+                ActivityJournalEntry.event_type == "document.generated",
+            )
+        )
+    ).scalar_one()
+    assert str(entry.actor_id) == str(other.id)
+    assert entry.payload["generated_by"] == str(other.id)
+    assert entry.payload["authored_by"] == author_id
+    assert "created_by" not in entry.payload
 
 
 @pytest.mark.asyncio
