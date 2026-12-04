@@ -127,21 +127,13 @@ class ImagingViewerModule(BaseModule):
             EventType.DOCUMENT_DELETED: self._on_document_deleted,
         }
 
-    async def _on_document_deleted(self, data: dict) -> None:
+    async def _on_document_deleted(self, data: dict, *, db: AsyncSession) -> None:
         """Archive the studies (and their annotations) indexed on a deleted document.
 
         Without this the study stays ``active`` and listed, while its render
-        answers 404 because the document is gone (#1432).
-
-        Own-session, fire-and-log: media publishes ``document.deleted``
-        without ``db=``, so a transactional handler would make the bus
-        raise inside the delete. The update touches only
-        ``imaging_studies``/``imaging_annotations`` status columns, so it
-        neither needs the publisher's uncommitted document row nor waits
-        on its lock.
+        answers 404 because the document is gone (#1432). Transactional
+        (ADR 0019): the study and the document change together or not at all.
         """
-        from app.database import async_session_maker
-
         clinic_id = data.get("clinic_id")
         document_id = data.get("document_id")
         if not clinic_id or not document_id:
@@ -150,28 +142,16 @@ class ImagingViewerModule(BaseModule):
                 data,
             )
             return
-        async with async_session_maker() as db:
-            try:
-                studies = (
-                    (
-                        await db.execute(
-                            select(ImagingStudy).where(
-                                ImagingStudy.clinic_id == UUID(str(clinic_id)),
-                                ImagingStudy.document_id == UUID(str(document_id)),
-                                ImagingStudy.status == "active",
-                            )
-                        )
-                    )
-                    .scalars()
-                    .all()
-                )
-                for study in studies:
-                    study.status = "archived"
-                    await AnnotationService.archive_for_study(db, study)
-                await db.commit()
-            except Exception:
-                await db.rollback()
-                raise
+        studies = await db.scalars(
+            select(ImagingStudy).where(
+                ImagingStudy.clinic_id == UUID(str(clinic_id)),
+                ImagingStudy.document_id == UUID(str(document_id)),
+                ImagingStudy.status == "active",
+            )
+        )
+        for study in studies.all():
+            study.status = "archived"
+            await AnnotationService.archive_for_study(db, study)
 
     async def _on_photo_uploaded(self, data: dict, *, db: AsyncSession) -> None:
         """Auto-index DICOM uploads as viewable studies (best-effort).

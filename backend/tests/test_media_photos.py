@@ -373,3 +373,79 @@ async def test_deleting_paired_photo_clears_surviving_partner(
     )
     assert paired_list.status_code == 200
     assert paired_list.json()["data"] == []
+
+
+@pytest.mark.asyncio
+async def test_deleted_photo_cannot_be_paired_or_edited(
+    client: AsyncClient, auth_headers: dict[str, str], photo_setup: dict
+) -> None:
+    """#1431: a deleted photo answers 404 to pair / PUT / PATCH, like the gallery."""
+    patient_id = photo_setup["patient_id"]
+    gone = await _upload_photo(client, auth_headers, patient_id, title="gone")
+    live = await _upload_photo(client, auth_headers, patient_id, title="live")
+
+    deleted = await client.delete(f"/api/v1/media/documents/{gone['id']}", headers=auth_headers)
+    assert deleted.status_code == 204
+
+    pair = await client.post(
+        f"/api/v1/media/documents/{live['id']}/pair/{gone['id']}", headers=auth_headers
+    )
+    assert pair.status_code == 404, pair.text
+    pair_reverse = await client.post(
+        f"/api/v1/media/documents/{gone['id']}/pair/{live['id']}", headers=auth_headers
+    )
+    assert pair_reverse.status_code == 404, pair_reverse.text
+
+    patch_target = await client.patch(
+        f"/api/v1/media/documents/{live['id']}/photo-metadata",
+        json={"paired_document_id": gone["id"]},
+        headers=auth_headers,
+    )
+    assert patch_target.status_code == 404, patch_target.text
+
+    upload_paired = await client.post(
+        f"/api/v1/media/patients/{patient_id}/photos",
+        headers=auth_headers,
+        files={"file": ("new.png", _png_bytes(), "image/png")},
+        data={
+            "title": "new",
+            "media_kind": "photo",
+            "media_category": "intraoral",
+            "media_subtype": "frontal",
+            "paired_document_id": gone["id"],
+        },
+    )
+    assert upload_paired.status_code == 404, upload_paired.text
+
+    patch_deleted = await client.patch(
+        f"/api/v1/media/documents/{gone['id']}/photo-metadata",
+        json={"tags": ["x"]},
+        headers=auth_headers,
+    )
+    assert patch_deleted.status_code == 404, patch_deleted.text
+
+    put_deleted = await client.put(
+        f"/api/v1/media/documents/{gone['id']}",
+        json={"title": "renamed"},
+        headers=auth_headers,
+    )
+    assert put_deleted.status_code == 404, put_deleted.text
+
+    fetched_live = (
+        await client.get(f"/api/v1/media/documents/{live['id']}", headers=auth_headers)
+    ).json()["data"]
+    assert fetched_live["paired_document_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_patch_self_pair_is_400(
+    client: AsyncClient, auth_headers: dict[str, str], photo_setup: dict
+) -> None:
+    """#1431: pairing a photo with itself via PATCH is a 400, like POST /pair."""
+    photo = await _upload_photo(client, auth_headers, photo_setup["patient_id"], title="self")
+    response = await client.patch(
+        f"/api/v1/media/documents/{photo['id']}/photo-metadata",
+        json={"paired_document_id": photo["id"]},
+        headers=auth_headers,
+    )
+    assert response.status_code == 400, response.text
