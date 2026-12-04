@@ -25,6 +25,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
+- **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).
 - **Supplier ratings:** a delivery received on the evening of its due date now counts as on time in clinics west of UTC, and a delivery received the next morning counts as late in clinics east of UTC (#1340).
