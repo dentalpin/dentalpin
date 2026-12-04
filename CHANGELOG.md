@@ -24,6 +24,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Media:** a deleted photo or document no longer shows on the notes and records it was attached to, and can no longer be attached, paired or edited; pairing a photo with itself is rejected instead of failing with a server error (#1431).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
 - **Billing:** a new default payment term saved in Settings > Billing > Preferences is pre-filled on the next new invoice without reloading the page (#1343).

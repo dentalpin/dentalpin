@@ -96,6 +96,29 @@ class DocumentService:
         return result.scalar_one_or_none()
 
     @staticmethod
+    async def get_active_document(
+        db: AsyncSession,
+        clinic_id: UUID,
+        document_id: UUID,
+    ) -> Document | None:
+        """Like ``get_document`` but a deleted (archived) document is None.
+
+        For paths that act on a document (edit, attach, pair). Reads that
+        must still see archived rows (download, pair-link clean-up) keep
+        ``get_document`` (#1431).
+        """
+        result = await db.execute(
+            select(Document)
+            .options(selectinload(Document.uploader))
+            .where(
+                Document.id == document_id,
+                Document.clinic_id == clinic_id,
+                Document.status == "active",
+            )
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
     async def create_document(
         db: AsyncSession,
         clinic_id: UUID,
@@ -375,6 +398,11 @@ class PhotoService:
         if tags is not None:
             document.tags = tags
         if paired_document_id is not None:
+            if paired_document_id == document.id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cannot pair a document with itself",
+                )
             await PhotoService._validate_pair_target(
                 db, document.clinic_id, document.patient_id, paired_document_id
             )
@@ -395,8 +423,8 @@ class PhotoService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cannot pair a document with itself",
             )
-        a = await DocumentService.get_document(db, clinic_id, document_a_id)
-        b = await DocumentService.get_document(db, clinic_id, document_b_id)
+        a = await DocumentService.get_active_document(db, clinic_id, document_a_id)
+        b = await DocumentService.get_active_document(db, clinic_id, document_b_id)
         if not a or not b:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -451,7 +479,7 @@ class PhotoService:
         patient_id: UUID,
         target_id: UUID,
     ) -> None:
-        target = await DocumentService.get_document(db, clinic_id, target_id)
+        target = await DocumentService.get_active_document(db, clinic_id, target_id)
         if not target:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -507,7 +535,7 @@ class AttachmentService:
                 ),
             )
 
-        document = await DocumentService.get_document(db, clinic_id, document_id)
+        document = await DocumentService.get_active_document(db, clinic_id, document_id)
         if not document:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -608,11 +636,15 @@ class AttachmentService:
     ) -> list[MediaAttachment]:
         result = await db.execute(
             select(MediaAttachment)
+            .join(Document, Document.id == MediaAttachment.document_id)
             .options(selectinload(MediaAttachment.document))
             .where(
                 MediaAttachment.clinic_id == clinic_id,
                 MediaAttachment.owner_type == owner_type,
                 MediaAttachment.owner_id == owner_id,
+                # A deleted (archived) document drops out of every owner's
+                # list; the link row stays so a restore brings it back (#1431).
+                Document.status == "active",
             )
             .order_by(MediaAttachment.display_order.asc(), MediaAttachment.created_at.asc())
         )

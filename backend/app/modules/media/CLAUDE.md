@@ -79,6 +79,14 @@ through `attachment_registry`.
 
 ## Gotchas
 
+- **Deleted documents are `status = "archived"`, not gone** (#1431).
+  Paths that act on a document (`PUT`, `PATCH photo-metadata`, attach,
+  pair, pair target on upload) load it with
+  `DocumentService.get_active_document` and answer 404 for archived
+  rows; `AttachmentService.list_by_owner` hides links to archived
+  documents (the link row stays, so `patient.restored` brings them
+  back). `get_document` still returns archived rows on purpose: download,
+  `GET /documents/{id}`, `DELETE`, unpair and the pair-link clean-up use it.
 - **Filenames go out through `core.http_headers.content_disposition`**
   (#1015): headers are latin-1, so a raw `ő` or `–` in the name was a 500.
 - **GDPR erasure retains files and imaging.**
