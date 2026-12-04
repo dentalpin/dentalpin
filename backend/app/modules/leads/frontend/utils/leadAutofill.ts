@@ -30,18 +30,6 @@ export function splitFullName(fullName: string | null | undefined): LeadNamePart
   }
 }
 
-/**
- * Trailing-9-digits comparison key — the frontend twin of the backend's
- * `matching.phone_key`. Used only for the "a patient with this phone
- * already exists" warning, so a drift here shows a warning that is
- * slightly wrong, never a wrong write.
- */
-export function phoneKey(value: string | null | undefined): string {
-  const digits = (value ?? '').replace(/\D/g, '')
-  return digits.length >= 9 ? digits.slice(-9) : digits
-}
-
-export function phonesMatch(a: string | null | undefined, b: string | null | undefined): boolean {
-  const key = phoneKey(a)
-  return key.length > 0 && key === phoneKey(b)
-}
+// The phone comparison is shared with the patient selector's duplicate
+// warning (#1373); re-exported so existing callers keep their import.
+export { phoneKey, phonesMatch } from '~~/app/utils/phoneKey'

@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: f7c72c6f
+last_verified_commit: 6db5f3eb
 screenshots:
   - patients.png
 ---
@@ -38,9 +38,11 @@ filter, open a patient's detail page, or create a new patient.
 
 ## How to find a patient
 
-1. Type a name, surname, or ID number into the search box at the top
-   of the list. The query filters by exact and partial matches across
-   identity fields.
+1. Type a name, surname, phone or ID number into the search box at the
+   top of the list. The query filters by exact and partial matches across
+   identity fields. A phone number matches however it was saved: spaces,
+   dashes, brackets and a country prefix ("+34") are ignored once you type
+   at least 6 digits.
 2. Press **Enter** or wait for debounce — results refresh in place.
 3. Click any row to open the
    [patient detail](./detail.md) screen.

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Patient, PaginatedResponse, ApiResponse } from '~/types'
 import { PERMISSIONS } from '~/config/permissions'
-import { splitName, normalizePhone } from './patientSelectorUtils'
+import { splitName } from './patientSelectorUtils'
+import { phoneKey, phonesMatch } from '~/utils/phoneKey'
 
 const props = defineProps<{
   modelValue?: Patient | null
@@ -148,8 +149,8 @@ watch(() => form.phone, (val) => {
   dupLookupCtrl?.abort()
   duplicateMatch.value = null
 
-  const normalized = normalizePhone(val)
-  if (normalized.length < 6) return
+  // Same threshold as the backend's phone-mode search (#1373).
+  if (phoneKey(val).length < 6) return
 
   dupLookupTimer = setTimeout(async () => {
     const ctrl = new AbortController()
@@ -167,7 +168,7 @@ watch(() => form.phone, (val) => {
       )
       if (ctrl.signal.aborted) return
       const match = response.data.find(
-        p => p.phone && normalizePhone(p.phone) === normalized
+        p => phonesMatch(p.phone, val)
       )
       duplicateMatch.value = match ?? null
     } catch {
