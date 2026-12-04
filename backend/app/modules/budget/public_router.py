@@ -371,7 +371,9 @@ async def accept_public_budget(
             db,
             full_budget,
             signature_data=sig_payload,
-            accepted_by=full_budget.created_by,
+            # The patient accepts, no staff user acts: the journal must
+            # not credit the quote's creator (#1420).
+            accepted_by=None,
             ip_address=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent"),
             accepted_via="remote_link",

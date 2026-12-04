@@ -53,7 +53,9 @@ only — never combined with payments data.
 ## Events emitted
 
 - `budget.sent`
-- `budget.accepted` (snapshot payload includes `accepted_via`,
+- `budget.accepted` (snapshot payload includes `accepted_by` — the
+  staff user, `null` when the patient accepts on the public link so
+  activity_journal records no actor (#1420) — `accepted_via`,
   `plan_id`, and `items[]` with per-line `net_amount` — ex-tax, after
   line + prorated global discount — so `treatment_plan` can reprice
   sessions without reading budget rows; issue #167).
