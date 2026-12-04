@@ -269,7 +269,7 @@ async def generate_document(
     ``DOCUMENT_GENERATED`` on the event bus.
     """
     doc = await service.DocumentService.generate_pdf(
-        db, ctx.clinic_id, data.document_id, locale=locale
+        db, ctx.clinic_id, data.document_id, locale=locale, generated_by=ctx.user_id
     )
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")

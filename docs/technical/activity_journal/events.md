@@ -64,7 +64,8 @@ publisher(s).
 `_ACTOR_KEYS`. Besides the generic `user_id`/`actor_id`/`created_by`,
 the list carries the `*_by` keys the subscribed publishers actually use
 (`changed_by`, `performed_by`, `completed_by`, `refunded_by`,
-`cancelled_by`, `resent_by`, `accepted_by`, `recommended_by`) — each
+`cancelled_by`, `resent_by`, `accepted_by`, `recommended_by`,
+`generated_by`) — each
 verified to hold a **user** id at its publish site (a `users.id` FK or
 `ctx.user_id`). Keys that may point at a non-user entity
 (`professional_id`) are deliberately excluded. When subscribing to a
@@ -75,10 +76,15 @@ The first key that matches wins, so a payload must not use `user_id`
 for the user an event is *about* when someone else acts. For example,
 `staff_attendance.clocked` names the punched member `member_id` and the
 recorder `created_by`, so a punch an admin records for a member is
-attributed to the admin (#1102).
+attributed to the admin (#1102). Likewise `document.generated` names
+the user who rendered the PDF `generated_by` and the document's author
+`authored_by` (not `created_by`), so user B generating user A's
+document is B's action, and a consent the patient signs on the public
+link has no actor (#1409).
 
 Some payloads carry no user at all (`patient.created/archived`,
 `appointment.scheduled`, `invoice.sent`, `budget.sent`,
+`document.generated` from a public consent signature,
 `lab_order.status_changed`, `treatment_plan.treatment_added/removed/
 budget_sync_requested`) — those rows stay unattributed until their
 publishers start including one. All id parsing is fail-soft: a

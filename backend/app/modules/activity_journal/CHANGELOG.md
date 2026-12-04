@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1409): `generated_by` is an actor key (`document.generated`), so a generated document is attributed to whoever generated it, not to its author; a public consent signature is unattributed.
+
 - fix(#920): the date filter selects entries by the clinic's calendar day. It used UTC midnights, so an evening action in a UTC-6 clinic was missing from that day's log.
 
 - fix(#723): the paginated list query now ends its `order_by` on the primary key. Rows that tied on the sort column (same date, name or timestamp) were cut from different orderings on each page, so some appeared twice and others on no page.

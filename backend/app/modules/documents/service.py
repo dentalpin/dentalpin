@@ -295,8 +295,13 @@ class DocumentService:
         clinic_id: uuid.UUID,
         document_id: uuid.UUID,
         locale: str = "es",
+        generated_by: uuid.UUID | None = None,
     ) -> GeneratedDocument | None:
         """Render a document, persist the branded PDF, publish the event.
+
+        ``generated_by`` is the user rendering it, who may not be the
+        document's author: the event carries it as ``generated_by`` (the
+        journal's actor) and the author as ``authored_by`` (#1409).
 
         Rendering happens before the row is flipped to ``generated`` so
         a broken template surfaces loudly and no event is published for
@@ -330,8 +335,13 @@ class DocumentService:
             "document_type": doc.document_type,
             "title": doc.title,
         }
+        # The author is ``authored_by``, not ``created_by``: activity_journal
+        # reads ``created_by`` as the actor, and the actor here is whoever
+        # generated the PDF (#1409).
+        if generated_by is not None:
+            payload["generated_by"] = str(generated_by)
         if doc.created_by is not None:
-            payload["created_by"] = str(doc.created_by)
+            payload["authored_by"] = str(doc.created_by)
 
         await event_bus.publish(EventType.DOCUMENT_GENERATED, payload, db=db)
         await db.refresh(doc)
