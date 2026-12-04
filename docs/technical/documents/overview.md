@@ -25,7 +25,9 @@ Clinic letterhead overrides are configurable per clinic via
 
 Cross-module reads: `patients` (for the patient demographics block in
 the PDF). No cross-module writes. Prescription medication lines are
-free text entered in the form — there is no catalog coupling.
+free text entered in the form — there is no catalog coupling. A
+medication's optional `notes` (set through the API or the copilot) prints
+on the PDF as a line under the drug name.
 
 ## Document types
 

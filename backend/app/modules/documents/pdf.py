@@ -744,6 +744,7 @@ class DocumentPDFService:
                 }}
                 td {{ padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }}
                 tr:last-child td {{ border-bottom: none; }}
+                .med-notes {{ font-size: 9pt; color: #4b5563; margin-top: 2px; }}
                 .notes-content {{ background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 10pt; }}
                 .footer {{
                     position: fixed; bottom: -20mm; left: 0; right: 0;
@@ -856,7 +857,13 @@ class DocumentPDFService:
                     continue
                 rows += (
                     "<tr>"
-                    f"<td>{esc(med.get('name'))}</td>"
+                    f"<td>{esc(med.get('name'))}"
+                    + (
+                        f'<div class="med-notes">{esc(med.get("notes"))}</div>'
+                        if med.get("notes")
+                        else ""
+                    )
+                    + "</td>"
                     f"<td>{esc(med.get('dose'))}</td>"
                     f"<td>{esc(med.get('frequency'))}</td>"
                     f"<td>{esc(med.get('duration'))}</td>"
