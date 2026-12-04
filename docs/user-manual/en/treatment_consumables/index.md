@@ -1,12 +1,12 @@
 ---
 module: treatment_consumables
-last_verified_commit: 47983b05
+last_verified_commit: 6db5f3eb
 ---
 
 # Treatment consumables
 
 Links each catalog treatment to the inventory items it consumes, and
-how many of them (e.g. root canal → 2 anesthetic vials). When a linked catalog treatment is marked performed, the linked quantities may be deducted from stock automatically. Link notes are informational; they do not set conditions for deduction.
+how many of them (e.g. root canal → 2 anesthetic vials). When a linked catalog treatment is marked performed, the linked quantities may be deducted from stock automatically. Deleting that treatment, or setting it back to planned, puts back exactly what was deducted; performing it again deducts again. Link notes are informational; they do not set conditions for deduction.
 
 ## Screens
 

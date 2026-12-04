@@ -13,14 +13,14 @@ related_permissions:
   - treatment_consumables.write
 related_paths:
   - backend/app/modules/treatment_consumables/frontend/pages/treatment-consumables/index.vue
-last_verified_commit: 38a49ffe
+last_verified_commit: 6db5f3eb
 ---
 
 # Consumibles por tratamiento
 
 Asocia cada tratamiento del catálogo con los artículos de inventario
 que utiliza, y cuántos (p. ej. endodoncia → 2 viales de anestésico).
-Al registrar la realización de un tratamiento vinculado, las cantidades asociadas pueden descontarse automáticamente del stock. Las notas del vínculo son informativas y no establecen condiciones para el descuento.
+Al registrar la realización de un tratamiento vinculado, las cantidades asociadas pueden descontarse automáticamente del stock. Si se elimina ese tratamiento o se vuelve a marcar como planificado, se devuelve al stock exactamente lo descontado; si se vuelve a realizar, se descuenta de nuevo. Las notas del vínculo son informativas y no establecen condiciones para el descuento.
 
 ## Qué puedes hacer
 

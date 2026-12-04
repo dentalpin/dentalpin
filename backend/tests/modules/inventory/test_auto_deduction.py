@@ -269,7 +269,7 @@ async def test_auto_deduction_is_idempotent(
     db_session: AsyncSession, test_clinic: Clinic, links_table
 ):
     """Double-deduction for the same treatment produces only one consumption
-    row — the partial unique index makes the second a no-op (#226)."""
+    row — the outstanding-deduction check makes the second a no-op (#226)."""
     item = await InventoryService.create_item(
         db_session,
         test_clinic.id,

@@ -28,6 +28,14 @@ from .schemas import InventoryItemCreate, InventoryItemUpdate
 
 logger = logging.getLogger(__name__)
 
+# Ledger reference of an auto-deduction: reference_id is the odontogram
+# treatment id (a loose link, the table belongs to another module).
+TREATMENT_REFERENCE_TYPE = "treatment_performance"
+# A reversal of such a deduction (treatment deleted or set back to planned,
+# #1359): same reference, positive delta. Reuses an existing reason so the
+# movement list needs no new label.
+CONSUMPTION_REVERSAL_REASON = "correction"
+
 
 class InventoryService:
     @staticmethod
@@ -259,11 +267,12 @@ class InventoryService:
         adjustments).
 
         For ``reason='consumption'`` rows with a business reference
-        (``reference_type`` + ``reference_id``), idempotency is enforced by
-        the check-then-act guard above: a duplicate for the same treatment
-        bails before any stock change, and the partial unique index's
-        ``ON CONFLICT DO NOTHING`` insert stays as the concurrency
-        backstop.
+        (``reference_type`` + ``reference_id``), idempotency is a
+        check-then-act under the row lock above: while a deduction for the
+        same (reference, item) is still outstanding (more consumption rows
+        than reversals, see :meth:`reverse_consumption`), a duplicate
+        bails before any stock change. Once reversed, the same reference
+        deducts again (#1359).
         """
         # Row-level lock: concurrent adjustments serialise here instead of
         # racing read-modify-write (#153).  Released at commit/rollback.
@@ -281,6 +290,21 @@ class InventoryService:
         if locked is None:
             return None, None
 
+        if reason == "consumption" and reference_type and reference_id:
+            # Idempotency (at-least-once bus contract, ADR 0019). The row
+            # lock above serialises every writer of this item, so a
+            # committed (or same-session flushed) deduction is always
+            # visible here.
+            outstanding, _ = await InventoryService._consumption_balance(
+                db,
+                clinic_id=clinic_id,
+                item_id=item_id,
+                reference_type=reference_type,
+                reference_id=reference_id,
+            )
+            if outstanding:
+                return locked, Decimal("0")
+
         new_quantity = locked.stock_quantity + delta
         if new_quantity < 0:
             if not clamp_at_zero:
@@ -288,74 +312,19 @@ class InventoryService:
             new_quantity = Decimal("0")
 
         applied = new_quantity - locked.stock_quantity
-
-        is_consumption_ref = reason == "consumption" and reference_type and reference_id
-        if is_consumption_ref:
-            # Idempotency (at-least-once bus contract, ADR 0019): a
-            # movement for this (reference_type, reference_id, item)
-            # already exists → a duplicate delivery of the same treatment.
-            # The row lock above serialises concurrent callers, so a
-            # committed duplicate is always visible here — bail before
-            # touching stock (a same-session flush is visible too).
-            existing = (
-                await db.execute(
-                    select(StockMovement.id)
-                    .where(
-                        StockMovement.reason == "consumption",
-                        StockMovement.reference_type == reference_type,
-                        StockMovement.reference_id == reference_id,
-                        StockMovement.inventory_item_id == item_id,
-                    )
-                    .limit(1)
-                )
-            ).scalar_one_or_none()
-            if existing is not None:
-                return locked, Decimal("0")
-
-            # Reserve the ledger row first; ON CONFLICT DO NOTHING on the
-            # partial unique index stays as the concurrency backstop.  This
-            # avoids the begin_nested() / savepoint trap: when flush()
-            # raises IntegrityError the nested txn auto-aborts (asyncpg).
-            from sqlalchemy import text as sqltext
-
-            result = await db.execute(
-                sqltext(
-                    "INSERT INTO stock_movements "
-                    "(id, clinic_id, inventory_item_id, delta, reason, "
-                    "note, reference_type, reference_id, created_by) "
-                    "VALUES (gen_random_uuid(), :clinic_id, :item_id, "
-                    ":delta, :reason, :note, :ref_type, :ref_id, :actor) "
-                    "ON CONFLICT DO NOTHING"
-                ),
-                {
-                    "clinic_id": clinic_id,
-                    "item_id": item_id,
-                    "delta": applied,
-                    "reason": reason,
-                    "note": note,
-                    "ref_type": reference_type,
-                    "ref_id": reference_id,
-                    "actor": created_by,
-                },
-            )
-            if result.rowcount == 0:
-                # Unreachable under the row lock; kept as a safety net.
-                return locked, Decimal("0")
-
         locked.stock_quantity = new_quantity
 
-        if not is_consumption_ref:
-            movement = StockMovement(
-                clinic_id=clinic_id,
-                inventory_item_id=item_id,
-                delta=applied,
-                reason=reason,
-                note=note,
-                reference_type=reference_type,
-                reference_id=reference_id,
-                created_by=created_by,
-            )
-            db.add(movement)
+        movement = StockMovement(
+            clinic_id=clinic_id,
+            inventory_item_id=item_id,
+            delta=applied,
+            reason=reason,
+            note=note,
+            reference_type=reference_type,
+            reference_id=reference_id,
+            created_by=created_by,
+        )
+        db.add(movement)
 
         return locked, applied
 
@@ -456,9 +425,10 @@ class InventoryService:
         movement records what was actually applied.
 
         Duplicate deliveries for the same treatment are silently ignored —
-        ``apply_movement`` bails before touching stock when the movement
-        already exists (at-least-once bus contract per ADR 0019), with the
-        partial unique index as the concurrency backstop.
+        ``apply_movement`` bails before touching stock while the deduction
+        is outstanding (at-least-once bus contract per ADR 0019). After
+        :meth:`reverse_consumption` the same treatment deducts again
+        (#1359).
 
         This is a clean public primitive with **no knowledge** of
         ``treatment_consumables`` — the caller reads its own table.
@@ -472,7 +442,7 @@ class InventoryService:
                 delta=-quantity,
                 reason="consumption",
                 created_by=actor_id,
-                reference_type="treatment_performance",
+                reference_type=TREATMENT_REFERENCE_TYPE,
                 reference_id=treatment_reference_id,
                 clamp_at_zero=True,
             )
@@ -490,6 +460,114 @@ class InventoryService:
                 )
 
         return applied
+
+    @staticmethod
+    async def _consumption_balance(
+        db: AsyncSession,
+        *,
+        clinic_id: UUID,
+        item_id: UUID,
+        reference_type: str,
+        reference_id: UUID,
+    ) -> tuple[bool, Decimal]:
+        """``(outstanding, still_deducted)`` for one referenced deduction.
+
+        Outstanding while the reference has more ``consumption`` rows than
+        reversal rows for this item; ``still_deducted`` is what those rows
+        net to (each reversal returns exactly one deduction's delta).
+        """
+        consumed, reversed_, net = (
+            await db.execute(
+                select(
+                    func.count().filter(StockMovement.reason == "consumption"),
+                    func.count().filter(StockMovement.reason == CONSUMPTION_REVERSAL_REASON),
+                    func.coalesce(func.sum(StockMovement.delta), 0),
+                ).where(
+                    StockMovement.clinic_id == clinic_id,
+                    StockMovement.inventory_item_id == item_id,
+                    StockMovement.reference_type == reference_type,
+                    StockMovement.reference_id == reference_id,
+                    StockMovement.reason.in_(("consumption", CONSUMPTION_REVERSAL_REASON)),
+                )
+            )
+        ).one()
+        return consumed > reversed_, -Decimal(net)
+
+    @staticmethod
+    async def reverse_consumption(
+        db: AsyncSession,
+        *,
+        clinic_id: UUID,
+        treatment_reference_id: UUID,
+        actor_id: UUID | None,
+    ) -> list[dict]:
+        """Put back what :meth:`apply_consumption` deducted for a treatment (#1359).
+
+        Reads the reference's own ledger rows, never the caller's current
+        links (they may have changed since), and books one reversing
+        movement per item with an outstanding deduction: ``reason =
+        'correction'``, same reference, ``delta`` = exactly what was
+        applied (a deduction clamped at zero reverses zero). A second call
+        finds nothing outstanding and is a no-op; a later
+        :meth:`apply_consumption` for the same reference deducts again.
+        """
+        item_ids = (
+            (
+                await db.execute(
+                    select(StockMovement.inventory_item_id)
+                    .where(
+                        StockMovement.clinic_id == clinic_id,
+                        StockMovement.reason == "consumption",
+                        StockMovement.reference_type == TREATMENT_REFERENCE_TYPE,
+                        StockMovement.reference_id == treatment_reference_id,
+                    )
+                    .distinct()
+                )
+            )
+            .scalars()
+            .all()
+        )
+        reversed_rows: list[dict] = []
+        for item_id in sorted(item_ids):
+            # Lock before reading the balance so a concurrent deduction or
+            # reversal of the same item cannot interleave.
+            locked = (
+                await db.execute(
+                    select(InventoryItem.id)
+                    .where(InventoryItem.id == item_id, InventoryItem.clinic_id == clinic_id)
+                    .with_for_update()
+                )
+            ).scalar_one_or_none()
+            if locked is None:
+                continue
+            outstanding, deducted = await InventoryService._consumption_balance(
+                db,
+                clinic_id=clinic_id,
+                item_id=item_id,
+                reference_type=TREATMENT_REFERENCE_TYPE,
+                reference_id=treatment_reference_id,
+            )
+            if not outstanding:
+                continue
+            updated, applied = await InventoryService.apply_movement(
+                db,
+                clinic_id=clinic_id,
+                item_id=item_id,
+                delta=deducted,
+                reason=CONSUMPTION_REVERSAL_REASON,
+                created_by=actor_id,
+                reference_type=TREATMENT_REFERENCE_TYPE,
+                reference_id=treatment_reference_id,
+            )
+            if updated is not None and applied is not None:
+                reversed_rows.append(
+                    {
+                        "inventory_item_id": str(updated.id),
+                        "name": updated.name,
+                        "applied": float(applied),
+                    }
+                )
+        return reversed_rows
 
     @staticmethod
     async def _publish_low_if_crossed(
