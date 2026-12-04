@@ -23,6 +23,9 @@ _VALID_TRANSITIONS = {
     "cancelled": {"open"},
 }
 
+# Statuses that sort after the open work on the board.
+_FINISHED_STATUSES = ("done", "cancelled")
+
 
 async def _check_assignee(db: AsyncSession, clinic_id: UUID, user_id: UUID) -> None:
     """400 unless ``user_id`` is a member of the task's clinic."""
@@ -92,11 +95,14 @@ class StaffTaskService:
         count_stmt = select(func.count()).select_from(stmt.subquery())
         total = (await db.execute(count_stmt)).scalar_one()
 
-        # Open work first (by due date), then newest; id as final tiebreaker
-        # so pagination is stable.
+        # Open work (open, claimed) first, then finished work (done,
+        # cancelled); within each, by due date, then newest; id as final
+        # tiebreaker so pagination is stable. Sorted on status, not
+        # completed_at: only done stamps completed_at, so cancelled tasks
+        # sorted among the open work (#1364).
         stmt = (
             stmt.order_by(
-                StaffTask.completed_at.is_not(None),
+                StaffTask.status.in_(_FINISHED_STATUSES),
                 StaffTask.due_date.asc().nulls_last(),
                 StaffTask.created_at.desc(),
                 StaffTask.id,
