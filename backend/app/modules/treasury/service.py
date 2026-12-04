@@ -39,6 +39,17 @@ _SIGN = {
     "opening": Decimal("1"),
 }
 
+NAME_CONSTRAINT = "uq_treasury_accounts_clinic_name"
+
+
+def _raise_if_name_conflict(exc: IntegrityError) -> None:
+    """409 only for the per-clinic name UNIQUE; any other violation re-raises (#1365)."""
+    if NAME_CONSTRAINT in str(exc.orig):
+        raise HTTPException(
+            status_code=http_status.HTTP_409_CONFLICT,
+            detail="An account with this name already exists",
+        ) from exc
+
 
 class TreasuryService:
     @staticmethod
@@ -122,10 +133,8 @@ class TreasuryService:
             await db.flush()
         except IntegrityError as exc:
             await db.rollback()
-            raise HTTPException(
-                status_code=http_status.HTTP_409_CONFLICT,
-                detail="An account with this name already exists",
-            ) from exc
+            _raise_if_name_conflict(exc)
+            raise
         except DataError as exc:
             await db.rollback()
             raise HTTPException(
@@ -142,10 +151,8 @@ class TreasuryService:
             await db.flush()
         except IntegrityError as exc:
             await db.rollback()
-            raise HTTPException(
-                status_code=http_status.HTTP_409_CONFLICT,
-                detail="An account with this name already exists",
-            ) from exc
+            _raise_if_name_conflict(exc)
+            raise
         return row
 
     @staticmethod
