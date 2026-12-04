@@ -29,7 +29,8 @@
       "addOverride": "Aggiungi assenza",
       "editOverride": "Modifica assenza",
       "save": "Salva modifiche",
-      "saved": "Orario aggiornato"
+      "saved": "Orario aggiornato",
+      "followsClinic": "Segue l'orario della clinica. Salva le modifiche per impostarne uno proprio; lascia vuoti tutti i giorni per seguire di nuovo la clinica. Per le assenze, aggiungile sotto."
     },
     "weekday": {
       "0": "Lunedì",

@@ -332,12 +332,11 @@ class OrthoCaseService:
             # Explicit reopen path: stamps the reopen, keeps finished_at.
             case.reopened_at = datetime.now(UTC)
         await db.flush()
-        if status in TERMINAL_STATUSES and previous not in TERMINAL_STATUSES:
-            # A closed case takes no more controls, so nothing would ever
-            # move or close its next-control recall (#1429).
+        if status != "active" and status != previous:
+            # A paused or closed case takes no controls: off the call list (#1429).
             await _cancel_next_control_recall(db, case)
-        elif previous in TERMINAL_STATUSES and status == "active":
-            # Reopen: the latest control drives the recall again (#1429).
+        elif status == "active" and previous != "active":
+            # Resume / reopen: the latest control drives the recall again.
             latest = await db.scalar(
                 select(OrthoControl)
                 .where(OrthoControl.case_id == case.id, OrthoControl.clinic_id == clinic_id)
@@ -565,17 +564,18 @@ async def _upsert_next_control_recall(
 
 
 async def _cancel_next_control_recall(db: AsyncSession, case: OrthoCase) -> None:
-    """Cancel the patient's open ``ortho_review`` recall when ``case`` closes.
+    """Cancel the patient's open ``ortho_review`` recall when ``case`` is
+    paused or closes.
 
     The recall is one row per patient and reason (duplicate guard), so it
-    stays while another of the patient's cases is still active or paused."""
+    stays while another of the patient's cases is still active."""
     other_open = await db.scalar(
         select(OrthoCase.id)
         .where(
             OrthoCase.clinic_id == case.clinic_id,
             OrthoCase.patient_id == case.patient_id,
             OrthoCase.id != case.id,
-            OrthoCase.status.not_in(TERMINAL_STATUSES),
+            OrthoCase.status == "active",
         )
         .limit(1)
     )

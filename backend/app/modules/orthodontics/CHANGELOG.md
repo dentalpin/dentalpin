@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- change(#1429): pausing a case also cancels its `ortho_review` recall; resuming it brings the recall back from the latest control.
 - fix(#1429): moving a case to `finished` or `transferred_out` cancels the patient's pending `ortho_review` recall (kept while another of the patient's cases is still open); reopening a finished case brings it back from the latest control.
 - fix(#1426): the case sheet shows the case's orthodontist, diagnosis notes and latest status note, and each control shows its aligner number and "other procedures"; the forms stored them but no screen displayed them.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.

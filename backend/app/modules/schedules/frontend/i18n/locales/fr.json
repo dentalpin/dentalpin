@@ -29,7 +29,8 @@
       "addOverride": "Ajouter une absence",
       "editOverride": "Modifier l'absence",
       "save": "Enregistrer les modifications",
-      "saved": "Emploi du temps mis à jour"
+      "saved": "Emploi du temps mis à jour",
+      "followsClinic": "Suit les horaires de la clinique. Enregistrez des modifications pour définir les siens ; laissez tous les jours vides pour suivre à nouveau la clinique. Pour une absence, ajoutez-la ci-dessous."
     },
     "weekday": {
       "0": "Lundi",

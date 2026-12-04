@@ -965,7 +965,7 @@ async def test_editing_an_older_control_leaves_the_recall(
 
 
 @pytest.mark.asyncio
-async def test_editing_a_control_on_a_paused_case_leaves_the_recall(
+async def test_editing_a_control_on_a_paused_case_creates_no_recall(
     db_session: AsyncSession, test_clinic: Clinic, test_patient
 ):
     case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
@@ -981,7 +981,7 @@ async def test_editing_a_control_on_a_paused_case_leaves_the_recall(
     await OrthoControlService.update(
         db_session, test_clinic.id, control.id, OrthoControlUpdate(next_control_weeks=8)
     )
-    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) is None
 
 
 @pytest.mark.asyncio
@@ -1052,11 +1052,11 @@ async def _review_status(db_session, clinic_id, patient_id):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("closing", ["finished", "transferred_out"])
+@pytest.mark.parametrize("closing", ["paused", "finished", "transferred_out"])
 async def test_closing_a_case_cancels_its_next_control_recall(
     db_session: AsyncSession, test_clinic: Clinic, test_patient, closing
 ):
-    """A finished / transferred-out case takes no more controls, so its
+    """A paused / finished / transferred-out case takes no controls, so its
     pending ortho_review recall left the patient on the call list (#1429)."""
     case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
     await OrthoControlService.register(
@@ -1098,10 +1098,11 @@ async def test_closing_one_case_keeps_the_recall_of_another_open_case(
 
 
 @pytest.mark.asyncio
-async def test_reopening_a_finished_case_restores_the_recall(
-    db_session: AsyncSession, test_clinic: Clinic, test_patient
+@pytest.mark.parametrize("stopped", ["paused", "finished"])
+async def test_resuming_a_case_restores_the_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient, stopped
 ):
-    """finished -> active brings the latest control's recall back (#1429)."""
+    """paused / finished -> active brings the latest control's recall back (#1429)."""
     case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
     await OrthoControlService.register(
         db_session,
@@ -1111,7 +1112,7 @@ async def test_reopening_a_finished_case_restores_the_recall(
             performed_at=datetime(2026, 11, 20, 10, tzinfo=UTC), next_control_weeks=4
         ),
     )
-    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, "finished", None)
+    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, stopped, None)
     assert await _review_due(db_session, test_clinic.id, test_patient.id) is None
 
     await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, "active", None)

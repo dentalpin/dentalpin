@@ -62,7 +62,7 @@ class AvailabilityService:
         tz_name = await ClinicHoursService.get_clinic_timezone(db, clinic_id)
         tz = ZoneInfo(tz_name)
 
-        clinic_weekly = await _load_clinic_weekly(db, clinic_id)
+        clinic_weekly = await load_clinic_weekly(db, clinic_id)
         clinic_overrides = await _load_clinic_overrides(db, clinic_id, start, end)
         professional_weekly: ProfessionalWeeklySchedule | None = None
         professional_overrides: list[ProfessionalOverride] = []
@@ -96,7 +96,7 @@ class AvailabilityService:
 # --- Query helpers ----------------------------------------------------
 
 
-async def _load_clinic_weekly(db: AsyncSession, clinic_id: UUID) -> ClinicWeeklySchedule | None:
+async def load_clinic_weekly(db: AsyncSession, clinic_id: UUID) -> ClinicWeeklySchedule | None:
     result = await db.execute(
         select(ClinicWeeklySchedule)
         .options(selectinload(ClinicWeeklySchedule.shifts))
@@ -228,12 +228,12 @@ def _resolve_day(
         professional_intervals = _sorted_shifts(
             [(s.start_time, s.end_time) for s in professional_override.shifts]
         )
-    elif professional_weekly is not None:
+    elif professional_weekly is not None and professional_weekly.shifts:
         professional_intervals = _sorted_shifts(
             [(s.start_time, s.end_time) for s in professional_weekly.shifts if s.weekday == weekday]
         )
     else:
-        # No professional schedule defined — inherit clinic hours.
+        # No shifts of their own on any day — inherit clinic hours.
         professional_intervals = list(clinic_shift_intervals)
 
     if not professional_intervals:

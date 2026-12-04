@@ -19,6 +19,8 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Changed
 
+- **Schedules:** a professional with no shifts on any day now follows the clinic's hours instead of showing as off every day. **Check any professional you had left empty on purpose:** they become bookable; add an absence instead (#1395).
+- **Orthodontics:** pausing a case takes the patient off the recalls call list; resuming it puts them back (#1429).
 - **Frontend:** dates, times and amounts format through a shared `intlLocale()` helper, so a language can pin its calendar and digits (groundwork for the Persian locale, #1329); no change for any shipped language.
 - **Online booking:** split-host deployments must route public booking API requests on the page host or enable the frontend API proxy; Coolify enables it by default (#1304).
 

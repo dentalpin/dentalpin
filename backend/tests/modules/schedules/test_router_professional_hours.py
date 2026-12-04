@@ -124,7 +124,19 @@ async def test_get_professional_hours_does_not_turn_professional_off(
     data = res.json()["data"]
     assert data["id"] is None
     assert [d["weekday"] for d in data["days"]] == list(range(7))
-    assert all(d["shifts"] == [] for d in data["days"])
+    # The editor shows the hours the professional actually follows.
+    clinic = await client.get("/api/v1/schedules/clinic-hours", headers=auth_headers)
+    assert data["days"] == clinic.json()["data"]["days"]
+
+    # Saving an empty template (or a row left by the old GET) keeps inheriting.
+    res = await client.put(
+        f"/api/v1/schedules/professionals/{dentist_user.id}/hours",
+        json={"days": [{"weekday": wd, "shifts": []} for wd in range(7)]},
+        headers=auth_headers,
+    )
+    assert res.json()["data"]["id"] is None
+    after = await client.get("/api/v1/schedules/availability", params=params, headers=auth_headers)
+    assert _states(after) == _states(before)
 
 
 @pytest.mark.asyncio
