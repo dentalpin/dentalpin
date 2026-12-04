@@ -401,30 +401,25 @@ class BudgetService:
                 )
 
         if search:
-            # Import Patient model for search
             from app.modules.patients.models import Patient
 
-            # Subquery for patient name search
-            patient_subq = (
-                select(Patient.id)
-                .where(
+            # Every term must match one field, as in the patient search, so
+            # "First Last" and "Last First" both find the patient (#1372).
+            for term in search.split():
+                conditions.append(
                     or_(
-                        Patient.first_name.icontains(search, autoescape=True),
-                        Patient.last_name.icontains(search, autoescape=True),
-                        func.concat(Patient.first_name, " ", Patient.last_name).icontains(
-                            search, autoescape=True
+                        Budget.budget_number.icontains(term, autoescape=True),
+                        Budget.patient_id.in_(
+                            select(Patient.id).where(
+                                Patient.clinic_id == clinic_id,
+                                or_(
+                                    Patient.first_name.icontains(term, autoescape=True),
+                                    Patient.last_name.icontains(term, autoescape=True),
+                                ),
+                            )
                         ),
                     )
                 )
-                .scalar_subquery()
-            )
-
-            conditions.append(
-                or_(
-                    Budget.budget_number.icontains(search, autoescape=True),
-                    Budget.patient_id.in_(patient_subq),
-                )
-            )
 
         total = (await db.execute(select(func.count(Budget.id)).where(*conditions))).scalar() or 0
 

@@ -54,7 +54,8 @@ para emitir, enviar por email o anular.
 - **Numeración fiscal.** Solo al **emitir** la factura se asigna el
   número de la serie. Borrar un borrador no consume número; anular
   una emitida sí queda en el histórico.
-- **Búsqueda y filtros.** Buscar por número, paciente o NIF.
+- **Búsqueda y filtros.** Buscar por número o paciente (nombre y
+  apellidos en cualquier orden, p. ej. "García Daniel").
   Filtros: estado, rango de fechas de emisión, serie y *con
   presupuesto*.
 - **Cumplimiento.** Cuando el módulo `verifactu` está instalado,

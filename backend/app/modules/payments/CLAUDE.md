@@ -38,8 +38,10 @@ sparklines place points by index. A range over `MAX_TREND_BUCKETS`
 
 `GET /` filters in SQL before pagination: `method` may repeat
 (`?method=cash&method=card`, OR'd; a single value still works),
-`search` matches patient "first last" or `reference` (ILIKE, LIKE
-wildcards escaped via `icontains(autoescape=True)`) (#1033).
+`search` is split on whitespace and every term must match the
+patient's `first_name`, `last_name` or the `reference`, so "first last"
+and "last first" both work (ILIKE, LIKE wildcards escaped via
+`icontains(autoescape=True)`) (#1033, #1372).
 
 ## Dependencies
 
