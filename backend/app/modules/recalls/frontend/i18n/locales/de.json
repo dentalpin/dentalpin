@@ -92,6 +92,12 @@
       "note": "Notiz",
       "submit": "Versuch protokollieren"
     },
+    "attempts": {
+      "toggle": "Versuche ({count})",
+      "empty": "Noch keine Versuche erfasst.",
+      "loadError": "Die Versuche konnten nicht geladen werden.",
+      "unknownUser": "Unbekannter Benutzer"
+    },
     "channel": {
       "phone": "Telefon",
       "whatsapp": "WhatsApp",

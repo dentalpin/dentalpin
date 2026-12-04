@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: f05019c8
 ---
 
 # Lista de llamadas
@@ -73,6 +73,16 @@ registrar el intento, mover el recall al siguiente estado.
    La agenda se abre con el paciente preseleccionado y, al guardar,
    el recall se enlaza automáticamente y pasa a
    *contactado/programado*.
+
+## Consultar intentos anteriores
+
+> Requiere `recalls.read`.
+
+Cuando un recall tiene intentos, la fila muestra **Intentos (N)**.
+Púlsalo para abrir el registro bajo la fila: del más reciente al más
+antiguo, cada uno con fecha y hora (hora de la clínica), quién lo
+registró, el canal, el resultado y la nota. Al registrar un intento
+nuevo desde la fila, el registro abierto se actualiza.
 
 ## Posponer o cerrar
 

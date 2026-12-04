@@ -96,6 +96,12 @@
       "note": "Nota",
       "submit": "Registrar intento"
     },
+    "attempts": {
+      "toggle": "Intentos ({count})",
+      "empty": "Aún no hay intentos registrados.",
+      "loadError": "No se pudieron cargar los intentos.",
+      "unknownUser": "Usuario desconocido"
+    },
     "channel": {
       "phone": "Teléfono",
       "whatsapp": "WhatsApp",

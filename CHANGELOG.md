@@ -53,6 +53,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Imaging viewer:** deleting an X-ray file now archives its study and the study's annotations, so the patient's study list no longer shows a study that opens as "Study not found" (#1432).
 - **Orthodontics:** the case sheet shows the case's orthodontist, diagnosis notes and the reason given at the last status change, and each control shows its aligner number and "other procedures" (#1426).
 - **Media:** a deleted photo or document no longer shows on the notes and records it was attached to, and can no longer be attached, paired or edited; pairing a photo with itself is rejected instead of failing with a server error (#1431).
+- **Recalls:** the call-list row opens its logged attempts (date, who, channel, outcome and note), so a note like "call back after 18:00" is visible to the next person working the list (#1427).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
