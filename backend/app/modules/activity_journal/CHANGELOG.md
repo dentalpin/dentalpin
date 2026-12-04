@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1412): the journal page's event-type filter is served by `GET /activity_journal/event-types` from the subscription list, so it offers every recorded type. The hand-kept frontend copy lacked `document.generated`, `prescription.issued`/`cancelled`, `staff_attendance.clocked` and `treasury.transferred`/`corrected`.
+
 - fix(#920): the date filter selects entries by the clinic's calendar day. It used UTC midnights, so an evening action in a UTC-6 clinic was missing from that day's log.
 
 - fix(#723): the paginated list query now ends its `order_by` on the primary key. Rows that tied on the sort column (same date, name or timestamp) were cut from different orderings on each page, so some appeared twice and others on no page.

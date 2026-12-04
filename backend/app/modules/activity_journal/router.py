@@ -16,6 +16,7 @@ from app.core.auth.dependencies import ClinicContext, get_clinic_context, requir
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
 
+from .events import SUBSCRIBED_EVENT_TYPES
 from .schemas import ActivityJournalEntryResponse
 from .service import ActivityJournalService
 
@@ -55,6 +56,19 @@ async def list_entries(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/event-types", response_model=ApiResponse[list[str]])
+async def list_event_types(
+    _: Annotated[None, Depends(require_permission("activity_journal.read"))],
+) -> ApiResponse[list[str]]:
+    """Event types the journal records, for the page's filter select.
+
+    Served from the subscription list itself so the filter offers every
+    subscribed type (#1412: a hand-kept frontend copy fell six behind).
+    Declared before ``/{entry_id}`` so the literal path wins.
+    """
+    return ApiResponse(data=list(SUBSCRIBED_EVENT_TYPES))
 
 
 @router.get("/{entry_id}", response_model=ApiResponse[ActivityJournalEntryResponse])

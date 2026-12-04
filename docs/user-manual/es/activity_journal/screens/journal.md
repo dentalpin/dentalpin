@@ -5,11 +5,12 @@ route: /journal
 related_endpoints:
   - GET /api/v1/activity_journal
   - GET /api/v1/activity_journal/{entry_id}
+  - GET /api/v1/activity_journal/event-types
 related_permissions:
   - activity_journal.read
 related_paths:
   - backend/app/modules/activity_journal/frontend/pages/journal/index.vue
-last_verified_commit: 169054a
+last_verified_commit: f05019c
 ---
 
 # Registro de actividad
@@ -26,7 +27,8 @@ lugar.
 ## Qué puedes hacer
 
 - **Filtrar por tipo de evento**: elige uno de los tipos registrados en
-  el desplegable (p. ej. `appointment.scheduled`, `budget.sent`).
+  el desplegable (p. ej. `appointment.scheduled`, `budget.sent`). El
+  desplegable incluye todos los tipos de evento que registra el diario.
 - **Filtrar por rango de fechas**: limita a una ventana `Desde` / `Hasta`.
 - **Paginar**: 20 filas por página mediante la barra de paginación.
 - **Inspeccionar los datos**: usa el botón del ojo de una fila para

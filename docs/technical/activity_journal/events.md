@@ -52,7 +52,9 @@ Two reasons, both hard constraints rather than choices:
    `odontogram.condition.changed` (non-legacy), `document.archived`,
    `copilot.tool.invoked/budget.threshold_reached`. They gain meaning
    automatically once their first transactional publisher lands — add
-   them to `_SUBSCRIBED` in `__init__.py` then.
+   them to `SUBSCRIBED_EVENT_TYPES` in `events.py` then. The journal page's
+   event-type filter reads the same list from
+   `GET /api/v1/activity_journal/event-types`, so it follows automatically.
 
 If a future change makes one of the excluded events fully
 transactional, subscribe to it in the same PR that changes the
