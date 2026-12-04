@@ -118,7 +118,8 @@ watch([month, reason, status, priority, overdue, patientId], () => {
 
 function onChanged(updated: Recall) {
   const idx = items.value.findIndex(r => r.id === updated.id)
-  if (idx >= 0) items.value[idx] = { ...items.value[idx], ...updated }
+  // GET /recalls/{id} carries no patient brief; keep the row's own.
+  if (idx >= 0) items.value[idx] = { ...items.value[idx], ...updated, patient: updated.patient ?? items.value[idx]?.patient }
   // Refresh stats on any state change.
   recallsApi.dashboardStats().then((res) => {
     stats.value = res.data
