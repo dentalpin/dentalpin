@@ -340,8 +340,14 @@ watch(overlappingAppointments, (overlaps) => {
   })
 }, { deep: true })
 
+// Bumped on every open and close. An open's awaited work checks it on
+// resume and stops when the modal was closed or reopened meanwhile, so a
+// late continuation never overwrites the newer form (#1406).
+let openGeneration = 0
+
 // Watch for initial values
 watch(() => props.open, async (isOpen) => {
+  const generation = ++openGeneration
   if (!isOpen) {
     // Disable overlap warnings while closed so reloads of existingAppointments
     // don't trigger a late false positive.
@@ -367,14 +373,19 @@ watch(() => props.open, async (isOpen) => {
   // fetching produced "Access denied" / "Error loading settings" toasts
   // every time they opened the modal. When skipped, getAutoSendStatus
   // falls back to its sensible default (auto-send on).
+  // Both helpers catch their own errors. Only create mode waits for them
+  // (default professional, auto-send state); edit mode fills the form from
+  // the appointment right away, because the dialog and its controls are
+  // live during the wait and a refill afterwards would undo the user's
+  // first change (#1406).
   const tasks: Array<Promise<unknown>> = [fetchProfessionals()]
   if (can(PERMISSIONS.notifications.settingsRead)) {
     tasks.push(fetchSettings())
   }
-  await Promise.all(tasks)
+  const loaded = Promise.all(tasks)
 
   if (props.appointment) {
-    // Edit mode - populate from appointment
+    // Edit mode - populate from appointment, synchronously
     const apt = props.appointment
     selectedPatient.value = apt.patient || null
     selectedProfessionalId.value = apt.professional_id
@@ -434,6 +445,8 @@ watch(() => props.open, async (isOpen) => {
       selectedTreatments.value = []
     }
   } else {
+    await loaded
+    if (generation !== openGeneration) return
     // Create mode - use initial values
     if (props.initialDate) {
       formData.date = formatLocalDate(props.initialDate)
@@ -463,12 +476,15 @@ watch(() => props.open, async (isOpen) => {
 
     // Pre-select patient if initialPatientId provided
     if (props.initialPatientId) {
+      let patient: Patient | null = null
       try {
         const response = await api.get<{ data: Patient }>(`/api/v1/patients/${props.initialPatientId}`)
-        selectedPatient.value = response.data
+        patient = response.data
       } catch {
-        selectedPatient.value = null
+        patient = null
       }
+      if (generation !== openGeneration) return
+      selectedPatient.value = patient
     } else {
       selectedPatient.value = null
     }
@@ -502,6 +518,7 @@ watch(() => props.open, async (isOpen) => {
 
   // Wait for next tick so overlappingAppointments computed can recalculate
   await nextTick()
+  if (generation !== openGeneration) return
 
   // Capture initial overlaps (these existed before user made changes)
   const currentOverlaps = overlappingAppointments.value

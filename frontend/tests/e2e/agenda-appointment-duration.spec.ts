@@ -75,6 +75,7 @@ test('agenda keeps a 75-minute appointment when reassigning the patient and save
     expect(reassigned.data.end_time).toBe(appointment.end_time)
 
     await loggedIn.getByText(replacement.last_name, { exact: true }).click()
+    await expect(editor.getByRole('button', { name: '75 min (current)' })).toHaveAttribute('aria-pressed', 'true')
     await editor.getByRole('button', { name: '45 min', exact: true }).click()
     const resized = await save()
     expect(resized.payload).toHaveProperty('end_time')
