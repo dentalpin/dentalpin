@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
-import { useActivityJournal, JOURNAL_EVENT_TYPES, type JournalEntry } from '../../composables/useActivityJournal'
+import { useActivityJournal, type JournalEntry } from '../../composables/useActivityJournal'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -26,9 +26,20 @@ const filterType = ref<string>('all')
 const filterDateFrom = ref<string>('')
 const filterDateTo = ref<string>('')
 
+// Served by the backend from the module's subscription list (#1412).
+const eventTypes = ref<string[]>([])
+
+async function loadEventTypes() {
+  try {
+    eventTypes.value = await journalApi.eventTypes()
+  } catch {
+    // Filter falls back to "All events" only; the list still loads.
+  }
+}
+
 const eventTypeOptions = computed(() => [
   { value: 'all', label: t('journal.allEvents') },
-  ...JOURNAL_EVENT_TYPES.map(v => ({ value: v, label: v }))
+  ...eventTypes.value.map(v => ({ value: v, label: v }))
 ])
 
 // --- Actor / patient name resolution --------------------------------------
@@ -126,6 +137,7 @@ const prettyPayload = computed(() =>
 )
 
 onMounted(() => {
+  loadEventTypes()
   loadUserNames()
   load()
 })

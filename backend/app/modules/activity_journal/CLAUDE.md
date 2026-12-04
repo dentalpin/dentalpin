@@ -11,11 +11,14 @@ Routes mounted at `/api/v1/activity_journal/`.
 
 - `GET /activity_journal`          — list, filterable by event type/patient/date range, paginated; `activity_journal.read`
 - `GET /activity_journal/{id}`     — single entry; `activity_journal.read`
+- `GET /activity_journal/event-types` — subscribed event types (the page's filter options); `activity_journal.read`
 
 No POST/PATCH/DELETE — append-only by construction.
 
 ## Event subscriptions
 
+`SUBSCRIBED_EVENT_TYPES` in `events.py` is the single list: the module
+subscribes to it and `GET /event-types` serves it to the frontend filter.
 See `get_event_handlers()` in `__init__.py` and
 `docs/technical/activity_journal/events.md`: only event types whose
 publishers all pass `db=db`. Handlers are transactional (ADR 0019) —
