@@ -20,7 +20,9 @@ Routes mounted at `/api/v1/medication_catalog/`.
 
 Names unique per clinic case-insensitively: enforced in the service
 (409) AND by a functional unique index `lower(btrim(name))` in mc_0001
-(concurrent-create race closed at the DB level).
+(concurrent-create race closed at the DB level; its violation is mapped
+to the same 409). Names are stored stripped of all edge whitespace (tab,
+NBSP too — `btrim` only trims spaces) and a blank name is a 422 (#1397).
 
 ## Events
 

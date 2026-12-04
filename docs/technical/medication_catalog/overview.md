@@ -19,8 +19,11 @@ without duplicating anything.
   medical_reference); a functional unique index over
   `(clinic_id, lower(btrim(name)))` closes the concurrent-create race
   at the database (the inventory #153 lesson: guard invariants in SQL).
-  The service's normalisation matches that index key exactly, so a
-  duplicate is always a 409 and never a raw constraint error.
+  The schemas strip edge whitespace (including tab, newline and NBSP,
+  which `btrim` would keep) before the name is stored and reject a
+  blank name with 422, so the service's normalisation and the index key
+  agree; a hit on the index (concurrent create) is also mapped to the
+  409, so a duplicate is never a raw constraint error (#1397).
 - Inactive items stay in the list for history; nothing is silently
   mutated.
 
