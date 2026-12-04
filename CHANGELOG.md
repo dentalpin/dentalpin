@@ -25,6 +25,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Inventory reorder:** correcting an item's stock count no longer counts as usage, so fixing a mistyped stock level stops inflating the reorder point and suggested quantity (#1360).
+- **Staff tasks:** cancelled tasks are listed after open and claimed work, with the done tasks, instead of at the top of the board by due date (#1364).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).

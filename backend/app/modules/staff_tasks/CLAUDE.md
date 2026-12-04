@@ -36,6 +36,10 @@ open ──▶ claimed ──▶ done
 Claiming an unassigned task assigns the claimer. `done` stamps
 `completed_at`. Illegal transitions raise 422.
 
+List order: `open` and `claimed` first, then `done` and `cancelled`;
+within each group by due date (no date last), then newest. Sorted on
+`status`, not `completed_at` (cancel stamps nothing, #1364).
+
 ## Tools exposed
 
 | Tool | Category | Wraps | Permission |
