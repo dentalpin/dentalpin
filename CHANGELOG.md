@@ -38,6 +38,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Medication catalog:** a medication name pasted with a trailing tab or non-breaking space is saved trimmed, so adding it again shows the "already exists" error instead of a server error, and a blank name is rejected (#1397).
 - **Lab orders:** an order moved out of Received no longer keeps its receipt date, and an expected or received date earlier than the sent date is refused (#1398).
 - **Clinical notes:** the note popover on odontogram and treatment plan rows shows each note's author instead of "Unknown author" (#1402).
+- **Contacts:** the contact directory has a pager, so contacts after the first 100 can be reached without searching (#1404).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
