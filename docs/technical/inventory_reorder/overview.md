@@ -41,8 +41,11 @@ the `purchase_order.created` event is published (ADRs 0002/0003, 0019).
 For each **active** inventory item in the clinic:
 
 1. **`usage_90d`** — sum of the item's negative movement deltas in the
-   last 90 days. This covers consumption via sales/treatments and any
-   other deduction; positive deltas (stock-in) are ignored. If there is
+   last 90 days. This covers consumption via sales/treatments and manual
+   adjustments (breakage, expiry); positive deltas (stock-in) are
+   ignored. Stock **corrections** (an absolute stock set through
+   `PATCH /inventory/{id}`, ledger reason `correction`) are ignored in
+   both directions: fixing a mistyped count is not demand. If there is
    **no usage** in the window, the item is **skipped** (no demand ⇒ no
    suggestion).
 2. **Sourcing** — the item's supplier link is chosen as: the
