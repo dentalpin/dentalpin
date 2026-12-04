@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1420): a quote the patient accepted on the public link is unattributed instead of credited to the staff member who created it (the publisher now sends `accepted_by: null`).
+
 - fix(#920): the date filter selects entries by the clinic's calendar day. It used UTC midnights, so an evening action in a UTC-6 clinic was missing from that day's log.
 
 - fix(#723): the paginated list query now ends its `order_by` on the primary key. Rows that tied on the sort column (same date, name or timestamp) were cut from different orderings on each page, so some appeared twice and others on no page.

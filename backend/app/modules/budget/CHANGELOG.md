@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1420): a quote the patient accepts on the public link publishes `budget.accepted` with `accepted_by: null` (was the quote creator's id), so the activity journal records no staff actor. `accepted_via` stays `remote_link`; the budget history still names the creator, as the public reject does. `BudgetWorkflowService.accept_budget` takes `accepted_by=None`.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix: a quote created without `valid_from` starts on the clinic's day, not the server's UTC day.
 - fix(#1245): the quote search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.

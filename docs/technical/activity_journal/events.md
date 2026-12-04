@@ -81,6 +81,9 @@ Some payloads carry no user at all (`patient.created/archived`,
 `appointment.scheduled`, `invoice.sent`, `budget.sent`,
 `lab_order.status_changed`, `treatment_plan.treatment_added/removed/
 budget_sync_requested`) — those rows stay unattributed until their
-publishers start including one. All id parsing is fail-soft: a
+publishers start including one. Events no user performed stay
+unattributed on purpose: a quote the patient accepts on the public link
+publishes `budget.accepted` with `accepted_by: null` rather than the
+quote creator's id (#1420). All id parsing is fail-soft: a
 malformed id degrades to `NULL` (the verbatim value is still in
 `payload`) rather than aborting the publisher's transaction.

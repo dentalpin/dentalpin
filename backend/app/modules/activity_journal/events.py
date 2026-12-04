@@ -42,7 +42,7 @@ _ACTOR_KEYS = (
     "refunded_by",  # payment.refunded
     "cancelled_by",  # budget.cancelled / budget.renegotiated
     "resent_by",  # budget.superseded
-    "accepted_by",  # budget.accepted (ctx.user_id at the publish site)
+    "accepted_by",  # budget.accepted (ctx.user_id; null on a public-link accept)
     "recommended_by",  # recall.created
 )
 
