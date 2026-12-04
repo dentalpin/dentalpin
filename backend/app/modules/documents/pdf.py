@@ -9,7 +9,7 @@ offloaded to a worker thread via ``asyncio.to_thread``.
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
@@ -35,6 +35,8 @@ _LABELS = {
         "diagnosis": "Diagnóstico",
         "description": "Descripción",
         "recommendations": "Recomendaciones",
+        "valid_from": "Válido desde",
+        "valid_until": "Válido hasta",
         "medications": "Medicación",
         "medName": "Medicamento",
         "dose": "Dosis",
@@ -65,6 +67,8 @@ _LABELS = {
         "diagnosis": "Diagnosis",
         "description": "Description",
         "recommendations": "Recommendations",
+        "valid_from": "Valid from",
+        "valid_until": "Valid until",
         "medications": "Medication",
         "medName": "Medication",
         "dose": "Dose",
@@ -95,6 +99,8 @@ _LABELS = {
         "diagnosis": "நோய் கண்டறிதல்",
         "description": "விளக்கம்",
         "recommendations": "பரிந்துரைகள்",
+        "valid_from": "செல்லுபடி தொடக்கம்",
+        "valid_until": "செல்லுபடி முடிவு",
         "medications": "மருந்துகள்",
         "medName": "மருந்து",
         "dose": "அளவு",
@@ -125,6 +131,8 @@ _LABELS = {
         "diagnosis": "రోగనిర్ధారణ",
         "description": "వివరణ",
         "recommendations": "సిఫార్సులు",
+        "valid_from": "చెల్లుబాటు ప్రారంభం",
+        "valid_until": "చెల్లుబాటు ముగింపు",
         "medications": "మందులు",
         "medName": "మందు",
         "dose": "మోతాదు",
@@ -155,6 +163,8 @@ _LABELS = {
         "diagnosis": "निदान",
         "description": "विवरण",
         "recommendations": "सिफ़ारिशें",
+        "valid_from": "से मान्य",
+        "valid_until": "तक मान्य",
         "medications": "दवाइयाँ",
         "medName": "दवा",
         "dose": "खुराक",
@@ -185,6 +195,8 @@ _LABELS = {
         "diagnosis": "Diagnostic",
         "description": "Description",
         "recommendations": "Recommandations",
+        "valid_from": "Valable à partir du",
+        "valid_until": "Valable jusqu'au",
         "medications": "Médicaments",
         "medName": "Médicament",
         "dose": "Posologie",
@@ -215,6 +227,8 @@ _LABELS = {
         "diagnosis": "Diagnóstico",
         "description": "Descrição",
         "recommendations": "Recomendações",
+        "valid_from": "Válido de",
+        "valid_until": "Válido até",
         "medications": "Medicação",
         "medName": "Medicamento",
         "dose": "Dose",
@@ -245,6 +259,8 @@ _LABELS = {
         "diagnosis": "Diagnose",
         "description": "Beschreibung",
         "recommendations": "Empfehlungen",
+        "valid_from": "Gültig ab",
+        "valid_until": "Gültig bis",
         "medications": "Medikation",
         "medName": "Medikament",
         "dose": "Dosierung",
@@ -275,6 +291,8 @@ _LABELS = {
         "diagnosis": "Diagnózis",
         "description": "Leírás",
         "recommendations": "Javaslatok",
+        "valid_from": "Érvényesség kezdete",
+        "valid_until": "Érvényesség vége",
         "medications": "Gyógyszerelés",
         "medName": "Gyógyszer",
         "dose": "Adagolás",
@@ -305,6 +323,8 @@ _LABELS = {
         "diagnosis": "Rozpoznanie",
         "description": "Opis",
         "recommendations": "Zalecenia",
+        "valid_from": "Ważne od",
+        "valid_until": "Ważne do",
         "medications": "Leki",
         "medName": "Lek",
         "dose": "Dawka",
@@ -335,6 +355,8 @@ _LABELS = {
         "diagnosis": "Diagnosi",
         "description": "Descrizione",
         "recommendations": "Raccomandazioni",
+        "valid_from": "Valido dal",
+        "valid_until": "Valido fino al",
         "medications": "Terapia farmacologica",
         "medName": "Farmaco",
         "dose": "Posologia",
@@ -365,6 +387,8 @@ _LABELS = {
         "diagnosis": "التشخيص",
         "description": "الوصف",
         "recommendations": "التوصيات",
+        "valid_from": "صالح من",
+        "valid_until": "صالح حتى",
         "medications": "الأدوية",
         "medName": "الدواء",
         "dose": "الجرعة",
@@ -677,7 +701,7 @@ class DocumentPDFService:
                 f'<div class="info-value">{escape(issued_by)}</div></div>'
             )
 
-        body_html = DocumentPDFService._render_body(document.document_type, content, labels)
+        body_html = DocumentPDFService._render_body(document.document_type, content, labels, locale)
         if document.document_type == "informed_consent" and getattr(document, "title", None):
             # The evidence carries what the patient saw and signed (#1040).
             body_html = f'<h2 class="consent-title">{escape(document.title)}</h2>' + body_html
@@ -799,7 +823,7 @@ class DocumentPDFService:
         """
 
     @staticmethod
-    def _render_body(document_type: str, content: dict, labels: dict) -> str:
+    def _render_body(document_type: str, content: dict, labels: dict, locale: str) -> str:
         """Render the type-specific content block.
 
         Content is user-entered free text (plus structured medication
@@ -888,6 +912,9 @@ class DocumentPDFService:
                 _block(labels["diagnosis"], content.get("diagnosis"))
                 + _block(labels["description"], content.get("description"))
                 + _block(labels["recommendations"], content.get("recommendations"))
+                # The period the certificate covers (#1411), in the PDF locale.
+                + _block(labels["valid_from"], _pdf_date_text(content.get("valid_from"), locale))
+                + _block(labels["valid_until"], _pdf_date_text(content.get("valid_until"), locale))
             )
 
         if document_type == "referral":
@@ -920,6 +947,21 @@ class DocumentPDFService:
             return pdf_buffer.getvalue()
         except ImportError:
             return html_content.encode("utf-8")
+
+
+def _pdf_date_text(value: object, locale: str) -> object:
+    """An ISO date from ``content`` printed in the PDF locale's order.
+
+    ``POST`` and ``PATCH`` store ``YYYY-MM-DD``; rows saved before ``PATCH``
+    validated content (#1410) may hold anything else, which is returned as
+    is and ``_block`` prints it verbatim or skips it when blank.
+    """
+    if isinstance(value, str):
+        try:
+            return format_pdf_date(date.fromisoformat(value.strip()), locale)
+        except ValueError:
+            return value
+    return value
 
 
 def _block(title: str, value: object) -> str:

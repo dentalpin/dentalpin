@@ -46,6 +46,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Clinical notes:** notes written on a treatment that was later removed from its plan, or on a deleted plan, stay in the patient's notes feed, marked as removed (#1401).
 - **Purchase orders:** the supplier and item pickers on the order and vendor-item forms search as you type, so suppliers and inventory items past the first 100 can be ordered and linked (#1375).
 - **Activity journal:** the event-type filter offers every event the log records; generated documents, issued and cancelled prescriptions, clock punches and treasury transfers and corrections could not be selected (#1412).
+- **Documents:** a medical certificate's PDF prints the period it covers (valid from / valid until), and the document form has the two date fields (#1411).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).

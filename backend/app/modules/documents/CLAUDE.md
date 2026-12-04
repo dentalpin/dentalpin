@@ -140,6 +140,10 @@ reference an out-of-clinic patient.
   Printed dates go through `app.core.pdf_locales.format_pdf_date` /
   `format_pdf_datetime` (#1180), shared with every other PDF, so a
   Hungarian page reads `2026. 11. 26.`; never hard-code `%d/%m/%Y`.
+- A medical certificate prints `valid_from` / `valid_until` (#1411) as
+  "Valid from" / "Valid until" blocks, each only when set. Rows saved before `PATCH`
+  validated content (#1410) may hold a non-ISO value; `_pdf_date_text`
+  prints it verbatim (escaped) instead of failing.
 
 ## Events
 

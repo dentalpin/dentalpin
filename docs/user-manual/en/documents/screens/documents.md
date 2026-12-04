@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: dd87ef44
+last_verified_commit: f05019c8
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -51,7 +51,7 @@ by most recent.
 | Type | Description |
 |---|---|
 | **Prescription** | Medications with dose, frequency and duration |
-| **Medical certificate** | Diagnosis, description and validity period |
+| **Medical certificate** | Diagnosis, description, recommendations and the validity period (*Valid from* / *Valid until*, both optional); the dates set are printed on the PDF in the PDF's language format |
 | **Referral letter** | Referred-to professional, specialty and clinical summary |
 | **Radiology request** | Exam type, region and clinical question |
 
