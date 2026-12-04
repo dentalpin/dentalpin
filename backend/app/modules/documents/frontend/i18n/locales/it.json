@@ -55,6 +55,8 @@
       "notesPlaceholder": "Note aggiuntive...",
       "description": "Descrizione",
       "recommendations": "Raccomandazioni",
+      "validFrom": "Valido dal",
+      "validUntil": "Valido fino al",
       "referredTo": "Inviato a",
       "specialty": "Specialità",
       "reason": "Motivo dell'invio",

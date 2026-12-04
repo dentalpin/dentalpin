@@ -55,6 +55,8 @@
       "notesPlaceholder": "ملاحظات إضافية...",
       "description": "الوصف",
       "recommendations": "التوصيات",
+      "validFrom": "صالح من",
+      "validUntil": "صالح حتى",
       "referredTo": "مُحال إلى",
       "specialty": "التخصص",
       "reason": "سبب الإحالة",

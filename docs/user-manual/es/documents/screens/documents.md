@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: dd87ef44
+last_verified_commit: f05019c8
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -54,7 +54,7 @@ la clínica, ordenados por los más recientes.
 | Tipo | Descripción |
 |---|---|
 | **Receta** | Medicamentos con dosis, frecuencia y duración |
-| **Certificado médico** | Diagnóstico, descripción y período de validez |
+| **Certificado médico** | Diagnóstico, descripción, recomendaciones y período de validez (*Válido desde* / *Válido hasta*, ambos opcionales); las fechas indicadas se imprimen en el PDF con el formato de fecha de su idioma |
 | **Carta de derivación** | Profesional de destino, especialidad y resumen clínico |
 | **Solicitud de radiología** | Tipo de examen, región y pregunta clínica |
 

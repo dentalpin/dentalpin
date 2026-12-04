@@ -55,6 +55,8 @@
       "notesPlaceholder": "Additional notes...",
       "description": "Description",
       "recommendations": "Recommendations",
+      "validFrom": "Valid from",
+      "validUntil": "Valid until",
       "referredTo": "Referred to",
       "specialty": "Specialty",
       "reason": "Reason for referral",

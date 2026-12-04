@@ -55,6 +55,8 @@
       "notesPlaceholder": "கூடுதல் குறிப்புகள்...",
       "description": "விளக்கம்",
       "recommendations": "பரிந்துரைகள்",
+      "validFrom": "செல்லுபடி தொடக்கம்",
+      "validUntil": "செல்லுபடி முடிவு",
       "referredTo": "பரிந்துரைக்கப்பட்டவர்",
       "specialty": "சிறப்பு பிரிவு",
       "reason": "பரிந்துரை காரணம்",
