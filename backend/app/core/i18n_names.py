@@ -29,6 +29,7 @@ CATALOG_NAME_PRIORITY: tuple[str, ...] = (
     "it",
     "pl",
     "ar",
+    "fa",
 )
 
 

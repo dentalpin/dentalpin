@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: f05019c8
+last_verified_commit: c84c3c08
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -40,7 +40,7 @@ by most recent.
   generated document appears in the patient timeline. The PDF's field
   labels and its title (*Referral letter*, *Medical certificate*, …)
   follow the language you are using the app in — all ten of them, with
-  Arabic laid out right-to-left. Clinical text you typed is reproduced
+  Arabic and Persian laid out right-to-left. Clinical text you typed is reproduced
   as written; it is not translated.
 - **Download** — save the generated PDF from a `generated` row.
 - **Archive** (soft-delete) — hides the document from the active list
