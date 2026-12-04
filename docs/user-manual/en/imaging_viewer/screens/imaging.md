@@ -48,6 +48,9 @@ The image is rendered server-side (windowing applied) from the
 clinic's own archive. If a study cannot be rendered, the page says so
 instead of showing a broken image.
 
+Deleting the file a study was indexed from (in the patient's documents)
+archives the study and its annotations, so it leaves the study list.
+
 ## ROI stats
 
 The "ROI stats" tool is available without any write permission: drag a

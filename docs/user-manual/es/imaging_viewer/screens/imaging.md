@@ -49,6 +49,9 @@ La imagen se genera en el servidor (con ventana aplicada) desde el
 archivo de la propia clínica. Si un estudio no se puede mostrar, la
 página lo indica en lugar de mostrar una imagen rota.
 
+Al borrar el archivo del que se indexó un estudio (en los documentos del
+paciente), el estudio y sus anotaciones se archivan y salen de la lista.
+
 ## Estadísticas ROI
 
 La herramienta "Estadísticas ROI" está disponible sin permiso de
