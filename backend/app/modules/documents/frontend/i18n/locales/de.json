@@ -55,6 +55,8 @@
       "notesPlaceholder": "Zusätzliche Notizen...",
       "description": "Beschreibung",
       "recommendations": "Empfehlungen",
+      "validFrom": "Gültig ab",
+      "validUntil": "Gültig bis",
       "referredTo": "Überwiesen an",
       "specialty": "Fachgebiet",
       "reason": "Grund der Überweisung",

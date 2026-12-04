@@ -55,6 +55,8 @@
       "notesPlaceholder": "అదనపు గమనికలు...",
       "description": "వివరణ",
       "recommendations": "సిఫార్సులు",
+      "validFrom": "చెల్లుబాటు ప్రారంభం",
+      "validUntil": "చెల్లుబాటు ముగింపు",
       "referredTo": "ఎవరికి రిఫర్ చేశారు",
       "specialty": "ప్రత్యేకత",
       "reason": "రిఫరల్ కారణం",

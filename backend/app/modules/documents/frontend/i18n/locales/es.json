@@ -55,6 +55,8 @@
       "notesPlaceholder": "Notas adicionales...",
       "description": "Descripción",
       "recommendations": "Recomendaciones",
+      "validFrom": "Válido desde",
+      "validUntil": "Válido hasta",
       "referredTo": "Derivado a",
       "specialty": "Especialidad",
       "reason": "Motivo de la derivación",

@@ -55,6 +55,8 @@
       "notesPlaceholder": "Dodatkowe uwagi...",
       "description": "Opis",
       "recommendations": "Zalecenia",
+      "validFrom": "Ważne od",
+      "validUntil": "Ważne do",
       "referredTo": "Skierowano do",
       "specialty": "Specjalizacja",
       "reason": "Powód skierowania",

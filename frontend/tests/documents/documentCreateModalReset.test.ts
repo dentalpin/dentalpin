@@ -122,3 +122,37 @@ describe('DocumentCreateModal (#1232)', () => {
     expect(vm.form.content.medications).toEqual(original)
   })
 })
+
+// #1411: the certificate's validity dates were accepted by the API and printed
+// nowhere, and the modal had no field for them.
+describe('DocumentCreateModal certificate validity (#1411)', () => {
+  it('offers the two dates for a certificate and sends what was typed', async () => {
+    document.body.innerHTML = ''
+    const wrapper = await mountSuspended(DocumentCreateModal, {
+      props: { open: true, document: null },
+      attachTo: document.body
+    })
+    const vm = wrapper.vm as unknown as ModalVm
+    vm.form.document_type = 'medical_certificate'
+    await flushPromises()
+
+    const dates = document.body.querySelectorAll<HTMLInputElement>('input[type="date"]')
+    expect(dates).toHaveLength(2)
+    dates[0]!.value = '2026-12-03'
+    dates[0]!.dispatchEvent(new Event('input'))
+    dates[1]!.value = '2026-12-07'
+    dates[1]!.dispatchEvent(new Event('input'))
+
+    vm.selectedPatient = { id: 'patient-A', label: 'Alpha, Ana' }
+    await flushPromises()
+    vm.form.title = 'Baja'
+    post.mockClear()
+    await vm.submit()
+    await flushPromises()
+    expect(post).toHaveBeenCalledWith('/api/v1/documents', expect.objectContaining({
+      document_type: 'medical_certificate',
+      content: expect.objectContaining({ valid_from: '2026-12-03', valid_until: '2026-12-07' })
+    }))
+    wrapper.unmount()
+  })
+})

@@ -55,6 +55,8 @@
       "notesPlaceholder": "További megjegyzések...",
       "description": "Leírás",
       "recommendations": "Javaslatok",
+      "validFrom": "Érvényesség kezdete",
+      "validUntil": "Érvényesség vége",
       "referredTo": "Beutalva",
       "specialty": "Szakterület",
       "reason": "Beutalás oka",

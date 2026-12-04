@@ -116,6 +116,21 @@
           <UFormField :label="t('documents.content.recommendations')">
             <UInput v-model="form.content.recommendations" />
           </UFormField>
+          <!-- The period the certificate covers, printed on the PDF (#1411) -->
+          <div class="grid grid-cols-2 gap-2">
+            <UFormField :label="t('documents.content.validFrom')">
+              <UInput
+                v-model="form.content.valid_from"
+                type="date"
+              />
+            </UFormField>
+            <UFormField :label="t('documents.content.validUntil')">
+              <UInput
+                v-model="form.content.valid_until"
+                type="date"
+              />
+            </UFormField>
+          </div>
         </template>
 
         <!-- Referral content -->
@@ -198,6 +213,8 @@ interface DocumentFormContent {
   notes: string
   description: string
   recommendations: string
+  valid_from: string
+  valid_until: string
   referred_to: string
   specialty: string
   reason: string
@@ -214,6 +231,8 @@ function emptyContent(): DocumentFormContent {
     notes: '',
     description: '',
     recommendations: '',
+    valid_from: '',
+    valid_until: '',
     referred_to: '',
     specialty: '',
     reason: '',
