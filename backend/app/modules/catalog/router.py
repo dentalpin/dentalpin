@@ -25,6 +25,7 @@ from .schemas import (
 )
 from .seed import seed_clinic_defaults
 from .service import (
+    MAX_ITEMS_PAGE_SIZE,
     CatalogService,
     CategoryService,
     OdontogramCatalogService,
@@ -311,7 +312,7 @@ async def list_items(
     _: Annotated[None, Depends(require_permission("catalog.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=500),
+    page_size: int = Query(default=20, ge=1, le=MAX_ITEMS_PAGE_SIZE),
     category_id: UUID | None = Query(default=None),
     is_active: bool | None = Query(default=True),
     treatment_scope: str | None = Query(default=None),

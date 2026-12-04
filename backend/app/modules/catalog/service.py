@@ -18,6 +18,11 @@ from .models import (
 # Rounding tolerance when comparing session sum vs. item total.
 SESSION_SUM_TOLERANCE = Decimal("0.01")
 
+# Largest page ``GET /catalog/items`` serves. The router validates against the
+# same value, so the ``page_size`` it echoes is the one the service applied
+# (#1371: the service used to clamp to 100 while the router allowed 500).
+MAX_ITEMS_PAGE_SIZE = 500
+
 
 class SessionTemplateError(ValueError):
     """Raised when a session template fails validation (sum mismatch, etc.)."""
@@ -355,7 +360,7 @@ class CatalogService:
         search_query: str | None = None,
     ) -> tuple[list[TreatmentCatalogItem], int]:
         """List catalog items with filtering and pagination."""
-        page_size = min(max(page_size, 1), 100)
+        page_size = min(max(page_size, 1), MAX_ITEMS_PAGE_SIZE)
         offset = (page - 1) * page_size
 
         conditions = [
