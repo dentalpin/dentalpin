@@ -33,6 +33,9 @@ search, filter by type, add a new contact, edit one, or deactivate one.
   other; *All types* clears it.
 - The table shows name, type, phone, email, and a one-line preview of
   the notes (hover to read the full text).
+- The list shows 20 contacts per page; use the pager below the table to
+  move between pages. Changing the search or the type filter goes back
+  to the first page.
 - On small screens the table scrolls sideways inside its own container.
 
 ## Adding and editing
