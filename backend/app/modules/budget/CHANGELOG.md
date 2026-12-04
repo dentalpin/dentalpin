@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1372): the quote search splits the query into terms and every term must match the budget number or the patient's first or last name, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
+- fix(#1376): the budget list's Professional filter matches the typed text against name and email in the fetcher; it used to send `?q=` to `/auth/professionals`, which ignores it, so every professional was always listed.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix: a quote created without `valid_from` starts on the clinic's day, not the server's UTC day.
 - fix(#1245): the quote search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.

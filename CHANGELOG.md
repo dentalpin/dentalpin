@@ -33,6 +33,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Catalog:** searching treatments for "es", "en" or "fr" no longer lists every item; the search matches the treatment names in any language and the code, not the language keys (#1374).
 - **Billing / Budgets / Payments:** the invoice, budget and payment list searches find a patient by first and last name in either order ("Daniel García" or "García Daniel") and by part of a double surname, as the patient list does (#1372).
 - **Patients:** searching for a phone number finds the patient whatever spacing, dashes, brackets or country prefix the number was saved with, and the duplicate-phone warnings in the new-patient form and the lead convert drawer recognise the existing patient again (#1373).
+- **Budget:** typing in the budget list's Professional filter now narrows the options to the matching names (or emails) instead of always listing every professional (#1376).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).

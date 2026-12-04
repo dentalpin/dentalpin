@@ -228,15 +228,22 @@ function paymentStatusFilterCtx() {
 }
 
 async function professionalFetcher(query: string) {
-  // Cheap: hits /api/v1/auth/professionals which is already paginated.
+  // /auth/professionals takes no search parameter and returns the whole
+  // (small) clinic list, so the typed text is matched here, like the
+  // other professional pickers that filter the loaded list.
   const res = await api.get<{ data: Array<{ id: string, first_name: string, last_name: string, email?: string }> }>(
-    `/api/v1/auth/professionals${query ? `?q=${encodeURIComponent(query)}` : ''}`
+    '/api/v1/auth/professionals'
   )
-  return res.data.map(p => ({
-    id: p.id,
-    label: `${p.first_name} ${p.last_name}`.trim(),
-    sublabel: p.email ?? undefined
-  }))
+  const needle = query.trim().toLowerCase()
+  return res.data
+    .map(p => ({
+      id: p.id,
+      label: `${p.first_name} ${p.last_name}`.trim(),
+      sublabel: p.email ?? undefined
+    }))
+    .filter(o => !needle
+      || o.label.toLowerCase().includes(needle)
+      || (o.sublabel?.toLowerCase().includes(needle) ?? false))
 }
 
 async function professionalResolver(id: string) {
