@@ -349,7 +349,7 @@ class InvoiceSeriesService:
         """Create a new invoice series."""
         # If this is default, unset other defaults
         if data.get("is_default"):
-            await db.execute(
+            result = await db.execute(
                 select(InvoiceSeries)
                 .where(
                     InvoiceSeries.clinic_id == clinic_id,
@@ -359,7 +359,8 @@ class InvoiceSeriesService:
                 .with_for_update()
                 .execution_options(populate_existing=True)
             )
-            # SQLAlchemy will handle the update when we flush
+            for other_series in result.scalars().all():
+                other_series.is_default = False
 
         series = InvoiceSeries(
             clinic_id=clinic_id,

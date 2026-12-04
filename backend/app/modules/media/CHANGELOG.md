@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1392): re-pairing a photo (`pair`, `photo-metadata`, or paired upload) or deleting a paired document (`delete_document`) now clears `paired_document_id` on any displaced or surviving partner instead of leaving stale or dangling pair links.
 - fix(#1015): downloads of files named outside latin-1 (`ő`, `–`, Hindi, decomposed accents) work; the name goes out as `filename*` with an ASCII fallback.
 
 - Audit document and photo views in ten-minute windows and each explicit download separately. (#903).
