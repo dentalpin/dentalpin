@@ -90,6 +90,22 @@ async def test_search_by_patient_name_filters_before_pagination(
 
 
 @pytest.mark.asyncio
+async def test_search_by_full_name_in_either_order(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession
+):
+    """Every term must match a name field or the reference (#1372)."""
+    clinic_id = await _seed(db_session, auth_headers, client)
+
+    for query in ("search=Ana%20Garc%C3%ADa", "search=Garc%C3%ADa%20Ana", "search=GARC%20ana"):
+        body = await _list(client, auth_headers, clinic_id, query)
+        assert body["total"] == 1, query
+        assert [p["reference"] for p in body["data"]] == ["50%OFF"]
+
+    body = await _list(client, auth_headers, clinic_id, "search=Ana%20P%C3%A9rez")
+    assert body["total"] == 0
+
+
+@pytest.mark.asyncio
 async def test_search_by_reference_escapes_like_wildcards(
     client: AsyncClient, auth_headers: dict, db_session: AsyncSession
 ):

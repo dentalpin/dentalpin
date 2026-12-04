@@ -48,8 +48,8 @@ reallocate it, or issue a refund from the same screen.
 - **Filters live in the URL** — method, patient, date range, *With
   refunds*, *With on-account balance*. Sharing the link shares the
   filters.
-- **Search** matches the patient's name or the payment reference
-  across every payment, not just the visible page. Picking several
+- **Search** matches the patient's name (first and last name in
+  either order) or the payment reference across every payment, not just the visible page. Picking several
   methods shows payments in any of them; the counter and pager
   reflect the filtered total.
 - **Sort:** payment date descending by default. Amount sort is also
