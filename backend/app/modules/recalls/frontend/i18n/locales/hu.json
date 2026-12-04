@@ -96,6 +96,12 @@
       "note": "Jegyzet",
       "submit": "Próbálkozás rögzítése"
     },
+    "attempts": {
+      "toggle": "Próbálkozások ({count})",
+      "empty": "Még nincs rögzített próbálkozás.",
+      "loadError": "A próbálkozások nem tölthetők be.",
+      "unknownUser": "Ismeretlen felhasználó"
+    },
     "channel": {
       "phone": "Telefon",
       "whatsapp": "WhatsApp",

@@ -106,6 +106,11 @@ Registered in `frontend/plugins/slots.client.ts`:
 
 The `/recalls` page (`pages/recalls/index.vue`) is the receptionist's
 monthly call list. Mobile-first layout via `useBreakpoint`.
+`RecallRow` loads a recall's attempt log from `GET /{id}/attempts` only
+when the row is expanded, and re-reads it after logging (#1427). Attempt
+responses carry `attempted_by_name` (resolved server-side from `users`):
+the call-list roles can't read `/auth/users`, which needs
+`admin.users.read`.
 
 ## Lifecycle
 

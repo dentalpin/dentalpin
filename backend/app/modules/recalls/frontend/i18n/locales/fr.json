@@ -96,6 +96,12 @@
       "note": "Note",
       "submit": "Enregistrer la tentative"
     },
+    "attempts": {
+      "toggle": "Tentatives ({count})",
+      "empty": "Aucune tentative enregistrée pour l’instant.",
+      "loadError": "Impossible de charger les tentatives.",
+      "unknownUser": "Utilisateur inconnu"
+    },
     "channel": {
       "phone": "Téléphone",
       "whatsapp": "WhatsApp",

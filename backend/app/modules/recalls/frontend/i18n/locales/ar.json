@@ -96,6 +96,12 @@
       "note": "ملاحظة",
       "submit": "تسجيل محاولة"
     },
+    "attempts": {
+      "toggle": "المحاولات ({count})",
+      "empty": "لم تُسجَّل أي محاولات بعد.",
+      "loadError": "تعذّر تحميل المحاولات.",
+      "unknownUser": "مستخدم غير معروف"
+    },
     "channel": {
       "phone": "الهاتف",
       "whatsapp": "WhatsApp",

@@ -112,6 +112,8 @@ class AttemptResponse(BaseModel):
     recall_id: UUID
     attempted_at: datetime
     attempted_by: UUID
+    # Resolved from ``users`` so the call list can show who called (#1427).
+    attempted_by_name: str | None = None
     channel: Channel
     outcome: Outcome
     note: str | None = None

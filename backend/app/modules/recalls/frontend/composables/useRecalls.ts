@@ -47,6 +47,7 @@ export interface RecallContactAttempt {
   recall_id: string
   attempted_at: string
   attempted_by: string
+  attempted_by_name?: string | null
   channel: RecallChannel
   outcome: RecallOutcome
   note?: string | null
@@ -204,6 +205,14 @@ export function useRecalls() {
     )
   }
 
+  async function listAttempts(id: string): Promise<ApiOk<RecallContactAttempt[]>> {
+    // Newest first. Caller (RecallRow) shows its own inline error state.
+    return await api.get<ApiOk<RecallContactAttempt[]>>(
+      `/api/v1/recalls/${id}/attempts`,
+      { errorToast: false }
+    )
+  }
+
   async function linkAppointment(id: string, appointmentId: string): Promise<ApiOk<Recall>> {
     return await api.post<ApiOk<Recall>>(`/api/v1/recalls/${id}/link-appointment`, {
       appointment_id: appointmentId
@@ -257,6 +266,7 @@ export function useRecalls() {
     cancel,
     markDone,
     logAttempt,
+    listAttempts,
     linkAppointment,
     suggestNext,
     getSettings,
