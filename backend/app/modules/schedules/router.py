@@ -297,7 +297,20 @@ async def get_professional_hours(
     await _require_professional_access(db, ctx, user_id, "read")
     if not await ProfessionalHoursService.is_professional(db, ctx.clinic_id, user_id):
         raise HTTPException(status_code=404, detail="Professional not found")
-    weekly = await ProfessionalHoursService.get_or_create_weekly(db, ctx.clinic_id, user_id)
+    weekly = await ProfessionalHoursService.get_weekly(db, ctx.clinic_id, user_id)
+    if weekly is None:
+        # No own schedule yet: the professional inherits the clinic's
+        # hours. Answer with an unsaved empty template instead of
+        # inserting a row, which would mark them off every day (#1395).
+        return ApiResponse(
+            data=ProfessionalHoursResponse(
+                id=None,
+                clinic_id=ctx.clinic_id,
+                user_id=user_id,
+                is_active=True,
+                days=[WeekdayShiftsOut(weekday=wd, shifts=[]) for wd in range(7)],
+            )
+        )
     return ApiResponse(data=_professional_weekly_to_response(weekly))
 
 

@@ -128,7 +128,9 @@ class ClinicOverrideResponse(BaseModel):
 
 
 class ProfessionalHoursResponse(BaseModel):
-    id: UUID
+    # None while the professional has no weekly row of their own and
+    # inherits the clinic's hours (GET never creates one, #1395).
+    id: UUID | None
     clinic_id: UUID
     user_id: UUID
     is_active: bool
