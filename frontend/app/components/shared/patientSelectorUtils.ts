@@ -22,14 +22,3 @@ export function splitName(query: string): { first: string, last: string } {
   if (parts.length === 1) return { first: parts[0] ?? '', last: '' }
   return { first: parts[0] ?? '', last: parts.slice(1).join(' ') }
 }
-
-/**
- * Strip the visual separators that humans sprinkle into phone numbers
- * (spaces, dashes, parentheses) so we can compare two strings for
- * "same phone" without false negatives. Country-code differences are
- * intentionally NOT normalized — "+34 600..." and "600..." are
- * different inputs and we should not silently treat them as the same.
- */
-export function normalizePhone(p: string): string {
-  return p.replace(/[\s\-()]/g, '')
-}

@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: f7c72c6f
+last_verified_commit: 6db5f3eb
 screenshots:
   - patients.png
 ---
@@ -38,8 +38,10 @@ buscar, filtrar, abrir la ficha de un paciente o crear uno nuevo.
 
 ## Cómo encontrar un paciente
 
-1. Escribe nombre, apellido o número de documento en la caja de
-   búsqueda. La consulta filtra por coincidencias exactas y parciales.
+1. Escribe nombre, apellido, teléfono o número de documento en la caja
+   de búsqueda. La consulta filtra por coincidencias exactas y parciales.
+   Un teléfono se encuentra igual que se guardara: a partir de 6 dígitos
+   se ignoran espacios, guiones, paréntesis y el prefijo de país ("+34").
 2. Pulsa **Enter** o espera al debounce — los resultados se actualizan
    en sitio.
 3. Haz clic en una fila para abrir la
