@@ -254,6 +254,7 @@ class DocumentService:
                 "clinic_id": str(document.clinic_id),
                 "patient_id": str(document.patient_id),
             },
+            db=db,
         )
 
     @staticmethod
