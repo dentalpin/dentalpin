@@ -52,6 +52,10 @@ Read-only by design — there is no POST/PATCH/DELETE:
 - `GET /api/v1/activity_journal/` — filters (`event_type`, `patient_id`,
   `date_from`, `date_to`) + pagination.
 - `GET /api/v1/activity_journal/{entry_id}`
+- `GET /api/v1/activity_journal/event-types` — the subscribed event
+  types, served from `SUBSCRIBED_EVENT_TYPES` (`events.py`) for the
+  page's filter select, so the filter offers exactly what the journal
+  records.
 
 ## Agent tools
 
