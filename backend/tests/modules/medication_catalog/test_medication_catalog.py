@@ -200,3 +200,81 @@ async def test_seed_endpoint_is_idempotent(
     assert summary["created"] == 0
     assert summary["skipped"] == 56
     assert body["total"] == 56
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("suffix", ["\t", " ", "\n"])
+async def test_trailing_tab_or_nbsp_is_stored_stripped_and_repeat_is_409(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, suffix: str
+):
+    """#1397: Python ``strip()`` trims tab/newline/NBSP, Postgres ``btrim``
+    trims only spaces. A name pasted with a trailing tab or NBSP was stored
+    with it in the index key, so the repeat create missed the 409 lookup and
+    hit the unique index as a 500. The name is now stripped before storage."""
+    name = f"Lidocaine 2%{suffix}"
+    item = await _create(client, auth_headers, name=name)
+
+    res = await client.post(
+        "/api/v1/medication_catalog/", json={"name": name}, headers=auth_headers
+    )
+    assert res.status_code == 409, res.text
+    assert item["name"] == "Lidocaine 2%"
+
+    # A rename is stripped the same way.
+    other = await _create(client, auth_headers, name="Articaine 4%")
+    res = await client.patch(
+        f"/api/v1/medication_catalog/{other['id']}",
+        json={"name": f" Articaine 4% 1:100k{suffix}"},
+        headers=auth_headers,
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["data"]["name"] == "Articaine 4% 1:100k"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", ["   ", "\t", "  "])
+async def test_blank_name_is_422(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, name: str
+):
+    """#1397: a whitespace-only name used to be saved as a blank row."""
+    res = await client.post(
+        "/api/v1/medication_catalog/", json={"name": name}, headers=auth_headers
+    )
+    assert res.status_code == 422, res.text
+
+    item = await _create(client, auth_headers, name="Chlorhexidine 0.12%")
+    res = await client.patch(
+        f"/api/v1/medication_catalog/{item['id']}", json={"name": name}, headers=auth_headers
+    )
+    assert res.status_code == 422, res.text
+
+
+@pytest.mark.asyncio
+async def test_unique_index_violation_is_409_not_500(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, monkeypatch
+):
+    """The 409 pre-check leaves a race window (two concurrent creates both
+    miss it); the unique index then rejects the second insert. That must
+    surface as a 409, not a raw IntegrityError 500. Simulated by making the
+    pre-check miss."""
+    from app.modules.medication_catalog.service import MedicationCatalogService
+
+    await _create(client, auth_headers, name="Paracetamol")
+    other = await _create(client, auth_headers, name="Metamizole")
+
+    async def _miss(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(MedicationCatalogService, "find_by_name", staticmethod(_miss))
+
+    res = await client.post(
+        "/api/v1/medication_catalog/", json={"name": "paracetamol"}, headers=auth_headers
+    )
+    assert res.status_code == 409, res.text
+
+    res = await client.patch(
+        f"/api/v1/medication_catalog/{other['id']}",
+        json={"name": "PARACETAMOL"},
+        headers=auth_headers,
+    )
+    assert res.status_code == 409, res.text

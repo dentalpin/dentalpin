@@ -2,8 +2,8 @@
 
 Every query filters on ``clinic_id``. Duplicate names are rejected
 case-insensitively with a 409 (create and rename), mirroring the
-medical_reference behaviour; the DB-level unique constraint closes the
-concurrent-create race.
+medical_reference behaviour; the DB-level unique index closes the
+concurrent-create race, and its violation is mapped to the same 409.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import MedicationCatalogItem
@@ -24,8 +25,33 @@ def _norm(name: str) -> str:
     Collapsing inner whitespace here too would make the app check *looser*
     than the index: "Ibuprofen  400 mg" typed twice passes the 409 lookup
     and then trips the unique index as a raw 500.
+
+    ``strip()`` also trims tab/newline/NBSP, which ``btrim`` does not; the
+    schemas store names already stripped, so for stored rows both agree
+    (#1397).
     """
     return name.strip().lower()
+
+
+_NAME_INDEX = "uq_medication_catalog_clinic_name_ci"
+
+
+async def _commit_or_409(db: AsyncSession) -> None:
+    """Commit; a hit on the name index is the 409, not a raw 500.
+
+    The ``find_by_name`` pre-check leaves a race window (two concurrent
+    writes both miss it), so the index is the real guard.
+    """
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        if _NAME_INDEX in str(exc.orig):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A medication with this name already exists",
+            ) from exc
+        raise
 
 
 class MedicationCatalogService:
@@ -94,7 +120,7 @@ class MedicationCatalogService:
             )
         item = MedicationCatalogItem(clinic_id=clinic_id, **payload.model_dump())
         db.add(item)
-        await db.commit()
+        await _commit_or_409(db)
         await db.refresh(item)
         return item
 
@@ -116,7 +142,7 @@ class MedicationCatalogService:
 
         for field, value in data.items():
             setattr(item, field, value)
-        await db.commit()
+        await _commit_or_409(db)
         await db.refresh(item)
         return item
 
