@@ -4,6 +4,7 @@
 
 - fix(#1409): `generated_by` is an actor key (`document.generated`), so a generated document is attributed to whoever generated it, not to its author; a public consent signature is unattributed.
 - fix(#1412): the journal page's event-type filter is served by `GET /activity_journal/event-types` from the subscription list, so it offers every recorded type. The hand-kept frontend copy lacked `document.generated`, `prescription.issued`/`cancelled`, `staff_attendance.clocked` and `treasury.transferred`/`corrected`.
+- fix(#1420): a quote the patient accepted on the public link is unattributed instead of credited to the staff member who created it (the publisher now sends `accepted_by: null`).
 
 - fix(#920): the date filter selects entries by the clinic's calendar day. It used UTC midnights, so an evening action in a UTC-6 clinic was missing from that day's log.
 
