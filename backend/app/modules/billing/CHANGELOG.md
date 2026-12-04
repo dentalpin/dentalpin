@@ -3,6 +3,8 @@
 ## Unreleased
 
 - fix(#1372): the invoice search splits the query into terms and every term must match the invoice number or the patient's first or last name, so "First Last", "Last First" and part of a double surname find the patient, as in the patient list. The whole string used to be matched against each field, so a full name found nothing.
+- feat(#1329): Persian (`fa`) labels for the invoice PDF, printed right to left through the shared `RTL_LOCALES` list.
+
 - fix(#1388): creating a new default invoice series (`POST /series`) now sets `is_default = False` on existing defaults of the same `series_type`. `create_series` previously locked existing defaults with `FOR UPDATE` without clearing their flag, leaving two active defaults and causing `get_default_series` to fail with `MultipleResultsFound` when issuing an invoice without an explicit series.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1343): a saved default payment term is used by the next new invoice without a page reload (the generic `SettingsModuleForm` merges the saved values into the cached clinic settings).

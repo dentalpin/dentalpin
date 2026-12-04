@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: f05019c8
+last_verified_commit: c84c3c08
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -41,8 +41,8 @@ la clínica, ordenados por los más recientes.
   registro). Un documento generado aparece en la línea de tiempo del
   paciente. Las etiquetas del PDF y su título (*Carta de derivación*,
   *Certificado médico*, …) siguen el idioma en el que estés usando la
-  aplicación — los diez, con el árabe maquetado de derecha a
-  izquierda. El texto clínico que hayas escrito se reproduce tal cual;
+  aplicación — los diez, con el árabe y el persa maquetados de derecha
+  a izquierda. El texto clínico que hayas escrito se reproduce tal cual;
   no se traduce.
 - **Descargar** — guarda el PDF generado desde una fila con estado
   `generado`.
