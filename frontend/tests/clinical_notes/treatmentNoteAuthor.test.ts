@@ -12,7 +12,7 @@ import TreatmentNoteButton from '../../../backend/app/modules/clinical_notes/fro
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
-mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
+mockNuxtImport('usePermissions', () => () => ({ can: () => true, isAdmin: { value: false } }))
 mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }))
 mockNuxtImport('useAuth', () => () => ({ user: { value: { id: 'u-1' } } }))
 
@@ -70,6 +70,7 @@ beforeEach(() => {
     updateNote: vi.fn(),
     deleteNote: vi.fn()
   }))
+  vi.stubGlobal('useNoteEditRights', () => ({ canEditNote: () => false }))
 })
 
 afterEach(() => {
