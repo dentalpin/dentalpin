@@ -96,6 +96,12 @@
       "note": "Note",
       "submit": "Log attempt"
     },
+    "attempts": {
+      "toggle": "Attempts ({count})",
+      "empty": "No attempts logged yet.",
+      "loadError": "Could not load the attempts.",
+      "unknownUser": "Unknown user"
+    },
     "channel": {
       "phone": "Phone",
       "whatsapp": "WhatsApp",

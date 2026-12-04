@@ -264,6 +264,29 @@ class RecallService:
         return list(result.scalars().all())
 
     @staticmethod
+    async def attempt_author_names(
+        db: AsyncSession, attempts: Sequence[RecallContactAttempt]
+    ) -> dict[UUID, str]:
+        """Display names of the users who logged ``attempts`` (one query).
+
+        A user row that no longer exists is simply absent from the map.
+        """
+        user_ids = {a.attempted_by for a in attempts}
+        if not user_ids:
+            return {}
+        rows = (
+            await db.execute(
+                select(User.id, User.first_name, User.last_name).where(User.id.in_(user_ids))
+            )
+        ).all()
+        names: dict[UUID, str] = {}
+        for row in rows:
+            name = f"{row.first_name or ''} {row.last_name or ''}".strip()
+            if name:
+                names[row.id] = name
+        return names
+
+    @staticmethod
     async def list_for_patient(
         db: AsyncSession, clinic_id: UUID, patient_id: UUID, limit: int = 50
     ) -> list[Recall]:

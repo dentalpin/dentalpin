@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: f05019c8
 ---
 
 # Call list
@@ -69,6 +69,15 @@ move the recall to its next state.
    appointment** on the row. The agenda opens with the patient
    pre-selected; on save the recall is linked automatically and
    moves to *contacted/scheduled*.
+
+## Read past attempts
+
+> Requires `recalls.read`.
+
+Once a recall has attempts, the row shows **Attempts (N)**. Click it
+to open the log under the row: newest first, each with the date and
+time (clinic time), who logged it, the channel, the outcome and the
+note. Logging a new attempt from the row refreshes the open log.
 
 ## Snooze or close
 
