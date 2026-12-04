@@ -47,6 +47,7 @@
       "noWire": "Nie odnotowano łuku",
       "changeStatus": "Zmień status",
       "statusNote": "Powód (opcjonalnie)",
+      "statusReason": "Powód",
       "save": "Zapisz",
       "none": "Brak przypadku ortodontycznego"
     },

@@ -4,6 +4,8 @@
  * progress, status chips, plan link + installments widget, photo
  * evolution (media attachments + before/after pairing),
  * register-control sheet, controls timeline.
+ * Shows the stored professional, diagnosis notes and latest status note
+ * on the case, aligner number and "other" procedures per control (#1426).
  * Reused by the patient sub-tab and the /orthodontics inbox.
  */
 import type { OrthoCase, OrthoControl, OrthoInstallments, OrthoSettings } from '../composables/useOrthodontics'
@@ -41,6 +43,17 @@ const settings = ref<OrthoSettings | null>(null)
 const attachments = ref<{ id: string, document: { id: string } | null }[]>([])
 const installments = ref<OrthoInstallments | null>(null)
 const isLoading = ref(false)
+
+// The professionals list is gated by agenda read (same as the new-case
+// form); without it the name is simply not shown.
+const { fetchProfessionals, getProfessionalById, getProfessionalFullName } = useProfessionals()
+let professionalsLoaded = false
+const professionalName = computed(() => {
+  const id = item.value?.professional_id
+  if (!id) return null
+  const p = getProfessionalById(id)
+  return p ? getProfessionalFullName(p) : null
+})
 
 const showControl = ref(false)
 const ctlUpper = ref<string | null>(null)
@@ -122,6 +135,10 @@ async function refresh() {
   try {
     await ensureModulesLoaded()
     item.value = await getCase(props.caseId)
+    if (item.value.professional_id && canAgenda.value && !professionalsLoaded) {
+      professionalsLoaded = true
+      await fetchProfessionals()
+    }
     controls.value = await listControls(props.caseId)
     settings.value = await getSettings()
     installments.value = null
@@ -415,6 +432,35 @@ watch(() => props.caseId, refresh, { immediate: true })
           </UButton>
         </div>
       </div>
+      <dl
+        v-if="professionalName || item.diagnosis_notes || item.status_note"
+        class="mt-3 space-y-1 text-sm"
+      >
+        <div v-if="professionalName">
+          <dt class="inline text-gray-500">
+            {{ t('orthodontics.case.professional') }}:
+          </dt>
+          <dd class="inline">
+            {{ professionalName }}
+          </dd>
+        </div>
+        <div v-if="item.diagnosis_notes">
+          <dt class="text-gray-500">
+            {{ t('orthodontics.case.notes') }}
+          </dt>
+          <dd class="whitespace-pre-line">
+            {{ item.diagnosis_notes }}
+          </dd>
+        </div>
+        <div v-if="item.status_note">
+          <dt class="inline text-gray-500">
+            {{ t('orthodontics.case.statusReason') }}:
+          </dt>
+          <dd class="inline whitespace-pre-line">
+            {{ item.status_note }}
+          </dd>
+        </div>
+      </dl>
     </UCard>
 
     <UAlert
@@ -548,6 +594,7 @@ watch(() => props.caseId, refresh, { immediate: true })
         v-for="c in controls"
         :key="c.id"
         class="mb-2"
+        :data-testid="`ortho-control-${c.id}`"
       >
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="font-medium">{{ formatDate(c.performed_at) }}</span>
@@ -560,6 +607,9 @@ watch(() => props.caseId, refresh, { immediate: true })
             variant="soft"
             size="sm"
           />
+          <span v-if="c.aligner_number != null">
+            {{ t('orthodontics.control.alignerNumber') }}: {{ c.aligner_number }}
+          </span>
           <span
             v-if="c.hygiene"
             class="inline-block h-3 w-3 rounded-full"
@@ -570,6 +620,13 @@ watch(() => props.caseId, refresh, { immediate: true })
             }"
           />
         </div>
+        <p
+          v-if="c.procedures_other"
+          class="mt-1 text-sm"
+        >
+          <span class="text-gray-500">{{ t('orthodontics.control.proceduresOther') }}:</span>
+          {{ c.procedures_other }}
+        </p>
         <p
           v-if="c.notes"
           class="mt-1 text-sm text-gray-600"
