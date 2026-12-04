@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- change(#1395): a professional whose weekly template has no shifts on any day follows the clinic's hours instead of being off every day, which also repairs the empty rows left by the old GET. The settings page shows the clinic's hours and says so. To mark a professional off, add an absence.
+
 - fix(#1395): `GET /professionals/{id}/hours` no longer inserts an empty weekly row for a professional without one (it answers `id: null` and seven empty days). The row turned the professional off every day instead of inheriting the clinic's hours, as soon as someone opened their schedule in Settings. Empty rows already created this way are not touched: they look the same as a schedule saved with no shifts.
 
 - fix(#1101): `AvailabilityService.resolve` stops on its last day instead of stepping past it, so a range ending on `9999-12-31` no longer raises `OverflowError`.

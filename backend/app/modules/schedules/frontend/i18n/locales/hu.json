@@ -29,7 +29,8 @@
       "addOverride": "Távollét hozzáadása",
       "editOverride": "Távollét szerkesztése",
       "save": "Módosítások mentése",
-      "saved": "Beosztás frissítve"
+      "saved": "Beosztás frissítve",
+      "followsClinic": "A rendelő nyitvatartását követi. Saját beosztáshoz mentse a módosításokat; ha minden napot üresen hagy, újra a rendelőét követi. A távolléteket lent adhatja hozzá."
     },
     "weekday": {
       "0": "Hétfő",

@@ -13,8 +13,8 @@ generation through the plan session API, read-only installments widget
 (counts only, ADR 0010), deep-link-only "Collect installment" to
 `/payments?patient_id=`, recall upsert (`ortho_review`, paused freezes
 generation; re-run when the latest control's interval or date is
-edited, #1186; cancelled when the case is finished or transferred out
-and re-run from the latest control on reopen, #1429), appointment link + session audit pointer on controls,
+edited, #1186; cancelled when the case is paused, finished or transferred out
+and re-run from the latest control when it is active again, #1429), appointment link + session audit pointer on controls,
 `transferred_out` plan-close suggestion.
 
 ## Later (v2, separate issues)

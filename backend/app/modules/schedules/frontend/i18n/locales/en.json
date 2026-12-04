@@ -29,7 +29,8 @@
       "addOverride": "Add absence",
       "editOverride": "Edit absence",
       "save": "Save changes",
-      "saved": "Schedule updated"
+      "saved": "Schedule updated",
+      "followsClinic": "Follows the clinic's hours. Save changes to set their own; leave every day empty to follow the clinic again. For time off, add an absence below."
     },
     "weekday": {
       "0": "Monday",

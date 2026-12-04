@@ -108,13 +108,11 @@ shell), not from another module, so `manifest.depends` stays at
   builder walks a cursor forward, and a shift inside another used to paint
   the rest of the day closed while the analytics counted the inner shift's
   minutes twice (#991).
-- **No professional row ≠ empty professional row.** With no
-  `ProfessionalWeeklySchedule` the resolver gives the professional the
-  clinic's hours; a row with no shifts means off every day (which the
-  settings grid can save on purpose). So `GET .../professionals/{id}/hours`
-  only reads (`ProfessionalHoursService.get_weekly`) and answers
-  `id: null` with seven empty days when there is no row; only the PUT
-  creates one (#1395).
+- **No own shifts = the clinic's hours.** A professional without a
+  `ProfessionalWeeklySchedule`, or with one that has no shifts on any day,
+  follows the clinic in the resolver. `GET .../professionals/{id}/hours`
+  only reads and answers `id: null` with the clinic's days (#1395). Time
+  off is an `unavailable` override, not an empty template.
 - **Analytics permission.** Receptionists read analytics; hygienists
   do not. Don't widen.
 
