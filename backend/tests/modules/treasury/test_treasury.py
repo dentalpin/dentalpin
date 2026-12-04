@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
@@ -416,3 +417,44 @@ async def test_future_movement_is_422(db_session: AsyncSession, test_clinic: Cli
             db_session, test_clinic.id, cash, Decimal("10"), "in", "late", future
         )
     assert exc.value.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_patch_explicit_null_is_422(client, auth_headers, test_clinic: Clinic):
+    """#1365: null on a NOT NULL column is a 422, not a 409 duplicate name."""
+    created = await client.post(
+        "/api/v1/treasury/accounts", json={"name": "CajaNull"}, headers=auth_headers
+    )
+    account_id = created.json()["data"]["id"]
+    for field in ("name", "is_active"):
+        resp = await client.patch(
+            f"/api/v1/treasury/accounts/{account_id}", json={field: None}, headers=auth_headers
+        )
+        assert resp.status_code == 422, (field, resp.status_code, resp.json())
+
+    # Omitting the field still leaves it alone.
+    kept = await client.patch(
+        f"/api/v1/treasury/accounts/{account_id}", json={}, headers=auth_headers
+    )
+    assert kept.status_code == 200
+    assert kept.json()["data"]["name"] == "CajaNull"
+    assert kept.json()["data"]["is_active"] is True
+
+
+@pytest.mark.asyncio
+async def test_update_maps_only_the_name_constraint_to_409(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """#1365: a non-unique IntegrityError is not reported as a duplicate name."""
+    await TreasuryService.create_account(db_session, test_clinic.id, {"name": "Caja"})
+    other = await TreasuryService.create_account(db_session, test_clinic.id, {"name": "Banco"})
+    await db_session.commit()
+    clinic_id, other_id = test_clinic.id, other.id
+
+    with pytest.raises(HTTPException) as dup:
+        await TreasuryService.update_account(db_session, other, {"name": "Caja"})
+    assert dup.value.status_code == 409
+
+    other = await TreasuryService.get_account(db_session, clinic_id, other_id)
+    with pytest.raises(IntegrityError):
+        await TreasuryService.update_account(db_session, other, {"is_active": None})
