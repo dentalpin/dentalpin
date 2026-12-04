@@ -30,6 +30,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Treasury:** clearing an account's name or active flag with an empty value is refused as invalid input (422) instead of the misleading "An account with this name already exists" error (#1365).
 - **Catalog:** Settings > Catalog and the Sistema TS settings list every treatment instead of stopping at the first 100, so the surgery, prosthetic and aesthetic items of the default catalog appear again (#1371).
 - **Treatment consumables:** deleting a performed treatment, or setting it back to planned, puts its consumables back in stock, and performing it again deducts them again (#1359).
+- **Catalog:** searching treatments for "es", "en" or "fr" no longer lists every item; the search matches the treatment names in any language and the code, not the language keys (#1374).
 - **Treatment plans:** the draft plan card in the patient's Clinical tab offers Confirm instead of an "Activate" button that always failed (#1332).
 - **Purchase orders:** the order PDF rounds each line amount to the cent before adding it up, so the total equals the sum of the printed rows when quantities are fractional (#1362).
 - **Purchase orders:** the order PDF's header date uses the clinic's time zone, so it no longer shows the next or previous day for orders created late or early in the day (#1341).
