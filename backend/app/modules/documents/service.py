@@ -14,6 +14,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from pydantic import ValidationError
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,6 +29,7 @@ from .exceptions import (
 )
 from .models import ConsentEvidence, ConsentSigningLink, DocumentStatus, GeneratedDocument
 from .pdf import DocumentPDFService
+from .schemas import normalize_content, validation_detail
 
 
 def _documents_root() -> Path:
@@ -224,6 +226,14 @@ class DocumentService:
                 ):
                     doc.status = DocumentStatus.DRAFT
         else:
+            # ``content`` replaces the stored one, so it is checked and
+            # normalised as a whole against the type's schema, exactly as
+            # on ``POST /documents`` (#1410).
+            if content is not None:
+                try:
+                    content = normalize_content(doc.document_type, content)
+                except ValidationError as exc:
+                    raise ConsentValidationError(validation_detail(exc, "content")) from exc
             # The stored PDF never outlives the content it was rendered from
             # (#1006). Re-sending unchanged values keeps it.
             edited = (title is not None and title != doc.title) or (
