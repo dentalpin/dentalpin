@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1395): `GET /professionals/{id}/hours` no longer inserts an empty weekly row for a professional without one (it answers `id: null` and seven empty days). The row turned the professional off every day instead of inheriting the clinic's hours, as soon as someone opened their schedule in Settings. Empty rows already created this way are not touched: they look the same as a schedule saved with no shifts.
+
 - fix(#1101): `AvailabilityService.resolve` stops on its last day instead of stepping past it, so a range ending on `9999-12-31` no longer raises `OverflowError`.
 
 - fix(#1008): `find_free_slots` starts windows from now instead of offering hours already gone today.

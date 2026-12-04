@@ -4,7 +4,8 @@ import type { Shift, WeekdayShifts } from './useClinicHours'
 export type { Shift, WeekdayShifts } from './useClinicHours'
 
 export interface ProfessionalHours {
-  id: string
+  // null until the professional has saved hours of their own (#1395)
+  id: string | null
   clinic_id: string
   user_id: string
   is_active: boolean
