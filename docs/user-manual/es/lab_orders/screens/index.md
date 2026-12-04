@@ -25,4 +25,4 @@ Abra **Nuevo trabajo de laboratorio**, seleccione el paciente y el contacto del 
 
 ## Seguir el estado
 
-Abra **Trabajos de laboratorio** para revisar los pedidos existentes. Use el selector de estado para avanzar por `Enviado`, `En curso`, `Listo`, `Recibido` o `Cancelado`. Los roles sin permiso de escritura ven el estado como una etiqueta de solo lectura.
+Abra **Trabajos de laboratorio** para revisar los pedidos existentes. Use el selector de estado para avanzar por `Enviado`, `En curso`, `Listo`, `Recibido` o `Cancelado`. Al elegir `Recibido` se registra hoy como fecha de recepción; si el pedido pasa a otro estado, esa fecha se borra. Los roles sin permiso de escritura ven el estado como una etiqueta de solo lectura.

@@ -27,7 +27,8 @@ Formulario para enviar trabajo a un laboratorio externo para un paciente.
 - **Diente / referencia**, **tipo de impresión**, **información del
   antagonista** y **color Vita Classical**: detalles protésicos
   opcionales que ayudan al laboratorio a reproducir el caso.
-- **Fecha de envío** (obligatoria) y **fecha de retorno esperada**.
+- **Fecha de envío** (obligatoria) y **fecha de retorno esperada**. La
+  fecha de retorno esperada no puede ser anterior a la de envío.
 - **Notas**: instrucciones libres para el laboratorio.
 
 ## Comportamiento

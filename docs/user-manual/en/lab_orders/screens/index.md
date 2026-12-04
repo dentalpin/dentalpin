@@ -25,4 +25,4 @@ Open **New lab order**, select the patient and laboratory contact, enter the wor
 
 ## Track status
 
-Open **Lab orders** to review existing orders. Use the status selector to move an order through `Sent`, `In progress`, `Ready`, `Received`, or `Cancelled`. Roles without write access see the status as a read-only label.
+Open **Lab orders** to review existing orders. Use the status selector to move an order through `Sent`, `In progress`, `Ready`, `Received`, or `Cancelled`. Choosing `Received` records today as the receipt date; moving the order to any other status removes that date again. Roles without write access see the status as a read-only label.

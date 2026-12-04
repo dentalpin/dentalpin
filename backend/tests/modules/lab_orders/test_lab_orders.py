@@ -55,7 +55,7 @@ async def test_create_list_and_receive_lab_order(
 
     # A repeated PATCH with status=received must not overwrite the
     # original receipt date (stamping happens only on the transition).
-    original_receipt = date(2026, 8, 1)
+    original_receipt = date(2026, 8, 25)
     await LabOrderService.update_order(
         db_session, test_clinic.id, order.id, LabOrderUpdate(received_date=original_receipt)
     )
