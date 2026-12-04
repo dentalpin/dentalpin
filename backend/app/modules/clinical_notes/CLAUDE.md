@@ -115,6 +115,10 @@ None.
 - **Spanish UI strings live in this module's i18n locale.** Add new
   strings under ``frontend/i18n/locales/{en,es}.json`` and key them
   with ``clinicalNotes.*``.
+- **Edit/delete rights in the UI go through `useNoteEditRights()`.**
+  `canEditNote(authorId)` mirrors the backend author-or-admin rule
+  (admin = `usePermissions().isAdmin`). A new note surface must use it
+  rather than compare the author id itself (#1403).
 - **Slot points are stable contracts.** ``patient.summary.feed``,
   ``odontogram.diagnosis.sidebar``, ``odontogram.condition.actions``
   must stay populated even if you refactor — patient_timeline / agenda
