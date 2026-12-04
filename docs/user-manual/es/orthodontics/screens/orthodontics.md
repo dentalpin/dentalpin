@@ -42,4 +42,7 @@ vinculado, la ficha muestra las mensualidades (pagadas/pendientes):
 "Generar mensualidades" crea cuota inicial + N cuotas en el plan, y
 "Cobrar mensualidad" abre los cobros del paciente, donde se registra
 el pago del mes. Cada control puede guardar su próximo control como
-recordatorio automático.
+recordatorio automático. La ficha muestra también el ortodoncista del
+caso, sus notas de diagnóstico y el motivo indicado en el último cambio de
+estado; cada control del historial muestra su número de alineador y el
+texto de "otros procedimientos" cuando se rellenaron.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1426): the case sheet shows the case's orthodontist, diagnosis notes and latest status note, and each control shows its aligner number and "other procedures"; the forms stored them but no screen displayed them.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix: a case created without `start_date` starts on the clinic's day, not the server's UTC day.
 - fix: a control's `next_due` (case list, control responses, the `ortho_review` recall, the `control_registered` event) counts weeks from the control's day on the clinic's calendar. It took the UTC date, so west of UTC an evening control (20:30 in New York is past midnight UTC) was due a day late.

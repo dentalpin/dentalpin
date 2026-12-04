@@ -40,4 +40,7 @@ has a linked plan, the sheet shows installments (paid/pending):
 "Generate installments" creates down payment + N monthly sessions on
 the plan, and "Collect installment" opens the patient's payments,
 where the month's payment is recorded. Each control can save its next
-control as an automatic reminder.
+control as an automatic reminder. The sheet also shows the case's
+orthodontist, its diagnosis notes and the reason given at the last status
+change; each control in the history shows its aligner number and its
+"other procedures" text when they were filled in.

@@ -47,6 +47,7 @@
       "noWire": "Kein Bogen dokumentiert",
       "changeStatus": "Status ändern",
       "statusNote": "Grund (optional)",
+      "statusReason": "Grund",
       "save": "Speichern",
       "none": "Noch kein KFO-Fall"
     },

@@ -47,6 +47,7 @@
       "noWire": "Aucun arc enregistré",
       "changeStatus": "Changer le statut",
       "statusNote": "Motif (facultatif)",
+      "statusReason": "Motif",
       "save": "Enregistrer",
       "none": "Aucun cas d'orthodontie"
     },
