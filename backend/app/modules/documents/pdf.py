@@ -952,8 +952,8 @@ class DocumentPDFService:
 def _pdf_date_text(value: object, locale: str) -> object:
     """An ISO date from ``content`` printed in the PDF locale's order.
 
-    ``POST /documents`` stores ``YYYY-MM-DD``; ``PATCH`` does not validate
-    content, so anything else (an empty string, free text) is returned as
+    ``POST`` and ``PATCH`` store ``YYYY-MM-DD``; rows saved before ``PATCH``
+    validated content (#1410) may hold anything else, which is returned as
     is and ``_block`` prints it verbatim or skips it when blank.
     """
     if isinstance(value, str):
