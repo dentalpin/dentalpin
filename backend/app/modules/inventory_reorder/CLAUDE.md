@@ -24,7 +24,11 @@ Routes mounted at `/api/v1/inventory_reorder/` (the loader uses
 For each active item, in order:
 
 1. `usage_90d` — `Σ(-delta)` over the last 90 days of movements with
-   `delta < 0`. No usage → item **skipped** (no demand).
+   `delta < 0` and `reason != 'correction'`. A correction is an absolute
+   stock set through `PATCH /inventory/{id}` that fixes a wrong count,
+   not demand (#1360); `consumption`, manual `adjustment` and any other
+   negative row still count (`initial` / `purchase_receipt` are never
+   negative). No usage → item **skipped** (no demand).
 2. Sourcing — `preferred` supplier link first, else first link ordered
    by supplier name. No link → **skipped**.
 3. `lead_time_days` — chosen supplier's value; `None` → treated as `0`.
