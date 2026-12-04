@@ -80,6 +80,7 @@ def test_medication_notes_are_html_escaped_and_optional() -> None:
             ]
         },
         labels,
+        "en",
     )
     assert "<script>" not in html
     assert "&lt;script&gt;x&lt;/script&gt; &amp; &quot;q&quot;" in html
