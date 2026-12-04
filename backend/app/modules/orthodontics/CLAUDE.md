@@ -26,7 +26,8 @@ removable**.
 
 `manifest.depends = ["patients", "agenda", "media", "recalls", "treatment_plan"]`.
 Plan sessions are written only through `TreatmentPlanService`;
-recalls only through `RecallService.create` (duplicate-guarded).
+recalls only through `RecallService` (`create`, duplicate-guarded;
+`find_pending_for` + `cancel` when a case closes).
 
 ## Permissions
 
@@ -89,6 +90,11 @@ drives the recall upsert.
   `_upsert_next_control_recall`) fires on control save except while paused.
   Editing the latest control's `next_control_weeks` / `performed_at`
   re-runs it (#1186); editing an older control does not.
+- **Closing a case cancels the recall** (#1429): entering `finished` /
+  `transferred_out` cancels the patient's pending `ortho_review` recall,
+  unless another of the patient's cases is still active or paused (the
+  recall is one row per patient). Reopening a finished case re-runs the
+  upsert from its latest control. `paused` leaves the pending recall as is.
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 
