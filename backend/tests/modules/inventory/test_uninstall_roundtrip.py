@@ -20,7 +20,7 @@ INVENTORY_TABLES = {"inventory_items", "stock_movements"}
 # and any future dependent) are dragged down with it: raw Alembic ``depends_on``
 # downgrades pull the dependents, so the expected teardown set is inventory plus
 # whatever the graph derives (trap M6).
-INVENTORY_HEAD = "inv_0002"
+INVENTORY_HEAD = "inv_0003"
 
 
 def _alembic(*args: str) -> None:

@@ -76,12 +76,13 @@ class StockMovement(Base):
     treatment performance) when one exists, and ``created_by`` attributes
     the actor (NULL for system/auto-deduction rows without a user).
 
-    Partial unique index ``uq_stock_movements_consumption_ref`` on
-    (reference_type, reference_id, inventory_item_id) WHERE
-    reason = 'consumption' is the backstop for idempotency: a duplicate
-    deduction for the same treatment is caught by
-    ``InventoryService.apply_movement``'s check-then-act guard (the
-    index/``ON CONFLICT DO NOTHING`` protects against races).
+    Index ``ix_stock_movements_reference`` on (reference_type,
+    reference_id, inventory_item_id) serves the per-reference lookups:
+    ``InventoryService.apply_movement``'s idempotency check (under the
+    item row lock) and ``reverse_consumption``. It is not unique: a
+    treatment performed, reverted and performed again owns two
+    consumption rows and one reversal (#1359; ``inv_0003`` dropped the
+    partial unique index ``uq_stock_movements_consumption_ref``).
     """
 
     __tablename__ = "stock_movements"
@@ -89,12 +90,10 @@ class StockMovement(Base):
         Index("ix_stock_movements_clinic_created", "clinic_id", "created_at"),
         Index("ix_stock_movements_item_created", "inventory_item_id", "created_at"),
         Index(
-            "uq_stock_movements_consumption_ref",
+            "ix_stock_movements_reference",
             "reference_type",
             "reference_id",
             "inventory_item_id",
-            unique=True,
-            postgresql_where="reason = 'consumption'",
         ),
     )
 

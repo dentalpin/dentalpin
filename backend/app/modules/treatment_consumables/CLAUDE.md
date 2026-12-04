@@ -37,8 +37,12 @@ pairs. Subscription inversion (#226): this module already depends on
 inventory, so subscribing here avoids a dependency cycle and raw
 cross-module SQL. Payload keys read: `clinic_id`, `catalog_item_id`,
 `treatment_id` (idempotency reference), `performed_by`/`changed_by`/
-`user_id` (actor). Details:
-docs/technical/treatment_consumables/events.md.
+`user_id` (actor). Also consumes `odontogram.treatment.deleted` and
+`odontogram.treatment.status_changed` (leaving `performed`): calls
+`InventoryService.reverse_consumption`, which puts back exactly what the
+treatment's performance deducted, read from inventory's ledger by
+reference, never from the current links (#1359). Re-performing deducts
+again. Details: docs/technical/treatment_consumables/events.md.
 
 ## Permissions
 

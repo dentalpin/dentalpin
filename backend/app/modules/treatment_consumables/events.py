@@ -5,6 +5,11 @@ for the performed catalog item via ORM and call
 ``InventoryService.apply_consumption`` (a clean public primitive on
 inventory).  No raw SQL, no inspector guard, no fail-soft branch.
 
+``odontogram.treatment.deleted`` and ``odontogram.treatment.status_changed``
+(leaving ``performed``) → ``InventoryService.reverse_consumption`` puts
+back what that treatment's performance deducted (#1359), the way payments
+un-books its revenue (#896).
+
 This module already depends on inventory (declared in manifest), so
 the subscription direction is legal and creates no cycle.
 """
@@ -21,7 +26,18 @@ logger = logging.getLogger(__name__)
 
 # Payload keys checked for actor attribution on the deduction ledger
 # rows (same approach as activity_journal's _ACTOR_KEYS).
-_ACTOR_KEYS = ("performed_by", "changed_by", "user_id")
+_ACTOR_KEYS = ("performed_by", "changed_by", "deleted_by", "user_id")
+
+
+def _actor(data: dict) -> UUID | None:
+    for key in _ACTOR_KEYS:
+        raw = data.get(key)
+        if raw:
+            try:
+                return UUID(str(raw))
+            except (ValueError, TypeError):
+                continue
+    return None
 
 
 async def on_treatment_performed(data: dict, db) -> None:
@@ -40,15 +56,7 @@ async def on_treatment_performed(data: dict, db) -> None:
         logger.warning("treatment_consumables: malformed ids in treatment.performed — skipped")
         return
 
-    actor_id = None
-    for key in _ACTOR_KEYS:
-        raw = data.get(key)
-        if raw:
-            try:
-                actor_id = UUID(str(raw))
-                break
-            except (ValueError, TypeError):
-                continue
+    actor_id = _actor(data)
 
     # Resolve links with our own ORM model — inventory never sees this table.
     rows = (
@@ -90,3 +98,44 @@ async def on_treatment_performed(data: dict, db) -> None:
             len(applied),
             data.get("treatment_id"),
         )
+
+
+async def _reverse_consumption(data: dict, db) -> None:
+    """Put back the stock the treatment's performance deducted (#1359).
+
+    Inventory reads the deduction from its own ledger rows by reference,
+    not from this module's current links: a link changed or removed since
+    the performance must not change what comes back.
+    """
+    from app.modules.inventory.service import InventoryService
+
+    try:
+        clinic_id = UUID(str(data.get("clinic_id")))
+        treatment_id = UUID(str(data.get("treatment_id")))
+    except (ValueError, TypeError):
+        logger.warning("treatment_consumables: malformed ids in treatment undo — skipped")
+        return
+
+    reversed_rows = await InventoryService.reverse_consumption(
+        db,
+        clinic_id=clinic_id,
+        treatment_reference_id=treatment_id,
+        actor_id=_actor(data),
+    )
+    if reversed_rows:
+        logger.info(
+            "treatment_consumables: returned %d consumable(s) to stock for treatment %s",
+            len(reversed_rows),
+            treatment_id,
+        )
+
+
+async def on_treatment_deleted(data: dict, db) -> None:
+    """``odontogram.treatment.deleted``: a deleted treatment consumed nothing."""
+    await _reverse_consumption(data, db)
+
+
+async def on_treatment_status_changed(data: dict, db) -> None:
+    """``odontogram.treatment.status_changed``: reverse on leaving ``performed``."""
+    if data.get("old_status") == "performed" and data.get("new_status") != "performed":
+        await _reverse_consumption(data, db)
