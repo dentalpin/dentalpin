@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.core.pdf_locales import pdf_date_format
+from app.core.pdf_locales import RTL_LOCALES, pdf_date_format
 
 
 def _e(value: Any) -> str:
@@ -192,6 +192,23 @@ def _get_labels(locale: str) -> dict[str, str]:
         "draft": "مسودة",
         "cancelled": "ملغاة",
     }
+    labels_fa = {
+        "title": "نسخه",
+        "signature": "امضا",
+        "date": "تاریخ",
+        "patient": "بیمار",
+        "prescriber": "پزشک تجویزکننده",
+        "license": "شماره نظام پزشکی",
+        "medication": "دارو",
+        "dose": "دوز",
+        "route": "راه مصرف",
+        "frequency": "دفعات مصرف",
+        "duration": "مدت مصرف",
+        "instructions": "دستور مصرف",
+        "notes": "یادداشت‌ها",
+        "draft": "پیش‌نویس",
+        "cancelled": "لغوشده",
+    }
     labels_ta = {
         "title": "மருந்துச்சீட்டு",
         "signature": "கையொப்பம்",
@@ -258,6 +275,7 @@ def _get_labels(locale: str) -> dict[str, str]:
         "pl": labels_pl,
         "it": labels_it,
         "ar": labels_ar,
+        "fa": labels_fa,
         "ta": labels_ta,
         "te": labels_te,
         "hi": labels_hi,
@@ -344,10 +362,10 @@ def render_html(data: dict[str, Any]) -> str:
     notices = "".join(f"<p class='notice'>{notice}</p>" for notice in data["legal_notices"])
     mark = f"<p class='mark'>{data['status_mark']}</p>" if data["status"] != "issued" else ""
     notes = f"<p>{labels['notes']}: {data['notes']}</p>" if data["notes"] else ""
-    # Arabic mirrors the document; the language is declared either way so
+    # RTL_LOCALES (Arabic, Persian) mirror the document; the language is declared either way so
     # the renderer picks the right font and shaping (#485).
     locale = data.get("locale", "es")
-    rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+    rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
     return f"""<!DOCTYPE html>
 <html lang="{locale}"{rtl_attr}><head><meta charset="utf-8">
 <style>

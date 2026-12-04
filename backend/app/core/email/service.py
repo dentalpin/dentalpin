@@ -29,6 +29,7 @@ from app.core.email.providers.base import (
 )
 from app.core.email.providers.console import ConsoleProvider
 from app.core.email.providers.smtp import SMTPProvider
+from app.core.pdf_locales import RTL_LOCALES
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,8 @@ class EmailService:
                 trim_blocks=True,
                 lstrip_blocks=True,
             )
+            # base.html reads this for <html dir>; one list with the PDFs.
+            self._jinja_env.globals["rtl_locales"] = RTL_LOCALES
             self._text_env = self._jinja_env.overlay(autoescape=False)
             logger.info(f"Email templates loaded from {TEMPLATES_DIR}")
         else:

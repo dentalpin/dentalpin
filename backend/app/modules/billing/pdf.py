@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from babel.numbers import format_decimal as _babel_format_decimal
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
-from app.core.pdf_locales import format_pdf_date, format_pdf_datetime
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -328,7 +328,7 @@ class InvoicePDFService:
             """
 
         # Build HTML
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
         html = f"""
         <!DOCTYPE html>
         <html lang="{locale}"{rtl_attr}>
@@ -1310,6 +1310,46 @@ class InvoicePDFService:
             },
         }
 
+        labels_fa = {
+            "invoice": "فاکتور",
+            "credit_note": "اعلامیه بستانکاری",
+            "credit_note_for": "اعلامیه بستانکاری برای",
+            "draft": "پیش‌نویس",
+            "issue_date": "تاریخ صدور",
+            "due_date": "تاریخ سررسید",
+            "billing_info": "اطلاعات صورتحساب",
+            "billing_name": "نام در صورتحساب",
+            "tax_id": "شناسه مالیاتی",
+            "address": "نشانی",
+            "patient": "بیمار",
+            "items": "اقلام",
+            "description": "شرح",
+            "qty": "تعداد",
+            "unit_price": "قیمت واحد",
+            "discount": "تخفیف",
+            "vat": "مالیات بر ارزش افزوده",
+            "total": "جمع",
+            "subtotal": "جمع جزء",
+            "total_discount": "جمع تخفیف",
+            "tax": "مالیات",
+            "grand_total": "جمع کل",
+            "total_paid": "جمع پرداختی",
+            "balance_due": "مانده قابل پرداخت",
+            "notes": "یادداشت‌ها",
+            "payment_terms": "شرایط پرداخت",
+            "days": "روز",
+            "bank_account": "اطلاعات بانکی",
+            "generated_by": "تهیه‌شده توسط",
+            "status": {
+                "draft": "پیش‌نویس",
+                "issued": "صادرشده",
+                "partial": "پرداخت جزئی",
+                "paid": "پرداخت‌شده",
+                "cancelled": "لغوشده",
+                "voided": "ابطال‌شده",
+            },
+        }
+
         if locale == "es":
             return labels_es
         if locale == "ta":
@@ -1334,4 +1374,6 @@ class InvoicePDFService:
             return labels_it
         if locale == "ar":
             return labels_ar
+        if locale == "fa":
+            return labels_fa
         return labels_en

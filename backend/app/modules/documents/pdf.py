@@ -15,7 +15,7 @@ from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from app.core.pdf_locales import format_pdf_date, format_pdf_datetime
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 
 from .consent_markdown import list_value_css, render_consent_body
 
@@ -410,6 +410,36 @@ _LABELS = {
         "referral": "خطاب إحالة",
         "radiology_request": "طلب أشعة",
     },
+    "fa": {
+        "patient": "بیمار",
+        "dob": "تاریخ تولد",
+        "doc": "سند",
+        "issued": "تاریخ صدور",
+        "issued_by": "صادرکننده",
+        "diagnosis": "تشخیص",
+        "description": "شرح",
+        "recommendations": "توصیه‌ها",
+        "medications": "داروها",
+        "medName": "دارو",
+        "dose": "دوز",
+        "frequency": "دفعات مصرف",
+        "duration": "مدت",
+        "referred_to": "ارجاع به",
+        "specialty": "تخصص",
+        "reason": "علت ارجاع",
+        "clinical_summary": "خلاصه بالینی",
+        "exam_type": "نوع بررسی",
+        "region": "ناحیه",
+        "clinical_question": "پرسش بالینی",
+        "notes": "یادداشت‌ها",
+        "generated_by": "تهیه‌شده با DentalPin",
+        "registration_number": "شماره نظام پزشکی",
+        "informed_consent": "رضایت‌نامه آگاهانه",
+        "prescription": "نسخه",
+        "medical_certificate": "گواهی پزشکی",
+        "referral": "نامه ارجاع",
+        "radiology_request": "درخواست تصویربرداری",
+    },
 }
 # pt-BR reuses pt labels as there is no differing words so far.
 # Consent-specific text is translated for every supported PDF language.
@@ -521,6 +551,15 @@ _CONSENT_LABELS = {
         "الممثل",
         "مسودة",
         "وثيقة الهوية",
+    ),
+    "fa": (
+        "لغو رضایت",
+        "امضاکننده رضایت قبلی را لغو می‌کند.",
+        "بیمار",
+        "قیم قانونی",
+        "نماینده",
+        "پیش‌نویس",
+        "مدرک شناسایی",
     ),
 }
 for _locale, _values in _CONSENT_LABELS.items():
@@ -706,9 +745,9 @@ class DocumentPDFService:
             # The evidence carries what the patient saw and signed (#1040).
             body_html = f'<h2 class="consent-title">{escape(document.title)}</h2>' + body_html
 
-        # Arabic is a supported PDF locale, so the page has to be mirrored —
+        # Arabic and Persian are RTL PDF locales, so the page has to be mirrored —
         # the same attribute billing's invoice sets (#524).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
 
         return f"""<!DOCTYPE html>
         <html lang="{locale}"{rtl_attr}>

@@ -11,6 +11,7 @@ import { appointmentTimes, editedAppointmentTimes, readAppointmentTiming } from 
 import { formatLocalDate, isoPartsToDateKey, parseIsoParts } from '../../utils/date'
 import { pickableCabinets } from '../../utils/activeCabinets'
 import { errorMessage } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   open: boolean
@@ -33,7 +34,7 @@ const emit = defineEmits<{
   'cancelled': [appointmentId: string]
 }>()
 
-const { t, n } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const auth = useAuth()
 const clinic = useClinic()
@@ -83,7 +84,7 @@ const durationOptions = computed(() => {
   const duration = originalTiming.value?.duration
   if (duration === undefined || validDurations.includes(duration)) return presetDurationOptions
 
-  const label = t('appointments.currentDuration', { minutes: n(duration, { maximumFractionDigits: 2 }) })
+  const label = t('appointments.currentDuration', { minutes: new Intl.NumberFormat(intlLocale(locale.value), { maximumFractionDigits: 2 }).format(duration) })
   return [...presetDurationOptions, { value: duration, label }].sort((a, b) => a.value - b.value)
 })
 

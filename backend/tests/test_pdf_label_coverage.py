@@ -40,6 +40,7 @@ BUDGET_HEADINGS = {
     "pl": "Kosztorys",
     "it": "Preventivo",
     "ar": "عرض أسعار",
+    "fa": "برآورد هزینه",
     "ta": "மதிப்பீடு",
     "te": "అంచనా",
     "hi": "उपचार अनुमान",
@@ -168,12 +169,18 @@ def _html_tag(html: str) -> str:
     return html.split("<html", 1)[1].split(">", 1)[0]
 
 
-def test_only_arabic_budget_is_rtl() -> None:
+# Written out rather than read from RTL_LOCALES, so the list itself is checked.
+RTL = {"ar", "fa"}
+
+
+@pytest.mark.parametrize("locale", PDF_LOCALES)
+def test_only_rtl_locales_mirror_the_budget(locale: str) -> None:
     """The direction belongs on the document element, not in a stylesheet."""
-    arabic = BudgetPDFService._generate_html(_budget(), _clinic(), False, "ar", None)
-    spanish = BudgetPDFService._generate_html(_budget(), _clinic(), False, "es", None)
-    assert 'dir="rtl"' in _html_tag(arabic)
-    assert "dir=" not in _html_tag(spanish)
+    tag = _html_tag(BudgetPDFService._generate_html(_budget(), _clinic(), False, locale, None))
+    if locale in RTL:
+        assert 'dir="rtl"' in tag
+    else:
+        assert "dir=" not in tag
 
 
 def test_budget_amounts_follow_the_locale_not_the_labels() -> None:
@@ -191,11 +198,13 @@ def test_document_labels_exist_for_every_accepted_locale() -> None:
         assert set(DOC_LABELS[locale]) == set(english), locale
 
 
-def test_only_arabic_document_is_rtl() -> None:
-    arabic = _document_html("ar")
-    spanish = _document_html("es")
-    assert 'dir="rtl"' in _html_tag(arabic)
-    assert "dir=" not in _html_tag(spanish)
+@pytest.mark.parametrize("locale", PDF_LOCALES)
+def test_only_rtl_locales_mirror_the_document(locale: str) -> None:
+    tag = _html_tag(_document_html(locale))
+    if locale in RTL:
+        assert 'dir="rtl"' in tag
+    else:
+        assert "dir=" not in tag
 
 
 @pytest.mark.parametrize(
@@ -206,6 +215,7 @@ def test_only_arabic_document_is_rtl() -> None:
         ("de", "Überweisungsschreiben"),
         ("hu", "Beutaló"),
         ("ar", "خطاب إحالة"),
+        ("fa", "نامه ارجاع"),
     ],
 )
 def test_document_pdf_renders_its_own_title(locale: str, heading: str) -> None:

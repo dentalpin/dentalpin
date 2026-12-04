@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
-from app.core.pdf_locales import format_pdf_date, format_pdf_datetime
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -267,9 +267,9 @@ class BudgetPDFService:
             else labels["no_expiry"]
         )
 
-        # Arabic mirrors the whole document; every other host locale is
+        # RTL_LOCALES (Arabic, Persian) mirror the whole document; every other host locale is
         # left-to-right (#485, same treatment as the invoice in #484).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
 
         # Build HTML
         html = f"""
@@ -1078,6 +1078,52 @@ class BudgetPDFService:
             },
         }
 
+        labels_fa = {
+            "budget": "برآورد هزینه",
+            "version": "نسخه",
+            "date": "تاریخ",
+            "draft": "پیش‌نویس",
+            "patient_info": "اطلاعات بیمار",
+            "patient": "بیمار",
+            "professional": "پزشک معالج",
+            "treatments": "درمان‌ها",
+            "description": "شرح",
+            "qty": "تعداد",
+            "unit_price": "قیمت واحد",
+            "discount": "تخفیف",
+            "total": "جمع",
+            "subtotal": "جمع جزء",
+            "total_discount": "جمع تخفیف",
+            "tax": "مالیات بر ارزش افزوده",
+            "grand_total": "جمع کل",
+            "validity": "اعتبار",
+            "from": "از",
+            "until": "تا",
+            "no_expiry": "بدون تاریخ انقضا",
+            "notes": "یادداشت‌ها",
+            "patient_signature": "امضای بیمار",
+            "clinic_signature": "امضای کلینیک",
+            "signed_by": "امضاکننده",
+            "signed_at": "تاریخ امضا",
+            "signature_method": "روش امضا",
+            "signature_method_drawn": "امضای دستی",
+            "signature_method_click_accept": "تأیید آنلاین",
+            "signature_method_external": "امضای خارجی",
+            "document_hash": "هش سند",
+            "generated_by": "تهیه‌شده توسط",
+            "status": {
+                "draft": "پیش‌نویس",
+                "sent": "ارسال‌شده",
+                "accepted": "پذیرفته‌شده",
+                "in_progress": "در حال انجام",
+                "completed": "تکمیل‌شده",
+                "invoiced": "فاکتورشده",
+                "rejected": "ردشده",
+                "expired": "منقضی‌شده",
+                "cancelled": "لغوشده",
+            },
+        }
+
         labels_ta = {
             "budget": "மதிப்பீடு",
             "version": "பதிப்பு",
@@ -1230,6 +1276,7 @@ class BudgetPDFService:
             "pl": labels_pl,
             "it": labels_it,
             "ar": labels_ar,
+            "fa": labels_fa,
             "ta": labels_ta,
             "te": labels_te,
             "hi": labels_hi,
