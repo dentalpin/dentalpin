@@ -37,12 +37,13 @@ const DRAFT = {
   total: 120
 }
 
-const confirmPlan = vi.fn(async (id: string) => ({ ...DRAFT, id, status: 'pending', budget_id: 'b-1' }))
-const updatePlanStatus = vi.fn(async () => null)
-const fetchPlans = vi.fn(async () => {})
-// CI's frontend-test registers no module layers: provide the layer
-// composable as a global.
-vi.stubGlobal('useTreatmentPlans', () => ({
+const { confirmPlan, updatePlanStatus, fetchPlans, plansApi } = vi.hoisted(() => {
+  const confirmPlan = vi.fn(async (id: string) => ({ id, status: 'pending', budget_id: 'b-1' }))
+  const updatePlanStatus = vi.fn(async () => null)
+  const fetchPlans = vi.fn(async () => {})
+  return { confirmPlan, updatePlanStatus, fetchPlans, plansApi: { current: (() => ({})) as () => unknown } }
+})
+plansApi.current = () => ({
   plans: ref([DRAFT]),
   total: ref(1),
   loading: ref(false),
@@ -51,7 +52,14 @@ vi.stubGlobal('useTreatmentPlans', () => ({
   updatePlanStatus,
   confirmPlan,
   generateBudget: vi.fn()
+})
+// With module layers registered (a local dev setup), PlansMode's
+// auto-import resolves to the layer composable file, so mock that module;
+// CI's frontend-test registers no layers, so also provide it as a global.
+vi.mock('../../module_layers/treatment_plan/frontend/composables/useTreatmentPlans', () => ({
+  useTreatmentPlans: () => plansApi.current()
 }))
+vi.stubGlobal('useTreatmentPlans', () => plansApi.current())
 afterAll(() => vi.unstubAllGlobals())
 afterEach(() => {
   granted.value = new Set()
