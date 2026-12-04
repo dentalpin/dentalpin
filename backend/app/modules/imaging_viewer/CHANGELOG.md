@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1432): subscribes to `document.deleted` and archives the studies indexed on the deleted document, with their annotations; the study stayed listed while its render answered 404 "Study not found".
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1187): `index_imaging_study` caps `study_uid`/`modality` at 128/16 like `StudyIndexRequest`, so an over-long value is rejected by the tool instead of failing at flush.
 - feat: ROI statistics. New read-only endpoint

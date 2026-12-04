@@ -54,7 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `copilot.tool.invoked` | `EventType.COPILOT_TOOL_INVOKED` | — | — |
 | `credit_note.issued` | `EventType.CREDIT_NOTE_ISSUED` | — | — |
 | `document.archived` | `EventType.DOCUMENT_ARCHIVED` | — | — |
-| `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | — |
+| `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | `imaging_viewer` |
 | `document.generated` | `EventType.DOCUMENT_GENERATED` | `documents` | `activity_journal` |
 | `document.uploaded` | `EventType.DOCUMENT_UPLOADED` | `media` | `patient_timeline` |
 | `email.failed` | `EventType.EMAIL_FAILED` | `notifications` | — |
@@ -520,7 +520,8 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Constant:** `EventType.DOCUMENT_DELETED`
 - **Publishers:**
   - `media` — `backend/app/modules/media/service.py`
-- **Subscribers:** —
+- **Subscribers:**
+  - `imaging_viewer`
 
 ### `document.generated`
 
