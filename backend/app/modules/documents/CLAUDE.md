@@ -107,7 +107,10 @@ that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
 PDF body. The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
-is no catalog coupling.
+is no catalog coupling. A medication's optional `notes` prints on the PDF
+as a smaller line under the drug name, HTML-escaped like every other
+value (#1425); the staff form has no input for it, the API and the
+copilot's `generate_document` tool set it.
 
 ## Tenancy
 
