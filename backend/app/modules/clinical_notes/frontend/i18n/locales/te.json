@@ -62,7 +62,8 @@
       "treatment": "చికిత్స",
       "treatmentOnTooth": "{label} (దంతం {n})",
       "plan": "ప్రణాళిక",
-      "planNamed": "ప్రణాళిక: {label}"
+      "planNamed": "ప్రణాళిక: {label}",
+      "removed": "{label} (తొలగించబడింది)"
     },
     "actions": {
       "showMore": "మరిన్ని చూపించు",

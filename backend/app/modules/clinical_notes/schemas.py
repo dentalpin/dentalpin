@@ -151,6 +151,9 @@ class LinkedEntityBrief(BaseModel):
     id: UUID | None = None
     label: str | None = None
     tooth_number: int | None = None
+    # True when the owning treatment or plan has been removed (soft-deleted).
+    # Its notes stay attached and keep showing in the feed (#1401).
+    removed: bool = False
 
 
 class RecentNoteEntry(BaseModel):

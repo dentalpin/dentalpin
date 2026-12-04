@@ -62,7 +62,8 @@
       "treatment": "उपचार",
       "treatmentOnTooth": "{label} (दाँत {n})",
       "plan": "योजना",
-      "planNamed": "योजना: {label}"
+      "planNamed": "योजना: {label}",
+      "removed": "{label} (हटाया गया)"
     },
     "actions": {
       "showMore": "और दिखाएँ",

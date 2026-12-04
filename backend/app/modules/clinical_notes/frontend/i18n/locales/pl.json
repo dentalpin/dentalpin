@@ -62,7 +62,8 @@
       "treatment": "Zabieg",
       "treatmentOnTooth": "{label} (ząb {n})",
       "plan": "Plan",
-      "planNamed": "Plan: {label}"
+      "planNamed": "Plan: {label}",
+      "removed": "{label} (usunięte)"
     },
     "actions": {
       "showMore": "Pokaż więcej",
