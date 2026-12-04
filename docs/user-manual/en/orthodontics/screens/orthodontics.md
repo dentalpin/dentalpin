@@ -40,4 +40,6 @@ has a linked plan, the sheet shows installments (paid/pending):
 "Generate installments" creates down payment + N monthly sessions on
 the plan, and "Collect installment" opens the patient's payments,
 where the month's payment is recorded. Each control can save its next
-control as an automatic reminder.
+control as an automatic reminder. Finishing or transferring out the
+case cancels that reminder, so the patient leaves the recalls call
+list; reopening a finished case brings it back from the latest control.

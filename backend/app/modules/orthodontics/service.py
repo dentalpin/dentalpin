@@ -332,6 +332,22 @@ class OrthoCaseService:
             # Explicit reopen path: stamps the reopen, keeps finished_at.
             case.reopened_at = datetime.now(UTC)
         await db.flush()
+        if status in TERMINAL_STATUSES and previous not in TERMINAL_STATUSES:
+            # A closed case takes no more controls, so nothing would ever
+            # move or close its next-control recall (#1429).
+            await _cancel_next_control_recall(db, case)
+        elif previous in TERMINAL_STATUSES and status == "active":
+            # Reopen: the latest control drives the recall again (#1429).
+            latest = await db.scalar(
+                select(OrthoControl)
+                .where(OrthoControl.case_id == case.id, OrthoControl.clinic_id == clinic_id)
+                .order_by(OrthoControl.performed_at.desc())
+                .limit(1)
+            )
+            if latest is not None:
+                await _upsert_next_control_recall(
+                    db, case, latest, recommended_by=latest.performed_by
+                )
         await event_bus.publish(
             EventType.ORTHODONTICS_CASE_STATUS_CHANGED,
             {
@@ -545,6 +561,33 @@ async def _upsert_next_control_recall(
             "assigned_professional_id": case.professional_id,
         },
         recommended_by=recommended_by,
+    )
+
+
+async def _cancel_next_control_recall(db: AsyncSession, case: OrthoCase) -> None:
+    """Cancel the patient's open ``ortho_review`` recall when ``case`` closes.
+
+    The recall is one row per patient and reason (duplicate guard), so it
+    stays while another of the patient's cases is still active or paused."""
+    other_open = await db.scalar(
+        select(OrthoCase.id)
+        .where(
+            OrthoCase.clinic_id == case.clinic_id,
+            OrthoCase.patient_id == case.patient_id,
+            OrthoCase.id != case.id,
+            OrthoCase.status.not_in(TERMINAL_STATUSES),
+        )
+        .limit(1)
+    )
+    if other_open is not None:
+        return
+    recall = await RecallService.find_pending_for(
+        db, case.clinic_id, case.patient_id, "ortho_review"
+    )
+    if recall is None:
+        return
+    await RecallService.cancel(
+        db, case.clinic_id, recall.id, note=f"ortho case {case.status}", by_user=None
     )
 
 
