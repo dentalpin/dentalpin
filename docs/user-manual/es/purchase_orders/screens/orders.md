@@ -2,7 +2,7 @@
 module: purchase_orders
 screen: orders
 route: /procurement/orders
-last_verified_commit: 0f333000
+last_verified_commit: f05019c8
 related_endpoints:
   - GET /api/v1/purchase_orders
   - GET /api/v1/purchase_orders/{id}
@@ -28,7 +28,9 @@ recibidas.
 ## Qué puedes hacer
 
 - **Crear** un borrador: proveedor, fecha prevista, notas y líneas
-  (artículo, cantidad, precio).
+  (artículo, cantidad, precio). Los selectores de proveedor y artículo
+  buscan mientras escribes, así que se puede elegir cualquier proveedor
+  o artículo, tenga la clínica los que tenga.
 - **Cambiar estado** de borrador a enviado a confirmado a cancelado.
   No hay "marcar recibido" manual: solo se recibe al completar todas
   las líneas con una entrega.

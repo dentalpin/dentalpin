@@ -120,9 +120,10 @@
           </template>
           <div class="space-y-4">
             <UFormField :label="t('procurement.orders.supplier')">
-              <USelect
+              <ProcurementRemoteSelect
                 v-model="createForm.supplier_id"
-                :items="supplierOptions"
+                :search="searchSupplierOptions"
+                :resolve="resolveSupplierOption"
                 class="w-full"
               />
             </UFormField>
@@ -144,9 +145,10 @@
               :key="index"
               class="grid grid-cols-12 gap-2"
             >
-              <USelect
+              <ProcurementRemoteSelect
                 v-model="line.inventory_item_id"
-                :items="itemOptions"
+                :search="searchInventoryOptions"
+                :resolve="resolveInventoryOption"
                 :placeholder="t('procurement.orders.item')"
                 class="col-span-6"
               />
@@ -309,6 +311,8 @@
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import type { PurchaseOrder, PurchaseOrderStatus } from '../../../composables/useProcurement'
+// Imported, not auto-registered: the page test mounts without module layers.
+import ProcurementRemoteSelect from '../../../components/ProcurementRemoteSelect.vue'
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
@@ -320,8 +324,10 @@ const {
   transitionPurchaseOrder,
   receivePurchaseOrder,
   downloadPurchaseOrderPdf,
-  listSuppliers,
-  listInventoryItems
+  searchSupplierOptions,
+  resolveSupplierOption,
+  searchInventoryOptions,
+  resolveInventoryOption
 } = useProcurement()
 
 const orders = ref<PurchaseOrder[]>([])
@@ -337,8 +343,6 @@ const showDetail = ref(false)
 const showReceive = ref(false)
 const detail = ref<PurchaseOrder | null>(null)
 const receiving = ref<PurchaseOrder | null>(null)
-const supplierOptions = ref<{ label: string, value: string }[]>([])
-const itemOptions = ref<{ label: string, value: string }[]>([])
 const createForm = ref({
   supplier_id: '',
   expected_date: '',
@@ -392,19 +396,6 @@ async function fetchOrders() {
     toast.add({ title: t('procurement.common.loadError'), description: errorMessage(e, ''), color: 'error' })
   } finally {
     loading.value = false
-  }
-}
-
-async function loadOptions() {
-  try {
-    const [suppliers, items] = await Promise.all([
-      listSuppliers({ page: 1, page_size: 100 }),
-      listInventoryItems({ page: 1, page_size: 100 })
-    ])
-    supplierOptions.value = suppliers.data.map(s => ({ label: s.name, value: s.id }))
-    itemOptions.value = items.data.map(i => ({ label: i.name, value: i.id }))
-  } catch (e) {
-    toast.add({ title: t('procurement.common.loadError'), description: errorMessage(e, ''), color: 'error' })
   }
 }
 
@@ -508,7 +499,5 @@ async function submitReceive() {
 }
 
 watch(currentPage, fetchOrders)
-onMounted(async () => {
-  await Promise.all([fetchOrders(), loadOptions()])
-})
+onMounted(fetchOrders)
 </script>

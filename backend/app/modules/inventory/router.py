@@ -31,6 +31,7 @@ async def list_items(
     category: str | None = Query(default=None),
     low_stock: bool = Query(default=False),
     include_inactive: bool = Query(default=False),
+    search: str | None = Query(default=None, max_length=200),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> PaginatedApiResponse[InventoryItemResponse]:
@@ -40,6 +41,7 @@ async def list_items(
         category=category,
         low_stock_only=low_stock,
         include_inactive=include_inactive,
+        search=search,
         page=page,
         page_size=page_size,
     )

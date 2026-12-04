@@ -8,7 +8,7 @@ and consumable auto-deduction landed with the core upgrade (#226).
 
 Routes mounted at `/api/v1/inventory/`.
 
-- `GET    /inventory`                    — list; filters: `category`, `low_stock=true`, `include_inactive=true`, paginated; `inventory.read`
+- `GET    /inventory`                    — list; filters: `category`, `low_stock=true`, `include_inactive=true`, `search` (name substring, case-insensitive), paginated; `inventory.read`
 - `GET    /inventory/valuation`          — on-hand value over active items with a known `unit_cost`; `inventory.read`
 - `GET    /inventory/{id}`               — detail; `inventory.read`
 - `GET    /inventory/{id}/movements`     — audit trail (paginated, filterable by `reason`, actor names resolved); `inventory.read`

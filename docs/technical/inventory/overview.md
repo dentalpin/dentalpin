@@ -26,6 +26,9 @@ endpoints:
   `stock_movements` row in the same transaction.
 - `PATCH /{item_id}` with an absolute `stock_quantity` is a
   correction — the delta lands in the ledger too.
+- `GET /` lists items by name; `search` narrows it to names containing
+  the text (case-insensitive). The procurement pickers use it instead of
+  loading one page (#1375).
 - `GET /valuation` totals on-hand value over active items with a
   known `unit_cost`.
 - `GET /{item_id}/movements` returns the full audit trail with

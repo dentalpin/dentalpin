@@ -92,16 +92,18 @@
           </template>
           <div class="grid grid-cols-2 gap-4">
             <UFormField :label="t('procurement.items.supplier')">
-              <USelect
+              <ProcurementRemoteSelect
                 v-model="form.supplier_id"
-                :items="supplierOptions"
+                :search="searchSupplierOptions"
+                :resolve="resolveSupplierOption"
                 class="w-full"
               />
             </UFormField>
             <UFormField :label="t('procurement.items.item')">
-              <USelect
+              <ProcurementRemoteSelect
                 v-model="form.inventory_item_id"
-                :items="itemOptions"
+                :search="searchInventoryOptions"
+                :resolve="resolveInventoryOption"
                 class="w-full"
               />
             </UFormField>
@@ -174,6 +176,8 @@
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import type { SupplierItemLink } from '../../../composables/useProcurement'
+// Imported, not auto-registered: the page test mounts without module layers.
+import ProcurementRemoteSelect from '../../../components/ProcurementRemoteSelect.vue'
 
 const { t } = useI18n()
 const { can } = usePermissions()
@@ -182,8 +186,10 @@ const {
   listSupplierItems,
   createSupplierItemLink,
   deleteSupplierItemLink,
-  listSuppliers,
-  listInventoryItems
+  searchSupplierOptions,
+  resolveSupplierOption,
+  searchInventoryOptions,
+  resolveInventoryOption
 } = useProcurement()
 
 const links = ref<SupplierItemLink[]>([])
@@ -196,8 +202,6 @@ const total = ref(0)
 const showForm = ref(false)
 const showDelist = ref(false)
 const delisting = ref<SupplierItemLink | null>(null)
-const supplierOptions = ref<{ label: string, value: string }[]>([])
-const itemOptions = ref<{ label: string, value: string }[]>([])
 const form = ref({ supplier_id: '', inventory_item_id: '', supplier_sku: '', price: '' })
 
 async function fetchLinks() {
@@ -212,19 +216,6 @@ async function fetchLinks() {
     toast.add({ title: t('procurement.common.loadError'), description: errorMessage(e, ''), color: 'error' })
   } finally {
     loading.value = false
-  }
-}
-
-async function loadOptions() {
-  try {
-    const [suppliers, items] = await Promise.all([
-      listSuppliers({ page: 1, page_size: 100 }),
-      listInventoryItems({ page: 1, page_size: 100 })
-    ])
-    supplierOptions.value = suppliers.data.map(s => ({ label: s.name, value: s.id }))
-    itemOptions.value = items.data.map(i => ({ label: i.name, value: i.id }))
-  } catch (e) {
-    toast.add({ title: t('procurement.common.loadError'), description: errorMessage(e, ''), color: 'error' })
   }
 }
 
@@ -269,7 +260,5 @@ async function delist() {
 }
 
 watch(currentPage, fetchLinks)
-onMounted(async () => {
-  await Promise.all([fetchLinks(), loadOptions()])
-})
+onMounted(fetchLinks)
 </script>

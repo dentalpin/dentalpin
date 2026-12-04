@@ -2,7 +2,7 @@
 module: purchase_orders
 screen: orders
 route: /procurement/orders
-last_verified_commit: 0f333000
+last_verified_commit: f05019c8
 related_endpoints:
   - GET /api/v1/purchase_orders
   - GET /api/v1/purchase_orders/{id}
@@ -28,7 +28,9 @@ lines with ordered vs received quantities.
 ## What you can do
 
 - **Create** a draft order: supplier, expected date, notes and lines
-  (item, ordered quantity, unit price).
+  (item, ordered quantity, unit price). The supplier and item pickers
+  search as you type, so every supplier and inventory item can be
+  picked, however many the clinic has.
 - **Transition** draft to sent to confirmed to cancelled from the
   detail view. There is no manual "mark received": an order becomes
   received only when a delivery fulfils every line.
