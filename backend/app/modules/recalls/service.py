@@ -7,6 +7,7 @@ Multi-tenancy is mandatory: every query filters by ``clinic_id``.
 from __future__ import annotations
 
 import logging
+from calendar import monthrange
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -112,6 +113,15 @@ def _add_months(d: date, months: int) -> date:
     total = base.year * 12 + (base.month - 1) + months
     year, month = divmod(total, 12)
     return date(year, month + 1, 1)
+
+
+def _move_due_date(d: date | None, due_month: date) -> date | None:
+    """Keep an exact due day in the target month, clamping short months."""
+    if d is None:
+        return None
+    return date(
+        due_month.year, due_month.month, min(d.day, monthrange(due_month.year, due_month.month)[1])
+    )
 
 
 def _build_event_payload(recall: Recall) -> dict[str, Any]:
@@ -392,7 +402,10 @@ class RecallService:
         if not recall:
             return None
         if "due_month" in data and data["due_month"]:
-            recall.due_month = _normalize_due_month(data["due_month"])
+            new_month = _normalize_due_month(data["due_month"])
+            if new_month != recall.due_month and "due_date" not in data:
+                recall.due_date = _move_due_date(recall.due_date, new_month)
+            recall.due_month = new_month
         if "due_date" in data:
             recall.due_date = data["due_date"]
         if "reason" in data and data["reason"]:
@@ -432,6 +445,7 @@ class RecallService:
         if not recall:
             return None
         recall.due_month = _add_months(recall.due_month, months)
+        recall.due_date = _move_due_date(recall.due_date, recall.due_month)
         if reason_note:
             # The clinic's day and the author's name: the server's UTC day
             # is off by one for hours daily, and a raw UUID tells staff
