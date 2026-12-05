@@ -82,7 +82,11 @@ class InvoicePDFService:
                 (e.g. India GST breakdown) after the payment-info block —
                 structured data only, billing escapes and renders it;
                 ``label_overrides`` (dict[str, str]) may override existing
-                flat label strings (e.g. "VAT" → "GST").
+                flat label strings (e.g. "VAT" → "GST");
+                ``item_annotations`` (dict[str, list[str]], keyed by
+                ``str(InvoiceItem.id)``) prints short per-line texts under
+                the line's description (e.g. India GST "SAC 999312") —
+                plain strings, billing escapes them.
 
         Returns:
             PDF content as bytes
@@ -150,9 +154,18 @@ class InvoicePDFService:
             # trailing zeros: 21 → "21%", 8.5 → "8,5%" (es).
             return f"{_babel_format_decimal(rate, locale=money_locale)}%"
 
+        # Per-line annotations from a country compliance hook (e.g. the
+        # India GST SAC code), keyed by ``str(item.id)``. Plain strings —
+        # billing escapes them, hooks never send HTML.
+        item_annotations = extra.get("item_annotations") or {}
+
         # Build items table rows
         items_html = ""
         for i, item in enumerate(invoice.items, 1):
+            annotations_html = "".join(
+                f'<br><small class="code">{escape(str(text))}</small>'
+                for text in item_annotations.get(str(item.id)) or []
+            )
             tooth_info = ""
             if item.tooth_number:
                 tooth_info = f"#{item.tooth_number}"
@@ -166,6 +179,7 @@ class InvoicePDFService:
                     {item.description}
                     {f'<br><small class="code">{item.internal_code}</small>' if item.internal_code else ""}
                     {f'<br><small class="tooth">{tooth_info}</small>' if tooth_info else ""}
+                    {annotations_html}
                 </td>
                 <td class="quantity">{item.quantity}</td>
                 <td class="price">{format_currency(item.unit_price)}</td>

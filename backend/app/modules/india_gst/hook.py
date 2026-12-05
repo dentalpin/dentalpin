@@ -285,6 +285,17 @@ class IndiaGstHook(BillingComplianceHook):
             "rows": rows,
             "hint": einvoice_hint or None,
         }
+
+        # Per-line SAC codes (#1344), from the issue-time snapshot and only
+        # when the clinic's "Show SAC codes on invoice" switch was on at
+        # issue. Billing prints these plain strings under each line.
+        if cd.get("show_sac_on_invoice", True):
+            line_sac_codes = cd.get("line_sac_codes") or {}
+            annotations = {
+                item_id: [f"SAC {sac}"] for item_id, sac in line_sac_codes.items() if sac
+            }
+            if annotations:
+                pdf_data["item_annotations"] = annotations
         return pdf_data
 
     async def _apply(
@@ -422,6 +433,14 @@ class IndiaGstHook(BillingComplianceHook):
             # invariant as everything else in this dict.
             "show_gstin_on_invoice": settings.show_gstin_on_invoice,
             "show_sac_on_invoice": settings.show_sac_on_invoice,
+            # Per-line SAC at issue time, keyed by ``str(invoice_item_id)``,
+            # so the PDF prints the codes without a DB read and a later
+            # catalog SAC edit never changes an issued invoice (#1344).
+            "line_sac_codes": {
+                str(line.invoice_item_id): line.sac_code
+                for line in breakdown.lines
+                if line.sac_code
+            },
         }
         if is_credit_note and original_invoice is not None:
             original_cd = (original_invoice.compliance_data or {}).get("IN") or {}
