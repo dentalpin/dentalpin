@@ -132,6 +132,9 @@ the call-list roles can't read `/auth/users`, which needs
   that already has an `active` row updates the existing row instead
   of inserting. The endpoint returns 201 either way; `recall.created`
   is published only when a new row was actually inserted.
+  `PATCH` keeps the same rule: changing `reason` to one the patient
+  already has an active recall for answers 409 naming that recall's
+  id, and changes nothing (#1453).
 - **Snooze unlinks, closed is final** (#1010). Snoozing clears
   `linked_appointment_id`, so the old visit can't close the recall; `PATCH`
   on a done / cancelled recall is a 409 like every other write.

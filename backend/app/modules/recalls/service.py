@@ -45,6 +45,15 @@ class RecallClosedError(Exception):
     """The action needs an open recall, and this one is done or cancelled."""
 
 
+class RecallDuplicateError(Exception):
+    """A PATCH would give the patient a second active recall for one reason;
+    ``create`` folds that case into the existing row (#1453)."""
+
+    def __init__(self, existing_id: UUID) -> None:
+        super().__init__(str(existing_id))
+        self.existing_id = existing_id
+
+
 class RecallReferenceError(ValueError):
     """An appointment or professional id that isn't this clinic's (or, for an
     appointment, this patient's). Both columns are plain FKs, so an unknown id
@@ -391,6 +400,15 @@ class RecallService:
         recall = await RecallService._get_open(db, clinic_id, recall_id)
         if not recall:
             return None
+        new_reason = data.get("reason")
+        if new_reason and new_reason != recall.reason:
+            # Same rule as the create guard: one active recall per
+            # (patient, reason). Checked before any field is touched.
+            existing = await RecallService.find_pending_for(
+                db, clinic_id, recall.patient_id, new_reason
+            )
+            if existing is not None:
+                raise RecallDuplicateError(existing.id)
         if "due_month" in data and data["due_month"]:
             recall.due_month = _normalize_due_month(data["due_month"])
         if "due_date" in data:
@@ -800,6 +818,7 @@ __all__ = [
     "ACTIVE_STATUSES",
     "OPEN_STATUSES",
     "TERMINAL_STATUSES",
+    "RecallDuplicateError",
     "RecallFilters",
     "RecallService",
     "RecallSettingsService",
