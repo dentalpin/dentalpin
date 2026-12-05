@@ -182,7 +182,8 @@ export default defineNuxtConfig({
       { code: 'hu', name: 'Magyar', file: 'hu.json' },
       { code: 'pl', name: 'Polski', file: 'pl.json' },
       { code: 'it', name: 'Italiano', file: 'it.json' },
-      { code: 'ar', name: 'العربية', file: 'ar.json', dir: 'rtl' }
+      { code: 'ar', name: 'العربية', file: 'ar.json', dir: 'rtl' },
+      { code: 'zh-CN', language: 'zh-CN', name: '简体中文', file: 'zh-CN.json' }
     ],
     defaultLocale: 'en',
     lazy: true,

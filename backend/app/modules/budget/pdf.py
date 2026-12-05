@@ -285,7 +285,7 @@ class BudgetPDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -710,6 +710,51 @@ class BudgetPDFService:
             },
         }
 
+        labels_zh_cn = {
+            "budget": "报价单",
+            "version": "版本",
+            "date": "日期",
+            "draft": "草稿",
+            "patient_info": "患者信息",
+            "patient": "患者",
+            "professional": "医生",
+            "treatments": "治疗项目",
+            "description": "描述",
+            "qty": "数量",
+            "unit_price": "单价",
+            "discount": "折扣",
+            "total": "合计",
+            "subtotal": "小计",
+            "total_discount": "折扣总额",
+            "tax": "增值税",
+            "grand_total": "总计",
+            "validity": "有效期",
+            "from": "自",
+            "until": "至",
+            "no_expiry": "无到期日",
+            "notes": "备注",
+            "patient_signature": "患者签名",
+            "clinic_signature": "诊所签名",
+            "signed_by": "签署人",
+            "signed_at": "签署时间",
+            "signature_method": "签署渠道",
+            "signature_method_drawn": "手写签名",
+            "signature_method_click_accept": "电子确认",
+            "signature_method_external": "外部签名",
+            "document_hash": "文档哈希",
+            "generated_by": "生成人",
+            "status": {
+                "draft": "草稿",
+                "sent": "已发送",
+                "accepted": "已接受",
+                "in_progress": "进行中",
+                "completed": "已完成",
+                "invoiced": "已开票",
+                "rejected": "已拒绝",
+                "expired": "已过期",
+                "cancelled": "已取消",
+            },
+        }
         labels_en = {
             "budget": "Quote",
             "version": "Version",
@@ -1233,5 +1278,6 @@ class BudgetPDFService:
             "ta": labels_ta,
             "te": labels_te,
             "hi": labels_hi,
+            "zh-CN": labels_zh_cn,
         }
         return by_locale.get(locale, labels_en)

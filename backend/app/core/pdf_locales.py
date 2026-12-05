@@ -35,6 +35,7 @@ PDF_LOCALES: tuple[str, ...] = (
     "pl",
     "it",
     "ar",
+    "zh-CN",
 )
 PDF_LOCALE_PATTERN = "^(" + "|".join(PDF_LOCALES) + ")$"
 
@@ -54,6 +55,7 @@ LOCALE_BY_LANG: dict[str, str] = {
     "pl": "pl_PL",
     "it": "it_IT",
     "ar": "ar",
+    "zh-CN": "zh_CN",
 }
 
 # UI language -> strftime pattern for printed dates (#1180). A fixed table
@@ -75,6 +77,7 @@ DATE_FORMAT_BY_LANG: dict[str, str] = {
     "pl": "%d.%m.%Y",
     "it": "%d/%m/%Y",
     "ar": "%d/%m/%Y",
+    "zh-CN": "%Y年%m月%d日",
 }
 
 

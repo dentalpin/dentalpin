@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) identity label for web-form recall notes.
+
 - refactor(#1373): `phoneKey`/`phonesMatch` now live in the host's `app/utils/phoneKey.ts` (shared with the patient selector's duplicate warning); `utils/leadAutofill.ts` re-exports them, no behaviour change.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1245): the lead search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
