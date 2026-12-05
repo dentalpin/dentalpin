@@ -3282,6 +3282,7 @@
     "empty": "Még nincs fotó",
     "uploadFirst": "Töltse fel az elsőt",
     "showingOf": "{count} / {total} megjelenítve",
+    "loadMore": "Továbbiak betöltése",
     "upload": "Fotó feltöltése",
     "uploadHelp": "Sorolja be, hogy a megfelelő kategóriában jelenjen meg",
     "fetchError": "Hiba a fotók betöltésekor",

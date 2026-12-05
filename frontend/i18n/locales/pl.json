@@ -3282,6 +3282,7 @@
     "empty": "Brak zdjęć",
     "uploadFirst": "Prześlij pierwsze",
     "showingOf": "Wyświetlono {count} z {total}",
+    "loadMore": "Załaduj więcej",
     "upload": "Prześlij zdjęcie",
     "uploadHelp": "Sklasyfikuj, aby pojawiło się we właściwej kategorii",
     "fetchError": "Błąd podczas wczytywania zdjęć",

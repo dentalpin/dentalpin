@@ -3282,6 +3282,7 @@
     "empty": "Ancora nessuna foto",
     "uploadFirst": "Carica la prima",
     "showingOf": "Mostrate {count} di {total}",
+    "loadMore": "Carica altre",
     "upload": "Carica foto",
     "uploadHelp": "Classifica perché compaia nella categoria corretta",
     "fetchError": "Errore nel caricamento delle foto",

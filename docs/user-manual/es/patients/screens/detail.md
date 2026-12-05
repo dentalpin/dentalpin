@@ -31,7 +31,7 @@ related_paths:
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: c84c3c08
 ---
 
 # Ficha del paciente
@@ -78,6 +78,10 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
   En Clínica y Administración el sub-nav es un pill-bar con todos los
   modos visibles desde el primer momento (Diagnóstico · Planes ·
   Citas · Histórico / Presupuestos · Facturación · Cobros · Documentos).
+- **Galería** — muestra las 60 fotos más recientes; *Cargar más*, bajo
+  la cuadrícula, añade las 60 siguientes hasta mostrarlas todas. El
+  visor y el selector antes/después trabajan sobre todas las fotos
+  cargadas. Al cambiar de categoría vuelve a las 60 más recientes.
 - **Mobile** — la cabecera se condensa, las cards se apilan a una
   columna y aparece una barra inferior fija (Cita · Cobrar · Nota).
 
