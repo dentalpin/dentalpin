@@ -25,7 +25,8 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 
 | Event | Handler | Mode | Effect |
 |-------|---------|------|--------|
-| `patient.archived` | `__init__.py::MediaModule._on_patient_archived` | transactional (ADR 0019) | Soft-archive the patient's documents, atomically with the archive itself. |
+| `patient.archived` | `__init__.py::MediaModule._on_patient_archived` | transactional (ADR 0019) | Soft-archive the patient's active documents, atomically with the archive itself, and flag them `extra_data.archived_with_patient`. |
+| `patient.restored` | `__init__.py::MediaModule._on_patient_restored` | transactional (ADR 0019) | Re-activate only the documents flagged `archived_with_patient` and drop the flag; documents staff deleted stay archived (#1471). |
 
 ## Adding a new event
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1471): `patient.restored` re-activates only the documents the `patient.archived` cascade archived (flagged `extra_data.archived_with_patient`); a document staff deleted no longer comes back after an archive + restore cycle. `med_0003` backfills the flag (data only).
 - `document.deleted` is published with `db=db`, so its subscribers commit or roll back with the delete (#1432).
 - fix(#1431): a deleted (archived) document drops out of `GET /attachments` (`list_by_owner`) and answers 404 to attach, pair (either side, `photo-metadata` and paired upload included), `PUT` and `PATCH photo-metadata`, via the new `DocumentService.get_active_document`; pairing a photo with itself through `PATCH photo-metadata` is a 400 instead of a 500. Download and `GET /documents/{id}` still serve archived rows.
 - fix(#1392): re-pairing a photo (`pair`, `photo-metadata`, or paired upload) or deleting a paired document (`delete_document`) now clears `paired_document_id` on any displaced or surviving partner instead of leaving stale or dangling pair links.

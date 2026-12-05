@@ -69,8 +69,15 @@ through `attachment_registry`.
 
 ## Events consumed
 
-- `patient.archived` → cascade soft-archive of associated documents.
-- `patient.restored` → reverse the cascade (documents back to active).
+- `patient.archived` → cascade soft-archive of the patient's active
+  documents; each gets `extra_data.archived_with_patient = true`.
+- `patient.restored` → reverse the cascade: only documents carrying that
+  flag go back to active (and lose it). A document staff deleted
+  (`DELETE /documents/{id}`, before or during the archive) has no flag and
+  stays deleted (#1471). `med_0003` backfilled the flag for rows archived
+  before it existed: an archived patient's archived documents got it (so
+  a document deleted before that patient's archive still returns once);
+  an active patient's archived documents did not.
 
 ## Lifecycle
 
