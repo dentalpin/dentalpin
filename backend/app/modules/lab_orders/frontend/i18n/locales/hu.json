@@ -19,6 +19,10 @@
     "save": "Megrendelés elküldése",
     "cancel": "Mégse",
     "noLabsHint": "Először hozzon létre labor típusú kapcsolatot a Kapcsolatok között.",
+    "details": "Részletek",
+    "detailsTitle": "Laborrendelés részletei",
+    "receivedDate": "Beérkezés dátuma",
+    "close": "Bezárás",
     "workTypes": {"crown":"Korona","bridge":"Híd","denture":"Protézis","implant":"Implantátum","veneer":"Héj","orthodontic":"Fogszabályozás","repair":"Javítás","other":"Egyéb"},
     "impressionTypes": {"alginate":"Alginát","pvs_silicone":"PVS / szilikon","digital_scan":"Digitális szkennelés","other":"Egyéb"},
     "statuses": {"sent":"Elküldve","in_progress":"Folyamatban","ready":"Elkészült","received":"Beérkezett","cancelled":"Törölve"}

@@ -26,6 +26,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Lab orders:** each order in the list has a **Details** button that shows everything entered for it (tooth, impression, antagonist, shade, notes, received date); these were stored but never shown again (#1428).
 - **Inventory reorder:** correcting an item's stock count no longer counts as usage, so fixing a mistyped stock level stops inflating the reorder point and suggested quantity (#1360).
 - **Staff tasks:** cancelled tasks are listed after open and claimed work, with the done tasks, instead of at the top of the board by due date (#1364).
 - **Inventory reorder:** an item whose stock has dropped exactly to its minimum, and so shows as low stock, now appears on the Reorder screen instead of only after one more unit is used (#1361).
