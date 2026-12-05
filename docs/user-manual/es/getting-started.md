@@ -72,3 +72,5 @@ aplicación o un código de recuperación sin usar.
 Para restablecer la autenticación en dos pasos de otra persona, usa el
 icono del escudo en **Ajustes → Personas → Usuarios**. El icono aparece cuando esa persona tiene un segundo factor configurado. Esa persona volverá
 a iniciar sesión y configurará un segundo factor nuevo.
+
+Al editar un usuario, solo se guardan los campos modificados. Si se rechaza algún valor, el error muestra el detalle de validación del servidor.

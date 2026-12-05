@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import type { UserRole, UserUpdate } from '~/types'
+import type { UserRole } from '~/types'
 import type { ClinicUser } from '~/composables/useUsers'
 import { intlLocale } from '~/utils/intlLocale'
+import { changedUserFields } from '~/utils/userUpdate'
 
 const { t, locale } = useI18n()
 const auth = useAuth()
@@ -174,14 +175,14 @@ function openEdit(user: ClinicUser) {
 async function handleUpdate() {
   if (!editing.value) return
   isUpdating.value = true
-  const data: UserUpdate = {
+  const data = changedUserFields(editing.value, {
     first_name: editData.value.first_name,
     last_name: editData.value.last_name,
     email: editData.value.email,
     role: editSelectedRole.value,
     is_active: editData.value.is_active,
     is_professional: editIsProfessional.value
-  }
+  })
   const result = await updateUser(editing.value.id, data)
   isUpdating.value = false
   if (result) {
