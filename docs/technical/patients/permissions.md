@@ -10,7 +10,7 @@ permission registry namespaces them as `patients.<name>`).
 
 | Permission | Allows | Required by |
 |------------|--------|-------------|
-| `patients.read` | Read patient identity rows (list, recent, detail, extended GET). | `GET /api/v1/patients`, `GET /api/v1/patients/recent`, `GET /api/v1/patients/{id}`, `GET /api/v1/patients/{id}/extended` |
+| `patients.read` | Read patient identity rows (list, recent, detail, extended GET). | `GET /api/v1/patients`, `POST /api/v1/patients/search`, `GET /api/v1/patients/recent`, `GET /api/v1/patients/{id}`, `GET /api/v1/patients/{id}/extended` |
 | `patients.write` | Create, update, archive, edit extended demographics. | `POST /api/v1/patients`, `PUT /api/v1/patients/{id}`, `DELETE /api/v1/patients/{id}`, `PUT /api/v1/patients/{id}/extended`, `POST /api/v1/patients/import.csv`, `POST /api/v1/patients/{id}/restore` |
 
 ## Role assignment
@@ -34,3 +34,11 @@ Default role mappings (in `backend/app/core/auth/permissions.py`):
 3. Add a row to the table above.
 4. Annotate the endpoint(s) with `Depends(require_permission(...))`.
 5. Update `frontend/app/config/permissions.ts` if it gates UI.
+
+## POST patient list
+
+`POST /api/v1/patients/search` requires `patients.read` and accepts
+`{"patient_ids": ["<uuid>", ...]}` in the JSON body. An empty array
+returns no rows. The query parameters, filters, sorting, pagination and
+response are the same as `GET /api/v1/patients`; the body IDs are
+intersected with the other filters and restricted to the current clinic.

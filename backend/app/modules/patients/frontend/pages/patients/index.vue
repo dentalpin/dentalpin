@@ -18,7 +18,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
  *     slot. The page translates the filter into a payments-side call
  *     (``/api/v1/payments/filters/patients-with-debt``) returning the
  *     patient_ids set, which is then intersected with /patients via
- *     ``?patient_ids=`` query params.
+ *     a POST body of patient IDs.
  *
  * Patients module never imports payments code — both calls go through
  * ``useApi()`` against the public HTTP surface.
@@ -105,12 +105,11 @@ async function fetcher(q: {
   } else {
     params.set('include_archived', 'true')
   }
-  if (patientIdsIntersect) {
-    for (const id of patientIdsIntersect) params.append('patient_ids', id)
-  }
   if (q.sort) params.set('sort', q.sort)
 
-  const response = await api.get<PaginatedResponse<Patient>>(`/api/v1/patients?${params.toString()}`)
+  const response = patientIdsIntersect
+    ? await api.post<PaginatedResponse<Patient>>(`/api/v1/patients/search?${params.toString()}`, { patient_ids: patientIdsIntersect })
+    : await api.get<PaginatedResponse<Patient>>(`/api/v1/patients?${params.toString()}`)
 
   // Step 3: bulk-fetch payment summaries for the page rows (when the
   // user has permission). The slot renders nothing for ids missing

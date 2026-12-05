@@ -30,6 +30,7 @@ from .schemas import (
     PatientExtendedResponse,
     PatientExtendedUpdate,
     PatientImportReport,
+    PatientListRequest,
     PatientResponse,
     PatientUpdate,
 )
@@ -89,6 +90,38 @@ async def list_patients(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.post("/search", response_model=PaginatedApiResponse[PatientResponse])
+async def search_patients(
+    data: PatientListRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("patients.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    search: str | None = Query(default=None, max_length=100),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    city: str | None = Query(default=None, max_length=100),
+    do_not_contact: bool | None = Query(default=None),
+    include_archived: bool = Query(default=False),
+    status: list[str] | None = Query(default=None),
+    sort: str | None = Query(default=None, max_length=50),
+) -> PaginatedApiResponse[PatientResponse]:
+    """List with the same filters as GET, intersecting IDs from the body."""
+    return await list_patients(
+        ctx,
+        _,
+        db,
+        search,
+        page,
+        page_size,
+        data.patient_ids,
+        city,
+        do_not_contact,
+        include_archived,
+        status,
+        sort,
     )
 
 
