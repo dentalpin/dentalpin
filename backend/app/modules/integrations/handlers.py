@@ -78,7 +78,9 @@ class IntegrationsHandlers:
     async def on_appointment_scheduled(data: dict[str, Any], *, db: AsyncSession) -> None:
         from app.core.events import EventType
 
-        await IntegrationsHandlers._enqueue(EventType.APPOINTMENT_SCHEDULED, data, db=db)
+        # Internal opt-out for notifications (#1445), not part of the webhook contract.
+        payload = {key: value for key, value in data.items() if key != "send_patient_notification"}
+        await IntegrationsHandlers._enqueue(EventType.APPOINTMENT_SCHEDULED, payload, db=db)
 
     @staticmethod
     async def on_appointment_cancelled(data: dict[str, Any], *, db: AsyncSession) -> None:
