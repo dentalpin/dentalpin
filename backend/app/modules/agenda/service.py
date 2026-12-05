@@ -555,7 +555,7 @@ class AppointmentService:
                 "end_time": appointment.end_time.isoformat(),
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
-                "send_patient_notification": send_patient_notification,
+                **({"send_patient_notification": False} if not send_patient_notification else {}),
             },
             db=db,
         )
