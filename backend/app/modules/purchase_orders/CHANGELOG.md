@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) purchase-order PDF labels and statuses, with a CJK font fallback.
+
 - fix(#1362): the PDF rounds each line amount to cents (`ROUND_HALF_UP`) before summing, so the total equals the sum of the printed rows. Two lines of 1.5 × 3.33 printed 5.00 + 5.00 under a 9.99 total.
 - fix(#1375): the order and vendor-item forms pick suppliers and inventory items with a server-searched picker (`ProcurementRemoteSelect`). They loaded one page of 100 sorted by name, so the 101st row could not be ordered or linked. A value already in the form keeps its label (looked up by id when the form reopens).
 

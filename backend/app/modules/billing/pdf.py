@@ -342,7 +342,7 @@ class InvoicePDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -857,6 +857,45 @@ class InvoicePDFService:
             },
         }
 
+        labels_zh_cn = {
+            "invoice": "发票",
+            "credit_note": "贷项通知单",
+            "credit_note_for": "更正",
+            "draft": "草稿",
+            "issue_date": "开票日期",
+            "due_date": "到期日",
+            "billing_info": "账单信息",
+            "billing_name": "姓名/公司",
+            "tax_id": "税号",
+            "address": "地址",
+            "patient": "患者",
+            "items": "项目",
+            "description": "描述",
+            "qty": "数量",
+            "unit_price": "单价",
+            "discount": "折扣",
+            "vat": "增值税",
+            "total": "合计",
+            "subtotal": "小计",
+            "total_discount": "折扣合计",
+            "tax": "增值税",
+            "grand_total": "总计",
+            "total_paid": "已付金额",
+            "balance_due": "应付余额",
+            "notes": "备注",
+            "payment_terms": "付款条件",
+            "days": "天",
+            "bank_account": "银行信息",
+            "generated_by": "生成人",
+            "status": {
+                "draft": "草稿",
+                "issued": "已开具",
+                "partial": "部分付款",
+                "paid": "已付款",
+                "cancelled": "已取消",
+                "voided": "已作废",
+            },
+        }
         labels_en = {
             "invoice": "Invoice",
             "credit_note": "Credit Note",
@@ -1334,4 +1373,6 @@ class InvoicePDFService:
             return labels_it
         if locale == "ar":
             return labels_ar
+        if locale == "zh-CN":
+            return labels_zh_cn
         return labels_en

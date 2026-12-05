@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) clinical-document and consent PDF labels, with a CJK font fallback.
+
 - fix(#1409): `document.generated` names the user who rendered the PDF `generated_by` and the document's author `authored_by` (was `created_by` = author), so activity_journal attributes a generation to whoever generated it, and a consent the patient signs on the public link has no staff actor instead of the preparer. `DocumentService.generate_pdf` takes `generated_by`.
 - fix(#1410): `PATCH /documents/{id}` validates `content` against the document type's schema through the same `normalize_content` helper as `POST /documents` and the copilot tool; content `POST` would refuse (e.g. a medication given as a plain string) is a 422 and nothing is stored. Accepted content is normalised like on create (dates as ISO strings, other types' keys sent by the edit modal dropped), so saving the modal unchanged keeps the PDF.
 - fix(#1411): a medical certificate's PDF prints its validity period (`valid_from` / `valid_until`, new "Valid from" / "Valid until" labels in every PDF locale, dates via `format_pdf_date`), and the create/edit modal has the two date fields (`documents.content.validFrom` / `validUntil` in all locales). The dates were stored but printed nowhere.

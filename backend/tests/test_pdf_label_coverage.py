@@ -43,6 +43,7 @@ BUDGET_HEADINGS = {
     "ta": "மதிப்பீடு",
     "te": "అంచనా",
     "hi": "उपचार अनुमान",
+    "zh-CN": "报价单",
 }
 
 
@@ -206,6 +207,7 @@ def test_only_arabic_document_is_rtl() -> None:
         ("de", "Überweisungsschreiben"),
         ("hu", "Beutaló"),
         ("ar", "خطاب إحالة"),
+        ("zh-CN", "转诊信"),
     ],
 )
 def test_document_pdf_renders_its_own_title(locale: str, heading: str) -> None:

@@ -56,6 +56,23 @@ def _get_labels(locale: str) -> dict[str, str]:
         "draft": "BORRADOR",
         "cancelled": "CANCELADA",
     }
+    labels_zh_cn = {
+        "title": "处方",
+        "date": "日期",
+        "patient": "患者",
+        "prescriber": "开方医师",
+        "license": "执业证号",
+        "signature": "签名",
+        "medication": "药物",
+        "dose": "剂量",
+        "route": "给药途径",
+        "frequency": "频次",
+        "duration": "用药时长",
+        "instructions": "用法说明",
+        "notes": "备注",
+        "draft": "草稿",
+        "cancelled": "已取消",
+    }
     labels_en = {
         "title": "Prescription",
         "date": "Date",
@@ -261,6 +278,7 @@ def _get_labels(locale: str) -> dict[str, str]:
         "ta": labels_ta,
         "te": labels_te,
         "hi": labels_hi,
+        "zh-CN": labels_zh_cn,
     }.get(locale, labels_en)
 
 
@@ -351,7 +369,7 @@ def render_html(data: dict[str, Any]) -> str:
     return f"""<!DOCTYPE html>
 <html lang="{locale}"{rtl_attr}><head><meta charset="utf-8">
 <style>
-body {{ font-family: sans-serif; margin: 2cm; }}
+body {{ font-family: 'Noto Sans CJK SC', sans-serif; margin: 2cm; }}
 h1 {{ font-size: 20px; }}
 table {{ width: 100%; border-collapse: collapse; margin-top: 1em; }}
 td, th {{ border: 1px solid #999; padding: 6px; font-size: 12px; text-align: start; }}

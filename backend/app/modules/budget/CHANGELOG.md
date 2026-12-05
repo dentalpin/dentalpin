@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) quote PDF labels and status text, with a CJK font fallback.
+
 - fix(#1372): the quote search splits the query into terms and every term must match the budget number or the patient's first or last name, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
 - fix(#1376): the budget list's Professional filter matches the typed text against name and email in the fetcher; it used to send `?q=` to `/auth/professionals`, which ignores it, so every professional was always listed.
 - fix(#1420): a quote the patient accepts on the public link publishes `budget.accepted` with `accepted_by: null` (was the quote creator's id), so the activity journal records no staff actor. `accepted_via` stays `remote_link`; the budget history still names the creator, as the public reject does. `BudgetWorkflowService.accept_budget` takes `accepted_by=None`.
