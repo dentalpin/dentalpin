@@ -466,6 +466,7 @@ class AppointmentService:
         data: dict,
         created_by: UUID | None = None,
         allow_inactive_cabinet: bool = False,
+        send_patient_notification: bool = True,
     ) -> Appointment:
         """Create an appointment. Raises IntegrityError on slot conflict.
 
@@ -554,6 +555,7 @@ class AppointmentService:
                 "end_time": appointment.end_time.isoformat(),
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
+                "send_patient_notification": send_patient_notification,
             },
             db=db,
         )
