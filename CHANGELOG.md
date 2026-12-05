@@ -154,6 +154,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Online booking:** the public booking page stops offering times and taking requests for a professional who was deactivated or removed from the clinic (#1100).
 - **CI:** a new push to a pull request cancels that PR's older run, so superseded runs no longer hold the queue; push runs on `main` are never cancelled (#1072).
 - **Activity journal:** a clock punch an admin records for a team member is now logged as done by the admin, not by the member (#1102).
+- **Catalog:** editing a treatment with sessions (even only its price) keeps the session names in the other languages instead of deleting them, so treatment plans of a Spanish clinic no longer show the English names after an English-language edit (#1464).
 
 ## [2.12.0] - 2026-11-23
 
