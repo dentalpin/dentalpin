@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: f05019c8
+last_verified_commit: c84c3c08
 ---
 
 # Lista de llamadas
@@ -59,6 +59,11 @@ registrar el intento, mover el recall al siguiente estado.
   pasan a la cola **Necesita revisión**.
 - **Exportar a CSV** — botón en la cabecera. Aplica los filtros
   activos.
+- **Páginas de 50** — bajo la lista, *Mostrando X–Y de N* da el total
+  del mes y un paginador cambia de página. Al cambiar un filtro o el
+  mes se vuelve a la página 1; una acción sobre una fila vuelve a leer
+  la página actual, para que un recall que sale del filtro no oculte
+  el siguiente.
 
 ## Trabajar un recall
 

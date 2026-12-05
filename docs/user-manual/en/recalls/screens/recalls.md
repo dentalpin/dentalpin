@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: f05019c8
+last_verified_commit: c84c3c08
 ---
 
 # Call list
@@ -55,6 +55,10 @@ move the recall to its next state.
   `do_not_contact = true` are kept out of the active queue; their
   recalls land in the **Needs review** bucket.
 - **CSV export** — header button. Honors the active filters.
+- **Pages of 50** — under the list, *Showing X–Y of N* gives the
+  month's total and a pager moves between pages. Changing a filter or
+  the month goes back to page 1; acting on a row re-reads the page you
+  are on, so a recall that left the filter does not hide the next one.
 
 ## Work a recall
 

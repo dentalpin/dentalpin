@@ -3,6 +3,7 @@
     "title": "రీకాల్స్",
     "callList": "కాల్ జాబితా",
     "noRecallsThisMonth": "ఈ నెల పెండింగ్ రీకాల్స్ లేవు",
+    "showingRange": "{total} లో {from}–{to}",
     "filters": {
       "month": "నెల",
       "reason": "కారణం",

@@ -3,6 +3,7 @@
     "title": "استدعاءات الفحص",
     "callList": "قائمة الاتصال",
     "noRecallsThisMonth": "لا توجد استدعاءات معلقة هذا الشهر",
+    "showingRange": "{from}–{to} من {total}",
     "filters": {
       "month": "الشهر",
       "reason": "السبب",
