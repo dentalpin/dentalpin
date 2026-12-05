@@ -135,6 +135,10 @@ the call-list roles can't read `/auth/users`, which needs
 - **Snooze unlinks, closed is final** (#1010). Snoozing clears
   `linked_appointment_id`, so the old visit can't close the recall; `PATCH`
   on a done / cancelled recall is a 409 like every other write.
+- **Exact due day follows the month** (#1430). Snooze and a `PATCH` that
+  changes `due_month` move an existing `due_date` to the same day in the
+  target month, clamped to its last day. An explicit `due_date` in `PATCH`
+  takes precedence, including `null` to clear it.
 - **Patient exclusions.** Active call list excludes
   `Patient.status="archived"` AND `Patient.do_not_contact=True`.
   Affected recalls go to the `needs_review` bucket (separate filter,
