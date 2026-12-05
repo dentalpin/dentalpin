@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1449): refunds import whatever their canonical UUID. The `payment` table was mapped in UUID order, so a refund that sorted before its original payment (about half of them) was dropped as `payment.refund_unmappable` and the patient kept credit already paid back. The pipeline now maps positive payments first and refunds in a second pass.
 - fix: an imported chair reuses an existing cabinet only when the name is the same apart from case. The lookup used `ilike`, so a `_` or `%` in a source label acted as a wildcard: `Box_1` reused the clinic's `Box 1` (or `Box%` any `Box…` cabinet), and two chairs ended up in one cabinet.
 - fix(#1237): an imported appointment whose chair maps to a now-inactive cabinet is kept in that cabinet instead of being rolled back.
 
