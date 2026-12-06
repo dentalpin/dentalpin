@@ -178,6 +178,14 @@ the public endpoints.
 - **No `is_voided` flag.** Total reverso is `Refund(amount=Payment.amount)`.
   Don't reintroduce the legacy flag — the report stack relies on
   Refund rows being the only adjustment vector.
+- **Allocations are gross; reads are net (#1030).** A refund belongs to
+  the payment, so every read of "collected on a budget" or "on account"
+  goes through `service.net_allocations(clinic_id)`, which gives each
+  allocation its proportional share of the payment's refunds in cents
+  (running-total split in `(created_at, id)` order, ROUND_HALF_UP — the
+  rule `billing.service.split_refund` applies to invoice links). Never
+  `sum(PaymentAllocation.amount)` for a balance. Billing's
+  `payment_bridge` still mirrors the gross allocation onto invoices.
 - **No paid-vs-invoiced metrics.** Reports must not subtract `paid` from
   `invoiced` or `earned` from `invoiced`. Dental clinics legitimately
   leave some treatments off the invoice; exposing that diff documents

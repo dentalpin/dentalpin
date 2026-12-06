@@ -260,7 +260,9 @@ async def allocations_for_budget(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[list[AllocationResponse]]:
     rows = await PaymentReadService.get_allocations_for_budget(db, ctx.clinic_id, budget_id)
-    return ApiResponse(data=[AllocationResponse.from_model(r) for r in rows])
+    return ApiResponse(
+        data=[AllocationResponse.from_model(alloc, refunded) for alloc, refunded in rows]
+    )
 
 
 # --- Cross-module summary + filter endpoints --------------------------
