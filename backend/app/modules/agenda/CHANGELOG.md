@@ -3,6 +3,8 @@
 ## Unreleased
 
 - fix(#1406): the appointment modal fills an edited appointment's form as soon as it opens instead of after the professionals/notification-settings fetches, so a duration picked during that wait is no longer reset; only create mode waits for them, and a late open never overwrites a newer one.
+- refactor(#1329): the appointment modal's "current duration" label formats the minutes through `intlLocale()` instead of `n()`, so Persian shows Latin digits; no change for any other language.
+
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1338): the kanban professionals strip reads today's working hours for the clinic's date, not the UTC date; clinics whose date differs from UTC's (New Zealand mornings, California evenings) no longer see every professional as off.
 - fix(#1339): the kanban strip shows `on_break` for the gap between two of a professional's shifts; before the first and after the last shift it stays `off`. It never showed a break before.

@@ -98,6 +98,13 @@ const languageItems = computed(() => (locales.value as { code: string, name?: st
 
 const lang = computed(() => apiLanguage(locale.value))
 
+// Text direction comes from the locale's `dir` in nuxt.config.ts (ar and fa
+// are rtl), so a new right-to-left language needs no change here.
+const textDir = computed(() => {
+  const active = (locales.value as { code: string, dir?: string }[]).find(item => item.code === locale.value)
+  return active?.dir === 'rtl' ? 'rtl' : 'ltr'
+})
+
 async function setLanguage(code: string) {
   if (!SUPPORTED.includes(code) || code === locale.value) return
   // In memory only: persisting the cookie would overwrite the visitor's own
@@ -422,7 +429,7 @@ const resultBodyValues = computed(() => {
   <div
     ref="bookingRoot"
     class="mx-auto w-full max-w-3xl px-4 py-6 space-y-6"
-    :dir="locale === 'ar' ? 'rtl' : 'ltr'"
+    :dir="textDir"
     :style="{ '--booking-accent': accent }"
     data-testid="public-booking"
   >

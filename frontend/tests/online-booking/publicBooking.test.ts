@@ -31,7 +31,13 @@ mockNuxtImport('useRoute', () => () => ({ params: { clinicId: CLINIC }, meta: {}
 // Real English copy, so a missing key fails the test instead of printing the key.
 mockNuxtImport('useI18n', () => () => ({
   locale: ref(locale.value),
-  locales: ref([{ code: 'en', name: 'English' }, { code: 'es', name: 'Español' }, { code: 'de', name: 'Deutsch' }]),
+  locales: ref([
+    { code: 'en', name: 'English' },
+    { code: 'es', name: 'Español' },
+    { code: 'de', name: 'Deutsch' },
+    { code: 'ar', name: 'العربية', dir: 'rtl' },
+    { code: 'fa', name: 'فارسی', dir: 'rtl' }
+  ]),
   loadLocaleMessages,
   t: (key: string, values: Record<string, string> = {}) => {
     const text = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en)
@@ -293,6 +299,18 @@ describe('public booking page', () => {
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-error"]').text()).toBe(message))
     expect(wrapper.text()).toContain('Start again')
     if (status === 410) expect(wrapper.find('[data-testid="booking-confirm"]').exists()).toBe(false)
+  })
+
+  it.each([
+    ['en', 'ltr'],
+    ['de', 'ltr'],
+    ['ar', 'rtl'],
+    ['fa', 'rtl']
+  ])('lays the page out for %s as %s from the locale dir', async (code, dir) => {
+    locale.value = code
+    wrapper = await mount()
+    await ready(wrapper)
+    expect(wrapper.find('[data-testid="public-booking"]').attributes('dir')).toBe(dir)
   })
 
   it('switches language in memory without persisting a cookie', async () => {

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
-from app.core.pdf_locales import format_pdf_date, format_pdf_datetime
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -234,6 +234,30 @@ _LABELS = {
             "cancelled": "ملغي",
         },
     },
+    "fa": {
+        "po": "سفارش خرید",
+        "draft": "پیش‌نویس",
+        "supplier": "تأمین‌کننده",
+        "status": "وضعیت",
+        "expected_date": "تاریخ تحویل مورد انتظار",
+        "created_at": "تاریخ",
+        "notes": "یادداشت‌ها",
+        "item": "کالا",
+        "items": "کالاها",
+        "qty_ordered": "تعداد سفارش",
+        "qty_received": "تعداد دریافتی",
+        "unit_price": "قیمت واحد",
+        "total": "جمع",
+        "line_total": "مبلغ",
+        "generated_by": "تهیه‌شده توسط",
+        "status_label": {
+            "draft": "پیش‌نویس",
+            "sent": "ارسال‌شده",
+            "confirmed": "تأییدشده",
+            "received": "دریافت‌شده",
+            "cancelled": "لغوشده",
+        },
+    },
     "ta": {
         "po": "கொள்முதல் ஆணை",
         "draft": "வரைவு",
@@ -325,8 +349,8 @@ class PurchaseOrderPDFService:
     @staticmethod
     def _generate_html(response: dict, clinic: Clinic, locale: str) -> str:
         labels = _LABELS.get(locale, _LABELS["es"])
-        # Arabic mirrors the document; every other host locale is LTR (#485).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        # RTL_LOCALES (Arabic, Persian) mirror the document; every other host locale is LTR (#485).
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
         status_label = labels["status_label"].get(response["status"], response["status"])
         # The footer is a printed "generated at": the clinic's zone, not
         # the server's (#204).

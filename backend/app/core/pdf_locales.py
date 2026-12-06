@@ -35,8 +35,14 @@ PDF_LOCALES: tuple[str, ...] = (
     "pl",
     "it",
     "ar",
+    "fa",
 )
 PDF_LOCALE_PATTERN = "^(" + "|".join(PDF_LOCALES) + ")$"
+
+# Host languages written right to left. Every PDF and the email base
+# template read this one list for their ``dir`` attribute, so a new RTL
+# language is one entry here (#1329).
+RTL_LOCALES: tuple[str, ...] = ("ar", "fa")
 
 # UI language -> Babel locale for money and dates. Tamil and Telugu clinics are in
 # India, so their amounts follow en_IN grouping.
@@ -54,6 +60,9 @@ LOCALE_BY_LANG: dict[str, str] = {
     "pl": "pl_PL",
     "it": "it_IT",
     "ar": "ar",
+    # Babel's fa_IR prints Latin digits and the Gregorian calendar, the same
+    # choice the frontend makes for fa (#1329).
+    "fa": "fa_IR",
 }
 
 # UI language -> strftime pattern for printed dates (#1180). A fixed table
@@ -75,6 +84,8 @@ DATE_FORMAT_BY_LANG: dict[str, str] = {
     "pl": "%d.%m.%Y",
     "it": "%d/%m/%Y",
     "ar": "%d/%m/%Y",
+    # Year first, the order Intl gives the fa UI (2026/11/26).
+    "fa": "%Y/%m/%d",
 }
 
 

@@ -3,8 +3,8 @@ import { SUPPORTED_LOCALES } from '~/constants/languages'
 import { intlLocale } from '~/utils/intlLocale'
 
 describe('intlLocale', () => {
-  it('returns every shipped UI locale unchanged', () => {
-    for (const code of SUPPORTED_LOCALES) {
+  it('returns every shipped UI locale except fa unchanged', () => {
+    for (const code of SUPPORTED_LOCALES.filter(code => code !== 'fa')) {
       expect(intlLocale(code)).toBe(code)
     }
   })

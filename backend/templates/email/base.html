@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ locale | default('es') }}" dir="{{ 'rtl' if locale == 'ar' else 'ltr' }}">
+<html lang="{{ locale | default('es') }}" dir="{{ 'rtl' if locale in rtl_locales else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
