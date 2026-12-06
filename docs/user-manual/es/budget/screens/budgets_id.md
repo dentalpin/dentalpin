@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: da6d2444
+last_verified_commit: 6a1154a2
 ---
 
 # Detalle del presupuesto
@@ -60,6 +60,12 @@ Desde aquí se mueve el presupuesto por todo su flujo
   y lo que se cobra aquí se imputa a esas facturas), **totales**
   (subtotal, descuento, IVA, total), **info** (número, versión,
   validez, creador, plan asociado).
+- **Los reembolsos descuentan en la tarjeta de cobros.** *Cobrado* es
+  neto de reembolsos: un cobro reembolsado deja de contar y su fila
+  muestra el importe original tachado junto a lo que queda. Un reembolso
+  parcial de un cobro repartido entre este presupuesto y otros destinos
+  (otro presupuesto, dinero a cuenta) se reparte en proporción a cada
+  parte (#1030).
 - **Estado del presupuesto** — chip de color en la cabecera. Las
   acciones disponibles dependen del estado.
 - **Versionado.** Cada renegociación crea una versión nueva

@@ -50,8 +50,11 @@ Budgets without any allocation appear in the map with `collected="0.00"`, `pendi
 **`payment_status` derivation** (off-books safe — pure payments axis):
 
 ```python
-collected = Σ PaymentAllocation.amount
+collected = Σ (PaymentAllocation.amount − its share of the payment's refunds)
             where target_type = 'budget' AND budget_id = <id>
+# The share is proportional to the allocation's amount, in cents, as
+# billing splits refunds over invoice links (#1315): service.net_allocations
+# (#1030). A fully refunded payment collects nothing on the budget.
 total = budget.total_with_tax        # read via SELECT on budgets table, allowed
                                      # because payments.depends includes budget
 if collected <= 0:           payment_status = 'unpaid'
@@ -101,7 +104,7 @@ Cap 100; same clinic-scoping as above.
       [patient_id: string]: {
         total_paid: string,           // net of refunds
         debt: string,                 // clinic_receivable = max(0, earned - net_paid)
-        on_account_balance: string    // Σ allocations target_type='on_account'
+        on_account_balance: string    // Σ allocations target_type='on_account', net of refunds (#1030)
       }
     }
   }

@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Payments:** refunded money no longer counts as collected on a quote (payments card, list chip, the *Cobro* filter) or as money on account; a partial refund is shared between the parts of the payment in proportion, as billing does (#1030).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own
