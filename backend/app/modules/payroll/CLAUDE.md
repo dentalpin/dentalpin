@@ -37,7 +37,8 @@ driven nav via `useModules`, self-hides without the grants):
   draft → closed → paid transitions; closed/paid read-only.
 - `pages/payroll/periods/[id].vue` — per-period entries table with
   client-side `net == gross - deductions` validation in whole cents
-  (`utils/entryBalance.ts`, same rule as the API); edit disabled
+  (`utils/entryBalance.ts`, same rule as the API); 50 entries per
+  page with a pager over `total` (#1460); edit disabled
   outside draft. Remove actions wait for #399 (draft deletes).
 - `pages/payroll/reports/index.vue` — monthly + annual rollups.
 - `composables/usePayroll.ts` — typed endpoint wrappers.

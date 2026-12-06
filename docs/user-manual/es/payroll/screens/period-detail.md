@@ -2,7 +2,7 @@
 module: payroll
 screen: period-detail
 route: /payroll/periods/[id]
-last_verified_commit: 55144ef3
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/payroll/periods/{id}
   - GET /api/v1/payroll/periods/{id}/entries
@@ -20,7 +20,8 @@ related_paths:
 
 Se abre desde un período de la lista de **Períodos**. Muestra la
 insignia de estado y una fila por movimiento de empleado
-(`bruto − deducciones = neto`).
+(`bruto − deducciones = neto`), 50 por página; si el período tiene más
+movimientos aparece un paginador debajo de la lista.
 
 ## Qué puedes hacer
 
