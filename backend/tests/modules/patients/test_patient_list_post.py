@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
 from app.modules.patients.models import Patient
+from app.modules.patients.schemas import MAX_PATIENT_LIST_IDS
 
 
 @pytest.mark.asyncio
@@ -56,3 +57,34 @@ async def test_post_patient_list_intersection_filters_and_pagination(
     assert empty.json()["total"] == 0
     unauthenticated = await client.post("/api/v1/patients/search", json={"patient_ids": ids})
     assert unauthenticated.status_code in (401, 403)
+
+
+@pytest.mark.asyncio
+async def test_post_patient_list_rejects_too_many_ids(client, auth_headers, test_clinic):
+    response = await client.post(
+        "/api/v1/patients/search",
+        json={"patient_ids": [str(uuid4())] * (MAX_PATIENT_LIST_IDS + 1)},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_post_patient_list_excludes_other_clinic(
+    client, auth_headers, db_session: AsyncSession, test_clinic: Clinic
+):
+    other = Clinic(id=uuid4(), name="Other", tax_id=uuid4().hex[:8])
+    own = Patient(id=uuid4(), clinic_id=test_clinic.id, first_name="Own", last_name="Patient")
+    foreign = Patient(id=uuid4(), clinic_id=other.id, first_name="Other", last_name="Patient")
+    db_session.add(other)
+    await db_session.flush()
+    db_session.add_all([own, foreign])
+    await db_session.commit()
+    response = await client.post(
+        "/api/v1/patients/search",
+        json={"patient_ids": [str(own.id), str(foreign.id)]},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert [row["id"] for row in response.json()["data"]] == [str(own.id)]

@@ -109,19 +109,24 @@ async def search_patients(
     sort: str | None = Query(default=None, max_length=50),
 ) -> PaginatedApiResponse[PatientResponse]:
     """List with the same filters as GET, intersecting IDs from the body."""
-    return await list_patients(
-        ctx,
-        _,
-        db,
-        search,
-        page,
-        page_size,
-        data.patient_ids,
-        city,
-        do_not_contact,
-        include_archived,
-        status,
-        sort,
+    patients, total = await PatientService.list_patients(
+        db=db,
+        clinic_id=ctx.clinic_id,
+        search=search,
+        page=page,
+        page_size=page_size,
+        patient_ids=data.patient_ids,
+        city=city,
+        do_not_contact=do_not_contact,
+        include_archived=include_archived,
+        statuses=status,
+        sort=sort,
+    )
+    return PaginatedApiResponse(
+        data=[PatientResponse.model_validate(p) for p in patients],
+        total=total,
+        page=page,
+        page_size=page_size,
     )
 
 

@@ -38,7 +38,7 @@ Default role mappings (in `backend/app/core/auth/permissions.py`):
 ## POST patient list
 
 `POST /api/v1/patients/search` requires `patients.read` and accepts
-`{"patient_ids": ["<uuid>", ...]}` in the JSON body. An empty array
+`{"patient_ids": ["<uuid>", ...]}` in the JSON body, with at most 10,000 IDs. An empty array
 returns no rows. The query parameters, filters, sorting, pagination and
 response are the same as `GET /api/v1/patients`; the body IDs are
 intersected with the other filters and restricted to the current clinic.
