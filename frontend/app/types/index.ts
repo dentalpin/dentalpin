@@ -774,7 +774,7 @@ export interface TreatmentCatalogItemCreate {
   // Material
   material_notes?: string
   // Odontogram mapping
-  odontogram_mapping?: OdontogramMappingCreate
+  odontogram_mapping?: OdontogramMappingCreate | null
   // Session template (multi-session billing)
   sessions?: CatalogItemSessionInput[]
 }
@@ -797,7 +797,8 @@ export interface TreatmentCatalogItemUpdate {
   requires_surfaces?: boolean
   material_notes?: string
   is_active?: boolean
-  odontogram_mapping?: OdontogramMappingCreate
+  // null removes the mapping; omitted leaves it untouched (#1463)
+  odontogram_mapping?: OdontogramMappingCreate | null
   sessions?: CatalogItemSessionInput[]
 }
 

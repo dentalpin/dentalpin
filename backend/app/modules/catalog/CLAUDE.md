@@ -84,6 +84,10 @@ None.
   `default_price`, `cost_price` and `default_duration_minutes`
   (`_CLEARABLE_ITEM_FIELDS`), where an explicit `null` (or a cleared
   input's `""`, read as `None` by the schema) clears the value (#740).
+  `odontogram_mapping` is tri-state too: omitted = untouched, a dict =
+  create/update, explicit `null` = delete the mapping row (the modal's
+  "No odontogram mapping", #1463). System items keep their seeded mapping:
+  the router drops the key before the service sees it.
 - **`surface_prices` is plain JSONB** — tier prices are stored as
   strings (`{"1": "60.00", ...}`, the seeder's format); the `SurfacePrice`
   schema type dumps the request's Decimals that way, since `json.dumps`
