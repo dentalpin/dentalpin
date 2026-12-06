@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1448): the patient mapper checks the patient and client-fallback emails with the validator `PatientCreate` uses. A malformed address (`juan@hotmail`, `no tiene`, two addresses in one field) is no longer stored; a `patient.invalid_email` warning keeps the original text. Such a stored address made every later edit of the patient answer 422.
 - fix: an imported chair reuses an existing cabinet only when the name is the same apart from case. The lookup used `ilike`, so a `_` or `%` in a source label acted as a wildcard: `Box_1` reused the clinic's `Box 1` (or `Box%` any `Box…` cabinet), and two chairs ended up in one cabinet.
 - fix(#1237): an imported appointment whose chair maps to a now-inactive cabinet is kept in that cabinet instead of being rolled back.
 

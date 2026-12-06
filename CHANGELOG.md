@@ -33,6 +33,7 @@ frontend as a Nuxt layer under its own Python package.
 - **India GST:** with "Show SAC codes on invoice" on, the issued invoice PDF prints each line's SAC code (as it was at issue); with it off, the codes stay hidden. The switch had no effect before (#1344).
 - **Recalls:** changing a recall's reason through the API to one the patient already has an active recall for is refused, instead of leaving the patient on the call list twice for the same reason (#1453).
 - **Lab orders:** each order in the list has a **Details** button that shows everything entered for it (tooth, impression, antagonist, shade, notes, received date); these were stored but never shown again (#1428).
+- **Migration import:** a patient whose source email is malformed is imported without it, with an import warning showing the original text, so the patient can still be edited afterwards (#1448).
 - **Inventory reorder:** correcting an item's stock count no longer counts as usage, so fixing a mistyped stock level stops inflating the reorder point and suggested quantity (#1360).
 - **Staff tasks:** cancelled tasks are listed after open and claimed work, with the done tasks, instead of at the top of the board by due date (#1364).
 - **Inventory reorder:** an item whose stock has dropped exactly to its minimum, and so shows as low stock, now appears on the Reorder screen instead of only after one more unit is used (#1361).
