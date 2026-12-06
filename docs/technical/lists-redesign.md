@@ -73,6 +73,7 @@ useListQuery (budgets page)
    │ filters.payment_status = "unpaid"
    ▼
 1. GET /api/v1/payments/filters/budgets-by-status?status=unpaid
+       [&budget_status=…&assigned_professional_id=…]   (scoped before the cap)
        → { budget_ids: [...], truncated: false }
 2. GET /api/v1/budget/budgets?budget_ids=<intersect>&page=1&...
        → PaginatedApiResponse<BudgetListResponse>

@@ -363,13 +363,18 @@ class PaymentReadService:
         *,
         patient_id: UUID | None = None,
         assigned_professional_id: UUID | None = None,
+        budget_statuses: list[str] | None = None,
         cap: int = _FILTER_IDS_CAP,
     ) -> tuple[list[UUID], bool]:
         """Return budget ids whose payment status is in ``statuses``.
 
-        Reads ``Budget.total`` (legal cross-read since budget ∈
-        payments.depends) and ``PaymentAllocation`` and combines them
-        per budget. Off-books safe: never touches invoice tables.
+        Reads ``Budget.total`` / ``Budget.status`` (legal cross-read since
+        budget ∈ payments.depends) and ``PaymentAllocation`` and combines
+        them per budget. Off-books safe: never touches invoice tables.
+        ``patient_id``, ``assigned_professional_id`` and
+        ``budget_statuses`` (workflow status, OR-ed) narrow the set
+        before the cap, so the caller's other list filters do not lose
+        older matches behind newer ones (#1487).
         """
         if not statuses:
             return [], False
@@ -415,6 +420,8 @@ class PaymentReadService:
             query = query.where(Budget.patient_id == patient_id)
         if assigned_professional_id is not None:
             query = query.where(Budget.assigned_professional_id == assigned_professional_id)
+        if budget_statuses:
+            query = query.where(Budget.status.in_(list(budget_statuses)))
 
         # Over-fetch matches by one to know whether to set ``truncated``.
         rows = (await db.execute(query.limit(cap + 1))).scalars().all()

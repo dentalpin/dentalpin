@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Budget / Payments:** the budget list's payment status (Cobro) filter combined with Status or Professional no longer misses older quotes in clinics with more than 1,000 unpaid budgets (#1487).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own

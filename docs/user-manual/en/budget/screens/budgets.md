@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/index.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: a297ec1
+last_verified_commit: 6a1154a
 ---
 
 # Budget list
@@ -53,7 +53,10 @@ budget.
   date range go to the native `GET /budgets` endpoint. The
   *Payment* filter (unpaid / partial / paid) is contributed by the
   payments module: the page calls
-  `/payments/filters/budgets-by-status` and intersects the IDs.
+  `/payments/filters/budgets-by-status` and intersects the IDs. It
+  passes the Status and Professional filters along, so the 1,000-ID
+  cap applies to the budgets that match all of them, not to every
+  unpaid budget of the clinic.
 - **Collected / Outstanding column** — filled by `payments` through
   the `budget.list.row.payments` slot. Uninstall payments and the
   column disappears without breaking anything.
