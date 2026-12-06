@@ -3282,6 +3282,7 @@
     "empty": "No photos yet",
     "uploadFirst": "Upload the first one",
     "showingOf": "Showing {count} of {total}",
+    "loadMore": "Load more",
     "upload": "Upload photo",
     "uploadHelp": "Classify so it appears in the correct category",
     "fetchError": "Error loading photos",
