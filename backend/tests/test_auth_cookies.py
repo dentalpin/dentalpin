@@ -271,7 +271,7 @@ async def test_refresh_rate_key_reads_cookie_when_body_is_empty() -> None:
 
     from starlette.requests import Request
 
-    from app.core.auth.router import _refresh_rate_key
+    from app.core.auth.router import _refresh_rate_key, _resolve_refresh_rate_key
     from app.core.auth.service import create_refresh_token
 
     user_id = uuid4()
@@ -287,7 +287,9 @@ async def test_refresh_rate_key_reads_cookie_when_body_is_empty() -> None:
     async def receive():
         return {"type": "http.request", "body": b"", "more_body": False}
 
-    assert await _refresh_rate_key(Request(scope, receive)) == f"refresh:{user_id}"
+    request = Request(scope, receive)
+    await _resolve_refresh_rate_key(request)
+    assert _refresh_rate_key(request) == f"refresh:{user_id}"
 
 
 @pytest.mark.asyncio
