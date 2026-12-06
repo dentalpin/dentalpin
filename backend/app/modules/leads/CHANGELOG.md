@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) identity label for web-form recall notes.
+
 - refactor(#1373): `phoneKey`/`phonesMatch` now live in the host's `app/utils/phoneKey.ts` (shared with the patient selector's duplicate warning); `utils/leadAutofill.ts` re-exports them, no behaviour change.
 - feat(#1329): Persian (`fa`) "Web form — submitted as" label on the enquiry note, so the label set still matches `PDF_LOCALES`; it shows once Persian is a clinic communication language (stage 3).
 

@@ -584,6 +584,45 @@ for _locale, _values in _CONSENT_LABELS.items():
     )
 
 _LABELS["pt-BR"] = _LABELS["pt"]
+_LABELS["zh-CN"] = {
+    "patient": "患者",
+    "dob": "出生日期",
+    "doc": "文档",
+    "issued": "签发日期",
+    "issued_by": "签发人",
+    "diagnosis": "诊断",
+    "description": "描述",
+    "recommendations": "建议",
+    "valid_from": "有效期自",
+    "valid_until": "有效期至",
+    "medications": "药物",
+    "medName": "药物名称",
+    "dose": "剂量",
+    "frequency": "频次",
+    "duration": "用药时长",
+    "referred_to": "转诊至",
+    "specialty": "专科",
+    "reason": "转诊原因",
+    "clinical_summary": "临床摘要",
+    "exam_type": "检查类型",
+    "region": "部位",
+    "clinical_question": "临床问题",
+    "notes": "备注",
+    "generated_by": "由 DentalPin 生成",
+    "registration_number": "许可证号",
+    "informed_consent": "知情同意书",
+    "prescription": "处方",
+    "medical_certificate": "医疗证明",
+    "referral": "转诊信",
+    "radiology_request": "影像检查申请",
+    "consent_revocation": "撤销同意",
+    "consent_revocation_text": "签署人撤销此前作出的同意。",
+    "consent_patient": "患者",
+    "consent_guardian": "法定监护人",
+    "consent_representative": "代理人",
+    "consent_draft": "草稿",
+    "consent_id_document": "身份证件",
+}
 
 
 class DocumentPDFService:
@@ -761,7 +800,7 @@ class DocumentPDFService:
                 /* The bottom margin is the footer's: text never flows into it (#1039). */
                 @page {{ margin: 20mm 20mm 30mm; }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                     font-size: 11pt; line-height: 1.4; color: #333;
                 }}
                 .header {{

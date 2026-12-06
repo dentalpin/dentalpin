@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Pinned by digest (#356): a tagged release rebuilds on exactly this base.
 # Refresh deliberately (docker manifest inspect python:3.11-slim), not
 # implicitly on every build.
@@ -22,6 +23,15 @@ RUN apt-get update && apt-get install -y \
     shared-mime-info \
     fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
+
+# The PDFs use the Simplified Chinese sans family. Install its regular OTF
+# instead of Debian's full pan-CJK collection; pin both files and keep the OFL.
+ADD --chmod=644 --checksum=sha256:2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b \
+    https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf \
+    /usr/local/share/fonts/noto/NotoSansCJKsc-Regular.otf
+ADD --chmod=644 --checksum=sha256:6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2 \
+    https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE \
+    /usr/share/doc/noto-cjk-sc/LICENSE
 
 # Install Python dependencies from the lockfile (#356). The venv lives
 # outside /app so a dev bind-mount of ./backend can't shadow it.
@@ -51,6 +61,8 @@ RUN useradd -m -u 1000 appuser \
     && mkdir -p /app/storage \
     && chmod +x /app/docker-entrypoint.sh \
     && chown -R appuser:appuser /app
+RUN chmod 755 /usr/local/share/fonts/noto /usr/share/doc/noto-cjk-sc \
+    && fc-cache -f
 USER appuser
 
 # Expose port
