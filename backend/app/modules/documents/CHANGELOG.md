@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- feat: support `{{ patient_phone }}` in consent templates using the patient phone, with a visible blank when absent. Existing consent snapshots are unchanged.
+
 - feat(i18n): Chinese (zh-CN) clinical-document and consent PDF labels, with a CJK font fallback.
 
 - fix(#1409): `document.generated` names the user who rendered the PDF `generated_by` and the document's author `authored_by` (was `created_by` = author), so activity_journal attributes a generation to whoever generated it, and a consent the patient signs on the public link has no staff actor instead of the preparer. `DocumentService.generate_pdf` takes `generated_by`.
