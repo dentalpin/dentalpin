@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1459): `GET /filters/budgets-by-status` works out each budget's payment status in SQL and applies the 1000-id cap to the matching budgets. It capped the newest 1001 budgets before classifying them, so older paid or partial budgets were left out with `truncated=false`.
 - fix(#1372): the payment search splits the query into terms and every term must match the patient's first or last name or the reference, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1334): the NULL-session earned row (`odontogram.treatment.performed`) books the accepted budget line's ex-tax amount (line + prorated global discount) when an `accepted` budget has a line for the treatment, instead of the catalog `unit_price`. A discounted plan item performed on the odontogram booked the undiscounted price (500 instead of 400 at 20 % off), while completing it in the plan booked 400.
