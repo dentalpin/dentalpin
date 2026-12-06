@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Razorpay:** when a UPI or card payment failed on the first try and the patient paid on the retry, the payment is now recorded instead of the request showing failed (#1005).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own

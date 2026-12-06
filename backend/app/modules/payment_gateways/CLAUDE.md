@@ -102,6 +102,15 @@ None.
   before calling `confirm()`/`apply_webhook_event()` — the lock is what
   makes concurrent duplicate deliveries serialize instead of racing on
   the "already succeeded?" check.
+- **A `payment_failed` event with `attempt_retryable=True` is not a
+  terminal failure** (#1005). The adapter sets it when the failure
+  reports one attempt on a request the provider still lets the customer
+  retry (a declined card on a Razorpay order). `apply_webhook_event`
+  then only records `error_code`/`error_message` and leaves the state
+  alone, so the retry's capture is booked by `confirm()`. Without the
+  flag, `payment_failed` still calls `fail()`. A request that is already
+  terminal (expired/cancelled) is untouched either way, and `confirm()`
+  still refuses to book a capture on it.
 - **A `GatewayRefundRequest` never creates a core `Refund` except from
   `complete()`** — even the fast path where a provider resolves a
   refund synchronously in its initiate response still routes through
