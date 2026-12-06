@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Users:** editing a user saves only the fields you changed, so imported staff with a placeholder email can be edited; a rejected value shows the server’s reason (#1446).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own
