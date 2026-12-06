@@ -11,8 +11,35 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-06
+
+New: a public online booking page that clinics can embed on their own
+website, a notification template editor, and the interface in Persian
+(right to left) and Simplified Chinese. Also a long list of fixes: lists
+and pickers that stopped at the first 50, 100 or 200 rows, migration
+import refunds, clinical notes, purchase orders, and dates on the clinic's
+day instead of UTC. Thanks @ZoliQua, @ricksesp, @BuiltByJL, @Shreyashgol,
+@Nexreaper, @hirad121, @dentistfrankchen, @charlesmarafao, @tridev-tej and
+@Aadithya-kl.
+
+### Upgrade notes
+
+- **Schedules:** a professional with no shifts now follows the clinic's
+  hours and becomes bookable. Check anyone you had left empty on purpose
+  and give them an absence instead (#1395).
+- **Online booking:** split-host deployments must route public booking API
+  requests on the page host or enable the frontend API proxy; Coolify
+  enables it by default (#1304). The Caddyfile no longer sets
+  `frame-ancestors` on `/p/booking/*`: the app sets it from the clinic's
+  allowed embed origins (#936).
+- **Database:** module migrations in documents (`doc_0004`), inventory
+  (`inv_0003`), media (`med_0003`) and online_booking (`ob_0004`,
+  `ob_0005`). Run `python -m app.cli db upgrade` as usual.
+
 ### Added
 
+- **Online booking:** a public booking page at `/p/booking/<clinic>` served by the app itself, embeddable in an iframe on the clinic's website (allowed origins in settings). Settings cover visit reasons with duration, buffers and quotas, booking window and notice, per-contact limits, optional questions, privacy-policy link, logo, colour and texts, in all 12 languages (#936, thanks @ricksesp).
+- **Notifications:** Settings → Notifications → Templates edits the email and manual WhatsApp copy per type and language, with a live preview in the clinic's layout, and restores the shipped text on request (#951, thanks @ricksesp).
 - **Persian (`fa`) interface, stage 1 of 3 (#1329):** the core app at exact key parity with English, right to left from the locale's `dir`, Nuxt UI's Persian labels, and Gregorian dates with Latin digits through `intlLocale()`. The invoice, quote, prescription, purchase-order and document PDFs print Persian labels right to left. Module layers stay in English until stage 2; Persian as a clinic communication language comes in stage 3.
 - Simplified Chinese (`zh-CN`) core UI translations and localized PDF labels, dates and a pinned Simplified Chinese Noto font for PDF rendering.
 
@@ -32,6 +59,19 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Online booking:** a validation error in the public page settings shows the field and reason instead of an unrelated error; the page has accessible contrast on accent colours, labelled controls and an explained disabled button (#1293, #1295).
+- **Online booking:** a patient created by accepting an online request no longer gets the generic welcome message on top of the appointment confirmation (#1294).
+- **Online booking:** asking for availability far in the future answers with no slots instead of a server error (#1101).
+- **Migration import:** imported patients and appointments no longer queue welcome and appointment confirmation messages (#1445).
+- **Copilot:** appointment times from the agenda tools come in the clinic's time zone, and the model is told the clinic's date and time each turn, so "today" and "tomorrow" resolve on the clinic's calendar (#1104).
+- **Search:** typing `%` or `_` in a search box matches it literally instead of listing every row (#1245).
+- **Dates:** a payment, budget or orthodontic case created without a date gets the clinic's day, not the server's UTC day; an orthodontic control's next due date counts from the clinic's day (#1301, #1303).
+- **Reports:** the billing summary counts paid amounts on the payment date, like the payment method breakdown on the same page (#1313).
+- **Recalls:** moving a recall to another month keeps its exact due date in the new month (#1430).
+- **Billing:** creating a new default invoice series unsets the previous default of the same type (#1388).
+- **Periodontogram:** sending `null` for a required yes/no field is refused (422) instead of failing with a server error (#1390).
+- **Media:** re-pairing or deleting a before/after photo clears its old pair link (#1392).
+- **Brazilian Portuguese:** the two-factor screens are translated and several grammar errors are fixed (#1387, thanks @charlesmarafao).
 - **India GST:** with "Show SAC codes on invoice" on, the issued invoice PDF prints each line's SAC code (as it was at issue); with it off, the codes stay hidden. The switch had no effect before (#1344).
 - **Recalls:** changing a recall's reason through the API to one the patient already has an active recall for is refused, instead of leaving the patient on the call list twice for the same reason (#1453).
 - **Lab orders:** each order in the list has a **Details** button that shows everything entered for it (tooth, impression, antagonist, shade, notes, received date); these were stored but never shown again (#1428).
