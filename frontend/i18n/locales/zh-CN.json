@@ -3287,6 +3287,7 @@
     "uploadHelp": "请对文件进行分类，以便归入正确类别。"
   },
   "photoGallery": {
+    "loadMore": "加载更多",
     "title": "患者照片库",
     "add": "添加照片",
     "empty": "暂无照片",
