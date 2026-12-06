@@ -3,6 +3,7 @@
     "title": "Recalls",
     "callList": "Call list",
     "noRecallsThisMonth": "No pending recalls this month",
+    "showingRange": "Showing {from}–{to} of {total}",
     "filters": {
       "month": "Month",
       "reason": "Reason",

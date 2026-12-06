@@ -3,6 +3,7 @@
     "title": "Rappels",
     "callList": "Liste d'appels",
     "noRecallsThisMonth": "Aucun rappel en attente ce mois-ci",
+    "showingRange": "{from}–{to} sur {total}",
     "filters": {
       "month": "Mois",
       "reason": "Motif",

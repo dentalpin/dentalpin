@@ -3,6 +3,7 @@
     "title": "Reconvocações",
     "callList": "Lista de chamadas",
     "noRecallsThisMonth": "Sem reconvocações pendentes este mês",
+    "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
       "month": "Mês",
       "reason": "Motivo",

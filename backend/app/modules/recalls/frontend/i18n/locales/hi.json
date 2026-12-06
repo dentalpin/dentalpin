@@ -3,6 +3,7 @@
     "title": "रिकॉल",
     "callList": "कॉल सूची",
     "noRecallsThisMonth": "इस महीने कोई लंबित रिकॉल नहीं",
+    "showingRange": "{total} में से {from}–{to}",
     "filters": {
       "month": "महीना",
       "reason": "कारण",

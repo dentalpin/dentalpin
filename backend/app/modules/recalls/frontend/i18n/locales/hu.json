@@ -3,6 +3,7 @@
     "title": "Visszahívások",
     "callList": "Hívási lista",
     "noRecallsThisMonth": "Ebben a hónapban nincs függőben lévő visszahívás",
+    "showingRange": "{from}–{to} / {total}",
     "filters": {
       "month": "Hónap",
       "reason": "Ok",
