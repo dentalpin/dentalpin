@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Catalog:** choosing "No odontogram mapping" when editing a treatment removes the mapping instead of keeping the old one (#1463).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own

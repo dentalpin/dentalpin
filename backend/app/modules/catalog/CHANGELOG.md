@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1463): choosing "No odontogram mapping" when editing a treatment removes its mapping. The modal left the key out of the PUT and `update_item` read a missing key and `null` alike as "unchanged", so the mapping stayed. The modal now sends `odontogram_mapping: null` and `update_item` deletes the row for an explicit `null`; an omitted key still leaves it untouched, and system items keep their seeded mapping.
 - fix(#1464): the treatment modal sends each loaded session's stored `labels` back with the edited current-language name merged in. It sent only `{ [locale]: label }`, and the PUT replaces the whole template, so any edit (a price change too) deleted the session names in every other language. An untouched name shown through the es/en fallback is not written under the current language; a new session gets the current language only.
 - fix(#1371): `GET /catalog/items` serves up to the 500 rows per page its `page_size` parameter allows. The service clamped to 100 while the response still said 500, so Settings > Catalog and the Sistema TS settings showed only the first 100 treatments of a larger catalog (the default one has 129). The limit is one constant, `MAX_ITEMS_PAGE_SIZE`, shared by the router and the service.
 - fix(#1374): the treatment list search and `/items/search` match the values of `names` (any language), not the JSONB object cast to text, so "es", "en" or "fr" no longer match every item through the locale keys.

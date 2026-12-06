@@ -531,8 +531,11 @@ class CatalogService:
 
         ``sessions`` semantics: omitted key = leave template untouched;
         present key (list or empty list) = replace template atomically.
+
+        ``odontogram_mapping`` semantics: omitted key = leave the mapping
+        untouched; explicit ``None`` = remove it; a dict = create or update it.
         """
-        odontogram_data = data.pop("odontogram_mapping", None)
+        odontogram_data = data.pop("odontogram_mapping", "__not_provided__")
         sessions_data = data.pop("sessions", "__not_provided__")
 
         # Determine effective total for sessions validation
@@ -546,7 +549,10 @@ class CatalogService:
             if value is not None or key in _CLEARABLE_ITEM_FIELDS:
                 setattr(item, key, value)
 
-        if odontogram_data:
+        if odontogram_data is None:
+            # delete-orphan cascade removes the row on flush (#1463).
+            item.odontogram_mapping = None
+        elif isinstance(odontogram_data, dict) and odontogram_data:
             if item.odontogram_mapping:
                 for key, value in odontogram_data.items():
                     setattr(item.odontogram_mapping, key, value)
