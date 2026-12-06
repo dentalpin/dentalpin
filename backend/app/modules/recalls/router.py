@@ -48,6 +48,7 @@ from .schemas import (
 )
 from .service import (
     RecallClosedError,
+    RecallDuplicateError,
     RecallFilters,
     RecallReferenceError,
     RecallService,
@@ -309,6 +310,11 @@ async def update_recall(
         )
     except RecallClosedError as exc:
         raise HTTPException(status_code=409, detail="Recall is closed") from exc
+    except RecallDuplicateError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Patient already has an active recall for this reason: {exc.existing_id}",
+        ) from exc
     except RecallReferenceError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if not recall:

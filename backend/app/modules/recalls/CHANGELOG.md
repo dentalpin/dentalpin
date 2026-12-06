@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1430): snoozing or moving a recall's due month keeps its exact due day in the target month, clamped to month end; an explicit due date on PATCH still takes precedence.
+- fix(#1453): `PATCH /{id}` answers 409 naming the existing recall when the new `reason` already has an active recall for the patient; it used to save, leaving two active recalls for one reason on the call list, which also made auto-link bail out and a later create update either row.
 - fix(#1427): the call-list row expands to list its contact attempts from `GET /{id}/attempts` (date, who, channel, outcome, note) and re-reads them after a new attempt; attempt responses carry `attempted_by_name` resolved from `users`, since `/auth/users` needs `admin.users.read`.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1308): a no-show now unlinks the appointment and sends a `contacted_scheduled` recall back to `pending`, like a cancellation; before, the recall stayed scheduled and linked for ever, so the next visit could neither link nor close it.
