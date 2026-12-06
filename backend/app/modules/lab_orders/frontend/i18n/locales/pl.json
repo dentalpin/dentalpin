@@ -19,6 +19,10 @@
     "save": "Wyślij zlecenie",
     "cancel": "Anuluj",
     "noLabsHint": "Najpierw utwórz kontakt laboratorium w Kontaktach.",
+    "details": "Szczegóły",
+    "detailsTitle": "Szczegóły zlecenia laboratoryjnego",
+    "receivedDate": "Data odbioru",
+    "close": "Zamknij",
     "workTypes": {"crown":"Korona","bridge":"Most","denture":"Proteza","implant":"Implant","veneer":"Licówka","orthodontic":"Ortodoncja","repair":"Naprawa","other":"Inne"},
     "impressionTypes": {"alginate":"Alginat","pvs_silicone":"PVS / silikon","digital_scan":"Skan cyfrowy","other":"Inny"},
     "statuses": {"sent":"Wysłane","in_progress":"W realizacji","ready":"Gotowe","received":"Odebrane","cancelled":"Anulowane"}

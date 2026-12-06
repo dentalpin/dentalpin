@@ -19,6 +19,10 @@
     "save": "Enviar trabajo",
     "cancel": "Cancelar",
     "noLabsHint": "Crea primero un contacto de laboratorio en Contactos.",
+    "details": "Detalles",
+    "detailsTitle": "Detalle del trabajo de laboratorio",
+    "receivedDate": "Fecha de recepción",
+    "close": "Cerrar",
     "workTypes": {"crown":"Corona","bridge":"Puente","denture":"Prótesis","implant":"Implante","veneer":"Carilla","orthodontic":"Ortodoncia","repair":"Reparación","other":"Otro"},
     "impressionTypes": {"alginate":"Alginato","pvs_silicone":"PVS / silicona","digital_scan":"Escaneo digital","other":"Otro"},
     "statuses": {"sent":"Enviado","in_progress":"En curso","ready":"Listo","received":"Recibido","cancelled":"Cancelado"}

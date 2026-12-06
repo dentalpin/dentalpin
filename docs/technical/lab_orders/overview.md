@@ -1,6 +1,6 @@
 ---
 module: lab_orders
-last_verified_commit: c9c20493
+last_verified_commit: c84c3c08
 ---
 
 # lab_orders — overview
@@ -31,4 +31,4 @@ Every read, create/update validation, enrichment query, and agent tool is scoped
 The module provides two pages:
 
 - `/lab-orders/new` — form for creating a lab work order.
-- `/lab-orders` — status-tracking list with inline status changes.
+- `/lab-orders` — status-tracking list with inline status changes. Each row has a **Details** button that opens a read-only modal with every stored field (#1428); there is no edit form and no printable lab sheet.

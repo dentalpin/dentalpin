@@ -19,6 +19,10 @@
     "save": "Send order",
     "cancel": "Cancel",
     "noLabsHint": "Create a lab contact first in Contacts.",
+    "details": "Details",
+    "detailsTitle": "Lab order details",
+    "receivedDate": "Received date",
+    "close": "Close",
     "workTypes": {"crown":"Crown","bridge":"Bridge","denture":"Denture","implant":"Implant","veneer":"Veneer","orthodontic":"Orthodontic","repair":"Repair","other":"Other"},
     "impressionTypes": {"alginate":"Alginate","pvs_silicone":"PVS / silicone","digital_scan":"Digital scan","other":"Other"},
     "statuses": {"sent":"Sent","in_progress":"In progress","ready":"Ready","received":"Received","cancelled":"Cancelled"}
