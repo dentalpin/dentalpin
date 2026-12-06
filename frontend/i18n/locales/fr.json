@@ -865,6 +865,8 @@
       "active": "Plans actifs",
       "drafts": "Brouillons",
       "completed": "Terminés",
+      "cancelled": "Séance annulée",
+      "cancelledItems": "Éléments annulés",
       "closed": "Fermés",
       "other": "Autres",
       "noItems": "Aucun traitement dans le plan",
@@ -874,6 +876,7 @@
         "progress": "{done}/{total} séances",
         "markDone": "Marquer la séance comme terminée",
         "cancel": "Annuler la séance",
+        "confirmLastCancel": "C\u0027est la dernière séance en attente. Son annulation annulera le traitement. Continuer ?",
         "markedDone": "Séance marquée comme terminée",
         "cancelled": "Séance annulée",
         "untitled": "Séance {n}"

@@ -1490,13 +1490,81 @@ async def test_cancel_session_blocks_earned(
 
 
 @pytest.mark.asyncio
+async def test_cancelling_last_session_on_draft_plan_returns_409(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """A draft plan must not allow cancelling its last pending session."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+
+    url = f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/sessions"
+
+    first_response = await client.patch(
+        f"{url}/{sessions[0]['id']}/cancel",
+        headers=auth_headers,
+        json={},
+    )
+    assert first_response.status_code == 200, first_response.text
+
+    last_response = await client.patch(
+        f"{url}/{sessions[1]['id']}/cancel",
+        headers=auth_headers,
+        json={},
+    )
+    assert last_response.status_code == 409, last_response.text
+    assert "non-active plan" in last_response.json()["message"].lower()
+    assert "remove the item" in last_response.json()["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_cancelling_last_session_on_pending_plan_returns_409(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """A confirmed but non-active plan must reject cancelling its last pending session."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+
+    confirm = await client.post(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/confirm",
+        headers=auth_headers,
+    )
+    assert confirm.status_code == 200, confirm.text
+    assert confirm.json()["data"]["status"] == "pending"
+
+    url = f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/sessions"
+
+    first_response = await client.patch(
+        f"{url}/{sessions[0]['id']}/cancel",
+        headers=auth_headers,
+        json={},
+    )
+    assert first_response.status_code == 200, first_response.text
+
+    last_response = await client.patch(
+        f"{url}/{sessions[1]['id']}/cancel",
+        headers=auth_headers,
+        json={},
+    )
+    assert last_response.status_code == 409, last_response.text
+    assert "non-active plan" in last_response.json()["message"].lower()
+    assert "remove the item" in last_response.json()["message"].lower()
+
+
+@pytest.mark.asyncio
 async def test_cancelling_all_sessions_cancels_item(
     db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup_multi_session: dict
 ):
     """Cancelling every session cancels the item without earning treatment."""
+    from uuid import UUID
+
+    from app.modules.odontogram.models import Treatment
+
     plan_id, item_id, sessions = await _add_multi_session_item(
         client, auth_headers, db_session, setup_multi_session
     )
+    treatment_id = await _item_treatment_id(client, auth_headers, plan_id, item_id)
 
     for session in sessions:
         response = await client.patch(
@@ -1509,6 +1577,97 @@ async def test_cancelling_all_sessions_cancels_item(
     item = response.json()["data"]
     assert item["status"] == "cancelled"
     assert all(session["status"] == "cancelled" for session in item["sessions"])
+
+    plan_response = await client.get(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}",
+        headers=auth_headers,
+    )
+    assert plan_response.status_code == 200, plan_response.text
+    assert plan_response.json()["data"]["status"] == "completed"
+
+    earned = await _earned_by_session(db_session, treatment_id)
+    assert earned == {}
+
+    treatment = await db_session.get(Treatment, UUID(treatment_id))
+    assert treatment is not None
+    assert treatment.deleted_at is not None
+    assert await _treatment_is_deleted(
+        client, auth_headers, setup_multi_session["patient_id"], treatment_id
+    )
+
+    perform = await client.patch(
+        f"/api/v1/odontogram/treatments/{treatment_id}/perform",
+        headers=auth_headers,
+        json={},
+    )
+    assert perform.status_code == 404, perform.text
+
+
+@pytest.mark.asyncio
+async def test_cancelled_item_is_excluded_from_plan_list_total(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """Cancelled items remain counted but contribute zero to the plan-list total."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+    await _activate_plan(client, auth_headers, db_session, plan_id)
+
+    for session in sessions:
+        response = await client.patch(
+            f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}"
+            f"/sessions/{session['id']}/cancel",
+            headers=auth_headers,
+            json={},
+        )
+        assert response.status_code == 200, response.text
+
+    listing = await client.get(
+        "/api/v1/treatment_plan/treatment-plans",
+        headers=auth_headers,
+        params={"patient_id": setup_multi_session["patient_id"]},
+    )
+    assert listing.status_code == 200, listing.text
+
+    plan = next(entry for entry in listing.json()["data"] if entry["id"] == plan_id)
+    assert plan["item_count"] == 1
+    assert plan["cancelled_count"] == 1
+    assert Decimal(str(plan["total"])) == Decimal("0")
+
+
+@pytest.mark.asyncio
+async def test_cancelling_item_keeps_accepted_quote_unchanged(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """Cancelling an active plan item must not modify its accepted quote."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+    budget_id = await _activate_plan(client, auth_headers, db_session, plan_id)
+
+    before_response = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert before_response.status_code == 200, before_response.text
+    before = before_response.json()["data"]
+    assert before["status"] == "accepted"
+
+    for session in sessions:
+        cancelled = await client.patch(
+            f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}"
+            f"/sessions/{session['id']}/cancel",
+            headers=auth_headers,
+            json={},
+        )
+        assert cancelled.status_code == 200, cancelled.text
+
+    after_response = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert after_response.status_code == 200, after_response.text
+    after = after_response.json()["data"]
+
+    assert after["status"] == before["status"] == "accepted"
+    assert Decimal(str(after["total"])) == Decimal(str(before["total"]))
+    assert [(item["id"], item["line_total"]) for item in after["items"]] == [
+        (item["id"], item["line_total"]) for item in before["items"]
+    ]
 
 
 @pytest.mark.asyncio
@@ -2149,6 +2308,90 @@ async def test_remove_booked_item_answers_409_until_the_appointment_is_cancelled
 
     appointment = await client.get(appointment_url, headers=auth_headers)
     assert appointment.json()["data"]["treatments"] == []
+
+
+@pytest.mark.asyncio
+async def test_cannot_delete_last_pending_session_after_another_is_completed(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup_multi_session: dict
+):
+    """The last pending session cannot be deleted when another is completed."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session
+    )
+    base = f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/sessions"
+
+    completed = await client.patch(
+        f"{base}/{sessions[0]['id']}/complete",
+        headers=auth_headers,
+        json={},
+    )
+    assert completed.status_code == 200, completed.text
+
+    # The accepted budget locks session edits. Cancel it in this test so
+    # the request reaches the last-pending-session validation below.
+    from uuid import UUID
+
+    from app.modules.budget.models import Budget
+
+    plan_response = await client.get(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}", headers=auth_headers
+    )
+    budget_id = plan_response.json()["data"]["budget_id"]
+    budget = await db_session.get(Budget, UUID(budget_id))
+    assert budget is not None
+    budget.status = "cancelled"
+    await db_session.commit()
+    db_session.expire_all()
+    deleted = await client.delete(
+        f"{base}/{sessions[1]['id']}",
+        headers=auth_headers,
+    )
+    assert deleted.status_code == 400, deleted.text
+    assert "only remaining pending session" in deleted.json()["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_delete_session_rejects_cancelled_and_last_pending_sessions(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """A cancelled sibling does not permit deleting the last pending session."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+    base = f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/sessions"
+
+    cancelled = await client.patch(
+        f"{base}/{sessions[0]['id']}/cancel", headers=auth_headers, json={}
+    )
+    assert cancelled.status_code == 200, cancelled.text
+
+    delete_cancelled = await client.delete(f"{base}/{sessions[0]['id']}", headers=auth_headers)
+    assert delete_cancelled.status_code == 400, delete_cancelled.text
+    assert "non-pending session" in delete_cancelled.json()["message"].lower()
+
+    delete_last_pending = await client.delete(f"{base}/{sessions[1]['id']}", headers=auth_headers)
+    assert delete_last_pending.status_code == 400, delete_last_pending.text
+    assert "only remaining pending session" in delete_last_pending.json()["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_delete_session_allows_one_of_two_pending_sessions_on_draft_plan(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup_multi_session: dict
+):
+    """A draft plan allows deleting one pending session, but not the final one."""
+    plan_id, item_id, sessions = await _add_multi_session_item(
+        client, auth_headers, db_session, setup_multi_session, activate=False
+    )
+    base = f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/sessions"
+
+    deleted = await client.delete(f"{base}/{sessions[0]['id']}", headers=auth_headers)
+    assert deleted.status_code == 200, deleted.text
+    remaining = deleted.json()["data"]["sessions"]
+    assert len([s for s in remaining if s["status"] == "pending"]) == 1
+
+    delete_last = await client.delete(f"{base}/{sessions[1]['id']}", headers=auth_headers)
+    assert delete_last.status_code == 400, delete_last.text
+    assert "only remaining pending session" in delete_last.json()["message"].lower()
 
 
 @pytest.mark.asyncio

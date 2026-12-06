@@ -2379,6 +2379,7 @@ export interface TreatmentPlan {
   updated_at: string
   item_count: number
   completed_count: number
+  cancelled_count: number
   total: number
   // Set while status === 'closed' (see treatment_plan/models.py).
   closure_reason?: string | null

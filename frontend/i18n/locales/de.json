@@ -865,6 +865,8 @@
       "active": "Aktive Pläne",
       "drafts": "Entwürfe",
       "completed": "Abgeschlossen",
+      "cancelled": "Sitzung storniert",
+      "cancelledItems": "Stornierte Elemente",
       "closed": "Geschlossen",
       "other": "Sonstige",
       "noItems": "Keine Behandlungen im Plan",
@@ -874,6 +876,7 @@
         "progress": "{done}/{total} Sitzungen",
         "markDone": "Sitzung als erledigt markieren",
         "cancel": "Sitzung stornieren",
+        "confirmLastCancel": "Dies ist die letzte ausstehende Sitzung. Wenn Sie sie abbrechen, wird die Behandlungsposition storniert. Fortfahren?",
         "markedDone": "Sitzung als erledigt markiert",
         "cancelled": "Sitzung storniert",
         "untitled": "Sitzung {n}"

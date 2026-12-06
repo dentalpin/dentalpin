@@ -138,7 +138,13 @@ added to a plan, one session is created per step.
   catalog price ~~struck through~~ next to the effective price. What
   gets charged is what was signed.
 - Cancel a session if it was not delivered — no earned entry is
-  generated.
+  generated. If every session of an item is cancelled, the whole item
+  becomes **Cancelled**, its unused planned odontogram treatment is
+  removed, and no payment is earned. The plan completes automatically
+  when all its items are completed or cancelled.
+- A confirmation appears before cancelling an item's last pending
+  session. On draft or pending plans, the API refuses this last-session
+  cancellation (409); remove the item from the plan instead.
 - If the treatment is marked performed from the **odontogram**, the
   full price is charged through that path and the item's pending
   sessions are cancelled automatically — the total is never charged

@@ -47,6 +47,7 @@ const activePlan = computed<TreatmentPlan | null>(() => {
 
 const totalCount = computed(() => activePlan.value?.item_count ?? 0)
 const completedCount = computed(() => activePlan.value?.completed_count ?? 0)
+const cancelledCount = computed(() => activePlan.value?.cancelled_count ?? 0)
 const progress = computed(() => {
   if (totalCount.value === 0) return 0
   return Math.round((completedCount.value / totalCount.value) * 100)
@@ -88,6 +89,7 @@ const planTitle = computed(() => activePlan.value?.title || activePlan.value?.pl
         <div class="flex justify-between items-center mb-1 text-caption">
           <span class="text-subtle tnum">
             {{ completedCount }}/{{ totalCount }} {{ t('treatmentPlans.treatments', 'tratamientos') }}
+            <span v-if="cancelledCount > 0" class="text-muted ml-2">· {{ cancelledCount }} {{ t('clinical.plans.cancelledItems') }}</span>
           </span>
           <span class="text-primary-accent tnum">{{ progress }}%</span>
         </div>

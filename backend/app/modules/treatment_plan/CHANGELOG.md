@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix(#1118): mark items cancelled when all sessions are cancelled; treat cancelled items as terminal for plan completion and prevent deleting the last pending session.
+- fix(#1118): cancelling every session now cancels the item, removes its unused planned odontogram treatment, and earns no payment. Active plans complete when all items are completed or cancelled; non-active plans reject cancellation of the last pending session with 409. Accepted quotes remain unchanged, cancelled items stay visible and are included in reorder data, and plan-list totals exclude cancelled items. The UI confirms when cancelling the last pending session would cancel the whole treatment.
 
 - fix(#1038): the plan list takes `search`, and both it and the pipeline search match number, title and patient name term by term.
 - fix(#1034): reactivating a closed plan (by hand, or by accepting a re-sent quote) restores the planned treatments that closing took off the chart; closing through a status change stamps `closed_at` too.

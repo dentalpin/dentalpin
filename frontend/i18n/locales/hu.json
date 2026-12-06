@@ -865,6 +865,8 @@
       "active": "Aktív tervek",
       "drafts": "Piszkozatok",
       "completed": "Befejezett",
+      "cancelled": "Ülés lemondva",
+      "cancelledItems": "Törölt elemek",
       "closed": "Lezárt",
       "other": "Egyéb",
       "noItems": "Nincs kezelés a tervben",
@@ -874,6 +876,7 @@
         "progress": "{done}/{total} ülés",
         "markDone": "Ülés elvégzettként jelölése",
         "cancel": "Ülés lemondása",
+        "confirmLastCancel": "Ez az utolsó függőben lévő alkalom. Lemondása törli a kezelési tételt. Folytatja?",
         "markedDone": "Ülés elvégzettként megjelölve",
         "cancelled": "Ülés lemondva",
         "untitled": "{n}. ülés"

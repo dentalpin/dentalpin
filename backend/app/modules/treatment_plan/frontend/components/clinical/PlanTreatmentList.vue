@@ -74,6 +74,25 @@ function handleNudgeConfirm(payload: { itemId: string, noteBody: string | null }
   itemToComplete.value = null
 }
 
+function handleSessionCancel(item: PlannedTreatmentItem, sessionId: string) {
+  const pendingCount = (item.sessions ?? []).filter(
+    session => session.status === 'pending'
+  ).length
+
+  const hasCompletedSession = (item.sessions ?? []).some(
+    session => session.status === 'completed'
+  )
+
+  if (
+    pendingCount === 1
+    && !hasCompletedSession
+    && !confirm(t('clinical.plans.sessions.confirmLastCancel'))
+  ) {
+    return
+  }
+
+  emit('session-cancel', item.id, sessionId)
+}
 function cancelComplete() {
   showConfirmModal.value = false
   itemToComplete.value = null
@@ -100,11 +119,25 @@ const completedItems = computed(() =>
     .sort((a, b) => a.sequence_order - b.sequence_order)
 )
 
+const cancelledItems = computed(() =>
+  props.items
+    .filter(i => i.status === 'cancelled')
+    .slice()
+    .sort((a, b) => a.sequence_order - b.sequence_order)
+)
+
+const terminalItems = computed(() =>
+  props.items
+    .filter(i => i.status === 'completed' || i.status === 'cancelled')
+    .slice()
+    .sort((a, b) => a.sequence_order - b.sequence_order)
+)
+
 function emitReorder() {
-  // Build full ordering: pending (reordered) first, completed last (original order).
+  // Keep pending items in their dragged order, followed by all terminal items.
   const ids = [
     ...localPending.value.map(i => i.id),
-    ...completedItems.value.map(i => i.id)
+    ...terminalItems.value.map(i => i.id)
   ]
   emit('reorder', ids)
 }
@@ -395,7 +428,7 @@ const { format: formatCurrency } = useCurrency()
             :session="session"
             :can-complete="completeEnabled"
             @complete="(sessionId) => emit('session-complete', item.id, sessionId)"
-            @cancel="(sessionId) => emit('session-cancel', item.id, sessionId)"
+            @cancel="(sessionId) => handleSessionCancel(item, sessionId)"
           />
         </div>
       </div>
@@ -458,6 +491,47 @@ const { format: formatCurrency } = useCurrency()
       </template>
     </UAccordion>
 
+    <!-- Cancelled items (collapsible) -->
+    <UAccordion
+      v-if="cancelledItems.length > 0"
+      :items="[{
+        label: `${t('clinical.plans.cancelledItems')} (${cancelledItems.length})`,
+        slot: 'cancelled'
+      }]"
+      class="mt-3"
+    >
+      <template #cancelled>
+        <div class="space-y-2 pt-2">
+          <div
+            v-for="item in cancelledItems"
+            :key="item.id"
+            class="p-2 rounded bg-surface-muted text-muted"
+            @mouseenter="emit('item-hover', item.id)"
+            @mouseleave="emit('item-hover', null)"
+          >
+            <div class="flex items-center gap-2">
+              <UIcon
+                name="i-lucide-ban"
+                class="w-4 h-4 shrink-0"
+              />
+              <PlanItemDoctorChip
+                :professional-id="item.assigned_professional_id ?? null"
+                readonly
+              />
+              <span class="flex-1 min-w-0 break-words">
+                {{ getItemName(item) }}
+              </span>
+              <span
+                v-if="hasToothInfo(item)"
+                class="text-xs"
+              >
+                - {{ formatToothInfo(item) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </UAccordion>
     <!-- Completion nudge — prompt for a clinical note before flipping the item to completed -->
     <CompletionNudgeModal
       :open="showConfirmModal"

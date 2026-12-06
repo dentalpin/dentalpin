@@ -32,6 +32,7 @@ from .schemas import (
     UpdateSessionRequest,
 )
 from .service import (
+    DraftPlanCancellationError,
     PlanItemBookedError,
     PlanLockedError,
     TreatmentAlreadyPlannedError,
@@ -122,8 +123,11 @@ async def list_treatment_plans(
         items = p.items or []
         p.item_count = len(items)
         p.completed_count = sum(1 for i in items if i.status == "completed")
+        p.cancelled_count = sum(1 for i in items if i.status == "cancelled")
         p.total = sum(
-            float(i.treatment.price_snapshot) if i.treatment and i.treatment.price_snapshot else 0
+            float(i.treatment.price_snapshot)
+            if i.status != "cancelled" and i.treatment and i.treatment.price_snapshot
+            else 0
             for i in items
         )
     return PaginatedApiResponse(
@@ -155,8 +159,11 @@ async def list_patient_plans(
         items = p.items or []
         p.item_count = len(items)
         p.completed_count = sum(1 for i in items if i.status == "completed")
+        p.cancelled_count = sum(1 for i in items if i.status == "cancelled")
         p.total = sum(
-            float(i.treatment.price_snapshot) if i.treatment and i.treatment.price_snapshot else 0
+            float(i.treatment.price_snapshot)
+            if i.status != "cancelled" and i.treatment and i.treatment.price_snapshot
+            else 0
             for i in items
         )
     return PaginatedApiResponse(
@@ -579,6 +586,8 @@ async def cancel_item_session(
         item = await TreatmentPlanService.cancel_session(
             db, ctx.clinic_id, plan_id, item_id, session_id, ctx.user_id, data.notes
         )
+    except DraftPlanCancellationError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _item_response_or_404(item)

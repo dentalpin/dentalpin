@@ -865,6 +865,8 @@
       "active": "Active Plans",
       "drafts": "Drafts",
       "completed": "Completed",
+      "cancelled": "Session cancelled",
+      "cancelledItems": "Cancelled items",
       "closed": "Closed",
       "other": "Other",
       "noItems": "No treatments in the plan",
@@ -874,6 +876,7 @@
         "progress": "{done}/{total} sessions",
         "markDone": "Mark session done",
         "cancel": "Cancel session",
+        "confirmLastCancel": "This is the last pending session. Cancelling it will cancel the treatment item. Continue?",
         "markedDone": "Session marked done",
         "cancelled": "Session cancelled",
         "untitled": "Session {n}"

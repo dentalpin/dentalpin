@@ -176,6 +176,10 @@ class PlanLockedError(ValueError):
     """Raised when a mutation is attempted on a plan locked by an active budget."""
 
 
+class DraftPlanCancellationError(ValueError):
+    """Raised when cancelling the last session of an item on a non-active plan."""
+
+
 class PlanItemBookedError(ValueError):
     """Raised when removing an item still booked into a non-cancelled appointment."""
 
@@ -582,24 +586,33 @@ class TreatmentPlanService:
         clinic_id: UUID,
         plan: TreatmentPlan,
         user_id: UUID,
+        item: PlannedTreatmentItem | None = None,
     ) -> None:
-        """Soft-delete Treatments that become orphaned when `plan` goes terminal.
-
-        For every Treatment referenced by this plan's items, check whether any
-        *other* non-terminal plan still references it. If not, and the Treatment
-        is still `planned` (never performed), soft-delete it so the odontogram
-        stops showing it. Performed Treatments are left alone (clinical history).
-        """
+        """Soft-delete planned Treatments that have no remaining live references."""
         from app.modules.odontogram.service import TreatmentService
 
-        treatment_ids = {item.treatment_id for item in plan.items if item.treatment_id}
-        if not treatment_ids:
-            return
+        treatment_ids = (
+            {item.treatment_id}
+            if item and item.treatment_id
+            else {i.treatment_id for i in plan.items if i.treatment_id}
+            if item is None
+            else set()
+        )
 
         for treatment_id in treatment_ids:
-            # Count references from OTHER plans that are still "live" (non-terminal,
-            # non-deleted). We exclude this plan explicitly — its items stay in DB
-            # as history but no longer count as a live reference.
+            if item is not None:
+                same_plan_result = await db.execute(
+                    select(func.count(PlannedTreatmentItem.id)).where(
+                        PlannedTreatmentItem.treatment_plan_id == plan.id,
+                        PlannedTreatmentItem.clinic_id == clinic_id,
+                        PlannedTreatmentItem.id != item.id,
+                        PlannedTreatmentItem.treatment_id == treatment_id,
+                        PlannedTreatmentItem.status != "cancelled",
+                    )
+                )
+                if (same_plan_result.scalar_one() or 0) > 0:
+                    continue
+
             result = await db.execute(
                 select(func.count(PlannedTreatmentItem.id))
                 .join(
@@ -621,7 +634,7 @@ class TreatmentPlanService:
             if treatment and treatment.deleted_at is None and treatment.status == "planned":
                 await TreatmentService.delete(db, clinic_id, treatment_id, user_id)
                 if plan.status == "closed" and plan.closed_at:
-                    treatment.deleted_at = plan.closed_at  # marks it as closing's (#1034)
+                    treatment.deleted_at = plan.closed_at
 
     @staticmethod
     async def _restore_removed_by_closing(
@@ -1254,6 +1267,19 @@ class TreatmentPlanService:
         if session.status != "pending":
             raise ValueError("Only pending sessions can be cancelled")
 
+        terminal_states = {"completed", "cancelled"}
+        other_sessions = [s for s in item.sessions if s.id != session_id]
+        would_cancel_item = not any(s.status == "completed" for s in other_sessions) and all(
+            s.status in terminal_states for s in other_sessions
+        )
+
+        if would_cancel_item:
+            plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+            if plan and plan.status != "active":
+                raise DraftPlanCancellationError(
+                    "Cannot cancel the last pending session on a non-active plan; remove the item instead"
+                )
+
         session.status = "cancelled"
         session.completed_at = datetime.now(UTC)
         session.completed_by = user_id
@@ -1281,6 +1307,11 @@ class TreatmentPlanService:
             # All sessions were cancelled; do not record treatment as performed.
             item.status = "cancelled"
             await db.flush()
+
+            if plan and item.treatment_id:
+                await TreatmentPlanService._cleanup_orphan_planned_treatments(
+                    db, clinic_id, plan, user_id, item=item
+                )
             await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan_id)
         return item
 
@@ -1302,7 +1333,6 @@ class TreatmentPlanService:
             raise ValueError("Session not found")
         if session.status != "pending":
             raise ValueError("Cannot edit a non-pending session")
-        await TreatmentPlanService._ensure_unlocked(db, clinic_id, plan_id)
         await TreatmentPlanService._ensure_unlocked(db, clinic_id, plan_id)
 
         if "label" in data:
