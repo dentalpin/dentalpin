@@ -2,7 +2,7 @@
 module: treasury
 screen: treasury
 route: /treasury
-last_verified_commit: 6f1e970b
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/treasury/accounts
   - POST /api/v1/treasury/accounts
@@ -40,3 +40,6 @@ error instead of closing the modal silently.
   accept a decimal comma (`25,50`, also `1.234,50`), and the transfer
   pickers list active accounts only. Correcting requires a memo (the
   button enables once you type it).
+- The statement lists the newest 100 movements first; **Load older
+  movements** under the list adds the next 100, until the oldest one
+  is shown.

@@ -10,6 +10,7 @@
     "noAccounts": "Brak kont.",
     "statement": "Operacje",
     "noEntries": "Brak ruchów.",
+    "loadMore": "Wczytaj starsze ruchy",
     "accountName": "Nazwa konta",
     "accountKind": "Rodzaj",
     "kindCash": "Gotówka",

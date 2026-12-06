@@ -10,6 +10,7 @@
     "noAccounts": "Noch keine Konten.",
     "statement": "Buchungen",
     "noEntries": "Noch keine Bewegungen.",
+    "loadMore": "Ältere Bewegungen laden",
     "accountName": "Kontoname",
     "accountKind": "Art",
     "kindCash": "Bargeld",

@@ -121,9 +121,11 @@ async def account_statement(
     _: Annotated[None, Depends(require_permission("treasury.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
 ) -> ApiResponse[list[EntryResponse]]:
+    """Newest first; page older movements with ``offset`` (#1483)."""
     await _ensure_account(db, ctx.clinic_id, account_id)
-    rows = await TreasuryService.statement(db, ctx.clinic_id, account_id, limit)
+    rows = await TreasuryService.statement(db, ctx.clinic_id, account_id, limit, offset)
     return ApiResponse(data=[EntryResponse.model_validate(r) for r in rows])
 
 

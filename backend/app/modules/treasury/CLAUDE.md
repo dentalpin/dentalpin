@@ -12,7 +12,7 @@ radius until clinics widen grants via roles).
 - `POST   /accounts` — create (409 on duplicate name); `treasury.write`
 - `PATCH  /accounts/{id}` — rename/deactivate (all-optional + `exclude_unset`; an explicit `null` is a 422, #1365); `treasury.write`
 - `DELETE /accounts/{id}` — delete only when the account has no entries (409 otherwise, deactivate instead); `treasury.write`
-- `GET    /accounts/{id}/entries` — statement; `treasury.read`
+- `GET    /accounts/{id}/entries` — statement, newest first; `limit` (default 100, max 500) + `offset` page back (#1483); `treasury.read`
 - `POST   /transfers` — paired legs, same group; `treasury.write`
 - `POST   /accounts/{id}/corrections` — manual adjustment, memo required; `treasury.write`
 
@@ -48,7 +48,8 @@ None (core only). Payment/expense auto-posting explicitly Later.
 
 ## Frontend
 
-`pages/treasury/index.vue` — accounts, transfer modal, statement.
+`pages/treasury/index.vue` — accounts, transfer modal, statement
+(100 movements per page, "Load older movements" appends the next page).
 
 ## Later (out of scope, needs its own design)
 

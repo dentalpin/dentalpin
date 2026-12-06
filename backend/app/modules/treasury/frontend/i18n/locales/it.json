@@ -10,6 +10,7 @@
     "noAccounts": "Nessun conto.",
     "statement": "Movimenti",
     "noEntries": "Nessun movimento.",
+    "loadMore": "Carica movimenti precedenti",
     "accountName": "Nome del conto",
     "accountKind": "Tipo",
     "kindCash": "Contanti",

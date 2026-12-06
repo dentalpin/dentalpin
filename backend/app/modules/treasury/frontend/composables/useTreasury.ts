@@ -55,9 +55,10 @@ export function useTreasury() {
     return response.data
   }
 
-  async function statement(accountId: string): Promise<TreasuryEntry[]> {
+  // Newest first. ``offset`` pages back into older movements (#1483).
+  async function statement(accountId: string, limit = 100, offset = 0): Promise<TreasuryEntry[]> {
     const response = await api.get<ApiResponse<TreasuryEntry[]>>(
-      `/api/v1/treasury/accounts/${accountId}/entries`
+      `/api/v1/treasury/accounts/${accountId}/entries?limit=${limit}&offset=${offset}`
     )
     return response.data
   }

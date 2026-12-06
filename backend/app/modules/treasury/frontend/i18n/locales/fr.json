@@ -10,6 +10,7 @@
     "noAccounts": "Aucun compte pour le moment.",
     "statement": "Relevé",
     "noEntries": "Aucun mouvement pour le moment.",
+    "loadMore": "Charger les mouvements plus anciens",
     "accountName": "Nom du compte",
     "accountKind": "Type",
     "kindCash": "Espèces",
