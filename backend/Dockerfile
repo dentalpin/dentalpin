@@ -61,6 +61,8 @@ RUN useradd -m -u 1000 appuser \
     && mkdir -p /app/storage \
     && chmod +x /app/docker-entrypoint.sh \
     && chown -R appuser:appuser /app
+RUN chmod 755 /usr/local/share/fonts/noto /usr/share/doc/noto-cjk-sc \
+    && fc-cache -f
 USER appuser
 
 # Expose port
