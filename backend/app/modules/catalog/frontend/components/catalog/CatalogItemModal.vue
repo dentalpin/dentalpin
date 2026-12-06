@@ -80,14 +80,30 @@ interface SessionRow {
   sequence?: number
   label: string
   default_price: number
+  // The stored names of a loaded session, in every language, and the text
+  // the input started with. The server replaces the whole template on save,
+  // so the payload must carry the other languages back (#1464). They travel
+  // with the row object, so removing a row cannot shift them onto another.
+  labels?: Record<string, string>
+  shownLabel?: string
 }
 const sessionsEnabled = ref(false)
 const sessions = ref<SessionRow[]>([])
 
+function sessionLabels(s: SessionRow): Record<string, string> {
+  const labels = { ...s.labels }
+  // Only an edited (or new) label is written, under the current language:
+  // an untouched one shown through the es/en fallback is not a name in it.
+  if (s.label !== s.shownLabel) {
+    labels[locale.value] = s.label
+  }
+  return labels
+}
+
 function sessionsToPayload(): CatalogItemSessionInput[] {
   return sessions.value.map((s, idx) => ({
     sequence: idx + 1,
-    labels: { [locale.value]: s.label },
+    labels: sessionLabels(s),
     default_price: Number(s.default_price) || 0
   }))
 }
@@ -155,11 +171,16 @@ watch(
         sessions.value = newItem.sessions
           .slice()
           .sort((a, b) => a.sequence - b.sequence)
-          .map(s => ({
-            sequence: s.sequence,
-            label: s.labels?.[locale.value] || s.labels?.es || s.labels?.en || '',
-            default_price: Number(s.default_price)
-          }))
+          .map((s) => {
+            const label = s.labels?.[locale.value] || s.labels?.es || s.labels?.en || ''
+            return {
+              sequence: s.sequence,
+              label,
+              default_price: Number(s.default_price),
+              labels: { ...s.labels },
+              shownLabel: label
+            }
+          })
       } else {
         sessionsEnabled.value = false
         sessions.value = []

@@ -50,7 +50,10 @@ None.
   equal the item's ``default_price`` (tolerance ±0.01). PUT
   ``/items/{id}`` with ``sessions`` (list, even empty) replaces the
   template atomically via ORM ``item.sessions.clear()`` + re-append;
-  omitting the key preserves the existing template. Consumers
+  omitting the key preserves the existing template. Because the
+  replace is whole, a client must send each session's full ``labels``
+  map back (``CatalogItemModal`` merges the edited current-language
+  name into it, #1464), or the other languages are lost. Consumers
   (treatment_plan) snapshot this template at plan-add time.
 - **VAT types are versioned** — when changing a VAT rate, create a new
   version rather than mutating in place. Historical invoices must
