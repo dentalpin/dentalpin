@@ -44,6 +44,7 @@ BUDGET_HEADINGS = {
     "ta": "மதிப்பீடு",
     "te": "అంచనా",
     "hi": "उपचार अनुमान",
+    "zh-CN": "报价单",
 }
 
 
@@ -216,6 +217,7 @@ def test_only_rtl_locales_mirror_the_document(locale: str) -> None:
         ("hu", "Beutaló"),
         ("ar", "خطاب إحالة"),
         ("fa", "نامه ارجاع"),
+        ("zh-CN", "转诊信"),
     ],
 )
 def test_document_pdf_renders_its_own_title(locale: str, heading: str) -> None:

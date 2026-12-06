@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fr, es, en, pt, pt_br, de, hu, pl, it, ar, fa_ir } from '@nuxt/ui/locale'
+import { fr, es, en, pt, pt_br, de, hu, pl, it, ar, fa_ir, zh_cn } from '@nuxt/ui/locale'
 import { intlLocale } from '~/utils/intlLocale'
 
 const { t, locale } = useI18n()
@@ -10,7 +10,7 @@ const { t, locale } = useI18n()
 // tag (passed to reka-ui's date and number components) is the same
 // Gregorian, Latin-digit tag the rest of the app uses for fa.
 const fa = extendLocale(fa_ir, { code: intlLocale('fa') })
-const nuxtUILocales: Record<string, typeof en> = { en, fr, es, pt, 'pt-BR': pt_br, de, hu, pl, it, ar, fa, 'ta': en, 'te': en, 'hi': en }
+const nuxtUILocales: Record<string, typeof en> = { en, fr, es, pt, 'pt-BR': pt_br, de, hu, pl, it, ar, fa, 'zh-CN': zh_cn, 'ta': en, 'te': en, 'hi': en }
 const nuxtUILocale = computed(() => nuxtUILocales[locale.value] || en)
 
 // Direction comes from the Nuxt UI locale entry (ar and fa have dir: 'rtl').

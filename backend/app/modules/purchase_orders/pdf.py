@@ -333,6 +333,30 @@ _LABELS = {
 }
 # pt-BR reuses pt labels as there is no differing words so far.
 _LABELS["pt-BR"] = _LABELS["pt"]
+_LABELS["zh-CN"] = {
+    "po": "采购订单",
+    "draft": "草稿",
+    "supplier": "供应商",
+    "status": "状态",
+    "expected_date": "预计到货日期",
+    "created_at": "日期",
+    "notes": "备注",
+    "item": "物品",
+    "items": "物品",
+    "qty_ordered": "订购数量",
+    "qty_received": "已收数量",
+    "unit_price": "单价",
+    "total": "合计",
+    "line_total": "金额",
+    "generated_by": "生成人",
+    "status_label": {
+        "draft": "草稿",
+        "sent": "已发送",
+        "confirmed": "已确认",
+        "received": "已收货",
+        "cancelled": "已取消",
+    },
+}
 
 
 _CENT = Decimal("0.01")
@@ -414,7 +438,7 @@ class PurchaseOrderPDFService:
         <style>
             * {{ margin: 0; padding: 0; box-sizing: border-box; }}
             body {{
-                font-family: 'Helvetica Neue', Arial, sans-serif;
+                font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                 font-size: 11pt; line-height: 1.4; color: #333; padding: 20mm;
             }}
             .watermark {{

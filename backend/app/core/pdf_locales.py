@@ -36,6 +36,7 @@ PDF_LOCALES: tuple[str, ...] = (
     "it",
     "ar",
     "fa",
+    "zh-CN",
 )
 PDF_LOCALE_PATTERN = "^(" + "|".join(PDF_LOCALES) + ")$"
 
@@ -63,6 +64,7 @@ LOCALE_BY_LANG: dict[str, str] = {
     # Babel's fa_IR prints Latin digits and the Gregorian calendar, the same
     # choice the frontend makes for fa (#1329).
     "fa": "fa_IR",
+    "zh-CN": "zh_CN",
 }
 
 # UI language -> strftime pattern for printed dates (#1180). A fixed table
@@ -86,6 +88,7 @@ DATE_FORMAT_BY_LANG: dict[str, str] = {
     "ar": "%d/%m/%Y",
     # Year first, the order Intl gives the fa UI (2026/11/26).
     "fa": "%Y/%m/%d",
+    "zh-CN": "%Y年%m月%d日",
 }
 
 
