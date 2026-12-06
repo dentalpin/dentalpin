@@ -1596,8 +1596,11 @@ export interface InvoiceItemFromBudget {
 
 export interface InvoiceItemUpdate {
   description?: string
+  catalog_item_id?: string | null
   unit_price?: number
   quantity?: number
+  tooth_number?: number | null
+  surfaces?: string[] | null
   discount_type?: DiscountType | null
   discount_value?: number | null
   vat_type_id?: string

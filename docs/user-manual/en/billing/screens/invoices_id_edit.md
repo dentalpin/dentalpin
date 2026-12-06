@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/edit.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 6a1154a
 ---
 
 # Edit invoice draft
@@ -37,7 +37,9 @@ void and re-issue, or issue a credit note.
 - **Line items.** Add, edit, delete lines. Each line references a
   catalog item with description, quantity, unit price, discount,
   and VAT (snapshot of the catalog at the time the invoice was
-  created).
+  created). Editing a line can also switch it to another
+  treatment and change its tooth and surfaces; the draft and the
+  PDF follow the change.
 - **Invoice series.** Not picked here: the active series assigns a
   number on issue. To use a different series, change the active
   one under *Settings → Invoice series*.
@@ -46,7 +48,8 @@ void and re-issue, or issue a credit note.
 
 > Requires `billing.write`.
 
-1. Change discount, quantity, VAT, or add lines.
+1. Change treatment, tooth, surfaces, discount, quantity or VAT,
+   or add lines.
 2. If the payer is not the patient, click *Different payer* and
    fill in the third-party legal data.
 3. **Save**. The invoice stays in `draft`. To issue it, return to

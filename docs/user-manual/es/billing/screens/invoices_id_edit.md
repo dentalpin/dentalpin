@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/edit.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 6a1154a
 ---
 
 # Editar borrador de factura
@@ -37,7 +37,9 @@ se editan: hay que anular y volver a emitir, o emitir un abono.
 - **Líneas.** Añadir, editar, borrar líneas. Cada línea referencia
   un ítem del catálogo con descripción, cantidad, precio
   unitario, descuento e IVA (snapshot del catálogo al crear la
-  factura).
+  factura). Al editar una línea también puedes cambiar el
+  tratamiento, la pieza y las caras; el borrador y el PDF recogen
+  el cambio.
 - **Serie de facturación.** No se elige aquí: la serie activa
   asigna número al emitir. Si necesitas otra serie, cambia la
   serie activa desde *Ajustes → Series de facturación*.
@@ -46,7 +48,8 @@ se editan: hay que anular y volver a emitir, o emitir un abono.
 
 > Requiere `billing.write`.
 
-1. Cambia descuento, cantidad, IVA o añade líneas.
+1. Cambia tratamiento, pieza, caras, descuento, cantidad o IVA,
+   o añade líneas.
 2. Si el pagador no es el paciente, pulsa *Pagador distinto* y
    rellena los datos legales del tercero.
 3. **Guardar**. La factura sigue en `draft`. Para emitirla, vuelve

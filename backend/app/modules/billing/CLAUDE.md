@@ -124,6 +124,13 @@ that event was never published.
   above 100 before the cap stay editable. `create_from_budget` copies a
   budget line's stored percentage without checking it, so old budgets
   still invoice.
+- **A line edit is a partial update, and `null` clears** (#743, #1465).
+  `PUT /invoices/{id}/items/{item_id}` applies only the keys sent: the
+  edit modal sends `null` for an emptied discount, treatment, tooth or
+  surfaces, never `undefined` (which drops the key and keeps the old
+  value). A changed `catalog_item_id` is checked against the clinic and
+  the item's `catalog_item` is refreshed, since the loaded relationship
+  still points at the old treatment.
 - **Frontend line math is one helper: `frontend/utils/lineAmounts.ts`**
   (#1032). It mirrors `InvoiceService.calculate_item_totals`: discount
   (absolute capped at the line) before VAT, each line amount rounded to
