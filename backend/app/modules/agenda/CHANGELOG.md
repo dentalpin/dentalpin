@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1445): Allow callers replaying appointments to suppress patient confirmation while preserving the scheduled event.
+
 - fix(#1406): the appointment modal fills an edited appointment's form as soon as it opens instead of after the professionals/notification-settings fetches, so a duration picked during that wait is no longer reset; only create mode waits for them, and a late open never overwrites a newer one.
 - refactor(#1329): the appointment modal's "current duration" label formats the minutes through `intlLocale()` instead of `n()`, so Persian shows Latin digits; no change for any other language.
 

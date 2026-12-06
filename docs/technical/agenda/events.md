@@ -18,7 +18,7 @@ referenced in that file.
 
 | Event | When | Consumers |
 |-------|------|-----------|
-| `appointment.scheduled` | Appointment created | notifications, patient_timeline, recalls, schedules |
+| `appointment.scheduled` | Appointment created; `send_patient_notification=false` suppresses only the patient confirmation | notifications, patient_timeline, recalls, schedules |
 | `appointment.updated` | Appointment fields edited | schedules |
 | `appointment.status_changed` | Any status transition (generic) | — |
 | `appointment.confirmed` | → confirmed | patient_timeline |

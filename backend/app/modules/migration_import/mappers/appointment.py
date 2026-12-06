@@ -148,6 +148,7 @@ class AppointmentMapper:
             data,
             created_by=ctx.created_by,
             allow_inactive_cabinet=True,
+            send_patient_notification=False,
         )
         await ctx.resolver.set(
             entity_type="appointment",
