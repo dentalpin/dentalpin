@@ -17,7 +17,7 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import desc, func, or_, select
+from sqlalchemy import and_, case, desc, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -389,42 +389,37 @@ class PaymentReadService:
             .subquery()
         )
 
+        # Classify every budget in SQL, filter by status, and only then
+        # apply the cap (#1459). Capping before classifying looked at the
+        # newest cap+1 budgets only, so older paid/partial budgets were
+        # dropped with ``truncated=false``.
+        collected = func.coalesce(alloc_subq.c.collected, Decimal("0"))
+        total = func.coalesce(Budget.total, Decimal("0"))
+        status_expr = case(
+            (collected <= 0, literal("unpaid")),
+            (and_(collected >= total, total > 0), literal("paid")),
+            else_=literal("partial"),
+        )
+
         query = (
-            select(Budget.id, Budget.total, alloc_subq.c.collected)
+            select(Budget.id)
             .outerjoin(alloc_subq, alloc_subq.c.budget_id == Budget.id)
             .where(
                 Budget.clinic_id == clinic_id,
                 Budget.deleted_at.is_(None),
+                status_expr.in_(list(statuses)),
             )
-            .order_by(Budget.created_at.desc())
+            .order_by(Budget.created_at.desc(), Budget.id)
         )
         if patient_id is not None:
             query = query.where(Budget.patient_id == patient_id)
         if assigned_professional_id is not None:
             query = query.where(Budget.assigned_professional_id == assigned_professional_id)
 
-        # We over-fetch by cap+1 to know whether to set ``truncated``.
-        result = await db.execute(query.limit(cap + 1))
-
-        wanted = set(statuses)
-        ids: list[UUID] = []
-        truncated = False
-        for budget_id, total, collected in result.all():
-            collected = collected or Decimal("0")
-            total_dec = Decimal(total or 0)
-            if collected <= 0:
-                status_ = "unpaid"
-            elif collected >= total_dec and total_dec > 0:
-                status_ = "paid"
-            else:
-                status_ = "partial"
-            if status_ not in wanted:
-                continue
-            if len(ids) >= cap:
-                truncated = True
-                break
-            ids.append(budget_id)
-        return ids, truncated
+        # Over-fetch matches by one to know whether to set ``truncated``.
+        rows = (await db.execute(query.limit(cap + 1))).scalars().all()
+        truncated = len(rows) > cap
+        return list(rows[:cap]), truncated
 
     @staticmethod
     async def patient_ids_with_debt(
