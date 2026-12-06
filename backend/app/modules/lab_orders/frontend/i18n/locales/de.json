@@ -19,6 +19,10 @@
     "save": "Auftrag senden",
     "cancel": "Abbrechen",
     "noLabsHint": "Legen Sie zuerst einen Labor-Kontakt unter Kontakte an.",
+    "details": "Details",
+    "detailsTitle": "Details zum Laborauftrag",
+    "receivedDate": "Eingangsdatum",
+    "close": "Schließen",
     "workTypes": {"crown":"Krone","bridge":"Brücke","denture":"Prothese","implant":"Implantat","veneer":"Veneer","orthodontic":"Kieferorthopädie","repair":"Reparatur","other":"Sonstiges"},
     "impressionTypes": {"alginate":"Alginat","pvs_silicone":"PVS / Silikon","digital_scan":"Digitaler Scan","other":"Sonstiges"},
     "statuses": {"sent":"Gesendet","in_progress":"In Bearbeitung","ready":"Fertig","received":"Erhalten","cancelled":"Storniert"}
