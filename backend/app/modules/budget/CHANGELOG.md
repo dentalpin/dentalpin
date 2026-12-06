@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1487): the list's payment (Cobro) filter forwards the Status and Professional filters to `/payments/filters/budgets-by-status`, so they narrow the id set before its 1000-id cap instead of after it.
 - feat(i18n): Chinese (zh-CN) quote PDF labels and status text, with a CJK font fallback.
 
 - fix(#1372): the quote search splits the query into terms and every term must match the budget number or the patient's first or last name, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
