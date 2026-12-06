@@ -2,7 +2,7 @@
 module: payroll
 screen: profiles
 route: /payroll/profiles
-last_verified_commit: 0b59a2a2
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/payroll/profiles
   - POST /api/v1/payroll/profiles
@@ -26,6 +26,7 @@ bancarias enmascaradas (`···1234` — el texto plano nunca se muestra).
 - **Crear** un perfil: elige al empleado del personal de la clínica,
   fija condiciones mensuales/por horas, importe base y moneda, y adjunta
   cuenta bancaria y NIF si hace falta (solo escritura).
-- **Editar** condiciones: secretos con reemplazo — deja el campo vacío
-  para mantener el valor, rellénalo para rotarlo. Desactiva con el
+- **Editar** condiciones: vacía el importe base para borrarlo. Secretos
+  con reemplazo — deja el campo vacío para mantener el valor, rellénalo
+  para rotarlo. Desactiva con el
   interruptor en vez de eliminar.

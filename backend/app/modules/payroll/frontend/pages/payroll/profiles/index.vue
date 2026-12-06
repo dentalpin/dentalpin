@@ -291,9 +291,10 @@ async function save() {
       const payload: Record<string, unknown> = {
         payment_type: form.value.payment_type,
         currency: form.value.currency,
-        is_active: form.value.is_active
+        is_active: form.value.is_active,
+        // An emptied field clears the stored amount (omitting it kept it).
+        base_amount: form.value.base_amount === '' ? null : form.value.base_amount
       }
-      if (form.value.base_amount !== '') payload.base_amount = form.value.base_amount
       // Replace-to-edit: only send secrets when filled.
       if (form.value.bank_account !== '') payload.bank_account = form.value.bank_account
       if (form.value.tax_id !== '') payload.tax_id = form.value.tax_id

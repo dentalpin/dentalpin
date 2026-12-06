@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Payroll:** emptying a profile's base amount when editing clears it instead of keeping the old amount (#1485).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own
