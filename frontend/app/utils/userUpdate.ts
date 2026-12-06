@@ -7,9 +7,13 @@ export function changedUserFields(user: ClinicUser, form: Required<UserUpdate>):
   if (form.first_name !== user.first_name) changed.first_name = form.first_name
   if (form.last_name !== user.last_name) changed.last_name = form.last_name
   if (form.email !== user.email) changed.email = form.email
-  if (form.role !== user.role) changed.role = form.role
+  if (form.role !== user.role) {
+    changed.role = form.role
+    changed.is_professional = form.is_professional
+  } else if (form.is_professional !== user.is_professional) {
+    changed.is_professional = form.is_professional
+  }
   if (form.is_active !== user.is_active) changed.is_active = form.is_active
-  if (form.is_professional !== user.is_professional) changed.is_professional = form.is_professional
   return changed
 }
 

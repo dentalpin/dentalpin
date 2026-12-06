@@ -15,6 +15,13 @@ describe('editing users', () => {
     expect(changedUserFields(user, { ...user, email: 'test@example.org' })).toEqual({ email: 'test@example.org' })
   })
 
+  it('preserves the explicit professional switch when the role changes', () => {
+    const dentist = { id: '1', email: 'test@example.org', first_name: 'Test', last_name: 'User', role: 'dentist' as const, is_active: true, is_professional: true, created_at: '' }
+    const receptionist = { ...dentist, role: 'receptionist' as const, is_professional: false }
+    expect(changedUserFields(dentist, { ...dentist, role: 'admin', is_professional: true })).toEqual({ role: 'admin', is_professional: true })
+    expect(changedUserFields(receptionist, { ...receptionist, role: 'dentist', is_professional: false })).toEqual({ role: 'dentist', is_professional: false })
+  })
+
   it('shows the validation detail returned by the server on a 422', async () => {
     put.mockRejectedValueOnce({ statusCode: 422, data: { detail: [{ loc: ['body', 'email'], msg: 'Invalid email' }] } })
     await useUsers().updateUser('1', { email: 'invalid' })

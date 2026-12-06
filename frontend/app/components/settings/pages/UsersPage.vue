@@ -174,7 +174,6 @@ function openEdit(user: ClinicUser) {
 
 async function handleUpdate() {
   if (!editing.value) return
-  isUpdating.value = true
   const data = changedUserFields(editing.value, {
     first_name: editData.value.first_name,
     last_name: editData.value.last_name,
@@ -183,6 +182,12 @@ async function handleUpdate() {
     is_active: editData.value.is_active,
     is_professional: editIsProfessional.value
   })
+  if (Object.keys(data).length === 0) {
+    showEdit.value = false
+    editing.value = null
+    return
+  }
+  isUpdating.value = true
   const result = await updateUser(editing.value.id, data)
   isUpdating.value = false
   if (result) {
