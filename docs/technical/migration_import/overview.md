@@ -61,7 +61,11 @@ Alembic drops them cleanly without touching any other module's data.
 ## Mappers
 
 Walk entity types in dependency order (`dpmf/iter.ENTITY_ORDER` — 7
-levels per `dental-bridge/docs/migration_order.md`). Each mapper:
+levels per `dental-bridge/docs/migration_order.md`). Rows inside a
+table stream in canonical UUID order, except `payment`: it is read in
+two passes, positive payments first and refunds (negative amount)
+second, so a refund always finds its original payment mapped (#1449).
+Each mapper:
 
 1. Consults `MappingResolver.get()` — bails if already mapped.
 2. Resolves cross-entity references via the resolver (never trusts
