@@ -305,7 +305,9 @@ class PatientMapper:
         # Drop None to let SQLAlchemy column defaults apply.
         data = {k: v for k, v in data.items() if v is not None}
 
-        patient = await PatientService.create_patient(ctx.db, ctx.clinic_id, data)
+        patient = await PatientService.create_patient(
+            ctx.db, ctx.clinic_id, data, send_welcome=False
+        )
 
         # Gesdén stores a free-text patient-level narrative in
         # ``Pacientes.Notas`` (dental-bridge exports it as
