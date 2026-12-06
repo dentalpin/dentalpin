@@ -108,6 +108,17 @@
           </div>
         </div>
       </UCard>
+
+      <div
+        v-if="total > pageSize"
+        class="flex justify-center pt-2"
+      >
+        <UPagination
+          v-model:page="currentPage"
+          :items-per-page="pageSize"
+          :total="total"
+        />
+      </div>
     </div>
 
     <UModal v-model:open="showForm">
@@ -232,6 +243,11 @@ const api = useApi()
 const periodId = computed(() => String(route.params.id))
 const period = ref<PayrollPeriod | null>(null)
 const entries = ref<PayrollEntry[]>([])
+// A period has one entry per staff member; page through ``total`` so
+// entries past the first page stay reachable (#1460).
+const currentPage = ref(1)
+const pageSize = 50
+const total = ref(0)
 const staff = ref<StaffUser[]>([])
 const loading = ref(true)
 const error = ref(false)
@@ -280,12 +296,17 @@ async function fetchAll() {
   try {
     const [p, elist, slist] = await Promise.all([
       api.get<{ data: PayrollPeriod }>(`/api/v1/payroll/periods/${periodId.value}`),
-      listEntries(periodId.value),
+      listEntries(periodId.value, currentPage.value, pageSize),
       listStaff()
     ])
     period.value = p.data
     entries.value = elist.data
+    total.value = elist.total
     staff.value = slist.data
+    // The last entry of the last page was deleted: step back a page.
+    if (elist.data.length === 0 && currentPage.value > 1 && elist.total > 0) {
+      currentPage.value = Math.ceil(elist.total / pageSize)
+    }
   } catch (e) {
     error.value = true
     toast.add({ title: t('payroll.common.loadError'), description: errorMessage(e, ''), color: 'error' })
@@ -360,6 +381,8 @@ async function removeEntry() {
     saving.value = false
   }
 }
+
+watch(currentPage, fetchAll)
 
 onMounted(fetchAll)
 </script>

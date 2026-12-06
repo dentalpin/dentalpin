@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own
