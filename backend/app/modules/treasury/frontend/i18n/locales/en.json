@@ -10,6 +10,7 @@
     "noAccounts": "No accounts yet.",
     "statement": "Statement",
     "noEntries": "No movements yet.",
+    "loadMore": "Load older movements",
     "accountName": "Account name",
     "accountKind": "Kind",
     "kindCash": "Cash",

@@ -10,6 +10,7 @@
     "noAccounts": "Még nincsenek számlák.",
     "statement": "Mozgások",
     "noEntries": "Még nincsenek mozgások.",
+    "loadMore": "Korábbi mozgások betöltése",
     "accountName": "Számla neve",
     "accountKind": "Típus",
     "kindCash": "Készpénz",

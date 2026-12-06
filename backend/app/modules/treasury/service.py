@@ -296,15 +296,27 @@ class TreasuryService:
 
     @staticmethod
     async def statement(
-        db: AsyncSession, clinic_id: UUID, account_id: UUID, limit: int = 100
+        db: AsyncSession,
+        clinic_id: UUID,
+        account_id: UUID,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[TreasuryEntry]:
+        # ``id`` breaks ties: both legs of a transfer share ``at`` and
+        # ``created_at`` (one transaction), and offset paging needs a
+        # total order or a page boundary can skip/repeat a leg.
         stmt = (
             select(TreasuryEntry)
             .where(
                 TreasuryEntry.account_id == account_id,
                 TreasuryEntry.clinic_id == clinic_id,
             )
-            .order_by(TreasuryEntry.at.desc(), TreasuryEntry.created_at.desc())
+            .order_by(
+                TreasuryEntry.at.desc(),
+                TreasuryEntry.created_at.desc(),
+                TreasuryEntry.id.desc(),
+            )
             .limit(min(limit, 500))
+            .offset(max(offset, 0))
         )
         return (await db.execute(stmt)).scalars().all()

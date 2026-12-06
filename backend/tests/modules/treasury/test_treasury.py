@@ -458,3 +458,38 @@ async def test_update_maps_only_the_name_constraint_to_409(
     other = await TreasuryService.get_account(db_session, clinic_id, other_id)
     with pytest.raises(IntegrityError):
         await TreasuryService.update_account(db_session, other, {"is_active": None})
+
+
+@pytest.mark.asyncio
+async def test_statement_pages_back_with_offset(client, auth_headers, test_clinic: Clinic):
+    """#1483: the statement had only ``limit`` (newest 100), so movements
+    older than the first page were unreachable. ``offset`` pages back
+    through every entry, newest first, without repeats or gaps."""
+    created = await client.post(
+        "/api/v1/treasury/accounts", json={"name": "CajaPaged"}, headers=auth_headers
+    )
+    account_id = created.json()["data"]["id"]
+    for i in range(7):
+        resp = await client.post(
+            f"/api/v1/treasury/accounts/{account_id}/corrections",
+            json={"amount": f"{i + 1}.00", "direction": "in", "memo": f"m{i}"},
+            headers=auth_headers,
+        )
+        assert resp.status_code == 201
+
+    url = f"/api/v1/treasury/accounts/{account_id}/entries"
+    full = await client.get(f"{url}?limit=100", headers=auth_headers)
+    all_ids = [e["id"] for e in full.json()["data"]]
+    assert len(all_ids) == 7
+
+    paged: list[str] = []
+    for offset in (0, 3, 6):
+        page = await client.get(f"{url}?limit=3&offset={offset}", headers=auth_headers)
+        assert page.status_code == 200
+        paged += [e["id"] for e in page.json()["data"]]
+    assert paged == all_ids
+
+    past_end = await client.get(f"{url}?limit=3&offset=7", headers=auth_headers)
+    assert past_end.json()["data"] == []
+    negative = await client.get(f"{url}?offset=-1", headers=auth_headers)
+    assert negative.status_code == 422
