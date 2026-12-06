@@ -2,7 +2,7 @@
 module: purchase_orders
 screen: suppliers
 route: /procurement/suppliers
-last_verified_commit: 0f333000
+last_verified_commit: c84c3c08
 related_endpoints:
   - GET /api/v1/suppliers
   - POST /api/v1/suppliers
@@ -24,7 +24,7 @@ clínica por nombre, con búsqueda y filtros de preferidos e inactivos.
 
 - **Crear** un proveedor con datos de contacto, web, condiciones de
   pago, plazo en días y marca de preferido.
-- **Editar** condiciones y contacto.
+- **Editar** el nombre, las condiciones y el contacto.
 - **Eliminar** un proveedor. Los enlaces con artículos se conservan;
   si tiene enlaces activos se rechaza con un mensaje — deslístalos
   primero.

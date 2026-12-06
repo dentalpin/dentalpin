@@ -355,6 +355,7 @@ async function save() {
   try {
     if (editing.value) {
       await updateSupplier(editing.value.id, {
+        name: form.value.name,
         phone: nullable(form.value.phone),
         email: nullable(form.value.email),
         address: nullable(form.value.address),

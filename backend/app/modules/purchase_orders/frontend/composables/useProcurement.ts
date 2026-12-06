@@ -40,6 +40,7 @@ export interface SupplierCreatePayload {
 }
 
 export interface SupplierUpdatePayload {
+  name?: string
   phone?: string | null
   email?: string | null
   address?: string | null
