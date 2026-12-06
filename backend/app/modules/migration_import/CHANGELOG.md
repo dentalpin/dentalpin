@@ -4,6 +4,7 @@
 
 - fix(#1448): the patient mapper checks the patient and client-fallback emails with the validator `PatientCreate` uses. A malformed address (`juan@hotmail`, `no tiene`, two addresses in one field) is no longer stored; a `patient.invalid_email` warning keeps the original text. Such a stored address made every later edit of the patient answer 422.
 - fix(#1450): a refund of a payment split across family members is split across the same shares in the same ratios (cents sum exactly, remainder on the last share), so no share is refunded beyond its amount. The other shares are now recorded as `payment_share` mappings keyed by the first share's id. A refund above what is still refundable is dropped with `payment.refund_exceeds_payment`, matching the cap of `POST /payments/{id}/refunds`.
+- fix(#1458): the catalog mapping review pages through every proposal (50 per page). It fetched one page of 200 with no pager, so on a catalog with more than 200 treatments rows 201+ could not be reviewed and went to execute with the automatic proposal.
 - fix: an imported chair reuses an existing cabinet only when the name is the same apart from case. The lookup used `ilike`, so a `_` or `%` in a source label acted as a wildcard: `Box_1` reused the clinic's `Box 1` (or `Box%` any `Box…` cabinet), and two chairs ended up in one cabinet.
 - fix(#1237): an imported appointment whose chair maps to a now-inactive cabinet is kept in that cabinet instead of being rolled back.
 
