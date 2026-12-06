@@ -3,6 +3,7 @@
     "title": "Wizyty kontrolne",
     "callList": "Lista do obdzwonienia",
     "noRecallsThisMonth": "Brak oczekujących wizyt kontrolnych w tym miesiącu",
+    "showingRange": "{from}–{to} z {total}",
     "filters": {
       "month": "Miesiąc",
       "reason": "Powód",

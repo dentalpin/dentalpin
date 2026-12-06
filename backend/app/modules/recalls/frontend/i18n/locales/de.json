@@ -3,6 +3,7 @@
     "title": "Recalls",
     "callList": "Anrufliste",
     "noRecallsThisMonth": "Keine ausstehenden Recalls in diesem Monat",
+    "showingRange": "{from}–{to} von {total}",
     "filters": {
       "month": "Monat",
       "reason": "Grund",

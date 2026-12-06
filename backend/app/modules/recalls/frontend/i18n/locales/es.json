@@ -3,6 +3,7 @@
     "title": "Recordatorios",
     "callList": "Lista de llamadas",
     "noRecallsThisMonth": "No hay recordatorios pendientes este mes",
+    "showingRange": "Mostrando {from}–{to} de {total}",
     "filters": {
       "month": "Mes",
       "reason": "Motivo",
