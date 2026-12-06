@@ -144,3 +144,29 @@ def test_pdf_renders_from_immutable_snapshot_not_live_settings():
     section_2 = pdf_data_2["compliance_section"]
     rows_2 = {row["label"]: row["value"] for row in section_2["rows"]}
     assert rows_1 == rows_2
+
+
+def test_billing_escapes_item_annotations():
+    from app.modules.billing.models import InvoiceItem
+
+    item = InvoiceItem(
+        id=uuid4(),
+        description="Crown",
+        quantity=1,
+        unit_price=Decimal("100.00"),
+        line_discount=Decimal("0.00"),
+        vat_rate=18.0,
+        line_total=Decimal("100.00"),
+    )
+    invoice = _invoice()
+    invoice.items = [item]
+    html = InvoicePDFService._generate_html(
+        invoice,
+        _clinic(),
+        is_preview=False,
+        locale="en",
+        extra_pdf_data={"item_annotations": {str(item.id): [XSS], str(uuid4()): ["SAC 1"]}},
+    )
+    assert XSS not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "SAC 1" not in html  # annotations for unknown lines are ignored

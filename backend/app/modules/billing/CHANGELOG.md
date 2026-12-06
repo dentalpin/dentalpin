@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1344): the invoice PDF accepts `item_annotations` from a country compliance hook (`{str(item_id): [str, ...]}`), printed and escaped under each line's description; india_gst uses it for SAC codes.
 - fix(#1372): the invoice search splits the query into terms and every term must match the invoice number or the patient's first or last name, so "First Last", "Last First" and part of a double surname find the patient, as in the patient list. The whole string used to be matched against each field, so a full name found nothing.
 - feat(#1329): Persian (`fa`) labels for the invoice PDF, printed right to left through the shared `RTL_LOCALES` list.
 
