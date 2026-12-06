@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Billing:** editing a draft invoice line now saves a changed treatment, tooth or surfaces; before, only the description and price changed and the line kept its old treatment and tooth on the draft and the PDF (#1465).
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own
