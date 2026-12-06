@@ -4,6 +4,7 @@ screen: list
 route: /patients
 related_endpoints:
   - GET /api/v1/patients
+  - POST /api/v1/patients/search
   - GET /api/v1/patients/recent
   - POST /api/v1/patients
 related_permissions:
@@ -12,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: 6db5f3eb
+last_verified_commit: c84c3c08
 screenshots:
   - patients.png
 ---
@@ -78,3 +79,5 @@ y sigue [Importar desde CSV](./import.md).
 - **Un paciente recién creado no aparece.** Comprueba el filtro
   *Estado*: si solo está seleccionado *Archivados*, las filas activas
   quedan fuera.
+
+El filtro de deuda puede listar conjuntos grandes sin incluir los identificadores en la URL. El filtro de pagos sigue limitado a 1.000 identificadores y avisa si se trunca.

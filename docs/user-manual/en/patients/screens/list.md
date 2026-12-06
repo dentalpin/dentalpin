@@ -4,6 +4,7 @@ screen: list
 route: /patients
 related_endpoints:
   - GET /api/v1/patients
+  - POST /api/v1/patients/search
   - GET /api/v1/patients/recent
   - POST /api/v1/patients
 related_permissions:
@@ -12,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: 6db5f3eb
+last_verified_commit: c84c3c08
 screenshots:
   - patients.png
 ---
@@ -77,3 +78,5 @@ follow [Import from CSV](./import.md).
   to load demo data.
 - **A patient I just created is missing.** Check the *Status* filter —
   if only *Archived* is selected, active rows are excluded.
+
+The debt filter can list large sets without putting patient IDs in the URL. The payments filter still caps its result at 1,000 IDs and warns if truncated.
