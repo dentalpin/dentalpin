@@ -110,6 +110,8 @@ class TestParseWebhookEvent:
         assert event.event_type == "payment_failed"
         assert event.provider_reference == "order_XYZ789"
         assert event.error_message == "card declined"
+        # The order stays open for a Checkout retry (#1005).
+        assert event.attempt_retryable is True
 
     async def test_payment_link_paid_maps_to_payment_succeeded_by_link_id(self):
         payload = {

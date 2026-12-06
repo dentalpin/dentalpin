@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1005): a failed first attempt on a UPI or card order no longer marks the request failed. Checkout lets the customer retry on the same order, and that retry's payment is now booked instead of being left for manual reconciliation.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1132): a `refund.processed` webhook for a refund already marked failed answers 200 and is recorded in the webhook error health fields, instead of a 500 that Razorpay retried forever. The refund stays failed.
 

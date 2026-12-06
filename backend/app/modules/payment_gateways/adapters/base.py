@@ -131,6 +131,13 @@ class GatewayWebhookEvent:
     confirmation: GatewayConfirmation | None = None
     error_code: str | None = None
     error_message: str | None = None
+    # ``payment_failed`` only: True when the failure reports one attempt
+    # on a request the provider still lets the customer retry (e.g. a
+    # declined card on a Razorpay order — Checkout offers another try on
+    # the same order). The service then records the error and keeps the
+    # request open instead of marking it ``failed`` (#1005); a later
+    # ``payment_succeeded`` on the same reference still books it.
+    attempt_retryable: bool = False
     # refund_* fields populated for refund_processing/completed/failed.
     refund_provider_reference: str | None = None
     refund_amount: Decimal | None = None

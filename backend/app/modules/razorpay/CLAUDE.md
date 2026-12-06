@@ -88,6 +88,12 @@ retry a webhook URL forever. A `GatewayError` (data problem — amount
 mismatch, illegal transition) is logged to `RazorpaySettings` webhook
 health and still answers `200` (retrying won't fix a data problem); a
 genuine transport/programmer error answers `500` so Razorpay retries.
+`payment.failed` on an Orders API order (`upi`/`card`) is mapped with
+`attempt_retryable=True`: Checkout lets the customer retry on the same
+order, so the request stays `awaiting_customer_action` with the
+attempt's error recorded, and the retry's `payment.captured` /
+`order.paid` books the payment (#1005). Orders have no expiry sweep;
+staff cancel an abandoned one from the collect panel.
 A `refund.processed` for a `GatewayRefundRequest` already `failed`
 (e.g. the core cap check failed after Razorpay's synchronous success)
 is one such `GatewayError`: the request stays `failed`, no core

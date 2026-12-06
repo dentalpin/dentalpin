@@ -11,7 +11,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
-from app.modules.payment_gateways.adapters import GatewayConfirmation
+from app.modules.payment_gateways.adapters import GatewayConfirmation, GatewayWebhookEvent
 from app.modules.payment_gateways.constants import (
     PaymentRequestState,
     PaymentRequestTransitionError,
@@ -348,6 +348,98 @@ async def test_terminal_transitions_are_idempotent_no_ops(
     # for a state a retry/race can legitimately hit twice.
     again = await PaymentRequestService.cancel(db_session, request=request)
     assert again.state == PaymentRequestState.CANCELLED
+
+
+async def test_retryable_failed_attempt_keeps_request_open_and_retry_is_booked(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    """#1005: a failed attempt the provider lets the customer retry (a
+    declined card on a Razorpay order) used to mark the request
+    ``failed`` — so the capture of the successful retry on the same
+    order hit confirm()'s terminal-state guard and was never booked."""
+    request = await _create(
+        db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+    )
+    failed_attempt = GatewayWebhookEvent(
+        event_type="payment_failed",
+        provider_reference=request.provider_reference,
+        provider_event_id="fake_pay_failed",
+        error_code="BAD_REQUEST_ERROR",
+        error_message="card declined",
+        attempt_retryable=True,
+    )
+    result = await PaymentRequestService.apply_webhook_event(
+        db_session, request=request, event=failed_attempt
+    )
+    assert result.state == PaymentRequestState.AWAITING_CUSTOMER_ACTION
+    assert result.failed_at is None
+    assert result.error_code == "BAD_REQUEST_ERROR"
+    assert result.error_message == "card declined"
+
+    retry = GatewayWebhookEvent(
+        event_type="payment_succeeded",
+        provider_reference=request.provider_reference,
+        provider_event_id="fake_pay_retry",
+        confirmation=make_confirmation("fake_pay_retry", amount=Decimal("500.00")),
+    )
+    booked = await PaymentRequestService.apply_webhook_event(
+        db_session, request=result, event=retry
+    )
+    assert booked.state == PaymentRequestState.SUCCEEDED
+    assert booked.payment_id is not None
+    assert booked.provider_payment_reference == "fake_pay_retry"
+
+
+async def test_non_retryable_failure_is_still_terminal(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    request = await _create(
+        db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+    )
+    result = await PaymentRequestService.apply_webhook_event(
+        db_session,
+        request=request,
+        event=GatewayWebhookEvent(
+            event_type="payment_failed",
+            provider_reference=request.provider_reference,
+            error_message="declined",
+        ),
+    )
+    assert result.state == PaymentRequestState.FAILED
+    assert result.failed_at is not None
+
+
+@pytest.mark.parametrize("terminal_method", ["expire", "cancel"])
+async def test_retryable_failure_on_closed_request_changes_nothing(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id, terminal_method
+):
+    """A retryable failure never reopens an expired/cancelled request, and
+    a later capture is still refused there (manual reconciliation)."""
+    request = await _create(
+        db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+    )
+    closed = await getattr(PaymentRequestService, terminal_method)(db_session, request=request)
+    closed_state = closed.state
+
+    result = await PaymentRequestService.apply_webhook_event(
+        db_session,
+        request=closed,
+        event=GatewayWebhookEvent(
+            event_type="payment_failed",
+            provider_reference=request.provider_reference,
+            error_code="BAD_REQUEST_ERROR",
+            error_message="card declined",
+            attempt_retryable=True,
+        ),
+    )
+    assert result.state == closed_state
+    assert result.error_code is None
+
+    late = await PaymentRequestService.confirm(
+        db_session, request=result, confirmation=make_confirmation(amount=Decimal("500.00"))
+    )
+    assert late.state == closed_state
+    assert late.payment_id is None
 
 
 def test_illegal_transition_from_succeeded_back_to_pending_is_rejected():

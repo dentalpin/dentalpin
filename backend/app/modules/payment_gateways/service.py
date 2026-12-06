@@ -457,6 +457,17 @@ class PaymentRequestService:
             await db.flush()
             return request
         if event.event_type == "payment_failed":
+            if event.attempt_retryable:
+                # One failed attempt on a request the customer can still
+                # retry (#1005): keep it open so the capture of a
+                # successful retry is booked by confirm(). Record the
+                # attempt's error for the UI; state is unchanged, so an
+                # expiry/cancel still ends it the normal way.
+                if request.state not in TERMINAL_REQUEST_STATES:
+                    request.error_code = event.error_code
+                    request.error_message = event.error_message
+                await db.flush()
+                return request
             return await PaymentRequestService.fail(
                 db, request=request, error_code=event.error_code, error_message=event.error_message
             )

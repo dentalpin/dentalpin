@@ -24,7 +24,10 @@ The thin vendor "wire" under the gateway-adapter architecture (ADR
 - **Public `/webhook/{clinic_id}`** — Razorpay's signed webhook,
   verified by a per-clinic HMAC secret; the clinic is resolved by the
   URL path segment (only ever used to pick which secret to verify
-  against, never trusted for tenancy on its own).
+  against, never trusted for tenancy on its own). A `payment.failed`
+  on an order (`upi`/`card`) is one failed attempt, not the end of the
+  request: Checkout lets the customer retry on the same order, so the
+  request stays open and a later capture is booked (#1005).
 - **Settings**: per-clinic credentials (mode test/live is derived from
   the key prefix, never chosen — #482)
   (Fernet-encrypted), webhook secret, active flag, webhook health
