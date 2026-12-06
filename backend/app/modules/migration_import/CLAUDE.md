@@ -1,5 +1,7 @@
 # migration_import module
 
+Patient imports preserve address city/province/country and distinct secondary phones without inferring an emergency contact.
+
 DPMF importer. Optional, installable/removable. Issue #78.
 
 Reads a `.dpm` file produced by [dental-bridge](https://github.com/dentaltix/dental-bridge),

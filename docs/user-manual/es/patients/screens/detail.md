@@ -303,3 +303,5 @@ sin puntos ni caducidad.
 - **Falta una pestaña que esperaba.** Esa pestaña la aporta un módulo
   hermano (p. ej., *Planes de tratamiento*). Asegúrate de que ese
   módulo está instalado y de que tienes su permiso de lectura.
+
+La sección de contacto permite ver y editar teléfonos adicionales con etiqueta. El contacto de emergencia se mantiene por separado.

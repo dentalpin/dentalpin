@@ -74,3 +74,5 @@ leaves.
 - [Events](./events.md) — full table of `patient.*` events.
 - [Permissions](./permissions.md) — `patients.read`, `patients.write`.
 - Module CLAUDE notes: [`backend/app/modules/patients/CLAUDE.md`](../../../backend/app/modules/patients/CLAUDE.md).
+
+Patient demographics support optional labelled `secondary_phones`; they are distinct from the clinical emergency contact. Existing primary `phone` behavior is unchanged.

@@ -151,3 +151,37 @@ async def test_invalid_client_fallback_email_is_not_stored(db_session) -> None:
     )
     assert patient.email is None
     assert len(warnings) == 1
+
+
+@pytest.mark.asyncio
+async def test_patient_import_preserves_address_and_distinct_secondary_phones(db_session) -> None:
+    patient, _ = await _import_patient(
+        db_session,
+        {
+            "given_name": "Test",
+            "family_name": "Patient",
+            "address_street": "Fictional 1",
+            "address_postal_code": "28099",
+            "address_city": "Fictional city",
+            "address_province": "Fictional province",
+            "address_country": "ES",
+            "mobile_phone": "600000001",
+            "phone": "900000001",
+            "phone_secondary": "900000002",
+            "other_phone": "+34900000001",
+        },
+    )
+    assert patient.address == {
+        "street": "Fictional 1",
+        "postal_code": "28099",
+        "city": "Fictional city",
+        "province": "Fictional province",
+        "country": "ES",
+    }
+    assert patient.phone == "600000001"
+    assert patient.secondary_phones == [
+        {"number": "900000001", "label": "Teléfono"},
+        {"number": "900000002", "label": "Secundario"},
+    ]
+    validated = PatientUpdate(secondary_phones=patient.secondary_phones)
+    assert len(validated.secondary_phones) == 2

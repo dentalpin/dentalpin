@@ -1,5 +1,7 @@
 # Changelog — patients module
 
+- Add optional labelled secondary phone numbers to patient demographics and the contact card.
+
 ## Unreleased
 
 - fix(#1447): use a POST list search for large patient ID intersections, including the debt filter.

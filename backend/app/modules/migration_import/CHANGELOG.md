@@ -1,5 +1,7 @@
 # migration_import — changelog
 
+- Preserve patient city, province, country and distinct secondary numbers when importing DPMF.
+
 ## Unreleased
 
 - fix(#1448): the patient mapper checks the patient and client-fallback emails with the validator `PatientCreate` uses. A malformed address (`juan@hotmail`, `no tiene`, two addresses in one field) is no longer stored; a `patient.invalid_email` warning keeps the original text. Such a stored address made every later edit of the patient answer 422.
