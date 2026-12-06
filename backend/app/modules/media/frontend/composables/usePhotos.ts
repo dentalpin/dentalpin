@@ -51,36 +51,115 @@ export function usePhotos() {
   const photos = ref<Document[]>([])
   const total = ref(0)
   const loading = ref(false)
+  const loadingMore = ref(false)
   const uploading = ref(false)
 
-  async function fetchPhotos(patientId: string, filters: PhotoFilters = {}) {
-    loading.value = true
-    try {
-      const params = new URLSearchParams()
-      if (filters.media_kind) params.append('media_kind', filters.media_kind)
-      if (filters.media_category) params.append('media_category', filters.media_category)
-      if (filters.media_subtype) params.append('media_subtype', filters.media_subtype)
-      if (filters.captured_from) params.append('captured_from', filters.captured_from)
-      if (filters.captured_to) params.append('captured_to', filters.captured_to)
-      if (filters.pair_status) params.append('pair_status', filters.pair_status)
-      params.append('page', String(filters.page ?? 1))
-      params.append('page_size', String(filters.page_size ?? 40))
+  // Only the newest request may write `photos`: a "load more" still in
+  // flight when a filter changes must not append to the new list.
+  let requestSeq = 0
 
-      const response = await api.get<PaginatedResponse<Document>>(
-        `/api/v1/media/patients/${patientId}/photos?${params}`,
-        { errorToast: false }
-      )
-      photos.value = response.data
+  async function requestPage(
+    patientId: string,
+    filters: PhotoFilters
+  ): Promise<PaginatedResponse<Document>> {
+    const params = new URLSearchParams()
+    if (filters.media_kind) params.append('media_kind', filters.media_kind)
+    if (filters.media_category) params.append('media_category', filters.media_category)
+    if (filters.media_subtype) params.append('media_subtype', filters.media_subtype)
+    if (filters.captured_from) params.append('captured_from', filters.captured_from)
+    if (filters.captured_to) params.append('captured_to', filters.captured_to)
+    if (filters.pair_status) params.append('pair_status', filters.pair_status)
+    params.append('page', String(filters.page ?? 1))
+    params.append('page_size', String(filters.page_size ?? 40))
+
+    return api.get<PaginatedResponse<Document>>(
+      `/api/v1/media/patients/${patientId}/photos?${params}`,
+      { errorToast: false }
+    )
+  }
+
+  function reportFetchError(error: unknown) {
+    console.error('Error fetching photos:', error)
+    toast.add({
+      title: t('common.error'),
+      description: t('photoGallery.fetchError'),
+      color: 'error'
+    })
+  }
+
+  /**
+   * Load one page. By default it replaces `photos`; with `append` it adds
+   * the page to the photos already loaded (the gallery's "load more").
+   * Returns true when the page was applied.
+   */
+  async function fetchPhotos(
+    patientId: string,
+    filters: PhotoFilters = {},
+    options: { append?: boolean } = {}
+  ): Promise<boolean> {
+    const seq = ++requestSeq
+    // A newer request supersedes the flags of the one it replaces.
+    loading.value = !options.append
+    loadingMore.value = !!options.append
+    try {
+      const response = await requestPage(patientId, filters)
+      if (seq !== requestSeq) return false
+      if (options.append) {
+        // Offset paging: an upload between two pages shifts the next page
+        // by one, so skip rows already shown.
+        const seen = new Set(photos.value.map(p => p.id))
+        photos.value = [...photos.value, ...response.data.filter(p => !seen.has(p.id))]
+      } else {
+        photos.value = response.data
+      }
       total.value = response.total
+      return true
     } catch (error) {
-      console.error('Error fetching photos:', error)
-      toast.add({
-        title: t('common.error'),
-        description: t('photoGallery.fetchError'),
-        color: 'error'
-      })
+      if (seq === requestSeq) reportFetchError(error)
+      return false
     } finally {
-      loading.value = false
+      if (seq === requestSeq) {
+        loading.value = false
+        loadingMore.value = false
+      }
+    }
+  }
+
+  /**
+   * Re-read pages 1..`pageCount` and swap them in at once, so the photos
+   * already loaded stay loaded (and the grid does not flash) after an edit
+   * such as a before/after pairing.
+   */
+  async function reloadPhotos(
+    patientId: string,
+    filters: PhotoFilters,
+    pageCount: number
+  ): Promise<boolean> {
+    const seq = ++requestSeq
+    loading.value = false
+    loadingMore.value = false
+    try {
+      const rows: Document[] = []
+      const seen = new Set<string>()
+      let latestTotal = 0
+      for (let page = 1; page <= Math.max(pageCount, 1); page++) {
+        const response = await requestPage(patientId, { ...filters, page })
+        if (seq !== requestSeq) return false
+        for (const p of response.data) {
+          if (!seen.has(p.id)) {
+            seen.add(p.id)
+            rows.push(p)
+          }
+        }
+        latestTotal = response.total
+        if (response.data.length === 0) break
+      }
+      photos.value = rows
+      total.value = latestTotal
+      return true
+    } catch (error) {
+      if (seq === requestSeq) reportFetchError(error)
+      return false
     }
   }
 
@@ -180,8 +259,10 @@ export function usePhotos() {
     photos,
     total,
     loading,
+    loadingMore,
     uploading,
     fetchPhotos,
+    reloadPhotos,
     uploadPhoto,
     updatePhotoMetadata,
     pairPhotos,

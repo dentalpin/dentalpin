@@ -3282,6 +3282,7 @@
     "empty": "لا صور بعد",
     "uploadFirst": "ارفع أول صورة",
     "showingOf": "عرض {count} من {total}",
+    "loadMore": "تحميل المزيد",
     "upload": "رفع صورة",
     "uploadHelp": "صنّفها لتظهر في الفئة الصحيحة",
     "fetchError": "خطأ في تحميل الصور",

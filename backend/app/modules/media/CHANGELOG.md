@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1457): the patient photo gallery has a "Load more" button that appends the next 60 photos, so photos past the newest 60 can be opened and paired; a category change goes back to page 1 and a pairing re-reads every loaded page (`usePhotos.fetchPhotos(..., { append })`, new `reloadPhotos`). "Showing N of M" now fills in its numbers.
 - `document.deleted` is published with `db=db`, so its subscribers commit or roll back with the delete (#1432).
 - fix(#1431): a deleted (archived) document drops out of `GET /attachments` (`list_by_owner`) and answers 404 to attach, pair (either side, `photo-metadata` and paired upload included), `PUT` and `PATCH photo-metadata`, via the new `DocumentService.get_active_document`; pairing a photo with itself through `PATCH photo-metadata` is a 400 instead of a 500. Download and `GET /documents/{id}` still serve archived rows.
 - fix(#1392): re-pairing a photo (`pair`, `photo-metadata`, or paired upload) or deleting a paired document (`delete_document`) now clears `paired_document_id` on any displaced or surviving partner instead of leaving stale or dangling pair links.

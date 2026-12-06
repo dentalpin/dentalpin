@@ -28,6 +28,9 @@ A new **"Galería"** tab next to "Administración" / "Cronología" with
 the photo gallery for that patient.
 
 - Square-thumbnail grid (responsive: 2 cols on phone → 6 on desktop).
+  It loads 60 photos at a time; "Load more" appends the next page (#1457),
+  and the lightbox and before/after picker work over every photo loaded.
+  A category change starts again from page 1.
 - Category rail: `Todas | Intraoral | Extraoral | Radiografías |
   Antes/Después | Otras`. Subtype chips appear below when a category
   is selected.

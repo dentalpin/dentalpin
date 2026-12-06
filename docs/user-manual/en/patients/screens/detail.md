@@ -31,7 +31,7 @@ related_paths:
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: c84c3c08
 ---
 
 # Patient detail
@@ -79,6 +79,10 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
   Clinical and Administration the sub-nav is a pill-bar exposing all
   modes upfront (Diagnosis · Plans · Appointments · History /
   Budgets · Billing · Payments · Documents).
+- **Gallery** — shows the newest 60 photos; *Load more* below the grid
+  adds the next 60 until every photo is shown. The lightbox and the
+  before/after picker work over every photo loaded. Changing the
+  category starts again from the newest 60.
 - **Mobile** — header condenses, cards stack to a single column and
   a sticky bottom bar surfaces the three core actions
   (Appointment · Collect · Note).
