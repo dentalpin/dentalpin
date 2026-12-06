@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/settings/invoice-series/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0b0731be
+last_verified_commit: 6a1154a2
 ---
 
 # Invoice series
@@ -36,6 +36,8 @@ active per fiscal year.
   of a year does not restart the numbering: this year's invoices
   keep counting from the last number, and the series starts again
   at 1 next January.
+- **Description.** Optional. Emptying it in the edit dialog and
+  saving removes it from the series.
 - **Permissions.** The screen and all series management require
   `billing.admin` (admin and dentist by default). The entry is
   hidden from Settings for roles without it.

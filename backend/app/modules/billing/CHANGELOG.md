@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1492): emptying an invoice series' description in the edit dialog clears it. `handleUpdate` sent `description || undefined`, which dropped the key, and `PUT /series/{id}` reads a missing key as unchanged; it now sends `null`.
 - fix(#1344): the invoice PDF accepts `item_annotations` from a country compliance hook (`{str(item_id): [str, ...]}`), printed and escaped under each line's description; india_gst uses it for SAC codes.
 - feat(i18n): Chinese (zh-CN) invoice and credit-note PDF labels, with a CJK font fallback.
 
