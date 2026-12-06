@@ -27,6 +27,15 @@ from .validation import get_file_extension
 # Document columns that may be cleared with an explicit ``null`` on update.
 _CLEARABLE_DOCUMENT_FIELDS = frozenset({"description"})
 
+# ``extra_data`` flag on the documents the ``patient.archived`` cascade
+# archived: ``patient.restored`` re-activates only these, so a document staff
+# deleted by hand stays deleted (#1471). ``med_0003`` backfills it.
+ARCHIVED_WITH_PATIENT_KEY = "archived_with_patient"
+
+
+def _without_cascade_flag(extra_data: dict | None) -> dict:
+    return {k: v for k, v in (extra_data or {}).items() if k != ARCHIVED_WITH_PATIENT_KEY}
+
 
 class DocumentService:
     """CRUD + storage for documents (the file-level concerns)."""
@@ -246,6 +255,9 @@ class DocumentService:
     ) -> None:
         await PhotoService._clear_pair_link(db, document)
         document.status = "archived"
+        # A hand delete is final, even while the patient is archived.
+        if (document.extra_data or {}).get(ARCHIVED_WITH_PATIENT_KEY):
+            document.extra_data = _without_cascade_flag(document.extra_data)
         await db.flush()
         await event_bus.publish(
             EventType.DOCUMENT_DELETED,
@@ -278,6 +290,7 @@ class DocumentService:
         documents = list(result.scalars().all())
         for doc in documents:
             doc.status = "archived"
+            doc.extra_data = {**(doc.extra_data or {}), ARCHIVED_WITH_PATIENT_KEY: True}
         await db.flush()
         return len(documents)
 
@@ -287,18 +300,21 @@ class DocumentService:
         clinic_id: UUID,
         patient_id: UUID,
     ) -> int:
-        """Reverse of :meth:`archive_patient_documents` — restores every
-        archived document of the patient (patient.restored cascade)."""
+        """Reverse of :meth:`archive_patient_documents` (patient.restored
+        cascade): re-activates only the documents that cascade archived.
+        Documents staff deleted stay archived (#1471)."""
         result = await db.execute(
             select(Document).where(
                 Document.clinic_id == clinic_id,
                 Document.patient_id == patient_id,
                 Document.status == "archived",
+                Document.extra_data.contains({ARCHIVED_WITH_PATIENT_KEY: True}),
             )
         )
         documents = list(result.scalars().all())
         for doc in documents:
             doc.status = "active"
+            doc.extra_data = _without_cascade_flag(doc.extra_data)
         await db.flush()
         return len(documents)
 

@@ -39,6 +39,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Recalls:** the monthly call list pages through every recall of the month and shows the total; it used to show only the first 50 and hide the rest (#1456).
 - **Migration import:** the catalog mapping review has a pager, so a legacy catalog with more than 200 treatments can be reviewed in full; before, only the first 200 proposals were listed (#1458).
 - **Purchase orders:** renaming a supplier in its edit dialog saves the new name; it used to report the update and keep the old name (#1462).
+- **Documents:** restoring an archived patient no longer brings back the photos, X-rays and documents staff had deleted; only the ones archived together with the patient return (#1471).
 - **Inventory reorder:** correcting an item's stock count no longer counts as usage, so fixing a mistyped stock level stops inflating the reorder point and suggested quantity (#1360).
 - **Staff tasks:** cancelled tasks are listed after open and claimed work, with the done tasks, instead of at the top of the board by due date (#1364).
 - **Inventory reorder:** an item whose stock has dropped exactly to its minimum, and so shows as low stock, now appears on the Reorder screen instead of only after one more unit is used (#1361).

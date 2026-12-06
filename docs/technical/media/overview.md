@@ -43,7 +43,7 @@ See [`./permissions.md`](./permissions.md) for the full role mapping.
 ## Events
 
 - **Emits:** _(none)_
-- **Subscribes:** `patient.archived`
+- **Subscribes:** `patient.archived`, `patient.restored`
 
 See [`./events.md`](./events.md) for the per-event detail (when the
 module participates in the event bus).
