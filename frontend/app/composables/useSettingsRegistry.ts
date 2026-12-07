@@ -25,6 +25,7 @@ export type SettingsCategoryId
     | 'people'
     | 'clinical'
     | 'billing'
+    | 'data'
     | 'communications'
     | 'integrations'
     | 'modules'
@@ -191,25 +192,32 @@ const DEFAULT_CATEGORIES: readonly SettingsCategory[] = [
     order: 50
   },
   {
+    id: 'data',
+    labelKey: 'settings.categories.data.label',
+    descriptionKey: 'settings.categories.data.description',
+    icon: 'i-lucide-database',
+    order: 60
+  },
+  {
     id: 'communications',
     labelKey: 'settings.categories.communications.label',
     descriptionKey: 'settings.categories.communications.description',
     icon: 'i-lucide-mail',
-    order: 60
+    order: 70
   },
   {
     id: 'integrations',
     labelKey: 'settings.categories.integrations.label',
     descriptionKey: 'settings.categories.integrations.description',
     icon: 'i-lucide-plug',
-    order: 70
+    order: 80
   },
   {
     id: 'modules',
     labelKey: 'settings.categories.modules.label',
     descriptionKey: 'settings.categories.modules.description',
     icon: 'i-lucide-blocks',
-    order: 80,
+    order: 90,
     permission: PERMISSIONS.admin.clinicRead
   },
   {
@@ -217,7 +225,7 @@ const DEFAULT_CATEGORIES: readonly SettingsCategory[] = [
     labelKey: 'settings.categories.account.label',
     descriptionKey: 'settings.categories.account.description',
     icon: 'i-lucide-user-circle',
-    order: 90
+    order: 100
   }
 ]
 
@@ -228,6 +236,7 @@ export const CATEGORY_SUPERGROUPS: Record<SettingsCategoryId, SettingsSupergroup
   people: 'clinicalSetup',
   clinical: 'clinicalManagement',
   billing: 'financialConfiguration',
+  data: 'systemAddons',
   communications: 'systemAddons',
   integrations: 'systemAddons',
   modules: 'systemAddons',

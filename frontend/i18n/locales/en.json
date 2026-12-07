@@ -1100,6 +1100,10 @@
         "label": "Billing & tax",
         "description": "Invoice series, VAT and tax compliance."
       },
+      "data": {
+        "label": "Data",
+        "description": "Notifications and related data settings."
+      },
       "communications": {
         "label": "Communications",
         "description": "Notifications, SMTP and templates."

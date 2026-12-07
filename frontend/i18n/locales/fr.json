@@ -1100,6 +1100,10 @@
         "label": "Facturation & fiscalité",
         "description": "Séries de factures, TVA et conformité fiscale."
       },
+      "data": {
+        "label": "Données",
+        "description": "Notifications et paramètres de données."
+      },
       "communications": {
         "label": "Communications",
         "description": "Notifications, SMTP et modèles."

@@ -8,6 +8,7 @@
  * glance. Deep links into the patient detail clinical → diagnosis mode.
  */
 import type { PatientExtended, PaginatedResponse } from '~~/app/types'
+import { parseDateOnly } from '~~/app/utils/wallClock'
 
 interface TreatmentSummary {
   id: string
@@ -15,6 +16,7 @@ interface TreatmentSummary {
   clinical_type: string
   status: 'planned' | 'performed' | 'existing'
   surfaces?: string[] | null
+  recorded_at: string
 }
 
 interface Ctx {
@@ -23,7 +25,7 @@ interface Ctx {
 
 const props = defineProps<{ ctx: Ctx }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const api = useApi()
 
 const patientId = computed(() => props.ctx.patient.id)
@@ -59,6 +61,10 @@ function formatClinicalType(key: string): string {
   // `odontogram.treatments.types` is the real namespace (`treatmentTypes` never
   // existed in the locales, so every label fell back to humanized raw keys).
   return t(`odontogram.treatments.types.${key}`, key.replace(/_/g, ' '))
+}
+
+function formatDate(dateString: string): string {
+  return parseDateOnly(dateString).toLocaleDateString(locale.value)
 }
 </script>
 
@@ -99,6 +105,13 @@ function formatClinicalType(key: string): string {
           >
             ({{ item.surfaces.join(',') }})
           </span>
+          <time
+            v-if="item.recorded_at"
+            :datetime="item.recorded_at"
+            class="ms-1 text-subtle whitespace-nowrap"
+          >
+            {{ formatDate(item.recorded_at) }}
+          </time>
         </li>
       </ul>
     </div>

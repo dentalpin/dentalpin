@@ -241,6 +241,7 @@ watch(() => props.open, (isOpen) => {
           v-model:selected-catalog-item-id="selectedCatalogItemId"
           selected-status="existing"
           mode="diagnosis"
+          hide-diagnosis-indicator
         />
         <p
           v-if="diagnosisMode && !diagnosisStep"

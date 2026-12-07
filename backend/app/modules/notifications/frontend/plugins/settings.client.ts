@@ -1,7 +1,6 @@
 /**
  * Registers notifications-owned settings cards on the host registry.
- * Mounted under ``/settings/communications`` (the host shell exposes
- * a "communications" category — see ``useSettingsRegistry.ts``).
+ * Clinic communication settings live in the host's Data category.
  *
  * Imports the registry from the host (``~~``) and never from another
  * module, keeping ``manifest.depends`` clean.
@@ -20,7 +19,7 @@ const useSmtpOnboardingState = () =>
 export default defineNuxtPlugin(() => {
   registerSettingsPage({
     path: 'language',
-    category: 'communications',
+    category: 'data',
     labelKey: 'notifications.communications.language.cardTitle',
     descriptionKey: 'notifications.communications.language.cardDescription',
     icon: 'i-lucide-languages',

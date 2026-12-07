@@ -30,6 +30,8 @@ const props = withDefaults(defineProps<{
   patientId?: string
   treatmentPlans?: TreatmentPlan[]
   disabled?: boolean
+  /** Hide the diagnosis context label when the bar is embedded in its selection modal. */
+  hideDiagnosisIndicator?: boolean
   /** Mode determines which categories are shown and UI behavior */
   mode?: TreatmentBarMode
   /** When set (fixed-plan context), shows a"Adding to: {title}" banner instead of the plan selector. */
@@ -681,7 +683,7 @@ const planMenuItems = computed(() => [
     <div class="top-row">
       <!-- Diagnosis Mode Indicator -->
       <div
-        v-if="isDiagnosisMode"
+        v-if="isDiagnosisMode && !hideDiagnosisIndicator"
         class="diagnosis-mode-indicator"
       >
         <UIcon

@@ -47,135 +47,164 @@ const { format: formatCurrency } = useCurrency()
     class="plan-mini-card"
     :class="{ 'is-active': isActive }"
   >
-    <!-- Header: Title + Status -->
-    <div class="flex items-start justify-between gap-2 mb-3">
-      <div class="flex items-center gap-2 min-w-0">
+    <button
+      type="button"
+      class="plan-card-hit-area"
+      :aria-label="`${t('common.viewDetails')}: ${plan.title || plan.plan_number}`"
+      @click="emit('view', plan)"
+    >
+      <span class="sr-only">{{ t('common.viewDetails') }}: {{ plan.title || plan.plan_number }}</span>
+    </button>
+    <div class="relative z-10 pointer-events-none">
+      <!-- Header: Title + Status -->
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <UIcon
+            v-if="isActive"
+            name="i-lucide-star"
+            class="w-4 h-4 text-warning-accent shrink-0"
+          />
+          <h4 class="font-semibold text-sm text-default truncate">
+            {{ plan.title || plan.plan_number }}
+          </h4>
+        </div>
+        <UBadge
+          :color="getStatusColor(plan.status)"
+          size="xs"
+          variant="subtle"
+          class="shrink-0"
+        >
+          {{ t(`treatmentPlans.status.${plan.status}`) }}
+        </UBadge>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="mb-3">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-caption text-subtle">
+            {{ completedCount }}/{{ totalCount }} {{ t('treatmentPlans.treatments') }}
+          </span>
+          <span class="text-xs font-medium text-muted">
+            {{ progress }}%
+          </span>
+        </div>
+        <div class="w-full bg-surface-sunken rounded-full h-1.5">
+          <div
+            class="h-1.5 rounded-full transition-all duration-300"
+            :class="isActive ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-text-subtle)]'"
+            :style="{ width: `${progress}%` }"
+          />
+        </div>
+      </div>
+
+      <!-- Total amount (if available) -->
+      <div
+        v-if="plan.total !== undefined"
+        class="flex items-center gap-1 text-xs text-muted mb-3"
+      >
         <UIcon
-          v-if="isActive"
-          name="i-lucide-star"
-          class="w-4 h-4 text-warning-accent shrink-0"
+          name="i-lucide-banknote"
+          class="w-3.5 h-3.5"
         />
-        <h4 class="font-semibold text-sm text-default truncate">
-          {{ plan.title || plan.plan_number }}
-        </h4>
-      </div>
-      <UBadge
-        :color="getStatusColor(plan.status)"
-        size="xs"
-        variant="subtle"
-        class="shrink-0"
-      >
-        {{ t(`treatmentPlans.status.${plan.status}`) }}
-      </UBadge>
-    </div>
-
-    <!-- Progress bar -->
-    <div class="mb-3">
-      <div class="flex justify-between items-center mb-1">
-        <span class="text-caption text-subtle">
-          {{ completedCount }}/{{ totalCount }} {{ t('treatmentPlans.treatments') }}
-        </span>
-        <span class="text-xs font-medium text-muted">
-          {{ progress }}%
+        <span class="font-medium text-muted">
+          {{ formatCurrency(plan.total) }}
         </span>
       </div>
-      <div class="w-full bg-surface-sunken rounded-full h-1.5">
-        <div
-          class="h-1.5 rounded-full transition-all duration-300"
-          :class="isActive ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-text-subtle)]'"
-          :style="{ width: `${progress}%` }"
+
+      <!-- Budget link (if exists) -->
+      <div
+        v-if="plan.budget"
+        class="flex items-center gap-2 text-xs mb-3 p-2 bg-surface-muted rounded"
+      >
+        <UIcon
+          name="i-lucide-file-text"
+          class="w-3.5 h-3.5 text-subtle"
         />
+        <span class="text-muted">
+          {{ plan.budget.budget_number }}
+        </span>
+        <UBadge
+          :color="plan.budget.status === 'accepted' ? 'success' : 'warning'"
+          size="xs"
+          variant="subtle"
+        >
+          {{ t(`budget.status.${plan.budget.status}`) }}
+        </UBadge>
       </div>
-    </div>
 
-    <!-- Total amount (if available) -->
-    <div
-      v-if="plan.total !== undefined"
-      class="flex items-center gap-1 text-xs text-muted mb-3"
-    >
-      <UIcon
-        name="i-lucide-banknote"
-        class="w-3.5 h-3.5"
-      />
-      <span class="font-medium text-muted">
-        {{ formatCurrency(plan.total) }}
-      </span>
-    </div>
+      <!-- Actions -->
+      <div class="flex flex-col items-stretch gap-2 pointer-events-auto">
+        <div class="flex items-center gap-2 flex-wrap">
+          <UButton
+            size="xs"
+            variant="soft"
+            color="neutral"
+            @click="emit('view', plan)"
+          >
+            {{ t('common.viewDetails') }}
+          </UButton>
 
-    <!-- Budget link (if exists) -->
-    <div
-      v-if="plan.budget"
-      class="flex items-center gap-2 text-xs mb-3 p-2 bg-surface-muted rounded"
-    >
-      <UIcon
-        name="i-lucide-file-text"
-        class="w-3.5 h-3.5 text-subtle"
-      />
-      <span class="text-muted">
-        {{ plan.budget.budget_number }}
-      </span>
-      <UBadge
-        :color="plan.budget.status === 'accepted' ? 'success' : 'warning'"
-        size="xs"
-        variant="subtle"
-      >
-        {{ t(`budget.status.${plan.budget.status}`) }}
-      </UBadge>
-    </div>
+          <UButton
+            v-if="plan.status === 'draft' && totalCount > 0"
+            size="xs"
+            variant="soft"
+            color="primary"
+            @click="emit('activate', plan)"
+          >
+            {{ t('treatmentPlans.activate') }}
+          </UButton>
 
-    <!-- Actions -->
-    <div class="flex items-center gap-2 flex-wrap">
-      <UButton
-        size="xs"
-        variant="soft"
-        color="neutral"
-        @click="emit('view', plan)"
-      >
-        {{ t('common.viewDetails') }}
-      </UButton>
-
-      <UButton
-        v-if="plan.status === 'draft' && totalCount > 0"
-        size="xs"
-        variant="soft"
-        color="primary"
-        @click="emit('activate', plan)"
-      >
-        {{ t('treatmentPlans.activate') }}
-      </UButton>
-
-      <UButton
-        v-if="['active', 'completed'].includes(plan.status) && (!plan.budget_id || plan.budget?.status === 'cancelled') && totalCount > 0"
-        size="xs"
-        variant="soft"
-        color="neutral"
-        icon="i-lucide-file-plus"
-        @click="emit('generate-budget', plan)"
-      >
-        {{ t('treatmentPlans.generateBudget') }}
-      </UButton>
-
-      <UButton
-        v-if="plan.status === 'active'"
-        size="xs"
-        variant="soft"
-        color="neutral"
-        icon="i-lucide-calendar-plus"
-        @click="emit('schedule', plan)"
-      >
-        {{ t('treatmentPlans.scheduleAppointment') }}
-      </UButton>
+          <UButton
+            v-if="['active', 'completed'].includes(plan.status) && (!plan.budget_id || plan.budget?.status === 'cancelled') && totalCount > 0"
+            size="xs"
+            variant="soft"
+            color="neutral"
+            icon="i-lucide-file-plus"
+            @click="emit('generate-budget', plan)"
+          >
+            {{ t('treatmentPlans.generateBudget') }}
+          </UButton>
+        </div>
+        <UButton
+          v-if="plan.status === 'active'"
+          size="lg"
+          variant="solid"
+          color="primary"
+          block
+          icon="i-lucide-calendar-plus"
+          @click="emit('schedule', plan)"
+        >
+          {{ t('treatmentPlans.scheduleAppointment') }}
+        </UButton>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
 .plan-mini-card {
+  position: relative;
   padding: var(--density-card-padding-y, 16px) var(--density-card-padding-x, 20px);
   border-radius: 0.5rem;
   border: 1px solid #E5E7EB;
   background-color: white;
   transition: all 0.2s ease;
+}
+
+.plan-card-hit-area {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.plan-card-hit-area:focus-visible {
+  outline: 3px solid #00A7EF;
+  outline-offset: 3px;
 }
 
 :root.dark .plan-mini-card {

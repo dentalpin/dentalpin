@@ -1100,6 +1100,10 @@
         "label": "Fatturazione e fisco",
         "description": "Serie di fatturazione, IVA e adempimenti fiscali."
       },
+      "data": {
+        "label": "Dati",
+        "description": "Notifiche e impostazioni dei dati."
+      },
       "communications": {
         "label": "Comunicazioni",
         "description": "Notifiche, SMTP e modelli."

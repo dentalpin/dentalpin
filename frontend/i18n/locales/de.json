@@ -1100,6 +1100,10 @@
         "label": "Abrechnung & Steuern",
         "description": "Rechnungskreise, Steuersätze und steuerliche Vorgaben."
       },
+      "data": {
+        "label": "Daten",
+        "description": "Benachrichtigungen und Dateneinstellungen."
+      },
       "communications": {
         "label": "Kommunikation",
         "description": "Benachrichtigungen, SMTP und Vorlagen."

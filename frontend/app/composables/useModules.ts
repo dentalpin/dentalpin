@@ -27,6 +27,7 @@ const HOST_NAV: NavigationItem[] = [
     label: 'nav.settings',
     icon: 'i-lucide-settings',
     to: '/settings',
+    section: 'practice',
     order: 900
   }
 ]

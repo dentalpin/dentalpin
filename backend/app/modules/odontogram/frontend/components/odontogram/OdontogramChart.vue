@@ -755,6 +755,12 @@ async function handleTreatmentUpdate(
 // Deleting a treatment is destructive and has no undo endpoint — the
 // edit modal's delete button opens a confirmation first (issue #101).
 const showDeleteTreatmentConfirm = ref(false)
+const suspendToothTooltips = computed(() =>
+  showSurfaceSelector.value
+  || showTreatmentEditModal.value
+  || showDeleteTreatmentConfirm.value
+  || showMultiToothConfirm.value
+)
 const deletingTreatment = ref(false)
 const pendingDeleteTreatmentId = ref<string | null>(null)
 
@@ -837,30 +843,10 @@ defineExpose({
   <div class="odontogram-chart">
     <!-- Header -->
     <div class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2">
+      <div class="flex min-w-0 items-center">
         <h3 class="text-h1 text-default">
           {{ t('odontogram.title') }}
         </h3>
-        <UBadge
-          v-if="isReadonly"
-          :label="t('odontogram.readOnly')"
-          color="neutral"
-          variant="subtle"
-        />
-        <UBadge
-          v-if="mode === 'planning'"
-          :label="t('odontogram.planning')"
-          color="warning"
-          variant="subtle"
-        />
-        <UBadge
-          v-if="isClickToApplyMode"
-          :label="multiToothConfig
-            ? t(multiToothConfig.labelKey)
-            : t(`odontogram.treatments.types.${selectedTreatmentType}`)"
-          color="primary"
-          variant="solid"
-        />
       </div>
 
       <!-- Dentition toggle -->
@@ -967,6 +953,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suspend-tooltips="suspendToothTooltips"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -990,6 +977,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suspend-tooltips="suspendToothTooltips"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1026,6 +1014,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suspend-tooltips="suspendToothTooltips"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1049,6 +1038,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suspend-tooltips="suspendToothTooltips"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1056,7 +1046,7 @@ defineExpose({
                 @edit-treatment="handleEditTreatment"
               />
             </div>
-            <div class="text-caption text-subtle text-center mt-2">
+            <div class="arch-label text-caption text-subtle text-center">
               {{ t('odontogram.quadrants.lower') }}
             </div>
           </div>
@@ -1067,6 +1057,7 @@ defineExpose({
            treatment bar so the dentist sees active global treatments without
            scrolling. -->
       <GlobalTreatmentsStrip
+        v-if="mode !== 'diagnosis'"
         :treatments="displayTreatments"
         :highlighted-ids="highlightedGlobalIds"
         @treatment-hover="handleGlobalHover"
@@ -1075,7 +1066,7 @@ defineExpose({
 
       <!-- Treatment Bar -->
       <TreatmentBar
-        v-if="!isReadonly && !(isDiagnosisMode && showSurfaceSelector)"
+        v-if="!isReadonly && !isDiagnosisMode"
         v-model:selected-treatment="selectedTreatmentType"
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         :selected-status="selectedTreatmentStatus"
@@ -1230,6 +1221,15 @@ defineExpose({
   position: relative;
   border-radius: 12px;
   transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arch-label {
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin-top: 0.75rem;
+  padding-block: 0.125rem;
+  line-height: 1.4;
 }
 
 .arch-container.arch-halo {

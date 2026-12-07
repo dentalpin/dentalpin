@@ -454,27 +454,6 @@ function handleGenerateBudget() {
           {{ t('clinical.plans.generateBudget') }}
         </UButton>
 
-        <UButton
-          v-if="plan.status === 'active'"
-          variant="soft"
-          size="sm"
-          icon="i-lucide-calendar-plus"
-          @click="emit('schedule')"
-        >
-          {{ t('treatmentPlans.scheduleAppointment') }}
-        </UButton>
-        <UButton
-          v-else-if="isDraft"
-          variant="soft"
-          size="sm"
-          icon="i-lucide-calendar-plus"
-          color="neutral"
-          disabled
-          :title="t('clinical.plans.ghostHint')"
-        >
-          {{ t('treatmentPlans.scheduleAppointment') }}
-        </UButton>
-
         <!-- While pending, the confirm step just created a draft quote —
              surface it here instead of leaving it only under
              Administración → Presupuestos (#207). Once the quote is
@@ -650,7 +629,7 @@ function handleGenerateBudget() {
           <UButton
             size="lg"
             block
-            class="sm:col-span-2"
+            class="sm:col-span-2 min-h-14"
             icon="i-lucide-calendar-plus"
             :disabled="plan.status !== 'active'"
             @click="emit('schedule')"

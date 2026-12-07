@@ -13,7 +13,27 @@ export default defineAppConfig({
         size: 'sm',
         color: 'neutral',
         variant: 'soft'
-      }
+      },
+      slots: {
+        base: 'disabled:!cursor-not-allowed disabled:!bg-[#E5E7EB] disabled:!text-[#4B5563] disabled:!opacity-100 aria-disabled:!cursor-not-allowed aria-disabled:!bg-[#E5E7EB] aria-disabled:!text-[#4B5563] aria-disabled:!opacity-100 dark:disabled:!bg-[#52525B] dark:disabled:!text-[#E4E4E7] dark:aria-disabled:!bg-[#52525B] dark:aria-disabled:!text-[#E4E4E7]'
+      },
+      compoundVariants: [
+        {
+          color: 'primary',
+          variant: 'soft',
+          class: '!bg-[#00A7EF] !text-white hover:!bg-[#0089C6] active:!bg-[#0089C6]'
+        },
+        {
+          color: 'primary',
+          variant: 'subtle',
+          class: '!bg-[#00A7EF] !text-white !ring-transparent hover:!bg-[#0089C6] active:!bg-[#0089C6]'
+        },
+        {
+          color: 'primary',
+          variant: 'solid',
+          class: '!bg-[#00A7EF] !text-white hover:!bg-[#0089C6] active:!bg-[#0089C6]'
+        }
+      ]
     },
     badge: {
       defaultVariants: {

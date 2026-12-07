@@ -162,12 +162,13 @@ function handleEditClick(event: Event, treatment: ToothTreatmentView) {
               {{ treatment.surfaces.join('-') }}
             </UBadge>
           </div>
-          <div
-            v-if="treatment.performed_at"
+          <time
+            v-if="treatment.performed_at || treatment.recorded_at"
+            :datetime="treatment.performed_at || treatment.recorded_at"
             class="treatment-date"
           >
-            {{ formatDate(treatment.performed_at) }}
-          </div>
+            {{ formatDate(treatment.performed_at || treatment.recorded_at) }}
+          </time>
         </div>
       </div>
     </div>

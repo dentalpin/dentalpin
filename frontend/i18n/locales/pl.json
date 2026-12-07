@@ -1100,6 +1100,10 @@
         "label": "Fakturowanie i podatki",
         "description": "Serie faktur, VAT i zgodność podatkowa."
       },
+      "data": {
+        "label": "Dane",
+        "description": "Powiadomienia i ustawienia danych."
+      },
       "communications": {
         "label": "Komunikacja",
         "description": "Powiadomienia, SMTP i szablony."

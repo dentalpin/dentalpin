@@ -86,10 +86,10 @@ export default defineNuxtPlugin(() => {
     order: 20
   })
 
-  // ---- Communications (module-provided pages) ----------------------
+  // ---- Data and notifications --------------------------------------
   registerSettingsPage({
     path: 'notifications',
-    category: 'communications',
+    category: 'data',
     labelKey: 'notifications.title',
     descriptionKey: 'notifications.description',
     icon: 'i-lucide-mail',

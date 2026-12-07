@@ -8,6 +8,7 @@
 
 import type { ToothTreatmentView, Treatment } from '~~/app/types'
 import { getTreatmentDisplayName, viewForTooth } from '~~/app/utils/treatmentView'
+import { parseDateOnly } from '~~/app/utils/wallClock'
 
 const props = defineProps<{
   conditions: Treatment[]
@@ -49,6 +50,11 @@ function getTreatmentLabel(treatment: ToothTreatmentView): string {
 function formatSurfaces(surfaces: string[] | undefined): string {
   if (!surfaces || surfaces.length === 0) return ''
   return `(${surfaces.join(', ')})`
+}
+
+function formatDate(dateString: string | null | undefined): string {
+  if (!dateString) return ''
+  return parseDateOnly(dateString).toLocaleDateString(locale.value)
 }
 
 function isHighlighted(toothNumber: number): boolean {
@@ -103,6 +109,13 @@ function isHighlighted(toothNumber: number): boolean {
           >
             <span class="flex items-baseline gap-1">
               <span>{{ getTreatmentLabel(condition) }}</span>
+              <time
+                v-if="condition.recorded_at"
+                :datetime="condition.recorded_at"
+                class="text-caption text-muted whitespace-nowrap"
+              >
+                {{ formatDate(condition.recorded_at) }}
+              </time>
               <span
                 v-if="condition.surfaces?.length"
                 class="text-caption text-muted tnum"

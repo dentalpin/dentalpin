@@ -882,6 +882,10 @@
         "label": "Clinical",
         "description": "Catalog, treatment defaults and templates."
       },
+      "data": {
+        "label": "Dados",
+        "description": "Notificações e configurações de dados."
+      },
       "communications": {
         "label": "Communications",
         "description": "Notifications, SMTP and templates."

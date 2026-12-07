@@ -68,8 +68,7 @@ async function handleLogout() {
   await auth.logout()
 }
 
-const settingsItem = computed(() => navigationItems.value.find(i => i.to === '/settings'))
-const mainNavItems = computed(() => navigationItems.value.filter(i => i.to !== '/settings'))
+const mainNavItems = computed(() => navigationItems.value)
 const draftCounts = reactive({ budgets: 0, plans: 0 })
 
 async function refreshDraftCounts() {
@@ -261,20 +260,6 @@ function isActive(to: string): boolean {
             </p>
           </div>
         </div>
-        <NuxtLink
-          v-if="settingsItem"
-          :to="settingsItem.to"
-          :title="settingsItem.label"
-          :aria-label="settingsItem.label"
-          class="flex min-h-11 items-center rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary-soft)] font-semibold text-[var(--color-primary-soft-text)] shadow-sm transition-colors hover:border-[var(--color-primary)]/60 hover:brightness-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface-muted)]"
-          :class="isSidebarCollapsed ? 'mx-auto mt-3 size-11 justify-center p-0' : 'mt-3 w-full justify-center gap-2 px-3 text-sm'"
-        >
-          <UIcon
-            :name="settingsItem.icon"
-            class="size-5 shrink-0"
-          />
-          <span v-if="!isSidebarCollapsed">{{ settingsItem.label }}</span>
-        </NuxtLink>
       </div>
     </aside>
 
@@ -389,19 +374,6 @@ function isActive(to: string): boolean {
                 </p>
               </div>
             </div>
-            <NuxtLink
-              v-if="settingsItem"
-              :to="settingsItem.to"
-              :title="settingsItem.label"
-              :aria-label="settingsItem.label"
-              class="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary-soft)] px-3 text-sm font-semibold text-[var(--color-primary-soft-text)] shadow-sm transition-colors hover:border-[var(--color-primary)]/60 hover:brightness-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface-muted)]"
-            >
-              <UIcon
-                :name="settingsItem.icon"
-                class="size-5 shrink-0"
-              />
-              <span>{{ settingsItem.label }}</span>
-            </NuxtLink>
           </div>
         </div>
       </template>

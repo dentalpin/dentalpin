@@ -1100,6 +1100,10 @@
         "label": "Számlázás és adók",
         "description": "Számlatömbök, áfa és adómegfelelés."
       },
+      "data": {
+        "label": "Adatok",
+        "description": "Értesítések és adatbeállítások."
+      },
       "communications": {
         "label": "Kommunikáció",
         "description": "Értesítések, SMTP és sablonok."

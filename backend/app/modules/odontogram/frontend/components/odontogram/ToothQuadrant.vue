@@ -39,11 +39,14 @@ const props = withDefaults(defineProps<{
   getGroupType?: (toothNumber: number) => string | null
   /** Teeth currently in an in-progress multi-tooth selection (range/free). */
   multiSelectedTeeth?: number[]
+  /** Hide the tooth detail popover while a chart modal is open. */
+  suspendTooltips?: boolean
 }>(), {
   getGroupId: () => () => null,
   getGroupStatus: () => () => null,
   getGroupType: () => () => null,
-  multiSelectedTeeth: () => []
+  multiSelectedTeeth: () => [],
+  suspendTooltips: false
 })
 
 const emit = defineEmits<{
@@ -102,9 +105,10 @@ function isUpperTooth(toothNumber: number): boolean {
       :key="toothNum"
     >
       <UPopover
+        :open="suspendTooltips ? false : undefined"
         :open-delay="300"
         :close-delay="100"
-        :ui="{ content: 'min-w-48 max-w-72' }"
+        :ui="{ content: 'z-40 min-w-48 max-w-72' }"
       >
         <div
           class="tooth-cell"
@@ -136,6 +140,7 @@ function isUpperTooth(toothNumber: number): boolean {
 
         <template #content>
           <ToothTooltip
+            v-if="!suspendTooltips"
             :tooth-number="toothNum"
             :treatments="getTreatments(toothNum)"
             @edit-treatment="(t: ToothTreatmentView) => emit('editTreatment', t)"

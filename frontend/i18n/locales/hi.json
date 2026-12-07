@@ -1100,6 +1100,10 @@
         "label": "बिलिंग और कर",
         "description": "चालान श्रृंखला, VAT और कर अनुपालन।"
       },
+      "data": {
+        "label": "डेटा",
+        "description": "सूचनाएँ और डेटा सेटिंग."
+      },
       "communications": {
         "label": "संचार",
         "description": "सूचनाएँ, SMTP और टेम्पलेट।"

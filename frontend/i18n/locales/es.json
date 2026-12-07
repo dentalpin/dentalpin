@@ -1098,6 +1098,10 @@
         "label": "Facturación e impuestos",
         "description": "Series, IVA y cumplimiento fiscal."
       },
+      "data": {
+        "label": "Datos",
+        "description": "Notificaciones y configuración de datos."
+      },
       "communications": {
         "label": "Comunicaciones",
         "description": "Notificaciones, SMTP y plantillas."
