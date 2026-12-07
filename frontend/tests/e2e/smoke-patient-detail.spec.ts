@@ -139,7 +139,9 @@ test.describe('patient detail', () => {
     await tooth.click()
     const diagnosisDialog = loggedIn.getByRole('dialog').filter({ hasText: /tooth 11/i })
     await expect(diagnosisDialog.getByText(/choose a diagnosis, then mark affected surfaces/i)).toBeVisible()
-    await expect(diagnosisDialog.locator('.treatment-bar .diagnosis-mode-indicator')).toBeVisible()
+    // The modal already explains the diagnosis step in its content. Keep the
+    // old extra "Diagnosis" pill absent so it does not duplicate the heading.
+    await expect(diagnosisDialog.locator('.treatment-bar .diagnosis-mode-indicator')).toHaveCount(0)
     const nextStep = diagnosisDialog.getByTestId('diagnosis-next')
     await expect(nextStep).toBeDisabled()
     await diagnosisDialog.locator('.treatment-bar .treatment-btn').first().click()
