@@ -37,7 +37,8 @@ describe('useSettingsRegistry supergroups', () => {
     // No category is orphaned: every visible category lands in exactly one group.
     const grouped = supergroups.value.flatMap(g => g.categories.map(c => c.id))
     expect(grouped).toEqual(categories.value.map(c => c.id))
-    expect(grouped).toHaveLength(9)
+    expect(grouped).toContain('data')
+    expect(grouped).toHaveLength(10)
   })
 
   it('drops categories hidden by permissions from their group, keeping the rail totals coherent', async () => {
@@ -52,6 +53,7 @@ describe('useSettingsRegistry supergroups', () => {
     expect(grouped).not.toContain('modules')
     // Every group still holds at least one category, so none collapses.
     expect(supergroups.value).toHaveLength(5)
-    expect(grouped).toHaveLength(7)
+    expect(grouped).toContain('data')
+    expect(grouped).toHaveLength(8)
   })
 })
