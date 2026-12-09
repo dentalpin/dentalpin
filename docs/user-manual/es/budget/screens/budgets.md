@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/index.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: a297ec1
+last_verified_commit: 6a1154a
 ---
 
 # Listado de presupuestos
@@ -53,7 +53,9 @@ detalle para trabajar sobre cada uno.
   de fechas se mandan al endpoint nativo `GET /budgets`. El filtro
   *Cobro* (impagado / parcial / cobrado) lo aporta el módulo de
   pagos: la página llama a `/payments/filters/budgets-by-status` y
-  cruza los IDs.
+  cruza los IDs. Le pasa también los filtros de Estado y Profesional,
+  así que el límite de 1.000 IDs se aplica a los presupuestos que
+  cumplen todos ellos, no a todos los impagados de la clínica.
 - **Columna *Cobrado / Pendiente*** — la rellena `payments` por el
   slot `budget.list.row.payments`. Si desinstalas cobros la columna
   desaparece sin romper nada.

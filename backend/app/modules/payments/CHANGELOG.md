@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1487): `GET /filters/budgets-by-status` takes an optional repeatable `budget_status` (the budget's workflow status) and narrows the set by it before the 1000-id cap, like `patient_id` / `assigned_professional_id`. The budget list intersected the capped set with its Status filter afterwards, so with more than 1000 unpaid budgets (drafts included) older accepted quotes went missing.
 - fix(#1459): `GET /filters/budgets-by-status` works out each budget's payment status in SQL and applies the 1000-id cap to the matching budgets. It capped the newest 1001 budgets before classifying them, so older paid or partial budgets were left out with `truncated=false`.
 - fix(#1372): the payment search splits the query into terms and every term must match the patient's first or last name or the reference, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.

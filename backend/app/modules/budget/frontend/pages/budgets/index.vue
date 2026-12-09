@@ -87,6 +87,12 @@ async function fetcher(q: {
     try {
       const search = new URLSearchParams()
       for (const s of q.filters.payment_status) search.append('status', s)
+      // Narrow the id set server-side before its 1000-id cap: intersecting
+      // a capped set with these filters afterwards dropped older matches.
+      for (const s of q.filters.status) search.append('budget_status', s)
+      if (q.filters.assigned_professional_id) {
+        search.set('assigned_professional_id', q.filters.assigned_professional_id)
+      }
       const res = await api.get<ApiResponse<{ budget_ids: string[], truncated: boolean }>>(
         `/api/v1/payments/filters/budgets-by-status?${search.toString()}`
       )
