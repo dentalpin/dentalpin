@@ -122,6 +122,11 @@ async function handleSubmit() {
       // Update existing item
       await updateItem(props.invoiceId, props.editItem.id, {
         description: form.description,
+        // Treatment, tooth and surfaces are editable in the modal; send
+        // ``null`` to clear them, as an omitted key keeps the old value (#1465).
+        catalog_item_id: form.catalog_item_id || null,
+        tooth_number: form.tooth_number || null,
+        surfaces: form.surfaces?.length ? [...form.surfaces] : null,
         unit_price: form.unit_price,
         quantity: form.quantity || 1,
         vat_type_id: form.vat_type_id || undefined,

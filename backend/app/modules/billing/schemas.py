@@ -209,6 +209,8 @@ class InvoiceItemUpdate(BaseModel):
     description: str | None = Field(default=None, min_length=1, max_length=500)
     unit_price: Decimal | None = Field(default=None, ge=0)
     quantity: int | None = Field(default=None, ge=1)
+    # The edit modal can pick another treatment (#1465).
+    catalog_item_id: UUID | None = None
 
     # Discounts
     discount_type: DiscountType | None = None
@@ -217,6 +219,10 @@ class InvoiceItemUpdate(BaseModel):
     # VAT
     vat_type_id: UUID | None = None
     vat_exempt_reason: str | None = Field(default=None, max_length=200)
+
+    # Dental context: an explicit ``null`` clears it, an omitted key keeps it
+    tooth_number: int | None = Field(default=None, ge=11, le=85)
+    surfaces: list[str] | None = None
 
     # Display
     display_order: int | None = None

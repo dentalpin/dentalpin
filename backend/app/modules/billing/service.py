@@ -696,6 +696,17 @@ class InvoiceItemService:
             item.unit_price = Decimal(str(data["unit_price"]))
         if "quantity" in data and data["quantity"] is not None:
             item.quantity = data["quantity"]
+        catalog_changed = (
+            "catalog_item_id" in data and data["catalog_item_id"] != item.catalog_item_id
+        )
+        if catalog_changed:
+            if data["catalog_item_id"]:
+                await _check_clinic_catalog_item(db, clinic_id, data["catalog_item_id"])
+            item.catalog_item_id = data["catalog_item_id"]
+        if "tooth_number" in data:
+            item.tooth_number = data["tooth_number"]
+        if "surfaces" in data:
+            item.surfaces = data["surfaces"]
         if "discount_type" in data:
             item.discount_type = data["discount_type"]
         if "discount_value" in data:
@@ -718,6 +729,9 @@ class InvoiceItemService:
         await InvoiceService.calculate_item_totals(item)
 
         await db.flush()
+        if catalog_changed:
+            # The loaded relationship still points at the old treatment.
+            await db.refresh(item, ["catalog_item"])
 
         # Recalculate invoice totals
         await InvoiceService.recalculate_totals(db, invoice)
