@@ -2,7 +2,7 @@
 module: payroll
 screen: profiles
 route: /payroll/profiles
-last_verified_commit: 0b59a2a2
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/payroll/profiles
   - POST /api/v1/payroll/profiles
@@ -26,6 +26,7 @@ currency and masked bank markers (`···1234` — plaintext never renders).
 - **Create** a profile: pick the staff member from the clinic roster,
   set monthly/hourly terms, base amount and currency, optionally attach
   bank account and tax ID (write-only).
-- **Edit** terms: replace-to-edit secrets — leave a secret input empty
-  to keep the stored value, fill it to rotate. Deactivate via the
+- **Edit** terms: empty the base amount to clear it. Replace-to-edit
+  secrets — leave a secret input empty to keep the stored value, fill it
+  to rotate. Deactivate via the
   active toggle instead of deleting.

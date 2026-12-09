@@ -17,6 +17,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Media:** changing the type filter on a patient's Documents tab goes back to the first page instead of showing an empty list when you were on a later page (#1480).
 - **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).
 - **Treasury:** an account statement with more than 100 movements gets a "Load older movements" button; older movements used to be out of reach (#1483).
+- **Payroll:** emptying a profile's base amount when editing clears it instead of keeping the old amount (#1485).
 
 ## [2.13.0] - 2026-12-06
 

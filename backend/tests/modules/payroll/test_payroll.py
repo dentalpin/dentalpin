@@ -470,3 +470,19 @@ async def test_http_sub_cent_amounts_are_rejected(
         headers=auth_headers,
     )
     assert profile.status_code == 422, profile.text
+
+
+@pytest.mark.asyncio
+async def test_http_base_amount_clears_with_null(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, db_session: AsyncSession
+):
+    """#1485: the edit form sends ``base_amount: null`` for an emptied field."""
+    row = await _make_profile(db_session, test_clinic.id)
+    url = f"/api/v1/payroll/profiles/{row.id}"
+    resp = await client.patch(url, json={"base_amount": None}, headers=auth_headers)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["base_amount"] is None
+    # Omitting the key still keeps the stored value.
+    await client.patch(url, json={"base_amount": "2600.00"}, headers=auth_headers)
+    resp = await client.patch(url, json={"is_active": True}, headers=auth_headers)
+    assert Decimal(resp.json()["data"]["base_amount"]) == Decimal("2600.00")
