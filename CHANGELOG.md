@@ -22,6 +22,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Razorpay:** when a UPI or card payment failed on the first try and the patient paid on the retry, the payment is now recorded instead of the request showing failed (#1005).
 - **Catalog:** choosing "No odontogram mapping" when editing a treatment removes the mapping instead of keeping the old one (#1463).
 - **Billing:** editing a draft invoice line now saves a changed treatment, tooth or surfaces; before, only the description and price changed and the line kept its old treatment and tooth on the draft and the PDF (#1465).
+- **Billing:** emptying an invoice series' description in Settings > Invoice series and saving now removes it; the old description used to stay (#1492).
 
 ## [2.13.0] - 2026-12-06
 
