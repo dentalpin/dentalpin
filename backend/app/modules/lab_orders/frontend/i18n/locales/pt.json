@@ -19,6 +19,10 @@
     "save": "Enviar trabalho",
     "cancel": "Cancelar",
     "noLabsHint": "Crie primeiro um contacto de laboratório em Contactos.",
+    "details": "Detalhes",
+    "detailsTitle": "Detalhes do pedido de laboratório",
+    "receivedDate": "Data de receção",
+    "close": "Fechar",
     "workTypes": {"crown":"Coroa","bridge":"Ponte","denture":"Prótese","implant":"Implante","veneer":"Faceta","orthodontic":"Ortodontia","repair":"Reparação","other":"Outro"},
     "impressionTypes": {"alginate":"Alginato","pvs_silicone":"PVS / silicone","digital_scan":"Digital","other":"Outro"},
     "statuses": {"sent":"Enviado","in_progress":"Em curso","ready":"Pronto","received":"Recebido","cancelled":"Cancelado"}

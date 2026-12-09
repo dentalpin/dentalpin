@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import app.modules.media.service as media_service_module
 from app.core.auth.models import Clinic, User
 from app.modules.imaging_viewer import service as service_module
-from app.modules.imaging_viewer.models import ImagingAnnotation
+from app.modules.imaging_viewer.models import ImagingAnnotation, ImagingStudy
 from app.modules.imaging_viewer.service import AnnotationService, ImagingStudyService
 from app.modules.media.models import Document
 from app.modules.patients.models import Patient
@@ -321,3 +321,43 @@ def test_ruler_mm_from_real_extracted_tags() -> None:
     tags = extract_dicom_tags(buf.getvalue())
     assert _ruler_mm([[0, 0], [1, 0]], tags) == 51.2
     assert _ruler_mm([[0, 0], [0, 1]], tags) == 51.2
+
+
+@pytest.mark.asyncio
+async def test_document_delete_archives_its_study_and_annotations(
+    client,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+    fake_storage: _FakeStorage,
+) -> None:
+    """#1432: deleting the media document behind a study archives the study
+    and its annotations (via ``document.deleted``), so the list never shows a
+    study whose render answers 404. Studies on other documents stay active."""
+    study = await _study(db_session, test_clinic, test_patient, fake_storage)
+    study_id, document_id = study.id, study.document_id
+    other_id = (await _study(db_session, test_clinic, test_patient, fake_storage)).id
+    row = await AnnotationService.create(
+        db_session,
+        test_clinic.id,
+        study_id,
+        await _user_id(db_session),
+        "note",
+        {"points": [[0.1, 0.1]], "text": "caries?"},
+    )
+    row_id, patient_id = row.id, test_patient.id
+    headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
+
+    resp = await client.delete(f"/api/v1/media/documents/{document_id}", headers=headers)
+    assert resp.status_code == 204
+
+    db_session.expire_all()
+    listed = await client.get(
+        f"/api/v1/imaging_viewer/patients/{patient_id}/studies", headers=headers
+    )
+    assert listed.status_code == 200
+    assert [s["id"] for s in listed.json()["data"]] == [str(other_id)]
+    assert (await db_session.get(ImagingStudy, study_id)).status == "archived"
+    assert (await db_session.get(ImagingAnnotation, row_id)).status == "archived"
+    assert (await db_session.get(ImagingStudy, other_id)).status == "active"

@@ -41,8 +41,11 @@ the `purchase_order.created` event is published (ADRs 0002/0003, 0019).
 For each **active** inventory item in the clinic:
 
 1. **`usage_90d`** — sum of the item's negative movement deltas in the
-   last 90 days. This covers consumption via sales/treatments and any
-   other deduction; positive deltas (stock-in) are ignored. If there is
+   last 90 days. This covers consumption via sales/treatments and manual
+   adjustments (breakage, expiry); positive deltas (stock-in) are
+   ignored. Stock **corrections** (an absolute stock set through
+   `PATCH /inventory/{id}`, ledger reason `correction`) are ignored in
+   both directions: fixing a mistyped count is not demand. If there is
    **no usage** in the window, the item is **skipped** (no demand ⇒ no
    suggestion).
 2. **Sourcing** — the item's supplier link is chosen as: the
@@ -61,9 +64,12 @@ For each **active** inventory item in the clinic:
    orders (`draft` / `sent` / `confirmed`): `Σ(quantity_ordered −
    quantity_received)`.
 7. **`suggested_quantity`** — only when `stock_quantity + on_order` is
-   **below** the reorder point: `reorder_point + ceil(daily_usage × 30)
+   **at or below** the reorder point, the same rule inventory uses for
+   low stock (`stock <= min`): `reorder_point + ceil(daily_usage × 30)
    − (stock_quantity + on_order)`, i.e. order up to the point plus 30
-   days of cover. Ordering a real lot (rather than just back up to the
+   days of cover. An item exactly at the point gets just the cover; when
+   usage is too small to round to any cover (quantity `0`) it is
+   **skipped**. Ordering a real lot (rather than just back up to the
    point) is what keeps an item off the list for weeks once a PO is
    raised; re-runs of `/suggestions` shrink as `on_order` fills.
 

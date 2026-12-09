@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
+
+- fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.
+- fix(#1280): a message left in `sending` by a restart mid-send is put back to `failed` after 30 min by the new `notifications_stuck_reaper` job and retried (attempt kept, `max_attempts` respected). A row stuck over 24 h is failed for good instead of retried.
+- Prepopulate editable email defaults and compose custom email fragments inside the shared clinic layout in both preview and delivery (#951). Legacy full HTML documents keep their original layout.
+- Honor the patient creation event’s optional welcome notification flag.
+
+- fix(#1231): the patient conversation reply box ignores Enter while a reply is still sending, so a double Enter no longer sends the WhatsApp message twice.
+- fix(#1211): dates in patient emails and WhatsApp texts (appointment, budget, invoice, reminder) follow the message's locale through `message_date` / `core/pdf_locales` (`14.01.2026` in German, `2026. 01. 14.` in Hungarian) instead of a fixed `dd/mm/yyyy`. Spanish output is unchanged.
+- fix(#1205, #1206): every locale's `budget_sent` email shows the Send dialog's custom message (8 locales, Spanish included, dropped it) and a button to the public quote page (`public_url`), so the patient can open, accept and sign the quote from the email.
+- fix(#1207): appointment reminder email now shows the check-in button in pt-BR, and labels it in Arabic, Hindi, Tamil and Telugu instead of English.
+- fix(#1204): emails with no template subject use the file template's localized title instead of "Notificación: <template_key>".
+- fix(#1181): the copilot's `send_notification` builds the same template context as `POST /send` (shared `build_manual_send_context`): clinic details always, and appointment/quote types require an `appointment_id` / `budget_id` of the clinic and patient instead of going out with blank dates and amounts.
+- fix(#1156): a reminder sent by hand (`POST /notifications/send`) now carries the day-valid `checkin_url`, like the sweep; removed the unused `tasks.send_single_reminder`.
+- fix(#1154): the appointment_cancelled, budget_sent, budget_accepted and budget_reminder contexts carry `clinic_address` for the email footer.
+- fix(#1153): the email footer ("This email was sent by <clinic>") is written in the email's language for every locale instead of always in Spanish (`base.html` keys it on `locale`; `footer_sent_by` still overrides it, and custom DB templates now receive `locale` too). The welcome email shows the opening-hours box only when `clinic_hours` is given, instead of an invented "Monday to Friday, 9:00 - 20:00".
+
 - fix(#1133): quote and invoice emails format amounts with `format_currency` in the clinic's currency and the message's locale (no more raw floats or hard-coded `€`); the `invoice.sent` handler no longer crashes on the removed `Invoice.balance_due` column, so invoice emails queue again
 - fix(#1136): a DB template lookup for a regional locale falls back to its base language (`pt-BR` -> `pt`), clinic rows before system rows, so pt-BR clinics get the seeded pt templates instead of a FAILED "Template not found" send. WhatsApp provider templates and the create duplicate check stay exact.
 - fix(#1115): automatic `budget.reminder_sent` milestones are queued at most once per budget and milestone (`dedup_key`).
@@ -11,6 +28,7 @@
 - fix: `dispatch_outbox` re-reads each row `FOR UPDATE SKIP LOCKED` in `_dispatch_one` and skips it when it is no longer due. The batch lock taken by the initial select is released by the first commit, so a concurrent tick could send the remaining rows of the batch a second time.
 
 - fix(#965): `resolve_patient_by_phone` links a patient only when exactly one matches. A number shared by several patients raised `MultipleResultsFound` (identical strings) or returned an arbitrary one (suffix match); it now resolves to `None`, as telephony's caller match does.
+- Add a clinic template editor for email and manual WhatsApp with a variable picker, synthetic preview, server-side validation and per-language restore (#950).
 
 - fix(#922): the "budget accepted" message dates the acceptance on the clinic's calendar (`clinic_date_label`). It printed the UTC day of `updated_at`, so an evening acceptance in a UTC-6 clinic said the next day.
 

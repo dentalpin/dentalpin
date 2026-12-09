@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: c84c3c08
 ---
 
 # Call list
@@ -55,6 +55,10 @@ move the recall to its next state.
   `do_not_contact = true` are kept out of the active queue; their
   recalls land in the **Needs review** bucket.
 - **CSV export** — header button. Honors the active filters.
+- **Pages of 50** — under the list, *Showing X–Y of N* gives the
+  month's total and a pager moves between pages. Changing a filter or
+  the month goes back to page 1; acting on a row re-reads the page you
+  are on, so a recall that left the filter does not hide the next one.
 
 ## Work a recall
 
@@ -70,13 +74,23 @@ move the recall to its next state.
    pre-selected; on save the recall is linked automatically and
    moves to *contacted/scheduled*.
 
+## Read past attempts
+
+> Requires `recalls.read`.
+
+Once a recall has attempts, the row shows **Attempts (N)**. Click it
+to open the log under the row: newest first, each with the date and
+time (clinic time), who logged it, the channel, the outcome and the
+note. Logging a new attempt from the row refreshes the open log.
+
 ## Snooze or close
 
 > Requires `recalls.write`.
 
 1. Use the **⋮** row menu for ad-hoc actions:
    - **Snooze N months** — pushes `due_month` and keeps the recall
-     pending. Publishes `recall.snoozed`.
+     pending. Publishes `recall.snoozed`. A snooze note is added under
+     the row as `<clinic's date> (<your name>): snoozed +Nmo · <note>`.
    - **Done** — marks the recall as completed. Publishes
      `recall.completed`.
    - **Cancel** — drops the recall from the active queue. Publishes
@@ -93,6 +107,9 @@ move the recall to its next state.
 
 ## Troubleshooting
 
+- **Saving the recall settings fails with an interval error.** Each
+  interval must be a whole number of months from 0 to 60; 0 means no
+  recall is suggested for that reason.
 - **A patient with an already-booked appointment is still pending.**
   Auto-link only fires when **exactly one** active recall matches. If
   two or more match, link it manually with **Schedule appointment**

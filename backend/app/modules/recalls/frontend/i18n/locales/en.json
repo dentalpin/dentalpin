@@ -3,6 +3,7 @@
     "title": "Recalls",
     "callList": "Call list",
     "noRecallsThisMonth": "No pending recalls this month",
+    "showingRange": "Showing {from}–{to} of {total}",
     "filters": {
       "month": "Month",
       "reason": "Reason",
@@ -95,6 +96,12 @@
       "outcome": "Outcome",
       "note": "Note",
       "submit": "Log attempt"
+    },
+    "attempts": {
+      "toggle": "Attempts ({count})",
+      "empty": "No attempts logged yet.",
+      "loadError": "Could not load the attempts.",
+      "unknownUser": "Unknown user"
     },
     "channel": {
       "phone": "Phone",

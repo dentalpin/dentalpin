@@ -11,12 +11,13 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
-from app.core.utils.dates import clinic_today_for
+from app.core.utils.dates import clinic_today_for, clinic_zone_for
 from app.modules.agenda.models import Appointment
 from app.modules.patients.models import Patient
 from app.modules.recalls.service import RecallService
@@ -149,10 +150,17 @@ async def _get_case(db: AsyncSession, clinic_id: UUID, case_id: UUID) -> OrthoCa
     return result.scalar_one_or_none()
 
 
-def _control_next_due(control: OrthoControl) -> date | None:
+def _control_next_due(control: OrthoControl, zone: ZoneInfo) -> date | None:
+    """The day the next control is due, on the clinic's calendar.
+
+    ``performed_at`` is an instant; its calendar day is the clinic's, not
+    UTC's. A 20:30 New York control on 30 Nov is 1 Dec in UTC, so taking
+    ``.date()`` of the UTC value dated a 4-week recall a day late.
+    """
     if control.next_control_weeks is None:
         return None
-    return (control.performed_at + timedelta(weeks=control.next_control_weeks)).date()
+    local = control.performed_at.astimezone(zone)
+    return (local + timedelta(weeks=control.next_control_weeks)).date()
 
 
 def _installment_label(installment_labels: list[str] | None, month: int) -> str:
@@ -184,6 +192,7 @@ async def _annotate_cases(db: AsyncSession, cases: list[OrthoCase]) -> list[dict
         )
     )
     names = {pid: f"{first} {last}" for pid, first, last in patients.all()}
+    zone = await clinic_zone_for(db, clinic_id)
     out = []
     for case in cases:
         rows = by_case.get(case.id, [])
@@ -193,7 +202,7 @@ async def _annotate_cases(db: AsyncSession, cases: list[OrthoCase]) -> list[dict
                 "patient_name": names.get(case.patient_id),
                 "control_count": len(rows),
                 "last_control_at": last.performed_at if last else None,
-                "next_due": _control_next_due(last) if last else None,
+                "next_due": _control_next_due(last, zone) if last else None,
                 "plan_close_suggested": False,
             }
         )
@@ -217,7 +226,7 @@ class OrthoCaseService:
             patient_id=data.patient_id,
             appliance_type=data.appliance_type,
             status="active",
-            start_date=data.start_date,
+            start_date=data.start_date or await clinic_today_for(db, clinic_id),
             estimated_months=data.estimated_months,
             professional_id=data.professional_id,
             diagnosis_notes=data.diagnosis_notes,
@@ -323,6 +332,21 @@ class OrthoCaseService:
             # Explicit reopen path: stamps the reopen, keeps finished_at.
             case.reopened_at = datetime.now(UTC)
         await db.flush()
+        if status != "active" and status != previous:
+            # A paused or closed case takes no controls: off the call list (#1429).
+            await _cancel_next_control_recall(db, case)
+        elif status == "active" and previous != "active":
+            # Resume / reopen: the latest control drives the recall again.
+            latest = await db.scalar(
+                select(OrthoControl)
+                .where(OrthoControl.case_id == case.id, OrthoControl.clinic_id == clinic_id)
+                .order_by(OrthoControl.performed_at.desc())
+                .limit(1)
+            )
+            if latest is not None:
+                await _upsert_next_control_recall(
+                    db, case, latest, recommended_by=latest.performed_by
+                )
         await event_bus.publish(
             EventType.ORTHODONTICS_CASE_STATUS_CHANGED,
             {
@@ -495,6 +519,78 @@ async def _refresh_current_wires(db: AsyncSession, case: OrthoCase) -> None:
     await db.flush()
 
 
+async def _upsert_next_control_recall(
+    db: AsyncSession,
+    case: OrthoCase,
+    control: OrthoControl,
+    recommended_by: UUID | None,
+) -> None:
+    """Next-control recall (duplicate-guarded upsert) from ``control``.
+
+    Only the case's latest control by ``performed_at`` drives it (#1007);
+    paused cases freeze generation (Q3) and terminal cases never get here.
+    Used by both register() and update() (#1186)."""
+    if control.next_control_weeks is None:
+        return
+    if case.status == "paused" or case.status in TERMINAL_STATUSES:
+        return
+    superseded = await db.scalar(
+        select(OrthoControl.id)
+        .where(
+            OrthoControl.case_id == case.id,
+            OrthoControl.clinic_id == case.clinic_id,
+            OrthoControl.performed_at > control.performed_at,
+        )
+        .limit(1)
+    )
+    if superseded is not None:
+        return
+    due = _control_next_due(control, await clinic_zone_for(db, case.clinic_id))
+    if due is None:
+        raise ValueError("Cannot compute the next control date")
+    await RecallService.create(
+        db,
+        case.clinic_id,
+        {
+            "patient_id": case.patient_id,
+            "reason": "ortho_review",
+            "due_month": date(due.year, due.month, 1),
+            "due_date": due,
+            "reason_note": f"Control de ortodoncia ({case.id})",
+            "assigned_professional_id": case.professional_id,
+        },
+        recommended_by=recommended_by,
+    )
+
+
+async def _cancel_next_control_recall(db: AsyncSession, case: OrthoCase) -> None:
+    """Cancel the patient's open ``ortho_review`` recall when ``case`` is
+    paused or closes.
+
+    The recall is one row per patient and reason (duplicate guard), so it
+    stays while another of the patient's cases is still active."""
+    other_open = await db.scalar(
+        select(OrthoCase.id)
+        .where(
+            OrthoCase.clinic_id == case.clinic_id,
+            OrthoCase.patient_id == case.patient_id,
+            OrthoCase.id != case.id,
+            OrthoCase.status == "active",
+        )
+        .limit(1)
+    )
+    if other_open is not None:
+        return
+    recall = await RecallService.find_pending_for(
+        db, case.clinic_id, case.patient_id, "ortho_review"
+    )
+    if recall is None:
+        return
+    await RecallService.cancel(
+        db, case.clinic_id, recall.id, note=f"ortho case {case.status}", by_user=None
+    )
+
+
 class OrthoControlService:
     @staticmethod
     async def register(
@@ -536,38 +632,8 @@ class OrthoControlService:
         # A control can be back-dated: the latest one by performed_at decides
         # what is in the mouth and when the next control is due (#1007).
         await _refresh_current_wires(db, case)
-        superseded = await db.scalar(
-            select(OrthoControl.id)
-            .where(
-                OrthoControl.case_id == case.id,
-                OrthoControl.clinic_id == clinic_id,
-                OrthoControl.performed_at > control.performed_at,
-            )
-            .limit(1)
-        )
-        # Next-control recall (duplicate-guarded upsert). Paused cases
-        # freeze generation (Q3); terminal cases can't register at all.
-        if (
-            superseded is None
-            and control.next_control_weeks is not None
-            and case.status != "paused"
-        ):
-            due = _control_next_due(control)
-            if due is None:
-                raise ValueError("Cannot compute the next control date")
-            await RecallService.create(
-                db,
-                clinic_id,
-                {
-                    "patient_id": case.patient_id,
-                    "reason": "ortho_review",
-                    "due_month": date(due.year, due.month, 1),
-                    "due_date": due,
-                    "reason_note": f"Control de ortodoncia ({case.id})",
-                    "assigned_professional_id": case.professional_id,
-                },
-                recommended_by=performed_by,
-            )
+        await _upsert_next_control_recall(db, case, control, recommended_by=performed_by)
+        next_due = _control_next_due(control, await clinic_zone_for(db, clinic_id))
         await event_bus.publish(
             EventType.ORTHODONTICS_CONTROL_REGISTERED,
             {
@@ -578,9 +644,7 @@ class OrthoControlService:
                 "upper_wire": control.upper_wire,
                 "lower_wire": control.lower_wire,
                 "procedures": control.procedures,
-                "next_due": _control_next_due(control).isoformat()
-                if _control_next_due(control)
-                else None,
+                "next_due": next_due.isoformat() if next_due else None,
             },
             db=db,
         )
@@ -611,10 +675,17 @@ class OrthoControlService:
             await _require_appointment(db, clinic_id, case.patient_id, changes["appointment_id"])
         if changes.get("session_id") is not None:
             await _require_linked_session(db, clinic_id, case, changes["session_id"])
+        recall_inputs = (control.next_control_weeks, control.performed_at)
         for key, value in changes.items():
             setattr(control, key, value)
         await db.flush()
         await _refresh_current_wires(db, case)
+        # An edited interval / date moves the next-control recall like a
+        # fresh save would (#1186) — same latest-control and paused rules.
+        if (control.next_control_weeks, control.performed_at) != recall_inputs:
+            await _upsert_next_control_recall(
+                db, case, control, recommended_by=control.performed_by
+            )
         return control
 
     @staticmethod

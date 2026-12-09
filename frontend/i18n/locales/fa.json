@@ -1,0 +1,3383 @@
+{
+  "app": {
+    "name": "DentalPin",
+    "tagline": "مدیریت کلینیک دندانپزشکی"
+  },
+  "demo": {
+    "bannerMessage": "نسخه نمایشی عمومی — اطلاعات واقعی بیماران را وارد نکنید. پایگاه داده به‌صورت دوره‌ای بازنشانی می‌شود.",
+    "bannerDismiss": "بستن",
+    "credentialsTitle": "اطلاعات ورود نسخه نمایشی",
+    "credentialsNote": "فقط برای ارزیابی — به این دلیل نمایش داده می‌شود که این یک نسخه نمایشی عمومی است.",
+    "copyEmail": "کپی ایمیل",
+    "copyPassword": "کپی رمز عبور",
+    "copied": "در کلیپ‌بورد کپی شد"
+  },
+  "nav": {
+    "dashboard": "خانه",
+    "journal": "گزارش فعالیت",
+    "staffTasks": "وظایف کارکنان",
+    "patients": "بیماران",
+    "appointments": "برنامه نوبت‌دهی",
+    "recalls": "مراجعه‌های دوره‌ای",
+    "inventory": "موجودی انبار",
+    "treatmentConsumables": "مواد مصرفی درمان",
+    "expenses": "هزینه‌ها",
+    "labOrdersForm": "سفارش جدید لابراتوار",
+    "labOrdersStatus": "سفارش‌های لابراتوار",
+    "treatmentPlans": "طرح‌های درمان",
+    "budgets": "برآوردهای هزینه",
+    "invoices": "فاکتورها",
+    "reports": "گزارش‌ها",
+    "settings": "تنظیمات",
+    "defaultClinicName": "کلینیک",
+    "catalog": "کاتالوگ",
+    "contacts": "مخاطبان",
+    "menu": "منو",
+    "openMenu": "باز کردن منو",
+    "close": "بستن",
+    "sections": {
+      "clinical": "بالینی",
+      "lab": "لابراتوار",
+      "financials": "امور مالی",
+      "inventory": "موجودی انبار",
+      "practice": "مطب"
+    },
+    "toggleSidebar": "نمایش یا پنهان کردن نوار کناری",
+    "documents": "مدارک"
+  },
+  "mfa": {
+    "title": "احراز هویت دومرحله‌ای",
+    "enroll": "راه‌اندازی احراز هویت دومرحله‌ای",
+    "verify": "ورود خود را تأیید کنید",
+    "scan": "کد QR را با یک برنامه احراز هویت اسکن کنید یا کلید راه‌اندازی را دستی وارد کنید.",
+    "qrAlt": "کد QR برای برنامه احراز هویت",
+    "manualKey": "کلید راه‌اندازی",
+    "code": "کد شش‌رقمی",
+    "codeOrRecovery": "کد برنامه احراز هویت یا کد بازیابی",
+    "confirm": "تأیید",
+    "recoveryTitle": "کدهای بازیابی خود را ذخیره کنید",
+    "saveRecovery": "این کدها را در جای امنی نگه دارید. فقط یک بار نمایش داده می‌شوند و هر کد فقط یک بار کار می‌کند.",
+    "savedRecovery": "کدها را ذخیره کردم",
+    "enabled": "احراز هویت دومرحله‌ای برای حساب شما فعال است.",
+    "required": "کلینیک شما احراز هویت دومرحله‌ای را الزامی کرده است.",
+    "notEnabled": "احراز هویت دومرحله‌ای غیرفعال است.",
+    "offByPolicy": "کلینیک شما امکان فعال‌سازی ورود دومرحله‌ای را غیرفعال کرده است.",
+    "disable": "غیرفعال کردن احراز هویت دومرحله‌ای",
+    "expired": "مهلت این تأیید تمام شده است. دوباره شروع کنید.",
+    "invalidCode": "کد نامعتبر است یا قبلاً استفاده شده است.",
+    "locked": "تلاش‌ها بیش از حد مجاز است. بعداً دوباره امتحان کنید.",
+    "unavailable": "احراز هویت دومرحله‌ای در دسترس نیست. با مدیر سیستم تماس بگیرید.",
+    "policy": "احراز هویت دومرحله‌ای کلینیک",
+    "policyDescription": "مشخص کنید چه کسانی باید پیش از ورود آن را فعال کنند. کارکنانی که احراز هویت دومرحله‌ای آن‌ها از قبل فعال است، همچنان هنگام ورود تأیید می‌شوند.",
+    "mode": {
+      "off": "خاموش",
+      "optional": "اختیاری",
+      "required_all": "الزامی برای همه کارکنان",
+      "required_roles": "الزامی برای نقش‌های انتخاب‌شده"
+    },
+    "roles": "نقش‌هایی که احراز هویت دومرحله‌ای برایشان الزامی است",
+    "policySaved": "تنظیمات ذخیره شد",
+    "reset": "بازنشانی احراز هویت دومرحله‌ای",
+    "resetConfirm": "احراز هویت دومرحله‌ای {name} بازنشانی شود؟ نشست‌ها و کدهای بازیابی او باطل می‌شود و باید دوباره آن را فعال کند.",
+    "resetDone": "احراز هویت دومرحله‌ای بازنشانی شد",
+    "resetForbidden": "فقط مدیر همه کلینیک‌های این کاربر می‌تواند احراز هویت دومرحله‌ای او را بازنشانی کند."
+  },
+  "auth": {
+    "login": "ورود",
+    "logout": "خروج",
+    "email": "ایمیل",
+    "password": "رمز عبور",
+    "loginButton": "ورود",
+    "loginSuccess": "با موفقیت وارد شدید",
+    "invalidCredentials": "ایمیل یا رمز عبور نادرست است",
+    "emailRequired": "ایمیل خود را وارد کنید",
+    "passwordRequired": "رمز عبور خود را وارد کنید",
+    "emailInvalid": "نشانی ایمیل نامعتبر است",
+    "accountInactive": "حساب شما غیرفعال است. با مدیر سیستم تماس بگیرید",
+    "tooManyAttempts": "تلاش‌ها بیش از حد مجاز است. چند دقیقه دیگر دوباره امتحان کنید",
+    "sessionExpired": "نشست شما منقضی شده است",
+    "networkError": "اتصال به سرور برقرار نشد",
+    "serverError": "سرور در دسترس نیست. لطفاً چند دقیقه دیگر دوباره امتحان کنید",
+    "unknownError": "خطای غیرمنتظره. لطفاً دوباره امتحان کنید"
+  },
+  "setup": {
+    "title": "راه‌اندازی اولیه",
+    "subtitle": "حساب کاربری و کلینیک خود را بسازید. ظرف دو دقیقه می‌توانید کار را شروع کنید.",
+    "stepAccount": "حساب مدیر",
+    "stepClinic": "مشخصات کلینیک",
+    "firstName": "نام",
+    "lastName": "نام خانوادگی",
+    "email": "ایمیل",
+    "password": "رمز عبور",
+    "passwordConfirm": "تکرار رمز عبور",
+    "passwordHint": "دست‌کم 8 کاراکتر، شامل حروف و اعداد",
+    "clinicName": "نام کلینیک",
+    "taxId": "شناسه مالیاتی",
+    "next": "بعدی",
+    "back": "بازگشت",
+    "submit": "ساخت کلینیک",
+    "success": "همه چیز آماده است! به DentalPin خوش آمدید",
+    "firstNameRequired": "نام را وارد کنید",
+    "lastNameRequired": "نام خانوادگی را وارد کنید",
+    "emailRequired": "ایمیل را وارد کنید",
+    "emailInvalid": "ایمیل معتبر نیست",
+    "passwordRequired": "یک رمز عبور وارد کنید",
+    "passwordTooShort": "رمز عبور باید دست‌کم 12 کاراکتر باشد",
+    "passwordWeak": "رمز عبور باید شامل حروف و اعداد باشد",
+    "passwordMismatch": "رمزهای عبور یکسان نیستند",
+    "clinicNameRequired": "نام کلینیک را وارد کنید",
+    "taxIdRequired": "شناسه مالیاتی را وارد کنید",
+    "alreadyInitialized": "سیستم قبلاً راه‌اندازی شده است. لطفاً وارد شوید.",
+    "error": "راه‌اندازی کامل نشد. لطفاً دوباره امتحان کنید",
+    "stepOf": "مرحله {current} از {total}",
+    "country": "کشور",
+    "countryHelp": "مالیات، واحد پول و منطقه زمانی را برایتان تنظیم می‌کند",
+    "countryRequired": "یک کشور انتخاب کنید",
+    "taxIdGeneric": "شناسه مالیاتی",
+    "taxIdLooksInvalid": "این شماره شبیه یک NIF/CIF معتبر نیست. پیش از صدور فاکتور آن را دوباره بررسی کنید.",
+    "taxIdFormat": "قالب نامعتبر (مثال: {example})",
+    "timezoneRequired": "یک منطقه زمانی انتخاب کنید",
+    "currencyRequired": "یک واحد پول انتخاب کنید",
+    "derivedSettings": "منطقه زمانی و واحد پول",
+    "willSeed": "کاتالوگ درمان‌ها، انواع مالیات بر ارزش افزوده، یک سری فاکتور، یک یونیت و برنامه کاری دوشنبه تا جمعه را برایتان می‌سازیم. همه این‌ها بعداً قابل تغییر است.",
+    "willSuggestVerifactu": "پس از آن، فعال کردن VeriFactu را پیشنهاد می‌کنیم.",
+    "invalidData": "لطفاً اطلاعات را بررسی کنید: یکی از فیلدها نامعتبر است.",
+    "attendPatientsMyself": "خودم بیماران را ویزیت می‌کنم",
+    "attendPatientsMyselfHelp": "شما را به‌عنوان پزشک قابل نوبت‌دهی ثبت می‌کند. بعداً می‌توانید آن را در تنظیمات تیم تغییر دهید.",
+    "addressTitle": "نشانی کلینیک",
+    "addressOptional": "اختیاری"
+  },
+  "onboarding": {
+    "title": "شروع کار",
+    "progress": "{done} از {total} مرحله انجام شد",
+    "configure": "راه‌اندازی",
+    "skip": "رد شدن",
+    "unskip": "برگرداندن",
+    "dismiss": "پنهان کردن",
+    "guidedMode": "حالت راهنما",
+    "optional": "اختیاری ({count})",
+    "stepOf": "مرحله {current} از {total}",
+    "next": "بعدی",
+    "finish": "پایان",
+    "exit": "خروج",
+    "completedTitle": "کلینیک شما آماده است!",
+    "completedDescription": "راه‌اندازی کامل شد. اکنون می‌توانید به‌طور عادی کار کنید.",
+    "guidedDoneTitle": "راهنما به پایان رسید",
+    "guidedDoneDescription": "مرحله‌ای باقی نمانده است.",
+    "items": {
+      "team": {
+        "label": "تیم شما",
+        "description": "پزشکانی را که بیمار ویزیت می‌کنند اضافه کنید، یا اگر تنها کار می‌کنید خودتان را به‌عنوان پزشک ثبت کنید."
+      },
+      "verifactu": {
+        "label": "فعال کردن VeriFactu",
+        "description": "در اسپانیا برای صدور فاکتورهای معتبر نزد سازمان مالیاتی (AEAT) الزامی است."
+      }
+    }
+  },
+  "actions": {
+    "edit": "ویرایش",
+    "change": "تغییر",
+    "cancel": "انصراف",
+    "save": "ذخیره",
+    "create": "ایجاد",
+    "delete": "حذف",
+    "close": "بستن",
+    "remove": "حذف"
+  },
+  "attachments": {
+    "linkError": "خطا در پیوست کردن فایل"
+  },
+  "patients": {
+    "import": {
+      "listAction": "وارد کردن CSV",
+      "title": "وارد کردن بیماران از CSV",
+      "subtitle": "یک فایل CSV بارگذاری کنید تا چند بیمار را یک‌جا اضافه کنید. ابتدا فایل بررسی می‌شود؛ تا تأیید نکنید چیزی ذخیره نمی‌شود.",
+      "back": "بازگشت به بیماران",
+      "format": {
+        "title": "قالب فایل",
+        "required": "ستون‌های الزامی:",
+        "optional": "ستون‌های اختیاری:",
+        "rules": "ردیف اول باید نام ستون‌ها را دقیقاً همان‌طور که اینجا نوشته شده داشته باشد؛ ستون‌های دیگر نادیده گرفته می‌شوند. مقادیر را با کاما (,) یا نقطه‌ویرگول (;) جدا کنید و فایل را با کدگذاری UTF-8 ذخیره کنید. تاریخ‌ها: YYYY-MM-DD یا DD/MM/YYYY. do_not_contact: yes/no.",
+        "limits": "حداکثر {rows} ردیف و 1 MB برای هر فایل. فایل بزرگ‌تر را به چند فایل تقسیم کنید و آن‌ها را یکی پس از دیگری وارد کنید.",
+        "template": "دانلود فایل نمونه"
+      },
+      "file": "فایل CSV",
+      "check": "بررسی فایل",
+      "checkFailed": "فایل بررسی نشد.",
+      "commitFailed": "وارد کردن ناموفق بود. پیش از تلاش دوباره فهرست بیماران را بررسی کنید: ممکن است برخی بیماران از قبل ثبت شده باشند.",
+      "report": {
+        "title": "نتیجه بررسی",
+        "total": "ردیف‌ها",
+        "valid": "معتبر",
+        "errors": "دارای خطا",
+        "duplicates": "موارد احتمالاً تکراری",
+        "errorsTitle": "ردیف‌های دارای خطا",
+        "errorsHint": "این ردیف‌ها وارد نمی‌شوند. آن‌ها را در فایل اصلاح کنید و فایل را دوباره وارد کنید.",
+        "row": "ردیف {row}",
+        "duplicatesTitle": "موارد احتمالاً تکراری",
+        "openPatient": "باز کردن بیمار موجود",
+        "allowDuplicates": "موارد تکراری هم وارد شوند",
+        "allowDuplicatesHelp": "به‌طور پیش‌فرض، ردیف‌هایی که با یک بیمار موجود یا ردیف قبلی همین فایل مطابقت دارند کنار گذاشته می‌شوند.",
+        "nothingToImport": "ردیفی برای وارد کردن وجود ندارد.",
+        "commit": "وارد کردن بیماران ({count})"
+      },
+      "matchedOn": {
+        "nationalId": "کد ملی یکسان با یک بیمار موجود",
+        "emailAndBirthDate": "ایمیل و تاریخ تولد یکسان با یک بیمار موجود",
+        "sameFile": "تکرار یک ردیف قبلی در همین فایل"
+      },
+      "done": {
+        "title": "وارد کردن به پایان رسید",
+        "summary": "{created} بیمار ثبت شد، {skipped} مورد به‌عنوان تکراری کنار گذاشته شد.",
+        "notImported": "ردیف‌های دارای خطا که وارد نشدند: {count}.",
+        "goToList": "رفتن به بیماران",
+        "another": "وارد کردن فایل دیگر"
+      }
+    },
+    "title": "بیماران",
+    "create": "بیمار جدید",
+    "edit": "ویرایش بیمار",
+    "search": "جستجوی بیمار...",
+    "searchPlaceholder": "نام یا تلفن",
+    "noResults": "بیماری یافت نشد",
+    "empty": "هیچ بیماری ثبت نشده است",
+    "emptyAction": "ثبت اولین بیمار",
+    "name": "نام",
+    "firstName": "نام",
+    "lastName": "نام خانوادگی",
+    "phone": "تلفن",
+    "email": "ایمیل",
+    "dateOfBirth": "تاریخ تولد",
+    "notes": "یادداشت‌ها",
+    "created": "بیمار ثبت شد",
+    "updated": "بیمار به‌روزرسانی شد",
+    "archived": "بیمار بایگانی شد",
+    "notFound": "بیمار یافت نشد",
+    "archiveConfirm": "بیمار {name} بایگانی شود؟",
+    "archiveDescription": "این کار بیمار را از نتایج جستجو پنهان می‌کند. نوبت‌های موجود حذف نمی‌شوند.",
+    "cancel": "انصراف",
+    "archive": "بایگانی",
+    "dangerZone": {
+      "title": "منطقه خطر",
+      "archiveHelp": "بیمار را بایگانی کنید تا از جستجوها پنهان شود. نوبت‌ها و سوابق حفظ می‌شوند."
+    },
+    "billingSection": "اطلاعات صورت‌حساب",
+    "billingSectionHint": "این اطلاعات هنگام صدور فاکتور برای این بیمار به‌طور خودکار استفاده می‌شود.",
+    "editingBillingForInvoice": "در حال ویرایش اطلاعات صورت‌حساب. تغییرات در فاکتور اعمال می‌شود.",
+    "returnToInvoice": "بازگشت به فاکتور",
+    "billingName": "نام صورت‌حساب",
+    "billingNamePlaceholder": "نام شخص یا شرکت برای فاکتورها",
+    "billingTaxId": "شناسه مالیاتی",
+    "billingEmail": "ایمیل صورت‌حساب",
+    "billingAddress": "نشانی صورت‌حساب",
+    "billingComplete": "کامل",
+    "billingIncomplete": "ناقص",
+    "demographics": "مشخصات فردی",
+    "nationalId": "مدرک شناسایی",
+    "nationalIdType": "نوع مدرک",
+    "passport": "گذرنامه",
+    "profession": "شغل",
+    "workplace": "محل کار",
+    "years": "سال",
+    "status": {
+      "active": "فعال",
+      "archived": "بایگانی‌شده"
+    },
+    "filters": {
+      "status": "وضعیت",
+      "city": "شهر",
+      "withDebt": "دارای بدهی",
+      "doNotContact": "عدم تماس",
+      "doNotContactOnly": "فقط موارد عدم تماس",
+      "doNotContactOnlyContactable": "فقط موارد قابل تماس"
+    },
+    "columns": {
+      "city": "شهر",
+      "contact": "تماس",
+      "debt": "بدهی"
+    },
+    "sort": {
+      "lastVisit": "آخرین مراجعه",
+      "lastName": "نام خانوادگی",
+      "firstName": "نام",
+      "createdAt": "تاریخ تشکیل پرونده",
+      "updatedAt": "اخیراً ویرایش‌شده"
+    },
+    "doNotContact": {
+      "label": "عدم تماس",
+      "hint": "بیمار از فهرست تماس و پیام‌های خودکار کنار گذاشته می‌شود",
+      "badge": "عدم تماس"
+    },
+    "gender": {
+      "label": "جنسیت",
+      "select": "انتخاب جنسیت",
+      "male": "مرد",
+      "female": "زن",
+      "other": "سایر",
+      "preferNotSay": "ترجیح می‌دهم نگویم"
+    },
+    "emergencyContact": {
+      "title": "تماس اضطراری",
+      "hasContact": "دارای تماس اضطراری",
+      "noContact": "هیچ تماس اضطراری ثبت نشده است",
+      "name": "نام و نام خانوادگی",
+      "namePlaceholder": "نام فرد",
+      "relationship": "نسبت",
+      "relationshipPlaceholder": "انتخاب نسبت",
+      "phone": "تلفن",
+      "phonePlaceholder": "تلفن فرد",
+      "email": "ایمیل",
+      "emailPlaceholder": "ایمیل فرد",
+      "isLegalGuardian": "سرپرست قانونی است",
+      "remove": "حذف تماس",
+      "relationships": {
+        "spouse": "همسر",
+        "parent": "پدر یا مادر",
+        "child": "فرزند",
+        "sibling": "خواهر یا برادر",
+        "friend": "دوست",
+        "other": "سایر"
+      }
+    },
+    "medicalHistory": {
+      "title": "سابقه پزشکی",
+      "save": "ذخیره سابقه",
+      "fetchError": "خطا در بارگیری سابقه پزشکی",
+      "saveSuccess": "سابقه پزشکی ذخیره شد",
+      "saveError": "خطا در ذخیره سابقه پزشکی",
+      "allergies": "حساسیت‌ها",
+      "allergiesCount": "{n} حساسیت | {n} حساسیت",
+      "onAnticoagulants": "تحت درمان با داروی ضدانعقاد",
+      "allergyName": "نام حساسیت",
+      "type": "نوع",
+      "allergyTypes": {
+        "drug": "دارویی",
+        "food": "غذایی",
+        "material": "مواد دندانی",
+        "environmental": "محیطی"
+      },
+      "severity": {
+        "low": "خفیف",
+        "medium": "متوسط",
+        "high": "شدید",
+        "critical": "بسیار شدید"
+      },
+      "medications": "داروها",
+      "medicationName": "نام دارو",
+      "dosage": "دوز",
+      "frequency": "دفعات مصرف",
+      "systemicDiseases": "بیماری‌های سیستمیک",
+      "diseaseName": "نام بیماری",
+      "diseaseTypes": {
+        "cardiovascular": "قلبی و عروقی",
+        "respiratory": "تنفسی",
+        "endocrine": "غدد درون‌ریز",
+        "neurological": "عصبی",
+        "autoimmune": "خودایمنی",
+        "other": "سایر"
+      },
+      "critical": "بحرانی",
+      "controlled": "کنترل‌شده",
+      "notControlled": "کنترل‌نشده",
+      "specialConditions": "شرایط ویژه",
+      "pregnant": "باردار",
+      "pregnancyWeek": "هفته بارداری",
+      "lactating": "شیرده",
+      "anticoagulants": "داروهای ضدانعقاد",
+      "anticoagulantMedication": "داروی ضدانعقاد",
+      "inrValue": "مقدار INR",
+      "anesthesiaReaction": "واکنش به بی‌حسی",
+      "anesthesiaReactionDetails": "جزئیات واکنش",
+      "bruxism": "دندان‌قروچه",
+      "lifestyle": "سبک زندگی",
+      "smoker": "سیگاری",
+      "smokingFrequency": "تعداد سیگار در روز",
+      "alcoholConsumption": "مصرف الکل",
+      "alcohol": {
+        "none": "ندارد",
+        "occasional": "گاه‌به‌گاه",
+        "moderate": "متوسط",
+        "heavy": "زیاد"
+      },
+      "surgicalHistory": "سابقه جراحی",
+      "procedure": "نام عمل"
+    },
+    "timeline": {
+      "empty": "هنوز فعالیتی ثبت نشده است",
+      "emptyFiltered": "رویدادی در این دسته وجود ندارد",
+      "clearFilter": "نمایش همه فعالیت‌ها",
+      "endOfTimeline": "پایان خط زمانی",
+      "totalEntries": "{count} مورد | {count} مورد",
+      "groups": {
+        "today": "امروز",
+        "yesterday": "دیروز",
+        "thisWeek": "این هفته",
+        "thisMonth": "این ماه",
+        "earlier": "قدیمی‌تر"
+      },
+      "author": "توسط {name}",
+      "meta": {
+        "cabinet": "یونیت {name}",
+        "teeth": "دندان‌ها: {list}",
+        "total": "جمع: {amount}",
+        "number": "شماره {value}",
+        "via": "از طریق {channel}",
+        "template": "الگو: {key}",
+        "docType": "نوع: {type}"
+      },
+      "titles": {
+        "appointmentScheduled": "نوبت ثبت شد: {treatment}",
+        "appointmentConfirmed": "نوبت تأیید شد: {treatment}",
+        "appointmentCheckedIn": "بیمار پذیرش شد ({treatment})",
+        "appointmentInTreatment": "بیمار در حال درمان است ({treatment})",
+        "appointmentCompleted": "نوبت انجام شد: {treatment}",
+        "appointmentCancelled": "نوبت لغو شد: {treatment}",
+        "appointmentNoShow": "بیمار حاضر نشد: {treatment}",
+        "defaultTreatment": "ویزیت",
+        "treatmentPerformed": "درمان انجام شد",
+        "treatmentPerformedNamed": "درمان انجام شد: {name}",
+        "planCreated": "طرح درمان ایجاد شد",
+        "planCreatedNamed": "طرح درمان ایجاد شد: {name}",
+        "planItemCompleted": "درمان طرح انجام شد",
+        "planItemCompletedNamed": "درمان طرح انجام شد: {name}",
+        "itemCompletedWithoutNote": "{name} بدون یادداشت انجام شد",
+        "defaultItem": "درمان",
+        "planConfirmed": "طرح تأیید شد",
+        "planConfirmedNumbered": "طرح تأیید شد: {value}",
+        "planClosed": "طرح بسته شد ({reason})",
+        "planReactivated": "طرح دوباره فعال شد",
+        "budgetSent": "برآورد هزینه ارسال شد",
+        "budgetSentNumbered": "برآورد هزینه ارسال شد: {value}",
+        "budgetAccepted": "برآورد هزینه پذیرفته شد",
+        "budgetAcceptedNumbered": "برآورد هزینه پذیرفته شد: {value}",
+        "budgetRejected": "برآورد هزینه رد شد",
+        "budgetRejectedNumbered": "برآورد هزینه رد شد: {value}",
+        "budgetExpired": "مهلت برآورد هزینه تمام شد",
+        "budgetExpiredNumbered": "مهلت برآورد هزینه تمام شد: {value}",
+        "budgetRenegotiated": "برآورد هزینه در حال مذاکره دوباره",
+        "budgetViewed": "بیمار برآورد هزینه را مشاهده کرد",
+        "reminderSent": "یادآوری ارسال شد",
+        "reminderSentDays": "یادآوری ارسال شد ({days} روز)",
+        "invoiceIssued": "فاکتور صادر شد",
+        "invoiceIssuedNumbered": "فاکتور صادر شد: {value}",
+        "invoicePaid": "فاکتور پرداخت شد",
+        "invoicePaidNumbered": "فاکتور پرداخت شد: {value}",
+        "messageSent": "{channel} ارسال شد: {subject}",
+        "messageFailed": "ارسال {channel} ناموفق بود: {subject}",
+        "defaultSubject": "پیام",
+        "channels": {
+          "email": "ایمیل",
+          "whatsapp": "WhatsApp",
+          "other": "پیام"
+        },
+        "replyReceived": "پاسخ از طریق WhatsApp دریافت شد",
+        "documentUploaded": "مدرک: {title}",
+        "defaultDocument": "مدرک",
+        "photoUploaded": "عکس بالینی: {title}",
+        "xrayUploaded": "رادیوگرافی: {title}",
+        "defaultPhoto": "عکس",
+        "pairCreated": "مقایسه قبل و بعد ایجاد شد",
+        "notes": {
+          "administrative": "یادداشت اداری",
+          "diagnosis": "یادداشت تشخیص",
+          "treatment": "یادداشت بالینی درباره یک درمان",
+          "treatment_plan": "یادداشت بالینی درباره یک طرح درمان",
+          "appointment_clinical": "یادداشت بالینی درباره یک نوبت",
+          "appointment_administrative": "یادداشت اداری درباره یک نوبت",
+          "generic": "یادداشت بالینی",
+          "withTooth": "{note} (دندان {tooth})"
+        },
+        "visitNote": "یادداشت بالینی مراجعه",
+        "prescriptionIssued": "نسخه صادر شد",
+        "prescriptionCancelled": "نسخه لغو شد",
+        "imagingStudy": "تصویربرداری",
+        "orthoCaseCreated": "پرونده ارتودنسی باز شد",
+        "orthoStatusChanged": "وضعیت ارتودنسی به‌روزرسانی شد",
+        "orthoControl": "جلسه کنترل ارتودنسی"
+      },
+      "categories": {
+        "all": "همه",
+        "visit": "مراجعه‌ها",
+        "treatment": "درمان‌ها",
+        "financial": "مالی",
+        "communication": "ارتباطات",
+        "medical": "سابقه پزشکی",
+        "document": "مدارک",
+        "note": "یادداشت‌های بالینی"
+      }
+    },
+    "alerts": {
+      "title": "{count} هشدار | {count} هشدار",
+      "label": "هشدارهای بالینی"
+    },
+    "editDemographics": "ویرایش مشخصات فردی",
+    "editEmergencyContact": "ویرایش تماس اضطراری",
+    "editBilling": "ویرایش اطلاعات صورت‌حساب",
+    "editMedicalHistory": "ویرایش سابقه پزشکی",
+    "medicalSnapshot": {
+      "title": "اطلاعات پزشکی",
+      "allergiesLabel": "حساسیت‌ها",
+      "allergiesEmpty": "حساسیت شناخته‌شده‌ای ندارد",
+      "allergiesNotReviewed": "سابقه پزشکی ثبت نشده است",
+      "completeHistory": "تکمیل سابقه",
+      "reviewedOn": "بررسی‌شده در {date}",
+      "conditions": {
+        "pregnantWeek": "باردار · هفته {week}",
+        "anticoagulantInr": "ضدانعقاد · INR {inr}",
+        "smokerFreq": "سیگاری · {freq} در روز"
+      }
+    },
+    "personalInfo": {
+      "title": "اطلاعات فردی",
+      "ageLabel": "{age} سال",
+      "birthWithAge": "{date} ({age} سال)"
+    },
+    "contactInfo": {
+      "title": "تماس",
+      "copyPhone": "کپی تلفن",
+      "copyEmail": "کپی ایمیل",
+      "address": "نشانی",
+      "addEmergency": "افزودن تماس اضطراری",
+      "addGuardian": "افزودن سرپرست قانونی",
+      "guardianRequired": "سرپرست قانونی الزامی است"
+    },
+    "administrative": {
+      "title": "اداری"
+    },
+    "header": {
+      "ariaLabel": "سربرگ بیمار"
+    },
+    "quickActions": {
+      "ariaLabel": "اقدامات سریع بیمار"
+    },
+    "onboarding": {
+      "label": "اولین بیمار خود را ثبت کنید",
+      "description": "سریع‌ترین راه برای آشنایی با پرونده، برنامه نوبت‌دهی و برآورد هزینه."
+    },
+    "editLegalGuardian": "ویرایش سرپرست قانونی",
+    "legalGuardian": {
+      "title": "سرپرست قانونی",
+      "hasGuardian": "سرپرست قانونی ثبت‌شده دارد",
+      "noGuardian": "هیچ سرپرست قانونی ثبت نشده است",
+      "name": "نام و نام خانوادگی",
+      "namePlaceholder": "نام سرپرست",
+      "dni": "کد ملی",
+      "dniPlaceholder": "مدرک شناسایی",
+      "relationship": "نسبت",
+      "relationshipPlaceholder": "انتخاب نسبت",
+      "relationships": {
+        "parent": "پدر یا مادر",
+        "legal_tutor": "قیم",
+        "grandparent": "پدربزرگ یا مادربزرگ",
+        "other": "سایر"
+      },
+      "phone": "تلفن",
+      "phonePlaceholder": "تلفن سرپرست",
+      "email": "ایمیل",
+      "emailPlaceholder": "ایمیل سرپرست",
+      "address": "نشانی",
+      "addressPlaceholder": "نشانی سرپرست",
+      "notes": "یادداشت‌ها",
+      "notesPlaceholder": "توضیحات بیشتر...",
+      "remove": "حذف سرپرست"
+    }
+  },
+  "patientDetail": {
+    "tabs": {
+      "summary": "خلاصه",
+      "info": "اطلاعات",
+      "clinical": "بالینی",
+      "odontogram": "چارت دندانی",
+      "administration": "امور اداری",
+      "history": "سوابق",
+      "timeline": "فعالیت",
+      "appointments": "نوبت‌ها",
+      "budgets": "برآوردهای هزینه",
+      "billing": "صورت‌حساب",
+      "payments": "پرداخت‌ها",
+      "documents": "مدارک",
+      "gallery": "گالری"
+    },
+    "historyPlaceholder": "یادداشت‌های بالینی در نسخه‌های بعدی در دسترس خواهد بود",
+    "noAppointments": "این بیمار نوبتی ندارد",
+    "scheduleAppointment": "ثبت نوبت",
+    "noBudgets": "این بیمار برآورد هزینه‌ای ندارد",
+    "createBudget": "ایجاد برآورد هزینه",
+    "viewAllBudgets": "مشاهده همه برآوردهای هزینه",
+    "activePlan": "طرح فعال",
+    "noActivePlan": "طرح فعالی وجود ندارد",
+    "viewPlan": "باز کردن طرح",
+    "createPlan": "ایجاد طرح",
+    "nextAppointment": "نوبت بعدی",
+    "noUpcomingAppointments": "نوبت آینده‌ای وجود ندارد",
+    "openAppointment": "باز کردن نوبت",
+    "lastVisit": "آخرین مراجعه",
+    "neverVisited": "تاکنون مراجعه نکرده است",
+    "reschedule": "تغییر نوبت",
+    "balance": "مانده حساب",
+    "collect": "دریافت وجه",
+    "viewLedger": "باز کردن دفتر حساب",
+    "noPayments": "تراکنشی وجود ندارد",
+    "diagnoses": "تشخیص‌ها",
+    "pending": "درمان‌نشده",
+    "noDiagnoses": "یافته درمان‌نشده‌ای وجود ندارد",
+    "openOdontogram": "باز کردن چارت دندانی",
+    "medicalHistory": "سابقه پزشکی",
+    "completeMedicalHistory": "سابقه پزشکی وجود ندارد. آن را تکمیل کنید تا حساسیت‌ها، بیماری‌ها و داروها ثبت شوند.",
+    "editMedicalHistory": "ویرایش سابقه پزشکی",
+    "quickActions": "اقدامات سریع",
+    "edit": "ویرایش",
+    "editPatient": "ویرایش بیمار",
+    "noSummaryCards": "هیچ ماژولی در خلاصه ثبت نشده است.",
+    "actions": {
+      "label": "اقدامات",
+      "newAppointment": "نوبت",
+      "collect": "دریافت وجه",
+      "newNote": "یادداشت",
+      "newBudget": "برآورد هزینه",
+      "uploadDocument": "مدرک"
+    }
+  },
+  "patientBilling": {
+    "totalBudgeted": "جمع برآوردشده",
+    "workInProgress": "کارهای در حال انجام",
+    "workCompleted": "کارهای انجام‌شده",
+    "totalInvoiced": "جمع فاکتورها",
+    "totalPaid": "جمع پرداخت‌شده",
+    "balancePending": "مانده پرداخت‌نشده",
+    "invoices": "فاکتورها",
+    "createInvoice": "ایجاد فاکتور",
+    "noInvoices": "این بیمار فاکتوری ندارد",
+    "pending": "در انتظار",
+    "totalDiscount": "تخفیف"
+  },
+  "odontogram": {
+    "title": "چارت دندانی",
+    "tooth": "دندان",
+    "globals": {
+      "category": "کل دهان",
+      "applied": "{name} به طرح افزوده شد",
+      "archPickerTitle": "کدام فک برای «{name}»؟",
+      "upperArch": "فک بالا",
+      "lowerArch": "فک پایین",
+      "searchPlaceholder": "جستجوی درمان…"
+    },
+    "selectCondition": "انتخاب وضعیت دندان",
+    "readOnly": "فقط مشاهده",
+    "legend": "راهنمای علائم",
+    "statusLegend": "وضعیت درمان",
+    "toothPosition": "موقعیت دندان",
+    "displaced": "جابه‌جاشده",
+    "rotated": "چرخیده",
+    "dentition": {
+      "permanent": "دائمی",
+      "deciduous": "شیری",
+      "toggle": "تغییر نوع دندان‌ها"
+    },
+    "quadrants": {
+      "upper": "فک بالا",
+      "lower": "فک پایین",
+      "upperRight": "بالا راست",
+      "upperLeft": "بالا چپ",
+      "lowerRight": "پایین راست",
+      "lowerLeft": "پایین چپ"
+    },
+    "surfaces": {
+      "M": "مزیال",
+      "D": "دیستال",
+      "O": "اکلوزال",
+      "V": "باکال",
+      "L": "لینگوال"
+    },
+    "conditions": {
+      "healthy": "سالم",
+      "caries": "پوسیدگی",
+      "filling": "ترمیم",
+      "crown": "روکش",
+      "missing": "از دست رفته",
+      "root_canal": "درمان ریشه",
+      "implant": "ایمپلنت",
+      "bridge_pontic": "پانتیک بریج",
+      "bridge_abutment": "پایه بریج",
+      "extraction_indicated": "نیاز به کشیدن دندان",
+      "sealant": "فیشور سیلانت",
+      "fracture": "شکستگی"
+    },
+    "history": {
+      "title": "تاریخچه تغییرات",
+      "noChanges": "تغییری ثبت نشده است",
+      "changedBy": "تغییر توسط",
+      "changeTypes": {
+        "created": "ایجادشده",
+        "general_condition": "وضعیت کلی",
+        "surface_update": "به‌روزرسانی سطح",
+        "note": "یادداشت"
+      }
+    },
+    "messages": {
+      "updated": "چارت دندانی به‌روزرسانی شد",
+      "error": "خطا در به‌روزرسانی چارت دندانی",
+      "loadError": "چارت دندانی بارگیری نشد"
+    },
+    "actions": {
+      "save": "ذخیره",
+      "reset": "بازنشانی",
+      "print": "چاپ"
+    },
+    "status": {
+      "existing": "موجود",
+      "planned": "برنامه‌ریزی‌شده"
+    },
+    "treatments": {
+      "title": "درمان‌ها",
+      "addTreatment": "افزودن درمان",
+      "selectStatus": "انتخاب وضعیت",
+      "noTreatments": "درمانی ثبت نشده است",
+      "markPerformed": "ثبت به‌عنوان انجام‌شده",
+      "categories": {
+        "common": "رایج",
+        "restorative": "ترمیمی",
+        "other": "سایر",
+        "diagnostico": "تشخیصی",
+        "restauradora": "ترمیمی",
+        "cirugia": "جراحی",
+        "endodoncia": "اندودانتیکس",
+        "ortodoncia": "ارتودنسی"
+      },
+      "types": {
+        "pulpitis": "پالپیت",
+        "caries": "پوسیدگی",
+        "incipient_caries": "پوسیدگی اولیه",
+        "pigmentation": "تغییر رنگ",
+        "fracture": "شکستگی",
+        "missing": "از دست رفته",
+        "periapical_small": "ضایعه پری‌اپیکال کمتر از 2 میلی‌متر",
+        "periapical_medium": "ضایعه پری‌اپیکال 2 تا 4 میلی‌متر",
+        "periapical_large": "ضایعه پری‌اپیکال بیشتر از 4 میلی‌متر",
+        "rotated": "چرخیده",
+        "displaced": "جابه‌جاشده",
+        "unerupted": "رویش‌نیافته",
+        "filling": "ترمیم",
+        "filling_composite": "ترمیم کامپوزیت",
+        "filling_amalgam": "ترمیم آمالگام",
+        "filling_temporary": "ترمیم موقت",
+        "sealant": "فیشور سیلانت",
+        "veneer": "لمینت",
+        "inlay": "اینله",
+        "overlay": "آنله",
+        "crown": "روکش",
+        "crown_on_implant": "روکش روی ایمپلنت",
+        "provisional_crown_on_implant": "روکش موقت روی ایمپلنت",
+        "pontic": "پانتیک",
+        "bridge_pontic": "پانتیک بریج",
+        "bridge_abutment": "پایه بریج",
+        "extraction": "کشیدن دندان",
+        "implant": "ایمپلنت",
+        "apicoectomy": "اپیکوکتومی",
+        "root_canal": "درمان ریشه",
+        "root_canal_full": "درمان ریشه کامل",
+        "root_canal_two_thirds": "درمان ریشه 2/3",
+        "root_canal_half": "درمان ریشه 1/2",
+        "root_canal_overfill": "درمان ریشه اورفیل",
+        "post": "پست",
+        "bracket": "براکت",
+        "tube": "تیوب",
+        "band": "باند",
+        "attachment": "اتچمنت",
+        "retainer": "ریتینر",
+        "rotate": "چرخیده",
+        "displace": "جابه‌جاشده",
+        "splint": "اسپلینت",
+        "migrated": "درمان عمومی",
+        "other": "درمان دیگر"
+      },
+      "treatmentAdded": "درمان افزوده شد",
+      "treatmentPerformed": "درمان انجام‌شده ثبت شد",
+      "treatmentDeleted": "درمان حذف شد",
+      "status": {
+        "existing": "موجود",
+        "planned": "برنامه‌ریزی‌شده"
+      },
+      "deleteConfirm": "{name} (دندان {tooth}) حذف شود؟ این کار برگشت‌پذیر نیست."
+    },
+    "position": {
+      "displaced": "جابه‌جاشده",
+      "rotated": "چرخیده",
+      "normal": "عادی"
+    },
+    "views": {
+      "occlusal": "نمای اکلوزال",
+      "lateral": "نمای جانبی",
+      "dual": "نمای دوگانه"
+    },
+    "selectSurfaces": "انتخاب سطوح",
+    "selectedSurfaces": "سطوح انتخاب‌شده",
+    "surfacesSelected": "سطح انتخاب شد",
+    "instructions": {
+      "selectTreatment": "یک درمان برای اعمال انتخاب کنید",
+      "clickTooth": "برای اعمال، روی دندان کلیک کنید"
+    },
+    "addToPlan": "افزودن به طرح",
+    "noPlan": "بدون طرح",
+    "createNewPlan": "ایجاد طرح جدید...",
+    "applyTo": "اعمال بر",
+    "oneTooth": "1 دندان",
+    "multipleTeeth": "چند دندان",
+    "surfacePricingHint": "قیمت بر اساس سطح: {range}",
+    "toothNames": {
+      "centralIncisor": "سانترال",
+      "lateralIncisor": "لترال",
+      "canine": "کانین",
+      "firstPremolar": "پرمولر اول",
+      "secondPremolar": "پرمولر دوم",
+      "firstMolar": "مولر اول",
+      "secondMolar": "مولر دوم",
+      "thirdMolar": "مولر سوم"
+    },
+    "positions": {
+      "upper": "بالا",
+      "lower": "پایین",
+      "left": "چپ",
+      "right": "راست"
+    },
+    "tooltip": {
+      "clickToEdit": "برای ویرایش کلیک کنید"
+    },
+    "planning": "برنامه‌ریزی",
+    "diagnosisMode": "تشخیص",
+    "treatmentList": {
+      "title": "فهرست درمان‌ها",
+      "noTreatments": "درمانی ثبت نشده است"
+    },
+    "changeHistory": {
+      "title": "تاریخچه تغییرات",
+      "noChanges": "تغییری ثبت نشده است",
+      "treatmentAdded": "درمان"
+    },
+    "timeline": {
+      "title": "خط زمانی",
+      "viewingDate": "در حال مشاهده: {date}",
+      "viewingHistory": "شما وضعیت گذشته چارت دندانی را مشاهده می‌کنید",
+      "returnToNow": "بازگشت به وضعیت فعلی",
+      "noHistory": "سابقه‌ای وجود ندارد"
+    },
+    "multiTooth": {
+      "bridge": {
+        "label": "بریج ثابت"
+      },
+      "splint": {
+        "label": "اسپلینت"
+      },
+      "veneers": {
+        "label": "لمینت چندتایی"
+      },
+      "crowns": {
+        "label": "روکش چندتایی"
+      },
+      "pillar": "پایه",
+      "pontic": "پانتیک",
+      "roleHint": "برای جابه‌جایی بین پایه و پانتیک روی دندان کلیک کنید.",
+      "needPillar": "بریج دست‌کم به یک دندان پایه نیاز دارد.",
+      "confirmHint": "در حال ایجاد یک گروه درمانی با {n} دندان هستید.",
+      "willBePlanned": "گروه به‌عنوان برنامه‌ریزی‌شده ثبت می‌شود.",
+      "willBeExisting": "گروه به‌عنوان موجود ثبت می‌شود.",
+      "hints": {
+        "range": "روی دندان اول و سپس روی دندان آخر کلیک کنید",
+        "free": "برای افزودن یا حذف دندان کلیک کنید"
+      },
+      "errors": {
+        "tooFew": "دست‌کم {n} دندان لازم است",
+        "tooMany": "حداکثر {n} دندان مجاز است",
+        "sameArchRequired": "دندان‌ها باید در یک فک باشند"
+      },
+      "sectionLabel": "درمان‌های چنددندانی"
+    }
+  },
+  "clinical": {
+    "modes": {
+      "history": "سوابق",
+      "diagnosis": "تشخیص",
+      "plans": "طرح‌های درمان",
+      "appointments": "نوبت‌ها"
+    },
+    "history": {
+      "stateAt": "وضعیت در تاریخ",
+      "changesOnDate": "تغییرات در این تاریخ",
+      "noChanges": "تغییری ثبت نشده است"
+    },
+    "diagnosis": {
+      "registeredConditions": "وضعیت‌های تشخیص‌داده‌شده",
+      "registerConditions": "ثبت وضعیت‌ها",
+      "noConditions": "وضعیتی ثبت نشده است",
+      "startDiagnosis": "یک دندان را انتخاب کنید و وضعیت‌های موجود را اضافه کنید",
+      "generalConditions": "وضعیت‌های کلی",
+      "readyToCreatePlan": "تشخیص کامل شد؟",
+      "createPlan": "ایجاد طرح درمان",
+      "continuePlan": "ادامه طرح «{name}»",
+      "selectPlan": "انتخاب طرح",
+      "continue": "ادامه",
+      "odontogramTab": "چارت دندانی",
+      "openNotes": "باز کردن یادداشت‌ها"
+    },
+    "plans": {
+      "title": "طرح‌های درمان",
+      "create": "طرح جدید",
+      "backToList": "بازگشت به طرح‌ها",
+      "treatments": "درمان‌های طرح",
+      "addTreatment": "افزودن درمان",
+      "total": "جمع",
+      "activate": "فعال کردن طرح",
+      "generateBudget": "ایجاد برآورد هزینه",
+      "empty": "طرح درمانی وجود ندارد",
+      "emptyDescription": "یک طرح بسازید تا درمان‌های بیمار را سازمان دهید",
+      "createFirst": "ایجاد اولین طرح",
+      "active": "طرح‌های فعال",
+      "drafts": "پیش‌نویس‌ها",
+      "completed": "انجام‌شده",
+      "closed": "بسته‌شده",
+      "other": "سایر",
+      "noItems": "درمانی در طرح وجود ندارد",
+      "markComplete": "ثبت به‌عنوان انجام‌شده",
+      "removeItem": "حذف از طرح",
+      "sessions": {
+        "progress": "{done}/{total} جلسه",
+        "markDone": "ثبت انجام جلسه",
+        "cancel": "لغو جلسه",
+        "markedDone": "جلسه انجام‌شده ثبت شد",
+        "cancelled": "جلسه لغو شد",
+        "untitled": "جلسه {n}",
+        "confirmLastCancel": "این آخرین جلسهٔ در انتظار است. لغو آن کل این درمان را لغو می‌کند. ادامه می‌دهید؟"
+      },
+      "unknownTreatment": "درمان",
+      "odontogram": "چارت دندانی",
+      "pending": "در انتظار",
+      "dragToReorder": "برای تغییر ترتیب بکشید",
+      "reorderHint": "برای جابه‌جایی از Alt + کلیدهای جهت‌نما استفاده کنید",
+      "emptyDraft": {
+        "title": "درمان‌ها را برنامه‌ریزی کنید",
+        "step1": "یک درمان را از نوار پایین انتخاب کنید",
+        "step2": "روی یک دندان در چارت دندانی کلیک کنید",
+        "step3": "طرح را تأیید کنید تا برآورد هزینه و نوبت‌ها ایجاد شوند"
+      },
+      "steps": {
+        "plan": "طرح",
+        "confirm": "تأیید",
+        "inProgress": "در حال انجام"
+      },
+      "confirmCta": {
+        "titleWithItems": "تأیید طرح",
+        "subtitleWithItems": "با تأیید طرح، صدور برآورد هزینه و نوبت‌دهی فعال می‌شود.",
+        "empty": "برای تأیید طرح دست‌کم یک درمان اضافه کنید"
+      },
+      "ghostHint": "پس از تأیید طرح در دسترس است",
+      "addedToPlan": "به طرح افزوده شد",
+      "addingToPlan": "در حال افزودن به این طرح",
+      "cancelPlan": "لغو طرح",
+      "locked": {
+        "title": "طرح قفل شده است",
+        "subtitle": "برآورد هزینه {number} صادر شده است. برای ویرایش درمان‌ها از «بازگشایی» (اگر در انتظار است) یا «مذاکره دوباره» برآورد هزینه استفاده کنید.",
+        "viewBudget": "مشاهده برآورد هزینه"
+      },
+      "removeItemConfirm": "{name} از این طرح حذف شود؟ این کار برگشت‌پذیر نیست.",
+      "cancelledItems": "موارد لغوشده"
+    },
+    "tooth": "دندان"
+  },
+  "appointments": {
+    "title": "برنامه نوبت‌دهی",
+    "checkin": {
+      "qr": "کد QR اعلام حضور",
+      "hint": "بیمار برای اعلام حضور این کد را اسکن می‌کند. کد 15 دقیقه پس از ساخت منقضی می‌شود.",
+      "copyLink": "کپی لینک اعلام حضور",
+      "openTitle": "اعلام حضور در کلینیک",
+      "success": "حضور شما ثبت شد. بفرمایید بنشینید.",
+      "invalid": "این کد اعلام حضور نامعتبر یا منقضی است. لطفاً از پذیرش کد جدید بخواهید.",
+      "confirm": "رسیدم",
+      "confirmHint": "برای تأیید حضور خود دکمه را بزنید.",
+      "tooEarly": "هنوز برای اعلام حضور زود است. نوبت شما ساعت {time} است.",
+      "tooLate": "اعلام حضور برای این نوبت بسته شده است. لطفاً به پذیرش مراجعه کنید."
+    },
+    "create": "نوبت جدید",
+    "edit": "ویرایش نوبت",
+    "today": "امروز",
+    "tomorrow": "فردا",
+    "yesterday": "دیروز",
+    "week": "هفته",
+    "prevWeek": "هفته قبل",
+    "nextWeek": "هفته بعد",
+    "selectPatient": "انتخاب بیمار",
+    "selectProfessional": "انتخاب پزشک",
+    "openPatientFile": "باز کردن پرونده بیمار",
+    "patient": "بیمار",
+    "professional": "پزشک",
+    "cabinet": "یونیت",
+    "date": "تاریخ",
+    "time": "ساعت",
+    "startTime": "ساعت شروع",
+    "duration": "مدت",
+    "currentDuration": "{minutes} دقیقه (فعلی)",
+    "treatmentType": "نوع درمان",
+    "treatments": "درمان‌ها",
+    "addTreatment": "افزودن درمان",
+    "selectTreatment": "انتخاب درمان",
+    "estimatedDuration": "مدت تخمینی",
+    "notes": "یادداشت‌ها",
+    "hasNotes": "دارای یادداشت",
+    "status": {
+      "label": "وضعیت",
+      "scheduled": "ثبت‌شده",
+      "confirmed": "تأییدشده",
+      "checked_in": "در سالن انتظار",
+      "in_treatment": "در حال درمان",
+      "completed": "انجام‌شده",
+      "cancelled": "لغوشده",
+      "no_show": "عدم حضور"
+    },
+    "transitions": {
+      "confirmed": "ثبت به‌عنوان تأییدشده",
+      "checked_in": "پذیرش بیمار",
+      "in_treatment": "شروع درمان",
+      "completed": "پایان نوبت",
+      "cancelled": "لغو نوبت",
+      "no_show": "ثبت عدم حضور"
+    },
+    "timer": {
+      "startsIn": "{minutes} دقیقه تا شروع",
+      "startsInOverdue": "{minutes} دقیقه تأخیر",
+      "waiting": "{minutes} دقیقه در انتظار",
+      "inTreatment": "{elapsed}/{planned} دقیقه",
+      "completedAt": "پایان ساعت {time}",
+      "cancelledAt": "لغوشده",
+      "noShowAt": "عدم حضور"
+    },
+    "confirmTransitionTitle": "تأیید تغییر وضعیت",
+    "confirmCancelMessage": "این نوبت لغو شود؟ این تغییر ثبت می‌شود.",
+    "confirmNoShowMessage": "عدم حضور این بیمار ثبت شود؟ این تغییر ثبت می‌شود.",
+    "noteLabel": "یادداشت (اختیاری)",
+    "transitionFailed": "تغییر وضعیت نوبت ممکن نشد",
+    "when": "زمان",
+    "whereWho": "یونیت و پزشک",
+    "followup": {
+      "title": "اقدامات پس از نوبت"
+    },
+    "created": "نوبت ثبت شد",
+    "saved": "نوبت ذخیره شد",
+    "updated": "نوبت به‌روزرسانی شد",
+    "conflict": "این بازه زمانی قبلاً پر شده است",
+    "cancel": "لغو نوبت",
+    "markCompleted": "ثبت به‌عنوان انجام‌شده",
+    "markNoShow": "عدم حضور",
+    "dailyView": "روز",
+    "weeklyView": "هفته",
+    "kanbanView": "کانبان",
+    "kanban": {
+      "upcoming": "پیش رو",
+      "waiting": "سالن انتظار",
+      "inChair": "در حال درمان",
+      "done": "انجام‌شده",
+      "missed": "عدم حضور / لغوشده",
+      "free": "آزاد",
+      "inactive": "غیرفعال",
+      "empty": "نوبتی وجود ندارد",
+      "nextIn": "بعدی ساعت {time}",
+      "subtitleCount": "{count} نوبت",
+      "subtitleEmpty": "نوبتی وجود ندارد",
+      "subtitleWaiting": "{count} در انتظار · میانگین {avg} دقیقه",
+      "subtitleInChair": "{busy} مشغول · {free} آزاد"
+    },
+    "cabinetAssignment": {
+      "assignLater": "بعداً تعیین شود",
+      "unassigned": "تعیین‌نشده",
+      "assign": "تخصیص یونیت",
+      "reassign": "تخصیص دوباره یونیت",
+      "unassign": "لغو تخصیص یونیت",
+      "requiredForTreatment": "پیش از انتقال به درمان، یک یونیت تخصیص دهید"
+    },
+    "professionals": {
+      "strip": "پزشکان",
+      "state": {
+        "free": "آزاد",
+        "in_treatment": "در حال درمان",
+        "on_break": "در استراحت",
+        "off": "خارج از شیفت"
+      }
+    },
+    "noProfessionals": "هیچ پزشکی ثبت نشده است",
+    "overlapWarning": "تداخل زمانی پیدا شد",
+    "overlapProfessional": "پزشک در این زمان {count} نوبت دارد",
+    "overlapCabinet": "یونیت در این زمان {count} نوبت دارد",
+    "selectDuration": "انتخاب مدت...",
+    "sendEmail": "ارسال ایمیل",
+    "sendConfirmationEmail": "ارسال تأییدیه",
+    "resendConfirmation": "ارسال دوباره تأییدیه",
+    "sendReminderEmail": "ارسال یادآوری",
+    "emailSent": "ایمیل با موفقیت ارسال شد",
+    "automatic": "خودکار",
+    "selectPatientFirst": "برای دیدن درمان‌های باقی‌مانده یک بیمار انتخاب کنید",
+    "noPendingTreatments": "درمان باقی‌مانده‌ای وجود ندارد",
+    "createPlanFirst": "برای این بیمار یک طرح درمان ایجاد کنید",
+    "addTreatmentFromPlan": "افزودن درمان از طرح",
+    "selectPendingTreatment": "انتخاب درمان باقی‌مانده",
+    "emptyDay": "نوبتی برای این روز وجود ندارد",
+    "noPatient": "بدون بیمار",
+    "freeSlots": {
+      "byProfessional": "پزشک",
+      "byCabinet": "یونیت",
+      "freeSuffix": "آزاد",
+      "freeShort": "آزاد",
+      "noFreeTime": "زمان آزادی وجود ندارد",
+      "tapToBook": "برای ثبت نوبت بزنید",
+      "tapToBookAria": "بازه آزاد {duration} در ساعت {time}",
+      "nextFreeAt": "بعدی ساعت {time}",
+      "gapsAtLeast": "{count} بازه {min} دقیقه یا بیشتر",
+      "minDuration": "حداقل",
+      "noFreeSlots": "امروز بازه آزادی وجود ندارد",
+      "clinicClosed": "کلینیک بسته است",
+      "professionalOff": "خارج از شیفت",
+      "onBreak": "در استراحت"
+    },
+    "actionsMenu": "اقدامات نوبت",
+    "sendMessage": "ارسال پیام",
+    "resendConfirmationVia": "ارسال دوباره تأییدیه ({channel})",
+    "sendReminderVia": "ارسال یادآوری ({channel})",
+    "sendCancellationVia": "ارسال اطلاعیه لغو ({channel})",
+    "loadError": "نوبت‌ها بارگیری نشد",
+    "planAwaitingBudget": "برآورد هزینه در انتظار پذیرش"
+  },
+  "dashboard": {
+    "greetings": {
+      "morning": "صبح بخیر",
+      "afternoon": "ظهر بخیر",
+      "evening": "عصر بخیر"
+    },
+    "welcome": "به DentalPin خوش آمدید",
+    "welcomeMessage": "با ثبت اولین بیمار خود شروع کنید.",
+    "quickActions": {
+      "newAppointment": "نوبت جدید",
+      "newPatient": "بیمار جدید",
+      "search": "جستجوی بیمار",
+      "searchPlaceholder": "جستجو بر اساس نام، تلفن یا ایمیل"
+    },
+    "timeline": {
+      "title": "امروز",
+      "empty": "هیچ نوبتی برای امروز ثبت نشده است",
+      "now": "اکنون",
+      "openSchedule": "باز کردن برنامه نوبت‌دهی"
+    },
+    "todayKpi": {
+      "title": "نوبت‌های امروز",
+      "completed": "انجام‌شده",
+      "inProgress": "در حال انجام",
+      "upcoming": "پیش رو",
+      "cancelled": "لغوشده",
+      "noShow": "عدم حضور",
+      "empty": "امروز نوبتی وجود ندارد"
+    },
+    "inClinic": {
+      "title": "اکنون در کلینیک",
+      "inTreatment": "{n} در حال درمان",
+      "waiting": "{n} در انتظار",
+      "empty": "کسی در کلینیک نیست"
+    },
+    "unconfirmed": {
+      "title": "نوبت‌های تأییدنشده فردا",
+      "empty": "همه نوبت‌های فردا تأیید شده‌اند",
+      "confirm": "تأیید",
+      "confirmError": "تأیید ممکن نشد"
+    },
+    "overdue": {
+      "title": "پرداخت‌های معوق",
+      "daysOverdue": "{n} روز تأخیر | {n} روز تأخیر",
+      "viewAll": "مشاهده همه",
+      "empty": "فاکتور معوقی وجود ندارد"
+    },
+    "recent": {
+      "title": "بیماران اخیر",
+      "empty": "هنوز بیماری وجود ندارد"
+    },
+    "weekGlance": {
+      "title": "نگاهی به هفته",
+      "subtitle": "7 روز اخیر نسبت به 7 روز قبل",
+      "appointments": "نوبت‌ها",
+      "completed": "انجام‌شده",
+      "invoiced": "فاکتور صادرشده",
+      "empty": "این هفته داده‌ای وجود ندارد"
+    }
+  },
+  "settings": {
+    "moduleSettings": {
+      "save": "ذخیره",
+      "saved": "تنظیمات ذخیره شد",
+      "empty": "این ماژول تنظیماتی ندارد که بتوانید ببینید.",
+      "loadError": "این تنظیمات بارگیری نشد. چند ثانیه دیگر دوباره امتحان کنید.",
+      "invalidInteger": "یک عدد صحیح وارد کنید."
+    },
+    "title": "تنظیمات",
+    "subtitle": "کلینیک، تیم و ماژول‌های خود را مدیریت کنید.",
+    "allCategories": "همه دسته‌ها",
+    "navLabel": "دسته‌های تنظیمات",
+    "attentionRequired": "نیاز به توجه",
+    "categories": {
+      "general": {
+        "label": "عمومی",
+        "description": "نمایه کلینیک، برند و منطقه زمانی."
+      },
+      "workspace": {
+        "label": "فضای کار",
+        "description": "یونیت‌ها، ساعات کاری و در دسترس بودن."
+      },
+      "people": {
+        "label": "افراد",
+        "description": "کاربران، نقش‌ها و دعوت‌نامه‌ها."
+      },
+      "clinical": {
+        "label": "بالینی",
+        "description": "کاتالوگ، پیش‌فرض‌های درمان و الگوها."
+      },
+      "billing": {
+        "label": "صورت‌حساب و مالیات",
+        "description": "سری فاکتورها، مالیات بر ارزش افزوده و الزامات مالیاتی."
+      },
+      "communications": {
+        "label": "ارتباطات",
+        "description": "اعلان‌ها، SMTP و الگوها."
+      },
+      "integrations": {
+        "label": "یکپارچه‌سازی‌ها",
+        "description": "سرویس‌ها و ارائه‌دهندگان خارجی."
+      },
+      "modules": {
+        "label": "ماژول‌ها",
+        "description": "نصب، ارتقا و حذف ماژول‌ها."
+      },
+      "account": {
+        "label": "حساب کاربری",
+        "description": "نمایه، رمز عبور و زبان شما."
+      }
+    },
+    "supergroups": {
+      "clinicalSetup": {
+        "label": "راه‌اندازی بالینی"
+      },
+      "clinicalManagement": {
+        "label": "مدیریت بالینی"
+      },
+      "financialConfiguration": {
+        "label": "پیکربندی مالی"
+      },
+      "systemAddons": {
+        "label": "سیستم و افزونه‌ها"
+      },
+      "myPreferences": {
+        "label": "ترجیحات من"
+      }
+    },
+    "search": {
+      "placeholder": "جستجوی تنظیمات…",
+      "empty": "موردی با این جستجو یافت نشد.",
+      "navigate": "پیمایش",
+      "open": "باز کردن"
+    },
+    "locked": {
+      "title": "به این بخش دسترسی ندارید",
+      "description": "از یکی از مدیران کلینیک بخواهید دسترسی‌های لازم را به شما بدهد."
+    },
+    "emptyCategory": {
+      "title": "گزینه‌ای در دسترس نیست",
+      "description": "وقتی ماژول‌های سازگار فعال شوند، تنظیمات آن‌ها اینجا نمایش داده می‌شود."
+    },
+    "loadError": {
+      "description": "این ویرایشگر بارگیری نشد. چند ثانیه دیگر دوباره امتحان کنید."
+    },
+    "comingSoon": {
+      "title": "به‌زودی",
+      "subtitle": "روی این بخش کار می‌کنیم. تا آن زمان می‌توانید این مورد را از طریق API مدیریت کنید."
+    },
+    "onboarding": {
+      "title": "راه‌اندازی کلینیک خود را کامل کنید",
+      "subtitle": "{count} مرحله باقی‌مانده برای تکمیل راه‌اندازی اولیه دارید.",
+      "dismiss": "بستن",
+      "items": {
+        "clinicInfo": {
+          "label": "نمایه کلینیک را کامل کنید",
+          "description": "نام، شناسه مالیاتی و نشانی روی برآوردهای هزینه و فاکتورها نمایش داده می‌شود."
+        },
+        "cabinets": {
+          "label": "دست‌کم یک یونیت تعریف کنید",
+          "description": "بدون یونیت نمی‌توانید نوبت ثبت کنید."
+        }
+      }
+    },
+    "cabinetsDescription": "اتاق‌ها یا یونیت‌هایی که بیماران در آن‌ها درمان می‌شوند.",
+    "usersDescription": "حساب‌هایی که به این کلینیک دسترسی دارند و نقش آن‌ها.",
+    "profileDescription": "اطلاعات شخصی شما در این کلینیک.",
+    "clinic": "کلینیک",
+    "profile": "نمایه",
+    "clinicName": "نام کلینیک",
+    "clinicInfo": "اطلاعات کلینیک",
+    "clinicInfoDescription": "این اطلاعات روی برآوردهای هزینه و اسناد نمایش داده می‌شود",
+    "taxId": "شناسه مالیاتی",
+    "legalName": "نام حقوقی",
+    "legalNameHelp": "نام حقوقی شخص یا شرکت برای صدور فاکتور. برای استفاده از نام کلینیک خالی بگذارید.",
+    "street": "نشانی",
+    "city": "شهر",
+    "postalCode": "کد پستی",
+    "country": "کشور",
+    "countryPlaceholder": "یک کشور انتخاب کنید",
+    "countrySearchPlaceholder": "جستجوی کشور…",
+    "phone": "تلفن",
+    "timezone": "منطقه زمانی",
+    "timezoneHelp": "همه برنامه‌ها و نوبت‌ها بر اساس این منطقه زمانی تفسیر می‌شوند.",
+    "currency": "واحد پول",
+    "currencyHelp": "واحد پولی که در کل کلینیک برای برآوردهای هزینه، فاکتورها و کاتالوگ استفاده می‌شود.",
+    "editClinicInfo": "ویرایش اطلاعات",
+    "clinicUpdated": "اطلاعات کلینیک به‌روزرسانی شد",
+    "clinicUpdateError": "خطا در به‌روزرسانی اطلاعات",
+    "cabinets": "یونیت‌ها",
+    "language": "زبان",
+    "languageDescription": "زبان دلخواه خود را انتخاب کنید",
+    "users": "کاربران کلینیک",
+    "newUser": "کاربر جدید",
+    "createUser": "ایجاد کاربر",
+    "editUser": "ویرایش کاربر",
+    "deleteUser": "حذف کاربر",
+    "deleteUserConfirm": "آیا مطمئن هستید که می‌خواهید این کاربر را از کلینیک حذف کنید:",
+    "deleteUserNote": "دسترسی کاربر به این کلینیک قطع می‌شود، اما حساب کاربری او حذف نمی‌شود.",
+    "noUsers": "هیچ کاربری ثبت نشده است",
+    "youTag": "(شما)",
+    "userActive": "کاربر فعال",
+    "isProfessional": "به‌عنوان پزشک کار می‌کند",
+    "isProfessionalHelp": "در برنامه نوبت‌دهی نمایش داده می‌شود، ساعات کاری دارد و می‌توان درمان به او تخصیص داد. مدیر هم می‌تواند به‌عنوان پزشک کار کند.",
+    "userInactiveNote": "(امکان ورود ندارد)",
+    "saveChanges": "ذخیره تغییرات",
+    "noCabinets": "هیچ یونیتی تعریف نشده است",
+    "addCabinet": "افزودن",
+    "newCabinet": "یونیت جدید",
+    "editCabinet": "ویرایش یونیت",
+    "deleteCabinet": "حذف یونیت",
+    "deleteCabinetConfirm": "آیا مطمئن هستید که می‌خواهید این یونیت را حذف کنید:",
+    "deleteCabinetNote": "نوبت‌های موجود در این یونیت تغییری نمی‌کنند.",
+    "cabinetActive": "فعال",
+    "cabinetInactive": "غیرفعال",
+    "cabinetActiveHint": "یونیت غیرفعال نوبت جدید نمی‌پذیرد و در برنامه نوبت‌دهی پنهان می‌شود. نوبت‌های گذشته آن حفظ می‌شوند.",
+    "createCabinet": "ایجاد یونیت",
+    "roles": {
+      "admin": "مدیر",
+      "dentist": "دندانپزشک",
+      "hygienist": "بهداشتکار دهان و دندان",
+      "assistant": "دستیار",
+      "receptionist": "منشی"
+    },
+    "errors": {
+      "loadUsers": "خطا در بارگیری کاربران",
+      "createUser": "خطا در ایجاد کاربر",
+      "updateUser": "خطا در به‌روزرسانی کاربر",
+      "deleteUser": "خطا در حذف کاربر",
+      "emailExists": "این ایمیل از قبل وجود دارد",
+      "userNotFound": "کاربر یافت نشد",
+      "operationNotAllowed": "این عملیات مجاز نیست",
+      "invalidData": "داده‌های نامعتبر",
+      "inviteLink": "ساخت لینک دسترسی ممکن نشد"
+    },
+    "messages": {
+      "userCreated": "کاربر با موفقیت ایجاد شد",
+      "userUpdated": "کاربر با موفقیت به‌روزرسانی شد",
+      "userDeleted": "کاربر از کلینیک حذف شد"
+    },
+    "modules": {
+      "title": "ماژول‌ها",
+      "subtitle": "نصب، حذف و ارتقای ماژول‌های کلینیک.",
+      "description": "مشخص کنید کدام ماژول‌ها در کلینیک شما فعال باشند.",
+      "searchPlaceholder": "جستجوی ماژول‌ها…",
+      "filterState": "وضعیت",
+      "deps": "وابستگی‌ها",
+      "noDeps": "بدون وابستگی",
+      "state": {
+        "installed": "نصب‌شده",
+        "uninstalled": "نصب‌نشده",
+        "toInstall": "در انتظار نصب",
+        "toUpgrade": "در انتظار ارتقا",
+        "toRemove": "در انتظار حذف",
+        "disabled": "غیرفعال",
+        "error": "خطا"
+      },
+      "category": {
+        "official": "رسمی",
+        "community": "جامعه کاربری"
+      },
+      "actions": {
+        "install": "نصب",
+        "uninstall": "حذف نصب",
+        "upgrade": "ارتقا",
+        "apply": "اعمال تغییرات",
+        "viewDetails": "جزئیات",
+        "force": "حذف اجباری"
+      },
+      "confirmInstall": {
+        "title": "{name} نصب شود؟",
+        "message": "نصب ماژول زمان‌بندی می‌شود و پس از اعمال تغییرات فعال می‌شود.",
+        "scheduled": "این وابستگی‌ها هم نصب خواهند شد:"
+      },
+      "confirmUninstall": {
+        "title": "{name} حذف شود؟",
+        "warning": "جدول‌های ماژول حذف می‌شوند. ابتدا یک پشتیبان pg_dump ساخته می‌شود تا داده‌ها قابل بازیابی باشند.",
+        "forceHint": "ماژول‌های وابسته را نادیده می‌گیرد. فقط اگر می‌دانید چه می‌کنید از آن استفاده کنید."
+      },
+      "confirmUpgrade": {
+        "title": "{name} ارتقا یابد؟",
+        "message": "هنگام اعمال تغییرات، ماژول به نسخه مانیفست موجود روی دیسک ارتقا می‌یابد."
+      },
+      "confirmApply": {
+        "title": "اعمال تغییرات",
+        "message": "بک‌اند دوباره راه‌اندازی می‌شود. ممکن است هنگام اجرای عملیات در انتظار، نشست برای مدت کوتاهی قطع شود."
+      },
+      "pending": {
+        "banner": "تغییرات در انتظار:",
+        "apply": "اعمال تغییرات"
+      },
+      "doctor": {
+        "banner": "در سیستم ماژول‌ها مشکلاتی پیدا شد.",
+        "orphans": "ماژول‌های بی‌صاحب",
+        "missingDeps": "وابستگی‌های ناموجود",
+        "manifestErrors": "خطاهای مانیفست",
+        "errored": "ماژول‌های دارای خطا"
+      },
+      "detail": {
+        "state": "وضعیت",
+        "category": "دسته",
+        "installedAt": "تاریخ نصب",
+        "lastChange": "آخرین تغییر",
+        "baseRevision": "نسخه پایه",
+        "appliedRevision": "نسخه اعمال‌شده",
+        "manifest": "مانیفست کامل",
+        "errorMessage": "پیام خطا",
+        "operationLog": "گزارش عملیات",
+        "noOperations": "عملیاتی ثبت نشده است."
+      },
+      "restart": {
+        "inProgress": "در حال راه‌اندازی دوباره بک‌اند…",
+        "done": "تغییرات اعمال شد",
+        "failed": "اعمال تغییرات ناموفق بود",
+        "timeout": "مهلت انتظار برای بک‌اند تمام شد"
+      },
+      "toasts": {
+        "scheduled": "عملیات زمان‌بندی شد. برای تکمیل، تغییرات را اعمال کنید.",
+        "applied": "تغییرات با موفقیت اعمال شد."
+      }
+    },
+    "invite": {
+      "linkTitle": "لینک دسترسی",
+      "linkHelp": "این لینک را برای {name} بفرستید تا رمز عبور خود را انتخاب کند. در {date} منقضی می‌شود و فقط یک بار کار می‌کند.",
+      "copy": "کپی لینک",
+      "copied": "لینک کپی شد",
+      "whatsapp": "ارسال از طریق WhatsApp",
+      "shareText": "سلام {name}، این لینک دسترسی شما به DentalPin است. آن را باز کنید و رمز عبور خود را انتخاب کنید: {url}",
+      "secretNote": "مانند رمز عبور با آن رفتار کنید: هر کسی این لینک را داشته باشد می‌تواند وارد این حساب شود.",
+      "passwordOptionalHelp": "برای ساخت لینک دسترسی که بتوانید با WhatsApp یا ایمیل بفرستید، خالی بگذارید.",
+      "passwordOptionalPlaceholder": "اختیاری",
+      "createAndLink": "ایجاد کاربر و ساخت لینک",
+      "rowAction": "لینک دسترسی",
+      "setPasswordTitle": "رمز عبور خود را انتخاب کنید",
+      "setPasswordSubtitle": "به DentalPin دعوت شده‌اید. برای ورود، رمز عبور خود را بسازید.",
+      "setPasswordSubmit": "ذخیره و ورود",
+      "invalidToken": "این لینک نامعتبر است یا قبلاً استفاده شده است. از مدیر کلینیک خود لینک جدید بخواهید."
+    }
+  },
+  "selector": {
+    "recentPatients": "بیماران اخیر",
+    "commonTreatments": "درمان‌های رایج",
+    "noRecentPatients": "بیمار اخیری وجود ندارد",
+    "noCommonTreatments": "درمان رایجی وجود ندارد",
+    "noMatches": "موردی یافت نشد",
+    "typeToSearch": "برای جستجو تایپ کنید..."
+  },
+  "density": {
+    "switchToCompact": "نمای فشرده",
+    "switchToComfortable": "نمای عادی"
+  },
+  "patientSelector": {
+    "createOption": "ثبت بیمار «{query}»",
+    "createOptionEmpty": "ثبت بیمار جدید",
+    "newBadge": "جدید",
+    "duplicateWarning": "{name} با این تلفن از قبل وجود دارد",
+    "useExisting": "استفاده از این بیمار",
+    "createForm": {
+      "title": "بیمار جدید",
+      "back": "بازگشت به جستجو",
+      "firstName": "نام",
+      "lastName": "نام خانوادگی",
+      "phone": "تلفن",
+      "phoneHint": "بعداً می‌توانید آن را در پرونده بیمار اضافه کنید.",
+      "submit": "ثبت و انتخاب",
+      "cancel": "انصراف",
+      "errorGeneric": "ثبت بیمار ممکن نشد. دوباره امتحان کنید."
+    }
+  },
+  "errors": {
+    "loadFailed": "بارگیری ناموفق بود",
+    "createFailed": "ایجاد ناموفق بود",
+    "updateFailed": "به‌روزرسانی ناموفق بود",
+    "deleteFailed": "حذف ناموفق بود"
+  },
+  "common": {
+    "andMore": "+{count} مورد دیگر",
+    "save": "ذخیره",
+    "add": "افزودن",
+    "cancel": "انصراف",
+    "clear": "پاک کردن",
+    "close": "بستن",
+    "delete": "حذف",
+    "comingSoon": "به‌زودی",
+    "edit": "ویرایش",
+    "change": "تغییر | تغییر",
+    "back": "بازگشت",
+    "loading": "در حال بارگیری...",
+    "error": "خطا",
+    "success": "موفق",
+    "completed": "انجام‌شده",
+    "retry": "تلاش دوباره",
+    "refresh": "بازخوانی",
+    "hide": "پنهان کردن",
+    "expand": "باز کردن",
+    "collapse": "بستن",
+    "forbidden": "اجازه دسترسی ندارید",
+    "confirm": "تأیید",
+    "yes": "بله",
+    "no": "خیر",
+    "actions": "اقدامات",
+    "viewDetails": "مشاهده جزئیات",
+    "previous": "قبلی",
+    "next": "بعدی",
+    "previousYear": "سال قبل",
+    "nextYear": "سال بعد",
+    "undo": "برگرداندن",
+    "undone": "برگردانده شد",
+    "added": "افزوده شد",
+    "removed": "حذف شد",
+    "page": "صفحه {current} از {total}",
+    "noData": "داده‌ای وجود ندارد",
+    "noValue": "بدون مقدار",
+    "noResults": "نتیجه‌ای یافت نشد",
+    "search": "جستجو...",
+    "selectAll": "همه",
+    "deselectAll": "هیچ‌کدام",
+    "all": "همه",
+    "required": "این فیلد الزامی است",
+    "optional": "اختیاری",
+    "invalidEmail": "ایمیل نامعتبر",
+    "networkError": "خطای اتصال",
+    "serverError": "خطای سرور",
+    "notFound": "یافت نشد",
+    "offline": "آفلاین — ممکن است داده‌ها به‌روز نباشند",
+    "inactive": "غیرفعال",
+    "name": "نام",
+    "color": "رنگ",
+    "firstName": "نام",
+    "lastName": "نام خانوادگی",
+    "email": "ایمیل",
+    "password": "رمز عبور",
+    "passwordPlaceholder": "حداقل 8 کاراکتر",
+    "role": "نقش",
+    "readOnly": "فقط خواندنی",
+    "createdBy": "ایجادشده توسط",
+    "date": "تاریخ",
+    "upload": "بارگذاری",
+    "uploading": "در حال بارگذاری…",
+    "maxFileSize": "تا 10 MB",
+    "durationMinutes": "{value} دقیقه",
+    "days": {
+      "sunday": "یکشنبه",
+      "monday": "دوشنبه",
+      "tuesday": "سه‌شنبه",
+      "wednesday": "چهارشنبه",
+      "thursday": "پنج‌شنبه",
+      "friday": "جمعه",
+      "saturday": "شنبه"
+    },
+    "now": "اکنون",
+    "today": "امروز",
+    "tomorrow": "فردا",
+    "yesterday": "دیروز",
+    "copied": "در کلیپ‌بورد کپی شد",
+    "copy": "کپی",
+    "copyFailed": "کپی ممکن نشد",
+    "download": "دانلود",
+    "remove": "حذف",
+    "default": "پیش‌فرض"
+  },
+  "cabinet": {
+    "toast": {
+      "created": "یونیت ایجاد شد",
+      "updated": "یونیت به‌روزرسانی شد",
+      "deleted": "یونیت حذف شد",
+      "duplicateName": "یونیتی با این نام از قبل وجود دارد",
+      "notFound": "یونیت یافت نشد",
+      "createFailed": "ایجاد یونیت ناموفق بود",
+      "updateFailed": "به‌روزرسانی یونیت ناموفق بود",
+      "deleteFailed": "حذف یونیت ناموفق بود",
+      "deleteHasHistory": "این یونیت نوبت دارد و نمی‌توان آن را حذف کرد. به‌جای آن غیرفعالش کنید."
+    }
+  },
+  "professionals": {
+    "toast": {
+      "loadFailed": "بارگیری پزشکان ناموفق بود"
+    }
+  },
+  "lists": {
+    "empty": {
+      "title": "نتیجه‌ای یافت نشد",
+      "description": "فیلترها را تغییر دهید یا پاک کنید تا همه رکوردها را ببینید."
+    },
+    "resultCount": "{shown} از {total}",
+    "filter": {
+      "title": "فیلترها",
+      "more": "فیلترها",
+      "moreCount": "فیلترها ({count})",
+      "clear": "پاک کردن",
+      "apply": "اعمال",
+      "date": "تاریخ‌ها",
+      "dateFrom": "از",
+      "dateTo": "تا",
+      "searchPlaceholder": "جستجو...",
+      "noResults": "موردی یافت نشد",
+      "all": "همه"
+    },
+    "sort": {
+      "label": "مرتب‌سازی",
+      "asc": "صعودی",
+      "desc": "نزولی"
+    },
+    "datePreset": {
+      "today": "امروز",
+      "last7": "7 روز اخیر",
+      "last30": "30 روز اخیر",
+      "thisMonth": "این ماه",
+      "thisQuarter": "فصل",
+      "thisYear": "سال",
+      "custom": "دلخواه"
+    },
+    "truncatedWarning": "نتایج کوتاه شده است (بیش از 1000). فیلترها را دقیق‌تر کنید."
+  },
+  "shared": {
+    "totals": "جمع کل",
+    "info": "جزئیات",
+    "moreActions": "اقدامات بیشتر",
+    "criticalBanner": {
+      "dismiss": "بستن هشدار"
+    },
+    "collect": {
+      "amountLabel": "مبلغ دریافتی",
+      "methodLabel": "روش پرداخت",
+      "dateLabel": "تاریخ پرداخت",
+      "today": "امروز",
+      "quickFull": "کل مبلغ",
+      "optionalDetails": "افزودن شماره مرجع یا یادداشت (اختیاری)",
+      "referenceLabel": "شماره مرجع",
+      "referencePlaceholder": "مثلاً شماره تراکنش کارتخوان",
+      "notesLabel": "یادداشت‌های داخلی",
+      "submit": "دریافت وجه",
+      "cancel": "انصراف"
+    }
+  },
+  "validation": {
+    "required": "این فیلد الزامی است",
+    "email": "یک ایمیل معتبر وارد کنید",
+    "minLength": "حداقل {min} کاراکتر",
+    "maxLength": "حداکثر {max} کاراکتر",
+    "phone": "یک شماره تلفن معتبر وارد کنید"
+  },
+  "time": {
+    "minutes": "{n} دقیقه",
+    "hours": "{n} ساعت | {n} ساعت"
+  },
+  "calendar": {
+    "today": "امروز",
+    "prevWeek": "هفته قبل",
+    "nextWeek": "هفته بعد",
+    "monday": "دوشنبه",
+    "tuesday": "سه‌شنبه",
+    "wednesday": "چهارشنبه",
+    "thursday": "پنج‌شنبه",
+    "friday": "جمعه",
+    "saturday": "شنبه",
+    "sunday": "یکشنبه"
+  },
+  "catalog": {
+    "title": "کاتالوگ درمان‌ها",
+    "description": "مدیریت درمان‌ها، قیمت‌گذاری و تنظیمات مالیاتی",
+    "items": "درمان‌ها",
+    "categories": "دسته‌ها",
+    "noItems": "درمانی در کاتالوگ وجود ندارد",
+    "searchPlaceholder": "جستجو بر اساس کد یا نام...",
+    "code": "کد",
+    "name": "نام",
+    "category": "دسته",
+    "price": "قیمت",
+    "defaultPrice": "قیمت پایه",
+    "costPrice": "قیمت تمام‌شده",
+    "currency": "واحد پول",
+    "vatType": "نوع مالیات بر ارزش افزوده",
+    "vatRate": "درصد مالیات بر ارزش افزوده",
+    "duration": "مدت",
+    "system": "سیستمی",
+    "newItem": "درمان جدید",
+    "editItem": "ویرایش درمان",
+    "deleteItem": "حذف درمان",
+    "deleteItemConfirm": "آیا مطمئن هستید که می‌خواهید درمان «{name}» را حذف کنید؟",
+    "deleteItemNote": "این کار برگشت‌پذیر نیست.",
+    "pricing": "قیمت‌گذاری",
+    "scheduling": "زمان‌بندی",
+    "characteristics": "ویژگی‌ها",
+    "scope": "محدوده",
+    "requiresAppointment": "نیاز به نوبت دارد",
+    "isDiagnostic": "تشخیصی است",
+    "requiresSurfaces": "نیاز به انتخاب سطوح دارد",
+    "materialNotes": "یادداشت مواد",
+    "materialNotesPlaceholder": "مواد یا لوازم مورد نیاز...",
+    "active": "فعال",
+    "vatTypes": {
+      "exempt": "معاف",
+      "reduced": "نرخ کاهشی",
+      "standard": "نرخ عمومی"
+    },
+    "scopeTypes": {
+      "tooth": "دندان",
+      "multi_tooth": "چنددندانی",
+      "global_mouth": "کل دهان",
+      "global_arch": "برای هر فک"
+    },
+    "pricingStrategy": {
+      "label": "روش قیمت‌گذاری",
+      "help": "قیمت درمان هنگام اعمال چگونه محاسبه شود",
+      "flat": "ثابت (قیمت واحد)",
+      "per_tooth": "برای هر دندان (× تعداد دندان‌ها)",
+      "per_surface": "برای هر سطح (پلکانی)",
+      "per_role": "برای هر نقش (بریج: پایه/پانتیک)"
+    },
+    "surfacePrices": {
+      "title": "قیمت بر اساس تعداد سطوح",
+      "help": "قیمت را برای 1 تا 5 سطح تعیین کنید. وقتی سطوح یک دندان انتخاب می‌شوند، پله متناظر استفاده می‌شود. برای پله‌های خالی، قیمت نزدیک‌ترین پله پایین‌تر به کار می‌رود.",
+      "tier": "{n} سطح"
+    },
+    "sessions": {
+      "title": "جلسه‌ها (صورت‌حساب مرحله‌ای)",
+      "help": "مراحل انجام این درمان را نام‌گذاری کنید؛ هزینه هر مرحله جداگانه حساب می‌شود (مثلاً روکش: «قالب‌گیری» + «نصب»). جمع مبالغ باید برابر قیمت پایه باشد.",
+      "label": "عنوان",
+      "labelPlaceholder": "مثلاً قالب‌گیری",
+      "price": "مبلغ",
+      "add": "افزودن جلسه"
+    },
+    "categoryCreated": "دسته ایجاد شد",
+    "categoryUpdated": "دسته به‌روزرسانی شد",
+    "categoryDeleted": "دسته حذف شد",
+    "categoryKeyExists": "دسته‌ای با این کلید از قبل وجود دارد",
+    "categoryCreateFailed": "خطا در ایجاد دسته",
+    "categoryUpdateFailed": "خطا در به‌روزرسانی دسته",
+    "categoryDeleteFailed": "خطا در حذف دسته",
+    "cannotModifySystemCategory": "دسته سیستمی قابل تغییر نیست",
+    "cannotDeleteSystemCategory": "دسته سیستمی قابل حذف نیست",
+    "itemCreated": "درمان ایجاد شد",
+    "itemUpdated": "درمان به‌روزرسانی شد",
+    "itemDeleted": "درمان حذف شد",
+    "itemCodeExists": "درمانی با این کد از قبل وجود دارد",
+    "categoryNotFound": "دسته یافت نشد",
+    "itemCreateFailed": "خطا در ایجاد درمان",
+    "itemUpdateFailed": "خطا در به‌روزرسانی درمان",
+    "itemDeleteFailed": "خطا در حذف درمان",
+    "cannotModifySystemItem": "درمان سیستمی قابل تغییر نیست",
+    "systemItemHint": "درمان سیستمی: کد، دسته، روش قیمت‌گذاری و محدوده قفل هستند؛ قیمت، قیمت تمام‌شده، مالیات بر ارزش افزوده، نام‌ها، مدت، جلسه‌ها و وضعیت قابل ویرایش‌اند.",
+    "cannotDeleteSystemItem": "درمان سیستمی قابل حذف نیست",
+    "odontogramMapping": "نمایش در چارت دندانی",
+    "odontogramMappingDescription": "این درمان را به یک نوع نمایش در چارت دندانی مرتبط کنید تا در چارت بیمار نمایش داده شود.",
+    "odontogramType": "نوع درمان",
+    "clinicalCategory": "دسته بالینی",
+    "noOdontogramMapping": "بدون ارتباط",
+    "odontogramMappingHint": "ویژگی‌های درمان بر اساس نوع انتخاب‌شده به‌طور خودکار تنظیم می‌شوند.",
+    "selectCategory": "انتخاب دسته...",
+    "selectVatType": "انتخاب نوع مالیات بر ارزش افزوده...",
+    "selectScope": "انتخاب محدوده...",
+    "selectOdontogramType": "انتخاب نوع...",
+    "selectClinicalCategory": "انتخاب دسته...",
+    "expandAll": "باز کردن همه",
+    "collapseAll": "بستن همه",
+    "unnamed": "بدون عنوان",
+    "activeHint": "برای برآوردهای هزینه و طرح‌ها در دسترس است",
+    "tabs": {
+      "general": "عمومی",
+      "pricing": "قیمت‌گذاری",
+      "scheduling": "زمان‌بندی",
+      "clinical": "بالینی"
+    },
+    "onboarding": {
+      "label": "کاتالوگ درمان‌ها",
+      "description": "بدون درمان، برآورد هزینه یا طرحی وجود نخواهد داشت. کاتالوگ پیش‌فرض را بارگیری کنید یا کاتالوگ خود را بسازید.",
+      "createOwn": "خودم می‌سازم"
+    },
+    "manageCategories": "مدیریت دسته‌ها",
+    "newCategory": "دسته جدید",
+    "categoryName": "نام",
+    "categoryNamePlaceholder": "مثلاً ارتودنسی",
+    "categoryOrder": "ترتیب",
+    "noCategories": "دسته‌ای وجود ندارد. یکی بسازید یا کاتالوگ پیش‌فرض را بارگیری کنید.",
+    "inactiveCategories": "دسته‌های غیرفعال",
+    "reactivate": "فعال‌سازی دوباره",
+    "deleteCategoryConfirm": "دسته غیرفعال می‌شود؛ درمان‌های آن حفظ می‌شوند. ادامه می‌دهید؟",
+    "systemCategoryNote": "دسته‌های سیستمی قابل ویرایش یا حذف نیستند.",
+    "loadDefaults": "بارگیری کاتالوگ پیش‌فرض",
+    "loadDefaultsHint": "انواع مالیات بر ارزش افزوده، دسته‌ها و درمان‌های مرجع برای کشور کلینیک. فقط ردیف‌های ناموجود اضافه می‌شوند.",
+    "defaultsLoaded": "کاتالوگ بارگیری شد: {categories} دسته، {items} درمان، {vat_types} نوع مالیات بر ارزش افزوده",
+    "defaultsFailed": "بارگیری کاتالوگ پیش‌فرض ممکن نشد",
+    "loadError": "کاتالوگ درمان‌ها بارگیری نشد"
+  },
+  "placeholders": {
+    "selectRole": "انتخاب نقش..."
+  },
+  "vatTypes": {
+    "title": "انواع مالیات بر ارزش افزوده",
+    "description": "مدیریت انواع مالیات بر ارزش افزوده قابل استفاده برای درمان‌ها",
+    "name": "نام",
+    "rate": "نرخ",
+    "default": "پیش‌فرض",
+    "system": "سیستمی",
+    "active": "فعال",
+    "new": "نوع جدید مالیات بر ارزش افزوده",
+    "edit": "ویرایش نوع مالیات بر ارزش افزوده",
+    "delete": "حذف نوع مالیات بر ارزش افزوده",
+    "setAsDefault": "تنظیم به‌عنوان پیش‌فرض",
+    "showInactive": "نمایش موارد غیرفعال",
+    "noItems": "هیچ نوع مالیات بر ارزش افزوده‌ای تنظیم نشده است",
+    "namePlaceholder": "مثلاً: نرخ کاهشی (10%)",
+    "systemNote": "در انواع سیستمی مالیات بر ارزش افزوده فقط می‌توان وضعیت پیش‌فرض را تغییر داد.",
+    "deleteConfirm": "آیا مطمئن هستید که می‌خواهید این نوع مالیات بر ارزش افزوده را حذف کنید:",
+    "deleteNote": "درمان‌هایی که از این نوع استفاده می‌کنند تغییری نمی‌کنند.",
+    "created": "نوع مالیات بر ارزش افزوده ایجاد شد",
+    "updated": "نوع مالیات بر ارزش افزوده به‌روزرسانی شد",
+    "deleted": "نوع مالیات بر ارزش افزوده حذف شد",
+    "loadError": "خطا در بارگیری انواع مالیات بر ارزش افزوده",
+    "createError": "خطا در ایجاد نوع مالیات بر ارزش افزوده",
+    "updateError": "خطا در به‌روزرسانی نوع مالیات بر ارزش افزوده",
+    "deleteError": "خطا در حذف نوع مالیات بر ارزش افزوده"
+  },
+  "treatmentPlans": {
+    "title": "طرح‌های درمان",
+    "description": "مدیریت طرح‌های درمان بیماران",
+    "new": "طرح جدید",
+    "create": "ایجاد طرح درمان",
+    "edit": "ویرایش طرح",
+    "view": "مشاهده طرح",
+    "delete": "حذف طرح",
+    "noItems": "این طرح درمانی ندارد",
+    "noPlans": "این بیمار طرح درمانی ندارد",
+    "noPlansHint": "درمان‌ها را روی چارت دندانی ثبت کنید و برای سازمان‌دهی آن‌ها یک طرح درمان بسازید",
+    "createFirst": "ایجاد اولین طرح",
+    "empty": "هیچ طرح درمانی ثبت نشده است",
+    "emptyAction": "ایجاد اولین طرح",
+    "searchPlaceholder": "جستجو بر اساس شماره، بیمار یا عنوان...",
+    "planNumber": "شماره",
+    "patient": "بیمار",
+    "untitled": "بدون عنوان",
+    "untitledPlan": "طرح بدون عنوان",
+    "itemCount": "{count} درمان | {count} درمان",
+    "treatments": "درمان",
+    "progress": "پیشرفت",
+    "pendingTreatments": "درمان‌های باقی‌مانده",
+    "completedTreatments": "درمان‌های انجام‌شده",
+    "linkedBudget": "برآورد هزینه مرتبط",
+    "unknownTreatment": "درمان ناشناخته",
+    "globalTreatment": "درمان عمومی",
+    "activePlan": "طرح فعال",
+    "otherPlans": "طرح‌های دیگر",
+    "viewAllPlans": "مشاهده تاریخچه طرح‌ها",
+    "activate": "فعال کردن",
+    "generateBudget": "ایجاد برآورد هزینه",
+    "scheduleAppointment": "ثبت نوبت",
+    "status": {
+      "draft": "پیش‌نویس",
+      "pending": "در انتظار",
+      "active": "فعال",
+      "completed": "انجام‌شده",
+      "closed": "بسته‌شده",
+      "archived": "بایگانی‌شده"
+    },
+    "fields": {
+      "title": "عنوان",
+      "titlePlaceholder": "مثلاً: بازسازی کامل دهان",
+      "assignedProfessional": "پزشک معالج",
+      "selectProfessional": "انتخاب پزشک",
+      "diagnosisNotes": "یادداشت‌های تشخیص",
+      "diagnosisNotesPlaceholder": "تشخیص و مشاهدات بالینی...",
+      "internalNotes": "یادداشت‌های داخلی",
+      "internalNotesPlaceholder": "یادداشت‌هایی که فقط کارکنان می‌بینند..."
+    },
+    "modal": {
+      "subtitle": "سازمان‌دهی درمان‌های بیمار",
+      "titleHint": "اختیاری - به شناسایی طرح کمک می‌کند",
+      "additionalNotes": "یادداشت‌های بیشتر",
+      "quickTip": "پس از ایجاد طرح می‌توانید درمان‌ها را از چارت دندانی یا کاتالوگ اضافه کنید.",
+      "createButton": "ایجاد طرح"
+    },
+    "actions": {
+      "activate": "فعال کردن طرح",
+      "confirm": "تأیید طرح",
+      "complete": "ثبت به‌عنوان انجام‌شده",
+      "generateBudget": "ایجاد برآورد هزینه",
+      "linkBudget": "مرتبط کردن برآورد هزینه",
+      "syncBudget": "همگام‌سازی برآورد هزینه",
+      "cancelPlan": "لغو طرح",
+      "reopen": "بازگشایی",
+      "close": "بستن طرح",
+      "reactivate": "فعال کردن دوباره طرح",
+      "logContact": "ثبت تماس"
+    },
+    "items": {
+      "title": "درمان‌ها",
+      "add": "افزودن درمان",
+      "addSelected": "افزودن {count} درمان | افزودن {count} درمان",
+      "remove": "حذف درمان",
+      "empty": "درمانی در این طرح وجود ندارد",
+      "assignedProfessional": "دندانپزشک مسئول",
+      "assignedProfessionalAriaLabel": "تغییر دندانپزشک مسئول این درمان",
+      "useUsersPlanDoctor": "استفاده از دندانپزشک طرح",
+      "noProfessional": "دندانپزشکی تخصیص داده نشده است",
+      "inactiveProfessional": "پزشک غیرفعال",
+      "cascadeReassign": {
+        "title": "درمان‌های باقی‌مانده دوباره تخصیص داده شوند؟",
+        "body": "دندانپزشک طرح را تغییر دادید. {count} درمان باقی‌مانده به {previousName} تخصیص داده شده بود. آن‌ها هم به دندانپزشک جدید تخصیص داده شوند؟",
+        "confirm": "بله، درمان‌های باقی‌مانده هم منتقل شوند",
+        "cancel": "نه، همان‌طور بمانند"
+      }
+    },
+    "filters": {
+      "allStatuses": "همه وضعیت‌ها"
+    },
+    "confirmations": {
+      "delete": "این طرح درمان حذف شود؟",
+      "completeItem": "درمان انجام‌شده ثبت شود؟",
+      "completeItemDescription": "این کار برگشت‌پذیر نیست.",
+      "activateTitle": "طرح درمان تأیید شود؟",
+      "activateDescription": "با تأیید طرح، صدور برآورد هزینه و نوبت‌دهی فعال می‌شود. پس از آن هم می‌توانید درمان اضافه یا تکمیل کنید.",
+      "unlockTitle": "طرح تغییر کند؟",
+      "unlockIntro": "برای این طرح برآورد هزینه {number} صادر شده است. برای تغییر طرح، برآورد هزینه فعلی باید لغو شود.",
+      "unlockConsequence1": "برآورد هزینه {number} لغو می‌شود و دیگر برای بیمار معتبر نخواهد بود.",
+      "unlockConsequence2": "می‌توانید درمان‌های طرح را اضافه، ویرایش یا حذف کنید.",
+      "unlockConsequence3": "پس از پایان تغییرات باید برآورد هزینه جدیدی ایجاد کنید.",
+      "unlockConsequence4": "برآورد هزینه لغوشده برای پیگیری در تاریخچه نگه داشته می‌شود.",
+      "cancelTitle": "طرح درمان لغو شود؟",
+      "cancelDescription": "طرح به وضعیت لغوشده می‌رود و درمان‌های برنامه‌ریزی‌شده‌ای که انجام نشده‌اند از چارت دندانی حذف می‌شوند. تاریخچه طرح حفظ می‌شود."
+    },
+    "messages": {
+      "created": "طرح درمان ایجاد شد",
+      "updated": "طرح درمان به‌روزرسانی شد",
+      "deleted": "طرح درمان حذف شد",
+      "itemsAdded": "درمان‌ها به طرح افزوده شدند"
+    },
+    "itemCompleted": "درمان انجام شد",
+    "budgetGenerated": "برآورد هزینه ایجاد شد",
+    "created": "طرح درمان ایجاد شد",
+    "updated": "طرح درمان به‌روزرسانی شد",
+    "statusUpdated": "وضعیت طرح به‌روزرسانی شد",
+    "deleted": "طرح درمان حذف شد",
+    "budgetLinked": "برآورد هزینه به طرح مرتبط شد",
+    "budgetSynced": "برآورد هزینه همگام شد",
+    "errors": {
+      "load": "خطا در بارگیری طرح‌های درمان",
+      "create": "خطا در ایجاد طرح درمان",
+      "update": "خطا در به‌روزرسانی طرح درمان",
+      "delete": "خطا در حذف طرح درمان",
+      "treatmentAlreadyPlanned": "این درمان از قبل در طرح {plan} است"
+    },
+    "notes": {
+      "title": "یادداشت‌های بالینی",
+      "empty": "هنوز یادداشت بالینی وجود ندارد",
+      "addNote": "افزودن یادداشت",
+      "edit": "ویرایش یادداشت",
+      "delete": "حذف یادداشت",
+      "attachments": "پیوست‌ها",
+      "author": "نویسنده",
+      "createdAt": "تاریخ ایجاد",
+      "templatePicker": "الگوها",
+      "bodyPlaceholder": "یادداشت بالینی را بنویسید…",
+      "saved": "یادداشت ذخیره شد",
+      "deleted": "یادداشت حذف شد"
+    },
+    "completionNudge": {
+      "title": "تکمیل درمان",
+      "description": "پیش از ثبت انجام درمان، یک یادداشت بالینی درباره آنچه در این مراجعه انجام شد اضافه کنید.",
+      "completeWithNote": "تکمیل با یادداشت",
+      "skip": "بدون یادداشت",
+      "skipConfirm": "بدون یادداشت بالینی تکمیل شود؟"
+    },
+    "visitNote": {
+      "title": "یادداشت بالینی مراجعه",
+      "save": "ذخیره یادداشت",
+      "empty": "هنوز یادداشت مراجعه‌ای وجود ندارد",
+      "saved": "یادداشت ذخیره شد"
+    },
+    "clinicalNotesTab": "یادداشت‌های بالینی",
+    "filterBy": {
+      "plan": "طرح",
+      "item": "درمان",
+      "visit": "مراجعه",
+      "all": "همه"
+    },
+    "byPlan": {
+      "empty": "این بیمار در هیچ طرح درمانی یادداشت بالینی ندارد",
+      "planNotesLabel": "یادداشت‌های طرح",
+      "noNotesForTreatment": "یادداشتی برای این درمان وجود ندارد",
+      "noNotesForPlan": "یادداشتی در این طرح وجود ندارد"
+    },
+    "noteTemplates": {
+      "endo": {
+        "singleVisit": "درمان ریشه — تک‌جلسه‌ای",
+        "multiVisit": "درمان ریشه — چندجلسه‌ای"
+      },
+      "perio": {
+        "scaling": "جرم‌گیری / تسطیح ریشه"
+      },
+      "implant": {
+        "placement": "کاشت ایمپلنت"
+      },
+      "general": {
+        "followUp": "پیگیری عمومی"
+      }
+    },
+    "closureReason": {
+      "rejected_by_patient": "رد شده توسط بیمار",
+      "expired": "منقضی‌شده",
+      "cancelled_by_clinic": "لغو شده توسط کلینیک",
+      "patient_abandoned": "انصراف بیمار",
+      "other": "دلیل دیگر"
+    },
+    "confirmed": "طرح تأیید شد",
+    "reopened": "طرح بازگشایی شد",
+    "closed": "طرح بسته شد",
+    "reactivated": "طرح دوباره فعال شد",
+    "contactLogged": "تماس ثبت شد",
+    "modals": {
+      "confirm": {
+        "title": "تأیید طرح",
+        "description": "طرح به وضعیت «در انتظار» می‌رود و یک پیش‌نویس برآورد هزینه به‌طور خودکار ساخته می‌شود. پس از تأیید، درمان‌ها فقط خواندنی می‌شوند.",
+        "submit": "تأیید طرح"
+      },
+      "reopen": {
+        "title": "بازگشایی طرح برای ویرایش",
+        "description": "این کار برآورد هزینه فعلی را لغو می‌کند. طرح به وضعیت «پیش‌نویس» برمی‌گردد تا بتوانید درمان‌ها را ویرایش کنید.",
+        "submit": "بازگشایی"
+      },
+      "close": {
+        "title": "بستن طرح",
+        "description": "دلیل بستن را انتخاب کنید. درمان‌های باقی‌مانده بایگانی می‌شوند.",
+        "reasonLabel": "دلیل",
+        "noteLabel": "یادداشت (اختیاری)",
+        "submit": "بستن طرح"
+      },
+      "reactivate": {
+        "title": "فعال کردن دوباره طرح بسته‌شده",
+        "description": "این کار طرحی را که در {date} با دلیل «{reason}» بسته شده دوباره فعال می‌کند. ادامه می‌دهید؟",
+        "submit": "فعال کردن دوباره"
+      },
+      "contactLog": {
+        "title": "ثبت تماس",
+        "description": "این تماس را بدون تغییر وضعیت طرح ثبت می‌کند.",
+        "channelLabel": "کانال",
+        "noteLabel": "یادداشت (اختیاری)",
+        "submit": "ثبت"
+      }
+    },
+    "newBudgetHint": {
+      "text": "این بیمار طرح {plan} را بدون برآورد هزینه دارد. برآورد هزینه را از روی طرح بسازید تا به هم مرتبط بمانند.",
+      "cta": "باز کردن طرح"
+    },
+    "viewDraftBudget": "برآورد هزینه {number} (پیش‌نویس)",
+    "followup": {
+      "subtitle": "این درمان‌های برنامه‌ریزی‌شده در این مراجعه به‌عنوان انجام‌شده ثبت نشده‌اند:",
+      "markPerformed": "ثبت به‌عنوان انجام‌شده",
+      "marked": "{count} مورد به‌عنوان انجام‌شده ثبت شد."
+    }
+  },
+  "pipeline": {
+    "title": "روند طرح‌ها",
+    "description": "مدیریت روند درمان‌ها.",
+    "tabs": {
+      "por_presupuestar": "در انتظار برآورد هزینه",
+      "esperando_paciente": "در انتظار بیمار",
+      "sin_cita": "بدون نوبت",
+      "sin_proxima_cita": "بدون نوبت بعدی",
+      "cerrados": "بسته‌شده",
+      "listado": "فهرست"
+    },
+    "row": {
+      "patient": "بیمار",
+      "plan": "طرح",
+      "budget": "برآورد هزینه",
+      "items": "درمان‌ها",
+      "daysIn": "{n} روز در این وضعیت",
+      "nextAppt": "نوبت بعدی",
+      "noNextAppt": "بدون نوبت",
+      "noBudget": "بدون برآورد هزینه"
+    },
+    "actions": {
+      "open": "باز کردن",
+      "send": "ارسال",
+      "remind": "ارسال دوباره",
+      "schedule": "ثبت نوبت",
+      "scheduleNext": "ثبت نوبت بعدی",
+      "reactivate": "فعال کردن دوباره",
+      "call": "تماس تلفنی",
+      "whatsapp": "WhatsApp",
+      "markContacted": "ثبت تماس",
+      "acceptInClinic": "پذیرش در کلینیک"
+    },
+    "search": "جستجو بر اساس نام یا شماره…",
+    "empty": "ردیفی در این زبانه وجود ندارد.",
+    "loading": "در حال بارگیری…"
+  },
+  "budget": {
+    "title": "برآوردهای هزینه",
+    "description": "مدیریت برآوردهای هزینه درمان بیماران",
+    "new": "برآورد هزینه جدید",
+    "edit": "ویرایش برآورد هزینه",
+    "view": "مشاهده برآورد هزینه",
+    "delete": "حذف برآورد هزینه",
+    "duplicate": "ایجاد نسخه جدید",
+    "noItems": "برآورد هزینه‌ای وجود ندارد",
+    "empty": "هیچ برآورد هزینه‌ای ثبت نشده است",
+    "emptyAction": "ایجاد اولین برآورد هزینه",
+    "linkedToPlan": "مرتبط با طرح",
+    "searchPlaceholder": "جستجو بر اساس شماره یا بیمار...",
+    "budgetNumber": "شماره",
+    "version": "نسخه",
+    "treatmentPlan": "طرح درمان",
+    "patient": "بیمار",
+    "selectPatient": "انتخاب بیمار",
+    "selectPatientHint": "بیمار این برآورد هزینه را جستجو و انتخاب کنید",
+    "professional": "پزشک",
+    "validFrom": "معتبر از",
+    "validUntil": "معتبر تا",
+    "validUntilHint": "برای برآورد هزینه بدون تاریخ انقضا خالی بگذارید",
+    "noExpiry": "بدون تاریخ انقضا",
+    "createAndAddItems": "ایجاد و افزودن درمان‌ها",
+    "subtotal": "جمع جزء",
+    "totalDiscount": "جمع تخفیف",
+    "totalTax": "جمع مالیات بر ارزش افزوده",
+    "total": "جمع کل",
+    "globalDiscount": "تخفیف کلی",
+    "discountType": "نوع تخفیف",
+    "discountValue": "مقدار تخفیف",
+    "percentage": "درصدی",
+    "absolute": "مبلغ ثابت",
+    "internalNotes": "یادداشت‌های داخلی",
+    "internalNotesPlaceholder": "یادداشت‌هایی که فقط کارکنان می‌بینند...",
+    "patientNotes": "یادداشت‌های بیمار",
+    "patientNotesPlaceholder": "یادداشت‌هایی که روی برآورد هزینه نمایش داده می‌شوند...",
+    "status": {
+      "title": "وضعیت",
+      "draft": "پیش‌نویس",
+      "sent": "ارسال‌شده",
+      "partially_accepted": "پذیرش جزئی",
+      "accepted": "پذیرفته‌شده",
+      "in_progress": "در حال انجام",
+      "completed": "انجام‌شده",
+      "invoiced": "فاکتور صادرشده",
+      "rejected": "ردشده",
+      "expired": "منقضی‌شده",
+      "cancelled": "لغوشده"
+    },
+    "itemStatus": {
+      "pending": "در انتظار",
+      "accepted": "پذیرفته‌شده",
+      "rejected": "ردشده",
+      "in_progress": "در حال انجام",
+      "completed": "انجام‌شده"
+    },
+    "actions": {
+      "send": "ارسال برای بیمار",
+      "accept": "پذیرش برآورد هزینه",
+      "acceptPartial": "پذیرش موارد انتخاب‌شده",
+      "reject": "رد کردن",
+      "cancel": "لغو برآورد هزینه",
+      "duplicate": "ایجاد نسخه جدید",
+      "downloadPdf": "دانلود PDF",
+      "previewPdf": "پیش‌نمایش PDF",
+      "startTreatment": "شروع درمان",
+      "completeTreatment": "تکمیل درمان",
+      "renegotiate": "مذاکره دوباره",
+      "acceptInClinic": "پذیرش در کلینیک",
+      "resend": "ارسال دوباره",
+      "sendReminder": "ارسال یادآوری",
+      "setPublicCode": "تعیین کد دسترسی",
+      "unlockPublic": "باز کردن قفل دسترسی"
+    },
+    "items": {
+      "title": "درمان‌ها",
+      "add": "افزودن درمان",
+      "remove": "حذف درمان",
+      "edit": "ویرایش درمان",
+      "empty": "درمانی در این برآورد هزینه وجود ندارد",
+      "singular": "درمان",
+      "plural": "درمان",
+      "addFromCatalog": "افزودن از کاتالوگ",
+      "addFromOdontogram": "افزودن از چارت دندانی",
+      "treatment": "درمان",
+      "searchCatalog": "جستجو در کاتالوگ درمان‌ها...",
+      "unitPrice": "قیمت واحد",
+      "quantity": "تعداد",
+      "discount": "تخفیف",
+      "lineTotal": "جمع ردیف",
+      "tooth": "دندان",
+      "toothNumber": "شماره دندان",
+      "toothNumberPlaceholder": "مثلاً: 11، 21، 36...",
+      "surfaces": "سطوح",
+      "notes": "یادداشت‌ها",
+      "notesPlaceholder": "یادداشت‌هایی درباره این درمان...",
+      "managedByPlan": "ردیف‌های این برآورد هزینه از طرح درمان {plan} مدیریت می‌شوند."
+    },
+    "signature": {
+      "title": "امضای دیجیتال",
+      "viewAction": "مشاهده امضا",
+      "signedBy": "امضاشده توسط",
+      "signedAt": "تاریخ امضا",
+      "methodLabel": "روش",
+      "relationshipLabel": "نسبت",
+      "documentHash": "هش فایل (SHA-256)",
+      "hashHint": "هش {short} — امضا را به همین فایل PDF مشخص پیوند می‌دهد. هر تغییری آن را باطل می‌کند.",
+      "downloadSignedPdf": "دانلود PDF امضاشده",
+      "downloadError": "دانلود PDF امضاشده ممکن نشد.",
+      "notSigned": "هنوز امضایی برای این برآورد هزینه ثبت نشده است.",
+      "method": {
+        "drawn": "امضای دست‌نویس",
+        "clickAccept": "پذیرش با کلیک",
+        "external": "ارائه‌دهنده خارجی"
+      },
+      "email": "ایمیل",
+      "relationship": "نسبت با بیمار",
+      "patient": "بیمار",
+      "guardian": "سرپرست قانونی",
+      "representative": "نماینده",
+      "accept": "شرایط برآورد هزینه را می‌پذیرم",
+      "signHere": "اینجا امضا کنید",
+      "clear": "پاک کردن امضا",
+      "loadError": "وضعیت امضا بارگیری نشد"
+    },
+    "history": {
+      "title": "تاریخچه تغییرات",
+      "noChanges": "تغییری ثبت نشده است",
+      "actions": {
+        "created": "برآورد هزینه ایجاد شد",
+        "updated": "برآورد هزینه به‌روزرسانی شد",
+        "status_changed": "وضعیت تغییر کرد",
+        "item_added": "درمان افزوده شد",
+        "item_removed": "درمان حذف شد",
+        "signed": "برآورد هزینه امضا شد",
+        "sent": "برآورد هزینه ارسال شد",
+        "duplicated": "نسخه جدید ایجاد شد",
+        "deleted": "برآورد هزینه حذف شد",
+        "item_treatment_started": "درمان شروع شد",
+        "item_treatment_completed": "درمان انجام شد"
+      }
+    },
+    "versions": {
+      "title": "نسخه‌ها",
+      "current": "فعلی",
+      "viewVersion": "مشاهده نسخه"
+    },
+    "confirmations": {
+      "send": "برآورد هزینه برای بیمار ارسال شود؟",
+      "sendDescription": "برآورد هزینه به‌عنوان ارسال‌شده ثبت می‌شود.",
+      "reject": "برآورد هزینه رد شود؟",
+      "rejectDescription": "این کار برگشت‌پذیر نیست.",
+      "cancel": "برآورد هزینه لغو شود؟",
+      "cancelDescription": "این کار برگشت‌پذیر نیست.",
+      "resend": "نسخه جدیدی از این برآورد هزینه ساخته شود؟ طرح درمان مرتبط از نسخه جدید پیروی خواهد کرد.",
+      "delete": "برآورد هزینه حذف شود؟",
+      "deleteDescription": "این کار برگشت‌پذیر نیست."
+    },
+    "send": {
+      "description": "می‌توانید برآورد هزینه را با ایمیل یا WhatsApp بفرستید، یا آن را به‌عنوان ارسال دستی (چاپی یا تحویل حضوری) ثبت کنید.",
+      "sendByEmail": "ارسال با ایمیل",
+      "willSendTo": "ارسال به",
+      "noPatientEmail": "بیمار ایمیل ثبت‌شده‌ای ندارد",
+      "customMessage": "پیام دلخواه (اختیاری)",
+      "customMessagePlaceholder": "یک پیام برای بیمار اضافه کنید...",
+      "manualNote": "برآورد هزینه بدون ارسال هیچ پیامی به‌عنوان ارسال‌شده ثبت می‌شود.",
+      "sendEmail": "ارسال ایمیل",
+      "markAsSent": "ثبت به‌عنوان ارسال‌شده",
+      "sendByWhatsapp": "ارسال با WhatsApp",
+      "sendWhatsapp": "ارسال WhatsApp",
+      "willSendToPhone": "ارسال با WhatsApp به"
+    },
+    "messages": {
+      "created": "برآورد هزینه ایجاد شد",
+      "updated": "برآورد هزینه به‌روزرسانی شد",
+      "deleted": "برآورد هزینه حذف شد",
+      "sent": "برآورد هزینه ارسال شد",
+      "sentByEmail": "برآورد هزینه با ایمیل ارسال شد",
+      "sentManually": "برآورد هزینه به‌عنوان ارسال‌شده ثبت شد",
+      "accepted": "برآورد هزینه پذیرفته شد",
+      "rejected": "برآورد هزینه رد شد",
+      "cancelled": "برآورد هزینه لغو شد",
+      "duplicated": "نسخه جدید ایجاد شد",
+      "resent": "نسخه جدید از روی برآورد هزینه قبلی ایجاد شد",
+      "itemAdded": "درمان افزوده شد",
+      "itemUpdated": "درمان به‌روزرسانی شد",
+      "itemRemoved": "درمان حذف شد",
+      "treatmentStarted": "درمان شروع شد",
+      "treatmentCompleted": "درمان انجام شد",
+      "sentByWhatsapp": "برآورد هزینه با WhatsApp ارسال شد"
+    },
+    "errors": {
+      "load": "خطا در بارگیری برآوردهای هزینه",
+      "create": "خطا در ایجاد برآورد هزینه",
+      "update": "خطا در به‌روزرسانی برآورد هزینه",
+      "delete": "خطا در حذف برآورد هزینه",
+      "send": "خطا در ارسال برآورد هزینه",
+      "accept": "خطا در پذیرش برآورد هزینه",
+      "reject": "خطا در رد برآورد هزینه",
+      "notFound": "برآورد هزینه یافت نشد",
+      "onlyDraft": "فقط برآوردهای هزینه پیش‌نویس قابل ویرایش‌اند"
+    },
+    "filters": {
+      "allStatuses": "همه وضعیت‌ها",
+      "status": "وضعیت",
+      "paymentStatus": "وضعیت",
+      "professional": "پزشک",
+      "validity": "اعتبار",
+      "validityValid": "معتبر",
+      "validityExpiringSoon": "انقضا تا 7 روز آینده",
+      "validityExpired": "منقضی‌شده",
+      "dateFrom": "از",
+      "dateTo": "تا",
+      "showExpired": "نمایش موارد منقضی‌شده",
+      "advanced": "فیلترهای پیشرفته",
+      "clear": "پاک کردن فیلترها"
+    },
+    "sortFields": {
+      "createdAt": "تاریخ ایجاد",
+      "validUntil": "معتبر تا",
+      "total": "جمع کل",
+      "status": "وضعیت",
+      "budgetNumber": "شماره"
+    },
+    "validity": {
+      "expired": "منقضی‌شده",
+      "expiresIn": "{days} روز تا انقضا"
+    },
+    "pdf": {
+      "generating": "در حال ساخت PDF...",
+      "downloadError": "خطا در دانلود PDF"
+    },
+    "modals": {
+      "renegotiate": {
+        "title": "مذاکره دوباره برآورد هزینه",
+        "description": "این کار برآورد هزینه فعلی را لغو می‌کند و طرح را به وضعیت «پیش‌نویس» برمی‌گرداند تا بتوانید درمان‌ها را تنظیم کنید.",
+        "submit": "مذاکره دوباره"
+      },
+      "acceptInClinic": {
+        "title": "پذیرش برآورد هزینه در کلینیک",
+        "description": "پذیرش بیمار را ثبت کنید. می‌توانید امضا را روی تبلت هم بگیرید (اختیاری).",
+        "signerLabel": "نام و نام خانوادگی امضاکننده",
+        "captureSignature": "گرفتن امضا",
+        "submit": "ثبت به‌عنوان پذیرفته‌شده"
+      },
+      "setPublicCode": {
+        "title": "تعیین کد دسترسی",
+        "description": "برای این بیمار نه تلفن ثبت شده است و نه تاریخ تولد. یک کد 4 تا 6 رقمی تعیین کنید و آن را شفاهی به بیمار بگویید. کد را در ایمیل قرار ندهید.",
+        "codeLabel": "کد (4 تا 6 رقم)",
+        "submit": "ذخیره کد"
+      }
+    },
+    "publicLink": {
+      "action": "اشتراک‌گذاری لینک",
+      "title": "لینک بیمار",
+      "help": "این لینک را کپی کنید و با WhatsApp یا ایمیل برای بیمار بفرستید. پیش از مشاهده برآورد هزینه، یک مورد برای تأیید هویت از او خواسته می‌شود.",
+      "copy": "کپی لینک",
+      "copied": "کپی شد!",
+      "whatsapp": "باز کردن در WhatsApp",
+      "whatsappNoPhone": "بیمار تلفن ثبت‌شده‌ای ندارد",
+      "whatsappGreeting": "سلام {name}، این برآورد هزینه شماست:",
+      "whatsappGreetingFallback": "سلام، این برآورد هزینه شماست:",
+      "preview": "پیش‌نمایش",
+      "statusSent": "ارسال‌شده",
+      "statusAccepted": "پذیرفته‌شده",
+      "statusRejected": "ردشده",
+      "statusExpired": "منقضی‌شده"
+    },
+    "public": {
+      "title": "برآورد هزینه شما",
+      "intro": "{clinic} این برآورد هزینه را برای شما فرستاده است. درمان‌ها را بررسی کنید و یک گزینه را انتخاب کنید.",
+      "subtitle": "طرح درمان اختصاصی شما",
+      "budgetNumber": "برآورد هزینه",
+      "issuedOn": "صادرشده در {date}",
+      "items": "درمان‌های این برآورد",
+      "tooth": "دندان {number}",
+      "subtotal": "جمع جزء",
+      "discount": "تخفیف",
+      "tax": "مالیات بر ارزش افزوده",
+      "total": "جمع کل",
+      "validUntil": "معتبر تا {date}",
+      "trustSecure": "اتصال امن",
+      "trustEncrypted": "داده‌های رمزگذاری‌شده",
+      "trustSignature": "امضای دارای اعتبار قانونی",
+      "needHelp": "کمک لازم دارید؟ با کلینیک تماس بگیرید",
+      "noteFromClinic": "پیام کلینیک",
+      "callClinic": "تماس با کلینیک",
+      "emailClinic": "ارسال ایمیل",
+      "cta_accept": "پذیرش و امضا",
+      "cta_reject": "علاقه‌ای ندارم",
+      "expired": "مهلت این برآورد هزینه تمام شده است. لطفاً با کلینیک تماس بگیرید.",
+      "locked": "به دلیل تلاش‌های بیش از حد، دسترسی قفل شد. لطفاً با کلینیک تماس بگیرید.",
+      "already_accepted": "شما قبلاً این برآورد هزینه را پذیرفته‌اید. کلینیک برای هماهنگی اولین نوبت با شما تماس می‌گیرد.",
+      "already_rejected": "شما این برآورد هزینه را رد کرده‌اید. اگر نظرتان تغییر کرد، لطفاً با کلینیک تماس بگیرید.",
+      "download": {
+        "signedPdf": "دانلود PDF امضاشده",
+        "notSigned": "هنوز امضایی به این برآورد هزینه پیوست نشده است.",
+        "error": "دانلود PDF ممکن نشد. لطفاً دوباره امتحان کنید.",
+        "reauthIntro": "برای امنیت، لطفاً برای دانلود PDF امضاشده دوباره هویت خود را تأیید کنید."
+      },
+      "verify": {
+        "title": "تأیید هویت",
+        "intro": "برای حفاظت از اطلاعات شما، پیش از مشاهده برآورد هزینه یک مورد را تأیید کنید.",
+        "phone_last4_label": "4 رقم آخر تلفن شما",
+        "dob_label": "تاریخ تولد شما",
+        "manual_code_label": "کدی که کلینیک به شما داده است",
+        "submit": "ادامه",
+        "invalid": "اطلاعات نادرست است. لطفاً دوباره امتحان کنید.",
+        "locked": "به دلیل تلاش‌های بیش از حد، دسترسی قفل شد. لطفاً با کلینیک تماس بگیرید.",
+        "rate_limited": "تلاش‌ها بیش از حد مجاز است. 15 دقیقه صبر کنید."
+      },
+      "accept": {
+        "title": "پذیرش و امضا",
+        "signerLabel": "نام و نام خانوادگی شما",
+        "signatureLabel": "اینجا امضا کنید (اختیاری)",
+        "signatureClear": "پاک کردن",
+        "consent": "این برآورد هزینه را می‌پذیرم و اجازه انجام درمان شرح داده‌شده را می‌دهم.",
+        "submit": "تأیید پذیرش",
+        "success": "انجام شد! کلینیک برای هماهنگی اولین نوبت با شما تماس می‌گیرد."
+      },
+      "reject": {
+        "title": "علاقه‌ای ندارم",
+        "intro": "چرا این برآورد هزینه مناسب شما نیست؟",
+        "reasonLabel": "دلیل",
+        "noteLabel": "توضیح (اختیاری)",
+        "submit": "تأیید رد",
+        "success": "به کلینیک اطلاع دادیم.",
+        "reasons": {
+          "price": "قیمت",
+          "time": "کمبود وقت",
+          "second_opinion": "نظر دوم",
+          "other": "دلیل دیگر"
+        }
+      }
+    },
+    "settings": {
+      "title": "تنظیمات برآورد هزینه",
+      "description": "تنظیم انقضا، یادآوری‌ها و تأیید لینک عمومی.",
+      "cards": {
+        "expiry": {
+          "title": "انقضا و بستن خودکار",
+          "description": "مدت اعتبار برآورد هزینه پیش از انقضا و زمان بستن خودکار طرح‌های در انتظار."
+        },
+        "reminders": {
+          "title": "یادآوری‌های خودکار",
+          "description": "روشن یا خاموش کردن یادآوری‌های ایمیلی 7 و 14 روزه برای بیمارانی که پاسخ نداده‌اند."
+        },
+        "publicLink": {
+          "title": "لینک عمومی و تأیید هویت",
+          "description": "تنظیم حفاظت لینک برآورد هزینه که بیمار می‌بیند."
+        }
+      },
+      "expiry": {
+        "validityDays": "اعتبار برآورد هزینه (روز)",
+        "validityHelp": "پس از این تعداد روز بدون پاسخ، برآورد هزینه منقضی می‌شود (بازه 7 تا 180).",
+        "autoCloseDays": "روزهای مانده تا بستن خودکار طرح",
+        "autoCloseHelp": "طرح‌هایی که برآورد هزینه آن‌ها منقضی شده و این تعداد روز اقدامی رویشان انجام نشده، بسته می‌شوند (بازه 7 تا 180).",
+        "save": "ذخیره"
+      },
+      "reminders": {
+        "enabled": "ارسال یادآوری‌های خودکار در روز 7 و 14",
+        "enabledHelp": "وقتی روشن باشد، سیستم درباره برآوردهای هزینه در انتظار پاسخ به بیمار ایمیل می‌زند. وقتی خاموش باشد، پذیرش به‌صورت دستی پیگیری می‌کند.",
+        "save": "ذخیره"
+      },
+      "publicLink": {
+        "authDisabled": "غیرفعال کردن تأیید هویت لینک عمومی",
+        "authDisabledHelp": "وقتی روشن باشد، بیمار فقط با لینک برآورد هزینه را می‌بیند — بدون پرسش تلفن یا تاریخ تولد. اگر لینک به اشتراک گذاشته شود، این خطر را می‌پذیرید.",
+        "save": "ذخیره"
+      },
+      "saved": "تنظیمات ذخیره شد"
+    }
+  },
+  "notifications": {
+    "communications": {
+      "language": {
+        "cardTitle": "زبان ارتباطات",
+        "cardDescription": "زبانی که در صفحه برآورد هزینه بیمار، ایمیل‌ها و پیام‌های WhatsApp استفاده می‌شود.",
+        "title": "زبان ارتباط با بیماران",
+        "label": "زبان",
+        "help": "برای صفحه برآورد هزینه بیمار و الگوهای خودکار ایمیل و WhatsApp اعمال می‌شود. رابط کاربری کارکنان زبان انتخابی هر کاربر را حفظ می‌کند.",
+        "save": "ذخیره",
+        "saved": "زبان ذخیره شد"
+      }
+    },
+    "title": "اعلان‌ها",
+    "description": "تنظیم اعلان‌های ایمیلی کلینیک",
+    "pageDescription": "مشخص کنید کدام اعلان‌ها به‌طور خودکار ارسال شوند و کدام نیاز به ارسال دستی دارند.",
+    "autoVsManual": "اعلان‌های خودکار و دستی",
+    "autoVsManualDescription": "مشخص کنید کدام اعلان‌ها هنگام وقوع یک رویداد خودکار ارسال شوند و کدام را کاربر باید دستی بفرستد.",
+    "notificationType": "نوع اعلان",
+    "enabled": "فعال",
+    "autoSend": "ارسال خودکار",
+    "options": "گزینه‌ها",
+    "hoursBefore": "ساعت قبل",
+    "hoursBeforeRange": "یک عدد صحیح بین 1 تا 168 ساعت وارد کنید.",
+    "testConnection": "آزمایش اتصال",
+    "testEmailTitle": "ارسال ایمیل آزمایشی",
+    "testEmailDescription": "یک ایمیل آزمایشی می‌فرستیم تا درستی کارکرد تنظیمات بررسی شود.",
+    "sendTestEmail": "ارسال آزمایشی",
+    "test_email_sent": "ایمیل آزمایشی با موفقیت ارسال شد",
+    "settings_saved": "تنظیمات ذخیره شد",
+    "emailProvider": "ارائه‌دهنده ایمیل",
+    "providerConfigured": "ارائه‌دهنده ایمیل تنظیم شده است",
+    "providerNote": "تنظیم سرور ایمیل در متغیرهای محیطی سرور انجام می‌شود.",
+    "infoTitle": "اطلاعات",
+    "infoAutoSend": "ارسال خودکار: اعلان هنگام وقوع رویداد ارسال می‌شود (مثلاً هنگام ایجاد نوبت).",
+    "infoManualSend": "ارسال دستی: دکمه‌ای برای ارسال اعلان در هر زمان دلخواه نمایش داده می‌شود.",
+    "infoDisabled": "غیرفعال: اعلان ارسال نمی‌شود و گزینه ارسال هم نمایش داده نمی‌شود.",
+    "types": {
+      "appointment_confirmation": "تأیید نوبت",
+      "appointment_confirmation_desc": "ایمیل تأیید هنگام ثبت نوبت",
+      "appointment_cancelled": "لغو نوبت",
+      "appointment_cancelled_desc": "ایمیل اطلاع‌رسانی هنگام لغو نوبت",
+      "appointment_reminder": "یادآوری نوبت",
+      "appointment_reminder_desc": "ایمیل یادآوری پیش از نوبت",
+      "budget_sent": "ارسال برآورد هزینه",
+      "budget_sent_desc": "ایمیل حاوی جزئیات برآورد هزینه",
+      "budget_accepted": "پذیرش برآورد هزینه",
+      "budget_accepted_desc": "ایمیل تأیید هنگام پذیرش برآورد هزینه",
+      "welcome": "خوش‌آمدگویی",
+      "welcome_desc": "ایمیل خوش‌آمدگویی برای بیماران جدید",
+      "invoice_sent": "ارسال فاکتور",
+      "invoice_sent_desc": "پیام حاوی فاکتور هنگام ارسال آن برای بیمار",
+      "budget_reminder": "یادآوری برآورد هزینه",
+      "budget_reminder_desc": "پیگیری برآوردهای هزینه بی‌پاسخ (7 و 14 روز)",
+      "recall_reminder": "یادآوری مراجعه دوره‌ای",
+      "recall_reminder_desc": "یادآوری برای گرفتن نوبت مراجعه دوره‌ای"
+    },
+    "sendConfirmation": "ارسال تأییدیه",
+    "sendReminder": "ارسال یادآوری",
+    "sendCancellation": "ارسال اطلاعیه لغو",
+    "sendBudget": "ارسال با ایمیل",
+    "sendAcceptance": "ارسال تأییدیه",
+    "sendWelcome": "ارسال خوش‌آمدگویی",
+    "sendEmail": "ارسال ایمیل",
+    "errors": {
+      "fetch_failed": "خطا در بارگیری تنظیمات",
+      "save_failed": "خطا در ذخیره تنظیمات",
+      "test_failed": "خطا در ارسال ایمیل آزمایشی",
+      "send_failed": "خطا در ارسال اعلان"
+    },
+    "smtp": {
+      "title": "تنظیمات سرور ایمیل",
+      "description": "سرور SMTP را برای ارسال ایمیل از کلینیک خود تنظیم کنید. هر کلینیک می‌تواند تنظیمات خود را داشته باشد.",
+      "configure": "تنظیم",
+      "provider": "ارائه‌دهنده",
+      "host": "سرور",
+      "port": "پورت",
+      "username": "نام کاربری",
+      "password": "رمز عبور",
+      "passwordHint": "برای حفظ رمز عبور فعلی خالی بگذارید",
+      "useTls": "استفاده از TLS",
+      "useSsl": "استفاده از SSL",
+      "fromEmail": "ایمیل فرستنده",
+      "fromName": "نام فرستنده",
+      "security": "امنیت",
+      "testConnection": "آزمایش اتصال",
+      "testConnectionTitle": "پیش از ذخیره، تنظیمات را آزمایش کنید",
+      "testEmailPlaceholder": "نشانی ایمیل آزمایشی",
+      "test_success": "اتصال SMTP موفق بود. ایمیل آزمایشی ارسال شد.",
+      "test_failed": "خطا در اتصال SMTP",
+      "settings_saved": "تنظیمات SMTP ذخیره شد",
+      "consoleNote": "در حالت کنسول، ایمیل‌ها به‌جای ارسال در کنسول سرور نمایش داده می‌شوند. برای توسعه مفید است.",
+      "disabledNote": "با غیرفعال بودن ایمیل، هیچ اعلان ایمیلی از این کلینیک ارسال نمی‌شود.",
+      "status": {
+        "not_configured": "تنظیم نشده",
+        "verified": "تأییدشده و فعال",
+        "not_verified": "تنظیم‌شده اما تأییدنشده",
+        "disabled": "ایمیل غیرفعال است",
+        "console": "حالت کنسول (توسعه)"
+      },
+      "errors": {
+        "fetch_failed": "خطا در بارگیری تنظیمات SMTP",
+        "save_failed": "خطا در ذخیره تنظیمات SMTP",
+        "test_failed": "خطا در آزمایش اتصال SMTP"
+      }
+    },
+    "onboarding": {
+      "label": "ارسال ایمیل",
+      "description": "فرستنده را تنظیم کنید تا تأییدیه نوبت‌ها و برآوردهای هزینه با ایمیل ارسال شوند."
+    },
+    "channels": {
+      "cardTitle": "کانال‌ها",
+      "cardDescription": "روش ارتباط کلینیک با بیماران: کانالی که پیام‌های خودکار از آن استفاده می‌کنند و دکمه‌های ارسالی که کارکنان می‌بینند.",
+      "preferredLabel": "کانال ترجیحی",
+      "preferredHelp": "برای پیام‌های خودکار استفاده می‌شود (نوبت جدید، یادآوری، خوش‌آمدگویی…).",
+      "fallbackLabel": "استفاده از کانال دیگر در صورت خطا",
+      "fallbackHelp": "اگر کانال ترجیحی نتواند ارسال کند، به‌جای ارسال نکردن پیام، کانال در دسترس دیگر امتحان شود.",
+      "manualLabel": "نمایش دکمه ارسال برای…",
+      "manualHelp": "دکمه‌های ارسالی که پذیرش در نوبت‌ها، برآوردهای هزینه و فاکتورها می‌بیند.",
+      "manualAtLeastOne": "دست‌کم یک کانال انتخاب کنید.",
+      "email": "ایمیل",
+      "whatsapp": "WhatsApp",
+      "whatsappUnavailableHint": "تا شماره کلینیک متصل نشود، WhatsApp در دسترس نیست.",
+      "whatsappConnect": "اتصال WhatsApp (Kapso)",
+      "noEmail": "بیمار ایمیل ثبت‌شده‌ای ندارد",
+      "noPhone": "بیمار تلفن ثبت‌شده‌ای ندارد",
+      "sms": "پیامک",
+      "smsUnavailableHint": "تا ارائه‌دهنده پیامک تنظیم نشود، پیامک در دسترس نیست.",
+      "smsConnect": "تنظیم",
+      "smsDailyLimitLabel": "سقف روزانه پیامک",
+      "smsDailyLimitHelp": "حداکثر پیامک خروجی کلینیک در روز."
+    },
+    "channelSent": {
+      "email": "ایمیل با موفقیت ارسال شد",
+      "whatsapp": "پیام WhatsApp با موفقیت ارسال شد",
+      "sms": "پیامک با موفقیت ارسال شد"
+    },
+    "prefs": {
+      "title": "ترجیحات اعلان",
+      "description": "کانال‌هایی که می‌توانند به این بیمار برسند. انصراف از یک کانال، آن کانال را حتی برای ارسال‌های اجباری مسدود می‌کند.",
+      "saved": "ترجیحات ذخیره شد",
+      "typesDescription": "انواع پیامی که این بیمار دریافت می‌کند. خاموش کردن هر نوع، آن را در همه کانال‌ها مسدود می‌کند، از جمله ارسال‌های دستی."
+    }
+  },
+  "invoice": {
+    "title": "فاکتورها",
+    "description": "مدیریت فاکتورها و صورت‌حساب",
+    "new": "فاکتور جدید",
+    "edit": "ویرایش فاکتور",
+    "view": "مشاهده فاکتور",
+    "delete": "حذف فاکتور",
+    "noItems": "فاکتوری وجود ندارد",
+    "empty": "هیچ فاکتوری ثبت نشده است",
+    "emptyAction": "ایجاد اولین فاکتور",
+    "searchPlaceholder": "جستجو بر اساس شماره یا بیمار...",
+    "notFound": "فاکتور یافت نشد",
+    "historical": "قدیمی",
+    "draftNoNumber": "پیش‌نویس",
+    "details": "جزئیات",
+    "invoiceNumber": "شماره فاکتور",
+    "patient": "بیمار",
+    "searchPatient": "جستجوی بیمار",
+    "searchPatientPlaceholder": "جستجو بر اساس نام...",
+    "professional": "پزشک",
+    "billingData": "اطلاعات صورت‌حساب",
+    "billingName": "نام صورت‌حساب",
+    "taxId": "شناسه مالیاتی",
+    "billingEmail": "ایمیل صورت‌حساب",
+    "billingAddress": "نشانی صورت‌حساب",
+    "billingDataComplete": "کامل",
+    "billingDataIncomplete": "ناقص",
+    "billingDataIncompleteHint": "بخشی از اطلاعات صورت‌حساب بیمار وارد نشده است.",
+    "editPatientBilling": "ویرایش اطلاعات بیمار",
+    "fromPatient": "از بیمار",
+    "editInPatient": "ویرایش در پرونده بیمار",
+    "billingFromPatientHint": "این اطلاعات از پرونده بیمار گرفته می‌شود. برای تغییر آن، اطلاعات صورت‌حساب بیمار را ویرایش کنید.",
+    "paymentTerms": "شرایط پرداخت",
+    "linkedToBudget": "مرتبط با برآورد هزینه",
+    "selectPatient": "انتخاب بیمار",
+    "noBillingData": "اطلاعات صورت‌حساب وجود ندارد",
+    "street": "خیابان",
+    "city": "شهر",
+    "postalCode": "کد پستی",
+    "province": "استان",
+    "country": "کشور",
+    "linkedBudget": "برآورد هزینه مرتبط",
+    "creditNoteFor": "فاکتور برگشتی برای",
+    "paymentTermDays": "مهلت پرداخت (روز)",
+    "dueDate": "تاریخ سررسید",
+    "issueDate": "تاریخ صدور",
+    "subtotal": "جمع جزء",
+    "discount": "تخفیف",
+    "tax": "مالیات",
+    "total": "جمع کل",
+    "paid": "پرداخت‌شده",
+    "balance": "مانده حساب",
+    "balanceDue": "مانده قابل پرداخت",
+    "overdue": "معوق",
+    "overdueDays": "{n} روز تأخیر",
+    "info": {
+      "issueDate": "تاریخ صدور",
+      "dueDate": "تاریخ سررسید",
+      "issuedBy": "صادرکننده",
+      "createdBy": "ایجادشده توسط",
+      "createdAt": "تاریخ ایجاد",
+      "budget": "برآورد هزینه",
+      "creditNoteFor": "فاکتور برگشتی برای"
+    },
+    "criticalBanner": {
+      "aeatRejected": {
+        "title": "AEAT این فاکتور را رد کرد",
+        "cta": "اصلاح و ارسال دوباره"
+      },
+      "billingIncomplete": {
+        "title": "اطلاعات صورت‌حساب ناقص است",
+        "cta": "تکمیل اطلاعات"
+      }
+    },
+    "collect": {
+      "title": "دریافت وجه فاکتور",
+      "submit": "دریافت وجه",
+      "noteAppliedToInvoice": "به این فاکتور اعمال شد.",
+      "notePendingAfter": "مانده حساب",
+      "noteFullySettled": "این پرداخت فاکتور را به‌طور کامل تسویه می‌کند.",
+      "noteToInvoice": "به این فاکتور اعمال می‌شود و",
+      "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
+      "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
+      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود."
+    },
+    "tooth": "دندان",
+    "vat": "مالیات بر ارزش افزوده",
+    "internalNotes": "یادداشت‌های داخلی",
+    "internalNotesPlaceholder": "یادداشت‌هایی که فقط کارکنان می‌بینند...",
+    "publicNotes": "یادداشت‌های عمومی",
+    "publicNotesPlaceholder": "یادداشت‌هایی که روی فاکتور نمایش داده می‌شوند...",
+    "items": "اقلام",
+    "addItem": "افزودن قلم",
+    "editItem": "ویرایش قلم",
+    "selectTreatment": "درمان",
+    "searchCatalog": "جستجوی درمان در کاتالوگ...",
+    "itemDescription": "شرح",
+    "itemPrice": "قیمت واحد",
+    "itemQuantity": "تعداد",
+    "selectVatType": "انتخاب نوع مالیات بر ارزش افزوده",
+    "summary": "خلاصه",
+    "createDraft": "ایجاد پیش‌نویس",
+    "createFromBudget": "ایجاد فاکتور از برآورد هزینه",
+    "notes": "یادداشت‌ها",
+    "status": {
+      "draft": "پیش‌نویس",
+      "issued": "صادرشده",
+      "partial": "پرداخت جزئی",
+      "paid": "پرداخت‌شده",
+      "cancelled": "لغوشده",
+      "voided": "ابطال‌شده"
+    },
+    "actions": {
+      "issue": "صدور فاکتور",
+      "void": "ابطال",
+      "recordPayment": "ثبت پرداخت",
+      "createCreditNote": "ایجاد فاکتور برگشتی",
+      "downloadPdf": "دانلود PDF",
+      "previewPdf": "پیش‌نمایش PDF",
+      "sendEmail": "ارسال با ایمیل"
+    },
+    "recordPayment": "ثبت پرداخت",
+    "paymentAmount": "مبلغ",
+    "paymentMethod": "روش پرداخت",
+    "paymentDate": "تاریخ پرداخت",
+    "paymentReference": "شماره مرجع",
+    "paymentReferencePlaceholder": "شماره تراکنش، رسید...",
+    "paymentNotes": "یادداشت‌های پرداخت",
+    "paymentVoided": "پرداخت ابطال شد",
+    "createCreditNote": "ایجاد فاکتور برگشتی",
+    "creditNoteReason": "دلیل فاکتور برگشتی",
+    "creditNoteReasonPlaceholder": "دلیل فاکتور برگشتی را شرح دهید...",
+    "creditNoteInfo": "یک فاکتور برگشتی به مبلغ کامل فاکتور ایجاد می‌شود.",
+    "prompts": {
+      "voidPaymentReason": "دلیل ابطال این پرداخت را وارد کنید"
+    },
+    "payments": {
+      "title": "پرداخت‌ها",
+      "void": "ابطال پرداخت",
+      "amount": "مبلغ",
+      "method": "روش پرداخت",
+      "date": "تاریخ",
+      "reference": "شماره مرجع",
+      "notes": "یادداشت‌ها",
+      "noPayments": "پرداختی ثبت نشده است",
+      "voided": "پرداخت ابطال شد",
+      "voidReason": "دلیل ابطال",
+      "voidReasonPlaceholder": "دلیل ابطال این پرداخت...",
+      "methods": {
+        "cash": "نقدی",
+        "card": "کارتخوان",
+        "bank_transfer": "واریز به حساب",
+        "direct_debit": "برداشت مستقیم",
+        "insurance": "بیمه",
+        "upi": "UPI",
+        "netbanking": "اینترنت‌بانک",
+        "other": "سایر"
+      }
+    },
+    "creditNote": {
+      "title": "فاکتور برگشتی",
+      "create": "ایجاد فاکتور برگشتی",
+      "reason": "دلیل",
+      "reasonPlaceholder": "دلیل فاکتور برگشتی...",
+      "selectItems": "اقلامی را که باید اصلاح شوند انتخاب کنید",
+      "originalInvoice": "فاکتور اصلی"
+    },
+    "history": {
+      "title": "تاریخچه",
+      "noChanges": "تغییری ثبت نشده است",
+      "actions": {
+        "created": "فاکتور ایجاد شد",
+        "updated": "فاکتور به‌روزرسانی شد",
+        "issued": "فاکتور صادر شد",
+        "voided": "فاکتور ابطال شد",
+        "payment_recorded": "پرداخت ثبت شد",
+        "payment_voided": "پرداخت ابطال شد",
+        "credit_note_created": "فاکتور برگشتی ایجاد شد"
+      }
+    },
+    "fromBudget": "ایجاد فاکتور از برآورد هزینه",
+    "selectItems": "اقلامی را که باید فاکتور شوند انتخاب کنید",
+    "selectItemsHint": "اقلامی از برآورد هزینه را که می‌خواهید فاکتور کنید انتخاب کنید",
+    "availableQuantity": "موجود",
+    "quantityToInvoice": "تعداد برای فاکتور",
+    "alreadyInvoiced": "قبلاً فاکتورشده",
+    "remaining": "باقی‌مانده",
+    "noItemsAvailable": "قلمی برای فاکتور کردن وجود ندارد",
+    "allItemsInvoiced": "همه اقلام فاکتور شده‌اند",
+    "series": {
+      "title": "سری فاکتور",
+      "prefix": "پیشوند",
+      "type": "نوع",
+      "currentNumber": "شماره فعلی",
+      "resetYearly": "بازنشانی سالانه",
+      "default": "پیش‌فرض"
+    },
+    "filters": {
+      "allStatuses": "وضعیت",
+      "overdueOnly": "معوق",
+      "dateFrom": "از",
+      "dateTo": "تا"
+    },
+    "sortFields": {
+      "created": "تاریخ ایجاد",
+      "issueDate": "تاریخ صدور",
+      "dueDate": "تاریخ سررسید",
+      "total": "جمع کل"
+    },
+    "overdueByDays": "{days} روز تأخیر",
+    "pdf": {
+      "generating": "در حال ساخت PDF...",
+      "downloadError": "خطا در دانلود PDF"
+    },
+    "reports": {
+      "title": "گزارش‌های صورت‌حساب",
+      "summary": "خلاصه",
+      "overdue": "معوق",
+      "overdueInvoices": "فاکتورهای معوق",
+      "byPaymentMethod": "بر اساس روش پرداخت",
+      "byProfessional": "بر اساس پزشک",
+      "vatSummary": "خلاصه مالیات بر ارزش افزوده",
+      "gaps": "شماره‌های جاافتاده",
+      "period": "دوره",
+      "from": "از",
+      "to": "تا",
+      "refresh": "بازخوانی",
+      "totalInvoiced": "جمع فاکتورها",
+      "totalCollected": "جمع دریافتی",
+      "totalPaid": "جمع پرداخت‌شده",
+      "totalPending": "جمع پرداخت‌نشده",
+      "pending": "مانده پرداخت‌نشده",
+      "invoices": "فاکتور",
+      "paid": "پرداخت‌شده",
+      "payments": "پرداخت",
+      "noGaps": "شماره جاافتاده‌ای وجود ندارد",
+      "gapsFound": "{count} مورد جاافتادگی در شماره‌گذاری پیدا شد",
+      "gapsDetected": "جاافتادگی در شماره‌گذاری پیدا شد",
+      "missingNumbers": "شماره‌های جاافتاده:",
+      "noData": "داده‌ای برای دوره انتخاب‌شده وجود ندارد",
+      "noOverdue": "فاکتور معوقی وجود ندارد",
+      "daysOverdue": "روز تأخیر",
+      "vatType": "نوع مالیات بر ارزش افزوده",
+      "base": "مبنا",
+      "tax": "مالیات",
+      "thisMonth": "این ماه",
+      "thisQuarter": "این فصل",
+      "thisYear": "امسال",
+      "lastMonth": "ماه گذشته",
+      "lastQuarter": "فصل گذشته",
+      "lastYear": "سال گذشته"
+    },
+    "confirmations": {
+      "issue": "فاکتور صادر شود؟",
+      "issueDescription": "پس از صدور، فاکتور قابل ویرایش نیست. فقط می‌توان پرداخت ثبت کرد یا فاکتور برگشتی ایجاد کرد.",
+      "void": "فاکتور ابطال شود؟",
+      "voidDescription": "این کار برگشت‌پذیر نیست.",
+      "delete": "فاکتور حذف شود؟",
+      "deleteDescription": "این کار برگشت‌پذیر نیست."
+    },
+    "messages": {
+      "created": "فاکتور ایجاد شد",
+      "updated": "فاکتور به‌روزرسانی شد",
+      "deleted": "فاکتور حذف شد",
+      "issued": "فاکتور صادر شد",
+      "voided": "فاکتور ابطال شد",
+      "itemAdded": "قلم افزوده شد",
+      "itemUpdated": "قلم به‌روزرسانی شد",
+      "sentByEmail": "فاکتور با ایمیل ارسال شد",
+      "sentManually": "فاکتور به‌عنوان ارسال‌شده ثبت شد",
+      "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
+      "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
+      "paymentRecorded": "پرداخت ثبت شد"
+    },
+    "send": {
+      "title": "ارسال فاکتور",
+      "description": "می‌توانید فاکتور را با ایمیل یا WhatsApp بفرستید، یا آن را به‌عنوان ارسال دستی (چاپی یا تحویل حضوری) ثبت کنید.",
+      "sendByEmail": "ارسال با ایمیل",
+      "willSendTo": "ارسال به",
+      "noPatientEmail": "بیمار نشانی ایمیل ندارد",
+      "customMessage": "پیام دلخواه (اختیاری)",
+      "customMessagePlaceholder": "یک پیام برای بیمار اضافه کنید...",
+      "manualNote": "فاکتور بدون ارسال هیچ پیامی به‌عنوان ارسال‌شده ثبت می‌شود.",
+      "sendEmail": "ارسال ایمیل",
+      "markAsSent": "ثبت به‌عنوان ارسال‌شده",
+      "sendByWhatsapp": "ارسال با WhatsApp",
+      "sendWhatsapp": "ارسال WhatsApp",
+      "willSendToPhone": "ارسال با WhatsApp به"
+    },
+    "errors": {
+      "load": "خطا در بارگیری فاکتورها",
+      "create": "خطا در ایجاد فاکتور",
+      "update": "خطا در به‌روزرسانی فاکتور",
+      "delete": "خطا در حذف فاکتور",
+      "issue": "خطا در صدور فاکتور",
+      "void": "خطا در ابطال فاکتور",
+      "recordPayment": "خطا در ثبت پرداخت",
+      "voidPayment": "خطا در ابطال پرداخت",
+      "createCreditNote": "خطا در ایجاد فاکتور برگشتی",
+      "send": "خطا در ارسال فاکتور",
+      "creditNoteReasonRequired": "دلیل فاکتور برگشتی الزامی است",
+      "notFound": "فاکتور یافت نشد",
+      "canOnlyDeleteDraft": "فقط فاکتورهای پیش‌نویس قابل حذف‌اند",
+      "patientRequired": "انتخاب بیمار الزامی است",
+      "itemsRequired": "دست‌کم یک قلم لازم است",
+      "itemRequired": "شرح و قیمت الزامی است",
+      "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
+      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند"
+    },
+    "newItemsPending": "اقلام جدید در انتظار ذخیره",
+    "linkedPlan": "طرح درمان"
+  },
+  "reports": {
+    "title": "گزارش‌ها",
+    "subtitle": "تحلیل‌ها و آمار کلینیک",
+    "viewReports": "مشاهده گزارش‌ها",
+    "noAccess": "به هیچ گزارشی دسترسی ندارید",
+    "dashboard": {
+      "title": "داشبورد",
+      "subtitle": "نگاهی کلی به کلینیک شما",
+      "period": "دوره",
+      "snapshotBadge": "امروز",
+      "snapshotTooltip": "تحت تأثیر بازه تاریخ نیست",
+      "vsPrev": "نسبت به دوره قبل",
+      "empty": {
+        "noData": "داده‌ای در این بازه وجود ندارد"
+      },
+      "drilldown": {
+        "title": "جزئیات بیشتر",
+        "payments": "پرداخت‌ها"
+      },
+      "kpi": {
+        "cashCollected": "وجه دریافتی",
+        "cashCollectedHint": "{count} پرداخت",
+        "patientAdvance": "اعتبار بیمار",
+        "patientAdvanceHint": "پیش‌پرداخت‌های تخصیص‌نیافته",
+        "production": "کارکرد",
+        "productionHint": "{count} درمان",
+        "byMethod": "بر اساس روش پرداخت",
+        "methodCount": "{count} پرداخت",
+        "total": "جمع کل",
+        "newPatients": "بیماران جدید",
+        "newPatientsHint": "{rate}% از کل نوبت‌ها",
+        "appointmentFunnel": "نرخ عدم حضور",
+        "funnelHint": "{completed}% انجام‌شده",
+        "avgCollectedTicket": "میانگین مبلغ دریافتی",
+        "avgTicketHint": "از {count} پرداخت",
+        "aging": "تحلیل سنی مطالبات"
+      },
+      "charts": {
+        "cashOverTime": "دریافتی‌ها در طول زمان",
+        "productionByDoctor": "کارکرد هر پزشک",
+        "refunded": "بازگشت وجه"
+      },
+      "production": {
+        "unassigned": "تخصیص‌نیافته",
+        "others": "سایر",
+        "treatmentCount": "{count} درمان"
+      },
+      "aging": {
+        "bucket0_30": "0 تا 30 روز",
+        "bucket31_60": "31 تا 60 روز",
+        "bucket61_90": "61 تا 90 روز",
+        "bucket90plus": "بیش از 90 روز",
+        "empty": "مطالبه پرداخت‌نشده‌ای وجود ندارد",
+        "patientCount": "{count} بیمار"
+      }
+    },
+    "billing": {
+      "title": "صورت‌حساب",
+      "description": "درآمد، پرداخت‌ها، مالیات بر ارزش افزوده و فاکتورهای معوق",
+      "summary": "خلاصه",
+      "overdue": "معوق",
+      "overdueInvoices": "فاکتورهای معوق",
+      "byPaymentMethod": "بر اساس روش پرداخت",
+      "byProfessional": "بر اساس پزشک",
+      "vatSummary": "خلاصه مالیات بر ارزش افزوده",
+      "gaps": "شماره‌های جاافتاده",
+      "period": "دوره",
+      "from": "از",
+      "to": "تا",
+      "refresh": "بازخوانی",
+      "totalInvoiced": "جمع فاکتورها",
+      "totalCollected": "جمع دریافتی",
+      "pending": "مانده پرداخت‌نشده",
+      "invoices": "فاکتور",
+      "paid": "پرداخت‌شده",
+      "payments": "پرداخت",
+      "gapsDetected": "جاافتادگی در شماره‌گذاری پیدا شد",
+      "missingNumbers": "شماره‌های جاافتاده:",
+      "noData": "داده‌ای برای دوره انتخاب‌شده وجود ندارد",
+      "noOverdue": "فاکتور معوقی وجود ندارد",
+      "invoiceAging": "تحلیل سنی فاکتورها",
+      "invoiceAgingDescription": "جمع مبالغ صادرشده و پرداخت‌نشده در هر بازه. فاکتورهایی که هنوز سررسید نشده‌اند جداگانه نمایش داده می‌شوند.",
+      "notDue": "سررسیدنشده",
+      "issuedTrend": "روند صدور",
+      "daysOverdue": "روز تأخیر",
+      "vatType": "نوع مالیات بر ارزش افزوده",
+      "base": "مبنا",
+      "tax": "مالیات",
+      "thisMonth": "این ماه",
+      "thisQuarter": "این فصل",
+      "thisYear": "امسال",
+      "lastMonth": "ماه گذشته",
+      "lastQuarter": "فصل گذشته",
+      "lastYear": "سال گذشته"
+    },
+    "budgets": {
+      "title": "برآوردهای هزینه",
+      "description": "نرخ پذیرش، تحلیل پزشکان و درمان‌ها",
+      "comingSoonDescription": "گزارش‌های برآورد هزینه به‌زودی در دسترس خواهند بود. می‌توانید نرخ پذیرش، برآوردهای هزینه هر پزشک و پرتقاضاترین درمان‌ها را تحلیل کنید.",
+      "features": {
+        "acceptanceRate": "نرخ پذیرش",
+        "acceptanceRateDesc": "درصد برآوردهای هزینه پذیرفته‌شده نسبت به ردشده",
+        "byProfessional": "بر اساس پزشک",
+        "byProfessionalDesc": "برآوردهای هزینه ایجادشده توسط هر پزشک",
+        "byTreatment": "بر اساس درمان",
+        "byTreatmentDesc": "درمان‌هایی که بیشترین برآورد هزینه را داشته‌اند",
+        "averageValue": "میانگین مبلغ",
+        "averageValueDesc": "میانگین مبلغ برآورد هزینه"
+      },
+      "labels": {
+        "totalCreated": "کل ایجادشده",
+        "accepted": "پذیرفته‌شده",
+        "rejected": "ردشده",
+        "pending": "در انتظار",
+        "completed": "انجام‌شده",
+        "acceptanceRate": "نرخ پذیرش",
+        "averageValue": "میانگین مبلغ",
+        "byStatus": "بر اساس وضعیت",
+        "topTreatments": "درمان‌هایی که بیشترین برآورد هزینه را داشته‌اند",
+        "treatment": "درمان",
+        "occurrences": "دفعات",
+        "quantity": "تعداد"
+      }
+    },
+    "scheduling": {
+      "title": "برنامه نوبت‌دهی",
+      "description": "اولین مراجعه‌ها، ساعات کار و میزان اشغال",
+      "comingSoonDescription": "گزارش‌های برنامه نوبت‌دهی به‌زودی در دسترس خواهند بود. می‌توانید اولین مراجعه‌ها، ساعات هر پزشک و نرخ لغو را تحلیل کنید.",
+      "features": {
+        "firstVisits": "اولین مراجعه‌ها",
+        "firstVisitsDesc": "بیماران جدید در هر دوره",
+        "hoursWorked": "ساعات کار",
+        "hoursWorkedDesc": "زمان هر پزشک",
+        "cancellations": "لغوها",
+        "cancellationsDesc": "نرخ لغو و عدم حضور",
+        "cabinetUtilization": "میزان اشغال یونیت‌ها",
+        "cabinetUtilizationDesc": "میزان استفاده از هر یونیت"
+      },
+      "labels": {
+        "totalAppointments": "کل نوبت‌ها",
+        "completionRate": "نرخ انجام",
+        "completed": "انجام‌شده",
+        "cancellationRate": "نرخ لغو",
+        "cancelled": "لغوشده",
+        "noShowRate": "نرخ عدم حضور",
+        "noShows": "عدم حضور",
+        "newPatients": "بیمار جدید",
+        "firstVisitRate": "نرخ اولین مراجعه",
+        "ofTotalAppointments": "از کل نوبت‌ها",
+        "appointmentsInPeriod": "نوبت‌های این دوره",
+        "excludingCancelled": "بدون احتساب لغوشده‌ها",
+        "appointments": "نوبت",
+        "byDayOfWeek": "بر اساس روز هفته",
+        "statusBreakdown": "تفکیک وضعیت",
+        "pending": "در انتظار"
+      },
+      "analytics": {
+        "funnel": "قیف وضعیت",
+        "funnelDesc": "توزیع نوبت‌ها بر اساس وضعیت در این دوره",
+        "waitingTimes": "زمان‌های انتظار",
+        "waitingTimesDesc": "دقیقه‌های بین رسیدن بیمار و قرار گرفتن روی یونیت",
+        "punctuality": "وقت‌شناسی بیماران",
+        "punctualityDesc": "اختلاف بین ساعت نوبت و زمان واقعی رسیدن",
+        "durationVariance": "مدت پیش‌بینی‌شده و مدت واقعی",
+        "durationVarianceDesc": "مقایسه مدت برنامه‌ریزی‌شده با زمان واقعی روی یونیت",
+        "samples": "نمونه‌ها",
+        "average": "میانگین",
+        "median": "میانه",
+        "p90": "P90",
+        "avgDelta": "میانگین اختلاف",
+        "medianDelta": "میانه اختلاف",
+        "onTime": "درصد سر وقت",
+        "avgOverrun": "میانگین زمان اضافه",
+        "overrunCount": "تعداد موارد بیش از زمان",
+        "underCount": "تعداد موارد کمتر از زمان",
+        "completionRate": "انجام",
+        "noShowRate": "عدم حضور",
+        "cancellationRate": "لغو",
+        "punctuality_early": "زودتر (بیش از 5 دقیقه)",
+        "punctuality_on_time": "سر وقت (اختلاف تا 5 دقیقه)",
+        "punctuality_late_short": "با تأخیر (5 تا 15 دقیقه)",
+        "punctuality_late_long": "با تأخیر (بیش از 15 دقیقه)"
+      },
+      "tabs": {
+        "overview": "نمای کلی",
+        "activity": "فعالیت",
+        "quality": "کیفیت"
+      },
+      "hero": {
+        "inPeriod": "در این دوره"
+      },
+      "filters": {
+        "cabinet": "یونیت",
+        "professional": "پزشک",
+        "custom": "بازه دلخواه",
+        "all": "همه",
+        "clear": "پاک کردن فیلترها"
+      },
+      "empty": {
+        "title": "داده‌ای برای این دوره وجود ندارد",
+        "desc": "بازه تاریخ گسترده‌تری را امتحان کنید یا فیلترها را بردارید."
+      }
+    },
+    "loadError": "داده‌های گزارش بارگیری نشد"
+  },
+  "billingSettings": {
+    "title": "ترجیحات صورت‌حساب",
+    "description": "شرایط پرداخت، پانویس فاکتور و اطلاعات بانکی.",
+    "fields": {
+      "defaultPaymentTermDays": {
+        "label": "مهلت پرداخت پیش‌فرض (روز)",
+        "description": "مهلت پرداخت ترجیحی کلینیک به روز. هر فاکتور مهلتی را که روی آن وارد شده حفظ می‌کند."
+      },
+      "invoiceFooterText": {
+        "label": "پانویس فاکتور",
+        "description": "متن آزادی که همراه ترجیحات صورت‌حساب کلینیک ذخیره می‌شود."
+      },
+      "bankAccountInfo": {
+        "label": "اطلاعات حساب بانکی",
+        "description": "اطلاعات بانکی که همراه ترجیحات صورت‌حساب کلینیک ذخیره می‌شود."
+      }
+    }
+  },
+  "invoiceSeries": {
+    "title": "سری فاکتورها",
+    "description": "تنظیم پیشوند و شماره‌گذاری فاکتورها",
+    "regularInvoices": "فاکتورها",
+    "creditNotes": "فاکتورهای برگشتی",
+    "new": "سری جدید",
+    "newTitle": "سری جدید {type}",
+    "editTitle": "ویرایش سری",
+    "prefix": "پیشوند",
+    "prefixHint": "مثلاً INV، CR. سال به‌طور خودکار افزوده می‌شود.",
+    "descriptionLabel": "شرح",
+    "descriptionPlaceholder": "شرح اختیاری سری...",
+    "nextNumber": "شماره بعدی",
+    "preview": "پیش‌نمایش",
+    "resetYearly": "بازنشانی سالانه",
+    "resetYearlyLabel": "بازنشانی شماره‌گذاری در هر سال",
+    "setAsDefault": "تنظیم به‌عنوان پیش‌فرض",
+    "activeLabel": "سری فعال",
+    "showInactive": "نمایش موارد غیرفعال",
+    "noItems": "هیچ سری‌ای تنظیم نشده است",
+    "resetCounter": "بازنشانی شمارنده",
+    "currentNumber": "شماره فعلی",
+    "seriesPrefix": "پیشوند سری",
+    "newNumber": "شماره جدید",
+    "newNumberHint": "شماره باید از بزرگ‌ترین شماره موجود در این سری بیشتر باشد.",
+    "resetWarningTitle": "هشدار",
+    "resetWarning": "این کار در گزارش ممیزی ثبت می‌شود و برگشت‌پذیر نیست.",
+    "confirmReset": "بازنشانی شمارنده",
+    "created": "سری با موفقیت ایجاد شد",
+    "saved": "سری با موفقیت به‌روزرسانی شد",
+    "resetSuccess": "شمارنده با موفقیت بازنشانی شد",
+    "onboarding": {
+      "label": "سری فاکتور",
+      "description": "برای صدور اولین فاکتور لازم است (مثلاً FAC-2026-0001)."
+    }
+  },
+  "documents": {
+    "title": "مدارک",
+    "add": "افزودن",
+    "edit": "ویرایش مدرک",
+    "upload": "بارگذاری مدرک",
+    "uploading": "در حال بارگذاری...",
+    "empty": "هنوز مدرکی وجود ندارد",
+    "uploadFirst": "بارگذاری اولین مدرک",
+    "types": {
+      "consent": "رضایت‌نامه",
+      "id_scan": "مدرک شناسایی",
+      "insurance": "بیمه",
+      "report": "گزارش",
+      "referral": "ارجاع",
+      "other": "سایر"
+    },
+    "fields": {
+      "type": "نوع",
+      "title": "عنوان",
+      "titlePlaceholder": "عنوان مدرک",
+      "description": "شرح",
+      "descriptionPlaceholder": "یادداشت اختیاری"
+    },
+    "dropzone": {
+      "hint": "یک فایل را اینجا بکشید و رها کنید، یا برای انتخاب کلیک کنید"
+    },
+    "filter": {
+      "allTypes": "همه انواع"
+    },
+    "deleteConfirm": {
+      "title": "حذف مدرک",
+      "message": "آیا مطمئن هستید که می‌خواهید این مدرک را حذف کنید؟ این کار برگشت‌پذیر نیست."
+    },
+    "fetchError": "خطا در بارگیری مدارک",
+    "uploadSuccess": "مدرک با موفقیت بارگذاری شد",
+    "uploadError": "خطا در بارگذاری مدرک",
+    "downloadError": "خطا در دانلود مدرک",
+    "viewError": "خطا در بارگیری مدرک",
+    "deleteSuccess": "مدرک حذف شد",
+    "deleteError": "خطا در حذف مدرک",
+    "updateSuccess": "مدرک به‌روزرسانی شد",
+    "updateError": "خطا در به‌روزرسانی مدرک",
+    "viewer": {
+      "loading": "در حال بارگیری مدرک...",
+      "error": "مدرک بارگیری نشد",
+      "downloadInstead": "به‌جای آن دانلود کنید",
+      "unsupported": "پیش‌نمایش برای این نوع فایل در دسترس نیست",
+      "zoomOut": "کوچک‌نمایی",
+      "zoomIn": "بزرگ‌نمایی",
+      "resetZoom": "بازگشت به 100%",
+      "zoomHint": "برای بزرگ‌نمایی Ctrl + اسکرول"
+    },
+    "typeDesc": {
+      "consent": "مدرک امضاشده",
+      "id_scan": "کارت ملی / گذرنامه",
+      "insurance": "بیمه‌نامه یا کارت بیمه",
+      "report": "گزارش بالینی",
+      "referral": "نامه ارجاع",
+      "other": "طبقه‌بندی‌نشده"
+    },
+    "errors": {
+      "mime": "نوع فایل مجاز نیست. فقط PDF، JPG یا PNG.",
+      "size": "حجم فایل بیش از 10 MB است."
+    },
+    "pdfPreviewHint": "پیش‌نمایش پس از بارگذاری در دسترس است",
+    "uploadHelp": "فایل را طبقه‌بندی کنید تا در دسته درست نمایش داده شود."
+  },
+  "photoGallery": {
+    "loadMore": "بارگذاری بیشتر",
+    "title": "گالری بیمار",
+    "add": "افزودن عکس",
+    "empty": "هنوز عکسی وجود ندارد",
+    "uploadFirst": "بارگذاری اولین عکس",
+    "showingOf": "نمایش {count} از {total}",
+    "upload": "بارگذاری عکس",
+    "uploadHelp": "طبقه‌بندی کنید تا در دسته درست نمایش داده شود",
+    "fetchError": "خطا در بارگیری عکس‌ها",
+    "uploadError": "خطا در بارگذاری عکس",
+    "uploadSuccess": "عکس با موفقیت بارگذاری شد",
+    "dropHere": "یک عکس را اینجا بکشید یا کلیک کنید",
+    "category": "نوع",
+    "subtype": "نما",
+    "titlePlaceholder": "داخل دهانی روبه‌رو — 02/05",
+    "capturedAt": "تاریخ",
+    "exifHint": "خودکار از EXIF",
+    "cat": {
+      "all": "همه",
+      "intraoral": "داخل دهانی",
+      "extraoral": "خارج دهانی",
+      "xray": "رادیوگرافی",
+      "clinical": "قبل/بعد",
+      "other": "سایر"
+    },
+    "catDesc": {
+      "intraoral": "داخل دهان",
+      "extraoral": "صورت و نیم‌رخ",
+      "xray": "تصویر رادیولوژی",
+      "clinical": "مقایسه درمان",
+      "other": "طبقه‌بندی‌نشده"
+    },
+    "sub": {
+      "frontal": "روبه‌رو",
+      "lateral_left": "جانبی چپ",
+      "lateral_right": "جانبی راست",
+      "occlusal_upper": "اکلوزال بالا",
+      "occlusal_lower": "اکلوزال پایین",
+      "palatal": "پالاتال",
+      "lingual": "لینگوال",
+      "smile": "لبخند",
+      "rest": "حالت استراحت",
+      "frontal_face": "روبه‌رو",
+      "profile_left": "نیم‌رخ چپ",
+      "profile_right": "نیم‌رخ راست",
+      "three_quarter_left": "سه‌رخ چپ",
+      "three_quarter_right": "سه‌رخ راست",
+      "panoramic": "پانورامیک",
+      "periapical": "پری‌اپیکال",
+      "bitewing": "بایت‌وینگ",
+      "ceph_lat": "سفالومتری لترال",
+      "ceph_pa": "سفالومتری PA",
+      "cbct": "CBCT",
+      "occlusal_xray": "رادیوگرافی اکلوزال",
+      "before": "قبل",
+      "after": "بعد",
+      "progress": "حین درمان",
+      "reference": "مرجع",
+      "portrait": "پرتره",
+      "document_scan": "اسکن مدرک",
+      "model_photo": "مدل"
+    },
+    "compare": {
+      "before": "قبل",
+      "after": "بعد"
+    },
+    "pair": {
+      "pickHint": "عکسی را که می‌خواهید جفت شود انتخاب کنید:",
+      "noCandidates": "عکسی در دسترس نیست. ابتدا عکس دیگری بارگذاری کنید.",
+      "paired": "جفت‌شده",
+      "exitCompare": "خروج از مقایسه",
+      "compare": "مقایسه",
+      "unpair": "حذف",
+      "pair": "جفت کردن قبل/بعد"
+    }
+  },
+  "help": {
+    "label": "راهنما",
+    "openHelp": "باز کردن راهنما",
+    "drawerTitle": "راهنمای این صفحه",
+    "unavailable": "هنوز راهنمای مختص این صفحه در دسترس نیست.",
+    "openFullManual": "باز کردن راهنمای کامل"
+  },
+  "charts": {
+    "trend": {
+      "ariaLabel": "روند در {count} نقطه"
+    },
+    "donut": {
+      "ariaLabel": "نمودار دونات، {count} بخش"
+    }
+  }
+}

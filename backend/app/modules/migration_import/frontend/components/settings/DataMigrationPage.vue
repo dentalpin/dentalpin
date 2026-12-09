@@ -105,6 +105,13 @@ const professionalTotal = computed<number>(() => {
 
 const proposalSummary = ref<ProposalSummary | null>(null)
 const proposals = ref<MappingProposal[]>([])
+// The list endpoint caps page_size at 200, so a large legacy catalog is
+// reviewed page by page (#1458). Decisions and bulk accept are saved on
+// the server, so they survive a page change and cover every proposal.
+const PROPOSALS_PAGE_SIZE = 50
+const proposalsPage = ref(1)
+const proposalsTotal = ref(0)
+let proposalsRequest = 0
 const proposalsLoading = ref(false)
 const proposalsBuilding = ref(false)
 const proposalsError = ref('')
@@ -188,6 +195,7 @@ async function buildProposals() {
       { errorToast: false }
     )
     proposalSummary.value = res.data
+    proposalsPage.value = 1
     await loadProposals()
   } catch (err: unknown) {
     proposalsError.value = errorMessage(err, t('migrationImport.proposals.title'))
@@ -198,15 +206,25 @@ async function buildProposals() {
 
 async function loadProposals() {
   if (!job.value) return
+  const request = ++proposalsRequest
   proposalsLoading.value = true
   try {
-    const res = await api.get<{ data: MappingProposal[] }>(
-      `/api/v1/migration_import/jobs/${job.value.id}/proposals?page_size=200`
+    const res = await api.get<{ data: MappingProposal[], total: number }>(
+      `/api/v1/migration_import/jobs/${job.value.id}/proposals?page=${proposalsPage.value}&page_size=${PROPOSALS_PAGE_SIZE}`
     )
+    // A slower answer for a page the operator already left must not
+    // overwrite the page they are on now.
+    if (request !== proposalsRequest) return
     proposals.value = res.data
+    proposalsTotal.value = res.total
   } finally {
-    proposalsLoading.value = false
+    if (request === proposalsRequest) proposalsLoading.value = false
   }
+}
+
+async function goToProposalsPage(page: number) {
+  proposalsPage.value = page
+  await loadProposals()
 }
 
 async function bulkAccept() {
@@ -532,6 +550,18 @@ onUnmounted(() => {
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div
+            v-if="proposalsTotal > PROPOSALS_PAGE_SIZE"
+            class="mt-2 flex justify-center"
+          >
+            <UPagination
+              :page="proposalsPage"
+              :total="proposalsTotal"
+              :items-per-page="PROPOSALS_PAGE_SIZE"
+              show-edges
+              @update:page="goToProposalsPage"
+            />
           </div>
         </div>
 

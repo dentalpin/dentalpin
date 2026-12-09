@@ -52,7 +52,9 @@ Two reasons, both hard constraints rather than choices:
    `odontogram.condition.changed` (non-legacy), `document.archived`,
    `copilot.tool.invoked/budget.threshold_reached`. They gain meaning
    automatically once their first transactional publisher lands — add
-   them to `_SUBSCRIBED` in `__init__.py` then.
+   them to `SUBSCRIBED_EVENT_TYPES` in `events.py` then. The journal page's
+   event-type filter reads the same list from
+   `GET /api/v1/activity_journal/event-types`, so it follows automatically.
 
 If a future change makes one of the excluded events fully
 transactional, subscribe to it in the same PR that changes the
@@ -64,7 +66,8 @@ publisher(s).
 `_ACTOR_KEYS`. Besides the generic `user_id`/`actor_id`/`created_by`,
 the list carries the `*_by` keys the subscribed publishers actually use
 (`changed_by`, `performed_by`, `completed_by`, `refunded_by`,
-`cancelled_by`, `resent_by`, `accepted_by`, `recommended_by`) — each
+`cancelled_by`, `resent_by`, `accepted_by`, `recommended_by`,
+`generated_by`) — each
 verified to hold a **user** id at its publish site (a `users.id` FK or
 `ctx.user_id`). Keys that may point at a non-user entity
 (`professional_id`) are deliberately excluded. When subscribing to a
@@ -75,12 +78,20 @@ The first key that matches wins, so a payload must not use `user_id`
 for the user an event is *about* when someone else acts. For example,
 `staff_attendance.clocked` names the punched member `member_id` and the
 recorder `created_by`, so a punch an admin records for a member is
-attributed to the admin (#1102).
+attributed to the admin (#1102). Likewise `document.generated` names
+the user who rendered the PDF `generated_by` and the document's author
+`authored_by` (not `created_by`), so user B generating user A's
+document is B's action, and a consent the patient signs on the public
+link has no actor (#1409).
 
 Some payloads carry no user at all (`patient.created/archived`,
 `appointment.scheduled`, `invoice.sent`, `budget.sent`,
+`document.generated` from a public consent signature,
 `lab_order.status_changed`, `treatment_plan.treatment_added/removed/
 budget_sync_requested`) — those rows stay unattributed until their
-publishers start including one. All id parsing is fail-soft: a
+publishers start including one. Events no user performed stay
+unattributed on purpose: a quote the patient accepts on the public link
+publishes `budget.accepted` with `accepted_by: null` rather than the
+quote creator's id (#1420). All id parsing is fail-soft: a
 malformed id degrades to `NULL` (the verbatim value is still in
 `payload`) rather than aborting the publisher's transaction.

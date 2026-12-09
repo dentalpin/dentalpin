@@ -28,7 +28,7 @@ leave an orphan entry behind (issue #183).
 
 | Event | Handler | Effect |
 |-------|---------|--------|
-| `odontogram.treatment.performed` | `payments/events.py::on_treatment_performed` | Upserts one `PatientEarnedEntry` with `source_session_id = NULL` for the event's `unit_price`. Skips when `unit_price` is `null` — that means the revenue was already attributed per-session (see below). |
+| `odontogram.treatment.performed` | `payments/events.py::on_treatment_performed` | Upserts one `PatientEarnedEntry` with `source_session_id = NULL` for the event's `unit_price` — or, when an `accepted` budget has a line for the treatment, that line's ex-tax amount after line + prorated global discount (the figure treatment_plan reprices the sessions to, #1334) — minus what the treatment's session rows already booked (#891). Skips when `unit_price` is `null` — that means the revenue was already attributed per-session (see below). |
 | `odontogram.treatment.deleted` | `payments/events.py::on_treatment_deleted` | Deletes the treatment's NULL-session `PatientEarnedEntry`: a deleted treatment was not earned, and the row made the patient owe its price (#896). Per-session rows stay — they record sessions treatment_plan completed. |
 | `odontogram.treatment.status_changed` | `payments/events.py::on_treatment_status_changed` | Same as above when `old_status` is `performed` and `new_status` is not (the edit modal can set a performed treatment back to planned). |
 | `treatment_plan.item_session_completed` | `payments/events.py::on_session_completed` | Upserts one `PatientEarnedEntry` per session, keyed on `(treatment_id, source_session_id)`. Replaced the legacy `treatment_plan.treatment_completed` subscription with the multi-session feature. |
@@ -41,14 +41,22 @@ the publishers, not reconciled here:
   finalizing `odontogram.treatment.performed` is published with
   `unit_price: null` (`perform(publish_price=False)`), so
   `on_treatment_performed` skips.
-- Odontogram-first completion: the performed event carries the full
+- Odontogram-first completion: the performed event carries the catalog
   price (NULL-session row); treatment_plan cancels the item's pending
-  sessions so no session event can fire afterwards.
+  sessions so no session event can fire afterwards. The row books the
+  accepted budget line's amount instead when there is one, so the price
+  does not depend on which button was clicked (#1334).
 
 Idempotency is DB-level: the composite unique constraint
 `uq_earned_treatment_session` dedupes session rows, and the partial
 unique index `uq_earned_treatment_null_session` dedupes NULL-session
 rows (plain unique constraints treat NULLs as distinct — `pay_0004`).
+
+**Professional attribution.** The earned row's `professional_id` (what
+the "By professional" report groups on) is taken from `performed_by`
+(odontogram), else `professional_id`, else `completed_by` (treatment_plan
+session, #1152). Session rows booked before #1152 keep
+`professional_id = NULL`; they are not backfilled.
 
 ## Adding a new event
 

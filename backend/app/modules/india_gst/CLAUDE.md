@@ -169,7 +169,9 @@ tenant:
 - **PDF**: `enhance_pdf_data` provides `label_overrides` ("GST" instead
   of "VAT"/"Tax") and a **structured** `compliance_section` dict
   (title/rows/hint) that billing renders and escapes — never HTML
-  across the module boundary. Tamil locale (`ta`) supported with
+  across the module boundary. Per-line SAC codes go out as
+  `item_annotations` (from the snapshot's `line_sac_codes`, only when
+  the snapshotted `show_sac_on_invoice` is on). Tamil locale (`ta`) supported with
   `Noto Sans Tamil` font.
 
 ## Tests

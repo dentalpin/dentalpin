@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.core.auth.models import User
-from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
+from app.core.utils.dates import clinic_today_for
 from app.modules.billing.models import Invoice, InvoiceItem, InvoicePayment, InvoiceSeries
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import VatType
+from app.modules.reports.services.financial import open_receivables
 
 
 class BillingReportService:
@@ -216,35 +217,29 @@ class BillingReportService:
 
         from app.modules.billing.service import compute_paid_summaries_for_invoices
 
-        # ``total_pending`` is Σ balance_due across the clinic's outstanding
-        # invoices, through the same refund-aware helper the invoice page and
-        # the patient tab use. Subtracting a raw Σ ``InvoicePayment.amount``
-        # from the invoiced total let a refunded payment keep reducing
-        # receivables, so the dashboard reported nothing outstanding on an
-        # invoice the invoice page showed as unpaid (#690).
-        open_invoice_ids = (
-            (
-                await db.execute(
-                    select(Invoice.id).where(
-                        Invoice.clinic_id == clinic_id,
-                        Invoice.status.in_(["issued", "partial"]),
-                        Invoice.is_historical.is_(False),
-                        Invoice.deleted_at.is_(None),
-                    )
-                )
-            )
-            .scalars()
-            .all()
-        )
+        # ``total_pending`` is what the clinic's open receivables still owe:
+        # the aging buckets' rows (``open_receivables``: issued/partial, no
+        # history, no credit notes, each invoice netted with its own live
+        # credit notes, #1312) minus their imputed payments through the
+        # refund-aware helper the invoice page and the patient tab use
+        # (#690). An issued credit note is the patient's credit, not a
+        # negative receivable: summing it here cancelled other patients'
+        # unpaid invoices. An invoice paid past its net counts as 0, not as
+        # a negative that hides someone else's debt.
+        receivables = open_receivables(clinic_id)
+        net_by_invoice: dict[UUID, Decimal] = {
+            invoice_id: net
+            for invoice_id, net in await db.execute(select(receivables.c.id, receivables.c.net))
+        }
         paid_by_invoice = await compute_paid_summaries_for_invoices(
-            db, clinic_id, list(open_invoice_ids)
+            db, clinic_id, list(net_by_invoice)
         )
-        total_pending = sum((balance for _, balance in paid_by_invoice.values()), Decimal("0"))
-
-        # ``created_at`` is an instant: cut it on the clinic's days, like the
-        # invoices' local ``issue_date`` above (#919).
-        paid_from, paid_to = clinic_day_range(
-            await clinic_zone_for(db, clinic_id), date_from, date_to
+        total_pending = sum(
+            (
+                max(Decimal("0"), net - paid_by_invoice[invoice_id][0])
+                for invoice_id, net in net_by_invoice.items()
+            ),
+            Decimal("0"),
         )
 
         # Total paid in period for billed invoices. Computed from the
@@ -252,16 +247,27 @@ class BillingReportService:
         # via factura" view (legitimate, fiscal-axis report). The
         # patient-centric "total collected" lives in the payments
         # module's own reports.
+        #
+        # Cut on ``Payment.payment_date``, the collection day the user
+        # entered, like ``get_by_payment_method`` and the payments
+        # reports (#1313). The link's ``created_at`` is when the payment
+        # was imputed (an advance swept into an invoice on issue day),
+        # not when the money came in, so it put backdated payments on
+        # the wrong day and split the two billing cards (#919 cut the
+        # link instant on the clinic's days; the axis itself was wrong).
+        from app.modules.payments.models import Payment as PaymentModel
+
         result = await db.execute(
             select(
                 func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")).label("total_paid"),
             )
+            .join(PaymentModel, PaymentModel.id == InvoicePayment.payment_id)
             .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
             .where(
                 InvoicePayment.clinic_id == clinic_id,
                 Invoice.is_historical.is_(False),
-                InvoicePayment.created_at >= paid_from,
-                InvoicePayment.created_at < paid_to,
+                PaymentModel.payment_date >= date_from,
+                PaymentModel.payment_date <= date_to,
             )
         )
         payments_totals = result.one()

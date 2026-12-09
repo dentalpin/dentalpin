@@ -9,11 +9,15 @@ offloaded to a worker thread via ``asyncio.to_thread``.
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
+
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
+
+from .consent_markdown import list_value_css, render_consent_body
 
 if TYPE_CHECKING:
     from app.core.auth.models import Clinic
@@ -31,6 +35,8 @@ _LABELS = {
         "diagnosis": "Diagnóstico",
         "description": "Descripción",
         "recommendations": "Recomendaciones",
+        "valid_from": "Válido desde",
+        "valid_until": "Válido hasta",
         "medications": "Medicación",
         "medName": "Medicamento",
         "dose": "Dosis",
@@ -61,6 +67,8 @@ _LABELS = {
         "diagnosis": "Diagnosis",
         "description": "Description",
         "recommendations": "Recommendations",
+        "valid_from": "Valid from",
+        "valid_until": "Valid until",
         "medications": "Medication",
         "medName": "Medication",
         "dose": "Dose",
@@ -91,6 +99,8 @@ _LABELS = {
         "diagnosis": "நோய் கண்டறிதல்",
         "description": "விளக்கம்",
         "recommendations": "பரிந்துரைகள்",
+        "valid_from": "செல்லுபடி தொடக்கம்",
+        "valid_until": "செல்லுபடி முடிவு",
         "medications": "மருந்துகள்",
         "medName": "மருந்து",
         "dose": "அளவு",
@@ -121,6 +131,8 @@ _LABELS = {
         "diagnosis": "రోగనిర్ధారణ",
         "description": "వివరణ",
         "recommendations": "సిఫార్సులు",
+        "valid_from": "చెల్లుబాటు ప్రారంభం",
+        "valid_until": "చెల్లుబాటు ముగింపు",
         "medications": "మందులు",
         "medName": "మందు",
         "dose": "మోతాదు",
@@ -151,6 +163,8 @@ _LABELS = {
         "diagnosis": "निदान",
         "description": "विवरण",
         "recommendations": "सिफ़ारिशें",
+        "valid_from": "से मान्य",
+        "valid_until": "तक मान्य",
         "medications": "दवाइयाँ",
         "medName": "दवा",
         "dose": "खुराक",
@@ -181,6 +195,8 @@ _LABELS = {
         "diagnosis": "Diagnostic",
         "description": "Description",
         "recommendations": "Recommandations",
+        "valid_from": "Valable à partir du",
+        "valid_until": "Valable jusqu'au",
         "medications": "Médicaments",
         "medName": "Médicament",
         "dose": "Posologie",
@@ -211,6 +227,8 @@ _LABELS = {
         "diagnosis": "Diagnóstico",
         "description": "Descrição",
         "recommendations": "Recomendações",
+        "valid_from": "Válido de",
+        "valid_until": "Válido até",
         "medications": "Medicação",
         "medName": "Medicamento",
         "dose": "Dose",
@@ -241,6 +259,8 @@ _LABELS = {
         "diagnosis": "Diagnose",
         "description": "Beschreibung",
         "recommendations": "Empfehlungen",
+        "valid_from": "Gültig ab",
+        "valid_until": "Gültig bis",
         "medications": "Medikation",
         "medName": "Medikament",
         "dose": "Dosierung",
@@ -271,6 +291,8 @@ _LABELS = {
         "diagnosis": "Diagnózis",
         "description": "Leírás",
         "recommendations": "Javaslatok",
+        "valid_from": "Érvényesség kezdete",
+        "valid_until": "Érvényesség vége",
         "medications": "Gyógyszerelés",
         "medName": "Gyógyszer",
         "dose": "Adagolás",
@@ -301,6 +323,8 @@ _LABELS = {
         "diagnosis": "Rozpoznanie",
         "description": "Opis",
         "recommendations": "Zalecenia",
+        "valid_from": "Ważne od",
+        "valid_until": "Ważne do",
         "medications": "Leki",
         "medName": "Lek",
         "dose": "Dawka",
@@ -331,6 +355,8 @@ _LABELS = {
         "diagnosis": "Diagnosi",
         "description": "Descrizione",
         "recommendations": "Raccomandazioni",
+        "valid_from": "Valido dal",
+        "valid_until": "Valido fino al",
         "medications": "Terapia farmacologica",
         "medName": "Farmaco",
         "dose": "Posologia",
@@ -361,6 +387,8 @@ _LABELS = {
         "diagnosis": "التشخيص",
         "description": "الوصف",
         "recommendations": "التوصيات",
+        "valid_from": "صالح من",
+        "valid_until": "صالح حتى",
         "medications": "الأدوية",
         "medName": "الدواء",
         "dose": "الجرعة",
@@ -382,6 +410,38 @@ _LABELS = {
         "referral": "خطاب إحالة",
         "radiology_request": "طلب أشعة",
     },
+    "fa": {
+        "patient": "بیمار",
+        "dob": "تاریخ تولد",
+        "doc": "مدرک",
+        "issued": "تاریخ صدور",
+        "issued_by": "صادرکننده",
+        "diagnosis": "تشخیص",
+        "description": "شرح",
+        "recommendations": "توصیه‌ها",
+        "valid_from": "معتبر از",
+        "valid_until": "معتبر تا",
+        "medications": "داروها",
+        "medName": "دارو",
+        "dose": "دوز",
+        "frequency": "دفعات مصرف",
+        "duration": "مدت",
+        "referred_to": "ارجاع به",
+        "specialty": "تخصص",
+        "reason": "علت ارجاع",
+        "clinical_summary": "خلاصه بالینی",
+        "exam_type": "نوع بررسی",
+        "region": "ناحیه",
+        "clinical_question": "پرسش بالینی",
+        "notes": "یادداشت‌ها",
+        "generated_by": "تهیه‌شده با DentalPin",
+        "registration_number": "شماره نظام پزشکی",
+        "informed_consent": "رضایت‌نامه آگاهانه",
+        "prescription": "نسخه",
+        "medical_certificate": "گواهی پزشکی",
+        "referral": "نامه ارجاع",
+        "radiology_request": "درخواست تصویربرداری",
+    },
 }
 # pt-BR reuses pt labels as there is no differing words so far.
 # Consent-specific text is translated for every supported PDF language.
@@ -393,6 +453,7 @@ _CONSENT_LABELS = {
         "Tutor legal",
         "Representante",
         "BORRADOR",
+        "Documento de identidad",
     ),
     "en": (
         "Revocation",
@@ -401,6 +462,7 @@ _CONSENT_LABELS = {
         "Legal guardian",
         "Representative",
         "DRAFT",
+        "ID document",
     ),
     "ta": (
         "திரும்பப் பெறுதல்",
@@ -409,6 +471,7 @@ _CONSENT_LABELS = {
         "சட்டப்பூர்வ பாதுகாவலர்",
         "பிரதிநிதி",
         "வரைவு",
+        "அடையாள ஆவணம்",
     ),
     "te": (
         "ఉపసంహరణ",
@@ -417,6 +480,7 @@ _CONSENT_LABELS = {
         "చట్టపరమైన సంరక్షకుడు",
         "ప్రతినిధి",
         "ముసాయిదా",
+        "గుర్తింపు పత్రం",
     ),
     "hi": (
         "निरस्तीकरण",
@@ -425,6 +489,7 @@ _CONSENT_LABELS = {
         "कानूनी अभिभावक",
         "प्रतिनिधि",
         "मसौदा",
+        "पहचान दस्तावेज़",
     ),
     "fr": (
         "Révocation",
@@ -433,6 +498,7 @@ _CONSENT_LABELS = {
         "Tuteur légal",
         "Représentant",
         "BROUILLON",
+        "Pièce d'identité",
     ),
     "pt": (
         "Revogação",
@@ -441,6 +507,7 @@ _CONSENT_LABELS = {
         "Tutor legal",
         "Representante",
         "RASCUNHO",
+        "Documento de identificação",
     ),
     "de": (
         "Widerruf",
@@ -449,6 +516,7 @@ _CONSENT_LABELS = {
         "Gesetzlicher Vormund",
         "Vertretung",
         "ENTWURF",
+        "Ausweisdokument",
     ),
     "hu": (
         "Visszavonás",
@@ -457,6 +525,7 @@ _CONSENT_LABELS = {
         "Törvényes gyám",
         "Képviselő",
         "TERVEZET",
+        "Személyazonosító okmány",
     ),
     "pl": (
         "Wycofanie",
@@ -465,6 +534,7 @@ _CONSENT_LABELS = {
         "Opiekun prawny",
         "Przedstawiciel",
         "PROJEKT",
+        "Dokument tożsamości",
     ),
     "it": (
         "Revoca",
@@ -473,6 +543,7 @@ _CONSENT_LABELS = {
         "Tutore legale",
         "Rappresentante",
         "BOZZA",
+        "Documento d'identità",
     ),
     "ar": (
         "سحب الموافقة",
@@ -481,6 +552,16 @@ _CONSENT_LABELS = {
         "الوصي القانوني",
         "الممثل",
         "مسودة",
+        "وثيقة الهوية",
+    ),
+    "fa": (
+        "لغو رضایت",
+        "امضاکننده رضایت قبلی را لغو می‌کند.",
+        "بیمار",
+        "سرپرست قانونی",
+        "نماینده",
+        "پیش‌نویس",
+        "مدرک شناسایی",
     ),
 }
 for _locale, _values in _CONSENT_LABELS.items():
@@ -494,6 +575,7 @@ for _locale, _values in _CONSENT_LABELS.items():
                     "consent_guardian",
                     "consent_representative",
                     "consent_draft",
+                    "consent_id_document",
                 ),
                 _values,
                 strict=True,
@@ -502,6 +584,45 @@ for _locale, _values in _CONSENT_LABELS.items():
     )
 
 _LABELS["pt-BR"] = _LABELS["pt"]
+_LABELS["zh-CN"] = {
+    "patient": "患者",
+    "dob": "出生日期",
+    "doc": "文档",
+    "issued": "签发日期",
+    "issued_by": "签发人",
+    "diagnosis": "诊断",
+    "description": "描述",
+    "recommendations": "建议",
+    "valid_from": "有效期自",
+    "valid_until": "有效期至",
+    "medications": "药物",
+    "medName": "药物名称",
+    "dose": "剂量",
+    "frequency": "频次",
+    "duration": "用药时长",
+    "referred_to": "转诊至",
+    "specialty": "专科",
+    "reason": "转诊原因",
+    "clinical_summary": "临床摘要",
+    "exam_type": "检查类型",
+    "region": "部位",
+    "clinical_question": "临床问题",
+    "notes": "备注",
+    "generated_by": "由 DentalPin 生成",
+    "registration_number": "许可证号",
+    "informed_consent": "知情同意书",
+    "prescription": "处方",
+    "medical_certificate": "医疗证明",
+    "referral": "转诊信",
+    "radiology_request": "影像检查申请",
+    "consent_revocation": "撤销同意",
+    "consent_revocation_text": "签署人撤销此前作出的同意。",
+    "consent_patient": "患者",
+    "consent_guardian": "法定监护人",
+    "consent_representative": "代理人",
+    "consent_draft": "草稿",
+    "consent_id_document": "身份证件",
+}
 
 
 class DocumentPDFService:
@@ -602,9 +723,9 @@ class DocumentPDFService:
         }
 
     @staticmethod
-    def _patient_birth(patient: Patient) -> str:
+    def _patient_birth(patient: Patient, locale: str) -> str:
         return (
-            patient.date_of_birth.strftime("%d/%m/%Y")
+            format_pdf_date(patient.date_of_birth, locale)
             if getattr(patient, "date_of_birth", None)
             else "-"
         )
@@ -625,7 +746,7 @@ class DocumentPDFService:
             clinic_tz = ZoneInfo(clinic.timezone or "UTC")
         except (KeyError, ValueError):
             clinic_tz = UTC
-        issued_at = datetime.now(clinic_tz).strftime("%d/%m/%Y %H:%M")
+        issued_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         patient_name = ""
         patient_id = ""
@@ -660,14 +781,14 @@ class DocumentPDFService:
                 f'<div class="info-value">{escape(issued_by)}</div></div>'
             )
 
-        body_html = DocumentPDFService._render_body(document.document_type, content, labels)
+        body_html = DocumentPDFService._render_body(document.document_type, content, labels, locale)
         if document.document_type == "informed_consent" and getattr(document, "title", None):
             # The evidence carries what the patient saw and signed (#1040).
             body_html = f'<h2 class="consent-title">{escape(document.title)}</h2>' + body_html
 
-        # Arabic is a supported PDF locale, so the page has to be mirrored —
+        # Arabic and Persian are RTL PDF locales, so the page has to be mirrored —
         # the same attribute billing's invoice sets (#524).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
 
         return f"""<!DOCTYPE html>
         <html lang="{locale}"{rtl_attr}>
@@ -679,7 +800,7 @@ class DocumentPDFService:
                 /* The bottom margin is the footer's: text never flows into it (#1039). */
                 @page {{ margin: 20mm 20mm 30mm; }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                     font-size: 11pt; line-height: 1.4; color: #333;
                 }}
                 .header {{
@@ -696,6 +817,19 @@ class DocumentPDFService:
                 .doc-title {{ font-size: 16pt; font-weight: bold; color: #1e40af; text-align: right; }}
                 .consent-title {{ font-size: 13pt; margin-bottom: 12px; overflow-wrap: anywhere; }}
                 .section {{ margin-bottom: 25px; }}
+                /* Consent body: the Markdown subset of consent_markdown.py (#1171). */
+                .consent-body p, .consent-body ul, .consent-body ol {{ margin-bottom: 8px; }}
+                .consent-body h2, .consent-body h3, .consent-body h4 {{
+                    font-weight: bold; color: #1e40af; margin: 12px 0 6px;
+                    break-after: avoid; overflow-wrap: anywhere;
+                }}
+                .consent-body h2 {{ font-size: 12pt; }}
+                .consent-body h3 {{ font-size: 11pt; }}
+                .consent-body h4 {{ font-size: 10pt; }}
+                .consent-body ul, .consent-body ol {{ padding-inline-start: 20px; }}
+                .consent-body li {{ margin-bottom: 3px; }}
+                .consent-body > :first-child {{ margin-top: 0; }}
+                .consent-body > :last-child {{ margin-bottom: 0; }}
                 .section-title {{
                     font-size: 11pt; font-weight: bold; color: #1e40af;
                     margin-bottom: 10px; padding-bottom: 5px;
@@ -714,6 +848,7 @@ class DocumentPDFService:
                 }}
                 td {{ padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }}
                 tr:last-child td {{ border-bottom: none; }}
+                .med-notes {{ font-size: 9pt; color: #4b5563; margin-top: 2px; }}
                 .notes-content {{ background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 10pt; }}
                 .footer {{
                     position: fixed; bottom: -20mm; left: 0; right: 0;
@@ -745,7 +880,7 @@ class DocumentPDFService:
                     </div>
                     <div class="info-group">
                         <div class="info-label">{labels["dob"]}</div>
-                        <div class="info-value">{DocumentPDFService._patient_birth(patient)}</div>
+                        <div class="info-value">{DocumentPDFService._patient_birth(patient, locale)}</div>
                     </div>
                     <div class="info-group">
                         <div class="info-label">{labels["issued"]}</div>
@@ -769,7 +904,7 @@ class DocumentPDFService:
         """
 
     @staticmethod
-    def _render_body(document_type: str, content: dict, labels: dict) -> str:
+    def _render_body(document_type: str, content: dict, labels: dict, locale: str) -> str:
         """Render the type-specific content block.
 
         Content is user-entered free text (plus structured medication
@@ -788,6 +923,15 @@ class DocumentPDFService:
                 else labels["informed_consent"]
             )
             relationship = labels.get(f"consent_{content.get('relationship_to_patient', '')}", "")
+            body_html = render_consent_body(content.get("text"))
+            # WeasyPrint ignores <li value>; restore the numbers the author typed.
+            value_css = list_value_css(body_html)
+            id_document = content.get("signer_id_document")
+            signer_id = (
+                f" · {esc(labels['consent_id_document'])}: {esc(id_document)}"
+                if id_document
+                else ""
+            )
             return (
                 f'<div class="section"><div class="section-title">{esc(title)}</div>'
                 + (
@@ -795,14 +939,15 @@ class DocumentPDFService:
                     if not signature
                     else ""
                 )
-                + f'<div class="notes-content" style="white-space:pre-wrap">{esc(content.get("text"))}</div></div>'
+                + (f"<style>{value_css}</style>" if value_css else "")
+                + f'<div class="notes-content consent-body">{body_html}</div></div>'
                 + (
                     f"<p>{esc(labels['consent_revocation_text'])}</p>"
                     if content.get("purpose") == "revoke"
                     else ""
                 )
                 + (
-                    f"<p>{esc(content.get('signer_name'))} · {esc(relationship)} · {esc(content.get('signed_at'))}</p>"
+                    f"<p>{esc(content.get('signer_name'))} · {esc(relationship)}{signer_id} · {esc(content.get('signed_at'))}</p>"
                     + f'<img src="{signature}" alt="Signature" style="max-width:250px;max-height:100px" />'
                     if signature
                     else ""
@@ -816,7 +961,13 @@ class DocumentPDFService:
                     continue
                 rows += (
                     "<tr>"
-                    f"<td>{esc(med.get('name'))}</td>"
+                    f"<td>{esc(med.get('name'))}"
+                    + (
+                        f'<div class="med-notes">{esc(med.get("notes"))}</div>'
+                        if med.get("notes")
+                        else ""
+                    )
+                    + "</td>"
                     f"<td>{esc(med.get('dose'))}</td>"
                     f"<td>{esc(med.get('frequency'))}</td>"
                     f"<td>{esc(med.get('duration'))}</td>"
@@ -848,6 +999,9 @@ class DocumentPDFService:
                 _block(labels["diagnosis"], content.get("diagnosis"))
                 + _block(labels["description"], content.get("description"))
                 + _block(labels["recommendations"], content.get("recommendations"))
+                # The period the certificate covers (#1411), in the PDF locale.
+                + _block(labels["valid_from"], _pdf_date_text(content.get("valid_from"), locale))
+                + _block(labels["valid_until"], _pdf_date_text(content.get("valid_until"), locale))
             )
 
         if document_type == "referral":
@@ -880,6 +1034,21 @@ class DocumentPDFService:
             return pdf_buffer.getvalue()
         except ImportError:
             return html_content.encode("utf-8")
+
+
+def _pdf_date_text(value: object, locale: str) -> object:
+    """An ISO date from ``content`` printed in the PDF locale's order.
+
+    ``POST`` and ``PATCH`` store ``YYYY-MM-DD``; rows saved before ``PATCH``
+    validated content (#1410) may hold anything else, which is returned as
+    is and ``_block`` prints it verbatim or skips it when blank.
+    """
+    if isinstance(value, str):
+        try:
+            return format_pdf_date(date.fromisoformat(value.strip()), locale)
+        except ValueError:
+            return value
+    return value
 
 
 def _block(title: str, value: object) -> str:

@@ -20,6 +20,7 @@ from .models import ImagingAnnotation, ImagingStudy, RvgImport, RvgLink
 from .router import router
 from .service import (
     DICOM_MIME_TYPES,
+    AnnotationService,
     ImagingStudyService,
     RvgService,
     fetch_document_bytes,
@@ -123,7 +124,34 @@ class ImagingViewerModule(BaseModule):
         return {
             EventType.PHOTO_UPLOADED: self._on_photo_uploaded,
             EventType.PATIENT_ARCHIVED: self._on_patient_archived,
+            EventType.DOCUMENT_DELETED: self._on_document_deleted,
         }
+
+    async def _on_document_deleted(self, data: dict, *, db: AsyncSession) -> None:
+        """Archive the studies (and their annotations) indexed on a deleted document.
+
+        Without this the study stays ``active`` and listed, while its render
+        answers 404 because the document is gone (#1432). Transactional
+        (ADR 0019): the study and the document change together or not at all.
+        """
+        clinic_id = data.get("clinic_id")
+        document_id = data.get("document_id")
+        if not clinic_id or not document_id:
+            logger.error(
+                "imaging_viewer._on_document_deleted: missing document_id/clinic_id: %r",
+                data,
+            )
+            return
+        studies = await db.scalars(
+            select(ImagingStudy).where(
+                ImagingStudy.clinic_id == UUID(str(clinic_id)),
+                ImagingStudy.document_id == UUID(str(document_id)),
+                ImagingStudy.status == "active",
+            )
+        )
+        for study in studies.all():
+            study.status = "archived"
+            await AnnotationService.archive_for_study(db, study)
 
     async def _on_photo_uploaded(self, data: dict, *, db: AsyncSession) -> None:
         """Auto-index DICOM uploads as viewable studies (best-effort).

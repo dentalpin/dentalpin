@@ -122,6 +122,12 @@ export default defineNuxtConfig({
   },
   srcDir: 'app',
 
+  // No production sourcemaps (client or server). Nothing consumes them
+  // (no Sentry on the frontend), and the server ones made the Nitro
+  // bundling step peak ~600 MB higher: with 55 module layers it hit the
+  // 6 GB heap and OOM'd the Coolify deploy and the CI e2e build.
+  sourcemap: { server: false, client: false },
+
   // Restart dev server when the backend rewrites `modules.json` on
   // module install/uninstall. `extends` is evaluated once at config
   // boot, so a layer added after Nuxt started is invisible until
@@ -176,7 +182,9 @@ export default defineNuxtConfig({
       { code: 'hu', name: 'Magyar', file: 'hu.json' },
       { code: 'pl', name: 'Polski', file: 'pl.json' },
       { code: 'it', name: 'Italiano', file: 'it.json' },
-      { code: 'ar', name: 'العربية', file: 'ar.json', dir: 'rtl' }
+      { code: 'ar', name: 'العربية', file: 'ar.json', dir: 'rtl' },
+      { code: 'fa', name: 'فارسی', file: 'fa.json', dir: 'rtl' },
+      { code: 'zh-CN', language: 'zh-CN', name: '简体中文', file: 'zh-CN.json' }
     ],
     defaultLocale: 'en',
     lazy: true,

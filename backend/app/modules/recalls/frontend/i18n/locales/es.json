@@ -3,6 +3,7 @@
     "title": "Recordatorios",
     "callList": "Lista de llamadas",
     "noRecallsThisMonth": "No hay recordatorios pendientes este mes",
+    "showingRange": "Mostrando {from}–{to} de {total}",
     "filters": {
       "month": "Mes",
       "reason": "Motivo",
@@ -95,6 +96,12 @@
       "outcome": "Resultado",
       "note": "Nota",
       "submit": "Registrar intento"
+    },
+    "attempts": {
+      "toggle": "Intentos ({count})",
+      "empty": "Aún no hay intentos registrados.",
+      "loadError": "No se pudieron cargar los intentos.",
+      "unknownUser": "Usuario desconocido"
     },
     "channel": {
       "phone": "Teléfono",

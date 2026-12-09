@@ -3,6 +3,7 @@
     "title": "Richiami",
     "callList": "Lista chiamate",
     "noRecallsThisMonth": "Nessun richiamo in sospeso questo mese",
+    "showingRange": "{from}–{to} di {total}",
     "filters": {
       "month": "Mese",
       "reason": "Motivo",
@@ -91,6 +92,12 @@
       "outcome": "Esito",
       "note": "Nota",
       "submit": "Registra tentativo"
+    },
+    "attempts": {
+      "toggle": "Tentativi ({count})",
+      "empty": "Nessun tentativo registrato.",
+      "loadError": "Impossibile caricare i tentativi.",
+      "unknownUser": "Utente sconosciuto"
     },
     "channel": {
       "phone": "Telefono",

@@ -5,6 +5,7 @@
 
 import type { Appointment, PaginatedResponse } from '~~/app/types'
 import { parseWallClock } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   patientId: string
@@ -57,7 +58,7 @@ onMounted(loadAppointments)
 
 // Format date time
 function formatDateTime(dateStr: string): string {
-  return parseWallClock(dateStr).toLocaleString(locale.value, {
+  return parseWallClock(dateStr).toLocaleString(intlLocale(locale.value), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

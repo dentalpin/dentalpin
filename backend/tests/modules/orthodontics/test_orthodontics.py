@@ -884,3 +884,265 @@ async def test_a_backdated_control_leaves_the_latest_in_charge(
         )
     )
     assert due == date(2027, 1, 1)
+
+
+async def _review_due(db_session, clinic_id, patient_id):
+    from app.modules.recalls.models import Recall
+
+    return await db_session.scalar(
+        select(Recall.due_date).where(
+            Recall.clinic_id == clinic_id,
+            Recall.patient_id == patient_id,
+            Recall.reason == "ortho_review",
+            Recall.status == "pending",
+        )
+    )
+
+
+@pytest.mark.asyncio
+async def test_editing_the_latest_control_interval_moves_the_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    """PATCHing next_control_weeks re-runs the recall upsert (#1186)."""
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    today = datetime(2026, 11, 20, 10, tzinfo=UTC)
+    control = await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(performed_at=today, next_control_weeks=4),
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+
+    await OrthoControlService.update(
+        db_session, test_clinic.id, control.id, OrthoControlUpdate(next_control_weeks=8)
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2027, 1, 15)
+    assert await _recall_count(db_session, test_clinic.id, test_patient.id) == 1
+
+
+@pytest.mark.asyncio
+async def test_setting_an_interval_on_an_edit_creates_the_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    today = datetime(2026, 11, 20, 10, tzinfo=UTC)
+    control = await OrthoControlService.register(
+        db_session, test_clinic.id, case.id, OrthoControlCreate(performed_at=today)
+    )
+    assert await _recall_count(db_session, test_clinic.id, test_patient.id) == 0
+
+    await OrthoControlService.update(
+        db_session, test_clinic.id, control.id, OrthoControlUpdate(next_control_weeks=6)
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2027, 1, 1)
+
+
+@pytest.mark.asyncio
+async def test_editing_an_older_control_leaves_the_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    today = datetime(2026, 11, 20, 10, tzinfo=UTC)
+    older = await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(performed_at=today - timedelta(days=60), next_control_weeks=4),
+    )
+    await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(performed_at=today, next_control_weeks=4),
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+
+    await OrthoControlService.update(
+        db_session, test_clinic.id, older.id, OrthoControlUpdate(next_control_weeks=12)
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+
+
+@pytest.mark.asyncio
+async def test_editing_a_control_on_a_paused_case_creates_no_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    today = datetime(2026, 11, 20, 10, tzinfo=UTC)
+    control = await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(performed_at=today, next_control_weeks=4),
+    )
+    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, "paused", None)
+
+    await OrthoControlService.update(
+        db_session, test_clinic.id, control.id, OrthoControlUpdate(next_control_weeks=8)
+    )
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) is None
+
+
+@pytest.mark.asyncio
+async def test_http_patch_control_interval_moves_the_recall(client, auth_headers, test_patient):
+    created = await client.post(
+        "/api/v1/orthodontics/cases",
+        json={
+            "patient_id": str(test_patient.id),
+            "appliance_type": "brackets_metal",
+            "start_date": "2026-01-15",
+            "estimated_months": 18,
+        },
+        headers=auth_headers,
+    )
+    assert created.status_code in (200, 201), created.text
+    case_id = created.json()["data"]["id"]
+    control = await client.post(
+        f"/api/v1/orthodontics/cases/{case_id}/controls",
+        json={"performed_at": "2026-11-20T10:00:00Z", "next_control_weeks": 4},
+        headers=auth_headers,
+    )
+    assert control.status_code in (200, 201), control.text
+    patched = await client.patch(
+        f"/api/v1/orthodontics/controls/{control.json()['data']['id']}",
+        json={"next_control_weeks": 8},
+        headers=auth_headers,
+    )
+    assert patched.status_code == 200, patched.text
+    recalls = await client.get(f"/api/v1/recalls/patients/{test_patient.id}", headers=auth_headers)
+    assert recalls.status_code == 200, recalls.text
+    dues = [r["due_date"] for r in recalls.json()["data"] if r["reason"] == "ortho_review"]
+    assert dues == ["2027-01-15"]
+
+
+@pytest.mark.asyncio
+async def test_next_due_counts_from_the_clinic_day_not_the_utc_day(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    """An evening control west of UTC is due 4 weeks from its local day."""
+    test_clinic.timezone = "America/New_York"
+    await db_session.commit()
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    # 20:30 on 30 Nov in New York is already 1 Dec in UTC.
+    evening = datetime(2026, 12, 1, 1, 30, tzinfo=UTC)
+    await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(performed_at=evening, next_control_weeks=4),
+    )
+
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 28)
+    cases = await OrthoCaseService.list_for_patient(db_session, test_clinic.id, test_patient.id)
+    assert [a["next_due"] for _, a in cases] == [date(2026, 12, 28)]
+
+
+async def _review_status(db_session, clinic_id, patient_id):
+    from app.modules.recalls.models import Recall
+
+    rows = await db_session.execute(
+        select(Recall.status).where(
+            Recall.clinic_id == clinic_id,
+            Recall.patient_id == patient_id,
+            Recall.reason == "ortho_review",
+        )
+    )
+    return sorted(rows.scalars().all())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("closing", ["paused", "finished", "transferred_out"])
+async def test_closing_a_case_cancels_its_next_control_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient, closing
+):
+    """A paused / finished / transferred-out case takes no controls, so its
+    pending ortho_review recall left the patient on the call list (#1429)."""
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(
+            performed_at=datetime(2026, 11, 20, 10, tzinfo=UTC), next_control_weeks=4
+        ),
+    )
+    assert await _review_status(db_session, test_clinic.id, test_patient.id) == ["pending"]
+
+    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, closing, None)
+    assert await _review_status(db_session, test_clinic.id, test_patient.id) == ["cancelled"]
+
+
+@pytest.mark.asyncio
+async def test_closing_one_case_keeps_the_recall_of_another_open_case(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    """The recall is one row per patient; another open case still needs it."""
+    first, _ = await OrthoCaseService.create(
+        db_session, test_clinic.id, _case_data(test_patient.id)
+    )
+    second, _ = await OrthoCaseService.create(
+        db_session, test_clinic.id, _case_data(test_patient.id)
+    )
+    await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        second.id,
+        OrthoControlCreate(
+            performed_at=datetime(2026, 11, 20, 10, tzinfo=UTC), next_control_weeks=4
+        ),
+    )
+
+    await OrthoCaseService.change_status(db_session, test_clinic.id, first.id, "finished", None)
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stopped", ["paused", "finished"])
+async def test_resuming_a_case_restores_the_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient, stopped
+):
+    """paused / finished -> active brings the latest control's recall back (#1429)."""
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(
+            performed_at=datetime(2026, 11, 20, 10, tzinfo=UTC), next_control_weeks=4
+        ),
+    )
+    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, stopped, None)
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) is None
+
+    await OrthoCaseService.change_status(db_session, test_clinic.id, case.id, "active", None)
+    assert await _review_due(db_session, test_clinic.id, test_patient.id) == date(2026, 12, 18)
+
+
+@pytest.mark.asyncio
+async def test_http_finished_case_leaves_the_call_list(client, auth_headers, test_patient):
+    created = await client.post(
+        "/api/v1/orthodontics/cases",
+        json={"patient_id": str(test_patient.id), "appliance_type": "brackets_metal"},
+        headers=auth_headers,
+    )
+    assert created.status_code in (200, 201), created.text
+    case_id = created.json()["data"]["id"]
+    control = await client.post(
+        f"/api/v1/orthodontics/cases/{case_id}/controls",
+        json={"next_control_weeks": 4},
+        headers=auth_headers,
+    )
+    assert control.status_code == 201, control.text
+    pending = await client.get("/api/v1/recalls/?status=pending", headers=auth_headers)
+    assert pending.json()["total"] == 1
+
+    closed = await client.post(
+        f"/api/v1/orthodontics/cases/{case_id}/status",
+        json={"status": "finished"},
+        headers=auth_headers,
+    )
+    assert closed.status_code == 200, closed.text
+    pending = await client.get("/api/v1/recalls/?status=pending", headers=auth_headers)
+    assert pending.status_code == 200, pending.text
+    assert pending.json()["total"] == 0

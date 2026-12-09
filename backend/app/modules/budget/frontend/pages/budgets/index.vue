@@ -3,6 +3,7 @@ import type { BudgetListItem, BudgetStatus, ApiResponse, PaginatedResponse } fro
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import { parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /budgets — list page.
@@ -227,15 +228,22 @@ function paymentStatusFilterCtx() {
 }
 
 async function professionalFetcher(query: string) {
-  // Cheap: hits /api/v1/auth/professionals which is already paginated.
+  // /auth/professionals takes no search parameter and returns the whole
+  // (small) clinic list, so the typed text is matched here, like the
+  // other professional pickers that filter the loaded list.
   const res = await api.get<{ data: Array<{ id: string, first_name: string, last_name: string, email?: string }> }>(
-    `/api/v1/auth/professionals${query ? `?q=${encodeURIComponent(query)}` : ''}`
+    '/api/v1/auth/professionals'
   )
-  return res.data.map(p => ({
-    id: p.id,
-    label: `${p.first_name} ${p.last_name}`.trim(),
-    sublabel: p.email ?? undefined
-  }))
+  const needle = query.trim().toLowerCase()
+  return res.data
+    .map(p => ({
+      id: p.id,
+      label: `${p.first_name} ${p.last_name}`.trim(),
+      sublabel: p.email ?? undefined
+    }))
+    .filter(o => !needle
+      || o.label.toLowerCase().includes(needle)
+      || (o.sublabel?.toLowerCase().includes(needle) ?? false))
 }
 
 async function professionalResolver(id: string) {
@@ -260,7 +268,7 @@ async function professionalResolver(id: string) {
 // --- Row helpers ---------------------------------------------------------
 function formatDate(s: string | undefined | null): string {
   if (!s) return '—'
-  return parseDateOnly(s).toLocaleDateString(locale.value)
+  return parseDateOnly(s).toLocaleDateString(intlLocale(locale.value))
 }
 
 function patientName(p: PatientBrief | undefined): string {

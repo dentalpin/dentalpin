@@ -115,6 +115,19 @@ mappers. Used to bump `ImportJob.processed_entities`.
   tariff variant, then the existing `applied_treatment_uuid` path. Unmapped
   catalog references emit a warning. A line with no resolved catalog item
   can still be imported using its fiscal snapshot.
+- **Patient emails use the patients API validator.** `PatientMapper`
+  checks the patient email, then the client fallback, with
+  `PatientCreate.email`'s validator (`PatientService.create_patient`
+  does not validate). An address it rejects is not stored and leaves a
+  `patient.invalid_email` warning with the original text. Before #1448
+  a stored `juan@hotmail` made every later edit of the patient a 422.
+- **Refunds run after every payment.** Positive payments and refunds
+  (negative `PagoCli`) share the `payment` table, and canonical UUIDs
+  carry no date order. `service._pipeline_rows` reads that table in two
+  streaming passes (non-refunds, then refunds) so a refund always finds
+  its original in `EntityMapping` (#1449). A mapper whose rows depend on
+  siblings in the same table needs the same treatment there, not a
+  DPMF sort change.
 - **`clinic_id` always comes from `ctx`**, never from the DPMF payload.
   Mappers that read `clinic_id` from the file are a tenancy bug.
 - **External IDs are never used as FKs.** Every cross-entity reference

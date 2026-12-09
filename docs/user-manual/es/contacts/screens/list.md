@@ -36,6 +36,9 @@ desactivarlo.
   delegados u otros; *Todos los tipos* lo limpia.
 - La tabla muestra nombre, tipo, teléfono, correo y una línea de las
   notas (pasa el cursor para leer el texto completo).
+- La lista muestra 20 contactos por página; usa el paginador bajo la
+  tabla para moverte entre páginas. Al cambiar la búsqueda o el filtro
+  por tipo se vuelve a la primera página.
 - En pantallas pequeñas la tabla se desplaza lateralmente dentro de su
   propio contenedor.
 

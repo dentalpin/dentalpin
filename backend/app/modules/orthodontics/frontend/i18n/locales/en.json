@@ -47,6 +47,7 @@
       "noWire": "No wire recorded",
       "changeStatus": "Change status",
       "statusNote": "Reason (optional)",
+      "statusReason": "Reason",
       "save": "Save",
       "none": "No orthodontic case yet"
     },

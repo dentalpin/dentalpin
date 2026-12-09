@@ -220,7 +220,9 @@ must complete these steps:
    - **Turnover threshold** — for e-invoice applicability
      (scaffolding only in v1).
    - **Show GSTIN on invoice** / **Show SAC on invoice** — display
-     preferences for the PDF.
+     preferences for the PDF. Both are snapshotted at issue, so changing
+     them later never alters an already-issued invoice. With **Show SAC
+     on invoice** on, each line prints `SAC <code>` under its description.
 3. Click **Save**.
 
 ### Step 3 — Configure SAC code defaults
@@ -359,6 +361,11 @@ with:
   - Tax type (Intra-state / Inter-state)
   - CGST / SGST / IGST totals
 - **E-invoice status** badge (when applicable)
+- **Per-line SAC codes** — when the issue-time snapshot has
+  `show_sac_on_invoice` on, `item_annotations` (`{str(item_id):
+  ["SAC 999312"]}`, from `compliance_data['IN']['line_sac_codes']`)
+  makes billing print the code under each line. Invoices issued before
+  #1344 have no `line_sac_codes` and print none.
 
 The hook hands billing a structured `compliance_section` dict
 (`title`, `rows` of `{label, value, amount?}`, optional `hint`);

@@ -55,6 +55,8 @@
       "notesPlaceholder": "Dodatkowe uwagi...",
       "description": "Opis",
       "recommendations": "Zalecenia",
+      "validFrom": "Ważne od",
+      "validUntil": "Ważne do",
       "referredTo": "Skierowano do",
       "specialty": "Specjalizacja",
       "reason": "Powód skierowania",
@@ -126,6 +128,8 @@
       "revocationNotice": "Składając podpis, wycofują Państwo przedstawioną zgodę.",
       "signer": "Imię i nazwisko osoby podpisującej",
       "relationship": "Relacja z pacjentem",
+      "idDocument": "Dokument tożsamości",
+      "idDocumentHint": "Wymagane, jeśli podpisujesz jako opiekun prawny lub przedstawiciel; opcjonalne, jeśli jesteś pacjentem. Tylko litery A–Z, cyfry oraz - . /.",
       "patient": "Pacjent",
       "guardian": "Opiekun prawny",
       "representative": "Przedstawiciel",
@@ -149,7 +153,10 @@
         "archived": "Zarchiwizowano"
       },
       "qrTitle": "Zeskanuj, aby podpisać",
-      "signedToast": "Zgoda podpisana"
+      "signedToast": "Zgoda podpisana",
+      "formatHelp": "Formatowanie: zacznij wiersz od # (nagłówek) lub ## / ### (podnagłówki), ujmij tekst w **podwójne gwiazdki**, aby uzyskać pogrubienie, lub w *pojedyncze gwiazdki*, aby uzyskać kursywę, i zaczynaj wiersze od - lub 1., aby utworzyć listy. Pusty wiersz rozpoczyna nowy akapit. Wszystko inne, w tym HTML i linki, jest wyświetlane dokładnie tak, jak zostało wpisane.",
+      "variablesHelp": "Zmienne: wpisz {variables} w tekście; zostaną wypełnione przy tworzeniu zgody z tego szablonu (pacjent, gabinet, lekarz i data). Brakująca wartość pojawi się jako ââââ, aby można ją było wpisać przed podpisaniem. Nieznane nazwy pozostają bez zmian.",
+      "unknownVariables": "Niektóre zmienne szablonu nie zostały rozpoznane i pozostawiono je bez zmian: {names}"
     }
   }
 }

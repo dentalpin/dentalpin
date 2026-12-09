@@ -84,7 +84,7 @@ Card rows keep 44 px targets; the guide bar truncates the step label and keeps b
 | PATCH | `/api/v1/auth/clinic/settings/onboarding` | `admin.clinic.write` | `{dismissed?, completed?, skip?[], unskip?[], reset?}` → `settings.onboarding` |
 | POST | `/api/v1/auth/users/{id}/invite-link` | `admin.users.write` | One-time set-password token (blocked in demo mode) |
 | POST | `/api/v1/auth/set-password` | public (10/h) | Consumes the token, returns access/refresh tokens |
-| PUT | `/api/v1/auth/clinics` | `admin.clinic.write` | Mirrors `address.country` (ISO2) into `settings.country` |
+| PUT | `/api/v1/auth/clinics` | `admin.clinic.write` | Mirrors `address.country` (ISO2) into `settings.country`. `null` (or `""`) clears `phone`, `email` and an `address` line; an absent key leaves it unchanged; `name`, `tax_id`, `timezone`, `currency` ignore `null` (#1342) |
 
 ## Key files
 

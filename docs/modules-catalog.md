@@ -23,7 +23,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `expenses` | 0.1.0 | community | — | manual | yes | 2 | 0 | 0 | yes |
 | `gdpr` | 0.1.0 | official | patients | manual | yes | 10 | 6 | 0 | yes |
 | `imaging_ai` | 0.1.0 | official | media, patients | manual | yes | 2 | 2 | 0 | yes |
-| `imaging_viewer` | 0.1.0 | official | media, patients | manual | yes | 4 | 2 | 2 | yes |
+| `imaging_viewer` | 0.1.0 | official | media, patients | manual | yes | 4 | 2 | 3 | yes |
 | `india_gst` | 0.1.0 | official | billing, catalog | manual | yes | 4 | 0 | 0 | yes |
 | `integrations` | 0.1.0 | official | patients | manual | yes | 4 | 0 | 8 | no |
 | `inventory` | 0.2.0 | community | — | manual | yes | 2 | 1 | 0 | yes |
@@ -42,7 +42,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
 | `patient_relationships` | 0.2.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
 | `patient_segments` | 0.1.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
-| `patient_timeline` | 0.1.0 | official | patients | auto | no | 1 | 0 | 41 | yes |
+| `patient_timeline` | 0.1.0 | official | patients | auto | no | 1 | 0 | 43 | yes |
 | `patients` | 0.1.0 | official | — | auto | no | 2 | 4 | 0 | yes |
 | `patients_clinical` | 0.1.0 | official | patients | auto | no | 4 | 1 | 0 | yes |
 | `payment_gateways` | 0.1.0 | official | patients, budget, payments | manual | yes | 0 | 0 | 0 | no |
@@ -53,7 +53,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `purchase_orders` | 0.1.0 | official | contacts, inventory, suppliers | manual | yes | 2 | 3 | 0 | yes |
 | `razorpay` | 0.1.0 | official | payment_gateways | manual | yes | 2 | 0 | 0 | yes |
 | `recall_reminders` | 0.1.0 | community | recalls, notifications, patients | manual | yes | 0 | 0 | 1 | yes |
-| `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 5 | yes |
+| `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 6 | yes |
 | `reports` | 0.2.0 | official | patients, agenda, catalog, budget, billing, payments, treatment_plan | auto | no | 6 | 0 | 0 | yes |
 | `schedules` | 0.1.0 | official | agenda | auto | yes | 8 | 0 | 4 | yes |
 | `sdi_it` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
@@ -66,7 +66,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `suppliers` | 0.1.0 | official | contacts | manual | yes | 2 | 0 | 0 | no |
 | `telephony` | 0.1.0 | community | patients | manual | yes | 4 | 5 | 0 | yes |
 | `treasury` | 0.1.0 | community | — | manual | yes | 2 | 2 | 0 | yes |
-| `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 1 | yes |
+| `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 3 | yes |
 | `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media | auto | no | 5 | 13 | 7 | yes |
 | `verifactu` | 0.1.0 | official | billing, catalog | manual | yes | 5 | 1 | 2 | yes |
 | `whatsapp_kapso` | 0.1.0 | community | notifications, patients | manual | yes | 2 | 0 | 0 | yes |
@@ -412,6 +412,7 @@ In-app DICOM study viewer (PNG render) indexed on media documents.
 - **Events emitted:**
   - `imaging.study_indexed`
 - **Events consumed:**
+  - `document.deleted`
   - `media.photo_uploaded`
   - `patient.archived`
 - **Module CLAUDE.md:** [`backend/app/modules/imaging_viewer/CLAUDE.md`](../backend/app/modules/imaging_viewer/CLAUDE.md)
@@ -831,6 +832,8 @@ Patient timeline — unified activity log.
   - `budget.sent`
   - `budget.viewed`
   - `clinical_notes.administrative_created`
+  - `clinical_notes.appointment_administrative_created`
+  - `clinical_notes.appointment_clinical_created`
   - `clinical_notes.diagnosis_created`
   - `clinical_notes.plan_created`
   - `clinical_notes.treatment_created`
@@ -1075,6 +1078,7 @@ Patient recalls: schedule call-backs, work the monthly call list, log attempts, 
 - **Events consumed:**
   - `appointment.cancelled`
   - `appointment.completed`
+  - `appointment.no_show`
   - `appointment.scheduled`
   - `patient.archived`
   - `treatment_plan.treatment_completed`
@@ -1331,7 +1335,9 @@ Maps catalog treatments to inventory items with quantity per link.
   - `treatment_consumables.write`
 - **Events emitted:** —
 - **Events consumed:**
+  - `odontogram.treatment.deleted`
   - `odontogram.treatment.performed`
+  - `odontogram.treatment.status_changed`
 - **Module CLAUDE.md:** [`backend/app/modules/treatment_consumables/CLAUDE.md`](../backend/app/modules/treatment_consumables/CLAUDE.md)
 
 ### `treatment_plan` — v0.1.0

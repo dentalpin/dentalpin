@@ -10,6 +10,7 @@
  */
 
 import type { TreatmentPlan, TreatmentPlanDetail } from '~~/app/types'
+import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 
 const props = defineProps<{
   patientId: string
@@ -18,7 +19,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'plan-activated': [plan: TreatmentPlan]
   'budget-generated': [planId: string]
   'view-change': [view: 'list' | 'detail']
 }>()
@@ -35,7 +35,7 @@ const {
   loading,
   fetchPlans,
   fetchPlan,
-  updatePlanStatus,
+  confirmPlan,
   generateBudget
 } = useTreatmentPlans()
 
@@ -80,11 +80,27 @@ async function openPlanDetail(planId: string) {
   }
 }
 
-async function handleActivatePlan(plan: TreatmentPlan) {
-  const updated = await updatePlanStatus(plan.id, { status: 'active' })
-  if (updated) {
-    emit('plan-activated', updated)
-    loadPatientPlans()
+// Confirm a draft from its card (#1332): the same ConfirmPlanModal and
+// POST /confirm the plan detail view uses (draft → pending, creates the
+// quote). A draft cannot be PATCHed straight to active.
+const planToConfirm = ref<TreatmentPlan | null>(null)
+const confirming = ref(false)
+
+function handleConfirmPlan(plan: TreatmentPlan) {
+  planToConfirm.value = plan
+}
+
+async function onConfirmPlan() {
+  if (!planToConfirm.value) return
+  confirming.value = true
+  try {
+    const result = await confirmPlan(planToConfirm.value.id)
+    if (result) {
+      planToConfirm.value = null
+      await loadPatientPlans()
+    }
+  } finally {
+    confirming.value = false
   }
 }
 
@@ -174,7 +190,7 @@ watch(() => props.initialPlanId, (newId) => {
       :page-size="pageSize"
       @view-plan="openPlanDetail"
       @create-plan="showCreateModal = true"
-      @activate-plan="handleActivatePlan"
+      @confirm-plan="handleConfirmPlan"
       @generate-budget="handleGenerateBudget"
       @schedule="handleSchedule"
     />
@@ -190,6 +206,17 @@ watch(() => props.initialPlanId, (newId) => {
       @generate-budget="handleDetailGenerateBudget"
       @schedule="router.push(`/appointments?patient_id=${patientId}&new=1&plan_id=${selectedPlan?.id ?? ''}`)"
       @cancelled="handlePlanCancelled"
+    />
+
+    <ConfirmPlanModal
+      :open="planToConfirm !== null"
+      :plan-number="planToConfirm?.plan_number"
+      :item-count="planToConfirm?.item_count"
+      :total-estimated="planToConfirm?.total"
+      :loading="confirming"
+      @update:open="(v) => { if (!v) planToConfirm = null }"
+      @confirm="onConfirmPlan"
+      @cancel="planToConfirm = null"
     />
 
     <!-- Create Plan Modal -->

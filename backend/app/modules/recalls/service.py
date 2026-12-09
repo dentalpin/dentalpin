@@ -7,6 +7,7 @@ Multi-tenancy is mandatory: every query filters by ``clinic_id``.
 from __future__ import annotations
 
 import logging
+from calendar import monthrange
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -16,7 +17,7 @@ from uuid import UUID
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth.models import ClinicMembership
+from app.core.auth.models import ClinicMembership, User
 from app.core.events import event_bus
 from app.core.events.types import EventType
 from app.core.utils.dates import clinic_today_for, clinic_zone_for
@@ -26,6 +27,7 @@ from app.modules.patients.models import Patient
 from .models import (
     DEFAULT_CATEGORY_TO_REASON,
     DEFAULT_REASON_INTERVALS,
+    MAX_REASON_INTERVAL_MONTHS,
     Recall,
     RecallContactAttempt,
     RecallSettings,
@@ -44,10 +46,29 @@ class RecallClosedError(Exception):
     """The action needs an open recall, and this one is done or cancelled."""
 
 
+class RecallDuplicateError(Exception):
+    """A PATCH would give the patient a second active recall for one reason;
+    ``create`` folds that case into the existing row (#1453)."""
+
+    def __init__(self, existing_id: UUID) -> None:
+        super().__init__(str(existing_id))
+        self.existing_id = existing_id
+
+
 class RecallReferenceError(ValueError):
     """An appointment or professional id that isn't this clinic's (or, for an
     appointment, this patient's). Both columns are plain FKs, so an unknown id
     was a 500 and another clinic's id was stored."""
+
+
+async def _author_name(db: AsyncSession, user_id: UUID) -> str:
+    """The user's display name for a note stamp (the id if the user is gone)."""
+    row = (
+        await db.execute(select(User.first_name, User.last_name).where(User.id == user_id))
+    ).one_or_none()
+    if row is None:
+        return str(user_id)
+    return f"{row.first_name} {row.last_name}".strip() or str(user_id)
 
 
 async def _check_professional(db: AsyncSession, clinic_id: UUID, user_id: UUID | None) -> None:
@@ -101,6 +122,15 @@ def _add_months(d: date, months: int) -> date:
     total = base.year * 12 + (base.month - 1) + months
     year, month = divmod(total, 12)
     return date(year, month + 1, 1)
+
+
+def _move_due_date(d: date | None, due_month: date) -> date | None:
+    """Keep an exact due day in the target month, clamping short months."""
+    if d is None:
+        return None
+    return date(
+        due_month.year, due_month.month, min(d.day, monthrange(due_month.year, due_month.month)[1])
+    )
 
 
 def _build_event_payload(recall: Recall) -> dict[str, Any]:
@@ -253,6 +283,29 @@ class RecallService:
         return list(result.scalars().all())
 
     @staticmethod
+    async def attempt_author_names(
+        db: AsyncSession, attempts: Sequence[RecallContactAttempt]
+    ) -> dict[UUID, str]:
+        """Display names of the users who logged ``attempts`` (one query).
+
+        A user row that no longer exists is simply absent from the map.
+        """
+        user_ids = {a.attempted_by for a in attempts}
+        if not user_ids:
+            return {}
+        rows = (
+            await db.execute(
+                select(User.id, User.first_name, User.last_name).where(User.id.in_(user_ids))
+            )
+        ).all()
+        names: dict[UUID, str] = {}
+        for row in rows:
+            name = f"{row.first_name or ''} {row.last_name or ''}".strip()
+            if name:
+                names[row.id] = name
+        return names
+
+    @staticmethod
     async def list_for_patient(
         db: AsyncSession, clinic_id: UUID, patient_id: UUID, limit: int = 50
     ) -> list[Recall]:
@@ -357,8 +410,20 @@ class RecallService:
         recall = await RecallService._get_open(db, clinic_id, recall_id)
         if not recall:
             return None
+        new_reason = data.get("reason")
+        if new_reason and new_reason != recall.reason:
+            # Same rule as the create guard: one active recall per
+            # (patient, reason). Checked before any field is touched.
+            existing = await RecallService.find_pending_for(
+                db, clinic_id, recall.patient_id, new_reason
+            )
+            if existing is not None:
+                raise RecallDuplicateError(existing.id)
         if "due_month" in data and data["due_month"]:
-            recall.due_month = _normalize_due_month(data["due_month"])
+            new_month = _normalize_due_month(data["due_month"])
+            if new_month != recall.due_month and "due_date" not in data:
+                recall.due_date = _move_due_date(recall.due_date, new_month)
+            recall.due_month = new_month
         if "due_date" in data:
             recall.due_date = data["due_date"]
         if "reason" in data and data["reason"]:
@@ -398,13 +463,14 @@ class RecallService:
         if not recall:
             return None
         recall.due_month = _add_months(recall.due_month, months)
+        recall.due_date = _move_due_date(recall.due_date, recall.due_month)
         if reason_note:
-            stamp = (
-                datetime.now(UTC).strftime("%Y-%m-%d")
-                + " ("
-                + (str(by_user) if by_user else "system")
-                + "): "
-            )
+            # The clinic's day and the author's name: the server's UTC day
+            # is off by one for hours daily, and a raw UUID tells staff
+            # nothing while eating the clamped note (#1148).
+            day = datetime.now(await clinic_zone_for(db, clinic_id)).strftime("%Y-%m-%d")
+            author = await _author_name(db, by_user) if by_user else "system"
+            stamp = f"{day} ({author}): "
             recall.reason_note = (
                 (recall.reason_note + "\n" if recall.reason_note else "")
                 + stamp
@@ -596,14 +662,23 @@ class RecallService:
         if not reason:
             return None
         interval = settings.reason_intervals.get(reason)
-        if not interval:
+        # 0 / missing means "no suggestion". A value saved before the
+        # 0..60 bound existed (negative, huge, non-integer) is skipped
+        # the same way rather than guessed at: a negative one would
+        # suggest a recall already overdue, a huge one overflows
+        # ``date`` and turned this endpoint into a 500 (#1244).
+        if (
+            not isinstance(interval, int)
+            or isinstance(interval, bool)
+            or not 0 < interval <= MAX_REASON_INTERVAL_MONTHS
+        ):
             return None
-        due_month = _add_months(await clinic_today_for(db, clinic_id), int(interval))
+        due_month = _add_months(await clinic_today_for(db, clinic_id), interval)
         return {
             "patient_id": patient_id,
             "reason": reason,
             "due_month": due_month,
-            "interval_months": int(interval),
+            "interval_months": interval,
             "treatment_category_key": treatment_category_key,
             "treatment_id": treatment_id,
             "matched_setting": True,
@@ -757,6 +832,7 @@ __all__ = [
     "ACTIVE_STATUSES",
     "OPEN_STATUSES",
     "TERMINAL_STATUSES",
+    "RecallDuplicateError",
     "RecallFilters",
     "RecallService",
     "RecallSettingsService",

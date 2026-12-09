@@ -3,6 +3,7 @@
     "title": "Reconvocações",
     "callList": "Lista de chamadas",
     "noRecallsThisMonth": "Sem reconvocações pendentes este mês",
+    "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
       "month": "Mês",
       "reason": "Motivo",
@@ -95,6 +96,12 @@
       "outcome": "Resultado",
       "note": "Nota",
       "submit": "Registar tentativa"
+    },
+    "attempts": {
+      "toggle": "Tentativas ({count})",
+      "empty": "Ainda não há tentativas registadas.",
+      "loadError": "Não foi possível carregar as tentativas.",
+      "unknownUser": "Utilizador desconhecido"
     },
     "channel": {
       "phone": "Telefone",

@@ -96,6 +96,14 @@ class ClinicMetadataUpdate(BaseModel):
     timezone: str | None = Field(default=None, max_length=64)
     currency: str | None = Field(default=None, pattern="^[A-Z]{3}$")
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def blank_email_clears(cls, value: object) -> object:
+        # An emptied e-mail input clears the field instead of failing EmailStr (#1342).
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @field_validator("timezone")
     @classmethod
     def validate_timezone(cls, value: str | None) -> str | None:

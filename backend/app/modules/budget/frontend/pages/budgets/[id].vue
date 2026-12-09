@@ -11,6 +11,7 @@ import { errorMessage } from '~~/app/utils/error'
 import PublicBudgetLinkCard from '../../components/budget/PublicBudgetLinkCard.vue'
 import BudgetSignatureCard from '../../components/budget/BudgetSignatureCard.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const route = useRoute()
 const router = useRouter()
@@ -423,7 +424,7 @@ async function handleDownloadPDF() {
 const { format: formatMoney } = useCurrency()
 
 function formatDate(dateStr: string): string {
-  return parseDateOnly(dateStr).toLocaleDateString(locale.value)
+  return parseDateOnly(dateStr).toLocaleDateString(intlLocale(locale.value))
 }
 
 const statusChips = computed<EntityChip[]>(() => {
@@ -750,6 +751,7 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
                     type="number"
                     step="0.01"
                     min="0"
+                    :max="editForm.global_discount_type === 'percentage' ? 100 : undefined"
                   />
                 </UFormField>
               </div>

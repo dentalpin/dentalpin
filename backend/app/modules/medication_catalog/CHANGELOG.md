@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1397): the name is stored stripped of edge whitespace (tab, newline, NBSP too) and a blank name is a 422. A name ending in a tab or NBSP was a 500 on the second create, since `btrim` in the unique index only trims spaces; a unique-index hit is now always the 409.
+- fix(#1245): the medication search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
 - fix(#976): `PATCH` with `null` for `name`, `form`, `requires_prescription` or `is_active` is a 422 (was a 500 from the NOT NULL column).
 
 - fix(#723): the paginated list query now ends its `order_by` on the primary key. Rows that tied on the sort column (same date, name or timestamp) were cut from different orderings on each page, so some appeared twice and others on no page.

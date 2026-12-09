@@ -56,6 +56,7 @@ _NOTE_SEPARATOR = "\n\n---\n\n"
 _IDENTITY_LABELS: dict[str, str] = {
     "es": "Formulario web — enviado como",
     "en": "Web form — submitted as",
+    "zh-CN": "网页表单 — 提交身份：",
     "fr": "Formulaire web — envoyé en tant que",
     "pt": "Formulário web — enviado como",
     "pt-BR": "Formulário web — enviado como",
@@ -67,6 +68,7 @@ _IDENTITY_LABELS: dict[str, str] = {
     "te": "వెబ్‌సైట్ ఫారం — ఈ పేరుతో సమర్పించబడింది",
     "hi": "वेबसाइट फ़ॉर्म — इस नाम से भेजा गया",
     "ar": "نموذج الموقع الإلكتروني — أُرسل باسم",
+    "fa": "فرم وب‌سایت — ارسال‌شده با نام",
 }
 _FALLBACK_LOCALE = "es"
 

@@ -13,7 +13,7 @@ const emit = defineEmits<{ select: [Document] }>()
 
 const { t } = useI18n()
 const { can } = usePermissions()
-const { photos, total, loading, fetchPhotos } = usePhotos()
+const { photos, total, loading, loadingMore, fetchPhotos, reloadPhotos } = usePhotos()
 
 const canWrite = computed(() => can(PERMISSIONS.documents.write))
 
@@ -33,12 +33,40 @@ const showUpload = ref(false)
 const lightboxOpen = ref(false)
 const lightboxStartId = ref<string | null>(null)
 
-async function load() {
-  await fetchPhotos(props.patientId, {
+// The gallery reads one page at a time; "Load more" appends the next one,
+// so the lightbox and the before/after picker see every loaded photo.
+const PAGE_SIZE = 60
+const page = ref(1)
+const hasMore = computed(() => photos.value.length < total.value)
+
+function currentFilters() {
+  return {
     media_category: activeCategory.value === 'all' ? undefined : activeCategory.value,
     media_subtype: activeSubtype.value ?? undefined,
-    page_size: 60
-  })
+    page_size: PAGE_SIZE
+  }
+}
+
+/** First page for the current patient and filters; drops what was loaded. */
+async function load() {
+  page.value = 1
+  await fetchPhotos(props.patientId, { ...currentFilters(), page: 1 })
+}
+
+async function loadMore() {
+  if (loading.value || loadingMore.value || !hasMore.value) return
+  const next = page.value + 1
+  const ok = await fetchPhotos(
+    props.patientId,
+    { ...currentFilters(), page: next },
+    { append: true }
+  )
+  if (ok) page.value = next
+}
+
+/** Re-read every loaded page (after a pairing) without dropping any. */
+async function reloadLoaded() {
+  await reloadPhotos(props.patientId, currentFilters(), page.value)
 }
 
 watch(() => props.patientId, load, { immediate: true })
@@ -138,13 +166,26 @@ function handleUploaded() {
       />
     </div>
 
-    <!-- Pagination hint -->
-    <p
-      v-if="total > photos.length"
-      class="text-xs text-muted"
+    <!-- Load more -->
+    <div
+      v-if="!loading && hasMore"
+      class="flex flex-col items-center gap-2"
     >
-      {{ t('photoGallery.showingOf', `Showing ${photos.length} of ${total}`) }}
-    </p>
+      <p class="text-xs text-muted">
+        {{ t('photoGallery.showingOf', { count: photos.length, total }) }}
+      </p>
+      <UButton
+        variant="soft"
+        color="neutral"
+        size="sm"
+        icon="i-lucide-chevrons-down"
+        :loading="loadingMore"
+        data-testid="photo-gallery-load-more"
+        @click="loadMore"
+      >
+        {{ t('photoGallery.loadMore') }}
+      </UButton>
+    </div>
 
     <!-- Upload modal -->
     <UModal
@@ -193,7 +234,7 @@ function handleUploaded() {
       :documents="photos"
       :start-id="lightboxStartId"
       enable-pairing
-      @pair-changed="load"
+      @pair-changed="reloadLoaded"
     />
   </div>
 </template>

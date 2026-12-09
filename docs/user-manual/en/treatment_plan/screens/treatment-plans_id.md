@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 68b0262
+last_verified_commit: 91fa4d26
 ---
 
 # Treatment plan detail
@@ -105,6 +105,10 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
 3. If no budget was linked, **Generate budget** creates a new one
    on the `budget` module.
 
+If an active plan's accepted budget is cancelled, **Generate budget**
+creates a new one with only the items not yet done. When the patient
+accepts it, the remaining sessions take the new prices and discounts.
+
 ## Mark items as performed
 
 > Requires `treatment_plan.plans.write`.
@@ -171,7 +175,9 @@ added to a plan, one session is created per step.
 
 1. **Close** — pick reason: rejected, expired, cancelled,
    abandoned, or *other*. Publishes `treatment_plan.closed` with
-   `closure_reason`.
+   `closure_reason`. A quote that is still a draft or sent is
+   cancelled with it, so the patient can no longer sign it; an
+   accepted quote is left as it is.
 2. **Reactivate** — back to `draft`. Publishes
    `treatment_plan.reactivated`. **Re-confirming** generates a fresh
    quote (the previously rejected/expired one becomes history and no
@@ -190,6 +196,11 @@ added to a plan, one session is created per step.
 | Close | `treatment_plan.plans.close` |
 | Reactivate | `treatment_plan.plans.reactivate` |
 
+A button your role cannot use is not shown, on this page and in the
+patient file alike. A role without `treatment_plan.plans.write` sees
+the plan read-only. Adding treatments from the odontogram also needs
+`odontogram.treatments.write`.
+
 ## Troubleshooting
 
 - **Confirmed the plan but no budget appears.** Confirming
@@ -205,6 +216,10 @@ added to a plan, one session is created per step.
   Check that `budget.accepted` is flowing (the `budget` module must
   be installed and the budget actually accepted). The
   `on_budget_accepted` handler moves it to *active*.
+- **Patient accepted the budget and the plan went straight to
+  completed.** Every item was already done (performed on the
+  odontogram or in an appointment) before the acceptance, so there
+  was nothing left to do.
 - **Cannot delete an item.** The item is already marked as done.
   Completed items remain as history.
 - **Cannot complete an item.** Your role lacks

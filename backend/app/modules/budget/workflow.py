@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
 from app.core.events import EventType, event_bus
+from app.core.utils.clinic_settings import read_budget_days_setting
 from app.core.utils.dates import clinic_today_for
 
 from .models import Budget, BudgetAccessLog, BudgetSignature
@@ -102,7 +103,9 @@ async def fresh_valid_until(db: AsyncSession, source: Budget) -> date | None:
     if source.valid_until is None:
         return None
     clinic_settings = await _resolve_clinic_settings(db, source.clinic_id)
-    validity_days = int(clinic_settings.get("budget_expiry_days", DEFAULT_BUDGET_VALIDITY_DAYS))
+    validity_days = read_budget_days_setting(
+        clinic_settings, "budget_expiry_days", DEFAULT_BUDGET_VALIDITY_DAYS
+    )
     return await clinic_today_for(db, source.clinic_id) + timedelta(days=validity_days)
 
 
@@ -216,7 +219,7 @@ class BudgetWorkflowService:
         db: AsyncSession,
         budget: Budget,
         signature_data: dict,
-        accepted_by: UUID,
+        accepted_by: UUID | None,
         ip_address: str | None = None,
         user_agent: str | None = None,
         accepted_via: str = "manual",
@@ -224,6 +227,12 @@ class BudgetWorkflowService:
         """Accept budget with signature.
 
         Args:
+            accepted_by: the staff user who recorded the acceptance, or
+                ``None`` when no user acted (the patient accepted on the
+                public link). ``None`` publishes ``accepted_by: null`` so
+                activity_journal records no actor; the budget history,
+                whose ``changed_by`` is required, falls back to the
+                budget's creator as ``reject_budget`` does (#1420).
             accepted_via: ``remote_link`` | ``in_clinic`` | ``manual``.
                 Persisted on ``Budget.accepted_via`` so reception can
                 see how each acceptance was captured without joining
@@ -264,7 +273,7 @@ class BudgetWorkflowService:
             clinic_id=budget.clinic_id,
             budget_id=budget.id,
             action="status_changed",
-            changed_by=accepted_by,
+            changed_by=accepted_by or budget.created_by,
             previous_state={"status": previous_status},
             new_state={"status": "accepted"},
         )
@@ -274,7 +283,7 @@ class BudgetWorkflowService:
             clinic_id=budget.clinic_id,
             budget_id=budget.id,
             action="signed",
-            changed_by=accepted_by,
+            changed_by=accepted_by or budget.created_by,
             new_state={
                 "signature_type": "full_acceptance",
                 "signed_by": signature_data["signed_by_name"],
@@ -338,7 +347,7 @@ class BudgetWorkflowService:
                 "patient_id": str(budget.patient_id),
                 "budget_number": budget.budget_number,
                 "total": str(budget.total) if budget.total is not None else None,
-                "accepted_by": str(accepted_by),
+                "accepted_by": str(accepted_by) if accepted_by else None,
                 "accepted_via": accepted_via,
                 "plan_id": str(plan_id) if plan_id else None,
                 "items": items_snapshot,

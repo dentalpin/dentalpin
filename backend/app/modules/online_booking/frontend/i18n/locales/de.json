@@ -55,7 +55,7 @@
     "resourcesRequired": "Select a professional and a valid duration.",
     "settingsTitle": "Public page settings",
     "settingsHint": "Configure the booking rules and save changes before viewing the public page.",
-    "accentColor": "Main color (hex)",
+    "accentColor": "Hauptfarbe (Hex)",
     "titleEs": "Title in Spanish",
     "titleEn": "Title in English",
     "introEs": "Introduction in Spanish",
@@ -69,7 +69,8 @@
     "slotInterval": "Start interval (minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
-    "logoUpload": "Upload PNG, JPG or WebP logo",
+    "logo": "Logo",
+    "logoUpload": "Upload PNG, JPG or WebP",
     "logoLimit": "Maximum 512 KB and 1024 × 1024 pixels, no animation.",
     "scheduleExceptions": "Configure holidays and closures under Clinic hours, Special dates. Online booking respects these exceptions.",
     "visitReasons": "Visit reasons",
@@ -138,10 +139,12 @@
       "conflict": "Dieser Termin ist leider nicht mehr verfügbar. Bitte wählen Sie einen anderen.",
       "expired": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Bitte wählen Sie einen neuen Termin.",
       "selectSlot": "Bitte wählen Sie eine verfügbare Uhrzeit.",
-      "verify": "Bitte schließen Sie die Überprüfung ab, bevor Sie fortfahren."
+      "verify": "Bitte schließen Sie die Überprüfung ab, bevor Sie fortfahren.",
+      "consentHint": "Akzeptieren Sie die Datenschutzerklärung, um fortzufahren."
     },
     "privacyUrl": "URL der Datenschutzerklärung (https)",
     "embedOrigins": "Websites, die die Seite einbetten dürfen (ein https-Ursprung pro Zeile)",
-    "pageAddress": "Adresse der öffentlichen Seite"
+    "pageAddress": "Adresse der öffentlichen Seite",
+    "colorPicker": "Farbe auswählen"
   }
 }

@@ -110,3 +110,31 @@ async def test_get_single_entry_scoped(
 
     res = await client.get(f"/api/v1/activity_journal/{uuid4()}", headers=auth_headers)
     assert res.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_event_types_endpoint_serves_every_subscribed_type(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic
+):
+    """#1412: the journal page's event-type filter is fed by this endpoint.
+
+    It used a hand-kept frontend list that fell six types behind the
+    subscriptions (documents, prescriptions, staff attendance, treasury),
+    so those rows could not be filtered. The endpoint serves the
+    subscription list itself.
+    """
+    from app.modules.activity_journal import _SUBSCRIBED
+
+    res = await client.get("/api/v1/activity_journal/event-types", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    served = res.json()["data"]
+    assert served == list(_SUBSCRIBED)
+    for event_type in (
+        "document.generated",
+        "prescription.issued",
+        "prescription.cancelled",
+        "staff_attendance.clocked",
+        "treasury.transferred",
+        "treasury.corrected",
+    ):
+        assert event_type in served

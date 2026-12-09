@@ -204,6 +204,13 @@ onMounted(async () => {
           </h2>
         </template>
 
+        <p
+          v-if="hours && !hours.id"
+          class="mb-3 text-sm text-muted"
+        >
+          {{ t('schedules.professionalHours.followsClinic') }}
+        </p>
+
         <WeeklyShiftGrid
           v-model="days"
           :disabled="!canWrite"

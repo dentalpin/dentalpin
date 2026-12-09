@@ -2,6 +2,7 @@
 import type { PipelineRow, PipelineTab } from '../../composables/usePipeline'
 import type { UiColor } from '~~/app/config/severity'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   tab: PipelineTab
@@ -9,6 +10,7 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
+const { format: formatMoney } = useCurrency()
 const router = useRouter()
 const toast = useToast()
 const {
@@ -55,7 +57,7 @@ function patientName(row: PipelineRow): string {
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
   try {
-    return parseDateOnly(iso).toLocaleDateString(locale.value, {
+    return parseDateOnly(iso).toLocaleDateString(intlLocale(locale.value), {
       day: '2-digit',
       month: 'short'
     })
@@ -180,13 +182,13 @@ function whatsappPatient(row: PipelineRow) {
                 variant="soft"
                 size="xs"
               >
-                {{ row.budget.status }}
+                {{ t(`budget.status.${row.budget.status}`) }}
               </UBadge>
               <span
                 v-if="row.budget.total !== null"
                 class="ms-2"
               >
-                {{ row.budget.total.toFixed(2) }} €
+                {{ formatMoney(row.budget.total) }}
               </span>
             </div>
             <div

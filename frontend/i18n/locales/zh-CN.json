@@ -1,0 +1,3383 @@
+{
+  "app": {
+    "name": "DentalPin",
+    "tagline": "牙科诊所管理"
+  },
+  "demo": {
+    "bannerMessage": "公开演示 — 请勿输入真实患者数据。数据库会定期重置。",
+    "bannerDismiss": "关闭",
+    "credentialsTitle": "演示账号",
+    "credentialsNote": "仅供评估 — 当前为公开演示实例，故显示此信息。",
+    "copyEmail": "复制邮箱",
+    "copyPassword": "复制密码",
+    "copied": "已复制到剪贴板"
+  },
+  "nav": {
+    "dashboard": "首页",
+    "journal": "活动日志",
+    "staffTasks": "员工任务",
+    "patients": "患者",
+    "appointments": "预约日程",
+    "recalls": "复诊提醒",
+    "inventory": "库存",
+    "treatmentConsumables": "治疗耗材",
+    "expenses": "支出",
+    "labOrdersForm": "新建技工单",
+    "labOrdersStatus": "技工单",
+    "treatmentPlans": "治疗计划",
+    "budgets": "报价单",
+    "invoices": "发票",
+    "reports": "报表",
+    "settings": "设置",
+    "defaultClinicName": "诊所",
+    "catalog": "目录",
+    "contacts": "联系人",
+    "menu": "菜单",
+    "openMenu": "打开菜单",
+    "close": "关闭",
+    "sections": {
+      "clinical": "临床",
+      "lab": "技工",
+      "financials": "财务",
+      "inventory": "库存",
+      "practice": "诊所运营"
+    },
+    "toggleSidebar": "切换侧边栏",
+    "documents": "文档"
+  },
+  "mfa": {
+    "title": "双因素认证",
+    "enroll": "设置双因素认证",
+    "verify": "验证登录",
+    "scan": "使用身份验证器应用扫描二维码，或手动输入设置密钥。",
+    "qrAlt": "身份验证器应用二维码",
+    "manualKey": "设置密钥",
+    "code": "六位验证码",
+    "codeOrRecovery": "身份验证器代码或恢复代码",
+    "confirm": "确认",
+    "recoveryTitle": "保存恢复代码",
+    "saveRecovery": "请将这些代码妥善保存。它们仅显示一次，且每个代码只能使用一次。",
+    "savedRecovery": "我已保存代码",
+    "enabled": "您的账户已启用双因素认证。",
+    "required": "您的诊所要求使用双因素认证。",
+    "notEnabled": "双因素认证未启用。",
+    "offByPolicy": "您的诊所已禁止注册双因素认证。",
+    "disable": "停用双因素认证",
+    "expired": "本次验证已过期，请重新开始。",
+    "invalidCode": "验证码无效或已被使用。",
+    "locked": "尝试次数过多，请稍后再试。",
+    "unavailable": "双因素认证不可用，请联系管理员。",
+    "policy": "诊所双因素认证",
+    "policyDescription": "选择哪些人员必须在登录前设置双因素认证。已启用双因素认证的员工登录时仍需验证。",
+    "mode": {
+      "off": "关闭",
+      "optional": "可选",
+      "required_all": "所有员工必须启用",
+      "required_roles": "仅所选角色必须启用"
+    },
+    "roles": "需要双因素认证的角色",
+    "policySaved": "策略已保存",
+    "reset": "重置双因素认证",
+    "resetConfirm": "要为 {name} 重置双因素认证吗？其会话和恢复代码将被撤销，并且需要重新设置。",
+    "resetDone": "双因素认证已重置",
+    "resetForbidden": "只有该用户所有诊所的管理员才能重置其双重验证。"
+  },
+  "auth": {
+    "login": "登录",
+    "logout": "退出登录",
+    "email": "邮箱",
+    "password": "密码",
+    "loginButton": "登录",
+    "loginSuccess": "登录成功",
+    "invalidCredentials": "邮箱或密码不正确",
+    "emailRequired": "请输入邮箱",
+    "passwordRequired": "请输入密码",
+    "emailInvalid": "邮箱地址无效",
+    "accountInactive": "您的账户未激活，请联系管理员",
+    "tooManyAttempts": "尝试次数过多，请几分钟后重试",
+    "sessionExpired": "您的会话已过期",
+    "networkError": "无法连接到服务器",
+    "serverError": "服务器不可用，请几分钟后重试",
+    "unknownError": "发生意外错误，请重试"
+  },
+  "setup": {
+    "title": "首次设置",
+    "subtitle": "创建您的账户和诊所，两分钟即可开始使用。",
+    "stepAccount": "管理员账户",
+    "stepClinic": "诊所信息",
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "email": "邮箱",
+    "password": "密码",
+    "passwordConfirm": "确认密码",
+    "passwordHint": "至少 8 个字符，需包含字母和数字",
+    "clinicName": "诊所名称",
+    "taxId": "税号",
+    "next": "下一步",
+    "back": "上一步",
+    "submit": "创建我的诊所",
+    "success": "设置完成！欢迎使用 DentalPin",
+    "firstNameRequired": "请输入名字",
+    "lastNameRequired": "请输入姓氏",
+    "emailRequired": "请输入邮箱",
+    "emailInvalid": "邮箱无效",
+    "passwordRequired": "请输入密码",
+    "passwordTooShort": "密码至少需要 12 个字符",
+    "passwordWeak": "密码必须包含字母和数字",
+    "passwordMismatch": "两次输入的密码不一致",
+    "clinicNameRequired": "请输入诊所名称",
+    "taxIdRequired": "请输入税号",
+    "alreadyInitialized": "系统已完成设置，请登录。",
+    "error": "设置未能完成，请重试",
+    "stepOf": "第 {current} 步，共 {total} 步",
+    "country": "国家",
+    "countryHelp": "自动设置税费、货币和时区",
+    "countryRequired": "请选择国家",
+    "taxIdGeneric": "税号",
+    "taxIdLooksInvalid": "这看起来不像有效的 NIF/CIF，开票前请仔细核对。",
+    "taxIdFormat": "格式无效（示例：{example}）",
+    "timezoneRequired": "请选择时区",
+    "currencyRequired": "请选择货币",
+    "derivedSettings": "时区和货币",
+    "willSeed": "我们将为您创建治疗项目目录、VAT 类型、发票序列、一间诊室以及周一至周五的排班。之后均可更改。",
+    "willSuggestVerifactu": "之后我们会建议启用 VeriFactu。",
+    "invalidData": "请检查数据：有字段无效。",
+    "attendPatientsMyself": "我亲自接诊患者",
+    "attendPatientsMyselfHelp": "将您标记为可预约的医护人员。之后可在团队设置中更改。",
+    "addressTitle": "诊所地址",
+    "addressOptional": "选填"
+  },
+  "onboarding": {
+    "title": "开始使用",
+    "progress": "已完成 {done}/{total} 步",
+    "configure": "设置",
+    "skip": "跳过",
+    "unskip": "撤销",
+    "dismiss": "隐藏",
+    "guidedMode": "引导模式",
+    "optional": "选填（{count}）",
+    "stepOf": "第 {current} 步，共 {total} 步",
+    "next": "下一步",
+    "finish": "完成",
+    "exit": "退出",
+    "completedTitle": "您的诊所已准备就绪！",
+    "completedDescription": "设置已完成，现在可以正常使用了。",
+    "guidedDoneTitle": "引导已完成",
+    "guidedDoneDescription": "没有待完成的步骤。",
+    "items": {
+      "team": {
+        "label": "您的团队",
+        "description": "添加接诊的专业人员；如果您独自执业，请将自己标记为专业人员。"
+      },
+      "verifactu": {
+        "label": "启用 VeriFactu",
+        "description": "在西班牙，开具税务局（AEAT）认可的发票必须启用。"
+      }
+    }
+  },
+  "actions": {
+    "edit": "编辑",
+    "change": "更改",
+    "cancel": "取消",
+    "save": "保存",
+    "create": "创建",
+    "delete": "删除",
+    "close": "关闭",
+    "remove": "移除"
+  },
+  "attachments": {
+    "linkError": "附件关联失败"
+  },
+  "patients": {
+    "import": {
+      "listAction": "导入 CSV",
+      "title": "从 CSV 导入患者",
+      "subtitle": "上传 CSV 文件以一次添加多名患者。系统会先检查文件；确认后才会保存。",
+      "back": "返回患者列表",
+      "format": {
+        "title": "文件格式",
+        "required": "必填列：",
+        "optional": "可选列：",
+        "rules": "第一行必须包含此处所列的准确列名；其他列将被忽略。请使用逗号或分号分隔值，并以 UTF-8 保存文件。日期格式：YYYY-MM-DD 或 DD/MM/YYYY。do_not_contact：yes/no。",
+        "limits": "每个文件最多 {rows} 行且不超过 1 MB。较大的文件请拆分为多个文件并依次导入。",
+        "template": "下载模板"
+      },
+      "file": "CSV 文件",
+      "check": "检查文件",
+      "checkFailed": "无法检查该文件。",
+      "commitFailed": "导入失败。重试前请检查患者列表：部分患者可能已创建。",
+      "report": {
+        "title": "检查结果",
+        "total": "总行数",
+        "valid": "有效",
+        "errors": "有错误",
+        "duplicates": "可能重复",
+        "errorsTitle": "有错误的行",
+        "errorsHint": "这些行不会被导入。请在文件中修正后重新导入。",
+        "row": "第 {row} 行",
+        "duplicatesTitle": "可能重复",
+        "openPatient": "打开现有患者",
+        "allowDuplicates": "同时导入重复项",
+        "allowDuplicatesHelp": "默认情况下，与现有患者或文件中较早行匹配的行会被跳过。",
+        "nothingToImport": "没有可导入的行。",
+        "commit": "导入患者（{count}）"
+      },
+      "matchedOn": {
+        "nationalId": "与现有患者的证件号码相同",
+        "emailAndBirthDate": "与现有患者的邮箱和出生日期相同",
+        "sameFile": "与文件中较早的行重复"
+      },
+      "done": {
+        "title": "导入完成",
+        "summary": "已创建 {created} 名患者，跳过 {skipped} 名重复患者。",
+        "notImported": "有错误且未导入的行：{count}。",
+        "goToList": "前往患者列表",
+        "another": "导入其他文件"
+      }
+    },
+    "title": "患者",
+    "create": "新建患者",
+    "edit": "编辑患者",
+    "search": "搜索患者...",
+    "searchPlaceholder": "姓名或电话",
+    "noResults": "未找到患者",
+    "empty": "尚未登记患者",
+    "emptyAction": "创建首位患者",
+    "name": "姓名",
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "phone": "电话",
+    "email": "邮箱",
+    "dateOfBirth": "出生日期",
+    "notes": "备注",
+    "created": "患者已创建",
+    "updated": "患者已更新",
+    "archived": "患者已归档",
+    "notFound": "未找到患者",
+    "archiveConfirm": "归档患者 {name}？",
+    "archiveDescription": "此操作将隐藏该患者，使其不出现在搜索结果中。现有预约不会被删除。",
+    "cancel": "取消",
+    "archive": "归档",
+    "dangerZone": {
+      "title": "危险操作",
+      "archiveHelp": "归档患者可将其从搜索中隐藏。预约和历史记录将保留。"
+    },
+    "billingSection": "账单信息",
+    "billingSectionHint": "为患者创建发票时将自动使用这些信息。",
+    "editingBillingForInvoice": "正在编辑账单信息，更改将体现在发票中。",
+    "returnToInvoice": "返回发票",
+    "billingName": "发票抬头",
+    "billingNamePlaceholder": "发票抬头名称或公司名称",
+    "billingTaxId": "税号",
+    "billingEmail": "开票邮箱",
+    "billingAddress": "账单地址",
+    "billingComplete": "已完善",
+    "billingIncomplete": "未完善",
+    "demographics": "人口统计信息",
+    "nationalId": "身份证件",
+    "nationalIdType": "证件类型",
+    "passport": "护照",
+    "profession": "职业",
+    "workplace": "工作单位",
+    "years": "岁",
+    "status": {
+      "active": "正常",
+      "archived": "已归档"
+    },
+    "filters": {
+      "status": "状态",
+      "city": "城市",
+      "withDebt": "有欠费",
+      "doNotContact": "请勿联系",
+      "doNotContactOnly": "仅显示请勿联系",
+      "doNotContactOnlyContactable": "仅显示可联系"
+    },
+    "columns": {
+      "city": "城市",
+      "contact": "联系方式",
+      "debt": "欠费"
+    },
+    "sort": {
+      "lastVisit": "上次就诊",
+      "lastName": "姓氏",
+      "firstName": "名字",
+      "createdAt": "建档时间",
+      "updatedAt": "最近更新"
+    },
+    "doNotContact": {
+      "label": "请勿联系",
+      "hint": "该患者将从呼叫列表和自动触达中排除",
+      "badge": "请勿联系"
+    },
+    "gender": {
+      "label": "性别",
+      "select": "选择性别",
+      "male": "男",
+      "female": "女",
+      "other": "其他",
+      "preferNotSay": "不愿透露"
+    },
+    "emergencyContact": {
+      "title": "紧急联系人",
+      "hasContact": "已登记紧急联系人",
+      "noContact": "未登记紧急联系人",
+      "name": "姓名",
+      "namePlaceholder": "联系人姓名",
+      "relationship": "与患者关系",
+      "relationshipPlaceholder": "选择关系",
+      "phone": "电话",
+      "phonePlaceholder": "联系人电话",
+      "email": "邮箱",
+      "emailPlaceholder": "联系人邮箱",
+      "isLegalGuardian": "是法定监护人",
+      "remove": "移除联系人",
+      "relationships": {
+        "spouse": "配偶",
+        "parent": "父母",
+        "child": "子女",
+        "sibling": "兄弟姐妹",
+        "friend": "朋友",
+        "other": "其他"
+      }
+    },
+    "medicalHistory": {
+      "title": "病史",
+      "save": "保存病史",
+      "fetchError": "加载病史时出错",
+      "saveSuccess": "病史已保存",
+      "saveError": "保存病史时出错",
+      "allergies": "过敏",
+      "allergiesCount": "{n} 项过敏 | {n} 项过敏",
+      "onAnticoagulants": "正在接受抗凝治疗",
+      "allergyName": "过敏原名称",
+      "type": "类型",
+      "allergyTypes": {
+        "drug": "药物",
+        "food": "食物",
+        "material": "材料",
+        "environmental": "环境"
+      },
+      "severity": {
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "critical": "危重"
+      },
+      "medications": "用药",
+      "medicationName": "药物名称",
+      "dosage": "剂量",
+      "frequency": "频次",
+      "systemicDiseases": "全身性疾病",
+      "diseaseName": "疾病名称",
+      "diseaseTypes": {
+        "cardiovascular": "心血管",
+        "respiratory": "呼吸系统",
+        "endocrine": "内分泌",
+        "neurological": "神经系统",
+        "autoimmune": "自身免疫",
+        "other": "其他"
+      },
+      "critical": "危重",
+      "controlled": "已控制",
+      "notControlled": "未控制",
+      "specialConditions": "特殊情况",
+      "pregnant": "怀孕",
+      "pregnancyWeek": "孕周",
+      "lactating": "哺乳期",
+      "anticoagulants": "抗凝药",
+      "anticoagulantMedication": "抗凝药物",
+      "inrValue": "INR 值",
+      "anesthesiaReaction": "麻醉反应",
+      "anesthesiaReactionDetails": "反应详情",
+      "bruxism": "磨牙症",
+      "lifestyle": "生活方式",
+      "smoker": "吸烟者",
+      "smokingFrequency": "支/天",
+      "alcoholConsumption": "饮酒情况",
+      "alcohol": {
+        "none": "无",
+        "occasional": "偶尔",
+        "moderate": "中等",
+        "heavy": "大量"
+      },
+      "surgicalHistory": "手术史",
+      "procedure": "手术"
+    },
+    "timeline": {
+      "empty": "暂无活动记录",
+      "emptyFiltered": "此分类暂无事件",
+      "clearFilter": "显示全部活动",
+      "endOfTimeline": "时间线结束",
+      "totalEntries": "{count} 条记录 | {count} 条记录",
+      "groups": {
+        "today": "今天",
+        "yesterday": "昨天",
+        "thisWeek": "本周",
+        "thisMonth": "本月",
+        "earlier": "更早"
+      },
+      "author": "由 {name}",
+      "meta": {
+        "cabinet": "诊室 {name}",
+        "teeth": "牙位：{list}",
+        "total": "合计：{amount}",
+        "number": "编号：{value}",
+        "via": "通过{channel}",
+        "template": "模板：{key}",
+        "docType": "类型：{type}"
+      },
+      "titles": {
+        "appointmentScheduled": "预约已安排：{treatment}",
+        "appointmentConfirmed": "预约已确认：{treatment}",
+        "appointmentCheckedIn": "患者已到诊所（{treatment}）",
+        "appointmentInTreatment": "患者已进入治疗室（{treatment}）",
+        "appointmentCompleted": "预约已完成：{treatment}",
+        "appointmentCancelled": "预约已取消：{treatment}",
+        "appointmentNoShow": "患者未到诊：{treatment}",
+        "defaultTreatment": "咨询",
+        "treatmentPerformed": "已执行治疗",
+        "treatmentPerformedNamed": "已执行治疗：{name}",
+        "planCreated": "治疗计划已创建",
+        "planCreatedNamed": "治疗计划已创建：{name}",
+        "planItemCompleted": "治疗计划项目已完成",
+        "planItemCompletedNamed": "治疗计划项目已完成：{name}",
+        "itemCompletedWithoutNote": "{name}已完成，未添加记录",
+        "defaultItem": "治疗",
+        "planConfirmed": "治疗计划已确认",
+        "planConfirmedNumbered": "治疗计划已确认：{value}",
+        "planClosed": "治疗计划已关闭（{reason}）",
+        "planReactivated": "治疗计划已重新启用",
+        "budgetSent": "报价单已发送",
+        "budgetSentNumbered": "报价单已发送：{value}",
+        "budgetAccepted": "报价单已接受",
+        "budgetAcceptedNumbered": "报价单已接受：{value}",
+        "budgetRejected": "报价单已拒绝",
+        "budgetRejectedNumbered": "报价单已拒绝：{value}",
+        "budgetExpired": "报价单已过期",
+        "budgetExpiredNumbered": "报价单已过期：{value}",
+        "budgetRenegotiated": "报价单重新协商中",
+        "budgetViewed": "患者已查看报价单",
+        "reminderSent": "提醒已发送",
+        "reminderSentDays": "提醒已发送（{days}天）",
+        "invoiceIssued": "发票已开具",
+        "invoiceIssuedNumbered": "发票已开具：{value}",
+        "invoicePaid": "发票已支付",
+        "invoicePaidNumbered": "发票已支付：{value}",
+        "messageSent": "{channel}已发送：{subject}",
+        "messageFailed": "{channel}发送失败：{subject}",
+        "defaultSubject": "消息",
+        "channels": {
+          "email": "电子邮件",
+          "whatsapp": "WhatsApp",
+          "other": "消息"
+        },
+        "replyReceived": "已通过 WhatsApp 收到回复",
+        "documentUploaded": "文档：{title}",
+        "defaultDocument": "文档",
+        "photoUploaded": "临床照片：{title}",
+        "xrayUploaded": "X-ray：{title}",
+        "defaultPhoto": "照片",
+        "pairCreated": "前后对比已创建",
+        "notes": {
+          "administrative": "行政备注",
+          "diagnosis": "诊断记录",
+          "treatment": "治疗记录",
+          "treatment_plan": "治疗计划记录",
+          "appointment_clinical": "预约病历记录",
+          "appointment_administrative": "预约行政备注",
+          "generic": "病历记录",
+          "withTooth": "{note}（牙位 {tooth}）"
+        },
+        "visitNote": "就诊病历记录",
+        "prescriptionIssued": "处方已开具",
+        "prescriptionCancelled": "处方已取消",
+        "imagingStudy": "影像检查",
+        "orthoCaseCreated": "正畸病例已创建",
+        "orthoStatusChanged": "正畸状态已更新",
+        "orthoControl": "正畸复查"
+      },
+      "categories": {
+        "all": "全部",
+        "visit": "就诊",
+        "treatment": "治疗",
+        "financial": "财务",
+        "communication": "沟通",
+        "medical": "病史",
+        "document": "文档",
+        "note": "病历记录"
+      }
+    },
+    "alerts": {
+      "title": "{count} 条警示 | {count} 条警示",
+      "label": "临床警示"
+    },
+    "editDemographics": "编辑基本信息",
+    "editEmergencyContact": "编辑紧急联系人",
+    "editBilling": "编辑账单信息",
+    "editMedicalHistory": "编辑病史",
+    "medicalSnapshot": {
+      "title": "医疗信息",
+      "allergiesLabel": "过敏史",
+      "allergiesEmpty": "无已知过敏",
+      "allergiesNotReviewed": "未记录病史",
+      "completeHistory": "完整病史",
+      "reviewedOn": "复核于 {date}",
+      "conditions": {
+        "pregnantWeek": "妊娠 · 孕 {week} 周",
+        "anticoagulantInr": "抗凝治疗 · INR {inr}",
+        "smokerFreq": "吸烟 · {freq}/天"
+      }
+    },
+    "personalInfo": {
+      "title": "个人信息",
+      "ageLabel": "{age} 岁",
+      "birthWithAge": "{date}（{age} 岁）"
+    },
+    "contactInfo": {
+      "title": "联系方式",
+      "copyPhone": "复制电话",
+      "copyEmail": "复制邮箱",
+      "address": "地址",
+      "addEmergency": "添加紧急联系人",
+      "addGuardian": "添加法定监护人",
+      "guardianRequired": "需要法定监护人"
+    },
+    "administrative": {
+      "title": "管理信息"
+    },
+    "header": {
+      "ariaLabel": "患者页眉"
+    },
+    "quickActions": {
+      "ariaLabel": "患者快捷操作"
+    },
+    "onboarding": {
+      "label": "创建首位患者",
+      "description": "快速体验病历、日程和报价单的实际操作。"
+    },
+    "editLegalGuardian": "编辑法定监护人",
+    "legalGuardian": {
+      "title": "法定监护人",
+      "hasGuardian": "已登记法定监护人",
+      "noGuardian": "未登记法定监护人",
+      "name": "姓名",
+      "namePlaceholder": "监护人姓名",
+      "dni": "证件号码",
+      "dniPlaceholder": "身份证明文件",
+      "relationship": "关系",
+      "relationshipPlaceholder": "选择关系",
+      "relationships": {
+        "parent": "父母",
+        "legal_tutor": "指定法定监护人",
+        "grandparent": "祖父母/外祖父母",
+        "other": "其他"
+      },
+      "phone": "电话",
+      "phonePlaceholder": "监护人电话",
+      "email": "邮箱",
+      "emailPlaceholder": "监护人邮箱",
+      "address": "地址",
+      "addressPlaceholder": "监护人地址",
+      "notes": "备注",
+      "notesPlaceholder": "补充说明...",
+      "remove": "移除监护人"
+    }
+  },
+  "patientDetail": {
+    "tabs": {
+      "summary": "摘要",
+      "info": "信息",
+      "clinical": "临床",
+      "odontogram": "牙位图",
+      "administration": "管理",
+      "history": "历史",
+      "timeline": "动态",
+      "appointments": "预约",
+      "budgets": "报价单",
+      "billing": "账单",
+      "payments": "付款",
+      "documents": "文档",
+      "gallery": "图库"
+    },
+    "historyPlaceholder": "病历记录将在后续版本中提供",
+    "noAppointments": "该患者暂无预约",
+    "scheduleAppointment": "安排预约",
+    "noBudgets": "该患者暂无预算",
+    "createBudget": "创建预算",
+    "viewAllBudgets": "查看所有预算",
+    "activePlan": "当前治疗计划",
+    "noActivePlan": "无当前治疗计划",
+    "viewPlan": "打开计划",
+    "createPlan": "创建计划",
+    "nextAppointment": "下次预约",
+    "noUpcomingAppointments": "暂无即将到来的预约",
+    "openAppointment": "打开预约",
+    "lastVisit": "上次就诊",
+    "neverVisited": "从未就诊",
+    "reschedule": "重新预约",
+    "balance": "余额",
+    "collect": "收款",
+    "viewLedger": "打开明细账",
+    "noPayments": "暂无流水记录",
+    "diagnoses": "诊断",
+    "pending": "未治疗",
+    "noDiagnoses": "暂无未治疗诊断",
+    "openOdontogram": "打开牙位图",
+    "medicalHistory": "病史",
+    "completeMedicalHistory": "暂无病史。请完善病史，以记录过敏、疾病和用药情况。",
+    "editMedicalHistory": "编辑病史",
+    "quickActions": "快捷操作",
+    "edit": "编辑",
+    "editPatient": "编辑患者",
+    "noSummaryCards": "概览中尚未注册任何模块。",
+    "actions": {
+      "label": "操作",
+      "newAppointment": "预约",
+      "collect": "收款",
+      "newNote": "记录",
+      "newBudget": "预算",
+      "uploadDocument": "文档"
+    }
+  },
+  "patientBilling": {
+    "totalBudgeted": "预算总额",
+    "workInProgress": "进行中治疗",
+    "workCompleted": "已完成治疗",
+    "totalInvoiced": "开票总额",
+    "totalPaid": "已付总额",
+    "balancePending": "待结余额",
+    "invoices": "发票",
+    "createInvoice": "创建发票",
+    "noInvoices": "该患者暂无发票",
+    "pending": "待处理",
+    "totalDiscount": "折扣金额"
+  },
+  "odontogram": {
+    "title": "牙位图",
+    "tooth": "牙齿",
+    "globals": {
+      "category": "全口",
+      "applied": "{name}已添加到计划",
+      "archPickerTitle": "将“{name}”添加到哪个牙弓？",
+      "upperArch": "上牙弓",
+      "lowerArch": "下牙弓",
+      "searchPlaceholder": "搜索治疗…"
+    },
+    "selectCondition": "选择状况",
+    "readOnly": "仅查看",
+    "legend": "图例",
+    "statusLegend": "治疗状态",
+    "toothPosition": "牙位",
+    "displaced": "移位",
+    "rotated": "旋转",
+    "dentition": {
+      "permanent": "恒牙",
+      "deciduous": "乳牙",
+      "toggle": "切换牙列"
+    },
+    "quadrants": {
+      "upper": "上牙弓",
+      "lower": "下牙弓",
+      "upperRight": "右上区",
+      "upperLeft": "左上区",
+      "lowerRight": "右下区",
+      "lowerLeft": "左下区"
+    },
+    "surfaces": {
+      "M": "近中面",
+      "D": "远中面",
+      "O": "咬合面",
+      "V": "前庭面",
+      "L": "舌面"
+    },
+    "conditions": {
+      "healthy": "健康",
+      "caries": "龋齿",
+      "filling": "充填",
+      "crown": "牙冠",
+      "missing": "缺失",
+      "root_canal": "根管治疗",
+      "implant": "种植体",
+      "bridge_pontic": "桥体",
+      "bridge_abutment": "桥基牙",
+      "extraction_indicated": "建议拔除",
+      "sealant": "封闭剂",
+      "fracture": "折裂"
+    },
+    "history": {
+      "title": "变更历史",
+      "noChanges": "暂无变更记录",
+      "changedBy": "修改人",
+      "changeTypes": {
+        "created": "已创建",
+        "general_condition": "整体状况",
+        "surface_update": "牙面更新",
+        "note": "备注"
+      }
+    },
+    "messages": {
+      "updated": "牙位图已更新",
+      "error": "更新牙位图时出错",
+      "loadError": "无法加载牙位图"
+    },
+    "actions": {
+      "save": "保存",
+      "reset": "重置",
+      "print": "打印"
+    },
+    "status": {
+      "existing": "已有",
+      "planned": "计划中"
+    },
+    "treatments": {
+      "title": "治疗",
+      "addTreatment": "添加治疗",
+      "selectStatus": "选择状态",
+      "noTreatments": "暂无治疗记录",
+      "markPerformed": "标记为已完成",
+      "categories": {
+        "common": "常见",
+        "restorative": "修复",
+        "other": "其他",
+        "diagnostico": "诊断",
+        "restauradora": "修复",
+        "cirugia": "外科",
+        "endodoncia": "牙髓治疗",
+        "ortodoncia": "正畸"
+      },
+      "types": {
+        "pulpitis": "牙髓炎",
+        "caries": "龋齿",
+        "incipient_caries": "早期龋",
+        "pigmentation": "色素沉着",
+        "fracture": "折裂",
+        "missing": "缺失",
+        "periapical_small": "根尖病变 <2mm",
+        "periapical_medium": "根尖病变 2-4mm",
+        "periapical_large": "根尖病变 >4mm",
+        "rotated": "扭转",
+        "displaced": "移位",
+        "unerupted": "未萌出",
+        "filling": "充填",
+        "filling_composite": "复合树脂充填",
+        "filling_amalgam": "银汞充填",
+        "filling_temporary": "临时充填",
+        "sealant": "封闭剂",
+        "veneer": "贴面",
+        "inlay": "嵌体",
+        "overlay": "高嵌体",
+        "crown": "牙冠",
+        "crown_on_implant": "种植体牙冠",
+        "provisional_crown_on_implant": "种植体临时牙冠",
+        "pontic": "桥体",
+        "bridge_pontic": "固定桥桥体",
+        "bridge_abutment": "桥基牙",
+        "extraction": "拔牙",
+        "implant": "种植体",
+        "apicoectomy": "根尖切除术",
+        "root_canal": "根管治疗",
+        "root_canal_full": "全根管治疗",
+        "root_canal_two_thirds": "根管治疗 2/3",
+        "root_canal_half": "根管治疗 1/2",
+        "root_canal_overfill": "根管超充",
+        "post": "桩",
+        "bracket": "托槽",
+        "tube": "颊面管",
+        "band": "带环",
+        "attachment": "附件",
+        "retainer": "保持器",
+        "rotate": "旋转",
+        "displace": "移位",
+        "splint": "夹板",
+        "migrated": "常规治疗",
+        "other": "其他治疗"
+      },
+      "treatmentAdded": "已添加治疗",
+      "treatmentPerformed": "治疗已标记为完成",
+      "treatmentDeleted": "已删除治疗",
+      "status": {
+        "existing": "现有",
+        "planned": "计划中"
+      },
+      "deleteConfirm": "删除{name}（牙位 {tooth}）？此操作无法撤销。"
+    },
+    "position": {
+      "displaced": "移位",
+      "rotated": "旋转",
+      "normal": "正常"
+    },
+    "views": {
+      "occlusal": "咬合面视图",
+      "lateral": "侧面视图",
+      "dual": "双视图"
+    },
+    "selectSurfaces": "选择牙面",
+    "selectedSurfaces": "已选牙面",
+    "surfacesSelected": "已选择牙面",
+    "instructions": {
+      "selectTreatment": "选择要应用的治疗",
+      "clickTooth": "点击牙位以应用"
+    },
+    "addToPlan": "添加到计划",
+    "noPlan": "无计划",
+    "createNewPlan": "创建新计划...",
+    "applyTo": "应用于",
+    "oneTooth": "1 颗牙",
+    "multipleTeeth": "多颗牙",
+    "surfacePricingHint": "按牙面计价：{range}",
+    "toothNames": {
+      "centralIncisor": "中切牙",
+      "lateralIncisor": "侧切牙",
+      "canine": "尖牙",
+      "firstPremolar": "第一前磨牙",
+      "secondPremolar": "第二前磨牙",
+      "firstMolar": "第一磨牙",
+      "secondMolar": "第二磨牙",
+      "thirdMolar": "第三磨牙"
+    },
+    "positions": {
+      "upper": "上",
+      "lower": "下",
+      "left": "左",
+      "right": "右"
+    },
+    "tooltip": {
+      "clickToEdit": "点击编辑"
+    },
+    "planning": "规划",
+    "diagnosisMode": "诊断",
+    "treatmentList": {
+      "title": "治疗列表",
+      "noTreatments": "暂无治疗记录"
+    },
+    "changeHistory": {
+      "title": "变更历史",
+      "noChanges": "暂无变更记录",
+      "treatmentAdded": "治疗"
+    },
+    "timeline": {
+      "title": "时间线",
+      "viewingDate": "查看：{date}",
+      "viewingHistory": "您正在查看牙位图的历史状态",
+      "returnToNow": "返回当前状态",
+      "noHistory": "暂无历史记录"
+    },
+    "multiTooth": {
+      "bridge": {
+        "label": "固定桥"
+      },
+      "splint": {
+        "label": "夹板"
+      },
+      "veneers": {
+        "label": "多颗贴面"
+      },
+      "crowns": {
+        "label": "多颗牙冠"
+      },
+      "pillar": "基牙",
+      "pontic": "桥体",
+      "roleHint": "点击牙齿切换基牙/桥体。",
+      "needPillar": "固定桥至少需要一颗基牙。",
+      "confirmHint": "即将创建包含 {n} 颗牙齿的治疗组。",
+      "willBePlanned": "该组将标记为计划中。",
+      "willBeExisting": "该组将记录为已有。",
+      "hints": {
+        "range": "先点击第一颗牙，再点击最后一颗牙",
+        "free": "点击添加或移除牙齿"
+      },
+      "errors": {
+        "tooFew": "至少需要 {n} 颗牙齿",
+        "tooMany": "最多允许 {n} 颗牙齿",
+        "sameArchRequired": "牙齿必须位于同一牙弓"
+      },
+      "sectionLabel": "多颗牙治疗"
+    }
+  },
+  "clinical": {
+    "modes": {
+      "history": "历史",
+      "diagnosis": "诊断",
+      "plans": "治疗计划",
+      "appointments": "预约"
+    },
+    "history": {
+      "stateAt": "状态时间",
+      "changesOnDate": "当日变更",
+      "noChanges": "未记录变更"
+    },
+    "diagnosis": {
+      "registeredConditions": "已诊断病症",
+      "registerConditions": "登记病症",
+      "noConditions": "未登记病症",
+      "startDiagnosis": "选择牙齿并添加现有病症",
+      "generalConditions": "全身病症",
+      "readyToCreatePlan": "诊断完成？",
+      "createPlan": "创建治疗计划",
+      "continuePlan": "继续计划“{name}”",
+      "selectPlan": "选择计划",
+      "continue": "继续",
+      "odontogramTab": "牙位图",
+      "openNotes": "打开病历记录"
+    },
+    "plans": {
+      "title": "治疗计划",
+      "create": "新建计划",
+      "backToList": "返回计划列表",
+      "treatments": "计划治疗项目",
+      "addTreatment": "添加治疗",
+      "total": "总计",
+      "activate": "启用计划",
+      "generateBudget": "生成报价单",
+      "empty": "暂无治疗计划",
+      "emptyDescription": "创建计划以整理患者的治疗项目",
+      "createFirst": "创建首个计划",
+      "active": "进行中的计划",
+      "drafts": "草稿",
+      "completed": "已完成",
+      "closed": "已关闭",
+      "other": "其他",
+      "noItems": "计划中暂无治疗项目",
+      "markComplete": "标记为已完成",
+      "removeItem": "从计划中移除",
+      "sessions": {
+        "progress": "{done}/{total} 次",
+        "markDone": "标记本次完成",
+        "cancel": "取消本次",
+        "markedDone": "本次已标记完成",
+        "cancelled": "本次已取消",
+        "untitled": "第 {n} 次",
+        "confirmLastCancel": "这是最后一个待处理疗程。取消它将取消整个治疗项目。是否继续？"
+      },
+      "unknownTreatment": "治疗",
+      "odontogram": "牙位图",
+      "pending": "待处理",
+      "dragToReorder": "拖动以重新排序",
+      "reorderHint": "使用 Alt + 方向键移动",
+      "emptyDraft": {
+        "title": "规划治疗",
+        "step1": "从下方栏中选择治疗项目",
+        "step2": "在牙位图上点击牙齿",
+        "step3": "确认计划以生成报价单和预约"
+      },
+      "steps": {
+        "plan": "规划",
+        "confirm": "确认",
+        "inProgress": "进行中"
+      },
+      "confirmCta": {
+        "titleWithItems": "确认计划",
+        "subtitleWithItems": "确认后可生成报价单并安排预约。",
+        "empty": "至少添加一项治疗才能确认计划"
+      },
+      "ghostHint": "确认计划后可用",
+      "addedToPlan": "已添加到计划",
+      "addingToPlan": "正在添加到计划",
+      "cancelPlan": "取消计划",
+      "locked": {
+        "title": "计划已锁定",
+        "subtitle": "报价单 {number} 已开具。如需编辑治疗项目，请使用“重新打开”（若待处理）或“重新协商报价单”。",
+        "viewBudget": "查看报价单"
+      },
+      "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
+      "cancelledItems": "已取消的项目"
+    },
+    "tooth": "牙齿"
+  },
+  "appointments": {
+    "title": "日程",
+    "checkin": {
+      "qr": "签到二维码",
+      "hint": "患者扫描此二维码即可签到。二维码生成后 15 分钟内有效。",
+      "copyLink": "复制签到链接",
+      "openTitle": "诊所签到",
+      "success": "签到成功，请就座。",
+      "invalid": "此签到码无效或已过期，请向前台索取新的签到码。",
+      "confirm": "我已到店",
+      "confirmHint": "请按按钮确认到店。",
+      "tooEarly": "现在签到过早。您的预约时间是 {time}。",
+      "tooLate": "此预约的签到已关闭，请咨询前台。"
+    },
+    "create": "新建预约",
+    "edit": "编辑预约",
+    "today": "今天",
+    "tomorrow": "明天",
+    "yesterday": "昨天",
+    "week": "周",
+    "prevWeek": "上一周",
+    "nextWeek": "下一周",
+    "selectPatient": "选择患者",
+    "selectProfessional": "选择专业人员",
+    "openPatientFile": "打开患者档案",
+    "patient": "患者",
+    "professional": "专业人员",
+    "cabinet": "诊室",
+    "date": "日期",
+    "time": "时间",
+    "startTime": "开始时间",
+    "duration": "时长",
+    "currentDuration": "{minutes} 分钟（当前）",
+    "treatmentType": "治疗类型",
+    "treatments": "治疗项目",
+    "addTreatment": "添加治疗",
+    "selectTreatment": "选择治疗",
+    "estimatedDuration": "预计时长",
+    "notes": "备注",
+    "hasNotes": "有备注",
+    "status": {
+      "label": "状态",
+      "scheduled": "已安排",
+      "confirmed": "已确认",
+      "checked_in": "候诊中",
+      "in_treatment": "治疗中",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "no_show": "未到诊"
+    },
+    "transitions": {
+      "confirmed": "标记为已确认",
+      "checked_in": "标记到店",
+      "in_treatment": "安排上牙椅",
+      "completed": "完成预约",
+      "cancelled": "取消预约",
+      "no_show": "标记为未到诊"
+    },
+    "timer": {
+      "startsIn": "{minutes} 分钟后开始",
+      "startsInOverdue": "已超时 {minutes} 分钟",
+      "waiting": "已等待 {minutes} 分钟",
+      "inTreatment": "{elapsed}/{planned} 分钟",
+      "completedAt": "完成于 {time}",
+      "cancelledAt": "已取消",
+      "noShowAt": "未到诊"
+    },
+    "confirmTransitionTitle": "确认更改状态",
+    "confirmCancelMessage": "取消此预约？此更改将被记录。",
+    "confirmNoShowMessage": "将此患者标记为未到诊？此更改将被记录。",
+    "noteLabel": "备注（可选）",
+    "transitionFailed": "无法更改预约状态",
+    "when": "时间",
+    "whereWho": "诊室与医生",
+    "followup": {
+      "title": "诊后操作"
+    },
+    "created": "预约已创建",
+    "saved": "预约已保存",
+    "updated": "预约已更新",
+    "conflict": "该时段已被占用",
+    "cancel": "取消预约",
+    "markCompleted": "标记为已完成",
+    "markNoShow": "未到诊",
+    "dailyView": "日",
+    "weeklyView": "周",
+    "kanbanView": "看板",
+    "kanban": {
+      "upcoming": "即将开始",
+      "waiting": "候诊室",
+      "inChair": "诊疗中",
+      "done": "已完成",
+      "missed": "未到诊 / 已取消",
+      "free": "空闲",
+      "inactive": "未启用",
+      "empty": "暂无预约",
+      "nextIn": "下一项 {time}",
+      "subtitleCount": "{count} 个预约",
+      "subtitleEmpty": "暂无预约",
+      "subtitleWaiting": "{count} 人候诊 · 平均 {avg} 分钟",
+      "subtitleInChair": "{busy} 人诊疗中 · {free} 人空闲"
+    },
+    "cabinetAssignment": {
+      "assignLater": "稍后分配",
+      "unassigned": "未分配",
+      "assign": "分配诊室",
+      "reassign": "重新分配诊室",
+      "unassign": "取消诊室分配",
+      "requiredForTreatment": "进入治疗前请先分配诊室"
+    },
+    "professionals": {
+      "strip": "医护人员",
+      "state": {
+        "free": "空闲",
+        "in_treatment": "诊疗中",
+        "on_break": "休息中",
+        "off": "下班"
+      }
+    },
+    "noProfessionals": "未配置医护人员",
+    "overlapWarning": "检测到时间冲突",
+    "overlapProfessional": "该医护人员此时有 {count} 个预约",
+    "overlapCabinet": "该诊室此时有 {count} 个预约",
+    "selectDuration": "选择时长...",
+    "sendEmail": "发送邮件",
+    "sendConfirmationEmail": "发送确认",
+    "resendConfirmation": "重新发送确认",
+    "sendReminderEmail": "发送提醒",
+    "emailSent": "邮件发送成功",
+    "automatic": "自动",
+    "selectPatientFirst": "请先选择患者以查看待治疗项目",
+    "noPendingTreatments": "暂无待治疗项目",
+    "createPlanFirst": "请为该患者创建治疗计划",
+    "addTreatmentFromPlan": "从治疗计划添加治疗项目",
+    "selectPendingTreatment": "选择待治疗项目",
+    "emptyDay": "当天暂无预约",
+    "noPatient": "无患者",
+    "freeSlots": {
+      "byProfessional": "医护人员",
+      "byCabinet": "诊室",
+      "freeSuffix": "空闲",
+      "freeShort": "空闲",
+      "noFreeTime": "无空闲时间",
+      "tapToBook": "点击预约",
+      "tapToBookAria": "在 {time} 有 {duration} 的空闲时段",
+      "nextFreeAt": "下个空闲：{time}",
+      "gapsAtLeast": "{count} 个空档 ≥ {min} 分钟",
+      "minDuration": "最短",
+      "noFreeSlots": "今天无空闲时段",
+      "clinicClosed": "诊所关闭",
+      "professionalOff": "非值班",
+      "onBreak": "休息中"
+    },
+    "actionsMenu": "预约操作",
+    "sendMessage": "发送消息",
+    "resendConfirmationVia": "重发确认（{channel}）",
+    "sendReminderVia": "发送提醒（{channel}）",
+    "sendCancellationVia": "发送取消通知（{channel}）",
+    "loadError": "无法加载预约",
+    "planAwaitingBudget": "报价单待接受"
+  },
+  "dashboard": {
+    "greetings": {
+      "morning": "早上好",
+      "afternoon": "下午好",
+      "evening": "晚上好"
+    },
+    "welcome": "欢迎使用 DentalPin",
+    "welcomeMessage": "从创建第一位患者开始。",
+    "quickActions": {
+      "newAppointment": "新建预约",
+      "newPatient": "新建患者",
+      "search": "搜索患者",
+      "searchPlaceholder": "按姓名、电话或邮箱搜索"
+    },
+    "timeline": {
+      "title": "今天",
+      "empty": "今天没有预约",
+      "now": "现在",
+      "openSchedule": "打开日程"
+    },
+    "todayKpi": {
+      "title": "今日预约",
+      "completed": "已完成",
+      "inProgress": "进行中",
+      "upcoming": "即将开始",
+      "cancelled": "已取消",
+      "noShow": "未到诊",
+      "empty": "今日无预约"
+    },
+    "inClinic": {
+      "title": "当前在诊",
+      "inTreatment": "{n} 人正在治疗",
+      "waiting": "{n} 人候诊",
+      "empty": "当前无人在诊"
+    },
+    "unconfirmed": {
+      "title": "明日未确认预约",
+      "empty": "明日预约均已确认",
+      "confirm": "确认",
+      "confirmError": "无法确认"
+    },
+    "overdue": {
+      "title": "逾期付款",
+      "daysOverdue": "{n} 天逾期 | {n} 天逾期",
+      "viewAll": "查看全部",
+      "empty": "无逾期发票"
+    },
+    "recent": {
+      "title": "最近患者",
+      "empty": "暂无患者"
+    },
+    "weekGlance": {
+      "title": "一周概览",
+      "subtitle": "最近 7 天与前 7 天对比",
+      "appointments": "预约",
+      "completed": "已完成",
+      "invoiced": "已开票",
+      "empty": "本周暂无数据"
+    }
+  },
+  "settings": {
+    "moduleSettings": {
+      "save": "保存",
+      "saved": "设置已保存",
+      "empty": "此模块没有可查看的设置。",
+      "loadError": "无法加载这些设置，请稍后重试。",
+      "invalidInteger": "请输入整数。"
+    },
+    "title": "设置",
+    "subtitle": "管理诊所、团队和模块。",
+    "allCategories": "所有类别",
+    "navLabel": "设置类别",
+    "attentionRequired": "需要注意",
+    "categories": {
+      "general": {
+        "label": "常规",
+        "description": "诊所资料、品牌设置和时区。"
+      },
+      "workspace": {
+        "label": "工作区",
+        "description": "诊室、营业时间和可预约情况。"
+      },
+      "people": {
+        "label": "人员",
+        "description": "用户、角色和邀请。"
+      },
+      "clinical": {
+        "label": "临床",
+        "description": "项目目录、治疗默认设置和模板。"
+      },
+      "billing": {
+        "label": "计费与税务",
+        "description": "发票序列、增值税和税务合规。"
+      },
+      "communications": {
+        "label": "通信",
+        "description": "通知、SMTP 和模板。"
+      },
+      "integrations": {
+        "label": "集成",
+        "description": "外部服务和提供商。"
+      },
+      "modules": {
+        "label": "模块",
+        "description": "安装、升级和卸载模块。"
+      },
+      "account": {
+        "label": "账户",
+        "description": "您的个人资料、密码和语言。"
+      }
+    },
+    "supergroups": {
+      "clinicalSetup": {
+        "label": "临床设置"
+      },
+      "clinicalManagement": {
+        "label": "临床管理"
+      },
+      "financialConfiguration": {
+        "label": "财务配置"
+      },
+      "systemAddons": {
+        "label": "系统与附加组件"
+      },
+      "myPreferences": {
+        "label": "我的偏好"
+      }
+    },
+    "search": {
+      "placeholder": "搜索设置…",
+      "empty": "未找到匹配项。",
+      "navigate": "导航",
+      "open": "打开"
+    },
+    "locked": {
+      "title": "您无权访问此部分",
+      "description": "请联系诊所管理员授予所需权限。"
+    },
+    "emptyCategory": {
+      "title": "暂无可用选项",
+      "description": "启用兼容模块后，其设置将显示在此处。"
+    },
+    "loadError": {
+      "description": "无法加载此编辑器。请几秒后重试。"
+    },
+    "comingSoon": {
+      "title": "即将推出",
+      "subtitle": "我们正在开发此部分。在此期间，您可以通过 API 进行管理。"
+    },
+    "onboarding": {
+      "title": "完成诊所设置",
+      "subtitle": "您还有 {count} 个步骤待完成，以完成初始设置。",
+      "dismiss": "忽略",
+      "items": {
+        "clinicInfo": {
+          "label": "完善诊所资料",
+          "description": "名称、税号和地址将显示在报价单和发票上。"
+        },
+        "cabinets": {
+          "label": "至少创建一个诊室",
+          "description": "没有诊室，您将无法安排预约。"
+        }
+      }
+    },
+    "cabinetsDescription": "接诊患者的诊室或治疗间。",
+    "usersDescription": "可访问此诊所的账户及其角色。",
+    "profileDescription": "您在此诊所的个人信息。",
+    "clinic": "诊所",
+    "profile": "个人资料",
+    "clinicName": "诊所名称",
+    "clinicInfo": "诊所信息",
+    "clinicInfoDescription": "此数据将显示在报价单和文档上",
+    "taxId": "税号",
+    "legalName": "法定名称",
+    "legalNameHelp": "用于开票的实体法定名称。留空则使用诊所名称。",
+    "street": "地址",
+    "city": "城市",
+    "postalCode": "邮政编码",
+    "country": "国家",
+    "countryPlaceholder": "选择国家",
+    "countrySearchPlaceholder": "搜索国家…",
+    "phone": "电话",
+    "timezone": "时区",
+    "timezoneHelp": "所有排班和预约均按此时区计算。",
+    "currency": "货币",
+    "currencyHelp": "诊所范围内用于报价单、发票和项目目录的货币。",
+    "editClinicInfo": "编辑信息",
+    "clinicUpdated": "诊所信息已更新",
+    "clinicUpdateError": "更新信息时出错",
+    "cabinets": "诊室",
+    "language": "语言",
+    "languageDescription": "选择您的首选语言",
+    "users": "诊所用户",
+    "newUser": "新建用户",
+    "createUser": "创建用户",
+    "editUser": "编辑用户",
+    "deleteUser": "删除用户",
+    "deleteUserConfirm": "确定要移除",
+    "deleteUserNote": "该用户将失去对此诊所的访问权限，但其账户不会被删除。",
+    "noUsers": "暂无已注册用户",
+    "youTag": "(你)",
+    "userActive": "用户已启用",
+    "isProfessional": "以专业人员身份执业",
+    "isProfessionalHelp": "会显示在日程中，拥有工作时间，并可被分配治疗。管理员也可以执业。",
+    "userInactiveNote": "(无法登录)",
+    "saveChanges": "保存更改",
+    "noCabinets": "未配置诊室",
+    "addCabinet": "添加",
+    "newCabinet": "新建诊室",
+    "editCabinet": "编辑诊室",
+    "deleteCabinet": "删除诊室",
+    "deleteCabinetConfirm": "确定要删除该诊室吗",
+    "deleteCabinetNote": "该诊室中的现有预约不会受到影响。",
+    "cabinetActive": "启用",
+    "cabinetInactive": "停用",
+    "cabinetActiveHint": "停用的诊室无法接收新预约，并会从日程中隐藏。其过往预约会保留。",
+    "createCabinet": "创建诊室",
+    "roles": {
+      "admin": "管理员",
+      "dentist": "牙医",
+      "hygienist": "口腔卫生师",
+      "assistant": "助理",
+      "receptionist": "前台"
+    },
+    "errors": {
+      "loadUsers": "加载用户时出错",
+      "createUser": "创建用户时出错",
+      "updateUser": "更新用户时出错",
+      "deleteUser": "删除用户时出错",
+      "emailExists": "邮箱已存在",
+      "userNotFound": "未找到用户",
+      "operationNotAllowed": "不允许执行此操作",
+      "invalidData": "数据无效",
+      "inviteLink": "无法生成访问链接"
+    },
+    "messages": {
+      "userCreated": "用户创建成功",
+      "userUpdated": "用户更新成功",
+      "userDeleted": "用户已从诊所移除"
+    },
+    "modules": {
+      "title": "模块",
+      "subtitle": "安装、卸载和升级诊所模块。",
+      "description": "管理诊所中启用的模块。",
+      "searchPlaceholder": "搜索模块…",
+      "filterState": "状态",
+      "deps": "依赖项",
+      "noDeps": "无依赖项",
+      "state": {
+        "installed": "已安装",
+        "uninstalled": "未安装",
+        "toInstall": "待安装",
+        "toUpgrade": "待升级",
+        "toRemove": "待移除",
+        "disabled": "已禁用",
+        "error": "错误"
+      },
+      "category": {
+        "official": "官方",
+        "community": "社区"
+      },
+      "actions": {
+        "install": "安装",
+        "uninstall": "卸载",
+        "upgrade": "升级",
+        "apply": "应用更改",
+        "viewDetails": "详情",
+        "force": "强制卸载"
+      },
+      "confirmInstall": {
+        "title": "安装 {name}？",
+        "message": "该模块将被安排安装，并在应用更改后启用。",
+        "scheduled": "以下依赖项也将一并安装："
+      },
+      "confirmUninstall": {
+        "title": "卸载 {name}？",
+        "warning": "该模块的数据表将被移除。系统会先创建 pg_dump 备份，以便恢复数据。",
+        "forceHint": "忽略依赖模块。仅在你清楚后果时使用。"
+      },
+      "confirmUpgrade": {
+        "title": "升级 {name}？",
+        "message": "应用更改后，该模块将升级到磁盘清单中的版本。"
+      },
+      "confirmApply": {
+        "title": "应用更改",
+        "message": "后端将重启。待处理操作运行期间，会话可能会短暂中断。"
+      },
+      "pending": {
+        "banner": "待应用的更改：",
+        "apply": "应用更改"
+      },
+      "doctor": {
+        "banner": "模块系统检测到问题。",
+        "orphans": "孤立模块",
+        "missingDeps": "缺少依赖项",
+        "manifestErrors": "清单错误",
+        "errored": "出错的模块"
+      },
+      "detail": {
+        "state": "状态",
+        "category": "类别",
+        "installedAt": "安装时间",
+        "lastChange": "最后更改",
+        "baseRevision": "基础修订",
+        "appliedRevision": "已应用修订",
+        "manifest": "完整清单",
+        "errorMessage": "错误信息",
+        "operationLog": "操作日志",
+        "noOperations": "暂无操作记录。"
+      },
+      "restart": {
+        "inProgress": "正在重启后端…",
+        "done": "更改已应用",
+        "failed": "应用更改失败",
+        "timeout": "等待后端超时"
+      },
+      "toasts": {
+        "scheduled": "操作已安排。应用更改以完成。",
+        "applied": "更改已成功应用。"
+      }
+    },
+    "invite": {
+      "linkTitle": "访问链接",
+      "linkHelp": "将此链接发送给 {name}，让其设置密码。链接将于 {date} 过期，且仅可使用一次。",
+      "copy": "复制链接",
+      "copied": "链接已复制",
+      "whatsapp": "通过 WhatsApp 发送",
+      "shareText": "你好 {name}，这是你的 DentalPin 访问链接。打开并设置密码：{url}",
+      "secretNote": "请像对待密码一样保管：任何拥有此链接的人都能登录该账户。",
+      "passwordOptionalHelp": "留空即可生成可通过 WhatsApp 或电子邮件发送的访问链接。",
+      "passwordOptionalPlaceholder": "可选",
+      "createAndLink": "创建并生成链接",
+      "rowAction": "访问链接",
+      "setPasswordTitle": "设置你的密码",
+      "setPasswordSubtitle": "你已受邀加入 DentalPin。请创建密码以登录。",
+      "setPasswordSubmit": "保存并登录",
+      "invalidToken": "此链接无效或已被使用。请联系诊所管理员获取新链接。"
+    }
+  },
+  "selector": {
+    "recentPatients": "最近患者",
+    "commonTreatments": "常用治疗",
+    "noRecentPatients": "暂无最近患者",
+    "noCommonTreatments": "暂无常用治疗",
+    "noMatches": "无匹配项",
+    "typeToSearch": "输入以搜索..."
+  },
+  "density": {
+    "switchToCompact": "紧凑视图",
+    "switchToComfortable": "舒适视图"
+  },
+  "patientSelector": {
+    "createOption": "创建患者“{query}”",
+    "createOptionEmpty": "创建新患者",
+    "newBadge": "新",
+    "duplicateWarning": "使用此电话号码的 {name} 已存在",
+    "useExisting": "使用此患者",
+    "createForm": {
+      "title": "新建患者",
+      "back": "返回搜索",
+      "firstName": "名",
+      "lastName": "姓",
+      "phone": "电话",
+      "phoneHint": "你可以稍后在患者记录中添加。",
+      "submit": "创建并选择",
+      "cancel": "取消",
+      "errorGeneric": "无法创建患者。请重试。"
+    }
+  },
+  "errors": {
+    "loadFailed": "加载失败",
+    "createFailed": "创建失败",
+    "updateFailed": "更新失败",
+    "deleteFailed": "删除失败"
+  },
+  "common": {
+    "andMore": "另有 {count} 个",
+    "save": "保存",
+    "add": "添加",
+    "cancel": "取消",
+    "clear": "清除",
+    "close": "关闭",
+    "delete": "删除",
+    "comingSoon": "即将推出",
+    "edit": "编辑",
+    "change": "更改 | 更改",
+    "back": "返回",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "completed": "已完成",
+    "retry": "重试",
+    "refresh": "刷新",
+    "hide": "隐藏",
+    "expand": "展开",
+    "collapse": "收起",
+    "forbidden": "无权访问",
+    "confirm": "确认",
+    "yes": "是",
+    "no": "否",
+    "actions": "操作",
+    "viewDetails": "查看详情",
+    "previous": "上一页",
+    "next": "下一页",
+    "previousYear": "上一年",
+    "nextYear": "下一年",
+    "undo": "撤销",
+    "undone": "已撤销",
+    "added": "已添加",
+    "removed": "已移除",
+    "page": "第 {current} 页，共 {total} 页",
+    "noData": "暂无数据",
+    "noValue": "无值",
+    "noResults": "无结果",
+    "search": "搜索...",
+    "selectAll": "全选",
+    "deselectAll": "全不选",
+    "all": "全部",
+    "required": "此字段为必填项",
+    "optional": "可选",
+    "invalidEmail": "邮箱格式无效",
+    "networkError": "连接错误",
+    "serverError": "服务器错误",
+    "notFound": "未找到",
+    "offline": "离线 — 数据可能不是最新",
+    "inactive": "未启用",
+    "name": "名称",
+    "color": "颜色",
+    "firstName": "名",
+    "lastName": "姓",
+    "email": "邮箱",
+    "password": "密码",
+    "passwordPlaceholder": "至少 8 个字符",
+    "role": "角色",
+    "readOnly": "只读",
+    "createdBy": "创建人",
+    "date": "日期",
+    "upload": "上传",
+    "uploading": "上传中…",
+    "maxFileSize": "最大 10 MB",
+    "durationMinutes": "{value} 分钟",
+    "days": {
+      "sunday": "星期日",
+      "monday": "星期一",
+      "tuesday": "星期二",
+      "wednesday": "星期三",
+      "thursday": "星期四",
+      "friday": "星期五",
+      "saturday": "星期六"
+    },
+    "now": "现在",
+    "today": "今天",
+    "tomorrow": "明天",
+    "yesterday": "昨天",
+    "copied": "已复制到剪贴板",
+    "copy": "复制",
+    "copyFailed": "复制失败",
+    "download": "下载",
+    "remove": "移除",
+    "default": "默认"
+  },
+  "cabinet": {
+    "toast": {
+      "created": "诊室已创建",
+      "updated": "诊室已更新",
+      "deleted": "诊室已删除",
+      "duplicateName": "已存在同名诊室",
+      "notFound": "未找到诊室",
+      "createFailed": "创建诊室失败",
+      "updateFailed": "更新诊室失败",
+      "deleteFailed": "删除诊室失败",
+      "deleteHasHistory": "该诊室已有预约，无法删除。请改为停用。"
+    }
+  },
+  "professionals": {
+    "toast": {
+      "loadFailed": "加载专业人员失败"
+    }
+  },
+  "lists": {
+    "empty": {
+      "title": "无结果",
+      "description": "调整筛选条件或清除筛选以查看所有记录。"
+    },
+    "resultCount": "显示 {shown} 条，共 {total} 条",
+    "filter": {
+      "title": "筛选",
+      "more": "筛选",
+      "moreCount": "筛选（{count}）",
+      "clear": "清除",
+      "apply": "应用",
+      "date": "日期",
+      "dateFrom": "从",
+      "dateTo": "至",
+      "searchPlaceholder": "搜索...",
+      "noResults": "无匹配项",
+      "all": "全部"
+    },
+    "sort": {
+      "label": "排序",
+      "asc": "升序",
+      "desc": "降序"
+    },
+    "datePreset": {
+      "today": "今天",
+      "last7": "最近 7 天",
+      "last30": "最近 30 天",
+      "thisMonth": "本月",
+      "thisQuarter": "本季度",
+      "thisYear": "今年",
+      "custom": "自定义"
+    },
+    "truncatedWarning": "结果已截断（>1000）。请优化筛选条件。"
+  },
+  "shared": {
+    "totals": "合计",
+    "info": "详情",
+    "moreActions": "更多操作",
+    "criticalBanner": {
+      "dismiss": "关闭警告"
+    },
+    "collect": {
+      "amountLabel": "收款金额",
+      "methodLabel": "支付方式",
+      "dateLabel": "支付日期",
+      "today": "今天",
+      "quickFull": "全额",
+      "optionalDetails": "添加参考号或备注（可选）",
+      "referenceLabel": "参考号",
+      "referencePlaceholder": "例如 POS 交易号",
+      "notesLabel": "内部备注",
+      "submit": "收款",
+      "cancel": "取消"
+    }
+  },
+  "validation": {
+    "required": "此字段为必填项",
+    "email": "请输入有效的邮箱",
+    "minLength": "至少 {min} 个字符",
+    "maxLength": "最多 {max} 个字符",
+    "phone": "请输入有效的电话号码"
+  },
+  "time": {
+    "minutes": "{n} 分钟",
+    "hours": "{n} 小时 | {n} 小时"
+  },
+  "calendar": {
+    "today": "今天",
+    "prevWeek": "上一周",
+    "nextWeek": "下一周",
+    "monday": "星期一",
+    "tuesday": "星期二",
+    "wednesday": "星期三",
+    "thursday": "星期四",
+    "friday": "星期五",
+    "saturday": "星期六",
+    "sunday": "星期日"
+  },
+  "catalog": {
+    "title": "治疗项目目录",
+    "description": "管理治疗项目、价格和税务配置",
+    "items": "治疗项目",
+    "categories": "分类",
+    "noItems": "目录中暂无治疗项目",
+    "searchPlaceholder": "按编码或名称搜索...",
+    "code": "编码",
+    "name": "名称",
+    "category": "分类",
+    "price": "价格",
+    "defaultPrice": "基础价格",
+    "costPrice": "成本价",
+    "currency": "货币",
+    "vatType": "VAT 类型",
+    "vatRate": "增值税率 %",
+    "duration": "时长",
+    "system": "系统",
+    "newItem": "新建治疗项目",
+    "editItem": "编辑治疗项目",
+    "deleteItem": "删除治疗项目",
+    "deleteItemConfirm": "确定要删除治疗项目“{name}”吗？",
+    "deleteItemNote": "此操作无法撤销。",
+    "pricing": "定价",
+    "scheduling": "排程",
+    "characteristics": "特性",
+    "scope": "范围",
+    "requiresAppointment": "需要预约",
+    "isDiagnostic": "诊断性项目",
+    "requiresSurfaces": "需要牙面",
+    "materialNotes": "材料备注",
+    "materialNotesPlaceholder": "所需材料或耗材...",
+    "active": "启用",
+    "vatTypes": {
+      "exempt": "免税",
+      "reduced": "低税率",
+      "standard": "标准税率"
+    },
+    "scopeTypes": {
+      "tooth": "单牙",
+      "multi_tooth": "多牙",
+      "global_mouth": "全口",
+      "global_arch": "按牙弓"
+    },
+    "pricingStrategy": {
+      "label": "定价策略",
+      "help": "应用时治疗价格的计算方式",
+      "flat": "固定价（单一价格）",
+      "per_tooth": "按牙（× 牙数）",
+      "per_surface": "按牙面（分级）",
+      "per_role": "按角色（桥：基牙/桥体）"
+    },
+    "surfacePrices": {
+      "title": "按牙面数量定价",
+      "help": "定义 1–5 个牙面的价格。选择牙齿牙面时，使用匹配的档位；缺少档位时，回退到最近的较低已填写档位。",
+      "tier": "{n} 个牙面"
+    },
+    "sessions": {
+      "title": "阶段（分次计费）",
+      "help": "定义该治疗项目实施并计费的命名步骤（例如牙冠：“取模”+“戴入”）。金额合计必须等于基础价格。",
+      "label": "标签",
+      "labelPlaceholder": "例如：取模",
+      "price": "金额",
+      "add": "添加阶段"
+    },
+    "categoryCreated": "分类已创建",
+    "categoryUpdated": "分类已更新",
+    "categoryDeleted": "分类已删除",
+    "categoryKeyExists": "该键对应的分类已存在",
+    "categoryCreateFailed": "创建分类时出错",
+    "categoryUpdateFailed": "更新分类时出错",
+    "categoryDeleteFailed": "删除分类时出错",
+    "cannotModifySystemCategory": "无法修改系统分类",
+    "cannotDeleteSystemCategory": "无法删除系统分类",
+    "itemCreated": "治疗项目已创建",
+    "itemUpdated": "治疗项目已更新",
+    "itemDeleted": "治疗项目已删除",
+    "itemCodeExists": "该编码的治疗项目已存在",
+    "categoryNotFound": "未找到分类",
+    "itemCreateFailed": "创建治疗项目失败",
+    "itemUpdateFailed": "更新治疗项目失败",
+    "itemDeleteFailed": "删除治疗项目失败",
+    "cannotModifySystemItem": "无法修改系统治疗项目",
+    "systemItemHint": "系统治疗项目：编码、分类、定价策略和适用范围已锁定；价格、成本、增值税、名称、时长、次数和状态可编辑。",
+    "cannotDeleteSystemItem": "无法删除系统治疗项目",
+    "odontogramMapping": "牙位图可视化",
+    "odontogramMappingDescription": "将此治疗项目关联到牙位图可视化类型，使其显示在患者牙位图中。",
+    "odontogramType": "治疗类型",
+    "clinicalCategory": "临床分类",
+    "noOdontogramMapping": "无关联",
+    "odontogramMappingHint": "治疗项目特征将根据所选类型自动调整。",
+    "selectCategory": "选择分类...",
+    "selectVatType": "选择增值税类型...",
+    "selectScope": "选择适用范围...",
+    "selectOdontogramType": "选择类型...",
+    "selectClinicalCategory": "选择分类...",
+    "expandAll": "全部展开",
+    "collapseAll": "全部收起",
+    "unnamed": "未命名",
+    "activeHint": "可用于报价单和治疗计划",
+    "tabs": {
+      "general": "常规",
+      "pricing": "定价",
+      "scheduling": "排期",
+      "clinical": "临床"
+    },
+    "onboarding": {
+      "label": "治疗项目目录",
+      "description": "没有治疗项目就无法创建报价单或治疗计划。加载默认目录或创建您自己的目录。",
+      "createOwn": "我将自行创建"
+    },
+    "manageCategories": "管理分类",
+    "newCategory": "新建分类",
+    "categoryName": "名称",
+    "categoryNamePlaceholder": "例如：正畸",
+    "categoryOrder": "顺序",
+    "noCategories": "暂无分类。请创建分类或加载默认目录。",
+    "inactiveCategories": "已停用分类",
+    "reactivate": "重新启用",
+    "deleteCategoryConfirm": "该分类将被停用，其治疗项目会保留。是否继续？",
+    "systemCategoryNote": "系统分类无法编辑或删除。",
+    "loadDefaults": "加载默认目录",
+    "loadDefaultsHint": "加载诊所所在国家/地区的 VAT 类型、分类和参考治疗项目。仅添加缺失的记录。",
+    "defaultsLoaded": "目录已加载：{categories} 个分类，{items} 个治疗项目，{vat_types} 个 VAT 类型",
+    "defaultsFailed": "无法加载默认目录",
+    "loadError": "无法加载治疗项目目录"
+  },
+  "placeholders": {
+    "selectRole": "选择角色..."
+  },
+  "vatTypes": {
+    "title": "VAT 类型",
+    "description": "管理治疗项目可用的 VAT 类型",
+    "name": "名称",
+    "rate": "税率",
+    "default": "默认",
+    "system": "系统",
+    "active": "启用",
+    "new": "新建 VAT 类型",
+    "edit": "编辑 VAT 类型",
+    "delete": "删除 VAT 类型",
+    "setAsDefault": "设为默认",
+    "showInactive": "显示停用项",
+    "noItems": "尚未配置 VAT 类型",
+    "namePlaceholder": "例如：低税率 (10%)",
+    "systemNote": "系统 VAT 类型仅可更改默认状态。",
+    "deleteConfirm": "确定要删除 VAT 类型",
+    "deleteNote": "使用此 VAT 类型的治疗项目不受影响。",
+    "created": "VAT 类型已创建",
+    "updated": "VAT 类型已更新",
+    "deleted": "VAT 类型已删除",
+    "loadError": "加载 VAT 类型时出错",
+    "createError": "创建 VAT 类型时出错",
+    "updateError": "更新 VAT 类型时出错",
+    "deleteError": "删除 VAT 类型时出错"
+  },
+  "treatmentPlans": {
+    "title": "治疗计划",
+    "description": "管理患者的治疗计划",
+    "new": "新建计划",
+    "create": "创建治疗计划",
+    "edit": "编辑计划",
+    "view": "查看计划",
+    "delete": "删除计划",
+    "noItems": "此计划暂无治疗项目",
+    "noPlans": "此患者暂无治疗计划",
+    "noPlansHint": "在牙位图上标记治疗项目，并创建计划进行整理",
+    "createFirst": "创建首个计划",
+    "empty": "尚未登记任何治疗计划",
+    "emptyAction": "创建首个计划",
+    "searchPlaceholder": "按编号、患者或标题搜索...",
+    "planNumber": "编号",
+    "patient": "患者",
+    "untitled": "未命名",
+    "untitledPlan": "未命名计划",
+    "itemCount": "{count} 项治疗 | {count} 项治疗",
+    "treatments": "治疗项目",
+    "progress": "进度",
+    "pendingTreatments": "待完成治疗",
+    "completedTreatments": "已完成治疗",
+    "linkedBudget": "已关联报价单",
+    "unknownTreatment": "未知治疗项目",
+    "globalTreatment": "常规治疗",
+    "activePlan": "进行中的计划",
+    "otherPlans": "其他计划",
+    "viewAllPlans": "查看计划历史",
+    "activate": "启用",
+    "generateBudget": "生成报价单",
+    "scheduleAppointment": "安排预约",
+    "status": {
+      "draft": "草稿",
+      "pending": "待处理",
+      "active": "进行中",
+      "completed": "已完成",
+      "closed": "已关闭",
+      "archived": "已归档"
+    },
+    "fields": {
+      "title": "标题",
+      "titlePlaceholder": "例如：全口修复",
+      "assignedProfessional": "指派专业人员",
+      "selectProfessional": "选择专业人员",
+      "diagnosisNotes": "诊断备注",
+      "diagnosisNotesPlaceholder": "诊断与临床观察...",
+      "internalNotes": "内部备注",
+      "internalNotesPlaceholder": "仅工作人员可见的备注..."
+    },
+    "modal": {
+      "subtitle": "整理患者治疗项目",
+      "titleHint": "可选 - 有助于识别计划",
+      "additionalNotes": "附加备注",
+      "quickTip": "创建计划后，可从牙位图或目录中添加治疗项目。",
+      "createButton": "创建计划"
+    },
+    "actions": {
+      "activate": "启用计划",
+      "confirm": "确认计划",
+      "complete": "标记为已完成",
+      "generateBudget": "生成报价单",
+      "linkBudget": "关联报价单",
+      "syncBudget": "同步报价单",
+      "cancelPlan": "取消计划",
+      "reopen": "重新打开",
+      "close": "关闭计划",
+      "reactivate": "重新启用计划",
+      "logContact": "记录联系"
+    },
+    "items": {
+      "title": "治疗项目",
+      "add": "添加治疗项目",
+      "addSelected": "添加 {count} 项治疗 | 添加 {count} 项治疗",
+      "remove": "移除治疗项目",
+      "empty": "此计划暂无治疗项目",
+      "assignedProfessional": "指派牙医",
+      "assignedProfessionalAriaLabel": "更改此治疗项目的指派牙医",
+      "useUsersPlanDoctor": "使用计划中的牙医",
+      "noProfessional": "未分配牙医",
+      "inactiveProfessional": "专业人员已停用",
+      "cascadeReassign": {
+        "title": "重新分配待治疗项目？",
+        "body": "您更改了治疗计划的牙医。{count} 个待治疗项目原分配给 {previousName}。是否也将它们重新分配给新牙医？",
+        "confirm": "是，重新分配待治疗项目",
+        "cancel": "否，保持原样"
+      }
+    },
+    "filters": {
+      "allStatuses": "所有状态"
+    },
+    "confirmations": {
+      "delete": "删除此治疗计划？",
+      "completeItem": "将治疗标记为已完成？",
+      "completeItemDescription": "此操作无法撤销。",
+      "activateTitle": "确认治疗计划？",
+      "activateDescription": "确认后将解锁报价单生成和预约安排。之后仍可继续添加或完成治疗。",
+      "unlockTitle": "修改治疗计划？",
+      "unlockIntro": "此治疗计划已开具报价单 {number}。如需修改，必须取消当前报价单。",
+      "unlockConsequence1": "报价单 {number} 将被取消，并对患者失效。",
+      "unlockConsequence2": "您可以添加、编辑或移除治疗计划中的治疗项目。",
+      "unlockConsequence3": "完成修改后，您需要生成新的报价单。",
+      "unlockConsequence4": "已取消的报价单会保留在历史记录中以便追溯。",
+      "cancelTitle": "取消治疗计划？",
+      "cancelDescription": "治疗计划将变为已取消状态，所有未执行的计划治疗项目将从牙位图中移除。治疗计划历史记录会保留。"
+    },
+    "messages": {
+      "created": "治疗计划已创建",
+      "updated": "治疗计划已更新",
+      "deleted": "治疗计划已删除",
+      "itemsAdded": "治疗项目已添加到计划"
+    },
+    "itemCompleted": "治疗已完成",
+    "budgetGenerated": "报价单已生成",
+    "created": "治疗计划已创建",
+    "updated": "治疗计划已更新",
+    "statusUpdated": "计划状态已更新",
+    "deleted": "治疗计划已删除",
+    "budgetLinked": "报价单已关联到计划",
+    "budgetSynced": "报价单已同步",
+    "errors": {
+      "load": "加载治疗计划时出错",
+      "create": "创建治疗计划时出错",
+      "update": "更新治疗计划时出错",
+      "delete": "删除治疗计划时出错",
+      "treatmentAlreadyPlanned": "此治疗项目已在计划 {plan} 中"
+    },
+    "notes": {
+      "title": "病历记录",
+      "empty": "暂无病历记录",
+      "addNote": "添加记录",
+      "edit": "编辑记录",
+      "delete": "删除记录",
+      "attachments": "附件",
+      "author": "作者",
+      "createdAt": "创建时间",
+      "templatePicker": "模板",
+      "bodyPlaceholder": "撰写病历记录…",
+      "saved": "记录已保存",
+      "deleted": "记录已删除"
+    },
+    "completionNudge": {
+      "title": "完成治疗",
+      "description": "在标记为已完成前，添加本次就诊情况的病历记录。",
+      "completeWithNote": "完成并添加记录",
+      "skip": "跳过记录",
+      "skipConfirm": "不添加病历记录直接完成？"
+    },
+    "visitNote": {
+      "title": "就诊病历记录",
+      "save": "保存记录",
+      "empty": "暂无就诊记录",
+      "saved": "记录已保存"
+    },
+    "clinicalNotesTab": "病历记录",
+    "filterBy": {
+      "plan": "治疗计划",
+      "item": "治疗项目",
+      "visit": "就诊",
+      "all": "全部"
+    },
+    "byPlan": {
+      "empty": "该患者在所有治疗计划中均无病历记录",
+      "planNotesLabel": "计划记录",
+      "noNotesForTreatment": "此治疗项目暂无记录",
+      "noNotesForPlan": "此计划暂无记录"
+    },
+    "noteTemplates": {
+      "endo": {
+        "singleVisit": "牙髓治疗 — 单次就诊",
+        "multiVisit": "牙髓治疗 — 多次就诊"
+      },
+      "perio": {
+        "scaling": "洁治 / 根面平整"
+      },
+      "implant": {
+        "placement": "种植体植入"
+      },
+      "general": {
+        "followUp": "常规随访"
+      }
+    },
+    "closureReason": {
+      "rejected_by_patient": "患者拒绝",
+      "expired": "已过期",
+      "cancelled_by_clinic": "诊所取消",
+      "patient_abandoned": "患者放弃",
+      "other": "其他原因"
+    },
+    "confirmed": "治疗计划已确认",
+    "reopened": "治疗计划已重新打开",
+    "closed": "治疗计划已关闭",
+    "reactivated": "治疗计划已重新激活",
+    "contactLogged": "已记录联系",
+    "modals": {
+      "confirm": {
+        "title": "确认治疗计划",
+        "description": "治疗计划将转为待处理，并自动创建报价单草稿。确认后治疗项目将变为只读。",
+        "submit": "确认治疗计划"
+      },
+      "reopen": {
+        "title": "重新打开治疗计划以编辑",
+        "description": "这将取消当前报价单。治疗计划将返回草稿状态，以便编辑治疗项目。",
+        "submit": "重新打开"
+      },
+      "close": {
+        "title": "关闭治疗计划",
+        "description": "选择关闭原因。待处理的治疗项目将被归档。",
+        "reasonLabel": "原因",
+        "noteLabel": "备注（可选）",
+        "submit": "关闭治疗计划"
+      },
+      "reactivate": {
+        "title": "重新激活已关闭的治疗计划",
+        "description": "这会将 {date} 因«{reason}»关闭的治疗计划重新激活。是否继续？",
+        "submit": "重新激活"
+      },
+      "contactLog": {
+        "title": "记录联系",
+        "description": "记录此次联系，不改变治疗计划状态。",
+        "channelLabel": "渠道",
+        "noteLabel": "备注（可选）",
+        "submit": "记录"
+      }
+    },
+    "newBudgetHint": {
+      "text": "该患者有治疗计划 {plan}，但尚无报价单。请从治疗计划生成报价单，以保持关联。",
+      "cta": "打开治疗计划"
+    },
+    "viewDraftBudget": "报价单 {number}（草稿）",
+    "followup": {
+      "subtitle": "本次就诊中以下计划治疗项目未标记为已执行：",
+      "markPerformed": "标记为已执行",
+      "marked": "已标记为已执行：{count}。"
+    }
+  },
+  "pipeline": {
+    "title": "治疗计划管道",
+    "description": "管理治疗管道。",
+    "tabs": {
+      "por_presupuestar": "待报价",
+      "esperando_paciente": "等待患者",
+      "sin_cita": "无预约",
+      "sin_proxima_cita": "无下次预约",
+      "cerrados": "已关闭",
+      "listado": "列表"
+    },
+    "row": {
+      "patient": "患者",
+      "plan": "治疗计划",
+      "budget": "报价单",
+      "items": "治疗项目",
+      "daysIn": "{n} 天处于此状态",
+      "nextAppt": "下次预约",
+      "noNextAppt": "无预约",
+      "noBudget": "无报价单"
+    },
+    "actions": {
+      "open": "打开",
+      "send": "发送",
+      "remind": "重新发送",
+      "schedule": "安排预约",
+      "scheduleNext": "安排下次预约",
+      "reactivate": "重新激活",
+      "call": "致电",
+      "whatsapp": "WhatsApp",
+      "markContacted": "标记为已联系",
+      "acceptInClinic": "在诊所接受"
+    },
+    "search": "按姓名或编号搜索…",
+    "empty": "此标签页暂无记录。",
+    "loading": "加载中…"
+  },
+  "budget": {
+    "title": "报价单",
+    "description": "管理患者的治疗报价单",
+    "new": "新建报价单",
+    "edit": "编辑报价单",
+    "view": "查看报价单",
+    "delete": "删除报价单",
+    "duplicate": "创建新版本",
+    "noItems": "暂无报价单",
+    "empty": "暂无报价单记录",
+    "emptyAction": "创建首个报价单",
+    "linkedToPlan": "已关联治疗计划",
+    "searchPlaceholder": "按编号或患者搜索...",
+    "budgetNumber": "编号",
+    "version": "版本",
+    "treatmentPlan": "治疗计划",
+    "patient": "患者",
+    "selectPatient": "选择患者",
+    "selectPatientHint": "搜索并选择此报价单的患者",
+    "professional": "专业人员",
+    "validFrom": "生效日期",
+    "validUntil": "有效期至",
+    "validUntilHint": "留空表示报价单无到期日",
+    "noExpiry": "无到期日",
+    "createAndAddItems": "创建并添加治疗项目",
+    "subtotal": "小计",
+    "totalDiscount": "折扣总额",
+    "totalTax": "增值税合计",
+    "total": "总计",
+    "globalDiscount": "全局折扣",
+    "discountType": "折扣类型",
+    "discountValue": "折扣值",
+    "percentage": "百分比",
+    "absolute": "固定金额",
+    "internalNotes": "内部备注",
+    "internalNotesPlaceholder": "仅员工可见的备注...",
+    "patientNotes": "患者备注",
+    "patientNotesPlaceholder": "报价单上可见的备注...",
+    "status": {
+      "title": "状态",
+      "draft": "草稿",
+      "sent": "已发送",
+      "partially_accepted": "部分接受",
+      "accepted": "已接受",
+      "in_progress": "进行中",
+      "completed": "已完成",
+      "invoiced": "已开票",
+      "rejected": "已拒绝",
+      "expired": "已过期",
+      "cancelled": "已取消"
+    },
+    "itemStatus": {
+      "pending": "待处理",
+      "accepted": "已接受",
+      "rejected": "已拒绝",
+      "in_progress": "进行中",
+      "completed": "已完成"
+    },
+    "actions": {
+      "send": "发送给患者",
+      "accept": "接受报价单",
+      "acceptPartial": "接受所选项目",
+      "reject": "拒绝",
+      "cancel": "取消报价单",
+      "duplicate": "创建新版本",
+      "downloadPdf": "下载 PDF",
+      "previewPdf": "预览 PDF",
+      "startTreatment": "开始治疗",
+      "completeTreatment": "完成治疗",
+      "renegotiate": "重新协商",
+      "acceptInClinic": "在诊所接受",
+      "resend": "重新发送",
+      "sendReminder": "发送提醒",
+      "setPublicCode": "设置访问码",
+      "unlockPublic": "解锁访问"
+    },
+    "items": {
+      "title": "治疗项目",
+      "add": "添加治疗",
+      "remove": "移除治疗",
+      "edit": "编辑治疗",
+      "empty": "此报价单暂无治疗项目",
+      "singular": "治疗",
+      "plural": "治疗项目",
+      "addFromCatalog": "从目录添加",
+      "addFromOdontogram": "从牙位图添加",
+      "treatment": "治疗",
+      "searchCatalog": "搜索治疗目录...",
+      "unitPrice": "单价",
+      "quantity": "数量",
+      "discount": "折扣",
+      "lineTotal": "小计",
+      "tooth": "牙位",
+      "toothNumber": "牙位编号",
+      "toothNumberPlaceholder": "例如：11、21、36...",
+      "surfaces": "牙面",
+      "notes": "备注",
+      "notesPlaceholder": "关于此治疗的备注...",
+      "managedByPlan": "此报价单的项目由治疗计划 {plan} 管理。"
+    },
+    "signature": {
+      "title": "电子签名",
+      "viewAction": "查看签名",
+      "signedBy": "签署人",
+      "signedAt": "签署时间",
+      "methodLabel": "方式",
+      "relationshipLabel": "关系",
+      "documentHash": "文档哈希（SHA-256）",
+      "hashHint": "哈希 {short} — 将签名绑定到此 PDF 文件。任何更改都会使其失效。",
+      "downloadSignedPdf": "下载已签署 PDF",
+      "downloadError": "无法下载已签署的 PDF。",
+      "notSigned": "此报价单尚未采集签名。",
+      "method": {
+        "drawn": "手写签名",
+        "clickAccept": "点击接受",
+        "external": "外部提供商"
+      },
+      "email": "电子邮件",
+      "relationship": "与患者的关系",
+      "patient": "患者",
+      "guardian": "法定监护人",
+      "representative": "代表",
+      "accept": "我接受报价单条款",
+      "signHere": "在此签名",
+      "clear": "清除签名",
+      "loadError": "无法加载签名状态"
+    },
+    "history": {
+      "title": "变更历史",
+      "noChanges": "未记录变更",
+      "actions": {
+        "created": "报价单已创建",
+        "updated": "报价单已更新",
+        "status_changed": "状态已变更",
+        "item_added": "已添加治疗",
+        "item_removed": "已移除治疗",
+        "signed": "报价单已签署",
+        "sent": "报价单已发送",
+        "duplicated": "已创建新版本",
+        "deleted": "报价单已删除",
+        "item_treatment_started": "治疗已开始",
+        "item_treatment_completed": "治疗已完成"
+      }
+    },
+    "versions": {
+      "title": "版本",
+      "current": "当前",
+      "viewVersion": "查看版本"
+    },
+    "confirmations": {
+      "send": "向患者发送报价单？",
+      "sendDescription": "报价单将标记为已发送。",
+      "reject": "拒绝报价单？",
+      "rejectDescription": "此操作无法撤销。",
+      "cancel": "取消报价单？",
+      "cancelDescription": "此操作无法撤销。",
+      "resend": "创建此报价单的新版本？关联的治疗计划将跟随新版本。",
+      "delete": "删除报价单？",
+      "deleteDescription": "此操作无法撤销。"
+    },
+    "send": {
+      "description": "您可以通过电子邮件或 WhatsApp 发送报价单，或将其标记为手动发送（打印或当面递交）。",
+      "sendByEmail": "通过电子邮件发送",
+      "willSendTo": "将发送至",
+      "noPatientEmail": "患者未登记电子邮件",
+      "customMessage": "自定义消息（可选）",
+      "customMessagePlaceholder": "为患者添加消息...",
+      "manualNote": "报价单将标记为已发送，但不会发送任何消息。",
+      "sendEmail": "发送邮件",
+      "markAsSent": "标记为已发送",
+      "sendByWhatsapp": "通过 WhatsApp 发送",
+      "sendWhatsapp": "发送 WhatsApp 消息",
+      "willSendToPhone": "将通过 WhatsApp 发送至"
+    },
+    "messages": {
+      "created": "报价单已创建",
+      "updated": "报价单已更新",
+      "deleted": "报价单已删除",
+      "sent": "报价单已发送",
+      "sentByEmail": "报价单已通过邮件发送",
+      "sentManually": "报价单已标记为已发送",
+      "accepted": "报价单已接受",
+      "rejected": "报价单已拒绝",
+      "cancelled": "报价单已取消",
+      "duplicated": "已创建新版本",
+      "resent": "已根据上一份报价单创建新版本",
+      "itemAdded": "治疗已添加",
+      "itemUpdated": "治疗已更新",
+      "itemRemoved": "治疗已移除",
+      "treatmentStarted": "治疗已开始",
+      "treatmentCompleted": "治疗已完成",
+      "sentByWhatsapp": "报价单已通过 WhatsApp 发送"
+    },
+    "errors": {
+      "load": "加载报价单失败",
+      "create": "创建报价单失败",
+      "update": "更新报价单失败",
+      "delete": "删除报价单失败",
+      "send": "发送报价单失败",
+      "accept": "接受报价单失败",
+      "reject": "拒绝报价单失败",
+      "notFound": "未找到报价单",
+      "onlyDraft": "仅草稿报价单可编辑"
+    },
+    "filters": {
+      "allStatuses": "全部状态",
+      "status": "状态",
+      "paymentStatus": "支付状态",
+      "professional": "医生",
+      "validity": "有效期",
+      "validityValid": "有效",
+      "validityExpiringSoon": "7天后到期",
+      "validityExpired": "已过期",
+      "dateFrom": "开始日期",
+      "dateTo": "结束日期",
+      "showExpired": "显示已过期",
+      "advanced": "高级筛选",
+      "clear": "清除筛选"
+    },
+    "sortFields": {
+      "createdAt": "创建时间",
+      "validUntil": "有效期至",
+      "total": "总计",
+      "status": "状态",
+      "budgetNumber": "编号"
+    },
+    "validity": {
+      "expired": "已过期",
+      "expiresIn": "{days}天后到期"
+    },
+    "pdf": {
+      "generating": "正在生成 PDF...",
+      "downloadError": "下载 PDF 失败"
+    },
+    "modals": {
+      "renegotiate": {
+        "title": "重新协商报价单",
+        "description": "这将取消当前报价单，并将治疗计划重新打开为草稿，以便您调整治疗项目。",
+        "submit": "重新协商"
+      },
+      "acceptInClinic": {
+        "title": "在诊所接受报价单",
+        "description": "记录患者接受情况。您可以选择采集平板签名。",
+        "signerLabel": "签署人全名",
+        "captureSignature": "采集签名",
+        "submit": "标记为已接受"
+      },
+      "setPublicCode": {
+        "title": "设置访问码",
+        "description": "该患者未登记电话或出生日期。请设置 4-6 位数字访问码，并口头告知患者。请勿在邮件中包含该访问码。",
+        "codeLabel": "访问码（4-6 位数字）",
+        "submit": "保存访问码"
+      }
+    },
+    "publicLink": {
+      "action": "分享链接",
+      "title": "患者链接",
+      "help": "复制此链接，并通过 WhatsApp 或邮件分享给患者。患者查看报价单前需提供一项验证信息。",
+      "copy": "复制链接",
+      "copied": "已复制！",
+      "whatsapp": "在 WhatsApp 中打开",
+      "whatsappNoPhone": "患者未登记电话号码",
+      "whatsappGreeting": "您好 {name}，这是您的报价单：",
+      "whatsappGreetingFallback": "您好，这是您的报价单：",
+      "preview": "预览",
+      "statusSent": "已发送",
+      "statusAccepted": "已接受",
+      "statusRejected": "已拒绝",
+      "statusExpired": "已过期"
+    },
+    "public": {
+      "title": "您的报价单",
+      "intro": "{clinic} 已向您发送此报价单。请查看治疗项目并选择方案。",
+      "subtitle": "您的个性化治疗计划",
+      "budgetNumber": "报价单",
+      "issuedOn": "开具日期：{date}",
+      "items": "包含的治疗项目",
+      "tooth": "牙位 {number}",
+      "subtotal": "小计",
+      "discount": "折扣",
+      "tax": "增值税",
+      "total": "总计",
+      "validUntil": "有效期至 {date}",
+      "trustSecure": "安全连接",
+      "trustEncrypted": "数据加密",
+      "trustSignature": "具有法律约束力的签名",
+      "needHelp": "需要帮助？请致电诊所",
+      "noteFromClinic": "诊所留言",
+      "callClinic": "致电诊所",
+      "emailClinic": "发送邮件",
+      "cta_accept": "接受并签名",
+      "cta_reject": "不感兴趣",
+      "expired": "此报价单已过期。请联系诊所。",
+      "locked": "尝试次数过多，访问已锁定。请致电诊所。",
+      "already_accepted": "您已接受此报价单。诊所将与您联系安排首次预约。",
+      "already_rejected": "您已拒绝此报价单。如改变主意，请致电诊所。",
+      "download": {
+        "signedPdf": "下载已签名 PDF",
+        "notSigned": "此报价单尚未附签名。",
+        "error": "无法下载 PDF。请重试。",
+        "reauthIntro": "为保障安全，请再次验证身份以下载已签名 PDF。"
+      },
+      "verify": {
+        "title": "验证您的身份",
+        "intro": "为保护您的信息，请在查看报价单前确认一项信息。",
+        "phone_last4_label": "电话号码后 4 位",
+        "dob_label": "您的出生日期",
+        "manual_code_label": "诊所提供给您的验证码",
+        "submit": "继续",
+        "invalid": "信息不正确。请重试。",
+        "locked": "尝试次数过多，访问已锁定。请致电诊所。",
+        "rate_limited": "尝试次数过多。请等待 15 分钟。"
+      },
+      "accept": {
+        "title": "接受并签名",
+        "signerLabel": "您的全名",
+        "signatureLabel": "在此签名（可选）",
+        "signatureClear": "清除",
+        "consent": "我接受此报价单，并授权进行所述治疗。",
+        "submit": "确认接受",
+        "success": "完成！诊所将与您联系安排首次预约。"
+      },
+      "reject": {
+        "title": "不感兴趣",
+        "intro": "此报价单为何不适合您？",
+        "reasonLabel": "原因",
+        "noteLabel": "备注（可选）",
+        "submit": "确认拒绝",
+        "success": "我们已通知诊所。",
+        "reasons": {
+          "price": "价格",
+          "time": "没有时间",
+          "second_opinion": "第二诊疗意见",
+          "other": "其他原因"
+        }
+      }
+    },
+    "settings": {
+      "title": "报价单设置",
+      "description": "配置有效期、提醒和公开链接验证。",
+      "cards": {
+        "expiry": {
+          "title": "有效期与自动关闭",
+          "description": "设置报价单过期前的有效时长，以及待处理治疗计划的自动关闭时间。"
+        },
+        "reminders": {
+          "title": "自动提醒",
+          "description": "为未回复的患者开启/关闭 7d / 14d 邮件提醒。"
+        },
+        "publicLink": {
+          "title": "公开链接与验证",
+          "description": "配置面向患者的报价单链接保护。"
+        }
+      },
+      "expiry": {
+        "validityDays": "报价单有效期（天）",
+        "validityHelp": "超过此天数未回复，报价单将变为已过期（范围 7-180）。",
+        "autoCloseDays": "自动关闭治疗计划前的天数",
+        "autoCloseHelp": "报价单已过期且超过此天数无操作的治疗计划将转为已关闭（范围 7-180）。",
+        "save": "保存"
+      },
+      "reminders": {
+        "enabled": "在 7d 和 14d 发送自动提醒",
+        "enabledHelp": "开启后，系统会就待处理的报价单向患者发送邮件。关闭后，由前台手动跟进。",
+        "save": "保存"
+      },
+      "publicLink": {
+        "authDisabled": "禁用公开链接验证",
+        "authDisabledHelp": "开启后，患者仅凭链接即可查看报价单——无需手机号或出生日期验证。若链接被分享，请自行承担风险。",
+        "save": "保存"
+      },
+      "saved": "设置已保存"
+    }
+  },
+  "notifications": {
+    "communications": {
+      "language": {
+        "cardTitle": "沟通语言",
+        "cardDescription": "用于面向患者的报价单视图、邮件和 WhatsApp 消息的语言。",
+        "title": "患者沟通语言",
+        "label": "语言",
+        "help": "适用于面向患者的报价单视图以及自动邮件/WhatsApp 模板。员工界面仍保留每位用户自己的语言偏好。",
+        "save": "保存",
+        "saved": "语言已保存"
+      }
+    },
+    "title": "通知",
+    "description": "配置诊所邮件通知",
+    "pageDescription": "配置哪些通知自动发送，哪些需要手动发送。",
+    "autoVsManual": "自动通知与手动通知",
+    "autoVsManualDescription": "定义事件发生时哪些通知自动发送，哪些需要用户手动发送。",
+    "notificationType": "通知类型",
+    "enabled": "已启用",
+    "autoSend": "自动发送",
+    "options": "选项",
+    "hoursBefore": "小时前",
+    "hoursBeforeRange": "请输入 1 到 168 之间的整数小时数。",
+    "testConnection": "测试连接",
+    "testEmailTitle": "发送测试邮件",
+    "testEmailDescription": "我们将发送一封测试邮件，以验证配置是否正常工作。",
+    "sendTestEmail": "发送测试",
+    "test_email_sent": "测试邮件发送成功",
+    "settings_saved": "设置已保存",
+    "emailProvider": "邮件服务商",
+    "providerConfigured": "邮件服务商已配置",
+    "providerNote": "邮件服务器配置需在服务器环境变量中完成。",
+    "infoTitle": "信息",
+    "infoAutoSend": "自动发送：事件发生时发送通知（例如创建预约时）。",
+    "infoManualSend": "手动发送：需要时会显示发送通知按钮。",
+    "infoDisabled": "已禁用：不会发送通知，也不会显示发送选项。",
+    "types": {
+      "appointment_confirmation": "预约确认",
+      "appointment_confirmation_desc": "预约安排后发送的确认邮件",
+      "appointment_cancelled": "预约取消",
+      "appointment_cancelled_desc": "预约取消时发送的通知邮件",
+      "appointment_reminder": "预约提醒",
+      "appointment_reminder_desc": "预约前发送的提醒邮件",
+      "budget_sent": "报价单发送",
+      "budget_sent_desc": "包含报价单详情的邮件",
+      "budget_accepted": "报价单已接受",
+      "budget_accepted_desc": "报价单被接受时发送的确认邮件",
+      "welcome": "欢迎",
+      "welcome_desc": "发送给新患者的欢迎邮件",
+      "invoice_sent": "发票发送",
+      "invoice_sent_desc": "向患者发送发票时附带的消息",
+      "budget_reminder": "报价单提醒",
+      "budget_reminder_desc": "对未回复报价单的跟进（第 7 天和第 14 天）",
+      "recall_reminder": "复诊提醒",
+      "recall_reminder_desc": "提醒预约定期复诊"
+    },
+    "sendConfirmation": "发送确认",
+    "sendReminder": "发送提醒",
+    "sendCancellation": "发送取消",
+    "sendBudget": "通过邮件发送",
+    "sendAcceptance": "发送确认",
+    "sendWelcome": "发送欢迎消息",
+    "sendEmail": "发送邮件",
+    "errors": {
+      "fetch_failed": "加载设置时出错",
+      "save_failed": "保存设置时出错",
+      "test_failed": "发送测试邮件时出错",
+      "send_failed": "发送通知时出错"
+    },
+    "smtp": {
+      "title": "邮件服务器配置",
+      "description": "配置 SMTP 服务器，以便从诊所发送邮件。每个诊所可拥有独立配置。",
+      "configure": "配置",
+      "provider": "服务商",
+      "host": "服务器",
+      "port": "端口",
+      "username": "用户名",
+      "password": "密码",
+      "passwordHint": "留空则保留当前密码",
+      "useTls": "使用 TLS",
+      "useSsl": "使用 SSL",
+      "fromEmail": "发件人邮箱",
+      "fromName": "发件人名称",
+      "security": "安全",
+      "testConnection": "测试连接",
+      "testConnectionTitle": "保存前测试配置",
+      "testEmailPlaceholder": "测试邮箱地址",
+      "test_success": "SMTP 连接成功，测试邮件已发送。",
+      "test_failed": "SMTP 连接错误",
+      "settings_saved": "SMTP 设置已保存",
+      "consoleNote": "在控制台模式下，邮件会显示在服务器控制台中，而不会实际发送。适用于开发环境。",
+      "disabledNote": "关闭邮件功能后，此诊所将不会发送任何邮件通知。",
+      "status": {
+        "not_configured": "未配置",
+        "verified": "已验证且可用",
+        "not_verified": "已配置但未验证",
+        "disabled": "邮件已关闭",
+        "console": "控制台模式（开发）"
+      },
+      "errors": {
+        "fetch_failed": "加载 SMTP 设置时出错",
+        "save_failed": "保存 SMTP 设置时出错",
+        "test_failed": "测试 SMTP 连接时出错"
+      }
+    },
+    "onboarding": {
+      "label": "邮件发送",
+      "description": "设置发件人，以便通过邮件发送预约确认和报价单。"
+    },
+    "channels": {
+      "cardTitle": "渠道",
+      "cardDescription": "诊所联系患者的方式：自动消息使用的渠道，以及员工看到的“发送”按钮。",
+      "preferredLabel": "首选渠道",
+      "preferredHelp": "用于自动消息（新预约、提醒、欢迎消息等）。",
+      "fallbackLabel": "回退到其他渠道",
+      "fallbackHelp": "如果首选渠道无法发送，则尝试其他可用渠道，而不是跳过该消息。",
+      "manualLabel": "显示“发送”按钮用于…",
+      "manualHelp": "前台在预约、报价单和发票上看到的发送按钮。",
+      "manualAtLeastOne": "请至少选择一个渠道。",
+      "email": "邮件",
+      "whatsapp": "WhatsApp",
+      "whatsappUnavailableHint": "在诊所号码连接之前，WhatsApp 不可用。",
+      "whatsappConnect": "连接 WhatsApp (Kapso)",
+      "noEmail": "患者未登记邮箱",
+      "noPhone": "患者未登记电话",
+      "sms": "SMS",
+      "smsUnavailableHint": "在配置 SMS 服务商之前，SMS 不可用。",
+      "smsConnect": "配置",
+      "smsDailyLimitLabel": "SMS 每日上限",
+      "smsDailyLimitHelp": "诊所每天最多发送的 SMS 数量。"
+    },
+    "channelSent": {
+      "email": "邮件发送成功",
+      "whatsapp": "WhatsApp 消息发送成功",
+      "sms": "SMS 消息发送成功"
+    },
+    "prefs": {
+      "title": "通知偏好设置",
+      "description": "哪些渠道可以联系此患者。患者退订后，即使强制发送也会阻止该渠道。",
+      "saved": "偏好设置已保存",
+      "typesDescription": "此患者接收的消息类型。关闭其中一种后，该类型在所有渠道上都会被阻止，包括手动发送。"
+    }
+  },
+  "invoice": {
+    "title": "发票",
+    "description": "管理发票和账单",
+    "new": "新建发票",
+    "edit": "编辑发票",
+    "view": "查看发票",
+    "delete": "删除发票",
+    "noItems": "无发票",
+    "empty": "未登记发票",
+    "emptyAction": "创建首张发票",
+    "searchPlaceholder": "按编号或患者搜索...",
+    "notFound": "未找到发票",
+    "historical": "历史",
+    "draftNoNumber": "草稿",
+    "details": "详情",
+    "invoiceNumber": "发票编号",
+    "patient": "患者",
+    "searchPatient": "搜索患者",
+    "searchPatientPlaceholder": "按姓名搜索...",
+    "professional": "专业人员",
+    "billingData": "开票信息",
+    "billingName": "开票名称",
+    "taxId": "税号",
+    "billingEmail": "开票邮箱",
+    "billingAddress": "开票地址",
+    "billingDataComplete": "完整",
+    "billingDataIncomplete": "不完整",
+    "billingDataIncompleteHint": "患者缺少部分开票信息。",
+    "editPatientBilling": "编辑患者信息",
+    "fromPatient": "来自患者",
+    "editInPatient": "在患者档案中编辑",
+    "billingFromPatientHint": "此数据来自患者档案。如需修改，请编辑患者的开票信息。",
+    "paymentTerms": "付款条件",
+    "linkedToBudget": "已关联报价单",
+    "selectPatient": "选择患者",
+    "noBillingData": "无开票信息",
+    "street": "街道",
+    "city": "城市",
+    "postalCode": "邮政编码",
+    "province": "省份",
+    "country": "国家",
+    "linkedBudget": "已关联报价单",
+    "creditNoteFor": "贷记单对应",
+    "paymentTermDays": "付款期限（天）",
+    "dueDate": "到期日",
+    "issueDate": "开票日期",
+    "subtotal": "小计",
+    "discount": "折扣",
+    "tax": "税额",
+    "total": "总计",
+    "paid": "已付",
+    "balance": "余额",
+    "balanceDue": "应付余额",
+    "overdue": "逾期",
+    "overdueDays": "逾期 {n} 天",
+    "info": {
+      "issueDate": "开票日期",
+      "dueDate": "到期日",
+      "issuedBy": "开票方",
+      "createdBy": "创建人",
+      "createdAt": "创建时间",
+      "budget": "报价单",
+      "creditNoteFor": "贷记单对应"
+    },
+    "criticalBanner": {
+      "aeatRejected": {
+        "title": "AEAT 已拒绝此发票",
+        "cta": "修正并重新提交"
+      },
+      "billingIncomplete": {
+        "title": "开票信息不完整",
+        "cta": "完善信息"
+      }
+    },
+    "collect": {
+      "title": "发票收款",
+      "submit": "收款",
+      "noteAppliedToInvoice": "已应用于此发票。",
+      "notePendingAfter": "剩余余额",
+      "noteFullySettled": "本次付款已结清该发票。",
+      "noteToInvoice": "已应用于此发票，并",
+      "noteExcessToOnAccount": "已计入患者账户余额。",
+      "noteInvoiceSettled": "该发票已付清。",
+      "noteToOnAccount": "将计入患者账户余额。"
+    },
+    "tooth": "牙位",
+    "vat": "增值税",
+    "internalNotes": "内部备注",
+    "internalNotesPlaceholder": "仅员工可见的备注...",
+    "publicNotes": "公开备注",
+    "publicNotesPlaceholder": "发票上可见的备注...",
+    "items": "项目",
+    "addItem": "添加项目",
+    "editItem": "编辑项目",
+    "selectTreatment": "治疗项目",
+    "searchCatalog": "在目录中搜索治疗项目...",
+    "itemDescription": "描述",
+    "itemPrice": "单价",
+    "itemQuantity": "数量",
+    "selectVatType": "选择 VAT 类型",
+    "summary": "汇总",
+    "createDraft": "创建草稿",
+    "createFromBudget": "从报价单创建发票",
+    "notes": "备注",
+    "status": {
+      "draft": "草稿",
+      "issued": "已开具",
+      "partial": "部分已付款",
+      "paid": "已付款",
+      "cancelled": "已取消",
+      "voided": "已作废"
+    },
+    "actions": {
+      "issue": "开具发票",
+      "void": "作废",
+      "recordPayment": "记录付款",
+      "createCreditNote": "创建贷项通知单",
+      "downloadPdf": "下载 PDF",
+      "previewPdf": "预览 PDF",
+      "sendEmail": "通过电子邮件发送"
+    },
+    "recordPayment": "记录付款",
+    "paymentAmount": "金额",
+    "paymentMethod": "付款方式",
+    "paymentDate": "付款日期",
+    "paymentReference": "参考号",
+    "paymentReferencePlaceholder": "交易编号、收据...",
+    "paymentNotes": "付款备注",
+    "paymentVoided": "付款已作废",
+    "createCreditNote": "创建贷项通知单",
+    "creditNoteReason": "贷项通知单原因",
+    "creditNoteReasonPlaceholder": "说明创建贷项通知单的原因...",
+    "creditNoteInfo": "将按发票全额创建贷项通知单。",
+    "prompts": {
+      "voidPaymentReason": "输入作废此付款的原因"
+    },
+    "payments": {
+      "title": "付款记录",
+      "void": "作废付款",
+      "amount": "金额",
+      "method": "付款方式",
+      "date": "日期",
+      "reference": "参考号",
+      "notes": "备注",
+      "noPayments": "暂无付款记录",
+      "voided": "付款已作废",
+      "voidReason": "作废原因",
+      "voidReasonPlaceholder": "作废此付款的原因...",
+      "methods": {
+        "cash": "现金",
+        "card": "银行卡",
+        "bank_transfer": "银行转账",
+        "direct_debit": "直接借记",
+        "insurance": "保险",
+        "upi": "UPI",
+        "netbanking": "网上银行",
+        "other": "其他"
+      }
+    },
+    "creditNote": {
+      "title": "贷项通知单",
+      "create": "创建贷项通知单",
+      "reason": "原因",
+      "reasonPlaceholder": "贷项通知单的原因...",
+      "selectItems": "选择要冲正的项目",
+      "originalInvoice": "原始发票"
+    },
+    "history": {
+      "title": "历史记录",
+      "noChanges": "无更改记录",
+      "actions": {
+        "created": "发票已创建",
+        "updated": "发票已更新",
+        "issued": "发票已开具",
+        "voided": "发票已作废",
+        "payment_recorded": "已记录付款",
+        "payment_voided": "付款已作废",
+        "credit_note_created": "贷项通知单已创建"
+      }
+    },
+    "fromBudget": "从报价单创建发票",
+    "selectItems": "选择要开票的项目",
+    "selectItemsHint": "选择报价单中要开票的项目",
+    "availableQuantity": "可用数量",
+    "quantityToInvoice": "开票数量",
+    "alreadyInvoiced": "已开票",
+    "remaining": "剩余",
+    "noItemsAvailable": "没有可开票的项目",
+    "allItemsInvoiced": "所有项目均已开票",
+    "series": {
+      "title": "发票系列",
+      "prefix": "前缀",
+      "type": "类型",
+      "currentNumber": "当前编号",
+      "resetYearly": "每年重置",
+      "default": "默认"
+    },
+    "filters": {
+      "allStatuses": "状态",
+      "overdueOnly": "逾期",
+      "dateFrom": "开始日期",
+      "dateTo": "结束日期"
+    },
+    "sortFields": {
+      "created": "创建日期",
+      "issueDate": "开票日期",
+      "dueDate": "到期日期",
+      "total": "合计"
+    },
+    "overdueByDays": "逾期 {days} 天",
+    "pdf": {
+      "generating": "正在生成 PDF...",
+      "downloadError": "下载 PDF 时出错"
+    },
+    "reports": {
+      "title": "开票报表",
+      "summary": "汇总",
+      "overdue": "逾期",
+      "overdueInvoices": "逾期发票",
+      "byPaymentMethod": "按付款方式",
+      "byProfessional": "按专业人员",
+      "vatSummary": "增值税汇总",
+      "gaps": "编号空缺",
+      "period": "期间",
+      "from": "开始日期",
+      "to": "结束日期",
+      "refresh": "刷新",
+      "totalInvoiced": "开票总额",
+      "totalCollected": "已收款总额",
+      "totalPaid": "已付款总额",
+      "totalPending": "待收总额",
+      "pending": "未结余额",
+      "invoices": "发票",
+      "paid": "已付款",
+      "payments": "付款",
+      "noGaps": "编号无空缺",
+      "gapsFound": "发现 {count} 个编号空缺",
+      "gapsDetected": "检测到编号空缺",
+      "missingNumbers": "缺失编号：",
+      "noData": "所选期间无数据",
+      "noOverdue": "无逾期发票",
+      "daysOverdue": "逾期天数",
+      "vatType": "增值税类型",
+      "base": "计税基础",
+      "tax": "税额",
+      "thisMonth": "本月",
+      "thisQuarter": "本季度",
+      "thisYear": "本年",
+      "lastMonth": "上月",
+      "lastQuarter": "上季度",
+      "lastYear": "去年"
+    },
+    "confirmations": {
+      "issue": "开具发票？",
+      "issueDescription": "发票开具后，将无法编辑。仅可记录付款或创建贷项通知单。",
+      "void": "作废发票？",
+      "voidDescription": "此操作无法撤销。",
+      "delete": "删除发票？",
+      "deleteDescription": "此操作无法撤销。"
+    },
+    "messages": {
+      "created": "发票已创建",
+      "updated": "发票已更新",
+      "deleted": "发票已删除",
+      "issued": "发票已开具",
+      "voided": "发票已作废",
+      "itemAdded": "项目已添加",
+      "itemUpdated": "项目已更新",
+      "sentByEmail": "发票已通过电子邮件发送",
+      "sentManually": "发票已标记为已发送",
+      "sentByWhatsapp": "发票已通过 WhatsApp 发送",
+      "creditNoteCreated": "贷项通知单已创建",
+      "paymentRecorded": "付款已记录"
+    },
+    "send": {
+      "title": "发送发票",
+      "description": "您可以通过电子邮件或 WhatsApp 发送发票，或手动标记为已发送（已打印或已当面交付）。",
+      "sendByEmail": "通过电子邮件发送",
+      "willSendTo": "将发送至",
+      "noPatientEmail": "患者没有电子邮件地址",
+      "customMessage": "自定义消息（可选）",
+      "customMessagePlaceholder": "为患者添加消息...",
+      "manualNote": "发票将标记为已发送，但不会发送任何消息。",
+      "sendEmail": "发送电子邮件",
+      "markAsSent": "标记为已发送",
+      "sendByWhatsapp": "通过 WhatsApp 发送",
+      "sendWhatsapp": "发送 WhatsApp",
+      "willSendToPhone": "将通过 WhatsApp 发送至"
+    },
+    "errors": {
+      "load": "加载发票时出错",
+      "create": "创建发票时出错",
+      "update": "更新发票时出错",
+      "delete": "删除发票时出错",
+      "issue": "开具发票时出错",
+      "void": "作废发票时出错",
+      "recordPayment": "记录付款时出错",
+      "voidPayment": "作废付款时出错",
+      "createCreditNote": "创建贷项通知单时出错",
+      "send": "发送发票时出错",
+      "creditNoteReasonRequired": "必须填写贷项通知单原因",
+      "notFound": "未找到发票",
+      "canOnlyDeleteDraft": "仅可删除草稿发票",
+      "patientRequired": "患者为必填项",
+      "itemsRequired": "至少需要一个项目",
+      "itemRequired": "描述和价格为必填项",
+      "selectCatalogItem": "请从目录中选择治疗项目",
+      "cannotEdit": "仅可编辑草稿发票"
+    },
+    "newItemsPending": "新项目待保存",
+    "linkedPlan": "治疗计划"
+  },
+  "reports": {
+    "title": "报告",
+    "subtitle": "诊所分析与统计",
+    "viewReports": "查看报告",
+    "noAccess": "您无权访问任何报告",
+    "dashboard": {
+      "title": "仪表盘",
+      "subtitle": "诊所概览",
+      "period": "期间",
+      "snapshotBadge": "今天",
+      "snapshotTooltip": "不受日期范围影响",
+      "vsPrev": "较上一期间",
+      "empty": {
+        "noData": "此范围内无数据"
+      },
+      "drilldown": {
+        "title": "下钻",
+        "payments": "付款"
+      },
+      "kpi": {
+        "cashCollected": "已收款",
+        "cashCollectedHint": "{count} 笔付款",
+        "patientAdvance": "患者预付款",
+        "patientAdvanceHint": "未分配预付款",
+        "production": "产值",
+        "productionHint": "{count} 个治疗项目",
+        "byMethod": "按支付方式",
+        "methodCount": "{count} 笔付款",
+        "total": "总计",
+        "newPatients": "新患者",
+        "newPatientsHint": "占全部预约的 {rate}%",
+        "appointmentFunnel": "未到诊率",
+        "funnelHint": "{completed}% 已完成",
+        "avgCollectedTicket": "平均实收金额",
+        "avgTicketHint": "基于 {count} 笔付款",
+        "aging": "应收账款账龄"
+      },
+      "charts": {
+        "cashOverTime": "收款趋势",
+        "productionByDoctor": "医生产值",
+        "refunded": "退款"
+      },
+      "production": {
+        "unassigned": "未分配",
+        "others": "其他",
+        "treatmentCount": "{count} 个治疗项目"
+      },
+      "aging": {
+        "bucket0_30": "0-30 天",
+        "bucket31_60": "31-60 天",
+        "bucket61_90": "61-90 天",
+        "bucket90plus": "90 天以上",
+        "empty": "无未结应收账款",
+        "patientCount": "{count} 名患者"
+      }
+    },
+    "billing": {
+      "title": "账单",
+      "description": "收入、付款、增值税和逾期发票",
+      "summary": "汇总",
+      "overdue": "逾期",
+      "overdueInvoices": "逾期发票",
+      "byPaymentMethod": "按支付方式",
+      "byProfessional": "按专业人员",
+      "vatSummary": "增值税汇总",
+      "gaps": "编号缺口",
+      "period": "期间",
+      "from": "从",
+      "to": "至",
+      "refresh": "刷新",
+      "totalInvoiced": "开票总额",
+      "totalCollected": "收款总额",
+      "pending": "未结余额",
+      "invoices": "发票",
+      "paid": "已支付",
+      "payments": "付款",
+      "gapsDetected": "检测到编号缺口",
+      "missingNumbers": "缺失编号：",
+      "noData": "所选期间无数据",
+      "noOverdue": "无逾期发票",
+      "invoiceAging": "发票账龄",
+      "invoiceAgingDescription": "各账龄区间的未结已开票金额。未到期发票单独列示。",
+      "notDue": "未到期",
+      "issuedTrend": "开票趋势",
+      "daysOverdue": "逾期天数",
+      "vatType": "增值税类型",
+      "base": "计税基数",
+      "tax": "税额",
+      "thisMonth": "本月",
+      "thisQuarter": "本季度",
+      "thisYear": "本年",
+      "lastMonth": "上月",
+      "lastQuarter": "上季度",
+      "lastYear": "去年"
+    },
+    "budgets": {
+      "title": "报价单",
+      "description": "接受率、专业人员分析和治疗项目",
+      "comingSoonDescription": "报价单报告即将上线。届时可分析接受率、按专业人员统计的报价单以及最常被询价的治疗项目。",
+      "features": {
+        "acceptanceRate": "接受率",
+        "acceptanceRateDesc": "已接受与已拒绝报价单的百分比",
+        "byProfessional": "按专业人员",
+        "byProfessionalDesc": "各专业人员创建的报价单",
+        "byTreatment": "按治疗项目",
+        "byTreatmentDesc": "报价最多的治疗项目",
+        "averageValue": "平均金额",
+        "averageValueDesc": "平均报价金额"
+      },
+      "labels": {
+        "totalCreated": "创建总数",
+        "accepted": "已接受",
+        "rejected": "已拒绝",
+        "pending": "待处理",
+        "completed": "已完成",
+        "acceptanceRate": "接受率",
+        "averageValue": "平均金额",
+        "byStatus": "按状态",
+        "topTreatments": "报价最多的治疗",
+        "treatment": "治疗",
+        "occurrences": "出现次数",
+        "quantity": "数量"
+      }
+    },
+    "scheduling": {
+      "title": "排班",
+      "description": "初诊、工作小时数和占用率",
+      "comingSoonDescription": "排班报表即将推出。您将能够分析初诊、各专业人员工作小时数和取消率。",
+      "features": {
+        "firstVisits": "初诊",
+        "firstVisitsDesc": "各周期新患者",
+        "hoursWorked": "工作小时数",
+        "hoursWorkedDesc": "各专业人员时长",
+        "cancellations": "取消",
+        "cancellationsDesc": "取消率和未到诊率",
+        "cabinetUtilization": "诊室占用率",
+        "cabinetUtilizationDesc": "各诊室使用情况"
+      },
+      "labels": {
+        "totalAppointments": "预约总数",
+        "completionRate": "完成率",
+        "completed": "已完成",
+        "cancellationRate": "取消率",
+        "cancelled": "已取消",
+        "noShowRate": "未到诊率",
+        "noShows": "未到诊",
+        "newPatients": "新患者",
+        "firstVisitRate": "初诊率",
+        "ofTotalAppointments": "占预约总数",
+        "appointmentsInPeriod": "期间预约数",
+        "excludingCancelled": "不含已取消",
+        "appointments": "预约",
+        "byDayOfWeek": "按星期",
+        "statusBreakdown": "状态分布",
+        "pending": "待处理"
+      },
+      "analytics": {
+        "funnel": "状态漏斗",
+        "funnelDesc": "期间预约按状态分布",
+        "waitingTimes": "等待时间",
+        "waitingTimesDesc": "患者到达至入椅之间的分钟数",
+        "punctuality": "患者准时情况",
+        "punctualityDesc": "预约时间与实际到达时间的差异",
+        "durationVariance": "计划时长与实际时长",
+        "durationVarianceDesc": "计划时长与实际椅旁时间对比",
+        "samples": "样本数",
+        "average": "平均值",
+        "median": "中位数",
+        "p90": "P90",
+        "avgDelta": "平均差值",
+        "medianDelta": "中位数差值",
+        "onTime": "准时率",
+        "avgOverrun": "平均超时",
+        "overrunCount": "超时次数",
+        "underCount": "少于计划时长次数",
+        "completionRate": "完成率",
+        "noShowRate": "未到诊率",
+        "cancellationRate": "取消率",
+        "punctuality_early": "提前 (<-5)",
+        "punctuality_on_time": "准时 (±5)",
+        "punctuality_late_short": "迟到 (5-15)",
+        "punctuality_late_long": "迟到 (>15)"
+      },
+      "tabs": {
+        "overview": "概览",
+        "activity": "活动量",
+        "quality": "质量"
+      },
+      "hero": {
+        "inPeriod": "期间内"
+      },
+      "filters": {
+        "cabinet": "诊室",
+        "professional": "专业人员",
+        "custom": "自定义范围",
+        "all": "全部",
+        "clear": "清除筛选"
+      },
+      "empty": {
+        "title": "该时段暂无数据",
+        "desc": "请尝试扩大日期范围或移除筛选条件。"
+      }
+    },
+    "loadError": "无法加载报告数据"
+  },
+  "billingSettings": {
+    "title": "计费偏好",
+    "description": "付款期限、发票页脚和银行信息。",
+    "fields": {
+      "defaultPaymentTermDays": {
+        "label": "默认付款期限（天）",
+        "description": "诊所偏好的付款期限（天）。每张发票保留其录入的期限。"
+      },
+      "invoiceFooterText": {
+        "label": "发票页脚",
+        "description": "随诊所计费偏好保存的自由文本。"
+      },
+      "bankAccountInfo": {
+        "label": "银行账户信息",
+        "description": "随诊所计费偏好保存的银行信息。"
+      }
+    }
+  },
+  "invoiceSeries": {
+    "title": "发票序列",
+    "description": "配置发票前缀和编号",
+    "regularInvoices": "发票",
+    "creditNotes": "贷项通知单",
+    "new": "新建序列",
+    "newTitle": "新建{type}序列",
+    "editTitle": "编辑序列",
+    "prefix": "前缀",
+    "prefixHint": "例如 INV、CR。年份将自动添加。",
+    "descriptionLabel": "描述",
+    "descriptionPlaceholder": "可选的序列描述...",
+    "nextNumber": "下一个编号",
+    "preview": "预览",
+    "resetYearly": "每年重置",
+    "resetYearlyLabel": "每年重置编号",
+    "setAsDefault": "设为默认",
+    "activeLabel": "启用序列",
+    "showInactive": "显示停用序列",
+    "noItems": "未配置序列",
+    "resetCounter": "重置计数器",
+    "currentNumber": "当前编号",
+    "seriesPrefix": "编号前缀",
+    "newNumber": "新编号",
+    "newNumberHint": "编号必须大于该系列中现有的最大编号。",
+    "resetWarningTitle": "警告",
+    "resetWarning": "此操作将记录在审计日志中，且无法撤销。",
+    "confirmReset": "重置计数器",
+    "created": "系列创建成功",
+    "saved": "系列更新成功",
+    "resetSuccess": "计数器重置成功",
+    "onboarding": {
+      "label": "发票系列",
+      "description": "签发首张发票所必需（例如 FAC-2026-0001）。"
+    }
+  },
+  "documents": {
+    "title": "文档",
+    "add": "添加",
+    "edit": "编辑文档",
+    "upload": "上传文档",
+    "uploading": "上传中...",
+    "empty": "暂无文档",
+    "uploadFirst": "上传第一个文档",
+    "types": {
+      "consent": "同意书",
+      "id_scan": "身份证件",
+      "insurance": "保险",
+      "report": "报告",
+      "referral": "转诊单",
+      "other": "其他"
+    },
+    "fields": {
+      "type": "类型",
+      "title": "标题",
+      "titlePlaceholder": "文档标题",
+      "description": "描述",
+      "descriptionPlaceholder": "可选备注"
+    },
+    "dropzone": {
+      "hint": "将文件拖放到此处，或点击选择"
+    },
+    "filter": {
+      "allTypes": "所有类型"
+    },
+    "deleteConfirm": {
+      "title": "删除文档",
+      "message": "确定要删除此文档吗？此操作无法撤销。"
+    },
+    "fetchError": "加载文档时出错",
+    "uploadSuccess": "文档上传成功",
+    "uploadError": "文档上传失败",
+    "downloadError": "文档下载失败",
+    "viewError": "文档加载失败",
+    "deleteSuccess": "文档已删除",
+    "deleteError": "删除文档失败",
+    "updateSuccess": "文档已更新",
+    "updateError": "更新文档失败",
+    "viewer": {
+      "loading": "正在加载文档...",
+      "error": "无法加载文档",
+      "downloadInstead": "改为下载",
+      "unsupported": "此文件类型不支持预览",
+      "zoomOut": "缩小",
+      "zoomIn": "放大",
+      "resetZoom": "重置为 100%",
+      "zoomHint": "Ctrl + 滚轮缩放"
+    },
+    "typeDesc": {
+      "consent": "已签署文档",
+      "id_scan": "DNI / 护照",
+      "insurance": "保单或保险卡",
+      "report": "临床报告",
+      "referral": "转诊信",
+      "other": "未分类"
+    },
+    "errors": {
+      "mime": "不允许的文件类型。仅支持 PDF、JPG 或 PNG。",
+      "size": "文件超过 10 MB。"
+    },
+    "pdfPreviewHint": "上传后可预览",
+    "uploadHelp": "请对文件进行分类，以便归入正确类别。"
+  },
+  "photoGallery": {
+    "loadMore": "加载更多",
+    "title": "患者照片库",
+    "add": "添加照片",
+    "empty": "暂无照片",
+    "uploadFirst": "上传第一张照片",
+    "showingOf": "显示 {count} / {total}",
+    "upload": "上传照片",
+    "uploadHelp": "请分类，以便归入正确类别",
+    "fetchError": "加载照片失败",
+    "uploadError": "照片上传失败",
+    "uploadSuccess": "照片上传成功",
+    "dropHere": "将照片拖到此处或点击",
+    "category": "类型",
+    "subtype": "视角",
+    "titlePlaceholder": "口内正面 — 02/05",
+    "capturedAt": "日期",
+    "exifHint": "自动取自 EXIF",
+    "cat": {
+      "all": "全部",
+      "intraoral": "口内",
+      "extraoral": "口外",
+      "xray": "X 光",
+      "clinical": "治疗前后",
+      "other": "其他"
+    },
+    "catDesc": {
+      "intraoral": "口腔内部",
+      "extraoral": "面部与侧面",
+      "xray": "放射影像",
+      "clinical": "治疗对比",
+      "other": "未分类"
+    },
+    "sub": {
+      "frontal": "正面",
+      "lateral_left": "左侧位",
+      "lateral_right": "右侧位",
+      "occlusal_upper": "上颌咬合面",
+      "occlusal_lower": "下颌咬合面",
+      "palatal": "腭侧",
+      "lingual": "舌侧",
+      "smile": "微笑",
+      "rest": "静息",
+      "frontal_face": "正面",
+      "profile_left": "左侧面",
+      "profile_right": "右侧面",
+      "three_quarter_left": "3/4 左侧",
+      "three_quarter_right": "3/4 右侧",
+      "panoramic": "全景片",
+      "periapical": "根尖片",
+      "bitewing": "咬翼片",
+      "ceph_lat": "头颅侧位片",
+      "ceph_pa": "Ceph PA",
+      "cbct": "CBCT",
+      "occlusal_xray": "咬合片",
+      "before": "术前",
+      "after": "术后",
+      "progress": "进展",
+      "reference": "参考",
+      "portrait": "面部照片",
+      "document_scan": "文档",
+      "model_photo": "模型"
+    },
+    "compare": {
+      "before": "术前",
+      "after": "术后"
+    },
+    "pair": {
+      "pickHint": "选择要配对的照片：",
+      "noCandidates": "暂无照片。请先上传另一张。",
+      "paired": "已配对",
+      "exitCompare": "退出对比",
+      "compare": "对比",
+      "unpair": "移除",
+      "pair": "配对术前/术后"
+    }
+  },
+  "help": {
+    "label": "帮助",
+    "openHelp": "打开帮助",
+    "drawerTitle": "此页面的帮助",
+    "unavailable": "此页面暂无上下文帮助。",
+    "openFullManual": "打开完整手册"
+  },
+  "charts": {
+    "trend": {
+      "ariaLabel": "{count} 个数据点的趋势"
+    },
+    "donut": {
+      "ariaLabel": "环形图，{count} 个扇区"
+    }
+  }
+}

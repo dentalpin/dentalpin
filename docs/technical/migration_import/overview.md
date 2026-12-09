@@ -61,7 +61,11 @@ Alembic drops them cleanly without touching any other module's data.
 ## Mappers
 
 Walk entity types in dependency order (`dpmf/iter.ENTITY_ORDER` — 7
-levels per `dental-bridge/docs/migration_order.md`). Each mapper:
+levels per `dental-bridge/docs/migration_order.md`). Rows inside a
+table stream in canonical UUID order, except `payment`: it is read in
+two passes, positive payments first and refunds (negative amount)
+second, so a refund always finds its original payment mapped (#1449).
+Each mapper:
 
 1. Consults `MappingResolver.get()` — bails if already mapped.
 2. Resolves cross-entity references via the resolver (never trusts
@@ -121,3 +125,20 @@ separate disk. Wiped on module uninstall.
   decoded odontogram).
 - Duplicate detection against pre-existing clinic data.
 - Rollback / undo.
+
+## Patient notifications from earlier imports
+
+Imports no longer create welcome or appointment confirmation messages. For an
+import completed before this fix, inspect the import window before enabling SMTP.
+The following workaround from #1445 marks queued confirmations from that window
+as skipped; replace the timestamps with the actual job start and end, and scope
+the operation to the intended clinic if the database hosts multiple clinics:
+
+```sql
+update communication_messages
+   set status = 'skipped', next_attempt_at = null, error_message = 'migration: do not send'
+ where status = 'queued' and template_key = 'appointment_confirmation'
+   and created_at between '<job start>' and '<job end>';
+```
+
+Check for remaining queued confirmations in the same window before enabling SMTP.

@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: b40a1d23
+last_verified_commit: c84c3c08
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -41,8 +41,8 @@ la clínica, ordenados por los más recientes.
   registro). Un documento generado aparece en la línea de tiempo del
   paciente. Las etiquetas del PDF y su título (*Carta de derivación*,
   *Certificado médico*, …) siguen el idioma en el que estés usando la
-  aplicación — los diez, con el árabe maquetado de derecha a
-  izquierda. El texto clínico que hayas escrito se reproduce tal cual;
+  aplicación — los diez, con el árabe y el persa maquetados de derecha
+  a izquierda. El texto clínico que hayas escrito se reproduce tal cual;
   no se traduce.
 - **Descargar** — guarda el PDF generado desde una fila con estado
   `generado`.
@@ -54,7 +54,7 @@ la clínica, ordenados por los más recientes.
 | Tipo | Descripción |
 |---|---|
 | **Receta** | Medicamentos con dosis, frecuencia y duración |
-| **Certificado médico** | Diagnóstico, descripción y período de validez |
+| **Certificado médico** | Diagnóstico, descripción, recomendaciones y período de validez (*Válido desde* / *Válido hasta*, ambos opcionales); las fechas indicadas se imprimen en el PDF con el formato de fecha de su idioma |
 | **Carta de derivación** | Profesional de destino, especialidad y resumen clínico |
 | **Solicitud de radiología** | Tipo de examen, región y pregunta clínica |
 
@@ -75,6 +75,6 @@ requiere `admin.clinic.write`.
 
 ## Consentimientos informados
 
-Desde la ficha del paciente, selecciona una plantilla de la clínica (las archivadas no se ofrecen) y genera el consentimiento. Las plantillas se crean y editan en **Configuración → Clínico → Plantillas de consentimiento** (ver [Plantillas de consentimiento](./settings_consent-templates.md)); la ficha del paciente enlaza allí a quienes pueden escribir documentos. Abre el enlace en la tablet sin iniciar sesión del personal; caduca a los 30 minutos y admite una firma. El paciente o su representante indica su nombre y relación y dibuja su firma. Descarga el PDF firmado desde la ficha. Para revocar, genera un enlace de revocación y recoge una nueva firma; el consentimiento original se conserva. Las correcciones requieren un nuevo consentimiento.
+Desde la ficha del paciente, selecciona una plantilla de la clínica (las archivadas no se ofrecen) y genera el consentimiento. Las plantillas se crean y editan en **Configuración → Clínico → Plantillas de consentimiento** (ver [Plantillas de consentimiento](./settings_consent-templates.md)); la ficha del paciente enlaza allí a quienes pueden escribir documentos. Abre el enlace en la tablet sin iniciar sesión del personal; caduca a los 30 minutos y admite una firma. El paciente o su representante indica su nombre, relación y documento de identidad (obligatorio para tutor o representante) y dibuja su firma. Descarga el PDF firmado desde la ficha. Para revocar, genera un enlace de revocación y recoge una nueva firma; el consentimiento original se conserva. Las correcciones requieren un nuevo consentimiento.
 
 Mientras no esté firmado, el consentimiento puede editarse, archivarse o generar una vista previa. La vista previa se genera en el idioma de tu interfaz. Al editarlo o archivarlo se invalidan sus enlaces pendientes; tras editarlo, genera un enlace nuevo.

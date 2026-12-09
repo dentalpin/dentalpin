@@ -3,6 +3,7 @@
     "title": "Recalls",
     "callList": "Anrufliste",
     "noRecallsThisMonth": "Keine ausstehenden Recalls in diesem Monat",
+    "showingRange": "{from}–{to} von {total}",
     "filters": {
       "month": "Monat",
       "reason": "Grund",
@@ -91,6 +92,12 @@
       "outcome": "Ergebnis",
       "note": "Notiz",
       "submit": "Versuch protokollieren"
+    },
+    "attempts": {
+      "toggle": "Versuche ({count})",
+      "empty": "Noch keine Versuche erfasst.",
+      "loadError": "Die Versuche konnten nicht geladen werden.",
+      "unknownUser": "Unbekannter Benutzer"
     },
     "channel": {
       "phone": "Telefon",

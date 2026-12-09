@@ -3,6 +3,7 @@ import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import { calculateOverlapGroups } from '../../composables/calculateOverlapGroups'
 import { formatLocalDate } from '../../utils/date'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const notesIndicator = useAppointmentNotesIndicator()
 
@@ -124,7 +125,7 @@ const timeSlots = computed(() => {
 
 // Format date for header
 const formattedDate = computed(() => {
-  return props.currentDate.toLocaleDateString(locale.value, {
+  return props.currentDate.toLocaleDateString(intlLocale(locale.value), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

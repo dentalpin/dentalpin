@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -233,6 +234,30 @@ _LABELS = {
             "cancelled": "ملغي",
         },
     },
+    "fa": {
+        "po": "سفارش خرید",
+        "draft": "پیش‌نویس",
+        "supplier": "تأمین‌کننده",
+        "status": "وضعیت",
+        "expected_date": "تاریخ تحویل مورد انتظار",
+        "created_at": "تاریخ",
+        "notes": "یادداشت‌ها",
+        "item": "کالا",
+        "items": "کالاها",
+        "qty_ordered": "تعداد سفارش",
+        "qty_received": "تعداد دریافتی",
+        "unit_price": "قیمت واحد",
+        "total": "جمع",
+        "line_total": "مبلغ",
+        "generated_by": "تهیه‌شده توسط",
+        "status_label": {
+            "draft": "پیش‌نویس",
+            "sent": "ارسال‌شده",
+            "confirmed": "تأییدشده",
+            "received": "دریافت‌شده",
+            "cancelled": "لغوشده",
+        },
+    },
     "ta": {
         "po": "கொள்முதல் ஆணை",
         "draft": "வரைவு",
@@ -308,6 +333,33 @@ _LABELS = {
 }
 # pt-BR reuses pt labels as there is no differing words so far.
 _LABELS["pt-BR"] = _LABELS["pt"]
+_LABELS["zh-CN"] = {
+    "po": "采购订单",
+    "draft": "草稿",
+    "supplier": "供应商",
+    "status": "状态",
+    "expected_date": "预计到货日期",
+    "created_at": "日期",
+    "notes": "备注",
+    "item": "物品",
+    "items": "物品",
+    "qty_ordered": "订购数量",
+    "qty_received": "已收数量",
+    "unit_price": "单价",
+    "total": "合计",
+    "line_total": "金额",
+    "generated_by": "生成人",
+    "status_label": {
+        "draft": "草稿",
+        "sent": "已发送",
+        "confirmed": "已确认",
+        "received": "已收货",
+        "cancelled": "已取消",
+    },
+}
+
+
+_CENT = Decimal("0.01")
 
 
 class PurchaseOrderPDFService:
@@ -321,8 +373,8 @@ class PurchaseOrderPDFService:
     @staticmethod
     def _generate_html(response: dict, clinic: Clinic, locale: str) -> str:
         labels = _LABELS.get(locale, _LABELS["es"])
-        # Arabic mirrors the document; every other host locale is LTR (#485).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        # RTL_LOCALES (Arabic, Persian) mirror the document; every other host locale is LTR (#485).
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
         status_label = labels["status_label"].get(response["status"], response["status"])
         # The footer is a printed "generated at": the clinic's zone, not
         # the server's (#204).
@@ -341,7 +393,12 @@ class PurchaseOrderPDFService:
         rows = ""
         grand_total = Decimal("0")
         for idx, line in enumerate(response["lines"], 1):
-            line_total = (line["unit_price"] or Decimal("0")) * line["quantity_ordered"]
+            # Round each amount to cents before summing so the total is
+            # the sum of the printed rows: fractional quantities (1.5 ×
+            # 3.33) printed 5.00 + 5.00 under a 9.99 total (#1362).
+            line_total = ((line["unit_price"] or Decimal("0")) * line["quantity_ordered"]).quantize(
+                _CENT, rounding=ROUND_HALF_UP
+            )
             grand_total += line_total
             rows += f"""
                 <tr>
@@ -354,10 +411,14 @@ class PurchaseOrderPDFService:
                 </tr>
             """
 
+        # Dates in the locale's own order and separators (#1180).
+        # ``expected_date`` is a plain DATE; ``created_at`` is a UTC
+        # timestamptz, dated on the clinic's day like the footer (#1341).
         expected = (
-            response["expected_date"].strftime("%d/%m/%Y") if response["expected_date"] else "—"
+            format_pdf_date(response["expected_date"], locale) if response["expected_date"] else "—"
         )
-        created = response["created_at"].strftime("%d/%m/%Y")
+        created = format_pdf_date(response["created_at"].astimezone(clinic_tz), locale)
+        generated_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         watermark = ""
         if response["status"] == "draft":
@@ -377,7 +438,7 @@ class PurchaseOrderPDFService:
         <style>
             * {{ margin: 0; padding: 0; box-sizing: border-box; }}
             body {{
-                font-family: 'Helvetica Neue', Arial, sans-serif;
+                font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                 font-size: 11pt; line-height: 1.4; color: #333; padding: 20mm;
             }}
             .watermark {{
@@ -488,7 +549,7 @@ class PurchaseOrderPDFService:
 
             <div style="clear: both; padding-top: 30px;"></div>
             <div style="font-size: 8pt; color: #9ca3af; text-align: center; border-top: 1px solid #e5e7eb; padding-top: 10px;">
-                {labels["generated_by"]} DentalPin | {datetime.now(clinic_tz).strftime("%d/%m/%Y %H:%M")}
+                {labels["generated_by"]} DentalPin | {generated_at}
             </div>
         </body>
         </html>"""

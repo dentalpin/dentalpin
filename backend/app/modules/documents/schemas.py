@@ -6,7 +6,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 _DATE_FIELDS = ("valid_from", "valid_until")
 
@@ -77,6 +77,42 @@ CONTENT_SCHEMAS: dict[str, type[BaseModel]] = {
 }
 
 
+def normalize_content(document_type: str, value: object) -> object:
+    """Validate ``content`` against the schema of ``document_type``.
+
+    The typed content schemas are the single source of truth for each
+    document type's shape. Validating normalizes (date coercion,
+    defaults, unknown keys dropped) and raises ``ValidationError`` for a
+    payload that does not fit. Types without a schema (consents) and
+    non-dict values are returned unchanged. Shared by ``DocumentCreate``
+    (``POST /documents``, the copilot tool) and
+    ``DocumentService.update_document`` (``PATCH /documents/{id}``).
+    """
+    if not isinstance(value, dict):
+        return value
+    schema = CONTENT_SCHEMAS.get(str(document_type))
+    if schema is None:
+        return value
+    parsed = schema.model_validate(value)
+    dumped = parsed.model_dump(exclude_none=True)
+    # ``date`` objects are not JSON-serializable for the JSONB
+    # column — normalize to ISO strings.
+    return {
+        k: v.isoformat() if k in _DATE_FIELDS and isinstance(v, date) else v
+        for k, v in dumped.items()
+    }
+
+
+def validation_detail(exc: ValidationError, prefix: str = "") -> str:
+    """Compact, human/LLM-readable summary of a pydantic ValidationError."""
+    parts = []
+    for err in exc.errors(include_url=False):
+        loc = [prefix] if prefix else []
+        loc += [str(part) for part in err["loc"]]
+        parts.append(f"{'.'.join(loc)}: {err['msg']}")
+    return "; ".join(parts)
+
+
 class DocumentCreate(BaseModel):
     """Schema for creating a new document."""
 
@@ -100,19 +136,7 @@ class DocumentCreate(BaseModel):
         (date coercion, defaults) and rejects payloads that don't fit
         the declared document_type with a 422.
         """
-        if not isinstance(value, dict):
-            return value
-        schema = CONTENT_SCHEMAS.get(str(info.data.get("document_type", "")))
-        if schema is None:
-            return value
-        parsed = schema.model_validate(value)
-        dumped = parsed.model_dump(exclude_none=True)
-        # ``date`` objects are not JSON-serializable for the JSONB
-        # column — normalize to ISO strings.
-        return {
-            k: v.isoformat() if k in _DATE_FIELDS and isinstance(v, date) else v
-            for k, v in dumped.items()
-        }
+        return normalize_content(str(info.data.get("document_type", "")), value)
 
 
 class DocumentUpdate(BaseModel):

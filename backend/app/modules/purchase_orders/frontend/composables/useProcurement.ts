@@ -40,6 +40,7 @@ export interface SupplierCreatePayload {
 }
 
 export interface SupplierUpdatePayload {
+  name?: string
   phone?: string | null
   email?: string | null
   address?: string | null
@@ -185,8 +186,8 @@ export function useProcurement() {
 
   // --- suppliers -------------------------------------------------------
   // Note: every call below passes `errorToast: false` — the pages toast
-  // their own failures, including the option-picker loaders
-  // (`loadOptions`), which catch and toast instead of swallowing.
+  // their own failures, including the option pickers
+  // (`ProcurementRemoteSelect`), which catch and toast instead of swallowing.
   async function listSuppliers(params: SupplierListParams = {}): Promise<PaginatedResponse<ProcurementSupplier>> {
     return api.get<PaginatedResponse<ProcurementSupplier>>('/api/v1/suppliers', {
       query: {
@@ -316,15 +317,55 @@ export function useProcurement() {
   }
 
   // --- inventory lookup (for link/order line pickers) --------------------
-  async function listInventoryItems(params: { page?: number, page_size?: number } = {}): Promise<PaginatedResponse<InventoryItem>> {
+  // The pickers search on the server (#1375): one page of 100 hid every
+  // item past the 100th by name.
+  async function listInventoryItems(params: { search?: string, page?: number, page_size?: number } = {}): Promise<PaginatedResponse<InventoryItem>> {
     return api.get<PaginatedResponse<InventoryItem>>('/api/v1/inventory/', {
-      query: { page: params.page, page_size: params.page_size },
+      query: { search: defined(params.search), page: params.page, page_size: params.page_size },
       errorToast: false
     })
   }
 
+  async function getInventoryItem(id: string): Promise<ApiResponse<InventoryItem>> {
+    return api.get<ApiResponse<InventoryItem>>(`/api/v1/inventory/${id}`, { errorToast: false })
+  }
+
+  async function getSupplier(id: string): Promise<ApiResponse<ProcurementSupplier>> {
+    return api.get<ApiResponse<ProcurementSupplier>>(`/api/v1/suppliers/${id}`, { errorToast: false })
+  }
+
+  // Option sources for ProcurementRemoteSelect: a short page per typed
+  // text, plus a by-id lookup for a value set before the picker mounted.
+  const PICKER_PAGE_SIZE = 20
+
+  async function searchSupplierOptions(query: string): Promise<{ label: string, value: string }[]> {
+    const response = await listSuppliers({ search: query, page: 1, page_size: PICKER_PAGE_SIZE })
+    return response.data.map(s => ({ label: s.name, value: s.id }))
+  }
+
+  async function resolveSupplierOption(id: string): Promise<{ label: string, value: string } | null> {
+    const response = await getSupplier(id)
+    return { label: response.data.name, value: response.data.id }
+  }
+
+  async function searchInventoryOptions(query: string): Promise<{ label: string, value: string }[]> {
+    const response = await listInventoryItems({ search: query, page: 1, page_size: PICKER_PAGE_SIZE })
+    return response.data.map(i => ({ label: i.name, value: i.id }))
+  }
+
+  async function resolveInventoryOption(id: string): Promise<{ label: string, value: string } | null> {
+    const response = await getInventoryItem(id)
+    return { label: response.data.name, value: response.data.id }
+  }
+
   return {
     listInventoryItems,
+    getInventoryItem,
+    getSupplier,
+    searchSupplierOptions,
+    resolveSupplierOption,
+    searchInventoryOptions,
+    resolveInventoryOption,
     listSuppliers,
     createSupplier,
     updateSupplier,

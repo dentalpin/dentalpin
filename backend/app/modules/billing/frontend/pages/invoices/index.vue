@@ -4,6 +4,8 @@ import { INVOICE_STATUS_ROLE, roleToUiColor } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { invoiceDaysOverdue, isInvoiceOverdue } from '../../utils/invoiceOverdue'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * /invoices — list page.
@@ -141,7 +143,7 @@ const activeFilterCount = computed(() => {
 
 function formatDate(s: string | undefined | null): string {
   if (!s) return '—'
-  return parseDateOnly(s).toLocaleDateString(locale.value)
+  return parseDateOnly(s).toLocaleDateString(intlLocale(locale.value))
 }
 
 function patientName(inv: InvoiceListItem): string {
@@ -150,16 +152,11 @@ function patientName(inv: InvoiceListItem): string {
 }
 
 function isOverdue(inv: InvoiceListItem): boolean {
-  // A credit note is never overdue (#1090).
-  if (inv.is_historical || inv.credit_note_for_id || !inv.due_date) return false
-  if (!['issued', 'partial'].includes(inv.status)) return false
-  return new Date(inv.due_date) < new Date()
+  return isInvoiceOverdue(inv)
 }
 
 function daysOverdue(inv: InvoiceListItem): number {
-  if (!inv.due_date) return 0
-  const ms = Date.now() - new Date(inv.due_date).getTime()
-  return Math.max(0, Math.floor(ms / (24 * 3600 * 1000)))
+  return invoiceDaysOverdue(inv)
 }
 
 function createInvoice() {

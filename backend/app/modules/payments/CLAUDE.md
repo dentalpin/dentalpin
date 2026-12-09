@@ -30,10 +30,18 @@ Routes mounted at `/api/v1/payments/`.
 | `/reports/aging-receivables` | GET | `payments.reports.read` |
 | `/reports/refunds` | GET | `payments.reports.read` |
 
+`GET /reports/trends` lists every bucket from the one holding
+`date_from` (Monday / 1st of month / 1 Jan) through `date_to`, empty
+ones as zero, in the clinic's calendar days: `TrendAreaChart` and the
+sparklines place points by index. A range over `MAX_TREND_BUCKETS`
+(3660) buckets for its granularity answers 422.
+
 `GET /` filters in SQL before pagination: `method` may repeat
 (`?method=cash&method=card`, OR'd; a single value still works),
-`search` matches patient "first last" or `reference` (ILIKE, LIKE
-wildcards escaped via `icontains(autoescape=True)`) (#1033).
+`search` is split on whitespace and every term must match the
+patient's `first_name`, `last_name` or the `reference`, so "first last"
+and "last first" both work (ILIKE, LIKE wildcards escaped via
+`icontains(autoescape=True)`) (#1033, #1372).
 
 ## Dependencies
 
@@ -98,10 +106,21 @@ treatment's session rows already booked**, and nothing when they cover it.
 Performing a sessioned treatment on the odontogram after one of its
 sessions was completed would otherwise count that session twice — the
 event carries the full price, and treatment_plan only cancels the
-*pending* sessions (#891).
+*pending* sessions (#891). The price it starts from is the accepted
+budget line's ex-tax amount (line + prorated global discount, the same
+`net_amount` treatment_plan reprices the sessions to) when an `accepted`
+budget has a line for the treatment, else the event's `unit_price`
+(the catalog snapshot). Otherwise a discounted plan item performed on the
+odontogram booked the undiscounted price (#1334).
 Idempotency is DB-level: `uq_earned_treatment_session` (session rows) +
 partial index `uq_earned_treatment_null_session` (NULL rows, `pay_0004`
 — plain unique constraints treat NULLs as distinct).
+
+**Professional attribution.** `PatientEarnedEntry.professional_id` (what
+`/reports/by-professional` groups on) is the first of `performed_by`
+(odontogram), `professional_id`, `completed_by` (treatment_plan session)
+in the payload. Session rows booked before #1152 read only the first two
+and keep `professional_id = NULL`; they are not backfilled.
 
 ## Frontend slots rendered
 
@@ -168,6 +187,10 @@ the public endpoints.
   the snapshot pattern is the contract.
 - **Allocations sum invariant** is enforced in the service, not the DB.
   Schemas validate at the boundary so 4xx never reach the workflow.
+  The agent tool args (`tools.py`) call the same `check_allocation_target`
+  / `check_allocation_sum` helpers from `schemas.py` — a tool that skips
+  them lets a budget allocation without `target_id` hit
+  `ck_alloc_target_consistency` (#1183).
 - **Cross-clinic budgets** are rejected by the workflow. UI must filter
   budget pickers to current clinic — `AllocationTargetSelect` lists the
   patient's accepted/completed budgets from `/api/v1/budget/budgets`

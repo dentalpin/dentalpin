@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import type { Recall } from '../composables/useRecalls'
+import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 // Slot entry into `patient.summary.feed`. `<ModuleSlot>` passes the
 // slot ctx as a single `ctx` prop. Reads from the shared
@@ -31,8 +33,8 @@ const nextRecall = computed(() => patientRecalls?.nextActiveRecall.value ?? null
 const recentHistory = computed(() => recalls.value.slice(0, 5))
 
 function formatMonth(iso: string): string {
-  const date = new Date(iso)
-  return new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long' }).format(date)
+  const date = parseDateOnly(iso)
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { year: 'numeric', month: 'long' }).format(date)
 }
 
 function statusColour(status: Recall['status']): 'success' | 'info' | 'warning' | 'neutral' | 'error' {

@@ -10,11 +10,12 @@ from sqlalchemy.orm import joinedload
 
 from app.core.auth.models import ClinicMembership
 from app.core.list_query import parse_sort
+from app.core.utils.clinic_settings import read_budget_days_setting
 from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
 from app.modules.catalog.models import TreatmentCatalogItem, VatType
 
 from .models import Budget, BudgetHistory, BudgetItem
-from .pricing import allocate_global_discount, net_line_total
+from .pricing import allocate_global_discount, check_percentage_cap, net_line_total
 from .schemas import TreatmentPlanBrief
 
 
@@ -208,7 +209,18 @@ class BudgetItemService:
         with ``None`` is an explicit clear. Honoured only for nullable
         columns — ``None`` on a NOT NULL field (quantity, unit_price,
         display_order) is ignored rather than turned into a DB error.
+
+        The schema caps a percentage sent together with its type; a partial
+        update that sends only one of the two is checked here against the
+        stored other half, before anything is written (#1241). An update
+        that leaves the discount alone is not checked, so a row stored
+        above 100 before the cap stays editable.
         """
+        if "discount_type" in data or "discount_value" in data:
+            check_percentage_cap(
+                data.get("discount_type", item.discount_type),
+                data.get("discount_value", item.discount_value),
+            )
         for key, value in data.items():
             if not hasattr(item, key):
                 continue
@@ -389,31 +401,25 @@ class BudgetService:
                 )
 
         if search:
-            search_pattern = f"%{search}%"
-            # Import Patient model for search
             from app.modules.patients.models import Patient
 
-            # Subquery for patient name search
-            patient_subq = (
-                select(Patient.id)
-                .where(
+            # Every term must match one field, as in the patient search, so
+            # "First Last" and "Last First" both find the patient (#1372).
+            for term in search.split():
+                conditions.append(
                     or_(
-                        Patient.first_name.ilike(search_pattern),
-                        Patient.last_name.ilike(search_pattern),
-                        func.concat(Patient.first_name, " ", Patient.last_name).ilike(
-                            search_pattern
+                        Budget.budget_number.icontains(term, autoescape=True),
+                        Budget.patient_id.in_(
+                            select(Patient.id).where(
+                                Patient.clinic_id == clinic_id,
+                                or_(
+                                    Patient.first_name.icontains(term, autoescape=True),
+                                    Patient.last_name.icontains(term, autoescape=True),
+                                ),
+                            )
                         ),
                     )
                 )
-                .scalar_subquery()
-            )
-
-            conditions.append(
-                or_(
-                    Budget.budget_number.ilike(search_pattern),
-                    Budget.patient_id.in_(patient_subq),
-                )
-            )
 
         total = (await db.execute(select(func.count(Budget.id)).where(*conditions))).scalar() or 0
 
@@ -488,6 +494,10 @@ class BudgetService:
 
         # Extract items data
         items_data = data.pop("items", [])
+
+        # An omitted start of validity is the clinic's today, not the server's.
+        if data.get("valid_from") is None:
+            data["valid_from"] = await clinic_today_for(db, clinic_id)
 
         # Reject a professional who is not a member of this clinic before
         # the FK gets a chance to decide (#tenancy).
@@ -594,7 +604,9 @@ class BudgetService:
             return existing
 
         clinic_settings = await _resolve_clinic_settings(db, clinic_id)
-        validity_days = int(clinic_settings.get("budget_expiry_days", DEFAULT_BUDGET_VALIDITY_DAYS))
+        validity_days = read_budget_days_setting(
+            clinic_settings, "budget_expiry_days", DEFAULT_BUDGET_VALIDITY_DAYS
+        )
         today = await clinic_today_for(db, clinic_id)
 
         budget_number = await BudgetNumberService.generate_number(db, clinic_id)
@@ -669,6 +681,14 @@ class BudgetService:
         """Update a budget (only allowed in draft status)."""
         if budget.status != "draft":
             raise ValueError("Only draft budgets can be edited")
+
+        # Same partial-update gap as ``BudgetItemService.update_item`` (#1241);
+        # only when the request touches the global discount.
+        if "global_discount_type" in data or "global_discount_value" in data:
+            check_percentage_cap(
+                data.get("global_discount_type", budget.global_discount_type),
+                data.get("global_discount_value", budget.global_discount_value),
+            )
 
         # Store previous state for history
         previous_state = {

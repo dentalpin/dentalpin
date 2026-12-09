@@ -16,7 +16,7 @@ import PlanItemDoctorChip from './PlanItemDoctorChip.vue'
 import PlanItemSessionRow from '../treatment-plans/PlanItemSessionRow.vue'
 import { itemCatalogPrice, itemEffectivePrice } from '../../composables/useTreatmentPlans'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   items: PlannedTreatmentItem[]
   highlightedItems?: string[]
   readonly?: boolean
@@ -30,7 +30,19 @@ const props = defineProps<{
   planStatus?: string
   /** Doctor of the parent plan. Drives "override" detection on each item chip. */
   planProfessionalId?: string | null
-}>()
+  /**
+   * Whether the doctor chip may be changed (the user has plans.write). Kept
+   * apart from `readonly` because a plan lock does not freeze reassignment.
+   */
+  doctorEditable?: boolean
+  /**
+   * Patient of the parent plan. Forwarded in the per-item action slot ctx so
+   * slot buttons (recalls' "Set recall") need not read the treatment (#1272).
+   */
+  patientId?: string | null
+}>(), {
+  doctorEditable: true
+})
 
 // Completion books money (earned ledger), so it is only offered once the
 // quote is accepted (plan `active`) — mirrors the backend gate.
@@ -348,7 +360,7 @@ const { format: formatCurrency } = useCurrency()
               <PlanItemDoctorChip
                 :professional-id="item.assigned_professional_id ?? null"
                 :plan-professional-id="planProfessionalId"
-                :readonly="item.status !== 'pending'"
+                :readonly="!doctorEditable || item.status !== 'pending'"
                 @change="(professionalId) => emit('item-doctor-change', item.id, professionalId)"
               />
               <span
@@ -387,7 +399,8 @@ const { format: formatCurrency } = useCurrency()
                 :ctx="{
                   treatmentId: item.treatment_id,
                   toothNumber: itemTeeth(item)[0] ?? null,
-                  status: item.status
+                  status: item.status,
+                  patientId: patientId ?? null
                 }"
               />
               <UButton
@@ -482,7 +495,8 @@ const { format: formatCurrency } = useCurrency()
                 :ctx="{
                   treatmentId: item.treatment_id,
                   toothNumber: itemTeeth(item)[0] ?? null,
-                  status: item.status
+                  status: item.status,
+                  patientId: patientId ?? null
                 }"
               />
             </div>

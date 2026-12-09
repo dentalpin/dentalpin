@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/lab_orders/router.py
   - backend/app/modules/lab_orders/frontend/pages/lab-orders/index.vue
-last_verified_commit: e0af282a
+last_verified_commit: c84c3c08
 ---
 
 # Lab work orders
@@ -25,4 +25,8 @@ Open **New lab order**, select the patient and laboratory contact, enter the wor
 
 ## Track status
 
-Open **Lab orders** to review existing orders. Use the status selector to move an order through `Sent`, `In progress`, `Ready`, `Received`, or `Cancelled`. Roles without write access see the status as a read-only label.
+Open **Lab orders** to review existing orders. Use the status selector to move an order through `Sent`, `In progress`, `Ready`, `Received`, or `Cancelled`. Choosing `Received` records today as the receipt date; moving the order to any other status removes that date again. Roles without write access see the status as a read-only label.
+
+## See an order's details
+
+Choose **Details** on an order to see everything entered for it: patient, laboratory, work type, tooth/reference, impression, antagonist information, shade, status, sent, expected and received dates, and notes. Empty fields show a dash. The view is read-only; to change an order's status, use the status selector in the list.

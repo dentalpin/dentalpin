@@ -1,5 +1,6 @@
 """Tests for the catalog module."""
 
+from decimal import Decimal
 from uuid import uuid4
 
 import pytest
@@ -689,6 +690,64 @@ async def test_search_returns_the_items_own_vat_type(
     found = await client.get("/api/v1/catalog/items/search?q=BLANQ", headers=auth_headers)
     assert found.status_code == 200
     assert found.json()["data"][0]["vat_type_id"] == catalog_clinic_setup["vat_standard_id"]
+
+
+@pytest.mark.asyncio
+async def test_search_matches_name_values_not_locale_keys(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """A search matches the localized names, not the JSON keys (#1374).
+
+    Casting ``names`` to text also matched ``{"es": ..., "en": ...}``'s
+    keys, so "es", "en" or "fr" listed every item.
+    """
+    cat = await client.post(
+        "/api/v1/catalog/categories",
+        json={"key": "k1374", "names": {"es": "Categoria", "en": "Category"}},
+        headers=auth_headers,
+    )
+    category_id = cat.json()["data"]["id"]
+    for code, names in (
+        ("K1374-A", {"es": "Corona", "en": "Crown", "fr": "Couronne"}),
+        ("K1374-B", {"es": "Implante", "en": "Implant", "fr": "Implant"}),
+        ("K1374-C", {"es": "Resina", "en": "Resin", "fr": "Composite"}),
+    ):
+        created = await client.post(
+            "/api/v1/catalog/items",
+            json={
+                "category_id": category_id,
+                "internal_code": code,
+                "names": names,
+                "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+                "treatment_scope": "tooth",
+            },
+            headers=auth_headers,
+        )
+        assert created.status_code == 201, created.text
+
+    async def listed(term: str) -> set[str]:
+        res = await client.get(f"/api/v1/catalog/items?search={term}", headers=auth_headers)
+        assert res.status_code == 200
+        return {i["internal_code"] for i in res.json()["data"]}
+
+    async def searched(term: str) -> set[str]:
+        res = await client.get(f"/api/v1/catalog/items/search?q={term}", headers=auth_headers)
+        assert res.status_code == 200
+        return {i["internal_code"] for i in res.json()["data"]}
+
+    for lookup in (listed, searched):
+        # A locale key or JSON punctuation matches nothing it does not name.
+        assert await lookup("es") == {"K1374-C"}
+        assert await lookup("en") == set()
+        assert await lookup("fr") == set()
+        assert await lookup('":"') == set()
+        # Names still match in every language, case-insensitively.
+        assert await lookup("coron") == {"K1374-A"}
+        assert await lookup("crown") == {"K1374-A"}
+        assert await lookup("couronne") == {"K1374-A"}
+        assert await lookup("IMPLANT") == {"K1374-B"}
+        # And the code still matches.
+        assert await lookup("K1374-B") == {"K1374-B"}
 
 
 @pytest.mark.asyncio
@@ -1555,3 +1614,191 @@ async def test_price_past_the_column_answers_422(
     )
     assert response.status_code == 422, response.text
     assert response.json()["message"] == "A numeric value is out of range"
+
+
+# ============================================================================
+# Per-surface tier prices (surface_prices JSONB)
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_per_surface_item_saves_and_prices_by_tier(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    catalog_clinic_setup: dict,
+):
+    """#1240: a per-surface item is created and edited, not a 500.
+
+    ``surface_prices`` lives in a plain JSONB column, so the Decimal tier
+    prices are stored as strings (the seeder's format) and the tier pricing
+    still resolves from the stored row.
+    """
+    from app.modules.catalog.models import TreatmentCatalogItem
+    from app.modules.catalog.pricing import PricingTooth, compute_price_snapshot
+
+    category_id = await _create_catalog_category(client, auth_headers, "per_surface")
+    created = await client.post(
+        "/api/v1/catalog/items",
+        json={
+            "category_id": category_id,
+            "internal_code": "OBT-1",
+            "names": {"es": "Obturación", "en": "Filling"},
+            "default_price": 60,
+            "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+            "pricing_strategy": "per_surface",
+            "surface_prices": {"1": 50, "2": 70.5},
+        },
+        headers=auth_headers,
+    )
+    assert created.status_code == 201, created.text
+    item = created.json()["data"]
+    assert item["surface_prices"] == {"1": "50", "2": "70.5"}
+
+    # The modal resubmits the whole form as GET returned it, tier map included.
+    payload = {
+        k: item[k]
+        for k in (
+            "category_id",
+            "internal_code",
+            "names",
+            "pricing_strategy",
+            "surface_prices",
+            "treatment_scope",
+            "requires_surfaces",
+            "is_diagnostic",
+        )
+    }
+    payload["default_price"] = "65.00"
+    payload["surface_prices"] = {**item["surface_prices"], "3": 95}
+    updated = await client.put(
+        f"/api/v1/catalog/items/{item['id']}", json=payload, headers=auth_headers
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["data"]["surface_prices"] == {"1": "50", "2": "70.5", "3": "95"}
+
+    row = await db_session.get(TreatmentCatalogItem, item["id"])
+    await db_session.refresh(row)
+    assert row.surface_prices == {"1": "50", "2": "70.5", "3": "95"}
+    two = [PricingTooth(surfaces=["O", "M"])]
+    assert compute_price_snapshot(row, two) == Decimal("70.5")
+    four = [PricingTooth(surfaces=["O", "M", "D", "V"])]
+    assert compute_price_snapshot(row, four) == Decimal("95")
+
+
+@pytest.mark.asyncio
+async def test_negative_surface_price_answers_422(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """A tier price obeys the same ``ge=0`` as ``default_price`` (#1240)."""
+    category_id = await _create_catalog_category(client, auth_headers, "per_surface_neg")
+    response = await client.post(
+        "/api/v1/catalog/items",
+        json={
+            "category_id": category_id,
+            "internal_code": "OBT-NEG",
+            "names": {"es": "Obturación"},
+            "default_price": 60,
+            "pricing_strategy": "per_surface",
+            "surface_prices": {"1": 50, "2": -1},
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize(
+    "surface_prices",
+    [
+        {"1": 50, "02": 70},  # non-canonical key: pricing looked up "2" -> KeyError
+        {"1": 50, "6": 70},  # out of the 1..5 range
+        {"0": 50},
+        {"one": 50},  # not a number
+        {"1": 50, "01": 55},  # tier 1 again under another spelling
+        {"1": "50.001"},  # finer than the NUMERIC(10,2) price columns
+        {"1": 100_000_000},  # past NUMERIC(10,2)
+    ],
+)
+@pytest.mark.asyncio
+async def test_invalid_surface_prices_answer_422(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict, surface_prices: dict
+):
+    """Tier keys are canonical "1".."5" and prices fit NUMERIC(10,2) (#1240)."""
+    category_id = await _create_catalog_category(client, auth_headers, "per_surface_bad")
+    base = {
+        "category_id": category_id,
+        "names": {"es": "Obturación"},
+        "default_price": 60,
+        "pricing_strategy": "per_surface",
+    }
+    created = await client.post(
+        "/api/v1/catalog/items",
+        json={**base, "internal_code": "OBT-BAD", "surface_prices": surface_prices},
+        headers=auth_headers,
+    )
+    assert created.status_code == 422, created.text
+
+    ok = await client.post(
+        "/api/v1/catalog/items",
+        json={**base, "internal_code": "OBT-OK", "surface_prices": {"1": 50}},
+        headers=auth_headers,
+    )
+    assert ok.status_code == 201, ok.text
+    updated = await client.put(
+        f"/api/v1/catalog/items/{ok.json()['data']['id']}",
+        json={"surface_prices": surface_prices},
+        headers=auth_headers,
+    )
+    assert updated.status_code == 422, updated.text
+
+
+@pytest.mark.asyncio
+async def test_list_items_returns_up_to_the_page_size_the_router_allows(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """#1371: the settings catalog page and sistema_ts ask for page_size=500.
+
+    The router accepts 500 but the service clamped to 100, so a catalog with
+    more than 100 items lost the rest while the response still said 500.
+    """
+    cat_response = await client.post(
+        "/api/v1/catalog/categories",
+        json={"key": "big_category", "names": {"es": "Grande", "en": "Big"}},
+        headers=auth_headers,
+    )
+    category_id = cat_response.json()["data"]["id"]
+
+    count = 130
+    for i in range(count):
+        response = await client.post(
+            "/api/v1/catalog/items",
+            json={
+                "category_id": category_id,
+                "internal_code": f"BIG-{i:03d}",
+                "names": {"es": f"Item {i}", "en": f"Item {i}"},
+                "vat_type": "exempt",
+                "vat_rate": 0,
+                "treatment_scope": "tooth",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 201, response.text
+
+    response = await client.get(
+        f"/api/v1/catalog/items?page=1&page_size=500&category_id={category_id}",
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == count
+    assert data["page_size"] == 500
+    codes = [item["internal_code"] for item in data["data"]]
+    assert len(codes) == count
+    assert codes[-1] == f"BIG-{count - 1:03d}"
+
+    # Past the router's limit is still a 422, not a silent clamp.
+    response = await client.get(
+        "/api/v1/catalog/items?page_size=501",
+        headers=auth_headers,
+    )
+    assert response.status_code == 422

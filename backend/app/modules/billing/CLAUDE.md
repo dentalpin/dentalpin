@@ -91,6 +91,12 @@ that event was never published.
   (`bil_0006`, #689). Anything that writes `sequential_number` must write
   `fiscal_year` with it; anything that groups sequentials by year
   (the gap report) reads `fiscal_year`.
+- **Switching `reset_yearly` on sets `last_reset_year` to the clinic's
+  current year** (`update_series(today=…)`, #1184). A continuous series
+  keeps its creation year there, so without it `generate_number` would
+  restart the count mid-year and collide with numbers already issued.
+  Only the off→on switch touches it: re-saving a yearly series must not
+  cancel a pending January reset.
 - **Compliance hooks live in compliance modules**, not here. The
   `verifactu` module attaches via `BillingComplianceHook` on
   `invoice.issued` to chain into AEAT. Don't import verifactu from
@@ -111,6 +117,13 @@ that event was never published.
   `discount_value` stays positive; `calculate_item_totals` gives
   `line_discount` the line's sign, and a partial note takes its share of an
   absolute discount. Never compare either against 0 with `> 0` downstream.
+- **A percentage line discount is capped at 100 (#1241)** with
+  `budget.pricing.check_percentage_cap`: in the item schemas (422) and, for
+  a partial update, on the merged pair in `InvoiceItemService.update_item`
+  (400) — only when the request sends the type or value, so lines stored
+  above 100 before the cap stay editable. `create_from_budget` copies a
+  budget line's stored percentage without checking it, so old budgets
+  still invoice.
 - **Frontend line math is one helper: `frontend/utils/lineAmounts.ts`**
   (#1032). It mirrors `InvoiceService.calculate_item_totals`: discount
   (absolute capped at the line) before VAT, each line amount rounded to
@@ -123,7 +136,14 @@ that event was never published.
   0-day term, so a bare `issued/partial` + `due_date < today` filter
   lists it as overdue forever (#1090). The list filter and the reports'
   overdue count and list all use the helper; any new overdue surface
-  must too.
+  must too. It builds on `service.open_receivable_conditions` (issued or
+  partial, not history, not a credit note, no due-date cut), which the
+  reports' aging buckets use because they include not-yet-due invoices
+  (#1201); any new outstanding/receivable surface uses that one. The
+  rectified invoice stays `issued` next to its credit note, so a surface
+  that sums amounts must also net each invoice with its live credit
+  notes (the aging buckets do); the overdue list does not yet, so a
+  fully credited unpaid invoice still lists as overdue.
 - **Budget ↔ invoice bridge (`payment_bridge.py`, issue #178).** One
   rule: money allocated to a budget is money for that budget's
   invoices. Three entry points, all in-tx: the `payment.allocated`
@@ -143,6 +163,17 @@ that event was never published.
   subtracted proportionally there; any other surface (reports' patient
   summary, lists) must reuse it / `compute_paid_summaries_for_invoices`
   instead of summing `invoice_payments.amount` raw.
+- **A refund is split over the payment's links in cents, once**
+  (`split_refund` / `allocate_refunds` / `refund_shares_for_payments`,
+  #1315). Shares are the steps of the HALF_UP-rounded running total over
+  *all* links of the payment in `(created_at, id)` order, so they add up to
+  the refund; never round a share per link on its own. Several refunds are
+  split on their running total in `(refunded_at, id)` order, never one by
+  one (that drifted: a fully refunded invoice showed -0.01 paid); a share
+  that would step to -0.01 is taken from that refund's largest share
+  instead. The accountant export reads the same split. Because a changed link can move a cent onto another invoice,
+  `reconcile_payment` recomputes the status of every invoice still linked
+  to the payment, not only the touched ones.
 
 ## Related ADRs
 

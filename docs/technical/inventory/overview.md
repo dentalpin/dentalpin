@@ -26,6 +26,9 @@ endpoints:
   `stock_movements` row in the same transaction.
 - `PATCH /{item_id}` with an absolute `stock_quantity` is a
   correction — the delta lands in the ledger too.
+- `GET /` lists items by name; `search` narrows it to names containing
+  the text (case-insensitive). The procurement pickers use it instead of
+  loading one page (#1375).
 - `GET /valuation` totals on-hand value over active items with a
   known `unit_cost`.
 - `GET /{item_id}/movements` returns the full audit trail with
@@ -44,8 +47,15 @@ that accepts pre-resolved `(item_id, quantity)` links.  The
 `treatment_consumables` module owns the links table, resolves links
 with its own ORM model, and calls `apply_consumption` — no raw SQL,
 no inspector guard, no fail-soft branch.  Duplicate deductions for
-the same treatment are silently ignored via a partial unique index
-(`uq_stock_movements_consumption_ref`) and `ON CONFLICT DO NOTHING`.
+the same treatment are silently ignored while the deduction is
+outstanding (check-then-act under the item row lock).
+
+`reverse_consumption` undoes a treatment's deduction when it is deleted
+or set back to planned (#1359): it reads the treatment's own
+`consumption` rows by reference and books a `correction` movement with
+the same reference for exactly the applied delta. A reference is
+outstanding while it has more consumption rows than reversals, so a
+re-performed treatment deducts again.
 
 ## Audit trail
 
@@ -76,10 +86,12 @@ filterable server-side via `?low_stock=true`). The
   `inventory_item_id` FK, `delta` numeric(12,2), `reason`
   (initial/restock/consumption/adjustment/correction), `note`,
   `reference_type`/`reference_id` (loose business reference),
-  `created_by` FK, `created_at`.  Partial unique index
-  `uq_stock_movements_consumption_ref` on
-  `(reference_type, reference_id, inventory_item_id) WHERE
-  reason = 'consumption'` for idempotent auto-deduction.
+  `created_by` FK, `created_at`.  Plain index
+  `ix_stock_movements_reference` on
+  `(reference_type, reference_id, inventory_item_id)` for the
+  per-reference lookups (`inv_0003` replaced the partial unique index
+  `uq_stock_movements_consumption_ref`: a re-performed treatment owns
+  several consumption rows, #1359).
 
 ## Dependencies
 

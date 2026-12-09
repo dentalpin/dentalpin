@@ -140,8 +140,15 @@ class AppointmentMapper:
         }
         data = {k: v for k, v in data.items() if v is not None}
 
+        # History replay: the chair may map to a cabinet that is inactive
+        # today; the appointment still belongs there (#1237).
         appointment = await AppointmentService.create_appointment(
-            ctx.db, ctx.clinic_id, data, created_by=ctx.created_by
+            ctx.db,
+            ctx.clinic_id,
+            data,
+            created_by=ctx.created_by,
+            allow_inactive_cabinet=True,
+            send_patient_notification=False,
         )
         await ctx.resolver.set(
             entity_type="appointment",

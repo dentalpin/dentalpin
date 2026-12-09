@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- fix(#1464): the treatment modal sends each loaded session's stored `labels` back with the edited current-language name merged in. It sent only `{ [locale]: label }`, and the PUT replaces the whole template, so any edit (a price change too) deleted the session names in every other language. An untouched name shown through the es/en fallback is not written under the current language; a new session gets the current language only.
+- fix(#1371): `GET /catalog/items` serves up to the 500 rows per page its `page_size` parameter allows. The service clamped to 100 while the response still said 500, so Settings > Catalog and the Sistema TS settings showed only the first 100 treatments of a larger catalog (the default one has 129). The limit is one constant, `MAX_ITEMS_PAGE_SIZE`, shared by the router and the service.
+- fix(#1374): the treatment list search and `/items/search` match the values of `names` (any language), not the JSONB object cast to text, so "es", "en" or "fr" no longer match every item through the locale keys.
+- fix(#1245): the treatment catalog list and search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
+- fix(#1233): the treatment create/edit modal repopulates its form on every opening, so "New treatment" no longer comes back prefilled with the item just created and a cancelled edit no longer reappears when the same row is edited again.
+- fix(#1240): saving a per-surface item answered 500 (`TypeError: Object of type Decimal is not JSON serializable`). `surface_prices` tier prices are now dumped as strings for the JSONB column, the seeder's format, and a negative tier price is a 422 like `default_price`. Tier keys must be exactly "1".."5" and prices fit NUMERIC(10,2) (422 otherwise): a key such as "02" made pricing raise `KeyError`.
+
+- fix(#1178): item price, cost and session price inputs show the clinic currency symbol and the sessions sum uses the clinic currency instead of a literal €.
+
 - fix(#1028): `CatalogItemBrief` (search, popular) carries `vat_type_id`.
 
 - fix(#861): an item's `vat_type_id` and a category's `parent_id` must be the clinic's. An unknown id was a 500. Another clinic's VAT type was stored, and budget lines made from the item snapshotted its rate. A category could be its own parent or descendant. Now each case is a 400, the same as the existing `category_id` check.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
-import { errorMessage, errorStatus } from '~~/app/utils/error'
+import { errorDetail, errorMessage, errorStatus } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -118,6 +119,31 @@ async function openSettings() {
     settingsError.value = t('onlineBooking.settingsError')
   }
 }
+function settingsValidationError(error: unknown): string {
+  const details = (error as { data?: { detail?: unknown } })?.data?.detail
+  if (!Array.isArray(details)) return errorDetail(error) ?? t('onlineBooking.settingsError')
+  const labels: Record<string, string> = {
+    enabled: 'enabled', professional_id: 'assignedProfessional', public_url: 'publicUrl',
+    accent_color: 'accentColor', title_es: 'titleEs', title_en: 'titleEn', intro_es: 'introEs', intro_en: 'introEn',
+    slot_minutes: 'slotInterval', first_visit_minutes: 'reasonDuration', checkup_minutes: 'reasonDuration',
+    window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
+    weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
+    embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
+    reasons: 'visitReasons', id: 'visitReasons', name_es: 'nameEs', name_en: 'nameEn',
+    duration_minutes: 'reasonDuration', active: 'reasonActive', buffer_before: 'bufferBefore', buffer_after: 'bufferAfter'
+  }
+  const issues = details.flatMap((issue: { loc?: unknown, msg?: unknown }) => {
+    if (!Array.isArray(issue.loc)) return []
+    const key = [...issue.loc].reverse().find(part => typeof part === 'string' && part !== 'body')
+    if (!key) return []
+    const field = labels[key] ? t(`onlineBooking.${labels[key]}`) : key
+    const index = issue.loc.find(part => typeof part === 'number')
+    const name = typeof index === 'number' ? `${field} (${index + 1})` : field
+    return [typeof issue.msg === 'string' ? `${name}: ${issue.msg.replace(/^Value error, /, '')}` : name]
+  })
+  return issues.length ? issues.join('; ') : t('onlineBooking.settingsError')
+}
+
 async function saveSettings() {
   if (!settingsReady.value) return
   settingsLoading.value = true
@@ -134,7 +160,7 @@ async function saveSettings() {
     })) }
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
-    await api.put('/api/v1/online_booking/settings', data)
+    await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
       await api.put('/api/v1/online_booking/settings/logo', { filename: logoFile.value.name, data: await logoBase64(logoFile.value) })
       logoFile.value = null
@@ -143,8 +169,8 @@ async function saveSettings() {
     }
     settingsOpen.value = false
     success.value = t('onlineBooking.settingsSaved')
-  } catch {
-    settingsError.value = t('onlineBooking.settingsError')
+  } catch (error) {
+    settingsError.value = errorStatus(error) === 422 ? settingsValidationError(error) : t('onlineBooking.settingsError')
   } finally {
     settingsLoading.value = false
   }
@@ -327,7 +353,7 @@ function changePage(delta: number) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: currentClinic.value?.timezone || 'UTC'
@@ -571,7 +597,7 @@ onMounted(load)
         <h3 class="font-semibold sm:col-span-2">
           {{ t('onlineBooking.appearance') }}
         </h3>
-        <UFormField :label="t('onlineBooking.logoUpload')">
+        <UFormField :label="t('onlineBooking.logo')">
           <input
             ref="logoInput"
             type="file"
@@ -594,13 +620,13 @@ onMounted(load)
           <img
             v-if="logoPreview"
             :src="logoPreview"
-            :alt="t('onlineBooking.logoUpload')"
+            :alt="t('onlineBooking.logo')"
             class="mt-3 max-h-24 max-w-48 rounded border p-2 object-contain"
           >
           <img
             v-else-if="savedLogoUrl"
             :src="savedLogoUrl"
-            :alt="t('onlineBooking.logoUpload')"
+            :alt="t('onlineBooking.logo')"
             class="mt-3 max-h-24 max-w-48 rounded border p-2 object-contain"
           >
           <p class="text-xs text-muted">
@@ -616,11 +642,12 @@ onMounted(load)
           <input
             type="color"
             :value="settingsData.accent_color || '#127f83'"
-            :aria-label="t('onlineBooking.accentColor')"
+            :aria-label="t('onlineBooking.colorPicker')"
             @input="settingsData.accent_color = ($event.target as HTMLInputElement).value"
           >
           <UInput
             v-model="settingsData.accent_color"
+            :aria-label="t('onlineBooking.accentColor')"
             placeholder="#127f83"
             class="w-full"
           />

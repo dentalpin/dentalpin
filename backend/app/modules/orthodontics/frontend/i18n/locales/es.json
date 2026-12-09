@@ -47,6 +47,7 @@
       "noWire": "Sin arco registrado",
       "changeStatus": "Cambiar estado",
       "statusNote": "Motivo (opcional)",
+      "statusReason": "Motivo",
       "save": "Guardar",
       "none": "Sin caso de ortodoncia"
     },

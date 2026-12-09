@@ -2,10 +2,13 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.core.schemas import NotNull
+from app.modules.budget.pricing import check_percentage_cap
 
 # ============================================================================
 # Invoice Status and Payment Types
@@ -38,6 +41,8 @@ class PatientBrief(BaseModel):
     first_name: str
     last_name: str
     email: str | None = None
+    # The Send dialog offers WhatsApp only when the phone is present (#1160).
+    phone: str | None = None
     # Billing fields for draft invoices (dynamic billing data)
     billing_name: str | None = None
     billing_tax_id: str | None = None
@@ -122,9 +127,10 @@ class InvoiceSeriesUpdate(BaseModel):
 
     prefix: str | None = Field(default=None, min_length=1, max_length=20)
     description: str | None = Field(default=None, max_length=200)
-    reset_yearly: bool | None = None
-    is_default: bool | None = None
-    is_active: bool | None = None
+    # NotNull[...] fields map to NOT NULL columns: an explicit null is a 422 (#1151).
+    reset_yearly: NotNull[bool] = None
+    is_default: NotNull[bool] = None
+    is_active: NotNull[bool] = None
 
 
 class SeriesResetRequest(BaseModel):
@@ -184,6 +190,11 @@ class InvoiceItemCreate(BaseModel):
     # Display
     display_order: int = 0
 
+    @model_validator(mode="after")
+    def _percentage_at_most_100(self) -> Self:
+        check_percentage_cap(self.discount_type, self.discount_value)
+        return self
+
 
 class InvoiceItemFromBudget(BaseModel):
     """Schema for creating invoice item from budget item."""
@@ -209,6 +220,11 @@ class InvoiceItemUpdate(BaseModel):
 
     # Display
     display_order: int | None = None
+
+    @model_validator(mode="after")
+    def _percentage_at_most_100(self) -> Self:
+        check_percentage_cap(self.discount_type, self.discount_value)
+        return self
 
 
 class InvoiceItemResponse(BaseModel):
@@ -276,7 +292,8 @@ class InvoicePaymentApply(BaseModel):
 
     amount: Decimal = Field(gt=0, decimal_places=2)
     method: PaymentMethod
-    payment_date: date = Field(default_factory=date.today)
+    # Omitted: the clinic's today, filled in by record_payment.
+    payment_date: date | None = None
     reference: str | None = Field(default=None, max_length=100)
     notes: str | None = None
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1365): `PATCH /accounts/{id}` answers 422 for an explicit `null` on `name`/`is_active` (`NotNull[...]`); the 409 "name already exists" is raised only for `uq_treasury_accounts_clinic_name`, other integrity errors are no longer relabelled.
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - feat(i18n): Hindi (`hi`) locale for the module's frontend layer.
 
 - feat(i18n): Telugu (`te`) locale for the module's frontend layer.

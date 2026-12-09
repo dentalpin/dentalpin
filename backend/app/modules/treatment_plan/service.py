@@ -308,15 +308,17 @@ class TreatmentPlanService:
 
         # Every term must match one field, as in the patient search (#1038).
         for term in (search or "").split():
-            like = f"%{term}%"
             base_where.append(
                 or_(
-                    TreatmentPlan.plan_number.ilike(like),
-                    TreatmentPlan.title.ilike(like),
+                    TreatmentPlan.plan_number.icontains(term, autoescape=True),
+                    TreatmentPlan.title.icontains(term, autoescape=True),
                     TreatmentPlan.patient_id.in_(
                         select(Patient.id).where(
                             Patient.clinic_id == clinic_id,
-                            or_(Patient.first_name.ilike(like), Patient.last_name.ilike(like)),
+                            or_(
+                                Patient.first_name.icontains(term, autoescape=True),
+                                Patient.last_name.icontains(term, autoescape=True),
+                            ),
                         )
                     ),
                 )
@@ -588,16 +590,18 @@ class TreatmentPlanService:
         user_id: UUID,
         item: PlannedTreatmentItem | None = None,
     ) -> None:
-        """Soft-delete planned Treatments that have no remaining live references."""
+        """Soft-delete Treatments orphaned when `plan` goes terminal, or `item` is cancelled.
+
+        For every Treatment referenced by this plan's items (or only by
+        `item`), check whether any *other* non-terminal plan still references
+        it. If not, and the Treatment is still `planned` (never performed),
+        soft-delete it so the odontogram stops showing it. Performed
+        Treatments are left alone (clinical history).
+        """
         from app.modules.odontogram.service import TreatmentService
 
-        treatment_ids = (
-            {item.treatment_id}
-            if item and item.treatment_id
-            else {i.treatment_id for i in plan.items if i.treatment_id}
-            if item is None
-            else set()
-        )
+        items = [item] if item is not None else plan.items
+        treatment_ids = {i.treatment_id for i in items if i.treatment_id}
 
         for treatment_id in treatment_ids:
             if item is not None:
@@ -613,6 +617,9 @@ class TreatmentPlanService:
                 if (same_plan_result.scalar_one() or 0) > 0:
                     continue
 
+            # Count references from OTHER plans that are still "live" (non-terminal,
+            # non-deleted). We exclude this plan explicitly — its items stay in DB
+            # as history but no longer count as a live reference.
             result = await db.execute(
                 select(func.count(PlannedTreatmentItem.id))
                 .join(
@@ -634,7 +641,7 @@ class TreatmentPlanService:
             if treatment and treatment.deleted_at is None and treatment.status == "planned":
                 await TreatmentService.delete(db, clinic_id, treatment_id, user_id)
                 if plan.status == "closed" and plan.closed_at:
-                    treatment.deleted_at = plan.closed_at
+                    treatment.deleted_at = plan.closed_at  # marks it as closing's (#1034)
 
     @staticmethod
     async def _restore_removed_by_closing(
@@ -1075,6 +1082,7 @@ class TreatmentPlanService:
             raise ValueError("Session not found")
         if session.status != "pending":
             raise ValueError("Session is not pending")
+
         session.status = "completed"
         session.completed_at = datetime.now(UTC)
         session.completed_by = user_id
@@ -1605,11 +1613,15 @@ class TreatmentPlanService:
             params["doctor_id"] = doctor_id
         for i, term in enumerate((search or "").split()):
             # Only the index is interpolated; the term is a bound parameter.
+            # ESCAPE keeps a typed ``%`` / ``_`` literal (#1245), the raw-SQL
+            # form of ``autoescape=True``.
             extra_where += (
-                f" AND (p.plan_number ILIKE :q{i} OR p.title ILIKE :q{i}"
-                f" OR pat.first_name ILIKE :q{i} OR pat.last_name ILIKE :q{i})"
+                f" AND (p.plan_number ILIKE :q{i} ESCAPE '/' OR p.title ILIKE :q{i} ESCAPE '/'"
+                f" OR pat.first_name ILIKE :q{i} ESCAPE '/'"
+                f" OR pat.last_name ILIKE :q{i} ESCAPE '/')"
             )
-            params[f"q{i}"] = f"%{term}%"
+            escaped = term.replace("/", "//").replace("%", "/%").replace("_", "/_")
+            params[f"q{i}"] = f"%{escaped}%"
 
         # ----- shared SELECT --------------------------------------------
         base_sql = f"""
@@ -2005,6 +2017,21 @@ class TreatmentPlanService:
         if "closed" not in VALID_PLAN_TRANSITIONS.get(plan.status, set()):
             raise ValueError(f"Cannot close plan in status '{plan.status}'")
 
+        # Withdraw a quote that is still open (draft/sent) so the patient
+        # can no longer sign it for a plan the clinic closed (#1333). Same
+        # carve-out and publish_event=False as reopen(). Accepted quotes
+        # are left alone.
+        if plan.budget_id and plan.budget is not None and plan.budget.status in {"draft", "sent"}:
+            from app.modules.budget.workflow import BudgetWorkflowService
+
+            await BudgetWorkflowService.cancel_budget(
+                db,
+                plan.budget,
+                user_id,
+                reason="Plan closed",
+                publish_event=False,
+            )
+
         previous_status = plan.status
         plan.status = "closed"
         plan.closure_reason = closure_reason
@@ -2138,14 +2165,21 @@ class TreatmentPlanService:
         On either transition the pending sessions are repriced from
         ``line_amounts`` (see ``_reprice_sessions``) so the earned ledger
         books the discounted price the patient signed, not the catalog one.
+        After that the plan goes through ``_check_and_complete_plan``: items
+        performed before the acceptance leave nothing to do, so the plan
+        completes right away (#1335).
 
-        Idempotent: if the plan is already active, returns the current
-        plan without raising.
+        An already active plan stays active, but its pending sessions are
+        still repriced: the plan's accepted quote was cancelled and a
+        regenerated one accepted (#1337). Idempotent: repricing the same
+        quote again yields the same amounts.
         """
         plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
         if not plan:
             return None
         if plan.status == "active":
+            TreatmentPlanService._reprice_sessions(plan, line_amounts or {})
+            await db.flush()
             return plan
 
         if plan.status == "closed" and plan.closure_reason == "rejected_by_patient":
@@ -2182,6 +2216,8 @@ class TreatmentPlanService:
                     "clinic_id": str(clinic_id),
                 },
             )
+            # Items performed before the acceptance (#1335).
+            await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
             return plan
 
         if plan.status != "pending":
@@ -2205,6 +2241,10 @@ class TreatmentPlanService:
                 "clinic_id": str(clinic_id),
             },
         )
+        # Items may have been performed while the quote was pending (the
+        # odontogram/appointment paths are ungated); with nothing left the
+        # plan completes now, as no later item completion will check (#1335).
+        await TreatmentPlanService._check_and_complete_plan(db, clinic_id, plan.id)
         return plan
 
     @staticmethod

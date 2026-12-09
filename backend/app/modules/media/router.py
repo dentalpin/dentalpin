@@ -349,7 +349,7 @@ async def update_document(
     _: Annotated[None, Depends(require_permission("media.documents.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[DocumentResponse]:
-    document = await DocumentService.get_document(db, ctx.clinic_id, document_id)
+    document = await DocumentService.get_active_document(db, ctx.clinic_id, document_id)
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
     updated = await DocumentService.update_document(
@@ -369,7 +369,7 @@ async def patch_photo_metadata(
     _: Annotated[None, Depends(require_permission("media.documents.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[DocumentResponse]:
-    document = await DocumentService.get_document(db, ctx.clinic_id, document_id)
+    document = await DocumentService.get_active_document(db, ctx.clinic_id, document_id)
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
     updated = await PhotoService.update_metadata(

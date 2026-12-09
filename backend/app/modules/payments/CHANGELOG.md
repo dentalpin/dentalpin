@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- fix(#1459): `GET /filters/budgets-by-status` works out each budget's payment status in SQL and applies the 1000-id cap to the matching budgets. It capped the newest 1001 budgets before classifying them, so older paid or partial budgets were left out with `truncated=false`.
+- fix(#1372): the payment search splits the query into terms and every term must match the patient's first or last name or the reference, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1334): the NULL-session earned row (`odontogram.treatment.performed`) books the accepted budget line's ex-tax amount (line + prorated global discount) when an `accepted` budget has a line for the treatment, instead of the catalog `unit_price`. A discounted plan item performed on the odontogram booked the undiscounted price (500 instead of 400 at 20 % off), while completing it in the plan booked 400.
+- fix(#1317): `GET /reports/trends` returns every day/week/month/year bucket of the range, empty ones as zero, so charts place points at their dates; a range over 3660 buckets answers 422.
+- fix: a payment created without `payment_date` is dated on the clinic's day. The schema defaulted it with `date.today`, the server's (UTC) day, so a payment recorded in the evening west of UTC (or the morning east of it) was dated a day off.
+- fix(#1230): the record-payment modal ignores a second submit while the first `POST /payments` is pending. Enter on the form bypassed the disabled footer button, so a second Enter (or key-repeat) booked the payment twice.
+- fix(#1183): the copilot `record_payment` tool now applies the REST allocation checks (budget needs `target_id`, on-account forbids it, allocations must sum to the amount) and refuses a bad call before touching the database.
+- fix(#1152): earned rows from completed treatment-plan sessions now carry the completing user as `professional_id` (payload key `completed_by`), so Payments → By professional credits them. Rows booked earlier keep `professional_id = NULL`; no backfill.
+
 - fix(#1033): `GET /payments` takes `search` (patient name / reference) and a repeated `method`, applied in SQL before pagination; the list page sends them instead of filtering the current page in the browser.
 
 - fix(#989): payment, allocation and refund amounts (REST and the `record_payment` tool) accept at most two decimals (422 otherwise). A sub-cent value passed the sum check and was rounded per column, so 50.005 + 50.005 stored 100.02 of allocations against a 100.01 payment. The client rounds the amounts it computes (budget collection split, pending-charges total) to cents, so float noise like `20.200000000000003` is never sent.

@@ -29,7 +29,8 @@
       "addOverride": "Adicionar ausência",
       "editOverride": "Editar ausência",
       "save": "Guardar alterações",
-      "saved": "Horário atualizado"
+      "saved": "Horário atualizado",
+      "followsClinic": "Segue o horário da clínica. Guarde alterações para definir um próprio; deixe todos os dias vazios para voltar a seguir o da clínica. Para ausências, adicione-as abaixo."
     },
     "weekday": {
       "0": "Segunda-feira",

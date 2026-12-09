@@ -47,6 +47,7 @@
       "noWire": "Nincs rögzített ív",
       "changeStatus": "Státusz módosítása",
       "statusNote": "Indok (opcionális)",
+      "statusReason": "Indok",
       "save": "Mentés",
       "none": "Még nincs fogszabályozási eset"
     },

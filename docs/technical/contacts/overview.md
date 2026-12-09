@@ -15,7 +15,8 @@ links to a contact created here.
 One entity (`Contact`) with plain CRUD under `/api/v1/contacts/*`:
 list (type filter + name/notes search + pagination), get, create (201),
 patch, and soft-delete (204). One Nuxt page (`/contacts`) with a table,
-search box, type filter, and a create/edit modal.
+search box, type filter, pager (20 per page over the list `total`;
+a filter change resets to page 1), and a create/edit modal.
 
 ## Data model
 

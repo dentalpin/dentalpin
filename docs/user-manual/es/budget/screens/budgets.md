@@ -61,7 +61,7 @@ detalle para trabajar sobre cada uno.
   *Expirados*. Si elijes *A punto de expirar* se setean
   `valid_until_after=hoy` y `valid_until_before=hoy+7`.
 - **Buscar** — caja `?search=` aplica al número de presupuesto y al
-  paciente. Los filtros viven en la URL: enlace compartido =
+  paciente (nombre y apellidos en cualquier orden). Los filtros viven en la URL: enlace compartido =
   filtros compartidos.
 - **Versionado.** Cada renegociación crea una versión nueva sin
   borrar la anterior. El listado por defecto solo enseña la versión

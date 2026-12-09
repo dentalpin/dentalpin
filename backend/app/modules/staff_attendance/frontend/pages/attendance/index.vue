@@ -8,6 +8,7 @@ import type { AttendanceEvent, AttendanceReportRow, StaffMember } from '../../co
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
 import { clinicToday } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -44,15 +45,15 @@ function memberName(id: string): string {
 function formatHours(seconds: number): string {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
-  const hf = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', maximumFractionDigits: 0 })
-  const mf = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'minute', maximumFractionDigits: 0 })
+  const hf = new Intl.NumberFormat(intlLocale(locale.value), { style: 'unit', unit: 'hour', maximumFractionDigits: 0 })
+  const mf = new Intl.NumberFormat(intlLocale(locale.value), { style: 'unit', unit: 'minute', maximumFractionDigits: 0 })
   return `${hf.format(h)} ${mf.format(m)}`
 }
 
 function formatTime(iso: string): string {
   const tz = currentClinic.value?.timezone
   try {
-    return new Intl.DateTimeFormat(locale.value, {
+    return new Intl.DateTimeFormat(intlLocale(locale.value), {
       hour: '2-digit',
       minute: '2-digit',
       ...(tz ? { timeZone: tz } : {})

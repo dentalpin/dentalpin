@@ -26,7 +26,8 @@ removable**.
 
 `manifest.depends = ["patients", "agenda", "media", "recalls", "treatment_plan"]`.
 Plan sessions are written only through `TreatmentPlanService`;
-recalls only through `RecallService.create` (duplicate-guarded).
+recalls only through `RecallService` (`create`, duplicate-guarded;
+`find_pending_for` + `cancel` when a case closes).
 
 ## Permissions
 
@@ -85,8 +86,15 @@ drives the recall upsert.
   membership validated (L32); only the case's named orthodontist
   needs the professional flag.
 - **Next-due is computed, not stored** — inbox overdue tab derives from
-  the latest control; the `ortho_review` recall upsert (duplicate-guarded)
-  fires on control save except while paused.
+  the latest control; the `ortho_review` recall upsert (duplicate-guarded,
+  `_upsert_next_control_recall`) fires on control save except while paused.
+  Editing the latest control's `next_control_weeks` / `performed_at`
+  re-runs it (#1186); editing an older control does not.
+- **Pausing or closing a case cancels the recall** (#1429): entering `paused`,
+  `finished` or `transferred_out` cancels the patient's pending `ortho_review` recall,
+  unless another of the patient's cases is still active (the
+  recall is one row per patient). Going back to `active` re-runs the
+  upsert from its latest control. A paused case stays in the inbox overdue tab.
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 

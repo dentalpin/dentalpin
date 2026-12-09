@@ -27,6 +27,15 @@ from .validation import get_file_extension
 # Document columns that may be cleared with an explicit ``null`` on update.
 _CLEARABLE_DOCUMENT_FIELDS = frozenset({"description"})
 
+# ``extra_data`` flag on the documents the ``patient.archived`` cascade
+# archived: ``patient.restored`` re-activates only these, so a document staff
+# deleted by hand stays deleted (#1471). ``med_0003`` backfills it.
+ARCHIVED_WITH_PATIENT_KEY = "archived_with_patient"
+
+
+def _without_cascade_flag(extra_data: dict | None) -> dict:
+    return {k: v for k, v in (extra_data or {}).items() if k != ARCHIVED_WITH_PATIENT_KEY}
+
 
 class DocumentService:
     """CRUD + storage for documents (the file-level concerns)."""
@@ -92,6 +101,29 @@ class DocumentService:
             select(Document)
             .options(selectinload(Document.uploader))
             .where(Document.id == document_id, Document.clinic_id == clinic_id)
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def get_active_document(
+        db: AsyncSession,
+        clinic_id: UUID,
+        document_id: UUID,
+    ) -> Document | None:
+        """Like ``get_document`` but a deleted (archived) document is None.
+
+        For paths that act on a document (edit, attach, pair). Reads that
+        must still see archived rows (download, pair-link clean-up) keep
+        ``get_document`` (#1431).
+        """
+        result = await db.execute(
+            select(Document)
+            .options(selectinload(Document.uploader))
+            .where(
+                Document.id == document_id,
+                Document.clinic_id == clinic_id,
+                Document.status == "active",
+            )
         )
         return result.scalar_one_or_none()
 
@@ -164,6 +196,7 @@ class DocumentService:
         if paired_document_id is not None:
             other = await DocumentService.get_document(db, clinic_id, paired_document_id)
             if other is not None:
+                await PhotoService._clear_pair_link(db, other)
                 other.paired_document_id = document.id
                 await db.flush()
 
@@ -220,7 +253,11 @@ class DocumentService:
         db: AsyncSession,
         document: Document,
     ) -> None:
+        await PhotoService._clear_pair_link(db, document)
         document.status = "archived"
+        # A hand delete is final, even while the patient is archived.
+        if (document.extra_data or {}).get(ARCHIVED_WITH_PATIENT_KEY):
+            document.extra_data = _without_cascade_flag(document.extra_data)
         await db.flush()
         await event_bus.publish(
             EventType.DOCUMENT_DELETED,
@@ -229,6 +266,7 @@ class DocumentService:
                 "clinic_id": str(document.clinic_id),
                 "patient_id": str(document.patient_id),
             },
+            db=db,
         )
 
     @staticmethod
@@ -252,6 +290,7 @@ class DocumentService:
         documents = list(result.scalars().all())
         for doc in documents:
             doc.status = "archived"
+            doc.extra_data = {**(doc.extra_data or {}), ARCHIVED_WITH_PATIENT_KEY: True}
         await db.flush()
         return len(documents)
 
@@ -261,18 +300,21 @@ class DocumentService:
         clinic_id: UUID,
         patient_id: UUID,
     ) -> int:
-        """Reverse of :meth:`archive_patient_documents` — restores every
-        archived document of the patient (patient.restored cascade)."""
+        """Reverse of :meth:`archive_patient_documents` (patient.restored
+        cascade): re-activates only the documents that cascade archived.
+        Documents staff deleted stay archived (#1471)."""
         result = await db.execute(
             select(Document).where(
                 Document.clinic_id == clinic_id,
                 Document.patient_id == patient_id,
                 Document.status == "archived",
+                Document.extra_data.contains({ARCHIVED_WITH_PATIENT_KEY: True}),
             )
         )
         documents = list(result.scalars().all())
         for doc in documents:
             doc.status = "active"
+            doc.extra_data = _without_cascade_flag(doc.extra_data)
         await db.flush()
         return len(documents)
 
@@ -373,6 +415,11 @@ class PhotoService:
         if tags is not None:
             document.tags = tags
         if paired_document_id is not None:
+            if paired_document_id == document.id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cannot pair a document with itself",
+                )
             await PhotoService._validate_pair_target(
                 db, document.clinic_id, document.patient_id, paired_document_id
             )
@@ -393,8 +440,8 @@ class PhotoService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cannot pair a document with itself",
             )
-        a = await DocumentService.get_document(db, clinic_id, document_a_id)
-        b = await DocumentService.get_document(db, clinic_id, document_b_id)
+        a = await DocumentService.get_active_document(db, clinic_id, document_a_id)
+        b = await DocumentService.get_active_document(db, clinic_id, document_b_id)
         if not a or not b:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -405,6 +452,10 @@ class PhotoService:
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Documents must belong to the same patient",
             )
+        if a.paired_document_id != b.id:
+            await PhotoService._clear_pair_link(db, a)
+        if b.paired_document_id != a.id:
+            await PhotoService._clear_pair_link(db, b)
         a.paired_document_id = b.id
         b.paired_document_id = a.id
         await db.flush()
@@ -424,12 +475,7 @@ class PhotoService:
         doc = await DocumentService.get_document(db, clinic_id, document_id)
         if not doc:
             raise HTTPException(status_code=404, detail="Document not found")
-        partner_id = doc.paired_document_id
-        doc.paired_document_id = None
-        if partner_id:
-            partner = await DocumentService.get_document(db, clinic_id, partner_id)
-            if partner is not None and partner.paired_document_id == doc.id:
-                partner.paired_document_id = None
+        partner_id = await PhotoService._clear_pair_link(db, doc)
         await db.flush()
         if partner_id:
             await event_bus.publish(
@@ -450,7 +496,7 @@ class PhotoService:
         patient_id: UUID,
         target_id: UUID,
     ) -> None:
-        target = await DocumentService.get_document(db, clinic_id, target_id)
+        target = await DocumentService.get_active_document(db, clinic_id, target_id)
         if not target:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -463,9 +509,24 @@ class PhotoService:
             )
 
     @staticmethod
-    async def _set_pair(db: AsyncSession, document: Document, partner_id: UUID) -> None:
-        document.paired_document_id = partner_id
+    async def _clear_pair_link(db: AsyncSession, document: Document) -> UUID | None:
+        partner_id = document.paired_document_id
+        if partner_id is None:
+            return None
+        document.paired_document_id = None
         partner = await DocumentService.get_document(db, document.clinic_id, partner_id)
+        if partner is not None and partner.paired_document_id == document.id:
+            partner.paired_document_id = None
+        return partner_id
+
+    @staticmethod
+    async def _set_pair(db: AsyncSession, document: Document, partner_id: UUID) -> None:
+        if document.paired_document_id != partner_id:
+            await PhotoService._clear_pair_link(db, document)
+        partner = await DocumentService.get_document(db, document.clinic_id, partner_id)
+        if partner is not None and partner.paired_document_id != document.id:
+            await PhotoService._clear_pair_link(db, partner)
+        document.paired_document_id = partner_id
         if partner is not None:
             partner.paired_document_id = document.id
 
@@ -491,7 +552,7 @@ class AttachmentService:
                 ),
             )
 
-        document = await DocumentService.get_document(db, clinic_id, document_id)
+        document = await DocumentService.get_active_document(db, clinic_id, document_id)
         if not document:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -592,11 +653,15 @@ class AttachmentService:
     ) -> list[MediaAttachment]:
         result = await db.execute(
             select(MediaAttachment)
+            .join(Document, Document.id == MediaAttachment.document_id)
             .options(selectinload(MediaAttachment.document))
             .where(
                 MediaAttachment.clinic_id == clinic_id,
                 MediaAttachment.owner_type == owner_type,
                 MediaAttachment.owner_id == owner_id,
+                # A deleted (archived) document drops out of every owner's
+                # list; the link row stays so a restore brings it back (#1431).
+                Document.status == "active",
             )
             .order_by(MediaAttachment.display_order.asc(), MediaAttachment.created_at.asc())
         )

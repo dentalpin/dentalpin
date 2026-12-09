@@ -195,7 +195,7 @@ class PaymentMapper:
         # the split is even.
         shares = await self._split_amounts(ctx, amount, all_patient_ids)
 
-        first_payment_id: UUID | None = None
+        share_payment_ids: list[UUID] = []
         for idx, (pid, share_amount) in enumerate(shares):
             note_prefix = payload.get("notes") or f"Importado dental-bridge ({source_id})"
             if len(shares) > 1:
@@ -217,8 +217,7 @@ class PaymentMapper:
             )
             ctx.db.add(payment)
             await ctx.db.flush()
-            if first_payment_id is None:
-                first_payment_id = payment.id
+            share_payment_ids.append(payment.id)
 
         if len(shares) > 1:
             await _warn(
@@ -229,10 +228,12 @@ class PaymentMapper:
                 f"{client_uuid_external} (proporcional al ledger earned).",
             )
 
-        # Resolver maps the canonical_uuid to the first split row; the
-        # remaining shares stay unmapped (re-runs short-circuit at the
-        # top of apply() so we don't duplicate).
-        assert first_payment_id is not None
+        # Resolver maps the canonical_uuid to the first split row (re-runs
+        # short-circuit at the top of apply() so we don't duplicate). The
+        # other shares are recorded under ``payment_share`` keyed by the
+        # first share's id, so a later refund that resolves to the first
+        # share can find its siblings and be split the same way (#1450).
+        first_payment_id = share_payment_ids[0]
         await ctx.resolver.set(
             entity_type="payment",
             canonical_uuid=canonical_uuid,
@@ -240,7 +241,30 @@ class PaymentMapper:
             dentalpin_table="payments",
             dentalpin_id=first_payment_id,
         )
+        for idx, share_id in enumerate(share_payment_ids[1:], start=1):
+            await ctx.resolver.set(
+                entity_type=_PAYMENT_SHARE_ENTITY,
+                canonical_uuid=_payment_share_key(first_payment_id, idx),
+                source_system=source_system,
+                dentalpin_table="payments",
+                dentalpin_id=share_id,
+            )
         return first_payment_id
+
+    async def _payment_share_ids(self, ctx: MapperContext, first_payment_id: UUID) -> list[UUID]:
+        """Every ``Payment.id`` of the family split that starts at
+        ``first_payment_id``, in split order. A payment that was not
+        split (or was imported before shares were recorded) yields just
+        ``[first_payment_id]``.
+        """
+        ids = [first_payment_id]
+        while True:
+            share_id = await ctx.resolver.get(
+                _PAYMENT_SHARE_ENTITY, _payment_share_key(first_payment_id, len(ids))
+            )
+            if share_id is None:
+                return ids
+            ids.append(share_id)
 
     async def _resolve_refund_target(
         self, ctx: MapperContext, payload: dict[str, Any]
@@ -399,19 +423,60 @@ class PaymentMapper:
         refunded_at_dt = datetime(refunded_at.year, refunded_at.month, refunded_at.day, tzinfo=UTC)
         refunded_by = await ctx.resolver.resolve_actor(payload.get("user_uuid"), ctx.created_by)
 
+        # A family-split payment is refunded across the same shares, in
+        # the same ratios, so no share is refunded beyond its own amount
+        # (#1450). Each share's cap is its amount minus what was already
+        # refunded on it — the same ``Σ Refund.amount ≤ Payment.amount``
+        # rule ``refund_payment`` enforces for ``POST /refunds``, which
+        # rejects an over-cap refund outright; we warn and drop it.
+        share_ids = await self._payment_share_ids(ctx, original_payment_id)
+        share_caps = await self._share_caps(ctx, share_ids)
+        if not share_caps:
+            await _warn(
+                ctx,
+                source_id,
+                "payment.refund_unmappable",
+                "Refund omitido: el Payment original no existe en la clínica.",
+            )
+            return None
+        remaining = sum((cap for _pid, _amt, cap in share_caps), Decimal("0"))
+        if amount > remaining:
+            await _warn(
+                ctx,
+                source_id,
+                "payment.refund_exceeds_payment",
+                f"Refund {amount} omitido: supera el importe pendiente de reembolsar "
+                f"({remaining}) del pago original.",
+            )
+            return None
+        parts = _split_refund(amount, [(amt, cap) for _pid, amt, cap in share_caps])
+
         notes = payload.get("notes") or f"Importado dental-bridge (PagoCli={source_id})"
-        refund = Refund(
-            clinic_id=ctx.clinic_id,
-            payment_id=original_payment_id,
-            amount=amount,
-            method=method,
-            reason_code="other",
-            reason_note=notes[:1000],
-            refunded_at=refunded_at_dt,
-            refunded_by=refunded_by,
-        )
-        ctx.db.add(refund)
-        await ctx.db.flush()
+        refund_ids: list[UUID] = []
+        for (payment_id, _amt, _cap), part in zip(share_caps, parts, strict=True):
+            if part <= 0:
+                continue
+            refund = Refund(
+                clinic_id=ctx.clinic_id,
+                payment_id=payment_id,
+                amount=part,
+                method=method,
+                reason_code="other",
+                reason_note=notes[:1000],
+                refunded_at=refunded_at_dt,
+                refunded_by=refunded_by,
+            )
+            ctx.db.add(refund)
+            await ctx.db.flush()
+            refund_ids.append(refund.id)
+        if len(refund_ids) > 1:
+            await _warn(
+                ctx,
+                source_id,
+                "payment.refund_split_across_family",
+                f"Refund {amount} repartido entre {len(refund_ids)} pagos del reparto "
+                "familiar (misma proporción que el pago original).",
+            )
 
         # Register against ``payment`` so a re-execute short-circuits
         # at the top of apply(). We don't introduce a separate
@@ -422,9 +487,35 @@ class PaymentMapper:
             canonical_uuid=canonical_uuid,
             source_system=source_system,
             dentalpin_table="refunds",
-            dentalpin_id=refund.id,
+            dentalpin_id=refund_ids[0],
         )
-        return refund.id
+        return refund_ids[0]
+
+    async def _share_caps(
+        self, ctx: MapperContext, payment_ids: list[UUID]
+    ) -> list[tuple[UUID, Decimal, Decimal]]:
+        """``(payment_id, amount, refundable)`` per share, in split order.
+        ``refundable`` is the amount minus the refunds already on it.
+        """
+        from app.modules.payments.models import Payment, Refund
+
+        rows = await ctx.db.execute(
+            select(Payment.id, Payment.amount).where(
+                Payment.clinic_id == ctx.clinic_id, Payment.id.in_(payment_ids)
+            )
+        )
+        amounts = {pid: amt for pid, amt in rows.all()}
+        refunded_rows = await ctx.db.execute(
+            select(Refund.payment_id, func.coalesce(func.sum(Refund.amount), Decimal("0")))
+            .where(Refund.payment_id.in_(payment_ids))
+            .group_by(Refund.payment_id)
+        )
+        refunded = {pid: total for pid, total in refunded_rows.all()}
+        return [
+            (pid, amounts[pid], max(amounts[pid] - refunded.get(pid, Decimal("0")), Decimal("0")))
+            for pid in payment_ids
+            if pid in amounts
+        ]
 
     async def _split_amounts(
         self,
@@ -489,6 +580,55 @@ class PaymentMapper:
         currency = result.scalar_one_or_none() or "EUR"
         self._currency_cache[ctx.clinic_id] = currency
         return currency
+
+
+_PAYMENT_SHARE_ENTITY = "payment_share"
+
+
+def _payment_share_key(first_payment_id: UUID, idx: int) -> str:
+    return f"{first_payment_id}:{idx}"
+
+
+def _split_refund(total: Decimal, shares: list[tuple[Decimal, Decimal]]) -> list[Decimal]:
+    """Split a refund ``total`` across ``shares`` of ``(amount, cap)``.
+
+    Parts follow the ratio of the share amounts (the payment's own
+    split), rounded to cents with the remainder on the last share, then
+    nudged by whole cents so that every part stays within ``[0, cap]``
+    and the parts sum exactly to ``total``. The caller guarantees
+    ``total <= Σ cap``.
+    """
+    cent = Decimal("0.01")
+    n = len(shares)
+    weight_total = sum((amt for amt, _cap in shares), Decimal("0"))
+    caps = [cap for _amt, cap in shares]
+    parts: list[Decimal] = []
+    allocated = Decimal("0")
+    for idx, (amt, cap) in enumerate(shares):
+        if idx == n - 1:
+            part = total - allocated
+        else:
+            ratio = amt / weight_total if weight_total > 0 else Decimal("0")
+            part = min(cap, (total * ratio).quantize(cent, rounding=ROUND_HALF_UP))
+            allocated += part
+        parts.append(part)
+    # Rounding or a cap can leave the last part above its cap or below
+    # zero; move the difference onto the earlier shares.
+    excess = parts[-1] - caps[-1]
+    if excess > 0:
+        parts[-1] = caps[-1]
+        for idx in range(n - 1):
+            take = min(caps[idx] - parts[idx], excess)
+            parts[idx] += take
+            excess -= take
+    elif parts[-1] < 0:
+        deficit = -parts[-1]
+        parts[-1] = Decimal("0")
+        for idx in reversed(range(n - 1)):
+            take = min(parts[idx], deficit)
+            parts[idx] -= take
+            deficit -= take
+    return parts
 
 
 async def _warn(ctx: MapperContext, source_id: str, code: str, message: str) -> None:

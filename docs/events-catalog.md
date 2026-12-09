@@ -17,7 +17,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `appointment.completed` | `EventType.APPOINTMENT_COMPLETED` | `agenda` | `activity_journal`, `integrations`, `patient_timeline`, `recalls`, `treatment_plan` |
 | `appointment.confirmed` | `EventType.APPOINTMENT_CONFIRMED` | `agenda` | `activity_journal`, `patient_timeline` |
 | `appointment.in_treatment` | `EventType.APPOINTMENT_IN_TREATMENT` | `agenda` | `activity_journal`, `patient_timeline` |
-| `appointment.no_show` | `EventType.APPOINTMENT_NO_SHOW` | `agenda` | `activity_journal`, `integrations`, `patient_timeline` |
+| `appointment.no_show` | `EventType.APPOINTMENT_NO_SHOW` | `agenda` | `activity_journal`, `integrations`, `patient_timeline`, `recalls` |
 | `appointment.scheduled` | `EventType.APPOINTMENT_SCHEDULED` | `agenda` | `activity_journal`, `integrations`, `notifications`, `patient_timeline`, `recalls`, `schedules` |
 | `appointment.status_changed` | `EventType.APPOINTMENT_STATUS_CHANGED` | `agenda` | — |
 | `appointment.updated` | `EventType.APPOINTMENT_UPDATED` | `agenda` | `schedules` |
@@ -42,8 +42,8 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `call.unknown_caller` | `EventType.CALL_UNKNOWN_CALLER` | `telephony` | — |
 | `clinic.created` | `EventType.CLINIC_CREATED` | `core:core` | `agenda`, `billing`, `catalog`, `medication_catalog`, `schedules` |
 | `clinical_notes.administrative_created` | `EventType.CLINICAL_NOTE_ADMINISTRATIVE_CREATED` | `clinical_notes` | `patient_timeline` |
-| `clinical_notes.appointment_administrative_created` | `EventType.CLINICAL_NOTE_APPOINTMENT_ADMINISTRATIVE_CREATED` | `clinical_notes` | — |
-| `clinical_notes.appointment_clinical_created` | `EventType.CLINICAL_NOTE_APPOINTMENT_CLINICAL_CREATED` | `clinical_notes` | — |
+| `clinical_notes.appointment_administrative_created` | `EventType.CLINICAL_NOTE_APPOINTMENT_ADMINISTRATIVE_CREATED` | `clinical_notes` | `patient_timeline` |
+| `clinical_notes.appointment_clinical_created` | `EventType.CLINICAL_NOTE_APPOINTMENT_CLINICAL_CREATED` | `clinical_notes` | `patient_timeline` |
 | `clinical_notes.diagnosis_created` | `EventType.CLINICAL_NOTE_DIAGNOSIS_CREATED` | `clinical_notes` | `patient_timeline` |
 | `clinical_notes.plan_created` | `EventType.CLINICAL_NOTE_PLAN_CREATED` | `clinical_notes` | `patient_timeline` |
 | `clinical_notes.treatment_created` | `EventType.CLINICAL_NOTE_TREATMENT_CREATED` | `clinical_notes` | `patient_timeline` |
@@ -54,7 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `copilot.tool.invoked` | `EventType.COPILOT_TOOL_INVOKED` | — | — |
 | `credit_note.issued` | `EventType.CREDIT_NOTE_ISSUED` | — | — |
 | `document.archived` | `EventType.DOCUMENT_ARCHIVED` | — | — |
-| `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | — |
+| `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | `imaging_viewer` |
 | `document.generated` | `EventType.DOCUMENT_GENERATED` | `documents` | `activity_journal` |
 | `document.uploaded` | `EventType.DOCUMENT_UPLOADED` | `media` | `patient_timeline` |
 | `email.failed` | `EventType.EMAIL_FAILED` | `notifications` | — |
@@ -96,9 +96,9 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `odontogram.surface.updated` | `EventType.ODONTOGRAM_SURFACE_UPDATED` | `odontogram` | — |
 | `odontogram.tooth.updated` | `EventType.ODONTOGRAM_TOOTH_UPDATED` | `odontogram` | — |
 | `odontogram.treatment.added` | `EventType.ODONTOGRAM_TREATMENT_ADDED` | `odontogram` | — |
-| `odontogram.treatment.deleted` | `EventType.ODONTOGRAM_TREATMENT_DELETED` | `odontogram` | `payments` |
+| `odontogram.treatment.deleted` | `EventType.ODONTOGRAM_TREATMENT_DELETED` | `odontogram` | `payments`, `treatment_consumables` |
 | `odontogram.treatment.performed` | `EventType.ODONTOGRAM_TREATMENT_PERFORMED` | `odontogram` | `activity_journal`, `patient_timeline`, `payments`, `periodontogram`, `treatment_consumables`, `treatment_plan` |
-| `odontogram.treatment.status_changed` | `EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED` | `odontogram` | `payments` |
+| `odontogram.treatment.status_changed` | `EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED` | `odontogram` | `payments`, `treatment_consumables` |
 | `orthodontics.case_created` | `EventType.ORTHODONTICS_CASE_CREATED` | `orthodontics` | `patient_timeline` |
 | `orthodontics.case_status_changed` | `EventType.ORTHODONTICS_CASE_STATUS_CHANGED` | `orthodontics` | `patient_timeline` |
 | `orthodontics.control_registered` | `EventType.ORTHODONTICS_CONTROL_REGISTERED` | `orthodontics` | `patient_timeline` |
@@ -224,6 +224,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `activity_journal`
   - `integrations`
   - `patient_timeline`
+  - `recalls`
 
 ### `appointment.scheduled`
 
@@ -434,14 +435,16 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Constant:** `EventType.CLINICAL_NOTE_APPOINTMENT_ADMINISTRATIVE_CREATED`
 - **Publishers:**
   - `clinical_notes` — `backend/app/modules/clinical_notes/service.py`
-- **Subscribers:** —
+- **Subscribers:**
+  - `patient_timeline`
 
 ### `clinical_notes.appointment_clinical_created`
 
 - **Constant:** `EventType.CLINICAL_NOTE_APPOINTMENT_CLINICAL_CREATED`
 - **Publishers:**
   - `clinical_notes` — `backend/app/modules/clinical_notes/service.py`
-- **Subscribers:** —
+- **Subscribers:**
+  - `patient_timeline`
 
 ### `clinical_notes.diagnosis_created`
 
@@ -517,7 +520,8 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Constant:** `EventType.DOCUMENT_DELETED`
 - **Publishers:**
   - `media` — `backend/app/modules/media/service.py`
-- **Subscribers:** —
+- **Subscribers:**
+  - `imaging_viewer`
 
 ### `document.generated`
 
@@ -826,6 +830,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `odontogram` — `backend/app/modules/odontogram/service.py`
 - **Subscribers:**
   - `payments`
+  - `treatment_consumables`
 
 ### `odontogram.treatment.performed`
 
@@ -847,6 +852,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `odontogram` — `backend/app/modules/odontogram/service.py`
 - **Subscribers:**
   - `payments`
+  - `treatment_consumables`
 
 ### `orthodontics.case_created`
 

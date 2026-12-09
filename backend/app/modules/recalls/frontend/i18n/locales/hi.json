@@ -3,6 +3,7 @@
     "title": "रिकॉल",
     "callList": "कॉल सूची",
     "noRecallsThisMonth": "इस महीने कोई लंबित रिकॉल नहीं",
+    "showingRange": "{total} में से {from}–{to}",
     "filters": {
       "month": "महीना",
       "reason": "कारण",
@@ -95,6 +96,12 @@
       "outcome": "परिणाम",
       "note": "टिप्पणी",
       "submit": "प्रयास दर्ज करें"
+    },
+    "attempts": {
+      "toggle": "प्रयास ({count})",
+      "empty": "अभी तक कोई प्रयास दर्ज नहीं किया गया।",
+      "loadError": "प्रयास लोड नहीं हो सके।",
+      "unknownUser": "अज्ञात उपयोगकर्ता"
     },
     "channel": {
       "phone": "फ़ोन",

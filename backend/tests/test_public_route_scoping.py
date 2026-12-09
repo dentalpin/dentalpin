@@ -609,12 +609,9 @@ async def test_reject_logs_access_row(
     assert row.success is True
 
 
-@pytest.mark.asyncio
-async def test_accept_logs_access_row(
-    client: AsyncClient, db_session: AsyncSession, t1_setup: dict
-) -> None:
-    """Accept decisions land in BudgetAccessLog like the other actions (#540)."""
-    from app.modules.budget.models import BudgetAccessLog, BudgetItem
+async def _acceptable_budget(db_session: AsyncSession, t1_setup: dict) -> Budget:
+    """A sent budget with one line, so the public accept passes validation."""
+    from app.modules.budget.models import BudgetItem
     from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
 
     clinic, user = t1_setup["clinic"], t1_setup["user"]
@@ -650,6 +647,17 @@ async def test_accept_logs_access_row(
         )
     )
     await db_session.commit()
+    return budget
+
+
+@pytest.mark.asyncio
+async def test_accept_logs_access_row(
+    client: AsyncClient, db_session: AsyncSession, t1_setup: dict
+) -> None:
+    """Accept decisions land in BudgetAccessLog like the other actions (#540)."""
+    from app.modules.budget.models import BudgetAccessLog
+
+    budget = await _acceptable_budget(db_session, t1_setup)
     cookie = await _verified_cookie(client, budget)
     response = await client.post(
         f"{BUDGET}/{budget.public_token}/accept",
@@ -666,6 +674,51 @@ async def test_accept_logs_access_row(
         )
     ).scalar_one()
     assert row.success is True
+
+
+@pytest.mark.asyncio
+async def test_public_accept_is_journaled_without_a_staff_actor(
+    client: AsyncClient, db_session: AsyncSession, t1_setup: dict
+) -> None:
+    """The patient accepts on the public link, so no staff user acted: the
+    activity journal row has no actor. It named the quote's creator, because
+    the route passed ``created_by`` as ``accepted_by`` (#1420)."""
+    from app.modules.activity_journal.models import ActivityJournalEntry
+    from app.modules.budget.models import BudgetHistory
+
+    budget = await _acceptable_budget(db_session, t1_setup)
+    budget_id, creator_id = budget.id, budget.created_by
+    cookie = await _verified_cookie(client, budget)
+    response = await client.post(
+        f"{BUDGET}/{budget.public_token}/accept",
+        json={"signer_name": "Pub Lic"},
+        headers={"Cookie": cookie},
+    )
+    assert response.status_code == 200, response.text
+
+    entry = (
+        await db_session.execute(
+            select(ActivityJournalEntry).where(
+                ActivityJournalEntry.event_type == "budget.accepted",
+                ActivityJournalEntry.source_entity_id == budget_id,
+            )
+        )
+    ).scalar_one()
+    assert entry.actor_id is None
+    assert entry.payload["accepted_by"] is None
+    assert entry.payload["accepted_via"] == "remote_link"
+    # The history keeps a required changed_by, as the public reject does.
+    history = (
+        (
+            await db_session.execute(
+                select(BudgetHistory).where(BudgetHistory.budget_id == budget_id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert {h.action for h in history} >= {"status_changed", "signed"}
+    assert all(h.changed_by == creator_id for h in history)
 
 
 @pytest.mark.asyncio

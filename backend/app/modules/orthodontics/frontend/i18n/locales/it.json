@@ -47,6 +47,7 @@
       "noWire": "Nessun arco registrato",
       "changeStatus": "Cambia stato",
       "statusNote": "Motivo (facoltativo)",
+      "statusReason": "Motivo",
       "save": "Salva",
       "none": "Nessun caso ortodontico"
     },

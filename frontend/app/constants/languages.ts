@@ -11,5 +11,7 @@ export const SUPPORTED_LOCALES = [
   'hu',
   'pl',
   'it',
-  'ar'
+  'ar',
+  'fa',
+  'zh-CN'
 ] as const

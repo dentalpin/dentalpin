@@ -29,7 +29,8 @@
       "addOverride": "Abwesenheit hinzufügen",
       "editOverride": "Abwesenheit bearbeiten",
       "save": "Änderungen speichern",
-      "saved": "Zeitplan aktualisiert"
+      "saved": "Zeitplan aktualisiert",
+      "followsClinic": "Folgt den Öffnungszeiten der Praxis. Speichern Sie Änderungen für eigene Zeiten; lassen Sie alle Tage leer, um wieder der Praxis zu folgen. Abwesenheiten fügen Sie unten hinzu."
     },
     "weekday": {
       "0": "Montag",

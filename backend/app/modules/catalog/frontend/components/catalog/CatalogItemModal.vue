@@ -26,6 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const { format: formatMoney, symbol: currencySymbol } = useCurrency()
 const catalog = useCatalog()
 
 // VAT Types
@@ -79,14 +80,30 @@ interface SessionRow {
   sequence?: number
   label: string
   default_price: number
+  // The stored names of a loaded session, in every language, and the text
+  // the input started with. The server replaces the whole template on save,
+  // so the payload must carry the other languages back (#1464). They travel
+  // with the row object, so removing a row cannot shift them onto another.
+  labels?: Record<string, string>
+  shownLabel?: string
 }
 const sessionsEnabled = ref(false)
 const sessions = ref<SessionRow[]>([])
 
+function sessionLabels(s: SessionRow): Record<string, string> {
+  const labels = { ...s.labels }
+  // Only an edited (or new) label is written, under the current language:
+  // an untouched one shown through the es/en fallback is not a name in it.
+  if (s.label !== s.shownLabel) {
+    labels[locale.value] = s.label
+  }
+  return labels
+}
+
 function sessionsToPayload(): CatalogItemSessionInput[] {
   return sessions.value.map((s, idx) => ({
     sequence: idx + 1,
-    labels: { [locale.value]: s.label },
+    labels: sessionLabels(s),
     default_price: Number(s.default_price) || 0
   }))
 }
@@ -114,10 +131,14 @@ const sessionsProgress = computed(() => {
   return Math.min(100, Math.max(0, (sessionsSum.value / total) * 100))
 })
 
-// Populate form
+// (Re)populate the form on every opening, not only when `item` changes:
+// the settings page passes the same value again for "New treatment" (null)
+// and for Edit on the same row after Cancel, so a created item or a
+// discarded edit would otherwise come back (#1233).
 watch(
-  () => props.item,
-  (newItem) => {
+  [open, () => props.item],
+  ([isOpen, newItem]) => {
+    if (!isOpen) return
     if (newItem) {
       formData.value = {
         internal_code: newItem.internal_code,
@@ -150,11 +171,16 @@ watch(
         sessions.value = newItem.sessions
           .slice()
           .sort((a, b) => a.sequence - b.sequence)
-          .map(s => ({
-            sequence: s.sequence,
-            label: s.labels?.[locale.value] || s.labels?.es || s.labels?.en || '',
-            default_price: Number(s.default_price)
-          }))
+          .map((s) => {
+            const label = s.labels?.[locale.value] || s.labels?.es || s.labels?.en || ''
+            return {
+              sequence: s.sequence,
+              label,
+              default_price: Number(s.default_price),
+              labels: { ...s.labels },
+              shownLabel: label
+            }
+          })
       } else {
         sessionsEnabled.value = false
         sessions.value = []
@@ -514,7 +540,7 @@ function handleClose() {
                     min="0"
                   >
                     <template #trailing>
-                      <span class="text-muted text-sm">€</span>
+                      <span class="text-muted text-sm">{{ currencySymbol() }}</span>
                     </template>
                   </UInput>
                 </UFormField>
@@ -527,7 +553,7 @@ function handleClose() {
                     min="0"
                   >
                     <template #trailing>
-                      <span class="text-muted text-sm">€</span>
+                      <span class="text-muted text-sm">{{ currencySymbol() }}</span>
                     </template>
                   </UInput>
                 </UFormField>
@@ -654,7 +680,7 @@ function handleClose() {
                         class="w-28"
                       >
                         <template #trailing>
-                          <span class="text-muted text-xs">€</span>
+                          <span class="text-muted text-xs">{{ currencySymbol() }}</span>
                         </template>
                       </UInput>
                       <UButton
@@ -681,7 +707,7 @@ function handleClose() {
                   <div class="px-3 pb-3 pt-1 border-t border-subtle">
                     <div class="flex items-center justify-between text-xs mb-1.5">
                       <span class="text-muted">
-                        {{ sessionsSum.toFixed(2) }} € / {{ (Number(formData.default_price) || 0).toFixed(2) }} €
+                        {{ formatMoney(sessionsSum) }} / {{ formatMoney(Number(formData.default_price) || 0) }}
                       </span>
                       <span
                         class="flex items-center gap-1 font-medium"

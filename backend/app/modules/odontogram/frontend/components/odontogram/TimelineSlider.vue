@@ -10,6 +10,7 @@
  * - Touch/drag support
  */
 import { toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   dates: Array<{ date: string, change_count: number }>
@@ -78,7 +79,7 @@ const thumbLabel = computed(() => {
 /** Format date for display (e.g.,"15 ene" or"Jan 15") */
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr + 'T00:00:00')
-  return date.toLocaleDateString(locale.value, {
+  return date.toLocaleDateString(intlLocale(locale.value), {
     day: 'numeric',
     month: 'short'
   })

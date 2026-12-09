@@ -2,6 +2,7 @@
 import SummaryCard from '~~/app/components/shared/SummaryCard.vue'
 import TrendAreaChart from '~~/app/components/charts/TrendAreaChart.vue'
 import type { PaymentsTrends } from '../../composables/useReports'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props {
   state: {
@@ -29,14 +30,18 @@ const refunds = computed(() =>
   }))
 )
 
+// The trend lists every day of the range, empty ones as 0, so "no data"
+// means no day had money in or out, not a short list.
 const isEmpty = computed(() =>
-  !props.state.loading && series.value.length < 2
+  !props.state.loading
+  && (series.value.length < 2
+    || !series.value.some((p, i) => p.y !== 0 || refunds.value[i]?.y !== 0))
 )
 
 function formatX(x: string): string {
   try {
     const d = new Date(`${x}T00:00:00`)
-    return new Intl.DateTimeFormat(locale.value, {
+    return new Intl.DateTimeFormat(intlLocale(locale.value), {
       day: '2-digit',
       month: 'short'
     }).format(d)

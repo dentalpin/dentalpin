@@ -297,3 +297,83 @@ async def test_summary_patients_with_payment_only_has_credit_not_debt(
     assert Decimal(s["debt"]) == Decimal("0")
     assert Decimal(s["total_paid"]) == Decimal("100.00")
     assert Decimal(s["on_account_balance"]) == Decimal("100.00")
+
+
+@pytest.mark.asyncio
+async def test_filter_budgets_by_status_classifies_before_cap(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+):
+    """#1459: the status filter must look at every budget, not only the
+    newest cap+1. An old paid and an old partial budget behind 1001 newer
+    unpaid drafts are still found; the cap applies to the matching set."""
+    setup = await _setup_clinic(db_session, auth_headers, client)
+    clinic_id = setup["clinic_id"]
+    user_id = setup["user_id"]
+    patient_id = setup["patient_id"]
+
+    old_paid = await _create_budget(db_session, clinic_id, patient_id, Decimal("100.00"), user_id)
+    old_partial = await _create_budget(
+        db_session, clinic_id, patient_id, Decimal("200.00"), user_id
+    )
+    old_ts = datetime(2020, 1, 1, tzinfo=UTC)
+    old_paid.created_at = old_ts
+    old_partial.created_at = old_ts
+    await db_session.commit()
+
+    for budget_id, amount in ((old_paid.id, "100.00"), (old_partial.id, "50.00")):
+        resp = await client.post(
+            f"/api/v1/payments?clinic_id={clinic_id}",
+            headers=auth_headers,
+            json={
+                "patient_id": patient_id,
+                "amount": amount,
+                "method": "cash",
+                "payment_date": date.today().isoformat(),
+                "allocations": [
+                    {"target_type": "budget", "target_id": str(budget_id), "amount": amount}
+                ],
+            },
+        )
+        assert resp.status_code == 201, resp.text
+
+    newer_ts = datetime(2025, 1, 1, tzinfo=UTC)
+    db_session.add_all(
+        Budget(
+            id=uuid4(),
+            clinic_id=clinic_id,
+            patient_id=patient_id,
+            budget_number=f"PRES-N-{i:05d}",
+            version=1,
+            status="draft",
+            valid_from=date.today(),
+            created_by=user_id,
+            subtotal=Decimal("10.00"),
+            total_discount=Decimal("0"),
+            total_tax=Decimal("0"),
+            total=Decimal("10.00"),
+            created_at=newer_ts,
+        )
+        for i in range(1001)
+    )
+    await db_session.commit()
+
+    base = f"/api/v1/payments/filters/budgets-by-status?clinic_id={clinic_id}"
+    resp = await client.get(f"{base}&status=paid", headers=auth_headers)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()["data"]
+    assert body["budget_ids"] == [str(old_paid.id)]
+    assert body["truncated"] is False
+
+    resp = await client.get(f"{base}&status=partial&status=paid", headers=auth_headers)
+    body = resp.json()["data"]
+    assert set(body["budget_ids"]) == {str(old_paid.id), str(old_partial.id)}
+    assert body["truncated"] is False
+
+    # 1001 unpaid matches: capped at 1000 and flagged.
+    resp = await client.get(f"{base}&status=unpaid", headers=auth_headers)
+    body = resp.json()["data"]
+    assert len(body["budget_ids"]) == 1000
+    assert body["truncated"] is True
+    assert str(old_paid.id) not in body["budget_ids"]

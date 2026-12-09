@@ -758,8 +758,12 @@ async def generate_budget_from_plan(
         raise HTTPException(status_code=400, detail="Plan has no items to create budget from")
 
     # Collect catalog items from plan items, resolving everything from Treatment.
+    # A completed item is already owed: re-quoting it would bill it twice
+    # (an active plan reaches this after its accepted quote was cancelled).
     budget_items = []
     for item in plan.items:
+        if item.status == "completed":
+            continue
         treatment = item.treatment
         if not treatment or not treatment.catalog_item_id:
             continue

@@ -3,6 +3,7 @@
     "title": "استدعاءات الفحص",
     "callList": "قائمة الاتصال",
     "noRecallsThisMonth": "لا توجد استدعاءات معلقة هذا الشهر",
+    "showingRange": "{from}–{to} من {total}",
     "filters": {
       "month": "الشهر",
       "reason": "السبب",
@@ -95,6 +96,12 @@
       "outcome": "النتيجة",
       "note": "ملاحظة",
       "submit": "تسجيل محاولة"
+    },
+    "attempts": {
+      "toggle": "المحاولات ({count})",
+      "empty": "لم تُسجَّل أي محاولات بعد.",
+      "loadError": "تعذّر تحميل المحاولات.",
+      "unknownUser": "مستخدم غير معروف"
     },
     "channel": {
       "phone": "الهاتف",

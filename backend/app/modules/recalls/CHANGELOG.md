@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- fix(#1430): snoozing or moving a recall's due month keeps its exact due day in the target month, clamped to month end; an explicit due date on PATCH still takes precedence.
+- fix(#1453): `PATCH /{id}` answers 409 naming the existing recall when the new `reason` already has an active recall for the patient; it used to save, leaving two active recalls for one reason on the call list, which also made auto-link bail out and a later create update either row.
+- fix(#1456): the call list pages through all recalls of the month (`UPagination` over `total`, 50 per page) and shows "Showing X–Y of N"; filter and month changes go back to page 1, and a row action quietly re-reads the current page and the counters.
+- fix(#1427): the call-list row expands to list its contact attempts from `GET /{id}/attempts` (date, who, channel, outcome, note) and re-reads them after a new attempt; attempt responses carry `attempted_by_name` resolved from `users`, since `/auth/users` needs `admin.users.read`.
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1308): a no-show now unlinks the appointment and sends a `contacted_scheduled` recall back to `pending`, like a cancellation; before, the recall stayed scheduled and linked for ever, so the next visit could neither link nor close it.
+- fix(#1272): the per-treatment "Set recall" bell opens the modal from the slot ctx (`patientId`) instead of reading `GET /odontogram/treatments/{id}`, which answered 403 for hygienist, assistant and receptionist.
+- fix(#1244): `PUT /settings` answers 422 for a reason interval that is not a whole number of months in 0..60 (the panel's range; 0 = no suggestion). `GET /suggestions/next` skips a stored out-of-range interval instead of suggesting an already-overdue month or failing with a 500 on `date` overflow.
+- fix(#1176): the month picker, the "next recall" button, the patient summary feed and the set-recall modal read `due_month` as local midnight (`parseDateOnly`), so west of UTC a recall due in March no longer shows as February.
+- fix(#1148): a snooze note is stamped with the clinic's day and the author's name instead of the server's UTC day and the user's UUID.
+
 - fix(#1010): snoozing unlinks the appointment, whose completion used to close the snoozed recall, and `PATCH` on a closed recall is a 409.
 - fix(#1004): "Due this week" counts recalls whose `due_date` falls in the clinic's Monday-to-Sunday week; it used to count the whole current month, plus next month near month end. Month-only recalls count under the month only.
 

@@ -14,6 +14,7 @@ import type {
   NoteAttachment,
   NoteType
 } from '~~/app/types'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   noteId: string
@@ -60,7 +61,7 @@ function formatRelative(iso: string): string {
     if (diffH < 24) return t('clinicalNotes.time.hoursAgo', { n: diffH })
     const diffD = Math.round(diffH / 24)
     if (diffD < 7) return t('clinicalNotes.time.daysAgo', { n: diffD })
-    return new Date(iso).toLocaleDateString(locale.value)
+    return new Date(iso).toLocaleDateString(intlLocale(locale.value))
   } catch {
     return iso
   }
@@ -68,7 +69,7 @@ function formatRelative(iso: string): string {
 
 function formatAbsolute(iso: string): string {
   try {
-    return new Date(iso).toLocaleString(locale.value)
+    return new Date(iso).toLocaleString(intlLocale(locale.value))
   } catch {
     return iso
   }
@@ -168,6 +169,13 @@ function openLightbox(att: NoteAttachment) {
 }
 
 const linkedLabel = computed(() => {
+  const label = baseLinkedLabel.value
+  // The treatment or plan was removed; its notes stay attached (#1401).
+  if (label && props.linked?.removed) return t('clinicalNotes.linked.removed', { label })
+  return label
+})
+
+const baseLinkedLabel = computed(() => {
   const linked = props.linked
   if (!linked) return null
   if (linked.kind === 'patient' && linked.tooth_number) {
@@ -328,7 +336,7 @@ const linkedLabel = computed(() => {
     />
 
     <button
-      v-if="linked && linked.id"
+      v-if="linked && linked.id && !linked.removed"
       type="button"
       class="absolute inset-0 rounded-token-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       :aria-label="t('clinicalNotes.actions.openLinked')"

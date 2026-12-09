@@ -27,6 +27,7 @@ export interface PublicBranding {
 }
 
 export interface PublicBookingConfig {
+  clinic_name: string
   slot_minutes: number
   window_days: number
   ask_existing_patient: boolean
@@ -55,14 +56,11 @@ export interface PublicRequestBody {
 }
 
 export function usePublicBooking(clinicId: string) {
-  const runtime = useRuntimeConfig()
-  const baseURL = String(runtime.public.apiBaseUrl || '')
   const path = `/api/v1/online_booking/public/${encodeURIComponent(clinicId)}`
 
   async function call<T>(suffix: string, options: Record<string, unknown> = {}): Promise<T> {
     try {
       const response = await $fetch<{ data: T }>(path + suffix, {
-        baseURL,
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
         cache: 'no-store',
@@ -76,8 +74,8 @@ export function usePublicBooking(clinicId: string) {
   }
 
   return {
-    challengeUrl: `${baseURL}${path}/challenge`,
-    logoUrl: `${baseURL}${path}/logo`,
+    challengeUrl: `${path}/challenge`,
+    logoUrl: `${path}/logo`,
     config: () => call<PublicBookingConfig>('/config'),
     availability: (fromDay: string, days: number, reason: string) =>
       call<{ days: { date: string, starts: string[] }[] }>('/availability', {

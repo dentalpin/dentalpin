@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BudgetSignatureMeta } from '../../composables/useBudgets'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props {
   budgetId: string
@@ -69,7 +70,7 @@ async function onDownload() {
 }
 
 function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(i18nLocale.value === 'es' ? 'es-ES' : 'en-US', {
+  return new Date(iso).toLocaleString(intlLocale(i18nLocale.value), {
     dateStyle: 'medium',
     timeStyle: 'short'
   })

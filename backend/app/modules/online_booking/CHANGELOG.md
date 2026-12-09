@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- refactor(#1329): the public booking page sets `dir` from the active locale's `dir` in `nuxt.config.ts` (rtl for `ar` and `fa`) instead of `locale === 'ar'`; Arabic is unchanged and the language picker list stays as it is.
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show
+- **Deployment change:** public booking now uses the page origin for API, ALTCHA and logo. Split frontend/API deployments must forward the public booking API routes on the page host or enable the Nuxt API proxy. Development and Coolify Compose enable that proxy.
+- fix: identify invalid settings fields when the server returns a validation error.
+- fix: avoid the generic patient welcome message when creating a patient during booking acceptance.
+- fix: improve public booking contrast, accessible names, disabled-state guidance and expired-link recovery; translate accentColor in ten locales.
+- feat: report framed booking page height only to explicitly allowed parent origins; allow loopback HTTP URLs only in development.
+- fix(#1211): booking emails date the slot in the requester's language (or the clinic's) instead of a fixed `dd/mm/yyyy`.
+- fix(#1226): the logo field in the public page settings is labelled "Logo" and its button reads "Upload PNG, JPG or WebP" (new `onlineBooking.logo` key in all twelve locales) instead of repeating one text as label and button.
+- fix(#1208): the rejection email uses the language the visitor booked in, stored on the request (new nullable `language` column, migration `ob_0005`); older requests fall back to the clinic's language.
+- fix(#1149): booking settings can be saved with booking disabled after the assigned professional left the clinic; a non-member professional id is stored as NULL.
+
 - fix(#1100): the public page answers 404 and `reserve` refuses when the configured professional is inactive or no longer a professional member of the clinic; enabling settings for an inactive user is rejected.
 - fix(#1101): public availability checks the booking window in the clinic timezone before resolving hours, so a day far outside it (e.g. `9999-12-31`) answers an empty list instead of a 500.
 - fix(#1044): accepting a booking for a new patient now requires a surname, matching the patients schema, so the created patient can be edited afterwards.

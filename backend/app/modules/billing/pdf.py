@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from babel.numbers import format_decimal as _babel_format_decimal
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -81,7 +82,11 @@ class InvoicePDFService:
                 (e.g. India GST breakdown) after the payment-info block —
                 structured data only, billing escapes and renders it;
                 ``label_overrides`` (dict[str, str]) may override existing
-                flat label strings (e.g. "VAT" → "GST").
+                flat label strings (e.g. "VAT" → "GST");
+                ``item_annotations`` (dict[str, list[str]], keyed by
+                ``str(InvoiceItem.id)``) prints short per-line texts under
+                the line's description (e.g. India GST "SAC 999312") —
+                plain strings, billing escapes them.
 
         Returns:
             PDF content as bytes
@@ -149,9 +154,18 @@ class InvoicePDFService:
             # trailing zeros: 21 → "21%", 8.5 → "8,5%" (es).
             return f"{_babel_format_decimal(rate, locale=money_locale)}%"
 
+        # Per-line annotations from a country compliance hook (e.g. the
+        # India GST SAC code), keyed by ``str(item.id)``. Plain strings —
+        # billing escapes them, hooks never send HTML.
+        item_annotations = extra.get("item_annotations") or {}
+
         # Build items table rows
         items_html = ""
         for i, item in enumerate(invoice.items, 1):
+            annotations_html = "".join(
+                f'<br><small class="code">{escape(str(text))}</small>'
+                for text in item_annotations.get(str(item.id)) or []
+            )
             tooth_info = ""
             if item.tooth_number:
                 tooth_info = f"#{item.tooth_number}"
@@ -165,6 +179,7 @@ class InvoicePDFService:
                     {item.description}
                     {f'<br><small class="code">{item.internal_code}</small>' if item.internal_code else ""}
                     {f'<br><small class="tooth">{tooth_info}</small>' if tooth_info else ""}
+                    {annotations_html}
                 </td>
                 <td class="quantity">{item.quantity}</td>
                 <td class="price">{format_currency(item.unit_price)}</td>
@@ -181,7 +196,7 @@ class InvoicePDFService:
             clinic_tz = ZoneInfo(clinic.timezone or "UTC")
         except (KeyError, ValueError):
             clinic_tz = UTC
-        generated_at = datetime.now(clinic_tz).strftime("%d/%m/%Y %H:%M")
+        generated_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         # Status badge
         status_label = labels["status"].get(invoice.status, invoice.status)
@@ -222,9 +237,9 @@ class InvoicePDFService:
             billing_address = snapshot["billing_address"]
         billing_name = billing_name or ""
 
-        # Format dates
-        issue_date = invoice.issue_date.strftime("%d/%m/%Y") if invoice.issue_date else "-"
-        due_date = invoice.due_date.strftime("%d/%m/%Y") if invoice.due_date else "-"
+        # Dates in the locale's own order and separators (#1180).
+        issue_date = format_pdf_date(invoice.issue_date, locale) if invoice.issue_date else "-"
+        due_date = format_pdf_date(invoice.due_date, locale) if invoice.due_date else "-"
         # Payment terms only make sense while something is still owed (#204).
         payment_terms_html = (
             f'<div class="payment-info"><strong>{labels["payment_terms"]}:</strong> '
@@ -327,7 +342,7 @@ class InvoicePDFService:
             """
 
         # Build HTML
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
         html = f"""
         <!DOCTYPE html>
         <html lang="{locale}"{rtl_attr}>
@@ -341,7 +356,7 @@ class InvoicePDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -856,6 +871,45 @@ class InvoicePDFService:
             },
         }
 
+        labels_zh_cn = {
+            "invoice": "发票",
+            "credit_note": "贷项通知单",
+            "credit_note_for": "更正",
+            "draft": "草稿",
+            "issue_date": "开票日期",
+            "due_date": "到期日",
+            "billing_info": "账单信息",
+            "billing_name": "姓名/公司",
+            "tax_id": "税号",
+            "address": "地址",
+            "patient": "患者",
+            "items": "项目",
+            "description": "描述",
+            "qty": "数量",
+            "unit_price": "单价",
+            "discount": "折扣",
+            "vat": "增值税",
+            "total": "合计",
+            "subtotal": "小计",
+            "total_discount": "折扣合计",
+            "tax": "增值税",
+            "grand_total": "总计",
+            "total_paid": "已付金额",
+            "balance_due": "应付余额",
+            "notes": "备注",
+            "payment_terms": "付款条件",
+            "days": "天",
+            "bank_account": "银行信息",
+            "generated_by": "生成人",
+            "status": {
+                "draft": "草稿",
+                "issued": "已开具",
+                "partial": "部分付款",
+                "paid": "已付款",
+                "cancelled": "已取消",
+                "voided": "已作废",
+            },
+        }
         labels_en = {
             "invoice": "Invoice",
             "credit_note": "Credit Note",
@@ -1309,6 +1363,46 @@ class InvoicePDFService:
             },
         }
 
+        labels_fa = {
+            "invoice": "فاکتور",
+            "credit_note": "فاکتور برگشتی",
+            "credit_note_for": "فاکتور برگشتی برای",
+            "draft": "پیش‌نویس",
+            "issue_date": "تاریخ صدور",
+            "due_date": "تاریخ سررسید",
+            "billing_info": "اطلاعات صورت‌حساب",
+            "billing_name": "نام در صورت‌حساب",
+            "tax_id": "شناسه مالیاتی",
+            "address": "نشانی",
+            "patient": "بیمار",
+            "items": "اقلام",
+            "description": "شرح",
+            "qty": "تعداد",
+            "unit_price": "قیمت واحد",
+            "discount": "تخفیف",
+            "vat": "مالیات بر ارزش افزوده",
+            "total": "جمع",
+            "subtotal": "جمع جزء",
+            "total_discount": "جمع تخفیف",
+            "tax": "مالیات",
+            "grand_total": "جمع کل",
+            "total_paid": "جمع پرداختی",
+            "balance_due": "مانده قابل پرداخت",
+            "notes": "یادداشت‌ها",
+            "payment_terms": "شرایط پرداخت",
+            "days": "روز",
+            "bank_account": "اطلاعات بانکی",
+            "generated_by": "تهیه‌شده توسط",
+            "status": {
+                "draft": "پیش‌نویس",
+                "issued": "صادرشده",
+                "partial": "پرداخت جزئی",
+                "paid": "پرداخت‌شده",
+                "cancelled": "لغوشده",
+                "voided": "ابطال‌شده",
+            },
+        }
+
         if locale == "es":
             return labels_es
         if locale == "ta":
@@ -1333,4 +1427,8 @@ class InvoicePDFService:
             return labels_it
         if locale == "ar":
             return labels_ar
+        if locale == "fa":
+            return labels_fa
+        if locale == "zh-CN":
+            return labels_zh_cn
         return labels_en

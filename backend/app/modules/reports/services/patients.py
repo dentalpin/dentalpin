@@ -26,6 +26,18 @@ AGE_BANDS: tuple[tuple[str, int | None, int | None], ...] = (
     ("75+", 75, None),
 )
 
+# Appointment statuses that count as a visit. Cancelled and no-show
+# appointments never do — shared by ``visit_frequency`` and the
+# scheduling report's first visits so both "new patients" figures agree
+# (#1316).
+VISIT_STATUSES: tuple[str, ...] = (
+    "scheduled",
+    "confirmed",
+    "checked_in",
+    "in_treatment",
+    "completed",
+)
+
 
 class PatientStatsService:
     """Demographics snapshot + visit frequency in a window."""
@@ -88,7 +100,7 @@ class PatientStatsService:
         (or several inside). Cancelled and no-show appointments never
         count as visits.
         """
-        kept = ("scheduled", "confirmed", "checked_in", "in_treatment", "completed")
+        kept = VISIT_STATUSES
         # date_to is inclusive. ``start_time`` is an instant, so the window
         # opens and closes at the clinic's midnights, not UTC ones.
         window_start, window_end = clinic_day_range(

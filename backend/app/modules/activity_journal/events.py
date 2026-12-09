@@ -23,9 +23,63 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.events.types import EventType
+
 from .models import ActivityJournalEntry
 
 logger = logging.getLogger(__name__)
+
+# Every event type whose publishers all publish inside a DB transaction.
+# Events with any db-less publisher (email.*, copilot.*, migration.*,
+# legacy odontogram updates, ...) are excluded on purpose — a
+# transactional handler without a session raises RuntimeError and would
+# break those flows. See docs/technical/activity_journal/events.md.
+# Single source of truth: the module subscribes to this list and
+# ``GET /activity_journal/event-types`` serves it to the journal page's
+# event-type filter, so the filter cannot drift from the subscriptions.
+SUBSCRIBED_EVENT_TYPES: list[str] = [
+    # Agenda (incl. the dynamic status-map publishes in agenda/service.py)
+    EventType.APPOINTMENT_SCHEDULED,
+    EventType.APPOINTMENT_CONFIRMED,
+    EventType.APPOINTMENT_CHECKED_IN,
+    EventType.APPOINTMENT_IN_TREATMENT,
+    EventType.APPOINTMENT_COMPLETED,
+    EventType.APPOINTMENT_CANCELLED,
+    EventType.APPOINTMENT_NO_SHOW,
+    # Budgets
+    EventType.BUDGET_SENT,
+    EventType.BUDGET_ACCEPTED,
+    EventType.BUDGET_REJECTED,
+    EventType.BUDGET_CANCELLED,
+    EventType.BUDGET_RENEGOTIATED,
+    EventType.BUDGET_SUPERSEDED,
+    # Billing / payments
+    EventType.INVOICE_SENT,
+    EventType.PAYMENT_ALLOCATED,
+    EventType.PAYMENT_REFUNDED,
+    # Patients
+    EventType.PATIENT_CREATED,
+    EventType.PATIENT_ARCHIVED,
+    # Recalls / treatments / lab
+    EventType.RECALL_CREATED,
+    EventType.ODONTOGRAM_TREATMENT_PERFORMED,
+    EventType.LAB_ORDER_STATUS_CHANGED,
+    EventType.TREATMENT_PLAN_TREATMENT_ADDED,
+    EventType.TREATMENT_PLAN_TREATMENT_REMOVED,
+    EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED,
+    EventType.TREATMENT_PLAN_BUDGET_SYNC_REQUESTED,
+    # Documents — generated PDFs (publisher passes db=db).
+    EventType.DOCUMENT_GENERATED,
+    # Prescriptions — issue/cancel lifecycle (publisher passes db=db).
+    EventType.PRESCRIPTION_ISSUED,
+    EventType.PRESCRIPTION_CANCELLED,
+    # Staff attendance — clock punches (publisher passes db=db).
+    EventType.STAFF_ATTENDANCE_CLOCKED,
+    # Treasury — transfers and corrections (publisher passes db=db).
+    EventType.TREASURY_TRANSFERRED,
+    EventType.TREASURY_CORRECTED,
+]
+
 
 # Payload keys inspected for actor attribution, in priority order. Only
 # keys that hold a *user* id across all subscribed publishers are listed
@@ -42,8 +96,9 @@ _ACTOR_KEYS = (
     "refunded_by",  # payment.refunded
     "cancelled_by",  # budget.cancelled / budget.renegotiated
     "resent_by",  # budget.superseded
-    "accepted_by",  # budget.accepted (ctx.user_id at the publish site)
+    "accepted_by",  # budget.accepted (ctx.user_id; null on a public-link accept)
     "recommended_by",  # recall.created
+    "generated_by",  # document.generated (absent on a public consent signature)
 )
 
 # Payload keys that identify the row the event is about (after

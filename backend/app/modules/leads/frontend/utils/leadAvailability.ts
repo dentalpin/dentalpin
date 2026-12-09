@@ -1,3 +1,5 @@
+import { intlLocale } from '~~/app/utils/intlLocale'
+
 /**
  * Availability helpers.
  *
@@ -42,13 +44,13 @@ function referenceDate(day: DayOfWeek): Date {
 }
 
 export function dayLabel(day: DayOfWeek, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', timeZone: 'UTC' }).format(
     referenceDate(day)
   )
 }
 
 export function dayNarrowLabel(day: DayOfWeek, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'narrow', timeZone: 'UTC' }).format(
     referenceDate(day)
   )
 }

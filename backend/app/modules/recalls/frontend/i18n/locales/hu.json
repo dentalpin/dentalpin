@@ -3,6 +3,7 @@
     "title": "Visszahívások",
     "callList": "Hívási lista",
     "noRecallsThisMonth": "Ebben a hónapban nincs függőben lévő visszahívás",
+    "showingRange": "{from}–{to} / {total}",
     "filters": {
       "month": "Hónap",
       "reason": "Ok",
@@ -95,6 +96,12 @@
       "outcome": "Eredmény",
       "note": "Jegyzet",
       "submit": "Próbálkozás rögzítése"
+    },
+    "attempts": {
+      "toggle": "Próbálkozások ({count})",
+      "empty": "Még nincs rögzített próbálkozás.",
+      "loadError": "A próbálkozások nem tölthetők be.",
+      "unknownUser": "Ismeretlen felhasználó"
     },
     "channel": {
       "phone": "Telefon",

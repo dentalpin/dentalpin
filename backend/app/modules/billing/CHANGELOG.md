@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- fix(#1344): the invoice PDF accepts `item_annotations` from a country compliance hook (`{str(item_id): [str, ...]}`), printed and escaped under each line's description; india_gst uses it for SAC codes.
+- feat(i18n): Chinese (zh-CN) invoice and credit-note PDF labels, with a CJK font fallback.
+
+- fix(#1372): the invoice search splits the query into terms and every term must match the invoice number or the patient's first or last name, so "First Last", "Last First" and part of a double surname find the patient, as in the patient list. The whole string used to be matched against each field, so a full name found nothing.
+- feat(#1329): Persian (`fa`) labels for the invoice PDF, printed right to left through the shared `RTL_LOCALES` list.
+
+- fix(#1388): creating a new default invoice series (`POST /series`) now sets `is_default = False` on existing defaults of the same `series_type`. `create_series` previously locked existing defaults with `FOR UPDATE` without clearing their flag, leaving two active defaults and causing `get_default_series` to fail with `MultipleResultsFound` when issuing an invoice without an explicit series.
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1343): a saved default payment term is used by the next new invoice without a page reload (the generic `SettingsModuleForm` merges the saved values into the cached clinic settings).
+- fix(#1315): a refund of one payment is split over its invoices in cents that add up to the refund (`allocate_refunds` splits the running total of its refunds, so a payment refunded in parts returns every invoice to zero, and no share is negative); `reconcile_payment` recomputes every invoice still linked to the payment.
+- fix: an invoice payment (`POST /invoices/{id}/payments`) without `payment_date` is dated on the clinic's day, not the server's UTC day (filled by `payments.record_payment`).
+- fix(#1245): the invoice search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
+- fix(#1273): the invoice series settings page and its create/edit/reset buttons follow `billing.admin` (the API gate) instead of admin-only permissions, so a dentist can manage series.
+- fix(#1241): a percentage invoice line discount above 100 is refused (422, or 400 for a partial update) instead of giving a negative line that could be issued.
+- fix(#1201): new `open_receivable_conditions` (issued/partial, not history, not a credit note); `overdue_invoice_conditions` builds on it, and the reports' aging buckets use it.
+- fix(#1184): switching `reset_yearly` on for a continuous series (`PUT /series/{id}`) restarted its numbering mid-year, because the series still carried its creation year in `last_reset_year`; the next invoice reused an already-issued number's sequential (FAC-2027-0001 after FAC-2027-0003) and the one after hit `ix_invoices_clinic_number_unique`. `update_series` now sets `last_reset_year` to the clinic's current year on the off→on switch, so the count carries on and resets next January.
+- fix(#1180): invoice PDF dates follow the PDF locale (`2026. 11. 26.` in Hungarian, `26.11.2026` in German/Polish) through the shared `app.core.pdf_locales.format_pdf_date`; es/en keep dd/mm/yyyy.
+- fix(#1179): credit notes are no longer created with a hard-coded Spanish public note ("Rectificación de factura …"); the PDF's localized "corrects invoice" line already names the original.
+- fix(#1176): the invoice list's overdue flag and days-overdue count read `due_date` as local midnight (`parseDateOnly`), so west of UTC an invoice no longer turns overdue the evening before its due date.
+- fix(#1151): `PUT /series/{id}` with `reset_yearly`, `is_default` or `is_active` set to `null` is a 422; it used to hit the NOT NULL column and come back as the duplicate-prefix 409.
+- fix(#1160): the invoice's patient brief includes `phone`, so the Send dialog offers WhatsApp when the patient has a phone.
+
 - fix(#1032): the New invoice page's row totals and summary apply line discounts (percentage and absolute) before VAT, rounded per line like the saved draft; the item modals' previews share the same helper (`utils/lineAmounts.ts`).
 
 - fix(#1103): the draft invoice PDF printed "None" as the billing name and an empty address; it now shows the patient billing data that issuing snapshots (shared `patient_billing_snapshot` helper).

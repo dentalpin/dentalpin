@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- feat(#1329): Persian (`fa`) labels for the prescription PDF, printed right to left through the shared `RTL_LOCALES` list.
+- feat(i18n): Chinese (zh-CN) prescription PDF labels, with a CJK font fallback.
+
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1187): `create_prescription_draft` takes the clinic's communication language as the draft locale instead of a hard-coded `es`, and rejects an empty `medication_name` like the REST schema.
+- fix(#1180): the per-locale date pattern moved to `app.core.pdf_locales.pdf_date_format`, shared with every PDF; output unchanged.
+
 - fix(#1134): `PATCH /templates/{id}` with `items: null` or `name: null` is a 422; a null `items` used to be stored as JSON null and break the clinic's template list (500), a null `name` answered the duplicate-name 409.
 
 - fix(#966): prescription lines keep the order they were entered in. `sort_order` defaulted to 0 on the request, so a line added after applying a template, or while editing a draft, sorted before the numbered lines and printed in the wrong position. The submitted list order is now the line order.

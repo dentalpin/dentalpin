@@ -3,6 +3,7 @@ import { useImagingViewer, useRvgImport, type ImagingStudy, type RvgImport, type
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -120,7 +121,7 @@ function formatStudyDate(s: ImagingStudy) {
   if (Number.isNaN(d.getTime())) return t('imagingViewer.list.noStudyDate')
   // Backend stores StudyDate as UTC midnight: format in UTC so the displayed
   // calendar day never shifts with the viewer's device timezone.
-  return d.toLocaleDateString(locale.value, { timeZone: 'UTC' })
+  return d.toLocaleDateString(intlLocale(locale.value), { timeZone: 'UTC' })
 }
 
 const queueStatuses = ['pending', 'approved', 'rejected', 'failed'] as const
@@ -308,7 +309,7 @@ function linkLabel(l: RvgLink) {
 function formatLinkDate(l: RvgLink) {
   const d = new Date(l.created_at)
   if (Number.isNaN(d.getTime())) return l.created_at
-  return d.toLocaleDateString(locale.value)
+  return d.toLocaleDateString(intlLocale(locale.value))
 }
 
 async function unlink(id: string) {

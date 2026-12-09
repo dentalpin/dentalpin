@@ -3,6 +3,7 @@
     "title": "Wizyty kontrolne",
     "callList": "Lista do obdzwonienia",
     "noRecallsThisMonth": "Brak oczekujących wizyt kontrolnych w tym miesiącu",
+    "showingRange": "{from}–{to} z {total}",
     "filters": {
       "month": "Miesiąc",
       "reason": "Powód",
@@ -91,6 +92,12 @@
       "outcome": "Rezultat",
       "note": "Notatka",
       "submit": "Zapisz próbę"
+    },
+    "attempts": {
+      "toggle": "Próby ({count})",
+      "empty": "Nie zapisano jeszcze żadnych prób.",
+      "loadError": "Nie udało się wczytać prób.",
+      "unknownUser": "Nieznany użytkownik"
     },
     "channel": {
       "phone": "Telefon",

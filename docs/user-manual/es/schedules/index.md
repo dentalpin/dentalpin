@@ -42,6 +42,9 @@ de 08:00 a 21:00.
    tu *propio* horario, el desplegable queda fijado a ti.
 3. Edita horarios semanales y excepciones igual que para la clínica.
 
+Un profesional sin horario propio sigue el de la clínica. Deja todos los días
+vacíos y guarda para volver a seguirlo. Para ausencias, añade una ausencia.
+
 ## Permisos
 
 | Acción | Permiso |

@@ -6,6 +6,7 @@
 import type { PatientExtended } from '~~/app/types'
 import type { Prescription } from '../../composables/usePrescriptions'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Ctx {
   patient: PatientExtended
@@ -21,7 +22,7 @@ const isLoading = ref(false)
 
 function formatDate(iso: string | null): string {
   if (!iso) return ''
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(parseDateOnly(iso))
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'medium' }).format(parseDateOnly(iso))
 }
 
 onMounted(async () => {

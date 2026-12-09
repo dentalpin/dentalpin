@@ -62,7 +62,8 @@
       "treatment": "Kezelés",
       "treatmentOnTooth": "{label} ({n}. fog)",
       "plan": "Terv",
-      "planNamed": "Terv: {label}"
+      "planNamed": "Terv: {label}",
+      "removed": "{label} (eltávolítva)"
     },
     "actions": {
       "showMore": "Több megjelenítése",

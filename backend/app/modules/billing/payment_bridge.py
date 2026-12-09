@@ -163,6 +163,16 @@ async def reconcile_payment(
         return
     await db.flush()
 
+    # A refund of this payment is split in cents over all its links in link
+    # order (``split_refund``, #1315): a link that changed can move a cent
+    # between the other invoices' shares, so recompute all of them.
+    still_linked = await db.execute(
+        select(InvoicePayment.invoice_id).where(
+            InvoicePayment.clinic_id == clinic_id, InvoicePayment.payment_id == payment_id
+        )
+    )
+    touched.update(still_linked.scalars().all())
+
     invoices = await db.execute(select(Invoice).where(Invoice.id.in_(list(touched))))
     for invoice in invoices.scalars():
         await InvoiceWorkflowService.recalc_invoice_status(db, invoice, actor_id=actor_id)

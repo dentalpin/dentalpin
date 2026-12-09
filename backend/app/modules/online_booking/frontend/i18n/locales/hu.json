@@ -55,7 +55,7 @@
     "resourcesRequired": "Select a professional and a valid duration.",
     "settingsTitle": "Public page settings",
     "settingsHint": "Configure the booking rules and save changes before viewing the public page.",
-    "accentColor": "Main color (hex)",
+    "accentColor": "Fő szín (hex)",
     "titleEs": "Title in Spanish",
     "titleEn": "Title in English",
     "introEs": "Introduction in Spanish",
@@ -69,7 +69,8 @@
     "slotInterval": "Start interval (minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
-    "logoUpload": "Upload PNG, JPG or WebP logo",
+    "logo": "Logo",
+    "logoUpload": "Upload PNG, JPG or WebP",
     "logoLimit": "Maximum 512 KB and 1024 × 1024 pixels, no animation.",
     "scheduleExceptions": "Configure holidays and closures under Clinic hours, Special dates. Online booking respects these exceptions.",
     "visitReasons": "Visit reasons",
@@ -138,10 +139,12 @@
       "conflict": "Ez az időpont már nem szabad. Kérjük, válasszon másikat.",
       "expired": "A hivatkozás lejárt vagy már felhasználták. Kérjük, kérjen új időpontot.",
       "selectSlot": "Válasszon egy szabad időpontot.",
-      "verify": "A folytatás előtt fejezze be az ellenőrzést."
+      "verify": "A folytatás előtt fejezze be az ellenőrzést.",
+      "consentHint": "A folytatáshoz fogadja el az adatvédelmi szabályzatot."
     },
     "privacyUrl": "Az adatvédelmi tájékoztató URL-je (https)",
     "embedOrigins": "Az oldal beágyazására jogosult weboldalak (soronként egy https-eredet)",
-    "pageAddress": "A nyilvános oldal címe"
+    "pageAddress": "A nyilvános oldal címe",
+    "colorPicker": "Szín kiválasztása"
   }
 }

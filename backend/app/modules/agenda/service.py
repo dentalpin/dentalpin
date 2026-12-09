@@ -73,6 +73,16 @@ class AlreadyInStateError(ValueError):
     """Raised when a transition targets the appointment's current state."""
 
 
+class InvalidTimeRangeError(ValueError):
+    """Raised when an appointment would not end strictly after it starts (#1242)."""
+
+
+def _check_time_range(start: datetime, end: datetime) -> None:
+    """Reject a zero-length or inverted appointment (#1242)."""
+    if end <= start:
+        raise InvalidTimeRangeError("end_time must be after start_time")
+
+
 class CabinetRequiredError(ValueError):
     """Raised when moving to ``in_treatment`` without a cabinet assigned."""
 
@@ -388,13 +398,22 @@ class AppointmentService:
             raise ValueError("; ".join(errors))
 
     @staticmethod
-    async def _resolve_cabinet(db: AsyncSession, clinic_id: UUID, data: dict) -> None:
+    async def _resolve_cabinet(
+        db: AsyncSession,
+        clinic_id: UUID,
+        data: dict,
+        current_cabinet_id: UUID | None = None,
+        allow_inactive: bool = False,
+    ) -> None:
         """Ensure ``data`` ends up with matching ``cabinet_id`` + ``cabinet``.
 
         Accepts either ``cabinet_id`` or the ``cabinet`` name; if neither
         is provided, leaves both as ``None`` — cabinet assignment is now
-        deferred-by-design (issue #51). Raises ``ValueError`` only when a
-        non-null reference can't be resolved.
+        deferred-by-design (issue #51). Raises ``ValueError`` when a
+        non-null reference can't be resolved, or when it names an inactive
+        cabinet other than ``current_cabinet_id`` (the one an edited
+        appointment already sits in, which may stay there). ``allow_inactive``
+        skips the inactive check entirely (historical imports only).
         """
         cabinet_id = data.get("cabinet_id")
         cabinet_name = data.get("cabinet")
@@ -408,6 +427,14 @@ class AppointmentService:
             cab = await CabinetService.get_by_name(db, clinic_id, cabinet_name)
             if cab is None:
                 raise ValueError(f"Cabinet not found: {cabinet_name}")
+
+        if (
+            cab is not None
+            and not cab.is_active
+            and not allow_inactive
+            and cab.id != current_cabinet_id
+        ):
+            raise ValueError(f"Cabinet is inactive: {cab.name}")
 
         if cab is not None:
             data["cabinet_id"] = cab.id
@@ -438,8 +465,14 @@ class AppointmentService:
         clinic_id: UUID,
         data: dict,
         created_by: UUID | None = None,
+        allow_inactive_cabinet: bool = False,
+        send_patient_notification: bool = True,
     ) -> Appointment:
         """Create an appointment. Raises IntegrityError on slot conflict.
+
+        ``allow_inactive_cabinet`` lets a historical import keep an
+        appointment in a cabinet that is now inactive (#1237); every live
+        booking path leaves it ``False``.
 
         Records the synthetic initial status event (``from_status=None``,
         ``to_status=<status>``) so downstream analytics can always count on
@@ -449,8 +482,12 @@ class AppointmentService:
         planned_item_ids = data.pop("planned_item_ids", None)
 
         await AppointmentService._normalize_times(db, clinic_id, data)
+        if data.get("start_time") is not None and data.get("end_time") is not None:
+            _check_time_range(data["start_time"], data["end_time"])
 
-        await AppointmentService._resolve_cabinet(db, clinic_id, data)
+        await AppointmentService._resolve_cabinet(
+            db, clinic_id, data, allow_inactive=allow_inactive_cabinet
+        )
 
         if planned_item_ids and data.get("patient_id"):
             await AppointmentService.validate_planned_items(
@@ -518,6 +555,7 @@ class AppointmentService:
                 "end_time": appointment.end_time.isoformat(),
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
+                **({"send_patient_notification": False} if not send_patient_notification else {}),
             },
             db=db,
         )
@@ -554,6 +592,12 @@ class AppointmentService:
         planned_item_ids = data.pop("planned_item_ids", None)
 
         await AppointmentService._normalize_times(db, appointment.clinic_id, data)
+        # Check the merged range: a payload may carry only one of the two
+        # times (#1242). Untouched times skip the check, so a legacy bad row
+        # can still be edited.
+        new_start, new_end = data.get("start_time"), data.get("end_time")
+        if new_start is not None or new_end is not None:
+            _check_time_range(new_start or appointment.start_time, new_end or appointment.end_time)
 
         # Cabinet changes go through assign_cabinet() so the audit trail
         # + bus event fire. Pop the fields here and apply after the core
@@ -576,7 +620,9 @@ class AppointmentService:
                     None if requested_cabinet_name is _cabinet_unset else requested_cabinet_name
                 ),
             }
-            await AppointmentService._resolve_cabinet(db, appointment.clinic_id, tmp)
+            await AppointmentService._resolve_cabinet(
+                db, appointment.clinic_id, tmp, current_cabinet_id=appointment.cabinet_id
+            )
             resolved_cabinet_id = tmp["cabinet_id"]
 
         if planned_item_ids:
@@ -843,6 +889,8 @@ class AppointmentService:
             target_cabinet = await CabinetService.get_cabinet(db, appointment.clinic_id, cabinet_id)
             if target_cabinet is None:
                 raise ValueError(f"Cabinet not found: {cabinet_id}")
+            if not target_cabinet.is_active:
+                raise ValueError(f"Cabinet is inactive: {target_cabinet.name}")
 
         now = datetime.now(UTC)
         db.add(

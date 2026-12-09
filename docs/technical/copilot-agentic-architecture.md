@@ -74,7 +74,7 @@ Loop per turn:
    - **WRITE/DESTRUCTIVE tool** → **do not execute.** Yield `ConfirmationRequired(call_id, tool, args)` and **return** (turn suspended). The unanswered `tool_use` is the persisted pending state.
 5. On `Done` with no tool calls → yield `Final`, tally `Usage` into `budget`.
 
-The orchestrator calls `ctx.tools.call()` for execution, so guardrails + RBAC + Pydantic + audit are inherited unchanged. Copilot uses a `GuardrailConfig` with `auto_require_approval_for_destructive=False` and `require_approval_for=[]` (inline confirm replaces the queue) but keeps `max_actions_per_minute/session` and `blocked_tools` (the hard denylist).
+The orchestrator calls `ctx.tools.call()` for execution, so guardrails + RBAC + Pydantic + audit are inherited unchanged. Copilot uses a `GuardrailConfig` with `auto_require_approval_for_destructive=False` and `require_approval_for=[]` (inline confirm replaces the queue) but keeps `max_actions_per_minute/session` and `blocked_tools` (the hard denylist). The morning digest and the Pending drawer, which make a fixed set of server-chosen reads on a reused session, use `FIXED_READ_GUARDRAILS`: the same denylist with both caps lifted (#1277).
 
 ### 2.3 Redaction (`app/core/agents/redaction.py`)
 The PHI boundary. Per-session `SymbolTable` mapping real value ↔ stable opaque token (`PATIENT_7a3f`, `PHONE_22b1`, `EMAIL_…`, `APPT_…`). API: `redact_outgoing(payload) -> payload'`, `rehydrate(text) -> text'`, `resolve_tool_args(args) -> args'`.
@@ -199,7 +199,8 @@ Today's notification dispatch interval is 45 seconds, and there is no route for 
 Multi-step workflows (daily briefing, prepare-visit, fill-gap-from-
 recalls) are **prompt-level playbooks**, not composite tools: a
 `_PLAYBOOKS` block appended to the static system prompt in
-`copilot/bridge.py` plus permission-gated suggestion chips in
+`copilot/bridge.py` (which also gets a per-turn clinic clock line,
+#1104) plus permission-gated suggestion chips in
 `CopilotSuggestions.vue`. Rationale: the model already chains
 registered tools; every step still passes the registry chokepoint
 (RBAC, guardrails, audit, redaction). A composite tool inside copilot

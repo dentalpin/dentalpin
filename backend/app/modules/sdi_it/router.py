@@ -33,6 +33,7 @@ from .schemas import (
     SdiRecordResponse,
     SdiSettingsResponse,
     SdiSettingsUpdate,
+    SdiTransportResponse,
 )
 from .services import submission_queue
 from .services.invoice_state import sync_invoice_state
@@ -81,6 +82,18 @@ async def get_sdi_settings(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[SdiSettingsResponse]:
     return ApiResponse(data=_settings_response(await get_settings(db, ctx.clinic_id)))
+
+
+@router.get("/transport", response_model=ApiResponse[SdiTransportResponse])
+async def get_sdi_transport(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("sdi_it.records.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[SdiTransportResponse]:
+    """The transport alone, for the records page: dentists and receptionists
+    have no ``settings.read``, yet the PEC "process now" action depends on it."""
+    s = await get_settings(db, ctx.clinic_id)
+    return ApiResponse(data=SdiTransportResponse(transport=s.transport if s else "manual"))
 
 
 # Nullable columns: an explicit null clears them; null on the others means "unchanged".

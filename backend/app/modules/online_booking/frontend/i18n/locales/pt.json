@@ -55,7 +55,7 @@
     "resourcesRequired": "Select a professional and a valid duration.",
     "settingsTitle": "Public page settings",
     "settingsHint": "Configure the booking rules and save changes before viewing the public page.",
-    "accentColor": "Main color (hex)",
+    "accentColor": "Cor principal (hex)",
     "titleEs": "Title in Spanish",
     "titleEn": "Title in English",
     "introEs": "Introduction in Spanish",
@@ -69,7 +69,8 @@
     "slotInterval": "Start interval (minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
-    "logoUpload": "Upload PNG, JPG or WebP logo",
+    "logo": "Logo",
+    "logoUpload": "Upload PNG, JPG or WebP",
     "logoLimit": "Maximum 512 KB and 1024 × 1024 pixels, no animation.",
     "scheduleExceptions": "Configure holidays and closures under Clinic hours, Special dates. Online booking respects these exceptions.",
     "visitReasons": "Visit reasons",
@@ -138,10 +139,12 @@
       "conflict": "Este horário já não está disponível. Escolha outro.",
       "expired": "Este link expirou ou já foi utilizado. Peça outro horário.",
       "selectSlot": "Selecione um horário disponível.",
-      "verify": "Conclua a verificação antes de continuar."
+      "verify": "Conclua a verificação antes de continuar.",
+      "consentHint": "Aceite a política de privacidade para continuar."
     },
     "privacyUrl": "URL da política de privacidade (https)",
     "embedOrigins": "Sites autorizados a incorporar a página (uma origem https por linha)",
-    "pageAddress": "Endereço da página pública"
+    "pageAddress": "Endereço da página pública",
+    "colorPicker": "Selecionar cor"
   }
 }

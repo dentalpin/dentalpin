@@ -10,7 +10,10 @@ the router frames as SSE. Provider is injectable for tests.
 from __future__ import annotations
 
 import secrets
+import sys
 from collections.abc import AsyncIterator
+from dataclasses import replace
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +27,7 @@ from app.core.agents.tools.registry import tool_registry
 from app.core.auth.permissions import permission_matches
 from app.core.llm.base import ProviderMessage, Role, TextBlock, ToolResultBlock, ToolUseBlock
 from app.core.llm.factory import get_provider, get_provider_spec
+from app.core.utils.dates import clinic_zone_for
 
 from .models import CopilotConversation, CopilotSettings
 from .serde import message_from_row
@@ -65,12 +69,50 @@ _PLAYBOOKS = (
 
 SYSTEM_PROMPT = _BASE_PROMPT + _PLAYBOOKS
 
+_WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+
+async def _system_prompt(db: AsyncSession, clinic_id: UUID, *, now: datetime | None = None) -> str:
+    """``SYSTEM_PROMPT`` plus the clinic's current date and zone (#1104).
+
+    Built per turn: in the constant the date would freeze at import time.
+    "Today" is the clinic's day, not the server's (UTC), so "hoy" and
+    "mañana" resolve on the clinic's calendar, and naive times the model
+    sends are clinic-local, the same contract as the agenda tools.
+
+    The clock line changes every minute, so it goes last. If providers get
+    a ``cache_control`` breakpoint later, put it on ``SYSTEM_PROMPT`` and
+    keep this line after it, or the cached prefix misses every minute.
+    """
+    zone = await clinic_zone_for(db, clinic_id)
+    local = (now or datetime.now(UTC)).astimezone(zone)
+    offset = local.strftime("%z")
+    return SYSTEM_PROMPT + (
+        f"\n\nAhora en la clínica: {_WEEKDAYS[local.weekday()]} {local:%Y-%m-%d}, "
+        f"{local:%H:%M} (zona horaria {zone.key}, UTC{offset[:3]}:{offset[3:]}). "
+        "Interpreta «hoy», «mañana» y las horas sin zona en esta hora local."
+    )
+
+
 # Copilot gates writes via inline confirmation (a turn-level pause), so
 # the approval-queue triggers are disabled. Rate limits + denylist stay.
 COPILOT_GUARDRAILS = GuardrailConfig(
     require_approval_for=[],
     auto_require_approval_for_destructive=False,
     blocked_tools=[],
+)
+
+# The morning digest and the Pending drawer make a fixed set of read-only
+# calls chosen by server code, not by a model loop, and they reuse one
+# long-lived session (per recipient / per clinic). The chat's
+# per-minute and per-session caps would count every morning or drawer
+# open against that session for the life of the process and then block
+# all calls, silently emptying the digest / drawer (#1277). Lift both
+# caps here; the chat keeps ``COPILOT_GUARDRAILS``.
+FIXED_READ_GUARDRAILS = replace(
+    COPILOT_GUARDRAILS,
+    max_actions_per_minute=sys.maxsize,
+    max_actions_per_session=sys.maxsize,
 )
 
 
@@ -192,7 +234,7 @@ async def drive_turn(
     async for ev in run_turn(
         ctx=ctx,
         provider=provider,
-        system=SYSTEM_PROMPT,
+        system=await _system_prompt(db, conv.clinic_id),
         history=history,
         tool_names=_tool_names_for(permissions, include_free_text=not redactor.enabled),
         redactor=redactor,
@@ -272,7 +314,7 @@ async def resume_turn(
     async for ev in run_turn(
         ctx=ctx,
         provider=provider,
-        system=SYSTEM_PROMPT,
+        system=await _system_prompt(db, conv.clinic_id),
         history=history,
         tool_names=_tool_names_for(permissions, include_free_text=not redactor.enabled),
         redactor=redactor,

@@ -29,7 +29,8 @@
       "addOverride": "Dodaj nieobecność",
       "editOverride": "Edytuj nieobecność",
       "save": "Zapisz zmiany",
-      "saved": "Grafik zaktualizowany"
+      "saved": "Grafik zaktualizowany",
+      "followsClinic": "Korzysta z godzin kliniki. Zapisz zmiany, aby ustawić własne; pozostaw wszystkie dni puste, aby wrócić do godzin kliniki. Nieobecności dodaj poniżej."
     },
     "weekday": {
       "0": "Poniedziałek",

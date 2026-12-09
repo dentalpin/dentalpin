@@ -11,6 +11,7 @@ import {
   type PatientFormErrors,
   type ValidationKey
 } from '../../utils/leadValidation'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
  * The convert drawer: the lead on the left of the eye, the patient form
@@ -164,7 +165,7 @@ async function checkDuplicate(phone: string | null | undefined) {
 }
 
 function receivedLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString(locale.value)
+  return new Date(iso).toLocaleDateString(intlLocale(locale.value))
 }
 
 async function convert() {

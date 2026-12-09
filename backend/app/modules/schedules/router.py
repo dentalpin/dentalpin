@@ -55,6 +55,7 @@ from .services import (
     ClinicHoursService,
     ProfessionalHoursService,
 )
+from .services.availability import load_clinic_weekly
 
 router = APIRouter()
 
@@ -101,6 +102,26 @@ def _professional_weekly_to_response(
         user_id=weekly.user_id,
         is_active=weekly.is_active,
         days=[WeekdayShiftsOut(weekday=wd, shifts=by_day[wd]) for wd in range(7)],
+    )
+
+
+async def _professional_hours(
+    db: AsyncSession, clinic_id: UUID, user_id: UUID, weekly: ProfessionalWeeklySchedule | None
+) -> ProfessionalHoursResponse:
+    """Own hours, or the clinic's with ``id: null`` when there are no own shifts.
+
+    Mirrors the availability resolver and never writes (#1395).
+    """
+    if weekly is not None and weekly.shifts:
+        return _professional_weekly_to_response(weekly)
+    clinic = await load_clinic_weekly(db, clinic_id)
+    days = (
+        _weekly_to_response(clinic, "").days
+        if clinic is not None
+        else [WeekdayShiftsOut(weekday=wd, shifts=[]) for wd in range(7)]
+    )
+    return ProfessionalHoursResponse(
+        id=None, clinic_id=clinic_id, user_id=user_id, is_active=True, days=days
     )
 
 
@@ -297,8 +318,8 @@ async def get_professional_hours(
     await _require_professional_access(db, ctx, user_id, "read")
     if not await ProfessionalHoursService.is_professional(db, ctx.clinic_id, user_id):
         raise HTTPException(status_code=404, detail="Professional not found")
-    weekly = await ProfessionalHoursService.get_or_create_weekly(db, ctx.clinic_id, user_id)
-    return ApiResponse(data=_professional_weekly_to_response(weekly))
+    weekly = await ProfessionalHoursService.get_weekly(db, ctx.clinic_id, user_id)
+    return ApiResponse(data=await _professional_hours(db, ctx.clinic_id, user_id, weekly))
 
 
 @router.put(
@@ -326,7 +347,7 @@ async def update_professional_hours(
             for d in payload.days
         ],
     )
-    return ApiResponse(data=_professional_weekly_to_response(weekly))
+    return ApiResponse(data=await _professional_hours(db, ctx.clinic_id, user_id, weekly))
 
 
 @router.get(

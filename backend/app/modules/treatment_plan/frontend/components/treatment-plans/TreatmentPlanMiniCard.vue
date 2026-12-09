@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TreatmentPlan, TreatmentPlanStatus } from '~~/app/types'
 import type { UiColor } from '~~/app/config/severity'
+import { PERMISSIONS } from '~~/app/config/permissions'
 
 const props = defineProps<{
   plan: TreatmentPlan
@@ -9,12 +10,23 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'view': [plan: TreatmentPlan]
-  'activate': [plan: TreatmentPlan]
+  'confirm': [plan: TreatmentPlan]
   'schedule': [plan: TreatmentPlan]
   'generate-budget': [plan: TreatmentPlan]
 }>()
 
 const { t } = useI18n()
+const { can } = usePermissions()
+
+// A draft leaves draft only through Confirm (POST /confirm, which creates
+// the quote) — the same action and permission as the plan detail view
+// (#1332). The old "Activate" button sent PATCH status=active, which the
+// state machine always refuses.
+const canConfirm = computed(() =>
+  props.plan.status === 'draft'
+  && totalCount.value > 0
+  && can(PERMISSIONS.treatmentPlans.confirm)
+)
 
 // Progress calculations
 const totalCount = computed(() => props.plan.item_count || 0)
@@ -22,7 +34,8 @@ const completedCount = computed(() => props.plan.completed_count || 0)
 const cancelledCount = computed(() => props.plan.cancelled_count || 0)
 const progress = computed(() => {
   if (totalCount.value === 0) return 0
-  return Math.round((completedCount.value / totalCount.value) * 100)
+  // Cancelled items are terminal too: a plan of done + cancelled reads 100 %.
+  return Math.round(((completedCount.value + cancelledCount.value) / totalCount.value) * 100)
 })
 
 // Status badge color mapping
@@ -75,7 +88,10 @@ const { format: formatCurrency } = useCurrency()
       <div class="flex justify-between items-center mb-1">
         <span class="text-caption text-subtle">
           {{ completedCount }}/{{ totalCount }} {{ t('treatmentPlans.treatments') }}
-          <span v-if="cancelledCount > 0" class="text-muted ml-2">· {{ cancelledCount }} {{ t('clinical.plans.cancelledItems') }}</span>
+          <span
+            v-if="cancelledCount > 0"
+            class="text-muted ml-2"
+          >· {{ cancelledCount }} {{ t('clinical.plans.cancelledItems') }}</span>
         </span>
         <span class="text-xs font-medium text-muted">
           {{ progress }}%
@@ -137,13 +153,14 @@ const { format: formatCurrency } = useCurrency()
       </UButton>
 
       <UButton
-        v-if="plan.status === 'draft' && totalCount > 0"
+        v-if="canConfirm"
         size="xs"
         variant="soft"
         color="primary"
-        @click="emit('activate', plan)"
+        icon="i-lucide-check-circle-2"
+        @click="emit('confirm', plan)"
       >
-        {{ t('treatmentPlans.activate') }}
+        {{ t('treatmentPlans.actions.confirm') }}
       </UButton>
 
       <UButton

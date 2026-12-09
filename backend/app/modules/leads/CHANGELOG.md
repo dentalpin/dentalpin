@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- feat(i18n): Chinese (zh-CN) identity label for web-form recall notes.
+
+- refactor(#1373): `phoneKey`/`phonesMatch` now live in the host's `app/utils/phoneKey.ts` (shared with the patient selector's duplicate warning); `utils/leadAutofill.ts` re-exports them, no behaviour change.
+- feat(#1329): Persian (`fa`) "Web form — submitted as" label on the enquiry note, so the label set still matches `PDF_LOCALES`; it shows once Persian is a clinic communication language (stage 3).
+
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1245): the lead search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.
+- fix(#1187): `create_lead`/`update_lead`/`convert_lead_to_patient` type `email` as `EmailStr` and run the REST strip validators, so a blank name, phone or motive is rejected.
+- fix(#1151): `PATCH /{id}` with `full_name`, `phone`, `motive` or `status` set to `null` is a 422 instead of a 500.
+
 - fix(#987): a lead that `/convert` linked to a patient keeps `converted` — PATCH to another status is a 409 and the edit modal locks the selector and hides *Mark as contacted* / *Discard*; `/convert` (and the `convert_lead_to_patient` tool) refuses on `patient_id`, not on the status label. Discarding a converted lead used to reopen `/convert`, which created a second patient. A card only labelled converted by hand can still be converted.
 
 - fix(#954): `convert` locks the lead and re-reads its status first. Two simultaneous conversions (a double click) both passed the "already converted" check and each created a patient.

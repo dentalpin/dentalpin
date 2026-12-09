@@ -27,7 +27,10 @@ from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import AppointmentService, CabinetService
 from app.modules.notifications.gateway import NotificationGateway
-from app.modules.notifications.service import appointment_when_context
+from app.modules.notifications.service import (
+    appointment_when_context,
+    resolve_clinic_communication_locale,
+)
 from app.modules.patients.models import Patient
 from app.modules.patients.service import PatientService
 from app.modules.schedules.services.availability import AvailabilityService
@@ -166,6 +169,8 @@ async def limit_reached(
     Quotas belong to the configured professional: a request counts while it is
     a live hold of theirs, or once accepted when the appointment is theirs
     (reception may have given it to someone else, which frees their quota).
+    An accepted request counts on its appointment's day, so a visit reception
+    moved counts on the new day; a cancelled or no-show one stops counting (#1310).
     """
     day_start, day_end = _local_day(day, zone)
     monday = day - timedelta(days=day.weekday())
@@ -186,14 +191,17 @@ async def limit_reached(
             .outerjoin(Appointment, Appointment.id == BookingRequest.appointment_id)
             .where(
                 BookingRequest.clinic_id == clinic_id,
-                BookingRequest.start_time >= begin,
-                BookingRequest.start_time < finish,
+                func.coalesce(Appointment.start_time, BookingRequest.start_time) >= begin,
+                func.coalesce(Appointment.start_time, BookingRequest.start_time) < finish,
                 or_(
                     and_(live_hold(now), BookingRequest.professional_id == config.professional_id),
                     and_(
                         BookingRequest.status == "accepted",
                         func.coalesce(Appointment.professional_id, BookingRequest.professional_id)
                         == config.professional_id,
+                        func.coalesce(Appointment.status, "scheduled").notin_(
+                            ("cancelled", "no_show")
+                        ),
                     ),
                 ),
             )
@@ -385,7 +393,12 @@ async def _queue_email(
         "clinic_name": clinic.name if clinic else "DentalPin",
         "clinic_phone": clinic.phone if clinic else None,
         "clinic_address": clinic.address if clinic else None,
-        **appointment_when_context(item.start_time, clinic),
+        # Dated in the language the message renders in (#1211).
+        **appointment_when_context(
+            item.start_time,
+            clinic,
+            locale or await resolve_clinic_communication_locale(db, clinic_id),
+        ),
         **extra,
     }
     queued = await NotificationGateway.enqueue(
@@ -435,13 +448,20 @@ class BookingService:
     async def update_settings(db: AsyncSession, clinic_id: UUID, data: SettingsInput):
         if data.enabled and (not data.public_url or not data.professional_id):
             raise BookingValidationError("A public URL and professional are required")
-        if data.professional_id and not await AppointmentService.validate_professional_access(
-            db, clinic_id, data.professional_id
-        ):
-            raise BookingValidationError("Invalid professional")
-        # Enabling for an inactive user would leave the public page unavailable.
-        if data.enabled and not await bookable_professional(db, clinic_id, data.professional_id):
-            raise BookingValidationError("Invalid professional")
+        member = False
+        if data.professional_id:
+            member = await AppointmentService.validate_professional_access(
+                db, clinic_id, data.professional_id
+            )
+        if data.enabled:
+            # Enabling for an inactive user would leave the public page unavailable.
+            if not member or not await bookable_professional(db, clinic_id, data.professional_id):
+                raise BookingValidationError("Invalid professional")
+        elif data.professional_id and not member:
+            # Switching off must stay possible once the professional left the
+            # clinic (#1149), but an id that is not a professional of this
+            # clinic is never stored.
+            data = data.model_copy(update={"professional_id": None})
         await lock_clinic(db, clinic_id)
         config = await db.get(BookingSettings, clinic_id)
         if config is None:
@@ -500,7 +520,9 @@ class BookingService:
     async def public_config(db: AsyncSession, clinic_id: UUID) -> dict:
         config = await BookingService.public_settings(db, clinic_id)
         logo = f"/api/v1/online_booking/public/{clinic_id}/logo" if config.logo_data else None
+        clinic = await db.get(Clinic, clinic_id)
         return {
+            "clinic_name": clinic.name if clinic else "",
             "slot_minutes": config.slot_minutes,
             "window_days": config.window_days,
             "ask_existing_patient": config.ask_existing_patient,
@@ -591,6 +613,7 @@ class BookingService:
             existing_patient=data.existing_patient if config.ask_existing_patient else None,
             comment=data.comment if config.allow_comment else None,
             reason=data.reason,
+            language=data.language if "language" in data.model_fields_set else None,
             confirmation_deadline=now + timedelta(minutes=CONFIRMATION_MINUTES),
             token_hash=digest(token),
         )
@@ -780,6 +803,7 @@ class BookingService:
                     else row.contact_email,
                     "phone": data.phone if "phone" in data.model_fields_set else row.contact_phone,
                 },
+                send_welcome=False,
             )
             patient_id = patient.id
         try:
@@ -822,7 +846,12 @@ class BookingService:
             raise BookingConflictError("Request expired or already decided")
         if row.contact_email:
             await _queue_email(
-                db, ctx.clinic_id, row, "booking_rejection", rejection_message=data.message
+                db,
+                ctx.clinic_id,
+                row,
+                "booking_rejection",
+                locale=row.language,
+                rejection_message=data.message,
             )
         row.status = "rejected"
         row.decided_at = now

@@ -21,8 +21,8 @@ const api = vi.hoisted(() => ({
   availability: vi.fn(),
   createRequest: vi.fn(),
   confirm: vi.fn(),
-  challengeUrl: 'http://localhost:8000/api/v1/online_booking/public/x/challenge',
-  logoUrl: 'http://localhost:8000/api/v1/online_booking/public/x/logo'
+  challengeUrl: '/api/v1/online_booking/public/x/challenge',
+  logoUrl: '/api/v1/online_booking/public/x/logo'
 }))
 const locale = vi.hoisted(() => ({ value: 'en' }))
 const loadLocaleMessages = vi.hoisted(() => vi.fn(async () => {}))
@@ -31,7 +31,13 @@ mockNuxtImport('useRoute', () => () => ({ params: { clinicId: CLINIC }, meta: {}
 // Real English copy, so a missing key fails the test instead of printing the key.
 mockNuxtImport('useI18n', () => () => ({
   locale: ref(locale.value),
-  locales: ref([{ code: 'en', name: 'English' }, { code: 'es', name: 'Español' }, { code: 'de', name: 'Deutsch' }]),
+  locales: ref([
+    { code: 'en', name: 'English' },
+    { code: 'es', name: 'Español' },
+    { code: 'de', name: 'Deutsch' },
+    { code: 'ar', name: 'العربية', dir: 'rtl' },
+    { code: 'fa', name: 'فارسی', dir: 'rtl' }
+  ]),
   loadLocaleMessages,
   t: (key: string, values: Record<string, string> = {}) => {
     const text = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en)
@@ -42,6 +48,7 @@ mockNuxtImport('useI18n', () => () => ({
 
 function config(overrides: Record<string, unknown> = {}) {
   return {
+    clinic_name: 'Synthetic Clinic',
     slot_minutes: 30,
     window_days: 14,
     ask_existing_patient: true,
@@ -123,6 +130,9 @@ describe('public booking page', () => {
     expect(wrapper.find('[data-testid="booking-title"]').text()).toBe('Book at Synthetic Clinic')
     expect(wrapper.text()).toContain('Pick a time.')
     expect(wrapper.find('[data-testid="booking-logo"]').attributes('src')).toBe(api.logoUrl)
+    expect(wrapper.find('[data-testid="booking-logo"]').attributes('alt')).toBe('Synthetic Clinic')
+    await vi.waitFor(() => expect(document.title).toBe('Book at Synthetic Clinic'))
+    await vi.waitFor(() => expect(wrapper.find('altcha-widget').attributes('challenge')).toBe(api.challengeUrl))
     expect(wrapper.findAll('#booking-reason option').map(option => option.text())).toEqual(['First visit', 'Check-up'])
     expect(wrapper.find('#booking-existing').exists()).toBe(true)
     expect(wrapper.find('#booking-comment').exists()).toBe(true)
@@ -228,6 +238,23 @@ describe('public booking page', () => {
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-error"]').text()).toBe('We could not complete the request. Please try again.'))
   })
 
+  it.each(['#5BC0DE', '#123456'])('uses a contrasting foreground for selected controls with accent %s', async (accent) => {
+    api.config.mockResolvedValue(config({ branding: { ...config().branding, accent_color: accent } }))
+    wrapper = await mount()
+    await ready(wrapper)
+    const day = wrapper.find('[data-testid="booking-day"][aria-pressed="true"]')
+    expect(day.attributes('style')).toContain(accent === '#5BC0DE' ? 'color: #000000' : 'color: #ffffff')
+    await wrapper.findAll('[data-testid="booking-slot"]')[0]!.trigger('click')
+    expect(wrapper.find('[data-testid="booking-slot"][aria-pressed="true"]').attributes('style')).toContain(accent === '#5BC0DE' ? 'color: #000000' : 'color: #ffffff')
+  })
+
+  it('explains why the submit button is disabled', async () => {
+    wrapper = await mount()
+    await ready(wrapper)
+    expect(wrapper.find('[data-testid="booking-submit"]').attributes('aria-describedby')).toBe('booking-consent-hint')
+    expect(wrapper.find('#booking-consent-hint').text()).toContain('privacy')
+  })
+
   it('disables sending when the clinic has no privacy policy URL', async () => {
     api.config.mockResolvedValue(config({ privacy_url: null }))
     wrapper = await mount()
@@ -271,6 +298,19 @@ describe('public booking page', () => {
     await wrapper.find('[data-testid="booking-confirm"]').trigger('click')
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-error"]').text()).toBe(message))
     expect(wrapper.text()).toContain('Start again')
+    if (status === 410) expect(wrapper.find('[data-testid="booking-confirm"]').exists()).toBe(false)
+  })
+
+  it.each([
+    ['en', 'ltr'],
+    ['de', 'ltr'],
+    ['ar', 'rtl'],
+    ['fa', 'rtl']
+  ])('lays the page out for %s as %s from the locale dir', async (code, dir) => {
+    locale.value = code
+    wrapper = await mount()
+    await ready(wrapper)
+    expect(wrapper.find('[data-testid="public-booking"]').attributes('dir')).toBe(dir)
   })
 
   it('switches language in memory without persisting a cookie', async () => {

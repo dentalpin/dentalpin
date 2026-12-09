@@ -116,6 +116,21 @@
           <UFormField :label="t('documents.content.recommendations')">
             <UInput v-model="form.content.recommendations" />
           </UFormField>
+          <!-- The period the certificate covers, printed on the PDF (#1411) -->
+          <div class="grid grid-cols-2 gap-2">
+            <UFormField :label="t('documents.content.validFrom')">
+              <UInput
+                v-model="form.content.valid_from"
+                type="date"
+              />
+            </UFormField>
+            <UFormField :label="t('documents.content.validUntil')">
+              <UInput
+                v-model="form.content.valid_until"
+                type="date"
+              />
+            </UFormField>
+          </div>
         </template>
 
         <!-- Referral content -->
@@ -198,6 +213,8 @@ interface DocumentFormContent {
   notes: string
   description: string
   recommendations: string
+  valid_from: string
+  valid_until: string
   referred_to: string
   specialty: string
   reason: string
@@ -214,6 +231,8 @@ function emptyContent(): DocumentFormContent {
     notes: '',
     description: '',
     recommendations: '',
+    valid_from: '',
+    valid_until: '',
     referred_to: '',
     specialty: '',
     reason: '',
@@ -280,15 +299,20 @@ watch(selectedPatient, (sel) => {
   form.patient_id = sel?.id ?? ''
 })
 
-// Watch for document prop changes
+// (Re)initialise the form on every opening, not only when `document`
+// changes: "New document" passes null each time, so a create or a
+// cancelled draft would otherwise come back on the next opening (#1232).
 watch(
-  () => props.document,
-  (doc) => {
+  [() => props.open, () => props.document],
+  ([open, doc]) => {
+    if (!open) return
     if (doc) {
       form.patient_id = doc.patient_id
       form.document_type = doc.document_type
       form.title = doc.title
-      form.content = { ...emptyContent(), ...(doc.content as Partial<DocumentFormContent>) }
+      // Deep copy: medications are nested objects, and editing them must not
+      // mutate the page's document (a cancelled edit would come back).
+      form.content = { ...emptyContent(), ...(JSON.parse(JSON.stringify(doc.content ?? {})) as Partial<DocumentFormContent>) }
       selectedPatient.value = { id: doc.patient_id, label: '' }
       // Resolve the patient name so the UInputMenu shows a label in edit mode.
       api.get<ApiResponse<Patient>>(`/api/v1/patients/${doc.patient_id}`).then((res) => {

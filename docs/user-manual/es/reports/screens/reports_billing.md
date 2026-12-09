@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: 3f8c2f36
 ---
 
 # Informes de facturación
@@ -33,7 +33,10 @@ preparación de IVA.
   en la cabecera y se aplica a todas las secciones excepto a las que
   son *ahora* (vencimientos, huecos).
 - **Resumen** — totales facturados, número de facturas y media por
-  factura para el rango.
+  factura para el rango. **Pendiente** es lo que las facturas abiertas
+  aún deben hoy: las mismas facturas que *Antigüedad*, cada una neta de
+  sus propias rectificativas y cobros. Una rectificativa nunca compensa
+  otra factura.
 - **Por método de pago** — desglose de lo que se ha facturado a cada
   método. **Ojo:** lo cobrado por método vive en
   [informes de cobros](../../payments/screens/reports_payments.md);
@@ -46,7 +49,9 @@ preparación de IVA.
   (gaps), si los hay.
 - **Antigüedad** — totales emitidos pendientes por tramo
   (no vencidas aparte, luego 0–30/31–60/61–90/90+ días, solo importes
-  emitidos). Etiquetado como antigüedad de facturas — definición
+  emitidos). Cada factura cuenta neta de sus rectificativas y sale
+  cuando queda rectificada del todo; las rectificativas nunca aparecen
+  por sí solas. Etiquetado como antigüedad de facturas — definición
   distinta de la tarjeta de cobros del panel (ganado-menos-cobrado
   por paciente).
 - **Tendencia emitida** — totales emitidos por mes del rango

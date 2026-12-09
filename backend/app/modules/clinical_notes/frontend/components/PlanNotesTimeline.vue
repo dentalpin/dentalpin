@@ -3,7 +3,7 @@
  * PlanNotesTimeline — merged clinical-notes feed for a single plan.
  *
  * Shows plan-level + treatment-level + visit notes in one chronological list
- * with source badges. Plan-level notes are editable inline by their author;
+ * with source badges. Plan-level notes are editable inline by their author or an admin;
  * treatment and visit entries are read-only here (treatment entries edit
  * via the TreatmentNoteButton; visit entries via VisitNotePanel in agenda).
  *
@@ -14,6 +14,7 @@
 
 import type { ClinicalNoteEntry, PlannedTreatmentItem, NoteType } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   planId: string
@@ -36,7 +37,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const { user } = useAuth()
+const { canEditNote } = useNoteEditRights()
 const { can } = usePermissions()
 const { metaFor } = useNoteTypeMeta()
 const {
@@ -168,13 +169,12 @@ async function handleDelete(entry: ClinicalNoteEntry) {
   }
 }
 
-function isOwnPlanNote(entry: ClinicalNoteEntry): boolean {
+function canEditPlanNote(entry: ClinicalNoteEntry): boolean {
   return (
-    canWrite.value
+    !props.readonly
     && entry.source === 'plan'
     && !!entry.note_id
-    && !!entry.author_id
-    && entry.author_id === user.value?.id
+    && canEditNote(entry.author_id)
   )
 }
 
@@ -263,7 +263,7 @@ function resolveTreatmentName(item: PlannedTreatmentItem): string | null {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString(locale.value)
+    return new Date(iso).toLocaleString(intlLocale(locale.value))
   } catch {
     return iso
   }
@@ -427,7 +427,7 @@ watch(() => props.planId, refresh, { immediate: true })
             </div>
           </div>
           <div
-            v-if="isOwnPlanNote(entry)"
+            v-if="canEditPlanNote(entry)"
             class="flex gap-1 shrink-0"
           >
             <UButton

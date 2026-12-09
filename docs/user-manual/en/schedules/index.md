@@ -41,6 +41,9 @@ the agenda keeps working with a default 08:00–21:00 fallback.
    *own* hours only, the dropdown is fixed to you.
 3. Edit weekly hours and overrides the same way as for the clinic.
 
+A professional with no hours of their own follows the clinic's. Leave every
+day empty and save to go back to that. For time off, add an absence.
+
 ## Permissions
 
 | Action | Permission |

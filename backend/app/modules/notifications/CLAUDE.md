@@ -21,6 +21,22 @@ Heavy subscriber + now a publisher. See ADR 0016.
 - `gateway.py` — `NotificationGateway.enqueue` (consent gate → channel
   resolution → persist `queued` row → publish) and `dispatch_outbox`
   (the scheduled sender, retry + backoff). **No network in a request.**
+  `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
+  rescues rows left in `sending` by a restart or crash mid-send: after
+  `STALE_SENDING_AFTER` (30 min since the row's `updated_at`) the row goes
+  back to `failed`, due at once. The interrupted attempt stays counted, so
+  a row that has used `max_attempts` stays `failed` without a retry (#1280).
+  Trade-off: this is at-least-once. If the provider accepted the message
+  but the process died before the `sent` commit, the retry sends it a
+  second time. The 30 min horizon is far above every adapter timeout
+  (SMTP 30 s per step, Kapso 30 s, push and webhook-WhatsApp 10 s), so a send
+  still in flight is never reaped; only a dead worker leaves a row that
+  long. A missing reminder is worse than a rare duplicate.
+  Age cap: a row stuck longer than `RETRY_STUCK_SENDING_WITHIN` (24 h,
+  e.g. from before the reaper existed) is not retried. It ends `failed`
+  with "interrupted while sending; too old to retry", no `next_attempt_at`
+  and `max_attempts` lowered to its `attempts`, so the outbox never picks
+  it up. A reminder stuck since before its appointment never goes out after it.
   SMS resolves like WhatsApp minus the Meta template gate (text-only,
   either message kind), gated by per-patient `sms_enabled` and a
   per-clinic `sms_daily_limit` (default 100/day, skips log
@@ -60,6 +76,17 @@ Heavy subscriber + now a publisher. See ADR 0016.
 Routes mounted at `/api/v1/notifications/` (templates, preferences,
 settings, logs).
 
+The template editor lives at `/settings/communications/templates`. Bundled email title and content blocks prefill unsaved selections; manual WhatsApp uses the system row when present. Email fragments render inside `base.html` in both preview and delivery; pre-existing complete HTML documents or templates extending a base keep their own layout. An empty subject uses the localized bundled title from #1204.
+ The
+`/templates/editor/{template_key}` API selects a clinic, message type, channel,
+and locale. Read holders can preview with a synthetic context. Write holders
+can save or restore email and manual WhatsApp copy. SMS and Push are
+read-only. The editor validates the supported Jinja subset and optional
+variables. Keep `template_variables.py` aligned with the event producers.
+Manual WhatsApp restoration clears only `body_text`, so provider mappings
+survive. The gateway uses existing system WhatsApp text where available
+and retains the skip behavior when it is missing.
+
 ## Dependencies
 
 `manifest.depends = ["patients", "agenda", "budget", "billing"]`.
@@ -84,6 +111,12 @@ Agent tool in `tools.py` (wraps `NotificationGateway`, no logic duplicated).
 Structured params only (cloud-eligible under redaction). Enqueues through
 the full consent path — never bypasses `do_not_contact`. `notification_type`
 is the `NotificationType` Literal, so the model is shown the nine values.
+The template context comes from `service.build_manual_send_context`, the
+same builder `POST /send` uses (#1181): clinic name/phone/address always,
+and `appointment_*` / `budget_sent` / `budget_accepted` require
+`appointment_id` / `budget_id` of this clinic and of the given patient
+(otherwise an `{"error": ...}` result, nothing queued). The model's free
+`context` cannot override the server-built keys.
 
 ## Events emitted
 
@@ -95,7 +128,7 @@ is the `NotificationType` Literal, so the model is shown the nine values.
 
 ## Events consumed
 
-- `patient.created`
+- `patient.created` — suppresses welcome only when `send_welcome` is explicitly false; a missing flag preserves existing behavior.
 - `patient.updated` — cancels pending WhatsApp drafts in the same transaction when the patient is marked Do not contact.
 - `appointment.scheduled` / `appointment.cancelled`
 - `budget.sent` / `budget.accepted` / `budget.reminder_sent`
@@ -119,6 +152,18 @@ is the `NotificationType` Literal, so the model is shown the nine values.
   once under `skip:<reason>:<key>`, so the send still happens once unblocked.
 - **A reminder is per appointment and start time** (#1035): take the
   `dedup_key` from `tasks._reminder_key`, never from the appointment id alone.
+- **Every reminder carries the check-in link** (ADR 0037, #1156): the sweep
+  and the manual `POST /send` both set `checkin_url` from
+  `tasks._reminder_checkin_url`. A manual send is not deduplicated.
+- **Per-type `settings` are validated on PUT** (#1243): each entry goes
+  through `NotificationTypeSettingsUpdate` (`enabled`/`auto_send` strict
+  bools, `hours_before` a strict int 1..168, no explicit `null`; unknown keys
+  pass through). The reminder sweep still guards rows stored before that:
+  `tasks._reminder_hours_before` keeps legacy values that worked (fractional
+  hours like 12.5, numeric strings like `"24"`), skips a clinic whose value is
+  `null`, a bool, non-numeric or below 1, and caps it at a year. Clinics run
+  in `clinic_id` order, each in its own savepoint, so one clinic's failure is
+  logged and the others still get their reminders.
 
 - **No outbound network calls during a request.** Sending is queued via
   `tasks.py` (APScheduler) so the request transaction can commit
@@ -129,6 +174,14 @@ is the `NotificationType` Literal, so the model is shown the nine values.
   claims delivery.
 - **Templates are i18n-aware** (Spanish UI strings). Never hardcode
   copy in handlers — use a template.
+- **A context key one locale renders, every locale renders.** `budget_sent`
+  dropped `custom_message` in 8 locales and `public_url` in all 13
+  (#1205, #1206); `tests/test_budget_sent_email_template.py` renders it in
+  every locale dir. Guard optional keys with `{% if key %}`.
+- **An email subject comes from a template, never from the key** (#1204).
+  A `notification_templates` row's `subject` wins; without one the email
+  adapter passes `None` and `EmailService` uses the file template's
+  localized `{% block title %}`. A new email template needs that block.
 - **Template context that needs a query lives in `service.py`, once.**
   `budget_treatments_context(db, budget_id, money)` builds the `treatments`
   table `budget_sent.html` renders. It used to exist twice — in
@@ -146,9 +199,14 @@ is the `NotificationType` Literal, so the model is shown the nine values.
   `total_tax`, `balance_due`, the reminder's `total`) is `None` when the
   amount is zero: `"0,00 €"` is truthy.
 - **Appointment times are stored in UTC.** Build `appointment_date` /
-  `appointment_time` with `appointment_when_context(start_time, clinic)`
+  `appointment_time` with `appointment_when_context(start_time, clinic, locale)`
   (`service.py`), never `start_time.strftime(...)`: that printed UTC, an
   hour early in Madrid and a day late for evening slots in the Americas (#907).
+- **Dates follow the message's locale** (#1211). Format a context date with
+  `message_date(value, locale)` (a stored UTC instant: `clinic_date_label(instant,
+  clinic, locale)`), with the same locale as `money_formatter`. It uses the
+  PDFs' table in `core/pdf_locales.py`: `14/01/2026` in Spanish, `14.01.2026`
+  in German, `2026. 01. 14.` in Hungarian. Never hard-code `%d/%m/%Y`.
 - **Locale resolution order**:
   1. Patient preference (``NotificationPreference.preferred_locale``).
   2. Clinic-wide default (``clinic.settings.communication_language``).

@@ -5,11 +5,12 @@ route: /journal
 related_endpoints:
   - GET /api/v1/activity_journal
   - GET /api/v1/activity_journal/{entry_id}
+  - GET /api/v1/activity_journal/event-types
 related_permissions:
   - activity_journal.read
 related_paths:
   - backend/app/modules/activity_journal/frontend/pages/journal/index.vue
-last_verified_commit: 169054a
+last_verified_commit: f05019c
 ---
 
 # Activity log
@@ -25,7 +26,8 @@ a short id is shown instead.
 ## What you can do
 
 - **Filter by event type** — pick one of the recorded event types from
-  the select (e.g. `appointment.scheduled`, `budget.sent`).
+  the select (e.g. `appointment.scheduled`, `budget.sent`). The select
+  lists every event type the journal records.
 - **Filter by date range** — restrict to a `From` / `To` window.
 - **Paginate** — 20 rows per page via the pagination bar.
 - **Inspect a payload** — use the eye button on a row to open a

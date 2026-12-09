@@ -99,7 +99,7 @@ uvicorn app.main:app --reload
 # Frontend (separate terminal)
 cd frontend
 npm install
-npm run dev
+NUXT_API_PROXY=true NUXT_API_BASE_URL_SERVER=http://localhost:8000 npm run dev
 ```
 
 ---

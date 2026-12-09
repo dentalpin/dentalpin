@@ -74,8 +74,10 @@ const priorityOptions = computed(() => [
   }))
 ])
 
-async function load() {
-  isLoading.value = true
+// ``quiet`` keeps the rows mounted (no skeleton) so a row action does
+// not collapse the other rows' open attempt lists or popovers.
+async function load({ quiet = false }: { quiet?: boolean } = {}) {
+  if (!quiet) isLoading.value = true
   try {
     const filters: Record<string, unknown> = {
       month: month.value || undefined,
@@ -94,15 +96,23 @@ async function load() {
     items.value = list.data
     total.value = list.total
     stats.value = dash.data
+    // The last row of the last page left the filter: step back.
+    if (list.data.length === 0 && page.value > 1 && list.total > 0) {
+      page.value = Math.ceil(list.total / pageSize.value)
+    }
   } finally {
-    isLoading.value = false
+    if (!quiet) isLoading.value = false
   }
 }
 
-onMounted(load)
+onMounted(() => load())
+watch(page, () => load())
 
+const rangeFrom = computed(() => (total.value ? (page.value - 1) * pageSize.value + 1 : 0))
+const rangeTo = computed(() => (page.value - 1) * pageSize.value + items.value.length)
+
+// A new filter starts from page 1; the page watcher reloads when it moves.
 watch([month, reason, status, priority, overdue, patientId], () => {
-  page.value = 1
   router.replace({
     query: {
       ...(month.value ? { month: month.value } : {}),
@@ -113,16 +123,18 @@ watch([month, reason, status, priority, overdue, patientId], () => {
       ...(patientId.value ? { patient_id: patientId.value } : {})
     }
   })
-  load()
+  if (page.value === 1) load()
+  else page.value = 1
 })
 
 function onChanged(updated: Recall) {
   const idx = items.value.findIndex(r => r.id === updated.id)
-  if (idx >= 0) items.value[idx] = { ...items.value[idx], ...updated }
-  // Refresh stats on any state change.
-  recallsApi.dashboardStats().then((res) => {
-    stats.value = res.data
-  }).catch(() => { /* ignore */ })
+  // GET /recalls/{id} carries no patient brief; keep the row's own.
+  if (idx >= 0) items.value[idx] = { ...items.value[idx], ...updated, patient: updated.patient ?? items.value[idx]?.patient }
+  // Re-read the current page and the stats: a row that left the filter
+  // (snoozed, cancelled, contacted) shifts the rows behind it, so the
+  // page and the total would otherwise go stale.
+  load({ quiet: true }).catch(() => { /* ignore */ })
 }
 
 const conversionPct = computed(() => stats.value ? Math.round(stats.value.conversion_rate * 100) : 0)
@@ -251,5 +263,20 @@ async function downloadCsv() {
       :is-loading="isLoading"
       @changed="onChanged"
     />
+
+    <div
+      v-if="total > 0"
+      class="flex flex-col items-center gap-2"
+    >
+      <p class="text-caption text-subtle tnum">
+        {{ t('recalls.showingRange', { from: rangeFrom, to: rangeTo, total }) }}
+      </p>
+      <UPagination
+        v-if="total > pageSize"
+        v-model:page="page"
+        :total="total"
+        :items-per-page="pageSize"
+      />
+    </div>
   </div>
 </template>

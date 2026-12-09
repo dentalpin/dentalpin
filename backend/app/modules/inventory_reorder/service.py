@@ -36,7 +36,13 @@ class ReorderService:
 
     @staticmethod
     async def _usage_90d(db: AsyncSession, clinic_id: UUID) -> dict[UUID, Decimal]:
-        """Sum of negative deltas (consumption) in the last 90 days, per item."""
+        """Sum of negative deltas in the last 90 days, per item.
+
+        ``correction`` rows are excluded (#1360): they are absolute stock
+        sets through ``PATCH /inventory/{id}`` that fix a wrong count, not
+        demand. Every other negative row (consumption, manual adjustment,
+        a negative restock) still counts.
+        """
         cutoff = datetime.now(UTC) - timedelta(days=LOOKBACK_DAYS)
         rows = (
             await db.execute(
@@ -47,6 +53,7 @@ class ReorderService:
                 .where(
                     StockMovement.clinic_id == clinic_id,
                     StockMovement.delta < 0,
+                    StockMovement.reason != "correction",
                     StockMovement.created_at >= cutoff,
                 )
                 .group_by(StockMovement.inventory_item_id)
@@ -107,7 +114,7 @@ class ReorderService:
         """Return reorder suggestions for active items, sorted by item name.
 
         Only items with usage in the lookback window AND a sourcing link
-        AND stock+on_order below the reorder point appear. The suggested
+        AND stock+on_order at or below a non-zero reorder point appear. The suggested
         quantity tops the item up to reorder_point + COVER_DAYS of usage.
         Returns native values (UUID/Decimal) — jsonify at the registry
         coerces them.
@@ -148,12 +155,17 @@ class ReorderService:
             reorder_point = max(item.min_quantity, lead_time_demand)
             outstanding = on_order.get(item.id, Decimal("0"))
             available = item.stock_quantity + outstanding
-            if available >= reorder_point:
+            # Same rule as inventory's low stock (stock <= min, #1361): at the
+            # point is already low. A point of 0 means no threshold at all.
+            if reorder_point <= 0 or available > reorder_point:
                 continue
             cover = (daily_usage * Decimal(COVER_DAYS)).quantize(
                 Decimal("1"), rounding=ROUND_CEILING
             )
             suggested = reorder_point + cover - available
+            if suggested <= 0:
+                # At the point with usage too small to round to any cover.
+                continue
             suggestions.append(
                 {
                     "inventory_item_id": item.id,

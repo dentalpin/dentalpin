@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
+from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -120,7 +121,7 @@ class BudgetPDFService:
         # clinic's own zone or the audit line is an hour or two off the
         # moment the patient actually signed.
         signed_at_str = (
-            signature.signed_at.astimezone(clinic_tz or UTC).strftime("%d/%m/%Y %H:%M")
+            format_pdf_datetime(signature.signed_at.astimezone(clinic_tz or UTC), locale)
             if signature.signed_at
             else "—"
         )
@@ -180,8 +181,8 @@ class BudgetPDFService:
             clinic_tz = ZoneInfo(clinic.timezone or "UTC")
         except (KeyError, ValueError):
             clinic_tz = UTC
-        created_at_str = budget.created_at.astimezone(clinic_tz).strftime("%d/%m/%Y")
-        generated_at = datetime.now(clinic_tz).strftime("%d/%m/%Y %H:%M")
+        created_at_str = format_pdf_date(budget.created_at.astimezone(clinic_tz), locale)
+        generated_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         # Format currency from clinic.currency, locale derived from language.
         money_locale = _LOCALE_BY_LANG.get(locale, "es_ES")
@@ -259,14 +260,16 @@ class BudgetPDFService:
             professional_name = f"{budget.assigned_professional.first_name} {budget.assigned_professional.last_name}"
 
         # Validity period
-        valid_from = budget.valid_from.strftime("%d/%m/%Y") if budget.valid_from else "-"
+        valid_from = format_pdf_date(budget.valid_from, locale) if budget.valid_from else "-"
         valid_until = (
-            budget.valid_until.strftime("%d/%m/%Y") if budget.valid_until else labels["no_expiry"]
+            format_pdf_date(budget.valid_until, locale)
+            if budget.valid_until
+            else labels["no_expiry"]
         )
 
-        # Arabic mirrors the whole document; every other host locale is
+        # RTL_LOCALES (Arabic, Persian) mirror the whole document; every other host locale is
         # left-to-right (#485, same treatment as the invoice in #484).
-        rtl_attr = ' dir="rtl"' if locale == "ar" else ""
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
 
         # Build HTML
         html = f"""
@@ -282,7 +285,7 @@ class BudgetPDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, sans-serif;
+                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -707,6 +710,51 @@ class BudgetPDFService:
             },
         }
 
+        labels_zh_cn = {
+            "budget": "报价单",
+            "version": "版本",
+            "date": "日期",
+            "draft": "草稿",
+            "patient_info": "患者信息",
+            "patient": "患者",
+            "professional": "医生",
+            "treatments": "治疗项目",
+            "description": "描述",
+            "qty": "数量",
+            "unit_price": "单价",
+            "discount": "折扣",
+            "total": "合计",
+            "subtotal": "小计",
+            "total_discount": "折扣总额",
+            "tax": "增值税",
+            "grand_total": "总计",
+            "validity": "有效期",
+            "from": "自",
+            "until": "至",
+            "no_expiry": "无到期日",
+            "notes": "备注",
+            "patient_signature": "患者签名",
+            "clinic_signature": "诊所签名",
+            "signed_by": "签署人",
+            "signed_at": "签署时间",
+            "signature_method": "签署渠道",
+            "signature_method_drawn": "手写签名",
+            "signature_method_click_accept": "电子确认",
+            "signature_method_external": "外部签名",
+            "document_hash": "文档哈希",
+            "generated_by": "生成人",
+            "status": {
+                "draft": "草稿",
+                "sent": "已发送",
+                "accepted": "已接受",
+                "in_progress": "进行中",
+                "completed": "已完成",
+                "invoiced": "已开票",
+                "rejected": "已拒绝",
+                "expired": "已过期",
+                "cancelled": "已取消",
+            },
+        }
         labels_en = {
             "budget": "Quote",
             "version": "Version",
@@ -1075,6 +1123,52 @@ class BudgetPDFService:
             },
         }
 
+        labels_fa = {
+            "budget": "برآورد هزینه",
+            "version": "نسخه",
+            "date": "تاریخ",
+            "draft": "پیش‌نویس",
+            "patient_info": "اطلاعات بیمار",
+            "patient": "بیمار",
+            "professional": "پزشک معالج",
+            "treatments": "درمان‌ها",
+            "description": "شرح",
+            "qty": "تعداد",
+            "unit_price": "قیمت واحد",
+            "discount": "تخفیف",
+            "total": "جمع",
+            "subtotal": "جمع جزء",
+            "total_discount": "جمع تخفیف",
+            "tax": "مالیات بر ارزش افزوده",
+            "grand_total": "جمع کل",
+            "validity": "اعتبار",
+            "from": "از",
+            "until": "تا",
+            "no_expiry": "بدون تاریخ انقضا",
+            "notes": "یادداشت‌ها",
+            "patient_signature": "امضای بیمار",
+            "clinic_signature": "امضای کلینیک",
+            "signed_by": "امضاکننده",
+            "signed_at": "تاریخ امضا",
+            "signature_method": "روش امضا",
+            "signature_method_drawn": "امضای دستی",
+            "signature_method_click_accept": "تأیید آنلاین",
+            "signature_method_external": "امضای خارجی",
+            "document_hash": "هش فایل",
+            "generated_by": "تهیه‌شده توسط",
+            "status": {
+                "draft": "پیش‌نویس",
+                "sent": "ارسال‌شده",
+                "accepted": "پذیرفته‌شده",
+                "in_progress": "در حال انجام",
+                "completed": "انجام‌شده",
+                "invoiced": "فاکتور صادرشده",
+                "rejected": "ردشده",
+                "expired": "منقضی‌شده",
+                "cancelled": "لغوشده",
+            },
+        }
+
         labels_ta = {
             "budget": "மதிப்பீடு",
             "version": "பதிப்பு",
@@ -1227,8 +1321,10 @@ class BudgetPDFService:
             "pl": labels_pl,
             "it": labels_it,
             "ar": labels_ar,
+            "fa": labels_fa,
             "ta": labels_ta,
             "te": labels_te,
             "hi": labels_hi,
+            "zh-CN": labels_zh_cn,
         }
         return by_locale.get(locale, labels_en)

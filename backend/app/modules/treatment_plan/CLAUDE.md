@@ -40,7 +40,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`
 - `POST  /treatment-plans/{id}/confirm`     — `plans.confirm`; draft → pending
 - `POST  /treatment-plans/{id}/reopen`      — pending → draft, cancels linked budget
-- `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed
+- `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed; cancels a linked draft/sent budget (not an accepted one, #1333)
 - `POST  /treatment-plans/{id}/reactivate`  — `plans.reactivate`; closed → draft
 - `POST  /treatment-plans/{id}/contact-log` — record reception touchpoint
 - `GET   /treatment-plans/pipeline`         — bandeja (5 tabs)
@@ -60,8 +60,22 @@ no FKs.
 
 ## Permissions
 
-`treatment_plan.plans.{read,write}`. Clinical-note permissions live in
-the `clinical_notes` module since issue #60.
+`treatment_plan.plans.{read,write,confirm,close,reactivate}`.
+Clinical-note permissions live in the `clinical_notes` module since
+issue #60.
+
+`PlanDetailView.vue` gates each action on the permission of the route
+it calls (#1270): `plans.write` for item edits, reorder, doctor chip,
+reopen and budget generation; `plans.confirm`, `plans.close` and
+`plans.reactivate` for those transitions; chart planning also needs
+`odontogram.treatments.write`. Its `readonly` prop only forces a fully
+read-only view — callers must not derive it from another module's
+permission (the patient file used to pass `!odontogram.write`).
+
+The draft card in the patient file's plans list
+(`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
+→ `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
+"Activate" action: `PATCH /status` refuses `draft → active`.
 
 ## Events emitted
 
@@ -89,8 +103,8 @@ Clinical-note created events (`clinical_notes.{administrative,diagnosis,treatmen
 
 | Event | Handler | Effect |
 |---|---|---|
-| `appointment.completed`         | `on_appointment_completed`  | mark planned items as performed if linked |
-| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167) |
+| `appointment.completed`         | `on_appointment_completed`  | for each linked item ticked `completed_in_appointment`: active plan → `complete_item` (next pending session → `item_session_completed`, finalizes on the last one, #1185); otherwise marks the item completed directly (ungated) |
+| `budget.accepted`               | `on_budget_accepted`        | pending → active; also closed(rejected_by_patient) → active on a resent version (idempotent). Reprices pending sessions from the payload's `items[].net_amount` (issue #167) — also on an already active plan, whose regenerated quote was accepted after the first was cancelled (#1337) — then runs the completion check: a plan whose items were all performed before the acceptance ends `completed` (#1335) |
 | `budget.rejected`               | `on_budget_rejected`        | pending → closed (closure_reason=rejected_by_patient) |
 | `budget.renegotiated`           | `on_budget_renegotiated`    | pending → draft via `reopen_from_budget` (never writes the budget row) |
 | `budget.cancelled`              | `on_budget_cancelled`       | pending → draft via `reopen_from_budget`; no-op without `plan_id` |
@@ -162,6 +176,9 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   back into this module. `reopen()` itself cancels the linked budget with
   `publish_event=False` for the symmetric reason. (Both used to be about
   lock avoidance; sharing the publisher's session removed that half.)
+  `close()` does the same for a quote still in `draft`/`sent` (#1333),
+  so a withdrawn plan's quote cannot be signed; it never cancels an
+  `accepted` quote.
 - **The plan owns the lines of its linked quote (issue #176).** The
   budget module answers 409 to manual add/remove on a plan-linked quote;
   the only way a line reaches that quote is through this module's
@@ -191,26 +208,36 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   catalog prices (issue #167). The odontogram-first
   (`on_treatment_performed`) and appointment paths are deliberately
   **not** gated — they record a clinical fact that already happened.
+  Since #1185 the appointment path sends items of an **active** plan
+  through `complete_item` (one session per visit), so revenue and the
+  chart follow; items of a non-active plan keep the old ungated
+  fact-recording (status flip only — no session, revenue or chart).
 - **Cancelling every session cancels the whole item.** The item becomes
   terminal `cancelled`, its unused planned odontogram treatment is
   cleaned up through `_cleanup_orphan_planned_treatments`, and no earned
   payment is created. An active plan auto-completes when every item is
   completed or cancelled. Cancelling the last pending session on a
   non-active plan is rejected with 409; the client asks for confirmation
-  before cancelling the last pending session. Accepted quotes stay unchanged.- **Sessions are repriced at acceptance, pending ones only.**
+  before cancelling the last pending session. Accepted quotes stay unchanged.
+- **Sessions are repriced at acceptance, pending ones only.**
   `_reprice_sessions` scales an item's pending sessions so that
   Σ(all sessions) == the accepted line's `net_amount` (ex-tax, line +
   prorated global discount), matched by `treatment_id`. Completed
   sessions keep their amount (payments already booked it); cancelled
   ones are inert. Cent drift lands on the last pending session.
+  `generate-budget` leaves completed items out of the new quote, so a
+  quote regenerated on an active plan never bills finished work twice
+  (#1337).
 - **A treatment's price is booked exactly once** — by sessions or by
   the odontogram, never both. Finalization calls
   `TreatmentService.perform(publish_price=False)` so the performed
   event carries `unit_price: null` (sessions already booked the money);
   conversely, `on_treatment_performed` (odontogram-first) cancels the
-  item's pending sessions so they can't book on top of the full-price
-  row payments just wrote. Breaking either side double-charges the
-  patient.
+  item's pending sessions so they can't book on top of the row payments
+  just wrote. Breaking either side double-charges the patient. That row
+  books the accepted quote line's amount (payments reads the `accepted`
+  budget, #1334), i.e. what the cancelled sessions carried, not the
+  catalog `unit_price` the event holds.
 - **Completion still emits an audit event.** `treatment_plan.item_completed_without_note`
   fires whenever an item is completed; the timeline reconciles it with a
   follow-up `clinical_notes.treatment_created` event when the client
@@ -223,6 +250,12 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   not in budget — closing a plan is a treatment_plan write and budget
   is in this module's depends, so the read of `budgets` from the
   cron query is allowed.
+- **The cron reads each clinic's config inside that clinic's `try`.**
+  `plan_auto_close_days_after_expiry` and the timezone are read in
+  `_close_for_clinic`, through `core.utils.clinic_settings.read_budget_days_setting`
+  (bad value -> 30-day default + warning). Reading them with `int(...)` in
+  the loop that builds the tasks let one stored `null` stop the job for
+  every clinic (#1276).
 
 ## Related ADRs
 

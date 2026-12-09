@@ -9,7 +9,9 @@ import type {
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { appointmentTimes, editedAppointmentTimes, readAppointmentTiming } from '../../utils/appointmentTiming'
 import { formatLocalDate, isoPartsToDateKey, parseIsoParts } from '../../utils/date'
+import { pickableCabinets } from '../../utils/activeCabinets'
 import { errorMessage } from '~~/app/utils/error'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 const props = defineProps<{
   open: boolean
@@ -32,7 +34,7 @@ const emit = defineEmits<{
   'cancelled': [appointmentId: string]
 }>()
 
-const { t, n } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const auth = useAuth()
 const clinic = useClinic()
@@ -82,7 +84,7 @@ const durationOptions = computed(() => {
   const duration = originalTiming.value?.duration
   if (duration === undefined || validDurations.includes(duration)) return presetDurationOptions
 
-  const label = t('appointments.currentDuration', { minutes: n(duration, { maximumFractionDigits: 2 }) })
+  const label = t('appointments.currentDuration', { minutes: new Intl.NumberFormat(intlLocale(locale.value), { maximumFractionDigits: 2 }).format(duration) })
   return [...presetDurationOptions, { value: duration, label }].sort((a, b) => a.value - b.value)
 })
 
@@ -108,7 +110,9 @@ watch(selectedTreatments, (treatments) => {
 })
 
 // Cabinet options from clinic. Leading "assign later" entry (#51) —
-// cabinets are optional at booking and decided at check-in.
+// cabinets are optional at booking and decided at check-in. Inactive
+// cabinets are left out, except the one an edited appointment already
+// sits in (#1237).
 const cabinetOptions = computed(() => {
   const assignLater = {
     value: UNASSIGNED_CABINET,
@@ -116,7 +120,7 @@ const cabinetOptions = computed(() => {
   }
   return [
     assignLater,
-    ...clinic.cabinets.value.map(cab => ({
+    ...pickableCabinets(clinic.cabinets.value, props.appointment?.cabinet).map(cab => ({
       value: cab.name,
       label: cab.name
     }))
@@ -209,6 +213,24 @@ function resetConfirmationDefault() {
 
 watch(selectedPatient, () => {
   if (!isEditMode.value) resetConfirmationDefault()
+})
+
+// Planned items belong to one patient: picking a different patient drops
+// the ones chosen for the previous one, otherwise the save sends them
+// with the new patient_id and the backend rejects it (#1234). Clearing
+// the patient card (null) keeps them, so re-picking the same patient
+// loses nothing. The open-time population (edit mode, or a preselected
+// patient + plan) runs before the watch is armed, so it is never cleared.
+// Own flag, not initialDataLoaded: handleSave drops that one and a failed
+// save never restores it.
+let lastPatientId: string | null = null
+let patientSwitchArmed = false
+watch(() => selectedPatient.value?.id, (id) => {
+  if (!id) return
+  if (patientSwitchArmed && lastPatientId && id !== lastPatientId) {
+    selectedTreatments.value = []
+  }
+  lastPatientId = id
 })
 
 // Check for overlapping appointments
@@ -319,8 +341,14 @@ watch(overlappingAppointments, (overlaps) => {
   })
 }, { deep: true })
 
+// Bumped on every open and close. An open's awaited work checks it on
+// resume and stops when the modal was closed or reopened meanwhile, so a
+// late continuation never overwrites the newer form (#1406).
+let openGeneration = 0
+
 // Watch for initial values
 watch(() => props.open, async (isOpen) => {
+  const generation = ++openGeneration
   if (!isOpen) {
     // Disable overlap warnings while closed so reloads of existingAppointments
     // don't trigger a late false positive.
@@ -335,6 +363,8 @@ watch(() => props.open, async (isOpen) => {
   }
   // Reset flags when modal opens
   initialDataLoaded.value = false
+  lastPatientId = null
+  patientSwitchArmed = false
   originalTiming.value = null
   lastOverlapWarningKey.value = ''
   initialOverlapIds.value = { professional: new Set(), cabinet: new Set() }
@@ -344,14 +374,19 @@ watch(() => props.open, async (isOpen) => {
   // fetching produced "Access denied" / "Error loading settings" toasts
   // every time they opened the modal. When skipped, getAutoSendStatus
   // falls back to its sensible default (auto-send on).
+  // Both helpers catch their own errors. Only create mode waits for them
+  // (default professional, auto-send state); edit mode fills the form from
+  // the appointment right away, because the dialog and its controls are
+  // live during the wait and a refill afterwards would undo the user's
+  // first change (#1406).
   const tasks: Array<Promise<unknown>> = [fetchProfessionals()]
   if (can(PERMISSIONS.notifications.settingsRead)) {
     tasks.push(fetchSettings())
   }
-  await Promise.all(tasks)
+  const loaded = Promise.all(tasks)
 
   if (props.appointment) {
-    // Edit mode - populate from appointment
+    // Edit mode - populate from appointment, synchronously
     const apt = props.appointment
     selectedPatient.value = apt.patient || null
     selectedProfessionalId.value = apt.professional_id
@@ -411,6 +446,8 @@ watch(() => props.open, async (isOpen) => {
       selectedTreatments.value = []
     }
   } else {
+    await loaded
+    if (generation !== openGeneration) return
     // Create mode - use initial values
     if (props.initialDate) {
       formData.date = formatLocalDate(props.initialDate)
@@ -440,12 +477,15 @@ watch(() => props.open, async (isOpen) => {
 
     // Pre-select patient if initialPatientId provided
     if (props.initialPatientId) {
+      let patient: Patient | null = null
       try {
         const response = await api.get<{ data: Patient }>(`/api/v1/patients/${props.initialPatientId}`)
-        selectedPatient.value = response.data
+        patient = response.data
       } catch {
-        selectedPatient.value = null
+        patient = null
       }
+      if (generation !== openGeneration) return
+      selectedPatient.value = patient
     } else {
       selectedPatient.value = null
     }
@@ -466,7 +506,7 @@ watch(() => props.open, async (isOpen) => {
     // Free-slot tap (#61) may pre-fill a cabinet when the user was
     // viewing a cabinet-track on mobile.
     if (props.initialCabinet) {
-      const matchesClinicCabinet = clinic.cabinets.value.some(c => c.name === props.initialCabinet)
+      const matchesClinicCabinet = pickableCabinets(clinic.cabinets.value).some(c => c.name === props.initialCabinet)
       formData.cabinet = matchesClinicCabinet ? props.initialCabinet : UNASSIGNED_CABINET
     } else {
       formData.cabinet = UNASSIGNED_CABINET
@@ -479,6 +519,7 @@ watch(() => props.open, async (isOpen) => {
 
   // Wait for next tick so overlappingAppointments computed can recalculate
   await nextTick()
+  if (generation !== openGeneration) return
 
   // Capture initial overlaps (these existed before user made changes)
   const currentOverlaps = overlappingAppointments.value
@@ -489,6 +530,7 @@ watch(() => props.open, async (isOpen) => {
 
   // Now enable overlap warnings for new overlaps only
   initialDataLoaded.value = true
+  patientSwitchArmed = true
 })
 
 async function handleSave() {

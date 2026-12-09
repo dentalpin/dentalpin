@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1277): the morning digest reuses the clinic's copilot agent and one session per recipient instead of inserting a new "Copilot digest" agent and session every run; legacy duplicates are kept and the oldest copilot agent is reused. The digest and the Pending drawer now use `FIXED_READ_GUARDRAILS` (denylist only, no per-minute / per-session cap), so a reused session no longer goes empty after ~34 mornings or ~50 drawer opens in one process (#1319).
+- docs(#1104): note at `_system_prompt` that a future `cache_control` breakpoint belongs on the constant prompt, before the per-minute clock line; the architecture doc now mentions that line.
+- fix(#1177): copilot amounts without an explicit currency (Pendientes budgets, billing report, invoices, expenses) now use the clinic currency instead of always euros, and counts such as `total_patients`, `total_appointments`, `completed_total` or a list's `total` render as numbers, not money.
+
+- fix(#1104): the system prompt now ends with the clinic's current date, time and time zone, built on every turn (`drive_turn` and `resume_turn`) from the clinic's clock, not the server's. "Hoy" and "mañana" used to resolve with no date at all, and appointment times came back in a zone the model was never told.
 - fix(#1137): Pendientes no longer stops silently at 30 overdue recalls / 20 sent budgets. `GET /pending` now returns `{items, sections}`: each source is fetched with an explicit limit (20) and its section carries the real `total` and a link to the full filtered list; the drawer shows "Showing N of M · See all".
 
 - fix(#1093): a confirmed write, its audit row and its tool result are committed before the follow-up model call, so a provider failure no longer rolls back a write shown as done, and a retry replays it instead of running it again.

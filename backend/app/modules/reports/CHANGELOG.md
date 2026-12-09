@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- fix(#1313): billing summary `total_paid` counts on `Payment.payment_date`, the collection day `get_by_payment_method` and the payments reports use, instead of the imputation link's `created_at`. A backdated payment (or an advance swept into an invoice on issue day) landed on a different day in the two cards of `/reports/billing`.
+- fix(#1317): the dashboard "Cash collected" chart shows its empty state when no day had payments or refunds, now that the trend lists empty days as zero.
+- fix(#1312): billing summary `total_pending` reads the aging buckets' open receivables (no credit notes, each invoice netted with its own credit notes) minus payments. An issued credit note on a paid invoice was summed as a negative balance and cancelled other patients' unpaid invoices.
+- fix(#1314): the per-professional quote acceptance rate (`/reports/budgets/by-professional`) uses the summary card's accepted / (accepted + rejected) formula; it divided by every quote created, drafts included. Both share `_acceptance_rate`.
+- fix(#1316): first visits ("New patients") skip no-show appointments like `/reports/patients/visits`; both share one visit status set.
+- fix(#1201): the aging buckets (`/reports/billing/aging`, its CSV and the copilot `financial_report` tool) use billing's `open_receivable_conditions`, so an issued credit note no longer shows as a negative outstanding document stuck in 90+; each open invoice is netted with its live credit notes (a fully credited invoice drops out, a partly credited one carries the rest).
 - fix(#1090): the billing summary's `overdue_count` and the overdue invoice list use billing's `overdue_invoice_conditions`, so an issued credit note no longer counts as overdue.
 
 - fix(#942): the productivity and visit-frequency reports cut `Appointment.start_time` on the clinic's days, including the "seen before" bound. They compared the instant with bare dates, i.e. UTC midnights.

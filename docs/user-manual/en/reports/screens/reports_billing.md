@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: 3f8c2f36
 ---
 
 # Billing reports
@@ -33,7 +33,9 @@ reconciliation, and VAT filing.
   header and applies to every section except the *as-of-now* ones
   (overdue, gaps).
 - **Summary** — total invoiced, invoice count, and average per
-  invoice for the range.
+  invoice for the range. **Pending** is what open invoices still owe
+  today: the same invoices as *Aging*, each net of its own credit
+  notes and payments. A credit note never offsets another invoice.
 - **By payment method** — breakdown of what has been invoiced by
   method. **Note:** the *collected* breakdown lives in
   [payment reports](../../payments/screens/reports_payments.md);
@@ -45,7 +47,9 @@ reconciliation, and VAT filing.
   as overdue) and numbering gaps in series, if any.
 - **Aging** — outstanding issued invoice totals per age bucket
   (not-yet-due/"no vencidas" apart, then 0–30/31–60/61–90/90+ days
-  past due, issued amounts only). Labelled as invoice aging — a
+  past due, issued amounts only). An invoice counts net of its credit
+  notes and drops out once fully credited; credit notes never appear
+  on their own. Labelled as invoice aging — a
   different definition from the dashboard receivables card
   (earned-minus-paid per patient). Append `?format=csv` to the
   endpoint for the spreadsheet.

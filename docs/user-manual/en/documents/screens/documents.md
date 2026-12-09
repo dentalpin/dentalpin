@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: b40a1d23
+last_verified_commit: c84c3c08
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -40,7 +40,7 @@ by most recent.
   generated document appears in the patient timeline. The PDF's field
   labels and its title (*Referral letter*, *Medical certificate*, …)
   follow the language you are using the app in — all ten of them, with
-  Arabic laid out right-to-left. Clinical text you typed is reproduced
+  Arabic and Persian laid out right-to-left. Clinical text you typed is reproduced
   as written; it is not translated.
 - **Download** — save the generated PDF from a `generated` row.
 - **Archive** (soft-delete) — hides the document from the active list
@@ -51,7 +51,7 @@ by most recent.
 | Type | Description |
 |---|---|
 | **Prescription** | Medications with dose, frequency and duration |
-| **Medical certificate** | Diagnosis, description and validity period |
+| **Medical certificate** | Diagnosis, description, recommendations and the validity period (*Valid from* / *Valid until*, both optional); the dates set are printed on the PDF in the PDF's language format |
 | **Referral letter** | Referred-to professional, specialty and clinical summary |
 | **Radiology request** | Exam type, region and clinical question |
 
@@ -71,6 +71,6 @@ The letterhead editor requires `admin.clinic.write`.
 
 ## Informed consents
 
-From the patient record, select a clinic template (archived templates are not offered) and create the consent. Templates are created and edited under **Settings → Clinical → Consent templates** (see [Consent templates](./settings_consent-templates.md)); the patient card links there for users who can write documents. Open the link on the tablet without a staff session; it expires after 30 minutes and accepts one signature. The patient or representative provides their name and relationship and draws their signature. Download the signed PDF from the record. To revoke, create a revocation link and collect a new signature; the original consent remains intact. Corrections require a new consent.
+From the patient record, select a clinic template (archived templates are not offered) and create the consent. Templates are created and edited under **Settings → Clinical → Consent templates** (see [Consent templates](./settings_consent-templates.md)); the patient card links there for users who can write documents. Open the link on the tablet without a staff session; it expires after 30 minutes and accepts one signature. The patient or representative provides their name, relationship and ID document (mandatory for a guardian or representative) and draws their signature. Download the signed PDF from the record. To revoke, create a revocation link and collect a new signature; the original consent remains intact. Corrections require a new consent.
 
 Before signing, the consent can be edited, archived or rendered as a preview. The preview is rendered in your interface language. Editing or archiving invalidates outstanding links; create a new link after editing.

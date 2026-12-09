@@ -83,6 +83,7 @@ when redaction is on.
 | `appointment.scheduled`              | `on_appointment_scheduled`       | Auto-link a pending recall (same patient, due_month ≤ appt month) when `auto_link_on_appointment_scheduled` is on. |
 | `appointment.completed`              | `on_appointment_completed`       | Mark linked recall as `done`. |
 | `appointment.cancelled`              | `on_appointment_cancelled`       | Unlink, revert `contacted_scheduled` → `pending`. |
+| `appointment.no_show`                | `on_appointment_no_show`         | Same as a cancellation: unlink, revert `contacted_scheduled` → `pending`, so the patient is called again and the next visit can link and close the recall (#1308). |
 | `treatment_plan.treatment_completed` | `on_treatment_plan_completed`    | Logging-only stub. Suggestion is pulled by the frontend via `GET /suggestions/next`; keeps state stateless and avoids stale dismissals. |
 | `patient.archived`                   | `on_patient_archived`            | Active recalls (`pending`/`contacted_no_answer`/`contacted_scheduled`) → `needs_review`. |
 | `gdpr.erasure.executed` | `erasure.RecallsErasureContributor` (contributor, not a subscribed handler) | Clears the patient's contact-attempt notes whose channel matches an erased contact category; the recall and its clinical `reason_note` stay (#546, ADR 0038). |
@@ -93,13 +94,23 @@ Registered in `frontend/plugins/slots.client.ts`:
 
 - `patient.summary.actions` — "Set recall" button on patient hero.
 - `patient.summary.feed` — recall pill + recent history.
-- `odontogram.condition.actions` — per-treatment "Set recall".
+- `odontogram.condition.actions` — per-treatment "Set recall". Needs
+  `treatmentId` + `patientId` in the ctx (both hosts — odontogram
+  `ConditionsList`, treatment_plan `PlanTreatmentList` — send them);
+  renders nothing without `patientId`. Never fetch the treatment from
+  the odontogram API here: that route needs `odontogram.treatments.read`,
+  which the hygienist/assistant/receptionist lack (#1272).
 - `appointment.completed.followup` — close-out prompt (modal body).
 - `dashboard.attention` — due / overdue / conversion widget.
 - `settings.sections` — reason intervals + category map editor.
 
 The `/recalls` page (`pages/recalls/index.vue`) is the receptionist's
 monthly call list. Mobile-first layout via `useBreakpoint`.
+`RecallRow` loads a recall's attempt log from `GET /{id}/attempts` only
+when the row is expanded, and re-reads it after logging (#1427). Attempt
+responses carry `attempted_by_name` (resolved server-side from `users`):
+the call-list roles can't read `/auth/users`, which needs
+`admin.users.read`.
 
 ## Lifecycle
 
@@ -121,9 +132,16 @@ monthly call list. Mobile-first layout via `useBreakpoint`.
   that already has an `active` row updates the existing row instead
   of inserting. The endpoint returns 201 either way; `recall.created`
   is published only when a new row was actually inserted.
+  `PATCH` keeps the same rule: changing `reason` to one the patient
+  already has an active recall for answers 409 naming that recall's
+  id, and changes nothing (#1453).
 - **Snooze unlinks, closed is final** (#1010). Snoozing clears
   `linked_appointment_id`, so the old visit can't close the recall; `PATCH`
   on a done / cancelled recall is a 409 like every other write.
+- **Exact due day follows the month** (#1430). Snooze and a `PATCH` that
+  changes `due_month` move an existing `due_date` to the same day in the
+  target month, clamped to its last day. An explicit `due_date` in `PATCH`
+  takes precedence, including `null` to clear it.
 - **Patient exclusions.** Active call list excludes
   `Patient.status="archived"` AND `Patient.do_not_contact=True`.
   Affected recalls go to the `needs_review` bucket (separate filter,
@@ -136,6 +154,12 @@ monthly call list. Mobile-first layout via `useBreakpoint`.
   explicit link via the "Agendar cita" row action (which passes
   `recall_id`) or `POST /recalls/{id}/link-appointment`. Better one
   miss than one wrong link — recall history is patient-trust-critical.
+- **Reason intervals are 0..60 months.** `PUT /settings` answers 422
+  for anything else (the panel's `min`/`max`); `0` means "no
+  suggestion for this reason". `suggest_next_for_treatment` also skips
+  a stored value outside that range (rows saved before the bound) and
+  returns no suggestion instead of an overdue date or a `date`
+  overflow 500 (#1244).
 
 ## Related ADRs
 

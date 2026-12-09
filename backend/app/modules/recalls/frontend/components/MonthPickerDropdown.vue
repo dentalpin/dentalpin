@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { parseDateOnly } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 interface Props {
   /** ISO date string anchored to day 1 of the target month (YYYY-MM-01). */
@@ -17,19 +19,19 @@ const currentDate = computed(() => {
   const value = props.modelValue
   // Tolerate YYYY-MM input from upstream pickers.
   const iso = value.length === 7 ? `${value}-01` : value
-  const d = new Date(iso)
+  const d = parseDateOnly(iso)
   return isNaN(d.getTime()) ? new Date() : d
 })
 
 const viewYear = ref(currentDate.value.getFullYear())
 
 const monthLabels = computed(() => {
-  const fmt = new Intl.DateTimeFormat(locale.value, { month: 'short' })
+  const fmt = new Intl.DateTimeFormat(intlLocale(locale.value), { month: 'short' })
   return Array.from({ length: 12 }, (_, i) => fmt.format(new Date(2000, i, 1)))
 })
 
 const triggerLabel = computed(() =>
-  new Intl.DateTimeFormat(locale.value, {
+  new Intl.DateTimeFormat(intlLocale(locale.value), {
     year: 'numeric',
     month: 'long'
   }).format(currentDate.value)

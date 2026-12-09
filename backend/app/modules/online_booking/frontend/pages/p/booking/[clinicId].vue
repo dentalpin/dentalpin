@@ -24,15 +24,19 @@ import {
 } from '../../../composables/usePublicBooking'
 import { PublicBookingError } from '../../../utils/publicBookingError'
 import {
+  accentForeground,
+  allowedParentOrigin,
   apiLanguage,
   dayDistance,
   offsetDay,
+  postBookingHeight,
   safeUrl,
   splitDayParts,
   takeFragmentToken,
   todayIn,
   validClinicId
 } from '../../../utils/publicBooking'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ layout: 'public', publicChrome: false })
 useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
@@ -56,6 +60,35 @@ const showRestart = ref(false)
 const submitting = ref(false)
 const confirmToken = ref<string | null>(null)
 const resultStart = ref('')
+const bookingRoot = ref<HTMLElement | null>(null)
+let heightObserver: ResizeObserver | null = null
+let parentOrigin = ''
+
+function notifyParentHeight() {
+  if (!parentOrigin || !bookingRoot.value || window.parent === window) return
+  const rect = bookingRoot.value.getBoundingClientRect()
+  const height = Math.ceil(rect.height + Math.max(0, rect.top + window.scrollY))
+  postBookingHeight(window.parent, document.referrer, config.value?.embed_origins || [], height)
+}
+
+watch([config, stage], async () => {
+  parentOrigin = ''
+  if (window.parent === window || !document.referrer) return
+  parentOrigin = allowedParentOrigin(document.referrer, config.value?.embed_origins || []) || ''
+  await nextTick()
+  notifyParentHeight()
+})
+onMounted(() => {
+  if (bookingRoot.value && typeof ResizeObserver !== 'undefined') {
+    heightObserver = new ResizeObserver(notifyParentHeight)
+    heightObserver.observe(bookingRoot.value)
+  }
+  window.addEventListener('resize', notifyParentHeight)
+})
+onUnmounted(() => {
+  heightObserver?.disconnect()
+  window.removeEventListener('resize', notifyParentHeight)
+})
 
 // ----- language ---------------------------------------------------------------
 
@@ -64,6 +97,13 @@ const languageItems = computed(() => (locales.value as { code: string, name?: st
   .map(item => ({ label: item.name || item.code, value: item.code })))
 
 const lang = computed(() => apiLanguage(locale.value))
+
+// Text direction comes from the locale's `dir` in nuxt.config.ts (ar and fa
+// are rtl), so a new right-to-left language needs no change here.
+const textDir = computed(() => {
+  const active = (locales.value as { code: string, dir?: string }[]).find(item => item.code === locale.value)
+  return active?.dir === 'rtl' ? 'rtl' : 'ltr'
+})
 
 async function setLanguage(code: string) {
   if (!SUPPORTED.includes(code) || code === locale.value) return
@@ -85,6 +125,8 @@ const heading = computed(() => localised(
 const intro = computed(() => localised(
   config.value?.branding.intro_es, config.value?.branding.intro_en, t('onlineBooking.public.intro')
 ))
+
+useHead({ title: () => localised(config.value?.branding.title_es, config.value?.branding.title_en, config.value?.clinic_name || t('onlineBooking.public.title')) })
 
 function reasonName(reason: PublicReason) {
   return locale.value === 'es' ? reason.name_es : reason.name_en
@@ -152,7 +194,7 @@ const weekDays = computed(() => {
     list.push({
       day,
       enabled: (days.value[day] || []).length > 0,
-      label: new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
+      label: new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
         .format(new Date(`${day}T12:00:00Z`))
     })
   }
@@ -161,7 +203,7 @@ const weekDays = computed(() => {
 
 const weekLabel = computed(() => {
   if (!firstDay.value) return ''
-  const format = new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const format = new Intl.DateTimeFormat(intlLocale(locale.value), { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const begin = offsetDay(firstDay.value, weekOffset.value)
   const end = offsetDay(firstDay.value, Math.min(weekOffset.value + 6, maxDays.value - 1))
   return `${format.format(new Date(`${begin}T12:00:00Z`))} – ${format.format(new Date(`${end}T12:00:00Z`))}`
@@ -191,11 +233,11 @@ const slotMessage = computed(() => {
 })
 
 function formatTime(iso: string) {
-  return new Intl.DateTimeFormat(locale.value, { timeZone: timezone.value, hour: '2-digit', minute: '2-digit' })
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { timeZone: timezone.value, hour: '2-digit', minute: '2-digit' })
     .format(new Date(iso))
 }
 function formatDayOf(iso: string) {
-  return new Intl.DateTimeFormat(locale.value, {
+  return new Intl.DateTimeFormat(intlLocale(locale.value), {
     timeZone: timezone.value, weekday: 'long', day: 'numeric', month: 'long'
   }).format(new Date(iso))
 }
@@ -331,6 +373,7 @@ async function confirm() {
   } catch (error) {
     const status = error instanceof PublicBookingError ? error.status : 0
     errorKey.value = status === 410 ? 'expired' : status === 409 ? 'conflict' : 'error'
+    if (status === 410) confirmToken.value = null
     showRestart.value = true
   } finally {
     submitting.value = false
@@ -384,8 +427,9 @@ const resultBodyValues = computed(() => {
 
 <template>
   <div
+    ref="bookingRoot"
     class="mx-auto w-full max-w-3xl px-4 py-6 space-y-6"
-    :dir="locale === 'ar' ? 'rtl' : 'ltr'"
+    :dir="textDir"
     :style="{ '--booking-accent': accent }"
     data-testid="public-booking"
   >
@@ -394,7 +438,7 @@ const resultBodyValues = computed(() => {
         <img
           v-if="logoSrc"
           :src="logoSrc"
-          alt=""
+          :alt="config?.clinic_name || heading"
           class="max-h-12 max-w-40 object-contain"
           data-testid="booking-logo"
         >
@@ -451,8 +495,9 @@ const resultBodyValues = computed(() => {
         </p>
         <div class="flex flex-wrap items-center gap-3">
           <UButton
+            v-if="confirmToken"
             :disabled="submitting"
-            :style="{ backgroundColor: accent }"
+            :style="{ backgroundColor: accent, color: accentForeground(accent) }"
             data-testid="booking-confirm"
             @click="confirm"
           >
@@ -562,7 +607,7 @@ const resultBodyValues = computed(() => {
               :aria-pressed="item.day === chosenDay"
               class="rounded-md border px-1 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               :class="item.day === chosenDay ? 'text-white' : 'border-[var(--ui-border)]'"
-              :style="item.day === chosenDay ? { backgroundColor: accent, borderColor: accent } : {}"
+              :style="item.day === chosenDay ? { backgroundColor: accent, borderColor: accent, color: accentForeground(accent) } : {}"
               data-testid="booking-day"
               @click="chooseDay(item.day)"
             >
@@ -596,7 +641,7 @@ const resultBodyValues = computed(() => {
                 :aria-pressed="start === selected"
                 class="rounded-md border px-3 py-1.5 text-sm"
                 :class="start === selected ? 'text-white' : 'border-[var(--ui-border)]'"
-                :style="start === selected ? { backgroundColor: accent, borderColor: accent } : {}"
+                :style="start === selected ? { backgroundColor: accent, borderColor: accent, color: accentForeground(accent) } : {}"
                 data-testid="booking-slot"
                 @click="selected = start"
               >
@@ -768,6 +813,7 @@ const resultBodyValues = computed(() => {
 
             <p
               v-if="!privacyHref"
+              id="booking-privacy-unavailable"
               role="alert"
               class="text-sm text-[var(--ui-error)]"
             >
@@ -782,12 +828,16 @@ const resultBodyValues = computed(() => {
               {{ t(`onlineBooking.public.${errorKey}`) }}
             </p>
 
+            <p v-if="privacyHref && !form.consent" id="booking-consent-hint" class="text-sm">
+              {{ t('onlineBooking.public.consentHint') }}
+            </p>
             <div class="flex flex-wrap items-center justify-end gap-3">
               <UButton
                 type="submit"
                 :disabled="!canSubmit || !form.consent"
                 :loading="submitting"
-                :style="{ backgroundColor: accent }"
+                :style="{ backgroundColor: accent, color: accentForeground(accent) }"
+                :aria-describedby="!privacyHref ? 'booking-privacy-unavailable' : !form.consent ? 'booking-consent-hint' : undefined"
                 data-testid="booking-submit"
               >
                 {{ t('onlineBooking.public.submit') }}

@@ -3,6 +3,7 @@
     "title": "Rappels",
     "callList": "Liste d'appels",
     "noRecallsThisMonth": "Aucun rappel en attente ce mois-ci",
+    "showingRange": "{from}–{to} sur {total}",
     "filters": {
       "month": "Mois",
       "reason": "Motif",
@@ -95,6 +96,12 @@
       "outcome": "Résultat",
       "note": "Note",
       "submit": "Enregistrer la tentative"
+    },
+    "attempts": {
+      "toggle": "Tentatives ({count})",
+      "empty": "Aucune tentative enregistrée pour l’instant.",
+      "loadError": "Impossible de charger les tentatives.",
+      "unknownUser": "Utilisateur inconnu"
     },
     "channel": {
       "phone": "Téléphone",

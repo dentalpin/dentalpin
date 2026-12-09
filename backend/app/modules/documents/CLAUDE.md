@@ -48,13 +48,69 @@ rendered signature times use the clinic timezone and localized relationship.
 translate those errors. The backend renders the handoff QR using the first configured `ALLOWED_ORIGINS`
 entry; it returns the matching fragment URL and PNG data URL to staff.
 
+### Consent body formatting (#1171)
+
+`consent_markdown.render_consent_body(text)` is the **only** place a consent
+body becomes HTML (markdown-it-py with a rule allowlist plus our own token
+walker emitting `p br strong em h2 h3 h4 ul ol li`; the only attribute is `value="<digits>"` on `li` inside `ol`, so typed numbers survive). The
+snapshot `content["text"]` stays source text; `public_consent` returns
+`body_html` and `pdf.py` embeds the same output, so the page and the signed
+PDF cannot drift. The page renders `body_html` only, never `text`. Signed
+PDFs are stored verbatim with their SHA-256, so changing the renderer cannot
+alter signed evidence. Never hand-render a consent body elsewhere and never
+add tags, attributes, links or images to the allowlist without a security
+review. Single newlines render as `<br>` so pre-Markdown bodies look as before.
+`white-space: pre-wrap` is gone: runs of spaces and indentation collapse.
+WeasyPrint ignores `<li value>`, so `pdf.py` adds `list_value_css()` rules
+(`counter-set`). If lists nest so deep that markdown-it drops text
+(maxNesting), the renderer falls back to escaped plain text with `<br>`.
+
+### Template variables (#1171)
+
+`consent_variables.fill_template_variables` fills `{{ name }}` placeholders
+**once, at snapshot time** in `ConsentService.create_consent`; the template
+keeps the raw text and existing or signed consents are never rewritten. It
+is a regex (`\{\{\s*([a-z_]+)\s*\}\}`) over the `VARIABLE_NAMES`
+allowlist, not Jinja: no filters, expressions or attribute access, and
+inserted values are not re-scanned. Names, from existing model fields only:
+
+| Variable | Source |
+|---|---|
+| `patient_name` | `patient.first_name last_name` |
+| `patient_id_document` | `patient.national_id` |
+| `patient_birth_date` | `patient.date_of_birth`, `format_pdf_date` |
+| `clinic_name` | `DocumentPDFService._letterhead(clinic)["name"]` (same as the PDF header) |
+| `professional_name` | current user's first and last name |
+| `professional_license` | `user.professional_id` |
+| `date` | The day the consent is prepared (created): `clinic_today(clinic.timezone)`, `format_pdf_date`; the signing time is printed separately in the signed PDF |
+
+The date locale is the clinic `communication_language` (as for signing
+links; `en` if it is not a PDF locale). A missing or blank value becomes a
+visible blank of four em dashes (`————`, `BLANK`) so staff notice it and
+type it while the consent is still editable. Em dashes are not Markdown syntax:
+unlike `____` (an underscore run that can pair with another blank into emphasis
+and vanish) it needs no escaping, so the edit box shows exactly what is printed. An unknown (or upper-case) name stays verbatim and is returned once
+in `data.unknown_variables` of `POST /consents` (omitted when empty); the
+create never fails because of it. Values are one line of plain text:
+whitespace is collapsed and the characters backslash, `*`, `_` and backtick are backslash-escaped, plus a leading
+`#`, `-`, `+` or `1.`/`1)` when the placeholder sits at a block start (start of
+the line, or after only list/heading markers such as `- `, `1. `, `## `), and an
+all-digit value followed by `.` or `)` in the template ends with a backslash so
+that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
+`render_consent_body`. Adding a variable: extend `VARIABLE_NAMES` and
+`build_values`, the frontend list in `DocumentsConsentTemplatesPage.vue`, the
+`variablesHelp` strings and the user manual.
+
 ## Dependencies
 
 `manifest.depends = ["patients"]` — reads patient demographics for the
 PDF body. The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
-is no catalog coupling.
+is no catalog coupling. A medication's optional `notes` prints on the PDF
+as a smaller line under the drug name, HTML-escaped like every other
+value (#1425); the staff form has no input for it, the API and the
+copilot's `generate_document` tool set it.
 
 ## Tenancy
 
@@ -84,6 +140,13 @@ reference an out-of-clinic patient.
   label set here fails `tests/test_pdf_label_coverage.py`, which
   discovers every module shipping a `pdf.py`. Clinical text the user
   typed is reproduced verbatim — only the captions are localized.
+  Printed dates go through `app.core.pdf_locales.format_pdf_date` /
+  `format_pdf_datetime` (#1180), shared with every other PDF, so a
+  Hungarian page reads `2026. 11. 26.`; never hard-code `%d/%m/%Y`.
+- A medical certificate prints `valid_from` / `valid_until` (#1411) as
+  "Valid from" / "Valid until" blocks, each only when set. Rows saved before `PATCH`
+  validated content (#1410) may hold a non-ISO value; `_pdf_date_text`
+  prints it verbatim (escaped) instead of failing.
 
 ## Events
 
@@ -91,9 +154,13 @@ reference an out-of-clinic patient.
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, created_by?}` | After successful PDF render **and** file write (transactional, `db=db`) |
+| `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, generated_by?, authored_by?}` | After successful PDF render **and** file write (transactional, `db=db`) |
 
-`activity_journal` picks up `document.generated` for timeline entries.
+`activity_journal` picks up `document.generated` for timeline entries and
+attributes it to `generated_by` (the user who rendered it). The author is
+`authored_by`, never `created_by`: the journal reads `created_by` as the
+actor. A public consent signature has no `generated_by`, so the row has
+no actor (#1409).
 
 ### Consumed
 
@@ -119,7 +186,12 @@ permissions (clinic-profile concern), not a module permission.
 
 `document_type` is a `Literal` constrained to the four supported
 types; `created_by` is attributed via `ctx.supervisor_id` (the human
-in the loop, same convention as `agenda`/`payments`). Returns
+in the loop, same convention as `agenda`/`payments`). The handler
+builds `DocumentCreate`, so `content` is validated against
+`CONTENT_SCHEMAS` and dates are normalised exactly as on
+`POST /documents`; a payload that does not fit returns
+`{"error": "invalid", "detail": ...}` and nothing is stored (#1182).
+`title` is capped at 200 in the arg schema. Returns
 structured metadata only — no free prose — so it stays cloud-eligible
 (no `exposes_free_text`).
 
@@ -152,6 +224,12 @@ Nuxt layer at `frontend/` with:
 - **The PDF footer lives in the `@page` bottom margin** (#1039): a fixed
   box inside the content area printed over the text of every full page.
 
+- **PATCH validates content like POST (#1410).** `content` on
+  `PATCH /documents/{id}` replaces the stored one, so
+  `update_document` runs it through `schemas.normalize_content` (the
+  helper `DocumentCreate` uses) for the document's type; a misfit is a
+  422 and nothing is stored. The edit modal sends every type's keys;
+  the others are dropped, as on create.
 - **An edit drops the PDF (#1006).** Changing the title or content of any
   document clears `file_path` and returns a generated one to draft. A
   `PATCH status=generated` is a 422 unless it restores an unedited document
@@ -161,7 +239,9 @@ Nuxt layer at `frontend/` with:
   scope (ADR 0038, #657) and writes nothing: a prescription or
   certificate must match the copy handed to the patient or the pharmacy
   (Art. 17(3)(c)/(h)). `content` is a free-form JSONB snapshot, so all
-  three erasure categories are declared. Because the module is
+  three erasure categories are declared. Consent evidence, including the
+  signer's name and ID document, is retained because the signed PDF prints
+  both and its SHA-256 is the legal proof. Because the module is
   `auto_install: False`, a clinic that never installed it gets no
   `documents` coverage row at all — the registry only collects from active
   modules.

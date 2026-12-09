@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -425,7 +427,7 @@ class ImportJobService:
             for entity_type in entity_types:
                 mapper = MAPPERS.get(entity_type, FALLBACK_MAPPER)
                 processed_in_batch = 0
-                for row in handle.entity_iter(entity_type):
+                for row in _pipeline_rows(handle, entity_type):
                     canonical_uuid, source_id, source_system, payload_json, raw_json, _ts = row
                     try:
                         payload = json.loads(payload_json)
@@ -881,6 +883,35 @@ class ImportJobService:
             .limit(page_size)
         )
         return list(rows.scalars().all()), total
+
+
+def _pipeline_rows(handle: DpmfHandle, entity_type: str) -> Iterator[tuple]:
+    """Rows of one entity table in the order the execute pipeline maps them.
+
+    Most tables stream straight from ``entity_iter`` (canonical UUID
+    order). ``payment`` holds both positive payments and refunds
+    (negative ``PagoCli``). A refund resolves its original through
+    ``EntityMapping``, and canonical UUIDs carry no date order, so a
+    refund that sorted before its payment was dropped as unmappable
+    (#1449). Two streaming passes over the table fix that: every
+    non-refund row first, then the refunds. Rows whose payload or
+    amount can't be read go in the first pass, so the decode warning
+    or the mapper's invalid-amount warning is recorded once.
+    """
+    if entity_type != "payment":
+        yield from handle.entity_iter(entity_type)
+        return
+    for want_refunds in (False, True):
+        for row in handle.entity_iter(entity_type):
+            if _is_refund_payload(row[3]) is want_refunds:
+                yield row
+
+
+def _is_refund_payload(payload_json: str) -> bool:
+    try:
+        return Decimal(str(json.loads(payload_json).get("amount") or "0")) < 0
+    except (ValueError, TypeError, AttributeError, InvalidOperation):
+        return False
 
 
 def _accumulate_professional_breakdown(

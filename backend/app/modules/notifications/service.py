@@ -3,7 +3,8 @@
 import hashlib
 import logging
 from collections.abc import Callable
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -13,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email import EmailResult, email_service
 from app.core.i18n_names import catalog_name
-from app.core.pdf_locales import LOCALE_BY_LANG
+from app.core.pdf_locales import LOCALE_BY_LANG, format_pdf_date
 from app.core.utils.currency import format_currency
 from app.core.utils.dates import clinic_zone
 
@@ -171,14 +172,15 @@ class NotificationService:
     @staticmethod
     async def get_template(
         db: AsyncSession,
-        clinic_id: UUID,
+        clinic_id: UUID | None,
         template_key: str,
         locale: str = "es",
         channel: str = "email",
         *,
         exact_locale: bool = False,
+        require_text: bool = False,
     ) -> NotificationTemplate | None:
-        """Get a template by key, locale and channel.
+        """Resolve the active clinic row, then the matching system row.
 
         Priority: clinic-specific > system template. Within each tier a
         regional locale falls back to its base language (``pt-BR`` -> ``pt``),
@@ -191,10 +193,9 @@ class NotificationService:
         if not exact_locale and channel != "whatsapp" and base != locale:
             locales.append(base)
 
-        for owner in (
-            NotificationTemplate.clinic_id == clinic_id,
-            NotificationTemplate.clinic_id.is_(None),
-        ):
+        owners = [NotificationTemplate.clinic_id == clinic_id] if clinic_id is not None else []
+        owners.append(NotificationTemplate.clinic_id.is_(None))
+        for owner in owners:
             for candidate in locales:
                 result = await db.execute(
                     select(NotificationTemplate).where(
@@ -206,9 +207,23 @@ class NotificationService:
                     )
                 )
                 template = result.scalar_one_or_none()
-                if template:
+                if template and (not require_text or template.body_text):
                     return template
         return None
+
+    @staticmethod
+    async def get_clinic_template(
+        db: AsyncSession, clinic_id: UUID, template_key: str, locale: str, channel: str
+    ) -> NotificationTemplate | None:
+        """Look up an exact clinic key, including inactive rows."""
+        return await db.scalar(
+            select(NotificationTemplate).where(
+                NotificationTemplate.clinic_id == clinic_id,
+                NotificationTemplate.template_key == template_key,
+                NotificationTemplate.locale == locale,
+                NotificationTemplate.channel == channel,
+            )
+        )
 
     @staticmethod
     async def get_template_by_id(
@@ -917,23 +932,35 @@ class NotificationService:
         return await email_service.send(message)
 
 
-def appointment_when_context(start_time: datetime, clinic) -> dict[str, str]:
+def message_date(value: date, locale: str) -> str:
+    """A date in a message, in the order of the locale it renders in (#1211).
+
+    The same table as the PDFs (``core/pdf_locales``): ``26/11/2026`` in
+    Spanish, ``26.11.2026`` in German, ``2026. 11. 26.`` in Hungarian.
+    """
+    return format_pdf_date(value, locale)
+
+
+def appointment_when_context(start_time: datetime, clinic, locale: str) -> dict[str, str]:
     """``appointment_date`` / ``appointment_time`` on the clinic's wall clock.
 
     ``Appointment.start_time`` is stored in UTC; formatting it as stored told a
     Madrid patient booked for 10:00 to come at 09:00. ``clinic`` may be None
-    (UTC then, the same fallback as ``clinic_zone``).
+    (UTC then, the same fallback as ``clinic_zone``). ``locale`` is the one
+    the message renders in, so the date follows its order (#1211).
     """
     local = start_time.astimezone(clinic_zone(clinic.timezone if clinic else None))
     return {
-        "appointment_date": local.strftime("%d/%m/%Y"),
+        "appointment_date": message_date(local, locale),
         "appointment_time": local.strftime("%H:%M"),
     }
 
 
-def clinic_date_label(instant: datetime, clinic) -> str:
-    """``dd/mm/YYYY`` of a stored UTC instant, on the clinic's calendar (#922)."""
-    return instant.astimezone(clinic_zone(clinic.timezone if clinic else None)).strftime("%d/%m/%Y")
+def clinic_date_label(instant: datetime, clinic, locale: str) -> str:
+    """The date of a stored UTC instant on the clinic's calendar (#922), in ``locale`` (#1211)."""
+    return message_date(
+        instant.astimezone(clinic_zone(clinic.timezone if clinic else None)), locale
+    )
 
 
 async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Money) -> list[dict]:
@@ -992,3 +1019,171 @@ async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Mo
         }
         for item in items
     ]
+
+
+APPOINTMENT_NOTIFICATION_TYPES = (
+    "appointment_confirmation",
+    "appointment_reminder",
+    "appointment_cancelled",
+)
+BUDGET_NOTIFICATION_TYPES = ("budget_sent", "budget_accepted")
+
+
+class SendContextError(Exception):
+    """A manual send cannot build its context: a missing or foreign id.
+
+    ``code`` is the machine name the agent tool returns; ``status_code`` and
+    ``detail`` are what the REST route raises.
+    """
+
+    def __init__(self, code: str, status_code: int, detail: str):
+        super().__init__(detail)
+        self.code = code
+        self.status_code = status_code
+        self.detail = detail
+
+
+@dataclass
+class ManualSendContext:
+    context: dict
+    # The recipient: the one passed in, else the appointment's or budget's.
+    patient: object | None
+    # The appointment's or budget's own patient, when the type links one.
+    linked_patient_id: UUID | None = None
+
+
+async def _message_locale(db: AsyncSession, clinic_id: UUID, patient) -> str:
+    """The gateway's answer for this recipient: patient preference, else clinic."""
+    if patient:
+        return await resolve_patient_communication_locale(db, clinic_id, patient.id)
+    return await resolve_clinic_communication_locale(db, clinic_id)
+
+
+async def build_manual_send_context(
+    db: AsyncSession,
+    clinic_id: UUID,
+    notification_type: str,
+    *,
+    patient=None,
+    appointment_id: UUID | None = None,
+    budget_id: UUID | None = None,
+    custom_context: dict | None = None,
+) -> ManualSendContext:
+    """Template context for a manual send, from the REST route or the copilot.
+
+    Clinic name/phone/address always; an ``appointment_*`` type requires its
+    appointment (date, time, professional), a ``budget_sent`` /
+    ``budget_accepted`` its budget (number, totals, treatments). Both must
+    belong to ``clinic_id``. The copilot tool used to fill only
+    ``patient_name``, so its emails went out with no clinic, date or amount
+    (#1181). Raises :class:`SendContextError`.
+    """
+    from app.core.auth.models import Clinic, User
+    from app.modules.agenda.models import Appointment
+    from app.modules.budget.models import Budget
+    from app.modules.patients.models import Patient
+
+    context = custom_context or {}
+    linked_patient_id = None
+
+    if patient:
+        context["patient_name"] = f"{patient.first_name} {patient.last_name}"
+
+    clinic = (await db.execute(select(Clinic).where(Clinic.id == clinic_id))).scalar_one_or_none()
+    if clinic:
+        context["clinic_name"] = clinic.name
+        context["clinic_phone"] = clinic.phone
+        context["clinic_address"] = clinic.address
+
+    if notification_type in APPOINTMENT_NOTIFICATION_TYPES:
+        if not appointment_id:
+            raise SendContextError(
+                "appointment_id_required",
+                400,
+                "appointment_id is required for appointment notifications",
+            )
+        appointment = (
+            await db.execute(
+                select(Appointment).where(
+                    Appointment.id == appointment_id, Appointment.clinic_id == clinic_id
+                )
+            )
+        ).scalar_one_or_none()
+        if not appointment:
+            raise SendContextError("appointment_not_found", 404, "Appointment not found")
+        linked_patient_id = appointment.patient_id
+
+        context["appointment_id"] = str(appointment.id)
+        context["appointment_start_at"] = appointment.start_time.isoformat()
+        if notification_type == "appointment_reminder":
+            # Same day-valid check-in link the sweep puts in (ADR 0037, #1156).
+            from app.modules.notifications.tasks import _reminder_checkin_url
+
+            context["checkin_url"] = _reminder_checkin_url(appointment, clinic)
+
+        if appointment.professional_id:
+            professional = (
+                await db.execute(select(User).where(User.id == appointment.professional_id))
+            ).scalar_one_or_none()
+            if professional:
+                context["professional_name"] = f"{professional.first_name} {professional.last_name}"
+
+        # Use patient from appointment if not provided
+        if not patient:
+            patient = (
+                await db.execute(select(Patient).where(Patient.id == appointment.patient_id))
+            ).scalar_one_or_none()
+            if patient:
+                context["patient_name"] = f"{patient.first_name} {patient.last_name}"
+
+        # Dated in the locale the gateway will render in (#1211).
+        context.update(
+            appointment_when_context(
+                appointment.start_time, clinic, await _message_locale(db, clinic_id, patient)
+            )
+        )
+
+    if notification_type in BUDGET_NOTIFICATION_TYPES:
+        if not budget_id:
+            raise SendContextError(
+                "budget_id_required", 400, "budget_id is required for budget notifications"
+            )
+        budget = (
+            await db.execute(
+                select(Budget).where(Budget.id == budget_id, Budget.clinic_id == clinic_id)
+            )
+        ).scalar_one_or_none()
+        if not budget:
+            raise SendContextError("budget_not_found", 404, "Budget not found")
+        linked_patient_id = budget.patient_id
+
+        # Use patient from budget if not provided
+        if not patient:
+            patient = (
+                await db.execute(select(Patient).where(Patient.id == budget.patient_id))
+            ).scalar_one_or_none()
+            if patient:
+                context["patient_name"] = f"{patient.first_name} {patient.last_name}"
+
+        # Amounts in the clinic's currency and dates in the order of the
+        # locale the gateway will render in (#1133, #1211).
+        locale = await _message_locale(db, clinic_id, patient)
+        money = money_formatter(clinic, locale)
+
+        context["budget_number"] = budget.budget_number
+        context["budget_date"] = message_date(budget.valid_from, locale)
+        context["total"] = money(budget.total)
+        context["subtotal"] = money(budget.subtotal)
+        context["discount_amount"] = money(budget.total_discount) if budget.total_discount else None
+        context["notes"] = budget.patient_notes
+
+        if budget.valid_until:
+            context["validity_days"] = (budget.valid_until - budget.valid_from).days
+
+        if notification_type == "budget_accepted":
+            context["accepted_date"] = clinic_date_label(budget.updated_at, clinic, locale)
+
+        if notification_type == "budget_sent":
+            context["treatments"] = await budget_treatments_context(db, budget.id, money)
+
+    return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)

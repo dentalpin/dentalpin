@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- fix(#1462): the supplier edit dialog sends the Name field. The edit branch of `save()` left `name` out of the PATCH body, so a rename showed "updated" and kept the old name.
+- feat(i18n): Chinese (zh-CN) purchase-order PDF labels and statuses, with a CJK font fallback.
+
+- fix(#1362): the PDF rounds each line amount to cents (`ROUND_HALF_UP`) before summing, so the total equals the sum of the printed rows. Two lines of 1.5 × 3.33 printed 5.00 + 5.00 under a 9.99 total.
+- fix(#1375): the order and vendor-item forms pick suppliers and inventory items with a server-searched picker (`ProcurementRemoteSelect`). They loaded one page of 100 sorted by name, so the 101st row could not be ordered or linked. A value already in the form keeps its label (looked up by id when the form reopens).
+- feat(#1329): Persian (`fa`) labels for the purchase-order PDF, printed right to left through the shared `RTL_LOCALES` list.
+
+
+- fix(#1341): the PDF header dates the order on the clinic's day (`created_at` converted to the clinic zone before formatting), matching the footer. An evening order in Los Angeles printed tomorrow's date.
+
+- fix(#1180): purchase-order PDF dates follow the PDF locale through the shared `app.core.pdf_locales` helpers; es/en keep dd/mm/yyyy.
+
 - fix(#952): receiving, transitioning and editing an order lock its row first. Two simultaneous receipts of the full quantity both passed the over-receipt check, booked the stock twice and stored two receipts; a cancel racing a receive was silently overwritten.
 
 - fix(#892): `GET /{order_id}/receipts/{receipt_id}` returns 404 for a receipt of another order. It checked only that the order existed and then loaded the receipt by id.

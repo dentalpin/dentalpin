@@ -220,3 +220,52 @@ async def test_adjustment_after_a_concurrent_one_keeps_both(
 
     assert updated is preloaded
     assert updated.stock_quantity == Decimal("20")
+
+
+@pytest.mark.asyncio
+async def test_list_http_searches_by_name(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+):
+    """#1375: the procurement pickers loaded one page of 100 items sorted by
+    name, so the 101st item could not be ordered. The list searches on the
+    server so a picker can reach every item by typing."""
+    for i in range(1, 101):
+        await InventoryService.create_item(
+            db_session,
+            test_clinic.id,
+            InventoryItemCreate(name=f"Item {i:03d}", category="other"),
+            created_by=None,
+        )
+    await InventoryService.create_item(
+        db_session,
+        test_clinic.id,
+        InventoryItemCreate(name="Zirconia blocks", category="other"),
+        created_by=None,
+    )
+    await InventoryService.create_item(
+        db_session,
+        test_clinic.id,
+        InventoryItemCreate(name="Etch 37% gel", category="other"),
+        created_by=None,
+    )
+
+    res = await client.get(
+        "/api/v1/inventory/", params={"page": 1, "page_size": 100}, headers=auth_headers
+    )
+    assert res.status_code == 200, res.text
+    assert "Zirconia blocks" not in [i["name"] for i in res.json()["data"]]
+
+    res = await client.get(
+        "/api/v1/inventory/", params={"search": "zircon", "page_size": 20}, headers=auth_headers
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["total"] == 1
+    assert [i["name"] for i in body["data"]] == ["Zirconia blocks"]
+
+    # LIKE wildcards in the typed text match literally.
+    res = await client.get("/api/v1/inventory/", params={"search": "7%"}, headers=auth_headers)
+    assert [i["name"] for i in res.json()["data"]] == ["Etch 37% gel"]
