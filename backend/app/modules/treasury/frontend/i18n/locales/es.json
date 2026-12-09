@@ -10,6 +10,7 @@
     "noAccounts": "Aún no hay cuentas.",
     "statement": "Movimientos",
     "noEntries": "Aún no hay movimientos.",
+    "loadMore": "Cargar movimientos anteriores",
     "accountName": "Nombre de la cuenta",
     "accountKind": "Tipo",
     "kindCash": "Efectivo",

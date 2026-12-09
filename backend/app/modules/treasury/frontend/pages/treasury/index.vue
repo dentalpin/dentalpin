@@ -27,6 +27,17 @@ const entries = ref<TreasuryEntry[]>([])
 const selectedId = ref<string | null>(null)
 const isLoading = ref(false)
 
+// The statement loads newest first, one page at a time; "Load more"
+// appends older movements (#1483). One extra row is requested to know
+// whether an older page exists without a count query.
+const STATEMENT_PAGE = 100
+const statementOffset = ref(0)
+const hasMoreEntries = ref(false)
+const loadingMore = ref(false)
+// Only the newest statement request may write ``entries`` (account
+// switch or reload while a "Load more" is in flight).
+let statementSeq = 0
+
 const showAccountModal = ref(false)
 const newName = ref('')
 const newKind = ref('cash')
@@ -86,12 +97,43 @@ function isOut(kind: string): boolean {
   return kind.endsWith('_out')
 }
 
+async function loadStatement(append = false) {
+  const accountId = selectedId.value
+  if (!accountId) return
+  const seq = ++statementSeq
+  const offset = append ? statementOffset.value : 0
+  const rows = await statement(accountId, STATEMENT_PAGE + 1, offset)
+  if (seq !== statementSeq) return
+  const page = rows.slice(0, STATEMENT_PAGE)
+  hasMoreEntries.value = rows.length > STATEMENT_PAGE
+  statementOffset.value = offset + page.length
+  if (append) {
+    // A movement posted since the last page shifts the offset by one;
+    // skip the row already on screen instead of listing it twice.
+    const seen = new Set(entries.value.map(e => e.id))
+    entries.value = [...entries.value, ...page.filter(e => !seen.has(e.id))]
+  } else {
+    entries.value = page
+  }
+}
+
+async function loadMoreEntries() {
+  loadingMore.value = true
+  try {
+    await loadStatement(true)
+  } catch (e: unknown) {
+    fail(e)
+  } finally {
+    loadingMore.value = false
+  }
+}
+
 async function refresh() {
   isLoading.value = true
   try {
     accounts.value = await listAccounts()
     if (!selectedId.value && accounts.value.length > 0) selectedId.value = accounts.value[0]!.id
-    if (selectedId.value) entries.value = await statement(selectedId.value)
+    await loadStatement()
   } finally {
     isLoading.value = false
   }
@@ -139,9 +181,7 @@ async function doCorrect() {
 }
 
 onMounted(refresh)
-watch(selectedId, async () => {
-  if (selectedId.value) entries.value = await statement(selectedId.value)
-})
+watch(selectedId, () => loadStatement())
 </script>
 
 <template>
@@ -274,6 +314,21 @@ watch(selectedId, async () => {
             >{{ isOut(entry.kind) ? '−' : '' }}{{ formatMoney(entry.amount) }}</span>
           </li>
         </ul>
+        <div
+          v-if="!isLoading && hasMoreEntries"
+          class="mt-3 flex justify-center"
+        >
+          <UButton
+            data-testid="treasury-load-more"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            :loading="loadingMore"
+            @click="loadMoreEntries"
+          >
+            {{ t('treasury.loadMore') }}
+          </UButton>
+        </div>
       </UCard>
     </div>
 

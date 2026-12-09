@@ -12,6 +12,7 @@
     "noAccounts": "अभी कोई खाता नहीं।",
     "statement": "विवरण",
     "noEntries": "अभी कोई लेन-देन नहीं।",
+    "loadMore": "पुराने लेन-देन लोड करें",
     "accountName": "खाते का नाम",
     "accountKind": "प्रकार",
     "kindCash": "नकद",
