@@ -980,6 +980,7 @@
         "viewBudget": "查看报价单"
       },
       "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
+      "cancelled": "本次已取消",
       "cancelledItems": "已取消的项目"
     },
     "tooth": "牙齿"
