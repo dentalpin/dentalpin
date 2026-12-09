@@ -295,6 +295,13 @@ class RazorpayAdapter:
                 provider_event_id=payment_entity.get("id"),
                 error_code=payment_entity.get("error_code"),
                 error_message=payment_entity.get("error_description"),
+                # A failure is keyed on its Orders API order, which stays
+                # open: Checkout lets the customer retry on the same
+                # order (the payload above doesn't disable `retry`), and
+                # the retry's payment.captured / order.paid carries the
+                # same order_id. So this is one failed attempt, not the
+                # end of the request (#1005).
+                attempt_retryable=True,
             )
 
         if event == EVENT_PAYMENT_LINK_EXPIRED:

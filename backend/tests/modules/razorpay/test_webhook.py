@@ -414,7 +414,7 @@ async def test_duplicate_webhook_delivery_never_creates_a_second_payment(
     assert count == 1
 
 
-async def test_failed_event_transitions_request_without_creating_a_payment(
+async def test_failed_attempt_keeps_order_open_and_successful_retry_is_booked(
     client: AsyncClient,
     db_session: AsyncSession,
     razorpay_settings: RazorpaySettings,
@@ -422,6 +422,9 @@ async def test_failed_event_transitions_request_without_creating_a_payment(
     test_patient,
     auth_headers,
 ):
+    """#1005: payment.failed reports one attempt on an order that Checkout
+    lets the customer retry. It must not end the request — the retry's
+    payment.captured on the same order has to book exactly one Payment."""
     me = await client.get("/api/v1/auth/me", headers=auth_headers)
     user_id = me.json()["data"]["user"]["id"]
     request = await _make_request(
@@ -453,9 +456,31 @@ async def test_failed_event_transitions_request_without_creating_a_payment(
     assert resp.status_code == 200
 
     await db_session.refresh(request)
-    assert request.state == PaymentRequestState.FAILED
+    assert request.state == PaymentRequestState.AWAITING_CUSTOMER_ACTION
     assert request.payment_id is None
+    assert request.error_code == "GATEWAY_ERROR"
     assert "insufficient funds" in (request.error_message or "")
+
+    body, sig = sign(_captured_payload("order_FAIL1", "pay_RETRY1"))
+    resp = await client.post(
+        f"/api/v1/razorpay/webhook/{test_clinic.id}",
+        content=body,
+        headers={"X-Razorpay-Signature": sig, "Content-Type": "application/json"},
+    )
+    assert resp.status_code == 200
+
+    await db_session.refresh(request)
+    assert request.state == PaymentRequestState.SUCCEEDED
+    assert request.provider_payment_reference == "pay_RETRY1"
+    assert request.payment_id is not None
+    count = (
+        await db_session.execute(
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.reference == "razorpay:pay_RETRY1")
+        )
+    ).scalar()
+    assert count == 1
 
 
 async def test_webhook_updates_settings_health(
