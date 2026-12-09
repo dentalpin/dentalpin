@@ -225,3 +225,31 @@ async def test_update_rejects_unregistered_provider(client, auth_headers, test_c
     )
     assert ok.status_code == 200, ok.text
     assert ok.json()["data"]["provider"] == "log"
+
+
+@pytest.mark.asyncio
+async def test_update_clears_from_number_on_null_and_keeps_it_when_omitted(
+    client, auth_headers, test_clinic
+):
+    """The settings page sends an emptied sender number as null: that clears
+    it, while a PUT that omits the key leaves it alone (#1506)."""
+    url = "/api/v1/sms_gateway/settings"
+    resp = await client.put(
+        url,
+        json={"provider": "log", "from_number": "+34600111222", "is_active": False},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200, resp.text
+
+    resp = await client.put(url, json={"is_active": True}, headers=auth_headers)
+    assert resp.json()["data"]["from_number"] == "+34600111222"
+
+    resp = await client.put(
+        url,
+        json={"provider": "log", "from_number": None, "is_active": False},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["from_number"] is None
+    got = await client.get(url, headers=auth_headers)
+    assert got.json()["data"]["from_number"] is None

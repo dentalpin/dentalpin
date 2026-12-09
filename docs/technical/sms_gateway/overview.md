@@ -21,7 +21,8 @@ selects the provider backend and stores its credentials encrypted;
 Routes:
 
 - `GET /api/v1/sms_gateway/settings` — masked provider config
-- `PUT /api/v1/sms_gateway/settings` — select provider, store credentials, toggle
+- `PUT /api/v1/sms_gateway/settings` — select provider, store credentials, toggle;
+  `from_number: null` clears the sender number, an omitted key keeps it
 - `POST /api/v1/sms_gateway/test` — honesty dry-run (sends nothing)
 
 ## Providers

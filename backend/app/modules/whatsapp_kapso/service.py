@@ -16,6 +16,8 @@ from app.modules.notifications.service import NotificationService
 from . import client
 from .models import WhatsappKapsoSettings, WhatsappKapsoTemplate
 
+_CLEARABLE = ("business_account_id", "display_phone_number")
+
 
 class PhoneNumberIdTakenError(ValueError):
     """Another clinic already routes this Kapso ``phone_number_id``."""
@@ -80,9 +82,14 @@ class KapsoService:
             settings.api_key_encrypted = encrypt_password(data["api_key"])
         if data.get("webhook_secret"):
             settings.webhook_secret_encrypted = encrypt_password(data["webhook_secret"])
-        for field in ("phone_number_id", "business_account_id", "display_phone_number"):
-            if data.get(field) is not None:
-                setattr(settings, field, data[field])
+        if data.get("phone_number_id") is not None:
+            settings.phone_number_id = data["phone_number_id"]
+        # Optional, not secrets: an explicit null (or "") clears them, an
+        # omitted key leaves them alone (#1506). The router passes
+        # ``model_dump(exclude_unset=True)``.
+        for field in _CLEARABLE:
+            if field in data:
+                setattr(settings, field, data[field] or None)
         if "is_active" in data and data["is_active"] is not None:
             settings.is_active = data["is_active"]
         # Credential change resets verification.

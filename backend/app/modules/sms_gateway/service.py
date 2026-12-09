@@ -36,7 +36,9 @@ class SmsGatewayService:
             settings.account_sid_encrypted = encrypt_password(data["account_sid"])
         if data.get("auth_token"):
             settings.auth_token_encrypted = encrypt_password(data["auth_token"])
-        if data.get("from_number") is not None:
+        # Not a secret: an explicit null (or "") clears it, an omitted key
+        # leaves it alone (#1506). Callers pass ``model_dump(exclude_unset=True)``.
+        if "from_number" in data:
             settings.from_number = data["from_number"] or None
         if "is_active" in data and data["is_active"] is not None:
             settings.is_active = data["is_active"]

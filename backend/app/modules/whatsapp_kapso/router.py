@@ -66,7 +66,9 @@ async def update_settings(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[KapsoSettingsResponse]:
     try:
-        settings = await KapsoService.upsert_settings(db, ctx.clinic_id, data.model_dump())
+        settings = await KapsoService.upsert_settings(
+            db, ctx.clinic_id, data.model_dump(exclude_unset=True)
+        )
     except PhoneNumberIdTakenError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     return ApiResponse(data=_settings_response(settings))

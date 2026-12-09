@@ -31,7 +31,8 @@ Single table `sms_gateway_settings` (one row per clinic):
 
 - `provider` — backend key (`log` placeholder default; `twilio` later)
 - `account_sid_encrypted` + `auth_token_encrypted` (Fernet Text)
-- `from_number`, `is_active`
+- `from_number`, `is_active` (`PUT /settings`: `from_number: null` clears it,
+  an omitted key keeps it; the credentials change only when sent, #1506)
 
 Migration `smg_0001_initial` on own Alembic branch (`sms_gateway`), no
 `depends_on` (core-auth FK only — kapso pattern). `smg_0002` seeds the

@@ -60,6 +60,10 @@ through the notifications gateway. `patient_timeline` records replies.
 
 `api_key` + `webhook_secret` are Fernet-encrypted at rest via
 `app.core.email.encryption` (project-wide util). Never returned by the API.
+They change only when a new value is sent. The optional, non-secret
+`business_account_id` / `display_phone_number` are cleared by an explicit
+`null` and kept when omitted (`_CLEARABLE` in `service.py`; the router passes
+`model_dump(exclude_unset=True)`, #1506).
 
 ## Lifecycle
 
