@@ -63,6 +63,80 @@ _PAYMENT_SORT_DEFAULT = "payment_date:desc"
 _FILTER_IDS_CAP = 1000
 
 
+def net_allocations(clinic_id: UUID, *payment_filters):
+    """Every allocation of the clinic with its share of the payment's refunds.
+
+    Subquery columns: ``id``, ``payment_id``, ``patient_id``,
+    ``target_type``, ``budget_id``, ``amount`` (gross), ``refunded`` (this
+    allocation's share of the payment's refunds) and ``net``
+    (``amount − refunded``).
+
+    A refund belongs to the payment, not to one allocation, so it is
+    shared proportionally to each allocation's amount, the rule billing
+    uses for invoice links (``billing.service.split_refund``, #1315): the
+    share is the step of the rounded running total (ROUND_HALF_UP, cents)
+    in ``(created_at, id)`` order, so the shares of a payment add up to
+    its refunded total exactly and a full refund leaves every allocation
+    at zero. Every read of "collected on a budget" or "money on account"
+    goes through here so they all net refunds the same way (#1030).
+
+    ``payment_filters`` are extra ``WHERE`` clauses on ``Payment`` (e.g.
+    the patient) to narrow the scan. They must select whole payments,
+    never single allocations: a payment's shares depend on all of its
+    allocations.
+    """
+    refunded = (
+        select(
+            Refund.payment_id.label("payment_id"),
+            func.sum(Refund.amount).label("refunded"),
+        )
+        .where(Refund.clinic_id == clinic_id)
+        .group_by(Refund.payment_id)
+        .subquery()
+    )
+    total_refunded = func.coalesce(refunded.c.refunded, Decimal("0"))
+    running = func.sum(PaymentAllocation.amount).over(
+        partition_by=PaymentAllocation.payment_id,
+        order_by=(PaymentAllocation.created_at, PaymentAllocation.id),
+    )
+    payment_amount = func.nullif(Payment.amount, 0)
+    share = func.coalesce(
+        func.round(total_refunded * running / payment_amount, 2)
+        - func.round(total_refunded * (running - PaymentAllocation.amount) / payment_amount, 2),
+        Decimal("0"),
+    )
+    return (
+        select(
+            PaymentAllocation.id.label("id"),
+            PaymentAllocation.payment_id.label("payment_id"),
+            Payment.patient_id.label("patient_id"),
+            PaymentAllocation.target_type.label("target_type"),
+            PaymentAllocation.budget_id.label("budget_id"),
+            PaymentAllocation.amount.label("amount"),
+            share.label("refunded"),
+            (PaymentAllocation.amount - share).label("net"),
+        )
+        .join(Payment, Payment.id == PaymentAllocation.payment_id)
+        .outerjoin(refunded, refunded.c.payment_id == PaymentAllocation.payment_id)
+        .where(
+            PaymentAllocation.clinic_id == clinic_id,
+            Payment.clinic_id == clinic_id,
+            *payment_filters,
+        )
+        .subquery("net_allocations")
+    )
+
+
+def _pays_budgets(budget_ids: Sequence[UUID]):
+    """``Payment`` filter: payments with an allocation to one of ``budget_ids``."""
+    return Payment.id.in_(
+        select(PaymentAllocation.payment_id).where(
+            PaymentAllocation.target_type == "budget",
+            PaymentAllocation.budget_id.in_(list(budget_ids)),
+        )
+    )
+
+
 class PaymentService:
     """List / get for ``Payment``."""
 
@@ -185,28 +259,32 @@ class PaymentReadService:
     @staticmethod
     async def get_allocations_for_budget(
         db: AsyncSession, clinic_id: UUID, budget_id: UUID
-    ) -> list[PaymentAllocation]:
+    ) -> list[tuple[PaymentAllocation, Decimal]]:
+        """The budget's allocations, each with its share of its payment's refunds."""
+        net = net_allocations(clinic_id, _pays_budgets([budget_id]))
         result = await db.execute(
-            select(PaymentAllocation)
+            select(PaymentAllocation, net.c.refunded)
+            .join(net, net.c.id == PaymentAllocation.id)
             .where(
                 PaymentAllocation.clinic_id == clinic_id,
                 PaymentAllocation.target_type == "budget",
                 PaymentAllocation.budget_id == budget_id,
             )
             .options(joinedload(PaymentAllocation.payment))
-            .order_by(PaymentAllocation.created_at)
+            .order_by(PaymentAllocation.created_at, PaymentAllocation.id)
         )
-        return list(result.scalars().unique().all())
+        return [(alloc, refunded) for alloc, refunded in result.unique().all()]
 
     @staticmethod
     async def total_collected_for_budget(
         db: AsyncSession, clinic_id: UUID, budget_id: UUID
     ) -> Decimal:
+        """Net of refunds (``net_allocations``)."""
+        net = net_allocations(clinic_id, _pays_budgets([budget_id]))
         result = await db.execute(
-            select(func.coalesce(func.sum(PaymentAllocation.amount), Decimal("0"))).where(
-                PaymentAllocation.clinic_id == clinic_id,
-                PaymentAllocation.target_type == "budget",
-                PaymentAllocation.budget_id == budget_id,
+            select(func.coalesce(func.sum(net.c.net), Decimal("0"))).where(
+                net.c.target_type == "budget",
+                net.c.budget_id == budget_id,
             )
         )
         return result.scalar_one()
@@ -226,25 +304,20 @@ class PaymentReadService:
     ) -> dict[UUID, BudgetSummaryByIds]:
         """Bulk collected/pending/payment_status per budget id.
 
-        Pure payments axis: ``collected = Σ allocation.amount`` to this
-        budget; ``pending = max(0, budget.total - collected)``. Never
-        compared to invoiced totals (off-books safe).
+        Pure payments axis: ``collected = Σ allocation net of its refund
+        share`` to this budget (``net_allocations``, #1030);
+        ``pending = max(0, budget.total - collected)``. Never compared to
+        invoiced totals (off-books safe).
         """
         if not budget_ids:
             return {}
 
-        # Per-budget sum of allocations
+        # Per-budget sum of allocations, net of refunds
+        net = net_allocations(clinic_id, _pays_budgets(budget_ids))
         alloc_rows = await db.execute(
-            select(
-                PaymentAllocation.budget_id,
-                func.coalesce(func.sum(PaymentAllocation.amount), Decimal("0")),
-            )
-            .where(
-                PaymentAllocation.clinic_id == clinic_id,
-                PaymentAllocation.target_type == "budget",
-                PaymentAllocation.budget_id.in_(budget_ids),
-            )
-            .group_by(PaymentAllocation.budget_id)
+            select(net.c.budget_id, func.coalesce(func.sum(net.c.net), Decimal("0")))
+            .where(net.c.target_type == "budget", net.c.budget_id.in_(budget_ids))
+            .group_by(net.c.budget_id)
         )
         collected_per_budget: dict[UUID, Decimal] = {row[0]: row[1] for row in alloc_rows.all()}
 
@@ -326,18 +399,12 @@ class PaymentReadService:
         )
         earned_per_patient: dict[UUID, Decimal] = dict(earned_rows.all())
 
+        # Net of refunds, like ``total_paid`` (#1030).
+        net = net_allocations(clinic_id, Payment.patient_id.in_(patient_ids))
         on_account_rows = await db.execute(
-            select(
-                Payment.patient_id,
-                func.coalesce(func.sum(PaymentAllocation.amount), Decimal("0")),
-            )
-            .join(Payment, Payment.id == PaymentAllocation.payment_id)
-            .where(
-                Payment.clinic_id == clinic_id,
-                Payment.patient_id.in_(patient_ids),
-                PaymentAllocation.target_type == "on_account",
-            )
-            .group_by(Payment.patient_id)
+            select(net.c.patient_id, func.coalesce(func.sum(net.c.net), Decimal("0")))
+            .where(net.c.patient_id.in_(patient_ids), net.c.target_type == "on_account")
+            .group_by(net.c.patient_id)
         )
         on_account_per_patient: dict[UUID, Decimal] = dict(on_account_rows.all())
 
@@ -369,10 +436,11 @@ class PaymentReadService:
         """Return budget ids whose payment status is in ``statuses``.
 
         Reads ``Budget.total`` / ``Budget.status`` (legal cross-read since
-        budget ∈ payments.depends) and ``PaymentAllocation`` and combines
-        them per budget. Off-books safe: never touches invoice tables.
-        ``patient_id``, ``assigned_professional_id`` and
-        ``budget_statuses`` (workflow status, OR-ed) narrow the set
+        budget ∈ payments.depends) and the allocations net of refunds
+        (``net_allocations``, #1030) and combines them per budget, the
+        same way ``summaries_by_budgets`` does. Off-books safe: never
+        touches invoice tables. ``patient_id``, ``assigned_professional_id``
+        and ``budget_statuses`` (workflow status, OR-ed) narrow the set
         before the cap, so the caller's other list filters do not lose
         older matches behind newer ones (#1487).
         """
@@ -380,17 +448,14 @@ class PaymentReadService:
             return [], False
 
         # Per-budget collected, joined to budgets for total + filters.
+        net = net_allocations(clinic_id)
         alloc_subq = (
             select(
-                PaymentAllocation.budget_id.label("budget_id"),
-                func.coalesce(func.sum(PaymentAllocation.amount), Decimal("0")).label("collected"),
+                net.c.budget_id.label("budget_id"),
+                func.coalesce(func.sum(net.c.net), Decimal("0")).label("collected"),
             )
-            .where(
-                PaymentAllocation.clinic_id == clinic_id,
-                PaymentAllocation.target_type == "budget",
-                PaymentAllocation.budget_id.isnot(None),
-            )
-            .group_by(PaymentAllocation.budget_id)
+            .where(net.c.target_type == "budget", net.c.budget_id.isnot(None))
+            .group_by(net.c.budget_id)
             .subquery()
         )
 
@@ -526,13 +591,12 @@ class LedgerService:
         )
         total_earned: Decimal = total_earned_row.scalar_one()
 
+        # Net of refunds, like ``total_paid`` (#1030).
+        net = net_allocations(clinic_id, Payment.patient_id == patient_id)
         on_account_row = await db.execute(
-            select(func.coalesce(func.sum(PaymentAllocation.amount), Decimal("0")))
-            .join(Payment, Payment.id == PaymentAllocation.payment_id)
-            .where(
-                Payment.clinic_id == clinic_id,
-                Payment.patient_id == patient_id,
-                PaymentAllocation.target_type == "on_account",
+            select(func.coalesce(func.sum(net.c.net), Decimal("0"))).where(
+                net.c.patient_id == patient_id,
+                net.c.target_type == "on_account",
             )
         )
         on_account_balance: Decimal = on_account_row.scalar_one()

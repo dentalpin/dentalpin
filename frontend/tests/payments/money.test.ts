@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitBudgetCollection, toCents } from '../../../backend/app/modules/payments/frontend/utils/money'
+import { allocationNet, netCollected, splitBudgetCollection, toCents } from '../../../backend/app/modules/payments/frontend/utils/money'
 
 describe('toCents', () => {
   it('rounds float noise from client-side arithmetic', () => {
@@ -25,5 +25,19 @@ describe('splitBudgetCollection', () => {
 
   it('puts everything on account when nothing is pending', () => {
     expect(splitBudgetCollection(30.33, 0)).toEqual({ toBudget: 0, toOnAccount: 30.33 })
+  })
+})
+
+describe('netCollected (#1030)', () => {
+  it('takes each allocation\'s refund share out of what the budget collected', () => {
+    const allocations = [
+      { amount: '1000.00', refunded: '1000.00' },
+      { amount: '33.33', refunded: '16.67' },
+      { amount: '100.00', refunded: null },
+      { amount: '50.00' }
+    ]
+    expect(allocationNet(allocations[0]!)).toBe(0)
+    expect(allocationNet(allocations[1]!)).toBe(16.66)
+    expect(netCollected(allocations)).toBe(166.66)
   })
 })

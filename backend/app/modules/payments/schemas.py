@@ -76,11 +76,15 @@ class AllocationResponse(BaseModel):
     created_at: datetime
     created_by: UUID
     method: str | None = None
+    # This allocation's share of its payment's refunds (``net_allocations``,
+    # #1030). Filled by ``GET /budgets/{id}/allocations`` only; ``None``
+    # where it was not computed (payment detail lists the refunds itself).
+    refunded: Decimal | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
     @classmethod
-    def from_model(cls, alloc) -> "AllocationResponse":
+    def from_model(cls, alloc, refunded: Decimal | None = None) -> "AllocationResponse":
         return cls(
             id=alloc.id,
             target_type=alloc.target_type,
@@ -89,6 +93,7 @@ class AllocationResponse(BaseModel):
             created_at=alloc.created_at,
             created_by=alloc.created_by,
             method=alloc.payment.method if alloc.payment else None,
+            refunded=refunded,
         )
 
 
@@ -238,7 +243,7 @@ class PatientLedger(BaseModel):
     total_earned: Decimal  # Σ earned entries
     patient_credit: Decimal  # max(0, total_paid − total_earned)
     clinic_receivable: Decimal  # max(0, total_earned − total_paid)
-    on_account_balance: Decimal  # Σ on_account allocations not yet reassigned
+    on_account_balance: Decimal  # Σ on_account allocations not yet reassigned, net of refunds
     timeline: list[LedgerEntry] = []
 
 
