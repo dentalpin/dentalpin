@@ -396,7 +396,7 @@ watch(() => props.patientId, () => {
                           {{ getPaymentMethodLabel(link.payment.method) }}
                         </span>
                         <span class="font-medium text-default">
-                          {{ formatCurrency(link.amount) }}
+                          {{ formatCurrency(link.imputed_amount ?? link.amount) }}
                         </span>
                       </div>
                     </div>

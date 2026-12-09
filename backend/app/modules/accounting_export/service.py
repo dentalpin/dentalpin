@@ -22,7 +22,11 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.csv_safety import csv_cell
-from app.modules.billing.service import InvoiceService, refund_shares_for_payments
+from app.modules.billing.service import (
+    InvoiceService,
+    refund_predates_link,
+    refund_shares_for_payments,
+)
 
 # Non-draft statuses are the export universe. Drafts are not fiscal
 # documents and never leave the clinic.
@@ -124,21 +128,26 @@ class AccountingExportService:
         for inv in invoices:
             for ip in inv.invoice_payments:
                 p = ip.payment
+                shares = refund_shares.get(ip.id, {})
+                refunds = sorted(p.refunds, key=lambda r: (r.refunded_at, r.id)) if p else []
+                # A refund the payment had before this link was made is not
+                # money collected via the invoice (#1030): off the cobro, no row.
+                earlier = [r for r in refunds if refund_predates_link(r.created_at, ip.created_at)]
                 rows.append(
                     {
                         "fecha_pago": p.payment_date.isoformat() if p and p.payment_date else "",
                         "factura": inv.invoice_number or "",
-                        "importe": ip.amount,
+                        "importe": ip.amount
+                        - sum((shares.get(r.id, Decimal("0")) for r in earlier), Decimal("0")),
                         "metodo": p.method if p else "",
                         "referencia": (p.reference if p else "") or "",
                     }
                 )
                 if p is None or not p.amount:
                     continue
-                shares = refund_shares.get(ip.id, {})
-                for refund in sorted(p.refunds, key=lambda r: (r.refunded_at, r.id)):
+                for refund in refunds:
                     share = shares.get(refund.id)
-                    if share is None:
+                    if share is None or refund in earlier:
                         continue
                     rows.append(
                         {

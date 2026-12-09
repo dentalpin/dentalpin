@@ -1,5 +1,6 @@
 """Billing module API router."""
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Annotated
 from uuid import UUID
@@ -55,6 +56,7 @@ from .service import (
     InvoiceService,
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
+    imputed_link_amounts,
     vat_legal_notes_for_invoice,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
@@ -68,6 +70,17 @@ def _attach_paid_summary(
     total_paid, balance_due = paid
     response.total_paid = total_paid
     response.balance_due = balance_due
+
+
+async def _attach_imputed_amounts(
+    db: AsyncSession, clinic_id: UUID, links: Sequence[InvoicePaymentResponse]
+) -> None:
+    """In-place set ``imputed_amount`` on link responses (#1030)."""
+    imputed = await imputed_link_amounts(
+        db, clinic_id, [(ip.id, ip.payment_id, ip.amount, ip.created_at) for ip in links]
+    )
+    for ip in links:
+        ip.imputed_amount = imputed[ip.id]
 
 
 router = APIRouter()
@@ -298,6 +311,7 @@ async def get_invoice(
         response.treatment_plan = await lookup_linked_plan(db, ctx.clinic_id, invoice.budget_id)
     summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, [invoice.id])
     _attach_paid_summary(response, summaries.get(invoice.id, (0, invoice.total)))
+    await _attach_imputed_amounts(db, ctx.clinic_id, response.invoice_payments)
     return ApiResponse(data=response)
 
 
@@ -887,15 +901,15 @@ async def list_invoice_payments(
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     rows = await InvoicePaymentService.list_for_invoice(db, ctx.clinic_id, invoice_id)
-    return ApiResponse(
-        data=[
-            InvoicePaymentDetailResponse(
-                **InvoicePaymentResponse.model_validate(r).model_dump(),
-                payment=PaymentResponse.from_model(r.payment),
-            )
-            for r in rows
-        ]
-    )
+    data = [
+        InvoicePaymentDetailResponse(
+            **InvoicePaymentResponse.model_validate(r).model_dump(),
+            payment=PaymentResponse.from_model(r.payment),
+        )
+        for r in rows
+    ]
+    await _attach_imputed_amounts(db, ctx.clinic_id, data)
+    return ApiResponse(data=data)
 
 
 @router.post(

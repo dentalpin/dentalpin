@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1030): in `cobros.csv`, a refund recorded before the invoice link was made is taken off that cobro row and gets no negative row (`billing.service.refund_predates_link`). The bridge now sizes such a link over the refund, so the row used to show 1000 collected on a 500 invoice.
 - fix(#1315): `cobros.csv` refund rows use billing's split, so the rows of one refund add up to it and match each invoice's paid amount.
 - fix(#988): `cobros.csv` exports each refund as a negative row (the invoice's share of the refund, on the clinic's day of the refund). A refunded payment used to stay listed as collected.
 

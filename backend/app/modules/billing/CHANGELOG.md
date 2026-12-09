@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1030): `imputed_link_amounts` / `refund_predates_link`: a link's amount less its share of refunds recorded before the link was made, i.e. what it brought to the invoice. The invoice detail and `GET /invoices/{id}/payments` return it per link as `imputed_amount`, and the invoice page and the patient Billing tab show it instead of the raw link amount (a 500 invoice paid from a 1000 payment refunded 500 showed a 1000 payment row).
 - fix(#1030): the budget ↔ invoice bridge imputes net of refunds. `reconcile_payment` sizes each new link so its net, after its `allocate_refunds` share, covers the invoice balance (1000 collected, 500 refunded: a 500 invoice gets a 1000 link and is paid); a fully refunded payment is no longer linked. `payment.refunded` now also runs `reconcile_payment` (budget locks first), so a refund of the unimputed part re-imputes the rest onto the reopened invoice.
 - fix(#1465): `PUT /invoices/{id}/items/{item_id}` accepts `catalog_item_id` (checked against the clinic), `tooth_number` and `surfaces`; an explicit `null` clears them, an omitted key keeps them. The line edit modal sends them, so a changed treatment, tooth or surfaces is no longer dropped while the modal reports "updated".
 - fix(#1492): emptying an invoice series' description in the edit dialog clears it. `handleUpdate` sent `description || undefined`, which dropped the key, and `PUT /series/{id}` reads a missing key as unchanged; it now sends `null`.

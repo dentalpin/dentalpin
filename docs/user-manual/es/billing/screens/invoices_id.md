@@ -61,7 +61,9 @@ se emite un abono.
   y la ficha del paciente lo reflejan al instante. Al revés también:
   cobrar desde el presupuesto imputa a sus facturas emitidas, y al
   emitir una factura desde un presupuesto ya cobrado (anticipo) la
-  factura nace `paid`.
+  factura nace `paid`. Lo devuelto del presupuesto antes de la factura
+  no cuenta: 1000 cobrados y 500 devueltos pagan una factura de 500, y
+  su fila de cobro muestra 500.
 - **PDF.** Dos formatos: borrador (vista previa con marca de agua)
   y definitivo (solo desde `issued`). El PDF borrador muestra los datos de
   facturación actuales del paciente (nombre de facturación, o si no el

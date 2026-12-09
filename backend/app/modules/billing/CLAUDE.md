@@ -165,7 +165,11 @@ that event was never published.
   stay gross, but a new link is sized (`_gross_for_net`) so that its net
   after its `allocate_refunds` share covers the balance. 1000 collected
   and 500 refunded pays a 500 invoice with a 1000 link; a fully refunded
-  payment is not linked. Links written before #1030 are not migrated:
+  payment is not linked. So a link's `amount` can exceed its invoice's
+  total. Never show or sum it raw: `imputed_link_amounts` gives what the
+  link brought to the invoice (amount less the share of refunds recorded
+  before the link, `refund_predates_link`); the invoice responses carry it
+  as `imputed_amount`, and reports / accounting export use it. Links written before #1030 are not migrated:
   such an invoice stays short until the payment is reconciled again (a
   reallocation, another refund of it, or issuing another invoice of the
   budget), which imputes the payment's unlinked rest net of refunds.

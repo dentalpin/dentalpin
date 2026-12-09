@@ -233,6 +233,59 @@ async def refund_shares_for_payments(
     return result
 
 
+def refund_predates_link(refund_created_at: datetime, link_created_at: datetime) -> bool:
+    """A refund recorded before a link existed never passed through that invoice.
+
+    The bridge sizes a link net of the refunds its payment already had
+    (#1030), so a 500 invoice can carry a 1000 link of which 500 is the
+    share of an earlier refund. That share is not money collected via the
+    invoice: readers of a link's amount (reports, accounting export, the
+    invoice's payment rows) take it off the link and show no refund for it.
+    Refunds made after the link stay what they were: a collection that was
+    later refunded.
+
+    Compares when the rows were written (``created_at``), not the refund's
+    ``refunded_at``: an imported or backdated refund recorded after the
+    link still came out of money the invoice had collected.
+    """
+    return refund_created_at < link_created_at
+
+
+async def imputed_link_amounts(
+    db: AsyncSession,
+    clinic_id: UUID,
+    links: Iterable[tuple[UUID, UUID, Decimal, datetime]],
+) -> dict[UUID, Decimal]:
+    """``{link_id: amount}`` collected via the invoice, per ``(id, payment_id, amount, created_at)``.
+
+    The link's amount less its share (``refund_shares_for_payments``) of
+    the refunds that predate it (``refund_predates_link``).
+    """
+    links = list(links)
+    shares = await refund_shares_for_payments(db, clinic_id, {link[1] for link in links})
+    refund_ids = {refund_id for by_refund in shares.values() for refund_id in by_refund}
+    recorded_at: dict[UUID, datetime] = {}
+    if refund_ids:
+        rows = await db.execute(
+            select(RefundModel.id, RefundModel.created_at).where(
+                RefundModel.clinic_id == clinic_id, RefundModel.id.in_(list(refund_ids))
+            )
+        )
+        recorded_at = dict(rows.all())
+    result: dict[UUID, Decimal] = {}
+    for link_id, _payment_id, amount, created_at in links:
+        prior = sum(
+            (
+                share
+                for refund_id, share in shares.get(link_id, {}).items()
+                if refund_predates_link(recorded_at[refund_id], created_at)
+            ),
+            Decimal("0"),
+        )
+        result[link_id] = amount - prior
+    return result
+
+
 class InvoiceNumberService:
     """Service for generating invoice numbers."""
 

@@ -1485,6 +1485,8 @@ export interface InvoicePayment {
   invoice_id: string
   payment_id: string
   amount: number
+  /** What the link brought to the invoice, net of refunds made before it (#1030). */
+  imputed_amount?: number | null
   created_by: string
   created_at: string
 }

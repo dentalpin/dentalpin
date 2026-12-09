@@ -879,7 +879,7 @@ function goToCreditNoteFor() {
               >
                 <div>
                   <p class="font-medium text-default">
-                    {{ formatCurrency(ip.amount) }}
+                    {{ formatCurrency(ip.imputed_amount ?? ip.amount) }}
                   </p>
                   <p class="text-caption text-subtle">
                     {{ formatDate(ip.created_at) }}

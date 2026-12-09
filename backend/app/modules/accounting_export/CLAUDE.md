@@ -68,6 +68,9 @@ payment not tied to any invoice does not appear. Drafts are excluded
   covers every link of the payment, also invoices outside the period. The
   row is dated on the clinic's day of `refunded_at` (the router passes the
   clinic zone). Still keyed to the invoice period like every cobro.
+  A refund recorded before the link was made (`refund_predates_link`,
+  #1030: the bridge sizes a link over the refunds its payment already
+  had) is taken off that cobro row and gets no negative row.
 - **VAT rate** column shows the single item rate, or `varios` when the
   invoice mixes rates.
 

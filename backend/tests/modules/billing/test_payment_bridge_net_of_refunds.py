@@ -225,3 +225,58 @@ async def test_legacy_gross_link_is_topped_up_on_the_next_reconcile(
         Decimal("500.00"),
         Decimal("0.00"),
     )
+
+
+@pytest.mark.asyncio
+async def test_link_readers_count_what_reached_the_invoice(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+) -> None:
+    """The issue's case carries a 1000 link on a 500 invoice; nobody shows 1000.
+
+    500 of the link is the share of a refund made before the invoice, so the
+    billing report, the export and the invoice's payment rows count 500 and
+    no refund for it. A refund made after a link stays gross in the report
+    (``test_total_paid_stays_gross_on_purpose``).
+    """
+    from app.core.utils.dates import clinic_today_for
+    from app.modules.accounting_export.service import AccountingExportService
+    from app.modules.reports.services.billing import BillingReportService
+
+    budget = await _budget(db_session, test_clinic, test_patient, "1000.00")
+    payment = await _collect_on_quote(client, auth_headers, test_patient, budget, "1000.00")
+    await _refund(client, auth_headers, payment["id"], "500.00")
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "500.00", budget)
+    await _issue(client, auth_headers, inv.id)
+    links = (await db_session.execute(select(InvoicePayment.amount))).scalars().all()
+    assert links == [Decimal("1000.00")]
+
+    today = await clinic_today_for(db_session, test_clinic.id)
+    summary = await BillingReportService.get_summary(db_session, test_clinic.id, today, today)
+    assert Decimal(str(summary["total_paid"])) == Decimal("500.00")
+    methods = await BillingReportService.get_by_payment_method(
+        db_session, test_clinic.id, today, today
+    )
+    assert [
+        (row["payment_method"], row["total_amount"], row["payment_count"]) for row in methods
+    ] == [("cash", Decimal("500.00"), 1)]
+
+    invoices = await AccountingExportService.fetch(db_session, test_clinic.id, None, None, None)
+    rows = AccountingExportService.payment_rows(
+        invoices, await AccountingExportService.refund_shares(db_session, test_clinic.id, invoices)
+    )
+    assert [row["importe"] for row in rows] == [Decimal("500.00")]
+
+    detail = (await client.get(f"/api/v1/billing/invoices/{inv.id}", headers=auth_headers)).json()[
+        "data"
+    ]
+    assert [Decimal(str(ip["imputed_amount"])) for ip in detail["invoice_payments"]] == [
+        Decimal("500.00")
+    ]
+    listed = (
+        await client.get(f"/api/v1/billing/invoices/{inv.id}/payments", headers=auth_headers)
+    ).json()["data"]
+    assert [Decimal(str(ip["imputed_amount"])) for ip in listed] == [Decimal("500.00")]
