@@ -27,6 +27,13 @@ class BillingAddress(BaseModel):
 # --- Patient CRUD --------------------------------------------------------
 
 
+MAX_PATIENT_LIST_IDS = 10_000
+
+
+class PatientListRequest(BaseModel):
+    patient_ids: list[UUID] = Field(max_length=MAX_PATIENT_LIST_IDS)
+
+
 class PatientCreate(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)

@@ -9,6 +9,7 @@ never hard-deleted.
 Routes mounted at `/api/v1/patients/`.
 
 - `GET    /patients`        — list (paginated); `patients.read`
+- `POST   /patients/search` — same list filters and pagination, IDs in the request body; `patients.read`
 - `GET    /patients/{id}`   — detail; `patients.read`
 - `POST   /patients`        — create; `patients.write`
 - `POST   /patients/import.csv` — CSV import (dry-run default, `dry_run=false`
