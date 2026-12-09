@@ -2,7 +2,7 @@
 module: treasury
 screen: treasury
 route: /treasury
-last_verified_commit: 6f1e970b
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/treasury/accounts
   - POST /api/v1/treasury/accounts
@@ -41,3 +41,6 @@ en silencio.
   importes aceptan coma decimal (`25,50`, también `1.234,50`) y los
   desplegables de traspaso solo listan cuentas activas. Corregir
   exige concepto (el botón se habilita al escribirlo).
+- El extracto lista primero los 100 movimientos más recientes;
+  **Cargar movimientos anteriores** bajo la lista añade los 100
+  siguientes, hasta mostrar el más antiguo.

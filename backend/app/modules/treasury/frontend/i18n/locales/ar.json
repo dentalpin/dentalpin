@@ -10,6 +10,7 @@
     "noAccounts": "لا توجد حسابات بعد.",
     "statement": "الحركات",
     "noEntries": "لا توجد حركات بعد.",
+    "loadMore": "تحميل الحركات الأقدم",
     "accountName": "اسم الحساب",
     "accountKind": "النوع",
     "kindCash": "نقدي",
