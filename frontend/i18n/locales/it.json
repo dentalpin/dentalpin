@@ -3033,6 +3033,7 @@
       "missingNumbers": "Numeri mancanti:",
       "noData": "Nessun dato per il periodo selezionato",
       "noOverdue": "Nessuna fattura scaduta",
+      "overdueShowing": "Sono mostrate le {shown} più vecchie di {total} fatture scadute",
       "invoiceAging": "Anzianità fatture",
       "invoiceAgingDescription": "Totali emessi in sospeso per fascia. Il non scaduto a parte.",
       "notDue": "Non scadute",

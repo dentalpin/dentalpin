@@ -3033,6 +3033,7 @@
       "missingNumbers": "الأرقام المفقودة:",
       "noData": "لا بيانات للفترة المحددة",
       "noOverdue": "لا فواتير متأخرة",
+      "overdueShowing": "عرض أقدم {shown} من أصل {total} فاتورة متأخرة",
       "invoiceAging": "أعمار الفواتير",
       "invoiceAgingDescription": "إجماليات المستحقة حسب الفئة. غير المستحقة منفصلة.",
       "notDue": "غير مستحقة",

@@ -2,7 +2,7 @@
 defineProps<{ ctx?: unknown }>()
 
 const { t } = useI18n()
-const { overdue, overdueLoaded, loadOverdue } = useHomeReports()
+const { overdueTotal, overdueBalance, overdueLoaded, loadOverdue } = useHomeReports()
 const pending = computed(() => !overdueLoaded.value)
 
 onMounted(() => {
@@ -12,10 +12,9 @@ onActivated(() => {
   loadOverdue()
 })
 
-const total = computed(() => overdue.value.length)
-const balance = computed(() =>
-  overdue.value.reduce((sum, i) => sum + Number(i.balance_due ?? 0), 0)
-)
+// Server totals: the row list is capped, the tile must not be (#1501).
+const total = computed(() => overdueTotal.value)
+const balance = computed(() => overdueBalance.value)
 
 const surfaceClass = computed(() =>
   total.value === 0 ? 'bg-surface ring-1 ring-[var(--color-border)] shadow-[var(--shadow-sm)]' : 'alert-surface-danger'

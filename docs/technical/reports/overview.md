@@ -34,7 +34,9 @@ published or consumed; no mutations.
 - `GET /api/v1/reports/billing/by-payment-method`
 - `GET /api/v1/reports/billing/by-professional`
 - `GET /api/v1/reports/billing/gaps`
-- `GET /api/v1/reports/billing/overdue`
+- `GET /api/v1/reports/billing/overdue` — rows capped by `limit`
+  (default 200, max 1000), oldest due date first; `total` and
+  `total_balance_due` cover every overdue invoice (#1501)
 - `GET /api/v1/reports/billing/summary`
 - `GET /api/v1/reports/billing/vat-summary`
 - `GET /api/v1/reports/budgets/by-professional`

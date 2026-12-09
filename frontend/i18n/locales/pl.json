@@ -3033,6 +3033,7 @@
       "missingNumbers": "Brakujące numery:",
       "noData": "Brak danych dla wybranego okresu",
       "noOverdue": "Brak faktur po terminie",
+      "overdueShowing": "Wyświetlono {shown} najstarszych z {total} faktur po terminie",
       "invoiceAging": "Wiek faktur",
       "invoiceAgingDescription": "Należne wystawione sumy wg przedziałów. Niewymagalne osobno.",
       "notDue": "Niewymagalne",

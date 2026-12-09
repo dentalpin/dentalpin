@@ -2890,6 +2890,7 @@
       "missingNumbers": "Números faltantes:",
       "noData": "Sin datos para el período seleccionado",
       "noOverdue": "No hay facturas vencidas",
+      "overdueShowing": "Se muestran las {shown} más antiguas de {total} facturas vencidas",
       "invoiceAging": "Antigüedad de facturas",
       "invoiceAgingDescription": "Totales emitidos pendientes por tramo. Lo no vencido va aparte.",
       "notDue": "No vencidas",

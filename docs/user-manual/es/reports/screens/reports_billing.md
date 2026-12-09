@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: b9a93100
 ---
 
 # Informes de facturación
@@ -46,7 +46,10 @@ preparación de IVA.
   fiscal del periodo.
 - **Vencidos y huecos** — facturas pasadas de fecha (las rectificativas
   nunca cuentan como vencidas) y series con saltos en la numeración
-  (gaps), si los hay.
+  (gaps), si los hay. La insignia de vencidas cuenta todas las
+  facturas vencidas; la lista muestra las 200 más antiguas y lo
+  indica cuando hay más. La tarjeta *Pagos vencidos* del inicio muestra el
+  mismo total y el importe pendiente completo.
 - **Antigüedad** — totales emitidos pendientes por tramo
   (no vencidas aparte, luego 0–30/31–60/61–90/90+ días, solo importes
   emitidos). Cada factura cuenta neta de sus rectificativas y sale

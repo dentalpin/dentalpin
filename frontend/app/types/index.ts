@@ -1813,6 +1813,13 @@ export interface OverdueInvoice {
   balance_due: number
 }
 
+/** ``GET /reports/billing/overdue``: rows capped at ``limit``, totals uncapped (#1501). */
+export interface OverdueInvoiceList {
+  data: OverdueInvoice[]
+  total: number
+  total_balance_due: number
+}
+
 export interface PaymentMethodSummary {
   payment_method: string
   total_amount: number

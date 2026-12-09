@@ -3033,6 +3033,7 @@
       "missingNumbers": "Numéros manquants :",
       "noData": "Aucune donnée pour la période sélectionnée",
       "noOverdue": "Aucune facture en retard",
+      "overdueShowing": "Affichage des {shown} plus anciennes sur {total} factures en retard",
       "invoiceAging": "Ancienneté des factures",
       "invoiceAgingDescription": "Totaux émis en souffrance par tranche. Le non échu est à part.",
       "notDue": "Non échues",

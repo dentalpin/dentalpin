@@ -3042,6 +3042,7 @@
       "missingNumbers": "缺失编号：",
       "noData": "所选期间无数据",
       "noOverdue": "无逾期发票",
+      "overdueShowing": "显示 {total} 张逾期发票中最早的 {shown} 张",
       "invoiceAging": "发票账龄",
       "invoiceAgingDescription": "各账龄区间的未结已开票金额。未到期发票单独列示。",
       "notDue": "未到期",

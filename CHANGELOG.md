@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Reports:** the home Overdue tile and the billing report's overdue count no longer stop at 200 invoices; the amount covers every overdue invoice, and the report's list says when it shows only the 200 oldest (#1501).
 - **Users:** editing a user saves only the fields you changed, so imported staff with a placeholder email can be edited; a rejected value shows the server’s reason (#1446).
 - **Media:** changing the type filter on a patient's Documents tab goes back to the first page instead of showing an empty list when you were on a later page (#1480).
 - **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).

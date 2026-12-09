@@ -1,7 +1,7 @@
 import type {
   ApiResponse,
   BillingSummary,
-  OverdueInvoice,
+  OverdueInvoiceList,
   PaymentMethodSummary,
   ProfessionalBillingSummary,
   VatSummaryItem,
@@ -248,17 +248,18 @@ export function useReports() {
     }
   }
 
-  async function fetchOverdueInvoices(): Promise<OverdueInvoice[]> {
+  // ``data`` is capped server-side (oldest due date first); ``total`` and
+  // ``total_balance_due`` cover every overdue invoice (#1501).
+  async function fetchOverdueInvoices(): Promise<OverdueInvoiceList> {
     try {
-      const response = await api.get<ApiResponse<OverdueInvoice[]>>(
+      return await api.get<OverdueInvoiceList>(
         '/api/v1/reports/billing/overdue',
         { errorToast: false }
       )
-      return response.data
     } catch (e) {
       console.error('Failed to fetch overdue invoices:', e)
       fetchFailed.value = true
-      return []
+      return { data: [], total: 0, total_balance_due: 0 }
     }
   }
 

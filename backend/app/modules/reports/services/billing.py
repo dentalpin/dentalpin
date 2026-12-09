@@ -376,8 +376,8 @@ class BillingReportService:
 
         ``limit`` caps the result so a clinic with years of unpaid
         balances does not blow up the response. Default is enough to
-        cover the action board; callers that need the full list should
-        paginate (no usage today, surface added when needed).
+        cover the action board; ``get_overdue_totals`` gives the uncapped
+        count and balance.
         """
         from app.modules.billing.service import overdue_invoice_conditions
 
@@ -420,6 +420,38 @@ class BillingReportService:
             }
             for inv in invoices
         ]
+
+    @staticmethod
+    async def get_overdue_totals(db: AsyncSession, clinic_id: UUID) -> dict[str, Any]:
+        """Count and balance due of every overdue invoice, uncapped (#1501).
+
+        Same rows and refund-aware ``balance_due`` as
+        ``get_overdue_invoices``, without its ``limit``: the home tile and
+        the report badge showed the length and sum of the capped list.
+        """
+        from app.modules.billing.service import (
+            compute_paid_summaries_for_invoices,
+            overdue_invoice_conditions,
+        )
+
+        today = await clinic_today_for(db, clinic_id)
+        result = await db.execute(
+            select(Invoice.id, Invoice.total).where(
+                Invoice.clinic_id == clinic_id,
+                *overdue_invoice_conditions(today),
+                Invoice.deleted_at.is_(None),
+            )
+        )
+        totals = dict(result.all())
+        paid_by_inv = await compute_paid_summaries_for_invoices(db, clinic_id, list(totals))
+        balance_due = sum(
+            (
+                paid_by_inv.get(invoice_id, (Decimal("0"), total))[1]
+                for invoice_id, total in totals.items()
+            ),
+            Decimal("0"),
+        )
+        return {"count": len(totals), "balance_due": balance_due}
 
     @staticmethod
     async def get_by_payment_method(

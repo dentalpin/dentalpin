@@ -35,6 +35,7 @@ from .schemas import (
     IssuedTrend,
     NumberingGap,
     OverdueInvoice,
+    OverdueInvoiceList,
     PaymentMethodSummary,
     PlanPipelineItem,
     Productivity,
@@ -82,20 +83,27 @@ async def get_billing_summary(
     return ApiResponse(data=BillingSummary(**data))
 
 
-@router.get("/billing/overdue", response_model=ApiResponse[list[OverdueInvoice]])
+@router.get("/billing/overdue", response_model=OverdueInvoiceList)
 async def get_overdue_invoices(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("reports.billing.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     limit: int = Query(default=200, ge=1, le=1000),
-) -> ApiResponse[list[OverdueInvoice]]:
+) -> OverdueInvoiceList:
     """Get list of overdue invoices, oldest due-date first.
 
-    ``limit`` caps the result at 1000 so a clinic with years of unpaid
-    balances doesn't return an unbounded set.
+    ``limit`` caps the rows at 1000 so a clinic with years of unpaid
+    balances doesn't return an unbounded set. ``total`` and
+    ``total_balance_due`` cover every overdue invoice, past the cap too
+    (#1501).
     """
     data = await BillingReportService.get_overdue_invoices(db, ctx.clinic_id, limit=limit)
-    return ApiResponse(data=[OverdueInvoice(**item) for item in data])
+    totals = await BillingReportService.get_overdue_totals(db, ctx.clinic_id)
+    return OverdueInvoiceList(
+        data=[OverdueInvoice(**item) for item in data],
+        total=totals["count"],
+        total_balance_due=totals["balance_due"],
+    )
 
 
 @router.get("/billing/by-payment-method", response_model=ApiResponse[list[PaymentMethodSummary]])
