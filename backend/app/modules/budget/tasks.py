@@ -17,10 +17,10 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 
 from app.core.auth.models import Clinic
-from app.core.utils.dates import clinic_today, clinic_zone_for
+from app.core.utils.dates import clinic_zone, clinic_zone_for
 from app.database import async_session_maker
 
 from .models import Budget, BudgetHistory
@@ -116,6 +116,10 @@ async def _send_reminders_for_clinic(clinic_id: UUID, today: date, sem: asyncio.
                         Budget.clinic_id == clinic_id,
                         Budget.status == "sent",
                         Budget.deleted_at.is_(None),
+                        # Past valid_until but not yet swept by expire_budgets
+                        # (02:00 UTC, which comes after 09:00 local east of
+                        # UTC): the patient link already answers 410.
+                        or_(Budget.valid_until.is_(None), Budget.valid_until >= today),
                     )
                 )
             ).all()
@@ -143,24 +147,40 @@ async def _send_reminders_for_clinic(clinic_id: UUID, today: date, sem: asyncio.
             await db.rollback()
 
 
-async def send_budget_reminders() -> None:
+# Local hour at which a clinic's automatic reminders go out. The job runs
+# hourly and a clinic is processed only when its own clock reads this
+# hour, the way the copilot digest gates on ``digest_hour`` (#1279).
+_REMINDER_HOUR = 9
+
+
+async def send_budget_reminders(now: datetime | None = None) -> None:
     """Send one reminder 7 days and one 14 days after a budget was sent.
+
+    Hourly entry point: a clinic is processed only when the current hour
+    **in the clinic's own timezone** is ``_REMINDER_HOUR`` (09:00), so a
+    clinic in Mexico City is not messaged at 03:00 local time because the
+    scheduler runs on UTC (#1279). "Today" is that clinic's local date.
 
     Honours the per-clinic toggle ``budget_reminders_enabled`` (default
     off). The function only emits the ``budget.reminder_sent`` event;
     the notifications module subscribes and queues the patient message
     through its gateway (preferred channel + fallback, issue #287).
     """
+    now_utc = now or datetime.now(UTC)
     clinics = await _list_clinics_with_settings()
-    enabled = [
-        (cid, timezone)
-        for cid, settings_json, timezone in clinics
-        if settings_json.get("budget_reminders_enabled")
-    ]
+    due: list[tuple[UUID, date]] = []
+    for cid, settings_json, timezone in clinics:
+        if not settings_json.get("budget_reminders_enabled"):
+            continue
+        local_now = now_utc.astimezone(clinic_zone(timezone))
+        if local_now.hour == _REMINDER_HOUR:
+            # Each clinic's own calendar: "7 days after sending" is a local date.
+            due.append((cid, local_now.date()))
+    if not due:
+        return
     sem = asyncio.Semaphore(_CLINIC_CONCURRENCY)
-    # Each clinic's own calendar: "7 days after sending" is a local date.
     await asyncio.gather(
-        *(_send_reminders_for_clinic(cid, clinic_today(tz), sem) for cid, tz in enabled),
+        *(_send_reminders_for_clinic(cid, today, sem) for cid, today in due),
         return_exceptions=False,
     )
 

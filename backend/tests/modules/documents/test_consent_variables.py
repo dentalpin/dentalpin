@@ -32,6 +32,7 @@ FULL = {
     "patient_name": "Ana Synthetic",
     "patient_id_document": "12345678Z",
     "patient_birth_date": "01/02/1990",
+    "patient_phone": "+15550100",
     "clinic_name": "Synthetic Dental",
     "professional_name": "Dr. Test",
     "professional_license": "28/1234",
@@ -95,7 +96,11 @@ def test_substituted_values_are_not_rescanned():
 
 def test_build_values_uses_real_model_fields():
     patient = SimpleNamespace(
-        first_name="Ana", last_name="Synthetic", national_id="X1", date_of_birth=date(1990, 2, 1)
+        first_name="Ana",
+        last_name="Synthetic",
+        national_id="X1",
+        date_of_birth=date(1990, 2, 1),
+        phone="+15550100",
     )
     user = SimpleNamespace(first_name="Dr", last_name="Test", professional_id="28/1")
     values = build_values(
@@ -105,6 +110,7 @@ def test_build_values_uses_real_model_fields():
         "patient_name": "Ana Synthetic",
         "patient_id_document": "X1",
         "patient_birth_date": "01/02/1990",
+        "patient_phone": "+15550100",
         "clinic_name": "C",
         "professional_name": "Dr Test",
         "professional_license": "28/1",
@@ -116,6 +122,21 @@ def test_build_values_uses_real_model_fields():
         patient=patient, clinic_name="C", user=user, today=date(2026, 11, 26), locale="en"
     )
     assert values["patient_birth_date"] is None and values["professional_license"] is None
+
+
+@pytest.mark.parametrize(
+    "phone, expected", [("+15550100", "+15550100"), (None, BLANK), ("  ", BLANK)]
+)
+def test_patient_phone_renders_or_leaves_visible_blank(phone, expected):
+    patient = SimpleNamespace(first_name="Ana", last_name="Synthetic", phone=phone)
+    user = SimpleNamespace(first_name="Dr", last_name="Test")
+    values = build_values(
+        patient=patient, clinic_name="C", user=user, today=date(2026, 11, 26), locale="es"
+    )
+    filled, unknown = fill_template_variables("**Authorized mobile:** {{ patient_phone }}", values)
+    assert unknown == []
+    assert render_consent_body(filled) == f"<p><strong>Authorized mobile:</strong> {expected}</p>"
+    assert fill_template_variables("No phone here", values)[0] == "No phone here"
 
 
 # --- Markdown injection ------------------------------------------------------
@@ -264,6 +285,21 @@ async def test_consent_snapshot_is_filled_and_template_keeps_raw_text(
     )
     template = await db_session.get(ConsentTemplate, template_id)
     assert template.body == BODY
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phone, expected", [("+15550100", "+15550100"), (None, BLANK)])
+async def test_patient_phone_snapshot(
+    client, auth_headers, test_patient, db_session, phone, expected
+):
+    test_patient.phone = phone
+    await db_session.commit()
+    _, data = await create_consent(
+        client, auth_headers, test_patient, "Mobile: {{ patient_phone }}"
+    )
+    assert "unknown_variables" not in data
+    doc = await db_session.get(GeneratedDocument, data["id"])
+    assert doc.content["text"] == f"Mobile: {expected}"
 
 
 @pytest.mark.asyncio

@@ -115,8 +115,9 @@ class BudgetModule(BaseModule):
                 id="send_budget_reminders",
                 func=send_budget_reminders,
                 trigger="cron",
-                trigger_args={"hour": 9, "minute": 0},
-                name="Email patients about pending budgets at 7d/14d milestones (daily 09:00)",
+                # Hourly gate: each clinic is processed at 09:00 its own time (#1279).
+                trigger_args={"minute": 0},
+                name="Email patients about pending budgets at 7d/14d milestones (09:00 clinic time)",
             ),
             ScheduledJob(
                 id="purge_budget_access_logs",
