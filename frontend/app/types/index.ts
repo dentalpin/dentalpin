@@ -1316,6 +1316,8 @@ export interface PaymentAllocation {
   created_at: string
   created_by: string
   method?: PaymentMethod
+  /** Share of the payment's refunds; set by the budget allocations endpoint only (#1030). */
+  refunded?: number | null
 }
 
 export interface PaymentAllocationCreate {

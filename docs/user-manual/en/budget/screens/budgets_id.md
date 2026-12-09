@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: da6d2444
+last_verified_commit: 6a1154a2
 ---
 
 # Budget detail
@@ -59,6 +59,11 @@ signed, invoiced, or renegotiated.
   issued invoices, and what is collected here is applied to those
   invoices), **totals** (subtotal, discount, VAT, total),
   **info** (number, version, validity, creator, linked plan).
+- **Refunds count against the payments card.** *Collected* is net of
+  refunds: a refunded payment no longer counts, and its row shows the
+  original amount struck through next to what is left. A partial refund
+  of a payment split between this quote and other targets (another
+  quote, money on account) is shared in proportion to each part (#1030).
 - **Status chip** in the header. Available actions depend on it.
 - **Versioning.** Each renegotiation creates a new version linked
   via `parent_budget_id`; history is shown under *Version history*.
