@@ -1528,7 +1528,7 @@ export interface InvoiceSeriesCreate {
 
 export interface InvoiceSeriesUpdate {
   prefix?: string
-  description?: string
+  description?: string | null
   reset_yearly?: boolean
   is_default?: boolean
   is_active?: boolean

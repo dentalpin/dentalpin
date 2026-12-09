@@ -136,7 +136,9 @@ async function handleUpdate() {
   try {
     const data: InvoiceSeriesUpdate = {
       prefix: editData.value.prefix,
-      description: editData.value.description || undefined,
+      // An emptied field is sent as null so the backend clears it; a
+      // dropped key means "unchanged" there.
+      description: editData.value.description || null,
       reset_yearly: editData.value.reset_yearly,
       is_default: editData.value.is_default,
       is_active: editData.value.is_active

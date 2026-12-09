@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1465): `PUT /invoices/{id}/items/{item_id}` accepts `catalog_item_id` (checked against the clinic), `tooth_number` and `surfaces`; an explicit `null` clears them, an omitted key keeps them. The line edit modal sends them, so a changed treatment, tooth or surfaces is no longer dropped while the modal reports "updated".
+- fix(#1492): emptying an invoice series' description in the edit dialog clears it. `handleUpdate` sent `description || undefined`, which dropped the key, and `PUT /series/{id}` reads a missing key as unchanged; it now sends `null`.
 - fix(#1344): the invoice PDF accepts `item_annotations` from a country compliance hook (`{str(item_id): [str, ...]}`), printed and escaped under each line's description; india_gst uses it for SAC codes.
 - feat(i18n): Chinese (zh-CN) invoice and credit-note PDF labels, with a CJK font fallback.
 
