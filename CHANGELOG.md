@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).
 - **Treasury:** an account statement with more than 100 movements gets a "Load older movements" button; older movements used to be out of reach (#1483).
 - **Payroll:** emptying a profile's base amount when editing clears it instead of keeping the old amount (#1485).
+- **Budget / Payments:** the budget list's payment status (Cobro) filter combined with Status or Professional no longer misses older quotes in clinics with more than 1,000 unpaid budgets (#1487).
 
 ## [2.13.0] - 2026-12-06
 

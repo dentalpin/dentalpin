@@ -377,3 +377,82 @@ async def test_filter_budgets_by_status_classifies_before_cap(
     assert len(body["budget_ids"]) == 1000
     assert body["truncated"] is True
     assert str(old_paid.id) not in body["budget_ids"]
+
+
+@pytest.mark.asyncio
+async def test_filter_budgets_by_status_scopes_before_cap(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """#1487: the budget list's workflow-status and professional filters
+    narrow the id set before the cap. With more unpaid budgets than the
+    cap, an old unpaid ``accepted`` quote (or one of professional X) was
+    cut off by newer drafts and the list's intersection lost it."""
+    from app.modules.payments.service import PaymentReadService
+
+    monkeypatch.setitem(PaymentReadService.budget_ids_by_payment_status.__kwdefaults__, "cap", 2)
+
+    setup = await _setup_clinic(db_session, auth_headers, client)
+    clinic_id = setup["clinic_id"]
+    user_id = setup["user_id"]
+    patient_id = setup["patient_id"]
+
+    old_accepted = await _create_budget(
+        db_session, clinic_id, patient_id, Decimal("100.00"), user_id
+    )
+    old_accepted.created_at = datetime(2020, 1, 1, tzinfo=UTC)
+    old_accepted.assigned_professional_id = user_id
+    await db_session.commit()
+
+    for i in range(3):
+        db_session.add(
+            Budget(
+                id=uuid4(),
+                clinic_id=clinic_id,
+                patient_id=patient_id,
+                budget_number=f"PRES-S-{i:05d}",
+                version=1,
+                status="draft",
+                valid_from=date.today(),
+                created_by=user_id,
+                subtotal=Decimal("10.00"),
+                total_discount=Decimal("0"),
+                total_tax=Decimal("0"),
+                total=Decimal("10.00"),
+                created_at=datetime(2025, 1, 1, tzinfo=UTC),
+            )
+        )
+    await db_session.commit()
+
+    base = f"/api/v1/payments/filters/budgets-by-status?clinic_id={clinic_id}&status=unpaid"
+
+    # Unscoped: 4 unpaid matches, capped at 2 newest drafts.
+    resp = await client.get(base, headers=auth_headers)
+    body = resp.json()["data"]
+    assert body["truncated"] is True
+    assert str(old_accepted.id) not in body["budget_ids"]
+
+    # Workflow status scopes the set before the cap.
+    resp = await client.get(f"{base}&budget_status=accepted", headers=auth_headers)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()["data"]
+    assert body["budget_ids"] == [str(old_accepted.id)]
+    assert body["truncated"] is False
+
+    # Several workflow statuses are OR-ed, like the list's own filter.
+    resp = await client.get(
+        f"{base}&budget_status=accepted&budget_status=sent", headers=auth_headers
+    )
+    assert resp.json()["data"]["budget_ids"] == [str(old_accepted.id)]
+
+    # Professional scoping (already accepted by the endpoint) does the same.
+    resp = await client.get(f"{base}&assigned_professional_id={user_id}", headers=auth_headers)
+    body = resp.json()["data"]
+    assert body["budget_ids"] == [str(old_accepted.id)]
+    assert body["truncated"] is False
+
+    # An unknown workflow status is rejected, not silently ignored.
+    resp = await client.get(f"{base}&budget_status=bogus", headers=auth_headers)
+    assert resp.status_code == 422

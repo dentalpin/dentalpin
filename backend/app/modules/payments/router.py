@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
+from app.modules.budget.schemas import BudgetStatus
 
 from .schemas import (
     AgingBuckets,
@@ -321,12 +322,15 @@ async def filter_budgets_by_status(
     status: list[Literal["unpaid", "partial", "paid"]] = Query(..., min_length=1),
     patient_id: UUID | None = Query(default=None),
     assigned_professional_id: UUID | None = Query(default=None),
+    budget_status: list[BudgetStatus] | None = Query(default=None),
 ) -> ApiResponse[FilterIdsResponse]:
     """Return the clinic's budget ids whose payment status matches.
 
     Used by the /budgets page to intersect with its native list when
-    the "Cobro" filter is active. Cap 1000 ids — frontend shows a
-    toast when ``truncated=true``.
+    the "Cobro" filter is active. ``patient_id``,
+    ``assigned_professional_id`` and ``budget_status`` (workflow status,
+    repeatable) narrow the set before the cap. Cap 1000 ids — frontend
+    shows a toast when ``truncated=true``.
     """
     ids, truncated = await PaymentReadService.budget_ids_by_payment_status(
         db,
@@ -334,6 +338,7 @@ async def filter_budgets_by_status(
         list(status),
         patient_id=patient_id,
         assigned_professional_id=assigned_professional_id,
+        budget_statuses=list(budget_status) if budget_status else None,
     )
     return ApiResponse(data=FilterIdsResponse(budget_ids=ids, truncated=truncated))
 
