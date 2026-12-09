@@ -41,7 +41,7 @@ by tests in `tests/test_module_tools.py`.
 | Event | Handler | Mode | Effect |
 |---|---|---|---|
 | `payment.allocated` | `events.py:on_payment_allocated` | transactional (ADR 0019) | `payment_bridge.reconcile_payment` — mirror the payment's budget allocations onto `invoice_payments` of that budget's open invoices (FIFO, preferred invoice first via `context.prefer_invoice_id`), unlink LIFO on reallocation, recompute status. Issue #178. |
-| `payment.refunded` | `events.py:on_payment_refunded` | transactional | Recompute status of invoices linked to the refunded payment. |
+| `payment.refunded` | `events.py:on_payment_refunded` | transactional | Lock the payment's budgets, recompute status of invoices linked to the refunded payment, then `reconcile_payment` (#1030: the unimputed rest of the payment covers a reopened invoice). |
 | `clinic.created` | `events.py:on_clinic_created` | own session (published after setup commits) | Default `FAC` / `RECT` series. |
 
 The legacy ``budget.completed`` subscription was removed in 2026-04 —
@@ -161,6 +161,14 @@ that event was never published.
   invoices). `reconcile_payment` is idempotent (objective − current);
   never write `invoice_payments` for a from-budget invoice anywhere
   else. Lock order is **budget row → invoice rows** (`lock_budget`).
+  Imputation is **net of refunds** (#1030): the objective and the links
+  stay gross, but a new link is sized (`_gross_for_net`) so that its net
+  after its `allocate_refunds` share covers the balance. 1000 collected
+  and 500 refunded pays a 500 invoice with a 1000 link; a fully refunded
+  payment is not linked. Links written before #1030 are not migrated:
+  such an invoice stays short until the payment is reconciled again (a
+  reallocation, another refund of it, or issuing another invoice of the
+  budget), which imputes the payment's unlinked rest net of refunds.
 - **Historical invoices are read-only.** The migration importer sets
   `is_historical` on new imported invoices. Their issue date and fiscal
   totals count in billing reports, with zero paid and zero due in the

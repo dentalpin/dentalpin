@@ -185,7 +185,8 @@ the public endpoints.
   (running-total split in `(created_at, id)` order, ROUND_HALF_UP — the
   rule `billing.service.split_refund` applies to invoice links). Never
   `sum(PaymentAllocation.amount)` for a balance. Billing's
-  `payment_bridge` still mirrors the gross allocation onto invoices.
+  `payment_bridge` links gross amounts too, but sizes each link by its
+  net after the refund split, so invoices follow the same net.
 - **No paid-vs-invoiced metrics.** Reports must not subtract `paid` from
   `invoiced` or `earned` from `invoiced`. Dental clinics legitimately
   leave some treatments off the invoice; exposing that diff documents
