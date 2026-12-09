@@ -2,7 +2,7 @@
 module: payroll
 screen: period-detail
 route: /payroll/periods/[id]
-last_verified_commit: 55144ef3
+last_verified_commit: 6a1154a2
 related_endpoints:
   - GET /api/v1/payroll/periods/{id}
   - GET /api/v1/payroll/periods/{id}/entries
@@ -19,7 +19,9 @@ related_paths:
 # Period detail
 
 Opened from a period in the **Periods** list. Shows the period status
-badge and one row per employee entry (`gross − deductions = net`).
+badge and one row per employee entry (`gross − deductions = net`),
+50 per page; a pager below the list appears when the period has more
+entries.
 
 ## What you can do
 
