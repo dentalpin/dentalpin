@@ -216,15 +216,19 @@ class AttendanceService:
         clinic_id: UUID,
         user_id: UUID | None = None,
         day: date | None = None,
-        limit: int = 100,
+        limit: int | None = 100,
     ) -> list[AttendanceEvent]:
+        """Newest first. ``limit=None`` means no cap: only pass it with a
+        ``day`` filter, which bounds the result."""
         stmt = select(AttendanceEvent).where(AttendanceEvent.clinic_id == clinic_id)
         if user_id is not None:
             stmt = stmt.where(AttendanceEvent.user_id == user_id)
         if day is not None:
             start, end = await AttendanceService._day_bounds_utc(db, clinic_id, day)
             stmt = stmt.where(AttendanceEvent.at >= start, AttendanceEvent.at < end)
-        stmt = stmt.order_by(desc(AttendanceEvent.at)).limit(min(limit, 500))
+        stmt = stmt.order_by(desc(AttendanceEvent.at))
+        if limit is not None:
+            stmt = stmt.limit(min(limit, 500))
         return (await db.execute(stmt)).scalars().all()
 
     @staticmethod

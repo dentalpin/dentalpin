@@ -467,3 +467,42 @@ async def test_punch_for_someone_else_journals_the_recorder_as_actor(
     assert entry.actor_id == manager.id
     assert entry.source_entity_id == row.id
     assert entry.payload["member_id"] == str(employee.id)
+
+
+@pytest.mark.asyncio
+async def test_day_feed_returns_every_punch_of_the_day(
+    client, db_session: AsyncSession, auth_headers, test_clinic: Clinic
+):
+    """#1503: the page asks for ``?day=`` without a limit. The endpoint
+    capped that at 100 newest punches, so a busy day lost its morning
+    clock-ins. A day is bounded: without an explicit limit, return it all."""
+    user = await _member(db_session, test_clinic.id)
+    start = datetime(2026, 5, 4, 8, 0, tzinfo=UTC)
+    for i in range(104):
+        await AttendanceService.clock(
+            db_session,
+            test_clinic.id,
+            user.id,
+            "in" if i % 2 == 0 else "out",
+            at=start + timedelta(minutes=i),
+            created_by=user.id,
+        )
+    await db_session.commit()
+
+    feed = await client.get(
+        "/api/v1/staff_attendance/events", params={"day": "2026-05-04"}, headers=auth_headers
+    )
+    assert feed.status_code == 200
+    times = [e["at"] for e in feed.json()["data"]]
+    assert len(times) == 104
+    assert times[-1].startswith("2026-05-04T08:00:00")
+
+    capped = await client.get(
+        "/api/v1/staff_attendance/events",
+        params={"day": "2026-05-04", "limit": 10},
+        headers=auth_headers,
+    )
+    assert len(capped.json()["data"]) == 10
+
+    undated = await client.get("/api/v1/staff_attendance/events", headers=auth_headers)
+    assert len(undated.json()["data"]) == 100
