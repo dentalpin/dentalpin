@@ -104,7 +104,8 @@ Migration `gdpr_0001_initial` on own Alembic branch (`gdpr`), depending on
 FKs `patient_id`, so nothing is written before the lookup. Only the closed
 vocabulary `email | phone | identity` (`schemas.ErasureCategory`, 422 on
 anything else) can be erased, because only those map onto patient PII
-fields (`email`, `billing_email`, `phone`, `national_id`). A mapped
+fields (`email`, `billing_email`, `phone`, `secondary_phones`,
+`national_id`). A mapped
 category is erased only when its active retention policy's legal hold has
 passed AND its age window has passed: `retention_years == 0` means no age
 hold, otherwise the window runs that many years from the patient's

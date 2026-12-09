@@ -1,9 +1,8 @@
 # Changelog — patients module
 
-- Add optional labelled secondary phone numbers to patient demographics and the contact card.
-
 ## Unreleased
 
+- Add optional labelled secondary phone numbers to patient demographics and the contact card. New migration `pat_0004` adds the nullable JSONB column `patients.secondary_phones`.
 - fix(#1447): use a POST list search for large patient ID intersections, including the debt filter.
 - fix(#1373): a phone-shaped search (at least 6 digits, only `+`, spaces, `-`, `.` and brackets around them) also matches the stored phone on digits only, comparing the trailing 9 digits like `leads/matching.py`; `612345678`, `+34612345678` and `612 345 678` now find `612 34 56 78`. The new-patient form's duplicate warning (`PatientVisualSelector`) compares phones with the same trailing-9-digit key (`~/utils/phoneKey`) instead of only stripping spaces, dashes and brackets, so a country prefix or dots no longer hide the duplicate.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.

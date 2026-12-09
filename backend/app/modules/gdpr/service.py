@@ -439,7 +439,7 @@ class ErasureService:
     # mapping here can never be reported as erased.
     category_to_fields: dict[str, list[str]] = {
         "email": ["email", "billing_email"],
-        "phone": ["phone"],
+        "phone": ["phone", "secondary_phones"],
         "identity": ["national_id"],
     }
 
@@ -546,7 +546,10 @@ class ErasureService:
             ErasureCoverage(
                 scope="patient_record",
                 status="erased" if erasable else "retained",
-                detail="Mapped fields only (`email`, `billing_email`, `phone`, `national_id`).",
+                detail=(
+                    "Mapped fields only (`email`, `billing_email`, `phone`, "
+                    "`secondary_phones`, `national_id`)."
+                ),
             )
         ]
         for contributor in erasure_registry.contributors():
@@ -740,6 +743,7 @@ class ExportService:
                 "first_name": patient.first_name,
                 "last_name": patient.last_name,
                 "phone": patient.phone,
+                "secondary_phones": patient.secondary_phones,
                 "email": patient.email,
                 "date_of_birth": patient.date_of_birth.isoformat()
                 if patient.date_of_birth
