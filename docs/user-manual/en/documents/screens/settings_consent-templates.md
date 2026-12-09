@@ -2,7 +2,7 @@
 module: documents
 screen: settings_consent-templates
 route: /settings/clinical/consent-templates
-last_verified_commit: f8114943
+last_verified_commit: 04bb6cc1
 related_endpoints:
   - GET /api/v1/documents/consent-templates
   - POST /api/v1/documents/consent-templates
@@ -97,6 +97,7 @@ screen. The template itself keeps the variable.
 | `{{ patient_name }}` | The patient's full name |
 | `{{ patient_id_document }}` | The patient's ID document number (DNI/NIE/passport) |
 | `{{ patient_birth_date }}` | The patient's date of birth |
+| `{{ patient_phone }}` | The patient's phone (a visible blank if there is none) |
 | `{{ clinic_name }}` | The clinic name, as printed in the PDF header |
 | `{{ professional_name }}` | The name of the user creating the consent |
 | `{{ professional_license }}` | That user's professional licence number |

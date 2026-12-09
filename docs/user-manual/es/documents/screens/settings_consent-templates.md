@@ -2,7 +2,7 @@
 module: documents
 screen: settings_consent-templates
 route: /settings/clinical/consent-templates
-last_verified_commit: f8114943
+last_verified_commit: 04bb6cc1
 related_endpoints:
   - GET /api/v1/documents/consent-templates
   - POST /api/v1/documents/consent-templates
@@ -99,6 +99,7 @@ exactamente lo que había en pantalla. La plantilla conserva la variable.
 | `{{ patient_name }}` | El nombre completo del paciente |
 | `{{ patient_id_document }}` | El documento de identidad del paciente (DNI/NIE/pasaporte) |
 | `{{ patient_birth_date }}` | La fecha de nacimiento del paciente |
+| `{{ patient_phone }}` | El teléfono del paciente (si no tiene, queda en blanco visible) |
 | `{{ clinic_name }}` | El nombre de la clínica, como en la cabecera del PDF |
 | `{{ professional_name }}` | El nombre del usuario que crea el consentimiento |
 | `{{ professional_license }}` | El número de colegiado de ese usuario |
