@@ -81,9 +81,14 @@ None.
   editable. Rows are per-clinic and downstream consumers snapshot the
   price, so editing it never rewrites history (#237).
 - **`update_item` treats `None` as "not sent"** except for the nullable
-  `default_price`, `cost_price` and `default_duration_minutes`
-  (`_CLEARABLE_ITEM_FIELDS`), where an explicit `null` (or a cleared
-  input's `""`, read as `None` by the schema) clears the value (#740).
+  `default_price`, `cost_price`, `default_duration_minutes` and
+  `surface_prices` (`_CLEARABLE_ITEM_FIELDS`), where an explicit `null`
+  (or a cleared input's `""`, read as `None` by the schema) clears the
+  value (#740). The modal sends `surface_prices: null` when the strategy
+  leaves per_surface (#1505); `pricing_config` is not clearable (the modal
+  has no editor for it and always sends it back as loaded).
+  `GET /odontogram-treatments` only returns `surface_prices` for
+  `per_surface` items.
   `odontogram_mapping` is tri-state too: omitted = untouched, a dict =
   create/update, explicit `null` = delete the mapping row (the modal's
   "No odontogram mapping", #1463). System items keep their seeded mapping:

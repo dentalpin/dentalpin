@@ -1729,6 +1729,106 @@ async def test_per_surface_item_saves_and_prices_by_tier(
 
 
 @pytest.mark.asyncio
+async def test_leaving_per_surface_clears_the_tier_map(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    catalog_clinic_setup: dict,
+):
+    """#1505: picking another strategy in the modal sends ``surface_prices:
+    null``; the PUT clears the tiers, so the odontogram stops showing
+    "Price by surface". An omitted key still leaves them alone."""
+    from app.modules.catalog.models import TreatmentCatalogItem
+
+    category_id = await _create_catalog_category(client, auth_headers, "per_surface_off")
+    created = await client.post(
+        "/api/v1/catalog/items",
+        json={
+            "category_id": category_id,
+            "internal_code": "OBT-OFF",
+            "names": {"es": "Obturación", "en": "Filling"},
+            "default_price": 60,
+            "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+            "pricing_strategy": "per_surface",
+            "surface_prices": {"1": 50, "2": 70, "3": 90},
+            "odontogram_mapping": {
+                "odontogram_treatment_type": "filling_composite",
+                "clinical_category": "restauradora",
+            },
+        },
+        headers=auth_headers,
+    )
+    assert created.status_code == 201, created.text
+    item_id = created.json()["data"]["id"]
+
+    kept = await client.put(
+        f"/api/v1/catalog/items/{item_id}", json={"default_price": 65}, headers=auth_headers
+    )
+    assert kept.status_code == 200, kept.text
+    assert kept.json()["data"]["surface_prices"] == {"1": "50", "2": "70", "3": "90"}
+
+    switched = await client.put(
+        f"/api/v1/catalog/items/{item_id}",
+        json={"pricing_strategy": "flat", "surface_prices": None, "pricing_config": None},
+        headers=auth_headers,
+    )
+    assert switched.status_code == 200, switched.text
+    assert switched.json()["data"]["pricing_strategy"] == "flat"
+    assert switched.json()["data"]["surface_prices"] is None
+
+    row = await db_session.get(TreatmentCatalogItem, item_id)
+    await db_session.refresh(row)
+    assert row.surface_prices is None
+
+    odo = await client.get("/api/v1/catalog/odontogram-treatments", headers=auth_headers)
+    entry = next(t for t in odo.json()["data"] if t["id"] == item_id)
+    assert entry["surface_prices"] is None
+
+
+@pytest.mark.asyncio
+async def test_odontogram_treatments_hide_tiers_of_a_non_per_surface_item(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    catalog_clinic_setup: dict,
+):
+    """#1505: a row switched away from per_surface before the fix still holds
+    its tiers; the odontogram list only advertises them for per_surface."""
+    from app.modules.catalog.models import TreatmentCatalogItem
+
+    category_id = await _create_catalog_category(client, auth_headers, "per_surface_old")
+    ids = {}
+    for code, strategy in (("OBT-OLD", "flat"), ("OBT-LIVE", "per_surface")):
+        created = await client.post(
+            "/api/v1/catalog/items",
+            json={
+                "category_id": category_id,
+                "internal_code": code,
+                "names": {"es": "Obturación"},
+                "default_price": 60,
+                "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+                "pricing_strategy": "per_surface",
+                "surface_prices": {"1": 50, "2": 70},
+                "odontogram_mapping": {
+                    "odontogram_treatment_type": "filling_composite",
+                    "clinical_category": "restauradora",
+                },
+            },
+            headers=auth_headers,
+        )
+        assert created.status_code == 201, created.text
+        ids[code] = created.json()["data"]["id"]
+        row = await db_session.get(TreatmentCatalogItem, ids[code])
+        row.pricing_strategy = strategy
+    await db_session.commit()
+
+    odo = await client.get("/api/v1/catalog/odontogram-treatments", headers=auth_headers)
+    by_id = {t["id"]: t for t in odo.json()["data"]}
+    assert by_id[ids["OBT-OLD"]]["surface_prices"] is None
+    assert by_id[ids["OBT-LIVE"]]["surface_prices"] == {"1": "50", "2": "70"}
+
+
+@pytest.mark.asyncio
 async def test_negative_surface_price_answers_422(
     client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
 ):
