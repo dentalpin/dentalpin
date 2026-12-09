@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1504): the new-control form asks the agenda for the patient's upcoming appointments only (`start_date` = now), so its appointment picker still offers the next visit to a patient with more than 100 appointments; it used to read the oldest 100 and find none in the future.
 - change(#1429): pausing a case also cancels its `ortho_review` recall; resuming it brings the recall back from the latest control.
 - fix(#1429): moving a case to `finished` or `transferred_out` cancels the patient's pending `ortho_review` recall (kept while another of the patient's cases is still open); reopening a finished case brings it back from the latest control.
 - fix(#1426): the case sheet shows the case's orthodontist, diagnosis notes and latest status note, and each control shows its aligner number and "other procedures"; the forms stored them but no screen displayed them.
