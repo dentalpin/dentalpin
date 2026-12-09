@@ -980,6 +980,7 @@
         "viewBudget": "مشاهده برآورد هزینه"
       },
       "removeItemConfirm": "{name} از این طرح حذف شود؟ این کار برگشت‌پذیر نیست.",
+      "cancelled": "جلسه لغو شد",
       "cancelledItems": "موارد لغوشده"
     },
     "tooth": "دندان"
