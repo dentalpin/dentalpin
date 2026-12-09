@@ -79,6 +79,7 @@ inserted values are not re-scanned. Names, from existing model fields only:
 | `patient_name` | `patient.first_name last_name` |
 | `patient_id_document` | `patient.national_id` |
 | `patient_birth_date` | `patient.date_of_birth`, `format_pdf_date` |
+| `patient_phone` | `patient.phone` (only inserted when explicitly present in the template) |
 | `clinic_name` | `DocumentPDFService._letterhead(clinic)["name"]` (same as the PDF header) |
 | `professional_name` | current user's first and last name |
 | `professional_license` | `user.professional_id` |

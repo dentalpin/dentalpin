@@ -54,7 +54,7 @@ describe('consent templates settings page', () => {
     await flushPromises()
     try {
       const help = wrapper.get('[data-testid="consent-variables-help"]').text()
-      for (const name of ['patient_name', 'patient_id_document', 'patient_birth_date', 'clinic_name', 'professional_name', 'professional_license', 'date']) {
+      for (const name of ['patient_name', 'patient_id_document', 'patient_birth_date', 'patient_phone', 'clinic_name', 'professional_name', 'professional_license', 'date']) {
         expect(help).toMatch(new RegExp(`\\{\\{ ${name} \\}\\}|documents\\.consent\\.variablesHelp`))
       }
     } finally { wrapper.unmount() }
