@@ -244,10 +244,16 @@ async def _existing_patient_keys(
 async def import_patients(
     db: AsyncSession, clinic_id: UUID, rows: list[PatientCreate]
 ) -> list[Patient]:
-    """Persist validated rows via the canonical create path (events fire)."""
+    """Persist validated rows via the canonical create path (events fire).
+
+    Imported rows are existing patients of the clinic, so no welcome
+    message is queued for them (#1508), as in the DPMF importer (#1445).
+    """
     created = []
     for row in rows:
         created.append(
-            await PatientService.create_patient(db, clinic_id, row.model_dump(exclude_unset=True))
+            await PatientService.create_patient(
+                db, clinic_id, row.model_dump(exclude_unset=True), send_welcome=False
+            )
         )
     return created
