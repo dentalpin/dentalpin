@@ -19,6 +19,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Treasury:** an account statement with more than 100 movements gets a "Load older movements" button; older movements used to be out of reach (#1483).
 - **Payroll:** emptying a profile's base amount when editing clears it instead of keeping the old amount (#1485).
 - **Budget / Payments:** the budget list's payment status (Cobro) filter combined with Status or Professional no longer misses older quotes in clinics with more than 1,000 unpaid budgets (#1487).
+- **Razorpay:** when a UPI or card payment failed on the first try and the patient paid on the retry, the payment is now recorded instead of the request showing failed (#1005).
 
 ## [2.13.0] - 2026-12-06
 
