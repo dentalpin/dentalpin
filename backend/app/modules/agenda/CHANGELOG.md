@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1502): `fetchAppointments` (week, day and kanban views) pages through the list endpoint until `total` (500 per page, at most 20 pages) instead of reading one page of 500, so a busy week no longer drops every appointment after the 500th.
 - fix(#1445): Allow callers replaying appointments to suppress patient confirmation while preserving the scheduled event.
 
 - fix(#1406): the appointment modal fills an edited appointment's form as soon as it opens instead of after the professionals/notification-settings fetches, so a duration picked during that wait is no longer reset; only create mode waits for them, and a late open never overwrites a newer one.

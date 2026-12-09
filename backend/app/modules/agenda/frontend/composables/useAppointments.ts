@@ -34,20 +34,34 @@ export function useAppointments() {
     error.value = null
 
     try {
-      const params = new URLSearchParams({
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        page_size: '500'
-      })
+      // The endpoint caps page_size at 500. A busy week passes that, so
+      // page until `total` is reached (#1502). Bounded so a total that
+      // keeps moving cannot loop forever; ids are de-duplicated because
+      // an insert between pages shifts the offset window.
+      const PAGE_SIZE = 500
+      const MAX_PAGES = 20
+      const byId = new Map<string, Appointment>()
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const params = new URLSearchParams({
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          page: String(page),
+          page_size: String(PAGE_SIZE)
+        })
 
-      // Callers render `error` as the #101 load-error banner.
-      const response = await api.get<PaginatedResponse<Appointment>>(
-        `/api/v1/agenda/appointments?${params.toString()}`,
-        { errorToast: false }
-      )
+        // Callers render `error` as the #101 load-error banner.
+        const response = await api.get<PaginatedResponse<Appointment>>(
+          `/api/v1/agenda/appointments?${params.toString()}`,
+          { errorToast: false }
+        )
 
-      appointments.value = response.data
-      return response.data
+        for (const apt of response.data) byId.set(apt.id, apt)
+        if (response.data.length < PAGE_SIZE || page * PAGE_SIZE >= response.total) break
+      }
+
+      const list = [...byId.values()]
+      appointments.value = list
+      return list
     } catch (e) {
       error.value = 'Failed to fetch appointments'
       console.error('Failed to fetch appointments:', e)
