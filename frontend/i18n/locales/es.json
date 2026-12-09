@@ -935,6 +935,8 @@
       "active": "Planes Activos",
       "drafts": "Borradores",
       "completed": "Completados",
+      "cancelled": "Sesión cancelada",
+      "cancelledItems": "Elementos cancelados",
       "closed": "Cerrados",
       "other": "Otros",
       "noItems": "Sin tratamientos en el plan",
@@ -944,6 +946,7 @@
         "progress": "{done}/{total} sesiones",
         "markDone": "Marcar sesión realizada",
         "cancel": "Cancelar sesión",
+        "confirmLastCancel": "Esta es la última sesión pendiente. Cancelarla anulará el tratamiento. ¿Desea continuar?",
         "markedDone": "Sesión realizada",
         "cancelled": "Sesión cancelada",
         "untitled": "Sesión {n}"

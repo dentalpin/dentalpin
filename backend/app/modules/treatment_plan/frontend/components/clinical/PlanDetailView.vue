@@ -451,6 +451,7 @@ async function handleSessionComplete(itemId: string, sessionId: string) {
 
 async function handleSessionCancel(itemId: string, sessionId: string) {
   await cancelSession(props.plan.id, itemId, sessionId, {})
+  await odontogramRef.value?.refetchTreatments()
   emit('updated')
 }
 

@@ -935,6 +935,8 @@
       "active": "Piani attivi",
       "drafts": "Bozze",
       "completed": "Completati",
+      "cancelled": "Seduta annullata",
+      "cancelledItems": "Elementi annullati",
       "closed": "Chiusi",
       "other": "Altri",
       "noItems": "Nessun trattamento nel piano",
@@ -944,6 +946,7 @@
         "progress": "{done}/{total} sedute",
         "markDone": "Segna la seduta come eseguita",
         "cancel": "Annulla seduta",
+        "confirmLastCancel": "Questa è l\u0027ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
         "markedDone": "Seduta segnata come eseguita",
         "cancelled": "Seduta annullata",
         "untitled": "Seduta {n}"

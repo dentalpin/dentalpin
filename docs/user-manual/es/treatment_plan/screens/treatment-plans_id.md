@@ -143,7 +143,14 @@ añadirlos al plan se crea automáticamente una sesión por cada paso.
   pendientes se reescalan al importe con descuento (sin IVA) y el item
   muestra el precio de catálogo ~~tachado~~ junto al efectivo. Se cobra
   lo que se firmó.
-- Cancela una sesión si no llegó a hacerse: no genera cobro.
+- Cancela una sesión si no llegó a hacerse: no genera cobro. Si se
+  cancelan todas las sesiones de un ítem, el ítem completo pasa a
+  **Cancelado**, se elimina su tratamiento planificado sin realizar
+  del odontograma y no se genera ningún ingreso. El plan se completa
+  automáticamente cuando todos sus ítems están completados o cancelados.
+- Aparece una confirmación antes de cancelar la última sesión pendiente.
+  En planes borrador o pendientes, la API rechaza esa cancelación (409);
+  en su lugar, elimina el ítem del plan.
 - Si el tratamiento se marca realizado desde el **odontograma**, el
   cargo se registra completo por esa vía y las sesiones pendientes del
   item pasan a canceladas automáticamente — el total nunca se cobra

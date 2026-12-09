@@ -935,6 +935,8 @@
       "active": "Aktywne plany",
       "drafts": "Wersje robocze",
       "completed": "Ukończone",
+      "cancelled": "Sesja anulowana",
+      "cancelledItems": "Anulowane elementy",
       "closed": "Zamknięte",
       "other": "Inne",
       "noItems": "Brak zabiegów w planie",
@@ -944,6 +946,7 @@
         "progress": "{done}/{total} sesji",
         "markDone": "Oznacz sesję jako wykonaną",
         "cancel": "Anuluj sesję",
+        "confirmLastCancel": "To ostatnia oczekująca sesja. Jej anulowanie spowoduje anulowanie pozycji leczenia. Kontynuować?",
         "markedDone": "Sesja oznaczona jako wykonana",
         "cancelled": "Sesja anulowana",
         "untitled": "Sesja {n}"

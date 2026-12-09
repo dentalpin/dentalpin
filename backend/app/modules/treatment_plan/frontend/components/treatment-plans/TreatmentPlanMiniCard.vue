@@ -31,9 +31,11 @@ const canConfirm = computed(() =>
 // Progress calculations
 const totalCount = computed(() => props.plan.item_count || 0)
 const completedCount = computed(() => props.plan.completed_count || 0)
+const cancelledCount = computed(() => props.plan.cancelled_count || 0)
 const progress = computed(() => {
   if (totalCount.value === 0) return 0
-  return Math.round((completedCount.value / totalCount.value) * 100)
+  // Cancelled items are terminal too: a plan of done + cancelled reads 100 %.
+  return Math.round(((completedCount.value + cancelledCount.value) / totalCount.value) * 100)
 })
 
 // Status badge color mapping
@@ -86,6 +88,10 @@ const { format: formatCurrency } = useCurrency()
       <div class="flex justify-between items-center mb-1">
         <span class="text-caption text-subtle">
           {{ completedCount }}/{{ totalCount }} {{ t('treatmentPlans.treatments') }}
+          <span
+            v-if="cancelledCount > 0"
+            class="text-muted ml-2"
+          >· {{ cancelledCount }} {{ t('clinical.plans.cancelledItems') }}</span>
         </span>
         <span class="text-xs font-medium text-muted">
           {{ progress }}%

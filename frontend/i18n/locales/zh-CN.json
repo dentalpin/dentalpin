@@ -946,7 +946,8 @@
         "cancel": "取消本次",
         "markedDone": "本次已标记完成",
         "cancelled": "本次已取消",
-        "untitled": "第 {n} 次"
+        "untitled": "第 {n} 次",
+        "confirmLastCancel": "这是最后一个待处理疗程。取消它将取消整个治疗项目。是否继续？"
       },
       "unknownTreatment": "治疗",
       "odontogram": "牙位图",
@@ -978,7 +979,8 @@
         "subtitle": "报价单 {number} 已开具。如需编辑治疗项目，请使用“重新打开”（若待处理）或“重新协商报价单”。",
         "viewBudget": "查看报价单"
       },
-      "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。"
+      "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
+      "cancelledItems": "已取消的项目"
     },
     "tooth": "牙齿"
   },

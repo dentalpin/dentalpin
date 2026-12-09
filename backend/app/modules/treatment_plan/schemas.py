@@ -190,6 +190,7 @@ class TreatmentPlanResponse(BaseModel):
     updated_at: datetime
     item_count: int = 0
     completed_count: int = 0
+    cancelled_count: int = 0
     total: float = 0.0
     # Closure metadata — set while ``status == "closed"``; the reactivate
     # dialog shows the previous reason.

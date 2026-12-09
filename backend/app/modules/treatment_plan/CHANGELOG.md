@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1118): cancelling every session now cancels the item, removes its unused planned odontogram treatment, and earns no payment. Active plans complete when all items are completed or cancelled; non-active plans reject cancellation of the last pending session with 409. Accepted quotes remain unchanged, cancelled items stay visible and are included in reorder data, and plan-list totals exclude cancelled items. The UI confirms when cancelling the last pending session would cancel the whole treatment.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1332): the draft plan card in the patient file offers Confirm (`ConfirmPlanModal` → `POST /confirm`, shown with `plans.confirm`) instead of "Activate", which sent `PATCH /status` `active` and always failed with 400.
 - fix(#1335): accepting the quote now runs the completion check, so a plan whose items were all performed while it was pending ends `completed` instead of staying `active`.

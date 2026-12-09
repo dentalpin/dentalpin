@@ -212,6 +212,13 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   through `complete_item` (one session per visit), so revenue and the
   chart follow; items of a non-active plan keep the old ungated
   fact-recording (status flip only — no session, revenue or chart).
+- **Cancelling every session cancels the whole item.** The item becomes
+  terminal `cancelled`, its unused planned odontogram treatment is
+  cleaned up through `_cleanup_orphan_planned_treatments`, and no earned
+  payment is created. An active plan auto-completes when every item is
+  completed or cancelled. Cancelling the last pending session on a
+  non-active plan is rejected with 409; the client asks for confirmation
+  before cancelling the last pending session. Accepted quotes stay unchanged.
 - **Sessions are repriced at acceptance, pending ones only.**
   `_reprice_sessions` scales an item's pending sessions so that
   Σ(all sessions) == the accepted line's `net_amount` (ex-tax, line +

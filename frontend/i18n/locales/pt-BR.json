@@ -4,7 +4,12 @@
   },
   "clinical": {
     "plans": {
-      "emptyDraft": {
+      "cancelled": "Cancelados",
+      "cancelledItems": "Itens cancelados",
+      "sessions": {
+        "confirmLastCancel": "Esta é a última sessão pendente. Cancelá-la irá cancelar o item do tratamento. Continuar?"
+      },
+    "emptyDraft": {
         "title": "Planeje os tratamentos"
       },
       "steps": {
