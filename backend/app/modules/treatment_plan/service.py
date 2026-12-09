@@ -1514,6 +1514,8 @@ class TreatmentPlanService:
             .where(
                 PlannedTreatmentItem.treatment_plan_id == plan_id,
                 PlannedTreatmentItem.clinic_id == clinic_id,
+                # A cancelled item will not be done: never quote it (#1507).
+                PlannedTreatmentItem.status != "cancelled",
             )
         )
         items_payload = []
@@ -1784,6 +1786,10 @@ class TreatmentPlanService:
         items_payload = []
         total_estimated = 0.0
         for item in plan.items:
+            # A cancelled item will not be done: it stays off the quote that
+            # confirm() builds from this snapshot, and off its total (#1507).
+            if item.status == "cancelled":
+                continue
             treatment = item.treatment
             if treatment is None:
                 continue

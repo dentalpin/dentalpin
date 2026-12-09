@@ -2322,6 +2322,103 @@ async def test_regenerated_quote_skips_done_items_and_reprices_active_plan(
     assert amounts(plan) == before
 
 
+async def _active_plan_with_cancelled_item(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup: dict
+) -> tuple[str, str, dict, dict]:
+    """Active plan of two crowns; every session of the first is cancelled,
+    so that item is ``cancelled``. Returns (plan_id, budget_id, cancelled, todo)."""
+    tp = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16, 17])
+    budget_id = await _activate_plan(client, auth_headers, db_session, plan_id)
+    plan = (await client.get(f"{tp}/{plan_id}", headers=auth_headers)).json()["data"]
+    cancelled, todo = sorted(plan["items"], key=lambda i: i["sequence_order"])
+    for s in cancelled["sessions"]:
+        r = await client.patch(
+            f"{tp}/{plan_id}/items/{cancelled['id']}/sessions/{s['id']}/cancel",
+            headers=auth_headers,
+            json={},
+        )
+        assert r.status_code == 200, r.text
+    await _sync(db_session)
+    plan = (await client.get(f"{tp}/{plan_id}", headers=auth_headers)).json()["data"]
+    assert {i["id"]: i["status"] for i in plan["items"]} == {
+        cancelled["id"]: "cancelled",
+        todo["id"]: "pending",
+    }
+    return plan_id, budget_id, cancelled, todo
+
+
+async def _quote_lines(client: AsyncClient, auth_headers: dict, budget_id: str) -> dict:
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    return r.json()["data"]
+
+
+@pytest.mark.asyncio
+async def test_regenerated_quote_skips_cancelled_items(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+):
+    """#1507: a cancelled item is not quoted again by "Generate budget"."""
+    tp = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, budget_id, _, todo = await _active_plan_with_cancelled_item(
+        client, auth_headers, db_session, setup
+    )
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/cancel", headers=auth_headers, json={"reason": "x"}
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    r = await client.post(f"{tp}/{plan_id}/generate-budget", headers=auth_headers)
+    assert r.status_code == 201, r.text
+    await _sync(db_session)
+    quote = await _quote_lines(client, auth_headers, r.json()["data"]["budget_id"])
+    assert [line["treatment_id"] for line in quote["items"]] == [todo["treatment_id"]]
+    assert Decimal(quote["total"]) == Decimal("500.00")
+
+
+@pytest.mark.asyncio
+async def test_reconfirmed_plan_quote_and_sync_skip_cancelled_items(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+):
+    """#1507: an active plan closed and reactivated keeps its cancelled item.
+    Confirming it again builds the new draft quote without that item, and
+    "Sync budget" does not add it back."""
+    tp = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, budget_id, _, todo = await _active_plan_with_cancelled_item(
+        client, auth_headers, db_session, setup
+    )
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/cancel", headers=auth_headers, json={"reason": "x"}
+    )
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+    r = await client.post(
+        f"{tp}/{plan_id}/close",
+        headers=auth_headers,
+        json={"closure_reason": "cancelled_by_clinic"},
+    )
+    assert r.status_code == 200, r.text
+    r = await client.post(f"{tp}/{plan_id}/reactivate", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+
+    r = await client.post(f"{tp}/{plan_id}/confirm", headers=auth_headers, json={})
+    assert r.status_code == 200, r.text
+    new_id = r.json()["data"]["budget_id"]
+    assert new_id and new_id != budget_id
+    await _sync(db_session)
+    quote = await _quote_lines(client, auth_headers, new_id)
+    assert [line["treatment_id"] for line in quote["items"]] == [todo["treatment_id"]]
+
+    r = await client.post(f"{tp}/{plan_id}/sync-budget", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    await _sync(db_session)
+    quote = await _quote_lines(client, auth_headers, new_id)
+    assert [line["treatment_id"] for line in quote["items"]] == [todo["treatment_id"]]
+    assert Decimal(quote["total"]) == Decimal("500.00")
+
+
 # ---------------------------------------------------------------------------
 # Issue #176 / #177 — the plan owns the lines of its linked quote
 # ---------------------------------------------------------------------------
