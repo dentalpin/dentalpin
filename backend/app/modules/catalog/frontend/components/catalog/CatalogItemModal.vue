@@ -343,6 +343,10 @@ function handleSubmit() {
       odontogram_treatment_type: odontogramType.value,
       clinical_category: clinicalCategory.value
     }
+  } else if (!odontogramType.value && !isCreateMode.value) {
+    // "No odontogram mapping": an explicit null removes the stored mapping;
+    // an omitted key leaves it untouched (#1463).
+    payload.odontogram_mapping = null
   }
 
   if (isCreateMode.value) {

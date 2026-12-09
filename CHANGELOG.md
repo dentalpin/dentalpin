@@ -20,6 +20,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Payroll:** emptying a profile's base amount when editing clears it instead of keeping the old amount (#1485).
 - **Budget / Payments:** the budget list's payment status (Cobro) filter combined with Status or Professional no longer misses older quotes in clinics with more than 1,000 unpaid budgets (#1487).
 - **Razorpay:** when a UPI or card payment failed on the first try and the patient paid on the retry, the payment is now recorded instead of the request showing failed (#1005).
+- **Catalog:** choosing "No odontogram mapping" when editing a treatment removes the mapping instead of keeping the old one (#1463).
 
 ## [2.13.0] - 2026-12-06
 

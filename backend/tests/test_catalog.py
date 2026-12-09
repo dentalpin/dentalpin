@@ -1592,6 +1592,48 @@ async def test_update_system_item_preserves_seeded_odontogram_mapping(
 
 
 @pytest.mark.asyncio
+async def test_update_item_explicit_null_removes_odontogram_mapping(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """#1463: "No odontogram mapping" sends null, which removes the mapping;
+    an omitted key still leaves it alone."""
+    category_id = await _create_catalog_category(client, auth_headers, "clear_map")
+    created = await client.post(
+        "/api/v1/catalog/items",
+        json={
+            "category_id": category_id,
+            "internal_code": "CLEAR-MAP",
+            "names": {"es": "Endodoncia"},
+            "vat_type_id": catalog_clinic_setup["vat_exempt_id"],
+            "odontogram_mapping": {
+                "odontogram_treatment_type": "endodontic",
+                "clinical_category": "endodoncia",
+            },
+        },
+        headers=auth_headers,
+    )
+    assert created.status_code == 201, created.text
+    item_id = created.json()["data"]["id"]
+
+    kept = await client.put(
+        f"/api/v1/catalog/items/{item_id}", json={"default_price": 90}, headers=auth_headers
+    )
+    assert kept.status_code == 200, kept.text
+    assert kept.json()["data"]["odontogram_mapping"]["odontogram_treatment_type"] == "endodontic"
+
+    cleared = await client.put(
+        f"/api/v1/catalog/items/{item_id}",
+        json={"default_price": 90, "odontogram_mapping": None},
+        headers=auth_headers,
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["data"]["odontogram_mapping"] is None
+
+    fetched = await client.get(f"/api/v1/catalog/items/{item_id}", headers=auth_headers)
+    assert fetched.json()["data"]["odontogram_mapping"] is None
+
+
+@pytest.mark.asyncio
 async def test_price_past_the_column_answers_422(
     client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
 ):
