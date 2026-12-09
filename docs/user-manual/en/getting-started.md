@@ -72,3 +72,5 @@ unused recovery code.
 To reset another staff member’s factor, use the shield action under
 **Settings → People → Users**. The shield is available for staff who have enrolled a factor. The staff member signs in again and sets up a
 new factor.
+
+When editing a user, only changed fields are saved. If a value is rejected, the error shows the server’s validation message.

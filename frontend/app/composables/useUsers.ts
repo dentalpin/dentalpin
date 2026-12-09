@@ -1,5 +1,6 @@
 import type { User, UserCreate, UserRole, UserUpdate, PaginatedResponse, ApiResponse } from '~/types'
 import { errorMessage } from '~/utils/error'
+import { userValidationDetail } from '~/utils/userUpdate'
 
 export interface ClinicUser {
   id: string
@@ -124,6 +125,9 @@ export function useUsers() {
           description: error.value,
           color: 'error'
         })
+      } else if (fetchError.statusCode === 422) {
+        error.value = userValidationDetail(e) ?? t('settings.errors.invalidData')
+        toast.add({ title: t('common.error'), description: error.value, color: 'error' })
       } else if (fetchError.statusCode === 404) {
         error.value = t('settings.errors.userNotFound')
         toast.add({
