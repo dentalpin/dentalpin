@@ -67,7 +67,9 @@ possible duplicates. Tick **Import duplicates too** to create those
 rows as well.
 
 Each patient is created exactly as if it had been entered by hand, so
-other modules react as usual. A large file can take a little while.
+other modules react as usual, with one exception: imported patients do
+not get the welcome message that a new patient gets. They are already
+patients of the clinic. A large file can take a little while.
 When it finishes, the screen shows how many patients were created and
 how many were skipped as duplicates.
 

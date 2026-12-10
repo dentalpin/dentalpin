@@ -299,3 +299,52 @@ async def test_endpoint_answers_a_ragged_file_without_a_500(
     assert response.status_code == 200, response.text
     body = response.json()["data"]
     assert (body["total"], body["valid"], body["errors"]) == (1, 1, [])
+
+
+@pytest.mark.asyncio
+async def test_committed_import_queues_no_welcome_message(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#1508: imported rows are existing patients, so no welcome is queued."""
+    from app.core.events import event_bus
+    from app.modules.notifications.handlers import NotificationHandlers
+    from app.modules.notifications.models import CommunicationMessage
+
+    published: list[dict] = []
+
+    async def observe(data):
+        published.append(data)
+
+    monkeypatch.setattr(
+        event_bus,
+        "_handlers",
+        {"patient.created": [NotificationHandlers.on_patient_created, observe]},
+    )
+    csv_text = (
+        "first_name,last_name,phone,email\n"
+        "Ana,Garcia,+34600111222,ana@example.com\n"
+        "Luis,Perez,+34600111333,luis@example.com\n"
+    )
+    response = await client.post(
+        "/api/v1/patients/import.csv?dry_run=false",
+        files={"file": ("patients.csv", csv_text.encode(), "text/csv")},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"]["created"] == 2
+
+    welcomes = (
+        await db_session.execute(
+            select(CommunicationMessage.channel).where(
+                CommunicationMessage.clinic_id == test_clinic.id,
+                CommunicationMessage.template_key == "welcome",
+            )
+        )
+    ).all()
+    assert welcomes == []
+    # patient.created still reaches every subscriber, flagged send_welcome=False.
+    assert [event.get("send_welcome") for event in published] == [False, False]

@@ -65,8 +65,10 @@ los posibles duplicados. Marca **Importar también los duplicados** para
 crear también esas filas.
 
 Cada paciente se crea igual que si se hubiera dado de alta a mano, así
-que los demás módulos reaccionan como siempre. Un archivo grande puede
-tardar un poco. Al terminar, la pantalla indica cuántos pacientes se han
+que los demás módulos reaccionan como siempre, con una excepción: los
+pacientes importados no reciben el mensaje de bienvenida que recibe un
+paciente nuevo, porque ya son pacientes de la clínica. Un archivo grande
+puede tardar un poco. Al terminar, la pantalla indica cuántos pacientes se han
 creado y cuántos se han omitido por duplicados.
 
 Si la importación falla a medias, revisa la lista de pacientes antes de
