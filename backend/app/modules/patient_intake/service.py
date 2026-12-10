@@ -105,7 +105,6 @@ async def issue(
         if age < 18:
             raise HTTPException(422, "Reception must verify a representative for a minor")
     now = datetime.now(UTC)
-    await NotificationService.require_verified_consent(db, clinic.id, patient.id)
     intake = Intake(
         clinic_id=clinic.id,
         patient_id=patient.id,
