@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 91fa4d26
+last_verified_commit: b9a93100
 ---
 
 # Detalle del plan de tratamiento
@@ -107,7 +107,8 @@ pestaña **Boca completa**:
    uno nuevo en el módulo `budget`.
 
 Si se cancela el presupuesto aceptado de un plan activo, **Generar
-presupuesto** crea uno nuevo solo con los ítems aún no realizados.
+presupuesto** crea uno nuevo solo con los ítems aún no realizados;
+tampoco incluye los ítems cancelados.
 Cuando el paciente lo acepta, las sesiones pendientes toman los nuevos
 precios y descuentos.
 
@@ -183,7 +184,8 @@ añadirlos al plan se crea automáticamente una sesión por cada paso.
 2. **Reactivar** — vuelve al estado `draft`. Publica
    `treatment_plan.reactivated`. Al **volver a confirmar** se genera
    un presupuesto nuevo (el rechazado/caducado anterior queda como
-   histórico y deja de bloquear el plan).
+   histórico y deja de bloquear el plan). Los ítems cancelados no
+   vuelven a presupuestarse.
 3. **Reactivación automática** — un plan cerrado por *rechazo del
    paciente* vuelve solo a *En curso* si el paciente acepta una nueva
    versión del presupuesto (botón *Reenviar* en el presupuesto).

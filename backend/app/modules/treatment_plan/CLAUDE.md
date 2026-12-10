@@ -228,6 +228,11 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   `generate-budget` leaves completed items out of the new quote, so a
   quote regenerated on an active plan never bills finished work twice
   (#1337).
+- **A cancelled item is never quoted again (#1507).** `generate-budget`,
+  the `confirm()` snapshot (`_build_plan_snapshot`, also its
+  `total_estimated`) and `request_budget_sync` all skip items in
+  `cancelled`. A new reader that builds quote lines from plan items
+  must do the same.
 - **A treatment's price is booked exactly once** — by sessions or by
   the odontogram, never both. Finalization calls
   `TreatmentService.perform(publish_price=False)` so the performed

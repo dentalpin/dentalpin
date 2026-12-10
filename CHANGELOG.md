@@ -20,6 +20,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Reports:** the home Overdue tile and the billing report's overdue count no longer stop at 200 invoices; the amount covers every overdue invoice, and the report's list says when it shows only the 200 oldest (#1501).
 - **SMS / WhatsApp (Kapso):** emptying the SMS sender number, the WhatsApp business account ID or the display number in settings clears it instead of keeping the old value behind a "saved" message (#1506).
 - **Patients:** importing patients from a CSV file no longer queues a welcome message for every imported patient (#1508).
+- **Treatment plans:** a treatment cancelled on the plan no longer comes back on a new quote made with "Generate budget", by confirming a reactivated plan, or by syncing the quote (#1507).
 - **Users:** editing a user saves only the fields you changed, so imported staff with a placeholder email can be edited; a rejected value shows the server’s reason (#1446).
 - **Media:** changing the type filter on a patient's Documents tab goes back to the first page instead of showing an empty list when you were on a later page (#1480).
 - **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).

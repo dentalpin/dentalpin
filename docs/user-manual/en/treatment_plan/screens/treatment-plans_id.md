@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 91fa4d26
+last_verified_commit: b9a93100
 ---
 
 # Treatment plan detail
@@ -106,7 +106,8 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
    on the `budget` module.
 
 If an active plan's accepted budget is cancelled, **Generate budget**
-creates a new one with only the items not yet done. When the patient
+creates a new one with only the items not yet done; cancelled items
+are left out too. When the patient
 accepts it, the remaining sessions take the new prices and discounts.
 
 ## Mark items as performed
@@ -181,7 +182,7 @@ added to a plan, one session is created per step.
 2. **Reactivate** — back to `draft`. Publishes
    `treatment_plan.reactivated`. **Re-confirming** generates a fresh
    quote (the previously rejected/expired one becomes history and no
-   longer locks the plan).
+   longer locks the plan). Cancelled items are not quoted again.
 3. **Automatic reactivation** — a plan closed as *rejected by the
    patient* returns to *In progress* on its own if the patient accepts
    a new version of the quote (*Resend* button on the quote).
