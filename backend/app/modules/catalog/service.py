@@ -38,8 +38,11 @@ def _names_contain(term: str) -> ColumnElement[bool]:
     return exists().where(names.c.value.icontains(term, autoescape=True))
 
 
-# Nullable item columns a client can clear by sending ``null``.
-_CLEARABLE_ITEM_FIELDS = frozenset({"default_price", "cost_price", "default_duration_minutes"})
+# Nullable item columns a client can clear by sending ``null``. The modal
+# sends ``surface_prices: null`` when the strategy leaves per_surface (#1505).
+_CLEARABLE_ITEM_FIELDS = frozenset(
+    {"default_price", "cost_price", "default_duration_minutes", "surface_prices"}
+)
 
 
 def validate_session_template(
@@ -544,8 +547,8 @@ class CatalogService:
             validate_session_template(effective_total, sessions_data)
 
         for key, value in data.items():
-            # None means "not sent" for every field but the nullable price
-            # and duration, where an explicit None clears the stored value.
+            # None means "not sent" for every field but the nullable price,
+            # duration and tier map, where an explicit None clears the value.
             if value is not None or key in _CLEARABLE_ITEM_FIELDS:
                 setattr(item, key, value)
 
@@ -754,7 +757,11 @@ class OdontogramCatalogService:
                     "is_diagnostic": item.is_diagnostic,
                     "pricing_strategy": item.pricing_strategy or "flat",
                     "pricing_config": item.pricing_config,
-                    "surface_prices": item.surface_prices,
+                    # Tiers only price a per_surface item; a row switched away
+                    # before #1505 still holds them, so don't advertise them.
+                    "surface_prices": (
+                        item.surface_prices if item.pricing_strategy == "per_surface" else None
+                    ),
                     "odontogram_treatment_type": (
                         mapping.odontogram_treatment_type if mapping else None
                     ),
