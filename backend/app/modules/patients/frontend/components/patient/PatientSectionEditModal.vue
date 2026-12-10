@@ -332,41 +332,48 @@ const canSave = computed(() => {
                 type="tel"
               />
             </UFormField>
-            <div
-              v-for="(item, idx) in demographicsForm.secondary_phones"
-              :key="idx"
-              class="flex gap-2"
-            >
-              <UInput
-                v-model="item.label"
-                :placeholder="t('patients.secondaryPhoneLabel')"
-              />
-              <UInput
-                v-model="item.number"
-                type="tel"
-                :placeholder="t('patients.secondaryPhoneNumber')"
-              />
-              <UButton
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-trash-2"
-                :aria-label="t('patients.removeSecondaryPhone')"
-                @click="demographicsForm.secondary_phones.splice(idx, 1)"
-              />
-            </div>
-            <UButton
-              color="neutral"
-              variant="soft"
-              @click="demographicsForm.secondary_phones.push({ number: '', label: '' })"
-            >
-              {{ t('patients.addSecondaryPhone') }}
-            </UButton>
             <UFormField :label="t('patients.email')">
               <UInput
                 v-model="demographicsForm.email"
                 type="email"
               />
             </UFormField>
+            <!-- Full row: rows inside the 2-column grid shuffled the fields. -->
+            <div class="md:col-span-2 space-y-2">
+              <div
+                v-for="(item, idx) in demographicsForm.secondary_phones"
+                :key="idx"
+                class="flex gap-2"
+              >
+                <UInput
+                  v-model="item.label"
+                  class="w-40 shrink-0"
+                  :placeholder="t('patients.secondaryPhoneLabel')"
+                />
+                <UInput
+                  v-model="item.number"
+                  class="flex-1"
+                  type="tel"
+                  :placeholder="t('patients.secondaryPhoneNumber')"
+                />
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-trash-2"
+                  :aria-label="t('patients.removeSecondaryPhone')"
+                  @click="demographicsForm.secondary_phones.splice(idx, 1)"
+                />
+              </div>
+              <UButton
+                color="neutral"
+                variant="soft"
+                size="sm"
+                icon="i-lucide-plus"
+                @click="demographicsForm.secondary_phones.push({ number: '', label: '' })"
+              >
+                {{ t('patients.addSecondaryPhone') }}
+              </UButton>
+            </div>
             <UFormField :label="t('patients.dateOfBirth')">
               <UInput
                 v-model="demographicsForm.date_of_birth"
