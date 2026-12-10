@@ -28,6 +28,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Billing:** emptying an invoice series' description in Settings > Invoice series and saving now removes it; the old description used to stay (#1492).
 - **Payments:** refunded money no longer counts as collected on a quote (payments card, list chip, the *Cobro* filter) or as money on account; a partial refund is shared between the parts of the payment in proportion, as billing does (#1030).
 - **Orthodontics:** the new-control form offers the patient's next appointment even when the patient has more than 100 appointments; the appointment choice used to be missing for them (#1504).
+- **Billing:** money collected on a quote pays its invoices net of refunds: 1000 collected and 500 refunded now pays a later 500 invoice in full, instead of leaving it half paid; a refund of money not yet invoiced no longer reopens an invoice of that quote (#1030).
 
 ## [2.13.0] - 2026-12-06
 

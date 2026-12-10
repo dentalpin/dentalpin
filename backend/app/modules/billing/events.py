@@ -5,7 +5,8 @@ module's transaction; a failure rolls the payment back):
 
 * ``payment.allocated`` — reconcile ``invoice_payments`` with the
   payment's budget allocations (issue #178, ``payment_bridge``).
-* ``payment.refunded`` — recompute the status of any invoices whose
+* ``payment.refunded`` — re-impute the payment's budget allocations net
+  of the refund (#1030), then recompute the status of any invoices whose
   ``invoice_payments`` link the refunded Payment (``paid → partial`` /
   ``partial → issued``).
 
@@ -71,26 +72,60 @@ async def on_payment_refunded(data: dict[str, Any], *, db: AsyncSession) -> None
     """Refund happened upstream — re-evaluate any invoice the payment
     was imputed against, in the same transaction.
 
+    The bridge imputes net of refunds (#1030): when part of the payment
+    is still unimputed on a budget, that part now covers less, so the
+    reconcile moves more of it onto the budget's open invoices (1000
+    collected, a 500 invoice, 500 refunded: the invoice stays paid).
+
     Idempotent: ``recalc_invoice_status`` is a no-op when status
     matches reality.
     """
+    from app.modules.payments.models import PaymentAllocation
+
+    from .payment_bridge import lock_budget, reconcile_payment
+
     clinic_id, payment_id = _uuid(data.get("clinic_id")), _uuid(data.get("payment_id"))
     if clinic_id is None or payment_id is None:
         raise ValueError("payment.refunded payload missing clinic_id/payment_id")
 
-    invoice_ids_q = await db.execute(
-        select(InvoicePayment.invoice_id)
+    linked_q = await db.execute(
+        select(InvoicePayment.invoice_id, Invoice.budget_id)
+        .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
         .where(InvoicePayment.payment_id == payment_id, InvoicePayment.clinic_id == clinic_id)
         .distinct()
     )
-    invoice_ids = [row[0] for row in invoice_ids_q.all()]
+    linked = linked_q.all()
+    invoice_ids = [row[0] for row in linked]
     if not invoice_ids:
         return
+
+    # Lock order is budget → invoice (``payment_bridge.lock_budget``): take
+    # the budget locks the reconcile below needs before the status recalc
+    # writes invoice rows.
+    allocated_q = await db.execute(
+        select(PaymentAllocation.budget_id).where(
+            PaymentAllocation.clinic_id == clinic_id,
+            PaymentAllocation.payment_id == payment_id,
+            PaymentAllocation.budget_id.is_not(None),
+        )
+    )
+    budget_ids = {row[1] for row in linked if row[1] is not None}
+    budget_ids.update(allocated_q.scalars().all())
+    for budget_id in sorted(budget_ids):
+        await lock_budget(db, clinic_id, budget_id)
 
     invoices_q = await db.execute(select(Invoice).where(Invoice.id.in_(invoice_ids)))
     for invoice in invoices_q.scalars():
         actor_id = _uuid(data.get("refunded_by")) or invoice.created_by
         await InvoiceWorkflowService.recalc_invoice_status(db, invoice, actor_id=actor_id)
+
+    # After the status recalc: an invoice the refund took from ``paid`` back
+    # to ``partial`` is open again and can take the rest of the payment.
+    refunded_by = _uuid(data.get("refunded_by"))
+    if refunded_by is not None:
+        await reconcile_payment(
+            db, clinic_id=clinic_id, payment_id=payment_id, actor_id=refunded_by
+        )
 
 
 async def on_clinic_created(data: dict[str, Any]) -> None:

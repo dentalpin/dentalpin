@@ -17,6 +17,40 @@ from app.modules.catalog.models import VatType
 from app.modules.reports.services.financial import open_receivables
 
 
+async def _imputed_links_in_period(
+    db: AsyncSession, clinic_id: UUID, date_from: date, date_to: date
+) -> list[tuple[str, Decimal]]:
+    """``(method, amount)`` of every invoice link whose payment is dated in the period.
+
+    Cut on ``Payment.payment_date`` (#1313). ``amount`` is what the link
+    brought to its invoice (``billing.service.imputed_link_amounts``, #1030).
+    """
+    from app.modules.billing.service import imputed_link_amounts
+    from app.modules.payments.models import Payment as PaymentModel
+
+    rows = (
+        await db.execute(
+            select(
+                InvoicePayment.id,
+                InvoicePayment.payment_id,
+                InvoicePayment.amount,
+                InvoicePayment.created_at,
+                PaymentModel.method,
+            )
+            .join(PaymentModel, PaymentModel.id == InvoicePayment.payment_id)
+            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
+            .where(
+                InvoicePayment.clinic_id == clinic_id,
+                Invoice.is_historical.is_(False),
+                PaymentModel.payment_date >= date_from,
+                PaymentModel.payment_date <= date_to,
+            )
+        )
+    ).all()
+    imputed = await imputed_link_amounts(db, clinic_id, [row[:4] for row in rows])
+    return [(row[4], imputed[row[0]]) for row in rows]
+
+
 class BillingReportService:
     """Service for billing reports."""
 
@@ -255,22 +289,14 @@ class BillingReportService:
         # not when the money came in, so it put backdated payments on
         # the wrong day and split the two billing cards (#919 cut the
         # link instant on the clinic's days; the axis itself was wrong).
-        from app.modules.payments.models import Payment as PaymentModel
-
-        result = await db.execute(
-            select(
-                func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")).label("total_paid"),
-            )
-            .join(PaymentModel, PaymentModel.id == InvoicePayment.payment_id)
-            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
-            .where(
-                InvoicePayment.clinic_id == clinic_id,
-                Invoice.is_historical.is_(False),
-                PaymentModel.payment_date >= date_from,
-                PaymentModel.payment_date <= date_to,
-            )
-        )
-        payments_totals = result.one()
+        #
+        # Each link counts what it brought to the invoice
+        # (``imputed_link_amounts``): a link sized over a refund its payment
+        # had already had (#1030) does not count that refund as collected.
+        # A refund made after the link is not netted (gross on purpose, see
+        # ``test_total_paid_stays_gross_on_purpose``).
+        imputed = await _imputed_links_in_period(db, clinic_id, date_from, date_to)
+        total_paid = sum((amount for _method, amount in imputed), Decimal("0"))
 
         # Count paid invoices
         result = await db.execute(
@@ -308,7 +334,7 @@ class BillingReportService:
             "period_start": date_from,
             "period_end": date_to,
             "total_invoiced": totals.total_invoiced,
-            "total_paid": payments_totals.total_paid,
+            "total_paid": total_paid,
             "total_pending": total_pending,
             "invoice_count": totals.invoice_count,
             "paid_count": paid_count,
@@ -434,33 +460,13 @@ class BillingReportService:
         ``Payment.method``. Patient-level "all collected" is in the
         payments module's own reports.
         """
-        from app.modules.payments.models import Payment as PaymentModel
-
-        result = await db.execute(
-            select(
-                PaymentModel.method.label("payment_method"),
-                func.count(InvoicePayment.id).label("payment_count"),
-                func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")).label("total_amount"),
-            )
-            .join(PaymentModel, PaymentModel.id == InvoicePayment.payment_id)
-            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
-            .where(
-                InvoicePayment.clinic_id == clinic_id,
-                Invoice.is_historical.is_(False),
-                PaymentModel.payment_date >= date_from,
-                PaymentModel.payment_date <= date_to,
-            )
-            .group_by(PaymentModel.method)
-            .order_by(desc("total_amount"))
-        )
-
+        by_method: dict[str, tuple[Decimal, int]] = {}
+        for method, amount in await _imputed_links_in_period(db, clinic_id, date_from, date_to):
+            total, count = by_method.get(method, (Decimal("0"), 0))
+            by_method[method] = (total + amount, count + 1)
         return [
-            {
-                "payment_method": row.payment_method,
-                "total_amount": row.total_amount,
-                "payment_count": row.payment_count,
-            }
-            for row in result.all()
+            {"payment_method": method, "total_amount": total, "payment_count": count}
+            for method, (total, count) in sorted(by_method.items(), key=lambda kv: -kv[1][0])
         ]
 
     @staticmethod

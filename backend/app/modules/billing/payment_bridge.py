@@ -11,25 +11,32 @@ Everything here is idempotent: it compares the *objective* (Σ budget
 allocations of the payment) with the *current* imputations and only
 moves the difference. Payments allocated ``on_account`` are left alone
 by design (ADR 0010) — they are the patient's credit until reassigned.
+
+Links carry the gross part of the payment; the payment's refunds are
+split over its links afterwards (``allocate_refunds``, #1315). So each
+new link is sized by what it will be worth *net* of that split, not by
+its gross amount: 1000 collected and 500 refunded pays a 500 invoice in
+full with a 1000 link (#1030).
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.budget.models import Budget
-from app.modules.payments.models import PaymentAllocation
+from app.modules.payments.models import Payment, PaymentAllocation, Refund
 
 from .models import Invoice, InvoicePayment
-from .service import compute_paid_summary
+from .service import allocate_refunds, compute_paid_summary
 from .workflow import InvoiceWorkflowService
 
 ZERO = Decimal("0.00")
+_CENT = Decimal("0.01")
 
 
 async def lock_budget(db: AsyncSession, clinic_id: UUID, budget_id: UUID) -> None:
@@ -76,6 +83,68 @@ async def _open_invoices(
     return invoices
 
 
+async def _payment_refunds(
+    db: AsyncSession, clinic_id: UUID, payment_id: UUID
+) -> tuple[Decimal, list[tuple[UUID, Decimal]]]:
+    """The payment's amount and its refunds in ``(refunded_at, id)`` order."""
+    amount = (
+        await db.execute(
+            select(Payment.amount).where(Payment.id == payment_id, Payment.clinic_id == clinic_id)
+        )
+    ).scalar_one()
+    rows = await db.execute(
+        select(Refund.id, Refund.amount)
+        .where(Refund.clinic_id == clinic_id, Refund.payment_id == payment_id)
+        .order_by(Refund.refunded_at, Refund.id)
+    )
+    return amount, [(row[0], row[1]) for row in rows.all()]
+
+
+async def _gross_for_net(
+    db: AsyncSession,
+    *,
+    clinic_id: UUID,
+    payment_id: UUID,
+    payment_amount: Decimal,
+    refunds: list[tuple[UUID, Decimal]],
+    wanted: Decimal,
+    cap: Decimal,
+) -> Decimal:
+    """Smallest gross link (cents, ≤ ``cap``) whose net reaches ``wanted``.
+
+    The new link is the payment's last one, so its refund share is what
+    ``allocate_refunds`` gives it after every existing link of the payment
+    (any budget, or a manual invoice). Its net grows by 0 or 0.01 per cent
+    of gross, so a binary search lands on ``wanted`` exactly. When even
+    ``cap`` does not reach it, all of ``cap`` goes (0 when it nets nothing:
+    a fully refunded payment is not imputed).
+    """
+    if not refunds:
+        return min(wanted, cap)
+    rows = await db.execute(
+        select(InvoicePayment.id, InvoicePayment.amount)
+        .where(InvoicePayment.clinic_id == clinic_id, InvoicePayment.payment_id == payment_id)
+        .order_by(InvoicePayment.created_at, InvoicePayment.id)
+    )
+    links = [(row[0], row[1]) for row in rows.all()]
+    new = uuid4()
+
+    def net(gross: Decimal) -> Decimal:
+        shares = allocate_refunds(refunds, payment_amount, [*links, (new, gross)])
+        return gross - sum(shares[new].values(), ZERO)
+
+    if net(cap) < wanted:
+        return cap if net(cap) > ZERO else ZERO
+    lo, hi = 0, int(cap / _CENT)  # in cents; net(hi) >= wanted > net(lo)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if net(mid * _CENT) >= wanted:
+            hi = mid
+        else:
+            lo = mid
+    return hi * _CENT
+
+
 async def reconcile_payment(
     db: AsyncSession,
     *,
@@ -119,6 +188,7 @@ async def reconcile_payment(
         linked[budget_id].append(link)
 
     touched: set[UUID] = set()
+    refund_state: tuple[Decimal, list[tuple[UUID, Decimal]]] | None = None
     for budget_id in sorted(objective.keys() | linked.keys()):  # stable lock order
         await lock_budget(db, clinic_id, budget_id)
         target = objective.get(budget_id, ZERO)
@@ -126,9 +196,24 @@ async def reconcile_payment(
 
         if target > current:
             remaining = target - current
+            if refund_state is None:
+                refund_state = await _payment_refunds(db, clinic_id, payment_id)
+            payment_amount, refunds = refund_state
             for invoice in await _open_invoices(db, clinic_id, budget_id, prefer_invoice_id):
                 _, balance_due = await compute_paid_summary(db, clinic_id, invoice.id)
-                take = min(remaining, balance_due)
+                if balance_due <= ZERO:
+                    continue
+                # Gross part of the payment whose net (after its share of the
+                # refunds) covers the balance (#1030).
+                take = await _gross_for_net(
+                    db,
+                    clinic_id=clinic_id,
+                    payment_id=payment_id,
+                    payment_amount=payment_amount,
+                    refunds=refunds,
+                    wanted=balance_due,
+                    cap=remaining,
+                )
                 if take <= ZERO:
                     continue
                 db.add(

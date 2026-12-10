@@ -55,7 +55,9 @@ or issue a credit note.
   patient record reflect it immediately. The reverse holds too:
   collecting on the quote applies to its issued invoices, and issuing
   an invoice from a quote that was already collected (deposit) makes
-  the invoice born `paid`.
+  the invoice born `paid`. Money refunded from the quote before the
+  invoice is not counted: 1000 collected and 500 refunded pays a 500
+  invoice, and its payment row shows 500.
 - **PDF.** Two formats: draft (watermarked preview) and final (only
   for `issued`). The draft PDF shows the patient's current billing
   details (billing name, else the patient's name; tax id; billing
