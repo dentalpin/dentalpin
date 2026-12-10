@@ -14,6 +14,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Settings / Modules:** in Hindi, the module detail window's install, state-change and log dates use the Indian day/month order instead of the US month/day order (#1510).
+- **Treatment plans:** the "Session cancelled" label is translated in Persian and Simplified Chinese; both locales were missing it, which failed the locale parity check on main.
 - **Users:** editing a user saves only the fields you changed, so imported staff with a placeholder email can be edited; a rejected value shows the server’s reason (#1446).
 - **Media:** changing the type filter on a patient's Documents tab goes back to the first page instead of showing an empty list when you were on a later page (#1480).
 - **Payroll:** the period detail page has a pager, so a period with more than 50 entries shows all of them; it used to show only the first 50 and hide the rest (#1460).
@@ -25,6 +26,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Billing:** editing a draft invoice line now saves a changed treatment, tooth or surfaces; before, only the description and price changed and the line kept its old treatment and tooth on the draft and the PDF (#1465).
 - **Billing:** emptying an invoice series' description in Settings > Invoice series and saving now removes it; the old description used to stay (#1492).
 - **Payments:** refunded money no longer counts as collected on a quote (payments card, list chip, the *Cobro* filter) or as money on account; a partial refund is shared between the parts of the payment in proportion, as billing does (#1030).
+- **Orthodontics:** the new-control form offers the patient's next appointment even when the patient has more than 100 appointments; the appointment choice used to be missing for them (#1504).
 
 ## [2.13.0] - 2026-12-06
 
