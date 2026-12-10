@@ -69,8 +69,13 @@ async def list_events(
     db: Annotated[AsyncSession, Depends(get_db)],
     user_id: UUID | None = None,
     day: date | None = None,
-    limit: int = Query(default=100, ge=1, le=500),
+    limit: int | None = Query(default=None, ge=1, le=500),
 ) -> ApiResponse[list[AttendanceEventResponse]]:
+    # A day is bounded, so ``?day=`` without a limit returns the whole
+    # day; the page shows it as the day's feed (#1503). Undated lists
+    # keep the 100 default.
+    if limit is None and day is None:
+        limit = 100
     rows = await AttendanceService.list_events(db, ctx.clinic_id, user_id, day, limit)
     return ApiResponse(data=[AttendanceEventResponse.model_validate(r) for r in rows])
 

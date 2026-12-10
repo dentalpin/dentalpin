@@ -9,7 +9,9 @@ Routes mounted at `/api/v1/staff_attendance/`.
 
 - `POST   /events` — clock in/out (409 on consecutive same-kind); `staff_attendance.write`
 - `GET    /members` — active clinic members for the picker; `staff_attendance.read`
-- `GET    /events` — list (user/day filters); `staff_attendance.read`
+- `GET    /events` — list (user/day filters, newest first); `staff_attendance.read`.
+  `limit` defaults to 100, except with `day=` where no limit means the whole
+  day (the page feed relies on it, #1503)
 - `GET    /status/{user_id}` — current state; `staff_attendance.read`
 - `GET    /report?day=` — paired seconds per member, open flag; `staff_attendance.read`
 
