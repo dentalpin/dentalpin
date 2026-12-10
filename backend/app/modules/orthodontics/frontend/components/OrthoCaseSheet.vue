@@ -175,12 +175,16 @@ async function openControl() {
   upcomingAppointments.value = []
   if (canAgenda.value && item.value) {
     try {
+      // Ask for upcoming visits only (#1504): the endpoint pages at 100,
+      // oldest first, so a long history pushed the next visit off the page.
+      // An ISO string with `Z` is an absolute instant, so the clinic's
+      // timezone doesn't shift it and a visit later today still shows.
+      const now = new Date()
       const res = await api.get<{ data: { id: string, start_time: string }[] }>(
         '/api/v1/agenda/appointments',
-        { query: { patient_id: item.value.patient_id } }
+        { query: { patient_id: item.value.patient_id, start_date: now.toISOString(), order: 'asc' } }
       )
-      const now = Date.now()
-      upcomingAppointments.value = res.data.filter(a => new Date(a.start_time).getTime() >= now)
+      upcomingAppointments.value = res.data.filter(a => new Date(a.start_time).getTime() >= now.getTime())
     } catch {
       upcomingAppointments.value = []
     }

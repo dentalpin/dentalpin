@@ -95,6 +95,9 @@ drives the recall upsert.
   unless another of the patient's cases is still active (the
   recall is one row per patient). Going back to `active` re-runs the
   upsert from its latest control. A paused case stays in the inbox overdue tab.
+- **Control form appointment picker** (`OrthoCaseSheet.vue`) asks
+  `/agenda/appointments` with `start_date` = now (UTC ISO, #1504); the
+  endpoint pages at 100 oldest-first, so never filter future visits client-side only.
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 
