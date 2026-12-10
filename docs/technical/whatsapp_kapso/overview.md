@@ -29,7 +29,9 @@ owns no comms state.
 
 - `whatsapp_kapso_settings` — per clinic: `api_key_encrypted`, `phone_number_id`,
   `business_account_id`, `webhook_secret_encrypted`, `display_phone_number`,
-  verification + sync timestamps.
+  verification + sync timestamps. On `PUT /settings`, `business_account_id` and
+  `display_phone_number` sent as `null` are cleared and omitted keys are kept;
+  the write-only secrets change only when a new value is sent.
 - `whatsapp_kapso_templates` — cached Meta templates (name/language/status) for
   the mapping picker.
 
