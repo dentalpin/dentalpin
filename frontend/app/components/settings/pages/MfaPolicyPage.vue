@@ -84,6 +84,7 @@ async function save() {
           v-model="policy.mode"
           :items="modeOptions"
           :disabled="!isAdmin"
+          class="w-full sm:w-96"
         />
       </UFormField>
       <UFormField
@@ -96,6 +97,7 @@ async function save() {
           value-key="value"
           multiple
           :disabled="!isAdmin"
+          class="w-full sm:w-96"
         />
       </UFormField>
       <UButton
