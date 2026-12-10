@@ -3038,6 +3038,7 @@
       "missingNumbers": "Fehlende Nummern:",
       "noData": "Keine Daten für den gewählten Zeitraum",
       "noOverdue": "Keine überfälligen Rechnungen",
+      "overdueShowing": "Die {shown} ältesten von {total} überfälligen Rechnungen werden angezeigt",
       "invoiceAging": "Rechnungsalter",
       "invoiceAgingDescription": "Ausstehende Rechnungssummen je Altersgruppe. Noch nicht Fälliges separat.",
       "notDue": "Nicht fällig",

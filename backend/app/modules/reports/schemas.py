@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.core.schemas import ApiResponse
+
 # ============================================================================
 # Common
 # ============================================================================
@@ -78,6 +80,18 @@ class OverdueInvoice(BaseModel):
     due_date: date
     days_overdue: int
     balance_due: Decimal
+
+
+class OverdueInvoiceList(ApiResponse[list[OverdueInvoice]]):
+    """Overdue rows (capped at ``limit``) plus totals over every overdue invoice.
+
+    ``total`` and ``total_balance_due`` are not cut by ``limit``, so a
+    caller can show the true count and amount and tell when ``data`` is
+    truncated (``len(data) < total``, #1501).
+    """
+
+    total: int
+    total_balance_due: Decimal
 
 
 class AgingBucket(BaseModel):

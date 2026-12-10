@@ -3038,6 +3038,7 @@
       "missingNumbers": "Números em falta:",
       "noData": "Sem dados para o período selecionado",
       "noOverdue": "Sem faturas em atraso",
+      "overdueShowing": "A mostrar as {shown} mais antigas de {total} faturas em atraso",
       "invoiceAging": "Idade das faturas",
       "invoiceAgingDescription": "Totais emitidos pendentes por faixa. Não vencidos à parte.",
       "notDue": "Não vencidas",

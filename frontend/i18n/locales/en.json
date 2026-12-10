@@ -3038,6 +3038,7 @@
       "missingNumbers": "Missing numbers:",
       "noData": "No data for selected period",
       "noOverdue": "No overdue invoices",
+      "overdueShowing": "Showing the {shown} oldest of {total} overdue invoices",
       "invoiceAging": "Invoice aging",
       "invoiceAgingDescription": "Outstanding issued totals per bucket. Not-yet-due invoices sit apart.",
       "notDue": "Not due",

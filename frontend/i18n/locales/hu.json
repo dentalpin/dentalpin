@@ -3038,6 +3038,7 @@
       "missingNumbers": "Hiányzó sorszámok:",
       "noData": "Nincs adat a kiválasztott időszakra",
       "noOverdue": "Nincs lejárt számla",
+      "overdueShowing": "A {total} lejárt számlából a {shown} legrégebbi látható",
       "invoiceAging": "Számla korosítás",
       "invoiceAgingDescription": "Kintlévőség korosítás szerint. A még nem esedékes külön.",
       "notDue": "Nem esedékes",

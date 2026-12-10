@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: b9a93100
 ---
 
 # Billing reports
@@ -44,7 +44,10 @@ reconciliation, and VAT filing.
 - **VAT** — aggregate by VAT type. Handy for preparing the period's
   fiscal return.
 - **Overdue and gaps** — past-due invoices (credit notes never count
-  as overdue) and numbering gaps in series, if any.
+  as overdue) and numbering gaps in series, if any. The overdue
+  badge counts every overdue invoice; the list shows the 200 oldest
+  and says so when there are more. The home *Overdue payments* tile shows the
+  same full count and the full amount owed.
 - **Aging** — outstanding issued invoice totals per age bucket
   (not-yet-due/"no vencidas" apart, then 0–30/31–60/61–90/90+ days
   past due, issued amounts only). An invoice counts net of its credit

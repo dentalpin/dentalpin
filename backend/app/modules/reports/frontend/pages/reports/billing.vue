@@ -2,7 +2,7 @@
 import type {
   BillingSummary,
   NumberingGap,
-  OverdueInvoice,
+  OverdueInvoiceList,
   PaymentMethodSummary,
   ProfessionalBillingSummary,
   VatSummaryItem
@@ -33,7 +33,8 @@ const {
 // State
 const isLoading = ref(false)
 const summary = ref<BillingSummary | null>(null)
-const overdueInvoices = ref<OverdueInvoice[]>([])
+const overdueList = ref<OverdueInvoiceList>({ data: [], total: 0, total_balance_due: 0 })
+const overdueInvoices = computed(() => overdueList.value.data)
 const paymentMethods = ref<PaymentMethodSummary[]>([])
 const professionals = ref<ProfessionalBillingSummary[]>([])
 const vatSummary = ref<VatSummaryItem[]>([])
@@ -131,7 +132,7 @@ async function loadReports() {
     ])
 
     summary.value = summaryData
-    overdueInvoices.value = overdueData
+    overdueList.value = overdueData
     paymentMethods.value = paymentMethodsData
     professionals.value = professionalsData
     vatSummary.value = vatData
@@ -509,13 +510,20 @@ function goBack() {
                 {{ t('reports.billing.overdueInvoices') }}
               </h3>
               <UBadge
-                v-if="overdueInvoices.length > 0"
+                v-if="overdueList.total > 0"
                 color="error"
               >
-                {{ overdueInvoices.length }}
+                {{ overdueList.total }}
               </UBadge>
             </div>
           </template>
+
+          <p
+            v-if="overdueInvoices.length < overdueList.total"
+            class="text-caption text-subtle mb-2"
+          >
+            {{ t('reports.billing.overdueShowing', { shown: overdueInvoices.length, total: overdueList.total }) }}
+          </p>
 
           <div
             v-if="overdueInvoices.length > 0"
