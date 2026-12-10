@@ -142,3 +142,5 @@ update communication_messages
 ```
 
 Check for remaining queued confirmations in the same window before enabling SMTP.
+
+Patient imports retain city, province and country, and map distinct additional telephone numbers to labelled secondary phone entries. They do not infer an emergency contact.

@@ -105,4 +105,32 @@ describe('PatientSectionEditModal addresses (#1092)', () => {
 
     expect((p.billing_address as Record<string, string>).city).toBe('Madrid')
   })
+
+  it('preserves and edits additional labelled phones', async () => {
+    const p = patient({ secondary_phones: [{ label: 'Casa', number: '900000001' }] })
+    const wrapper = mountModal('demographics', p)
+    const entry = wrapper.findAll('input').find(i => (i.element as HTMLInputElement).value === '900000001')!
+    await entry.setValue('900000002')
+    expect((p.secondary_phones as Array<{ number: string }>)[0]?.number).toBe('900000001')
+    const [, body] = await save(wrapper)
+    expect(body.secondary_phones).toEqual([{ label: 'Casa', number: '900000002' }])
+  })
+
+  it('does not erase additional phones when an older response omits them', async () => {
+    const wrapper = mountModal('demographics', patient())
+    const [, body] = await save(wrapper)
+    expect(body).not.toHaveProperty('secondary_phones')
+  })
+
+  it('preserves a country-only imported address on unrelated edits', async () => {
+    const wrapper = mountModal('demographics', patient({ address: { country: 'FR' } }))
+    const [, body] = await save(wrapper)
+    expect(body.address).toMatchObject({ country: 'FR' })
+  })
+
+  it('refuses to silently discard an incomplete secondary phone', async () => {
+    const wrapper = mountModal('demographics', patient({ secondary_phones: [{ label: 'Casa', number: '' }] }))
+    await save(wrapper)
+    expect(put).not.toHaveBeenCalled()
+  })
 })

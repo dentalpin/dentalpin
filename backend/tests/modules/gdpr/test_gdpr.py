@@ -292,6 +292,42 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
 
 
 @pytest.mark.asyncio
+async def test_phone_erasure_clears_main_and_secondary_phones(
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+    erasure_contributors: None,
+):
+    patient = _make_patient(
+        db_session,
+        test_clinic.id,
+        secondary_phones=[
+            {"label": "Mobile", "number": "+34600111222"},
+            {"label": "Work", "number": "+34911222333"},
+        ],
+    )
+    await db_session.flush()
+    await RetentionService.create(
+        db_session,
+        test_clinic.id,
+        RetentionPolicyCreate(data_category="phone", retention_years=0),
+    )
+
+    result = await ErasureService.execute(
+        db_session,
+        test_clinic.id,
+        patient_id=patient.id,
+        categories=["phone"],
+        rationale="Art.17 erasure request",
+    )
+    assert result.erased_categories == ["phone"]
+
+    await db_session.refresh(patient)
+    assert patient.phone is None
+    assert patient.secondary_phones is None
+    assert patient.email == "patient@test.com"  # other categories untouched
+
+
+@pytest.mark.asyncio
 async def test_erasure_retained_when_retention_holds(
     db_session: AsyncSession,
     test_clinic: Clinic,
@@ -931,7 +967,18 @@ async def test_export_returns_patient_data(
     data = await ExportService.export(db_session, test_clinic.id, test_patient.id)
     assert data["identity"]["email"] == "patient@test.com"
     assert data["identity"]["first_name"] == "Test"
+    assert "secondary_phones" in data["identity"]
     assert isinstance(data["consents"], list)
+
+
+@pytest.mark.asyncio
+async def test_export_includes_secondary_phones(db_session: AsyncSession, test_clinic: Clinic):
+    phones = [{"label": "Mobile", "number": "+34600111222"}]
+    patient = _make_patient(db_session, test_clinic.id, secondary_phones=phones)
+    await db_session.flush()
+
+    data = await ExportService.export(db_session, test_clinic.id, patient.id)
+    assert data["identity"]["secondary_phones"] == phones
 
 
 @pytest.mark.asyncio

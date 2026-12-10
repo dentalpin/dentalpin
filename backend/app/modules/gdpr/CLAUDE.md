@@ -74,7 +74,7 @@ therefore:
 4. Categories with no policy, unexpired holds, or no field mapping are
    **retained**.
 5. For each erasable category, the patient's corresponding identity/PII fields
-   (`email`+`billing_email`, `phone`, `national_id`) are set to `NULL`.
+   (`email`+`billing_email`, `phone`+`secondary_phones`, `national_id`) are set to `NULL`.
 6. Every run writes an `ErasureAuditLog`, pulls every registered erasure
    contributor inside the transaction (each redacts its own copies and
    reports its own coverage; a raising contributor rolls the run back),

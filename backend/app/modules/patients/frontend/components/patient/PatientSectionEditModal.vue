@@ -62,6 +62,7 @@ const demographicsForm = reactive({
   first_name: '',
   last_name: '',
   phone: '',
+  secondary_phones: [] as Array<{ number: string, label: string }>,
   email: '',
   date_of_birth: '',
   notes: '',
@@ -136,6 +137,7 @@ function initializeForm() {
     demographicsForm.first_name = props.patient.first_name
     demographicsForm.last_name = props.patient.last_name
     demographicsForm.phone = props.patient.phone || ''
+    demographicsForm.secondary_phones = (props.patient.secondary_phones || []).map(item => ({ ...item }))
     demographicsForm.email = props.patient.email || ''
     demographicsForm.date_of_birth = props.patient.date_of_birth || ''
     demographicsForm.notes = props.patient.notes || ''
@@ -173,6 +175,11 @@ async function handleSave() {
     return
   }
 
+  if (props.section === 'demographics' && demographicsForm.secondary_phones.some(item => !item.number.trim() || !item.label.trim())) {
+    toast.add({ title: t('patients.secondaryPhoneRequired'), color: 'error' })
+    return
+  }
+
   isSubmitting.value = true
 
   try {
@@ -182,10 +189,12 @@ async function handleSave() {
 
     if (props.section === 'demographics') {
       const address = addressPayload(demographicsForm.address)
+        || (props.patient.address?.country ? { ...demographicsForm.address } : null)
       updateData = {
         first_name: demographicsForm.first_name,
         last_name: demographicsForm.last_name,
         phone: demographicsForm.phone || null,
+        ...(props.patient.secondary_phones !== undefined || demographicsForm.secondary_phones.length > 0 ? { secondary_phones: demographicsForm.secondary_phones.filter(item => item.number.trim() && item.label.trim()) } : {}),
         email: demographicsForm.email || null,
         date_of_birth: demographicsForm.date_of_birth || null,
         notes: demographicsForm.notes || null,
@@ -329,6 +338,42 @@ const canSave = computed(() => {
                 type="email"
               />
             </UFormField>
+            <!-- Full row: rows inside the 2-column grid shuffled the fields. -->
+            <div class="md:col-span-2 space-y-2">
+              <div
+                v-for="(item, idx) in demographicsForm.secondary_phones"
+                :key="idx"
+                class="flex gap-2"
+              >
+                <UInput
+                  v-model="item.label"
+                  class="w-40 shrink-0"
+                  :placeholder="t('patients.secondaryPhoneLabel')"
+                />
+                <UInput
+                  v-model="item.number"
+                  class="flex-1"
+                  type="tel"
+                  :placeholder="t('patients.secondaryPhoneNumber')"
+                />
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-trash-2"
+                  :aria-label="t('patients.removeSecondaryPhone')"
+                  @click="demographicsForm.secondary_phones.splice(idx, 1)"
+                />
+              </div>
+              <UButton
+                color="neutral"
+                variant="soft"
+                size="sm"
+                icon="i-lucide-plus"
+                @click="demographicsForm.secondary_phones.push({ number: '', label: '' })"
+              >
+                {{ t('patients.addSecondaryPhone') }}
+              </UButton>
+            </div>
             <UFormField :label="t('patients.dateOfBirth')">
               <UInput
                 v-model="demographicsForm.date_of_birth"

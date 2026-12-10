@@ -34,10 +34,16 @@ class PatientListRequest(BaseModel):
     patient_ids: list[UUID] = Field(max_length=MAX_PATIENT_LIST_IDS)
 
 
+class SecondaryPhone(BaseModel):
+    number: str = Field(min_length=1, max_length=20)
+    label: str = Field(min_length=1, max_length=50)
+
+
 class PatientCreate(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=20)
+    secondary_phones: list[SecondaryPhone] | None = None
     email: EmailStr | None = None
     date_of_birth: date | None = None
     notes: str | None = None
@@ -55,6 +61,7 @@ class PatientUpdate(BaseModel):
     first_name: NotNull[str] = Field(default=None, min_length=1, max_length=100)
     last_name: NotNull[str] = Field(default=None, min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=20)
+    secondary_phones: list[SecondaryPhone] | None = None
     email: EmailStr | None = None
     date_of_birth: date | None = None
     notes: str | None = None
@@ -72,6 +79,7 @@ class PatientResponse(BaseModel):
     first_name: str
     last_name: str
     phone: str | None
+    secondary_phones: list[SecondaryPhone] | None = None
     email: str | None
     date_of_birth: date | None
     notes: str | None

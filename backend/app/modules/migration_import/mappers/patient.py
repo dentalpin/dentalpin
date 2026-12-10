@@ -252,17 +252,44 @@ class PatientMapper:
                 continue
             break
 
-        street = _first_str(payload.get("address_street"), client_payload.get("address_street"))
-        postal_code = _first_str(
-            payload.get("address_postal_code"), client_payload.get("address_postal_code")
-        )
-        address: dict[str, str] | None = None
-        if street or postal_code:
-            address = {}
-            if street:
-                address["street"] = street
-            if postal_code:
-                address["postal_code"] = postal_code
+        address_fields = {
+            "street": "address_street",
+            "postal_code": "address_postal_code",
+            "city": "address_city",
+            "province": "address_province",
+            "country": "address_country",
+        }
+        address = {
+            key: value
+            for key, source in address_fields.items()
+            if (value := _first_str(payload.get(source), client_payload.get(source)))
+        } or None
+
+        # Keep distinct secondary numbers without inferring an emergency contact.
+        def phone_key(value: str) -> str:
+            digits = "".join(ch for ch in value if ch.isdigit())
+            if (len(digits) == 11 and digits.startswith("34")) or (
+                len(digits) == 13 and digits.startswith("0034")
+            ):
+                return digits[-9:]
+            return digits
+
+        secondary_phones = []
+        seen = {phone_key(phone)} if phone else set()
+        for field, label in (
+            ("mobile_phone", "Móvil"),
+            ("phone", "Teléfono"),
+            ("phone_secondary", "Secundario"),
+            ("other_phone", "Otro"),
+        ):
+            value = _first_str(payload.get(field), client_payload.get(field))
+            if not value:
+                continue
+            digits = phone_key(value)
+            if not digits or digits in seen:
+                continue
+            seen.add(digits)
+            secondary_phones.append({"number": value[:20], "label": label})
 
         # SMS opt-out is a separate consent in Gesdén (``AceptaSMS``);
         # treat an explicit false on either LOPD or SMS as a contact
@@ -293,6 +320,7 @@ class PatientMapper:
             "national_id": national_id,
             "national_id_type": national_id_type,
             "phone": phone,
+            "secondary_phones": secondary_phones or None,
             "email": email,
             "address": address,
             "billing_name": billing_name,

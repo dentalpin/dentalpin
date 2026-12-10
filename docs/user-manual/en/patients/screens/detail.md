@@ -296,3 +296,5 @@ expiry.
 - **A tab I expected isn't there.** That tab is contributed by a
   sibling module (e.g. *Treatment plans*). Make sure that module is
   installed and you have its read permission.
+
+The contact section can show and edit additional labelled phone numbers. Emergency contacts remain separate.

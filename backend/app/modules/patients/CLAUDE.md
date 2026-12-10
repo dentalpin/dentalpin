@@ -1,5 +1,7 @@
 # Patients module
 
+Secondary phone numbers are optional labelled demographic values; they are not emergency contacts.
+
 Patient identity: name, contact, demographics, status. Foundational
 module — most other modules depend on it. Soft-deleted via `status`,
 never hard-deleted.

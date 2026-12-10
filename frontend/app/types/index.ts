@@ -159,12 +159,15 @@ export interface PatientBillingAddress {
   country?: string
 }
 
+export interface SecondaryPhone { number: string, label: string }
+
 export interface Patient {
   id: string
   clinic_id: string
   first_name: string
   last_name: string
   phone?: string
+  secondary_phones?: SecondaryPhone[] | null
   email?: string
   date_of_birth?: string
   notes?: string
@@ -206,6 +209,7 @@ export interface PatientUpdate {
   first_name?: string
   last_name?: string
   phone?: string | null
+  secondary_phones?: SecondaryPhone[] | null
   email?: string | null
   date_of_birth?: string | null
   notes?: string | null

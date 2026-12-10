@@ -91,6 +91,15 @@ const guardianRelationshipLabel = computed(() => {
         :copy-aria-label="t('patients.contactInfo.copyPhone')"
       />
       <CopyableField
+        v-for="(item, idx) in patient.secondary_phones || []"
+        :key="idx"
+        icon="i-lucide-phone"
+        :label="item.label"
+        :value="item.number"
+        :href="`tel:${item.number}`"
+        :copy-aria-label="t('patients.contactInfo.copyPhone')"
+      />
+      <CopyableField
         icon="i-lucide-mail"
         :label="t('patients.email')"
         :value="patient.email"
