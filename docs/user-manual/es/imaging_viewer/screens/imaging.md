@@ -15,7 +15,7 @@ related_paths:
   - backend/app/modules/imaging_viewer/router.py
   - backend/app/modules/imaging_viewer/frontend/pages/imaging/index.vue
   - backend/app/modules/imaging_viewer/frontend/components/AnnotationPanel.vue
-last_verified_commit: 3d001b2bd80bd9387c7d4307024faa89715dc13e
+last_verified_commit: dac768d3743a164a46ca0173dca59658cacbca1a
 screenshots: []
 ---
 
@@ -51,6 +51,10 @@ página lo indica en lugar de mostrar una imagen rota.
 
 Al borrar el archivo del que se indexó un estudio (en los documentos del
 paciente), el estudio y sus anotaciones se archivan y salen de la lista.
+
+Al archivar un paciente se archivan sus estudios y anotaciones; al
+restaurarlo vuelven. Los estudios y anotaciones que archivó usted, o cuyo
+archivo borró, siguen archivados.
 
 ## Estadísticas ROI
 

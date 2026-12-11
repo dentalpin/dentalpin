@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1528): subscribes to `patient.restored` and re-activates only the studies and annotations the `patient.archived` cascade archived (new `archived_with_patient` column on both tables, `iv_0002`, with a backfill); the study list stayed empty after a restore and re-indexing orphaned the annotations. A study archived by hand, or whose file was deleted, stays archived, also when that happens while the patient is archived.
 - fix(#1432): subscribes to `document.deleted` and archives the studies indexed on the deleted document, with their annotations; the study stayed listed while its render answered 404 "Study not found".
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1187): `index_imaging_study` caps `study_uid`/`modality` at 128/16 like `StudyIndexRequest`, so an over-long value is rejected by the tool instead of failing at flush.

@@ -48,7 +48,7 @@ See [`./permissions.md`](./permissions.md) for the full role mapping.
 ## Events
 
 - **Emits:** `imaging.study_indexed`
-- **Subscribes:** `media.photo_uploaded`, `patient.archived`, `document.deleted`
+- **Subscribes:** `media.photo_uploaded`, `patient.archived`, `patient.restored`, `document.deleted`
 
 See [`./events.md`](./events.md) for the per-event detail (when the
 module participates in the event bus).

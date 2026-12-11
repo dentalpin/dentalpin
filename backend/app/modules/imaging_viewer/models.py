@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, false, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -37,6 +37,11 @@ class ImagingStudy(Base, TimestampMixin):
 
     # active | archived (soft-delete: patient data is never hard-deleted).
     status: Mapped[str] = mapped_column(String(20), default="active")
+    # Set by the ``patient.archived`` cascade: ``patient.restored`` re-activates
+    # only these rows, so a study staff archived by hand stays archived (#1528).
+    archived_with_patient: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
     __table_args__ = (
         Index("ix_imaging_studies_clinic_patient", "clinic_id", "patient_id"),
@@ -135,5 +140,9 @@ class ImagingAnnotation(Base, TimestampMixin):
 
     # active | archived (soft-delete: patient-linked rows are never hard-deleted).
     status: Mapped[str] = mapped_column(String(20), default="active")
+    # Same cascade marker as ``ImagingStudy.archived_with_patient`` (#1528).
+    archived_with_patient: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
     __table_args__ = (Index("ix_imaging_annotations_study", "clinic_id", "study_id", "status"),)

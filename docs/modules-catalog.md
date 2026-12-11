@@ -23,7 +23,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `expenses` | 0.1.0 | community | — | manual | yes | 2 | 0 | 0 | yes |
 | `gdpr` | 0.1.0 | official | patients | manual | yes | 10 | 6 | 0 | yes |
 | `imaging_ai` | 0.1.0 | official | media, patients | manual | yes | 2 | 2 | 0 | yes |
-| `imaging_viewer` | 0.1.0 | official | media, patients | manual | yes | 4 | 2 | 3 | yes |
+| `imaging_viewer` | 0.1.0 | official | media, patients | manual | yes | 4 | 2 | 4 | yes |
 | `india_gst` | 0.1.0 | official | billing, catalog | manual | yes | 4 | 0 | 0 | yes |
 | `integrations` | 0.1.0 | official | patients | manual | yes | 4 | 0 | 8 | no |
 | `inventory` | 0.2.0 | community | — | manual | yes | 2 | 1 | 0 | yes |
@@ -415,6 +415,7 @@ In-app DICOM study viewer (PNG render) indexed on media documents.
   - `document.deleted`
   - `media.photo_uploaded`
   - `patient.archived`
+  - `patient.restored`
 - **Module CLAUDE.md:** [`backend/app/modules/imaging_viewer/CLAUDE.md`](../backend/app/modules/imaging_viewer/CLAUDE.md)
 
 ### `india_gst` — v0.1.0

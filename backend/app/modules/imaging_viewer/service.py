@@ -10,7 +10,7 @@ import os
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -299,8 +299,13 @@ class ImagingStudyService:
 
     @staticmethod
     async def archive_study(db: AsyncSession, study: ImagingStudy) -> ImagingStudy:
-        """Soft-archive a study (patient data is never hard-deleted)."""
+        """Soft-archive a study (patient data is never hard-deleted).
+
+        A hand archive is final, even while the patient is archived: the
+        cascade marker is cleared so ``patient.restored`` leaves it (#1528).
+        """
         study.status = "archived"
+        study.archived_with_patient = False
         await AnnotationService.archive_for_study(db, study)
         await db.commit()
         await db.refresh(study)
@@ -1451,13 +1456,21 @@ class AnnotationService:
 
     @staticmethod
     async def archive_for_study(db: AsyncSession, study: ImagingStudy) -> None:
-        """Archive a study's annotations alongside the study (flush only)."""
+        """Archive a study's annotations alongside the study (flush only).
+
+        Callers archive the study for good (hand archive, file deleted), so
+        annotations the ``patient.archived`` cascade archived lose their
+        marker too and stay archived through ``patient.restored`` (#1528).
+        """
         rows = (
             (
                 await db.execute(
                     select(ImagingAnnotation).where(
                         ImagingAnnotation.study_id == study.id,
-                        ImagingAnnotation.status == "active",
+                        or_(
+                            ImagingAnnotation.status == "active",
+                            ImagingAnnotation.archived_with_patient.is_(True),
+                        ),
                     )
                 )
             )
@@ -1466,4 +1479,28 @@ class AnnotationService:
         )
         for row in rows:
             row.status = "archived"
+            row.archived_with_patient = False
+        await db.flush()
+
+    @staticmethod
+    async def restore_for_study(db: AsyncSession, study: ImagingStudy) -> None:
+        """Re-activate the annotations the ``patient.archived`` cascade
+        archived on ``study`` (flush only). Hand-archived ones stay (#1528)."""
+        rows = (
+            (
+                await db.execute(
+                    select(ImagingAnnotation).where(
+                        ImagingAnnotation.clinic_id == study.clinic_id,
+                        ImagingAnnotation.study_id == study.id,
+                        ImagingAnnotation.status == "archived",
+                        ImagingAnnotation.archived_with_patient.is_(True),
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for row in rows:
+            row.status = "active"
+            row.archived_with_patient = False
         await db.flush()

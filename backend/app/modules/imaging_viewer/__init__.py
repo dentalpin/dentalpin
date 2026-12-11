@@ -8,7 +8,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
@@ -124,6 +124,7 @@ class ImagingViewerModule(BaseModule):
         return {
             EventType.PHOTO_UPLOADED: self._on_photo_uploaded,
             EventType.PATIENT_ARCHIVED: self._on_patient_archived,
+            EventType.PATIENT_RESTORED: self._on_patient_restored,
             EventType.DOCUMENT_DELETED: self._on_document_deleted,
         }
 
@@ -142,15 +143,21 @@ class ImagingViewerModule(BaseModule):
                 data,
             )
             return
+        # Also the studies the patient cascade archived: a file deleted while
+        # the patient is archived must not bring its study back on restore.
         studies = await db.scalars(
             select(ImagingStudy).where(
                 ImagingStudy.clinic_id == UUID(str(clinic_id)),
                 ImagingStudy.document_id == UUID(str(document_id)),
-                ImagingStudy.status == "active",
+                or_(
+                    ImagingStudy.status == "active",
+                    ImagingStudy.archived_with_patient.is_(True),
+                ),
             )
         )
         for study in studies.all():
             study.status = "archived"
+            study.archived_with_patient = False
             await AnnotationService.archive_for_study(db, study)
 
     async def _on_photo_uploaded(self, data: dict, *, db: AsyncSession) -> None:
@@ -237,8 +244,11 @@ class ImagingViewerModule(BaseModule):
             .scalars()
             .all()
         )
+        # ``archived_with_patient`` marks what this cascade archived, so
+        # ``patient.restored`` brings back only these rows (#1528).
         for study in studies:
             study.status = "archived"
+            study.archived_with_patient = True
             for annotation in (
                 (
                     await db.execute(
@@ -252,6 +262,7 @@ class ImagingViewerModule(BaseModule):
                 .all()
             ):
                 annotation.status = "archived"
+                annotation.archived_with_patient = True
         pending = (
             (
                 await db.execute(
@@ -284,4 +295,48 @@ class ImagingViewerModule(BaseModule):
             await db.delete(link)
         # Transactional handler (ADR 0019): flush only — the publisher owns
         # the commit, so a rolled-back archive rolls our cascade back too.
+        await db.flush()
+
+    async def _on_patient_restored(self, data: dict, *, db: AsyncSession) -> None:
+        """Reverse the archive cascade: re-activate the studies and
+        annotations ``patient.archived`` archived, and only those (#1528).
+
+        Studies and annotations staff archived by hand stay archived.
+        Rejected RVG suggestions and dropped identity links are not
+        restored. Transactional (ADR 0019): flush only.
+        """
+        clinic_id = data.get("clinic_id")
+        patient_id = data.get("patient_id")
+        if not clinic_id or not patient_id:
+            logger.error(
+                "imaging_viewer._on_patient_restored: missing patient_id/clinic_id: %r",
+                data,
+            )
+            return
+        studies = (
+            await db.scalars(
+                select(ImagingStudy).where(
+                    ImagingStudy.clinic_id == UUID(str(clinic_id)),
+                    ImagingStudy.patient_id == UUID(str(patient_id)),
+                    ImagingStudy.status == "archived",
+                    ImagingStudy.archived_with_patient.is_(True),
+                )
+            )
+        ).all()
+        for study in studies:
+            study.archived_with_patient = False
+            # One active study per document (partial unique index): if the
+            # file was indexed again meanwhile, keep that one and leave
+            # this row archived instead of failing the whole restore.
+            newer = await db.scalar(
+                select(ImagingStudy.id).where(
+                    ImagingStudy.clinic_id == study.clinic_id,
+                    ImagingStudy.document_id == study.document_id,
+                    ImagingStudy.status == "active",
+                )
+            )
+            if newer is not None:
+                continue
+            study.status = "active"
+            await AnnotationService.restore_for_study(db, study)
         await db.flush()
