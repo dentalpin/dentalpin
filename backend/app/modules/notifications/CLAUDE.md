@@ -41,6 +41,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
   either message kind), gated by per-patient `sms_enabled` and a
   per-clinic `sms_daily_limit` (default 100/day, skips log
   `sms_rate_limited`).
+- Verified intake choices are applied through `set_verified_consents` during administrative review; issuing an intake must not enroll a patient.
 - `service.py` — CRUD for templates/preferences/settings/SMTP + the
   `should_send_notification` consent check. No send path here anymore.
   `get_template` resolves clinic row before system row; inside each tier a

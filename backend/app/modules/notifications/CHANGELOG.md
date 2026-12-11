@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove the unused `NotificationService.require_verified_consent` helper after intake enrollment moved to administrative review (#1524).
+
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
 
 - fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.

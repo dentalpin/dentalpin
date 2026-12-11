@@ -41,6 +41,53 @@ delivery. A destination change requires renewed verification. The default form e
 WhatsApp and email with SMS disabled. Clinics use existing notification settings
 to select the manual WhatsApp adapter.
 
+## Optional repair after the pre-#1524 issue bug
+
+Before #1524, issuing an intake could enroll a patient with an empty
+projection and disable channels and appointment reminders. Updating the code
+does not repair existing rows. **An empty projection is not proof of this
+bug:** it may represent real refusals or withdrawals. Expired and discarded
+staging can be purged, so missing intake history is not proof either.
+
+For installations that used intake before #1524, an operator may investigate
+individual patients against a trusted backup and consent history, and have an
+authorized staff member confirm the intended state. Do not run a bulk reset.
+Only after the affected patient is positively identified, during a maintenance
+window with intake/consent writes stopped and a verified backup available, the
+following optional PostgreSQL statement removes the empty verified projection
+for that **one** clinic and patient. Supply the two UUID values as psql
+variables `clinic_id` and `patient_id`; it changes nothing if an applied
+administrative review or any managed intake consent event remains. These
+checks cannot establish intent or compensate for missing history.
+
+```sql
+BEGIN;
+UPDATE notification_preferences AS p
+SET verified_consents = NULL
+WHERE p.clinic_id = :'clinic_id'::uuid
+  AND p.patient_id = :'patient_id'::uuid
+  AND p.verified_consents = '{}'::jsonb
+  AND NOT EXISTS (
+    SELECT 1 FROM patient_intake_submissions AS i
+    WHERE i.clinic_id = p.clinic_id AND i.patient_id = p.patient_id
+      AND i.administrative_review @> '{"applied_choices": true}'::jsonb
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM patient_consents AS c
+    WHERE c.clinic_id = p.clinic_id AND c.patient_id = p.patient_id
+      AND c.managed AND c.purpose LIKE 'patient_intake:%'
+  )
+RETURNING p.id, p.clinic_id, p.patient_id;
+-- Inspect the returned row before choosing COMMIT; use ROLLBACK otherwise.
+```
+
+`NULL` restores the legacy consent gate, including for channels outside the
+verified projection. It does **not** restore previous channel flags, reminder
+preferences, opt-in timestamps, or skipped messages. Restore only settings
+confirmed from trustworthy records and valid consent through the appropriate
+staff workflow; never turn channels on automatically. Review the result before
+committing, and do not retry already skipped messages automatically.
+
 ## Evidence and retention
 
 The follow-up based on #906 adds the public tablet page, trusted signature and
