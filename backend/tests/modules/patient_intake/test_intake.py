@@ -108,8 +108,7 @@ async def test_sign_stages_and_each_section_applies_selectively(
     assert test_patient.first_name == initial_name
     assert await Clinical.get_medical_context(db, clinic_id, patient_id) is None
     prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
-    assert prefs.verified_consents == {}
-    assert not prefs.email_enabled and not prefs.sms_enabled and not prefs.whatsapp_enabled
+    assert prefs is None or prefs.verified_consents is None
     assert await db.scalar(select(func.count()).select_from(PatientConsent)) == 0
 
     await service.review_admin(
@@ -153,6 +152,58 @@ async def test_sign_stages_and_each_section_applies_selectively(
     }
     with pytest.raises(HTTPException, match="already been reviewed"):
         await service.review_clinical(db, clinic_id, intake.id, user_id, ClinicalReview())
+
+
+@pytest.mark.parametrize("outcome", ["issued", "expired", "discarded", "signed", "reviewed"])
+async def test_unapplied_intake_preserves_notification_behavior(
+    db_session, test_clinic, test_patient, desk, outcome
+):
+    db = db_session
+    clinic_id, patient_id = test_clinic.id, test_patient.id
+    prefs = await NotificationService.get_or_create_patient_preferences(
+        db, clinic_id, patient_id, commit=False
+    )
+    assert prefs.verified_consents is None
+    before = (
+        prefs.email_enabled,
+        prefs.sms_enabled,
+        prefs.whatsapp_enabled,
+        dict(prefs.preferences),
+    )
+    queued = message(clinic_id, patient_id, "email", "appointment_reminder", "queued")
+    db.add(queued)
+    await db.flush()
+    assert NotificationService.verified_consent_allows(
+        prefs, test_patient, "email", "appointment_reminder"
+    )
+
+    intake = await issue(db, test_clinic, test_patient, desk.user_id)
+    if outcome == "expired":
+        intake.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    elif outcome == "discarded":
+        await service.discard(db, clinic_id, intake.id)
+    elif outcome in {"signed", "reviewed"}:
+        await service.record_signed_submission(
+            db, clinic_id, intake.id, signed_answers(), datetime.now(UTC)
+        )
+        if outcome == "reviewed":
+            await service.review_admin(
+                db, clinic_id, intake.id, desk.user_id, AdministrativeReview(apply_choices=False)
+            )
+    await db.flush()
+    await db.refresh(prefs)
+    await db.refresh(queued)
+    assert prefs.verified_consents is None
+    assert (
+        prefs.email_enabled,
+        prefs.sms_enabled,
+        prefs.whatsapp_enabled,
+        prefs.preferences,
+    ) == before
+    assert queued.status == "queued"
+    assert NotificationService.verified_consent_allows(
+        prefs, test_patient, "email", "appointment_reminder"
+    )
 
 
 async def test_versions_minor_representative_disabled_sms_and_one_submission(
@@ -211,13 +262,23 @@ async def test_reception_reads_only_admin_and_can_withdraw(
         await client.post(f"{BASE}/intakes/{intake.id}/clinical", headers=headers, json={})
     ).status_code == 403
     assert await db_session.scalar(select(PatientAccessLog.resource)) == "patient_intake_admin"
+    await service.review_admin(
+        db_session,
+        test_clinic.id,
+        intake.id,
+        desk.user_id,
+        AdministrativeReview(fields={"email"}, apply_choices=True, verified_channels={"email"}),
+    )
+    await db_session.commit()
     response = await client.post(
         f"{BASE}/patients/{test_patient.id}/consents/email/withdraw",
         headers=headers,
     )
     assert response.status_code == 204, response.text
-    withdrawal = await db_session.scalar(select(PatientConsent))
-    assert withdrawal.withdrawn_at is not None
+    withdrawal = await db_session.scalar(
+        select(PatientConsent).where(PatientConsent.withdrawn_at.is_not(None))
+    )
+    assert withdrawal is not None
     assert (await db_session.get(ConsentProvenance, withdrawal.id)).recorded_by == desk.user_id
     wrong_clinic = await client.get(f"{BASE}/intakes/{uuid4()}/admin", headers=headers)
     assert wrong_clinic.status_code == 404
@@ -344,9 +405,8 @@ async def test_review_rolls_back_chart_ledger_and_preference_together(
     assert test_patient.email == initial_email
     assert intake.administrative_review is None
     assert await db.scalar(select(func.count()).select_from(PatientConsent)) == 0
-    assert (
-        await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
-    ).verified_consents == {}
+    prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient_id)
+    assert prefs is None or prefs.verified_consents is None
 
 
 async def test_verified_contact_is_rechecked_at_resolution_and_dispatch(

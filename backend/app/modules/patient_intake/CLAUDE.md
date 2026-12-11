@@ -6,6 +6,7 @@ Optional backend for versioned first-visit forms and staff review.
   and preferences. Clinical review uses the existing medical permissions.
 - Call `record_signed_submission` only after trusted signing. Keep public
   token handling, signature and evidence in the follow-up that reuses #906.
+- Issuing, expiry, discard and signing alone must not enroll a patient in verified consent; enrollment occurs only when administrative review applies choices.
 - Lock the patient before applying a review or changing consent. The GDPR
   ledger, provenance, verified preferences and pending cancellation share a
   transaction. The medical update event carries IDs and a generic summary.

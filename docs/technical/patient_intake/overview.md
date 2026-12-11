@@ -27,6 +27,10 @@ form, with attribution. The time of signing differs from the time of review.
 An older form cannot override a newer recorded consent decision. Delivery
 already in progress may have left the system.
 
+Issuing, expiry, discard, signing alone and review without applying choices leave
+notification preferences unchanged. Applying signed choices during administrative
+review enrolls the patient in verified consent in the same transaction.
+
 Enrolled patients require verified contact bindings for email, WhatsApp and
 SMS, and affirmative purpose consent for appointment reminders. Other
 channels are outside this consent policy and are blocked for enrolled patients. Clinic
