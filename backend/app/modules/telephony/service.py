@@ -103,7 +103,9 @@ class TelephonyService:
         SQL narrows by the last digits (index-friendly enough at clinic
         scale), Python confirms on the fully-normalized value. Multiple
         matches return None — phase 1 pops the picker client-side from
-        the search page instead of guessing a household member.
+        the search page instead of guessing a household member. Archived
+        patients are ignored: an archived duplicate must not hide the live
+        file, and an archived file is never popped (#1525).
         """
         from app.modules.patients.models import Patient
 
@@ -119,6 +121,7 @@ class TelephonyService:
                 await db.execute(
                     select(Patient).where(
                         Patient.clinic_id == clinic_id,
+                        Patient.status != "archived",
                         Patient.phone.is_not(None),
                         cleaned.like(f"%{tail}"),
                     )

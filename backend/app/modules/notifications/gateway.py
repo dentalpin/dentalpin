@@ -696,7 +696,9 @@ class NotificationGateway:
         finds a patient stored as ``600112233``. Clinic-scoped. Only a single
         match counts: a number shared by several patients (a family mobile)
         resolves to ``None`` rather than to whichever row comes back first,
-        the same rule telephony's caller match follows (#965).
+        the same rule telephony's caller match follows (#965). Archived
+        patients are ignored, so an archived duplicate does not hide the
+        live patient and a reply is never attached to an archived file (#1525).
         """
         from app.modules.patients.models import Patient
 
@@ -704,7 +706,11 @@ class NotificationGateway:
             (
                 await db.execute(
                     select(Patient)
-                    .where(Patient.clinic_id == clinic_id, Patient.phone == phone)
+                    .where(
+                        Patient.clinic_id == clinic_id,
+                        Patient.status != "archived",
+                        Patient.phone == phone,
+                    )
                     .limit(2)
                 )
             )
@@ -724,6 +730,7 @@ class NotificationGateway:
                     select(Patient)
                     .where(
                         Patient.clinic_id == clinic_id,
+                        Patient.status != "archived",
                         Patient.phone.is_not(None),
                         func.regexp_replace(Patient.phone, r"\D", "", "g").like(f"%{suffix}"),
                     )
