@@ -1845,6 +1845,7 @@
     "noItems": "Brak skonfigurowanych stawek VAT",
     "namePlaceholder": "Np.: Obniżona (10%)",
     "systemNote": "W stawkach systemowych można zmienić tylko status domyślny.",
+    "defaultLocked": "Domyślna stawka pozostaje aktywna. Aby ją zmienić, ustaw inną stawkę jako domyślną.",
     "deleteConfirm": "Czy na pewno chcesz usunąć stawkę VAT",
     "deleteNote": "Zabiegi używające tej stawki nie zostaną naruszone.",
     "created": "Stawka VAT utworzona",

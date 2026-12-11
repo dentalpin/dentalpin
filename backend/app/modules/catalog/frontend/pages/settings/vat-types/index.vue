@@ -118,6 +118,17 @@ async function handleUpdate() {
   }
 }
 
+// The default VAT type stays active and default until another type takes
+// the default; an inactive type cannot be the default (#1527, same rule
+// as the backend PUT/DELETE).
+const isEditingDefault = computed(() =>
+  !!editingVatType.value?.is_default && !!editingVatType.value?.is_active
+)
+
+function onDefaultToggle(isDefault: boolean) {
+  if (isDefault) editData.value.is_active = true
+}
+
 function openDeleteModal(vatType: VatType) {
   vatTypeToDelete.value = vatType
   showDeleteModal.value = true
@@ -385,7 +396,11 @@ function canEdit(_vatType: VatType): boolean {
             </UFormField>
 
             <div class="flex items-center gap-3">
-              <USwitch v-model="editData.is_default" />
+              <USwitch
+                v-model="editData.is_default"
+                :disabled="isEditingDefault"
+                @update:model-value="onDefaultToggle"
+              />
               <span class="text-sm text-muted">
                 {{ t('vatTypes.setAsDefault') }}
               </span>
@@ -395,11 +410,21 @@ function canEdit(_vatType: VatType): boolean {
               v-if="!editingVatType?.is_system"
               class="flex items-center gap-3"
             >
-              <USwitch v-model="editData.is_active" />
+              <USwitch
+                v-model="editData.is_active"
+                :disabled="editData.is_default && editData.is_active"
+              />
               <span class="text-sm text-muted">
                 {{ t('vatTypes.active') }}
               </span>
             </div>
+
+            <p
+              v-if="isEditingDefault"
+              class="text-caption text-subtle"
+            >
+              {{ t('vatTypes.defaultLocked') }}
+            </p>
 
             <p
               v-if="editingVatType?.is_system"

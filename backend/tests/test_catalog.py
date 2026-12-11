@@ -1,10 +1,11 @@
 """Tests for the catalog module."""
 
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership
@@ -1343,6 +1344,103 @@ async def test_setting_new_default_unsets_old(
         headers=auth_headers,
     )
     assert exempt_response.json()["data"]["is_default"] is False
+
+
+@pytest.mark.asyncio
+async def test_put_keeps_default_vat_type_active(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """PUT follows the DELETE rule: the default stays active and default (#1527)."""
+    created = await client.post(
+        "/api/v1/catalog/vat-types",
+        json={"names": {"es": "IVA 21", "en": "VAT 21"}, "rate": 21.0, "is_default": True},
+        headers=auth_headers,
+    )
+    vat_type_id = created.json()["data"]["id"]
+
+    for body in (
+        {"is_active": False},
+        {"is_default": False},
+        {"is_default": True, "is_active": False},
+    ):
+        response = await client.put(
+            f"/api/v1/catalog/vat-types/{vat_type_id}", json=body, headers=auth_headers
+        )
+        assert response.status_code == 400, body
+
+    default = await client.get("/api/v1/catalog/vat-types/default", headers=auth_headers)
+    assert default.json()["data"]["id"] == vat_type_id
+
+    # Editing other fields with the flags sent back as they are still works.
+    response = await client.put(
+        f"/api/v1/catalog/vat-types/{vat_type_id}",
+        json={"rate": 21.0, "is_default": True, "is_active": True},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_put_cannot_make_inactive_vat_type_default(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict
+):
+    """An inactive VAT type cannot become the default; activating it at once can (#1527)."""
+    created = await client.post(
+        "/api/v1/catalog/vat-types",
+        json={"names": {"es": "IVA 10", "en": "VAT 10"}, "rate": 10.0},
+        headers=auth_headers,
+    )
+    vat_type_id = created.json()["data"]["id"]
+    url = f"/api/v1/catalog/vat-types/{vat_type_id}"
+    assert (
+        await client.put(url, json={"is_active": False}, headers=auth_headers)
+    ).status_code == 200
+
+    for body in ({"is_default": True}, {"is_default": True, "is_active": False}):
+        response = await client.put(url, json=body, headers=auth_headers)
+        assert response.status_code == 400, body
+
+    default = await client.get("/api/v1/catalog/vat-types/default", headers=auth_headers)
+    assert default.json()["data"]["id"] == catalog_clinic_setup["vat_exempt_id"]
+
+    response = await client.put(
+        url, json={"is_default": True, "is_active": True}, headers=auth_headers
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["is_default"] is True
+    assert response.json()["data"]["is_active"] is True
+
+
+@pytest.mark.asyncio
+async def test_put_repairs_inactive_default_vat_type(
+    client: AsyncClient, auth_headers: dict, catalog_clinic_setup: dict, db_session: AsyncSession
+):
+    """A row left default+inactive before #1527 can be reactivated or un-defaulted."""
+    vat_type = VatType(
+        id=uuid4(),
+        clinic_id=UUID(catalog_clinic_setup["clinic_id"]),
+        names={"es": "Legacy"},
+        rate=5.0,
+        is_default=False,
+        is_active=False,
+    )
+    db_session.add(vat_type)
+    await db_session.flush()
+    await db_session.execute(
+        update(VatType)
+        .where(VatType.clinic_id == vat_type.clinic_id)
+        .values(is_default=VatType.id == vat_type.id)
+    )
+    await db_session.flush()
+    url = f"/api/v1/catalog/vat-types/{vat_type.id}"
+
+    response = await client.put(url, json={"rate": 6.0}, headers=auth_headers)
+    assert response.status_code == 400
+
+    response = await client.put(url, json={"is_active": True}, headers=auth_headers)
+    assert response.status_code == 200
+    default = await client.get("/api/v1/catalog/vat-types/default", headers=auth_headers)
+    assert default.json()["data"]["id"] == str(vat_type.id)
 
 
 # ============================================================================

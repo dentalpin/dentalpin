@@ -1845,6 +1845,7 @@
     "noItems": "Keine Steuersätze eingerichtet",
     "namePlaceholder": "z. B.: Ermäßigt (10%)",
     "systemNote": "Bei System-Steuersätzen kann nur der Standardstatus geändert werden.",
+    "defaultLocked": "Der Standard-Steuersatz bleibt aktiv. Um ihn zu ändern, legen Sie einen anderen Steuersatz als Standard fest.",
     "deleteConfirm": "Möchten Sie diesen Steuersatz wirklich löschen:",
     "deleteNote": "Behandlungen mit diesem Steuersatz sind nicht betroffen.",
     "created": "Steuersatz angelegt",

@@ -1845,6 +1845,7 @@
     "noItems": "No VAT types configured",
     "namePlaceholder": "E.g.: Reduced (10%)",
     "systemNote": "System VAT types can only have their default status changed.",
+    "defaultLocked": "The default VAT type stays active. To change it, set another VAT type as default.",
     "deleteConfirm": "Are you sure you want to delete the VAT type",
     "deleteNote": "Treatments using this VAT type will not be affected.",
     "created": "VAT type created",

@@ -1845,6 +1845,7 @@
     "noItems": "Nincs beállított áfakulcs",
     "namePlaceholder": "Pl.: Kedvezményes (10%)",
     "systemNote": "Rendszer-áfakulcsoknál csak az alapértelmezett állapot módosítható.",
+    "defaultLocked": "Az alapértelmezett áfakulcs aktív marad. A módosításához állítson be egy másik áfakulcsot alapértelmezettnek.",
     "deleteConfirm": "Biztosan törli ezt az áfakulcsot:",
     "deleteNote": "Az ezt az áfakulcsot használó kezeléseket ez nem érinti.",
     "created": "Áfakulcs létrehozva",
