@@ -3,6 +3,7 @@ import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import { calculateOverlapGroups } from '../../composables/calculateOverlapGroups'
 import { formatLocalDate } from '../../utils/date'
+import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 const notesIndicator = useAppointmentNotesIndicator()
@@ -91,6 +92,8 @@ const dragState = ref<{
   currentProfessionalIndex: number
   currentTop: number
   currentHeight: number
+  // Real length in minutes; a move keeps it, the slot height above is only visual (#1531).
+  durationMinutes: number
 } | null>(null)
 
 // Create drag state (drag on empty slot to define duration)
@@ -291,7 +294,8 @@ function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | '
     originalProfessionalIndex: professionalIndex,
     currentProfessionalIndex: professionalIndex,
     currentTop: startSlot * getSlotHeight(),
-    currentHeight: Math.max(1, endSlot - startSlot) * getSlotHeight()
+    currentHeight: Math.max(1, endSlot - startSlot) * getSlotHeight(),
+    durationMinutes: appointmentDurationMinutes(appointment)
   }
 
   document.addEventListener('mousemove', handleDragMove)
@@ -326,7 +330,7 @@ function handleDragMove(event: MouseEvent) {
   } else if (dragState.value.type === 'move') {
     const newTop = Math.max(0, dragState.value.originalTop + deltaY)
     const slots = Math.round(newTop / getSlotHeight())
-    const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.round(dragState.value.currentHeight / getSlotHeight())
+    const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
     // Calculate professional change
@@ -387,11 +391,9 @@ function handleDragEnd() {
     }
   } else if (dragState.value.type === 'move') {
     const newStartSlot = Math.round(dragState.value.currentTop / getSlotHeight())
-    const durationSlots = Math.round(dragState.value.currentHeight / getSlotHeight())
-    const newEndSlot = newStartSlot + durationSlots
-
     const newStartTime = slotIndexToTime(newStartSlot)
-    const newEndTime = slotIndexToTime(newEndSlot)
+    // Keep the real duration, not the slot height (#1531).
+    const newEndTime = addMinutesToClockTime(newStartTime, dragState.value.durationMinutes)
     const newProfessional = props.professionals[dragState.value.currentProfessionalIndex]
 
     const oldStartTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? ''

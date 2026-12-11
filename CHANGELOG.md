@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Notifications:** after WhatsApp or SMS is disconnected, the notification settings page can be saved again; it unticks the disconnected channel and falls back to email as preferred channel instead of failing every save (#1532).
 - **Catalog:** editing a default veneer or reconstruction saves instead of being refused, and editing any treatment keeps its "Requires surfaces" switch and clinical category unless you pick another odontogram type (#1530).
 - **Orthodontics:** the new-control form no longer offers a cancelled or no-show appointment as the patient's next appointment (#1537).
+- **Agenda:** dragging an appointment to another time keeps its length; a 20-minute or 50-minute visit used to come back rounded down to the 15-minute grid, and a 10-minute one rounded up (#1531).
 - **Settings / Modules:** in Hindi, the module detail window's install, state-change and log dates use the Indian day/month order instead of the US month/day order (#1510).
 - **Treatment plans:** the "Session cancelled" label is translated in Persian and Simplified Chinese; both locales were missing it, which failed the locale parity check on main.
 - **Agenda:** a week with more than 500 appointments shows all of them; the week view used to stop after the 500th, so the later slots looked free (#1502).
