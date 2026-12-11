@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -456,3 +456,77 @@ async def test_filter_budgets_by_status_scopes_before_cap(
     # An unknown workflow status is rejected, not silently ignored.
     resp = await client.get(f"{base}&budget_status=bogus", headers=auth_headers)
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_filter_budgets_by_status_applies_list_filters_before_cap(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """#1542: the budget list's search, validity and date filters narrow the
+    payment-status id set before the cap too. They were applied only to
+    the list query, after the capped intersection, so an old matching
+    quote behind newer unpaid drafts vanished from the filtered list."""
+    from app.modules.payments.service import PaymentReadService
+
+    monkeypatch.setitem(PaymentReadService.budget_ids_by_payment_status.__kwdefaults__, "cap", 2)
+
+    setup = await _setup_clinic(db_session, auth_headers, client)
+    clinic_id = setup["clinic_id"]
+    target_patient = Patient(
+        id=uuid4(), clinic_id=UUID(clinic_id), first_name="Zoe", last_name="Target"
+    )
+    db_session.add(target_patient)
+    await db_session.commit()
+
+    async def create(patient_id: str, **extra) -> str:
+        resp = await client.post(
+            f"/api/v1/budget/budgets?clinic_id={clinic_id}",
+            json={"patient_id": patient_id, **extra},
+            headers=auth_headers,
+        )
+        assert resp.status_code == 201, resp.text
+        return resp.json()["data"]["id"]
+
+    # An old, expired, unpaid quote, created first...
+    target_id = await create(
+        str(target_patient.id), valid_from="2020-01-01", valid_until="2020-02-01"
+    )
+    target = await db_session.get(Budget, target_id)
+    target.created_at = datetime(2020, 6, 15, 12, tzinfo=UTC)
+    await db_session.commit()
+    # ...then more unpaid quotes than the cap.
+    for _ in range(3):
+        await create(setup["patient_id"])
+
+    base = f"/api/v1/payments/filters/budgets-by-status?clinic_id={clinic_id}&status=unpaid"
+    resp = await client.get(base, headers=auth_headers)
+    body = resp.json()["data"]
+    assert body["truncated"] is True
+    assert target_id not in body["budget_ids"]
+
+    for extra in (
+        "search=Target Zoe",
+        "expired=true",
+        "valid_until_before=2020-03-01",
+        "valid_until_after=2020-01-15&valid_until_before=2020-03-01",
+        "date_from=2020-06-15&date_to=2020-06-15",
+    ):
+        resp = await client.get(f"{base}&{extra}", headers=auth_headers)
+        assert resp.status_code == 200, resp.text
+        body = resp.json()["data"]
+        assert body["budget_ids"] == [target_id], extra
+        assert body["truncated"] is False, extra
+
+        # The list page intersects these ids with the same filters.
+        ids = "&".join(f"budget_ids={i}" for i in body["budget_ids"])
+        listed = await client.get(
+            f"/api/v1/budget/budgets?clinic_id={clinic_id}&{ids}&{extra}", headers=auth_headers
+        )
+        assert listed.json()["total"] == 1, extra
+
+    # The workflow filters still exclude the target when they don't match.
+    resp = await client.get(f"{base}&expired=false", headers=auth_headers)
+    assert target_id not in resp.json()["data"]["budget_ids"]

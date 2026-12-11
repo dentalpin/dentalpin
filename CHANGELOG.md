@@ -21,6 +21,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Agenda:** dragging an appointment to another time keeps its length; a 20-minute or 50-minute visit used to come back rounded down to the 15-minute grid, and a 10-minute one rounded up (#1531).
 - **Notifications:** an appointment confirmation or reminder that was still waiting to be sent, or to be retried after an email or SMS outage, is no longer sent once the appointment is cancelled or marked no-show; before, the patient could get "confirmed" after "cancelled" (#1529).
 - **Recalls:** a recall can no longer be added for an archived patient, from the patient file or the copilot, so no recall reminder is sent to them; an orthodontic control for an archived patient is still saved, without a next-control recall (#1526).
+- **Budget / Payments:** the budget list's payment status (Cobro) filter combined with the search, validity or date range filter no longer misses older quotes in clinics with more than 1,000 budgets of that payment status (#1542).
 - **Settings / Modules:** in Hindi, the module detail window's install, state-change and log dates use the Indian day/month order instead of the US month/day order (#1510).
 - **Treatment plans:** the "Session cancelled" label is translated in Persian and Simplified Chinese; both locales were missing it, which failed the locale parity check on main.
 - **Agenda:** a week with more than 500 appointments shows all of them; the week view used to stop after the 500th, so the later slots looked free (#1502).

@@ -325,14 +325,22 @@ async def filter_budgets_by_status(
     patient_id: UUID | None = Query(default=None),
     assigned_professional_id: UUID | None = Query(default=None),
     budget_status: list[BudgetStatus] | None = Query(default=None),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
+    expired: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=100),
+    valid_until_before: date | None = Query(default=None),
+    valid_until_after: date | None = Query(default=None),
 ) -> ApiResponse[FilterIdsResponse]:
     """Return the clinic's budget ids whose payment status matches.
 
     Used by the /budgets page to intersect with its native list when
     the "Cobro" filter is active. ``patient_id``,
-    ``assigned_professional_id`` and ``budget_status`` (workflow status,
-    repeatable) narrow the set before the cap. Cap 1000 ids — frontend
-    shows a toast when ``truncated=true``.
+    ``assigned_professional_id``, ``budget_status`` (workflow status,
+    repeatable) and the list's date, validity and search filters (same
+    names and meaning as ``GET /budget/budgets``) narrow the set before
+    the cap. Cap 1000 ids — frontend shows a toast when
+    ``truncated=true``.
     """
     ids, truncated = await PaymentReadService.budget_ids_by_payment_status(
         db,
@@ -341,6 +349,12 @@ async def filter_budgets_by_status(
         patient_id=patient_id,
         assigned_professional_id=assigned_professional_id,
         budget_statuses=list(budget_status) if budget_status else None,
+        date_from=date_from,
+        date_to=date_to,
+        expired=expired,
+        search=search,
+        valid_until_before=valid_until_before,
+        valid_until_after=valid_until_after,
     )
     return ApiResponse(data=FilterIdsResponse(budget_ids=ids, truncated=truncated))
 

@@ -207,6 +207,13 @@ contract.
   The catalog search returns only `vat_type_id`; the modal resolves the
   rate from `/catalog/vat-types?include_inactive=true`.
 - **Budget versioning** keeps every prior version — never overwrite.
+- **The list's filters are defined once, in
+  `BudgetService.list_filter_conditions`.** `list_budgets` and payments'
+  `/filters/budgets-by-status` (the Cobro filter's id set, capped at 1000)
+  both build their WHERE from it, and the `/budgets` page forwards every
+  list filter to both calls. A new list filter goes into that helper and
+  into the page's forwarded params, or it is applied only after the
+  capped intersection and older matches go missing (#1487, #1542).
 - **A percentage discount is capped at 100 (#1241).**
   `pricing.check_percentage_cap` is the one rule, used by billing too. The
   write schemas run it when type and value arrive together (422); the

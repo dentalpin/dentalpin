@@ -26,6 +26,7 @@ from app.core.i18n_names import catalog_name
 from app.core.list_query import parse_sort
 from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
 from app.modules.budget.models import Budget
+from app.modules.budget.service import BudgetService
 from app.modules.patients.models import Patient
 
 from .models import (
@@ -431,6 +432,12 @@ class PaymentReadService:
         patient_id: UUID | None = None,
         assigned_professional_id: UUID | None = None,
         budget_statuses: list[str] | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        expired: bool | None = None,
+        search: str | None = None,
+        valid_until_before: date | None = None,
+        valid_until_after: date | None = None,
         cap: int = _FILTER_IDS_CAP,
     ) -> tuple[list[UUID], bool]:
         """Return budget ids whose payment status is in ``statuses``.
@@ -439,10 +446,13 @@ class PaymentReadService:
         budget ∈ payments.depends) and the allocations net of refunds
         (``net_allocations``, #1030) and combines them per budget, the
         same way ``summaries_by_budgets`` does. Off-books safe: never
-        touches invoice tables. ``patient_id``, ``assigned_professional_id``
-        and ``budget_statuses`` (workflow status, OR-ed) narrow the set
-        before the cap, so the caller's other list filters do not lose
-        older matches behind newer ones (#1487).
+        touches invoice tables. The budget list's own filters
+        (``patient_id``, ``assigned_professional_id``, ``budget_statuses``
+        — workflow status, OR-ed — dates, validity and search) narrow the
+        set before the cap, so the caller's other list filters do not lose
+        older matches behind newer ones (#1487, #1542). They come from
+        ``BudgetService.list_filter_conditions``, the list's own
+        definition, so the two cannot drift apart.
         """
         if not statuses:
             return [], False
@@ -471,22 +481,25 @@ class PaymentReadService:
             else_=literal("partial"),
         )
 
+        budget_conditions = await BudgetService.list_filter_conditions(
+            db,
+            clinic_id,
+            patient_id=patient_id,
+            status=list(budget_statuses) if budget_statuses else None,
+            assigned_professional_id=assigned_professional_id,
+            date_from=date_from,
+            date_to=date_to,
+            expired=expired,
+            search=search,
+            valid_until_before=valid_until_before,
+            valid_until_after=valid_until_after,
+        )
         query = (
             select(Budget.id)
             .outerjoin(alloc_subq, alloc_subq.c.budget_id == Budget.id)
-            .where(
-                Budget.clinic_id == clinic_id,
-                Budget.deleted_at.is_(None),
-                status_expr.in_(list(statuses)),
-            )
+            .where(*budget_conditions, status_expr.in_(list(statuses)))
             .order_by(Budget.created_at.desc(), Budget.id)
         )
-        if patient_id is not None:
-            query = query.where(Budget.patient_id == patient_id)
-        if assigned_professional_id is not None:
-            query = query.where(Budget.assigned_professional_id == assigned_professional_id)
-        if budget_statuses:
-            query = query.where(Budget.status.in_(list(budget_statuses)))
 
         # Over-fetch matches by one to know whether to set ``truncated``.
         rows = (await db.execute(query.limit(cap + 1))).scalars().all()

@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import ColumnElement, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -351,13 +351,71 @@ class BudgetService:
         if budget_ids is not None and not budget_ids:
             return [], 0
 
+        conditions = await BudgetService.list_filter_conditions(
+            db,
+            clinic_id,
+            patient_id=patient_id,
+            status=status,
+            created_by=created_by,
+            assigned_professional_id=assigned_professional_id,
+            date_from=date_from,
+            date_to=date_to,
+            expired=expired,
+            search=search,
+            valid_until_before=valid_until_before,
+            valid_until_after=valid_until_after,
+        )
+
+        if budget_ids:
+            conditions.append(Budget.id.in_(budget_ids))
+
+        total = (await db.execute(select(func.count(Budget.id)).where(*conditions))).scalar() or 0
+
+        query = (
+            select(Budget)
+            .where(*conditions)
+            .options(
+                joinedload(Budget.patient),
+                joinedload(Budget.creator),
+                joinedload(Budget.assigned_professional),
+            )
+            .order_by(parse_sort(sort, _SORT_ALLOW, _SORT_DEFAULT), Budget.id)
+            .offset(offset)
+            .limit(page_size)
+        )
+
+        result = await db.execute(query)
+        budgets = result.unique().scalars().all()
+
+        return list(budgets), total
+
+    @staticmethod
+    async def list_filter_conditions(
+        db: AsyncSession,
+        clinic_id: UUID,
+        *,
+        patient_id: UUID | None = None,
+        status: list[str] | None = None,
+        created_by: UUID | None = None,
+        assigned_professional_id: UUID | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        expired: bool | None = None,
+        search: str | None = None,
+        valid_until_before: date | None = None,
+        valid_until_after: date | None = None,
+    ) -> list[ColumnElement[bool]]:
+        """WHERE conditions for the budget list's own filters.
+
+        The one definition of those filters: ``list_budgets`` uses it, and
+        so does payments' ``budget_ids_by_payment_status``, which must
+        apply them before its id cap rather than leave them to the
+        intersection afterwards (#1542).
+        """
         conditions = [
             Budget.clinic_id == clinic_id,
             Budget.deleted_at.is_(None),
         ]
-
-        if budget_ids:
-            conditions.append(Budget.id.in_(budget_ids))
 
         if patient_id:
             conditions.append(Budget.patient_id == patient_id)
@@ -421,25 +479,7 @@ class BudgetService:
                     )
                 )
 
-        total = (await db.execute(select(func.count(Budget.id)).where(*conditions))).scalar() or 0
-
-        query = (
-            select(Budget)
-            .where(*conditions)
-            .options(
-                joinedload(Budget.patient),
-                joinedload(Budget.creator),
-                joinedload(Budget.assigned_professional),
-            )
-            .order_by(parse_sort(sort, _SORT_ALLOW, _SORT_DEFAULT), Budget.id)
-            .offset(offset)
-            .limit(page_size)
-        )
-
-        result = await db.execute(query)
-        budgets = result.unique().scalars().all()
-
-        return list(budgets), total
+        return conditions
 
     @staticmethod
     async def get_budget(
