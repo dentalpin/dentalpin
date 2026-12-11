@@ -293,15 +293,21 @@ const clinicalCategoryOptions = computed<{ value: string, label: string }[]>(() 
   }))
 )
 
-watch(odontogramType, (newType) => {
-  if (newType) {
-    const category = TREATMENT_CATEGORIES.find(c => c.treatments.includes(newType))
-    if (category) {
-      clinicalCategory.value = category.key
-    }
+// Only a type the user picks re-derives the category and "Requires
+// surfaces". A watcher also fired when an opening loaded the stored mapping,
+// overwriting the stored values; on system items that sent a locked field
+// and the save was refused with 403 (#1530).
+function onOdontogramTypePicked(newType: string | undefined) {
+  if (!newType) return
+  const category = TREATMENT_CATEGORIES.find(c => c.treatments.includes(newType))
+  if (category) {
+    clinicalCategory.value = category.key
+  }
+  // The switch is locked on system items; the server refuses a change.
+  if (!isSystem.value) {
     formData.value.requires_surfaces = isSurfaceTreatment(newType)
   }
-})
+}
 
 const isValid = computed(() => {
   if (!formData.value.internal_code || !itemName.value || !formData.value.category_id) {
@@ -875,6 +881,7 @@ function handleClose() {
                         value-key="value"
                         label-key="label"
                         :placeholder="t('catalog.selectOdontogramType')"
+                        @update:model-value="onOdontogramTypePicked"
                       />
                     </UFormField>
                     <UFormField :label="t('catalog.clinicalCategory')">
