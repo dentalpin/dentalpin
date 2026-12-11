@@ -34,8 +34,9 @@ Decided RVG rows answer 409 (`RvgConflictError`) on re-decide — never a 500.
 
 `ImagingStudy`: UUID PK, `clinic_id` (indexed FK), `patient_id` (indexed FK),
 `document_id` (FK to `documents.id`), `study_uid`, `modality`, `study_date`,
-`dicom_metadata` JSONB (extracted tags), `status` (`active`/`archived`).
-Soft-delete only — patient data is never hard-deleted.
+`dicom_metadata` JSONB (extracted tags), `status` (`active`/`archived`),
+`archived_with_patient` (bool, see Events). `ImagingAnnotation` carries the
+same marker. Soft-delete only — patient data is never hard-deleted.
 
 DICOM tag extraction (`service.extract_dicom_tags`) degrades gracefully: without
 pydicom installed (or on malformed bytes) indexing still succeeds with the
@@ -94,17 +95,27 @@ through the declared dependency. No other cross-module coupling.
 - Consumes `media.photo_uploaded` → auto-indexes DICOM and sniffed-DICOM
   uploads inside a savepoint (best-effort, never raises into the
   publisher, never poisons the upload session).
-- Consumes `patient.archived` → cascade soft-archive of the patient's studies,
-  reject of their pending RVG suggestions, drop of their identity links.
+- Consumes `patient.archived` → cascade soft-archive of the patient's studies
+  and their annotations (marked `archived_with_patient = true`), reject of
+  their pending RVG suggestions, drop of their identity links.
+- Consumes `patient.restored` → re-activates only the studies and
+  annotations carrying `archived_with_patient` and clears the marker (#1528).
+  An annotation archived by hand never carries the marker. A study archive
+  (`DELETE /studies/{id}`) or a `document.deleted` clears it on the study
+  and its annotations, so those rows stay archived even
+  when it happens while the patient is archived. A study whose document was
+  indexed again meanwhile stays archived (one active study per document).
+  Rejected RVG suggestions and dropped identity links are not restored.
 - Consumes `document.deleted` → soft-archive of the studies indexed on that
   document and their annotations, in the publisher's session (ADR 0019).
 
 ## Lifecycle
 
 - `installable=True`, `auto_install=False`, `removable=True`.
-- Migrations on the `imaging_viewer` Alembic branch (single `iv_0001`,
-  squashed per review),
-  depending on `media@med_0002` (the `documents` table must exist first).
+- Migrations on the `imaging_viewer` Alembic branch: `iv_0001` (squashed per
+  review), depending on `media@med_0002` (the `documents` table must exist
+  first); `iv_0002` adds `archived_with_patient` and backfills it (depends on
+  `pat_0001` and `med_0003`, whose flags it reads).
 
 ## Gotchas
 

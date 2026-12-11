@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Imaging:** restoring an archived patient brings back their imaging studies and annotations along with the X-ray files; studies and annotations staff had archived by hand stay archived (#1528).
 - **Settings / Modules:** in Hindi, the module detail window's install, state-change and log dates use the Indian day/month order instead of the US month/day order (#1510).
 - **Treatment plans:** the "Session cancelled" label is translated in Persian and Simplified Chinese; both locales were missing it, which failed the locale parity check on main.
 - **Agenda:** a week with more than 500 appointments shows all of them; the week view used to stop after the 500th, so the later slots looked free (#1502).

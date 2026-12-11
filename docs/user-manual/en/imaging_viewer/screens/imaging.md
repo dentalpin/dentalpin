@@ -15,7 +15,7 @@ related_paths:
   - backend/app/modules/imaging_viewer/router.py
   - backend/app/modules/imaging_viewer/frontend/pages/imaging/index.vue
   - backend/app/modules/imaging_viewer/frontend/components/AnnotationPanel.vue
-last_verified_commit: 3d001b2bd80bd9387c7d4307024faa89715dc13e
+last_verified_commit: dac768d3743a164a46ca0173dca59658cacbca1a
 screenshots: []
 ---
 
@@ -50,6 +50,10 @@ instead of showing a broken image.
 
 Deleting the file a study was indexed from (in the patient's documents)
 archives the study and its annotations, so it leaves the study list.
+
+Archiving a patient archives their studies and annotations; restoring the
+patient brings those back. Studies and annotations you archived yourself,
+or whose file you deleted, stay archived.
 
 ## ROI stats
 
