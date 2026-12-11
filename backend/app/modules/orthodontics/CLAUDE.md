@@ -98,6 +98,8 @@ drives the recall upsert.
 - **Control form appointment picker** (`OrthoCaseSheet.vue`) asks
   `/agenda/appointments` with `start_date` = now (UTC ISO, #1504); the
   endpoint pages at 100 oldest-first, so never filter future visits client-side only.
+  It drops `cancelled` / `no_show` rows client-side (#1537): the endpoint's
+  `status` filter takes one value only, and the picker shows date + time only.
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 
