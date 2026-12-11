@@ -65,6 +65,7 @@ path); authenticity is the HMAC — a guessed id without the secret is
   full normalized value (patient phone and far end both through
   `normalize_number` with the clinic's `default_country`, so a foreign
   number or an extension that only shares the tail links nobody, #973);
+  archived patients are skipped (#1525);
   **exactly one** match links `patient_id`, multiple matches
   deliberately link none (phase 1 sends the user to the
   pre-filtered patient search instead of guessing a household member).

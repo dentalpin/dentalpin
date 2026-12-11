@@ -21,7 +21,8 @@ screenshots: []
 El registro muestra todas las llamadas recibidas por la pasarela de
 telefonía, vinculadas al paciente cuando exactamente una ficha tiene el
 número del otro interlocutor: quien llama en una llamada entrante, el
-número marcado en una saliente.
+número marcado en una saliente. Los pacientes archivados no cuentan, así
+que archivar una ficha duplicada deja vinculada la ficha activa.
 
 ## Llamadas en curso
 

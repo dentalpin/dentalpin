@@ -21,8 +21,8 @@ async def _settings(db, clinic_id, *, country="ES") -> TelephonySettings:
     return s
 
 
-async def _patient(db, clinic_id, *, phone, first="Ana", last="García") -> Patient:
-    p = Patient(clinic_id=clinic_id, first_name=first, last_name=last, phone=phone)
+async def _patient(db, clinic_id, *, phone, first="Ana", last="García", status="active") -> Patient:
+    p = Patient(clinic_id=clinic_id, first_name=first, last_name=last, phone=phone, status=status)
     db.add(p)
     await db.commit()
     await db.refresh(p)
@@ -63,6 +63,26 @@ async def test_multiple_matches_return_none(db_session: AsyncSession, test_clini
 @pytest.mark.asyncio
 async def test_no_match_returns_none(db_session: AsyncSession, test_clinic):
     assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34999888777") is None
+
+
+@pytest.mark.asyncio
+async def test_archived_duplicate_does_not_hide_the_live_patient(
+    db_session: AsyncSession, test_clinic
+):
+    """Archiving a duplicate file must leave the live patient matchable (#1525)."""
+    live = await _patient(db_session, test_clinic.id, phone="+34600112233")
+    await _patient(
+        db_session, test_clinic.id, phone="600112233", last="Duplicate", status="archived"
+    )
+    match = await TelephonyService.match_patient(db_session, test_clinic.id, "+34600112233")
+    assert match is not None and match.id == live.id
+
+
+@pytest.mark.asyncio
+async def test_archived_patient_is_never_matched(db_session: AsyncSession, test_clinic):
+    """A number held only by an archived patient links nobody (#1525)."""
+    await _patient(db_session, test_clinic.id, phone="611223344", status="archived")
+    assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34611223344") is None
 
 
 # --- ingest lifecycle ----------------------------------------------------

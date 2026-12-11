@@ -7,7 +7,7 @@ last_verified_commit: 0000000
 
 CTI gateway (issue #64, phase 1). A public HMAC-verified webhook accepts
 normalized call events from any source (PBX call-flow, Zapier / Make),
-numbers are normalized to E.164, callers are matched against patients,
+numbers are normalized to E.164, callers are matched against non-archived patients,
 every call lands in a persistent log, and `call.*` events go on the bus.
 The screen-pop is a polling toast for users with `telephony.calls.read`;
 `/calls` is the log + live view. Community module,

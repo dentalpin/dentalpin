@@ -21,7 +21,8 @@ screenshots: []
 The call log lists every phone call the telephony gateway received —
 matched to a patient when exactly one record owns the other party's
 number: the caller on an incoming call, the number dialled on an
-outgoing one.
+outgoing one. Archived patients are not counted, so archiving a
+duplicate record leaves the live one matched.
 
 ## Live calls
 

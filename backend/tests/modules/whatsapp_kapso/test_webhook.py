@@ -244,3 +244,68 @@ async def test_inbound_from_a_shared_household_number_links_nobody(
     ).scalar_one()
     assert row.patient_id is None
     assert row.body_text == "Ok"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("stored", "sent"),
+    [
+        ("34600112233", "34600112233"),  # exact lookup
+        ("600112233", "34600112233"),  # suffix lookup
+    ],
+)
+async def test_inbound_ignores_an_archived_duplicate(
+    client: AsyncClient, db_session: AsyncSession, test_clinic, stored: str, sent: str
+):
+    """An archived duplicate neither hides the live patient nor gets the reply (#1525)."""
+    from app.modules.patients.models import Patient
+
+    await _settings(db_session, test_clinic.id, pnid="PNIDH", secret="whsec")
+    live = Patient(clinic_id=test_clinic.id, first_name="Ana", last_name="Live", phone=stored)
+    db_session.add(live)
+    db_session.add(
+        Patient(
+            clinic_id=test_clinic.id,
+            first_name="Ana",
+            last_name="Duplicate",
+            phone=stored,
+            status="archived",
+        )
+    )
+    await db_session.commit()
+
+    assert await _post_inbound(client, "wamid.arch.1", sent) == 200
+    row = (
+        await db_session.execute(
+            select(CommunicationMessage).where(CommunicationMessage.dedup_key == "wamid.arch.1")
+        )
+    ).scalar_one()
+    assert row.patient_id == live.id
+
+
+@pytest.mark.asyncio
+async def test_inbound_from_an_archived_patients_number_links_nobody(
+    client: AsyncClient, db_session: AsyncSession, test_clinic
+):
+    """A number held only by an archived patient is not attached to that file (#1525)."""
+    from app.modules.patients.models import Patient
+
+    await _settings(db_session, test_clinic.id, pnid="PNIDH", secret="whsec")
+    db_session.add(
+        Patient(
+            clinic_id=test_clinic.id,
+            first_name="Old",
+            last_name="Archived",
+            phone="34611223344",
+            status="archived",
+        )
+    )
+    await db_session.commit()
+
+    assert await _post_inbound(client, "wamid.arch.2", "34611223344") == 200
+    row = (
+        await db_session.execute(
+            select(CommunicationMessage).where(CommunicationMessage.dedup_key == "wamid.arch.2")
+        )
+    ).scalar_one()
+    assert row.patient_id is None
