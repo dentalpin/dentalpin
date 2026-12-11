@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1525): `NotificationGateway.resolve_patient_by_phone` (inbound WhatsApp replies) skips archived patients. An archived duplicate sharing the live patient's number used to leave the reply with no patient (no 24h window, nothing in the timeline), and a number held only by an archived patient attached the reply to the archived file.
+- fix(#1532): the settings page loads only channels in `available_channels`: a WhatsApp/SMS manual channel or preferred channel stored before the channel was disconnected is dropped (preferred falls back to email), so saving the page no longer fails with 422.
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
 
 - fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.
