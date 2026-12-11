@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1529): the outbox skips (`appointment_inactive`) a queued or retrying appointment confirmation or reminder whose appointment is cancelled or no-show, instead of sending it after the cancellation notice.
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
 
 - fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.

@@ -57,6 +57,32 @@ def _sanitize(context: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in context.items() if k not in ("password", "token")}
 
 
+# Messages about an upcoming visit. Once the visit is cancelled or marked
+# no-show, a copy still waiting in the outbox (never tried, or failed and
+# awaiting retry) must not go out after the cancellation notice (#1529).
+_UPCOMING_VISIT_TEMPLATES = frozenset({"appointment_confirmation", "appointment_reminder"})
+_ENDED_APPOINTMENT_STATUSES = frozenset({"cancelled", "no_show"})
+
+
+async def _appointment_ended(db: AsyncSession, msg: CommunicationMessage) -> bool:
+    """True when ``msg`` announces a visit whose appointment is cancelled or no-show."""
+    if msg.template_key not in _UPCOMING_VISIT_TEMPLATES:
+        return False
+    try:
+        appointment_id = UUID(str((msg.context_data or {}).get("appointment_id")))
+    except ValueError:
+        return False
+    # Lazy import, as in handlers.py / tasks.py: agenda is a manifest dependency.
+    from app.modules.agenda.models import Appointment
+
+    status = await db.scalar(
+        select(Appointment.status).where(
+            Appointment.clinic_id == msg.clinic_id, Appointment.id == appointment_id
+        )
+    )
+    return status in _ENDED_APPOINTMENT_STATUSES
+
+
 def _approved_provider_template(template: NotificationTemplate | None) -> str | None:
     if template and template.provider_template_status == "approved":
         return template.provider_template_name or None
@@ -418,6 +444,12 @@ class NotificationGateway:
             or msg.attempts >= msg.max_attempts
             or (msg.next_attempt_at and msg.next_attempt_at > datetime.now(UTC))
         ):
+            await db.commit()
+            return
+        if await _appointment_ended(db, msg):
+            msg.status = "skipped"
+            msg.error_message = "appointment_inactive"
+            msg.next_attempt_at = None
             await db.commit()
             return
         adapter = await NotificationGateway._supporting_adapter(db, msg.clinic_id, msg.channel)

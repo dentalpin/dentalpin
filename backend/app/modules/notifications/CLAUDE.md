@@ -21,6 +21,11 @@ Heavy subscriber + now a publisher. See ADR 0016.
 - `gateway.py` — `NotificationGateway.enqueue` (consent gate → channel
   resolution → persist `queued` row → publish) and `dispatch_outbox`
   (the scheduled sender, retry + backoff). **No network in a request.**
+  Before each send, an `appointment_confirmation` / `appointment_reminder`
+  row whose `context_data.appointment_id` points to a `cancelled` or
+  `no_show` appointment is `skipped` with `appointment_inactive`, never
+  tried or retried, so it cannot follow the cancellation notice (#1529).
+  `appointment_cancelled` itself is not rechecked.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
   `STALE_SENDING_AFTER` (30 min since the row's `updated_at`) the row goes
