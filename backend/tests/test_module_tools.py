@@ -602,6 +602,24 @@ async def test_recall_list_excludes_do_not_contact(db_session, test_clinic) -> N
 
 
 @pytest.mark.asyncio
+async def test_recall_create_refused_for_archived_patient(db_session, test_clinic) -> None:
+    """The copilot tool goes through the same guard as the API (#1526)."""
+    ctx = await _ctx(db_session, test_clinic.id, ["recalls.read", "recalls.write"])
+    patient = await PatientService.create_patient(
+        db_session, test_clinic.id, {"first_name": "Ada", "last_name": "Archivada"}
+    )
+    await PatientService.archive_patient(db_session, patient)
+
+    res = await tool_registry.call(
+        ctx,
+        "recalls.create_recall",
+        {"patient_id": str(patient.id), "reason": "hygiene", "due_month": "2032-04-01"},
+    )
+    assert res.ok is False
+    assert "Patient not found" in (res.error or "")
+
+
+@pytest.mark.asyncio
 async def test_recall_attempt_snooze_complete(db_session, test_clinic) -> None:
     supervisor = await _supervisor(db_session)
     ctx = await _ctx(

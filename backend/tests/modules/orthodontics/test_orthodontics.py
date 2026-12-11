@@ -380,6 +380,32 @@ async def test_control_creates_recall_unless_paused(
 
 
 @pytest.mark.asyncio
+async def test_control_for_archived_patient_records_without_recall(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient
+):
+    """Recalls refuses an archived patient (#1526): the control is still
+    recorded, just without a next-control recall."""
+    from app.modules.patients.service import PatientService
+
+    doc = await _professional(db_session, test_clinic.id)
+    case, _ = await OrthoCaseService.create(db_session, test_clinic.id, _case_data(test_patient.id))
+    await db_session.commit()
+    await PatientService.archive_patient(db_session, test_patient)
+    await db_session.commit()
+
+    control = await OrthoControlService.register(
+        db_session,
+        test_clinic.id,
+        case.id,
+        OrthoControlCreate(procedures=["power_chain"], next_control_weeks=4),
+        performed_by=doc.id,
+    )
+    await db_session.commit()
+    assert control.id is not None
+    assert await _recall_count(db_session, test_clinic.id, test_patient.id) == 0
+
+
+@pytest.mark.asyncio
 async def test_transferred_out_suggests_plan_close(
     db_session: AsyncSession, test_clinic: Clinic, test_patient
 ):

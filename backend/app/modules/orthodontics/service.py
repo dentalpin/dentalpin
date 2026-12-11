@@ -534,6 +534,15 @@ async def _upsert_next_control_recall(
         return
     if case.status == "paused" or case.status in TERMINAL_STATUSES:
         return
+    # An archived patient gets no recall (RecallService.create refuses one,
+    # #1526); the control itself is still recorded.
+    patient_status = await db.scalar(
+        select(Patient.status).where(
+            Patient.id == case.patient_id, Patient.clinic_id == case.clinic_id
+        )
+    )
+    if patient_status == "archived":
+        return
     superseded = await db.scalar(
         select(OrthoControl.id)
         .where(

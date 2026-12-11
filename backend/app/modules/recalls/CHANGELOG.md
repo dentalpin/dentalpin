@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1526): `POST /` and the `create_recall` copilot tool refuse an archived patient (404 "Patient not found in this clinic", as the agenda does for appointments); the recall used to be created off the call list and `recall_reminders` queued a reminder to the patient.
 - fix(#1430): snoozing or moving a recall's due month keeps its exact due day in the target month, clamped to month end; an explicit due date on PATCH still takes precedence.
 - fix(#1453): `PATCH /{id}` answers 409 naming the existing recall when the new `reason` already has an active recall for the patient; it used to save, leaving two active recalls for one reason on the call list, which also made auto-link bail out and a later create update either row.
 - fix(#1456): the call list pages through all recalls of the month (`UPagination` over `total`, 50 per page) and shows "Showing X–Y of N"; filter and month changes go back to page 1, and a row action quietly re-reads the current page and the counters.

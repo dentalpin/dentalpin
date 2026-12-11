@@ -145,7 +145,11 @@ the call-list roles can't read `/auth/users`, which needs
 - **Patient exclusions.** Active call list excludes
   `Patient.status="archived"` AND `Patient.do_not_contact=True`.
   Affected recalls go to the `needs_review` bucket (separate filter,
-  not deleted).
+  not deleted). `create()` refuses an archived patient like a foreign
+  one (`ValueError` → 404, as the agenda does for appointments; the
+  copilot tool gets the same error): `recall.created` would queue a
+  reminder to them (#1526). The migration importer inserts `Recall`
+  rows directly, so historic recalls of archived patients still import.
 - **Auto-link is conservative — no-op when ambiguous.** Match policy:
   same patient + due_month ≤ appointment month + status active +
   no existing link. Reason match is not gated on agenda's free-text
