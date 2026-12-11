@@ -111,10 +111,24 @@ watch(settings, (newSettings) => {
     hasChanges.value = false
   }
   if (newSettings) {
-    channelForm.preferred_channel = newSettings.preferred_channel ?? 'email'
+    // A channel stored while it was connected stays stored after WhatsApp
+    // or SMS is disconnected, and the PUT rejects it (422), so every save
+    // failed (#1532). Load only channels that are available now; the Save
+    // button then shows, because the form differs from what is stored.
+    const available = newSettings.available_channels ?? ['email']
+    const storedPreferred = newSettings.preferred_channel ?? 'email'
+    const storedManual = newSettings.manual_channels ?? ['email']
+    const preferred = available.includes(storedPreferred)
+      ? storedPreferred
+      : (available.includes('email') ? 'email' : (available[0] ?? 'email')) as NotificationChannel
+    const manual = storedManual.filter(channel => available.includes(channel))
+    channelForm.preferred_channel = preferred
     channelForm.fallback_enabled = newSettings.fallback_enabled ?? true
-    channelForm.manual_channels = [...(newSettings.manual_channels ?? ['email'])]
+    channelForm.manual_channels = manual.length ? manual : [preferred]
     channelForm.sms_daily_limit = newSettings.sms_daily_limit ?? 100
+    if (preferred !== storedPreferred || manual.length !== storedManual.length) {
+      hasChanges.value = true
+    }
   }
 }, { immediate: true })
 

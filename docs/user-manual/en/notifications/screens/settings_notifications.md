@@ -74,6 +74,11 @@ patients on:
 - **SMS daily limit** — max outbound SMS per day for the clinic
   (default 100); exhausted sends wait for the next channel or day.
 
+If WhatsApp or SMS was disconnected after it was chosen, the page opens
+with it unticked under Send buttons and, if it was the preferred channel,
+with Email as preferred channel. **Save** then shows, so you can store
+the change; saving keeps working.
+
 ### Message types
 
 The per-type table controls which events notify at all

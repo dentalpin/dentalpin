@@ -75,6 +75,11 @@ pacientes:
 - **Límite diario de SMS** — máximo de SMS salientes al día por
   clínica (100 por defecto); lo agotado espera al siguiente canal o día.
 
+Si WhatsApp o SMS se desconectó después de elegirlo, la página se abre
+con ese canal desmarcado en Botones de envío y, si era el canal
+preferido, con Email como canal preferido. Aparece **Guardar** para
+guardar el cambio; guardar sigue funcionando.
+
 ### Tipos de mensaje
 
 La tabla por tipo controla qué eventos notifican
