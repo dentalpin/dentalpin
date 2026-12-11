@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1542): the list's payment (Cobro) filter also forwards search, validity and date range to `/payments/filters/budgets-by-status`, so they narrow the id set before its 1000-id cap too. The list's filter conditions live in `BudgetService.list_filter_conditions`, which payments reuses, so both endpoints apply the same rules.
 - fix(#1487): the list's payment (Cobro) filter forwards the Status and Professional filters to `/payments/filters/budgets-by-status`, so they narrow the id set before its 1000-id cap instead of after it.
 - fix(#1279): automatic quote reminders go out at 09:00 on each clinic's own clock. The job ran once a day at 09:00 on the scheduler's clock (UTC in the Docker image), so a clinic in Mexico City messaged its patients at 03:00. It now runs hourly and handles a clinic when its local hour is 9, like the copilot digest. A quote past its `valid_until` that the nightly expiry has not swept yet gets no reminder.
 - feat(i18n): Chinese (zh-CN) quote PDF labels and status text, with a CJK font fallback.

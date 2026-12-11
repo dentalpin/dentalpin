@@ -75,6 +75,22 @@ function inDaysIso(days: number): string {
   return toISODate(d)
 }
 
+// Search, validity and date-range params, shared by the list query and the
+// payment filter (same names and meaning on both endpoints).
+function appendScopeParams(params: URLSearchParams, f: BudgetListFilters) {
+  if (f.q) params.set('search', f.q)
+  if (f.validity === 'expired') {
+    params.set('expired', 'true')
+  } else if (f.validity === 'valid') {
+    params.set('expired', 'false')
+  } else if (f.validity === 'expiring') {
+    params.set('valid_until_after', todayIso())
+    params.set('valid_until_before', inDaysIso(7))
+  }
+  if (f.date_from) params.set('date_from', f.date_from)
+  if (f.date_to) params.set('date_to', f.date_to)
+}
+
 async function fetcher(q: {
   filters: BudgetListFilters
   page: number
@@ -88,11 +104,13 @@ async function fetcher(q: {
       const search = new URLSearchParams()
       for (const s of q.filters.payment_status) search.append('status', s)
       // Narrow the id set server-side before its 1000-id cap: intersecting
-      // a capped set with these filters afterwards dropped older matches.
+      // a capped set with the list's other filters afterwards dropped
+      // older matches (#1487, #1542).
       for (const s of q.filters.status) search.append('budget_status', s)
       if (q.filters.assigned_professional_id) {
         search.set('assigned_professional_id', q.filters.assigned_professional_id)
       }
+      appendScopeParams(search, q.filters)
       const res = await api.get<ApiResponse<{ budget_ids: string[], truncated: boolean }>>(
         `/api/v1/payments/filters/budgets-by-status?${search.toString()}`
       )
@@ -113,21 +131,11 @@ async function fetcher(q: {
   const params = new URLSearchParams()
   params.set('page', String(q.page))
   params.set('page_size', String(q.pageSize))
-  if (q.filters.q) params.set('search', q.filters.q)
   for (const s of q.filters.status) params.append('status', s)
   if (q.filters.assigned_professional_id) {
     params.set('assigned_professional_id', q.filters.assigned_professional_id)
   }
-  if (q.filters.validity === 'expired') {
-    params.set('expired', 'true')
-  } else if (q.filters.validity === 'valid') {
-    params.set('expired', 'false')
-  } else if (q.filters.validity === 'expiring') {
-    params.set('valid_until_after', todayIso())
-    params.set('valid_until_before', inDaysIso(7))
-  }
-  if (q.filters.date_from) params.set('date_from', q.filters.date_from)
-  if (q.filters.date_to) params.set('date_to', q.filters.date_to)
+  appendScopeParams(params, q.filters)
   if (budgetIdsIntersect) {
     for (const id of budgetIdsIntersect) params.append('budget_ids', id)
   }

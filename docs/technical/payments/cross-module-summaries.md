@@ -123,7 +123,7 @@ Returns the set of budget ids in the clinic whose current payment status matches
 
 **Query params**:
 - `status` (repeatable): `unpaid` | `partial` | `paid`. At least one required.
-- Optional filter narrowing: `patient_id: UUID`, `assigned_professional_id: UUID`, `budget_status` (repeatable, the budget's workflow status: `draft` | `sent` | `accepted` | `rejected` | `expired` | `cancelled`; OR-ed like `GET /budgets?status=`). These reduce the candidate set before the cap. Implementation-wise the endpoint reads `budgets` (legal — budget is in payments.depends) and applies them server-side. The `/budgets` page forwards its Status and Professional filters here; intersecting a capped id set with them afterwards lost older matches behind newer drafts (#1487).
+- Optional filter narrowing: `patient_id: UUID`, `assigned_professional_id: UUID`, `budget_status` (repeatable, the budget's workflow status: `draft` | `sent` | `accepted` | `rejected` | `expired` | `cancelled`; OR-ed like `GET /budgets?status=`). These reduce the candidate set before the cap. Implementation-wise the endpoint reads `budgets` (legal — budget is in payments.depends) and applies them server-side. The list's other filters are accepted too, with the same names and meaning as `GET /budget/budgets`: `search`, `expired`, `valid_until_before`, `valid_until_after`, `date_from`, `date_to`. All of them go through `BudgetService.list_filter_conditions`, the list's own definition. The `/budgets` page forwards every one of its filters here; intersecting a capped id set with them afterwards lost older matches behind newer drafts (#1487, #1542).
 
 **Response**:
 
@@ -249,9 +249,18 @@ class PaymentReadService:
         patient_id: UUID | None = None,
         assigned_professional_id: UUID | None = None,
         budget_statuses: list[str] | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        expired: bool | None = None,
+        search: str | None = None,
+        valid_until_before: date | None = None,
+        valid_until_after: date | None = None,
         cap: int = 1000,
     ) -> tuple[list[UUID], bool]:
-        """Return (budget_ids, truncated). At-most `cap` ids."""
+        """Return (budget_ids, truncated). At-most `cap` ids.
+
+        Budget-side filters come from BudgetService.list_filter_conditions.
+        """
 
     @staticmethod
     async def patient_ids_with_debt(
@@ -303,12 +312,21 @@ async def filter_budgets_by_status(
     patient_id: UUID | None = None,
     assigned_professional_id: UUID | None = None,
     budget_status: list[BudgetStatus] | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    expired: bool | None = None,
+    search: str | None = Query(default=None, max_length=100),
+    valid_until_before: date | None = None,
+    valid_until_after: date | None = None,
 ) -> ApiResponse[FilterIdsResponse]:
     ids, truncated = await PaymentReadService.budget_ids_by_payment_status(
         db, ctx.clinic_id, status,
         patient_id=patient_id,
         assigned_professional_id=assigned_professional_id,
         budget_statuses=budget_status,
+        date_from=date_from, date_to=date_to, expired=expired, search=search,
+        valid_until_before=valid_until_before,
+        valid_until_after=valid_until_after,
     )
     return ApiResponse(data=FilterIdsResponse(budget_ids=ids, truncated=truncated))
 
