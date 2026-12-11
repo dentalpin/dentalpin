@@ -33,7 +33,8 @@ queue and publishes `recall.*` events. A future outreach module
 
 - **Patients** — recalls are always tied to a patient. Archiving the
   patient or flagging `do_not_contact` moves their active recalls to
-  the **Needs review** bucket (they are not deleted).
+  the **Needs review** bucket (they are not deleted). A new recall
+  can't be added for an archived patient.
 - **Agenda** — when a new appointment is scheduled for a patient who
   has a single pending recall, the recall is auto-linked. Completing
   the appointment marks the recall as *done*. If the appointment is

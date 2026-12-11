@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1526): a control saved for an archived patient's case no longer upserts the `ortho_review` recall (recalls now refuses archived patients); the control itself is still recorded.
 - fix(#1504): the new-control form asks the agenda for the patient's upcoming appointments only (`start_date` = now), so its appointment picker still offers the next visit to a patient with more than 100 appointments; it used to read the oldest 100 and find none in the future.
 - change(#1429): pausing a case also cancels its `ortho_review` recall; resuming it brings the recall back from the latest control.
 - fix(#1429): moving a case to `finished` or `transferred_out` cancels the patient's pending `ortho_review` recall (kept while another of the patient's cases is still open); reopening a finished case brings it back from the latest control.

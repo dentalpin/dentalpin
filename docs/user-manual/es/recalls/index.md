@@ -34,6 +34,7 @@ publica eventos `recall.*` que un módulo futuro de comunicación
 - **Pacientes** — los recalls están siempre asociados a un paciente.
   Si archivas el paciente o le marcas `do_not_contact`, sus recalls
   activos pasan a la cola **Necesita revisión** (no se borran).
+  No se puede añadir un recall nuevo a un paciente archivado.
 - **Agenda** — al programar una cita para un paciente con recalls
   pendientes se enlaza automáticamente el más antiguo (si solo hay
   uno). Al completar la cita el recall pasa a *hecho*. Si la cita se

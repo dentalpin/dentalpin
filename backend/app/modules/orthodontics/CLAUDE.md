@@ -87,7 +87,9 @@ drives the recall upsert.
   needs the professional flag.
 - **Next-due is computed, not stored** — inbox overdue tab derives from
   the latest control; the `ortho_review` recall upsert (duplicate-guarded,
-  `_upsert_next_control_recall`) fires on control save except while paused.
+  `_upsert_next_control_recall`) fires on control save except while paused
+  or when the patient is archived (recalls refuses one, #1526; the control
+  is still saved).
   Editing the latest control's `next_control_weeks` / `performed_at`
   re-runs it (#1186); editing an older control does not.
 - **Pausing or closing a case cancels the recall** (#1429): entering `paused`,

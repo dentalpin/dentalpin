@@ -352,12 +352,15 @@ class RecallService:
         ``clinic_id`` — otherwise a caller (HTTP or copilot tool) could
         create a recall pointing at another clinic's patient and read
         that patient's name/phone back through the list/export (audit
-        multi-tenancy #1).
+        multi-tenancy #1). An archived patient counts as not found, as in
+        the agenda: ``recall.created`` would queue a reminder to someone the
+        clinic no longer treats (#1526).
         """
         patient_in_clinic = await db.execute(
             select(Patient.id).where(
                 Patient.id == data["patient_id"],
                 Patient.clinic_id == clinic_id,
+                Patient.status != "archived",
             )
         )
         if patient_in_clinic.scalar_one_or_none() is None:

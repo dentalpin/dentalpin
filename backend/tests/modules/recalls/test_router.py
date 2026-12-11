@@ -106,6 +106,39 @@ async def test_create_recall_for_foreign_patient_rejected(
 
 
 @pytest.mark.asyncio
+async def test_create_recall_for_archived_patient_rejected(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_patient: Patient,
+    db_session: AsyncSession,
+):
+    """An archived patient gets no new recall, as the agenda refuses them an
+    appointment: the recall would queue a reminder to them (#1526)."""
+    from sqlalchemy import func, select
+
+    from app.modules.recalls.models import Recall
+
+    archive = await client.delete(f"/api/v1/patients/{test_patient.id}", headers=auth_headers)
+    assert archive.status_code == 204, archive.text
+
+    res = await client.post(
+        "/api/v1/recalls/",
+        json={
+            "patient_id": str(test_patient.id),
+            "due_month": "2027-03-01",
+            "reason": "hygiene",
+        },
+        headers=auth_headers,
+    )
+    assert res.status_code == 404, res.text
+
+    count = await db_session.scalar(
+        select(func.count(Recall.id)).where(Recall.patient_id == test_patient.id)
+    )
+    assert count == 0
+
+
+@pytest.mark.asyncio
 async def test_log_attempt_auto_transitions_status(
     client: AsyncClient, auth_headers: dict, test_patient: Patient
 ):
