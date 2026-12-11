@@ -118,6 +118,8 @@ duración para cambiar la hora de fin.
 > Requiere `agenda.appointments.write`.
 
 1. Arrastra la tarjeta a otra hora, día o profesional para mover.
+   El inicio se ajusta a la cuadrícula de 15 minutos; la cita conserva
+   su duración (una visita de 20 minutos sigue durando 20).
 2. Arrastra su borde inferior para cambiar la duración.
 3. Si la nueva posición solapa con otra cita del mismo profesional o
    gabinete verás un aviso amarillo, pero la cita queda guardada. Si

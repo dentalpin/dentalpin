@@ -45,3 +45,25 @@ export function editedAppointmentTimes(
   const end = new Date(Date.parse(original.startIso) + timing.duration * MS_PER_MINUTE)
   return { end_time: end.toISOString() }
 }
+
+/**
+ * Whole minutes between an appointment's start and end. A drag-move keeps
+ * this length; only a resize changes it (#1531).
+ */
+export function appointmentDurationMinutes(
+  appointment: Pick<Appointment, 'start_time' | 'end_time'>
+): number {
+  return Math.round(readAppointmentTiming(appointment).duration)
+}
+
+/**
+ * `HH:MM` plus `minutes`, on the same calendar day. Not wrapped at
+ * midnight: the calendar grid ends at 24:00 at most.
+ */
+export function addMinutesToClockTime(time: string, minutes: number): string {
+  const [hours = 0, mins = 0] = time.split(':').map(Number)
+  const total = hours * 60 + mins + minutes
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`
+}

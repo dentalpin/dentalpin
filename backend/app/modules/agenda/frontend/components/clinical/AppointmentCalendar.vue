@@ -2,6 +2,7 @@
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import { formatLocalDate } from '../../utils/date'
+import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 const notesIndicator = useAppointmentNotesIndicator()
@@ -103,6 +104,8 @@ const dragState = ref<{
   currentDayIndex: number
   currentTop: number
   currentHeight: number
+  // Real length in minutes; a move keeps it, the slot height above is only visual (#1531).
+  durationMinutes: number
 } | null>(null)
 
 // Create drag state (drag on empty slot to define duration)
@@ -374,7 +377,8 @@ function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | '
     originalDayIndex: dayIndex,
     currentDayIndex: dayIndex,
     currentTop: startSlot * getSlotHeight(),
-    currentHeight: Math.max(1, endSlot - startSlot) * getSlotHeight()
+    currentHeight: Math.max(1, endSlot - startSlot) * getSlotHeight(),
+    durationMinutes: appointmentDurationMinutes(appointment)
   }
 
   document.addEventListener('mousemove', handleDragMove)
@@ -414,7 +418,7 @@ function handleDragMove(event: MouseEvent) {
     const newTop = Math.max(0, dragState.value.originalTop + deltaY)
     // Snap to slot boundaries
     const slots = Math.round(newTop / getSlotHeight())
-    const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.round(dragState.value.currentHeight / getSlotHeight())
+    const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
     // Calculate day change based on horizontal movement
@@ -480,11 +484,9 @@ function handleDragEnd() {
   } else if (dragState.value.type === 'move') {
     // Calculate new date and times
     const newStartSlot = Math.round(dragState.value.currentTop / getSlotHeight())
-    const durationSlots = Math.round(dragState.value.currentHeight / getSlotHeight())
-    const newEndSlot = newStartSlot + durationSlots
-
     const newStartTime = slotIndexToTime(newStartSlot)
-    const newEndTime = slotIndexToTime(newEndSlot)
+    // Keep the real duration, not the slot height (#1531).
+    const newEndTime = addMinutesToClockTime(newStartTime, dragState.value.durationMinutes)
     const dayAtIndex = weekDays.value[dragState.value.currentDayIndex]
     const newDate = dayAtIndex ? formatLocalDate(dayAtIndex) : ''
 

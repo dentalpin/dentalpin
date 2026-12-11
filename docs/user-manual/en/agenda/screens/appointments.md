@@ -113,6 +113,8 @@ duration to change the end time.
 > Requires `agenda.appointments.write`.
 
 1. Drag the card to a different time, day, or professional to move it.
+   The start snaps to the 15-minute grid; the appointment keeps its
+   length (a 20-minute visit stays 20 minutes).
 2. Drag the lower edge to change the duration.
 3. If the new position overlaps another appointment with the same
    professional or room you'll see a yellow warning, but the change is
