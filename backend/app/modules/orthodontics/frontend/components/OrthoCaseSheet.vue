@@ -66,7 +66,7 @@ const ctlNotes = ref('')
 const ctlWeeks = ref<number | null>(4)
 const ctlAppointment = ref<string | null>(null)
 const ctlSession = ref<string | null>(null)
-const upcomingAppointments = ref<{ id: string, start_time: string }[]>([])
+const upcomingAppointments = ref<{ id: string, start_time: string, status: string }[]>([])
 
 const showStatus = ref(false)
 const newStatus = ref('')
@@ -180,11 +180,18 @@ async function openControl() {
       // An ISO string with `Z` is an absolute instant, so the clinic's
       // timezone doesn't shift it and a visit later today still shows.
       const now = new Date()
-      const res = await api.get<{ data: { id: string, start_time: string }[] }>(
+      const res = await api.get<{ data: { id: string, start_time: string, status: string }[] }>(
         '/api/v1/agenda/appointments',
         { query: { patient_id: item.value.patient_id, start_date: now.toISOString(), order: 'asc' } }
       )
-      upcomingAppointments.value = res.data.filter(a => new Date(a.start_time).getTime() >= now.getTime())
+      // The endpoint returns every status and its `status` filter matches
+      // one value only, so drop visits that won't happen here (#1537): the
+      // picker shows date and time only, a cancelled one looked real.
+      upcomingAppointments.value = res.data.filter(a =>
+        new Date(a.start_time).getTime() >= now.getTime()
+          && a.status !== 'cancelled'
+          && a.status !== 'no_show'
+      )
     } catch {
       upcomingAppointments.value = []
     }
