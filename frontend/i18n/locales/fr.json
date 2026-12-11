@@ -1845,6 +1845,7 @@
     "noItems": "Aucun type de TVA configuré",
     "namePlaceholder": "Ex. : Réduit (10%)",
     "systemNote": "Les types de TVA système ne peuvent changer que leur statut par défaut.",
+    "defaultLocked": "Le type de TVA par défaut reste actif. Pour le changer, définissez un autre type de TVA par défaut.",
     "deleteConfirm": "Êtes-vous sûr de vouloir supprimer le type de TVA",
     "deleteNote": "Les traitements utilisant ce type de TVA ne seront pas affectés.",
     "created": "Type de TVA créé",

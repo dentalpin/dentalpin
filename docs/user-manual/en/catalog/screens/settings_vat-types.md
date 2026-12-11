@@ -29,7 +29,7 @@ related_permissions:
   - catalog.admin
 related_paths:
   - backend/app/modules/catalog/frontend/pages/settings/vat-types/index.vue
-last_verified_commit: 0000000
+last_verified_commit: dac768d3
 ---
 
 # /settings/vat-types
@@ -46,5 +46,8 @@ _Screen `/settings/vat-types` of the `catalog` module._
 
 ## What this screen does
 
-_Documentation pending._
+Lists the clinic's VAT types and lets an administrator create, edit and deactivate them.
+
+- **Default VAT type:** new treatments take this type when none is chosen. It always stays active: its Active and Default switches are locked in the edit window. To change it, open another VAT type and turn on *Set as default*; the old one stops being the default.
+- Turning on *Set as default* for an inactive type also turns it active.
 

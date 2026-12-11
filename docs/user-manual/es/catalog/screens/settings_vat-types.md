@@ -29,7 +29,7 @@ related_permissions:
   - catalog.admin
 related_paths:
   - backend/app/modules/catalog/frontend/pages/settings/vat-types/index.vue
-last_verified_commit: 0000000
+last_verified_commit: dac768d3
 ---
 
 # /settings/vat-types
@@ -46,5 +46,8 @@ _Pantalla `/settings/vat-types` del módulo `catalog`._
 
 ## Para qué sirve
 
-_Pendiente de documentar._
+Muestra los tipos de IVA de la clínica y permite a un administrador crearlos, editarlos y desactivarlos.
+
+- **Tipo de IVA predeterminado:** los tratamientos nuevos lo usan cuando no se elige otro. Siempre permanece activo: en la ventana de edición sus interruptores Activo y Predeterminado están bloqueados. Para cambiarlo, abre otro tipo de IVA y activa *Establecer como predeterminado*; el anterior deja de serlo.
+- Activar *Establecer como predeterminado* en un tipo inactivo también lo activa.
 

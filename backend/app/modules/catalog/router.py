@@ -270,6 +270,38 @@ async def update_vat_type(
     else:
         update_data = data.model_dump(exclude_unset=True)
 
+    # Same rule as DELETE (#1527): the clinic's default VAT type stays
+    # active and default until another type takes the default, and an
+    # inactive type cannot be the default. ``get_default_vat_type`` only
+    # sees an active default, so either state leaves new treatments with
+    # no VAT. ``None`` means "unchanged", as in ``update_vat_type``.
+    will_be_default = (
+        vat_type.is_default if update_data.get("is_default") is None else update_data["is_default"]
+    )
+    will_be_active = (
+        vat_type.is_active if update_data.get("is_active") is None else update_data["is_active"]
+    )
+    if vat_type.is_default and vat_type.is_active:
+        if not will_be_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Cannot deactivate the default VAT type. Set another VAT type as default first."
+                ),
+            )
+        if not will_be_default:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Cannot unset the default VAT type. Set another VAT type as default instead."
+                ),
+            )
+    elif will_be_default and not will_be_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An inactive VAT type cannot be the default. Activate it first.",
+        )
+
     updated = await VatTypeService.update_vat_type(db, ctx.clinic_id, vat_type, update_data)
     return ApiResponse(data=VatTypeResponse.model_validate(updated))
 

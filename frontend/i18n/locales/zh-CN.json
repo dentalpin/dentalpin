@@ -1855,6 +1855,7 @@
     "noItems": "尚未配置 VAT 类型",
     "namePlaceholder": "例如：低税率 (10%)",
     "systemNote": "系统 VAT 类型仅可更改默认状态。",
+    "defaultLocked": "默认 VAT 类型保持启用。如需更改，请将其他 VAT 类型设为默认。",
     "deleteConfirm": "确定要删除 VAT 类型",
     "deleteNote": "使用此 VAT 类型的治疗项目不受影响。",
     "created": "VAT 类型已创建",

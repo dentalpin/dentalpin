@@ -1845,6 +1845,7 @@
     "noItems": "No hay tipos de IVA configurados",
     "namePlaceholder": "Ej: Reducido (10%)",
     "systemNote": "Los tipos de IVA del sistema solo permiten cambiar el estado predeterminado.",
+    "defaultLocked": "El tipo de IVA predeterminado permanece activo. Para cambiarlo, marca otro tipo de IVA como predeterminado.",
     "deleteConfirm": "¿Estás seguro de que deseas eliminar el tipo de IVA",
     "deleteNote": "Los tratamientos que usen este tipo de IVA no serán afectados.",
     "created": "Tipo de IVA creado",

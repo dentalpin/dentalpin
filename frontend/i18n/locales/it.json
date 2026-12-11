@@ -1845,6 +1845,7 @@
     "noItems": "Nessuna aliquota IVA configurata",
     "namePlaceholder": "Es.: Ridotta (10%)",
     "systemNote": "Delle aliquote di sistema si può cambiare solo lo stato predefinito.",
+    "defaultLocked": "L'aliquota predefinita resta attiva. Per cambiarla, imposta un'altra aliquota come predefinita.",
     "deleteConfirm": "Vuoi davvero eliminare l'aliquota IVA",
     "deleteNote": "I trattamenti che usano questa aliquota non saranno toccati.",
     "created": "Aliquota IVA creata",

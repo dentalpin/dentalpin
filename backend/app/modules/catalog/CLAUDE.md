@@ -58,6 +58,13 @@ None.
 - **VAT types are versioned** — when changing a VAT rate, create a new
   version rather than mutating in place. Historical invoices must
   reproduce their original VAT.
+- **The default VAT type stays active and default** — `get_default_vat_type`
+  only returns an active default, so DELETE and PUT `/vat-types/{id}` both
+  answer 400 when a change would deactivate the current default, unset it
+  without another taking over, or make an inactive type the default
+  (#1527). The default moves only by setting `is_default: true` on another
+  active type. A row already left default+inactive can be repaired with
+  `is_active: true` or `is_default: false`.
 - **`VatType.legal_note`** — statutory clause the invoice PDF prints
   when a line uses the type (e.g. the Spanish dental exemption,
   art. 20.Uno.5º LIVA — seeded by the `es` preset, backfilled by
