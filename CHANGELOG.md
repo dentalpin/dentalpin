@@ -16,6 +16,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Catalog:** the default VAT type can no longer be deactivated or switched off from its edit window, and an inactive VAT type can no longer be made the default; either left the clinic with no default VAT, so new treatments were saved without VAT (#1527).
 - **Telephony / WhatsApp (Kapso):** an archived duplicate patient no longer stops a caller or a WhatsApp sender from being matched to the live patient, and calls and replies are never attached to an archived patient (#1525).
 - **Notifications:** after WhatsApp or SMS is disconnected, the notification settings page can be saved again; it unticks the disconnected channel and falls back to email as preferred channel instead of failing every save (#1532).
+- **Catalog:** editing a default veneer or reconstruction saves instead of being refused, and editing any treatment keeps its "Requires surfaces" switch and clinical category unless you pick another odontogram type (#1530).
 - **Settings / Modules:** in Hindi, the module detail window's install, state-change and log dates use the Indian day/month order instead of the US month/day order (#1510).
 - **Treatment plans:** the "Session cancelled" label is translated in Persian and Simplified Chinese; both locales were missing it, which failed the locale parity check on main.
 - **Agenda:** a week with more than 500 appointments shows all of them; the week view used to stop after the 500th, so the later slots looked free (#1502).
