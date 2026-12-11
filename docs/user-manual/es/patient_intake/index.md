@@ -13,5 +13,7 @@ elecciones firmadas en la revisión administrativa se activa la política de
 consentimiento verificado. Los recordatorios requieren permiso para esa finalidad y un canal autorizado
 y verificado.
 
+Las sesiones anteriores a #1524 no restauran automáticamente los ajustes de notificación afectados; un administrador debe revisar el historial de consentimiento y la guía técnica de corrección.
+
 Esta fase incorpora el backend. La tablet y los justificantes llegan con el
 flujo de firma.

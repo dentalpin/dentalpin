@@ -449,17 +449,6 @@ class NotificationService:
         )
 
     @staticmethod
-    async def require_verified_consent(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> None:
-        """Enroll once. Caller owns the patient lock and the transaction."""
-        prefs = await NotificationService.get_or_create_patient_preferences(
-            db, clinic_id, patient_id, commit=False
-        )
-        if prefs.verified_consents is None:
-            await NotificationService.set_verified_consents(
-                db, clinic_id, patient_id, {}, at=datetime.now(UTC)
-            )
-
-    @staticmethod
     async def set_verified_consents(
         db: AsyncSession,
         clinic_id: UUID,
