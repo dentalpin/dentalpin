@@ -25,7 +25,7 @@ const recalls = computed<Recall[]>(() => patientRecalls?.recalls.value ?? [])
 const isLoading = computed(() => patientRecalls?.isLoading.value ?? false)
 
 onMounted(() => {
-  patientRecalls?.ensureLoaded()
+  patientRecalls?.revalidate()
 })
 
 const nextRecall = computed(() => patientRecalls?.nextActiveRecall.value ?? null)

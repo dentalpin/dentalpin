@@ -41,7 +41,7 @@ const patientRecalls = initialPatientId ? usePatientRecalls(initialPatientId) : 
 const nextRecall = computed(() => patientRecalls?.nextActiveRecall.value ?? null)
 
 onMounted(() => {
-  patientRecalls?.ensureLoaded()
+  patientRecalls?.revalidate()
 })
 
 function formatMonth(iso: string): string {
