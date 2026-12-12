@@ -12,18 +12,23 @@ visit-note PATCH on ``/appointment-treatments/{id}`` requires
 
 from datetime import date as date_type
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.auth.router import limiter
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
+from app.modules.odontogram.models import Treatment
+from app.modules.patients.models import Patient
+from app.modules.patients.service import visit_events
 
 from .checkin import (
     CheckinSource,
@@ -76,6 +81,80 @@ def _localize(response: AppointmentResponse, ctx: ClinicContext) -> AppointmentR
     response.start_time = response.start_time.astimezone(tz)
     response.end_time = response.end_time.astimezone(tz)
     return response
+
+
+class LastVisitProfessional(BaseModel):
+    first_name: str
+    last_name: str
+
+
+class LastVisitResponse(BaseModel):
+    source: Literal["appointment", "treatment"]
+    id: UUID
+    visited_at: datetime
+    professional: LastVisitProfessional | None
+    treatment_type: str | None = None
+
+
+@router.get(
+    "/patients/{patient_id}/last-visit", response_model=ApiResponse[LastVisitResponse | None]
+)
+async def get_last_visit(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[LastVisitResponse | None]:
+    """Most recent eligible visit, preferring appointments on a timestamp tie."""
+    patient_exists = await db.scalar(
+        select(Patient.id).where(Patient.id == patient_id, Patient.clinic_id == ctx.clinic_id)
+    )
+    if patient_exists is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
+    events = visit_events(ctx.clinic_id)
+    event = (
+        await db.execute(
+            select(events)
+            .where(events.c.patient_id == patient_id)
+            .order_by(events.c.visited_at.desc(), events.c.source.asc(), events.c.event_id.asc())
+            .limit(1)
+        )
+    ).first()
+    if event is None:
+        return ApiResponse(data=None)
+    if event.source == "appointment":
+        item = (
+            await db.execute(
+                select(Appointment)
+                .options(selectinload(Appointment.professional))
+                .where(Appointment.id == event.event_id, Appointment.clinic_id == ctx.clinic_id)
+            )
+        ).scalar_one()
+        professional = item.professional
+        treatment_type = item.treatment_type
+    else:
+        item = (
+            await db.execute(
+                select(Treatment)
+                .options(selectinload(Treatment.performer))
+                .where(Treatment.id == event.event_id, Treatment.clinic_id == ctx.clinic_id)
+            )
+        ).scalar_one()
+        professional = item.performer
+        treatment_type = None
+    return ApiResponse(
+        data=LastVisitResponse(
+            source=event.source,
+            id=event.event_id,
+            visited_at=event.visited_at.astimezone(safe_zone(ctx.clinic.timezone)),
+            professional=LastVisitProfessional(
+                first_name=professional.first_name, last_name=professional.last_name
+            )
+            if professional
+            else None,
+            treatment_type=treatment_type,
+        )
+    )
 
 
 # --- Appointments -------------------------------------------------------

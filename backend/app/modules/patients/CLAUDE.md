@@ -117,3 +117,7 @@ See `./CHANGELOG.md`.
 For optional patient-detail tabs, register a `patient.detail.tabs` entry
 with a `labelKey` and permission. The host passes `{ patientId }` to the
 registered component.
+
+## Last visit
+
+The latest completed appointment or non-deleted performed treatment with a non-null, non-future performed timestamp counts as a visit. Planned treatments, other appointment statuses, and clinical or administrative notes do not count. The patients service owns the shared event query; agenda uses it for the summary endpoint. Both sources are clinic-scoped.

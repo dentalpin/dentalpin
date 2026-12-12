@@ -4,14 +4,21 @@
  *
  * Registered in ``patient.summary.cards`` by the agenda module, right
  * next to ``NextAppointmentCard``. Shows the patient's most recent
- * completed appointment so reception can tell a first-timer from a
- * regular without leaving the Summary tab. A patient with no completed
- * appointments gets an explicit "never visited" empty state.
+ * completed appointment or performed treatment. A patient with neither
+ * gets an explicit "never visited" empty state.
  */
-import type { Appointment, PaginatedResponse, PatientExtended } from '~~/app/types'
+import type { PatientExtended } from '~~/app/types'
 import { clinicToday, parseWallClock } from '~~/app/utils/wallClock'
 import { clinicDayOffset } from '../../utils/date'
 import { intlLocale } from '~~/app/utils/intlLocale'
+
+interface LastVisit {
+  source: 'appointment' | 'treatment'
+  id: string
+  visited_at: string
+  professional: { first_name: string, last_name: string } | null
+  treatment_type: string | null
+}
 
 interface Ctx {
   patient: PatientExtended
@@ -29,31 +36,31 @@ const { data, status } = await useAsyncData(
   () => `agenda:summary-card:last-visit:${patientId.value}`,
   async () => {
     try {
-      return await api.get<PaginatedResponse<Appointment>>(
-        `/api/v1/agenda/appointments?patient_id=${patientId.value}&status=completed&order=desc&page_size=1`
+      return await api.get<{ data: LastVisit | null }>(
+        `/api/v1/agenda/patients/${patientId.value}/last-visit`
       )
     } catch {
-      return { data: [], total: 0, page: 1, page_size: 1 }
+      return { data: null }
     }
   },
   { watch: [patientId], server: false }
 )
 
-const lastVisit = computed<Appointment | null>(() => data.value?.data[0] ?? null)
+const lastVisit = computed<LastVisit | null>(() => data.value?.data ?? null)
 
 const dayLabel = computed(() => {
   if (!lastVisit.value) return ''
   // The visit's clinic day, not the device's (#738).
-  const days = -clinicDayOffset(lastVisit.value.start_time, clinicToday(currentClinic.value?.timezone))
+  const days = -clinicDayOffset(lastVisit.value.visited_at, clinicToday(currentClinic.value?.timezone))
   if (days === 0) return t('appointments.today', 'Hoy')
   if (days === 1) return t('appointments.yesterday', 'Ayer')
-  return parseWallClock(lastVisit.value.start_time)
+  return parseWallClock(lastVisit.value.visited_at)
     .toLocaleDateString(intlLocale(locale.value), { day: 'numeric', month: 'short', year: 'numeric' })
 })
 
 const timeLabel = computed(() => {
-  if (!lastVisit.value) return ''
-  return parseWallClock(lastVisit.value.start_time).toLocaleTimeString(intlLocale(locale.value), {
+  if (!lastVisit.value || lastVisit.value.source === 'treatment') return ''
+  return parseWallClock(lastVisit.value.visited_at).toLocaleTimeString(intlLocale(locale.value), {
     hour: '2-digit',
     minute: '2-digit'
   })
@@ -65,7 +72,8 @@ const href = computed(() => {
     // the agenda with the patient pre-selected for booking.
     return `/appointments?patient_id=${patientId.value}`
   }
-  const date = lastVisit.value.start_time.split('T')[0]
+  if (lastVisit.value.source === 'treatment') return `/patients/${patientId.value}?tab=clinical`
+  const date = lastVisit.value.visited_at.split('T')[0]
   return `/appointments?highlight=${lastVisit.value.id}&date=${date}`
 })
 
@@ -109,7 +117,7 @@ const professionalName = computed(() => {
     </div>
 
     <template #footer>
-      <span>{{ lastVisit ? t('patientDetail.openAppointment', 'Abrir cita') : t('patientDetail.scheduleAppointment', 'Agendar') }}</span>
+      <span>{{ lastVisit?.source === 'treatment' ? t('patientDetail.openTreatments', 'Open treatments') : lastVisit ? t('patientDetail.openAppointment', 'Abrir cita') : t('patientDetail.scheduleAppointment', 'Agendar') }}</span>
     </template>
   </SummaryCard>
 </template>

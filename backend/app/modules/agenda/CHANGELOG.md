@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1577): The last-visit card includes performed treatments and links to the clinical tab when a treatment is most recent.
+
 - fix(#1531): dragging an appointment in the week or day view keeps its real duration (new end = new start + old length) instead of rebuilding the end from its height in 15-minute slots, which turned a 20-minute visit into 15 and a 10-minute one into 15; resize is unchanged.
 - fix(#1502): `fetchAppointments` (week, day and kanban views) pages through the list endpoint until `total` (500 per page, at most 20 pages) instead of reading one page of 500, so a busy week no longer drops every appointment after the 500th.
 - fix(#1445): Allow callers replaying appointments to suppress patient confirmation while preserving the scheduled event.
