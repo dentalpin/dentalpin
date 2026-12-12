@@ -203,7 +203,12 @@ async def export_csv(
     priority: str | None = None,
     overdue: bool = False,
     professional_id: UUID | None = None,
+    patient_id: UUID | None = None,
+    include_archived_patients: bool = False,
+    include_do_not_contact: bool = False,
 ) -> StreamingResponse:
+    # Same filters as ``GET /`` so the file matches the list it was
+    # started from (#1551).
     filters = RecallFilters(
         month=month,
         reason=reason,
@@ -211,8 +216,15 @@ async def export_csv(
         priority=priority,
         overdue=overdue,
         professional_id=professional_id,
+        patient_id=patient_id,
+        include_archived_patients=include_archived_patients,
+        include_do_not_contact=include_do_not_contact,
     )
     rows = await RecallService.export_rows(db, ctx.clinic_id, filters)
+    professional_names = await RecallService.user_names(
+        db,
+        {r.assigned_professional_id for r, _ in rows if r.assigned_professional_id},
+    )
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -241,7 +253,7 @@ async def export_csv(
                     recall.priority,
                     recall.status,
                     recall.contact_attempt_count,
-                    str(recall.assigned_professional_id or ""),
+                    professional_names.get(recall.assigned_professional_id, ""),
                     (recall.reason_note or "").replace("\n", " "),
                 ]
             )

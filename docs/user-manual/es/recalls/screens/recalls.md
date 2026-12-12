@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 0f9f9430
 ---
 
 # Lista de llamadas
@@ -57,8 +57,10 @@ registrar el intento, mover el recall al siguiente estado.
 - **Exclusiones automáticas:** pacientes archivados o con
   `do_not_contact = true` no salen en la cola activa; sus recalls
   pasan a la cola **Necesita revisión**.
-- **Exportar a CSV** — botón en la cabecera. Aplica los filtros
-  activos.
+- **Exportar a CSV** — botón en la cabecera. Exporta las filas que
+  muestra la lista: los mismos filtros, también el paciente cuando la
+  lista se abrió desde la ficha de un paciente. La columna
+  *professional* lleva el nombre del profesional asignado.
 - **Páginas de 50** — bajo la lista, *Mostrando X–Y de N* da el total
   del mes y un paginador cambia de página. Al cambiar un filtro o el
   mes se vuelve a la página 1; una acción sobre una fila vuelve a leer
