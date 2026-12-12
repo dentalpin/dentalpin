@@ -112,7 +112,12 @@ that event was never published.
   from `line_subtotal - line_discount` and `ImporteTotal` from
   `invoice.total`; a header discount would desync the AEAT record
   (issue #167). The from-budget wizard mirrors this via
-  `items[].global_discount_share` from the budget API.
+  `items[].global_discount_share` from the budget API. A part's share
+  is rounded to the cent, so the part that invoices a line's last
+  remaining units takes the rest of the line's discount
+  (`_invoiced_discounts`: live documents only, credit notes netted)
+  and the parts add up to the quote (#1563). The wizard preview still
+  prorates, so that last part can preview a cent off.
 - **A credit note's discount is negative like its line** (#1013).
   `discount_value` stays positive; `calculate_item_totals` gives
   `line_discount` the line's sign, and a partial note takes its share of an

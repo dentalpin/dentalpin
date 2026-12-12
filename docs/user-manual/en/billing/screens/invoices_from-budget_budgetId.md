@@ -41,8 +41,12 @@ include.
   written on each invoice line — the invoice totals what the patient
   signed. On partial invoicing the discount is prorated by the
   invoiced quantity; the discount caption on each row follows the
-  quantity you are invoicing. Unselected rows show the quote's net
-  price. The preview shows the same figures the invoice will have.
+  quantity you are invoicing. The invoice that bills the last
+  remaining units of a line takes what is left of its discount, so
+  the invoices of a line add up to the quote to the cent (its preview
+  can show one cent less or more). Unselected rows show the quote's
+  net price. Otherwise the preview shows the same figures the invoice
+  will have.
 - **Receiver.** Defaults to the patient. You can switch to a
   different payer (company, insurer, family member) before issuing.
 - **Billing data.** The card shows the name, tax id and email the
