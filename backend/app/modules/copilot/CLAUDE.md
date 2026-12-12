@@ -117,7 +117,10 @@ Subscription only — copilot never imports the publisher (ADR 0003), so
   UI at `/settings/integrations/copilot`. Each run reuses the clinic's
   one copilot agent (`service.get_or_create_copilot_agent`, oldest
   `type="copilot"` row) and one session per recipient
-  (`surface=copilot_digest`) — never a new agent per morning (#1277). Design:
+  (`surface=copilot_digest`) — never a new agent per morning (#1277).
+  Recalls/budgets are fetched with `limit=DIGEST_SECTION_LIMIT` (50) and
+  the headings use the tools' `total` plus a "+N more" line, never the
+  row count; today's appointments drop `cancelled`/`no_show` (#1549). Design:
   `docs/technical/copilot/proactivity.md` + ADR 0014.
 - **Nudges are event-driven, not LLM.** `events.on_appointment_cancelled`
   writes a `copilot_nudges` row; the drawer (`CopilotNudges.vue`) renders

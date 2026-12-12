@@ -32,7 +32,7 @@
 
 
 {% if recalls is not none %}
-<h3>தாமதமான நினைவூட்டல்கள் ({{ recalls | length }})</h3>
+<h3>தாமதமான நினைவூட்டல்கள் ({{ recalls_total }})</h3>
 {% if recalls %}
 <div class="info-box">
     {% for r in recalls %}
@@ -48,6 +48,9 @@
     </div>
     {% endfor %}
 </div>
+{% if recalls_total > recalls | length %}
+<p style="color: #71717a;">மேலும் {{ recalls_total - recalls | length }}</p>
+{% endif %}
 {% else %}
 <p>தாமதமான நினைவூட்டல்கள் எதுவும் இல்லை.</p>
 {% endif %}
@@ -55,7 +58,7 @@
 
 
 {% if budgets is not none %}
-<h3>பதிலளிக்கப்படாத மதிப்பீடுகள் ({{ budgets | length }})</h3>
+<h3>பதிலளிக்கப்படாத மதிப்பீடுகள் ({{ budgets_total }})</h3>
 {% if budgets %}
 <div class="info-box">
     {% for b in budgets %}
@@ -71,6 +74,9 @@
     </div>
     {% endfor %}
 </div>
+{% if budgets_total > budgets | length %}
+<p style="color: #71717a;">மேலும் {{ budgets_total - budgets | length }}</p>
+{% endif %}
 {% else %}
 <p>பதிலுக்காகக் காத்திருக்கும் மதிப்பீடுகள் எதுவும் இல்லை.</p>
 {% endif %}

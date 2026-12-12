@@ -16,8 +16,14 @@ permission:
 | Section | Tool called | Permission |
 |---|---|---|
 | Today's appointments | `agenda.get_day_overview` | `agenda.appointments.read` |
-| Overdue recalls | `recalls.list_due_recalls(overdue=true)` | `recalls.read` |
-| Budgets awaiting response | `budget.list_budgets(status=['sent'])` | `budget.read` |
+| Overdue recalls | `recalls.list_due_recalls(overdue=true, limit=50)` | `recalls.read` |
+| Budgets awaiting response | `budget.list_budgets(status=['sent'], limit=50)` | `budget.read` |
+
+Today's appointments leave out `cancelled` and `no_show`. The recalls
+and budgets sections list at most `DIGEST_SECTION_LIMIT` (50, the tools'
+maximum) rows; the heading shows the tool's real `total` and a "+N more"
+line follows the list when it is longer (#1549, same contract as the
+Pending drawer, #1137).
 
 No LLM involved: the digest is rendered from a fixed Jinja template
 (`templates/email/{es,en}/copilot_morning_digest.html`), subject and
