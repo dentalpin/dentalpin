@@ -46,6 +46,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Orthodontics:** the new-control form offers the patient's next appointment even when the patient has more than 100 appointments; the appointment choice used to be missing for them (#1504).
 - **Billing:** money collected on a quote pays its invoices net of refunds: 1000 collected and 500 refunded now pays a later 500 invoice in full, instead of leaving it half paid; a refund of money not yet invoiced no longer reopens an invoice of that quote (#1030).
 - **Catalog:** switching a per-surface treatment to another pricing strategy removes its surface prices, so the odontogram no longer marks it "Price by surface" (#1505).
+- **Sign-in:** the 10-per-minute limit on session refresh now counts requests per user (or per client IP without a token); it was keyed on an un-awaited coroutine, so every request got its own bucket and the limit never applied (#1495).
 
 ## [2.13.0] - 2026-12-06
 

@@ -102,7 +102,7 @@ async def _role_is_valid_for_clinic(db: AsyncSession, clinic_id: UUID, role: str
     ).scalars().first() is not None
 
 
-async def _refresh_rate_key(request: Request) -> str:
+async def _resolve_refresh_rate_key(request: Request) -> None:
     """Key the refresh limiter by user, not IP.
 
     A shared edge proxy (Cloudflare → Nuxt SSR → backend) collapses every
@@ -110,7 +110,14 @@ async def _refresh_rate_key(request: Request) -> str:
     whole tenant after a handful of refreshes. Decoding the refresh token
     here gives a per-user bucket; we fall back to the proxy-aware client
     IP if the body is missing or unreadable.
+
+    SlowAPI calls ``key_func`` synchronously, so an async key function
+    hands it an un-awaited coroutine and every request gets its own
+    bucket (#1495). This runs as a route dependency instead, which FastAPI
+    awaits before the limiter's wrapper runs, and stores the key on
+    ``request.state`` for ``_refresh_rate_key`` to read.
     """
+    key = get_remote_address(request)
     # The browser's cookie-only refresh sends no body: read the cookie
     # first, or ``request.json()`` raises and the cookie branch is skipped
     # (IP-keyed bucket shared by the whole tenant behind the proxy).
@@ -123,10 +130,16 @@ async def _refresh_rate_key(request: Request) -> str:
             payload = decode_token(token)
             sub = payload.get("sub")
             if sub:
-                return f"refresh:{sub}"
+                key = f"refresh:{sub}"
     except Exception:
         pass
-    return get_remote_address(request)
+    request.state.refresh_rate_key = key
+
+
+def _refresh_rate_key(request: Request) -> str:
+    """Sync ``key_func`` for SlowAPI: the key ``_resolve_refresh_rate_key``
+    stored, or the client IP if the dependency did not run."""
+    return getattr(request.state, "refresh_rate_key", None) or get_remote_address(request)
 
 
 @router.get("/setup/status", response_model=ApiResponse[SetupStatusResponse])
@@ -360,7 +373,11 @@ async def logout(
     return Response(status_code=status.HTTP_204_NO_CONTENT, headers=response.headers)
 
 
-@router.post("/refresh", response_model=AuthResponse)
+@router.post(
+    "/refresh",
+    response_model=AuthResponse,
+    dependencies=[Depends(_resolve_refresh_rate_key)],
+)
 @limiter.limit("10/minute", key_func=_refresh_rate_key)
 async def refresh_token(
     request: Request,
