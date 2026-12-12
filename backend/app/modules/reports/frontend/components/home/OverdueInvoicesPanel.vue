@@ -6,10 +6,9 @@ const { overdue, overdueLoaded, loadOverdue } = useHomeReports()
 
 const pending = computed(() => !overdueLoaded.value)
 
+// Refetch on every mount: Home has no <KeepAlive>, and the shared state
+// outlives navigation. Cached rows stay on screen while it loads.
 onMounted(() => {
-  if (!overdueLoaded.value) loadOverdue()
-})
-onActivated(() => {
   loadOverdue()
 })
 

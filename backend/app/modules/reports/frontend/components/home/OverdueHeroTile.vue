@@ -5,10 +5,9 @@ const { t } = useI18n()
 const { overdueTotal, overdueBalance, overdueLoaded, loadOverdue } = useHomeReports()
 const pending = computed(() => !overdueLoaded.value)
 
+// Refetch on every mount: Home has no <KeepAlive>, and the shared state
+// outlives navigation. The cached totals stay on screen while it loads.
 onMounted(() => {
-  if (!overdueLoaded.value) loadOverdue()
-})
-onActivated(() => {
   loadOverdue()
 })
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1561): the home widgets (Unconfirmed for tomorrow, Appointments today, In clinic now, today's timeline) refetch on every mount instead of only while the shared `useHomeAgenda` state is empty; the app has no `<KeepAlive>`, so the `onActivated` refresh never ran and Home showed the session's first load until a reload. Cached rows stay on screen while it loads, and widgets mounting together share one request per range.
 - fix(#1531): dragging an appointment in the week or day view keeps its real duration (new end = new start + old length) instead of rebuilding the end from its height in 15-minute slots, which turned a 20-minute visit into 15 and a 10-minute one into 15; resize is unchanged.
 - fix(#1502): `fetchAppointments` (week, day and kanban views) pages through the list endpoint until `total` (500 per page, at most 20 pages) instead of reading one page of 500, so a busy week no longer drops every appointment after the 500th.
 - fix(#1445): Allow callers replaying appointments to suppress patient confirmation while preserving the scheduled event.

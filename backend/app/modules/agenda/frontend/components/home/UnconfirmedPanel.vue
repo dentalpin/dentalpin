@@ -22,10 +22,9 @@ const pending = computed(() => !tomorrowLoaded.value)
 const canWrite = computed(() => can(PERMISSIONS.appointments.write))
 const busyIds = ref<Set<string>>(new Set())
 
+// Refetch on every mount: Home has no <KeepAlive>, and the shared state
+// outlives navigation. Cached rows stay on screen while it loads.
 onMounted(() => {
-  if (!tomorrowLoaded.value) fetchTomorrowUnconfirmed()
-})
-onActivated(() => {
   fetchTomorrowUnconfirmed()
 })
 

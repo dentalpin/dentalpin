@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1561): the home Overdue tile and panel refetch on every mount instead of only while the shared `useHomeReports` state is empty (the `onActivated` refresh never ran: no `<KeepAlive>`), so a payment recorded elsewhere shows when you come back to Home. Cached rows stay on screen while it loads; both widgets share one request.
 - fix(#1030): billing summary `total_paid` and `get_by_payment_method` count each invoice link at what it brought to the invoice (`billing.service.imputed_link_amounts`): a link the bridge sized over a refund its payment already had counts net of that refund. A refund made after the link still is not netted (gross on purpose).
 - fix(#1501): `GET /reports/billing/overdue` returns `total` and `total_balance_due` over every overdue invoice next to the capped rows (`get_overdue_totals`). The home Overdue tile and the billing report's overdue badge use them instead of the length and sum of the 200-row list, and the list says when it shows only the oldest rows.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
