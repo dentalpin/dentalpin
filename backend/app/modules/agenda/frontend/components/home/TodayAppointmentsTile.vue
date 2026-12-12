@@ -6,10 +6,9 @@ const { todayAppointments, todayLoaded, fetchToday } = useHomeAgenda()
 
 const pending = computed(() => !todayLoaded.value)
 
+// Refetch on every mount: Home has no <KeepAlive>, and the shared state
+// outlives navigation. The cached count stays on screen while it loads.
 onMounted(() => {
-  if (!todayLoaded.value) fetchToday()
-})
-onActivated(() => {
   fetchToday()
 })
 
