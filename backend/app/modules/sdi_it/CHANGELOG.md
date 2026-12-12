@@ -2,6 +2,7 @@
 
 ## Unreleased — phase 3
 
+- fix(#1559): the SDI records page goes back to page 1 when the state filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
 - fix(#1275): the SDI records page reads the transport from a new `GET /sdi_it/transport` (records.read) instead of the admin-only settings, so dentists and receptionists no longer get an "Access denied" toast and the receptionist sees the PEC "process now" action.
 - fix(#1079): a PEC receipt is marked seen only once it is saved (an IMAP or DB error lost it), and the same receipt read twice isn't applied twice.
 - fix(#1047): `ScontoMaggiorazione/Importo` is the per-unit discount (up to 8 decimals), as check 00423 computes it, also on a credit note's negative discount.

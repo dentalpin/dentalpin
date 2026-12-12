@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1559): the NAV records page goes back to page 1 when the state filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
+
 - fix(#1069): a credit note now carries `lineModificationReference` on every line and the chain's `modificationIndex`; a partial credit note is reported as MODIFY, a full one as STORNO.
 
 - fix(#1046): a STORNO reports negative amounts and quantities with a positive unit price. The builder negated lines billing had already negated, so cancellations read as second sales.

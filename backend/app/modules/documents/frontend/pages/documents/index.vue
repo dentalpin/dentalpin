@@ -288,7 +288,15 @@ function onDocumentUpdated() {
 }
 
 // Watchers
-watch([filterType, filterStatus, currentPage], () => {
+watch(currentPage, fetchDocuments)
+// A filter change starts again from page 1: the old page may not exist in
+// the filtered list. Resetting the page fires the page watcher, so only
+// load here when already on page 1 (one request either way).
+watch([filterType, filterStatus], () => {
+  if (currentPage.value !== 1) {
+    currentPage.value = 1
+    return
+  }
   fetchDocuments()
 })
 
