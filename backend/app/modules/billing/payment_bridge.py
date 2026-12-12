@@ -70,8 +70,10 @@ async def _open_invoices(
     router then serialised ``patient``/``budget`` with a lazy load
     outside the greenlet (500 on issue after an anticipo).
     """
-    result = await db.execute(
-        select(Invoice)
+    # Lock the bare ids (a lock reads nothing), then re-read each row's
+    # columns: the same post-lock read populate_existing gives, without it.
+    locked = await db.execute(
+        select(Invoice.id)
         .where(
             Invoice.clinic_id == clinic_id,
             Invoice.budget_id == budget_id,
@@ -83,7 +85,7 @@ async def _open_invoices(
         .order_by(Invoice.issue_date, Invoice.created_at, Invoice.id)
         .with_for_update()
     )
-    invoices = list(result.scalars().all())
+    invoices = [await db.get(Invoice, invoice_id) for invoice_id in locked.scalars().all()]
     columns = [attr.key for attr in inspect(Invoice).column_attrs]
     for invoice in invoices:
         await db.refresh(invoice, attribute_names=columns)
