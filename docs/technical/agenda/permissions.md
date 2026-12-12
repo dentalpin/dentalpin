@@ -1,6 +1,6 @@
 ---
 module: agenda
-last_verified_commit: 27442250
+last_verified_commit: 0f9f9430
 ---
 
 # Agenda — permissions
@@ -10,7 +10,7 @@ Returned by `AgendaModule.get_permissions()`
 
 | Permission | Allows | Required by |
 |------------|--------|-------------|
-| `agenda.appointments.read` | View appointments and export them. | `GET /agenda/appointments`, `GET /agenda/appointments/{appointment_id}`, `GET /agenda/appointments/{appointment_id}.ics` (RFC 5545 export, #129) |
+| `agenda.appointments.read` | View appointments and export them. | `GET /agenda/appointments`, `GET /agenda/patients/{patient_id}/last-visit`, `GET /agenda/appointments/{appointment_id}`, `GET /agenda/appointments/{appointment_id}.ics` (RFC 5545 export, #129) |
 | `agenda.appointments.write` | Create and edit appointments, mint QR check-in tokens and render QR images. | Appointment CRUD and transitions, `POST /agenda/appointments/{appointment_id}/check-in-token`, `GET /agenda/appointments/{appointment_id}/check-in-qr` |
 | `agenda.cabinets.read` | List the clinic's cabinets and read an appointment's cabinet history (the filter chips and the kanban columns). | `GET /agenda/cabinets`, `GET /agenda/appointments/{appointment_id}/cabinet-history` |
 | `agenda.cabinets.write` | Create, rename and remove cabinets, and (re)assign an appointment to one. | `POST /agenda/cabinets`, `PUT /agenda/cabinets/{cabinet_id}`, `DELETE /agenda/cabinets/{cabinet_id}`, `PATCH /agenda/appointments/{appointment_id}/cabinet` |
