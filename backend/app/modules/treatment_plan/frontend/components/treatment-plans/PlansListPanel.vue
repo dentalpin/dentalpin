@@ -70,7 +70,12 @@ async function handleDelete(plan: TreatmentPlan, event: Event) {
   if (!confirm(t('treatmentPlans.confirmations.delete'))) return
 
   try {
-    await deletePlan(plan.id)
+    if (!(await deletePlan(plan.id))) {
+      // deletePlan already toasted the failure, e.g. the 409 for a plan
+      // confirmed meanwhile: reload so the stale row loses its bin.
+      await loadPlans()
+      return
+    }
     toast.add({
       title: t('common.success'),
       description: t('treatmentPlans.messages.deleted'),

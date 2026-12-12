@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 0f9f9430
 ---
 
 # Plans inbox
@@ -72,6 +72,16 @@ surfaces the follow-up queue.
 
 1. Click **New plan** (top right) → goes to `/treatment-plans/new`.
 2. Pick patient, professional, and add treatments.
+
+## Delete a draft plan
+
+> Requires `treatment_plan.plans.write`.
+
+Only a *draft* plan shows the bin. A plan that has been confirmed is
+closed instead of deleted. If the draft already had a quote that was
+not yet accepted, deleting the plan cancels that quote, so the patient
+can no longer sign it. A draft whose quote was already accepted (a
+reactivated plan) cannot be deleted; close it instead.
 
 ## Log a contact
 
