@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: 3f8c2f36
+last_verified_commit: 0f9f9430
 ---
 
 # Recalls
@@ -33,7 +33,10 @@ queue and publishes `recall.*` events. A future outreach module
 
 - **Patients** — recalls are always tied to a patient. Archiving the
   patient or flagging `do_not_contact` moves their active recalls to
-  the **Needs review** bucket (they are not deleted). A new recall
+  the **Needs review** bucket (they are not deleted). Restoring the
+  patient puts the recalls the archive moved back where they were
+  (pending, or scheduled if their appointment still stands); recalls
+  that were already in **Needs review** stay there. A new recall
   can't be added for an archived patient.
 - **Agenda** — when a new appointment is scheduled for a patient who
   has a single pending recall, the recall is auto-linked. Completing

@@ -68,12 +68,16 @@ def test_recalls_uninstall_roundtrip_is_branch_scoped() -> None:
     )
     baseline_other = before - RECALLS_TABLES
 
-    _alembic("downgrade", "recalls@-1")
-
-    after_down = _list_tables()
-    assert RECALLS_TABLES.isdisjoint(after_down), (
-        f"recalls tables survived downgrade: {RECALLS_TABLES & after_down}"
-    )
+    # The branch ships several revisions (``rec_0001``, ``rec_0002``): walk
+    # ``recalls@-1`` until the tables are gone (never ``@base``: it resolves
+    # across branches).
+    for _ in range(10):
+        _alembic("downgrade", "recalls@-1")
+        after_down = _list_tables()
+        if RECALLS_TABLES.isdisjoint(after_down):
+            break
+    else:
+        raise AssertionError(f"recalls tables survived downgrade: {RECALLS_TABLES & after_down}")
     assert baseline_other <= after_down, (
         f"downgrade leaked into other modules; missing: {baseline_other - after_down}"
     )

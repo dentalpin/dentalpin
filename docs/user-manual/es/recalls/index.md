@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: 3f8c2f36
+last_verified_commit: 0f9f9430
 ---
 
 # Recordatorios (recalls)
@@ -34,6 +34,9 @@ publica eventos `recall.*` que un módulo futuro de comunicación
 - **Pacientes** — los recalls están siempre asociados a un paciente.
   Si archivas el paciente o le marcas `do_not_contact`, sus recalls
   activos pasan a la cola **Necesita revisión** (no se borran).
+  Al restaurar el paciente, los recalls que movió el archivo vuelven a
+  su estado anterior (pendiente, o agendado si su cita sigue en pie);
+  los que ya estaban en **Necesita revisión** siguen ahí.
   No se puede añadir un recall nuevo a un paciente archivado.
 - **Agenda** — al programar una cita para un paciente con recalls
   pendientes se enlaza automáticamente el más antiguo (si solo hay

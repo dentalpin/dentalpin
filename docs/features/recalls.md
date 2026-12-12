@@ -171,6 +171,7 @@ These are the foundation for the future outreach module
 | `appointment.no_show`              | Same as `appointment.cancelled`: unlink, revert to `pending` (#1308).  |
 | `treatment_plan.treatment_completed` | Look up reason mapping, surface non-blocking suggestion in patient feed. |
 | `patient.archived`                 | Active recalls for the patient → `needs_review` (not deleted).         |
+| `patient.restored`                 | Recalls the archive parked get their previous status back (#1573).      |
 
 ### Module isolation contract
 
