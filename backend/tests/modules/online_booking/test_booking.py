@@ -955,6 +955,48 @@ async def test_patient_suggestions_fallback_and_isolation(
 
 
 @pytest.mark.asyncio
+async def test_patient_suggestions_name_surname_word_prefix(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    from app.core.auth.models import Clinic
+    from app.modules.patients.models import Patient
+
+    now = datetime.now(UTC)
+    other = Clinic(name="Synthetic other clinic", tax_id="SYNTHETIC")
+    db_session.add(other)
+    await db_session.flush()
+    row = BookingRequest(
+        clinic_id=test_clinic.id,
+        professional_id=await clinic_user(db_session, test_clinic.id),
+        start_time=now + timedelta(days=1),
+        end_time=now + timedelta(days=1, minutes=30),
+        status="confirmed",
+        reason="checkup",
+        confirmation_deadline=now,
+        contact_first_name="  SAMPLE  ",
+        contact_last_name="  TEST  ",
+    )
+    test_patient.first_name, test_patient.last_name = " Sample ", "Test Second"
+    test_patient.phone, test_patient.email = None, None
+    db_session.add_all(
+        [
+            row,
+            Patient(clinic_id=test_clinic.id, first_name="Sample", last_name="Tests"),
+            Patient(clinic_id=other.id, first_name="Sample", last_name="Test Second"),
+        ]
+    )
+    await db_session.commit()
+    response = await client.get(
+        f"/api/v1/online_booking/requests/{row.id}/patient-suggestions",
+        headers={**auth_headers, "X-Clinic-ID": str(test_clinic.id)},
+    )
+    assert response.status_code == 200, response.text
+    assert [(p["id"], p["match_reason"]) for p in response.json()["data"]] == [
+        (str(test_patient.id), "name")
+    ]
+
+
+@pytest.mark.asyncio
 async def test_patient_suggestions_priority_and_limit(
     client, db_session, auth_headers, test_clinic, test_patient
 ):

@@ -29,4 +29,4 @@ Settings validation errors (HTTP 422) are displayed inline using their field pat
 
 Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.
 
-Patient suggestions are scoped to active clinic patients, prioritize email over normalized phone and use case-insensitive first and last name only when no contact matches exist. The additive `match_reason` field identifies the basis. Phone suffix comparisons require at least nine digits. Results are limited to ten and require staff verification.
+Patient suggestions are scoped to active clinic patients, prioritize email over normalized phone and use a case-insensitive trimmed first name and whole-word surname prefix only when no contact matches exist. The additive `match_reason` field identifies the basis. Phone suffix comparisons require at least nine digits. Results are limited to ten and require staff verification.

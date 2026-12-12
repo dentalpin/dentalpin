@@ -765,13 +765,19 @@ class BookingService:
             patients = result.all()
             if patients:
                 return [(patient, match_reason) for patient, match_reason in patients]
-        if not (row.contact_first_name and row.contact_last_name):
+        first_name = (row.contact_first_name or "").strip().lower()
+        last_name = (row.contact_last_name or "").strip().lower()
+        if not first_name or not last_name:
             return []
+        patient_last_name = func.lower(func.trim(Patient.last_name))
         patients = (
             await db.scalars(
                 base.where(
-                    func.lower(Patient.first_name) == row.contact_first_name.strip().lower(),
-                    func.lower(Patient.last_name) == row.contact_last_name.strip().lower(),
+                    func.lower(func.trim(Patient.first_name)) == first_name,
+                    or_(
+                        patient_last_name == last_name,
+                        patient_last_name.startswith(last_name + " ", autoescape=True),
+                    ),
                 )
                 .order_by(*order)
                 .limit(10)
