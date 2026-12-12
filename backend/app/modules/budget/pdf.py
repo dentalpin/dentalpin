@@ -199,6 +199,15 @@ class BudgetPDFService:
         for i, (item, share) in enumerate(zip(budget.items, shares, strict=True), 1):
             line_discount = (Decimal(str(item.line_discount)) + share).quantize(Decimal("0.01"))
             net_total = net_line_total(item, share)
+            # Strike the line total only when the global discount share lowers
+            # it, as the budget page and the public quote page do: line_total
+            # is already after the line's own discount.
+            line_total = Decimal(str(item.line_total))
+            struck = (
+                f"<small><s>{format_currency(line_total)}</s></small> "
+                if net_total < line_total
+                else ""
+            )
             # Get item name from catalog
             item_name = ""
             if item.catalog_item:
@@ -224,7 +233,7 @@ class BudgetPDFService:
                 <td class="quantity">{item.quantity}</td>
                 <td class="price">{format_currency(item.unit_price)}</td>
                 {f'<td class="discount">{format_currency(line_discount)}</td>' if line_discount else '<td class="discount">-</td>'}
-                <td class="total">{f"<small><s>{format_currency(item.line_total)}</s></small> " if line_discount else ""}{format_currency(net_total)}</td>
+                <td class="total">{struck}{format_currency(net_total)}</td>
             </tr>
             """
 
