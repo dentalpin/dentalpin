@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppointmentCalendar from '../../module_layers/agenda/frontend/components/clinical/AppointmentCalendar.vue'
 import AppointmentMobileDaySummary from '../../module_layers/agenda/frontend/components/clinical/AppointmentMobileDaySummary.vue'
 import { useWeekAvailability } from '../../module_layers/agenda/frontend/composables/useWeekAvailability'
+import { useBlockedSegments } from '../../module_layers/agenda/frontend/composables/useBlockedSegments'
 
 const { raw } = vi.hoisted(() => ({ raw: vi.fn() }))
 mockNuxtImport('useApi', () => () => ({ raw }))
@@ -31,6 +32,7 @@ beforeEach(() => {
     return response([])
   })
   vi.stubGlobal('useAppointmentNotesIndicator', () => ({ has: () => false }))
+  vi.stubGlobal('useBlockedSegments', useBlockedSegments)
   vi.stubGlobal('useCalendarBounds', () => ({ compute: async () => ({ startHour: 8, endHour: 21 }) }))
 })
 describe('weekly availability', () => {
