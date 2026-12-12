@@ -49,7 +49,10 @@ trimmed on the card; the drawer shows it in full.
   ever unreachable.
 - Marking a card **Contacted**, **Converted** or **Discarded** takes it out of
   the default view; switch the chip (or clear it) to find it again.
-- The **search box** looks in the name, the phone and the email.
+- The **search box** looks in the name, the phone and the email. Each word must
+  match, in any order ("Ruiz Marta" finds Marta Ruiz). A phone number matches
+  however it was saved: spaces, dashes, brackets and a country prefix ("+34")
+  are ignored once you type at least 6 digits.
 
 ## Converting a lead into a patient
 
