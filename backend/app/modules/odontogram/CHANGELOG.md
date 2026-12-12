@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1555): `TreatmentBar` refetches `/catalog/odontogram-treatments` on every mount. It fetched only while the session-wide `treatmentCatalog:initialized` flag was false, so catalog changes made in Settings > Catalog never reached it until a full reload.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1233): the treatment edit modal resyncs status, surfaces and notes on every opening, so a cancelled edit no longer reappears when the same treatment is opened again.
 - fix(#1162): the Diagnoses card on the patient summary shows each pending treatment's tooth numbers and surfaces. It read `tooth_number` / `surfaces` off the treatment, but the list endpoint returns them on each `teeth[]` member, so every row showed only the treatment name.
