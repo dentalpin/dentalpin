@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1565): `DELETE /treatment-plans/{id}` only deletes a draft plan whose quote is not accepted (409 otherwise) and cancels its linked draft/sent quote (no `budget.cancelled` echo), so the patient can no longer sign a quote for a deleted plan. The plan list reloads instead of showing a success toast when the delete fails.
 - fix(#1507): a cancelled item stays off every quote built from the plan: "Generate budget", the draft quote made when a reactivated plan is confirmed (and its estimated total), and "Sync budget".
 - fix(#1118): cancelling every session now cancels the item, removes its unused planned odontogram treatment, and earns no payment. Active plans complete when all items are completed or cancelled; non-active plans reject cancellation of the last pending session with 409. Accepted quotes remain unchanged, cancelled items stay visible and are included in reorder data, and plan-list totals exclude cancelled items. The UI confirms when cancelling the last pending session would cancel the whole treatment.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
