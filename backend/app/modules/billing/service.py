@@ -1332,6 +1332,8 @@ class InvoiceService:
             )
         )
 
+        already_discounted = await _invoiced_discounts(db, clinic_id, budget.items)
+
         for item_spec in items:
             budget_item_id = str(item_spec["budget_item_id"])
             budget_item = budget_items_map.get(budget_item_id)
@@ -1366,12 +1368,26 @@ class InvoiceService:
 
             global_share = global_shares[budget_item_id]
             line_discount = Decimal(str(budget_item.line_discount or 0)) + global_share
+            # The part that completes a line already invoiced in part takes
+            # what is left of its discount, so the parts add up to the quote.
+            remainder = None
+            if quantity == available_qty and budget_item.invoiced_quantity > 0:
+                already = already_discounted.get(budget_item.id, Decimal("0"))
+                remainder = max(line_discount - already, Decimal("0"))
             if global_share == 0 and budget_item.discount_type == "percentage":
                 discount_type, discount_value = "percentage", budget_item.discount_value
+                if remainder is not None and remainder != (
+                    budget_item.unit_price * quantity * budget_item.discount_value / 100
+                ):
+                    discount_type, discount_value = "absolute", remainder
             elif line_discount > 0:
                 ratio = Decimal(quantity) / Decimal(budget_item.quantity)
                 discount_type = "absolute"
-                discount_value = (line_discount * ratio).quantize(Decimal("0.01"))
+                discount_value = (
+                    remainder
+                    if remainder is not None
+                    else (line_discount * ratio).quantize(Decimal("0.01"))
+                )
             else:
                 discount_type, discount_value = None, None
 
@@ -1407,6 +1423,31 @@ class InvoiceService:
         await resync_invoiced_quantities_for_invoice(db, invoice)
 
         return invoice
+
+
+async def _invoiced_discounts(
+    db: AsyncSession, clinic_id: UUID, budget_items: Iterable
+) -> dict[UUID, Decimal]:
+    """Discount already billed per quote line, net of credit notes.
+
+    Same live set as ``resync_invoiced_quantities``: deleted and voided
+    documents don't count; a credit note's ``line_discount`` is negative,
+    so a plain sum nets it.
+    """
+    ids = [bi.id for bi in budget_items if bi.invoiced_quantity > 0]
+    if not ids:
+        return {}
+    rows = await db.execute(
+        select(InvoiceItem.budget_item_id, func.sum(InvoiceItem.line_discount))
+        .join(Invoice, Invoice.id == InvoiceItem.invoice_id)
+        .where(
+            Invoice.clinic_id == clinic_id,
+            Invoice.deleted_at.is_(None),
+            InvoiceItem.budget_item_id.in_(ids),
+        )
+        .group_by(InvoiceItem.budget_item_id)
+    )
+    return dict(rows.all())
 
 
 async def resync_invoiced_quantities(

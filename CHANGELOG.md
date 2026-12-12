@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Billing:** a discounted quote line invoiced in parts now adds up to the quote; the invoice for the last remaining units takes what is left of the discount, so the parts no longer total a cent more or less than the patient signed (#1563).
 - **Catalog:** the default VAT type can no longer be deactivated or switched off from its edit window, and an inactive VAT type can no longer be made the default; either left the clinic with no default VAT, so new treatments were saved without VAT (#1527).
 - **Telephony / WhatsApp (Kapso):** an archived duplicate patient no longer stops a caller or a WhatsApp sender from being matched to the live patient, and calls and replies are never attached to an archived patient (#1525).
 - **Notifications:** after WhatsApp or SMS is disconnected, the notification settings page can be saved again; it unticks the disconnected channel and falls back to email as preferred channel instead of failing every save (#1532).

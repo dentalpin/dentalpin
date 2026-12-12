@@ -13,8 +13,9 @@ async def accepted_budget(
     quantity: int = 1,
     line_discount: dict | None = None,
     global_discount: dict | None = None,
+    unit_price: str | None = None,
 ) -> tuple[str, str]:
-    """Create → add one 100 € line → accept. Returns (budget_id, item_id)."""
+    """Create → add one line (100 € unless ``unit_price``) → accept. Returns (budget_id, item_id)."""
     r = await client.post(
         "/api/v1/budget/budgets",
         json={
@@ -31,6 +32,7 @@ async def accepted_budget(
         json={
             "catalog_item_id": setup["catalog_item_id"],
             "quantity": quantity,
+            **({"unit_price": unit_price} if unit_price else {}),
             **(line_discount or {}),
         },
         headers=auth_headers,
