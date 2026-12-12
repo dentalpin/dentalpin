@@ -53,7 +53,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `purchase_orders` | 0.1.0 | official | contacts, inventory, suppliers | manual | yes | 2 | 3 | 0 | yes |
 | `razorpay` | 0.1.0 | official | payment_gateways | manual | yes | 2 | 0 | 0 | yes |
 | `recall_reminders` | 0.1.0 | community | recalls, notifications, patients | manual | yes | 0 | 0 | 1 | yes |
-| `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 6 | yes |
+| `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 7 | yes |
 | `reports` | 0.2.0 | official | patients, agenda, catalog, budget, billing, payments, treatment_plan | auto | no | 6 | 0 | 0 | yes |
 | `schedules` | 0.1.0 | official | agenda | auto | yes | 8 | 0 | 4 | yes |
 | `sdi_it` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
@@ -1082,6 +1082,7 @@ Patient recalls: schedule call-backs, work the monthly call list, log attempts, 
   - `appointment.no_show`
   - `appointment.scheduled`
   - `patient.archived`
+  - `patient.restored`
   - `treatment_plan.treatment_completed`
 - **Module CLAUDE.md:** [`backend/app/modules/recalls/CLAUDE.md`](../backend/app/modules/recalls/CLAUDE.md)
 

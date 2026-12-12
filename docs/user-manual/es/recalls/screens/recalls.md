@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 0f9f9430
 ---
 
 # Lista de llamadas
@@ -121,5 +121,6 @@ nuevo desde la fila, el registro abierto se actualiza.
 - **Un paciente no aparece y debería.** Comprueba que no esté
   archivado o marcado con *No contactar* en su ficha — en ese caso su
   recall se ha movido a **Necesita revisión** (filtro de estado).
+  Al restaurar un paciente archivado, esos recalls vuelven a la cola.
 - **La conversión sale en cero.** El mes elegido aún no tiene recalls
   vencidos, o todos están aún pendientes.

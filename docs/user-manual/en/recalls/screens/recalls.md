@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 0f9f9430
 ---
 
 # Call list
@@ -117,5 +117,6 @@ note. Logging a new attempt from the row refreshes the open log.
 - **A patient is missing from the queue.** Check whether the patient
   is archived or flagged *Do not contact* on their record — in either
   case the recall has moved to **Needs review** (status filter).
+  Restoring an archived patient brings those recalls back to the queue.
 - **Conversion shows zero.** Either the selected month has no overdue
   recalls yet, or none of them have been scheduled.

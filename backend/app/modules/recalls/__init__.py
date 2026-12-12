@@ -27,6 +27,7 @@ from .events import (
     on_appointment_no_show,
     on_appointment_scheduled,
     on_patient_archived,
+    on_patient_restored,
     on_treatment_plan_completed,
 )
 from .models import Recall, RecallContactAttempt, RecallSettings
@@ -89,6 +90,7 @@ class RecallsModule(BaseModule):
             "appointment.no_show": on_appointment_no_show,
             "treatment_plan.treatment_completed": on_treatment_plan_completed,
             "patient.archived": on_patient_archived,
+            "patient.restored": on_patient_restored,
         }
 
     def get_erasure_contributors(self) -> list[ErasureContributor]:
