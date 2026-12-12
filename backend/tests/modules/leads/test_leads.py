@@ -293,6 +293,24 @@ async def test_status_filter_and_search(
 
 
 @pytest.mark.asyncio
+async def test_search_matches_phone_digits_and_name_terms(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic
+):
+    """Same rules as the patient search: the phone on digits whatever its
+    spacing or country prefix, the name term by term (#1553)."""
+    lead = await _create_lead(client, auth_headers, full_name="Marta Ruiz", phone="612 34 56 78")
+    await _create_lead(client, auth_headers, full_name="Bruno Diaz", phone="699 222 222")
+
+    for query in ("612 34 56 78", "612345678", "+34 612345678", "612-34-56", "Ruiz Marta"):
+        found = await client.get(BASE, params={"search": query}, headers=auth_headers)
+        assert [item["id"] for item in found.json()["data"]] == [lead["id"]], query
+
+    # Every term must match: a name and an unrelated number find nothing.
+    none = await client.get(BASE, params={"search": "Ruiz 699222"}, headers=auth_headers)
+    assert none.json()["total"] == 0
+
+
+@pytest.mark.asyncio
 async def test_clinic_scoped_rows_only(
     db_session: AsyncSession, test_clinic: Clinic, other_clinic: Clinic
 ):
