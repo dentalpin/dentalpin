@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1551): `GET /export.csv` takes the same filters as `GET /` (adds `patient_id`, `include_archived_patients`, `include_do_not_contact`) and the call list sends it the list's own filters, so an export from `/recalls?patient_id=` holds that patient's recalls instead of the whole clinic's; the `professional` column holds the professional's name (from `users`) instead of the UUID.
 - fix(#1526): `POST /` and the `create_recall` copilot tool refuse an archived patient (404 "Patient not found in this clinic", as the agenda does for appointments); the recall used to be created off the call list and `recall_reminders` queued a reminder to the patient.
 - fix(#1430): snoozing or moving a recall's due month keeps its exact due day in the target month, clamped to month end; an explicit due date on PATCH still takes precedence.
 - fix(#1453): `PATCH /{id}` answers 409 naming the existing recall when the new `reason` already has an active recall for the patient; it used to save, leaving two active recalls for one reason on the call list, which also made auto-link bail out and a later create update either row.
