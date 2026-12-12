@@ -25,7 +25,7 @@ interface BookingRequest {
   default_duration_minutes: number
 }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
-interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null }
+interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null, match_reason?: 'email' | 'phone' | 'name' }
 
 const { t, locale } = useI18n()
 const { can } = usePermissions()
@@ -232,7 +232,7 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   action.value = mode
   patientMode.value = 'existing'
   patient.value = null
-  patientQuery.value = ''
+  patientQuery.value = row.contact_name.trim()
   patientResults.value = []
   patientError.value = ''
   searched.value = false
@@ -936,6 +936,9 @@ onMounted(load)
                       @click="patient = p"
                     >
                       {{ p.first_name }} {{ p.last_name }}<span
+                        v-if="p.match_reason"
+                        class="ml-2 text-muted"
+                      >{{ t(`onlineBooking.matchReason.${p.match_reason}`) }}</span><span
                         v-if="p.date_of_birth || p.phone"
                         class="ml-2 text-muted"
                       >{{ [p.date_of_birth, p.phone].filter(Boolean).join(' · ') }}</span>

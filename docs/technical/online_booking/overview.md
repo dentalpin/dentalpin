@@ -28,3 +28,5 @@ The public page can use a hostname separate from the staff application. Its conf
 Settings validation errors (HTTP 422) are displayed inline using their field paths; generic API error toasts are suppressed for this operation.
 
 Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.
+
+Patient suggestions are scoped to active clinic patients, prioritize email over normalized phone and use case-insensitive first and last name only when no contact matches exist. The additive `match_reason` field identifies the basis. Phone suffix comparisons require at least nine digits. Results are limited to ten and require staff verification.

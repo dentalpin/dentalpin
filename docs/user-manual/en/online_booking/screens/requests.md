@@ -25,6 +25,8 @@ last_verified_commit: 64eb2ee
 
 The menu shows the number of confirmed requests awaiting a decision. Review the date, reason and status. Select **Accept** on a confirmed request to open the form. To create an appointment, check the professional (preselected from the request when still available), an optional cabinet and duration (initially the configured duration for the reason). Select a suggested patient matching the phone or email, search for one, or create one after reviewing the editable prefilled contact details (a single full name is split at its last space: everything before it is the first name). Select **Create appointment**.
 
+Patient suggestions show whether the match is by email, phone or name. A name match is weaker, so verify the patient before selecting. The search box starts with the requester’s name.
+
 To reject it, provide a message sent by email. If the slot is occupied, refresh the list; if the request is still pending, reject it and ask the patient to submit a new request for another time.
 
 When you create a new patient, the first name and last name are both required, as on the patient record. A request name that is not exactly two words stays whole in the first name, with the last name empty for you to complete.

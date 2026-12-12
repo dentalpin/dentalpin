@@ -275,6 +275,7 @@ class BookingRequestOut(BaseModel):
 
 
 class PatientSuggestion(BaseModel):
+    match_reason: Literal["email", "phone", "name"] | None = None
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     first_name: str
