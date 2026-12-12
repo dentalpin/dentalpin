@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if recalls is not none %}
-<h3>Zaległe wizyty kontrolne ({{ recalls | length }})</h3>
+<h3>Zaległe wizyty kontrolne ({{ recalls_total }})</h3>
 {% if recalls %}
 <div class="info-box">
     {% for r in recalls %}
@@ -44,13 +44,16 @@
     </div>
     {% endfor %}
 </div>
+{% if recalls_total > recalls | length %}
+<p style="color: #71717a;">+{{ recalls_total - recalls | length }} więcej</p>
+{% endif %}
 {% else %}
 <p>Brak zaległych wizyt kontrolnych.</p>
 {% endif %}
 {% endif %}
 
 {% if budgets is not none %}
-<h3>Kosztorysy bez odpowiedzi ({{ budgets | length }})</h3>
+<h3>Kosztorysy bez odpowiedzi ({{ budgets_total }})</h3>
 {% if budgets %}
 <div class="info-box">
     {% for b in budgets %}
@@ -66,6 +69,9 @@
     </div>
     {% endfor %}
 </div>
+{% if budgets_total > budgets | length %}
+<p style="color: #71717a;">+{{ budgets_total - budgets | length }} więcej</p>
+{% endif %}
 {% else %}
 <p>Brak kosztorysów oczekujących na odpowiedź.</p>
 {% endif %}

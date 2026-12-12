@@ -47,6 +47,15 @@ logger = logging.getLogger(__name__)
 
 _CLINIC_CONCURRENCY = 5
 
+# Rows listed per digest section: the recalls and budget tools' maximum
+# ``limit``. The heading shows the tool's real ``total`` and the email
+# says how many more there are, so a longer list is never cut silently
+# (#1549, same contract as the Pending drawer in #1137).
+DIGEST_SECTION_LIMIT = 50
+
+# Appointments that are not happening: left out of "Today's appointments".
+_INACTIVE_APPOINTMENT_STATUSES = frozenset({"cancelled", "no_show"})
+
 _SUBJECT = {
     "es": "Briefing del día — {clinic_name}",
     "en": "Daily briefing — {clinic_name}",
@@ -147,17 +156,32 @@ async def _digest_context(
         return res.data if res.ok else None  # permission denied → omit section
 
     overview = await call("agenda.get_day_overview", {"date": today.isoformat()})
-    recalls = await call("recalls.list_due_recalls", {"overdue": True})
-    budgets = await call("budget.list_budgets", {"status": ["sent"]})
+    recalls = await call(
+        "recalls.list_due_recalls", {"overdue": True, "limit": DIGEST_SECTION_LIMIT}
+    )
+    budgets = await call("budget.list_budgets", {"status": ["sent"], "limit": DIGEST_SECTION_LIMIT})
     if overview is None and recalls is None and budgets is None:
         return None
+
+    appointments = (overview or {}).get("appointments")
+    if appointments is not None:
+        appointments = [
+            a for a in appointments if a.get("status") not in _INACTIVE_APPOINTMENT_STATUSES
+        ]
+
+    def _total(data: dict[str, Any] | None, key: str) -> int:
+        rows = (data or {}).get(key) or []
+        total = (data or {}).get("total")
+        return max(total if isinstance(total, int) else 0, len(rows))
 
     return {
         "recipient": user,
         "today": today.strftime("%d/%m/%Y"),
-        "appointments": (overview or {}).get("appointments"),
+        "appointments": appointments,
         "recalls": (recalls or {}).get("recalls"),
+        "recalls_total": _total(recalls, "recalls"),
         "budgets": (budgets or {}).get("budgets"),
+        "budgets_total": _total(budgets, "budgets"),
     }
 
 
