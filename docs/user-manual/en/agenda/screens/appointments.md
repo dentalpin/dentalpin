@@ -6,6 +6,7 @@ related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
   - GET /api/v1/agenda/appointments/{appointment_id}/check-in-qr
@@ -23,6 +24,7 @@ related_endpoints:
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
 related_permissions:
   - agenda.appointments.read
+  - schedules.availability.read
   - agenda.appointments.write
   - agenda.cabinets.read
   - agenda.cabinets.write
@@ -48,6 +50,10 @@ professionals and rooms, and walk them through their workflow
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
   front desk can drag them onto the right room.
+- **Professional availability** — week headers and the mobile day summary
+  show the available professionals and their working intervals. When the week
+  is filtered to one professional, unavailable times are shaded. This needs
+  schedules and the `schedules.availability.read` permission.
 - **Inactive rooms** — a room deactivated in Settings → Cabinets is
   not offered in the appointment form and gets no filter chip, unless
   an appointment in the loaded range still sits in it. Booking into,
@@ -64,6 +70,8 @@ professionals and rooms, and walk them through their workflow
 - **Daily kanban** — appointments group by status (scheduled,
   confirmed, in-room…). Lets the clinical team see at a glance what
   is coming next.
+
+![Synthetic example of weekly availability](../../../../screenshots/agenda/availability-week.png)
 
 ## Create an appointment
 

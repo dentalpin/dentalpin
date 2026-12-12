@@ -19,6 +19,8 @@ import type {
 import { useFreeSlots } from '../../composables/useFreeSlots'
 import type { AvailabilityPayload } from '../../composables/useScheduleAvailability'
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
+import { useWeekAvailability } from '../../composables/useWeekAvailability'
+import type { AvailabilityChip } from '../../composables/useWeekAvailability'
 import { parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
@@ -29,6 +31,7 @@ interface ProfessionalWithColor extends Professional {
 const props = defineProps<{
   appointments: readonly Appointment[]
   professionals: ProfessionalWithColor[]
+  visibleProfessionals?: ProfessionalWithColor[]
   cabinets: Cabinet[]
   currentDate: Date
   isLoading?: boolean
@@ -161,32 +164,53 @@ function onUpdateMinDuration(value: number) {
 
 // ---- Availability fetch ------------------------------------------
 
-const availability = ref<AvailabilityPayload | null>(null)
-
+const { load: loadWeekAvailability } = useWeekAvailability()
+const weekChips = ref<Record<string, AvailabilityChip[]>>({})
+const weeklyById = ref<Record<string, AvailabilityPayload | null>>({})
+const clinicWeek = ref<AvailabilityPayload | null>(null)
+let weekVersion = 0
 function isoLocalDate(d: Date): string {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${y}-${m}-${day}`
 }
-
-async function refreshAvailability() {
-  const iso = isoLocalDate(props.currentDate)
-  const params: { start: string, end: string, professional_id?: string } = {
-    start: iso,
-    end: iso
-  }
-  if (resourceKind.value === 'professional' && resourceId.value) {
-    params.professional_id = resourceId.value
-  }
-  availability.value = await fetchAvailability(params)
-}
-
-watch(
-  [() => props.currentDate, resourceKind, resourceId],
-  () => { refreshAvailability() },
-  { immediate: true }
-)
+const weekStart = computed(() => {
+  const d = new Date(props.currentDate)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7)
+  return isoLocalDate(d)
+})
+watch([weekStart, () => props.professionals], async () => {
+  const version = ++weekVersion
+  weekChips.value = {}
+  weeklyById.value = {}
+  clinicWeek.value = null
+  const start = new Date(`${weekStart.value}T00:00:00`)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 6)
+  // Fetch every selectable resource once so switching tracks does not repeat calls.
+  const [weekly, clinic] = await Promise.all([
+    loadWeekAvailability(start, props.professionals),
+    fetchAvailability({ start: weekStart.value, end: isoLocalDate(end) })
+  ])
+  if (version !== weekVersion) return
+  weeklyById.value = weekly.byId
+  clinicWeek.value = clinic
+  weekChips.value = weekly.chips
+}, { immediate: true })
+const visibleDayChips = computed(() => {
+  const visible = new Set((props.visibleProfessionals ?? props.professionals).map(p => p.id))
+  return (weekChips.value[isoLocalDate(props.currentDate)] ?? []).filter(c => visible.has(c.id))
+})
+const availability = computed<AvailabilityPayload | null>(() => {
+  const payload = resourceKind.value === 'professional' && resourceId.value
+    ? weeklyById.value[resourceId.value]
+    : clinicWeek.value
+  if (!payload) return null
+  const date = isoLocalDate(props.currentDate)
+  return { ...payload, ranges: payload.ranges.filter(r => r.start.slice(0, 10) === date) }
+})
 
 // ---- Bounds (derive from availability open ranges; default 8–21) --
 
@@ -361,6 +385,7 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
         :resource-id="resourceId"
         :professionals="professionals"
         :cabinets="cabinets"
+        :availability-chips="visibleDayChips"
         :summary="summary"
         :min-duration-min="minDurationMin"
         :is-loading="isLoading"

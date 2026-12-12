@@ -10,6 +10,7 @@
  *      bookable; persisted per-user in localStorage.
  */
 import type { Professional, Cabinet } from '~~/app/types'
+import type { AvailabilityChip } from '../../composables/useWeekAvailability'
 import type { ResourceKind, DaySummary } from '../../composables/useFreeSlots'
 import { formatDuration } from '../../composables/useFreeSlots'
 import { intlLocale } from '~~/app/utils/intlLocale'
@@ -23,6 +24,7 @@ const props = defineProps<{
   resourceId: string | null
   professionals: ProfessionalWithColor[]
   cabinets: Cabinet[]
+  availabilityChips?: AvailabilityChip[]
   summary: DaySummary
   minDurationMin: number
   isLoading?: boolean
@@ -141,6 +143,20 @@ function minDurationLabel(value: number): string {
         class="text-caption text-subtle px-2"
       >
         {{ t('appointments.cabinetAssignment.unassigned') }}
+      </span>
+    </div>
+
+    <div
+      v-if="availabilityChips?.length"
+      class="flex flex-wrap gap-1 px-3 pb-2"
+    >
+      <span
+        v-for="chip in availabilityChips"
+        :key="chip.id"
+        class="text-caption rounded px-1 border-s-2"
+        :style="{ borderColor: chip.color }"
+      >
+        {{ chip.name }} {{ chip.times }}
       </span>
     </div>
 

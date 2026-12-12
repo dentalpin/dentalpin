@@ -6,6 +6,7 @@ related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
   - GET /api/v1/agenda/appointments/{appointment_id}/check-in-qr
@@ -23,6 +24,7 @@ related_endpoints:
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
 related_permissions:
   - agenda.appointments.read
+  - schedules.availability.read
   - agenda.appointments.write
   - agenda.cabinets.read
   - agenda.cabinets.write
@@ -49,6 +51,10 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
   para que recepción pueda arrastrarlas al gabinete que toque.
+- **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
+  muestran los profesionales disponibles y sus tramos. Al filtrar la semana
+  a un profesional, se sombrean sus horas no disponibles. Requiere schedules
+  y el permiso `schedules.availability.read`.
 - **Gabinetes inactivos** — un gabinete desactivado en Ajustes →
   Gabinetes no se ofrece en el formulario de cita ni tiene chip de
   filtro, salvo que alguna cita del rango cargado siga en él. No se
@@ -64,6 +70,8 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Vista kanban del día** — las citas se agrupan por estado
   (programada, confirmada, en sala…). Sirve para que la consulta vea
   de un vistazo qué le toca a continuación.
+
+![Ejemplo sintético de disponibilidad semanal](../../../../screenshots/agenda/availability-week.png)
 
 ## Crear una cita
 
