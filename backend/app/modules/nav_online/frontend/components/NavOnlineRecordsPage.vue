@@ -44,7 +44,17 @@ async function load() {
 }
 
 onMounted(load)
-watch([page, stateFilter], load)
+watch(page, load)
+// A filter change starts again from page 1: the old page may not exist in
+// the filtered list. Resetting the page fires the page watcher, so only
+// load here when already on page 1 (one request either way).
+watch(stateFilter, () => {
+  if (page.value !== 1) {
+    page.value = 1
+    return
+  }
+  load()
+})
 
 async function onRetry(r: NavRecord) {
   try {

@@ -51,7 +51,17 @@ onMounted(() => {
 })
 onUnmounted(() => timer && clearInterval(timer))
 
-watch([page, statusFilter], load)
+watch(page, load)
+// A filter change starts again from page 1: the old page may not exist in
+// the filtered list. Resetting the page fires the page watcher, so only
+// load here when already on page 1 (one request either way).
+watch(statusFilter, () => {
+  if (page.value !== 1) {
+    page.value = 1
+    return
+  }
+  load()
+})
 
 function durationLabel(c: CallLog): string {
   if (c.duration_seconds == null) return '—'
