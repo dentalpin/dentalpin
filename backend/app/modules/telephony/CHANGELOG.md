@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1571): a GDPR `phone` erasure now replaces the patient's number on their call log rows with `[erased]` (rows are kept), and the erasure coverage lists a `telephony` row. The call log used to keep the number.
 - fix(#1525): the caller match skips archived patients. An archived duplicate sharing the live patient's number used to make the call unmatched (no screen pop), and a number held only by an archived patient popped the archived file.
 - fix(#964): an outbound call is matched on the number dialled (`to_number`), not on the clinic's own line. It used to link nobody (or whichever patient record held the clinic's number), publish `call.unknown_caller` and pop up as an incoming call. `call.unknown_caller` and the call pop are now inbound-only.
 - fix(#973): the caller match is confirmed on the whole normalized number, as the module contract says, not on the last nine digits again. A foreign number or a six-digit extension sharing a patient's tail used to link that patient.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1571): a GDPR erasure now blanks the phone (`[erased]`) and email on the leads converted into the erased patient, and the erasure coverage lists a `leads` row. They used to keep both.
 - feat(i18n): Chinese (zh-CN) identity label for web-form recall notes.
 
 - refactor(#1373): `phoneKey`/`phonesMatch` now live in the host's `app/utils/phoneKey.ts` (shared with the patient selector's duplicate warning); `utils/leadAutofill.ts` re-exports them, no behaviour change.
