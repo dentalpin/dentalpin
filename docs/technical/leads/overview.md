@@ -141,6 +141,14 @@ Conversion goes through `PatientService.create_patient` and sets
 a 409. `patient_id` is `ON DELETE SET NULL`, so deleting a chart does not
 delete the enquiry history that produced it.
 
+A GDPR erasure (`gdpr` module) reaches the converted lead through the
+`leads` erasure contributor (`erasure.py`, registered by
+`get_erasure_contributors`): an erased `phone` becomes `[erased]` (the column
+is NOT NULL) and an erased `email` becomes `NULL` on every lead whose
+`patient_id` is the erased patient. Name, motive, description, availability
+and status stay, as the patient's own name does. An unconverted lead that
+shares the number is left alone: nothing ties it to that patient.
+
 The intake key row and the settings row are both **one per clinic** and the
 settings row is lazy: `GET /settings` creates it (with the column defaults) so
 the page never 404s, but a read never mints an intake key — a key exists only

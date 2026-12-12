@@ -96,6 +96,13 @@ that generated it, rotation via `PUT /settings {"rotate_secret": true}`.
 - Own Alembic branch `telephony` (`tel_0001`). Roundtrip uninstall test
   drops only `telephony_*`.
 
+## GDPR erasure
+
+`erasure.py` registers the `telephony` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). A `phone` erasure replaces the
+patient's end of each matched call with `[erased]` (`from_number` inbound,
+`to_number` outbound); rows are kept, never deleted.
+
 ## Gotchas
 
 - **The ingest payload is a public contract** — clinics build PBX

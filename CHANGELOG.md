@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **GDPR:** erasing a patient's phone or email now also clears them from the leads converted into that patient and replaces the number on their call log, and the erasure report lists Leads and Telephony; both used to keep the data (#1571).
 - **Catalog:** the default VAT type can no longer be deactivated or switched off from its edit window, and an inactive VAT type can no longer be made the default; either left the clinic with no default VAT, so new treatments were saved without VAT (#1527).
 - **Telephony / WhatsApp (Kapso):** an archived duplicate patient no longer stops a caller or a WhatsApp sender from being matched to the live patient, and calls and replies are never attached to an archived patient (#1525).
 - **Notifications:** after WhatsApp or SMS is disconnected, the notification settings page can be saved again; it unticks the disconnected channel and falls back to email as preferred channel instead of failing every save (#1532).

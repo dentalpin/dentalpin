@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
+from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 
 from .models import Lead, LeadIntakeKey, LeadSettings
@@ -95,6 +96,11 @@ class LeadsModule(BaseModule):
         # clinic's website until a human pastes the new one in — so it
         # belongs to whoever owns the website, not to the front desk.
         return ["read", "write", "settings.read", "settings.write"]
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import LeadsErasureContributor
+
+        return [LeadsErasureContributor()]
 
     def get_tools(self) -> list:
         from . import tools
