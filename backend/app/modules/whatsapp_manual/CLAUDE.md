@@ -4,6 +4,10 @@ Optional community module for staff-operated WhatsApp delivery. It depends on
 `notifications`, `patients`, and `agenda`. It registers its adapter and expiry
 job on activation and owns an Alembic branch and the declaration table.
 
+## Home reminders (#1587)
+
+useDraftSequence always opens the first pending draft and tracks its exact ID until a decision. Focus and visibility events can only display the question. Only an explicit affirmative action calls mark_sent. Closing or declining stops the sequence.
+
 ## Public API
 
 Routes under `/api/v1/whatsapp_manual`.
