@@ -23,6 +23,7 @@
    "error": "सूचनाएँ सक्षम नहीं हो सकीं। फिर कोशिश करें।"
   },
   "templateEditor": {
+   "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "टेम्पलेट",
    "description": "अपने क्लिनिक के सूचना संदेश संपादित करें।",
    "type": "संदेश का प्रकार",

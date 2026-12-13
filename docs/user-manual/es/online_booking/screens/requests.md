@@ -38,3 +38,9 @@ En Ajustes, configura las reglas, los márgenes por motivo y los límites diario
 Al guardar ajustes, los errores de validación indican el campo afectado. La duración de cada motivo admite hasta 480 minutos.
 
 Al crear un paciente al aceptar una solicitud no se envía el mensaje genérico de bienvenida.
+
+## Avisar al personal por correo
+
+En **Ajustes de la página pública**, busca **Avisar de nuevas solicitudes a**. Pulsa **Añadir correo** por cada dirección del personal autorizado (hasta diez) y guarda los cambios. Las direcciones repetidas se guardan una sola vez. Para desactivar los avisos, elimina todas las direcciones con el icono de papelera y guarda.
+
+Cuando el paciente confirma la solicitud, cada destinatario recibe un correo independiente con fecha, hora, motivo, profesional y un enlace a la bandeja. Abre el enlace e inicia sesión en la clínica para aceptar o rechazar la solicitud. El correo omite los datos de contacto, el nombre y el comentario del paciente. Puedes editar **Solicitud online confirmada (personal)** en las plantillas de correo de Notificaciones.

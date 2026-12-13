@@ -23,6 +23,7 @@
       "error": "Impossible d'activer les notifications. Réessayez."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Modèles",
       "description": "Modifiez les messages de notification du cabinet.",
       "type": "Type de message",

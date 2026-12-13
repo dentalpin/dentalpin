@@ -23,6 +23,7 @@
    "error": "Could not enable notifications. Retry."
   },
   "templateEditor": {
+   "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "Templates",
    "description": "Manage the messages your clinic uses for notifications.",
    "type": "Message type",

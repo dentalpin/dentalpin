@@ -11,6 +11,7 @@ The agenda only takes that lock; the hard overlap check lives here (#905).
 """
 
 import hashlib
+import logging
 import re
 import secrets
 from datetime import UTC, date, datetime, time, timedelta
@@ -21,6 +22,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.modules.agenda.locks import lock_clinic
@@ -47,7 +49,9 @@ from .exceptions import (
 )
 from .logo import sanitize_logo
 from .models import BookingRequest, BookingSettings
-from .schemas import AcceptInput, LogoInput, RejectInput, RequestInput, SettingsInput
+from .schemas import AcceptInput, LogoInput, RejectInput, RequestInput, SettingsInput, https_origin
+
+logger = logging.getLogger(__name__)
 
 ACTIVE = ("scheduled", "confirmed", "checked_in", "in_treatment")
 CONFIRMATION_MINUTES = 10
@@ -421,6 +425,56 @@ async def _queue_email(
         queued.context_data = {**queued.context_data, "locale": locale}
 
 
+async def _queue_staff_alerts(
+    db: AsyncSession, clinic_id: UUID, config: BookingSettings, item: BookingRequest
+) -> None:
+    """Only the outbox worker sends mail, once the confirmation commits."""
+    recipients = config.staff_emails
+    if not recipients:
+        return
+    origins = settings.allowed_origins_list
+    origin = https_origin(origins[0].rstrip("/"), allow_local=True) if origins else None
+    if not origin:
+        logger.error("Booking staff alert skipped: invalid first ALLOWED_ORIGINS entry")
+        return
+
+    # Savepoints keep a failed lookup or enqueue from aborting the confirmation.
+    try:
+        async with db.begin_nested():
+            clinic = await db.get(Clinic, clinic_id)
+            professional = await db.get(User, item.professional_id)
+            locale = await resolve_clinic_communication_locale(db, clinic_id)
+            reason = find_reason(config, item.reason, active=False)
+            language = "es" if locale.startswith("es") else "en"
+            context = {
+                **appointment_when_context(item.start_time, clinic, locale),
+                "professional_name": professional.full_name if professional else "—",
+                "reason": reason[f"name_{language}"] if reason else "—",
+                "inbox_url": f"{origin}/online-booking",
+            }
+    except Exception:
+        logger.error("Could not prepare booking staff alerts for clinic %s", clinic_id)
+        return
+
+    for index, address in enumerate(recipients):
+        try:
+            async with db.begin_nested():
+                queued = await NotificationGateway.enqueue(
+                    db,
+                    clinic_id,
+                    "booking_staff_alert",
+                    context=context,
+                    to_address=address,
+                    channels=["email"],
+                    force_send=True,
+                    dedup_key=f"online_booking:staff:{item.id}:{index}",
+                )
+                if queued is not None and queued.status == "skipped":
+                    logger.warning("Booking staff alert skipped for clinic %s", clinic_id)
+        except Exception:
+            logger.error("Could not queue booking staff alert for clinic %s", clinic_id)
+
+
 class BookingService:
     """Clinic-scoped booking operations; HTTP transport is handled by the router."""
 
@@ -632,7 +686,7 @@ class BookingService:
 
     @staticmethod
     async def confirm(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
-        await BookingService.public_settings(db, clinic_id)
+        config = await BookingService.public_settings(db, clinic_id)
         await lock_clinic(db, clinic_id)
         item = await _locked_request(db, clinic_id, BookingRequest.token_hash == digest(token))
         now = datetime.now(UTC)
@@ -656,6 +710,7 @@ class BookingService:
         item.status = "confirmed"
         item.token_hash = None
         await db.flush()
+        await _queue_staff_alerts(db, clinic_id, config, item)
         return {
             "status": "confirmed",
             "start_time": item.start_time.isoformat(),

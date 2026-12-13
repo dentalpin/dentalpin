@@ -38,3 +38,9 @@ In Settings, configure rules, per-reason buffers and daily, weekly and contact l
 When saving settings, validation errors identify the affected field. Each visit reason duration is limited to 480 minutes.
 
 Creating a patient while accepting a request does not send the generic patient welcome message.
+
+## Email staff about confirmed requests
+
+In **Public page settings**, find **Notify new requests to**. Select **Add email** for each authorized staff address (up to ten) and save. Duplicate addresses count once. To turn alerts off, remove every address with the trash icon and save.
+
+When the patient confirms the request, each recipient gets a separate email with the date, time, reason, professional and an inbox link. Open the link and sign in to the clinic to accept or reject the request. The email omits the patient's name, contact details and comment. Edit **Confirmed online request (staff)** in the Notifications email templates.

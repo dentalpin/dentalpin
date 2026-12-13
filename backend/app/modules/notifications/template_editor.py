@@ -14,7 +14,7 @@ from app.core.auth.models import Clinic
 from app.core.email import email_service
 
 from .channels import Channel, channel_registry
-from .models import NotificationTemplate, NotificationType
+from .models import NotificationTemplate
 from .service import NotificationService
 from .template_rendering import (
     TemplateValidationError,
@@ -23,7 +23,7 @@ from .template_rendering import (
     validate_source,
     whatsapp_text_fits,
 )
-from .template_variables import available_fields, example_context, optional_fields
+from .template_variables import TemplateKey, available_fields, example_context, optional_fields
 
 
 class _OptionalUndefined(StrictUndefined):
@@ -102,7 +102,7 @@ def _copy(row: NotificationTemplate | None, channel: Channel) -> TemplateCopy | 
 
 class TemplateEditor:
     def __init__(
-        self, db: AsyncSession, clinic: Clinic, key: NotificationType, locale: str, channel: Channel
+        self, db: AsyncSession, clinic: Clinic, key: TemplateKey, locale: str, channel: Channel
     ):
         self.db = db
         self.clinic = clinic

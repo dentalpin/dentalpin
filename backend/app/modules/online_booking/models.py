@@ -36,6 +36,7 @@ class BookingSettings(Base, TimestampMixin):
         PGUUID(as_uuid=True), ForeignKey("clinics.id", ondelete="CASCADE"), primary_key=True
     )
     enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    staff_emails: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
     public_url: Mapped[str | None] = mapped_column(String(500))
     professional_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id")

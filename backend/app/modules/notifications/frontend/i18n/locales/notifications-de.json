@@ -23,6 +23,7 @@
       "error": "Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Vorlagen",
       "description": "Bearbeiten Sie die Benachrichtigungstexte Ihrer Praxis.",
       "type": "Nachrichtentyp",

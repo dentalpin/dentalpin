@@ -93,6 +93,8 @@ Manual WhatsApp restoration clears only `body_text`, so provider mappings
 survive. The gateway uses existing system WhatsApp text where available
 and retains the skip behavior when it is missing.
 
+The email editor includes `booking_staff_alert` when online booking is active. Keep this staff-only key out of patient notification preferences and manual sends. Its field list is restricted to appointment date, time, professional, catalog reason and inbox URL.
+
 ## Dependencies
 
 `manifest.depends = ["patients", "agenda", "budget", "billing"]`.

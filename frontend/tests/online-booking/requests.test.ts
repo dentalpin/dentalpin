@@ -219,6 +219,20 @@ describe('online booking reception', () => {
     expect(alert).not.toContain('Value error, ')
   })
 
+  it('adds, removes and deduplicates staff recipients', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.addEmail'))
+    for (const address of ['one@example.org', 'two@example.org', 'TWO@example.org']) {
+      await clickByText(wrapper, 'onlineBooking.addEmail')
+      await wrapper.findAll('input[type="email"]').at(-1)!.setValue(address)
+    }
+    await wrapper.get('button[aria-label="onlineBooking.removeEmail 1"]').trigger('click')
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalledWith('/api/v1/online_booking/settings',
+      expect.objectContaining({ staff_emails: ['two@example.org'] }), { errorToast: false }))
+  })
+
   it('saves public branding without losing other settings', async () => {
     wrapper = await mountSuspended(RequestsPage)
     await clickByText(wrapper, 'onlineBooking.settingsTitle')

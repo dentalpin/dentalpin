@@ -1,5 +1,9 @@
 {
   "onlineBooking": {
+    "staffEmails": "Notify new requests to",
+    "staffEmailsHelp": "Up to 10 staff email addresses. Leave the list empty to turn off alerts.",
+    "addEmail": "Add email",
+    "removeEmail": "Remove email",
     "title": "Online requests",
     "subtitle": "Review confirmed requests before creating appointments.",
     "refresh": "Refresh",

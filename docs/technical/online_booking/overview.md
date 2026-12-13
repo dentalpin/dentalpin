@@ -28,3 +28,11 @@ The public page can use a hostname separate from the staff application. Its conf
 Settings validation errors (HTTP 422) are displayed inline using their field paths; generic API error toasts are suppressed for this operation.
 
 Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.
+
+## Staff email on confirmation
+
+Migration `ob_0006` adds `staff_emails` to the private clinic settings. Send an array of up to ten valid addresses. The API lowercases addresses and keeps the first occurrence of each. An empty list disables alerts and is the default for existing clinics.
+
+Set the first `ALLOWED_ORIGINS` entry to the HTTPS origin of the staff application (HTTP is accepted on loopback). Verify that appending `/online-booking` opens the private inbox. A missing or invalid origin logs an error and suppresses the alerts. The public confirmation URL can be on a different host.
+
+On the transition to `confirmed`, the gateway queues one email per address in the confirmation transaction. Savepoints isolate enqueue failures. A rollback discards queued messages. After commit the outbox sends through the clinic provider and records failures for normal retry. Staff receive the clinic language, local date and time, catalog reason, original professional and inbox link. The editable `booking_staff_alert` email has no patient variables or confirmation token. The migration seeds Spanish and English copy with English for other locales. Downgrade preserves clinic overrides.

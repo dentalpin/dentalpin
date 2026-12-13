@@ -21,7 +21,14 @@ const label = (key: string, values: Record<string, string | number> = {}) => t(`
 const channels = computed(() => (['email', 'whatsapp', 'sms', 'push'] as const).map(value => (
   { label: label(`channel.${value}`), value }
 )))
-const types = computed(() => notificationTypes.value.map(type => ({ label: type.label, value: type.key })))
+const { modules } = useModules()
+const types = computed(() => {
+  const options = notificationTypes.value.map(type => ({ label: type.label, value: String(type.key) }))
+  if (channel.value === 'email' && modules.value.some(module => module.name === 'online_booking')) {
+    options.push({ label: label('bookingStaffAlert'), value: 'booking_staff_alert' })
+  }
+  return options
+})
 const channel = ref<Channel>('email')
 const type = ref('appointment_confirmation')
 const language = ref(communicationLanguages.find(item => item.value === uiLocale.value)?.value ?? 'es')
@@ -197,7 +204,7 @@ onMounted(load)
           :items="channels"
           :disabled="!!pending"
           class="w-full"
-          @update:model-value="value => choose(() => { channel = value })"
+          @update:model-value="value => choose(() => { channel = value; if (type === 'booking_staff_alert') type = 'appointment_confirmation' })"
         />
       </UFormField>
       <UFormField :label="label('language')">

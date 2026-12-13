@@ -23,6 +23,7 @@
       "error": "Impossibile attivare le notifiche. Riprova."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Modelli",
       "description": "Modifica i messaggi di notifica del tuo studio.",
       "type": "Tipo di messaggio",
