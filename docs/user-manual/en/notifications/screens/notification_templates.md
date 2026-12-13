@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 0000000
+last_verified_commit: bebb14f2
 ---
 
 # Notification templates
@@ -27,6 +27,8 @@ uses clinic text or a system default, or has no system text.
 - **SMS and Web Push** show the configured copy in read-only mode.
 
 An uncustomized email opens with the system subject and HTML content ready to edit; it is not saved until you make a change and choose **Save**. Manual WhatsApp similarly shows system text when available. Your email content is placed inside the clinic email layout, including its header, footer and styles. Previously saved complete HTML documents keep their existing layout.
+
+The **+** button adds the condition for an optional variable automatically. If the value is missing, that part of the message stays blank.
 
 Choose a variable to insert it in the last focused field. Some fields are
 optional. You can omit optional sample values in the preview to check that

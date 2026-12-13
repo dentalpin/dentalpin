@@ -40,6 +40,8 @@ channel preferences, clinic settings, delivery logs, and a single
   `backend/app/modules/notifications/frontend/public/push-sw.js`
   (served at `/push-sw.js`; uninstalling the module drops it).
 
+The insert button consumes the optional flag from the same per-type and per-channel field list used for validation. A defined, non-null check keeps numeric zero intact in minimal and full contexts.
+
 ## API surface
 
 - `DELETE /api/v1/notifications/templates/{template_id}`
