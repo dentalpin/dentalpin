@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
 
 - Add optional labelled secondary phone numbers to patient demographics and the contact card. New migration `pat_0004` adds the nullable JSONB column `patients.secondary_phones`.
 - fix(#1508): the CSV import creates patients with `send_welcome=False`, so `patient.created` still fires for every subscriber but notifications queues no welcome message for imported patients (as the DPMF importer since #1445).
