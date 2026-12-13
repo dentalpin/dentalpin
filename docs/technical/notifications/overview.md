@@ -9,6 +9,8 @@ Central multi-channel notification gateway: templates, per-patient
 channel preferences, clinic settings, delivery logs, and a single
 `POST /send` entry point that resolves the channel per recipient.
 
+Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
+
 ## Channels
 
 - **email** — via clinic SMTP settings (`/smtp-settings`, testable).

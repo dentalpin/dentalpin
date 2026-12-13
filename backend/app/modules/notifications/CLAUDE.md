@@ -89,9 +89,7 @@ and locale. Read holders can preview with a synthetic context. Write holders
 can save or restore email and manual WhatsApp copy. SMS and Push are
 read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
-Manual WhatsApp restoration clears only `body_text`, so provider mappings
-survive. The gateway uses existing system WhatsApp text where available
-and retains the skip behavior when it is missing.
+Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
 
 ## Dependencies
 
