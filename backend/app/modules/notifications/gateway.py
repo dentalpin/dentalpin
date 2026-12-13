@@ -21,6 +21,7 @@ from app.core.events import EventType, event_bus
 from .channels import Channel, ChannelAdapter, OutboundMessage, SendStatus, channel_registry
 from .models import ClinicChannelSettings, CommunicationMessage, NotificationTemplate
 from .service import NotificationService, resolve_communication_locale
+from .template_rendering import with_address_line
 
 logger = logging.getLogger(__name__)
 
@@ -532,6 +533,8 @@ class NotificationGateway:
             not template_text or (msg.channel == Channel.WHATSAPP and not provider_template)
         )
         context = dict(msg.context_data or {})
+        if msg.channel != Channel.EMAIL:
+            context = with_address_line(context)
         if provider_template:
             # Internal draft freshness metadata is not a provider variable.
             context.pop("appointment_start_at", None)

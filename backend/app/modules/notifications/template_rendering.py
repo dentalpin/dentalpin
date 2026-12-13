@@ -3,6 +3,8 @@
 from jinja2 import StrictUndefined, TemplateError, UndefinedError, meta, nodes
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
+from app.core.email.service import format_address_line
+
 MAX_SOURCE_LENGTH = 24_000
 MAX_WHATSAPP_LENGTH = 4_096
 
@@ -75,9 +77,19 @@ def validate_source(source: str, variables: set[str], lists: set[str]) -> None:
         raise TemplateValidationError("invalid_jinja", line=getattr(exc, "lineno", 1)) from exc
 
 
+def with_address_line(context: dict) -> dict:
+    """Normalize legacy outbox rows and previews without changing the source data."""
+    address = context.get("clinic_address")
+    if isinstance(address, dict):
+        return {**context, "clinic_address": format_address_line(address) or ""}
+    if address is None and "clinic_address" in context:
+        return {**context, "clinic_address": ""}
+    return context
+
+
 def render_whatsapp_text(source: str, context: dict) -> str:
     """Render the same plain text that staff will see in the WhatsApp tray."""
-    return _plain_text.from_string(source).render(context)
+    return _plain_text.from_string(source).render(with_address_line(context))
 
 
 def whatsapp_text_fits(text: str) -> bool:
