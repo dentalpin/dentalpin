@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- feat(#1595): Staff with `documents.write` can confirm deletion of an unsigned consent draft without a PDF. This hides it, invalidates outstanding signing links and records the deletion.
+
 - feat: support `{{ patient_phone }}` in consent templates using the patient phone, with a visible blank when absent. Existing consent snapshots are unchanged.
 
 - feat(i18n): Chinese (zh-CN) clinical-document and consent PDF labels, with a CJK font fallback.

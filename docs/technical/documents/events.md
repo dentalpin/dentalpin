@@ -8,6 +8,7 @@ module: documents
 
 | Event | Payload | When |
 |---|---|---|
+| `document.consent_deleted` | `{clinic_id, document_id, patient_id, actor_id, occurred_at}` | `ConsentService.delete_consent` after invalidating links (transactional, `db=db`). `activity_journal` records the staff actor and UTC timestamp. |
 | `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, generated_by?, authored_by?}` | After successful PDF generation in `DocumentService.generate_pdf` or the original signature in `ConsentService.sign_consent` (transactional, `db=db`); revocation does not publish |
 
 `activity_journal` picks up `document.generated` to create a

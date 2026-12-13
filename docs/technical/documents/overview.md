@@ -121,6 +121,22 @@ consents cannot receive new signing links. Regeneration does not unarchive
 a consent. Signed consents cannot be
 edited, archived or regenerated.
 
+### Deleting an unsigned draft
+
+`DELETE /documents/consents/{document_id}` requires `documents.write`.
+Pending means a draft has a signing link. The patient card checks the
+`deletable` flag from `GET /consents/signature-status` and the permission.
+Under the same row lock as signing, the service verifies draft status,
+absence of evidence and absence of a PDF. Editing a preview clears
+`file_path` but leaves its file, so the check includes that path on disk.
+
+The operation marks all unused links as used and sets the internal status
+to `deleted`. Archive remains visible. Deleted rows disappear from lists,
+counts and individual lookups, and cannot be restored via PATCH.
+The snapshot retains `deleted_by` and `deleted_at` even without the optional
+activity journal. When enabled, it records `document.consent_deleted` in
+the same transaction. The existing status and JSONB columns suffice.
+
 ### Consent body formatting (#1171)
 
 The snapshot on the consent (`content["text"]`) is the **source text** and

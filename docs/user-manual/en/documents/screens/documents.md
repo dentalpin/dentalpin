@@ -2,12 +2,14 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: c84c3c08
+last_verified_commit: 50e0edbd
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
   - PATCH /api/v1/documents/{id}
   - DELETE /api/v1/documents/{id}
+  - GET /api/v1/documents/consents/signature-status
+  - DELETE /api/v1/documents/consents/{document_id}
   - POST /api/v1/documents/generate
   - GET /api/v1/documents/{id}/download
   - GET /api/v1/documents/settings/letterhead
@@ -74,3 +76,16 @@ The letterhead editor requires `admin.clinic.write`.
 From the patient record, select a clinic template (archived templates are not offered) and create the consent. Templates are created and edited under **Settings → Clinical → Consent templates** (see [Consent templates](./settings_consent-templates.md)); the patient card links there for users who can write documents. Open the link on the tablet without a staff session; it expires after 30 minutes and accepts one signature. The patient or representative provides their name, relationship and ID document (mandatory for a guardian or representative) and draws their signature. Download the signed PDF from the record. To revoke, create a revocation link and collect a new signature; the original consent remains intact. Corrections require a new consent.
 
 Before signing, the consent can be edited, archived or rendered as a preview. The preview is rendered in your interface language. Editing or archiving invalidates outstanding links; create a new link after editing.
+
+### Delete a draft
+
+If you chose the wrong template, find the draft in the patient record.
+Select **Delete** next to **Archive**, check the title and confirm.
+The consent disappears from the patient record and Documents. All signing
+links stop working, even if someone already opened one. The action is
+logged and cannot be undone from the patient record.
+
+Deletion requires the same permission as creating a consent. Only drafts
+without a signature, revocation or PDF offer this action, including those
+awaiting signature. If you already generated a preview, you can archive
+the unsigned consent to keep it visible.
