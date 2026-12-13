@@ -83,5 +83,9 @@ async def save_selection(data: TemplateCopy, editor: Selection, _: Write) -> Res
 @editor_router.delete("/{template_key}", status_code=204)
 async def restore_selection(editor: Selection, _: Write) -> Response:
     await _require_editable(editor)
-    await editor.restore()
+    try:
+        if not await editor.restore():
+            raise HTTPException(409, "template_conflict")
+    except EditorValidationError as exc:
+        return _invalid_template(exc)
     return Response(status_code=204)
