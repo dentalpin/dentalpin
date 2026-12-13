@@ -13,6 +13,8 @@ const get = vi.fn(async (path: string) => {
   }
   if (path.endsWith('/signature-status')) {
     return { data: [
+      { id: 'draft', signed: false, revoked: false, deletable: true },
+      { id: 'edited', signed: false, revoked: false, deletable: false },
       { id: 'unsigned', signed: false },
       { id: 'signed', signed: true },
       { id: 'signed-draft', signed: true },
@@ -20,6 +22,9 @@ const get = vi.fn(async (path: string) => {
     ] }
   }
   return { data: [
+    { id: 'draft', title: 'New draft', status: 'draft', content: {} },
+    { id: 'edited', title: 'Edited preview', status: 'draft', content: {} },
+    { id: 'unverified', title: 'Unverified draft', status: 'draft', content: {} },
     { id: 'unsigned', title: 'Unsigned preview', status: 'generated', content: { text: 'Original' } },
     { id: 'signed', title: 'Signed consent', status: 'generated', content: { text: 'Signed text' } },
     { id: 'signed-draft', title: 'Signed with draft status', status: 'draft', content: { text: 'Signed text' } },
@@ -47,6 +52,28 @@ afterEach(() => {
 })
 
 describe('consent patient card', () => {
+  it('confirms deletion only for eligible drafts and refreshes the list', async () => {
+    const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    try {
+      await flushPromises()
+      const buttons = wrapper.findAll('button').filter(button => /^(Delete|Eliminar|documents\.consent\.deleteConsent)$/.test(button.text()))
+      expect(buttons).toHaveLength(1)
+      expect(buttons[0]!.element.closest('li')?.textContent).toContain('New draft')
+      await buttons[0]!.trigger('click')
+      expect(confirm).toHaveBeenCalledOnce()
+      expect(del).not.toHaveBeenCalled()
+      get.mockClear()
+      await buttons[0]!.trigger('click')
+      await flushPromises()
+      expect(del).toHaveBeenCalledWith('/api/v1/documents/consents/draft', { errorToast: false })
+      expect(get).toHaveBeenCalledWith('/api/v1/documents', expect.anything())
+    } finally {
+      confirm.mockRestore()
+      wrapper.unmount()
+    }
+  })
+
   it('allows editing or archiving an unsigned preview but protects a signed consent', async () => {
     const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
     await flushPromises()
@@ -152,6 +179,7 @@ describe('consent patient card', () => {
     await flushPromises()
     try {
       expect(wrapper.find('a[href="/settings/clinical/consent-templates"]').exists()).toBe(false)
+      expect(wrapper.text()).not.toMatch(/Delete|Eliminar|documents\.consent\.deleteConsent/)
       expect(wrapper.text()).toMatch(/Clinic template|documents\.consent\.template/)
     } finally { wrapper.unmount() }
   })

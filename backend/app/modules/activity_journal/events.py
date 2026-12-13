@@ -68,8 +68,9 @@ SUBSCRIBED_EVENT_TYPES: list[str] = [
     EventType.TREATMENT_PLAN_TREATMENT_REMOVED,
     EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED,
     EventType.TREATMENT_PLAN_BUDGET_SYNC_REQUESTED,
-    # Documents — generated PDFs (publisher passes db=db).
+    # Documents — generated PDFs and unsigned consent deletions.
     EventType.DOCUMENT_GENERATED,
+    EventType.DOCUMENT_CONSENT_DELETED,
     # Prescriptions — issue/cancel lifecycle (publisher passes db=db).
     EventType.PRESCRIPTION_ISSUED,
     EventType.PRESCRIPTION_CANCELLED,

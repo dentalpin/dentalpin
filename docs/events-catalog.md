@@ -54,6 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `copilot.tool.invoked` | `EventType.COPILOT_TOOL_INVOKED` | — | — |
 | `credit_note.issued` | `EventType.CREDIT_NOTE_ISSUED` | — | — |
 | `document.archived` | `EventType.DOCUMENT_ARCHIVED` | — | — |
+| `document.consent_deleted` | `EventType.DOCUMENT_CONSENT_DELETED` | `documents` | `activity_journal` |
 | `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | `imaging_viewer` |
 | `document.generated` | `EventType.DOCUMENT_GENERATED` | `documents` | `activity_journal` |
 | `document.uploaded` | `EventType.DOCUMENT_UPLOADED` | `media` | `patient_timeline` |
@@ -514,6 +515,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Constant:** `EventType.DOCUMENT_ARCHIVED`
 - **Publishers:** _none in tree — declared but unused_
 - **Subscribers:** —
+
+### `document.consent_deleted`
+
+- **Constant:** `EventType.DOCUMENT_CONSENT_DELETED`
+- **Publishers:**
+  - `documents` — `backend/app/modules/documents/consent_service.py`
+- **Subscribers:**
+  - `activity_journal`
 
 ### `document.deleted`
 

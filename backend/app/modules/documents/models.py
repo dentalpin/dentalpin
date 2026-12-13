@@ -27,6 +27,7 @@ class DocumentStatus(enum.StrEnum):
     DRAFT = "draft"
     GENERATED = "generated"
     ARCHIVED = "archived"
+    DELETED = "deleted"  # Internal only, never accepted by DocumentUpdate.
 
 
 class GeneratedDocument(Base):
