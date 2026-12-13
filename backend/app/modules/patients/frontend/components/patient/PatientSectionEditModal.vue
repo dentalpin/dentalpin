@@ -382,6 +382,7 @@ const canSave = computed(() => {
             </UFormField>
             <UFormField :label="t('patients.gender.label')">
               <USelect
+                class="w-full"
                 v-model="demographicsForm.gender"
                 :items="genderOptions"
                 value-key="value"
@@ -391,6 +392,7 @@ const canSave = computed(() => {
             </UFormField>
             <UFormField :label="t('patients.nationalIdType')">
               <USelect
+                class="w-full"
                 v-model="demographicsForm.national_id_type"
                 :items="nationalIdTypeOptions"
                 value-key="value"
