@@ -109,7 +109,7 @@ describe('notification template editor', () => {
     await flushPromises()
     await wrapper.get('textarea').setValue('Visit: ')
     await button(wrapper, /clinic_address/).trigger('click')
-    const text = "Visit: {{ clinic_address if clinic_address is defined and clinic_address is not none else '' }}"
+    const text = 'Visit: {{ clinic_address if clinic_address is defined and clinic_address is not none else \'\' }}'
     expect(wrapper.get('textarea').element.value).toBe(text)
     await button(wrapper, /^(Save|Guardar|common.save)$/i).trigger('click')
     await flushPromises()
