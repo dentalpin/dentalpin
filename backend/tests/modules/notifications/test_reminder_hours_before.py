@@ -247,24 +247,48 @@ def test_local_cutoff(instant, last_due):
     local = (
         datetime.fromisoformat(instant).replace(tzinfo=UTC).astimezone(ZoneInfo("Europe/Madrid"))
     )
-    end = due_through(local, 1, time(10), set(range(5)), [])
+    dates = (local.date() + timedelta(days=i) for i in range(7))
+    end = due_through(local, 1, time(10), (d for d in dates if d.weekday() < 5))
     assert end.isoformat(timespec="minutes") == last_due + "+00:00"
 
 
-def test_holiday_and_special_opening():
+@pytest.mark.asyncio
+async def test_holiday_and_special_opening(db_session, test_clinic):
     from datetime import date, time
 
-    from app.modules.notifications.open_days import due_through
+    from app.modules.notifications.open_days import reminder_window_end
+    from app.modules.schedules.models import ClinicOverride, ClinicWeeklySchedule, ScheduleShift
 
+    clinic_id = test_clinic.id
     friday = datetime(2026, 3, 27, 11, tzinfo=UTC)
     monday = date(2026, 3, 30)
     saturday = date(2026, 3, 28)
-    exceptions = [(monday, monday, False)]
-    assert due_through(friday, 1, time(10), set(range(5)), exceptions).day == 31
-    exceptions.append((saturday, saturday, True))
-    assert due_through(friday, 1, time(10), set(range(5)), exceptions).day == 28
-    assert due_through(friday, 2, time(10), set(range(5)), exceptions).day == 31
-    assert due_through(friday, 1, time(10), set(), []) is None
+    db_session.add(
+        ClinicWeeklySchedule(
+            clinic_id=clinic_id,
+            shifts=[
+                ScheduleShift(weekday=d, start_time=time(9), end_time=time(17)) for d in range(5)
+            ],
+        )
+    )
+    db_session.add(
+        ClinicOverride(clinic_id=clinic_id, start_date=saturday, end_date=monday, kind="closed")
+    )
+    await db_session.flush()
+    assert (await reminder_window_end(db_session, clinic_id, friday, 1, "10:00")).day == 31
+    sunday = date(2026, 3, 29)
+    db_session.add(
+        ClinicOverride(
+            clinic_id=clinic_id,
+            start_date=sunday,
+            end_date=sunday,
+            kind="custom_hours",
+            shifts=[ScheduleShift(shift_date=sunday, start_time=time(9), end_time=time(12))],
+        )
+    )
+    await db_session.flush()
+    assert (await reminder_window_end(db_session, clinic_id, friday, 1, "10:00")).day == 29
+    assert (await reminder_window_end(db_session, clinic_id, friday, 2, "10:00")).day == 31
 
 
 @pytest.mark.asyncio
@@ -298,3 +322,99 @@ async def test_open_day_repeated_sweeps(db_session, test_clinic, monkeypatch):
 async def test_bad_calendar_settings(client, auth_headers, test_clinic, invalid):
     response = await client.put(URL, json={"settings": _reminder(**invalid)}, headers=auth_headers)
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reason", ["schedules_unavailable", "no_weekly_hours", "empty_week"])
+async def test_missing_calendar_rejects_and_falls_back(
+    client, auth_headers, db_session, test_clinic, monkeypatch, caplog, reason
+):
+    from app.core.plugins import module_registry
+    from app.modules.schedules.models import ClinicWeeklySchedule
+
+    cid = test_clinic.id
+    if reason == "schedules_unavailable":
+        active = module_registry.is_active
+        monkeypatch.setattr(
+            module_registry, "is_active", lambda name: name != "schedules" and active(name)
+        )
+
+        def unexpected_lookup(*args):
+            pytest.fail("Inactive schedules must not be queried")
+
+        monkeypatch.setattr(
+            module_registry.get("schedules"), "get_clinic_calendar", unexpected_lookup
+        )
+    elif reason == "empty_week":
+        db_session.add(ClinicWeeklySchedule(clinic_id=cid))
+        await db_session.flush()
+    status = "schedules_unavailable" if reason == "schedules_unavailable" else "no_weekly_hours"
+    response = await client.get(URL, headers=auth_headers)
+    assert response.json()["data"]["open_days_status"] == status
+    config = _reminder(hours_before=4, reminder_mode="open_days", open_days_before=1)
+    response = await client.put(URL, json={"settings": config}, headers=auth_headers)
+    assert response.status_code == 422
+    assert ("Schedules" if reason == "schedules_unavailable" else "weekly") in response.json()[
+        "message"
+    ]
+    assert (
+        await client.put(
+            URL, json={"settings": _reminder(reminder_mode="hours")}, headers=auth_headers
+        )
+    ).status_code == 200
+    await _clinic_with_due_visit(db_session, test_clinic, config)
+    await _run_job(db_session, monkeypatch)
+    assert "falling back to hours_before=4" in caplog.text
+    assert await _reminders(db_session, cid) == 1
+
+
+@pytest.mark.asyncio
+async def test_late_booking_is_picked_up_at_night(
+    client, auth_headers, db_session, test_clinic, monkeypatch
+):
+    from datetime import time
+
+    from app.modules.agenda.models import Appointment
+    from app.modules.schedules.models import ClinicWeeklySchedule, ScheduleShift
+
+    cid = test_clinic.id
+    test_clinic.timezone = "Europe/Madrid"
+    db_session.add(
+        ClinicWeeklySchedule(
+            clinic_id=cid,
+            shifts=[
+                ScheduleShift(weekday=d, start_time=time(9), end_time=time(17)) for d in range(5)
+            ],
+        )
+    )
+    await db_session.flush()
+    config = _reminder(
+        hours_before=1, reminder_mode="open_days", open_days_before=1, send_at="10:00"
+    )
+    response = await client.put(URL, json={"settings": config}, headers=auth_headers)
+    assert response.status_code == 200
+    assert response.json()["data"]["open_days_status"] == "available"
+
+    class Clock(datetime):
+        instant = datetime(2026, 3, 27, 9, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.instant.astimezone(tz)
+
+    monkeypatch.setattr(tasks, "datetime", Clock)
+    await _run_job(db_session, monkeypatch)
+    assert await _reminders(db_session, cid) == 0
+    # Booking arrives on Saturday evening, after Friday's cutoff.
+    Clock.instant = datetime(2026, 3, 28, 22, 30, tzinfo=UTC)
+    await _clinic_with_due_visit(db_session, test_clinic, config)
+    visit = await db_session.scalar(select(Appointment).where(Appointment.clinic_id == cid))
+    visit.start_time = datetime(2026, 3, 30, 9, tzinfo=UTC)
+    visit.end_time = visit.start_time + timedelta(minutes=30)
+    visit.created_at = Clock.instant
+    await db_session.commit()
+    Clock.instant += timedelta(minutes=5)
+    await _run_job(db_session, monkeypatch)
+    assert await _reminders(db_session, cid) == 1
+    await _run_job(db_session, monkeypatch)
+    assert await _reminders(db_session, cid) == 1

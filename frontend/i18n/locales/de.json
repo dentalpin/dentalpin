@@ -2525,6 +2525,8 @@
     "enabled": "Aktiviert",
     "autoSend": "Automatisch senden",
     "options": "Optionen",
+    "missingSchedules": "Die Zeitplanung ist inaktiv. Erinnerungen erfolgen nach Stunden.",
+    "missingHours": "Keine wöchentlichen Öffnungszeiten. Bis zur Einrichtung gelten Stunden.",
     "reminderMode": "Erinnerungszeit",
     "byHours": "Stunden vorher",
     "byOpenDays": "Öffnungstage vorher",

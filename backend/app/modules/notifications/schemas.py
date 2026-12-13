@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .models import NotificationType, default_type_preferences
+from .open_days import CalendarStatus
 
 # ============================================================================
 # Email Template Schemas
@@ -206,6 +207,7 @@ class ClinicNotificationSettingsResponse(ClinicNotificationSettingsBase):
     id: UUID
     clinic_id: UUID
     available_channels: list[str] = Field(default_factory=list)
+    open_days_status: CalendarStatus
     created_at: datetime
     updated_at: datetime
 

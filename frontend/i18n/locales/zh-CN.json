@@ -2535,6 +2535,8 @@
     "enabled": "已启用",
     "autoSend": "自动发送",
     "options": "选项",
+    "missingSchedules": "排班模块未启用。提醒按小时计算。",
+    "missingHours": "未设置每周营业时间。在设置前，提醒按小时计算。",
     "reminderMode": "提醒时间",
     "byHours": "提前小时数",
     "byOpenDays": "提前营业天数",

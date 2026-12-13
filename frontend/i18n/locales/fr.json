@@ -2525,6 +2525,8 @@
     "enabled": "Activé",
     "autoSend": "Envoi automatique",
     "options": "Options",
+    "missingSchedules": "Le module Horaires est inactif. Les rappels sont calculés en heures.",
+    "missingHours": "Aucun horaire hebdomadaire. Les rappels restent en heures jusqu’à la configuration des horaires.",
     "reminderMode": "Délai de rappel",
     "byHours": "Heures avant",
     "byOpenDays": "Jours d’ouverture avant",

@@ -2525,6 +2525,8 @@
     "enabled": "Enabled",
     "autoSend": "Auto send",
     "options": "Options",
+    "missingSchedules": "Schedules is inactive. Reminders use hours before the visit.",
+    "missingHours": "No weekly shifts are set. Reminders use hours until you configure clinic opening hours.",
     "reminderMode": "Reminder timing",
     "byHours": "Hours before",
     "byOpenDays": "Open days before",

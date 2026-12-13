@@ -2525,6 +2525,8 @@
     "enabled": "Engedélyezve",
     "autoSend": "Automatikus küldés",
     "options": "Beállítások",
+    "missingSchedules": "Az időbeosztás nem aktív. Az emlékeztető órákban számol.",
+    "missingHours": "Nincs heti rendelési idő. Beállításáig az emlékeztető órákban számol.",
     "reminderMode": "Emlékeztető időzítése",
     "byHours": "Órával előtte",
     "byOpenDays": "Rendelési nappal előtte",

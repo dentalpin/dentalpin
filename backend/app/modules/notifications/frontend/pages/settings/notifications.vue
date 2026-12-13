@@ -109,6 +109,12 @@ watch(settings, (newSettings) => {
     localSettings.value = JSON.parse(JSON.stringify(newSettings.settings))
     hoursBeforeDraft.value = {}
     hasChanges.value = false
+    const reminder = localSettings.value.appointment_reminder
+    if (newSettings.open_days_status !== 'available' && reminder?.reminder_mode === 'open_days') {
+      // Display the effective fallback. Only an explicit save persists it.
+      reminder.reminder_mode = 'hours'
+      hasChanges.value = true
+    }
   }
   if (newSettings) {
     // A channel stored while it was connected stays stored after WhatsApp
@@ -616,7 +622,15 @@ if (!isAdmin.value) {
                     v-if="type.supportsHoursBefore"
                     class="flex flex-col items-center gap-1"
                   >
+                    <p
+                      v-if="settings?.open_days_status && settings.open_days_status !== 'available'"
+                      role="status"
+                      class="text-caption text-warning"
+                    >
+                      {{ t(settings.open_days_status === 'no_weekly_hours' ? 'notifications.missingHours' : 'notifications.missingSchedules') }}
+                    </p>
                     <USelect
+                      v-if="settings?.open_days_status === 'available'"
                       :aria-label="t('notifications.reminderMode')"
                       :items="[
                         { label: t('notifications.byHours'), value: 'hours' },

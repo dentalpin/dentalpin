@@ -1,35 +1,38 @@
-"""Read the optional schedules calendar without registering its ORM models."""
+"""Consume the optional calendar provider of the active schedules module."""
 
-from datetime import UTC, date, datetime, time, timedelta
+from collections.abc import Iterable
+from datetime import UTC, date, datetime, time
+from itertools import islice
+from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import column, select, table
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.plugins import module_registry
 from app.modules.agenda.tz import get_clinic_tz
 
-weekly = table("clinic_weekly_schedules", column("id"), column("clinic_id"))
-shifts = table(
-    "schedule_shifts", column("clinic_weekly_id"), column("clinic_override_id"), column("weekday")
-)
-overrides = table(
-    "clinic_overrides",
-    *(column(key) for key in ("id", "clinic_id", "start_date", "end_date", "created_at", "kind")),
-)
+CalendarStatus = Literal["available", "schedules_unavailable", "no_weekly_hours"]
+
+
+async def clinic_calendar(db: AsyncSession, clinic_id: UUID):
+    """Discovery alone does not mean the module is installed (ADR 0020)."""
+    if module_registry.is_active("schedules"):
+        provider = getattr(module_registry.get("schedules"), "get_clinic_calendar", None)
+        if provider is not None:
+            calendar = await provider(db, clinic_id)
+            if calendar is None:
+                return "no_weekly_hours", None
+            return "available", calendar
+    return "schedules_unavailable", None
 
 
 def due_through(
-    local: datetime,
-    days: int,
-    send_at: time,
-    weekdays: set[int],
-    exceptions: list[tuple[date, date, bool]],
+    local: datetime, days: int, send_at: time, openings: Iterable[date]
 ) -> datetime | None:
-    """Find the last due appointment day, inclusive, in one pass per clinic.
+    """The Nth opening whose cutoff is still ahead is the last due visit day.
 
-    Count open days whose cutoff has NOT yet passed. The Nth such day
-    is itself due (its own opening never counts towards its lead time).
-    This includes late bookings, even when today's clinic is closed.
+    A visit does not count its own day towards the lead time. Looking forward
+    from now includes late bookings, even during the night or a closure.
     """
     day = local.date()
     # Use the first occurrence of a repeated hour. In a spring gap,
@@ -38,45 +41,20 @@ def due_through(
     if local.fold:
         cutoff = datetime.combine(day, send_at, local.tzinfo)
         before_cutoff = local.astimezone(UTC) < cutoff.astimezone(UTC)
-    # Beyond the last exception, one week per required opening suffices.
-    last = max((end for _, end, _ in exceptions), default=day)
-    limit = last + timedelta(weeks=days + 1)
-    while day <= limit:
-        opened = next(
-            (flag for start, end, flag in exceptions if start <= day <= end),
-            day.weekday() in weekdays,
-        )
-        if opened and (day > local.date() or before_cutoff):
-            days -= 1
-            if days == 0:
-                return datetime.combine(day, time.max, local.tzinfo).astimezone(UTC)
-        day += timedelta(days=1)
-    return None
+    upcoming = (d for d in openings if d > day or (d == day and before_cutoff))
+    last = next(islice(upcoming, days - 1, days), None)
+    if last is None:
+        return None
+    return datetime.combine(last, time.max, local.tzinfo).astimezone(UTC)
 
 
 async def reminder_window_end(
     db: AsyncSession, clinic_id: UUID, now: datetime, days: int, send_at: str
 ) -> datetime | None:
+    _, calendar = await clinic_calendar(db, clinic_id)
+    if calendar is None:
+        return None
     local = now.astimezone(await get_clinic_tz(db, clinic_id))
-    weekdays = set(
-        await db.scalars(
-            select(shifts.c.weekday)
-            .join_from(weekly, shifts, weekly.c.id == shifts.c.clinic_weekly_id)
-            .where(weekly.c.clinic_id == clinic_id)
-        )
+    return due_through(
+        local, days, time.fromisoformat(send_at), await calendar.open_dates(db, local.date())
     )
-    # Same precedence as schedules availability, including custom hours.
-    has_hours = (
-        select(shifts.c.clinic_override_id)
-        .where(shifts.c.clinic_override_id == overrides.c.id)
-        .exists()
-    )
-    rows = await db.execute(
-        select(overrides.c.start_date, overrides.c.end_date, overrides.c.kind, has_hours)
-        .where(overrides.c.clinic_id == clinic_id, overrides.c.end_date >= local.date())
-        .order_by(overrides.c.start_date.desc(), overrides.c.created_at.desc())
-    )
-    exceptions = [
-        (start, end, kind == "custom_hours" and hours) for start, end, kind, hours in rows
-    ]
-    return due_through(local, days, time.fromisoformat(send_at), weekdays, exceptions)

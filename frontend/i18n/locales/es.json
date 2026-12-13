@@ -3043,6 +3043,8 @@
     "enabled": "Activa",
     "autoSend": "Envío automático",
     "options": "Opciones",
+    "missingSchedules": "Horarios no está activo. Se usa la antelación en horas.",
+    "missingHours": "La clínica no tiene turnos semanales. Se usa la antelación en horas hasta que configures el horario.",
     "reminderMode": "Antelación del recordatorio",
     "byHours": "Horas antes",
     "byOpenDays": "Días de consulta antes",

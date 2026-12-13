@@ -92,4 +92,8 @@ field shows an error and the settings can't be saved.
 
 For **Appointment reminder**, **Hours before** remains the default.
 To count openings, select **Open days before**, enter 1 to 30 days and a clinic-local time, then save.
-With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count. Late bookings are picked up on the next sweep while still in the future. If the calendar is missing, check Schedules or switch back to hours.
+With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count.
+
+If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.
+
+If Schedules is inactive or the clinic has no weekly shifts, the selector hides open days. Existing open-day reminders use the hours lead time and the system logs a warning. Restoring the calendar resumes the saved mode unless you saved the change to hours.

@@ -160,8 +160,12 @@ async def _remind_clinic(
             db, clinic_id, now, config.open_days_before, config.send_at
         )
         if window_end is None:
-            logger.warning("No upcoming opening for clinic %s", clinic_id)
-            return 0, 0
+            logger.warning(
+                "Open-day calendar unavailable for clinic %s, falling back to hours_before=%s",
+                clinic_id,
+                hours_before,
+            )
+            window_end = now + timedelta(hours=hours_before)
 
     # Find appointments in the window that are still scheduled
     result = await db.execute(

@@ -2525,6 +2525,8 @@
     "enabled": "Włączone",
     "autoSend": "Wysyłka automatyczna",
     "options": "Opcje",
+    "missingSchedules": "Moduł harmonogramów jest nieaktywny. Przypomnienia są liczone w godzinach.",
+    "missingHours": "Brak tygodniowego grafiku. Do czasu jego ustawienia przypomnienia są liczone w godzinach.",
     "reminderMode": "Termin przypomnienia",
     "byHours": "Godziny wcześniej",
     "byOpenDays": "Dni pracy wcześniej",

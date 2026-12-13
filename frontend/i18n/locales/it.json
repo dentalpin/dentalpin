@@ -2525,6 +2525,8 @@
     "enabled": "Attiva",
     "autoSend": "Invio automatico",
     "options": "Opzioni",
+    "missingSchedules": "Il modulo Orari è inattivo. I promemoria usano le ore.",
+    "missingHours": "Nessun orario settimanale. I promemoria usano le ore finché non imposti gli orari.",
     "reminderMode": "Orario promemoria",
     "byHours": "Ore prima",
     "byOpenDays": "Giorni di apertura prima",

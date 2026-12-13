@@ -2525,6 +2525,8 @@
     "enabled": "Ativada",
     "autoSend": "Envio automático",
     "options": "Opções",
+    "missingSchedules": "O módulo Horários está inativo. Os lembretes usam horas.",
+    "missingHours": "Sem horário semanal. Os lembretes usam horas até configurar o horário.",
     "reminderMode": "Antecedência do lembrete",
     "byHours": "Horas antes",
     "byOpenDays": "Dias de abertura antes",
