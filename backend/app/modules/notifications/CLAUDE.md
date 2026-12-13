@@ -239,3 +239,7 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Calendar reminders (#1588)
+
+The optional open_days mode reads clinic shifts and overrides with lightweight SQL inside the per-clinic savepoint. Missing tables or no upcoming opening skip the clinic. Keep the calendar precedence aligned with schedules availability. The existing JSON settings, appointment start dedup key and hours default are unchanged.

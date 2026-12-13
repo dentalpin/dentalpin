@@ -226,3 +226,75 @@ async def test_one_clinic_failing_does_not_stop_the_others(
 
     assert await _reminders(db_session, good_id) == 1
     assert await _reminders(db_session, bad_id) == 0
+
+
+@pytest.mark.parametrize(
+    ("instant", "last_due"),
+    [
+        ("2026-03-27T08:59", "2026-03-27T22:59"),
+        ("2026-03-27T09:00", "2026-03-30T21:59"),
+        ("2026-03-28T15:00", "2026-03-30T21:59"),
+        ("2026-03-30T08:00", "2026-03-31T21:59"),
+        ("2026-10-23T08:00", "2026-10-26T22:59"),
+    ],
+)
+def test_local_cutoff(instant, last_due):
+    from datetime import time
+    from zoneinfo import ZoneInfo
+
+    from app.modules.notifications.open_days import due_through
+
+    local = (
+        datetime.fromisoformat(instant).replace(tzinfo=UTC).astimezone(ZoneInfo("Europe/Madrid"))
+    )
+    end = due_through(local, 1, time(10), set(range(5)), [])
+    assert end.isoformat(timespec="minutes") == last_due + "+00:00"
+
+
+def test_holiday_and_special_opening():
+    from datetime import date, time
+
+    from app.modules.notifications.open_days import due_through
+
+    friday = datetime(2026, 3, 27, 11, tzinfo=UTC)
+    monday = date(2026, 3, 30)
+    saturday = date(2026, 3, 28)
+    exceptions = [(monday, monday, False)]
+    assert due_through(friday, 1, time(10), set(range(5)), exceptions).day == 31
+    exceptions.append((saturday, saturday, True))
+    assert due_through(friday, 1, time(10), set(range(5)), exceptions).day == 28
+    assert due_through(friday, 2, time(10), set(range(5)), exceptions).day == 31
+    assert due_through(friday, 1, time(10), set(), []) is None
+
+
+@pytest.mark.asyncio
+async def test_open_day_repeated_sweeps(db_session, test_clinic, monkeypatch):
+    from datetime import time
+
+    from app.modules.schedules.models import ClinicWeeklySchedule, ScheduleShift
+
+    clinic_id = test_clinic.id
+    db_session.add(
+        ClinicWeeklySchedule(
+            clinic_id=clinic_id,
+            shifts=[
+                ScheduleShift(weekday=d, start_time=time(9), end_time=time(17)) for d in range(7)
+            ],
+        )
+    )
+    config = _reminder(
+        hours_before=1, reminder_mode="open_days", open_days_before=1, send_at="00:00"
+    )
+    await _clinic_with_due_visit(db_session, test_clinic, config)
+    await _run_job(db_session, monkeypatch)
+    await _run_job(db_session, monkeypatch)
+    assert await _reminders(db_session, clinic_id) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "invalid", [{"send_at": "24:00"}, {"open_days_before": 0}, {"reminder_mode": "unknown"}]
+)
+async def test_bad_calendar_settings(client, auth_headers, test_clinic, invalid):
+    response = await client.put(URL, json={"settings": _reminder(**invalid)}, headers=auth_headers)
+    assert response.status_code == 422

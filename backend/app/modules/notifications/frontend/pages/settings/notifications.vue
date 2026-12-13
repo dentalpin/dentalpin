@@ -166,7 +166,7 @@ function onSettingChange() {
 }
 
 // Per-type settings edited on this page (channels are not, yet).
-type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before'
+type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before' | 'reminder_mode' | 'open_days_before' | 'send_at'
 type ScalarSettings = Required<Pick<NotificationTypeSettings, ScalarSetting>>
 
 // Settings for a notification type, with defaults for anything unset
@@ -175,7 +175,10 @@ function settingsFor(key: string): ScalarSettings {
   return {
     enabled: setting?.enabled ?? true,
     auto_send: setting?.auto_send ?? true,
-    hours_before: setting?.hours_before ?? 24
+    hours_before: setting?.hours_before ?? 24,
+    reminder_mode: setting?.reminder_mode ?? 'hours',
+    open_days_before: setting?.open_days_before ?? 1,
+    send_at: setting?.send_at ?? '10:00'
   }
 }
 
@@ -216,10 +219,15 @@ function onHoursBeforeInput(key: string, value: string | number) {
   }
 }
 
+function calendarInvalid(key: string) {
+  const { open_days_before: days, send_at: at } = settingsFor(key)
+  return !Number.isInteger(days) || days < 1 || days > 30 || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(at)
+}
+
 const hoursBeforeValid = computed(() =>
   notificationTypes.value
     .filter(type => type.supportsHoursBefore)
-    .every(type => !hoursBeforeInvalid(type.key))
+    .every(type => !hoursBeforeInvalid(type.key) && !calendarInvalid(type.key))
 )
 
 // Save all settings
@@ -608,7 +616,47 @@ if (!isAdmin.value) {
                     v-if="type.supportsHoursBefore"
                     class="flex flex-col items-center gap-1"
                   >
-                    <div class="flex items-center justify-center gap-2">
+                    <USelect
+                      :aria-label="t('notifications.reminderMode')"
+                      :items="[
+                        { label: t('notifications.byHours'), value: 'hours' },
+                        { label: t('notifications.byOpenDays'), value: 'open_days' }
+                      ]"
+                      :model-value="settingsFor(type.key).reminder_mode"
+                      :disabled="hoursBeforeInvalid(type.key) || calendarInvalid(type.key)"
+                      @update:model-value="v => updateLocalSetting(type.key, 'reminder_mode', v === 'open_days' ? v : 'hours')"
+                    />
+                    <template v-if="settingsFor(type.key).reminder_mode === 'open_days'">
+                      <div class="flex flex-wrap items-center justify-center gap-2">
+                        <UInput
+                          type="number"
+                          min="1"
+                          max="30"
+                          step="1"
+                          class="w-20"
+                          :aria-label="t('notifications.byOpenDays')"
+                          :model-value="settingsFor(type.key).open_days_before"
+                          @update:model-value="v => updateLocalSetting(type.key, 'open_days_before', Number(v))"
+                        />
+                        <span>{{ t('notifications.atClinicTime') }}</span>
+                        <UInput
+                          type="time"
+                          :aria-label="t('notifications.atClinicTime')"
+                          :model-value="settingsFor(type.key).send_at"
+                          @update:model-value="v => updateLocalSetting(type.key, 'send_at', String(v))"
+                        />
+                      </div>
+                      <p
+                        v-if="calendarInvalid(type.key)"
+                        class="text-caption text-danger-accent"
+                      >
+                        {{ t('notifications.calendarRange') }}
+                      </p>
+                    </template>
+                    <div
+                      v-else
+                      class="flex items-center justify-center gap-2"
+                    >
                       <!-- Left editable while invalid even if the type is off: the API rejects the value either way. -->
                       <UInput
                         :model-value="hoursBeforeInput(type.key)"

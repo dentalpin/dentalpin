@@ -29,7 +29,7 @@ related_permissions:
   - notifications.settings.write
 related_paths:
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
 # /settings/notifications
@@ -89,3 +89,9 @@ Las horas antes del recordatorio deben ser un número entero entre 1 y
 168 (una semana); con otro valor el campo muestra un error y no se puede
 guardar.
 
+
+## Antelación del recordatorio
+
+En **Recordatorio de cita**, el modo predeterminado sigue siendo **Horas antes**.
+Para contar solo aperturas, elige **Días de consulta antes**, indica de 1 a 30 días y una hora local de la clínica y guarda los cambios.
+Con un día de antelación, si el fin de semana está cerrado, el recordatorio del lunes se prepara el viernes. Se respetan los cierres y horarios especiales. Las citas futuras añadidas después se recogen en la siguiente pasada. Si falta el calendario, revisa Horarios o vuelve al modo por horas.

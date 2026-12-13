@@ -29,7 +29,7 @@ related_permissions:
   - notifications.settings.write
 related_paths:
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
 # /settings/notifications
@@ -87,3 +87,9 @@ reminders (7/14 days) and recall reminders. The reminder's hours-before
 must be a whole number from 1 to 168 (one week); with any other value the
 field shows an error and the settings can't be saved.
 
+
+## Reminder timing
+
+For **Appointment reminder**, **Hours before** remains the default.
+To count openings, select **Open days before**, enter 1 to 30 days and a clinic-local time, then save.
+With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count. Late bookings are picked up on the next sweep while still in the future. If the calendar is missing, check Schedules or switch back to hours.

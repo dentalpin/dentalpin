@@ -1,6 +1,7 @@
 """Notifications module Pydantic schemas."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -145,6 +146,9 @@ class NotificationTypeSettingsUpdate(BaseModel):
     enabled: bool = Field(default=True, strict=True)
     auto_send: bool = Field(default=True, strict=True)
     # Not ``Optional``: an explicit ``null`` is rejected, like a string or 0.
+    reminder_mode: Literal["hours", "open_days"] = "hours"
+    open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
+    send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
     hours_before: int = Field(default=24, strict=True, ge=REMINDER_HOURS_MIN, le=REMINDER_HOURS_MAX)
 
 
