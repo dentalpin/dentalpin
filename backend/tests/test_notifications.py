@@ -274,7 +274,8 @@ async def test_a_per_type_opt_out_holds_on_a_forced_send(
 # Enqueued types that are not notifications a patient opts out of. A
 # conversation reply answers a message the patient sent, inside the 24h
 # session window; the channel toggles and do_not_contact still gate it.
-NOT_OPT_OUTABLE = {"reply"}
+# Booking alerts go only to configured staff mailboxes, without a patient.
+NOT_OPT_OUTABLE = {"reply", "booking_staff_alert"}
 
 # ``enqueue(db, clinic_id, "type", ...)``: the type as the third positional.
 _POSITIONAL_TYPE = re.compile(r'NotificationGateway\.enqueue\(\s*[\w.]+,\s*[\w.]+,\s*"([a-z_]+)"')
@@ -290,6 +291,7 @@ def test_every_enqueued_type_is_in_the_vocabulary():
         used |= set(re.findall(r'notification_type="([a-z_]+)"', source))
         used |= set(_POSITIONAL_TYPE.findall(source))
     assert NOT_OPT_OUTABLE <= used, "an allowlisted type is no longer enqueued; drop it"
+    assert NOT_OPT_OUTABLE.isdisjoint(NOTIFICATION_TYPES)
     used -= NOT_OPT_OUTABLE
     assert used, "found no enqueue call sites; the pattern is stale"
     assert used <= set(NOTIFICATION_TYPES), used - set(NOTIFICATION_TYPES)
