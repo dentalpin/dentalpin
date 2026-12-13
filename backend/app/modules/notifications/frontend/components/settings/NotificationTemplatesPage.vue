@@ -140,7 +140,7 @@ async function write(restore: boolean) {
       await api.put(path.value, form.value, { query: query.value, errorToast: false })
     }
     await load()
-    if (!loadError.value) notice.value = label(restore && channel !== 'whatsapp' ? 'restored' : 'saved')
+    if (!loadError.value) notice.value = label(restore && channel.value !== 'whatsapp' ? 'restored' : 'saved')
   } catch (problem) {
     showError(problem)
   } finally {
