@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- fix(#1581): Keep public booking independent of the staff API host. Skip staff initialization and module discovery on the existing public patient routes while retaining setup checks elsewhere.
 
 - refactor(#1329): the public booking page sets `dir` from the active locale's `dir` in `nuxt.config.ts` (rtl for `ar` and `fa`) instead of `locale === 'ar'`; Arabic is unchanged and the language picker list stays as it is.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.

@@ -29,6 +29,7 @@
 
 - Public appearance fields are configured through the permission-gated reception settings. Availability supports a bounded 31-day range; phone is required and normalized to E.164.
 
+- Public patient routes skip staff initialization, setup status and staff module discovery. For separate public and internal hosts, set `NUXT_PUBLIC_API_BASE_URL=""` and `NUXT_API_PROXY=true`. Set `NUXT_API_BASE_URL_SERVER` to the backend reachable from Nuxt. Forward only the documented public endpoints at the perimeter. The browser uses its own origin for public booking.
 - Administrators configure enabled state, professional, public URL, interval, notice, booking window and ordered bilingual reasons in settings. Never remove a reason already configured; deactivate it to preserve old requests.
 - Availability accepts an optional reason ID and checks its duration; the interval controls start-time increments. Clinic closures come from schedules.
 - Uploaded logos accept PNG, JPEG and WebP only: 512 KiB input, 1024×1024 maximum, no animation. Inspect format and dimensions before loading pixels and re-encode to metadata-free PNG. Only sanitized PNGs are stored and public.
