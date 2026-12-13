@@ -1,3 +1,5 @@
+import { isPublicPatientRoute } from '../utils/publicPatientRoute'
+
 /**
  * Route-level module-activation gate (issue #326).
  *
@@ -19,7 +21,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // list — load it (idempotent, 1-min cache) so a deep link to an
   // uninstalled module's page can't slip through the null window.
   const auth = useAuth()
-  if (auth.hasSession.value && useActiveModulesState().value === null) {
+  if (!isPublicPatientRoute(to.path) && auth.hasSession.value && useActiveModulesState().value === null) {
     try {
       await useModules().ensureLoaded()
     } catch {
