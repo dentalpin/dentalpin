@@ -38,7 +38,7 @@ vi.stubGlobal('useNotificationSettings', () => {
     isSmtpLoading: ref(false),
     isSmtpSaving: ref(false),
     isSmtpTesting: ref(false),
-    notificationTypes: ref([]),
+    notificationTypes: ref([{ key: 'appointment_reminder', supportsHoursBefore: true }]),
     fetchSettings: async () => {
       settings.value = (await api.get('/api/v1/notifications/settings', { errorToast: false })).data
     },
@@ -136,5 +136,36 @@ describe('notification settings with a disconnected channel (#1532)', () => {
     expect(manualCheckbox(wrapper, 'notifications.channels.whatsapp').props('modelValue')).toBe(true)
     expect(wrapper.findComponent({ name: 'USelect' }).props('modelValue')).toBe('whatsapp')
     expect(saveButton(wrapper)).toBeUndefined()
+  })
+})
+
+describe('open-day reminder availability', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it.each([
+    ['schedules_unavailable', 'missingSchedules'],
+    ['no_weekly_hours', 'missingHours']
+  ])('shows the hours fallback when %s', async (status, warning) => {
+    respond({
+      open_days_status: status,
+      settings: { appointment_reminder: { reminder_mode: 'open_days', hours_before: 12 } }
+    })
+    const wrapper = await mountPage()
+    expect(wrapper.text()).toContain('notifications.' + warning)
+    expect(wrapper.find('[aria-label="notifications.reminderMode"]').exists()).toBe(false)
+    expect(wrapper.findAllComponents({ name: 'UInput' }).some(input => input.props('modelValue') === 12)).toBe(true)
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[0]![1]).toMatchObject({
+      settings: { appointment_reminder: { reminder_mode: 'hours', hours_before: 12 } }
+    })
+    wrapper.unmount()
+  })
+
+  it('offers open days only with a weekly calendar', async () => {
+    respond({ open_days_status: 'available' })
+    const wrapper = await mountPage()
+    expect(wrapper.find('[aria-label="notifications.reminderMode"]').exists()).toBe(true)
+    wrapper.unmount()
   })
 })
