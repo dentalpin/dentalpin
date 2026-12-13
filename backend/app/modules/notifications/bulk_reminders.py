@@ -80,7 +80,7 @@ async def visits(db, clinic_id, ids, *, lock=False):
         .order_by(Appointment.id)
     )
     if lock:
-        stmt = stmt.with_for_update(of=Appointment)
+        stmt = stmt.with_for_update(of=Appointment).execution_options(populate_existing=True)
     return (await db.execute(stmt)).all()
 
 
