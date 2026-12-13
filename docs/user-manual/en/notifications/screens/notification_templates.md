@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: b4f4dac2
+last_verified_commit: 2b2df29b
 ---
 
 # Notification templates
