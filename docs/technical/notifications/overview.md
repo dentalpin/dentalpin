@@ -72,6 +72,8 @@ channel preferences, clinic settings, delivery logs, and a single
 
 See [`./permissions.md`](./permissions.md) for the full role mapping.
 
+Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
+
 ## Events
 
 - **Emits:** _(none)_

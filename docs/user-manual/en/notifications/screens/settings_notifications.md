@@ -29,7 +29,7 @@ related_permissions:
   - notifications.settings.write
 related_paths:
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0000000
+last_verified_commit: ed50f7a9
 ---
 
 # /settings/notifications
@@ -80,6 +80,8 @@ with Email as preferred channel. **Save** then shows, so you can store
 the change; saving keeps working.
 
 ### Message types
+
+The descriptions explain when each message applies. Check **Channels** for the preferred delivery method and fallback. The actual channel can vary by recipient.
 
 The per-type table controls which events notify at all
 (enabled / auto-send / hours-before). It includes invoice sent, quote

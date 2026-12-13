@@ -79,6 +79,8 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Public API
 
+Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
+
 Routes mounted at `/api/v1/notifications/` (templates, preferences,
 settings, logs).
 

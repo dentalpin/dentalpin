@@ -29,7 +29,7 @@ related_permissions:
   - notifications.settings.write
 related_paths:
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0000000
+last_verified_commit: ed50f7a9
 ---
 
 # /settings/notifications
@@ -81,6 +81,8 @@ preferido, con Email como canal preferido. Aparece **Guardar** para
 guardar el cambio; guardar sigue funcionando.
 
 ### Tipos de mensaje
+
+Las descripciones indican cuándo se usa cada mensaje. Consulta **Canales** para ver el canal preferido y la alternativa. El canal utilizado puede variar según el destinatario.
 
 La tabla por tipo controla qué eventos notifican
 (activado / envío automático / horas antes). Incluye factura enviada,
