@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DOMPurify from 'isomorphic-dompurify'
+import { emailPreview } from '../../utils/emailPreview'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type { ApiResponse } from '~~/app/types'
 import { useNotificationSettings } from '../../composables/useNotificationSettings'
@@ -45,19 +45,7 @@ const fields = computed<Field[]>(() => channel.value === 'email' ? ['subject', '
 const required = computed<Field>(() => channel.value === 'email' ? 'body_html' : 'body_text')
 let focusedField: { field: Field, element: HTMLInputElement | HTMLTextAreaElement } | undefined
 
-// The preview is never inserted into the app DOM. Remove navigational and
-// resource-bearing attributes, then isolate the rendered document.
-const previewDocument = computed(() => {
-  if (!preview.value?.body_html) return ''
-  const sanitized = DOMPurify.sanitize(preview.value.body_html, {
-    WHOLE_DOCUMENT: true,
-    ADD_TAGS: ['style'],
-    FORBID_TAGS: ['meta', 'base', 'link', 'iframe', 'object', 'embed', 'form'],
-    FORBID_ATTR: ['href', 'src', 'srcset', 'poster', 'action', 'formaction']
-  })
-  const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">'
-  return sanitized.replace(/<head[^>]*>/i, head => head + policy)
-})
+const previewDocument = computed(() => preview.value?.body_html ? emailPreview(preview.value.body_html) : '')
 
 function choose(set: () => void) {
   if (!dirty.value || window.confirm(label('discard'))) set()

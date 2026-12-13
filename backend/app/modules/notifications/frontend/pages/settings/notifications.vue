@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmailBranding from '../../components/settings/EmailBranding.vue'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type {
   NotificationChannel,
@@ -8,6 +9,7 @@ import type {
 } from '~~/app/types'
 
 const { t } = useI18n()
+const { currentClinic } = useClinicState()
 const { can, isAdmin } = usePermissions()
 const auth = useAuth()
 const {
@@ -661,6 +663,12 @@ if (!isAdmin.value) {
           </div>
         </div>
       </UCard>
+
+      <EmailBranding
+        v-if="can(PERMISSIONS.notifications.settingsWrite)"
+        :key="currentClinic?.id"
+        :clinic-id="currentClinic?.id"
+      />
 
       <!-- SMTP Configuration -->
       <UCard>

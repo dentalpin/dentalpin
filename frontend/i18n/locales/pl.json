@@ -2505,6 +2505,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Wygląd wiadomości e-mail",
+      "hint": "Wybierz logo lub kolor kliniki. Późniejsze zmiany strony rezerwacji nie będą synchronizowane.",
+      "copy": "Kopiuj z rezerwacji online",
+      "logo": "Logo kliniki",
+      "upload": "Prześlij logo",
+      "remove": "Usuń logo",
+      "color": "Kolor akcentu",
+      "removeColor": "Usuń kolor",
+      "invalidColor": "Użyj koloru takiego jak #00695C.",
+      "invalidLogo": "Wybierz prawidłowy plik PNG lub JPEG w podanych limitach.",
+      "reset": "Przywróć domyślne",
+      "preview": "Podgląd wiadomości",
+      "saved": "Zapisano wygląd.",
+      "error": "Nie udało się wczytać, wyświetlić lub zapisać wyglądu.",
+      "retry": "Spróbuj ponownie"
+    },
     "communications": {
       "language": {
         "cardTitle": "Język komunikacji",

@@ -120,6 +120,7 @@ class NotificationsModule(BaseModule):
     def get_router(self) -> APIRouter:
         from fastapi import APIRouter
 
+        from .branding_router import router as branding_router
         from .public_router import public_router
 
         # Compose authenticated + public sub-routers under one mount.
@@ -128,6 +129,7 @@ class NotificationsModule(BaseModule):
         # public_router precedent).
         combined = APIRouter()
         combined.include_router(router)
+        combined.include_router(branding_router)
         combined.include_router(public_router)
         return combined
 

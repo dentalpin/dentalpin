@@ -62,6 +62,36 @@ channel preferences, clinic settings, delivery logs, and a single
 - `PUT /api/v1/notifications/smtp-settings`
 - `PUT /api/v1/notifications/templates/{template_id}`
 
+## Email design
+
+Core migration `0013` creates `clinic_branding`, keyed by clinic. Downgrade
+drops only that table and discards the saved design. There is no backfill.
+The email renderer reads the row for the supplied clinic at delivery time.
+Messages already queued therefore use the design current when sent.
+
+- `GET /api/v1/notifications/email-branding` returns the current design and an
+  optional booking snapshot via the active registry (ADR 0020). No booking
+  module, capability, permission or saved design means no copy button.
+- `POST /api/v1/notifications/email-branding/preview?locale=en` renders a
+  bundled reminder with synthetic values. It never writes or sends.
+- `PUT /api/v1/notifications/email-branding` replaces the design. Both
+  operations take a nullable `accent_color` (`#RRGGBB`) and a nullable
+  `logo` containing `filename` and base64 `data`. Empty values restore
+  the default. See [permissions](permissions.md).
+
+Static PNG and JPEG files must match the extension, fit within 512 KiB
+and measure at most 1024 pixels on either axis. Core strips metadata,
+re-encodes as PNG and scales to fit 400 × 144 pixels. Booking images
+already went through raster validation. The editor previews the PNG in
+a sandboxed frame with a restrictive content security policy.
+
+After Jinja rendering, the shared layout receives inline header, button
+and link styles. Text uses the higher black or white contrast ratio.
+Light link colours darken until contrast reaches 4.5 against the grey
+background. SMTP nests HTML and its CID image in `multipart/related`
+inside `multipart/alternative`. Plain text, subjects, provider selection
+and standalone documents are unchanged. See [ADR 0043](../../adr/0043-clinic-email-branding.md).
+
 ## Frontend
 
 - `backend/app/modules/notifications/frontend/pages/settings/notifications.vue` → `/settings/notifications`

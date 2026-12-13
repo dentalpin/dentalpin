@@ -4,7 +4,16 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -54,6 +63,17 @@ class Clinic(Base, TimestampMixin):
         cascade="all, delete-orphan",
         order_by="Cabinet.display_order",
     )
+
+
+class ClinicBranding(Base):
+    """Opt-in identity, loaded only when rendering or editing a clinic email."""
+
+    __tablename__ = "clinic_branding"
+    clinic_id: Mapped[UUID] = mapped_column(
+        ForeignKey("clinics.id", ondelete="CASCADE"), primary_key=True
+    )
+    accent_color: Mapped[str | None] = mapped_column(String(7))
+    logo_data: Mapped[bytes | None] = mapped_column(LargeBinary)
 
 
 class User(Base, TimestampMixin):

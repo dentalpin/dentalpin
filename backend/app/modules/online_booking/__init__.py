@@ -1,6 +1,9 @@
 """Optional online booking module; public surface is disabled by default."""
 
+from uuid import UUID
+
 from fastapi import APIRouter
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
@@ -42,6 +45,13 @@ class OnlineBookingModule(BaseModule):
         from .router import router
 
         return router
+
+    async def get_booking_branding(
+        self, db: AsyncSession, clinic_id: UUID
+    ) -> tuple[str | None, bytes | None]:
+        """Read-only snapshot for an authorised import. Never enable public booking."""
+        settings = await db.get(BookingSettings, clinic_id)
+        return (settings.accent_color, settings.logo_data) if settings else (None, None)
 
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]

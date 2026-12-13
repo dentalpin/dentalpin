@@ -368,6 +368,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Design dos e-mails",
+      "hint": "Escolha um logotipo ou uma cor para a clínica. Alterações posteriores no agendamento não serão sincronizadas.",
+      "copy": "Copiar do agendamento online",
+      "logo": "Logotipo da clínica",
+      "upload": "Enviar logotipo",
+      "remove": "Remover logotipo",
+      "color": "Cor de destaque",
+      "removeColor": "Remover cor",
+      "invalidColor": "Use uma cor como #00695C.",
+      "invalidLogo": "Escolha um PNG ou JPEG válido dentro dos limites indicados.",
+      "reset": "Restaurar padrão",
+      "preview": "Prévia do e-mail",
+      "saved": "Design salvo.",
+      "error": "Não foi possível carregar, visualizar ou salvar o design.",
+      "retry": "Tentar novamente"
+    },
     "communications": {
       "language": {
         "help": "Aplica-se à vista do orçamento destinada ao paciente e aos modelos automáticos de email/WhatsApp. A interface da equipe mantém a preferência de idioma de cada usuário.",

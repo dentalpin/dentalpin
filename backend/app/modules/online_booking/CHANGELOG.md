@@ -10,6 +10,7 @@
 - fix: avoid the generic patient welcome message when creating a patient during booking acceptance.
 - fix: improve public booking contrast, accessible names, disabled-state guidance and expired-link recovery; translate accentColor in ten locales.
 - feat: report framed booking page height only to explicitly allowed parent origins; allow loopback HTTP URLs only in development.
+- feat(#1597): Expose a read-only clinic design snapshot to authorised email settings and share the raster sanitizer with core. The public page and upload contract are unchanged.
 - fix(#1211): booking emails date the slot in the requester's language (or the clinic's) instead of a fixed `dd/mm/yyyy`.
 - fix(#1226): the logo field in the public page settings is labelled "Logo" and its button reads "Upload PNG, JPG or WebP" (new `onlineBooking.logo` key in all twelve locales) instead of repeating one text as label and button.
 - fix(#1208): the rejection email uses the language the visitor booked in, stored on the request (new nullable `language` column, migration `ob_0005`); older requests fall back to the clinic's language.

@@ -3,6 +3,9 @@ module: notifications
 screen: notifications
 route: /settings/notifications
 related_endpoints:
+  - GET /api/v1/notifications/email-branding
+  - POST /api/v1/notifications/email-branding/preview
+  - PUT /api/v1/notifications/email-branding
   - DELETE /api/v1/notifications/templates/{template_id}
   - GET /api/v1/notifications/logs
   - GET /api/v1/notifications/preferences/patient/{patient_id}
@@ -27,16 +30,15 @@ related_permissions:
   - notifications.send
   - notifications.settings.read
   - notifications.settings.write
+screenshots:
+  - notifications/email-branding-es.png
 related_paths:
+  - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
-# /settings/notifications
-
-> _Esqueleto generado automáticamente — reemplazar con documentación real cuando se toque este módulo._
-
-_Pantalla `/settings/notifications` del módulo `notifications`._
+# Ajustes de notificaciones
 
 ## Permisos
 
@@ -55,6 +57,30 @@ Configuración de notificaciones de la clínica.
 
 Abre [Plantillas](notification_templates.md) para editar el texto de
 correo o WhatsApp manual por tipo de mensaje e idioma.
+
+### Diseño de los correos
+
+En **Ajustes → Notificaciones**, busca **Diseño de los correos**, antes
+de los ajustes de envío. Esta opción está disponible para administradores.
+
+1. Pulsa **Subir logo** y elige una imagen PNG o JPEG de hasta 512 KB y
+   1024 × 1024 píxeles. Si dejas el logo en blanco, aparecerá el nombre
+   de la clínica.
+2. Elige el **Color de acento** con el selector o escribe un código como
+   `#00695C`. El texto cambia a blanco o negro para que se lea bien.
+3. Revisa la vista previa con datos ficticios. Comprueba que tu logo
+   destaque sobre el fondo elegido. Pulsa **Guardar** en esta tarjeta.
+
+Si tienes acceso a los ajustes de reserva online y ya hay un diseño,
+puedes usar **Copiar de la reserva online**. Se copia una sola vez.
+Si cambias la página de reservas, vuelve a copiar y guardar el diseño.
+
+La vista previa no envía ningún mensaje. El logo viaja dentro del correo.
+Si el destinatario bloquea las imágenes, podrá ver el nombre como texto
+alternativo. Para recuperar el diseño azul, pulsa **Restaurar diseño
+original** y **Guardar**.
+
+![Vista previa con logo y color de la clínica de ejemplo](../../../../screenshots/notifications/email-branding-es.png)
 
 ### Canales (#287)
 

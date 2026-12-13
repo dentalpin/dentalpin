@@ -45,6 +45,8 @@ class EmailMessage:
     bcc: list[str] = field(default_factory=list)
     headers: dict[str, str] = field(default_factory=dict)
     attachments: list[dict] = field(default_factory=list)
+    inline_logo: bytes | None = field(default=None, repr=False)
+    logo_cid: str | None = None
 
 
 @dataclass

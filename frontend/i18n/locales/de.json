@@ -2505,6 +2505,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "E-Mail-Design",
+      "hint": "Wählen Sie Logo oder Farbe für diese Praxis. Spätere Änderungen der Buchungsseite werden nicht übernommen.",
+      "copy": "Aus Online-Buchung kopieren",
+      "logo": "Praxislogo",
+      "upload": "Logo hochladen",
+      "remove": "Logo entfernen",
+      "color": "Akzentfarbe",
+      "removeColor": "Farbe entfernen",
+      "invalidColor": "Verwenden Sie eine Farbe wie #00695C.",
+      "invalidLogo": "Wählen Sie eine gültige PNG- oder JPEG-Datei innerhalb der angegebenen Grenzen.",
+      "reset": "Standard wiederherstellen",
+      "preview": "E-Mail-Vorschau",
+      "saved": "Design gespeichert.",
+      "error": "Design konnte nicht geladen, angezeigt oder gespeichert werden.",
+      "retry": "Erneut versuchen"
+    },
     "communications": {
       "language": {
         "cardTitle": "Sprache der Kommunikation",
