@@ -149,7 +149,7 @@ async function save() {
             id="email-logo"
             ref="fileInput"
             type="file"
-            accept="image/png,image/jpeg"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
             hidden
             @change="selectLogo"
           >
@@ -162,7 +162,7 @@ async function save() {
             {{ label('upload') }}
           </UButton>
           <p class="text-xs text-muted">
-            PNG / JPEG · 512 KB · 1024 × 1024 px
+            PNG (.png) · JPEG (.jpg, .jpeg) · 512 KiB · 1024 × 1024 px
           </p>
           <UButton
             v-if="logo"

@@ -14,7 +14,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 - `channels/push_adapter.py` + `channels/vapid.py` — built-in WebPush
   channel (T6): VAPID-gated `supports`, fan-out to the patient's
   subscriptions, 410/404 prune. Registered from `on_activate` like email.
-- `branding_router.py` — `notifications.settings.write` gates clinic design, preview and restore. Read the active booking capability only with `online_booking.settings`. Never query its tables or include images in outbox context. The core mailer and template editor share `apply_branding` (ADR 0043).
+- `branding_router.py` — `notifications.settings.write` gates clinic design, preview and restore. Read the active booking capability only with `online_booking.settings`. Never query its tables or include images in outbox context. The core mailer and template editor share `apply_branding` (ADR 0043). Only informational callouts follow the accent. Keep email uploads to PNG/JPEG and use `compact_logo` on save and booking import (600 × 200 px, 64 KiB maximum before MIME encoding).
 - `push.py` — `PushSubscriptionService`: subscription registry (upsert by
   endpoint).
   A vendor module `depends=["notifications"]` and calls

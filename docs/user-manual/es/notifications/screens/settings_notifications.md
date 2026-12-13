@@ -63,11 +63,13 @@ correo o WhatsApp manual por tipo de mensaje e idioma.
 En **Ajustes → Notificaciones**, busca **Diseño de los correos**, antes
 de los ajustes de envío. Esta opción está disponible para administradores.
 
-1. Pulsa **Subir logo** y elige una imagen PNG o JPEG de hasta 512 KB y
-   1024 × 1024 píxeles. Si dejas el logo en blanco, aparecerá el nombre
+1. Pulsa **Subir logo** y elige un PNG (.png) o JPEG (.jpg o .jpeg) de hasta
+   512 KiB y 1024 × 1024 píxeles. Al guardar, se reduce el logo si hace falta
+   para que ocupe poco espacio en el correo. Si dejas el logo en blanco, aparecerá el nombre
    de la clínica.
 2. Elige el **Color de acento** con el selector o escribe un código como
-   `#00695C`. El texto cambia a blanco o negro para que se lea bien.
+   `#00695C`. La cabecera, los botones y los recuadros informativos, como
+   «Recuerda», usan ese color con texto blanco o negro según el contraste.
 3. Revisa la vista previa con datos ficticios. Comprueba que tu logo
    destaque sobre el fondo elegido. Pulsa **Guardar** en esta tarjeta.
 

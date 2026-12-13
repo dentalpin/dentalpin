@@ -36,6 +36,8 @@ describe('email design', () => {
     })
     await flushPromises()
     const control = (key: string) => wrapper.findAll('button').find(item => item.text().endsWith(key))!
+    expect(wrapper.get('#email-logo').attributes('accept')).toBe('.png,.jpg,.jpeg,image/png,image/jpeg')
+    expect(wrapper.text()).toContain('PNG (.png) · JPEG (.jpg, .jpeg)')
     const input = wrapper.get('#email-accent')
     expect(input.element).toHaveProperty('value', '')
     await control('copy').trigger('click')

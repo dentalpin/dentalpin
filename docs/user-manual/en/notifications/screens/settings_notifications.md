@@ -63,10 +63,12 @@ WhatsApp text by message type and language.
 Open **Settings → Notifications** and look for **Email design** above
 the mail server settings. This option is available to administrators.
 
-1. Select **Upload logo** and choose a PNG or JPEG up to 512 KB and
-   1024 × 1024 pixels. Leave it blank to show the clinic name.
+1. Select **Upload logo** and choose a PNG (.png) or JPEG (.jpg or .jpeg) up to
+   512 KiB and 1024 × 1024 pixels. Saving automatically reduces the logo
+   if needed to keep the email small. Leave it blank to show the clinic name.
 2. Use the **Accent colour** picker or enter a code such as `#00695C`.
-   The text changes to black or white for contrast.
+   The header, buttons and informational callouts use that colour with
+   black or white text for contrast.
 3. Review the fictional example. Check that the logo stands out against
    the background, then select **Save** in this card.
 

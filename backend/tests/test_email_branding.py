@@ -2,6 +2,7 @@
 
 import base64
 import io
+import random
 from datetime import date
 from uuid import uuid4
 
@@ -10,7 +11,7 @@ from lxml import html
 from PIL import Image
 
 from app.core.auth.models import Clinic, ClinicBranding
-from app.core.email.branding import apply_branding, foreground
+from app.core.email.branding import apply_branding, compact_logo, foreground
 from app.core.email.providers.base import EmailResult, EmailStatus
 from app.core.email.providers.smtp import SMTPProvider
 from app.core.email.service import TEMPLATES_DIR, EmailService
@@ -79,6 +80,45 @@ def test_shared_layout_in_every_locale(path):
     assert not rendered.content_id
 
 
+@pytest.mark.parametrize(("accent", "ink"), [("#00695C", "#ffffff"), ("#F4D680", "#000000")])
+def test_info_callout_matches_header_and_preserves_other_alerts(accent, ink):
+    service = EmailService()
+    template, _ = service.bundled_template("appointment_reminder", "es", "html")
+    body = template.render(locale="es", clinic_name="Example")
+    assert "Recuerda" in body
+    assert apply_branding(body, None).html == body
+    assert html.fromstring(body).find_class("alert-info")[0].get("style") is None
+    brand = ClinicBranding(accent_color=accent)
+    expected = f"background:{accent};color:{ink}"
+    for preview in (True, False):
+        doc = html.fromstring(apply_branding(body, brand, preview=preview).html)
+        assert expected in doc.find_class("email-header")[0].get("style")
+        assert expected + ";border:0" in doc.find_class("alert-info")[0].get("style")
+
+    fragment = service.render_notification_html(
+        '<div class="alert alert-info"><p><a href="#">Info</a></p></div>'
+        '<div class="alert alert-warning">Warning</div>',
+        {},
+        "ar",
+    )
+    doc = html.fromstring(apply_branding(fragment, brand).html)
+    assert doc.get("dir") == "rtl"
+    info = doc.find_class("alert-info")[0]
+    assert expected in info.get("style")
+    assert ink in info.find("p").get("style")
+    assert ink in info.find("p/a").get("style")
+    assert doc.find_class("alert-warning")[0].get("style") is None
+
+
+def test_logo_height_alpha_and_no_upscaling():
+    for original, expected in [((768, 512), (300, 200)), ((40, 20), (40, 20))]:
+        buf = io.BytesIO()
+        Image.new("RGBA", original, (0, 100, 50, 128)).save(buf, "PNG")
+        with Image.open(io.BytesIO(compact_logo(buf.getvalue()))) as logo:
+            assert logo.size == expected
+            assert logo.getpixel((0, 0))[3] == 128
+
+
 async def test_validation_preview_and_restore(client, auth_headers, test_clinic, db_session):
     for invalid in (
         {"accent_color": "#f00"},
@@ -86,6 +126,7 @@ async def test_validation_preview_and_restore(client, auth_headers, test_clinic,
         {"clinic_id": str(uuid4())},
         {"logo": {"filename": "bad.png", "data": "PHN2Zy8+"}},
         {"logo": {"filename": "bad.svg", "data": "PHN2Zy8+"}},
+        {"logo": {"filename": "bad.webp", "data": base64.b64encode(png()).decode()}},
         {"logo": {"filename": "big.png", "data": "A" * 700000}},
     ):
         assert (await client.put(PATH, headers=auth_headers, json=invalid)).status_code == 422
@@ -98,7 +139,7 @@ async def test_validation_preview_and_restore(client, auth_headers, test_clinic,
     saved = await client.put(PATH, headers=auth_headers, json=design())
     assert saved.status_code == 200
     logo = base64.b64decode(saved.json()["data"]["logo"]["data"])
-    assert Image.open(io.BytesIO(logo)).size == (400, 60)
+    assert Image.open(io.BytesIO(logo)).size == (600, 90)
     editor = await client.post(
         "/api/v1/notifications/templates/editor/appointment_reminder/preview?locale=en&channel=email",
         headers=auth_headers,
@@ -157,7 +198,17 @@ async def test_clinic_scoped_mime_and_legacy_documents(
     forbidden = f"{PATH}?clinic_id={other.id}"
     assert (await client.get(forbidden, headers=auth_headers)).status_code == 403
     assert (await client.put(forbidden, headers=auth_headers, json=design())).status_code == 403
-    response = await client.put(PATH, headers=auth_headers, json=design())
+    # Deliberately noisy synthetic JPEG exercises the encoded-size fallback.
+    raw = random.Random(1597).randbytes(900 * 300 * 3)
+    upload = io.BytesIO()
+    Image.frombytes("RGB", (900, 300), raw).save(upload, "JPEG", quality=90)
+    payload = design()
+    payload["logo"] = {
+        "filename": "noise.jpg",
+        "data": base64.b64encode(upload.getvalue()).decode(),
+    }
+    response = await client.put(PATH, headers=auth_headers, json=payload)
+    assert response.status_code == 200
     saved = base64.b64decode(response.json()["data"]["logo"]["data"])
     messages = []
 
@@ -189,6 +240,12 @@ async def test_clinic_scoped_mime_and_legacy_documents(
     body = content.get_payload(decode=True).decode()
     assert f"cid:{image['Content-ID'][1:-1]}" in body and 'alt="A &amp; B"' in body
     assert image.get_content_disposition() == "inline" and image.get_payload(decode=True) == saved
+    assert len(saved) <= 64 * 1024 < len(upload.getvalue())
+    assert len(image.as_bytes()) < 90 * 1024
+    with Image.open(io.BytesIO(saved)) as logo:
+        assert logo.format == "PNG"
+        assert logo.width <= 600 and logo.height <= 200
+        assert abs(logo.width - 3 * logo.height) <= 1
     assert "data:image" not in body
     assert "background:#fff299;color:#000000 !important" in body
     assert [part.get_content_type() for part in default.get_payload()] == [

@@ -12,15 +12,24 @@ from PIL import Image
 from app.core.auth.models import ClinicBranding
 
 HEX_COLOR = r"^#[0-9a-fA-F]{6}$"
+MAX_INLINE_LOGO_BYTES = 64 * 1024
 
 
 def compact_logo(png: bytes) -> bytes:
-    """Scale a previously sanitised PNG to twice the email display size."""
-    with Image.open(io.BytesIO(png), formats=["PNG"]) as image:
-        image.thumbnail((400, 144), Image.Resampling.LANCZOS)
-        output = io.BytesIO()
-        image.save(output, format="PNG")
-        return output.getvalue()
+    """Keep the original aspect ratio and alpha, including for noisy images."""
+    with Image.open(io.BytesIO(png), formats=["PNG"]) as source:
+        # Retry from the original to avoid accumulating resampling artefacts.
+        # The final box fits even an incompressible RGBA image in the budget.
+        for bounds in ((600, 200), (450, 150), (300, 100), (200, 72)):
+            image = source.copy()
+            image.thumbnail(bounds, Image.Resampling.LANCZOS)
+            if image.mode == "RGBA" and image.getextrema()[3] == (255, 255):
+                image = image.convert("RGB")
+            output = io.BytesIO()
+            image.save(output, format="PNG", optimize=True)
+            if output.tell() <= MAX_INLINE_LOGO_BYTES:
+                return output.getvalue()
+    raise ValueError("Logo exceeds inline size limit")
 
 
 def _luminance(color: str) -> float:
@@ -111,6 +120,16 @@ def apply_branding(
     )
     for section in doc.find_class("email-body"):
         section.set("style", "padding:24px;background-color:#ffffff;color:#18181b")
+    # Override the blue callout border on both LTR and RTL layouts. Keep
+    # warning, error and success colours independent of the clinic identity.
+    for callout in doc.find_class("alert-info"):
+        callout.set(
+            "style",
+            f"background:{accent};color:{ink};border:0;border-radius:6px;"
+            "padding:16px 20px;margin:20px 0",
+        )
+        for paragraph in callout.iter("p"):
+            paragraph.set("style", f"color:{ink}")
     for anchor in doc.iter("a"):
         if "button" in anchor.classes:
             style = (
@@ -118,7 +137,8 @@ def apply_branding(
                 "padding:12px 24px;border-radius:6px;font-weight:600;text-decoration:none"
             )
         else:
-            style = f"color:{link} !important;text-decoration:underline"
+            in_callout = any("alert-info" in parent.classes for parent in anchor.iterancestors())
+            style = f"color:{ink if in_callout else link} !important;text-decoration:underline"
         previous = anchor.get("style")
         anchor.set("style", f"{previous};{style}" if previous else style)
     return BrandedEmail(

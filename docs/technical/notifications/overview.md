@@ -81,12 +81,18 @@ Messages already queued therefore use the design current when sent.
 
 Static PNG and JPEG files must match the extension, fit within 512 KiB
 and measure at most 1024 pixels on either axis. Core strips metadata,
-re-encodes as PNG and scales to fit 400 × 144 pixels. Booking images
-already went through raster validation. The editor previews the PNG in
+fits the image within 600 × 200 pixels without enlargement or cropping,
+then optimises the PNG. If it exceeds 64 KiB, the encoder retries smaller
+sizes from the original, preserving transparency. The limit applies before
+MIME transfer encoding. Direct uploads accept only `.png`, `.jpg` and
+`.jpeg`. Booking supplies an already sanitised PNG, including when the
+original booking image was WebP. The editor previews the PNG in
 a sandboxed frame with a restrictive content security policy.
 
-After Jinja rendering, the shared layout receives inline header, button
-and link styles. Text uses the higher black or white contrast ratio.
+After Jinja rendering, the shared layout receives inline header, button,
+informational callout and link styles. The header, buttons and informational
+callouts use the same black or white text for maximum contrast. Warning,
+error and success messages retain their original colours.
 Light link colours darken until contrast reaches 4.5 against the grey
 background. SMTP nests HTML and its CID image in `multipart/related`
 inside `multipart/alternative`. Plain text, subjects, provider selection
