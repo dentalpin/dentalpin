@@ -6,7 +6,7 @@ from uuid import UUID
 
 from jinja2 import StrictUndefined, TemplateError
 from pydantic import BaseModel
-from sqlalchemy import delete, or_, update
+from sqlalchemy import delete, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -121,14 +121,35 @@ class TemplateEditor:
             require_text=self.channel == Channel.WHATSAPP,
         )
 
+    async def _whatsapp_default(self) -> TemplateCopy | None:
+        system = await self._template(system_only=True)
+        if system and (system.body_text or "").strip():
+            return _copy(system, self.channel)
+
+        # Reuse the shipped localized plain-text title, never the email HTML
+        # or a clinic's email override. Only explicit restore enables this copy.
+        bundled = email_service.bundled_template_source(self.key, self.locale)
+        if not bundled or bundled[2] not in {self.locale, self.locale.split("-")[0]}:
+            return None
+        text = bundled[0]
+        if self.key.startswith("appointment_"):
+            text += "\n{{ appointment_date }} · {{ appointment_time }}"
+        elif self.key in ("budget_sent", "budget_reminder"):
+            text += "\n{{ public_url | default('', true) }}"
+        return TemplateCopy(body_text=text)
+
     async def selection(self) -> TemplateSelection:
         editable = await copy_is_editable(self.db, self.clinic.id, self.channel)
         current = await self._template()
-        system = await self._template(system_only=True)
-        default_locale = self.locale if system else None
-        if self.channel == Channel.EMAIL and (system is None or not system.body_html):
-            bundled = email_service.bundled_template(self.key, self.locale, "html")
-            default_locale = bundled[1] if bundled else None
+        if self.channel == Channel.WHATSAPP and editable:
+            default = await self._whatsapp_default()
+            default_locale = self.locale if default else None
+        else:
+            system = await self._template(system_only=True)
+            default_locale = self.locale if system else None
+            if self.channel == Channel.EMAIL and (system is None or not system.body_html):
+                bundled = email_service.bundled_template(self.key, self.locale, "html")
+                default_locale = bundled[1] if bundled else None
         samples = example_context(self.key, self.locale, self.clinic)
         copy = _copy(current, self.channel)
         if self.channel == Channel.EMAIL and not (current and current.clinic_id == self.clinic.id):
@@ -230,6 +251,10 @@ class TemplateEditor:
     async def _preview_copy(self, request: TemplatePreviewRequest) -> TemplatePreview:
         if request.content is not None:
             return self._render_copy(request.content, minimal=request.minimal)
+        if request.use_default and self.channel == Channel.WHATSAPP:
+            return self._render_copy(
+                await self._whatsapp_default() or TemplateCopy(), minimal=request.minimal
+            )
         row = await self._template(system_only=request.use_default)
         return self._render_copy(
             _copy(row, self.channel) or TemplateCopy(),
@@ -285,15 +310,17 @@ class TemplateEditor:
         updated = await self.db.scalar(stmt)
         return updated is not None
 
-    async def restore(self) -> None:
-        ours = (
-            NotificationTemplate.clinic_id == self.clinic.id,
-            NotificationTemplate.template_key == self.key,
-            NotificationTemplate.locale == self.locale,
-            NotificationTemplate.channel == self.channel,
-            NotificationTemplate.is_system.is_(False),
-        )
+    async def restore(self) -> bool:
         if self.channel == Channel.WHATSAPP:
-            await self.db.execute(update(NotificationTemplate).where(*ours).values(body_text=None))
-        else:
-            await self.db.execute(delete(NotificationTemplate).where(*ours))
+            default = await self._whatsapp_default()
+            return bool(default and await self.save(default))
+        await self.db.execute(
+            delete(NotificationTemplate).where(
+                NotificationTemplate.clinic_id == self.clinic.id,
+                NotificationTemplate.template_key == self.key,
+                NotificationTemplate.locale == self.locale,
+                NotificationTemplate.channel == self.channel,
+                NotificationTemplate.is_system.is_(False),
+            )
+        )
+        return True

@@ -127,6 +127,25 @@ describe('notification template editor', () => {
     wrapper.unmount()
   })
 
+  it('recovers empty WhatsApp text even after an invalid edit', async () => {
+    const wrapper = await mountEditor()
+    await flushPromises()
+    await wrapper.findAll('select')[1]!.setValue('whatsapp')
+    await flushPromises()
+    await wrapper.get('textarea').setValue('{{')
+    api.put.mockRejectedValueOnce({ data: { detail: { field: 'body_text', code: 'invalid_jinja' } } })
+    await button(wrapper, /^(Save|Guardar|common.save)$/i).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('{{')
+    const restore = /^(Restore default|Volver al texto por defecto|notifications.templateEditor.restore)$/i
+    await button(wrapper, restore).trigger('click')
+    api.get.mockResolvedValueOnce({ data: { ...selection, current: { body_text: 'Default text' } } })
+    await button(wrapper, restore).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('Default text')
+    wrapper.unmount()
+  })
+
   it('requires confirmation to remove an override and reloads the missing-system state', async () => {
     api.get
       .mockResolvedValueOnce({ data: { ...selection, has_override: true, current: { body_html: '<p>Hi</p>' } } })

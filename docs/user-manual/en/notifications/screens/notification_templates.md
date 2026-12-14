@@ -34,10 +34,10 @@ your template still reads correctly. The preview uses fictional examples.
 Save after checking the result. The server reports syntax and variable
 errors next to the affected field.
 
-To remove a clinic override, choose **Restore default** and confirm. Any
-provider mapping is preserved. A WhatsApp variant with **No system text**
-has no copy to fall back to. Existing drafts keep the text already prepared
-for staff.
+To remove an email override, choose **Restore default** and confirm. Any
+provider mapping is preserved.
+
+For manual WhatsApp, choose **Restore default** and confirm to save the standard text for the selected message and language. This also works when the current text is empty or invalid. A failed save keeps the last saved text. Provider mappings and prepared drafts stay intact.
 
 Email previews include the logo and colour saved in [Notification settings](settings_notifications.md). Restoring template text keeps the design.
 

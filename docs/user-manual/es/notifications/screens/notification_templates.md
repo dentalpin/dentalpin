@@ -40,10 +40,10 @@ mensaje cuando faltan datos. La vista previa usa ejemplos ficticios. Guarda
 cuando el texto esté listo. Los errores de sintaxis y de variables aparecen
 junto al campo correspondiente.
 
-Para quitar un texto de la clínica, pulsa **Volver al texto por defecto**
-y confirma. Los mapeos del proveedor se conservan. Una variante de WhatsApp
-marcada **Sin texto de sistema** queda sin plantilla al retirar el texto de
-la clínica. Los borradores ya preparados conservan su texto.
+En el correo, para quitar un texto de la clínica, pulsa **Volver al texto por defecto**
+y confirma. Los mapeos del proveedor se conservan.
+
+En WhatsApp manual, pulsa **Volver al texto por defecto** y confirma para guardar el texto de serie del mensaje en el idioma seleccionado. Funciona incluso si el texto está vacío o contiene errores. Si falla el guardado, se conserva la última versión guardada. Los mapeos del proveedor y los borradores ya preparados se mantienen.
 
 La vista previa del correo incluye el logo y el color guardados en [Ajustes de notificaciones](settings_notifications.md). Restaurar el texto de una plantilla conserva el diseño.
 
