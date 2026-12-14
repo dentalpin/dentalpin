@@ -198,7 +198,9 @@ contract.
   helper. Don't re-derive it — the invoice wizard and the plan sessions
   must land on the same cents. `net_line_total` (VAT-inclusive, after
   both discounts) is the figure every price surface shows; `line_total`
-  is the pre-global gross, shown struck through.
+  is the pre-global gross, shown struck through only when the global
+  share lowers it (`net_line_total < line_total`), on the screens and
+  the PDF alike.
 - **The add-item modal previews with `utils/budgetLineAmounts.ts`**, a
   copy of `BudgetItemService._calculate_line_totals` (VAT of the item's
   VAT type, absolute discount capped at the line, cents half away from
