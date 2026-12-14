@@ -86,6 +86,20 @@ Type descriptions name the event only. Automatic channel selection and fallback 
 Routes mounted at `/api/v1/notifications/` (templates, preferences,
 settings, logs).
 
+`GET /messages/{message_id}` (`notifications.logs.read`, #1611) is the detail
+the patient timeline opens (`message_detail.py`). It filters by `ctx.clinic_id`
+(another clinic's id is a 404). `body_text` is returned literally
+(`rerendered: false`); a template send stores no copy, so it is rendered again
+from `context_data` with the dispatch renderer (`EmailService.render_templated`
+plus the clinic branding for email, `render_whatsapp_text` for other channels)
+and flagged `rerendered: true`. Without a template or context, `content` is
+null and `content_unavailable_reason` is `template_not_found`,
+`context_unavailable` (erased) or `render_failed`. Keep it in step with
+`_dispatch_one`: a change to how dispatch picks the template must change both.
+The frontend side is the `patient.timeline.entryDetail` slot entry
+(`components/timeline/CommunicationMessageDetail.vue`); HTML only ever renders
+in a sandboxed iframe through `utils/emailPreview.ts`.
+
 The insert button consumes the optional flag from the same per-type and per-channel field list used for validation. A defined, non-null check keeps numeric zero intact in minimal and full contexts.
 
 The template editor lives at `/settings/communications/templates`. Bundled email title and content blocks prefill unsaved selections; manual WhatsApp uses the system row when present. Email fragments render inside `base.html` in both preview and delivery; pre-existing complete HTML documents or templates extending a base keep their own layout. An empty subject uses the localized bundled title from #1204.

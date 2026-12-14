@@ -18,6 +18,7 @@ related_endpoints:
   - PATCH /api/v1/periodontogram/snapshots/{snapshot_id}/teeth/{tn}/sites/{site_code}
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
+  - GET /api/v1/notifications/messages/{message_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -25,13 +26,17 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - notifications.logs.read
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: 0ac3bab1
+  - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
+  - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
+  - backend/app/modules/notifications/message_detail.py
+last_verified_commit: e9a90a53
 screenshots:
   - patients/document-type-after.png
 ---
@@ -275,6 +280,31 @@ A manual draft uses the configured message template unless staff
 provided their own text. Staff-provided text is kept as written. An
 adapter that supports manual drafts may also disable replies from the
 conversation screen.
+
+## Opening a message from the activity timeline
+
+The activity timeline lists every email and WhatsApp the clinic sent to the
+patient ("Email sent: appointment_confirmation") and every reply received.
+Click one of these entries to open a panel on the right with:
+
+- the channel, recipient, template and subject;
+- the status: sent, delivered, read, failed (with the error and the number of
+  attempts) or skipped (with the reason it was not sent);
+- when it was created, sent, delivered and read, and who or what triggered it;
+- the message content.
+
+Messages that were typed by hand or received from the patient show their
+exact text. For messages sent from a template, the system does not keep a
+copy of what went out, so the content is rebuilt from the template and the
+data stored with the message and labelled **Content regenerated from the
+template**. It can differ from what the patient received if the template or the
+clinic's email design changed afterwards. If the template no longer exists,
+or the data was erased at the patient's request, the panel says so instead of
+showing content.
+
+HTML emails are shown in an isolated frame: links and images do not load.
+Only users with the `notifications.logs.read` permission (administrators by
+default) can open these entries; for everyone else they are not clickable.
 
 ## Groups
 

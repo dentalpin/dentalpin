@@ -413,6 +413,7 @@
       "emptyFiltered": "Keine Ereignisse in dieser Kategorie",
       "clearFilter": "Gesamte Aktivität anzeigen",
       "endOfTimeline": "Ende des Verlaufs",
+      "openDetails": "Nachrichtendetails ansehen",
       "totalEntries": "{count} Eintrag | {count} Einträge",
       "groups": {
         "today": "Heute",
@@ -2506,6 +2507,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Nachrichtendetails",
+      "description": "Zustelldetails und Inhalt dieser Nachricht.",
+      "loadError": "Die Nachricht konnte nicht geladen werden.",
+      "close": "Schließen",
+      "fields": {
+        "channel": "Kanal",
+        "direction": "Richtung",
+        "recipient": "Empfänger",
+        "template": "Vorlage",
+        "subject": "Betreff",
+        "status": "Status",
+        "attempts": "Versuche",
+        "nextAttempt": "Nächster Versuch",
+        "provider": "Anbieter",
+        "created": "Erstellt",
+        "sent": "Gesendet",
+        "delivered": "Zugestellt",
+        "read": "Gelesen",
+        "triggeredBy": "Ausgelöst durch"
+      },
+      "attemptsValue": "{count} von {max}",
+      "triggeredByEvent": "Automatisch: {event}",
+      "manualSend": "Vom Personal als gesendet markiert",
+      "channels": {
+        "email": "E-Mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push-Benachrichtigung"
+      },
+      "directions": {
+        "outbound": "An den Patienten gesendet",
+        "inbound": "Vom Patienten erhalten"
+      },
+      "statuses": {
+        "queued": "In der Warteschlange",
+        "sending": "Wird gesendet",
+        "awaiting_manual": "Wartet auf manuellen Versand",
+        "sent": "Gesendet",
+        "failed": "Fehlgeschlagen",
+        "skipped": "Übersprungen",
+        "delivered": "Zugestellt",
+        "read": "Gelesen"
+      },
+      "error": "Fehler",
+      "skipReason": "Grund für den ausgebliebenen Versand",
+      "skipReasons": {
+        "appointment_inactive": "Der Termin wurde abgesagt oder der Patient ist nicht erschienen",
+        "verified_consent_required": "Der Patient hat die erforderliche Einwilligung nicht erteilt",
+        "whatsapp_consent_required": "Die WhatsApp-Einwilligung ist erforderlich",
+        "sms_rate_limited": "Das tägliche SMS-Limit wurde erreicht"
+      },
+      "content": {
+        "title": "Inhalt",
+        "rerendered": "Inhalt aus der Vorlage neu erzeugt",
+        "rerenderedHint": "Von dieser Nachricht wurde keine Kopie gespeichert. Sie kann von dem abweichen, was der Patient erhalten hat, falls sich die Vorlage oder das Design der Praxis seitdem geändert hat.",
+        "emailFrame": "E-Mail-Inhalt",
+        "textVersion": "Nur-Text-Version"
+      },
+      "reasons": {
+        "context_unavailable": "Der Inhalt ist nicht mehr verfügbar, weil die Daten gelöscht oder nie gespeichert wurden.",
+        "template_not_found": "Der Inhalt kann nicht angezeigt werden, weil die Vorlage nicht mehr existiert.",
+        "render_failed": "Der Inhalt konnte nicht aus der Vorlage neu erzeugt werden."
+      }
+    },
     "branding": {
       "title": "E-Mail-Design",
       "hint": "Wählen Sie Logo oder Farbe für diese Praxis. Spätere Änderungen der Buchungsseite werden nicht übernommen.",

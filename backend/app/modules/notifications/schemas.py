@@ -1,6 +1,7 @@
 """Notifications module Pydantic schemas."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -234,6 +235,46 @@ class EmailLogResponse(BaseModel):
     triggered_by_event: str | None
 
     model_config = {"from_attributes": True}
+
+
+class MessageContent(BaseModel):
+    """What a message said. ``rerendered`` marks content rebuilt from the template."""
+
+    kind: Literal["email", "text"]
+    html: str | None = None
+    text: str | None = None
+    rerendered: bool
+
+
+class MessageDetailResponse(BaseModel):
+    """One communication message with its delivery state and content (#1611)."""
+
+    id: UUID
+    channel: str
+    direction: str
+    message_kind: str
+    recipient: str
+    patient_id: UUID | None
+    template_key: str
+    subject: str | None
+    status: str
+    # A skip's machine code (e.g. ``appointment_inactive``); failures use ``error_message``.
+    status_reason: str | None
+    error_message: str | None
+    attempts: int
+    max_attempts: int
+    next_attempt_at: datetime | None
+    provider: str | None
+    sent_manually: bool
+    created_at: datetime
+    sent_at: datetime | None
+    delivered_at: datetime | None
+    read_at: datetime | None
+    triggered_by_event: str | None
+    triggered_by_user_name: str | None
+    content: MessageContent | None
+    # Set when ``content`` is null: context_unavailable | template_not_found | render_failed.
+    content_unavailable_reason: str | None
 
 
 # ============================================================================

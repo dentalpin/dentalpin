@@ -13,6 +13,7 @@ from app.database import get_db
 
 from .channels import Channel
 from .gateway import NotificationGateway
+from .message_detail import get_message_detail
 from .models import NotificationPreference
 from .schemas import (
     ChannelAvailabilityResponse,
@@ -26,6 +27,7 @@ from .schemas import (
     EmailTemplateUpdate,
     ManualSendRequest,
     ManualSendResponse,
+    MessageDetailResponse,
     NotificationPreferenceResponse,
     NotificationPreferenceUpdate,
     PushSubscribeTokenCreate,
@@ -410,6 +412,25 @@ async def list_email_logs(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/messages/{message_id}", response_model=ApiResponse[MessageDetailResponse])
+async def get_message(
+    message_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.logs.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[MessageDetailResponse]:
+    """One message with its delivery state and content (#1611).
+
+    Template sends store no copy of what went out: the content is rendered
+    again from the stored context and flagged ``rerendered``. Messages of
+    another clinic are a 404.
+    """
+    detail = await get_message_detail(db, ctx.clinic_id, message_id)
+    if detail is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
+    return ApiResponse(data=detail)
 
 
 # ============================================================================

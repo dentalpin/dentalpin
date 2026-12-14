@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1611): `GET /notifications/messages/{id}` (`notifications.logs.read`, clinic-scoped, 404 for another clinic) returns one message's channel, direction, recipient, template, subject, status (skip reason or error, attempts, next attempt), timestamps, trigger and content. Literal text (session, inbound, deferred drafts) is returned as is; a template send is rendered again from the stored context with the dispatch renderer and flagged `rerendered`. When that is not possible (template deleted, context erased) `content` is null with `content_unavailable_reason`. No snapshot column and no migration. `EmailService.render_templated` is the render step `send_templated` now shares with it. A new `patient.timeline.entryDetail` slot entry opens these details as a slideover from a patient timeline entry; HTML email goes only into a sandboxed iframe.
+
 - fix: a message whose send raises (e.g. SMTP down) is marked failed and backs off again; the outbox loop read it after the rollback had expired it (MissingGreenlet), so it was retried on every tick.
 
 - fix: the template editor's email preview can be scrolled (it was a fixed-height, non-interactive box that cut off long templates such as the budget email's treatments table) and has an **Expand** button that opens it full screen.

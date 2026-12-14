@@ -286,6 +286,9 @@ async def test_on_notification_sent_inserts_communication(
     assert len(entries) == 1
     assert entries[0].event_category == "communication"
     assert entries[0].title.startswith("Email enviado")
+    # The UI opens the message through this link (#1611): no extra field needed.
+    assert entries[0].source_table == "communication_messages"
+    assert str(entries[0].source_id) == payload["message_id"]
 
 
 @pytest.mark.asyncio
