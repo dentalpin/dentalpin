@@ -8,7 +8,7 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import and_, column, func, literal, or_, select, table, text, union_all
+from sqlalchemy import column, func, literal, select, table, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
