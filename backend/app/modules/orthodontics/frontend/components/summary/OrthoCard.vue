@@ -3,24 +3,32 @@
  * Patient summary mini-card: active orthodontic case at a glance.
  * Rendered only when a case exists (L10: failures must render).
  */
-import type { OrthoCase } from '../../composables/useOrthodontics'
+import { useOrthodontics, type OrthoCase } from '../../composables/useOrthodontics'
 import { orthoMonth } from '../../utils/orthoMonth'
 
-const props = defineProps<{ patientId: string }>()
+// `patient.summary.cards` renders entries with a `ctx` prop (see the
+// agenda / odontogram summary cards). A missing patient id must never
+// fall back to the clinic-wide active-case list.
+const props = defineProps<{ ctx: { patient: { id: string } } }>()
+const patientId = computed(() => props.ctx?.patient?.id)
 
 const { t } = useI18n()
 const { listCases } = useOrthodontics()
 
 const active = ref<OrthoCase | null>(null)
 
-onMounted(async () => {
+async function load(id: string | undefined) {
+  active.value = null
+  if (!id) return
   try {
-    const rows = await listCases({ patient_id: props.patientId })
-    active.value = rows.find(c => c.status === 'active' || c.status === 'paused') || null
+    const rows = await listCases({ patient_id: id })
+    active.value = rows.find(c => c.patient_id === id && (c.status === 'active' || c.status === 'paused')) || null
   } catch {
     active.value = null
   }
-})
+}
+
+watch(patientId, id => load(id), { immediate: true })
 </script>
 
 <template>
