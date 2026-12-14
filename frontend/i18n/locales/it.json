@@ -741,6 +741,8 @@
       "selectStatus": "Seleziona stato",
       "noTreatments": "Nessun trattamento registrato",
       "markPerformed": "Segna come eseguito",
+      "performedBy": "Eseguito da",
+      "recordedBy": "Registrato da {name}",
       "categories": {
         "common": "Frequenti",
         "restorative": "Conservativa",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Questi trattamenti pianificati della visita non sono stati contrassegnati come eseguiti:",
       "markPerformed": "Contrassegna come eseguiti",
+      "performedBy": "Eseguito da",
       "marked": "Contrassegnati come eseguiti: {count}."
     }
   },

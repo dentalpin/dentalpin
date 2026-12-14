@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 0000000
+last_verified_commit: e9a90a53
 ---
 
 # Odontogram
@@ -12,6 +12,13 @@ Página de aterrizaje del módulo `odontogram` en el manual de usuario.
 ## Pantallas
 
 Este módulo no aporta páginas Nuxt propias.
+
+## Marcar un tratamiento como realizado
+
+En el modal de edición del tratamiento, **Marcar como realizado** incluye
+un selector **Realizado por**, rellenado contigo si eres profesional. Elige
+a otro profesional cuando lo haya hecho otra persona; el historial mostrará
+"Realizado por X (Registrado por Y)".
 
 ## Permisos
 

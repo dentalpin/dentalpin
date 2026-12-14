@@ -20,7 +20,7 @@ Routes mounted at `/api/v1/odontogram/`.
 
 - `odontogram.treatment.added`
 - `odontogram.treatment.status_changed`
-- `odontogram.treatment.performed`
+- `odontogram.treatment.performed` (`performed_by` = who did the work, `recorded_by` = who logged it; see below)
 - `odontogram.treatment.deleted`
 
 (Surface/tooth update events `odontogram.surface.updated`,
@@ -70,3 +70,20 @@ None.
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Performed by (#1606)
+
+- `performed_by` is the professional who did the work; `recorded_by` (column
+  `treatments.performed_recorded_by`) is the user who marked it. Payments reads
+  `performed_by` for the earned ledger (`/reports/by-professional`); the
+  activity journal, timeline and consumables read `recorded_by` first as actor.
+- `TreatmentService.perform / create / update` accept `performed_by`; resolution
+  is `resolve_performer()` in `service.py`: an explicit id is validated
+  (active member of the clinic with `is_professional`, else
+  `InvalidPerformerError` -> 422); otherwise `performer_fallbacks` (passed by
+  treatment_plan: assigned professional, appointment professional), then the
+  current user if a professional, then the current user.
+- Re-marking a performed treatment is still refused (#891): the performer
+  cannot be changed afterwards.
+- No agent tool in this module marks treatments performed, so there is no tool
+  parameter to add.

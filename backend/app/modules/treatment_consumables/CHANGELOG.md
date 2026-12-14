@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1606): the deduction ledger actor of `odontogram.treatment.performed` is `recorded_by` when present, before `performed_by`.
+
 - fix(#1359): deleting a performed treatment, or setting it back to planned, puts its consumables back in stock (handles `odontogram.treatment.deleted` and `odontogram.treatment.status_changed`). Exactly what the performance deducted comes back, even if the links changed since; performing it again deducts again.
 
 - fix(#1245): the inventory item search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.

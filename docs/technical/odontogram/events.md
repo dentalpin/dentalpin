@@ -25,6 +25,12 @@ the legacy surface/tooth update path).
 | `odontogram.tooth.updated` | A whole-tooth condition changes | — |
 | `odontogram.condition.changed` | A tooth condition is (re)assigned | — |
 
+`odontogram.treatment.performed` carries `performed_by` (the professional
+who did the work, chosen by staff, #1606) and `recorded_by` (the user who
+marked it; they differ when staff records for someone else). Payments
+attributes the earned entry to `performed_by`; `activity_journal`,
+`patient_timeline` and `treatment_consumables` use `recorded_by` as actor.
+
 `odontogram.treatment.performed` feeds the payments earned ledger — its
 payload carries the `unit_price`/`price_snapshot` the payments handler
 needs. **`unit_price: null` means "revenue already attributed

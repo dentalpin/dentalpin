@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b9a93100
+last_verified_commit: e9a90a53
 ---
 
 # Detalle del plan de tratamiento
@@ -121,6 +121,13 @@ precios y descuentos.
    sugerir un próximo recall basado en `treatment_category_key`.
 3. Para anotar una nota clínica en ese momento, usa el botón de
    *Añadir nota* (lo aporta `clinical_notes`).
+
+**Realizado por.** El tratamiento se registra como realizado por el
+doctor asignado al ítem (después, el doctor de la cita y, por último,
+tú). Para registrar a otro profesional, marca el tratamiento desde el
+modal de edición del odontograma o desde el aviso de seguimiento de la
+cita: ambos muestran un selector **Realizado por**. El historial
+conserva quién lo registró cuando es otra persona.
 
 ## Tratamientos en varias sesiones
 

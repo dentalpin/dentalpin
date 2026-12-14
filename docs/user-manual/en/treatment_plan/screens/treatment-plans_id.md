@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b9a93100
+last_verified_commit: e9a90a53
 ---
 
 # Treatment plan detail
@@ -119,6 +119,13 @@ accepts it, the remaining sessions take the new prices and discounts.
    suggest a follow-up recall based on `treatment_category_key`.
 3. To record a clinical note at that moment, use the *Add note*
    button (contributed by `clinical_notes`).
+
+**Performed by.** The treatment is recorded as performed by the item's
+assigned doctor (then the appointment's doctor, then you). To record a
+different professional, mark the treatment from the odontogram edit
+modal or from the appointment follow-up prompt, which both show a
+**Performed by** selector. The history keeps who recorded it when that
+is someone else.
 
 ## Multi-session treatments
 

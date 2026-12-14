@@ -323,7 +323,7 @@ async def on_tooth_treatment_performed(data: dict) -> None:
             "tooth_numbers": teeth,
         },
         occurred_at_key="performed_at",
-        created_by_key="performed_by",
+        created_by_key="recorded_by",
     )
 
 

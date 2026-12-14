@@ -741,6 +741,8 @@
       "selectStatus": "Wybierz status",
       "noTreatments": "Brak zarejestrowanych zabiegów",
       "markPerformed": "Oznacz jako wykonany",
+      "performedBy": "Wykonał(a)",
+      "recordedBy": "Zarejestrował(a): {name}",
       "categories": {
         "common": "Częste",
         "restorative": "Zachowawcze",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Te zaplanowane leczenia z wizyty nie zostały oznaczone jako wykonane:",
       "markPerformed": "Oznacz jako wykonane",
+      "performedBy": "Wykonał(a)",
       "marked": "Oznaczono jako wykonane: {count}."
     }
   },

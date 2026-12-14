@@ -92,6 +92,8 @@ async def on_appointment_completed(data: dict[str, Any], *, db: AsyncSession) ->
     # appointment's professional.
     actor = data.get("changed_by") or data.get("professional_id")
     user_id = UUID(actor) if actor else None
+    professional_raw = data.get("professional_id")
+    appointment_professional_id = UUID(professional_raw) if professional_raw else None
 
     result = await db.execute(
         select(AppointmentTreatment).where(
@@ -129,6 +131,7 @@ async def on_appointment_completed(data: dict[str, Any], *, db: AsyncSession) ->
                 item_id=item.id,
                 user_id=user_id,
                 completed_without_appointment=False,
+                appointment_professional_id=appointment_professional_id,
             )
             continue
 

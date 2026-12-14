@@ -91,6 +91,7 @@ _ACTOR_KEYS = (
     "user_id",
     "actor_id",
     "created_by",
+    "recorded_by",  # who logged a performed treatment (performed_by may be another professional)
     "changed_by",  # agenda status transitions
     "performed_by",  # odontogram.treatment.performed
     "completed_by",  # treatment_plan.item_session_completed

@@ -10,6 +10,7 @@ from app.core.auth.dependencies import ClinicContext, get_clinic_context, requir
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
+from app.modules.odontogram.service import InvalidPerformerError
 
 from .schemas import (
     ClosePlanRequest,
@@ -523,7 +524,10 @@ async def complete_plan_item(
             ctx.user_id,
             data.completed_without_appointment,
             data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not item:
@@ -566,7 +570,10 @@ async def complete_item_session(
             ctx.user_id,
             data.completed_without_appointment,
             data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _item_response_or_404(item)

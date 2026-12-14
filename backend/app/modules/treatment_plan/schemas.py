@@ -292,6 +292,9 @@ class CompleteSessionRequest(BaseModel):
 
     completed_without_appointment: bool = False
     notes: str | None = None
+    # Active professional who did the work; defaults per the assigned
+    # professional / appointment / current user order.
+    performed_by: UUID | None = None
 
 
 class UpdateSessionRequest(BaseModel):
@@ -313,6 +316,7 @@ class CompleteItemRequest(BaseModel):
 
     completed_without_appointment: bool = True
     notes: str | None = None
+    performed_by: UUID | None = None
 
 
 class ReorderItemsRequest(BaseModel):

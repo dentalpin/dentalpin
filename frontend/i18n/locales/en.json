@@ -741,6 +741,8 @@
       "selectStatus": "Select Status",
       "noTreatments": "No treatments recorded",
       "markPerformed": "Mark as Performed",
+      "performedBy": "Performed by",
+      "recordedBy": "Recorded by {name}",
       "categories": {
         "common": "Common",
         "restorative": "Restorative",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "These planned treatments from the visit weren't marked as performed:",
       "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
       "marked": "Marked as performed: {count}."
     }
   },

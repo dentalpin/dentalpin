@@ -741,6 +741,8 @@
       "selectStatus": "Status auswählen",
       "noTreatments": "Keine Behandlungen verzeichnet",
       "markPerformed": "Als durchgeführt markieren",
+      "performedBy": "Durchgeführt von",
+      "recordedBy": "Erfasst von {name}",
       "categories": {
         "common": "Häufig",
         "restorative": "Restaurativ",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Diese geplanten Behandlungen des Termins wurden nicht als durchgeführt markiert:",
       "markPerformed": "Als durchgeführt markieren",
+      "performedBy": "Durchgeführt von",
       "marked": "Als durchgeführt markiert: {count}."
     }
   },

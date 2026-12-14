@@ -741,6 +741,8 @@
       "selectStatus": "स्थिति चुनें",
       "noTreatments": "कोई उपचार दर्ज नहीं",
       "markPerformed": "किया गया चिह्नित करें",
+      "performedBy": "किसने किया",
+      "recordedBy": "{name} द्वारा दर्ज",
       "categories": {
         "common": "सामान्य",
         "restorative": "पुनर्स्थापन",
@@ -2101,6 +2103,7 @@
     "followup": {
       "subtitle": "इस विज़िट के ये नियोजित उपचार किए गए के रूप में चिह्नित नहीं हुए:",
       "markPerformed": "किया गया चिह्नित करें",
+      "performedBy": "किसने किया",
       "marked": "किया गया चिह्नित: {count}।"
     }
   },

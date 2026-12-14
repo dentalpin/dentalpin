@@ -32,6 +32,7 @@ from .schemas import (
     TreatmentUpdate,
 )
 from .service import (
+    InvalidPerformerError,
     OdontogramService,
     TreatmentAlreadyPerformedError,
     TreatmentService,
@@ -350,7 +351,10 @@ async def create_treatment(
             source_module=data.source_module,
             scope=data.scope,
             arch=data.arch,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
@@ -423,15 +427,19 @@ async def update_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentResponse]:
-    treatment = await TreatmentService.update(
-        db=db,
-        clinic_id=ctx.clinic_id,
-        treatment_id=treatment_id,
-        user_id=ctx.user_id,
-        status=data.status,
-        notes=data.notes,
-        surfaces=data.surfaces,
-    )
+    try:
+        treatment = await TreatmentService.update(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            treatment_id=treatment_id,
+            user_id=ctx.user_id,
+            status=data.status,
+            notes=data.notes,
+            surfaces=data.surfaces,
+            performed_by=data.performed_by,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not treatment:
         raise HTTPException(status_code=404, detail="Treatment not found")
     return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
@@ -467,7 +475,10 @@ async def perform_treatment(
             treatment_id=treatment_id,
             user_id=ctx.user_id,
             notes=data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except TreatmentAlreadyPerformedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not treatment:

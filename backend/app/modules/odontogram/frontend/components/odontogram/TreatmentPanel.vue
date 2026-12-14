@@ -196,6 +196,7 @@ function formatDate(dateString: string): string {
             <div class="text-caption text-subtle mt-1">
               {{ formatDate(treatment.performed_at || treatment.recorded_at) }}
               <span v-if="treatment.performed_by_name"> - {{ treatment.performed_by_name }}</span>
+              <span v-if="treatment.recorded_by_name"> ({{ t('odontogram.treatments.recordedBy', { name: treatment.recorded_by_name }) }})</span>
             </div>
           </div>
         </div>

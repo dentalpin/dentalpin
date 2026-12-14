@@ -741,6 +741,8 @@
       "selectStatus": "Válasszon állapotot",
       "noTreatments": "Nincs rögzített kezelés",
       "markPerformed": "Megjelölés elvégzettként",
+      "performedBy": "Elvégezte",
+      "recordedBy": "Rögzítette: {name}",
       "categories": {
         "common": "Gyakori",
         "restorative": "Konzerváló",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "A vizit alábbi tervezett kezelései nem lettek elvégzettként megjelölve:",
       "markPerformed": "Elvégzettként megjelöl",
+      "performedBy": "Elvégezte",
       "marked": "Elvégzettként megjelölve: {count}."
     }
   },

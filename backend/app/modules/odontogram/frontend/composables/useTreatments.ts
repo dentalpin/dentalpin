@@ -187,12 +187,13 @@ export function useTreatments() {
 
   async function performTreatment(
     treatmentId: string,
-    notes?: string
+    notes?: string,
+    performedBy?: string | null
   ): Promise<Treatment | null> {
     try {
       const response = await api.patch<ApiResponse<Treatment>>(
         `/api/v1/odontogram/treatments/${treatmentId}/perform`,
-        { notes } as Record<string, unknown>,
+        { notes, performed_by: performedBy ?? undefined } as Record<string, unknown>,
         { errorToast: false }
       )
       const normalized = normalizeTreatment(response.data)
