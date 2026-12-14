@@ -23,6 +23,7 @@
       "error": "அறிவிப்புகளை இயக்க முடியவில்லை. மீண்டும் முயலவும்."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "வார்ப்புருக்கள்",
       "description": "உங்கள் மருத்துவமனையின் அறிவிப்புச் செய்திகளைத் திருத்துங்கள்.",
       "type": "செய்தி வகை",

@@ -1,12 +1,16 @@
-"""Patient-facing template fields drawn from the standard notification producers."""
+"""Template fields drawn from the standard notification producers."""
 
 from datetime import datetime
+from typing import Literal
 
 from app.core.utils.dates import clinic_zone
 
 from .channels import Channel
 from .models import NotificationType
 from .service import appointment_when_context
+
+# Staff-only templates must never become patient preferences or manual sends.
+TemplateKey = NotificationType | Literal["booking_staff_alert"]
 
 _APPOINTMENT = (
     "appointment_date",
@@ -115,7 +119,13 @@ _PRIVATE_ON_WHATSAPP = {
 }
 
 
-def available_fields(key: NotificationType, channel: Channel) -> tuple[str, ...]:
+def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
+    if key == "booking_staff_alert":
+        return (
+            ("appointment_date", "appointment_time", "professional_name", "reason", "inbox_url")
+            if channel == Channel.EMAIL
+            else ()
+        )
     if channel not in (Channel.EMAIL, Channel.WHATSAPP):
         return ()
     fields = ("patient_name", "clinic_name", "locale", *_EVENT_FIELDS[key])
@@ -124,7 +134,7 @@ def available_fields(key: NotificationType, channel: Channel) -> tuple[str, ...]
     )
 
 
-def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool = False) -> dict:
+def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = False) -> dict:
     context = {
         "patient_name": "Alex Example",
         "clinic_name": "Clínica Ejemplo" if locale == "es" else "Example Dental",
@@ -142,6 +152,7 @@ def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool
             locale,
         ),
         "cancellation_reason": "Schedule change",
+        "inbox_url": "https://example.org/online-booking",
         "checkin_url": "https://example.invalid/check-in",
         "public_url": "https://example.invalid/estimate",
         "budget_number": "QUOTE-001",
@@ -177,5 +188,7 @@ def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool
     }
 
 
-def optional_fields(key: NotificationType) -> set[str]:
+def optional_fields(key: TemplateKey) -> set[str]:
+    if key == "booking_staff_alert":
+        return set()
     return _OPTIONAL | _PATH_OPTIONAL.get(key, set())

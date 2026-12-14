@@ -23,6 +23,7 @@
       "error": "Nie udało się włączyć powiadomień. Spróbuj ponownie."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Szablony",
       "description": "Edytuj treść powiadomień swojej kliniki.",
       "type": "Typ wiadomości",

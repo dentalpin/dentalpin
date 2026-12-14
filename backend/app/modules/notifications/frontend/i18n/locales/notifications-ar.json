@@ -23,6 +23,7 @@
       "error": "تعذر تفعيل الإشعارات. حاول مجددًا."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "القوالب",
       "description": "حرّر رسائل الإشعارات لعيادتك.",
       "type": "نوع الرسالة",

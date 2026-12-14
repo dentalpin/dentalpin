@@ -23,6 +23,7 @@
       "error": "No se pudieron activar las notificaciones. Inténtelo de nuevo."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Solicitud online confirmada (personal)",
       "title": "Plantillas",
       "description": "Edita los mensajes de notificación de tu clínica.",
       "type": "Tipo de mensaje",

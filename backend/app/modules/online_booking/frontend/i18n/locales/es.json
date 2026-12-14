@@ -1,5 +1,9 @@
 {
   "onlineBooking": {
+    "staffEmails": "Avisar de nuevas solicitudes a",
+    "staffEmailsHelp": "Hasta 10 correos del personal. Deja la lista vacía para desactivar los avisos.",
+    "addEmail": "Añadir correo",
+    "removeEmail": "Quitar correo",
     "title": "Solicitudes online",
     "subtitle": "Revisa las solicitudes confirmadas antes de crear citas.",
     "refresh": "Actualizar",

@@ -80,6 +80,13 @@ class SettingsInput(BaseModel):
     ask_existing_patient: bool = False
     allow_comment: bool = False
 
+    staff_emails: list[EmailStr] = Field(default_factory=list, max_length=10)
+
+    @field_validator("staff_emails")
+    @classmethod
+    def unique_staff_emails(cls, value: list[EmailStr]) -> list[str]:
+        return list(dict.fromkeys(address.lower() for address in value))
+
     @field_validator("embed_origins")
     @classmethod
     def valid_origins(cls, value: list[str]) -> list[str]:

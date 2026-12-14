@@ -40,8 +40,8 @@ const settingsLoading = ref(false)
 const settingsReady = ref(false)
 const settingsError = ref('')
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
-interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
-const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', embed_origins: [], ask_existing_patient: false, allow_comment: false, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
+const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
   set: (value: string) => { settingsData.value.embed_origins = value.split('\n').map(line => line.trim()).filter(Boolean) }
@@ -114,7 +114,7 @@ async function openSettings() {
     professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
-    settingsData.value = { ...received, redirect_url: received.redirect_url || '', privacy_url: received.privacy_url || '', embed_origins: received.embed_origins || [], public_url: received.public_url || '', professional_id: received.professional_id || '', accent_color: received.accent_color || '', title_es: received.title_es || '', intro_es: received.intro_es || '', title_en: received.title_en || '', intro_en: received.intro_en || '' }
+    settingsData.value = { ...received, staff_emails: received.staff_emails || [], redirect_url: received.redirect_url || '', privacy_url: received.privacy_url || '', embed_origins: received.embed_origins || [], public_url: received.public_url || '', professional_id: received.professional_id || '', accent_color: received.accent_color || '', title_es: received.title_es || '', intro_es: received.intro_es || '', title_en: received.title_en || '', intro_en: received.intro_en || '' }
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
   }
@@ -128,7 +128,7 @@ function settingsValidationError(error: unknown): string {
     slot_minutes: 'slotInterval', first_visit_minutes: 'reasonDuration', checkup_minutes: 'reasonDuration',
     window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
     weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
-    embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
+    staff_emails: 'staffEmails', embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
     reasons: 'visitReasons', id: 'visitReasons', name_es: 'nameEs', name_en: 'nameEn',
     duration_minutes: 'reasonDuration', active: 'reasonActive', buffer_before: 'bufferBefore', buffer_after: 'bufferAfter'
   }
@@ -160,6 +160,7 @@ async function saveSettings() {
     })) }
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
+    data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
       await api.put('/api/v1/online_booking/settings/logo', { filename: logoFile.value.name, data: await logoBase64(logoFile.value) })
@@ -428,6 +429,41 @@ onMounted(load)
               class="w-full"
             />
           </UFormField>
+          <fieldset class="space-y-2 sm:col-span-2">
+            <legend class="text-sm font-medium">
+              {{ t('onlineBooking.staffEmails') }}
+            </legend>
+            <p class="text-sm text-muted">
+              {{ t('onlineBooking.staffEmailsHelp') }}
+            </p>
+            <div
+              v-for="(_, index) in settingsData.staff_emails"
+              :key="index"
+              class="flex gap-2"
+            >
+              <UInput
+                v-model="settingsData.staff_emails[index]"
+                type="email"
+                :aria-label="t('onlineBooking.staffEmails') + ' ' + (index + 1)"
+                class="flex-1"
+              />
+              <UButton
+                icon="i-lucide-trash-2"
+                color="neutral"
+                variant="ghost"
+                :aria-label="t('onlineBooking.removeEmail') + ' ' + (index + 1)"
+                @click="settingsData.staff_emails.splice(index, 1)"
+              />
+            </div>
+            <UButton
+              icon="i-lucide-plus"
+              variant="outline"
+              :disabled="settingsData.staff_emails.length >= 10"
+              @click="settingsData.staff_emails.push('')"
+            >
+              {{ t('onlineBooking.addEmail') }}
+            </UButton>
+          </fieldset>
           <UFormField :label="t('onlineBooking.embedOrigins')">
             <UTextarea
               v-model="embedOriginsText"

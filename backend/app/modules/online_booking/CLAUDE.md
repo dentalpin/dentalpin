@@ -42,3 +42,4 @@
 - Height messages target only the referrer origin when it matches embed_origins; no wildcard fallback. HTTP loopback origins are permitted in development only.
 
 - Patient suggestions prioritize email then phone (national suffix of at least nine digits), falling back to case-insensitive trimmed first name and a whole-word surname prefix only if neither matches. Results include `match_reason`; staff must verify identity.
+- Staff alerts (#1589, `ob_0006`) are opt-in via private `staff_emails` (0–10). Only queue `booking_staff_alert` on confirmation, once per recipient under a savepoint. Never reuse the patient context. Use the clinic locale, original professional and catalog reason, and link to the first ALLOWED_ORIGINS origin plus /online-booking. The outbox sends after commit.

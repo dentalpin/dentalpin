@@ -23,6 +23,7 @@
       "error": "Nem sikerült bekapcsolni az értesítéseket. Próbálja újra."
     },
     "templateEditor": {
+      "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Sablonok",
       "description": "Szerkessze a rendelő értesítéseinek szövegét.",
       "type": "Üzenettípus",
