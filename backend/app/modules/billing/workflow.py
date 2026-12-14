@@ -32,7 +32,9 @@ def patient_billing_snapshot(patient) -> dict:  # noqa: ANN001 - patients.Patien
     return {
         "billing_name": patient.effective_billing_name,
         "billing_tax_id": patient.effective_billing_tax_id,
-        "billing_address": patient.billing_address,
+        # Same fallback as name / tax id / email: a patient who pays for
+        # themselves keeps one address, not a copy in "billing data" (#1622).
+        "billing_address": patient.billing_address or patient.address,
         "billing_email": patient.billing_email or patient.email,
     }
 
