@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1559): the calls list goes back to page 1 when the status filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
 - fix(#1525): the caller match skips archived patients. An archived duplicate sharing the live patient's number used to make the call unmatched (no screen pop), and a number held only by an archived patient popped the archived file.
 - fix(#964): an outbound call is matched on the number dialled (`to_number`), not on the clinic's own line. It used to link nobody (or whichever patient record held the clinic's number), publish `call.unknown_caller` and pop up as an incoming call. `call.unknown_caller` and the call pop are now inbound-only.
 - fix(#973): the caller match is confirmed on the whole normalized number, as the module contract says, not on the last nine digits again. A foreign number or a six-digit extension sharing a patient's tail used to link that patient.

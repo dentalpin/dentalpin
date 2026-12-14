@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1559): the treatment plans list goes back to page 1 when the status filter changes; it kept the current page, so filtering from page 3 showed "no plans" with no pager to get back. A search change also asks for page 1 once instead of twice.
 - fix(#1507): a cancelled item stays off every quote built from the plan: "Generate budget", the draft quote made when a reactivated plan is confirmed (and its estimated total), and "Sync budget".
 - fix(#1118): cancelling every session now cancels the item, removes its unused planned odontogram treatment, and earns no payment. Active plans complete when all items are completed or cancelled; non-active plans reject cancellation of the last pending session with 409. Accepted quotes remain unchanged, cancelled items stay visible and are included in reorder data, and plan-list totals exclude cancelled items. The UI confirms when cancelling the last pending session would cancel the whole treatment.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
