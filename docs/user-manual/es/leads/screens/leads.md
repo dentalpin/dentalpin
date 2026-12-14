@@ -50,7 +50,10 @@ los muestra completos.
   descartadas: nada queda fuera de tu alcance.
 - Marcar una tarjeta como **Contactada**, **Convertida** o **Descartada** la saca
   de la vista por defecto; cambia el chip (o quítalo) para volver a encontrarla.
-- El **buscador** mira en el nombre, el teléfono y el email.
+- El **buscador** mira en el nombre, el teléfono y el email. Cada palabra debe
+  coincidir, en cualquier orden ("Ruiz Marta" encuentra a Marta Ruiz). Un
+  teléfono se encuentra igual que se guardara: a partir de 6 dígitos se ignoran
+  espacios, guiones, paréntesis y el prefijo de país ("+34").
 
 ## Convertir una solicitud en paciente
 

@@ -74,6 +74,10 @@ The public path returns neither.
   whole, so a short legacy number can false-positive — hence the confirm step
   in the drawer. The SQL twin lives in `find_matching_patients`; the two must
   change together.
+- The list search (`LeadService.list_leads`) uses the same trailing-9-digit
+  rule for a phone-shaped query (at least 6 digits), and matches the name term
+  by term. It is the patient search's clause, `app.core.list_query.search_condition`,
+  not a copy.
 - `phone OR email`, never `AND` — a shared family inbox is common.
 - `LIMIT 3`, phone match ranked first, most recent first. A family sharing one
   phone or email legitimately matches two or three patients and **every** match

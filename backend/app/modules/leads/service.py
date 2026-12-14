@@ -23,11 +23,11 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from fastapi import status as http_status
-from sqlalchemy import case, func, or_, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.list_query import parse_sort
+from app.core.list_query import parse_sort, search_condition
 from app.modules.patients.models import Patient
 from app.modules.patients.service import PatientService
 
@@ -43,6 +43,9 @@ _SORT_ALLOW = {
     "status": Lead.status,
 }
 _SORT_DEFAULT = "created_at:desc"
+
+#: Fields one term of the list search is matched against.
+_SEARCH_FIELDS = (Lead.full_name, Lead.phone, Lead.email)
 
 #: Prefix of every intake key; also the first characters of key_prefix.
 KEY_PREFIX = "lk_"
@@ -89,15 +92,11 @@ class LeadService:
         if statuses:
             conditions.append(Lead.status.in_(statuses))
 
-        term = (search or "").strip()
-        if term:
-            conditions.append(
-                or_(
-                    Lead.full_name.icontains(term, autoescape=True),
-                    Lead.phone.icontains(term, autoescape=True),
-                    Lead.email.icontains(term, autoescape=True),
-                )
-            )
+        # Same rules as the patient search: term by term ("Ruiz Marta"),
+        # and a phone matched on digits whatever its spacing or prefix.
+        search_clause = search_condition(search, _SEARCH_FIELDS, phone_column=Lead.phone)
+        if search_clause is not None:
+            conditions.append(search_clause)
 
         total = int(
             (await db.execute(select(func.count(Lead.id)).where(*conditions))).scalar_one() or 0

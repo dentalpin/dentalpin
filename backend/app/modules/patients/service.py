@@ -5,15 +5,14 @@ Moved from ``app.modules.clinical.service`` in Fase B.1 chunk 2.
 
 from __future__ import annotations
 
-import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import and_, column, func, or_, select, table, text
+from sqlalchemy import column, func, select, table, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
-from app.core.list_query import parse_sort
+from app.core.list_query import parse_sort, search_condition
 
 from .models import Patient
 
@@ -46,76 +45,28 @@ _appointments_t = table(
 
 
 # Fields a free-text search term is matched against. Concatenated
-# ``first_name || ' ' || last_name`` is added per-term so a single term
-# can span the name boundary (e.g. matching "an Sm" against "Juan Smith").
+# ``first_name || ' ' || last_name`` is included so a single term can span
+# the name boundary (e.g. matching "an Sm" against "Juan Smith").
 _SEARCH_FIELDS = (
     Patient.first_name,
     Patient.last_name,
     Patient.phone,
     Patient.email,
     Patient.national_id,
+    func.concat(Patient.first_name, " ", Patient.last_name),
 )
-_FULL_NAME = func.concat(Patient.first_name, " ", Patient.last_name)
-
-# Phone mode (#1373). A search made only of digits and phone punctuation
-# (``+``, spaces, ``-``, ``.``, brackets) with at least this many digits
-# is also compared against a digits-only copy of ``Patient.phone``. Fewer
-# digits (a year, a house number) stay plain text search.
-_PHONE_MIN_DIGITS = 6
-_PHONE_SHAPE = re.compile(r"[\d\s+\-.()]+")
-_NON_DIGITS = re.compile(r"\D")
-# Same rule as ``leads/matching.py`` (``phone_key``): only the trailing 9
-# digits are compared, so a country prefix ("+34", "+1") on either side
-# doesn't matter. ``patients`` is foundational and cannot import leads;
-# keep the two in step, and the frontend twin
-# ``frontend/app/utils/phoneKey.ts`` (duplicate-phone warnings).
-_PHONE_KEY_LENGTH = 9
-_PHONE_DIGITS = func.regexp_replace(func.coalesce(Patient.phone, ""), r"\D", "", "g")
-
-
-def _phone_condition(search: str):
-    """Digits-only match of a phone-shaped search, or ``None``."""
-    if not _PHONE_SHAPE.fullmatch(search):
-        return None
-    digits = _NON_DIGITS.sub("", search)
-    if len(digits) < _PHONE_MIN_DIGITS:
-        return None
-    # Substring, not equality: a partly typed number still finds the
-    # patient, like the plain search does.
-    return _PHONE_DIGITS.contains(digits[-_PHONE_KEY_LENGTH:], autoescape=True)
 
 
 def _search_condition(search: str | None):
     """Build the WHERE clause for a free-text patient search.
 
-    The query is split on whitespace into terms. A patient matches when
-    **every** term matches **some** field (AND across terms, OR across
-    fields). This makes "first last" — and the reversed "last first" —
-    find a patient whose name is split across ``first_name`` and
-    ``last_name``, which a single substring ILIKE could never do.
-
-    A phone-shaped search also matches the stored phone on digits only,
-    whatever its spacing or country prefix (see ``_phone_condition``).
+    Every whitespace-separated term must match some field, so "first
+    last" and "last first" both find a patient whose name is split over
+    two columns. A phone-shaped search also matches the stored phone on
+    digits only, whatever its spacing or country prefix (#1373). The rules
+    live in ``app.core.list_query.search_condition``, shared with leads.
     """
-    if not search or not search.strip():
-        return None
-    terms = search.split()
-    per_term = []
-    for term in terms:
-        # ``autoescape`` keeps a typed ``%`` / ``_`` literal (#1245).
-        per_term.append(
-            or_(
-                *(field.icontains(term, autoescape=True) for field in _SEARCH_FIELDS),
-                _FULL_NAME.icontains(term, autoescape=True),
-            )
-        )
-    name_match = and_(*per_term)
-    # Added to the plain search, not swapped in: digits may also be part
-    # of a national ID.
-    phone_match = _phone_condition(search.strip())
-    if phone_match is None:
-        return name_match
-    return or_(name_match, phone_match)
+    return search_condition(search, _SEARCH_FIELDS, phone_column=Patient.phone)
 
 
 class PatientService:
