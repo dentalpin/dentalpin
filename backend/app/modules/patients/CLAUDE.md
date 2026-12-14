@@ -6,6 +6,8 @@ Patient identity: name, contact, demographics, status. Foundational
 module — most other modules depend on it. Soft-deleted via `status`,
 never hard-deleted.
 
+Both demographics selects fill the form grid column, including when national_id_type is unset. The change leaves the field values and update payload unchanged.
+
 ## Public API
 
 Routes mounted at `/api/v1/patients/`.

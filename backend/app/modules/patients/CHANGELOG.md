@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
 
 - refactor(#1553): the search clause (term by term, phone on digits) moved to `app.core.list_query.search_condition`, shared with leads; no behaviour change.
 - fix(#1577): Last-visit sorting and recent patients include eligible performed treatments as well as completed appointments.

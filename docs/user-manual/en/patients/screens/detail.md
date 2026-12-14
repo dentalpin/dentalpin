@@ -31,7 +31,9 @@ related_paths:
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: 0f9f9430
+last_verified_commit: 0ac3bab1
+screenshots:
+  - patients/document-type-after.png
 ---
 
 # Patient detail
@@ -42,6 +44,8 @@ The default **Summary** tab is a modular dashboard where each block
 is contributed by a different module (plans, agenda, payments,
 dental chart, medical history). Every block is also a deep link —
 one click reaches the detail.
+
+In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
 ## Access log
 

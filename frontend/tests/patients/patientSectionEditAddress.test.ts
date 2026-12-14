@@ -64,6 +64,14 @@ function input(wrapper: ReturnType<typeof mountModal>, label: string) {
   return wrapper.find(`label[data-label="${label}"] input`)
 }
 
+it('keeps both demographics selectors full width without a saved value', () => {
+  const wrapper = mountModal('demographics', patient())
+  for (const label of ['patients.nationalIdType', 'patients.gender.label']) {
+    expect(wrapper.get(`[data-label="${label}"] u-select-stub`).classes()).toContain('w-full')
+  }
+  wrapper.unmount()
+})
+
 describe('PatientSectionEditModal addresses (#1092)', () => {
   beforeEach(() => put.mockClear())
 
