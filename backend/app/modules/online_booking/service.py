@@ -858,13 +858,20 @@ class BookingService:
             cabinet = await CabinetService.get_cabinet(db, ctx.clinic_id, data.cabinet_id)
             if not cabinet or not cabinet.is_active:
                 raise BookingValidationError("Invalid cabinet")
-        end_time = row.start_time + timedelta(minutes=data.duration_minutes)
+        # Reception may have agreed another time with the patient (#1614). The
+        # request keeps the slot that was asked for; the appointment holds the
+        # final one, and its notifications and quotas follow the appointment.
+        start_time = data.start_time or row.start_time
+        if data.start_time is not None and start_time <= now:
+            raise BookingValidationError("Choose a time in the future")
+        end_time = start_time + timedelta(minutes=data.duration_minutes)
         # Reception may choose another professional or a cabinet: check those
-        # resources, not the configured one. This request's own hold is excluded.
+        # resources, not the configured one. This request's own hold is excluded
+        # (and so is released when the time changes).
         if await occupied(
             db,
             ctx.clinic_id,
-            row.start_time - timedelta(minutes=row.buffer_before),
+            start_time - timedelta(minutes=row.buffer_before),
             end_time + timedelta(minutes=row.buffer_after),
             now,
             professional_id=data.professional_id,
@@ -905,7 +912,7 @@ class BookingService:
                     "patient_id": patient_id,
                     "professional_id": data.professional_id,
                     "cabinet_id": data.cabinet_id,
-                    "start_time": row.start_time,
+                    "start_time": start_time,
                     "end_time": end_time,
                 },
                 created_by=ctx.user_id,
@@ -913,7 +920,7 @@ class BookingService:
         except IntegrityError as exc:
             raise BookingConflictError(SLOT_OCCUPIED) from exc
         row.status = "accepted"
-        row.end_time = end_time
+        row.end_time = row.start_time + timedelta(minutes=data.duration_minutes)
         row.decided_at = now
         row.patient_id = patient_id
         row.appointment_id = appt.id

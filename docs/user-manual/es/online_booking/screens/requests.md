@@ -19,11 +19,13 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 64eb2ee
+last_verified_commit: e9a90a53
 ---
 # Solicitudes online
 
 Las sugerencias indican si coinciden por correo, teléfono o nombre. La coincidencia por nombre es menos fiable: comprueba la identidad antes de seleccionar. La búsqueda comienza con el nombre de la persona solicitante.
+
+Los campos **Fecha** y **Hora** del formulario de aceptación parten de la franja solicitada, según el reloj de la clínica. Si habéis acordado otra hora con el paciente, cámbiala: la cita se crea a esa hora (debe ser futura), el correo de la cita al paciente la muestra y el formulario indica **Solicitado: ...** con la original. La franja original queda libre. Si la nueva hora está ocupada para el profesional o gabinete elegidos, el formulario lo indica y no se crea nada.
 
 El menú muestra el número de solicitudes confirmadas pendientes. Revisa la fecha, el motivo y el estado. Pulsa **Aceptar** en una solicitud confirmada para abrir el formulario. Para crear la cita, revisa el profesional (se preselecciona el de la solicitud si sigue disponible), gabinete opcional y duración (se propone la configurada para el motivo). Selecciona un paciente existente entre las coincidencias de teléfono o email, búscalo, o crea uno revisando los datos prellenados y editables (si solo hay un nombre completo, se divide en el último espacio: lo anterior es el nombre). Pulsa **Crear cita**.
 

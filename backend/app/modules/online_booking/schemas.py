@@ -4,7 +4,15 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from .logo import MAX_LOGO_BASE64
 from .models import default_reasons
@@ -209,6 +217,8 @@ class AcceptInput(BaseModel):
     professional_id: UUID
     cabinet_id: UUID | None = None
     duration_minutes: int = Field(ge=5, le=480)
+    # Another time agreed with the patient (#1614). Omitted: the requested slot.
+    start_time: AwareDatetime | None = None
 
 
 class RejectInput(BaseModel):
