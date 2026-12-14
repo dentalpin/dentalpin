@@ -19,7 +19,7 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Email match", "phone": "Phone match", "name": "Name match (weaker)" },
+    "matchReason": { "email": "Corrispondenza per email", "phone": "Corrispondenza per telefono", "name": "Corrispondenza per nome (meno affidabile)" },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",

@@ -19,7 +19,7 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Email match", "phone": "Phone match", "name": "Name match (weaker)" },
+    "matchReason": { "email": "ఇమెయిల్ సరిపోలిక", "phone": "ఫోన్ సరిపోలిక", "name": "పేరు సరిపోలిక (తక్కువ నమ్మదగినది)" },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
