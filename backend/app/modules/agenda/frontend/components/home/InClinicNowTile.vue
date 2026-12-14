@@ -8,7 +8,7 @@ const pending = computed(() => !todayLoaded.value)
 let intervalId: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
-  if (!todayLoaded.value) fetchToday()
+  fetchToday()
   intervalId = setInterval(fetchToday, 60_000)
 })
 onBeforeUnmount(() => {

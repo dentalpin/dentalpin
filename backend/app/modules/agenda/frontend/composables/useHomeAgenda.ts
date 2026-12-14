@@ -1,9 +1,16 @@
 import type { Appointment, PaginatedResponse } from '~~/app/types'
 
+// One request per range in flight: the widgets mounting together on Home
+// share it instead of each firing its own.
+let todayInFlight: Promise<Appointment[]> | null = null
+let tomorrowInFlight: Promise<Appointment[]> | null = null
+
 /**
  * Shared state for agenda widgets on the home dashboard. Today's and
- * tomorrow's appointments are fetched once per range and reused across
- * the KPI tiles, timeline strip and unconfirmed panel.
+ * tomorrow's appointments are shared across the KPI tiles, timeline
+ * strip and unconfirmed panel. Widgets refetch on every mount (the app
+ * has no <KeepAlive>) and keep showing the cached rows meanwhile; the
+ * `*Loaded` flags only drive the first-load skeleton.
  */
 export function useHomeAgenda() {
   const api = useApi()
@@ -21,7 +28,21 @@ export function useHomeAgenda() {
     return { start, end }
   }
 
-  async function fetchToday(): Promise<Appointment[]> {
+  function fetchToday(): Promise<Appointment[]> {
+    todayInFlight ??= loadToday().finally(() => {
+      todayInFlight = null
+    })
+    return todayInFlight
+  }
+
+  function fetchTomorrowUnconfirmed(): Promise<Appointment[]> {
+    tomorrowInFlight ??= loadTomorrowUnconfirmed().finally(() => {
+      tomorrowInFlight = null
+    })
+    return tomorrowInFlight
+  }
+
+  async function loadToday(): Promise<Appointment[]> {
     const { start, end } = rangeFor(0)
     try {
       const res = await api.get<PaginatedResponse<Appointment>>(
@@ -36,7 +57,7 @@ export function useHomeAgenda() {
     return todayAppointments.value
   }
 
-  async function fetchTomorrowUnconfirmed(): Promise<Appointment[]> {
+  async function loadTomorrowUnconfirmed(): Promise<Appointment[]> {
     const { start, end } = rangeFor(1)
     try {
       const res = await api.get<PaginatedResponse<Appointment>>(
