@@ -54,6 +54,7 @@
       "preview": "Pré-visualização",
       "sampleOnly": "Utiliza dados de exemplo.",
       "refreshPreview": "Atualizar pré-visualização",
+      "expandPreview": "Ampliar",
       "previewDefault": "Ver texto predefinido",
       "noPreview": "Não há texto para pré-visualizar.",
       "fallbackLocale": "Texto predefinido disponível em {language}.",

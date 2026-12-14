@@ -54,6 +54,7 @@
       "preview": "Aperçu",
       "sampleOnly": "Utilise des données fictives.",
       "refreshPreview": "Actualiser l’aperçu",
+      "expandPreview": "Agrandir",
       "previewDefault": "Afficher le texte par défaut",
       "noPreview": "Aucun texte à afficher.",
       "fallbackLocale": "Texte par défaut disponible en {language}.",

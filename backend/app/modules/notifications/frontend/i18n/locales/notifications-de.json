@@ -54,6 +54,7 @@
       "preview": "Vorschau",
       "sampleOnly": "Verwendet Beispieldaten.",
       "refreshPreview": "Vorschau aktualisieren",
+      "expandPreview": "Vergrößern",
       "previewDefault": "Standardtext anzeigen",
       "noPreview": "Kein Text für die Vorschau.",
       "fallbackLocale": "Standardtext verfügbar auf {language}.",

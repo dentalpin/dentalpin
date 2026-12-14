@@ -35,6 +35,8 @@ The **+** button adds the condition for an optional variable automatically. If t
 Choose a variable to insert it in the last focused field. Some fields are
 optional. You can omit optional sample values in the preview to check that
 your template still reads correctly. The preview uses fictional examples.
+Scroll inside the email preview to see the whole message, or choose
+**Expand** to open it full screen.
 Save after checking the result. The server reports syntax and variable
 errors next to the affected field.
 

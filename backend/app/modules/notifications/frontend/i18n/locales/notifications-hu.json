@@ -54,6 +54,7 @@
       "preview": "Előnézet",
       "sampleOnly": "Mintaadatokat használ.",
       "refreshPreview": "Előnézet frissítése",
+      "expandPreview": "Nagyítás",
       "previewDefault": "Alapértelmezett szöveg megtekintése",
       "noPreview": "Nincs megjeleníthető szöveg.",
       "fallbackLocale": "Alapértelmezett szöveg elérhető ezen a nyelven: {language}.",
