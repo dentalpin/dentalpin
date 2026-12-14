@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, time, timedelta
-from types import SimpleNamespace
 
 import pytest
 import pytest_asyncio
 
+from app.core.email.providers.base import EmailResult, EmailStatus
 from app.modules.schedules.services.availability import AvailabilityService, ResolvedRange
 
 
@@ -44,7 +44,7 @@ def delivery(monkeypatch, email_templates):
 
     async def send(message, **kwargs):
         sent.append(message)
-        return SimpleNamespace(is_success=True, status="success", provider="test")
+        return EmailResult(status=EmailStatus.SUCCESS, provider="test")
 
     monkeypatch.setattr(email_service, "send", send)
     return sent

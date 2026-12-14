@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
 # Notification templates
@@ -38,6 +38,8 @@ To remove a clinic override, choose **Restore default** and confirm. Any
 provider mapping is preserved. A WhatsApp variant with **No system text**
 has no copy to fall back to. Existing drafts keep the text already prepared
 for staff.
+
+Email previews include the logo and colour saved in [Notification settings](settings_notifications.md). Restoring template text keeps the design.
 
 ## Permissions
 

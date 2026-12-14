@@ -1,6 +1,6 @@
 ---
 module: notifications
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
 # Notifications — permissions
@@ -21,7 +21,7 @@ Returned by `NotificationsModule.get_permissions()`
 | `notifications.push.read` | View a patient's push subscriptions + the deployment VAPID public key. | `GET /api/v1/notifications/push/subscriptions`, `GET /api/v1/notifications/push/vapid-public-key` |
 | `notifications.push.write` | Register/remove a patient's browser push subscription; mint patient subscribe tokens. | `POST /api/v1/notifications/push/subscriptions`, `DELETE /api/v1/notifications/push/subscriptions/{id}`, `POST /api/v1/notifications/push/subscribe-tokens` |
 | `notifications.settings.read` | Read clinic notification settings, incl. `preferred_channel` / `manual_channels` / computed `available_channels` — every manual-send surface needs it to render its channel buttons (#287), so all staff roles except hygienist hold it. | `GET /api/v1/notifications/settings` |
-| `notifications.settings.write` | Change clinic notification settings (per-type toggles + channel configuration). Admin only. | `PUT /api/v1/notifications/settings` |
+| `notifications.settings.write` | Change clinic notification settings (per-type toggles + channel configuration). Admin only. | `PUT /api/v1/notifications/settings`, `GET /api/v1/notifications/email-branding`, `PUT /api/v1/notifications/email-branding`, `POST /api/v1/notifications/email-branding/preview`. The booking snapshot also requires `online_booking.settings`. |
 
 ## Role assignment
 

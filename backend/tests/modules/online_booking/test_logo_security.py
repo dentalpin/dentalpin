@@ -48,9 +48,7 @@ def test_svg_and_mismatched_file_extension_are_rejected():
 
 def test_encoded_size_is_rejected_before_base64_decoding():
     oversize = encoded(b"x" * (MAX_LOGO_BYTES + 1))
-    with patch(
-        "app.modules.online_booking.logo.base64.b64decode", side_effect=AssertionError("decoded")
-    ):
+    with patch("app.core.utils.logo.base64.b64decode", side_effect=AssertionError("decoded")):
         with pytest.raises(ValueError):
             sanitize_logo(oversize, "logo.png")
 

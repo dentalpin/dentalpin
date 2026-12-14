@@ -3024,6 +3024,23 @@
     "loadError": "No se pudieron cargar los datos del informe"
   },
   "notifications": {
+    "branding": {
+      "title": "Diseño de los correos",
+      "hint": "Elige un logo o un color para esta clínica. Si copias el diseño de reservas, los cambios posteriores no se sincronizan.",
+      "copy": "Copiar de la reserva online",
+      "logo": "Logo de la clínica",
+      "upload": "Subir logo",
+      "remove": "Quitar logo",
+      "color": "Color de acento",
+      "removeColor": "Quitar color",
+      "invalidColor": "Usa un color como #00695C.",
+      "invalidLogo": "Elige un PNG o JPEG válido dentro de los límites indicados.",
+      "reset": "Restaurar diseño original",
+      "preview": "Vista previa del correo",
+      "saved": "Diseño guardado.",
+      "error": "No se ha podido cargar, previsualizar o guardar el diseño.",
+      "retry": "Reintentar"
+    },
     "communications": {
       "language": {
         "cardTitle": "Idioma de comunicaciones",

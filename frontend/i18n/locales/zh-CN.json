@@ -2516,6 +2516,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "邮件外观",
+      "hint": "为诊所选择徽标或颜色。复制后，预约页面的后续更改不会自动同步。",
+      "copy": "从在线预约复制",
+      "logo": "诊所徽标",
+      "upload": "上传徽标",
+      "remove": "移除徽标",
+      "color": "强调色",
+      "removeColor": "清除颜色",
+      "invalidColor": "请输入类似 #00695C 的颜色值。",
+      "invalidLogo": "请选择符合大小限制的有效 PNG 或 JPEG 图片。",
+      "reset": "恢复默认设置",
+      "preview": "邮件预览",
+      "saved": "设计已保存。",
+      "error": "无法加载、预览或保存设计。",
+      "retry": "重试"
+    },
     "communications": {
       "language": {
         "cardTitle": "沟通语言",

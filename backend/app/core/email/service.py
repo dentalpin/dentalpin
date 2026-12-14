@@ -21,6 +21,8 @@ from jinja2 import (
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.auth.models import ClinicBranding
+from app.core.email.branding import apply_branding
 from app.core.email.providers.base import (
     EmailMessage,
     EmailProvider,
@@ -365,11 +367,15 @@ class EmailService:
         else:
             rendered_subject = subject
 
+        brand = await db.get(ClinicBranding, clinic_id) if db is not None and clinic_id else None
+        rendered = apply_branding(body_html, brand)
         message = EmailMessage(
             to_email=to_email,
             to_name=to_name,
             subject=rendered_subject,
-            body_html=body_html,
+            body_html=rendered.html,
+            inline_logo=rendered.logo,
+            logo_cid=rendered.content_id,
             body_text=body_text,
             from_email=from_email,
             from_name=from_name,

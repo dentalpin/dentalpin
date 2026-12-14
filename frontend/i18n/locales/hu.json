@@ -2506,6 +2506,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "E-mailek megjelenése",
+      "hint": "Válasszon logót vagy színt a rendelőnek. A foglalási oldal későbbi változásai nem szinkronizálódnak.",
+      "copy": "Másolás az online foglalásból",
+      "logo": "A rendelő logója",
+      "upload": "Logó feltöltése",
+      "remove": "Logó eltávolítása",
+      "color": "Kiemelőszín",
+      "removeColor": "Szín eltávolítása",
+      "invalidColor": "Adjon meg egy ilyen színt: #00695C.",
+      "invalidLogo": "Válasszon érvényes PNG vagy JPEG képet a megadott mérethatárokon belül.",
+      "reset": "Alapértékek visszaállítása",
+      "preview": "E-mail előnézete",
+      "saved": "Megjelenés mentve.",
+      "error": "A megjelenés betöltése, előnézete vagy mentése sikertelen.",
+      "retry": "Újra"
+    },
     "communications": {
       "language": {
         "cardTitle": "Kommunikáció nyelve",

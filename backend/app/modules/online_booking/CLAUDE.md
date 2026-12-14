@@ -14,6 +14,7 @@
 - Unconfirmed holds expire after ten minutes; confirmed holds end at decision or start.
 - Booking and agenda writers use the shared transaction-scoped clinic lock from `agenda.locks`.
 - Booking rechecks under the lock on request, confirmation and acceptance. Request and confirmation check the request's professional; acceptance checks the professional and cabinet reception chooses (same professional or same cabinet). Agenda itself does not reject overlaps (#905); a later agenda write can still create one.
+- `get_booking_branding(db, clinic_id)` returns only the saved accent and sanitised PNG. Optional consumers must check active state and `online_booking.settings` before reading. Copying does not enable public access or subscribe to updates.
 - Confirm tokens are random, hashed at rest, one-use, and transmitted in URL fragments.
 - Emails go through `NotificationGateway.enqueue` in the caller's transaction (types `booking_confirmation`, `booking_rejection`, `force_send`, email channel only); the core outbox delivers after commit. The module has no SMTP, outbox or worker of its own.
 - Each request stores the `language` the visitor sent (`ob_0005`); the confirmation and the rejection both render in it. NULL (no language sent, or older rows) falls back to the clinic's language (#1208).

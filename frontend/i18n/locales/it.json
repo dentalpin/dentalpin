@@ -2506,6 +2506,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Aspetto delle email",
+      "hint": "Scegli un logo o un colore per la clinica. Le modifiche successive alla pagina di prenotazione non verranno sincronizzate.",
+      "copy": "Copia dalla prenotazione online",
+      "logo": "Logo della clinica",
+      "upload": "Carica logo",
+      "remove": "Rimuovi logo",
+      "color": "Colore principale",
+      "removeColor": "Rimuovi colore",
+      "invalidColor": "Usa un colore come #00695C.",
+      "invalidLogo": "Scegli un file PNG o JPEG valido entro i limiti indicati.",
+      "reset": "Ripristina predefiniti",
+      "preview": "Anteprima email",
+      "saved": "Aspetto salvato.",
+      "error": "Impossibile caricare, visualizzare o salvare il design.",
+      "retry": "Riprova"
+    },
     "communications": {
       "language": {
         "cardTitle": "Lingua delle comunicazioni",

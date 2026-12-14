@@ -10,8 +10,9 @@ from sqlalchemy import delete, or_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth.models import Clinic
+from app.core.auth.models import Clinic, ClinicBranding
 from app.core.email import email_service
+from app.core.email.branding import apply_branding
 
 from .channels import Channel, channel_registry
 from .models import NotificationTemplate
@@ -220,6 +221,13 @@ class TemplateEditor:
         )
 
     async def preview(self, request: TemplatePreviewRequest) -> TemplatePreview:
+        result = await self._preview_copy(request)
+        if result.body_html:
+            brand = await self.db.get(ClinicBranding, self.clinic.id)
+            result.body_html = apply_branding(result.body_html, brand, preview=True).html
+        return result
+
+    async def _preview_copy(self, request: TemplatePreviewRequest) -> TemplatePreview:
         if request.content is not None:
             return self._render_copy(request.content, minimal=request.minimal)
         row = await self._template(system_only=request.use_default)

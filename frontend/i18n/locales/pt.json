@@ -2506,6 +2506,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Design dos emails",
+      "hint": "Escolha um logótipo ou uma cor para a clínica. As alterações posteriores na marcação não são sincronizadas.",
+      "copy": "Copiar da marcação online",
+      "logo": "Logótipo da clínica",
+      "upload": "Carregar logótipo",
+      "remove": "Remover logótipo",
+      "color": "Cor de destaque",
+      "removeColor": "Remover cor",
+      "invalidColor": "Use uma cor como #00695C.",
+      "invalidLogo": "Escolha um PNG ou JPEG válido dentro dos limites indicados.",
+      "reset": "Repor predefinições",
+      "preview": "Pré-visualização do email",
+      "saved": "Design guardado.",
+      "error": "Não foi possível carregar, pré-visualizar ou guardar o design.",
+      "retry": "Tentar novamente"
+    },
     "communications": {
       "language": {
         "cardTitle": "Idioma das comunicações",

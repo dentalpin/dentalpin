@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 screenshots:
   - notifications/notification-templates-email.png
   - notifications/notification-templates-whatsapp.png
@@ -44,6 +44,8 @@ Para quitar un texto de la clínica, pulsa **Volver al texto por defecto**
 y confirma. Los mapeos del proveedor se conservan. Una variante de WhatsApp
 marcada **Sin texto de sistema** queda sin plantilla al retirar el texto de
 la clínica. Los borradores ya preparados conservan su texto.
+
+La vista previa del correo incluye el logo y el color guardados en [Ajustes de notificaciones](settings_notifications.md). Restaurar el texto de una plantilla conserva el diseño.
 
 ## Permisos
 

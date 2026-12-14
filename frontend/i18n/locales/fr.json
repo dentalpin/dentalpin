@@ -2506,6 +2506,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Présentation des e-mails",
+      "hint": "Choisissez un logo ou une couleur pour cette clinique. Les modifications ultérieures des réservations ne seront pas synchronisées.",
+      "copy": "Copier depuis la réservation en ligne",
+      "logo": "Logo de la clinique",
+      "upload": "Importer un logo",
+      "remove": "Retirer le logo",
+      "color": "Couleur d’accentuation",
+      "removeColor": "Retirer la couleur",
+      "invalidColor": "Utilisez une couleur comme #00695C.",
+      "invalidLogo": "Choisissez un PNG ou JPEG valide respectant les limites indiquées.",
+      "reset": "Rétablir les valeurs par défaut",
+      "preview": "Aperçu de l’e-mail",
+      "saved": "Présentation enregistrée.",
+      "error": "Impossible de charger, de prévisualiser ou d’enregistrer la présentation.",
+      "retry": "Réessayer"
+    },
     "communications": {
       "language": {
         "cardTitle": "Langue des communications",

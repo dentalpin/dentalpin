@@ -2506,6 +2506,23 @@
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Email design",
+      "hint": "Use a logo or colour for this clinic. Copying from booking does not sync later changes.",
+      "copy": "Copy from online booking",
+      "logo": "Clinic logo",
+      "upload": "Upload logo",
+      "remove": "Remove logo",
+      "color": "Accent colour",
+      "removeColor": "Clear colour",
+      "invalidColor": "Use a colour like #00695C.",
+      "invalidLogo": "Choose a valid PNG or JPEG within the limits shown.",
+      "reset": "Restore defaults",
+      "preview": "Email preview",
+      "saved": "Design saved.",
+      "error": "Could not load, preview or save the design.",
+      "retry": "Retry"
+    },
     "communications": {
       "language": {
         "cardTitle": "Communications language",

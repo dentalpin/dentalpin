@@ -12,6 +12,7 @@ import ssl
 import uuid
 from datetime import UTC, datetime
 from email.mime.base import MIMEBase
+from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, formatdate, make_msgid
@@ -110,7 +111,17 @@ class SMTPProvider(EmailProvider):
             msg.attach(MIMEText(email.body_text, "plain", "utf-8"))
 
         # Attach HTML body
-        msg.attach(MIMEText(email.body_html, "html", "utf-8"))
+        html_part = MIMEText(email.body_html, "html", "utf-8")
+        if email.inline_logo and email.logo_cid:
+            related = MIMEMultipart("related")
+            related.attach(html_part)
+            logo = MIMEImage(email.inline_logo, _subtype="png")
+            logo["Content-ID"] = email.logo_cid
+            logo["Content-Disposition"] = "inline"
+            related.attach(logo)
+            msg.attach(related)
+        else:
+            msg.attach(html_part)
 
         # Add attachments
         for attachment in email.attachments:
