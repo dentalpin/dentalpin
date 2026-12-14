@@ -520,6 +520,82 @@ async def test_delete_plan_removes_planned_treatments_from_odontogram(
 
 
 @pytest.mark.asyncio
+async def test_delete_refuses_non_draft_plans(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """Only a draft plan can be deleted: a confirmed or active one is closed (#1565)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    r = await client.post(f"{base}/{plan_id}/confirm", headers=auth_headers, json={})
+    assert r.status_code == 200, r.text
+    budget_id = await _send_plan_budget(client, auth_headers, plan_id)
+
+    r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
+    assert r.status_code == 409, r.text
+    assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 200
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "sent"
+
+    active_id, _ = await _create_plan_with_items(client, auth_headers, setup, [15])
+    await _activate_plan(client, auth_headers, db_session, active_id)
+    r = await client.delete(f"{base}/{active_id}", headers=auth_headers)
+    assert r.status_code == 409, r.text
+
+
+@pytest.mark.asyncio
+async def test_delete_draft_plan_withdraws_its_open_quote(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """A quote generated from a draft plan cannot be signed once the plan is deleted (#1565)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    r = await client.post(f"{base}/{plan_id}/generate-budget", headers=auth_headers)
+    assert r.status_code == 201, r.text
+    budget_id = await _send_plan_budget(client, auth_headers, plan_id)
+    plan = (await client.get(f"{base}/{plan_id}", headers=auth_headers)).json()["data"]
+    assert plan["status"] == "draft"
+
+    r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
+    assert r.status_code == 204, r.text
+    await _sync(db_session)
+
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "cancelled"
+    r = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/accept",
+        headers=auth_headers,
+        json={"signature": {"signed_by_name": "Rosa Vega", "relationship_to_patient": "patient"}},
+    )
+    assert r.status_code >= 400, r.text
+
+
+@pytest.mark.asyncio
+async def test_delete_refuses_a_draft_plan_with_an_accepted_quote(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """Closing keeps an accepted quote; deleting would orphan it, so it is refused (#1565)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    budget_id = await _activate_plan(client, auth_headers, db_session, plan_id)
+    r = await client.post(
+        f"{base}/{plan_id}/close",
+        headers=auth_headers,
+        json={"closure_reason": "cancelled_by_clinic"},
+    )
+    assert r.status_code == 200, r.text
+    r = await client.post(f"{base}/{plan_id}/reactivate", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["data"]["status"] == "draft"
+
+    r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
+    assert r.status_code == 409, r.text
+    assert "accepted" in r.json()["message"]
+    assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 200
+    r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert r.json()["data"]["status"] == "accepted"
+
+
+@pytest.mark.asyncio
 async def test_delete_plan_keeps_performed_treatments(
     client: AsyncClient, auth_headers: dict, setup: dict
 ) -> None:

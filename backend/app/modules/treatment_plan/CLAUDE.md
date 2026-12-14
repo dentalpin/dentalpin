@@ -42,6 +42,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans/{id}/reopen`      — pending → draft, cancels linked budget
 - `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed; cancels a linked draft/sent budget (not an accepted one, #1333)
 - `POST  /treatment-plans/{id}/reactivate`  — `plans.reactivate`; closed → draft
+- `DELETE /treatment-plans/{id}`            — `plans.write`; draft plans only, and not one whose linked quote is accepted (409 otherwise); cancels a linked draft/sent quote like `close()` (#1565)
 - `POST  /treatment-plans/{id}/contact-log` — record reception touchpoint
 - `GET   /treatment-plans/pipeline`         — bandeja (5 tabs)
 - `POST  /treatment-plans/{id}/link-budget` — attach an existing quote; refuses terminal quotes, a plan that already has a live quote, and a quote linked to another plan (400). No UI caller — the product path is confirm → generated quote (issue #177).
@@ -178,7 +179,12 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   lock avoidance; sharing the publisher's session removed that half.)
   `close()` does the same for a quote still in `draft`/`sent` (#1333),
   so a withdrawn plan's quote cannot be signed; it never cancels an
-  `accepted` quote.
+  `accepted` quote. `delete()` does the same for a draft plan that got
+  a quote through `generate-budget` / `link-budget`, and refuses any
+  non-draft plan with `PlanNotDeletableError` → 409 (#1565). Unlike
+  `close()` it also refuses a draft whose quote is `accepted` (a
+  reactivated plan): the plan disappears, so the signed quote would be
+  orphaned.
 - **The plan owns the lines of its linked quote (issue #176).** The
   budget module answers 409 to manual add/remove on a plan-linked quote;
   the only way a line reaches that quote is through this module's

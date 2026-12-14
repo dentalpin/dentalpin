@@ -180,6 +180,10 @@ class DraftPlanCancellationError(ValueError):
     """Raised when cancelling the last session of an item on a non-active plan."""
 
 
+class PlanNotDeletableError(ValueError):
+    """Raised when deleting a plan that is no longer a draft."""
+
+
 class PlanItemBookedError(ValueError):
     """Raised when removing an item still booked into a non-cancelled appointment."""
 
@@ -568,15 +572,40 @@ class TreatmentPlanService:
         plan_id: UUID,
         user_id: UUID,
     ) -> bool:
-        """Soft delete (archive) a treatment plan.
+        """Soft delete a ``draft`` treatment plan.
+
+        A confirmed, active or finished plan is closed, not deleted: it
+        raises ``PlanNotDeletableError``, as does a draft whose linked quote
+        was accepted (a reactivated plan). A quote still open (draft/sent)
+        is withdrawn first, as ``close()`` does (#1333), so the patient
+        cannot sign it for a plan that is gone (#1565).
 
         Also runs orphan cleanup: planned Treatments that only lived inside this
         plan are soft-deleted so they disappear from the odontogram. `performed`
         Treatments are always preserved as clinical history.
         """
-        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        plan = await TreatmentPlanService._get_locked(db, clinic_id, plan_id)
         if not plan:
             return False
+        if plan.status != "draft":
+            raise PlanNotDeletableError(f"Cannot delete plan in status '{plan.status}'")
+        # Unlike closing, deleting makes the plan disappear: an accepted
+        # quote would be left signed for a plan nobody can open.
+        if plan.budget_id and plan.budget is not None and plan.budget.status == "accepted":
+            raise PlanNotDeletableError(
+                "Cannot delete a plan whose quote was accepted; close the plan instead"
+            )
+
+        if plan.budget_id and plan.budget is not None and plan.budget.status in {"draft", "sent"}:
+            from app.modules.budget.workflow import BudgetWorkflowService
+
+            await BudgetWorkflowService.cancel_budget(
+                db,
+                plan.budget,
+                user_id,
+                reason="Plan deleted",
+                publish_event=False,
+            )
 
         await TreatmentPlanService._cleanup_orphan_planned_treatments(db, clinic_id, plan, user_id)
         plan.deleted_at = datetime.now(UTC)

@@ -35,6 +35,7 @@ from .service import (
     DraftPlanCancellationError,
     PlanItemBookedError,
     PlanLockedError,
+    PlanNotDeletableError,
     TreatmentAlreadyPlannedError,
     TreatmentPlanService,
 )
@@ -382,8 +383,11 @@ async def delete_treatment_plan(
     _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> None:
-    """Soft delete (archive) a treatment plan."""
-    deleted = await TreatmentPlanService.delete(db, ctx.clinic_id, plan_id, ctx.user_id)
+    """Soft delete a draft treatment plan; any other status answers 409."""
+    try:
+        deleted = await TreatmentPlanService.delete(db, ctx.clinic_id, plan_id, ctx.user_id)
+    except PlanNotDeletableError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not deleted:
         raise HTTPException(status_code=404, detail="Treatment plan not found")
 
