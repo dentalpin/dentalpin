@@ -325,6 +325,10 @@ class NotificationGateway:
             except Exception as exc:  # noqa: BLE001 — isolate one poisoned row
                 logger.error("dispatch failed for message %s: %s", msg.id, exc, exc_info=True)
                 await db.rollback()
+                # The rollback expired ``msg``: reload it async before
+                # ``_mark_failed`` reads it, or the lazy load raises
+                # MissingGreenlet and the row is never marked failed.
+                await db.refresh(msg)
                 await NotificationGateway._mark_failed(db, msg, str(exc))
         return attempted
 

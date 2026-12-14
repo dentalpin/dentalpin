@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: a message whose send raises (e.g. SMTP down) is marked failed and backs off again; the outbox loop read it after the rollback had expired it (MissingGreenlet), so it was retried on every tick.
+
 - fix: the template editor's email preview can be scrolled (it was a fixed-height, non-interactive box that cut off long templates such as the budget email's treatments table) and has an **Expand** button that opens it full screen.
 - fix(#1525): `NotificationGateway.resolve_patient_by_phone` (inbound WhatsApp replies) skips archived patients. An archived duplicate sharing the live patient's number used to leave the reply with no patient (no 24h window, nothing in the timeline), and a number held only by an archived patient attached the reply to the archived file.
 - fix(#1532): the settings page loads only channels in `available_channels`: a WhatsApp/SMS manual channel or preferred channel stored before the channel was disconnected is dropped (preferred falls back to email), so saving the page no longer fails with 422.
