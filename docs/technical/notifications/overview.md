@@ -29,6 +29,8 @@ Manual WhatsApp restore validates and saves the system text or a plain-text defa
   are uncapped flat-rate transports. Delivery itself arrives with the `sms_gateway`
   module (pluggable providers); until then SMS resolves but has no
   transport backend.
+The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
+
 - **push** (issue #63) — browser WebPush via `pywebpush` (async send,
   10 s timeout, 24 h TTL, 4 KB payload cap). One VAPID pair per
   deployment (`DENTALPIN_VAPID_PRIVATE_KEY`, env only). Patient flow:

@@ -131,3 +131,32 @@ async def test_budget_reminder_context_has_clinic_address(
         db=db_session,
     )
     assert calls[0]["context"]["clinic_address"] == ADDRESS
+
+
+@pytest.mark.parametrize(
+    ("address", "expected"),
+    [
+        (
+            {"street": "Test St", "postal_code": "00000", "city": "Example", "country": "ES"},
+            "Test St, 00000 Example, ES",
+        ),
+        ({"city": "Example"}, "Example"),
+        ({"street": "Test St", "postal_code": "00000"}, "Test St, 00000"),
+        ({}, ""),
+        (None, ""),
+        ("Already formatted", "Already formatted"),
+    ],
+)
+def test_whatsapp_formats_address_at_render_time(address, expected):
+    from app.modules.notifications.template_rendering import render_whatsapp_text
+
+    context = {"clinic_address": address}
+    assert render_whatsapp_text("Here: {{ clinic_address }}", context) == f"Here: {expected}"
+    assert context["clinic_address"] == address
+
+
+def test_editor_uses_the_same_address_line():
+    from app.modules.notifications.template_variables import example_context
+
+    sample = example_context("appointment_confirmation", "es", None)
+    assert sample["clinic_address"] == "Example Street, 00000 Example City"

@@ -8,6 +8,7 @@ from app.core.utils.dates import clinic_zone
 from .channels import Channel
 from .models import NotificationType
 from .service import appointment_when_context
+from .template_rendering import with_address_line
 
 # Staff-only templates must never become patient preferences or manual sends.
 TemplateKey = NotificationType | Literal["booking_staff_alert"]
@@ -140,7 +141,11 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
         "clinic_name": "Clínica Ejemplo" if locale == "es" else "Example Dental",
         "locale": locale,
         "clinic_phone": "+34 900 000 000",
-        "clinic_address": "42 Example Street",
+        "clinic_address": {
+            "street": "Example Street",
+            "postal_code": "00000",
+            "city": "Example City",
+        },
         "professional_name": "Sam Example",
         "cabinet_name": "Room 1",
         "treatment_type": "Check-up",
@@ -180,6 +185,7 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
         "reason": "Routine check-up",
         "due_month": "03/2027",
     }
+    context = with_address_line(context)
     optional = optional_fields(key) if minimal else set()
     return {
         field: context[field]

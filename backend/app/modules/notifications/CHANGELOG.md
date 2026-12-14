@@ -15,6 +15,7 @@
 - feat(#1589): expose the online booking staff alert in the email editor with a separate variable list.
 - Prepopulate editable email defaults and compose custom email fragments inside the shared clinic layout in both preview and delivery (#951). Legacy full HTML documents keep their original layout.
 - Honor the patient creation event’s optional welcome notification flag.
+- fix(#1583): Reuse the email address formatter for dispatch, manual WhatsApp text and sample data. Keep the original outbox context and email footer unchanged.
 
 - feat(#1597): Preview and save an optional clinic logo and accent for shared email layouts. Copy online booking branding when available. Informational callouts match the accent contrast. Mail embeds an optimised PNG of at most 64 KiB without a public URL.
 

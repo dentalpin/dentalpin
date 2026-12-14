@@ -26,6 +26,8 @@ uses clinic text or a system default, or has no system text.
   Use the provider settings for approved WhatsApp templates.
 - **SMS and Web Push** show the configured copy in read-only mode.
 
+The clinic address appears on one line. Missing address parts are skipped.
+
 An uncustomized email opens with the system subject and HTML content ready to edit; it is not saved until you make a change and choose **Save**. Manual WhatsApp similarly shows system text when available. Your email content is placed inside the clinic email layout, including its header, footer and styles. Previously saved complete HTML documents keep their existing layout.
 
 The **+** button adds the condition for an optional variable automatically. If the value is missing, that part of the message stays blank.
