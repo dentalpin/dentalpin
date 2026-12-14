@@ -25,7 +25,7 @@ from collections import defaultdict
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.budget.models import Budget
@@ -62,9 +62,18 @@ async def _open_invoices(
     preferred invoice — the one the user is collecting on — is then
     moved to the front so the cobro lands where reception expects it,
     remainder FIFO.
+
+    Each row's columns are re-read after the lock (another transaction
+    may have just paid it). Only the columns: a ``populate_existing``
+    reload of the whole row would also reset relationships the caller
+    eager-loaded — the invoice being issued is one of these rows, and its
+    router then serialised ``patient``/``budget`` with a lazy load
+    outside the greenlet (500 on issue after an anticipo).
     """
-    result = await db.execute(
-        select(Invoice)
+    # Lock the bare ids (a lock reads nothing), then re-read each row's
+    # columns: the same post-lock read populate_existing gives, without it.
+    locked = await db.execute(
+        select(Invoice.id)
         .where(
             Invoice.clinic_id == clinic_id,
             Invoice.budget_id == budget_id,
@@ -75,9 +84,11 @@ async def _open_invoices(
         )
         .order_by(Invoice.issue_date, Invoice.created_at, Invoice.id)
         .with_for_update()
-        .execution_options(populate_existing=True)
     )
-    invoices = list(result.scalars().all())
+    invoices = [await db.get(Invoice, invoice_id) for invoice_id in locked.scalars().all()]
+    columns = [attr.key for attr in inspect(Invoice).column_attrs]
+    for invoice in invoices:
+        await db.refresh(invoice, attribute_names=columns)
     if prefer_invoice_id is not None:
         invoices.sort(key=lambda inv: inv.id != prefer_invoice_id)  # stable: preferred first
     return invoices

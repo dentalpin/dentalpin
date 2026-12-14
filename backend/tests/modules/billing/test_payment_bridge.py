@@ -238,6 +238,56 @@ async def test_anticipo_then_issue_marks_invoice_paid(
     assert (s["status"], s["invoice_paid"]) == ("paid", Decimal("200.00"))
 
 
+async def _own_session_per_request():
+    # Production's get_db: one session per request, committed at the end.
+    from app.database import async_session_maker
+
+    async with async_session_maker() as session:
+        yield session
+        await session.commit()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("paid", "status"), [("200.00", "paid"), ("50.00", "partial")])
+async def test_issue_after_anticipo_answers_issued_invoice(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+    paid: str,
+    status: str,
+) -> None:
+    """Issue with an anticipo on the quote answers 200 with a fresh request session.
+
+    The sweep's invoice lock re-read the row being issued with
+    ``populate_existing``, dropping the patient/budget the router had
+    eager-loaded; serialising it then lazy-loaded outside the greenlet
+    (MissingGreenlet → 500). The shared test session hid it (#188), so
+    the requests here each get their own session, as in production.
+    """
+    from app.database import get_db
+    from app.main import app
+
+    budget = await _budget(db_session, test_clinic, test_patient, "200.00")
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "200.00", budget)
+    app.dependency_overrides[get_db] = _own_session_per_request
+    await _pay(
+        client,
+        auth_headers,
+        test_patient.id,
+        [{"target_type": "budget", "target_id": str(budget.id), "amount": paid}],
+    )
+
+    r = await client.post(f"/api/v1/billing/invoices/{inv.id}/issue", json={}, headers=auth_headers)
+
+    assert r.status_code == 200, r.text
+    data = r.json()["data"]
+    assert data["status"] == status
+    assert data["budget"]["id"] == str(budget.id)
+    assert data["patient"]["id"] == str(test_patient.id)
+
+
 @pytest.mark.asyncio
 async def test_reallocate_to_on_account_unlinks_and_back_relinks(
     client: AsyncClient,
