@@ -295,8 +295,8 @@ export function useRecallActions(recall: Ref<Recall | null>) {
  * Shared per-patient recall list. Both `SetRecallButton` (action +
  * inline next-recall card on the patient hero) and
  * `RecallSummaryFeed` (recent-history card on the summary feed)
- * read from the same `useState` slot so the patient page only fires
- * one ``GET /api/v1/recalls/patients/:id`` per visit.
+ * read from the same `useState` slot so the patient summary fires
+ * one ``GET /api/v1/recalls/patients/:id`` each time it mounts.
  *
  * Pure host plumbing — no cross-module imports beyond the host's
  * `useState`. ``manifest.depends`` stays at ``["patients", "agenda"]``.
@@ -325,9 +325,16 @@ export function usePatientRecalls(patientId: string) {
     }
   }
 
-  /** Idempotent — only fetches the first time per (page, patient). */
-  async function ensureLoaded() {
-    if (loaded.value || isLoading.value) return
+  /**
+   * Refetch on mount of a patient-summary surface. The list lives in
+   * app-wide state, so recalls set from a treatment row, changed on
+   * /recalls or by the appointment close-out prompt since the last
+   * visit would otherwise stay invisible until a full reload. Skips
+   * while a fetch is in flight so the hero card and the feed, which
+   * mount together, still share one request.
+   */
+  async function revalidate() {
+    if (isLoading.value) return
     await refresh()
   }
 
@@ -353,7 +360,7 @@ export function usePatientRecalls(patientId: string) {
     isLoading,
     loaded,
     refresh,
-    ensureLoaded,
+    revalidate,
     activeRecalls,
     nextActiveRecall
   }
