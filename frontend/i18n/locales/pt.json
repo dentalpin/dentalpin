@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Gráfico de anel, {count} segmentos"
     }
+  },
+  "agendaReminders": {
+    "day": "Por confirmar para {day}",
+    "empty": "Sem consultas por confirmar",
+    "all": "Selecionar todas",
+    "select": "Selecionar {name}",
+    "action": "Ação",
+    "whatsapp": "Lembrete por WhatsApp",
+    "email": "Lembrete por email",
+    "auto": "Lembrete pelo canal do paciente",
+    "confirm": "Marcar como confirmadas",
+    "apply": "Aplicar ({count})",
+    "prepared": "Preparadas {done}, ignoradas {skipped}",
+    "confirmed": "Confirmadas {done}, ignoradas {skipped}",
+    "channel": "Sem canal",
+    "consent": "Sem consentimento",
+    "duplicate": "Já preparado ou enviado",
+    "unavailable": "Indisponível",
+    "error": "Não foi possível processar",
+    "phone": "Telefone",
+    "mail": "Email",
+    "optedIn": "WhatsApp com consentimento"
   }
 }

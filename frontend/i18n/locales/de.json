@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Ringdiagramm, {count} Segmente"
     }
+  },
+  "agendaReminders": {
+    "day": "Unbestätigt für {day}",
+    "empty": "Keine Termine zu bestätigen",
+    "all": "Alle auswählen",
+    "select": "{name} auswählen",
+    "action": "Aktion",
+    "whatsapp": "WhatsApp-Erinnerung",
+    "email": "E-Mail-Erinnerung",
+    "auto": "Erinnerung über den Kanal des Patienten",
+    "confirm": "Als bestätigt markieren",
+    "apply": "Anwenden ({count})",
+    "prepared": "Vorbereitet {done}, übersprungen {skipped}",
+    "confirmed": "Bestätigt {done}, übersprungen {skipped}",
+    "channel": "Kein Kanal",
+    "consent": "Keine Einwilligung",
+    "duplicate": "Bereits vorbereitet oder gesendet",
+    "unavailable": "Nicht verfügbar",
+    "error": "Konnte nicht verarbeitet werden",
+    "phone": "Telefon",
+    "mail": "E-Mail",
+    "optedIn": "WhatsApp mit Einwilligung"
   }
 }

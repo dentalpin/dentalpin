@@ -6,10 +6,10 @@ import Panel from '#module-layers/agenda/frontend/components/home/UnconfirmedPan
 import { useHomeAgenda } from '#module-layers/agenda/frontend/composables/useHomeAgenda'
 import { useDraftSequence } from '#module-layers/whatsapp_manual/frontend/composables/useDraftSequence'
 
-const { get, post, transition, can, add } = vi.hoisted(() => ({
-  get: vi.fn(), post: vi.fn(), transition: vi.fn(), can: vi.fn(), add: vi.fn()
+const { get, post, raw, transition, can, add } = vi.hoisted(() => ({
+  get: vi.fn(), post: vi.fn(), raw: vi.fn(), transition: vi.fn(), can: vi.fn(), add: vi.fn()
 }))
-mockNuxtImport('useApi', () => () => ({ get, post }))
+mockNuxtImport('useApi', () => () => ({ get, post, raw }))
 mockNuxtImport('usePermissions', () => () => ({ can }))
 mockNuxtImport('useToast', () => () => ({ add }))
 mockNuxtImport('useClinicState', () => () => ({ currentClinic: ref({ timezone: 'Europe/Madrid' }) }))
@@ -37,11 +37,11 @@ it.each(['15', '16', null])('Friday to first opening, holiday or missing calenda
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-06-12T10:00:00Z'))
   if (day) {
-    get.mockResolvedValueOnce({ data: { ranges: [
+    raw.mockResolvedValueOnce({ ok: true, json: async () => ({ data: { ranges: [
       { state: 'clinic_closed', start: '2026-06-13T00:00:00' },
       { state: 'open', start: '2026-06-' + day + 'T09:00:00' }
-    ] } })
-  } else get.mockRejectedValueOnce({ statusCode: 404 })
+    ] } }) })
+  } else raw.mockRejectedValueOnce({ statusCode: 404 })
   get.mockResolvedValueOnce({ data: [] })
   let agenda!: ReturnType<typeof useHomeAgenda>
   await mountSuspended(defineComponent({
@@ -51,8 +51,8 @@ it.each(['15', '16', null])('Friday to first opening, holiday or missing calenda
     }
   }))
   await agenda.fetchTomorrowUnconfirmed()
-  expect(get.mock.calls[0]?.[0]).toContain('start=2026-06-13&end=2026-06-19')
-  expect(get.mock.calls[1]?.[0]).toContain('start_date=2026-06-' + (day ?? '13'))
+  expect(raw.mock.calls[0]?.[0]).toContain('start=2026-06-13&end=2026-06-19')
+  expect(get.mock.calls[0]?.[0]).toContain('start_date=2026-06-' + (day ?? '13'))
 })
 
 async function panel(channels = ['whatsapp', 'email']) {

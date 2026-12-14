@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Fánkdiagram, {count} szegmens"
     }
+  },
+  "agendaReminders": {
+    "day": "Megerősítésre vár: {day}",
+    "empty": "Nincs megerősítendő időpont",
+    "all": "Összes kijelölése",
+    "select": "{name} kijelölése",
+    "action": "Művelet",
+    "whatsapp": "WhatsApp-emlékeztető",
+    "email": "E-mail-emlékeztető",
+    "auto": "Emlékeztető a páciens csatornáján",
+    "confirm": "Megjelölés megerősítettként",
+    "apply": "Alkalmaz ({count})",
+    "prepared": "Előkészítve {done}, kihagyva {skipped}",
+    "confirmed": "Megerősítve {done}, kihagyva {skipped}",
+    "channel": "Nincs csatorna",
+    "consent": "Nincs hozzájárulás",
+    "duplicate": "Már előkészítve vagy elküldve",
+    "unavailable": "Nem elérhető",
+    "error": "Nem sikerült feldolgozni",
+    "phone": "Telefon",
+    "mail": "E-mail",
+    "optedIn": "WhatsApp hozzájárulással"
   }
 }
