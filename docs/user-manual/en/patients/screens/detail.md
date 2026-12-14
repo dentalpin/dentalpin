@@ -31,7 +31,7 @@ related_paths:
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 0f9f9430
 ---
 
 # Patient detail
@@ -61,10 +61,11 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
     treatments. Click → plan detail.
   - **Next appointment** *(agenda)* — day/time/professional.
     Click → appointment.
-  - **Last visit** *(agenda)* — date/time/professional of the most
-    recent completed appointment; "Never visited" for a patient who
-    has not been in the chair yet. Click → appointment (or the agenda
-    with the patient pre-selected when there is none).
+  - **Last visit** *(agenda)* — the latest completed appointment or
+    non-deleted performed treatment dated no later than now. Shows the
+    professional; appointments also show the time and link to the agenda,
+    while treatments link to the Clinical tab. Notes, incomplete appointments
+    and planned treatments do not count. With no visits, offers to book one.
   - **Balance** *(payments)* — debt / on-account / paid. Click →
     Administration → Payments.
   - **Diagnoses** *(odontogram)* — untreated findings count and up

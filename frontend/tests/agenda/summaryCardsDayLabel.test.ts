@@ -85,12 +85,30 @@ describe('patient summary appointment cards', () => {
     // 18:00 yesterday is 33 h ago; the old midnight math ran on the
     // device's day, this runs on the clinic's.
     get.mockResolvedValue({
-      data: [{ ...appointment('2026-10-20T18:00:00+02:00'), status: 'completed' }],
-      total: 1
+      data: { ...appointment('2026-10-20T18:00:00+02:00'), source: 'appointment', visited_at: '2026-10-20T18:00:00+02:00' }
     })
     const card = await mountSuspended(LastVisitCard, { props: { ctx: { patient: patient() } } })
     await vi.waitFor(() => expect(card.text()).toMatch(/18:00|06:00 PM/))
 
     expect(card.text()).toMatch(/Ayer|Yesterday/)
+    expect(card.text()).toContain('Ana Ruiz')
+    expect(card.html()).toContain('/appointments?highlight=apt-1')
+  })
+
+  it('shows a treatment visit with a clinical link and no time', async () => {
+    get.mockResolvedValue({ data: { id: 't1', source: 'treatment', visited_at: '2026-10-20T18:00:00+02:00', professional: { first_name: 'Ana', last_name: 'Ruiz' } } })
+    const p = patient()
+    const card = await mountSuspended(LastVisitCard, { props: { ctx: { patient: p } } })
+    await vi.waitFor(() => expect(card.text()).toContain('Ana Ruiz'))
+    expect(card.text()).toMatch(/Ayer|Yesterday/)
+    expect(card.text()).not.toMatch(/18:00|06:00 PM/)
+    expect(card.html()).toContain(`/patients/${p.id}?tab=clinical`)
+  })
+
+  it('shows the never visited state', async () => {
+    get.mockResolvedValue({ data: null })
+    const card = await mountSuspended(LastVisitCard, { props: { ctx: { patient: patient() } } })
+    await vi.waitFor(() => expect(get).toHaveBeenCalled())
+    expect(card.text()).toMatch(/Sin visitas previas|Never visited/)
   })
 })

@@ -31,7 +31,7 @@ related_paths:
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 0f9f9430
 ---
 
 # Ficha del paciente
@@ -60,10 +60,12 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
   - **Plan activo** *(treatment_plan)* — nombre, progreso, n/m
     tratamientos. Click → detalle del plan.
   - **Próxima cita** *(agenda)* — día/hora/profesional. Click → cita.
-  - **Última visita** *(agenda)* — fecha/hora/profesional de la última
-    cita completada; «Sin visitas previas» si el paciente nunca ha
-    venido. Click → cita (o la agenda con el paciente preseleccionado
-    si no hay ninguna).
+  - **Última visita** *(agenda)* — fecha más reciente entre una cita
+    completada y un tratamiento realizado no borrado y sin fecha futura.
+    Muestra el profesional; las citas también muestran hora y enlazan a la
+    agenda, los tratamientos enlazan a la pestaña Clínica. Las notas, las
+    citas no completadas y los tratamientos planificados no cuentan.
+    Si no hay visitas, ofrece agendar una cita.
   - **Saldo** *(payments)* — debe / a cuenta / cobrado. Click →
     Administración → Cobros.
   - **Diagnósticos** *(odontogram)* — hallazgos sin tratar y hasta
