@@ -290,7 +290,12 @@ class RecallService:
 
         A user row that no longer exists is simply absent from the map.
         """
-        user_ids = {a.attempted_by for a in attempts}
+        return await RecallService.user_names(db, {a.attempted_by for a in attempts})
+
+    @staticmethod
+    async def user_names(db: AsyncSession, user_ids: set[UUID]) -> dict[UUID, str]:
+        """Display names for ``user_ids`` (one query); unknown or nameless
+        users are absent from the map."""
         if not user_ids:
             return {}
         rows = (

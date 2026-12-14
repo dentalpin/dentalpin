@@ -14,6 +14,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Copilot:** the morning briefing email shows the real number of overdue recalls and unanswered budgets instead of stopping at 30 and 20, lists up to 50 of each and says how many more there are; today's appointments no longer count cancelled or no-show appointments (#1549).
+- **Recalls:** Export CSV on a patient's recall list (opened from the patient file) exports only that patient's recalls instead of every recall in the clinic, and the professional column shows the professional's name instead of an ID (#1551).
 - **Catalog:** the default VAT type can no longer be deactivated or switched off from its edit window, and an inactive VAT type can no longer be made the default; either left the clinic with no default VAT, so new treatments were saved without VAT (#1527).
 - **Telephony / WhatsApp (Kapso):** an archived duplicate patient no longer stops a caller or a WhatsApp sender from being matched to the live patient, and calls and replies are never attached to an archived patient (#1525).
 - **Notifications:** after WhatsApp or SMS is disconnected, the notification settings page can be saved again; it unticks the disconnected channel and falls back to email as preferred channel instead of failing every save (#1532).

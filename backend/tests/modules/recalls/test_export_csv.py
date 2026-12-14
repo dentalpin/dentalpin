@@ -1,0 +1,84 @@
+"""``GET /recalls/export.csv`` follows the list it is started from (#1551).
+
+The patient summary opens the call list with ``?patient_id=``; Export CSV
+there used to return every recall of the clinic, because the endpoint did
+not take ``patient_id``. The ``professional`` column held the user's UUID.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from uuid import uuid4
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.auth.models import Clinic, ClinicMembership, User
+from app.modules.patients.models import Patient
+
+
+@pytest.mark.asyncio
+async def test_export_applies_patient_filter_and_names_the_professional(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    db_session: AsyncSession,
+):
+    doc = User(email="laura@example.com", password_hash="x", first_name="Laura", last_name="Gil")
+    db_session.add(doc)
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(id=uuid4(), user_id=doc.id, clinic_id=test_clinic.id, role="dentist")
+    )
+    patients = [
+        Patient(
+            id=uuid4(),
+            clinic_id=test_clinic.id,
+            first_name=f"Ana{i}",
+            last_name="Lopez",
+            phone=f"+3461100000{i}",
+        )
+        for i in range(3)
+    ]
+    db_session.add_all(patients)
+    await db_session.commit()
+
+    for i, p in enumerate(patients):
+        res = await client.post(
+            "/api/v1/recalls/",
+            json={
+                "patient_id": str(p.id),
+                "due_month": "2027-01-01",
+                "reason": "hygiene",
+                # The last one has nobody assigned: an empty cell.
+                "assigned_professional_id": str(doc.id) if i < 2 else None,
+            },
+            headers=auth_headers,
+        )
+        assert res.status_code == 201, res.text
+
+    params = {"month": "2027-01-01", "status": "pending"}
+
+    listed = await client.get(
+        "/api/v1/recalls/",
+        params={**params, "patient_id": str(patients[0].id)},
+        headers=auth_headers,
+    )
+    assert listed.json()["total"] == 1
+
+    res = await client.get(
+        "/api/v1/recalls/export.csv",
+        params={**params, "patient_id": str(patients[0].id)},
+        headers=auth_headers,
+    )
+    assert res.status_code == 200, res.text
+    rows = list(csv.DictReader(io.StringIO(res.text)))
+    assert [r["patient"] for r in rows] == ["Ana0 Lopez"]
+    assert rows[0]["professional"] == "Laura Gil"
+
+    # Without the patient filter: every recall, unassigned one blank.
+    res = await client.get("/api/v1/recalls/export.csv", params=params, headers=auth_headers)
+    rows = {r["patient"]: r["professional"] for r in csv.DictReader(io.StringIO(res.text))}
+    assert rows == {"Ana0 Lopez": "Laura Gil", "Ana1 Lopez": "Laura Gil", "Ana2 Lopez": ""}
