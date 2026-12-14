@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- fix(#1581): Keep public booking independent of the staff API host. Skip staff initialization and module discovery on the existing public patient routes while retaining setup checks elsewhere.
 
 - fix(#1582): suggest existing patients by international or national phone and, as a fallback, by name; label match reasons and prefill search.
 - feat(#1589): notify up to ten staff addresses separately after a request is confirmed. Migration `ob_0006` adds the opt-in list and editable email templates. Set the first `ALLOWED_ORIGINS` entry to the staff application origin.
