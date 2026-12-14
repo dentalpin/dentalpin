@@ -290,7 +290,7 @@ def test_every_shipped_contributor_registers_without_conflict():
 
     scopes = registry.scopes()
     assert len(scopes) == len(set(scopes))
-    # The retention scopes that replaced gdpr's hardcoded rows, plus the two
+    # The retention scopes that replaced gdpr's hardcoded rows, plus the
     # scopes that actually redact. ``patient_record`` is gdpr's own and is
     # not a contributor.
     assert set(scopes) == {
@@ -298,8 +298,10 @@ def test_every_shipped_contributor_registers_without_conflict():
         "budget",
         "clinical_notes",
         "documents",
+        "leads",
         "media",
         "notifications",
         "patient_timeline",
         "recalls",
+        "telephony",
     }

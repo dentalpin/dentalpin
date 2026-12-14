@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
+from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 
 from .models import CallLog, TelephonySettings
@@ -66,3 +67,8 @@ class TelephonyModule(BaseModule):
     def get_permissions(self) -> list[str]:
         # Namespaced → telephony.settings.* / telephony.calls.*
         return ["settings.read", "settings.write", "calls.read", "calls.write"]
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import TelephonyErasureContributor
+
+        return [TelephonyErasureContributor()]

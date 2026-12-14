@@ -273,6 +273,15 @@ Two surfaces, and the cap is not in the environment:
   (see `tests/test_rate_limit.py`); do not remove the decorators either —
   they are the guard in every other environment (#530).
 
+## GDPR erasure
+
+`erasure.py` registers the `leads` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). On an erasure it blanks the
+copies on the leads linked to the patient by `patient_id`: `phone` →
+`[erased]` (NOT NULL column), `email` → `NULL`. Unconverted leads sharing the
+number are not touched. A converted lead whose phone is `[erased]` fails the
+edit modal's phone check until a new number is typed.
+
 ## Related ADRs
 
 - `docs/adr/0001-modular-plugin-architecture.md`

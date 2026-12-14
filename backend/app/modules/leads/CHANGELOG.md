@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1553): the list search (`GET /`, and the `list_leads` tool) matches term by term, so "Ruiz Marta" finds "Marta Ruiz", and a phone-shaped search also matches the stored phone on its trailing 9 digits, so `612345678` and `+34 612345678` find `612 34 56 78`. Same rules as the patient search, from the shared `app.core.list_query.search_condition`.
+- fix(#1571): a GDPR erasure now blanks the phone (`[erased]`) and email on the leads converted into the erased patient, and the erasure coverage lists a `leads` row. They used to keep both.
 - feat(i18n): Chinese (zh-CN) identity label for web-form recall notes.
 
 - refactor(#1373): `phoneKey`/`phonesMatch` now live in the host's `app/utils/phoneKey.ts` (shared with the patient selector's duplicate warning); `utils/leadAutofill.ts` re-exports them, no behaviour change.

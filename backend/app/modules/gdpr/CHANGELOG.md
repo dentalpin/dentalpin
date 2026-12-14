@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1571): the erasure coverage list gains `leads` and `telephony` rows when those modules are installed (their own contributors; no change in this module's code).
 - A `phone` erasure also clears the patient's `secondary_phones` (added by `patients` migration `pat_0004`), and the access export includes them in its `identity` block.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1187): `execute_partial_erasure` records the confirming user (`ctx.supervisor_id`) as `executed_by` instead of the agent id, and refuses when the context has no supervisor.
