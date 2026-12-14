@@ -282,7 +282,7 @@ const odontogramTypeOptions = computed<{ value: string | undefined, label: strin
   { value: undefined, label: t('catalog.noOdontogramMapping') },
   ...ALL_TREATMENT_TYPES.map(type => ({
     value: type,
-    label: t(`odontogram.treatments.${type}`, type)
+    label: t(`odontogram.treatments.types.${type}`, type)
   }))
 ])
 
