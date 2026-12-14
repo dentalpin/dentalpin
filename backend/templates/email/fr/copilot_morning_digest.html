@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if recalls is not none %}
-<h3>Rappels en retard ({{ recalls | length }})</h3>
+<h3>Rappels en retard ({{ recalls_total }})</h3>
 {% if recalls %}
 <div class="info-box">
     {% for r in recalls %}
@@ -44,13 +44,16 @@
     </div>
     {% endfor %}
 </div>
+{% if recalls_total > recalls | length %}
+<p style="color: #71717a;">+{{ recalls_total - recalls | length }} de plus</p>
+{% endif %}
 {% else %}
 <p>Aucun rappel en retard.</p>
 {% endif %}
 {% endif %}
 
 {% if budgets is not none %}
-<h3>Devis en attente de réponse ({{ budgets | length }})</h3>
+<h3>Devis en attente de réponse ({{ budgets_total }})</h3>
 {% if budgets %}
 <div class="info-box">
     {% for b in budgets %}
@@ -66,6 +69,9 @@
     </div>
     {% endfor %}
 </div>
+{% if budgets_total > budgets | length %}
+<p style="color: #71717a;">+{{ budgets_total - budgets | length }} de plus</p>
+{% endif %}
 {% else %}
 <p>Aucun devis en attente de réponse.</p>
 {% endif %}
