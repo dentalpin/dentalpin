@@ -8,6 +8,7 @@
 - Remove the unused `NotificationService.require_verified_consent` helper after intake enrollment moved to administrative review (#1524).
 
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
+- fix(#1580): Insert optional fields with a condition that keeps zero values and renders missing or null values as empty text. Identify a missing variable in validation feedback.
 
 - fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.
 - fix(#1280): a message left in `sending` by a restart mid-send is put back to `failed` after 30 min by the new `notifications_stuck_reaper` job and retried (attempt kept, `max_attempts` respected). A row stuck over 24 h is failed for good instead of retried.

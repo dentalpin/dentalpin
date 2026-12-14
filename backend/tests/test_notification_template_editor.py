@@ -106,6 +106,7 @@ async def test_editor_invalid_copy_leaves_saved_template_intact(client, auth_hea
         assert res.status_code == 422, res.text
         detail = res.json()["detail"]
         assert (detail["code"], detail["field"], detail["line"]) == (code, "body_html", line)
+    assert detail["variable"] == "professional_name"
     saved = await client.get(EDITOR, headers=auth_headers, params=EMAIL)
     assert saved.json()["data"]["current"] == COPY
     res = await client.post(
@@ -119,6 +120,25 @@ async def test_editor_invalid_copy_leaves_saved_template_intact(client, auth_hea
     )
     assert "Team" in res.json()["data"]["body_html"]
     assert "email-header" in res.json()["data"]["body_html"]
+
+
+async def test_optional_insert_saves_and_renders_with_and_without_value(
+    client, auth_headers, db_session, test_clinic, manual_adapter
+):
+    await enable_manual(db_session, test_clinic)
+    for query, field in ((WHATSAPP, "body_text"), (EMAIL, "body_html")):
+        selection = (await client.get(EDITOR, headers=auth_headers, params=query)).json()["data"]
+        variable = next(v for v in selection["variables"] if v["key"] == "clinic_address")
+        assert variable["optional"]
+        text = "Visit: {{ clinic_address if clinic_address is defined and clinic_address is not none else '' }}!"
+        result = await client.put(EDITOR, headers=auth_headers, params=query, json={field: text})
+        assert result.status_code == 204, result.text
+        for minimal in (False, True):
+            res = await client.post(
+                f"{EDITOR}/preview", headers=auth_headers, params=query, json={"minimal": minimal}
+            )
+            value = "" if minimal else variable["example"]
+            assert f"Visit: {value}!" in res.json()["data"][field]
 
 
 async def test_editor_scopes_copy_and_never_deletes_provider_mapping(

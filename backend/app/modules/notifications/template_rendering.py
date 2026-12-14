@@ -1,5 +1,7 @@
 """Render WhatsApp copy and validate the supported clinic editor syntax."""
 
+import re
+
 from jinja2 import StrictUndefined, TemplateError, UndefinedError, meta, nodes
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
@@ -86,4 +88,9 @@ def whatsapp_text_fits(text: str) -> bool:
 
 def rendering_error(exc: TemplateError) -> TemplateValidationError:
     code = "missing_value" if isinstance(exc, UndefinedError) else "render_error"
-    return TemplateValidationError(code, line=getattr(exc, "lineno", 1))
+    missing = (
+        re.fullmatch(r"'([a-z_]+)' is undefined", str(exc)) if code == "missing_value" else None
+    )
+    return TemplateValidationError(
+        code, line=getattr(exc, "lineno", 1), variable=missing[1] if missing else None
+    )

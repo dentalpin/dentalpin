@@ -83,6 +83,8 @@ Heavy subscriber + now a publisher. See ADR 0016.
 Routes mounted at `/api/v1/notifications/` (templates, preferences,
 settings, logs).
 
+The insert button consumes the optional flag from the same per-type and per-channel field list used for validation. A defined, non-null check keeps numeric zero intact in minimal and full contexts.
+
 The template editor lives at `/settings/communications/templates`. Bundled email title and content blocks prefill unsaved selections; manual WhatsApp uses the system row when present. Email fragments render inside `base.html` in both preview and delivery; pre-existing complete HTML documents or templates extending a base keep their own layout. An empty subject uses the localized bundled title from #1204.
  The
 `/templates/editor/{template_key}` API selects a clinic, message type, channel,

@@ -70,7 +70,8 @@ function showError(problem: unknown) {
 function fieldError(field: Field) {
   const issue = validation.value
   if (!issue || issue.field !== field) return undefined
-  return label(`errors.${issue.code}`, { line: issue.line, variable: issue.variable ?? '' })
+  const message = label(`errors.${issue.code}`, { line: issue.line, variable: issue.variable ?? '' })
+  return issue.code === 'missing_value' && issue.variable ? `${issue.variable} — ${message}` : message
 }
 
 async function render(draft = false, useDefault = false) {
@@ -150,8 +151,12 @@ function focusField(field: Field, event: FocusEvent) {
   }
 }
 
-function insertVariable(key: string) {
-  const marker = `{{ ${key} }}`
+function insertVariable({ key, optional }: Variable) {
+  // The server supplies optionality for this exact message type and channel.
+  // Keep zero and false intact while suppressing absent and null values.
+  const marker = optional
+    ? `{{ ${key} if ${key} is defined and ${key} is not none else '' }}`
+    : `{{ ${key} }}`
   const field = focusedField?.field ?? required.value
   const element = focusedField?.element
   const text = form.value[field] ?? ''
@@ -483,7 +488,7 @@ onMounted(load)
                 :aria-label="label('insert', { variable: variable.key })"
                 :disabled="!!pending"
                 class="font-mono"
-                @click="insertVariable(variable.key)"
+                @click="insertVariable(variable)"
               />
               <code
                 v-else
