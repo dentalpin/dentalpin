@@ -114,6 +114,8 @@ and standalone documents are unchanged. See [ADR 0043](../../adr/0043-clinic-ema
 
 See [`./permissions.md`](./permissions.md) for the full role mapping.
 
+Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
+
 ## Events
 
 - **Emits:** _(none)_

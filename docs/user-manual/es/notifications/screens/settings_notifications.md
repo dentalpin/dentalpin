@@ -110,6 +110,8 @@ guardar el cambio; guardar sigue funcionando.
 
 ### Tipos de mensaje
 
+Las descripciones indican cuándo se usa cada mensaje. Consulta **Canales** para ver el canal preferido y la alternativa. El canal utilizado puede variar según el destinatario.
+
 La tabla por tipo controla qué eventos notifican
 (activado / envío automático / horas antes). Incluye factura enviada,
 recordatorios de presupuesto (7/14 días) y recordatorios de revisión.

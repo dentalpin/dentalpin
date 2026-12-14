@@ -107,6 +107,8 @@ the change; saving keeps working.
 
 ### Message types
 
+The descriptions explain when each message applies. Check **Channels** for the preferred delivery method and fallback. The actual channel can vary by recipient.
+
 The per-type table controls which events notify at all
 (enabled / auto-send / hours-before). It includes invoice sent, quote
 reminders (7/14 days) and recall reminders. The reminder's hours-before
