@@ -55,12 +55,11 @@ const { t, locale } = useI18n()
 // Catalog integration - fetch treatments from catalog with fallback to constants
 const treatmentCatalog = useTreatmentCatalog()
 
-// Fetch treatments on mount (will use fallback if catalog is empty)
-onMounted(async () => {
-  if (!treatmentCatalog.initialized.value) {
-    await treatmentCatalog.fetchTreatments()
-  }
-})
+// Refetch on every mount (falls back to constants if the catalog is empty).
+// The list is session state: fetching only once kept items created, renamed
+// or deleted in Settings > Catalog out of the bar until a full reload. The
+// previous list stays on screen while the request runs.
+onMounted(() => treatmentCatalog.fetchTreatments())
 
 // Does the catalog have any global items? Drives visibility of the Globals tab.
 const hasGlobalItems = computed(() =>
