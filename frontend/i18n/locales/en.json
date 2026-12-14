@@ -669,6 +669,13 @@
       "lowerArch": "Lower arch",
       "searchPlaceholder": "Search treatment…"
     },
+    "performed": {
+      "toggle": "Record as performed",
+      "toggleHint": "Saved as performed today and ready to charge. No treatment plan needed.",
+      "recorded": "Recorded as performed",
+      "collect": "Go to collect",
+      "notMarked": "The treatment was created but could not be marked as performed. Please mark it as performed manually."
+    },
     "selectCondition": "Select Condition",
     "readOnly": "View only",
     "legend": "Legend",

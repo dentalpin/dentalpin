@@ -84,6 +84,7 @@ export function useOdontogram() {
     treatmentsLoading: treatmentsApi.loading,
     fetchTreatments: treatmentsApi.fetchTreatments,
     createTreatment: treatmentsApi.createTreatment,
+    createPerformedTreatment: treatmentsApi.createPerformedTreatment,
     updateTreatment: treatmentsApi.updateTreatment,
     deleteTreatment: treatmentsApi.deleteTreatment,
     performTreatment: treatmentsApi.performTreatment,

@@ -669,6 +669,13 @@
       "lowerArch": "Alsó fogív",
       "searchPlaceholder": "Kezelés keresése…"
     },
+    "performed": {
+      "toggle": "Rögzítés elvégzettként",
+      "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
+      "recorded": "Elvégzettként rögzítve",
+      "collect": "Tovább a fizetéshez",
+      "notMarked": "A kezelés létrejött, de nem sikerült elvégzettnek jelölni. Jelölje meg kézzel elvégzettként."
+    },
     "selectCondition": "Válasszon állapotot",
     "readOnly": "Csak megtekintés",
     "legend": "Jelmagyarázat",

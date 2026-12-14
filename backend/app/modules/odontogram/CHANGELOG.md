@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1612): walk-in visits. The odontogram's `TreatmentBar` (diagnosis and full modes) has a **Registrar como realizado** switch, shown to users with `odontogram.treatments.write`, that records a tooth, multi-tooth or whole-mouth/arch treatment as performed today without a treatment plan. It creates the treatment `planned` and calls `PATCH …/perform`, so `odontogram.treatment.performed` carries the catalog price and payments books the pending charge (a create sent straight as `performed` is charted history and books nothing). While it is on, the bar offers the "Boca completa" tab. A toast confirms it and, with `payments.record.read` and the payments module active, offers "Ir a cobrar" (route to the patient's Administration > Payments tab; no payments import). Frontend only: no backend, event or permission change.
 - fix(#1555): `TreatmentBar` refetches `/catalog/odontogram-treatments` on every mount. It fetched only while the session-wide `treatmentCatalog:initialized` flag was false, so catalog changes made in Settings > Catalog never reached it until a full reload.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1233): the treatment edit modal resyncs status, surfaces and notes on every opening, so a cancelled edit no longer reappears when the same treatment is opened again.
