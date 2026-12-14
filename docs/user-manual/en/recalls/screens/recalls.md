@@ -120,5 +120,6 @@ note. Logging a new attempt from the row refreshes the open log.
 - **A patient is missing from the queue.** Check whether the patient
   is archived or flagged *Do not contact* on their record — in either
   case the recall has moved to **Needs review** (status filter).
+  Restoring an archived patient brings those recalls back to the queue.
 - **Conversion shows zero.** Either the selected month has no overdue
   recalls yet, or none of them have been scheduled.

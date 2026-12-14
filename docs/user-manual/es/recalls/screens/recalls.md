@@ -123,5 +123,6 @@ nuevo desde la fila, el registro abierto se actualiza.
 - **Un paciente no aparece y debería.** Comprueba que no esté
   archivado o marcado con *No contactar* en su ficha — en ese caso su
   recall se ha movido a **Necesita revisión** (filtro de estado).
+  Al restaurar un paciente archivado, esos recalls vuelven a la cola.
 - **La conversión sale en cero.** El mes elegido aún no tiene recalls
   vencidos, o todos están aún pendientes.

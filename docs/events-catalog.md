@@ -105,7 +105,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `patient.archived` | `EventType.PATIENT_ARCHIVED` | `patients` | `activity_journal`, `imaging_viewer`, `media`, `periodontogram`, `recalls` |
 | `patient.created` | `EventType.PATIENT_CREATED` | `patients` | `activity_journal`, `integrations`, `notifications` |
 | `patient.medical_updated` | `EventType.PATIENT_MEDICAL_UPDATED` | `patient_intake`, `patients_clinical` | `patient_timeline` |
-| `patient.restored` | `EventType.PATIENT_RESTORED` | `patients` | `imaging_viewer`, `media` |
+| `patient.restored` | `EventType.PATIENT_RESTORED` | `patients` | `imaging_viewer`, `media`, `recalls` |
 | `patient.updated` | `EventType.PATIENT_UPDATED` | `patients` | `notifications` |
 | `payment.allocated` | `EventType.PAYMENT_ALLOCATED` | `payments` | `activity_journal`, `billing` |
 | `payment.recorded` | `EventType.PAYMENT_RECORDED` | `payments` | — |
@@ -917,6 +917,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Subscribers:**
   - `imaging_viewer`
   - `media`
+  - `recalls`
 
 ### `patient.updated`
 
