@@ -24,6 +24,11 @@ See `get_event_handlers()` in `__init__.py` and
 publishers all pass `db=db`. Handlers are transactional (ADR 0019) —
 rows commit/rollback with the publisher's operation.
 
+For `document.consent_deleted`, the documents module supplies
+`{clinic_id, document_id, patient_id, actor_id, occurred_at}`.
+The actor is the staff member who deleted the draft. No consent body,
+title or signing token enters the event.
+
 ## Dependencies
 
 `manifest.depends = []` — standalone.

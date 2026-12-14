@@ -22,7 +22,7 @@ re-run it whenever adding events.
 | `odontogram.*` | `treatment.performed` |
 | `lab_order.*` | `status_changed` |
 | `treatment_plan.*` | `treatment_added`, `treatment_removed`, `item_session_completed`, `budget_sync_requested` |
-| `document.*` | `generated` |
+| `document.*` | `generated`, `consent_deleted` |
 | `prescription.*` | `issued`, `cancelled` |
 | `staff_attendance.*` | `clocked` |
 

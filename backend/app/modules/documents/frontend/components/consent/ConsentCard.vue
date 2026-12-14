@@ -10,8 +10,9 @@ interface ConsentDocument {
   signed: boolean
   revoked: boolean
   evidenceAvailable: boolean
+  deletable: boolean
 }
-interface ConsentSignatureStatus { id: string, signed: boolean, revoked: boolean }
+interface ConsentSignatureStatus { id: string, signed: boolean, revoked: boolean, deletable?: boolean }
 
 const props = defineProps<{ ctx: { patient: { id: string } } }>()
 const { t, locale } = useI18n()
@@ -69,7 +70,13 @@ async function refresh() {
   documents.value = b.data.map((doc) => {
     const state = statusById.get(doc.id)
     // Do not offer edits if signature state could not be verified.
-    return { ...doc, signed: state?.signed ?? true, revoked: state?.revoked ?? false, evidenceAvailable: state !== undefined }
+    return {
+      ...doc,
+      signed: state?.signed ?? true,
+      revoked: state?.revoked ?? false,
+      evidenceAvailable: state !== undefined,
+      deletable: state?.deletable === true
+    }
   })
 }
 
@@ -121,6 +128,22 @@ async function archiveConsent(id: string) {
     message.value = t('documents.consent.linksInvalidated')
     await refresh()
   } finally { busy.value = false }
+}
+async function deleteConsent(doc: ConsentDocument) {
+  if (!window.confirm(t('documents.consent.confirmDelete', { title: doc.title }))) return
+  busy.value = true
+  try {
+    await api.del(`/api/v1/documents/consents/${doc.id}`, { errorToast: false })
+    signingUrl.value = ''
+    qrImage.value = ''
+    if (editingConsent.value === doc.id) editingConsent.value = ''
+    message.value = t('documents.consent.deleted')
+  } catch {
+    message.value = t('documents.consent.deleteFailed')
+  } finally {
+    busy.value = false
+  }
+  await refresh()
 }
 async function generatePreview(id: string) {
   busy.value = true
@@ -299,6 +322,16 @@ onMounted(() => refresh())
                 @click="archiveConsent(doc.id)"
               >
                 {{ t('documents.consent.archiveConsent') }}
+              </UButton>
+              <UButton
+                v-if="doc.status === 'draft' && !doc.revoked && doc.deletable"
+                size="xs"
+                color="error"
+                variant="outline"
+                :disabled="busy"
+                @click="deleteConsent(doc)"
+              >
+                {{ t('documents.consent.deleteConsent') }}
               </UButton>
               <UButton
                 size="xs"

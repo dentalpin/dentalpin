@@ -5,6 +5,8 @@
 ## Unreleased
 
 - fix(#1559): the documents list goes back to page 1 when the type or status filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
+- feat(#1595): Staff with `documents.write` can confirm deletion of an unsigned consent draft without a PDF. This hides it, invalidates outstanding signing links and records the deletion.
+
 - feat: support `{{ patient_phone }}` in consent templates using the patient phone, with a visible blank when absent. Existing consent snapshots are unchanged.
 
 - feat(i18n): Chinese (zh-CN) clinical-document and consent PDF labels, with a CJK font fallback.

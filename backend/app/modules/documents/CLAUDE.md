@@ -20,6 +20,14 @@ Routes mounted at `/api/v1/documents/`.
 
 ## Informed consents
 
+- `DELETE /documents/consents/{document_id}` — soft-delete an unsigned draft,
+  including one awaiting signature (`documents.write`, like creation). Returns
+  204, 404 for missing/deleted/foreign or non-consent documents, 403 without
+  permission, or 409 for a non-draft, a PDF or any signature/revocation evidence.
+  Rechecks eligibility under the signing lock, invalidates outstanding links
+  and records the actor and UTC time. Internal `deleted` rows are excluded
+  from document and consent lookups. Generic document DELETE still archives.
+
 Clinic-owned templates are snapshotted into consent documents. Templates can
 be archived (`is_active=false`, `POST /consent-templates/{id}/archive|unarchive`,
 `documents.write`): the list hides them unless `?include_archived=true`, and
@@ -41,7 +49,9 @@ uses no staff session. Evidence includes signer relationship, IP and user
 agent. The migration is on the documents branch and is reversible.
 
 The clinic-scoped `GET /consents/signature-status?patient_id=…` returns
-signature and revocation evidence state for the patient card and records a staff view.
+signature and revocation evidence state plus a `deletable` flag for the
+patient card and records a staff view. The flag describes document eligibility,
+and the card also checks write permission.
 The signing link stores its PDF locale, defaulting to the clinic language;
 rendered signature times use the clinic timezone and localized relationship.
 `ConsentService` owns consent operations and raises domain errors; HTTP routes
@@ -155,6 +165,7 @@ reference an out-of-clinic patient.
 
 | Event | Payload | When |
 | --- | --- | --- |
+| `document.consent_deleted` | `{clinic_id, document_id, patient_id, actor_id, occurred_at}` | `ConsentService.delete_consent` after invalidating links (transactional, `db=db`). `activity_journal` records the staff actor and UTC timestamp. |
 | `document.generated` | `{document_id, clinic_id, patient_id, document_type, title, generated_by?, authored_by?}` | After successful PDF render **and** file write (transactional, `db=db`) |
 
 `activity_journal` picks up `document.generated` for timeline entries and

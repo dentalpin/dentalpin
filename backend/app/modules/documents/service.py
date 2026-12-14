@@ -90,7 +90,7 @@ async def _require_unsigned_consent(db: AsyncSession, doc: GeneratedDocument) ->
 
 
 async def _invalidate_consent_links(db: AsyncSession, doc: GeneratedDocument) -> None:
-    """Invalidate pending links in the same transaction as an edit/archive."""
+    """Invalidate pending links in the same transaction as an edit, archive or deletion."""
     if doc.document_type != "informed_consent":
         return
     await db.execute(
@@ -119,7 +119,10 @@ class DocumentService:
         page_size: int = 20,
     ) -> tuple[list[GeneratedDocument], int]:
         """List documents with optional filters, paginated."""
-        query = select(GeneratedDocument).where(GeneratedDocument.clinic_id == clinic_id)
+        query = select(GeneratedDocument).where(
+            GeneratedDocument.clinic_id == clinic_id,
+            GeneratedDocument.status != DocumentStatus.DELETED,
+        )
         if patient_id is not None:
             query = query.where(GeneratedDocument.patient_id == patient_id)
         if document_type is not None:
@@ -147,6 +150,7 @@ class DocumentService:
         stmt = select(GeneratedDocument).where(
             GeneratedDocument.clinic_id == clinic_id,
             GeneratedDocument.id == document_id,
+            GeneratedDocument.status != DocumentStatus.DELETED,
         )
         if lock:
             stmt = stmt.with_for_update().execution_options(populate_existing=True)

@@ -156,6 +156,7 @@ class EventType:
     # (document_id, clinic_id, patient_id, document_type, title, created_by?).
     # Consumed by activity_journal for timeline entries.
     DOCUMENT_GENERATED = "document.generated"
+    DOCUMENT_CONSENT_DELETED = "document.consent_deleted"
     # Photo-aware subset of DOCUMENT_UPLOADED. Fired alongside the
     # generic event whenever ``media_kind ∈ {photo, xray}`` so timeline
     # / gallery subscribers can render thumbnails inline without
