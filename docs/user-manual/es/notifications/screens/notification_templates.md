@@ -36,7 +36,9 @@ Una variante de correo sin personalizar abre con el asunto y el contenido HTML d
 
 Pulsa una variable para insertarla en el último campo seleccionado. Puedes
 omitir los valores opcionales en la vista previa para comprobar cómo queda el
-mensaje cuando faltan datos. La vista previa usa ejemplos ficticios. Guarda
+mensaje cuando faltan datos. La vista previa usa ejemplos ficticios. Haz
+scroll dentro de la vista previa del correo para verlo entero, o pulsa
+**Ampliar** para abrirlo a pantalla completa. Guarda
 cuando el texto esté listo. Los errores de sintaxis y de variables aparecen
 junto al campo correspondiente.
 

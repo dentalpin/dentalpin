@@ -38,6 +38,7 @@ const validation = ref<ValidationError>()
 const notice = ref('')
 const showRestore = ref(false)
 const minimal = ref(false)
+const showFullPreview = ref(false)
 const pending = ref<'load' | 'preview' | 'save' | 'restore'>()
 const dirty = computed(() => JSON.stringify(form.value) !== JSON.stringify(selection.value?.current ?? emptyCopy()))
 const canEdit = computed(() => selection.value?.editable && can(PERMISSIONS.notifications.templatesWrite))
@@ -406,15 +407,28 @@ onMounted(load)
             >
               {{ preview.subject }}
             </p>
-            <iframe
+            <div
               v-if="previewDocument"
-              :title="label('preview')"
-              :srcdoc="previewDocument"
-              sandbox=""
-              referrerpolicy="no-referrer"
-              tabindex="-1"
-              class="pointer-events-none h-72 w-full rounded-md border border-default bg-white"
-            />
+              class="space-y-2"
+            >
+              <iframe
+                :title="label('preview')"
+                :srcdoc="previewDocument"
+                sandbox=""
+                referrerpolicy="no-referrer"
+                class="h-[32rem] max-h-[70vh] w-full rounded-md border border-default bg-white"
+              />
+              <div class="flex justify-end">
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  icon="i-lucide-maximize-2"
+                  :label="label('expandPreview')"
+                  @click="showFullPreview = true"
+                />
+              </div>
+            </div>
             <p
               v-if="preview.body_text"
               class="whitespace-pre-wrap break-words rounded-md bg-elevated p-3 text-sm"
@@ -499,5 +513,23 @@ onMounted(load)
         </UCard>
       </div>
     </div>
+
+    <UModal
+      v-model:open="showFullPreview"
+      :title="preview?.subject || label('preview')"
+      :description="label('sampleOnly')"
+      fullscreen
+    >
+      <template #body>
+        <iframe
+          v-if="showFullPreview && previewDocument"
+          :title="label('preview')"
+          :srcdoc="previewDocument"
+          sandbox=""
+          referrerpolicy="no-referrer"
+          class="h-full min-h-[70vh] w-full rounded-md border border-default bg-white"
+        />
+      </template>
+    </UModal>
   </div>
 </template>

@@ -53,6 +53,7 @@
       "preview": "Podgląd",
       "sampleOnly": "Używa danych przykładowych.",
       "refreshPreview": "Odśwież podgląd",
+      "expandPreview": "Powiększ",
       "previewDefault": "Pokaż tekst domyślny",
       "noPreview": "Brak tekstu do wyświetlenia.",
       "fallbackLocale": "Tekst domyślny dostępny w języku {language}.",

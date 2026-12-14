@@ -53,6 +53,7 @@
       "preview": "Vista previa",
       "sampleOnly": "Usa datos de ejemplo.",
       "refreshPreview": "Actualizar vista previa",
+      "expandPreview": "Ampliar",
       "previewDefault": "Ver texto por defecto",
       "noPreview": "No hay texto para previsualizar.",
       "fallbackLocale": "Texto por defecto disponible en {language}.",

@@ -53,6 +53,7 @@
       "preview": "معاينة",
       "sampleOnly": "تستخدم بيانات نموذجية.",
       "refreshPreview": "تحديث المعاينة",
+      "expandPreview": "تكبير",
       "previewDefault": "عرض النص الافتراضي",
       "noPreview": "لا يوجد نص للمعاينة.",
       "fallbackLocale": "النص الافتراضي متاح باللغة {language}.",

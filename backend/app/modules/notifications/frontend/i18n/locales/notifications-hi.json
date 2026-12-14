@@ -53,6 +53,7 @@
    "preview": "पूर्वावलोकन",
    "sampleOnly": "इसमें नमूना डेटा है।",
    "refreshPreview": "पूर्वावलोकन अपडेट करें",
+   "expandPreview": "बड़ा करें",
    "previewDefault": "डिफ़ॉल्ट टेक्स्ट देखें",
    "noPreview": "पूर्वावलोकन के लिए कोई टेक्स्ट नहीं है।",
    "fallbackLocale": "डिफ़ॉल्ट टेक्स्ट {language} में उपलब्ध है।",

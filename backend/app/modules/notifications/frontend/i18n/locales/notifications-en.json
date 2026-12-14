@@ -53,6 +53,7 @@
    "preview": "Preview",
    "sampleOnly": "Uses sample data.",
    "refreshPreview": "Refresh preview",
+   "expandPreview": "Expand",
    "previewDefault": "Preview default",
    "noPreview": "No text to preview.",
    "fallbackLocale": "Default available in {language}.",
