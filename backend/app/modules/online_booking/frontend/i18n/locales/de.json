@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen"
     },
     "reason": {
       "first_visit": "First visit",
@@ -150,6 +153,26 @@
     "privacyUrl": "URL der Datenschutzerklärung (https)",
     "embedOrigins": "Websites, die die Seite einbetten dürfen (ein https-Ursprung pro Zeile)",
     "pageAddress": "Adresse der öffentlichen Seite",
-    "colorPicker": "Farbe auswählen"
+    "colorPicker": "Farbe auswählen",
+    "filter": {
+      "label": "Anfragen filtern",
+      "pending": "Offen",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen"
+    },
+    "history": {
+      "emptyTitle": "Keine Anfragen",
+      "emptyBody": "Bearbeitete Anfragen erscheinen hier für begrenzte Zeit.",
+      "contactRemoved": "Kontaktdaten entfernt",
+      "by": "von",
+      "rejectionMessage": "Gesendete Nachricht",
+      "openAppointment": "Termin öffnen",
+      "decided": {
+        "accepted": "Angenommen",
+        "rejected": "Abgelehnt",
+        "expired": "Abgelaufen"
+      }
+    }
   }
 }

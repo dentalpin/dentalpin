@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "مقبول",
+      "rejected": "مرفوض",
+      "expired": "منتهي"
     },
     "reason": {
       "first_visit": "First visit",
@@ -150,6 +153,26 @@
     "privacyUrl": "رابط سياسة الخصوصية (https)",
     "embedOrigins": "المواقع المسموح لها بتضمين الصفحة (أصل https واحد في كل سطر)",
     "pageAddress": "عنوان الصفحة العامة",
-    "colorPicker": "اختر لونًا"
+    "colorPicker": "اختر لونًا",
+    "filter": {
+      "label": "تصفية الطلبات",
+      "pending": "قيد الانتظار",
+      "accepted": "المقبولة",
+      "rejected": "المرفوضة",
+      "expired": "المنتهية"
+    },
+    "history": {
+      "emptyTitle": "لا توجد طلبات",
+      "emptyBody": "تظهر الطلبات التي تمت معالجتها هنا لفترة محدودة.",
+      "contactRemoved": "تم حذف بيانات الاتصال",
+      "by": "بواسطة",
+      "rejectionMessage": "الرسالة المرسلة",
+      "openAppointment": "فتح الموعد",
+      "decided": {
+        "accepted": "تم القبول",
+        "rejected": "تم الرفض",
+        "expired": "انتهت الصلاحية"
+      }
+    }
   }
 }

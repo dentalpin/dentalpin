@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "expired": "समाप्त"
     },
     "reason": {
       "first_visit": "First visit",
@@ -150,6 +153,26 @@
     "privacyUrl": "गोपनीयता नीति का URL (https)",
     "embedOrigins": "पेज को एम्बेड करने के लिए अधिकृत वेबसाइटें (प्रति पंक्ति एक https ओरिजिन)",
     "pageAddress": "सार्वजनिक पेज का पता",
-    "colorPicker": "रंग चुनें"
+    "colorPicker": "रंग चुनें",
+    "filter": {
+      "label": "अनुरोध फ़िल्टर करें",
+      "pending": "लंबित",
+      "accepted": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "expired": "समाप्त"
+    },
+    "history": {
+      "emptyTitle": "कोई अनुरोध नहीं",
+      "emptyBody": "निपटाए गए अनुरोध सीमित समय तक यहाँ दिखते हैं।",
+      "contactRemoved": "संपर्क विवरण हटा दिया गया",
+      "by": "द्वारा",
+      "rejectionMessage": "भेजा गया संदेश",
+      "openAppointment": "अपॉइंटमेंट खोलें",
+      "decided": {
+        "accepted": "स्वीकृत",
+        "rejected": "अस्वीकृत",
+        "expired": "समाप्त"
+      }
+    }
   }
 }

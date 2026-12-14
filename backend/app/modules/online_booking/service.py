@@ -83,6 +83,33 @@ def live_hold(now: datetime):
     )
 
 
+def handled_filter(status: str, now: datetime):
+    """Rows of the handled history. ``expired`` also covers rows past their
+    deadline that the periodic cleanup has not marked yet (same two rules)."""
+    if status == "expired":
+        return or_(
+            BookingRequest.status == "expired",
+            and_(
+                BookingRequest.status == "pending_confirmation",
+                BookingRequest.confirmation_deadline <= now,
+            ),
+            and_(BookingRequest.status == "confirmed", BookingRequest.start_time <= now),
+        )
+    return BookingRequest.status == status
+
+
+def decision_time():
+    """When the request was decided; for lapsed rows the cleanup would set the
+    same instant (the deadline, or the start of a confirmed visit)."""
+    return func.coalesce(
+        BookingRequest.decided_at,
+        case(
+            (BookingRequest.status == "pending_confirmation", BookingRequest.confirmation_deadline),
+            else_=BookingRequest.start_time,
+        ),
+    )
+
+
 def minutes(value):
     """A SQL interval of ``value`` minutes (a column, expression or number)."""
     return func.make_interval(0, 0, 0, 0, 0, value)
@@ -731,31 +758,41 @@ class BookingService:
         return total or 0
 
     @staticmethod
-    async def list_requests(db: AsyncSession, clinic_id: UUID, page: int) -> tuple[list[dict], int]:
+    async def list_requests(
+        db: AsyncSession, clinic_id: UUID, page: int, status: str = "pending"
+    ) -> tuple[list[dict], int]:
+        """Live holds (``pending``) or the handled history, newest decision first."""
         now = datetime.now(UTC)
+        if status == "pending":
+            where = live_hold(now)
+            order = (BookingRequest.start_time, BookingRequest.id)
+        else:
+            where = handled_filter(status, now)
+            order = (decision_time().desc(), BookingRequest.id)
         total = await db.scalar(
             select(func.count())
             .select_from(BookingRequest)
-            .where(BookingRequest.clinic_id == clinic_id, live_hold(now))
+            .where(BookingRequest.clinic_id == clinic_id, where)
         )
-        rows = (
-            await db.scalars(
-                select(BookingRequest)
-                .where(BookingRequest.clinic_id == clinic_id, live_hold(now))
-                .order_by(BookingRequest.start_time, BookingRequest.id)
-                .offset((page - 1) * PAGE_SIZE)
-                .limit(PAGE_SIZE)
-            )
-        ).all()
+        result = await db.execute(
+            select(BookingRequest, decision_time(), User.first_name, User.last_name)
+            .outerjoin(User, User.id == BookingRequest.decided_by)
+            .where(BookingRequest.clinic_id == clinic_id, where)
+            .order_by(*order)
+            .offset((page - 1) * PAGE_SIZE)
+            .limit(PAGE_SIZE)
+        )
         config = await db.get(BookingSettings, clinic_id)
         items = []
-        for row in rows:
+        for row, decided_at, first_name, last_name in result.all():
             reason = find_reason(config, row.reason, active=False) if config else None
             minutes = int((row.end_time - row.start_time).total_seconds() / 60)
+            handled = status != "pending"
+            decider = " ".join(part for part in (first_name, last_name) if part)
             items.append(
                 {
                     "id": row.id,
-                    "status": row.status,
+                    "status": "expired" if status == "expired" else row.status,
                     "start_time": row.start_time,
                     "end_time": row.end_time,
                     "contact_name": row.contact_name,
@@ -770,6 +807,10 @@ class BookingService:
                     "reason_name_es": reason["name_es"] if reason else row.reason,
                     "reason_name_en": reason["name_en"] if reason else row.reason,
                     "default_duration_minutes": reason["duration_minutes"] if reason else minutes,
+                    "decided_at": decided_at if handled else None,
+                    "decided_by_name": (decider or None) if handled else None,
+                    "rejection_message": row.rejection_message if handled else None,
+                    "appointment_id": row.appointment_id if handled else None,
                 }
             )
         return items, total or 0
@@ -915,6 +956,7 @@ class BookingService:
         row.status = "accepted"
         row.end_time = end_time
         row.decided_at = now
+        row.decided_by = ctx.user_id
         row.patient_id = patient_id
         row.appointment_id = appt.id
         await db.flush()
@@ -946,6 +988,7 @@ class BookingService:
             )
         row.status = "rejected"
         row.decided_at = now
+        row.decided_by = ctx.user_id
         row.token_hash = None
         row.rejection_message = data.message
         await db.flush()

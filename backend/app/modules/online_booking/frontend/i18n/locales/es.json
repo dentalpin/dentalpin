@@ -36,7 +36,10 @@
     "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
     "status": {
       "pending_confirmation": "Pendiente de confirmación",
-      "confirmed": "Confirmada"
+      "confirmed": "Confirmada",
+      "accepted": "Aceptada",
+      "rejected": "Rechazada",
+      "expired": "Caducada"
     },
     "reason": {
       "first_visit": "Primera visita",
@@ -150,6 +153,26 @@
     "privacyUrl": "URL de la política de privacidad (https)",
     "embedOrigins": "Webs autorizadas a incrustar la página (un origen https por línea)",
     "pageAddress": "Dirección de la página pública",
-    "colorPicker": "Seleccionar color"
+    "colorPicker": "Seleccionar color",
+    "filter": {
+      "label": "Filtrar solicitudes",
+      "pending": "Pendientes",
+      "accepted": "Aceptadas",
+      "rejected": "Rechazadas",
+      "expired": "Caducadas"
+    },
+    "history": {
+      "emptyTitle": "No hay solicitudes",
+      "emptyBody": "Las solicitudes gestionadas aparecen aquí durante un tiempo limitado.",
+      "contactRemoved": "Datos de contacto eliminados",
+      "by": "por",
+      "rejectionMessage": "Mensaje enviado",
+      "openAppointment": "Abrir cita",
+      "decided": {
+        "accepted": "Aceptada",
+        "rejected": "Rechazada",
+        "expired": "Caducada"
+      }
+    }
   }
 }

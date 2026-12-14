@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- feat(#1615): history of handled requests. `GET /requests` accepts `status=pending|accepted|rejected|expired` (default `pending`, unchanged) and the inbox gains Pending, Accepted, Rejected and Expired tabs. Handled lists are newest decision first and return `decided_at`, `decided_by_name`, `rejection_message` and `appointment_id`. Migration `ob_0007` adds `decided_by` (nullable FK to `users`, `SET NULL`), set on accept and reject.
+
 - fix(#1581): Keep public booking independent of the staff API host. Skip staff initialization and module discovery on the existing public patient routes while retaining setup checks elsewhere.
 
 - fix(#1582): suggest existing patients by international or national phone and, as a fallback, by name; label match reasons and prefill search.

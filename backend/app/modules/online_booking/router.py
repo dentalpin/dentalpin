@@ -6,7 +6,7 @@ delegate to ``BookingService``; domain errors map to HTTP in ``BookingRoute``.
 
 import hashlib
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -194,8 +194,9 @@ async def list_requests(
     db: DB,
     _: Annotated[None, Depends(require_permission("online_booking.read"))],
     page: int = Query(default=1, ge=1, le=100000),
+    status: Literal["pending", "accepted", "rejected", "expired"] = "pending",
 ) -> PaginatedApiResponse[BookingRequestOut]:
-    items, total = await BookingService.list_requests(db, ctx.clinic_id, page)
+    items, total = await BookingService.list_requests(db, ctx.clinic_id, page, status)
     return PaginatedApiResponse(
         data=[BookingRequestOut(**item) for item in items],
         total=total,

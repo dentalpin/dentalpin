@@ -19,7 +19,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 64eb2ee
+last_verified_commit: e9a90a5
 ---
 # Online requests
 
@@ -40,6 +40,10 @@ In Settings, configure rules, per-reason buffers and daily, weekly and contact l
 When saving settings, validation errors identify the affected field. Each visit reason duration is limited to 480 minutes.
 
 Creating a patient while accepting a request does not send the generic patient welcome message.
+
+## History of handled requests
+
+Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired** filter the requests. **Pending** is the list described above. The other tabs are read-only and show the newest decision first, with the slot, the decision date, who decided it and, for rejected requests, the message sent. An accepted request links to its appointment in the agenda (the link is missing if the appointment was later deleted). **Expired** lists requests the patient never confirmed in time, and confirmed requests nobody decided before the visit time; they have no decision maker. The history follows data retention: rejected and expired requests are removed 30 days after the decision, and accepted requests lose the contact name, email, phone and comment after 90 days, shown as "Contact data removed".
 
 ## Email staff about confirmed requests
 
