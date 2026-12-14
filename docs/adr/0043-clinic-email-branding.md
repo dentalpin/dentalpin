@@ -1,6 +1,6 @@
 # 0043 — Keep clinic email branding independent of online booking
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-13
 - **Deciders:** DentalPin maintainers
 - **Tags:** email, modules, tenancy
