@@ -84,7 +84,7 @@ describe('online booking reception', () => {
 
   it('suggests contact matches and splits a long name on its last space, editable', async () => {
     get.mockImplementation(async (url: string) => {
-      if (url.includes('/patient-suggestions')) return { data: [{ id: 'match', first_name: 'Match', last_name: 'Patient', phone: '+34 600 000 000' }] }
+      if (url.includes('/patient-suggestions')) return { data: [{ id: 'match', first_name: 'Match', last_name: 'Patient', match_reason: 'name' }, { id: 'email', first_name: 'Email', last_name: 'Patient', match_reason: 'email' }, { id: 'phone', first_name: 'Phone', last_name: 'Patient', match_reason: 'phone' }] }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [{ ...row, contact_name: 'María de la Prueba' }] }
@@ -93,6 +93,8 @@ describe('online booking reception', () => {
     await vi.waitFor(() => expect(wrapper!.text()).toContain('María de la Prueba'))
     await clickByText(wrapper, 'onlineBooking.accept')
     await vi.waitFor(() => expect(wrapper!.text()).toContain('Match Patient'))
+    expect((wrapper.find('#patient-search').element as HTMLInputElement).value).toBe('María de la Prueba')
+    for (const reason of ['name', 'email', 'phone']) expect(wrapper.text()).toContain(`onlineBooking.matchReason.${reason}`)
     await wrapper.find('input[value="new"]').setValue()
     const fields = wrapper.findAll('input[maxlength="100"]')
     expect((fields[0]!.element as HTMLInputElement).value).toBe('María de la')

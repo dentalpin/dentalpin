@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1582): suggest existing patients by international or national phone and, as a fallback, by name; label match reasons and prefill search.
+
 - refactor(#1329): the public booking page sets `dir` from the active locale's `dir` in `nuxt.config.ts` (rtl for `ar` and `fa`) instead of `locale === 'ar'`; Arabic is unchanged and the language picker list stays as it is.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show

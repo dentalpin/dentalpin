@@ -15,6 +15,7 @@
     "newPatient": "Crear paciente",
     "selected": "Paciente seleccionado",
     "change": "Cambiar",
+    "matchReason": { "email": "Coincidencia por correo", "phone": "Coincidencia por teléfono", "name": "Coincidencia por nombre (menos fiable)" },
     "searchPatient": "Buscar paciente",
     "searchHint": "Escribe al menos dos caracteres",
     "search": "Buscar",

@@ -40,3 +40,5 @@
 - The settings form handles 422 validation errors inline, naming the affected field and suppressing the generic API toast.
 - Patient creation during acceptance sets the generic welcome flag to false; appointment confirmation remains independent.
 - Height messages target only the referrer origin when it matches embed_origins; no wildcard fallback. HTTP loopback origins are permitted in development only.
+
+- Patient suggestions prioritize email then phone (national suffix of at least nine digits), falling back to case-insensitive trimmed first name and a whole-word surname prefix only if neither matches. Results include `match_reason`; staff must verify identity.

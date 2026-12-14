@@ -17,7 +17,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, literal, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -728,26 +728,62 @@ class BookingService:
         )
         if row is None:
             raise BookingNotFoundError("Request not found")
-        matches = []
-        if row.contact_email:
-            matches.append(func.lower(Patient.email) == row.contact_email.strip().lower())
+        email_match = (
+            func.lower(Patient.email) == row.contact_email.strip().lower()
+            if row.contact_email and row.contact_email.strip()
+            else None
+        )
         phone = re.sub(r"\D", "", row.contact_phone or "")
+        phone_match = None
         if phone:
-            matches.append(func.regexp_replace(Patient.phone, "[^0-9]", "", "g") == phone)
-        if not matches:
+            patient_phone = func.regexp_replace(Patient.phone, "[^0-9]", "", "g")
+            phone_match = or_(
+                patient_phone == phone,
+                and_(
+                    func.length(patient_phone) >= 9,
+                    len(phone) >= 9,
+                    func.right(patient_phone, func.least(func.length(patient_phone), len(phone)))
+                    == func.right(phone, func.least(func.length(patient_phone), len(phone))),
+                ),
+            )
+        matches = [match for match in (email_match, phone_match) if match is not None]
+        base = select(Patient).where(Patient.clinic_id == clinic_id, Patient.status != "archived")
+        order = (Patient.first_name, Patient.last_name, Patient.id)
+        if matches:
+            priority = case((email_match, 0), else_=1) if email_match is not None else literal(1)
+            reason = (
+                case((email_match, "email"), else_="phone")
+                if email_match is not None
+                else literal("phone")
+            )
+            result = await db.execute(
+                select(Patient, reason.label("match_reason"))
+                .where(Patient.clinic_id == clinic_id, Patient.status != "archived", or_(*matches))
+                .order_by(priority, *order)
+                .limit(10)
+            )
+            patients = result.all()
+            if patients:
+                return [(patient, match_reason) for patient, match_reason in patients]
+        first_name = (row.contact_first_name or "").strip().lower()
+        last_name = (row.contact_last_name or "").strip().lower()
+        if not first_name or not last_name:
             return []
-        return (
+        patient_last_name = func.lower(func.trim(Patient.last_name))
+        patients = (
             await db.scalars(
-                select(Patient)
-                .where(
-                    Patient.clinic_id == clinic_id,
-                    Patient.status != "archived",
-                    or_(*matches),
+                base.where(
+                    func.lower(func.trim(Patient.first_name)) == first_name,
+                    or_(
+                        patient_last_name == last_name,
+                        patient_last_name.startswith(last_name + " ", autoescape=True),
+                    ),
                 )
-                .order_by(Patient.first_name, Patient.last_name, Patient.id)
+                .order_by(*order)
                 .limit(10)
             )
         ).all()
+        return [(patient, "name") for patient in patients]
 
     @staticmethod
     async def accept(db: AsyncSession, ctx, request_id: UUID, data: AcceptInput) -> dict:

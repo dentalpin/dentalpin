@@ -23,6 +23,8 @@ last_verified_commit: 64eb2ee
 ---
 # Solicitudes online
 
+Las sugerencias indican si coinciden por correo, teléfono o nombre. La coincidencia por nombre es menos fiable: comprueba la identidad antes de seleccionar. La búsqueda comienza con el nombre de la persona solicitante.
+
 El menú muestra el número de solicitudes confirmadas pendientes. Revisa la fecha, el motivo y el estado. Pulsa **Aceptar** en una solicitud confirmada para abrir el formulario. Para crear la cita, revisa el profesional (se preselecciona el de la solicitud si sigue disponible), gabinete opcional y duración (se propone la configurada para el motivo). Selecciona un paciente existente entre las coincidencias de teléfono o email, búscalo, o crea uno revisando los datos prellenados y editables (si solo hay un nombre completo, se divide en el último espacio: lo anterior es el nombre). Pulsa **Crear cita**.
 
 Para rechazarla, escribe un mensaje que se enviará por correo. Si el hueco ya está ocupado, actualiza la lista; si sigue pendiente, recházala y pide al paciente que envíe otra solicitud para el nuevo horario.

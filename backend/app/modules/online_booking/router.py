@@ -216,7 +216,12 @@ async def patient_suggestions(
     __: Annotated[None, Depends(require_permission("patients.read"))],
 ) -> ApiResponse[list[PatientSuggestion]]:
     patients = await BookingService.patient_suggestions(db, ctx.clinic_id, request_id)
-    return ApiResponse(data=[PatientSuggestion.model_validate(p) for p in patients])
+    return ApiResponse(
+        data=[
+            PatientSuggestion.model_validate(p).model_copy(update={"match_reason": reason})
+            for p, reason in patients
+        ]
+    )
 
 
 @router.post("/requests/{request_id}/accept", response_model=ApiResponse[AcceptOut])
