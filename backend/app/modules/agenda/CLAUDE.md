@@ -165,6 +165,14 @@ None.
 
 See `./CHANGELOG.md`.
 
+
+### Week availability
+
+The week header and mobile day summary show open schedules ranges for visible
+professionals. Week requests are shared per professional while navigating the
+same week; the single-professional week filter also uses those ranges for the
+blocked overlay. Keep `schedules` optional: the agenda-owned HTTP composable
+silently treats unavailable and forbidden responses as absent.
 ## Last visit
 
 The latest completed appointment or non-deleted performed treatment with a non-null, non-future performed timestamp counts as a visit. Planned treatments, other appointment statuses, and clinical or administrative notes do not count. The patients service owns the shared event query; agenda uses it for the summary endpoint. Both sources are clinic-scoped.

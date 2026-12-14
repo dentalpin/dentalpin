@@ -133,6 +133,10 @@ const professionalsWithColors = computed(() => {
   }))
 })
 
+const visibleProfessionals = computed(() => selectedProfessionals.value.length
+  ? professionalsWithColors.value.filter(p => selectedProfessionals.value.includes(p.id))
+  : professionalsWithColors.value)
+
 // Toggle cabinet filter
 function toggleCabinet(cabinetName: string) {
   const index = selectedCabinets.value.indexOf(cabinetName)
@@ -697,6 +701,7 @@ watch(isMobile, async (mobile) => {
         v-else-if="isMobile"
         :appointments="filteredAppointments"
         :professionals="professionalsWithColors"
+        :visible-professionals="visibleProfessionals"
         :cabinets="visibleCabinets"
         :current-date="currentDate"
         :is-loading="isLoading"
@@ -714,6 +719,8 @@ watch(isMobile, async (mobile) => {
         :appointments="filteredAppointments"
         :cabinets="clinic.cabinets.value"
         :professionals="professionalsWithColors"
+        :visible-professionals="visibleProfessionals"
+        :single-professional-filter="selectedProfessionals.length === 1"
         :current-week-start="currentWeekStart"
         :is-loading="isLoading"
         :highlighted-appointment-id="highlightedAppointmentId"

@@ -111,5 +111,5 @@ export function useBlockedSegments(opts: {
     return out
   }
 
-  return { compute }
+  return { compute, rangesToSegments }
 }

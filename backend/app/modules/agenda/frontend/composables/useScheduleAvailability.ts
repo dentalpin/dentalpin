@@ -32,9 +32,9 @@ export function useScheduleAvailability() {
     query.set('end', params.end)
     if (params.professional_id) query.set('professional_id', params.professional_id)
     try {
-      const res = await api.get<ApiResponse<AvailabilityPayload>>(
-        `/api/v1/schedules/availability?${query.toString()}`
-      )
+      const response = await api.raw(`/api/v1/schedules/availability?${query.toString()}`)
+      if (!response.ok) return null
+      const res: ApiResponse<AvailabilityPayload> = await response.json()
       return res.data
     } catch (err: unknown) {
       const code = (err as { statusCode?: number }).statusCode

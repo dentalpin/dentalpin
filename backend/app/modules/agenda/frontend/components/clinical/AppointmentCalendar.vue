@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
+import type { AvailabilityChip } from '../../composables/useWeekAvailability'
+import { useWeekAvailability } from '../../composables/useWeekAvailability'
 import { formatLocalDate } from '../../utils/date'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
@@ -20,6 +22,8 @@ const props = defineProps<{
   appointments: Appointment[]
   cabinets?: Cabinet[]
   professionals?: ProfessionalWithColor[]
+  visibleProfessionals?: ProfessionalWithColor[]
+  singleProfessionalFilter?: boolean
   currentWeekStart: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
@@ -56,7 +60,7 @@ const SLOT_MINUTES = 15
 const SLOTS_PER_HOUR = 60 / SLOT_MINUTES
 
 const { compute: computeCalendarBounds } = useCalendarBounds()
-const { compute: computeBlockedSegments } = useBlockedSegments({
+const { compute: computeBlockedSegments, rangesToSegments } = useBlockedSegments({
   startHour,
   endHour,
   slotMinutes: SLOT_MINUTES
@@ -64,26 +68,33 @@ const { compute: computeBlockedSegments } = useBlockedSegments({
 
 const blockedSegments = ref<BlockedSegment[]>([])
 
+const { load: loadWeekAvailability } = useWeekAvailability()
+const availabilityChips = ref<Record<string, AvailabilityChip[]>>({})
+let refreshVersion = 0
 async function refreshBounds() {
-  const weekEnd = new Date(props.currentWeekStart)
+  const version = ++refreshVersion
+  availabilityChips.value = {}
+  blockedSegments.value = []
+  const start = new Date(props.currentWeekStart)
+  const weekEnd = new Date(start)
   weekEnd.setDate(weekEnd.getDate() + 6)
-  const bounds = await computeCalendarBounds({
-    start: props.currentWeekStart,
-    end: weekEnd
-  })
+  const visible = props.visibleProfessionals ?? []
+  const [bounds, weekly] = await Promise.all([
+    computeCalendarBounds({ start, end: weekEnd }),
+    loadWeekAvailability(start, visible)
+  ])
+  if (version !== refreshVersion) return
   startHour.value = bounds.startHour
   endHour.value = bounds.endHour
-
-  // Clinic-level blocked overlay (no professional filter — week view shows
-  // all appointments globally). Recomputed after bounds because slot indexes
-  // depend on startHour/endHour.
-  blockedSegments.value = await computeBlockedSegments({
-    start: props.currentWeekStart,
-    end: weekEnd
-  })
+  availabilityChips.value = weekly.chips
+  const single = props.singleProfessionalFilter && visible.length === 1 ? visible[0] : undefined
+  const segments = single
+    ? rangesToSegments(weekly.byId[single.id]?.ranges ?? [], single.id)
+    : await computeBlockedSegments({ start, end: weekEnd })
+  if (version === refreshVersion) blockedSegments.value = segments
 }
 
-watch(() => props.currentWeekStart, () => {
+watch([() => props.currentWeekStart, () => props.visibleProfessionals, () => props.singleProfessionalFilter], () => {
   void refreshBounds()
 }, { immediate: true })
 
@@ -714,6 +725,14 @@ const allAppointmentsWithDayIndex = computed(() => {
             >
               {{ formatDayHeader(day) }}
             </span>
+            <div
+              v-for="chip in availabilityChips[formatLocalDate(day)] ?? []"
+              :key="chip.id"
+              class="text-xs rounded px-1 mt-1 text-start break-words border-s-2"
+              :style="{ borderColor: chip.color }"
+            >
+              {{ chip.name }} {{ chip.times }}
+            </div>
           </div>
         </div>
 
@@ -765,7 +784,7 @@ const allAppointmentsWithDayIndex = computed(() => {
                   v-for="(seg, segIdx) in blockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
                   :key="`blocked-${day.toISOString()}-${segIdx}`"
                   class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
-                  :title="seg.reason || 'Clínica cerrada'"
+                  :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"
                   :style="{
                     top: `${seg.startSlot * getSlotHeight()}px`,
                     height: `${(seg.endSlot - seg.startSlot) * getSlotHeight()}px`

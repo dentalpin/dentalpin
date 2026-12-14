@@ -1,6 +1,6 @@
 ---
 module: agenda
-last_verified_commit: 0000000
+last_verified_commit: 6f563741
 ---
 
 # Agenda — technical overview
@@ -75,3 +75,13 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/agenda/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+
+## Weekly availability
+
+The agenda frontend queries the optional schedules availability API once per
+professional for the visible week. It reuses the result for the weekly header
+and, when one professional is filtered, for the blocked overlay. The mobile
+day summary uses the same weekly ranges. The clinic-only overlay remains in
+the multi-professional week view. The optional HTTP integration returns no
+availability on 403 or 404 without displaying an error.
