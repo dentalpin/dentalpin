@@ -61,6 +61,10 @@ contract.
 ## Gotchas
 
 - **Reads-only.** No writes from this module to other modules' tables.
+- **Per-line quote money goes through `budget.pricing`.** `BudgetItem.line_total`
+  is before the quote's global discount; a per-line sum uses
+  `allocate_global_discount` + `net_line_total` over the whole quote's items
+  (#1638). `Budget.total` already includes it.
 - **Aggregations should be paginated and indexed.** Don't issue
   unbounded scans across multi-million-row tables.
 - **Permissions are per-report-family.** Adding a new report =
