@@ -671,7 +671,7 @@
       "searchPlaceholder": "ابحث عن علاج…",
       "statusPerformed": "Performed",
       "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
-      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
+      "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
       "toggle": "تسجيل كمنفَّذ",

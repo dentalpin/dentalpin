@@ -24,7 +24,7 @@ No plan is needed, and the treatment plan rule (a plan must be active to complet
 
 Whole-mouth and arch treatments appear as chips under the odontogram chart. Planned chips use a striped style; performed chips display a solid green style with a check icon so they stand out clearly at a glance.
 
-Click any chip to open a popover showing the treatment name, status badge (**Planned** or **Performed**), date, and the professional who performed it (when available). Users with `odontogram.treatments.write` (when the chart is not read-only or viewing history) also see a **Delete** button that asks for confirmation before removing the treatment — noting for performed treatments that if the treatment created a charge on the patient's account, the charge will be removed.
+Click any chip to open a popover showing the treatment name, status badge (**Planned** or **Performed**), date, and the professional who performed it (when available). Users with `odontogram.treatments.write` outside read-only, history and planning modes also see a **Delete** button that asks for confirmation. A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. In planning mode, remove the item from the plan list.
 
 ## Screens
 

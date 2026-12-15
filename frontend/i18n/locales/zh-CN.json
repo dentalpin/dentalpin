@@ -671,7 +671,7 @@
       "searchPlaceholder": "搜索治疗…",
       "statusPerformed": "Performed",
       "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
-      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
+      "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
       "toggle": "记录为已完成",

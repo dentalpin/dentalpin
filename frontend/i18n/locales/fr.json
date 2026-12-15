@@ -671,7 +671,7 @@
       "searchPlaceholder": "Rechercher un traitement…",
       "statusPerformed": "Performed",
       "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
-      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
+      "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
       "toggle": "Enregistrer comme réalisé",

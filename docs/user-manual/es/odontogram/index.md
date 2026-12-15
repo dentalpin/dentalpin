@@ -24,7 +24,7 @@ No hace falta plan, y la regla de planes de tratamiento (el plan debe estar acti
 
 Los tratamientos de boca completa y arcada aparecen como pastillas debajo del odontograma. Las planificadas mantienen un estilo rayado; las realizadas muestran un estilo verde sólido con un icono de verificación para distinguirlas a simple vista.
 
-Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del tratamiento, su estado (**Planificado** o **Realizado**), la fecha y el profesional que lo realizó (si consta). Quien tenga el permiso `odontogram.treatments.write` (cuando el odontograma no esté en modo solo lectura ni historial) verá además un botón **Eliminar** con confirmación previa; en los tratamientos realizados, el aviso indica que si el tratamiento generó un cargo en la cuenta del paciente, el cargo se retirará.
+Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del tratamiento, su estado (**Planificado** o **Realizado**), la fecha y el profesional que lo realizó (si consta). Quien tenga el permiso `odontogram.treatments.write` fuera de los modos de solo lectura, historial y planificación verá además un botón **Eliminar** con confirmación previa. Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. En planificación, elimina el elemento desde la lista del plan.
 
 ## Pantallas
 

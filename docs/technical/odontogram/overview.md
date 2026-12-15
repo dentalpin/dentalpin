@@ -51,3 +51,10 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/odontogram/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+## Whole-mouth and arch treatments
+
+The strip passes the displayed label to the chart for delete confirmation.
+Planning mode delegates removal to the plan list so the plan item and its
+treatment are removed together. Deleting a performed treatment removes its
+direct charge and preserves charges booked per plan session.

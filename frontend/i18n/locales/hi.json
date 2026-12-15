@@ -671,7 +671,7 @@
       "searchPlaceholder": "उपचार खोजें…",
       "statusPerformed": "Performed",
       "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
-      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
+      "deleteConfirmPerformed": "क्या {name} हटाएँ? उपचार को पूरा हुआ दर्ज करते समय जोड़ा गया शुल्क हट जाएगा। उपचार योजना के सत्रों के शुल्क बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।"
     },
     "performed": {
       "toggle": "किया गया के रूप में दर्ज करें",

@@ -671,7 +671,7 @@
       "searchPlaceholder": "جستجوی درمان…",
       "statusPerformed": "Performed",
       "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
-      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
+      "deleteConfirmPerformed": "آیا {name} حذف شود؟ هزینه‌ای که هنگام ثبت درمان به‌عنوان انجام‌شده منظور شده است حذف می‌شود. هزینه‌های جلسات طرح درمان باقی می‌مانند. این اقدام قابل بازگشت نیست."
     },
     "performed": {
       "toggle": "ثبت به‌عنوان انجام‌شده",

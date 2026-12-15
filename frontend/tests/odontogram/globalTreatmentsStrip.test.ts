@@ -190,7 +190,7 @@ describe('GlobalTreatmentsStrip (#1626)', () => {
     delBtn!.click()
     await flushPromises()
 
-    expect(wrapper.emitted('delete-treatment')).toEqual([[tr]])
+    expect(wrapper.emitted('delete-treatment')).toEqual([[tr, wrapper.get('[data-testid="global-chip"]').text()]])
     wrapper.unmount()
   })
 })

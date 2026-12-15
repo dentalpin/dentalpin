@@ -58,7 +58,7 @@ const emit = defineEmits<{
   archHover: [arch: 'upper' | 'lower' | null]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const toast = useToast()
 
 // ============================================================================
@@ -667,34 +667,11 @@ async function handleTreatmentUpdate(
 const showDeleteTreatmentConfirm = ref(false)
 const deletingTreatment = ref(false)
 const pendingDeleteTreatmentId = ref<string | null>(null)
-const pendingDeleteGlobalTreatment = ref<Treatment | null>(null)
-
-function globalTreatmentLabel(tr: Treatment): string {
-  const name
-    = tr.catalog_item?.names?.[locale.value]
-      || tr.catalog_item?.names?.es
-      || tr.catalog_item?.names?.en
-  if (name) {
-    if (tr.scope === 'global_arch' && tr.arch) {
-      const archLabel = tr.arch === 'upper'
-        ? t('odontogram.globals.upperArch')
-        : t('odontogram.globals.lowerArch')
-      return `${name} · ${archLabel}`
-    }
-    return name
-  }
-  if (tr.clinical_type === 'migrated' && tr.notes) {
-    const trimmed = tr.notes.trim()
-    return trimmed.length > 60 ? `${trimmed.slice(0, 60)}…` : trimmed
-  }
-  const key = `odontogram.treatments.types.${tr.clinical_type}`
-  const translated = t(key)
-  return translated === key ? tr.clinical_type : translated
-}
+const pendingDeleteGlobalTreatment = ref<{ status: TreatmentStatus, label: string } | null>(null)
 
 const deleteTreatmentLabel = computed(() => {
   if (pendingDeleteGlobalTreatment.value) {
-    return globalTreatmentLabel(pendingDeleteGlobalTreatment.value)
+    return pendingDeleteGlobalTreatment.value.label
   }
   const tr = editingTreatment.value
   if (!tr) return ''
@@ -725,8 +702,8 @@ function handleTreatmentDelete(treatmentId: string) {
   showDeleteTreatmentConfirm.value = true
 }
 
-function handleGlobalTreatmentDelete(treatment: Treatment) {
-  pendingDeleteGlobalTreatment.value = treatment
+function handleGlobalTreatmentDelete(treatment: Treatment, label: string) {
+  pendingDeleteGlobalTreatment.value = { status: treatment.status, label }
   pendingDeleteTreatmentId.value = treatment.id
   showDeleteTreatmentConfirm.value = true
 }
@@ -1013,7 +990,7 @@ defineExpose({
       <GlobalTreatmentsStrip
         :treatments="displayTreatments"
         :highlighted-ids="highlightedGlobalIds"
-        :readonly="isReadonly"
+        :readonly="isReadonly || isPlanningMode"
         @treatment-hover="handleGlobalHover"
         @arch-hover="handleArchHover"
         @delete-treatment="handleGlobalTreatmentDelete"

@@ -671,7 +671,7 @@
       "searchPlaceholder": "Buscar tratamiento…",
       "statusPerformed": "Realizado",
       "deleteConfirmPlanned": "¿Eliminar {name}? Esta acción no se puede deshacer.",
-      "deleteConfirmPerformed": "¿Eliminar {name}? Si este tratamiento generó un cargo en la cuenta del paciente, el cargo se retirará. Esta acción no se puede deshacer."
+      "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
       "toggle": "Registrar como realizado",

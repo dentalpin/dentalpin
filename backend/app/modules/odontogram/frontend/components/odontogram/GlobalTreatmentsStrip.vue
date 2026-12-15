@@ -22,14 +22,14 @@ const props = defineProps<{
   treatments: Treatment[]
   /** Ids of items currently highlighted by the parent (hover linking). */
   highlightedIds?: string[]
-  /** Hides destructive actions when the chart is view-only or showing history. */
+  /** Hides destructive actions when the chart is view-only, showing history or planning. */
   readonly?: boolean
 }>()
 
 const emit = defineEmits<{
   'treatment-hover': [treatmentId: string | null]
   'arch-hover': [arch: 'upper' | 'lower' | null]
-  'delete-treatment': [treatment: Treatment]
+  'delete-treatment': [treatment: Treatment, label: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -123,7 +123,7 @@ function setPopoverOpen(treatmentId: string, open: boolean) {
 
 function handleDelete(tr: Treatment) {
   openTreatmentId.value = null
-  emit('delete-treatment', tr)
+  emit('delete-treatment', tr, labelFor(tr))
 }
 </script>
 
