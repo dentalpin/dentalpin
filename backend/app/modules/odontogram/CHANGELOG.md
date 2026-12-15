@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1606): choose who performed a treatment ("Performed by"). `performed_by` (optional UUID) on `PATCH /treatments/{id}/perform`, `POST /patients/{id}/treatments` and `PUT /treatments/{id}`; it must be an active professional of the clinic, otherwise 422. Default: the current user. New nullable `treatments.performed_recorded_by` (migration `odo_0003`) keeps the recorder; responses add `recorded_by` / `recorded_by_name` (name only when different). `odontogram.treatment.performed` keeps `performed_by` as the chosen performer and adds `recorded_by`.
+
 - fix(#1555): `TreatmentBar` refetches `/catalog/odontogram-treatments` on every mount. It fetched only while the session-wide `treatmentCatalog:initialized` flag was false, so catalog changes made in Settings > Catalog never reached it until a full reload.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1233): the treatment edit modal resyncs status, surfaces and notes on every opening, so a cancelled edit no longer reappears when the same treatment is opened again.

@@ -741,6 +741,8 @@
       "selectStatus": "Sélectionner le statut",
       "noTreatments": "Aucun traitement enregistré",
       "markPerformed": "Marquer comme réalisé",
+      "performedBy": "Réalisé par",
+      "recordedBy": "Enregistré par {name}",
       "categories": {
         "common": "Courant",
         "restorative": "Restauratrice",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Ces traitements planifiés de la visite n'ont pas été marqués comme réalisés :",
       "markPerformed": "Marquer comme réalisés",
+      "performedBy": "Réalisé par",
       "marked": "Marqués comme réalisés : {count}."
     }
   },

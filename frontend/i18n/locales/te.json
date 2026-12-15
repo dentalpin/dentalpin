@@ -741,6 +741,8 @@
       "selectStatus": "స్థితిని ఎంచుకోండి",
       "noTreatments": "చికిత్సలు నమోదు కాలేదు",
       "markPerformed": "చేసినట్లు గుర్తించండి",
+      "performedBy": "చేసినవారు",
+      "recordedBy": "{name} నమోదు చేశారు",
       "categories": {
         "common": "సాధారణ",
         "restorative": "పునరుద్ధరణ",
@@ -2101,6 +2103,7 @@
     "followup": {
       "subtitle": "ఈ సందర్శనలోని ఈ ప్రణాళికాబద్ధ చికిత్సలు చేసినట్లు గుర్తించబడలేదు:",
       "markPerformed": "చేసినట్లు గుర్తించండి",
+      "performedBy": "చేసినవారు",
       "marked": "చేసినట్లు గుర్తించబడ్డాయి: {count}."
     }
   },

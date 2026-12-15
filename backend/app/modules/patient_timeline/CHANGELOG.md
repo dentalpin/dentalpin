@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1606): the timeline entry for `odontogram.treatment.performed` is created by `recorded_by` (the user who logged it) instead of `performed_by`.
+
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1174): timeline headings are rebuilt from event_type + event_data in the viewer's language instead of printing the stored Spanish title; handlers now also store the treatment/plan/item name, message subject and document title in event_data (stored title unchanged).
 - fix(#1175): timeline dates and times use the UI language instead of English for every non-Spanish locale.

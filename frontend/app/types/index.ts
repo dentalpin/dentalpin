@@ -508,6 +508,9 @@ export interface Treatment {
   performed_at?: string | null
   performed_by?: string | null
   performed_by_name?: string | null
+  /** Set only when the recorder differs from the performer. */
+  recorded_by?: string | null
+  recorded_by_name?: string | null
   price_snapshot?: string | null
   duration_snapshot?: number | null
   vat_rate_snapshot?: string | null
@@ -584,6 +587,9 @@ export interface ToothTreatmentView {
   performed_at?: string | null
   performed_by?: string | null
   performed_by_name?: string | null
+  /** Set only when the recorder differs from the performer. */
+  recorded_by?: string | null
+  recorded_by_name?: string | null
   notes?: string | null
   price_snapshot?: string | null
   catalog_item_id?: string | null
@@ -2220,6 +2226,8 @@ export interface PlannedTreatmentItemUpdate {
 export interface CompleteItemRequest {
   completed_without_appointment?: boolean
   notes?: string
+  /** Active professional who did the work; omitted = server default. */
+  performed_by?: string
 }
 
 // Clinical notes — owned by the ``clinical_notes`` module since issue #60.

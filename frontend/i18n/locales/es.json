@@ -741,6 +741,8 @@
       "selectStatus": "Seleccionar Estado",
       "noTreatments": "No hay tratamientos registrados",
       "markPerformed": "Marcar como Realizado",
+      "performedBy": "Realizado por",
+      "recordedBy": "Registrado por {name}",
       "categories": {
         "diagnostico": "Diagnóstico",
         "restauradora": "Restauradora",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Estos tratamientos del plan quedaron sin marcar como realizados:",
       "markPerformed": "Marcar como realizados",
+      "performedBy": "Realizado por",
       "marked": "Marcados como realizados: {count}."
     }
   },

@@ -652,10 +652,10 @@ async function confirmTreatmentDelete() {
   }
 }
 
-async function handleTreatmentPerform(treatmentId: string) {
+async function handleTreatmentPerform(treatmentId: string, performedBy?: string | null) {
   // Same contract: performTreatment toasts on failure and returns null —
   // keep the modal open instead of closing over a failed mutation.
-  const updated = await performTreatment(treatmentId)
+  const updated = await performTreatment(treatmentId, undefined, performedBy)
   if (!updated) return
   emit('treatmentPerform', treatmentId)
   emit('treatmentsChanged')

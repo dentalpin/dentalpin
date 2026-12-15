@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 0000000
+last_verified_commit: e9a90a53
 ---
 
 # Odontogram
@@ -12,6 +12,13 @@ Landing page for the `odontogram` module in the end-user manual.
 ## Screens
 
 This module ships no Nuxt pages of its own.
+
+## Marking a treatment performed
+
+In the treatment edit modal, **Mark as performed** has a **Performed by**
+selector, pre-filled with you when you are a professional. Choose another
+professional when someone else did the work; the history then shows
+"Performed by X (Recorded by Y)".
 
 ## Permissions
 

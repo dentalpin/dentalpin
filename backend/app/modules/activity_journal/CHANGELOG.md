@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1606): the actor of `odontogram.treatment.performed` is `recorded_by` (who logged it) when present, before `performed_by` (who did the work).
+
 - feat(#1595): Record unsigned consent deletions with the acting user, document and time.
 
 - fix(#1409): `generated_by` is an actor key (`document.generated`), so a generated document is attributed to whoever generated it, not to its author; a public consent signature is unattributed.

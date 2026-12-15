@@ -741,6 +741,8 @@
       "selectStatus": "Selecionar estado",
       "noTreatments": "Nenhum tratamento registado",
       "markPerformed": "Marcar como realizado",
+      "performedBy": "Realizado por",
+      "recordedBy": "Registado por {name}",
       "categories": {
         "common": "Comuns",
         "restorative": "Dentisteria",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "Estes tratamentos do plano ficaram sem marcar como realizados:",
       "markPerformed": "Marcar como realizados",
+      "performedBy": "Realizado por",
       "marked": "Marcados como realizados: {count}."
     }
   },

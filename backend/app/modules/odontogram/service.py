@@ -1,5 +1,6 @@
 """Business logic service for odontogram module."""
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 
@@ -7,6 +8,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.auth.models import ClinicMembership, User
 from app.core.events import event_bus
 from app.core.events.types import EventType
 from app.core.utils.dates import clinic_zone_for
@@ -35,6 +37,14 @@ def build_treatment_response(treatment: Treatment) -> dict:
     performer_name = None
     if treatment.performed_by is not None and treatment.performer is not None:
         performer_name = f"{treatment.performer.first_name} {treatment.performer.last_name}"
+
+    recorder_name = None
+    if (
+        treatment.performed_recorded_by is not None
+        and treatment.performed_recorded_by != treatment.performed_by
+        and treatment.recorder is not None
+    ):
+        recorder_name = f"{treatment.recorder.first_name} {treatment.recorder.last_name}"
 
     catalog_brief = None
     if treatment.catalog_item is not None:
@@ -68,6 +78,8 @@ def build_treatment_response(treatment: Treatment) -> dict:
         "performed_at": treatment.performed_at,
         "performed_by": treatment.performed_by,
         "performed_by_name": performer_name,
+        "recorded_by": treatment.performed_recorded_by,
+        "recorded_by_name": recorder_name,
         "price_snapshot": treatment.price_snapshot,
         "duration_snapshot": treatment.duration_snapshot,
         "vat_rate_snapshot": treatment.vat_rate_snapshot,
@@ -376,6 +388,7 @@ class OdontogramService:
             .options(
                 selectinload(Treatment.teeth),
                 selectinload(Treatment.performer),
+                selectinload(Treatment.recorder),
                 selectinload(Treatment.catalog_item),
             )
         )
@@ -439,6 +452,7 @@ class OdontogramService:
             .options(
                 selectinload(Treatment.teeth),
                 selectinload(Treatment.performer),
+                selectinload(Treatment.recorder),
                 selectinload(Treatment.catalog_item),
             )
             .where(
@@ -483,6 +497,57 @@ class TreatmentAlreadyPerformedError(ValueError):
     """``perform`` on a treatment that is already performed."""
 
 
+class InvalidPerformerError(ValueError):
+    """``performed_by`` is not an active professional of this clinic (422)."""
+
+
+async def _is_active_professional(db: AsyncSession, clinic_id: UUID, user_id: UUID) -> bool:
+    """True when the user is an active member flagged ``is_professional`` here.
+
+    Same definition as ``GET /auth/professionals``: professional-ness is a
+    membership flag, not a role.
+    """
+    found = await db.scalar(
+        select(ClinicMembership.id)
+        .join(User, User.id == ClinicMembership.user_id)
+        .where(
+            ClinicMembership.clinic_id == clinic_id,
+            ClinicMembership.user_id == user_id,
+            ClinicMembership.is_professional.is_(True),
+            User.is_active.is_(True),
+        )
+    )
+    return found is not None
+
+
+async def resolve_performer(
+    db: AsyncSession,
+    clinic_id: UUID,
+    user_id: UUID,
+    performed_by: UUID | None = None,
+    fallbacks: Sequence[UUID | None] = (),
+) -> UUID:
+    """Decide who is recorded as having performed a treatment.
+
+    An explicit ``performed_by`` is validated strictly (``InvalidPerformerError``
+    unless it is an active professional of ``clinic_id``). Without one, the
+    first usable entry of ``fallbacks`` wins (callers pass the assigned
+    professional of the plan line, then the appointment's professional; stale
+    or non-professional ids are skipped), then the current user when they are a
+    professional, and finally the current user (the historical behaviour).
+    """
+    if performed_by is not None:
+        if not await _is_active_professional(db, clinic_id, performed_by):
+            raise InvalidPerformerError(
+                "performed_by must be an active professional of this clinic"
+            )
+        return performed_by
+    for candidate in (*fallbacks, user_id):
+        if candidate is not None and await _is_active_professional(db, clinic_id, candidate):
+            return candidate
+    return user_id
+
+
 class TreatmentService:
     """Service for Treatment (clinical act) operations."""
 
@@ -493,6 +558,7 @@ class TreatmentService:
         return select(Treatment).options(
             selectinload(Treatment.teeth),
             selectinload(Treatment.performer),
+            selectinload(Treatment.recorder),
             selectinload(Treatment.catalog_item),
         )
 
@@ -658,8 +724,13 @@ class TreatmentService:
         source_module: str,
         scope: str,
         arch: str | None = None,
+        performed_by: UUID | None = None,
     ) -> Treatment:
-        """Create a Treatment with its TreatmentTooth children."""
+        """Create a Treatment with its TreatmentTooth children.
+
+        ``performed_by`` only applies to ``status="performed"``; ``user_id``
+        stays the recorder.
+        """
         now = datetime.now(UTC)
 
         # 1. Resolve catalog + clinical type.
@@ -695,6 +766,9 @@ class TreatmentService:
 
         # 5. Create Treatment header.
         is_performed = status == TreatmentStatus.PERFORMED.value
+        performer_id = (
+            await resolve_performer(db, clinic_id, user_id, performed_by) if is_performed else None
+        )
         treatment = Treatment(
             clinic_id=clinic_id,
             patient_id=patient_id,
@@ -705,7 +779,8 @@ class TreatmentService:
             status=status,
             recorded_at=now,
             performed_at=now if is_performed else None,
-            performed_by=user_id if is_performed else None,
+            performed_by=performer_id,
+            performed_recorded_by=user_id if is_performed else None,
             price_snapshot=price_snapshot,
             duration_snapshot=duration_snapshot,
             vat_rate_snapshot=vat_rate_snapshot,
@@ -765,6 +840,7 @@ class TreatmentService:
         status: str | None = None,
         notes: str | None = None,
         surfaces: list[str] | None = None,
+        performed_by: UUID | None = None,
     ) -> Treatment | None:
         treatment = await TreatmentService.get_treatment(db, clinic_id, treatment_id)
         if not treatment:
@@ -776,7 +852,10 @@ class TreatmentService:
             treatment.status = status
             if status == TreatmentStatus.PERFORMED.value:
                 treatment.performed_at = now
-                treatment.performed_by = user_id
+                treatment.performed_by = await resolve_performer(
+                    db, clinic_id, user_id, performed_by
+                )
+                treatment.performed_recorded_by = user_id
             await event_bus.publish(
                 EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED,
                 {
@@ -812,6 +891,7 @@ class TreatmentService:
                 )
 
         await db.flush()
+        await db.refresh(treatment, ["performer", "recorder"])
         return treatment
 
     @staticmethod
@@ -823,7 +903,15 @@ class TreatmentService:
         notes: str | None = None,
         publish_price: bool = True,
         refuse_if_performed: bool = True,
+        performed_by: UUID | None = None,
+        performer_fallbacks: Sequence[UUID | None] = (),
     ) -> Treatment | None:
+        """Mark a treatment performed.
+
+        ``user_id`` is the recorder. The performer is ``performed_by`` when
+        given (validated, see ``resolve_performer``), else the first usable
+        ``performer_fallbacks`` entry, else the user.
+        """
         # Lock the row and read the status as a column, not off a possibly
         # stale identity-map instance: two concurrent requests must not both
         # see ``planned``.
@@ -847,14 +935,20 @@ class TreatmentService:
             # A second ``performed`` event re-books revenue and stock, and the
             # write would overwrite who performed it and when (#891).
             raise TreatmentAlreadyPerformedError("Treatment is already performed")
+        performer_id = await resolve_performer(
+            db, clinic_id, user_id, performed_by, performer_fallbacks
+        )
         old_status = treatment.status
         now = datetime.now(UTC)
         treatment.status = TreatmentStatus.PERFORMED.value
         treatment.performed_at = now
-        treatment.performed_by = user_id
+        treatment.performed_by = performer_id
+        treatment.performed_recorded_by = user_id
         if notes:
             treatment.notes = notes
         await db.flush()
+        # The relationships were loaded before the FKs changed.
+        await db.refresh(treatment, ["performer", "recorder"])
 
         await event_bus.publish(
             EventType.ODONTOGRAM_TREATMENT_PERFORMED,
@@ -876,7 +970,8 @@ class TreatmentService:
                 "budget_item_id": str(treatment.budget_item_id)
                 if treatment.budget_item_id
                 else None,
-                "performed_by": str(user_id),
+                "performed_by": str(performer_id),
+                "recorded_by": str(user_id),
                 "performed_at": now.isoformat(),
                 "previous_status": old_status,
                 # Snapshot price so subscribers (e.g. payments earned

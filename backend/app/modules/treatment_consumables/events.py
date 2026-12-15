@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 # Payload keys checked for actor attribution on the deduction ledger
 # rows (same approach as activity_journal's _ACTOR_KEYS).
-_ACTOR_KEYS = ("performed_by", "changed_by", "deleted_by", "user_id")
+_ACTOR_KEYS = ("recorded_by", "performed_by", "changed_by", "deleted_by", "user_id")
 
 
 def _actor(data: dict) -> UUID | None:

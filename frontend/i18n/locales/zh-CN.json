@@ -741,6 +741,8 @@
       "selectStatus": "选择状态",
       "noTreatments": "暂无治疗记录",
       "markPerformed": "标记为已完成",
+      "performedBy": "执行人",
+      "recordedBy": "由 {name} 记录",
       "categories": {
         "common": "常见",
         "restorative": "修复",
@@ -2101,6 +2103,7 @@
     "followup": {
       "subtitle": "本次就诊中以下计划治疗项目未标记为已执行：",
       "markPerformed": "标记为已执行",
+      "performedBy": "执行人",
       "marked": "已标记为已执行：{count}。"
     }
   },

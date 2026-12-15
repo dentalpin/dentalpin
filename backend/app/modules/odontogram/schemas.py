@@ -219,6 +219,9 @@ class TreatmentResponse(BaseModel):
     performed_at: datetime | None = None
     performed_by: UUID | None = None
     performed_by_name: str | None = None
+    # Who recorded the performance, set only when it differs from the performer.
+    recorded_by: UUID | None = None
+    recorded_by_name: str | None = None
 
     price_snapshot: Decimal | None = None
     duration_snapshot: int | None = None
@@ -247,6 +250,9 @@ class HistoricalTreatmentResponse(BaseModel):
     performed_at: datetime | None = None
     performed_by: UUID | None = None
     performed_by_name: str | None = None
+    # Who recorded the performance, set only when it differs from the performer.
+    recorded_by: UUID | None = None
+    recorded_by_name: str | None = None
     notes: str | None = None
     created_at: datetime
     updated_at: datetime
@@ -298,6 +304,8 @@ class TreatmentCreate(BaseModel):
     surfaces: list[str] | None = None
     """Applied to every tooth without an explicit `surfaces` entry."""
     status: Literal["planned", "performed"] = "planned"
+    # Only meaningful with status="performed"; defaults to the current user.
+    performed_by: UUID | None = None
     notes: str | None = None
     budget_item_id: UUID | None = None
     source_module: str = Field(default="odontogram", max_length=30)
@@ -386,6 +394,8 @@ class TreatmentUpdate(BaseModel):
     status: Literal["planned", "performed"] | None = None
     notes: str | None = None
     surfaces: list[str] | None = None
+    # Only used when this update flips the status to "performed".
+    performed_by: UUID | None = None
 
     @field_validator("surfaces")
     @classmethod
@@ -402,6 +412,8 @@ class TreatmentPerform(BaseModel):
     """Mark a Treatment as performed."""
 
     notes: str | None = None
+    # Active professional of the clinic; defaults to the current user.
+    performed_by: UUID | None = None
 
 
 class TreatmentListFilter(BaseModel):

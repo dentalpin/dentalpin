@@ -741,6 +741,8 @@
       "selectStatus": "انتخاب وضعیت",
       "noTreatments": "درمانی ثبت نشده است",
       "markPerformed": "ثبت به‌عنوان انجام‌شده",
+      "performedBy": "انجام‌دهنده",
+      "recordedBy": "ثبت‌شده توسط {name}",
       "categories": {
         "common": "رایج",
         "restorative": "ترمیمی",
@@ -2101,6 +2103,7 @@
     "followup": {
       "subtitle": "این درمان‌های برنامه‌ریزی‌شده در این مراجعه به‌عنوان انجام‌شده ثبت نشده‌اند:",
       "markPerformed": "ثبت به‌عنوان انجام‌شده",
+      "performedBy": "انجام‌دهنده",
       "marked": "{count} مورد به‌عنوان انجام‌شده ثبت شد."
     }
   },

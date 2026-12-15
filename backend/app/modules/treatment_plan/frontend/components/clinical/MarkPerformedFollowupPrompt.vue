@@ -26,6 +26,9 @@ const pendingLinked = ref<AppointmentTreatmentBrief[]>([])
 const checked = ref<Record<string, boolean>>({})
 const isMarking = ref(false)
 const markedCount = ref<number | null>(null)
+// Pre-filled with the visit's professional (or the current user).
+const performedBy = ref<string | null>(null)
+const appointmentProfessionalId = ref<string | null>(null)
 
 // The ctx appointment comes from whatever list payload triggered the
 // dialog — re-fetch the detail so `treatments` is always present.
@@ -38,6 +41,7 @@ onMounted(async () => {
       tr => tr.planned_item_id && tr.plan_id
         && tr.planned_item_status === 'pending' && !tr.completed_in_appointment
     )
+    appointmentProfessionalId.value = res.data.professional_id ?? null
     checked.value = Object.fromEntries(pendingLinked.value.map(tr => [tr.id, true]))
   } catch {
     pendingLinked.value = []
@@ -56,7 +60,11 @@ async function markPerformed() {
   try {
     for (const tr of pendingLinked.value) {
       if (!checked.value[tr.id] || !tr.plan_id) continue
-      const result = await completeItem(tr.plan_id, tr.planned_item_id, {})
+      const result = await completeItem(
+        tr.plan_id,
+        tr.planned_item_id,
+        performedBy.value ? { performed_by: performedBy.value } : {}
+      )
       if (result) done += 1
     }
   } finally {
@@ -94,6 +102,12 @@ async function markPerformed() {
           </span>
         </label>
       </div>
+      <UFormField :label="t('treatmentPlans.followup.performedBy')">
+        <PerformedBySelect
+          v-model="performedBy"
+          :default-id="appointmentProfessionalId"
+        />
+      </UFormField>
       <UButton
         color="primary"
         icon="i-lucide-check-check"

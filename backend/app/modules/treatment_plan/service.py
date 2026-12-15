@@ -1086,8 +1086,16 @@ class TreatmentPlanService:
         user_id: UUID,
         completed_without_appointment: bool = False,
         notes: str | None = None,
+        performed_by: UUID | None = None,
+        appointment_professional_id: UUID | None = None,
     ) -> PlannedTreatmentItem | None:
         """Mark one session of a plan item as completed.
+
+        ``user_id`` is the recorder. The performer stamped on the Treatment is
+        ``performed_by`` (validated, ``InvalidPerformerError`` otherwise), else
+        the line's / plan's assigned professional, else
+        ``appointment_professional_id``, else the user (see
+        ``odontogram.service.resolve_performer``).
 
         Publishes ``treatment_plan.item_session_completed`` (consumed by
         payments → earned ledger). When this is the last non-pending
@@ -1111,6 +1119,19 @@ class TreatmentPlanService:
             raise ValueError("Session not found")
         if session.status != "pending":
             raise ValueError("Session is not pending")
+
+        from app.modules.odontogram.service import resolve_performer
+
+        performer_id = await resolve_performer(
+            db,
+            clinic_id,
+            user_id,
+            performed_by,
+            (
+                item.assigned_professional_id or plan.assigned_professional_id,
+                appointment_professional_id,
+            ),
+        )
 
         session.status = "completed"
         session.completed_at = datetime.now(UTC)
@@ -1137,6 +1158,8 @@ class TreatmentPlanService:
                 "treatment_id": str(item.treatment_id),
                 "patient_id": patient_id_str,
                 "completed_by": str(user_id),
+                "recorded_by": str(user_id),
+                "performed_by": str(performer_id),
                 "occurred_at": session.completed_at.isoformat(),
             },
             db=db,
@@ -1157,6 +1180,7 @@ class TreatmentPlanService:
                 user_id=user_id,
                 completed_without_appointment=completed_without_appointment,
                 notes=notes,
+                performer_id=performer_id,
             )
 
         return item
@@ -1171,6 +1195,7 @@ class TreatmentPlanService:
         user_id: UUID,
         completed_without_appointment: bool,
         notes: str | None,
+        performer_id: UUID | None = None,
     ) -> None:
         """Flip the item to completed and run the legacy completion path.
 
@@ -1201,6 +1226,7 @@ class TreatmentPlanService:
             # performed ("existing") before its last session; the item must
             # still finalize (#897). With no price, a repeat books nothing.
             refuse_if_performed=False,
+            performer_fallbacks=(performer_id,),
         )
 
         item_name: str | None = None
@@ -1252,6 +1278,8 @@ class TreatmentPlanService:
         user_id: UUID,
         completed_without_appointment: bool = True,
         notes: str | None = None,
+        performed_by: UUID | None = None,
+        appointment_professional_id: UUID | None = None,
     ) -> PlannedTreatmentItem | None:
         """Back-compat shim: complete the next pending session of an item.
 
@@ -1282,6 +1310,8 @@ class TreatmentPlanService:
             user_id=user_id,
             completed_without_appointment=completed_without_appointment,
             notes=notes,
+            performed_by=performed_by,
+            appointment_professional_id=appointment_professional_id,
         )
 
     @staticmethod

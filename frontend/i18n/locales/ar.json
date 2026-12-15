@@ -741,6 +741,8 @@
       "selectStatus": "اختر الحالة",
       "noTreatments": "لا توجد علاجات مسجلة",
       "markPerformed": "تحديد كمنفَّذ",
+      "performedBy": "نُفذ بواسطة",
+      "recordedBy": "سُجّل بواسطة {name}",
       "categories": {
         "common": "شائع",
         "restorative": "ترميمي",
@@ -2091,6 +2093,7 @@
     "followup": {
       "subtitle": "هذه العلاجات المخططة من الزيارة لم تُعلَّم كمنفّذة:",
       "markPerformed": "وضع علامة منفّذ",
+      "performedBy": "نُفذ بواسطة",
       "marked": "عُلّمت كمنفّذة: {count}."
     }
   },

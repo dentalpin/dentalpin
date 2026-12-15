@@ -112,6 +112,8 @@ class Treatment(Base, TimestampMixin):
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     performed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     performed_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
+    # The user who recorded the performance (may differ from ``performed_by``).
+    performed_recorded_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
 
     # Pricing snapshots (frozen at creation; decouples history from catalog edits).
     price_snapshot: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
@@ -133,6 +135,7 @@ class Treatment(Base, TimestampMixin):
     patient: Mapped["Patient"] = relationship()
     catalog_item: Mapped["TreatmentCatalogItem | None"] = relationship()
     performer: Mapped["User | None"] = relationship(foreign_keys=[performed_by])
+    recorder: Mapped["User | None"] = relationship(foreign_keys=[performed_recorded_by])
     teeth: Mapped[list["TreatmentTooth"]] = relationship(
         back_populates="treatment",
         cascade="all, delete-orphan",
