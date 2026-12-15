@@ -668,7 +668,10 @@
       "archPickerTitle": "将“{name}”添加到哪个牙弓？",
       "upperArch": "上牙弓",
       "lowerArch": "下牙弓",
-      "searchPlaceholder": "搜索治疗…"
+      "searchPlaceholder": "搜索治疗…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "记录为已完成",

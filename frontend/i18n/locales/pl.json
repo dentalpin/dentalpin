@@ -668,7 +668,10 @@
       "archPickerTitle": "Który łuk dla \"{name}\"?",
       "upperArch": "Łuk górny",
       "lowerArch": "Łuk dolny",
-      "searchPlaceholder": "Szukaj zabiegu…"
+      "searchPlaceholder": "Szukaj zabiegu…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "Zapisz jako wykonane",

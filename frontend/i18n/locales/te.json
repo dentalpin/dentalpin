@@ -668,7 +668,10 @@
       "archPickerTitle": "\"{name}\" కోసం ఏ దవడ?",
       "upperArch": "పై దవడ",
       "lowerArch": "కింది దవడ",
-      "searchPlaceholder": "చికిత్సను వెతకండి…"
+      "searchPlaceholder": "చికిత్సను వెతకండి…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "చేసినట్లుగా నమోదు చేయండి",

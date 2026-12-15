@@ -668,7 +668,10 @@
       "archPickerTitle": "Quale arcata per \"{name}\"?",
       "upperArch": "Arcata superiore",
       "lowerArch": "Arcata inferiore",
-      "searchPlaceholder": "Cerca trattamento…"
+      "searchPlaceholder": "Cerca trattamento…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "Registra come eseguito",

@@ -668,7 +668,10 @@
       "archPickerTitle": "أي فك لـ\"{name}\"؟",
       "upperArch": "الفك العلوي",
       "lowerArch": "الفك السفلي",
-      "searchPlaceholder": "ابحث عن علاج…"
+      "searchPlaceholder": "ابحث عن علاج…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "تسجيل كمنفَّذ",

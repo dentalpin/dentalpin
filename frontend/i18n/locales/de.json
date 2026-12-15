@@ -668,7 +668,10 @@
       "archPickerTitle": "Welcher Kiefer für \"{name}\"?",
       "upperArch": "Oberkiefer",
       "lowerArch": "Unterkiefer",
-      "searchPlaceholder": "Behandlung suchen…"
+      "searchPlaceholder": "Behandlung suchen…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "Als durchgeführt erfassen",

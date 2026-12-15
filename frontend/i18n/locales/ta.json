@@ -668,7 +668,10 @@
       "archPickerTitle": "\"{name}\"-க்கு எந்த வளைவு?",
       "upperArch": "மேல் வளைவு",
       "lowerArch": "கீழ் வளைவு",
-      "searchPlaceholder": "சிகிச்சையைத் தேடு…"
+      "searchPlaceholder": "சிகிச்சையைத் தேடு…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? If this treatment created a charge on the patient's account, the charge will be removed. This cannot be undone."
     },
     "performed": {
       "toggle": "செய்யப்பட்டதாகப் பதிவு செய்",

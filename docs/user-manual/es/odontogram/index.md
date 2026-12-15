@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: e9a90a53
+last_verified_commit: 698c75eb
 ---
 
 # Odontogram
@@ -18,6 +18,12 @@ Para un paciente que llega y se trata el mismo día, sin plan de tratamiento:
 3. El tratamiento se guarda como realizado hoy con su precio de catálogo y un aviso lo confirma. Quien pueda ver pagos tiene además **Ir a cobrar**, que abre la pestaña Administración > Pagos del paciente, donde el importe aparece en «Pendiente de cobrar».
 
 No hace falta plan, y la regla de planes de tratamiento (el plan debe estar activo para completar sus tratamientos) no cambia. **Existente** sigue significando trabajo registrado solo en la ficha: nunca se cobra. Si el tratamiento se crea pero no se puede marcar como realizado, un aviso lo indica y queda como planificado; márcalo como realizado desde su diente.
+
+## Pastillas de boca completa y arcada
+
+Los tratamientos de boca completa y arcada aparecen como pastillas debajo del odontograma. Las planificadas mantienen un estilo rayado; las realizadas muestran un estilo verde sólido con un icono de verificación para distinguirlas a simple vista.
+
+Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del tratamiento, su estado (**Planificado** o **Realizado**), la fecha y el profesional que lo realizó (si consta). Quien tenga el permiso `odontogram.treatments.write` (cuando el odontograma no esté en modo solo lectura ni historial) verá además un botón **Eliminar** con confirmación previa; en los tratamientos realizados, el aviso indica que si el tratamiento generó un cargo en la cuenta del paciente, el cargo se retirará.
 
 ## Pantallas
 
