@@ -30,11 +30,12 @@ onMounted(async () => {
 
 <template>
   <USelect
-    v-model="model"
+    :model-value="model ?? undefined"
     :items="items"
     value-key="value"
     label-key="label"
     icon="i-lucide-user"
     class="w-full"
+    @update:model-value="(v: string | undefined) => model = v ?? null"
   />
 </template>
