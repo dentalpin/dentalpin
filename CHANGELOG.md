@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treatment plans:** the plan pipeline (follow-up tabs with the Call / WhatsApp buttons) no longer lists the plans of archived patients, and its totals no longer count them; restoring the patient brings the plans back (#1646).
 - **Copilot:** the morning briefing email shows the real number of overdue recalls and unanswered budgets instead of stopping at 30 and 20, lists up to 50 of each and says how many more there are; today's appointments no longer count cancelled or no-show appointments (#1549).
 - **Recalls:** Export CSV on a patient's recall list (opened from the patient file) exports only that patient's recalls instead of every recall in the clinic, and the professional column shows the professional's name instead of an ID (#1551).
 - **Leads:** the lead search finds a phone number whatever spacing, dashes, brackets or country prefix it was saved with, and finds a name typed in another order ("Ruiz Marta"), as the patient search does (#1553).
