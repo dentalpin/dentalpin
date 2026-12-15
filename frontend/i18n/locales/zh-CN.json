@@ -413,6 +413,7 @@
       "emptyFiltered": "此分类暂无事件",
       "clearFilter": "显示全部活动",
       "endOfTimeline": "时间线结束",
+      "openDetails": "查看消息详情",
       "totalEntries": "{count} 条记录 | {count} 条记录",
       "groups": {
         "today": "今天",
@@ -2519,6 +2520,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "消息详情",
+      "description": "此消息的投递详情和内容。",
+      "loadError": "无法加载该消息。",
+      "close": "关闭",
+      "fields": {
+        "channel": "渠道",
+        "direction": "方向",
+        "recipient": "收件人",
+        "template": "模板",
+        "subject": "主题",
+        "status": "状态",
+        "attempts": "尝试次数",
+        "nextAttempt": "下次尝试",
+        "provider": "服务提供方",
+        "created": "创建时间",
+        "sent": "发送时间",
+        "delivered": "送达时间",
+        "read": "阅读时间",
+        "triggeredBy": "触发方式"
+      },
+      "attemptsValue": "第 {count} 次，共 {max} 次",
+      "triggeredByEvent": "自动：{event}",
+      "manualSend": "已由工作人员标记为已发送",
+      "channels": {
+        "email": "电子邮件",
+        "whatsapp": "WhatsApp",
+        "sms": "短信",
+        "push": "推送通知"
+      },
+      "directions": {
+        "outbound": "已发送给患者",
+        "inbound": "来自患者"
+      },
+      "statuses": {
+        "queued": "排队中",
+        "sending": "发送中",
+        "awaiting_manual": "等待手动发送",
+        "sent": "已发送",
+        "failed": "失败",
+        "skipped": "已跳过",
+        "delivered": "已送达",
+        "read": "已读"
+      },
+      "error": "错误",
+      "skipReason": "未发送的原因",
+      "skipReasons": {
+        "appointment_inactive": "预约已取消或患者未到诊",
+        "verified_consent_required": "患者未提供所需的同意",
+        "whatsapp_consent_required": "需要 WhatsApp 同意",
+        "sms_rate_limited": "已达到每日短信上限"
+      },
+      "content": {
+        "title": "内容",
+        "rerendered": "根据模板重新生成的内容",
+        "rerenderedHint": "此消息未保留副本。如果模板或诊所设计在此之后有变动，内容可能与患者收到的不同。",
+        "emailFrame": "邮件内容",
+        "textVersion": "纯文本版本"
+      },
+      "reasons": {
+        "context_unavailable": "内容已不可用，因为数据已被删除或从未保存。",
+        "template_not_found": "无法显示内容，因为模板已不存在。",
+        "render_failed": "无法根据模板重新生成内容。"
+      }
+    },
     "branding": {
       "title": "邮件外观",
       "hint": "为诊所选择徽标或颜色。复制后，预约页面的后续更改不会自动同步。",

@@ -413,6 +413,7 @@
       "emptyFiltered": "رویدادی در این دسته وجود ندارد",
       "clearFilter": "نمایش همه فعالیت‌ها",
       "endOfTimeline": "پایان خط زمانی",
+      "openDetails": "مشاهده جزئیات پیام",
       "totalEntries": "{count} مورد | {count} مورد",
       "groups": {
         "today": "امروز",
@@ -2519,6 +2520,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "جزئیات پیام",
+      "description": "جزئیات تحویل و محتوای این پیام.",
+      "loadError": "بارگذاری پیام ممکن نشد.",
+      "close": "بستن",
+      "fields": {
+        "channel": "کانال",
+        "direction": "جهت",
+        "recipient": "گیرنده",
+        "template": "قالب",
+        "subject": "موضوع",
+        "status": "وضعیت",
+        "attempts": "تلاش‌ها",
+        "nextAttempt": "تلاش بعدی",
+        "provider": "ارائه‌دهنده",
+        "created": "ایجاد شده",
+        "sent": "ارسال شده",
+        "delivered": "تحویل داده شده",
+        "read": "خوانده شده",
+        "triggeredBy": "آغازکننده"
+      },
+      "attemptsValue": "{count} از {max}",
+      "triggeredByEvent": "خودکار: {event}",
+      "manualSend": "توسط کارکنان ارسال‌شده علامت خورده",
+      "channels": {
+        "email": "ایمیل",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "اعلان فوری"
+      },
+      "directions": {
+        "outbound": "به بیمار ارسال شد",
+        "inbound": "از بیمار دریافت شد"
+      },
+      "statuses": {
+        "queued": "در صف",
+        "sending": "در حال ارسال",
+        "awaiting_manual": "در انتظار ارسال دستی",
+        "sent": "ارسال شد",
+        "failed": "ناموفق",
+        "skipped": "رد شد",
+        "delivered": "تحویل داده شد",
+        "read": "خوانده شد"
+      },
+      "error": "خطا",
+      "skipReason": "دلیل ارسال نشدن",
+      "skipReasons": {
+        "appointment_inactive": "نوبت لغو شد یا بیمار حاضر نشد",
+        "verified_consent_required": "بیمار رضایت لازم را نداده است",
+        "whatsapp_consent_required": "رضایت WhatsApp لازم است",
+        "sms_rate_limited": "سقف روزانه SMS پر شده است"
+      },
+      "content": {
+        "title": "محتوا",
+        "rerendered": "محتوا از قالب دوباره ساخته شد",
+        "rerenderedHint": "نسخه‌ای از این پیام نگهداری نشده است. اگر از آن زمان قالب یا طراحی مطب تغییر کرده باشد، ممکن است با آنچه بیمار دریافت کرده متفاوت باشد.",
+        "emailFrame": "محتوای ایمیل",
+        "textVersion": "نسخه متن ساده"
+      },
+      "reasons": {
+        "context_unavailable": "محتوا دیگر در دسترس نیست، زیرا داده‌ها پاک شده یا هرگز ذخیره نشده‌اند.",
+        "template_not_found": "محتوا قابل نمایش نیست، زیرا قالب دیگر وجود ندارد.",
+        "render_failed": "بازسازی محتوا از قالب ممکن نشد."
+      }
+    },
     "branding": {
       "title": "طراحی ایمیل",
       "hint": "برای درمانگاه لوگو یا رنگ انتخاب کنید. تغییرات بعدی صفحه رزرو همگام نمی‌شوند.",

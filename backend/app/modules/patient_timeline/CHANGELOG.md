@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat(#1606): the timeline entry for `odontogram.treatment.performed` is created by `recorded_by` (the user who logged it) instead of `performed_by`.
+- feat(#1611): a timeline entry whose source has no page of its own (a sent or failed email/WhatsApp, a received reply) can be opened when a module registers a component for its `source_table` in the new `patient.timeline.entryDetail` slot (the notifications module does it for `communication_messages`, gated by `notifications.logs.read`). The entry is only clickable when that slot resolves for the user. No backend change: `source_table`/`source_id` already point at the message.
 
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1174): timeline headings are rebuilt from event_type + event_data in the viewer's language instead of printing the stored Spanish title; handlers now also store the treatment/plan/item name, message subject and document title in event_data (stored title unchanged).

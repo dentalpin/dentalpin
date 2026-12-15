@@ -413,6 +413,7 @@
       "emptyFiltered": "لا توجد أحداث في هذه الفئة",
       "clearFilter": "إظهار كل النشاط",
       "endOfTimeline": "نهاية الخط الزمني",
+      "openDetails": "عرض تفاصيل الرسالة",
       "totalEntries": "{count} حدث | {count} حدثًا",
       "groups": {
         "today": "اليوم",
@@ -2509,6 +2510,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "تفاصيل الرسالة",
+      "description": "تفاصيل تسليم هذه الرسالة ومحتواها.",
+      "loadError": "تعذّر تحميل الرسالة.",
+      "close": "إغلاق",
+      "fields": {
+        "channel": "القناة",
+        "direction": "الاتجاه",
+        "recipient": "المستلم",
+        "template": "القالب",
+        "subject": "الموضوع",
+        "status": "الحالة",
+        "attempts": "المحاولات",
+        "nextAttempt": "المحاولة التالية",
+        "provider": "المزوّد",
+        "created": "تاريخ الإنشاء",
+        "sent": "تاريخ الإرسال",
+        "delivered": "تاريخ التسليم",
+        "read": "تاريخ القراءة",
+        "triggeredBy": "أُطلقت بواسطة"
+      },
+      "attemptsValue": "{count} من {max}",
+      "triggeredByEvent": "تلقائي: {event}",
+      "manualSend": "وسمها الموظفون كمُرسلة",
+      "channels": {
+        "email": "البريد الإلكتروني",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "إشعار فوري"
+      },
+      "directions": {
+        "outbound": "أُرسلت إلى المريض",
+        "inbound": "وردت من المريض"
+      },
+      "statuses": {
+        "queued": "في قائمة الانتظار",
+        "sending": "قيد الإرسال",
+        "awaiting_manual": "بانتظار الإرسال اليدوي",
+        "sent": "تم الإرسال",
+        "failed": "فشلت",
+        "skipped": "تم تخطيها",
+        "delivered": "تم التسليم",
+        "read": "تمت القراءة"
+      },
+      "error": "خطأ",
+      "skipReason": "سبب عدم الإرسال",
+      "skipReasons": {
+        "appointment_inactive": "أُلغي الموعد أو لم يحضر المريض",
+        "verified_consent_required": "لم يمنح المريض الموافقة المطلوبة",
+        "whatsapp_consent_required": "موافقة WhatsApp مطلوبة",
+        "sms_rate_limited": "تم بلوغ الحد اليومي للرسائل القصيرة"
+      },
+      "content": {
+        "title": "المحتوى",
+        "rerendered": "محتوى أُعيد إنشاؤه من القالب",
+        "rerenderedHint": "لم تُحفظ نسخة من هذه الرسالة. قد تختلف عمّا تلقّاه المريض إذا تغيّر القالب أو تصميم العيادة منذ ذلك الحين.",
+        "emailFrame": "محتوى البريد الإلكتروني",
+        "textVersion": "نسخة النص العادي"
+      },
+      "reasons": {
+        "context_unavailable": "المحتوى لم يعد متاحًا لأن البيانات حُذفت أو لم تُحفظ أبدًا.",
+        "template_not_found": "لا يمكن عرض المحتوى لأن القالب لم يعد موجودًا.",
+        "render_failed": "تعذّر إعادة إنشاء المحتوى من القالب."
+      }
+    },
     "branding": {
       "title": "تصميم البريد الإلكتروني",
       "hint": "اختر شعارًا أو لونًا للعيادة. لن تتم مزامنة التغييرات اللاحقة في صفحة الحجز.",

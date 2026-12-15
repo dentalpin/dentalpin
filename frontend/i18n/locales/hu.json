@@ -413,6 +413,7 @@
       "emptyFiltered": "Nincs esemény ebben a kategóriában",
       "clearFilter": "Teljes aktivitás megjelenítése",
       "endOfTimeline": "Az idővonal vége",
+      "openDetails": "Az üzenet részleteinek megtekintése",
       "totalEntries": "{count} bejegyzés | {count} bejegyzés",
       "groups": {
         "today": "Ma",
@@ -2509,6 +2510,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Az üzenet részletei",
+      "description": "Az üzenet kézbesítési adatai és tartalma.",
+      "loadError": "Az üzenetet nem sikerült betölteni.",
+      "close": "Bezárás",
+      "fields": {
+        "channel": "Csatorna",
+        "direction": "Irány",
+        "recipient": "Címzett",
+        "template": "Sablon",
+        "subject": "Tárgy",
+        "status": "Állapot",
+        "attempts": "Kísérletek",
+        "nextAttempt": "Következő kísérlet",
+        "provider": "Szolgáltató",
+        "created": "Létrehozva",
+        "sent": "Elküldve",
+        "delivered": "Kézbesítve",
+        "read": "Elolvasva",
+        "triggeredBy": "Kiváltotta"
+      },
+      "attemptsValue": "{count} / {max}",
+      "triggeredByEvent": "Automatikus: {event}",
+      "manualSend": "A személyzet elküldöttnek jelölte",
+      "channels": {
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push-értesítés"
+      },
+      "directions": {
+        "outbound": "Elküldve a betegnek",
+        "inbound": "Beérkezett a betegtől"
+      },
+      "statuses": {
+        "queued": "Sorban áll",
+        "sending": "Küldés folyamatban",
+        "awaiting_manual": "Kézi küldésre vár",
+        "sent": "Elküldve",
+        "failed": "Sikertelen",
+        "skipped": "Kihagyva",
+        "delivered": "Kézbesítve",
+        "read": "Elolvasva"
+      },
+      "error": "Hiba",
+      "skipReason": "Miért nem lett elküldve",
+      "skipReasons": {
+        "appointment_inactive": "Az időpontot lemondták, vagy a beteg nem jelent meg",
+        "verified_consent_required": "A beteg nem adta meg a szükséges hozzájárulást",
+        "whatsapp_consent_required": "WhatsApp-hozzájárulás szükséges",
+        "sms_rate_limited": "Elérte a napi SMS-korlátot"
+      },
+      "content": {
+        "title": "Tartalom",
+        "rerendered": "A tartalom a sablonból újra előállítva",
+        "rerenderedHint": "Az üzenetről nem készült másolat. Eltérhet attól, amit a beteg kapott, ha a sablon vagy a rendelő arculata azóta megváltozott.",
+        "emailFrame": "E-mail tartalma",
+        "textVersion": "Egyszerű szöveges változat"
+      },
+      "reasons": {
+        "context_unavailable": "A tartalom már nem érhető el, mert az adatokat törölték vagy sosem mentették el.",
+        "template_not_found": "A tartalom nem jeleníthető meg, mert a sablon már nem létezik.",
+        "render_failed": "A tartalmat nem sikerült újra előállítani a sablonból."
+      }
+    },
     "branding": {
       "title": "E-mailek megjelenése",
       "hint": "Válasszon logót vagy színt a rendelőnek. A foglalási oldal későbbi változásai nem szinkronizálódnak.",

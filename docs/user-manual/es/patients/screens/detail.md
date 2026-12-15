@@ -18,6 +18,7 @@ related_endpoints:
   - PATCH /api/v1/periodontogram/snapshots/{snapshot_id}/teeth/{tn}/sites/{site_code}
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
+  - GET /api/v1/notifications/messages/{message_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -25,13 +26,17 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - notifications.logs.read
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: 0ac3bab1
+  - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
+  - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
+  - backend/app/modules/notifications/message_detail.py
+last_verified_commit: e9a90a53
 screenshots:
   - patients/document-type-after.png
 ---
@@ -282,6 +287,33 @@ El borrador manual usa la plantilla configurada salvo que el personal
 haya aportado su propio texto. Ese texto se conserva tal como se escribió.
 Un adaptador de borradores manuales puede desactivar las respuestas desde
 la conversación.
+
+## Abrir un mensaje desde la línea de actividad
+
+La línea de actividad lista cada email y WhatsApp que la clínica envió al
+paciente ("Email enviado: appointment_confirmation") y cada respuesta
+recibida. Al hacer clic en una de estas entradas se abre un panel a la derecha
+con:
+
+- el canal, el destinatario, la plantilla y el asunto;
+- el estado: enviado, entregado, leído, fallido (con el error y el número de
+  intentos) u omitido (con el motivo por el que no se envió);
+- cuándo se creó, envió, entregó y leyó, y quién o qué lo originó;
+- el contenido del mensaje.
+
+Los mensajes escritos a mano o recibidos del paciente muestran su texto
+exacto. En los mensajes enviados desde una plantilla el sistema no guarda una
+copia de lo que salió, así que el contenido se reconstruye a partir de la
+plantilla y de los datos guardados con el mensaje, y aparece con la etiqueta
+**Contenido regenerado a partir de la plantilla**. Puede diferir de lo que
+recibió el paciente si la plantilla o el diseño del email de la clínica han
+cambiado después. Si la plantilla ya no existe, o los datos se eliminaron a
+petición del paciente, el panel lo indica en lugar de mostrar contenido.
+
+Los emails HTML se muestran en un marco aislado: los enlaces y las imágenes
+no se cargan. Solo pueden abrir estas entradas los usuarios con el permiso
+`notifications.logs.read` (los administradores por defecto); para el resto no
+son pulsables.
 
 ## Grupos
 

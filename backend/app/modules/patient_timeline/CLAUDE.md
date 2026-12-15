@@ -67,6 +67,12 @@ updates. See `docs/events-catalog.md` for the full list.
   every host locale) and falls back to the stored `title`. When a handler
   puts a dynamic value in its title (a name, number or subject), put the same
   value in `event_data` too, and add a case plus keys for any new event type.
+- **Entries without a page open through a slot (#1611).** The timeline links
+  budgets and invoices itself; any other `source_table` is opened by a module
+  that registers a component in the `patient.timeline.entryDetail` slot (ctx
+  `{sourceTable, sourceId, close}`, its own permission and condition). The
+  notifications module does it for `communication_messages`. Do not import
+  the producing module here.
 - **No upstream coupling.** Don't import any of the producing modules'
   services. The whole point of this module is that it's loosely
   coupled to everyone.

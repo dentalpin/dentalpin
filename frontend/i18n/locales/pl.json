@@ -413,6 +413,7 @@
       "emptyFiltered": "Brak zdarzeń w tej kategorii",
       "clearFilter": "Pokaż całą aktywność",
       "endOfTimeline": "Koniec osi czasu",
+      "openDetails": "Zobacz szczegóły wiadomości",
       "totalEntries": "{count} wpis | {count} wpisy | {count} wpisów",
       "groups": {
         "today": "Dzisiaj",
@@ -2509,6 +2510,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Szczegóły wiadomości",
+      "description": "Szczegóły dostarczenia i treść tej wiadomości.",
+      "loadError": "Nie udało się wczytać wiadomości.",
+      "close": "Zamknij",
+      "fields": {
+        "channel": "Kanał",
+        "direction": "Kierunek",
+        "recipient": "Odbiorca",
+        "template": "Szablon",
+        "subject": "Temat",
+        "status": "Status",
+        "attempts": "Próby",
+        "nextAttempt": "Następna próba",
+        "provider": "Dostawca",
+        "created": "Utworzono",
+        "sent": "Wysłano",
+        "delivered": "Dostarczono",
+        "read": "Przeczytano",
+        "triggeredBy": "Wywołane przez"
+      },
+      "attemptsValue": "{count} z {max}",
+      "triggeredByEvent": "Automatycznie: {event}",
+      "manualSend": "Oznaczone przez personel jako wysłane",
+      "channels": {
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Powiadomienie push"
+      },
+      "directions": {
+        "outbound": "Wysłano do pacjenta",
+        "inbound": "Otrzymano od pacjenta"
+      },
+      "statuses": {
+        "queued": "W kolejce",
+        "sending": "Wysyłanie",
+        "awaiting_manual": "Czeka na wysłanie ręczne",
+        "sent": "Wysłano",
+        "failed": "Nie powiodło się",
+        "skipped": "Pominięto",
+        "delivered": "Dostarczono",
+        "read": "Przeczytano"
+      },
+      "error": "Błąd",
+      "skipReason": "Powód niewysłania",
+      "skipReasons": {
+        "appointment_inactive": "Wizyta została odwołana lub pacjent się nie stawił",
+        "verified_consent_required": "Pacjent nie udzielił wymaganej zgody",
+        "whatsapp_consent_required": "Wymagana jest zgoda na WhatsApp",
+        "sms_rate_limited": "Osiągnięto dzienny limit SMS-ów"
+      },
+      "content": {
+        "title": "Treść",
+        "rerendered": "Treść odtworzona z szablonu",
+        "rerenderedHint": "Kopia tej wiadomości nie została zapisana. Może się różnić od tego, co otrzymał pacjent, jeśli szablon lub wygląd gabinetu zmieniły się od tego czasu.",
+        "emailFrame": "Treść e-maila",
+        "textVersion": "Wersja tekstowa"
+      },
+      "reasons": {
+        "context_unavailable": "Treść nie jest już dostępna, ponieważ dane zostały usunięte lub nigdy nie zostały zapisane.",
+        "template_not_found": "Nie można wyświetlić treści, ponieważ szablon już nie istnieje.",
+        "render_failed": "Nie udało się odtworzyć treści z szablonu."
+      }
+    },
     "branding": {
       "title": "Wygląd wiadomości e-mail",
       "hint": "Wybierz logo lub kolor kliniki. Późniejsze zmiany strony rezerwacji nie będą synchronizowane.",

@@ -413,6 +413,7 @@
       "emptyFiltered": "No events in this category",
       "clearFilter": "Show all activity",
       "endOfTimeline": "End of timeline",
+      "openDetails": "View message details",
       "totalEntries": "{count} entry | {count} entries",
       "groups": {
         "today": "Today",
@@ -2509,6 +2510,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Message details",
+      "description": "Delivery details and content of this message.",
+      "loadError": "The message could not be loaded.",
+      "close": "Close",
+      "fields": {
+        "channel": "Channel",
+        "direction": "Direction",
+        "recipient": "Recipient",
+        "template": "Template",
+        "subject": "Subject",
+        "status": "Status",
+        "attempts": "Attempts",
+        "nextAttempt": "Next attempt",
+        "provider": "Provider",
+        "created": "Created",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "read": "Read",
+        "triggeredBy": "Triggered by"
+      },
+      "attemptsValue": "{count} of {max}",
+      "triggeredByEvent": "Automatic: {event}",
+      "manualSend": "Marked as sent by staff",
+      "channels": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push notification"
+      },
+      "directions": {
+        "outbound": "Sent to the patient",
+        "inbound": "Received from the patient"
+      },
+      "statuses": {
+        "queued": "Queued",
+        "sending": "Sending",
+        "awaiting_manual": "Waiting for manual send",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "delivered": "Delivered",
+        "read": "Read"
+      },
+      "error": "Error",
+      "skipReason": "Reason it was not sent",
+      "skipReasons": {
+        "appointment_inactive": "The appointment was cancelled or the patient did not attend",
+        "verified_consent_required": "The patient has not given the required consent",
+        "whatsapp_consent_required": "WhatsApp consent is required",
+        "sms_rate_limited": "The daily SMS limit was reached"
+      },
+      "content": {
+        "title": "Content",
+        "rerendered": "Content regenerated from the template",
+        "rerenderedHint": "No copy of this message was kept. It may differ from what the patient received if the template or the clinic design changed since.",
+        "emailFrame": "Email content",
+        "textVersion": "Plain-text version"
+      },
+      "reasons": {
+        "context_unavailable": "The content is no longer available because the data was erased or never stored.",
+        "template_not_found": "The content cannot be shown because the template no longer exists.",
+        "render_failed": "The content could not be regenerated from the template."
+      }
+    },
     "branding": {
       "title": "Email design",
       "hint": "Use a logo or colour for this clinic. Copying from booking does not sync later changes.",

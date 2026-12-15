@@ -413,6 +413,7 @@
       "emptyFiltered": "इस श्रेणी में कोई घटना नहीं",
       "clearFilter": "सभी गतिविधि दिखाएँ",
       "endOfTimeline": "टाइमलाइन का अंत",
+      "openDetails": "संदेश का विवरण देखें",
       "totalEntries": "{count} प्रविष्टि | {count} प्रविष्टियाँ",
       "groups": {
         "today": "आज",
@@ -2519,6 +2520,71 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "संदेश का विवरण",
+      "description": "इस संदेश का डिलीवरी विवरण और सामग्री।",
+      "loadError": "संदेश लोड नहीं हो सका।",
+      "close": "बंद करें",
+      "fields": {
+        "channel": "चैनल",
+        "direction": "दिशा",
+        "recipient": "प्राप्तकर्ता",
+        "template": "टेम्पलेट",
+        "subject": "विषय",
+        "status": "स्थिति",
+        "attempts": "प्रयास",
+        "nextAttempt": "अगला प्रयास",
+        "provider": "प्रदाता",
+        "created": "बनाया गया",
+        "sent": "भेजा गया",
+        "delivered": "डिलीवर हुआ",
+        "read": "पढ़ा गया",
+        "triggeredBy": "किसके द्वारा शुरू किया गया"
+      },
+      "attemptsValue": "{max} में से {count}",
+      "triggeredByEvent": "स्वचालित: {event}",
+      "manualSend": "स्टाफ द्वारा भेजा हुआ चिह्नित",
+      "channels": {
+        "email": "ईमेल",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "पुश सूचना"
+      },
+      "directions": {
+        "outbound": "मरीज़ को भेजा गया",
+        "inbound": "मरीज़ से प्राप्त"
+      },
+      "statuses": {
+        "queued": "कतार में",
+        "sending": "भेजा जा रहा है",
+        "awaiting_manual": "मैन्युअल भेजने की प्रतीक्षा में",
+        "sent": "भेजा गया",
+        "failed": "विफल",
+        "skipped": "छोड़ा गया",
+        "delivered": "डिलीवर हुआ",
+        "read": "पढ़ा गया"
+      },
+      "error": "त्रुटि",
+      "skipReason": "न भेजे जाने का कारण",
+      "skipReasons": {
+        "appointment_inactive": "अपॉइंटमेंट रद्द हुई या मरीज़ नहीं आया",
+        "verified_consent_required": "मरीज़ ने आवश्यक सहमति नहीं दी है",
+        "whatsapp_consent_required": "WhatsApp की सहमति आवश्यक है",
+        "sms_rate_limited": "दैनिक SMS सीमा पूरी हो गई"
+      },
+      "content": {
+        "title": "सामग्री",
+        "rerendered": "सामग्री टेम्पलेट से दोबारा बनाई गई",
+        "rerenderedHint": "इस संदेश की कोई प्रति नहीं रखी गई थी। यदि तब से टेम्पलेट या क्लिनिक का डिज़ाइन बदला है, तो यह मरीज़ को मिले संदेश से अलग हो सकता है।",
+        "emailFrame": "ईमेल की सामग्री",
+        "textVersion": "सादा टेक्स्ट संस्करण"
+      },
+      "reasons": {
+        "context_unavailable": "सामग्री अब उपलब्ध नहीं है क्योंकि डेटा मिटा दिया गया या कभी सहेजा नहीं गया।",
+        "template_not_found": "सामग्री नहीं दिखाई जा सकती क्योंकि टेम्पलेट अब मौजूद नहीं है।",
+        "render_failed": "सामग्री टेम्पलेट से दोबारा नहीं बनाई जा सकी।"
+      }
+    },
     "branding": {
       "title": "ईमेल डिज़ाइन",
       "hint": "क्लिनिक का लोगो या रंग चुनें। बुकिंग पेज के बाद के बदलाव अपने आप लागू नहीं होंगे।",
