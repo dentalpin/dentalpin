@@ -731,6 +731,19 @@ class DocumentPDFService:
         )
 
     @staticmethod
+    def _patient_id_document(patient: Patient | None) -> str:
+        """The patient's identity document as printed, e.g. ``DNI 12345678Z``.
+
+        Empty when the patient has none; the internal UUID is never a
+        substitute, it means nothing outside DentalPin.
+        """
+        number = (getattr(patient, "national_id", None) or "").strip()
+        if not number:
+            return ""
+        kind = (getattr(patient, "national_id_type", None) or "").strip().upper()
+        return f"{kind} {number}" if kind else number
+
+    @staticmethod
     def _generate_html(
         document: GeneratedDocument,
         clinic: Clinic,
@@ -749,10 +762,15 @@ class DocumentPDFService:
         issued_at = format_pdf_datetime(datetime.now(clinic_tz), locale)
 
         patient_name = ""
-        patient_id = ""
         if patient is not None:
             patient_name = f"{patient.first_name} {patient.last_name}"
-            patient_id = str(patient.id)
+        id_document = DocumentPDFService._patient_id_document(patient)
+        id_document_html = ""
+        if id_document:
+            id_document_html = (
+                f'<div class="info-group"><div class="info-label">{escape(labels["doc"])}</div>'
+                f'<div class="info-value">{escape(id_document)}</div></div>'
+            )
 
         content = document.content or {}
         logo_html = ""
@@ -887,10 +905,7 @@ class DocumentPDFService:
                         <div class="info-value">{issued_at}</div>
                     </div>
                     {issued_by_html}
-                    <div class="info-group">
-                        <div class="info-label">ID</div>
-                        <div class="info-value">{patient_id}</div>
-                    </div>
+                    {id_document_html}
                 </div>
             </div>
 
