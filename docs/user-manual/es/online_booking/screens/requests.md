@@ -19,13 +19,13 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: e9a90a53
+last_verified_commit: 698c75eb
 ---
 # Solicitudes online
 
 Las sugerencias indican si coinciden por correo, teléfono o nombre. La coincidencia por nombre es menos fiable: comprueba la identidad antes de seleccionar. La búsqueda comienza con el nombre de la persona solicitante.
 
-Los campos **Fecha** y **Hora** del formulario de aceptación parten de la franja solicitada, según el reloj de la clínica. Si habéis acordado otra hora con el paciente, cámbiala: la cita se crea a esa hora (debe ser futura), el correo de la cita al paciente la muestra y el formulario indica **Solicitado: ...** con la original. La franja original queda libre. Si la nueva hora está ocupada para el profesional o gabinete elegidos, el formulario lo indica y no se crea nada.
+Los campos **Fecha** y **Hora** del formulario de aceptación parten de la franja solicitada, según el reloj de la clínica. Si habéis acordado otra hora con el paciente, cámbiala: la cita se crea a esa hora (debe ser futura), el correo de la cita al paciente la muestra y el formulario indica **Solicitado: ...** con la original. Si la franja solicitada de una solicitud confirmada ya ha pasado, permanece en **Pendientes** durante 7 días con el aviso **La hora solicitada ya ha pasado**; puedes rechazarla o aceptarla indicando una nueva fecha y hora futuras (los campos empiezan vacíos y son obligatorios). La franja original queda libre. Si la nueva hora está ocupada para el profesional o gabinete elegidos, el formulario lo indica y no se crea nada.
 
 El menú muestra el número de solicitudes confirmadas pendientes. Revisa la fecha, el motivo y el estado. Pulsa **Aceptar** en una solicitud confirmada para abrir el formulario. Para crear la cita, revisa el profesional (se preselecciona el de la solicitud si sigue disponible), gabinete opcional y duración (se propone la configurada para el motivo). Selecciona un paciente existente entre las coincidencias de teléfono o email, búscalo, o crea uno revisando los datos prellenados y editables (si solo hay un nombre completo, se divide en el último espacio: lo anterior es el nombre). Pulsa **Crear cita**.
 
@@ -45,7 +45,7 @@ Al crear un paciente al aceptar una solicitud no se envía el mensaje genérico 
 
 ## Historial de solicitudes gestionadas
 
-Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **Caducadas** filtran las solicitudes. **Pendientes** es la lista descrita arriba. Las demás pestañas son de solo lectura y muestran primero la decisión más reciente, con el horario, la fecha de la decisión, quién la tomó y, en las rechazadas, el mensaje enviado. Una solicitud aceptada enlaza con su cita en la agenda (el enlace falta si la cita se eliminó después). **Caducadas** reúne las solicitudes que el paciente no confirmó a tiempo y las confirmadas que nadie decidió antes de la hora de la cita; no tienen responsable de la decisión. El historial sigue la retención de datos: las solicitudes rechazadas y caducadas se eliminan 30 días después de la decisión y las aceptadas pierden nombre, correo, teléfono y comentario a los 90 días, y se muestran como «Datos de contacto eliminados».
+Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **Caducadas** filtran las solicitudes. **Pendientes** es la lista descrita arriba. Las demás pestañas son de solo lectura y muestran primero la decisión más reciente, con el horario, la fecha de la decisión, quién la tomó y, en las rechazadas, el mensaje enviado. Una solicitud aceptada enlaza con su cita en la agenda (el enlace falta si la cita se eliminó después). **Caducadas** reúne las solicitudes que el paciente no confirmó a tiempo y las confirmadas que nadie decidió en los 7 días posteriores a la hora solicitada; no tienen responsable de la decisión. El historial sigue la retención de datos: las solicitudes rechazadas y caducadas se eliminan 30 días después de la decisión y las aceptadas pierden nombre, correo, teléfono y comentario a los 90 días, y se muestran como «Datos de contacto eliminados».
 
 ## Avisar al personal por correo
 

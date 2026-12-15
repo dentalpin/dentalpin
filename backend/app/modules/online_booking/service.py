@@ -55,6 +55,7 @@ logger = logging.getLogger(__name__)
 
 ACTIVE = ("scheduled", "confirmed", "checked_in", "in_treatment")
 CONFIRMATION_MINUTES = 10
+CONFIRMED_GRACE = timedelta(days=7)
 PAGE_SIZE = 50
 SLOT_TAKEN = "Time slot is no longer available"
 SLOT_OCCUPIED = "Time slot is occupied; choose another time"
@@ -73,13 +74,28 @@ def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def confirmed_deadline():
+    """SQL expression for when an undecided confirmed request lapses (#1630)."""
+    return BookingRequest.start_time + CONFIRMED_GRACE
+
+
+def confirmed_is_live(now: datetime):
+    """Confirmed requests still open for reception (until ``start_time + CONFIRMED_GRACE``)."""
+    return and_(BookingRequest.status == "confirmed", confirmed_deadline() > now)
+
+
+def confirmed_is_expired(now: datetime):
+    """Confirmed requests past their decision grace window."""
+    return and_(BookingRequest.status == "confirmed", confirmed_deadline() <= now)
+
+
 def live_hold(now: datetime):
     return or_(
         and_(
             BookingRequest.status == "pending_confirmation",
             BookingRequest.confirmation_deadline > now,
         ),
-        and_(BookingRequest.status == "confirmed", BookingRequest.start_time > now),
+        confirmed_is_live(now),
     )
 
 
@@ -93,19 +109,19 @@ def handled_filter(status: str, now: datetime):
                 BookingRequest.status == "pending_confirmation",
                 BookingRequest.confirmation_deadline <= now,
             ),
-            and_(BookingRequest.status == "confirmed", BookingRequest.start_time <= now),
+            confirmed_is_expired(now),
         )
     return BookingRequest.status == status
 
 
 def decision_time():
     """When the request was decided; for lapsed rows the cleanup would set the
-    same instant (the deadline, or the start of a confirmed visit)."""
+    same instant (the confirmation deadline, or ``start_time + CONFIRMED_GRACE``)."""
     return func.coalesce(
         BookingRequest.decided_at,
         case(
             (BookingRequest.status == "pending_confirmation", BookingRequest.confirmation_deadline),
-            else_=BookingRequest.start_time,
+            else_=confirmed_deadline(),
         ),
     )
 
@@ -751,8 +767,7 @@ class BookingService:
             .select_from(BookingRequest)
             .where(
                 BookingRequest.clinic_id == clinic_id,
-                BookingRequest.status == "confirmed",
-                BookingRequest.start_time > datetime.now(UTC),
+                confirmed_is_live(datetime.now(UTC)),
             )
         )
         return total or 0
@@ -907,19 +922,23 @@ class BookingService:
         now = datetime.now(UTC)
         if row is None:
             raise BookingNotFoundError("Request not found")
-        if row.status != "confirmed" or row.start_time <= now:
+        if row.status != "confirmed" or row.start_time + CONFIRMED_GRACE <= now:
             raise BookingConflictError("Request cannot be accepted")
+        if row.start_time <= now and data.start_time is None:
+            raise BookingValidationError(
+                "Requested time has passed; choose a new time in the future"
+            )
         if not await bookable_professional(db, ctx.clinic_id, data.professional_id):
             raise BookingValidationError("Invalid professional")
         if data.cabinet_id:
             cabinet = await CabinetService.get_cabinet(db, ctx.clinic_id, data.cabinet_id)
             if not cabinet or not cabinet.is_active:
                 raise BookingValidationError("Invalid cabinet")
-        # Reception may have agreed another time with the patient (#1614). The
-        # request keeps the slot that was asked for; the appointment holds the
+        # Reception may have agreed another time with the patient (#1614, #1630).
+        # The request keeps the slot that was asked for; the appointment holds the
         # final one, and its notifications and quotas follow the appointment.
         start_time = data.start_time or row.start_time
-        if data.start_time is not None and start_time <= now:
+        if start_time <= now:
             raise BookingValidationError("Choose a time in the future")
         end_time = start_time + timedelta(minutes=data.duration_minutes)
         # Reception may choose another professional or a cabinet: check those
@@ -997,7 +1016,7 @@ class BookingService:
             or row.status == "pending_confirmation"
             and row.confirmation_deadline <= now
             or row.status == "confirmed"
-            and row.start_time <= now
+            and row.start_time + CONFIRMED_GRACE <= now
         ):
             raise BookingConflictError("Request expired or already decided")
         if row.contact_email:
