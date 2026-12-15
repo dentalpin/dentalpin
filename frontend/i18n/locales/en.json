@@ -2565,6 +2565,7 @@
       "skipReason": "Reason it was not sent",
       "skipReasons": {
         "appointment_inactive": "The appointment was cancelled or the patient did not attend",
+        "appointment_started": "The appointment had already started or taken place",
         "verified_consent_required": "The patient has not given the required consent",
         "whatsapp_consent_required": "WhatsApp consent is required",
         "sms_rate_limited": "The daily SMS limit was reached"

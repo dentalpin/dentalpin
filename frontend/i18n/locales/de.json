@@ -2565,6 +2565,7 @@
       "skipReason": "Grund für den ausgebliebenen Versand",
       "skipReasons": {
         "appointment_inactive": "Der Termin wurde abgesagt oder der Patient ist nicht erschienen",
+        "appointment_started": "Der Termin hatte bereits begonnen oder stattgefunden",
         "verified_consent_required": "Der Patient hat die erforderliche Einwilligung nicht erteilt",
         "whatsapp_consent_required": "Die WhatsApp-Einwilligung ist erforderlich",
         "sms_rate_limited": "Das tägliche SMS-Limit wurde erreicht"

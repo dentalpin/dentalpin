@@ -2565,6 +2565,7 @@
       "skipReason": "Raison de l'absence d'envoi",
       "skipReasons": {
         "appointment_inactive": "Le rendez-vous a été annulé ou le patient ne s'est pas présenté",
+        "appointment_started": "Le rendez-vous avait déjà commencé ou eu lieu",
         "verified_consent_required": "Le patient n'a pas donné le consentement requis",
         "whatsapp_consent_required": "Le consentement WhatsApp est requis",
         "sms_rate_limited": "La limite quotidienne de SMS a été atteinte"

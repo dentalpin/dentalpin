@@ -2575,6 +2575,7 @@
       "skipReason": "未发送的原因",
       "skipReasons": {
         "appointment_inactive": "预约已取消或患者未到诊",
+        "appointment_started": "预约已开始或已完成",
         "verified_consent_required": "患者未提供所需的同意",
         "whatsapp_consent_required": "需要 WhatsApp 同意",
         "sms_rate_limited": "已达到每日短信上限"
