@@ -2,6 +2,7 @@
 import type { ApiResponse, PaginatedResponse } from '~~/app/types'
 import { errorDetail, errorMessage, errorStatus } from '~~/app/utils/error'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import { clinicDateTime, clinicInstant } from '../../utils/acceptTime'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -199,6 +200,8 @@ const phone = ref('')
 const professionalId = ref('')
 const cabinetId = ref('__none__')
 const duration = ref(30)
+const acceptDate = ref('')
+const acceptTime = ref('')
 const professionals = ref<Resource[]>([])
 const cabinets = ref<Resource[]>([])
 const message = ref('')
@@ -227,6 +230,18 @@ async function load() {
   }
 }
 
+function clinicZone() {
+  return currentClinic.value?.timezone || 'UTC'
+}
+
+// The slot reception types, as an instant; null while the fields are incomplete.
+const chosenStart = computed(() => clinicInstant(acceptDate.value, acceptTime.value, clinicZone()))
+// Sent only when it differs from the requested slot (#1614).
+const startChanged = computed(() => {
+  if (!selected.value || !chosenStart.value) return false
+  return Date.parse(chosenStart.value) !== Date.parse(selected.value.start_time)
+})
+
 function open(row: BookingRequest, mode: 'accept' | 'reject') {
   success.value = ''
   selected.value = row
@@ -243,6 +258,9 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   email.value = row.contact_email || ''
   phone.value = row.contact_phone || ''
   duration.value = row.default_duration_minutes || Math.round((Date.parse(row.end_time) - Date.parse(row.start_time)) / 60000)
+  const slot = clinicDateTime(row.start_time, clinicZone())
+  acceptDate.value = slot.date
+  acceptTime.value = slot.time
   professionalId.value = ''
   cabinetId.value = '__none__'
   message.value = ''
@@ -318,6 +336,14 @@ async function submit() {
     formError.value = t('onlineBooking.resourcesRequired')
     return
   }
+  if (action.value === 'accept' && !chosenStart.value) {
+    formError.value = t('onlineBooking.resourcesRequired')
+    return
+  }
+  if (action.value === 'accept' && startChanged.value && Date.parse(chosenStart.value!) <= Date.now()) {
+    formError.value = t('onlineBooking.startInPast')
+    return
+  }
   if (action.value === 'reject' && !message.value.trim()) {
     formError.value = t('onlineBooking.messageRequired')
     return
@@ -327,9 +353,10 @@ async function submit() {
   try {
     const id = selected.value.id
     if (action.value === 'accept') {
+      const resources = { professional_id: professionalId.value, cabinet_id: cabinetId.value === '__none__' ? null : cabinetId.value, duration_minutes: Number(duration.value), ...(startChanged.value ? { start_time: chosenStart.value } : {}) }
       const body = patientMode.value === 'existing'
-        ? { patient_id: patient.value!.id, professional_id: professionalId.value, cabinet_id: cabinetId.value === '__none__' ? null : cabinetId.value, duration_minutes: Number(duration.value) }
-        : { first_name: firstName.value.trim(), last_name: lastName.value.trim(), email: email.value.trim() || null, phone: phone.value.trim() || null, professional_id: professionalId.value, cabinet_id: cabinetId.value === '__none__' ? null : cabinetId.value, duration_minutes: Number(duration.value) }
+        ? { patient_id: patient.value!.id, ...resources }
+        : { first_name: firstName.value.trim(), last_name: lastName.value.trim(), email: email.value.trim() || null, phone: phone.value.trim() || null, ...resources }
       await api.post(`/api/v1/online_booking/requests/${id}/accept`, body, { errorToast: false })
     } else {
       await api.post(`/api/v1/online_booking/requests/${id}/reject`, { message: message.value.trim() }, { errorToast: false })
@@ -853,6 +880,34 @@ onMounted(load)
             {{ action === 'accept' ? t('onlineBooking.acceptTitle') : t('onlineBooking.rejectTitle') }}
           </h3>
           <template v-if="action === 'accept'">
+            <div class="grid gap-3 sm:grid-cols-3">
+              <UFormField
+                :label="t('onlineBooking.acceptDate')"
+                required
+              >
+                <UInput
+                  v-model="acceptDate"
+                  type="date"
+                  class="w-full"
+                />
+              </UFormField>
+              <UFormField
+                :label="t('onlineBooking.acceptTime')"
+                required
+              >
+                <UInput
+                  v-model="acceptTime"
+                  type="time"
+                  class="w-full"
+                />
+              </UFormField>
+              <p
+                v-if="startChanged"
+                class="self-end pb-2 text-sm text-muted"
+              >
+                {{ t('onlineBooking.requestedSlot', { when: formatDate(row.start_time) }) }}
+              </p>
+            </div>
             <div class="grid gap-3 sm:grid-cols-3">
               <UFormField
                 :label="t('onlineBooking.professional')"

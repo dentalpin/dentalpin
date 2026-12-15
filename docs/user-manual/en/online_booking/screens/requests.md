@@ -19,11 +19,13 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 64eb2ee
+last_verified_commit: e9a90a53
 ---
 # Online requests
 
 The menu shows the number of confirmed requests awaiting a decision. Review the date, reason and status. Select **Accept** on a confirmed request to open the form. To create an appointment, check the professional (preselected from the request when still available), an optional cabinet and duration (initially the configured duration for the reason). Select a suggested patient matching the phone or email, search for one, or create one after reviewing the editable prefilled contact details (a single full name is split at its last space: everything before it is the first name). Select **Create appointment**.
+
+The **Date** and **Time** fields in the accept form start at the requested slot, on the clinic's clock. If you agreed another time with the patient, change them: the appointment is created at that time (it must be in the future), the patient's appointment email shows it, and the form shows **Requested: ...** with the original. The original slot is released. If the new time is occupied for the professional or cabinet you chose, the form reports it and nothing is created.
 
 Patient suggestions show whether the match is by email, phone or name. A name match is weaker, so verify the patient before selecting. The search box starts with the requester’s name.
 

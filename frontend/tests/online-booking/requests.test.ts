@@ -66,6 +66,26 @@ describe('online booking reception', () => {
     expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45 }, { errorToast: false })
   })
 
+  it('prefills the requested slot and sends another agreed time as an offset-aware instant', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Person'))
+    await clickByText(wrapper, 'onlineBooking.accept')
+    // 09:00Z on 2030-01-07 is 10:00 in Madrid.
+    expect((wrapper.find('input[type=date]').element as HTMLInputElement).value).toBe('2030-01-07')
+    expect((wrapper.find('input[type=time]').element as HTMLInputElement).value).toBe('10:00')
+    expect(wrapper.text()).not.toContain('onlineBooking.requestedSlot')
+    await wrapper.find('#patient-search').setValue('Synthetic')
+    await wrapper.find('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Patient'))
+    await clickByText(wrapper, 'Synthetic Patient')
+    ;(wrapper.vm as unknown as { professionalId: string }).professionalId = 'professional-1'
+    await wrapper.find('input[type=date]').setValue('2030-01-08')
+    await wrapper.find('input[type=time]').setValue('16:30')
+    expect(wrapper.text()).toContain('onlineBooking.requestedSlot')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45, start_time: '2030-01-08T15:30:00.000Z' }, { errorToast: false })
+  })
+
   it('creates a new patient only after explicit entry and confirmation', async () => {
     wrapper = await mountSuspended(RequestsPage)
     await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Person'))
