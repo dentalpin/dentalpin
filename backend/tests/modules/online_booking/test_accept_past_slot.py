@@ -11,8 +11,9 @@ from booking_helpers import appointment, configure, professional, tomorrow_at
 from sqlalchemy import select
 
 from app.modules.agenda.models import Appointment
+from app.modules.online_booking.exceptions import BookingConflictError
 from app.modules.online_booking.models import BookingRequest
-from app.modules.online_booking.service import CONFIRMED_GRACE
+from app.modules.online_booking.service import CONFIRMED_GRACE, PATIENT_LIMIT_REACHED, reserve
 from app.modules.online_booking.tasks import cleanup
 
 URL = "/api/v1/online_booking/requests"
@@ -231,3 +232,57 @@ async def test_cleanup_expires_confirmed_only_after_grace_window(db_session, tes
     assert now_expired.decided_at == expected_decided
     assert now_expired.token_hash is None
     assert unconfirmed_expired.status == "expired"
+
+
+@pytest.mark.asyncio
+async def test_past_slot_confirmed_does_not_block_active_patient_limit(
+    client, db_session, auth_headers, test_clinic, open_hours
+):
+    staff = await professional(db_session, test_clinic.id)
+    config = await configure(db_session, test_clinic.id, staff.id)
+    config.active_patient_limit = 1
+    await db_session.commit()
+    now = datetime.now(UTC)
+    past = await _confirmed(db_session, test_clinic.id, staff.id, now - timedelta(hours=2))
+    headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
+
+    # Still visible in the pending inbox during the grace window...
+    pending = await client.get(URL, headers=headers)
+    assert pending.status_code == 200
+    assert [row["id"] for row in pending.json()["data"]] == [str(past.id)]
+
+    # ...yet does not consume active_patient_limit=1, so the same contact can submit a new request.
+    new_start = tomorrow_at(10)
+    fresh = BookingRequest(
+        id=uuid4(),
+        clinic_id=test_clinic.id,
+        professional_id=staff.id,
+        start_time=new_start,
+        end_time=new_start + timedelta(minutes=30),
+        status="pending_confirmation",
+        reason="checkup",
+        confirmation_deadline=now + timedelta(minutes=10),
+        contact_name="Synthetic Caller",
+        contact_email=past.contact_email,
+        contact_phone=past.contact_phone,
+    )
+    await reserve(db_session, test_clinic.id, config, fresh, now)
+    await db_session.commit()
+
+    # A second live hold for the same contact is still blocked by active_patient_limit=1.
+    second_start = tomorrow_at(11)
+    second = BookingRequest(
+        id=uuid4(),
+        clinic_id=test_clinic.id,
+        professional_id=staff.id,
+        start_time=second_start,
+        end_time=second_start + timedelta(minutes=30),
+        status="pending_confirmation",
+        reason="checkup",
+        confirmation_deadline=now + timedelta(minutes=10),
+        contact_name="Synthetic Caller",
+        contact_email=past.contact_email,
+        contact_phone=past.contact_phone,
+    )
+    with pytest.raises(BookingConflictError, match=PATIENT_LIMIT_REACHED):
+        await reserve(db_session, test_clinic.id, config, second, now)

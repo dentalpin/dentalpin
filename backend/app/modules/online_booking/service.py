@@ -95,6 +95,20 @@ def live_hold(now: datetime):
             BookingRequest.status == "pending_confirmation",
             BookingRequest.confirmation_deadline > now,
         ),
+        and_(BookingRequest.status == "confirmed", BookingRequest.start_time > now),
+    )
+
+
+def inbox_pending(now: datetime):
+    """Requests shown in the pending inbox: live confirmations or confirmed
+    requests still within ``CONFIRMED_GRACE`` (#1630). Kept separate from
+    ``live_hold`` so a past-slot confirmed request stops blocking slots,
+    quotas and ``active_patient_limit`` once its requested start passes."""
+    return or_(
+        and_(
+            BookingRequest.status == "pending_confirmation",
+            BookingRequest.confirmation_deadline > now,
+        ),
         confirmed_is_live(now),
     )
 
@@ -776,10 +790,10 @@ class BookingService:
     async def list_requests(
         db: AsyncSession, clinic_id: UUID, page: int, status: str = "pending"
     ) -> tuple[list[dict], int]:
-        """Live holds (``pending``) or the handled history, newest decision first."""
+        """Pending inbox rows (``pending``) or the handled history, newest decision first."""
         now = datetime.now(UTC)
         if status == "pending":
-            where = live_hold(now)
+            where = inbox_pending(now)
             order = (BookingRequest.start_time,)
         else:
             where = handled_filter(status, now)
