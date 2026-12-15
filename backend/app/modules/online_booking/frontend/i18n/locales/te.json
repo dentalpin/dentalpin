@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "ఆమోదించబడింది",
+      "rejected": "తిరస్కరించబడింది",
+      "expired": "గడువు ముగిసింది"
     },
     "reason": {
       "first_visit": "First visit",
@@ -154,6 +157,26 @@
     "privacyUrl": "గోప్యతా విధానం URL (https)",
     "embedOrigins": "పేజీని పొందుపరచడానికి అనుమతించిన వెబ్‌సైట్‌లు (ప్రతి వరుసకు ఒక https మూలం)",
     "pageAddress": "పబ్లిక్ పేజీ చిరునామా",
-    "colorPicker": "రంగును ఎంచుకోండి"
+    "colorPicker": "రంగును ఎంచుకోండి",
+    "filter": {
+      "label": "అభ్యర్థనలను ఫిల్టర్ చేయండి",
+      "pending": "పెండింగ్",
+      "accepted": "ఆమోదించబడినవి",
+      "rejected": "తిరస్కరించబడినవి",
+      "expired": "గడువు ముగిసినవి"
+    },
+    "history": {
+      "emptyTitle": "అభ్యర్థనలు లేవు",
+      "emptyBody": "నిర్వహించిన అభ్యర్థనలు పరిమిత కాలం ఇక్కడ కనిపిస్తాయి.",
+      "contactRemoved": "సంప్రదింపు వివరాలు తొలగించబడ్డాయి",
+      "by": "ద్వారా",
+      "rejectionMessage": "పంపిన సందేశం",
+      "openAppointment": "అపాయింట్‌మెంట్ తెరవండి",
+      "decided": {
+        "accepted": "ఆమోదించబడింది",
+        "rejected": "తిరస్కరించబడింది",
+        "expired": "గడువు ముగిసింది"
+      }
+    }
   }
 }

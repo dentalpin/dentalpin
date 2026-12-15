@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Aceite",
+      "rejected": "Recusado",
+      "expired": "Expirado"
     },
     "reason": {
       "first_visit": "First visit",
@@ -154,6 +157,26 @@
     "privacyUrl": "URL da política de privacidade (https)",
     "embedOrigins": "Sites autorizados a incorporar a página (uma origem https por linha)",
     "pageAddress": "Endereço da página pública",
-    "colorPicker": "Selecionar cor"
+    "colorPicker": "Selecionar cor",
+    "filter": {
+      "label": "Filtrar pedidos",
+      "pending": "Pendentes",
+      "accepted": "Aceites",
+      "rejected": "Recusados",
+      "expired": "Expirados"
+    },
+    "history": {
+      "emptyTitle": "Sem pedidos",
+      "emptyBody": "Os pedidos tratados aparecem aqui durante um período limitado.",
+      "contactRemoved": "Dados de contacto removidos",
+      "by": "por",
+      "rejectionMessage": "Mensagem enviada",
+      "openAppointment": "Abrir consulta",
+      "decided": {
+        "accepted": "Aceite",
+        "rejected": "Recusado",
+        "expired": "Expirado"
+      }
+    }
   }
 }

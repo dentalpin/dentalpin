@@ -289,6 +289,11 @@ class BookingRequestOut(BaseModel):
     reason_name_es: str
     reason_name_en: str
     default_duration_minutes: int
+    # Decision data, filled only by the handled-history filters (#1615).
+    decided_at: datetime | None = None
+    decided_by_name: str | None = None
+    rejection_message: str | None = None
+    appointment_id: UUID | None = None
 
 
 class PatientSuggestion(BaseModel):

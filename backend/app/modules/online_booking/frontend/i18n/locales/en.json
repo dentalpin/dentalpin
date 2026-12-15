@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "expired": "Expired"
     },
     "reason": {
       "first_visit": "First visit",
@@ -154,6 +157,26 @@
     "privacyUrl": "Privacy policy URL (https)",
     "embedOrigins": "Websites allowed to embed the page (one https origin per line)",
     "pageAddress": "Address of the public page",
-    "colorPicker": "Choose a color"
+    "colorPicker": "Choose a color",
+    "filter": {
+      "label": "Filter requests",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "history": {
+      "emptyTitle": "No requests here",
+      "emptyBody": "Handled requests appear here for a limited time.",
+      "contactRemoved": "Contact data removed",
+      "by": "by",
+      "rejectionMessage": "Message sent",
+      "openAppointment": "Open appointment",
+      "decided": {
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      }
+    }
   }
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 - feat(#1614): accepting a request can set another date and time. `POST /requests/{id}/accept` takes an optional timezone-aware `start_time` (future only, 422 otherwise); omitted keeps the requested slot. The overlap check and clinic lock are the usual ones (409 on conflict) and the request's own hold is released. The request keeps the slot that was asked for; the appointment holds the final time, so the patient's appointment email, quotas and buffers follow it. No migration. The accept form shows date and time fields prefilled with the requested slot and "Requested: ..." when changed.
+- feat(#1615): history of handled requests. `GET /requests` accepts `status=pending|accepted|rejected|expired` (default `pending`, unchanged) and the inbox gains Pending, Accepted, Rejected and Expired tabs. Handled lists are newest decision first and return `decided_at`, `decided_by_name`, `rejection_message` and `appointment_id`. Migration `ob_0007` adds `decided_by` (nullable FK to `users`, `SET NULL`), set on accept and reject.
+
 - fix(#1581): Keep public booking independent of the staff API host. Skip staff initialization and module discovery on the existing public patient routes while retaining setup checks elsewhere.
 
 - fix(#1582): suggest existing patients by international or national phone and, as a fallback, by name; label match reasons and prefill search.

@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "ஏற்கப்பட்டது",
+      "rejected": "நிராகரிக்கப்பட்டது",
+      "expired": "காலாவதியானது"
     },
     "reason": {
       "first_visit": "First visit",
@@ -154,6 +157,26 @@
     "privacyUrl": "தனியுரிமைக் கொள்கையின் URL (https)",
     "embedOrigins": "பக்கத்தை உட்பொதிக்க அனுமதிக்கப்பட்ட வலைத்தளங்கள் (ஒரு வரிக்கு ஒரு https மூலம்)",
     "pageAddress": "பொதுப் பக்கத்தின் முகவரி",
-    "colorPicker": "நிறத்தைத் தேர்ந்தெடு"
+    "colorPicker": "நிறத்தைத் தேர்ந்தெடு",
+    "filter": {
+      "label": "கோரிக்கைகளை வடிகட்டு",
+      "pending": "நிலுவையில்",
+      "accepted": "ஏற்கப்பட்டவை",
+      "rejected": "நிராகரிக்கப்பட்டவை",
+      "expired": "காலாவதியானவை"
+    },
+    "history": {
+      "emptyTitle": "கோரிக்கைகள் இல்லை",
+      "emptyBody": "கையாளப்பட்ட கோரிக்கைகள் குறைந்த காலத்திற்கு இங்கே தோன்றும்.",
+      "contactRemoved": "தொடர்பு விவரங்கள் நீக்கப்பட்டன",
+      "by": "மூலம்",
+      "rejectionMessage": "அனுப்பிய செய்தி",
+      "openAppointment": "சந்திப்பைத் திற",
+      "decided": {
+        "accepted": "ஏற்கப்பட்டது",
+        "rejected": "நிராகரிக்கப்பட்டது",
+        "expired": "காலாவதியானது"
+      }
+    }
   }
 }

@@ -43,6 +43,10 @@ When saving settings, validation errors identify the affected field. Each visit 
 
 Creating a patient while accepting a request does not send the generic patient welcome message.
 
+## History of handled requests
+
+Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired** filter the requests. **Pending** is the list described above. The other tabs are read-only and show the newest decision first, with the slot, the decision date, who decided it and, for rejected requests, the message sent. An accepted request links to its appointment in the agenda (the link is missing if the appointment was later deleted). **Expired** lists requests the patient never confirmed in time, and confirmed requests nobody decided before the visit time; they have no decision maker. The history follows data retention: rejected and expired requests are removed 30 days after the decision, and accepted requests lose the contact name, email, phone and comment after 90 days, shown as "Contact data removed".
+
 ## Email staff about confirmed requests
 
 In **Public page settings**, find **Notify new requests to**. Select **Add email** for each authorized staff address (up to ten) and save. Duplicate addresses count once. To turn alerts off, remove every address with the trash icon and save.

@@ -36,7 +36,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Elfogadva",
+      "rejected": "Elutasítva",
+      "expired": "Lejárt"
     },
     "reason": {
       "first_visit": "First visit",
@@ -154,6 +157,26 @@
     "privacyUrl": "Az adatvédelmi tájékoztató URL-je (https)",
     "embedOrigins": "Az oldal beágyazására jogosult weboldalak (soronként egy https-eredet)",
     "pageAddress": "A nyilvános oldal címe",
-    "colorPicker": "Szín kiválasztása"
+    "colorPicker": "Szín kiválasztása",
+    "filter": {
+      "label": "Kérések szűrése",
+      "pending": "Függőben",
+      "accepted": "Elfogadott",
+      "rejected": "Elutasított",
+      "expired": "Lejárt"
+    },
+    "history": {
+      "emptyTitle": "Nincs kérés",
+      "emptyBody": "A kezelt kérések korlátozott ideig jelennek meg itt.",
+      "contactRemoved": "Az elérhetőségi adatok törölve",
+      "by": "általa:",
+      "rejectionMessage": "Elküldött üzenet",
+      "openAppointment": "Időpont megnyitása",
+      "decided": {
+        "accepted": "Elfogadva",
+        "rejected": "Elutasítva",
+        "expired": "Lejárt"
+      }
+    }
   }
 }

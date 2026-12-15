@@ -123,6 +123,11 @@ class BookingRequest(Base, TimestampMixin):
         PGUUID(as_uuid=True), ForeignKey("patients.id", ondelete="SET NULL")
     )
     rejection_message: Mapped[str | None] = mapped_column(String(500))
+    # Staff member who accepted or rejected it (history, #1615). NULL for
+    # lapsed requests, rows decided before ob_0007 and deleted users.
+    decided_by: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
     # Language the requester picked in the public widget, so later emails
     # about this request use it too. NULL (older rows): the clinic's language.
     language: Mapped[str | None] = mapped_column(String(10))

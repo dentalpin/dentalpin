@@ -6,24 +6,30 @@ import { clinicDateTime, clinicInstant } from '../../utils/acceptTime'
 
 definePageMeta({ middleware: ['auth'] })
 
-type BookingStatus = 'pending_confirmation' | 'confirmed'
+type BookingStatus = 'pending_confirmation' | 'confirmed' | 'accepted' | 'rejected' | 'expired'
+type StatusFilter = 'pending' | 'accepted' | 'rejected' | 'expired'
+const STATUS_FILTERS: StatusFilter[] = ['pending', 'accepted', 'rejected', 'expired']
 interface BookingRequest {
   id: string
   status: BookingStatus
   start_time: string
   end_time: string
-  contact_name: string
+  contact_name: string | null
   contact_first_name?: string | null
   contact_last_name?: string | null
   professional_id?: string | null
   existing_patient?: boolean | null
   comment?: string | null
-  contact_email: string
+  contact_email: string | null
   contact_phone: string | null
   reason: string
   reason_name_es?: string
   reason_name_en?: string
   default_duration_minutes: number
+  decided_at?: string | null
+  decided_by_name?: string | null
+  rejection_message?: string | null
+  appointment_id?: string | null
 }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
 interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null, match_reason?: 'email' | 'phone' | 'name' }
@@ -180,6 +186,8 @@ async function saveSettings() {
 const canAccept = computed(() => canWrite.value && can('agenda.appointments.write') && can('patients.write'))
 const items = ref<BookingRequest[]>([])
 const page = ref(1)
+const statusFilter = ref<StatusFilter>('pending')
+const isHistory = computed(() => statusFilter.value !== 'pending')
 const hasMore = ref(false)
 const success = ref('')
 const loading = ref(true)
@@ -220,7 +228,7 @@ async function load() {
   loading.value = true
   loadError.value = ''
   try {
-    const response = await api.get<PaginatedResponse<BookingRequest>>('/api/v1/online_booking/requests', { errorToast: false, query: { page: page.value } })
+    const response = await api.get<PaginatedResponse<BookingRequest>>('/api/v1/online_booking/requests', { errorToast: false, query: isHistory.value ? { page: page.value, status: statusFilter.value } : { page: page.value } })
     items.value = response.data
     hasMore.value = response.page * response.page_size < response.total
   } catch {
@@ -248,11 +256,11 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   action.value = mode
   patientMode.value = 'existing'
   patient.value = null
-  patientQuery.value = row.contact_name.trim()
+  patientQuery.value = (row.contact_name || '').trim()
   patientResults.value = []
   patientError.value = ''
   searched.value = false
-  const names = splitContactName(row.contact_name)
+  const names = splitContactName(row.contact_name || '')
   firstName.value = row.contact_first_name || names.first
   lastName.value = row.contact_last_name || names.last
   email.value = row.contact_email || ''
@@ -371,6 +379,22 @@ async function submit() {
   } finally {
     saving.value = false
   }
+}
+
+function selectFilter(value: StatusFilter) {
+  if (value === statusFilter.value) return
+  statusFilter.value = value
+  page.value = 1
+  selected.value = null
+  action.value = null
+  success.value = ''
+  void load()
+}
+
+// The agenda opens an appointment through /appointments?highlight=<id>&date=<day>.
+function appointmentLink(row: BookingRequest) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: currentClinic.value?.timezone || 'UTC' }).format(new Date(row.start_time))
+  return `/appointments?highlight=${row.appointment_id}&date=${day}`
 }
 
 function changePage(delta: number) {
@@ -777,6 +801,25 @@ onMounted(load)
       {{ success }}
     </p>
     <div
+      role="tablist"
+      :aria-label="t('onlineBooking.filter.label')"
+      class="flex flex-wrap gap-2"
+    >
+      <UButton
+        v-for="value in STATUS_FILTERS"
+        :key="value"
+        role="tab"
+        size="sm"
+        :data-testid="`filter-${value}`"
+        :aria-selected="statusFilter === value"
+        :color="statusFilter === value ? 'primary' : 'neutral'"
+        :variant="statusFilter === value ? 'solid' : 'outline'"
+        @click="selectFilter(value)"
+      >
+        {{ t(`onlineBooking.filter.${value}`) }}
+      </UButton>
+    </div>
+    <div
       v-if="loadError"
       role="alert"
       class="rounded-lg border border-error p-4 text-error"
@@ -799,10 +842,10 @@ onMounted(load)
       class="rounded-lg border border-default p-8 text-center"
     >
       <h2 class="font-semibold">
-        {{ t('onlineBooking.emptyTitle') }}
+        {{ isHistory ? t('onlineBooking.history.emptyTitle') : t('onlineBooking.emptyTitle') }}
       </h2>
       <p class="mt-1 text-sm text-muted">
-        {{ t('onlineBooking.emptyBody') }}
+        {{ isHistory ? t('onlineBooking.history.emptyBody') : t('onlineBooking.emptyBody') }}
       </p>
     </div>
     <section
@@ -819,10 +862,10 @@ onMounted(load)
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="break-words font-semibold">
-                {{ row.contact_name }}
+                {{ row.contact_name || t('onlineBooking.history.contactRemoved') }}
               </h2>
               <UBadge
-                :color="row.status === 'confirmed' ? 'success' : 'warning'"
+                :color="row.status === 'confirmed' || row.status === 'accepted' ? 'success' : row.status === 'rejected' ? 'error' : row.status === 'expired' ? 'neutral' : 'warning'"
                 variant="subtle"
               >
                 {{ t(`onlineBooking.status.${row.status}`) }}
@@ -843,12 +886,38 @@ onMounted(load)
             >
               {{ row.comment }}
             </p>
-            <p class="break-all text-sm text-muted">
-              {{ row.contact_email }}<span v-if="row.contact_phone"> · {{ row.contact_phone }}</span>
+            <p
+              v-if="row.contact_email || row.contact_phone"
+              class="break-all text-sm text-muted"
+            >
+              {{ row.contact_email }}<span v-if="row.contact_email && row.contact_phone"> · </span><span v-if="row.contact_phone">{{ row.contact_phone }}</span>
             </p>
+            <div
+              v-if="isHistory"
+              class="space-y-1 text-sm"
+              data-testid="decision"
+            >
+              <p v-if="row.decided_at">
+                {{ t(`onlineBooking.history.decided.${row.status}`) }}: {{ formatDate(row.decided_at) }}<span v-if="row.decided_by_name"> · {{ t('onlineBooking.history.by') }} {{ row.decided_by_name }}</span>
+              </p>
+              <p
+                v-if="row.rejection_message"
+                class="break-words"
+              >
+                {{ t('onlineBooking.history.rejectionMessage') }}: {{ row.rejection_message }}
+              </p>
+              <NuxtLink
+                v-if="row.appointment_id"
+                :to="appointmentLink(row)"
+                class="text-primary underline"
+                data-testid="appointment-link"
+              >
+                {{ t('onlineBooking.history.openAppointment') }}
+              </NuxtLink>
+            </div>
           </div>
           <div
-            v-if="canWrite"
+            v-if="canWrite && !isHistory"
             class="flex gap-2"
           >
             <UButton

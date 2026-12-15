@@ -43,6 +43,10 @@ Al guardar ajustes, los errores de validación indican el campo afectado. La dur
 
 Al crear un paciente al aceptar una solicitud no se envía el mensaje genérico de bienvenida.
 
+## Historial de solicitudes gestionadas
+
+Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **Caducadas** filtran las solicitudes. **Pendientes** es la lista descrita arriba. Las demás pestañas son de solo lectura y muestran primero la decisión más reciente, con el horario, la fecha de la decisión, quién la tomó y, en las rechazadas, el mensaje enviado. Una solicitud aceptada enlaza con su cita en la agenda (el enlace falta si la cita se eliminó después). **Caducadas** reúne las solicitudes que el paciente no confirmó a tiempo y las confirmadas que nadie decidió antes de la hora de la cita; no tienen responsable de la decisión. El historial sigue la retención de datos: las solicitudes rechazadas y caducadas se eliminan 30 días después de la decisión y las aceptadas pierden nombre, correo, teléfono y comentario a los 90 días, y se muestran como «Datos de contacto eliminados».
+
 ## Avisar al personal por correo
 
 En **Ajustes de la página pública**, busca **Avisar de nuevas solicitudes a**. Pulsa **Añadir correo** por cada dirección del personal autorizado (hasta diez) y guarda los cambios. Las direcciones repetidas se guardan una sola vez. Para desactivar los avisos, elimina todas las direcciones con el icono de papelera y guarda.
