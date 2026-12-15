@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: e9a90a53
+last_verified_commit: 698c75eb
 ---
 
 # Odontogram
@@ -14,8 +14,9 @@ Página de aterrizaje del módulo `odontogram` en el manual de usuario.
 Para un paciente que llega y se trata el mismo día, sin plan de tratamiento:
 
 1. Abre el odontograma del paciente (pestaña Clínica) y activa **Registrar como realizado** en la barra de tratamientos. Solo lo ven los usuarios con `odontogram.treatments.write`.
-2. Elige el tratamiento. Con el interruptor activado, la barra muestra los tratamientos que se pueden realizar y **Boca completa** (revisión, limpieza, tratamientos de arcada). Haz clic en un diente, selecciona varios dientes o pulsa un tratamiento de boca completa.
-3. El tratamiento se guarda como realizado hoy con su precio de catálogo y un aviso lo confirma. Quien pueda ver pagos tiene además **Ir a cobrar**, que abre la pestaña Administración > Pagos del paciente, donde el importe aparece en «Pendiente de cobrar».
+2. Elige quién realizó el trabajo en el selector **Realizado por** que aparece junto al interruptor. Se rellena contigo si eres profesional clínico y queda vacío en caso contrario; la selección se mantiene mientras el interruptor siga activo y se reinicia al desactivarlo.
+3. Elige el tratamiento. Con el interruptor activado, la barra muestra los tratamientos que se pueden realizar y **Boca completa** (revisión, limpieza, tratamientos de arcada). Haz clic en un diente, selecciona varios dientes o pulsa un tratamiento de boca completa.
+4. El tratamiento se guarda como realizado hoy con su precio de catálogo y atribuido al profesional elegido, y un aviso lo confirma. Quien pueda ver pagos tiene además **Ir a cobrar**, que abre la pestaña Administración > Pagos del paciente, donde el importe aparece en «Pendiente de cobrar».
 
 No hace falta plan, y la regla de planes de tratamiento (el plan debe estar activo para completar sus tratamientos) no cambia. **Existente** sigue significando trabajo registrado solo en la ficha: nunca se cobra. Si el tratamiento se crea pero no se puede marcar como realizado, un aviso lo indica y queda como planificado; márcalo como realizado desde su diente.
 
