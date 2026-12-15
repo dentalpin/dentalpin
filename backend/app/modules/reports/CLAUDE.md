@@ -65,6 +65,12 @@ contract.
   unbounded scans across multi-million-row tables.
 - **Permissions are per-report-family.** Adding a new report =
   adding a new permission, registry-prefixed.
+- **Quote versions share a number.** Resend and duplicate create a new
+  `Budget` row with the same `budget_number` and the next `version`. The
+  patient billing summary (`get_patient_summary`) counts each number once
+  in `total_budgeted` / `total_discount` (its latest live version, #1640);
+  `work_in_progress` / `work_completed` stay per accepted row. The budget
+  report (`services/budget.py`) still counts every version.
 
 ## Related ADRs
 
