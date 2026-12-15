@@ -101,17 +101,36 @@ _NON_DIGITS = re.compile(r"\D")
 PHONE_KEY_LENGTH = 9
 
 
-def _phone_condition(search: str, phone_column: Any) -> ColumnElement[bool] | None:
-    """Digits-only match of a phone-shaped search, or ``None``."""
+def phone_search_key(search: str | None) -> str | None:
+    """Digits a phone-shaped search is matched on, or ``None``.
+
+    ``None`` when the search is not phone-shaped or has fewer than
+    ``PHONE_MIN_DIGITS`` digits; otherwise its trailing
+    ``PHONE_KEY_LENGTH`` digits.
+    """
+    search = (search or "").strip()
     if not _PHONE_SHAPE.fullmatch(search):
         return None
     digits = _NON_DIGITS.sub("", search)
     if len(digits) < PHONE_MIN_DIGITS:
         return None
-    stored_digits = func.regexp_replace(func.coalesce(phone_column, ""), r"\D", "", "g")
+    return digits[-PHONE_KEY_LENGTH:]
+
+
+def phone_digits_match(phone: Any, key: str) -> ColumnElement[bool]:
+    """``phone`` (a column or expression) holds ``key`` on digits only."""
+    stored_digits = func.regexp_replace(func.coalesce(phone, ""), r"\D", "", "g")
     # Substring, not equality: a partly typed number still matches, like
     # the plain search does.
-    return stored_digits.contains(digits[-PHONE_KEY_LENGTH:], autoescape=True)
+    return stored_digits.contains(key, autoescape=True)
+
+
+def _phone_condition(search: str, phone_column: Any) -> ColumnElement[bool] | None:
+    """Digits-only match of a phone-shaped search, or ``None``."""
+    key = phone_search_key(search)
+    if key is None:
+        return None
+    return phone_digits_match(phone_column, key)
 
 
 def search_condition(
