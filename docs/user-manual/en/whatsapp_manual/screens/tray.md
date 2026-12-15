@@ -8,7 +8,7 @@ related_endpoints:
   - POST /api/v1/whatsapp_manual/tray/actions
   - POST /api/v1/whatsapp_manual/drafts
   - PUT /api/v1/whatsapp_manual/settings
-last_verified_commit: 0000000
+last_verified_commit: 0f9f943
 ---
 
 # Manual WhatsApp tray
@@ -26,3 +26,7 @@ tray. That selection replaces the current WhatsApp adapter for the clinic.
 A draft cannot open if consent is withdrawn, the phone number changes or
 the appointment has been moved, cancelled or has expired. Use **Dismiss**
 for drafts you no longer need.
+
+## Work through the tray
+
+Choose **Open next** and allow pop-ups. Send the first pending draft in WhatsApp and return. The counter shows your position. Choose **Yes, next** only after sending. This records your declaration and opens the next draft. **No** or closing the question leaves the draft pending and stops the sequence.

@@ -1,3 +1,6 @@
+import { clinicNow } from '~~/app/utils/wallClock'
+import { formatLocalDate } from '../utils/date'
+import { useScheduleAvailability } from './useScheduleAvailability'
 import type { Appointment, PaginatedResponse } from '~~/app/types'
 
 // One request per range in flight: the widgets mounting together on Home
@@ -14,6 +17,9 @@ let tomorrowInFlight: Promise<Appointment[]> | null = null
  */
 export function useHomeAgenda() {
   const api = useApi()
+  const { currentClinic } = useClinicState()
+  const { fetchOpenRanges } = useScheduleAvailability()
+  const laterDay = useState<string>('agenda.home:later-day', () => '')
 
   const todayAppointments = useState<Appointment[]>('agenda.home:today', () => [])
   const tomorrowUnconfirmed = useState<Appointment[]>('agenda.home:tomorrow-unconfirmed', () => [])
@@ -58,7 +64,14 @@ export function useHomeAgenda() {
   }
 
   async function loadTomorrowUnconfirmed(): Promise<Appointment[]> {
-    const { start, end } = rangeFor(1)
+    const now = clinicNow(currentClinic.value?.timezone)
+    const offset = (days: number) => formatLocalDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days))
+    const tomorrow = offset(1)
+    const ranges = await fetchOpenRanges({ start: tomorrow, end: offset(7) })
+    const day = ranges?.[0]?.start.slice(0, 10) ?? tomorrow
+    laterDay.value = day === tomorrow ? '' : day
+    const start = day + 'T00:00:00'
+    const end = day + 'T23:59:59.999999'
     try {
       const res = await api.get<PaginatedResponse<Appointment>>(
         `/api/v1/agenda/appointments?start_date=${start}&end_date=${end}&status=scheduled&page_size=500`
@@ -85,6 +98,7 @@ export function useHomeAgenda() {
   return {
     // shallowReadonly (see useAppointments): the list cannot be swapped,
     // elements keep their `Appointment` type for child props.
+    laterDay: readonly(laterDay),
     todayAppointments: shallowReadonly(todayAppointments),
     tomorrowUnconfirmed: shallowReadonly(tomorrowUnconfirmed),
     todayLoaded: readonly(todayLoaded),

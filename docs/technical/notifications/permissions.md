@@ -17,7 +17,7 @@ Returned by `NotificationsModule.get_permissions()`
 | `notifications.preferences.read` | _Describe what this allows._ | _List the endpoints._ |
 | `notifications.preferences.write` | _Describe what this allows._ | _List the endpoints._ |
 | `notifications.logs.read` | Read message logs, a patient's conversation thread, and which channels are configured for the clinic. | `GET /notifications/conversations/{patient_id}`, `GET /notifications/channels` (#207), plus the log-listing endpoints. |
-| `notifications.send` | _Describe what this allows._ | _List the endpoints._ |
+| `notifications.send` | Send a notification. Home also requires `agenda.appointments.read` for the preview and batch. Only future scheduled visits in the current clinic qualify. | `POST /api/v1/notifications/send`, `POST /api/v1/notifications/appointment-reminders/preview`, `POST /api/v1/notifications/appointment-reminders` |
 | `notifications.push.read` | View a patient's push subscriptions + the deployment VAPID public key. | `GET /api/v1/notifications/push/subscriptions`, `GET /api/v1/notifications/push/vapid-public-key` |
 | `notifications.push.write` | Register/remove a patient's browser push subscription; mint patient subscribe tokens. | `POST /api/v1/notifications/push/subscriptions`, `DELETE /api/v1/notifications/push/subscriptions/{id}`, `POST /api/v1/notifications/push/subscribe-tokens` |
 | `notifications.settings.read` | Read clinic notification settings, incl. `preferred_channel` / `manual_channels` / computed `available_channels` — every manual-send surface needs it to render its channel buttons (#287), so all staff roles except hygienist hold it. | `GET /api/v1/notifications/settings` |

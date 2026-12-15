@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Grafico ad anello, {count} segmenti"
     }
+  },
+  "agendaReminders": {
+    "day": "Da confermare per {day}",
+    "empty": "Nessun appuntamento da confermare",
+    "all": "Seleziona tutti",
+    "select": "Seleziona {name}",
+    "action": "Azione",
+    "whatsapp": "Promemoria WhatsApp",
+    "email": "Promemoria via email",
+    "auto": "Promemoria sul canale del paziente",
+    "confirm": "Segna come confermati",
+    "apply": "Applica ({count})",
+    "prepared": "Preparati {done}, saltati {skipped}",
+    "confirmed": "Confermati {done}, saltati {skipped}",
+    "channel": "Nessun canale",
+    "consent": "Nessun consenso",
+    "duplicate": "Già preparato o inviato",
+    "unavailable": "Non disponibile",
+    "error": "Impossibile elaborare",
+    "phone": "Telefono",
+    "mail": "Email",
+    "optedIn": "WhatsApp con consenso"
   }
 }

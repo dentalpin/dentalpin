@@ -29,6 +29,7 @@ related_permissions:
   - agenda.cabinets.read
   - agenda.cabinets.write
 related_paths:
+  - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
@@ -183,3 +184,11 @@ duración para cambiar la hora de fin.
 - **El calendario solo va de 08:00 a 21:00.** El módulo `schedules`
   no está instalado o no tiene horario configurado; la agenda usa la
   ventana por defecto.
+
+## Confirmar citas desde Inicio
+
+Inicio busca el siguiente día de consulta en los próximos siete días. Si falta el horario o no hay apertura en ese plazo, muestra mañana. Los iconos indican teléfono, email disponible y WhatsApp manual con consentimiento.
+
+Marca filas o usa **Seleccionar todas**, elige una acción y pulsa **Aplicar**. El email pasa a envío inmediato. WhatsApp prepara borradores en la bandeja. El canal de cada paciente sigue la prioridad y las alternativas de los recordatorios automáticos. Las opciones dependen de los permisos y los canales activos. **Marcar como confirmadas** cambia el estado sin enviar mensajes. También puedes pulsar **Confirmar** en una sola fila.
+
+El aviso cuenta las citas preparadas o confirmadas y explica las omisiones. Las omitidas siguen seleccionadas. La preparación no garantiza la entrega. Repetir la acción para la misma cita y hora no crea otro recordatorio.

@@ -3405,5 +3405,27 @@
     "donut": {
       "ariaLabel": "环形图，{count} 个扇区"
     }
+  },
+  "agendaReminders": {
+    "day": "{day} 待确认",
+    "empty": "没有待确认的预约",
+    "all": "全选",
+    "select": "选择 {name}",
+    "action": "操作",
+    "whatsapp": "WhatsApp 提醒",
+    "email": "邮件提醒",
+    "auto": "按患者渠道提醒",
+    "confirm": "标记为已确认",
+    "apply": "应用（{count}）",
+    "prepared": "已准备 {done}，已跳过 {skipped}",
+    "confirmed": "已确认 {done}，已跳过 {skipped}",
+    "channel": "无渠道",
+    "consent": "无同意",
+    "duplicate": "已准备或已发送",
+    "unavailable": "不可用",
+    "error": "无法处理",
+    "phone": "电话",
+    "mail": "邮箱",
+    "optedIn": "已同意的 WhatsApp"
   }
 }

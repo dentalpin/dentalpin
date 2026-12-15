@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Diagramme circulaire, {count} segments"
     }
+  },
+  "agendaReminders": {
+    "day": "À confirmer pour {day}",
+    "empty": "Aucun rendez-vous à confirmer",
+    "all": "Tout sélectionner",
+    "select": "Sélectionner {name}",
+    "action": "Action",
+    "whatsapp": "Rappel WhatsApp",
+    "email": "Rappel par e-mail",
+    "auto": "Rappel par le canal du patient",
+    "confirm": "Marquer comme confirmés",
+    "apply": "Appliquer ({count})",
+    "prepared": "Préparés {done}, ignorés {skipped}",
+    "confirmed": "Confirmés {done}, ignorés {skipped}",
+    "channel": "Aucun canal",
+    "consent": "Pas de consentement",
+    "duplicate": "Déjà préparé ou envoyé",
+    "unavailable": "Indisponible",
+    "error": "Traitement impossible",
+    "phone": "Téléphone",
+    "mail": "E-mail",
+    "optedIn": "WhatsApp avec consentement"
   }
 }

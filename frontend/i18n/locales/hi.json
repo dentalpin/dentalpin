@@ -3405,5 +3405,27 @@
     "donut": {
       "ariaLabel": "डोनट चार्ट, {count} खंड"
     }
+  },
+  "agendaReminders": {
+    "day": "{day} के लिए अपुष्ट",
+    "empty": "पुष्टि के लिए कोई अपॉइंटमेंट नहीं",
+    "all": "सभी चुनें",
+    "select": "{name} चुनें",
+    "action": "कार्रवाई",
+    "whatsapp": "WhatsApp रिमाइंडर",
+    "email": "ईमेल रिमाइंडर",
+    "auto": "मरीज़ के चैनल से रिमाइंडर",
+    "confirm": "पुष्ट के रूप में चिह्नित करें",
+    "apply": "लागू करें ({count})",
+    "prepared": "तैयार {done}, छोड़े गए {skipped}",
+    "confirmed": "पुष्ट {done}, छोड़े गए {skipped}",
+    "channel": "कोई चैनल नहीं",
+    "consent": "कोई सहमति नहीं",
+    "duplicate": "पहले से तैयार या भेजा गया",
+    "unavailable": "उपलब्ध नहीं",
+    "error": "संसाधित नहीं किया जा सका",
+    "phone": "फ़ोन",
+    "mail": "ईमेल",
+    "optedIn": "सहमति सहित WhatsApp"
   }
 }

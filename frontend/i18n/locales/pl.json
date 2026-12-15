@@ -3395,5 +3395,27 @@
     "donut": {
       "ariaLabel": "Wykres pierścieniowy, {count} segmentów"
     }
+  },
+  "agendaReminders": {
+    "day": "Niepotwierdzone na {day}",
+    "empty": "Brak wizyt do potwierdzenia",
+    "all": "Zaznacz wszystkie",
+    "select": "Zaznacz {name}",
+    "action": "Akcja",
+    "whatsapp": "Przypomnienie WhatsApp",
+    "email": "Przypomnienie e-mail",
+    "auto": "Przypomnienie kanałem pacjenta",
+    "confirm": "Oznacz jako potwierdzone",
+    "apply": "Zastosuj ({count})",
+    "prepared": "Przygotowano {done}, pominięto {skipped}",
+    "confirmed": "Potwierdzono {done}, pominięto {skipped}",
+    "channel": "Brak kanału",
+    "consent": "Brak zgody",
+    "duplicate": "Już przygotowane lub wysłane",
+    "unavailable": "Niedostępne",
+    "error": "Nie udało się przetworzyć",
+    "phone": "Telefon",
+    "mail": "E-mail",
+    "optedIn": "WhatsApp ze zgodą"
   }
 }

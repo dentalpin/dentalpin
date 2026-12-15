@@ -29,6 +29,7 @@ related_permissions:
   - agenda.cabinets.read
   - agenda.cabinets.write
 related_paths:
+  - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
@@ -177,3 +178,11 @@ duration to change the end time.
 - **The calendar only runs 08:00–21:00.** The `schedules` module is
   not installed or has no schedule configured; the agenda falls back
   to its default window.
+
+## Confirm appointments from Home
+
+Home looks up to seven days ahead for the next clinic opening. If the schedule is unavailable or no opening is found, the panel shows tomorrow. The icons indicate a phone number, usable email and manual WhatsApp with consent.
+
+Select rows or **Select all**, choose an action and click **Apply**. Email enters immediate delivery. WhatsApp prepares drafts for manual sending. The patient channel uses the same priority and fallback as automatic reminders. Options depend on permissions and connected channels. **Mark as confirmed** changes appointment status without sending a message. **Confirm** still works on a single row.
+
+The notice counts prepared or confirmed visits and lists reasons for skipping others. Skipped visits stay selected. A prepared message does not guarantee delivery. Repeating the action for the same appointment time will not create a second reminder.

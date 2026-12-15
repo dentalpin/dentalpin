@@ -3,6 +3,10 @@
 Appointments, scheduling, cabinets. Owns the `Appointment` entity and
 its state machine.
 
+## Home reminders (#1587)
+
+Home queries seven local dates through useScheduleAvailability and falls back to tomorrow. The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
+
 ## Public API
 
 Routes mounted at `/api/v1/agenda/`. See `router.py` for the full
