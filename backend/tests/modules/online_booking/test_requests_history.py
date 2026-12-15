@@ -27,7 +27,9 @@ def make(clinic_id, professional_id, status, start, **extra) -> BookingRequest:
         "end_time": start + timedelta(minutes=30),
         "status": status,
         "reason": "checkup",
-        "confirmation_deadline": NOW + timedelta(minutes=5),
+        # Relative to now, not import time: a slow shard reaches this test
+        # minutes after import and a NOW-based deadline would have expired.
+        "confirmation_deadline": datetime.now(UTC) + timedelta(hours=1),
         "contact_name": "Synthetic Person",
         "contact_email": "synthetic@example.invalid",
     }
