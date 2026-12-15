@@ -75,4 +75,41 @@ describe('useTreatments.createPerformedTreatment', () => {
     await createGlobalTreatment('p1', { catalogItemId: 'c1', scope: 'global_mouth' })
     expect(patch).not.toHaveBeenCalled()
   })
+
+  it('forwards performedBy to PATCH .../perform for a tooth treatment (#1629)', async () => {
+    post.mockResolvedValue({ data: { id: 't-tooth', status: 'planned', scope: 'tooth', teeth: [{ tooth_number: 16 }] } })
+    patch.mockResolvedValue({ data: { id: 't-tooth', status: 'performed', scope: 'tooth', teeth: [{ tooth_number: 16 }] } })
+    const { createPerformedTreatment } = useTreatments()
+
+    await createPerformedTreatment(
+      'p1',
+      { scope: 'tooth', tooth_numbers: [16], clinical_type: 'filling_composite', status: 'planned' },
+      { performedBy: 'prof-synthetic-1' }
+    )
+
+    expect(patch).toHaveBeenCalledWith(
+      '/api/v1/odontogram/treatments/t-tooth/perform',
+      { notes: undefined, performed_by: 'prof-synthetic-1' },
+      expect.anything()
+    )
+  })
+
+  it('forwards performedBy to PATCH .../perform for a global_mouth treatment (#1629)', async () => {
+    post.mockResolvedValue({ data: row('planned') })
+    patch.mockResolvedValue({ data: row('performed') })
+    const { createGlobalTreatment } = useTreatments()
+
+    await createGlobalTreatment('p1', {
+      catalogItemId: 'c1',
+      scope: 'global_mouth',
+      performed: true,
+      performedBy: 'prof-synthetic-2'
+    })
+
+    expect(patch).toHaveBeenCalledWith(
+      '/api/v1/odontogram/treatments/t1/perform',
+      { notes: undefined, performed_by: 'prof-synthetic-2' },
+      expect.anything()
+    )
+  })
 })

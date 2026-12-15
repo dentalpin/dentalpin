@@ -129,6 +129,8 @@ const selectedTreatmentStatus = ref<TreatmentStatus>('existing')
 // "Registrar como realizado" switch of the TreatmentBar (walk-in visits, #1612):
 // new treatments are created and performed in one go, without a plan.
 const recordPerformed = ref(false)
+// Professional attributed to walk-in performed treatments (#1629).
+const recordPerformedBy = ref<string | null>(null)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -166,6 +168,9 @@ const treatmentBarMode = computed(() => {
 const isRecordingPerformed = computed(() =>
   recordPerformed.value && !isReadonly.value && !isPlanningMode.value
 )
+watch(isRecordingPerformed, (active) => {
+  if (!active) recordPerformedBy.value = null
+})
 const isClickToApplyMode = computed(() => selectedTreatmentType.value !== null)
 
 const multiToothConfig = computed(() => {
@@ -183,9 +188,16 @@ const pendingTreatment = computed(() => {
   if (!selectedTreatmentType.value) return null
   // Multi-tooth keys (bridge, multiple_veneers...) are UI-only. Skip the single-tooth preview.
   if (isMultiToothMode.value) return null
+  const status: TreatmentStatus = isRecordingPerformed.value
+    ? 'existing'
+    : isPlanningMode.value
+      ? 'planned'
+      : isDiagnosisMode.value
+        ? 'existing'
+        : selectedTreatmentStatus.value
   return {
     type: selectedTreatmentType.value as ClinicalType,
-    status: recordPerformed.value ? 'existing' as TreatmentStatus : selectedTreatmentStatus.value
+    status
   }
 })
 
@@ -502,7 +514,7 @@ async function confirmMultiToothSelection(
 
   const performed = isRecordingPerformed.value
   const created = performed
-    ? await createPerformedTreatment(props.patientId, payload)
+    ? await createPerformedTreatment(props.patientId, payload, { performedBy: recordPerformedBy.value })
     : await createTreatment(props.patientId, payload)
   if (!created) {
     showMultiToothConfirm.value = false
@@ -563,7 +575,7 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
 
   const performed = isRecordingPerformed.value
   const treatment = performed
-    ? await createPerformedTreatment(props.patientId, payload)
+    ? await createPerformedTreatment(props.patientId, payload, { performedBy: recordPerformedBy.value })
     : await createTreatment(props.patientId, payload)
   if (!treatment) return
 
@@ -950,8 +962,9 @@ defineExpose({
         v-if="!isReadonly"
         v-model:selected-treatment="selectedTreatmentType"
         v-model:selected-catalog-item-id="selectedCatalogItemId"
-        :selected-status="selectedTreatmentStatus"
         v-model:record-performed="recordPerformed"
+        v-model:performed-by="recordPerformedBy"
+        :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"
         :patient-id="patientId"
