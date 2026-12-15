@@ -670,6 +670,13 @@
       "lowerArch": "下牙弓",
       "searchPlaceholder": "搜索治疗…"
     },
+    "performed": {
+      "toggle": "记录为已完成",
+      "toggleHint": "按今日已完成保存，可直接收费，无需治疗计划。",
+      "recorded": "已记录为已完成",
+      "collect": "前往收款",
+      "notMarked": "治疗已创建，但无法标记为已完成。请手动标记为已完成。"
+    },
     "selectCondition": "选择状况",
     "readOnly": "仅查看",
     "legend": "图例",

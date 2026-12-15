@@ -834,6 +834,83 @@ async def test_other_treatments_keep_their_revenue(
     assert len(await _earned_rows(db_session, UUID(kept))) == 1
 
 
+# ----------------------------------------------------------------------------
+# Walk-in visit: a whole-mouth treatment done today, with no treatment plan (#1612)
+# ----------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_walk_in_global_mouth_perform_publishes_price_and_books_pending_charge(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """The odontogram's "Registrar como realizado" creates ``planned`` then
+    performs: the event carries the catalog price and payments books an earned
+    entry, so reception sees a pending charge. No plan is involved at any step."""
+    from app.core.events import EventType, event_bus
+
+    seen: list[dict] = []
+
+    def spy(data: dict) -> None:
+        seen.append(data)
+
+    event_bus.subscribe(EventType.ODONTOGRAM_TREATMENT_PERFORMED, spy)
+    try:
+        create = await client.post(
+            f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+            headers=auth_headers,
+            json={
+                "catalog_item_id": setup["cleaning_id"],
+                "scope": "global_mouth",
+                "status": "planned",
+            },
+        )
+        assert create.status_code == 201, create.text
+        tid = create.json()["data"]["id"]
+
+        r = await client.patch(
+            f"/api/v1/odontogram/treatments/{tid}/perform", headers=auth_headers, json={}
+        )
+        assert r.status_code == 200, r.text
+    finally:
+        event_bus.unsubscribe(EventType.ODONTOGRAM_TREATMENT_PERFORMED, spy)
+
+    assert r.json()["data"]["status"] == "performed"
+    assert r.json()["data"]["scope"] == "global_mouth"
+    assert len(seen) == 1
+    assert seen[0]["treatment_id"] == tid
+    assert seen[0]["unit_price"] == "60.00"
+    assert seen[0]["tooth_numbers"] == []
+
+    rows = await _earned_rows(db_session, UUID(tid))
+    assert [row.amount for row in rows] == [Decimal("60.00")]
+
+    pending = await client.get(
+        f"/api/v1/payments/patients/{setup['patient_id']}/pending-charges", headers=auth_headers
+    )
+    assert pending.status_code == 200, pending.text
+    assert [Decimal(str(c["amount"])) for c in pending.json()["data"]] == [Decimal("60.00")]
+
+
+@pytest.mark.asyncio
+async def test_creating_directly_as_performed_stays_charted_history(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """``status: performed`` on create is the odontogram's "Existente": prior work
+    charted for the record. It must not bill the patient — which is why the
+    walk-in flow goes through ``perform`` instead (#1612)."""
+    create = await client.post(
+        f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": setup["cleaning_id"],
+            "scope": "global_mouth",
+            "status": "performed",
+        },
+    )
+    assert create.status_code == 201, create.text
+    assert await _earned_rows(db_session, UUID(create.json()["data"]["id"])) == []
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("item", "teeth", "total"),

@@ -13,6 +13,7 @@ import {
   supportsBothModes,
   type TreatmentClinicalCategory
 } from '~~/app/config/odontogramConstants'
+import { PERMISSIONS } from '~~/app/config/permissions'
 
 export type TreatmentBarMode = 'diagnosis' | 'planning' | 'full'
 
@@ -34,6 +35,9 @@ const props = withDefaults(defineProps<{
   mode?: TreatmentBarMode
   /** When set (fixed-plan context), shows a"Adding to: {title}" banner instead of the plan selector. */
   planContextTitle?: string
+  /** "Registrar como realizado" switch (diagnosis / full modes): treatments are
+   *  recorded as done today, ready to charge, with no plan (#1612). */
+  recordPerformed?: boolean
 }>(), {
   mode: 'full'
 })
@@ -43,6 +47,7 @@ const emit = defineEmits<{
   'update:selectedCatalogItemId': [catalogItemId: string | null]
   'update:selectedStatus': [status: TreatmentStatus]
   'update:selectedPlanId': [planId: string | null]
+  'update:recordPerformed': [value: boolean]
   'treatmentSelect': [treatment: string]
   /** Fired after a global treatment is created and (optionally) added to the plan. */
   'treatmentApplied': [treatment: Treatment]
@@ -51,6 +56,14 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const { can } = usePermissions()
+
+// "Registrar como realizado": only for staff who may write treatments, and not
+// in planning mode (a plan context records planned work by definition).
+const canRecordPerformed = computed(() =>
+  props.mode !== 'planning' && can(PERMISSIONS.odontogram.treatmentsWrite)
+)
+const performedActive = computed(() => canRecordPerformed.value && !!props.recordPerformed)
 
 // Catalog integration - fetch treatments from catalog with fallback to constants
 const treatmentCatalog = useTreatmentCatalog()
@@ -80,7 +93,9 @@ const categories = computed(() => {
 
   // Diagnosis mode: show ALL categories (dentist needs to record existing treatments too)
   // Planning mode: show only therapeutic categories (no diagnostic conditions) + globals
-  if (props.mode === 'planning') {
+  // Performed work is therapeutic by definition (no diagnostic conditions),
+  // and whole-mouth items belong here too — same list as planning mode.
+  if (props.mode === 'planning' || performedActive.value) {
     const therapeutic = allCategories.filter(cat =>
       THERAPEUTIC_CATEGORIES.includes(cat as TreatmentClinicalCategory)
     )
@@ -101,6 +116,19 @@ watch(() => props.mode, () => {
     activeCategory.value = categories.value[0] || 'diagnostico'
   }
 }, { immediate: true })
+
+function setRecordPerformed(value: boolean) {
+  emit('update:recordPerformed', value)
+}
+
+// Switching the switch invalidates the current pick (a diagnostic condition
+// cannot be performed; a global item only exists while it is on).
+watch(performedActive, () => {
+  if (!categories.value.includes(activeCategory.value)) {
+    activeCategory.value = categories.value[0] || 'diagnostico'
+  }
+  if (props.selectedTreatment) handleCancel()
+})
 
 // All status options
 const allStatusOptions: Array<{ value: TreatmentStatus, labelKey: string, color: string }> = [
@@ -130,13 +158,14 @@ const statusOptions = computed(() => {
 // Status toggle only belongs in the free 'full' odontogram where the dentist
 // may be logging existing or planned work. Diagnosis locks to 'existing',
 // planning locks to 'planned' — showing a toggle there is misleading.
-const showStatusToggle = computed(() => props.mode === 'full')
+const showStatusToggle = computed(() => props.mode === 'full' && !performedActive.value)
 
 // Show diagnosis mode indicator
 const isDiagnosisMode = computed(() => props.mode === 'diagnosis')
 
 // Effective status — diagnosis locks to 'existing', planning locks to 'planned'.
 const effectiveStatus = computed<TreatmentStatus>(() => {
+  if (performedActive.value) return 'existing'
   if (props.mode === 'diagnosis') return 'existing'
   if (props.mode === 'planning') return 'planned'
   return props.selectedStatus
@@ -365,6 +394,7 @@ watch(activeCategory, () => {
 const toast = useToast()
 const { createGlobalTreatment } = useTreatments()
 const treatmentPlansApi = useTreatmentPlans()
+const performedToast = usePerformedToast()
 
 // Arch picker state: non-null while user must choose upper/lower for a global_arch.
 const archPickerItem = ref<OdontogramTreatment | null>(null)
@@ -393,13 +423,29 @@ async function applyGlobalTreatment(
   }
   applyingGlobal.value = true
   try {
+    const performed = performedActive.value
     const created = await createGlobalTreatment(props.patientId, {
       catalogItemId,
       scope,
       arch,
-      status: 'planned'
+      status: 'planned',
+      performed
     })
     if (!created) return
+
+    const name = created.catalog_item?.names?.[locale.value]
+      || created.catalog_item?.names?.es
+      || created.clinical_type
+
+    if (performed) {
+      // Walk-in: no plan involved. A failed perform step already warned and
+      // left the treatment planned — only celebrate when it really is done.
+      if (created.status === 'existing') {
+        performedToast.show({ title: name, patientId: props.patientId })
+      }
+      emit('treatmentApplied', created)
+      return
+    }
 
     // Link to the currently selected plan (if any).
     if (props.selectedPlanId) {
@@ -407,11 +453,7 @@ async function applyGlobalTreatment(
     }
 
     toast.add({
-      title: t('odontogram.globals.applied', {
-        name: created.catalog_item?.names?.[locale.value]
-          || created.catalog_item?.names?.es
-          || created.clinical_type
-      }),
+      title: t('odontogram.globals.applied', { name }),
       color: 'success'
     })
     emit('treatmentApplied', created)
@@ -446,10 +488,11 @@ function selectTreatment(item: TreatmentBarItem) {
 }
 
 function selectTreatmentRegular(item: TreatmentBarItem) {
-  // Check allowed statuses and auto-set if restricted
+  // Check allowed statuses and auto-set if restricted. Skipped while recording
+  // as performed: the chart ignores the status toggle then.
   const allowedStatuses = getEffectiveAllowedStatuses(item.odontogramType)
   const [fallbackStatus] = allowedStatuses
-  if (fallbackStatus && !allowedStatuses.includes(props.selectedStatus)) {
+  if (!performedActive.value && fallbackStatus && !allowedStatuses.includes(props.selectedStatus)) {
     emit('update:selectedStatus', fallbackStatus)
   }
 
@@ -650,6 +693,25 @@ const planMenuItems = computed(() => [
           <span class="status-label">{{ t(option.labelKey) }}</span>
         </button>
       </div>
+
+      <!-- Record as performed (walk-in visits): done today, ready to charge, no plan.
+           Only for users who can write treatments. -->
+      <button
+        v-if="canRecordPerformed"
+        type="button"
+        class="performed-toggle"
+        :class="{ selected: performedActive }"
+        :aria-pressed="performedActive"
+        :title="t('odontogram.performed.toggleHint')"
+        data-testid="record-performed-toggle"
+        @click="setRecordPerformed(!performedActive)"
+      >
+        <UIcon
+          name="i-lucide-circle-check-big"
+          class="w-4 h-4"
+        />
+        <span>{{ t('odontogram.performed.toggle') }}</span>
+      </button>
 
       <!-- Plan Selector (only when status is"planned") -->
       <Transition
@@ -1062,6 +1124,42 @@ const planMenuItems = computed(() => [
 
 .status-btn.selected.status-gray {
   color: #52525B;
+}
+
+.performed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3F3F46;
+  background: white;
+  border: 1px solid #D4D4D8;
+  border-radius: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.performed-toggle:hover {
+  border-color: #16A34A;
+}
+
+.performed-toggle.selected {
+  color: #166534;
+  background: #DCFCE7;
+  border-color: #16A34A;
+}
+
+:root.dark .performed-toggle {
+  color: #D4D4D8;
+  background: #18181B;
+  border-color: #3F3F46;
+}
+
+:root.dark .performed-toggle.selected {
+  color: #86EFAC;
+  background: rgba(22, 163, 74, 0.2);
+  border-color: #16A34A;
 }
 
 .status-dot {

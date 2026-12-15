@@ -9,6 +9,16 @@ last_verified_commit: e9a90a53
 
 Landing page for the `odontogram` module in the end-user manual.
 
+## Recording a treatment done today (walk-in visit)
+
+For a patient who walks in and is treated the same day, without a treatment plan:
+
+1. Open the patient's odontogram (Clinical tab) and switch on **Record as performed** in the treatment bar. It is only shown to users with `odontogram.treatments.write`.
+2. Pick the treatment. With the switch on, the bar lists the treatments that can be performed, plus **Whole mouth** (check-up, cleaning, whole-arch items). Click a tooth, select several teeth, or click a whole-mouth item.
+3. The treatment is saved as performed today with its catalog price. A message confirms it. Users who can see payments also get **Go to collect**, which opens the patient's Administration > Payments tab, where the pending amount appears under "Pending to collect".
+
+No plan is needed, and the treatment plan rule (a plan must be active to complete its treatments) is unchanged. **Existing** still means work charted for the record only: it is never charged. If the treatment is created but cannot be marked as performed, a warning says so and it stays as planned; mark it as performed from its tooth.
+
 ## Screens
 
 This module ships no Nuxt pages of its own.

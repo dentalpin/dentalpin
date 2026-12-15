@@ -670,6 +670,13 @@
       "lowerArch": "Arcada inferior",
       "searchPlaceholder": "Buscar tratamiento…"
     },
+    "performed": {
+      "toggle": "Registrar como realizado",
+      "toggleHint": "Se guarda como realizado hoy y queda listo para cobrar. No hace falta un plan de tratamiento.",
+      "recorded": "Registrado como realizado",
+      "collect": "Ir a cobrar",
+      "notMarked": "El tratamiento se creó pero no se pudo marcar como realizado. Márcalo como realizado manualmente."
+    },
     "selectCondition": "Seleccionar Condición",
     "readOnly": "Solo lectura",
     "legend": "Leyenda",

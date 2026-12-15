@@ -670,6 +670,13 @@
       "lowerArch": "Arcata inferiore",
       "searchPlaceholder": "Cerca trattamento…"
     },
+    "performed": {
+      "toggle": "Registra come eseguito",
+      "toggleHint": "Salvato come eseguito oggi e pronto da incassare. Non serve un piano di cura.",
+      "recorded": "Registrato come eseguito",
+      "collect": "Vai all'incasso",
+      "notMarked": "La cura è stata creata ma non è stato possibile segnarla come eseguita. Segnala manualmente come eseguita."
+    },
     "selectCondition": "Seleziona condizione",
     "readOnly": "Sola lettura",
     "legend": "Legenda",

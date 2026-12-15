@@ -17,6 +17,7 @@ mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), put: vi.fn(), patch:
 vi.stubGlobal('useTreatmentCatalog', useTreatmentCatalog)
 vi.stubGlobal('useTreatments', () => ({ createGlobalTreatment: vi.fn() }))
 vi.stubGlobal('useTreatmentPlans', () => ({}))
+vi.stubGlobal('usePerformedToast', () => ({ show: vi.fn() }))
 
 const composite = {
   id: '11111111-1111-4111-8111-111111111111',

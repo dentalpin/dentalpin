@@ -670,6 +670,13 @@
       "lowerArch": "Łuk dolny",
       "searchPlaceholder": "Szukaj zabiegu…"
     },
+    "performed": {
+      "toggle": "Zapisz jako wykonane",
+      "toggleHint": "Zapisane jako wykonane dzisiaj i gotowe do rozliczenia. Plan leczenia nie jest wymagany.",
+      "recorded": "Zapisano jako wykonane",
+      "collect": "Przejdź do płatności",
+      "notMarked": "Zabieg został utworzony, ale nie udało się oznaczyć go jako wykonanego. Oznacz go ręcznie jako wykonany."
+    },
     "selectCondition": "Wybierz rozpoznanie",
     "readOnly": "Tylko podgląd",
     "legend": "Legenda",

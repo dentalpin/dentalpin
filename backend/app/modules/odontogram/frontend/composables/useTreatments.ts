@@ -188,27 +188,59 @@ export function useTreatments() {
   async function performTreatment(
     treatmentId: string,
     notes?: string,
-    performedBy?: string | null
+    options?: { silent?: boolean, performedBy?: string | null }
   ): Promise<Treatment | null> {
     try {
       const response = await api.patch<ApiResponse<Treatment>>(
         `/api/v1/odontogram/treatments/${treatmentId}/perform`,
-        { notes, performed_by: performedBy ?? undefined } as Record<string, unknown>,
+        { notes, performed_by: options?.performedBy ?? undefined } as Record<string, unknown>,
         { errorToast: false }
       )
       const normalized = normalizeTreatment(response.data)
       updateLocalTreatment(normalized)
-      toast.add({ title: t('odontogram.treatments.treatmentPerformed'), color: 'success' })
+      if (!options?.silent) {
+        toast.add({ title: t('odontogram.treatments.treatmentPerformed'), color: 'success' })
+      }
       return normalized
     } catch (err) {
-      toast.add({
-        title: t('common.error'),
-        description: t('odontogram.messages.error'),
-        color: 'error'
-      })
+      if (!options?.silent) {
+        toast.add({
+          title: t('common.error'),
+          description: t('odontogram.messages.error'),
+          color: 'error'
+        })
+      }
       console.error('Error performing treatment:', err)
       return null
     }
+  }
+
+  /**
+   * Record a treatment that was done today (walk-in visit, no plan): create
+   * it `planned`, then `PATCH .../perform`. A treatment created directly as
+   * `performed` is just charted history (the UI's "Existente") and fires no
+   * `odontogram.treatment.performed`; `perform` is the one path that books the
+   * catalog price into payments' earned ledger (#1612).
+   *
+   * Returns the performed treatment (status `existing` in UI terms). When the
+   * second call fails the treatment stays `planned`: it is returned as is, with
+   * a warning toast, so the caller can refresh without losing it. `null` only
+   * when the create itself failed (it already toasted).
+   */
+  async function createPerformedTreatment(
+    patientId: string,
+    payload: TreatmentCreate
+  ): Promise<Treatment | null> {
+    const created = await createTreatment(patientId, { ...payload, status: 'planned' })
+    if (!created) return null
+    const performed = await performTreatment(created.id, undefined, { silent: true })
+    if (performed) return performed
+    toast.add({
+      title: t('common.error'),
+      description: t('odontogram.performed.notMarked'),
+      color: 'warning'
+    })
+    return created
   }
 
   /** Create a global treatment (no teeth). `arch` required only for global_arch. */
@@ -220,19 +252,24 @@ export function useTreatments() {
       arch?: Arch
       status?: TreatmentStatus
       notes?: string
+      /** Record it as done today (see `createPerformedTreatment`). */
+      performed?: boolean
     }
   ): Promise<Treatment | null> {
     if (params.scope === 'global_arch' && !params.arch) {
       console.error('createGlobalTreatment: arch is required for global_arch')
       return null
     }
-    return createTreatment(patientId, {
+    const payload: TreatmentCreate = {
       catalog_item_id: params.catalogItemId,
       scope: params.scope,
       arch: params.arch,
       status: params.status ?? 'planned',
       notes: params.notes
-    })
+    }
+    return params.performed
+      ? createPerformedTreatment(patientId, payload)
+      : createTreatment(patientId, payload)
   }
 
   async function fetchToothWithTreatments(
@@ -267,6 +304,7 @@ export function useTreatments() {
     // API
     fetchTreatments,
     createTreatment,
+    createPerformedTreatment,
     createGlobalTreatment,
     updateTreatment,
     deleteTreatment,

@@ -75,6 +75,7 @@ const {
   treatmentsLoading,
   fetchTreatments,
   createTreatment,
+  createPerformedTreatment,
   performTreatment,
   deleteTreatment,
   updateTreatment,
@@ -90,6 +91,7 @@ const {
 } = useOdontogram()
 
 const treatmentPlansApi = useTreatmentPlans()
+const performedToast = usePerformedToast()
 
 // ============================================================================
 // State
@@ -124,6 +126,9 @@ const highlightedTeeth = computed(() => [
 const selectedTreatmentType = ref<string | null>(null)
 const selectedCatalogItemId = ref<string | null>(null)
 const selectedTreatmentStatus = ref<TreatmentStatus>('existing')
+// "Registrar como realizado" switch of the TreatmentBar (walk-in visits, #1612):
+// new treatments are created and performed in one go, without a plan.
+const recordPerformed = ref(false)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -157,6 +162,10 @@ const treatmentBarMode = computed(() => {
   if (props.mode === 'planning') return 'planning'
   return 'full'
 })
+/** Walk-in switch on and allowed: not in planning/view-only, and the user may write. */
+const isRecordingPerformed = computed(() =>
+  recordPerformed.value && !isReadonly.value && !isPlanningMode.value
+)
 const isClickToApplyMode = computed(() => selectedTreatmentType.value !== null)
 
 const multiToothConfig = computed(() => {
@@ -176,7 +185,7 @@ const pendingTreatment = computed(() => {
   if (isMultiToothMode.value) return null
   return {
     type: selectedTreatmentType.value as ClinicalType,
-    status: selectedTreatmentStatus.value
+    status: recordPerformed.value ? 'existing' as TreatmentStatus : selectedTreatmentStatus.value
   }
 })
 
@@ -491,7 +500,10 @@ async function confirmMultiToothSelection(
     payload.catalog_item_id = selectedCatalogItemId.value
   }
 
-  const created = await createTreatment(props.patientId, payload)
+  const performed = isRecordingPerformed.value
+  const created = performed
+    ? await createPerformedTreatment(props.patientId, payload)
+    : await createTreatment(props.patientId, payload)
   if (!created) {
     showMultiToothConfirm.value = false
     return
@@ -502,6 +514,13 @@ async function confirmMultiToothSelection(
   }
 
   undoStack.value.push({ treatmentId: created.id, type: cfg.key })
+  if (performed && created.status === 'existing') {
+    performedToast.show({
+      title: t(`odontogram.treatments.types.${created.clinical_type}`, created.clinical_type),
+      patientId: props.patientId,
+      actions: [{ label: t('common.undo'), onClick: handleUndo }]
+    })
+  }
   resetMultiToothSelection()
   emit('treatmentAdd', created)
   emit('treatmentsChanged')
@@ -527,6 +546,8 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   if (isDiagnosisMode.value) status = 'existing'
   else if (isPlanningMode.value) status = 'planned'
 
+  // Walk-in: created `planned` and performed right away (see
+  // createPerformedTreatment), so the status below is irrelevant.
   const payload: TreatmentCreate = {
     tooth_numbers: [toothNumber],
     status,
@@ -540,7 +561,10 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   }
   if (surfaces?.length) payload.surfaces = surfaces
 
-  const treatment = await createTreatment(props.patientId, payload)
+  const performed = isRecordingPerformed.value
+  const treatment = performed
+    ? await createPerformedTreatment(props.patientId, payload)
+    : await createTreatment(props.patientId, payload)
   if (!treatment) return
 
   // In planning mode linked to a specific plan, attach the new Treatment as a
@@ -551,12 +575,21 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
 
   undoStack.value.push({ treatmentId: treatment.id, type: treatment.clinical_type })
 
-  toast.add({
-    title: `${t(`odontogram.treatments.types.${treatment.clinical_type}`, treatment.clinical_type)} - ${t('odontogram.tooth')} ${toothNumber}`,
-    description: t('odontogram.treatments.treatmentAdded'),
-    color: 'success',
-    actions: [{ label: t('common.undo'), onClick: handleUndo }]
-  })
+  const addedTitle = `${t(`odontogram.treatments.types.${treatment.clinical_type}`, treatment.clinical_type)} - ${t('odontogram.tooth')} ${toothNumber}`
+  if (performed && treatment.status === 'existing') {
+    performedToast.show({
+      title: addedTitle,
+      patientId: props.patientId,
+      actions: [{ label: t('common.undo'), onClick: handleUndo }]
+    })
+  } else {
+    toast.add({
+      title: addedTitle,
+      description: t('odontogram.treatments.treatmentAdded'),
+      color: 'success',
+      actions: [{ label: t('common.undo'), onClick: handleUndo }]
+    })
+  }
 
   emit('treatmentAdd', treatment)
   emit('treatmentsChanged')
@@ -918,6 +951,7 @@ defineExpose({
         v-model:selected-treatment="selectedTreatmentType"
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         :selected-status="selectedTreatmentStatus"
+        v-model:record-performed="recordPerformed"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"
         :patient-id="patientId"

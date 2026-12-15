@@ -48,6 +48,15 @@ None.
   finalization passes `refuse_if_performed=False` (it publishes with no
   price): the edit modal can mark the treatment performed before the
   item's last session (#897).
+- **Walk-in "Registrar como realizado" = create `planned` + `perform`**
+  (#1612). `POST …/treatments` with `status: performed` is the UI's
+  "Existente" (charted history): it publishes only `treatment.added`, no
+  `treatment.performed`, so nothing is booked. Do not change that — it
+  would bill every historical charting. The frontend
+  (`useTreatments.createPerformedTreatment`) performs after creating so the
+  event carries the catalog price; no plan is involved, so the
+  treatment_plan active-plan rule is untouched. If the perform call fails
+  the treatment stays `planned` and the user is warned.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's
   NULL-session earned row when it is deleted or leaves `performed` (#896).
