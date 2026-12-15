@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Migration import:** a treatment imported as still pending can be completed from its plan; it used to have no session, so "Complete" always failed with "No pending sessions to complete". Imported treatment phases are now worth their share of the treatment price instead of 0.00, so completing one books that share. Re-running an import repairs pending items left without a session by an earlier import (#1654).
 - **Copilot:** the morning briefing email shows the real number of overdue recalls and unanswered budgets instead of stopping at 30 and 20, lists up to 50 of each and says how many more there are; today's appointments no longer count cancelled or no-show appointments (#1549).
 - **Recalls:** Export CSV on a patient's recall list (opened from the patient file) exports only that patient's recalls instead of every recall in the clinic, and the professional column shows the professional's name instead of an ID (#1551).
 - **Leads:** the lead search finds a phone number whatever spacing, dashes, brackets or country prefix it was saved with, and finds a name typed in another order ("Ruiz Marta"), as the patient search does (#1553).

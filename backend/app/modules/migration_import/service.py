@@ -27,6 +27,7 @@ from uuid import UUID
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.plugins import module_registry
 from app.database import async_session_maker
@@ -531,6 +532,9 @@ class ImportJobService:
             # budget). Same idea would apply to other aggregates if
             # they get added.
             await ImportJobService._finalise_migrated_budgets(db, job)
+            # Pending plan items need a session to be completable;
+            # runs after every ``applied_treatment_phase`` has landed.
+            await ImportJobService._finalise_migrated_plan_sessions(db, job)
             # Roles for migrated professionals are best-effort at
             # ingest time: Gesdén's ``IdTipoColab`` is often blank, so
             # everyone lands as ``assistant`` — which the agenda
@@ -717,6 +721,80 @@ class ImportJobService:
         logger.info(
             "post-pipeline: recalculated totals for %d budgets (job %s)",
             len(budget_ids),
+            job.id,
+        )
+
+    @staticmethod
+    async def _finalise_migrated_plan_sessions(db: AsyncSession, job: ImportJob) -> None:
+        """Give every imported pending plan item without sessions its sessions.
+
+        ``AppliedTreatmentMapper`` writes ``PlannedTreatmentItem`` rows
+        directly, and sessions only come from ``applied_treatment_phase``
+        rows, which most source treatments don't have. A pending item
+        with no session can never be completed: every completion goes
+        through a session (#1654). This pass builds them with the same
+        helper ``TreatmentPlanService.add_item`` uses (catalog session
+        template, else one session worth ``Treatment.price_snapshot``).
+
+        Runs after all phases so items that got phases keep exactly
+        those. Scoped to the clinic, not the job, and only touches items
+        with zero sessions, so re-executing any import also repairs
+        items left without sessions by earlier imports.
+        """
+        from app.modules.catalog.models import TreatmentCatalogItem
+        from app.modules.odontogram.models import Treatment
+        from app.modules.treatment_plan.models import (
+            PlannedTreatmentItem,
+            PlannedTreatmentItemSession,
+        )
+        from app.modules.treatment_plan.service import snapshot_sessions_from_catalog
+
+        imported_item_ids = select(EntityMapping.dentalpin_id).where(
+            EntityMapping.clinic_id == job.clinic_id,
+            EntityMapping.entity_type == "applied_treatment",
+            EntityMapping.dentalpin_table == "planned_treatment_items",
+        )
+        has_session = (
+            select(PlannedTreatmentItemSession.id)
+            .where(PlannedTreatmentItemSession.plan_item_id == PlannedTreatmentItem.id)
+            .exists()
+        )
+        result = await db.execute(
+            select(PlannedTreatmentItem.id).where(
+                PlannedTreatmentItem.clinic_id == job.clinic_id,
+                PlannedTreatmentItem.status == "pending",
+                PlannedTreatmentItem.id.in_(imported_item_ids),
+                ~has_session,
+            )
+        )
+        item_ids = [row[0] for row in result.all()]
+        if not item_ids:
+            return
+        for batch_start in range(0, len(item_ids), 500):
+            batch = item_ids[batch_start : batch_start + 500]
+            items = (
+                (
+                    await db.execute(
+                        select(PlannedTreatmentItem)
+                        .options(
+                            selectinload(PlannedTreatmentItem.treatment)
+                            .selectinload(Treatment.catalog_item)
+                            .selectinload(TreatmentCatalogItem.sessions)
+                        )
+                        .where(PlannedTreatmentItem.id.in_(batch))
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            for item in items:
+                for session_row in snapshot_sessions_from_catalog(item, item.treatment):
+                    session_row.plan_item_id = item.id
+                    db.add(session_row)
+            await db.commit()
+        logger.info(
+            "post-pipeline: created sessions for %d pending plan items (job %s)",
+            len(item_ids),
             job.id,
         )
 

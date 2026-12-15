@@ -4,21 +4,24 @@ Each canonical phase becomes one session attached to the
 ``PlannedTreatmentItem`` produced by :class:`AppliedTreatmentMapper`.
 
 A canonical phase carries `percent_to_bill` (a 0-100 fraction of the
-parent treatment that this phase represents). We don't currently model
-that exactly — sessions carry an explicit absolute `amount`. The
-migration writes the phase's percent as a metadata note and leaves the
-amount at zero; clinics can rebalance after import.
+parent treatment that this phase represents). Sessions carry an absolute
+`amount`, so the session gets that share of the parent
+``Treatment.price_snapshot`` (#1654). Completing a pending session books
+its amount, and the plan screen has no way to edit it. A phase without a
+percent or a parent without a price stays at zero. The percent is also
+kept in the session label.
 """
 
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 
+from app.modules.odontogram.models import Treatment
 from app.modules.treatment_plan.models import (
     PlannedTreatmentItem,
     PlannedTreatmentItemSession,
@@ -104,17 +107,22 @@ class AppliedTreatmentPhaseMapper:
         except (TypeError, ValueError):
             sc_int = None
         phase_realised = sc_int in _REALISED_CODES
-        parent_status = await ctx.db.execute(
-            select(PlannedTreatmentItem.status).where(PlannedTreatmentItem.id == plan_item_id)
-        )
-        parent_status_value = parent_status.scalar_one_or_none()
+        parent_row = (
+            await ctx.db.execute(
+                select(PlannedTreatmentItem.status, Treatment.price_snapshot)
+                .join(Treatment, Treatment.id == PlannedTreatmentItem.treatment_id)
+                .where(
+                    PlannedTreatmentItem.id == plan_item_id,
+                    PlannedTreatmentItem.clinic_id == ctx.clinic_id,
+                )
+            )
+        ).one_or_none()
+        parent_status_value = parent_row[0] if parent_row else None
+        parent_price = parent_row[1] if parent_row else None
         is_realised = phase_realised or parent_status_value == "completed"
         executed_dt = _parse_datetime(payload.get("executed_on"))
 
-        # We don't yet split the parent treatment's amount across phases
-        # — DentalPin sessions carry absolute amounts and we lack the
-        # canonical price split. Leave amount at zero and surface the
-        # source percent in the label for visibility.
+        # The session's share of the parent price. Kept in the label too.
         label_parts: list[str] = []
         phase_num = payload.get("phase_number")
         if phase_num:
@@ -123,6 +131,7 @@ class AppliedTreatmentPhaseMapper:
         if percent:
             label_parts.append(f"{percent}%")
         label = " · ".join(label_parts) or None
+        amount = _phase_amount(parent_price, percent)
 
         prof_id: UUID | None = None
         prof_uuid = payload.get("professional_uuid")
@@ -133,7 +142,7 @@ class AppliedTreatmentPhaseMapper:
             plan_item_id=plan_item_id,
             sequence=sequence,
             label=label,
-            amount=Decimal("0.00"),
+            amount=amount,
             status="completed" if is_realised else "pending",
             completed_at=executed_dt if is_realised else None,
             completed_by=prof_id if is_realised else None,
@@ -157,6 +166,20 @@ class AppliedTreatmentPhaseMapper:
             dentalpin_id=session.id,
         )
         return session.id
+
+
+def _phase_amount(parent_price: Any, percent: Any) -> Decimal:
+    """``percent`` (0-100) of ``parent_price``; zero when either is missing."""
+    if parent_price is None or percent in (None, ""):
+        return Decimal("0.00")
+    try:
+        pct = Decimal(str(percent))
+    except (InvalidOperation, ValueError):
+        return Decimal("0.00")
+    if not pct.is_finite() or pct <= 0:
+        return Decimal("0.00")
+    pct = min(pct, Decimal("100"))
+    return (Decimal(str(parent_price)) * pct / Decimal("100")).quantize(Decimal("0.01"))
 
 
 async def _warn(ctx: MapperContext, source_id: str, code: str, message: str) -> None:
