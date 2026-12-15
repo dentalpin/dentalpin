@@ -765,10 +765,10 @@ class BookingService:
         now = datetime.now(UTC)
         if status == "pending":
             where = live_hold(now)
-            order = (BookingRequest.start_time, BookingRequest.id)
+            order = (BookingRequest.start_time,)
         else:
             where = handled_filter(status, now)
-            order = (decision_time().desc(), BookingRequest.id)
+            order = (decision_time().desc(),)
         total = await db.scalar(
             select(func.count())
             .select_from(BookingRequest)
@@ -793,7 +793,7 @@ class BookingService:
                 ),
             )
             .where(BookingRequest.clinic_id == clinic_id, where)
-            .order_by(*order)
+            .order_by(*order, BookingRequest.id)
             .offset((page - 1) * PAGE_SIZE)
             .limit(PAGE_SIZE)
         )
