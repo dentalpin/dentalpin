@@ -13,6 +13,7 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 import type { PlannedTreatmentItem, TreatmentPlanDetail } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
+import UnplannedTreatments from './UnplannedTreatments.vue'
 import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 import ReopenPlanModal from './modals/ReopenPlanModal.vue'
 import ClosePlanModal from './modals/ClosePlanModal.vue'
@@ -722,6 +723,14 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
               </UBadge>
             </div>
           </template>
+
+          <UnplannedTreatments
+            v-if="!effectiveReadonly && ['draft', 'pending', 'active'].includes(plan.status)"
+            :key="plan.id"
+            :patient-id="plan.patient_id"
+            :plan-id="plan.id"
+            @updated="emit('updated')"
+          />
 
           <PlanTreatmentList
             :items="plan.items"

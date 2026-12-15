@@ -861,6 +861,7 @@
       "clickToEdit": "Cliquer pour modifier"
     },
     "planning": "Planification",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "Diagnostic",
     "treatmentList": {
       "title": "Liste des traitements",
@@ -1941,6 +1942,7 @@
     "items": {
       "title": "Traitements",
       "add": "Ajouter un traitement",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "Ajouter {count} traitement | Ajouter {count} traitements",
       "remove": "Retirer le traitement",
       "empty": "Aucun traitement dans ce plan",

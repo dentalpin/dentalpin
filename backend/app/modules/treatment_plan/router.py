@@ -13,6 +13,7 @@ from app.database import get_db
 from app.modules.odontogram.service import InvalidPerformerError
 
 from .schemas import (
+    BulkAddItemsRequest,
     ClosePlanRequest,
     CompleteItemRequest,
     CompleteSessionRequest,
@@ -30,6 +31,7 @@ from .schemas import (
     TreatmentPlanResponse,
     TreatmentPlanStatusUpdate,
     TreatmentPlanUpdate,
+    UnplannedTreatmentResponse,
     UpdateSessionRequest,
 )
 from .service import (
@@ -137,6 +139,31 @@ async def list_treatment_plans(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.get("/treatment-plans/patient/{patient_id}/unplanned-treatments")
+async def list_unplanned_treatments(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[UnplannedTreatmentResponse]]:
+    treatments = await TreatmentPlanService.list_unplanned_treatments(db, ctx.clinic_id, patient_id)
+    return ApiResponse(
+        data=[
+            UnplannedTreatmentResponse(
+                id=row.id,
+                clinical_type=row.clinical_type,
+                catalog_names=row.catalog_item.names if row.catalog_item else None,
+                scope=row.scope,
+                arch=row.arch,
+                tooth_numbers=[tooth.tooth_number for tooth in row.teeth],
+                price_snapshot=row.price_snapshot,
+                recorded_at=row.recorded_at,
+            )
+            for row in treatments
+        ]
     )
 
 
@@ -396,6 +423,23 @@ async def delete_treatment_plan(
 # -----------------------------------------------------------------------------
 # Plan Items
 # -----------------------------------------------------------------------------
+
+
+@router.post("/treatment-plans/{plan_id}/items/bulk", status_code=status.HTTP_201_CREATED)
+async def add_plan_items(
+    plan_id: UUID,
+    data: BulkAddItemsRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[PlannedTreatmentItemResponse]]:
+    try:
+        items = await TreatmentPlanService.add_items(db, ctx.clinic_id, plan_id, data.treatment_ids)
+    except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return ApiResponse(data=[PlannedTreatmentItemResponse.model_validate(item) for item in items])
 
 
 @router.post(

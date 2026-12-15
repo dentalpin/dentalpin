@@ -861,6 +861,7 @@
       "clickToEdit": "برای ویرایش کلیک کنید"
     },
     "planning": "برنامه‌ریزی",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "تشخیص",
     "treatmentList": {
       "title": "فهرست درمان‌ها",
@@ -1951,6 +1952,7 @@
     "items": {
       "title": "درمان‌ها",
       "add": "افزودن درمان",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "افزودن {count} درمان | افزودن {count} درمان",
       "remove": "حذف درمان",
       "empty": "درمانی در این طرح وجود ندارد",

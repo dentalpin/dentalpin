@@ -214,6 +214,21 @@ class TreatmentPlanDetailResponse(TreatmentPlanResponse):
 # ---------------------------------------------------------------------------
 
 
+class UnplannedTreatmentResponse(BaseModel):
+    id: UUID
+    clinical_type: str
+    catalog_names: dict[str, str] | None
+    scope: str
+    arch: str | None
+    tooth_numbers: list[int]
+    price_snapshot: Decimal | None
+    recorded_at: datetime
+
+
+class BulkAddItemsRequest(BaseModel):
+    treatment_ids: list[UUID] = Field(min_length=1)
+
+
 class PlannedTreatmentItemCreate(BaseModel):
     """Add a treatment to a plan by Treatment id."""
 

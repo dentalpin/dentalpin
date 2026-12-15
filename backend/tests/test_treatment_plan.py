@@ -288,6 +288,105 @@ async def _new_plan(client: AsyncClient, auth_headers: dict, setup: dict) -> dic
 
 
 @pytest.mark.asyncio
+async def test_unplanned_treatments_and_bulk_budget(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    from datetime import UTC, datetime
+
+    from app.modules.odontogram.models import Treatment
+
+    base = "/api/v1/treatment_plan/treatment-plans"
+    listing = f"{base}/patient/{setup['patient_id']}/unplanned-treatments"
+    await _create_plan_with_items(client, auth_headers, setup, [11])
+    plan = await _new_plan(client, auth_headers, setup)
+    ids = [await _create_treatment(client, auth_headers, setup, n) for n in (12, 13)]
+    other = await client.post(
+        "/api/v1/patients", headers=auth_headers, json={"first_name": "Test", "last_name": "Two"}
+    )
+    other_id = await _create_treatment(
+        client, auth_headers, {**setup, "patient_id": other.json()["data"]["id"]}
+    )
+    other_clinic = Clinic(id=uuid4(), name="Other", tax_id="B22222222", address={})
+    db_session.add(other_clinic)
+    await db_session.flush()
+    invalid = [other_id, str(uuid4())]
+    for n, changes in enumerate(
+        [
+            {"status": "performed"},  # also the stored status for existing work
+            {"deleted_at": datetime.now(UTC)},
+            {"clinic_id": other_clinic.id},
+        ],
+        start=14,
+    ):
+        tid = await _create_treatment(client, auth_headers, setup, n)
+        treatment = await db_session.get(Treatment, UUID(tid))
+        for key, value in changes.items():
+            setattr(treatment, key, value)
+        await db_session.flush()
+        invalid.append(tid)
+    await _sync(db_session)
+
+    rows = (await client.get(listing, headers=auth_headers)).json()["data"]
+    assert [row["id"] for row in rows] == ids
+    assert rows[0]["catalog_names"]["es"] == "Corona"
+    assert rows[0]["tooth_numbers"] == [12]
+    assert rows[0]["scope"] == "tooth"
+    assert rows[0]["recorded_at"]
+    assert Decimal(rows[0]["price_snapshot"]) == Decimal("500")
+
+    detail = f"{base}/{plan['id']}"
+    bulk = f"{detail}/items/bulk"
+    for bad_id in invalid:
+        r = await client.post(bulk, headers=auth_headers, json={"treatment_ids": [ids[0], bad_id]})
+        assert r.status_code == 400, r.text
+        db_session.expire_all()
+        assert (await client.get(detail, headers=auth_headers)).json()["data"]["items"] == []
+
+    r = await client.post(bulk, headers=auth_headers, json={"treatment_ids": ids})
+    assert r.status_code == 201, r.text
+    assert [item["treatment_id"] for item in r.json()["data"]] == ids
+    assert all(len(item["sessions"]) == 1 for item in r.json()["data"])
+    await _sync(db_session)
+    assert (await client.get(listing, headers=auth_headers)).json()["data"] == []
+
+    r = await client.post(f"{detail}/generate-budget", headers=auth_headers)
+    assert r.status_code == 201, r.text
+    budget_id = r.json()["data"]["budget_id"]
+    await _sync(db_session)
+    quote = await _quote_lines(client, auth_headers, budget_id)
+    assert {line["treatment_id"] for line in quote["items"]} == set(ids)
+    assert Decimal(quote["total"]) == Decimal("1000")
+
+    # A late conflict rolls back the first addition and its draft quote line.
+    extra = await _create_treatment(client, auth_headers, setup, 21)
+    r = await client.post(bulk, headers=auth_headers, json={"treatment_ids": [extra, ids[0]]})
+    assert r.status_code == 409, r.text
+    assert r.json()["message"] == f"treatment_already_planned:{plan['plan_number']}"
+    await _sync(db_session)
+    assert len((await _quote_lines(client, auth_headers, budget_id))["items"]) == 2
+    r = await client.post(bulk, headers=auth_headers, json={"treatment_ids": [extra]})
+    assert r.status_code == 201, r.text
+    await _sync(db_session)
+    assert len((await _quote_lines(client, auth_headers, budget_id))["items"]) == 3
+
+
+@pytest.mark.asyncio
+async def test_bulk_add_locked_plan(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [11])
+    await _activate_plan(client, auth_headers, db_session, plan_id)
+    tid = await _create_treatment(client, auth_headers, setup)
+    r = await client.post(
+        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk",
+        headers=auth_headers,
+        json={"treatment_ids": [tid]},
+    )
+    assert r.status_code == 409, r.text
+    assert "locked" in r.json()["message"]
+
+
+@pytest.mark.asyncio
 async def test_duplicate_treatment_id_rejected(
     client: AsyncClient, auth_headers: dict, setup: dict
 ) -> None:

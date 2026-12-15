@@ -861,6 +861,7 @@
       "clickToEdit": "திருத்த கிளிக் செய்யவும்"
     },
     "planning": "திட்டமிடல்",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "நோய் கண்டறிதல்",
     "treatmentList": {
       "title": "சிகிச்சைப் பட்டியல்",
@@ -1941,6 +1942,7 @@
     "items": {
       "title": "சிகிச்சைகள்",
       "add": "சிகிச்சையைச் சேர்",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "{count} சிகிச்சையைச் சேர் | {count} சிகிச்சைகளைச் சேர்",
       "remove": "சிகிச்சையை அகற்று",
       "empty": "இந்த திட்டத்தில் சிகிச்சைகள் இல்லை",

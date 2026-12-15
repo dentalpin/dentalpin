@@ -861,6 +861,7 @@
       "clickToEdit": "संपादित करने के लिए क्लिक करें"
     },
     "planning": "योजना",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "निदान",
     "treatmentList": {
       "title": "उपचार सूची",
@@ -1951,6 +1952,7 @@
     "items": {
       "title": "उपचार",
       "add": "उपचार जोड़ें",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "{count} उपचार जोड़ें | {count} उपचार जोड़ें",
       "remove": "उपचार हटाएँ",
       "empty": "इस योजना में कोई उपचार नहीं",
