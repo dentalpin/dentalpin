@@ -60,6 +60,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Catalog:** switching a per-surface treatment to another pricing strategy removes its surface prices, so the odontogram no longer marks it "Price by surface" (#1505).
 - **Sign-in:** the 10-per-minute limit on session refresh now counts requests per user (or per client IP without a token); it was keyed on an un-awaited coroutine, so every request got its own bucket and the limit never applied (#1495).
 - **Odontogram:** the treatment bar reloads the catalog each time it opens, so treatments created, renamed or deleted in Settings > Catalog show there without reloading the page; a deleted one is no longer offered, and a catalog seeded mid-session replaces the built-in fallback list (#1555).
+- **Orthodontics:** uploading a photo from a case sheet works; every upload used to fail with "save failed" and nothing was attached to the case (#1648).
 
 ## [2.13.0] - 2026-12-06
 
