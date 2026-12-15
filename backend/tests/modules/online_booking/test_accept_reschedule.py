@@ -68,6 +68,12 @@ async def test_accept_at_another_time_books_there_and_frees_the_original(
     # The request keeps the slot that was asked for.
     assert item.status == "accepted" and item.start_time == requested
 
+    # The handled history shows and links the booked time, not the asked one.
+    history = await client.get("/api/v1/online_booking/requests?status=accepted", headers=headers)
+    assert history.status_code == 200, history.text
+    row = next(r for r in history.json()["data"] if r["id"] == str(item.id))
+    assert datetime.fromisoformat(row["appointment_start_time"]) == agreed
+
     # The original slot is free again, the new one is not.
     other = await _confirmed(db_session, test_clinic.id, staff.id, requested)
     result = await client.post(

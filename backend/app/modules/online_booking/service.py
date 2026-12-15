@@ -775,8 +775,23 @@ class BookingService:
             .where(BookingRequest.clinic_id == clinic_id, where)
         )
         result = await db.execute(
-            select(BookingRequest, decision_time(), User.first_name, User.last_name)
+            select(
+                BookingRequest,
+                decision_time(),
+                User.first_name,
+                User.last_name,
+                Appointment.start_time,
+            )
             .outerjoin(User, User.id == BookingRequest.decided_by)
+            # An accepted request may have been booked at another time (#1619):
+            # the history shows and links the appointment's time.
+            .outerjoin(
+                Appointment,
+                and_(
+                    Appointment.id == BookingRequest.appointment_id,
+                    Appointment.clinic_id == clinic_id,
+                ),
+            )
             .where(BookingRequest.clinic_id == clinic_id, where)
             .order_by(*order)
             .offset((page - 1) * PAGE_SIZE)
@@ -784,7 +799,7 @@ class BookingService:
         )
         config = await db.get(BookingSettings, clinic_id)
         items = []
-        for row, decided_at, first_name, last_name in result.all():
+        for row, decided_at, first_name, last_name, booked_at in result.all():
             reason = find_reason(config, row.reason, active=False) if config else None
             minutes = int((row.end_time - row.start_time).total_seconds() / 60)
             handled = status != "pending"
@@ -811,6 +826,7 @@ class BookingService:
                     "decided_by_name": (decider or None) if handled else None,
                     "rejection_message": row.rejection_message if handled else None,
                     "appointment_id": row.appointment_id if handled else None,
+                    "appointment_start_time": booked_at if handled else None,
                 }
             )
         return items, total or 0

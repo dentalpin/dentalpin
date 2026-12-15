@@ -30,6 +30,7 @@ interface BookingRequest {
   decided_by_name?: string | null
   rejection_message?: string | null
   appointment_id?: string | null
+  appointment_start_time?: string | null
 }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
 interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null, match_reason?: 'email' | 'phone' | 'name' }
@@ -393,7 +394,7 @@ function selectFilter(value: StatusFilter) {
 
 // The agenda opens an appointment through /appointments?highlight=<id>&date=<day>.
 function appointmentLink(row: BookingRequest) {
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: currentClinic.value?.timezone || 'UTC' }).format(new Date(row.start_time))
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: currentClinic.value?.timezone || 'UTC' }).format(new Date(row.appointment_start_time || row.start_time))
   return `/appointments?highlight=${row.appointment_id}&date=${day}`
 }
 
@@ -872,7 +873,7 @@ onMounted(load)
               </UBadge>
             </div>
             <p class="text-sm">
-              {{ formatDate(row.start_time) }} ({{ currentClinic?.timezone || 'UTC' }}) · {{ (locale === 'es' ? row.reason_name_es : row.reason_name_en) || t(`onlineBooking.reason.${row.reason}`) }}
+              {{ formatDate(row.appointment_start_time || row.start_time) }} ({{ currentClinic?.timezone || 'UTC' }}) · {{ (locale === 'es' ? row.reason_name_es : row.reason_name_en) || t(`onlineBooking.reason.${row.reason}`) }}
             </p>
             <p
               v-if="row.existing_patient !== null && row.existing_patient !== undefined"

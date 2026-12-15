@@ -294,6 +294,7 @@ class BookingRequestOut(BaseModel):
     decided_by_name: str | None = None
     rejection_message: str | None = None
     appointment_id: UUID | None = None
+    appointment_start_time: datetime | None = None
 
 
 class PatientSuggestion(BaseModel):
