@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 698c75eb
+last_verified_commit: 02474f65
 ---
 
 # Odontogram
@@ -8,6 +8,13 @@ last_verified_commit: 698c75eb
 > _Scaffolded stub — replace with proper documentation when this module is next touched._
 
 Landing page for the `odontogram` module in the end-user manual.
+
+## Quoting a planned treatment
+
+The first time you edit a treatment in **Diagnosis** and save it as **Planned**,
+a hint explains how to quote it. Open **Clinical → Treatment plans**, choose
+an editable plan and select [**Add planned treatments from the odontogram**](../treatment_plan/screens/treatment-plans_id.md).
+This keeps the original chart record.
 
 ## Recording a treatment done today (walk-in visit)
 

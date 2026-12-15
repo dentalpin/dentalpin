@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: 2195ad0e
+last_verified_commit: 02474f65
 ---
 
 # Treatment Plan — permissions
@@ -10,11 +10,24 @@ Returned by `TreatmentPlanModule.get_permissions()` (relative names
 
 | Permission | Allows | Required by |
 |------------|--------|-------------|
-| `treatment_plan.plans.read` | Listing the treatment plan pipeline, searching plans, reading plan details, and viewing patient treatment plans. | `GET /treatment-plans/pipeline`, `GET /treatment-plans`, `GET /treatment-plans/patient/{patient_id}`, `GET /treatment-plans/{plan_id}`. |
-| `treatment_plan.plans.write` | Creating and updating plans, modifying plan status, logging patient contact, deleting draft plans, managing planned items and multi-session steps, and linking/syncing/generating budgets. | `POST /treatment-plans`, `PUT /treatment-plans/{plan_id}`, `PATCH /treatment-plans/{plan_id}/status`, `POST /treatment-plans/{plan_id}/reopen`, `POST /treatment-plans/{plan_id}/contact-log`, `DELETE /treatment-plans/{plan_id}`, `POST /treatment-plans/{plan_id}/items`, `PUT /treatment-plans/{plan_id}/items/{item_id}`, `DELETE /treatment-plans/{plan_id}/items/{item_id}`, `PATCH /treatment-plans/{plan_id}/items/reorder`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/complete`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}/complete`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}/cancel`, `PUT /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}`, `POST /treatment-plans/{plan_id}/items/{item_id}/sessions`, `DELETE /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}`, `POST /treatment-plans/{plan_id}/link-budget`, `POST /treatment-plans/{plan_id}/sync-budget`, `POST /treatment-plans/{plan_id}/generate-budget`. |
+| `treatment_plan.plans.read` | Listing the treatment plan pipeline, searching plans, reading plan details, and viewing patient treatment plans. | `GET /treatment-plans/pipeline`, `GET /treatment-plans`, `GET /treatment-plans/patient/{patient_id}`, `GET /treatment-plans/patient/{patient_id}/unplanned-treatments`, `GET /treatment-plans/{plan_id}`. |
+| `treatment_plan.plans.write` | Creating and updating plans, modifying plan status, logging patient contact, deleting draft plans, managing planned items and multi-session steps, and linking/syncing/generating budgets. | `POST /treatment-plans`, `PUT /treatment-plans/{plan_id}`, `PATCH /treatment-plans/{plan_id}/status`, `POST /treatment-plans/{plan_id}/reopen`, `POST /treatment-plans/{plan_id}/contact-log`, `DELETE /treatment-plans/{plan_id}`, `POST /treatment-plans/{plan_id}/items`, `POST /treatment-plans/{plan_id}/items/bulk`, `PUT /treatment-plans/{plan_id}/items/{item_id}`, `DELETE /treatment-plans/{plan_id}/items/{item_id}`, `PATCH /treatment-plans/{plan_id}/items/reorder`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/complete`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}/complete`, `PATCH /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}/cancel`, `PUT /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}`, `POST /treatment-plans/{plan_id}/items/{item_id}/sessions`, `DELETE /treatment-plans/{plan_id}/items/{item_id}/sessions/{session_id}`, `POST /treatment-plans/{plan_id}/link-budget`, `POST /treatment-plans/{plan_id}/sync-budget`, `POST /treatment-plans/{plan_id}/generate-budget`. |
 | `treatment_plan.plans.confirm` | Confirming an accepted treatment plan with patient consent. | `POST /treatment-plans/{plan_id}/confirm`. |
 | `treatment_plan.plans.close` | Closing a completed, rejected, or abandoned treatment plan. | `POST /treatment-plans/{plan_id}/close`. |
 | `treatment_plan.plans.reactivate` | Reactivating a previously closed or archived treatment plan. | `POST /treatment-plans/{plan_id}/reactivate`. |
+
+## Linking planned odontogram treatments
+
+Under `/api/v1/treatment_plan`, the read endpoint lists only planned,
+non-deleted treatments for the current clinic and patient. Any plan item
+excludes its treatment, including items on closed or deleted plans.
+
+The bulk endpoint accepts a non-empty `treatment_ids` array of UUIDs.
+It returns the created items in request order (201). A missing, deleted,
+non-planned or mismatched treatment fails the request (400). A locked
+plan or a treatment already linked to a plan returns the same 409 as a
+single add. The entire batch rolls back, including sessions and draft
+quote lines. Both actions use the plan permissions above.
 
 ## Role assignment
 

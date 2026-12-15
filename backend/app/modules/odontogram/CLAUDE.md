@@ -37,6 +37,10 @@ None.
 
 ## Gotchas
 
+- In Diagnosis, the chart creates existing tooth records. Only a successful
+  explicit edit to `planned` shows the one-time quote hint (#1658). Keep
+  that hint local to the chart, separate from the temporary planned step
+  of walk-in recording.
 - **FDI numbering is strict** (11–48 permanent, 51–85 deciduous).
   Validate at the boundary; don't trust caller-supplied tooth ids.
 - **Treatments fired on `performed`** are the trigger for budget +

@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 698c75eb
+last_verified_commit: 02474f65
 ---
 
 # Odontogram
@@ -8,6 +8,14 @@ last_verified_commit: 698c75eb
 > _Esqueleto generado automáticamente — reemplazar con documentación real cuando se toque este módulo._
 
 Página de aterrizaje del módulo `odontogram` en el manual de usuario.
+
+## Presupuestar un tratamiento planificado
+
+Si editas un tratamiento en **Diagnóstico** y lo guardas como **Planificado**,
+verás un aviso la primera vez. Para incluirlo en un presupuesto, abre
+**Clínica → Planes de tratamiento**, elige un plan editable y pulsa
+[**Añadir tratamientos planificados del odontograma**](../treatment_plan/screens/treatment-plans_id.md).
+Se conserva el registro original.
 
 ## Registrar un tratamiento realizado hoy (visita sin cita)
 
