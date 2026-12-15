@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Agenda:** in the week and day views, an appointment booked before opening or after closing time is shown on the calendar; the calendar adds the hours it needs instead of drawing it under the day header or below the last row (#1644).
 - **Copilot:** the morning briefing email shows the real number of overdue recalls and unanswered budgets instead of stopping at 30 and 20, lists up to 50 of each and says how many more there are; today's appointments no longer count cancelled or no-show appointments (#1549).
 - **Recalls:** Export CSV on a patient's recall list (opened from the patient file) exports only that patient's recalls instead of every recall in the clinic, and the professional column shows the professional's name instead of an ID (#1551).
 - **Leads:** the lead search finds a phone number whatever spacing, dashes, brackets or country prefix it was saved with, and finds a name typed in another order ("Ruiz Marta"), as the patient search does (#1553).

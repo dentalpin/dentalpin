@@ -55,6 +55,10 @@ professionals and rooms, and walk them through their workflow
   show the available professionals and their working intervals. When the week
   is filtered to one professional, unavailable times are shaded. This needs
   schedules and the `schedules.availability.read` permission.
+- **Calendar hours** — the weekly and daily views show the clinic's
+  opening hours. An appointment booked outside them adds rows, so the
+  calendar starts at its hour or ends after it; with schedules, those
+  extra hours are shaded as closed.
 - **Inactive rooms** — a room deactivated in Settings → Cabinets is
   not offered in the appointment form and gets no filter chip, unless
   an appointment in the loaded range still sits in it. Booking into,
