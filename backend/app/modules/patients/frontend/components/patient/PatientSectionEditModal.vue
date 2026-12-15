@@ -270,6 +270,24 @@ async function handleSave() {
   }
 }
 
+const billingPlaceholders = computed(() => {
+  const p = props.patient
+  const fullName = [p.first_name, p.last_name].filter(Boolean).join(' ').trim()
+  const taxId = p.national_id && p.national_id_type !== 'passport'
+    ? p.national_id
+    : 'NIF/CIF'
+  return {
+    name: fullName || t('patients.billingNamePlaceholder'),
+    taxId,
+    email: p.email || undefined,
+    street: p.address?.street || undefined,
+    city: p.address?.city || undefined,
+    postalCode: p.address?.postal_code || undefined,
+    province: p.address?.province || undefined,
+    country: p.address?.country || undefined
+  }
+})
+
 const canSave = computed(() => {
   if (props.section === 'medical') return medicalDraft.value !== null
   if (props.section === 'demographics') {
@@ -444,23 +462,27 @@ const canSave = computed(() => {
           v-else-if="section === 'billing'"
           class="space-y-4 max-h-[65vh] overflow-y-auto pe-1"
         >
+          <p class="text-caption text-subtle">
+            {{ t('patients.billingOverrideHelp') }}
+          </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormField :label="t('patients.billingName')">
               <UInput
                 v-model="billingForm.billing_name"
-                :placeholder="t('patients.billingNamePlaceholder')"
+                :placeholder="billingPlaceholders.name"
               />
             </UFormField>
             <UFormField :label="t('patients.billingTaxId')">
               <UInput
                 v-model="billingForm.billing_tax_id"
-                placeholder="NIF/CIF"
+                :placeholder="billingPlaceholders.taxId"
               />
             </UFormField>
             <UFormField :label="t('patients.billingEmail')">
               <UInput
                 v-model="billingForm.billing_email"
                 type="email"
+                :placeholder="billingPlaceholders.email"
               />
             </UFormField>
           </div>
@@ -471,20 +493,35 @@ const canSave = computed(() => {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="md:col-span-2">
                 <UFormField :label="t('invoice.street')">
-                  <UInput v-model="billingForm.billing_address.street" />
+                  <UInput
+                    v-model="billingForm.billing_address.street"
+                    :placeholder="billingPlaceholders.street"
+                  />
                 </UFormField>
               </div>
               <UFormField :label="t('invoice.city')">
-                <UInput v-model="billingForm.billing_address.city" />
+                <UInput
+                  v-model="billingForm.billing_address.city"
+                  :placeholder="billingPlaceholders.city"
+                />
               </UFormField>
               <UFormField :label="t('invoice.postalCode')">
-                <UInput v-model="billingForm.billing_address.postal_code" />
+                <UInput
+                  v-model="billingForm.billing_address.postal_code"
+                  :placeholder="billingPlaceholders.postalCode"
+                />
               </UFormField>
               <UFormField :label="t('invoice.province')">
-                <UInput v-model="billingForm.billing_address.province" />
+                <UInput
+                  v-model="billingForm.billing_address.province"
+                  :placeholder="billingPlaceholders.province"
+                />
               </UFormField>
               <UFormField :label="t('invoice.country')">
-                <UInput v-model="billingForm.billing_address.country" />
+                <UInput
+                  v-model="billingForm.billing_address.country"
+                  :placeholder="billingPlaceholders.country"
+                />
               </UFormField>
             </div>
           </div>

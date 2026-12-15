@@ -421,7 +421,7 @@
     "billingName": "Nome de faturamento",
     "billingEmail": "Email de faturamento",
     "billingAddress": "Endereço de faturamento",
-    "billingDataIncompleteHint": "Faltam alguns dados de faturamento do paciente.",
+    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
     "billingFromPatientHint": "Estes dados provêm da ficha do paciente. Para os alterar, edite os dados de faturamento do paciente.",
     "noBillingData": "Sem dados de faturamento",
     "criticalBanner": {

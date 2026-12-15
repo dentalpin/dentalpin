@@ -169,13 +169,6 @@ function goToPatientBilling() {
 
 function requestIssue() {
   if (!currentInvoice.value) return
-
-  // Billing data missing: send the user to fix it and come back.
-  if (hasBillingDataIncomplete.value) {
-    goToPatientBilling()
-    return
-  }
-
   showIssueConfirm.value = true
 }
 
@@ -402,23 +395,13 @@ const primaryActions = computed<EntityAction[]>(() => {
   }
 
   if (canIssue(inv) && can(PERMISSIONS.billing.write)) {
-    actions.push(
-      hasBillingDataIncomplete.value
-        ? {
-            key: 'issue',
-            label: t('invoice.criticalBanner.billingIncomplete.cta'),
-            icon: 'i-lucide-user-pen',
-            color: 'warning',
-            onClick: requestIssue
-          }
-        : {
-            key: 'issue',
-            label: t('invoice.actions.issue'),
-            icon: 'i-lucide-send',
-            color: 'primary',
-            onClick: requestIssue
-          }
-    )
+    actions.push({
+      key: 'issue',
+      label: t('invoice.actions.issue'),
+      icon: 'i-lucide-send',
+      color: 'primary',
+      onClick: requestIssue
+    })
   }
 
   if (canSend(inv) && can(PERMISSIONS.billing.write)) {
@@ -973,6 +956,12 @@ function goToCreditNoteFor() {
               </p>
               <p class="text-caption text-subtle">
                 {{ t('invoice.confirmations.issueDescription') }}
+              </p>
+              <p
+                v-if="hasBillingDataIncomplete"
+                class="text-caption text-warning-accent font-medium"
+              >
+                {{ t('invoice.confirmations.issueWithoutTaxId') }}
               </p>
             </div>
           </div>
