@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1622): an invoice's billing address falls back to the patient's own address when the patient has no billing address, like the name, tax id and email already do; invoices for patients who only filled in their personal address printed no recipient address.
+
 - fix(#1563): a quote line invoiced in parts adds up to the quote. `create_from_budget` gives the part that invoices the line's last remaining units what is left of the line's discount (quote discount less the discount on its live invoices, credit notes netted, voided/deleted ones ignored) instead of a fresh prorated share; three 1-unit invoices of 3 x 100 with 10 off summed 290.01 against a 290.00 quote. A percentage-only line discount switches to absolute on that part only when the percentage would not land on the remainder.
 - fix(#1569): `payment_bridge._open_invoices` re-reads only the locked invoices' columns (`refresh(attribute_names=...)`) instead of `populate_existing`, which reset the `patient`/`budget` relationships `POST /invoices/{id}/issue` had eager-loaded; issuing an invoice whose quote had a payment answered 500 (MissingGreenlet in `InvoiceResponse`) after committing the issue.
 - fix(#1030): `imputed_link_amounts` / `refund_predates_link`: a link's amount less its share of refunds recorded before the link was made, i.e. what it brought to the invoice. The invoice detail and `GET /invoices/{id}/payments` return it per link as `imputed_amount`, and the invoice page and the patient Billing tab show it instead of the raw link amount (a 500 invoice paid from a 1000 payment refunded 500 showed a 1000 payment row).
