@@ -229,11 +229,15 @@ export function useTreatments() {
    */
   async function createPerformedTreatment(
     patientId: string,
-    payload: TreatmentCreate
+    payload: TreatmentCreate,
+    options?: { performedBy?: string | null }
   ): Promise<Treatment | null> {
     const created = await createTreatment(patientId, { ...payload, status: 'planned' })
     if (!created) return null
-    const performed = await performTreatment(created.id, undefined, { silent: true })
+    const performed = await performTreatment(created.id, undefined, {
+      silent: true,
+      performedBy: options?.performedBy
+    })
     if (performed) return performed
     toast.add({
       title: t('common.error'),
@@ -254,6 +258,8 @@ export function useTreatments() {
       notes?: string
       /** Record it as done today (see `createPerformedTreatment`). */
       performed?: boolean
+      /** Professional who performed the work (only used when `performed` is true). */
+      performedBy?: string | null
     }
   ): Promise<Treatment | null> {
     if (params.scope === 'global_arch' && !params.arch) {
@@ -268,7 +274,7 @@ export function useTreatments() {
       notes: params.notes
     }
     return params.performed
-      ? createPerformedTreatment(patientId, payload)
+      ? createPerformedTreatment(patientId, payload, { performedBy: params.performedBy })
       : createTreatment(patientId, payload)
   }
 

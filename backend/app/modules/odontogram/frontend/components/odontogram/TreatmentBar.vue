@@ -42,6 +42,8 @@ const props = withDefaults(defineProps<{
   mode: 'full'
 })
 
+const performedBy = defineModel<string | null>('performedBy', { default: null })
+
 const emit = defineEmits<{
   'update:selectedTreatment': [treatment: string | null]
   'update:selectedCatalogItemId': [catalogItemId: string | null]
@@ -122,8 +124,10 @@ function setRecordPerformed(value: boolean) {
 }
 
 // Switching the switch invalidates the current pick (a diagnostic condition
-// cannot be performed; a global item only exists while it is on).
-watch(performedActive, () => {
+// cannot be performed; a global item only exists while it is on). Turning it
+// off also resets the chosen performer so the next activation starts fresh.
+watch(performedActive, (active) => {
+  if (!active) performedBy.value = null
   if (!categories.value.includes(activeCategory.value)) {
     activeCategory.value = categories.value[0] || 'diagnostico'
   }
@@ -429,7 +433,8 @@ async function applyGlobalTreatment(
       scope,
       arch,
       status: 'planned',
-      performed
+      performed,
+      performedBy: performed ? performedBy.value : undefined
     })
     if (!created) return
 
@@ -712,6 +717,20 @@ const planMenuItems = computed(() => [
         />
         <span>{{ t('odontogram.performed.toggle') }}</span>
       </button>
+
+      <!-- Performer picker for walk-in treatments (#1629) -->
+      <div
+        v-if="performedActive"
+        class="performed-by-picker"
+        data-testid="record-performed-by"
+      >
+        <PerformedBySelect
+          v-model="performedBy"
+          size="sm"
+          :placeholder="t('odontogram.treatments.performedBy')"
+          :aria-label="t('odontogram.treatments.performedBy')"
+        />
+      </div>
 
       <!-- Plan Selector (only when status is"planned") -->
       <Transition
@@ -1160,6 +1179,11 @@ const planMenuItems = computed(() => [
   color: #86EFAC;
   background: rgba(22, 163, 74, 0.2);
   border-color: #16A34A;
+}
+
+.performed-by-picker {
+  min-width: 170px;
+  max-width: 220px;
 }
 
 .status-dot {
