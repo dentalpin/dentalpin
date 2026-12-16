@@ -29,7 +29,6 @@
     }
   },
   "odontogram": {
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "actions": {
       "save": "Salvar"
     },
@@ -318,9 +317,6 @@
     "manageCategories": "Gerenciar categorias"
   },
   "treatmentPlans": {
-    "items": {
-      "addFromChart": "Add planned treatments from the odontogram"
-    },
     "actions": {
       "logContact": "Registrar contato"
     },

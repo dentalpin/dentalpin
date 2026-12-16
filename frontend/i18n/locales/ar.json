@@ -861,7 +861,7 @@
       "clickToEdit": "انقر للتعديل"
     },
     "planning": "التخطيط",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "تم التخطيط لهذا العلاج في وضع التشخيص، لكنه لم يُضف بعد إلى أي خطة علاج. لإدراجه في عرض السعر، أضِفه إلى خطة من «سريري ← خطط العلاج».",
     "diagnosisMode": "التشخيص",
     "treatmentList": {
       "title": "قائمة العلاجات",
@@ -1942,7 +1942,7 @@
     "items": {
       "title": "العلاجات",
       "add": "إضافة علاج",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "إضافة العلاجات المخطط لها من مخطط الأسنان",
       "addSelected": "إضافة {count} علاج | إضافة {count} علاجًا",
       "remove": "إزالة العلاج",
       "empty": "لا توجد علاجات في هذه الخطة",

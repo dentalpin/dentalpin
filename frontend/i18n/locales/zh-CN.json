@@ -861,7 +861,7 @@
       "clickToEdit": "点击编辑"
     },
     "planning": "规划",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "此治疗项目已在“诊断”模式下标记为“计划中”，但尚未纳入任何治疗计划。如需报价，请前往“临床 → 治疗计划”，将该项目添加到治疗计划中。",
     "diagnosisMode": "诊断",
     "treatmentList": {
       "title": "治疗列表",
@@ -1952,7 +1952,7 @@
     "items": {
       "title": "治疗项目",
       "add": "添加治疗项目",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "从牙位图添加计划中的治疗项目",
       "addSelected": "添加 {count} 项治疗 | 添加 {count} 项治疗",
       "remove": "移除治疗项目",
       "empty": "此计划暂无治疗项目",

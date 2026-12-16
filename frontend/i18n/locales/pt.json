@@ -861,7 +861,7 @@
       "clickToEdit": "Clique para editar"
     },
     "planning": "Planeamento",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "O tratamento foi planeado no modo Diagnóstico e ainda não faz parte de nenhum plano de tratamento. Para o incluir num orçamento, abra Clínico → Planos de tratamento e adicione-o a um plano.",
     "diagnosisMode": "Diagnóstico",
     "treatmentList": {
       "title": "Lista de tratamentos",
@@ -1942,7 +1942,7 @@
     "items": {
       "title": "Tratamentos",
       "add": "Adicionar tratamento",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "Adicionar tratamentos planeados a partir do odontograma",
       "addSelected": "Adicionar {count} tratamento | Adicionar {count} tratamentos",
       "remove": "Remover tratamento",
       "empty": "Sem tratamentos neste plano",
