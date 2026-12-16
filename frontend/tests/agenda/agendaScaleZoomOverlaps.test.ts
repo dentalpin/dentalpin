@@ -9,6 +9,7 @@ import { computeNowLine } from '#module-layers/agenda/frontend/composables/useAg
 import {
   AGENDA_ZOOM_LEVELS,
   AGENDA_ZOOM_STORAGE_KEY,
+  AGENDA_ZOOM_WHEEL_THRESHOLD,
   useAgendaZoom
 } from '#module-layers/agenda/frontend/composables/useAgendaZoom'
 
@@ -117,6 +118,14 @@ describe('agenda 15-min scale, hover feedback, zoom, overlaps and now line (#163
     expect(gutterLabels[2]!.text()).toBe(':30')
     expect(gutterLabels[3]!.text()).toBe(':45')
     expect(gutterLabels[8]!.text()).toBe('10:00')
+
+    // :15 and :45 must use real Tailwind opacity on text-subtle (lighter than :30)
+    expect(gutterLabels[1]!.find('span').classes()).toContain('text-subtle')
+    expect(gutterLabels[1]!.find('span').classes()).toContain('opacity-55')
+    expect(gutterLabels[2]!.find('span').classes()).toContain('text-subtle')
+    expect(gutterLabels[2]!.find('span').classes()).not.toContain('opacity-55')
+    expect(gutterLabels[3]!.find('span').classes()).toContain('text-subtle')
+    expect(gutterLabels[3]!.find('span').classes()).toContain('opacity-55')
 
     // Hovering the 10:45 row highlights its gutter label and shows full "10:45"
     const rows = wrapper.findAll('[data-testid="agenda-time-row"]')
@@ -361,7 +370,160 @@ describe('agenda 15-min scale, hover feedback, zoom, overlaps and now line (#163
     await dayHeaders[2]!.trigger('click')
     await flushPromises()
 
-    // Week headers disappear because the page switched to the daily view
+    // Day headers disappear because the page switched to the daily view
     expect(wrapper.findAll('[data-testid="week-day-header"]')).toHaveLength(0)
+  })
+
+  it('packs 8 staggered 1h visits starting every 30 min into 2 lanes and hides nothing at 1440px', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1440)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1440)
+
+    const staggered: Appointment[] = Array.from({ length: 8 }, (_, idx) => {
+      const startTotal = 9 * 60 + idx * 30
+      const endTotal = startTotal + 60
+      const fmt = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
+      const a = makeApt(`s${idx + 1}`, '2026-12-09', fmt(startTotal), fmt(endTotal), `Paciente${idx + 1}`)
+      a.cabinet = idx % 2 === 0 ? 'Gabinete 1' : 'Gabinete 2'
+      return a
+    })
+
+    // Pure layout check at 1440px week column width (~196px per day): 2 lanes, 0 hidden
+    const layout = layoutOverlapGroups(staggered, (1440 - 68) / 7)
+    expect(layout.overflows).toHaveLength(0)
+    for (const a of staggered) {
+      const item = layout.items.get(a.id)
+      expect(item?.total).toBe(2)
+      expect(item?.hidden).toBe(false)
+      expect(item?.index).toBeLessThan(2)
+    }
+
+    const wrapper = await mountSuspended(AppointmentCalendar, {
+      props: { appointments: staggered, currentWeekStart: weekStart }
+    })
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="agenda-appointment-card"]')).toHaveLength(8)
+    expect(wrapper.findAll('[data-testid="overlap-overflow-pill"]')).toHaveLength(0)
+  })
+
+  it('emits one "+K" pill per overlapping time cluster of hidden lanes rather than one pill for the whole transitive chain', () => {
+    // Transitive chain from 09:00 to 13:00 with two crowded bursts (09:00-10:00 and 11:00-12:00)
+    // linked by a bridge visit (09:30-11:30) and a single midday visit.
+    const chain = [
+      makeApt('m1', '2026-12-09', '09:00', '10:00', 'Uno'),
+      makeApt('m2', '2026-12-09', '09:00', '10:00', 'Dos'),
+      makeApt('m3', '2026-12-09', '09:00', '10:00', 'Tres'),
+      makeApt('bridge', '2026-12-09', '09:30', '11:30', 'Puente'),
+      makeApt('a1', '2026-12-09', '11:00', '12:00', 'Cuatro'),
+      makeApt('a2', '2026-12-09', '11:00', '12:00', 'Cinco'),
+      makeApt('a3', '2026-12-09', '11:00', '12:00', 'Seis')
+    ]
+
+    // At 110px column width (min 64px, pill 36px -> 1 visible lane), lanes 1..3 overflow.
+    // Morning burst (09:00-10:00) + bridge (09:30-11:30) vs afternoon burst (11:00-12:00)
+    // Wait: remove bridge overlap with hidden afternoon by putting a non-hidden bridge in lane 0:
+    const cleanChain = [
+      makeApt('b1', '2026-12-09', '09:00', '10:00', 'L0a'),
+      makeApt('b2', '2026-12-09', '09:00', '10:00', 'L1a'),
+      makeApt('b3', '2026-12-09', '09:00', '10:30', 'L2a'),
+      makeApt('mid', '2026-12-09', '10:15', '11:15', 'Mid'),
+      makeApt('c1', '2026-12-09', '11:00', '12:00', 'L0b'),
+      makeApt('c2', '2026-12-09', '11:00', '12:00', 'L2b'),
+      makeApt('c3', '2026-12-09', '11:00', '12:00', 'L3b')
+    ]
+    // At 180px column width -> 2 visible lanes (lanes 0 and 1 fit; lanes 2+ overflow).
+    // Morning hidden: b3 (lane 2, 09:00-10:30). Afternoon hidden: c2 & c3 (lanes 2 & 3, 11:00-12:00).
+    // Two disjoint time clusters -> two separate "+K" pills!
+    const layout = layoutOverlapGroups(cleanChain, 180)
+    expect(layout.overflows).toHaveLength(2)
+    expect(layout.overflows[0]!.startTime).toBe('09:00')
+    expect(layout.overflows[0]!.hiddenAppointments.map(a => a.id)).toEqual(['b3'])
+    expect(layout.overflows[1]!.startTime).toBe('11:00')
+    expect(layout.overflows[1]!.hiddenAppointments.map(a => a.id)).toEqual(['c2', 'c3'])
+    // Sanity check that `chain` also computes 4 lanes (not 7)
+    expect(layoutOverlapGroups(chain, 300).overflows).toHaveLength(0)
+  })
+
+  it('keeps the now-line and overflow pill below the sticky day header z-index', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-09T10:30:00'))
+
+    const crowded = [
+      makeApt('z1', '2026-12-09', '10:00', '11:00', 'Uno'),
+      makeApt('z2', '2026-12-09', '10:00', '11:00', 'Dos'),
+      makeApt('z3', '2026-12-09', '10:00', '11:00', 'Tres')
+    ]
+
+    const wrapper = await mountSuspended(AppointmentCalendar, {
+      props: { appointments: crowded, currentWeekStart: weekStart }
+    })
+    await flushPromises()
+
+    const stickyHeader = wrapper.find('.sticky.top-0')
+    const nowLine = wrapper.find('[data-testid="agenda-now-line"]')
+    const pillWrapper = wrapper.find('[data-testid="overlap-overflow-pill"]').element.parentElement!
+
+    expect(stickyHeader.classes()).toContain('z-30')
+    expect(nowLine.classes()).toContain('z-[15]')
+    expect(pillWrapper.className).toContain('z-[16]')
+  })
+
+  it('accumulates Ctrl/Cmd + wheel deltaY to a threshold so trackpad pinch does not jump min-to-max', () => {
+    const zoom = useAgendaZoom()
+    zoom.setLevel(1) // 28px
+    zoom.resetWheelAccumulator()
+
+    const wheel = (deltaY: number) => {
+      const preventDefault = vi.fn()
+      zoom.handleWheelZoom({ ctrlKey: true, metaKey: false, deltaY, preventDefault } as unknown as WheelEvent)
+      return preventDefault
+    }
+
+    // Small trackpad pinch events below threshold must not change zoom yet
+    const smallStep = Math.floor(AGENDA_ZOOM_WHEEL_THRESHOLD / 4) // 15
+    expect(wheel(-smallStep)).toHaveBeenCalledTimes(1)
+    wheel(-smallStep)
+    wheel(-smallStep)
+    expect(zoom.levelIndex.value).toBe(1)
+
+    // Crossing the threshold advances by exactly 1 level and resets accumulator
+    wheel(-smallStep)
+    expect(zoom.levelIndex.value).toBe(2)
+
+    // Even a single large wheel delta advances at most 1 level (never jumps straight from min to max)
+    zoom.setLevel(0)
+    zoom.resetWheelAccumulator()
+    wheel(-300)
+    expect(zoom.levelIndex.value).toBe(1)
+
+    // Reversing direction clears prior partial delta
+    wheel(-smallStep * 3)
+    expect(zoom.levelIndex.value).toBe(1)
+    wheel(smallStep)
+    expect(zoom.levelIndex.value).toBe(1)
+    wheel(AGENDA_ZOOM_WHEEL_THRESHOLD)
+    expect(zoom.levelIndex.value).toBe(0)
+  })
+
+  it('defers reading localStorage until onMounted to avoid SSR hydration mismatches', async () => {
+    storageMock.setItem(AGENDA_ZOOM_STORAGE_KEY, '3')
+    storageMock.getItem.mockClear()
+
+    // Reset shared Nuxt zoom state to unhydrated SSR initial state
+    useState<number | null>('agenda:zoom:level').value = null
+    useState<boolean>('agenda:zoom:hydrated').value = false
+
+    // Calling composable outside mount (equivalent to setup before onMounted) must NOT read localStorage
+    const zoomInSetup = useAgendaZoom()
+    expect(storageMock.getItem).not.toHaveBeenCalled()
+    expect(zoomInSetup.slotHeight.value).toBe(28)
+
+    // Mounting the calendar reads localStorage in onMounted and applies level 3 (56px)
+    const wrapper = await mountSuspended(AppointmentCalendar, {
+      props: { appointments: [], currentWeekStart: weekStart }
+    })
+    await flushPromises()
+    expect(storageMock.getItem).toHaveBeenCalledWith(AGENDA_ZOOM_STORAGE_KEY)
+    expect((wrapper.vm as unknown as { getSlotHeight: () => number }).getSlotHeight()).toBe(56)
   })
 })

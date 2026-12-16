@@ -36,6 +36,10 @@ export function computeNowLine(
 /**
  * Reactive current-time line updated every minute using the clinic's
  * configured wall-clock timezone.
+ *
+ * Hydration safety: `now` stays `null` during SSR and initial client
+ * hydration and is populated only inside `onMounted`, preventing
+ * server/client clock or timezone mismatches.
  */
 export function useAgendaNowLine(options: {
   startHour: Readonly<Ref<number>>
@@ -50,7 +54,7 @@ export function useAgendaNowLine(options: {
     return clinicNow(currentClinic.value?.timezone)
   }
 
-  const now = ref<Date>(readNow())
+  const now = ref<Date | null>(null)
   let timer: ReturnType<typeof setInterval> | null = null
 
   function tick(): void {
@@ -69,15 +73,18 @@ export function useAgendaNowLine(options: {
     }
   })
 
-  const state = computed<NowLineState>(() =>
-    computeNowLine(
+  const state = computed<NowLineState>(() => {
+    if (!now.value) {
+      return { visible: false, topPx: 0, timeLabel: '', dateKey: '' }
+    }
+    return computeNowLine(
       now.value,
       options.startHour.value,
       options.endHour.value,
       options.slotHeight.value,
       slotMinutes
     )
-  )
+  })
 
   return {
     now,
