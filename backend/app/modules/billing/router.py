@@ -694,6 +694,9 @@ async def issue_invoice(
 
         hook_callback = None
         if hook:
+            # The hook decides on the recipient's data; a draft has none yet.
+            await InvoiceWorkflowService.snapshot_billing_party(db, invoice)
+
             # Validate required fields
             for field in hook.get_required_fields():
                 value = getattr(invoice, field, None)

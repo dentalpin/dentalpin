@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1627): issuing copies the patient's billing data to the draft before the country hook validates it. With Verifactu enabled, an invoice over 400 € was refused as "without NIF" although the patient had one.
 - fix(#1627): Expose the clinic’s recipient tax ID requirement on invoice detail and via `GET /issue-requirements`. Guide users to complete required billing data or keep Issue available when a country hook decides.
 - fix(#1622): an invoice's billing address falls back to the patient's own address when the patient has no billing address, like the name, tax id and email already do; invoices for patients who only filled in their personal address printed no recipient address.
 
