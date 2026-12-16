@@ -79,7 +79,7 @@ def _item_with_sessions_loader() -> list:
     ]
 
 
-def _snapshot_sessions_from_catalog(
+def snapshot_sessions_from_catalog(
     item: PlannedTreatmentItem,
     treatment: Treatment,
 ) -> list[PlannedTreatmentItemSession]:
@@ -791,7 +791,7 @@ class TreatmentPlanService:
             .where(Treatment.id == treatment_id)
         )
         treatment_loaded = treatment_full.scalar_one()
-        for session_row in _snapshot_sessions_from_catalog(item, treatment_loaded):
+        for session_row in snapshot_sessions_from_catalog(item, treatment_loaded):
             session_row.plan_item_id = item.id
             db.add(session_row)
         await db.flush()
@@ -2188,7 +2188,7 @@ class TreatmentPlanService:
         payload). Completed sessions keep their amount (payments already
         booked it) and cancelled ones are inert; the pending remainder is
         distributed proportionally, last pending session absorbing cent
-        drift — same pattern as ``_snapshot_sessions_from_catalog``.
+        drift — same pattern as ``snapshot_sessions_from_catalog``.
         """
         for item in plan.items:
             target = line_amounts.get(item.treatment_id)
