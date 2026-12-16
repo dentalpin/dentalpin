@@ -669,8 +669,8 @@
       "upperArch": "فک بالا",
       "lowerArch": "فک پایین",
       "searchPlaceholder": "جستجوی درمان…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "انجام‌شده",
+      "deleteConfirmPlanned": "{name} حذف شود؟ این کار برگشت‌پذیر نیست.",
       "deleteConfirmPerformed": "آیا {name} حذف شود؟ هزینه‌ای که هنگام ثبت درمان به‌عنوان انجام‌شده منظور شده است حذف می‌شود. هزینه‌های جلسات طرح درمان باقی می‌مانند. این اقدام قابل بازگشت نیست."
     },
     "performed": {
@@ -2839,21 +2839,20 @@
       "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
       "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
       "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "این بیمار {amount} علی‌الحساب دارد",
+      "onAccountWarningHint": "برای جلوگیری از ثبت تکراری، به‌جای ثبت پرداخت جدید، یک پرداخت علی‌الحساب موجود را اعمال کنید.",
+      "applyOnAccountInstead": "در عوض از علی‌الحساب اعمال شود"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "این بیمار {amount} علی‌الحساب دارد",
+      "modalTitle": "اعمال پرداخت‌های علی‌الحساب",
+      "modalDescription": "پرداخت‌های علی‌الحساب موجود را برای اعمال به این فاکتور انتخاب کنید. قدیمی‌ترین‌ها تا پوشش مانده قابل پرداخت از پیش انتخاب شده‌اند.",
+      "available": "موجود",
+      "balanceDue": "مانده قابل پرداخت",
+      "willApply": "اعمال می‌شود",
+      "remainingAfter": "مانده پس از اعمال",
+      "confirm": "اعمال {amount}",
+      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -2890,7 +2889,7 @@
       "downloadPdf": "دانلود PDF",
       "previewPdf": "پیش‌نمایش PDF",
       "sendEmail": "ارسال با ایمیل",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "اعمال پرداخت‌های علی‌الحساب"
     },
     "recordPayment": "ثبت پرداخت",
     "paymentAmount": "مبلغ",
@@ -3044,7 +3043,7 @@
       "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
       "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
       "paymentRecorded": "پرداخت ثبت شد",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "پرداخت‌های علی‌الحساب اعمال شد"
     },
     "send": {
       "title": "ارسال فاکتور",
@@ -3080,7 +3079,7 @@
       "itemRequired": "شرح و قیمت الزامی است",
       "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
       "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "خطا در اعمال پرداخت‌های علی‌الحساب"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
     "linkedPlan": "طرح درمان"

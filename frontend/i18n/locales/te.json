@@ -669,8 +669,8 @@
       "upperArch": "పై దవడ",
       "lowerArch": "కింది దవడ",
       "searchPlaceholder": "చికిత్సను వెతకండి…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "పూర్తయింది",
+      "deleteConfirmPlanned": "{name} ను తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
       "deleteConfirmPerformed": "{name} తొలగించాలా? చికిత్స పూర్తయినట్లు నమోదు చేసినప్పుడు జోడించిన రుసుము తొలగించబడుతుంది. చికిత్స ప్రణాళికలోని సెషన్ల రుసుములు అలాగే ఉంటాయి. ఈ చర్యను రద్దు చేయలేరు."
     },
     "performed": {
@@ -2839,21 +2839,20 @@
       "noteExcessToOnAccount": "రోగి ఖాతాలో జమ చేయబడింది.",
       "noteInvoiceSettled": "ఈ ఇన్‌వాయిస్ ఇప్పటికే చెల్లించబడింది.",
       "noteToOnAccount": "రోగి ఖాతాలో జమ చేయబడుతుంది.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "ఈ రోగి ఖాతాలో {amount} ముందస్తు చెల్లింపు ఉంది",
+      "onAccountWarningHint": "రెండుసార్లు వసూలు కాకుండా ఉండటానికి, కొత్త చెల్లింపును నమోదు చేయడానికి బదులుగా ఇప్పటికే ఉన్న ముందస్తు చెల్లింపును వర్తింపజేయండి.",
+      "applyOnAccountInstead": "బదులుగా ముందస్తు చెల్లింపును వర్తింపజేయండి"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "ఈ రోగి ఖాతాలో {amount} ముందస్తు చెల్లింపు ఉంది",
+      "modalTitle": "ముందస్తు చెల్లింపులను వర్తింపజేయండి",
+      "modalDescription": "ఈ ఇన్‌వాయిస్‌కు వర్తింపజేయాల్సిన ముందస్తు చెల్లింపులను ఎంచుకోండి. చెల్లించాల్సిన బకాయి తీరే వరకు పాతవి ముందుగా ఎంపిక చేయబడతాయి.",
+      "available": "అందుబాటులో ఉంది",
+      "balanceDue": "చెల్లించాల్సిన బకాయి",
+      "willApply": "వర్తింపజేయబడుతుంది",
+      "remainingAfter": "తర్వాత మిగిలేది",
+      "confirm": "{amount} వర్తింపజేయండి",
+      "empty": "ఈ రోగికి అందుబాటులో ఉన్న ముందస్తు చెల్లింపులు లేవు."
     },
     "tooth": "దంతం",
     "vat": "పన్ను",
@@ -2890,7 +2889,7 @@
       "downloadPdf": "PDF డౌన్‌లోడ్ చేయండి",
       "previewPdf": "PDF ప్రివ్యూ",
       "sendEmail": "ఈమెయిల్ ద్వారా పంపండి",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "ముందస్తు చెల్లింపులను వర్తింపజేయండి"
     },
     "recordPayment": "చెల్లింపు నమోదు చేయండి",
     "paymentAmount": "మొత్తం",
@@ -3044,7 +3043,7 @@
       "sentByWhatsapp": "ఇన్‌వాయిస్ WhatsApp ద్వారా పంపబడింది",
       "creditNoteCreated": "క్రెడిట్ నోట్ సృష్టించబడింది",
       "paymentRecorded": "చెల్లింపు నమోదైంది",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "ముందస్తు చెల్లింపులు వర్తింపజేయబడ్డాయి"
     },
     "send": {
       "title": "ఇన్‌వాయిస్ పంపండి",
@@ -3080,7 +3079,7 @@
       "itemRequired": "వివరణ మరియు ధర తప్పనిసరి",
       "selectCatalogItem": "దయచేసి క్యాటలాగ్ నుండి చికిత్సను ఎంచుకోండి",
       "cannotEdit": "డ్రాఫ్ట్ ఇన్‌వాయిస్‌లను మాత్రమే సవరించగలరు",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "ముందస్తు చెల్లింపులను వర్తింపజేయడంలో లోపం"
     },
     "newItemsPending": "కొత్త అంశాలు సేవ్ చేయాల్సి ఉంది",
     "linkedPlan": "చికిత్స ప్రణాళిక"

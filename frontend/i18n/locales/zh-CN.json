@@ -669,8 +669,8 @@
       "upperArch": "上牙弓",
       "lowerArch": "下牙弓",
       "searchPlaceholder": "搜索治疗…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "已完成",
+      "deleteConfirmPlanned": "删除{name}？此操作无法撤销。",
       "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
@@ -2839,21 +2839,20 @@
       "noteExcessToOnAccount": "已计入患者账户余额。",
       "noteInvoiceSettled": "该发票已付清。",
       "noteToOnAccount": "将计入患者账户余额。",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "该患者账户余额中有 {amount}",
+      "onAccountWarningHint": "请使用患者账户中的现有付款，而不是登记新的付款，以免重复收款。",
+      "applyOnAccountInstead": "改用账户余额"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "该患者账户余额中有 {amount}",
+      "modalTitle": "使用账户余额付款",
+      "modalDescription": "选择要应用于此发票的账户余额付款。系统按时间从早到晚预选，直至覆盖应付余额。",
+      "available": "可用",
+      "balanceDue": "应付余额",
+      "willApply": "将应用",
+      "remainingAfter": "应用后剩余",
+      "confirm": "应用 {amount}",
+      "empty": "该患者没有可用的账户余额付款。"
     },
     "tooth": "牙位",
     "vat": "增值税",
@@ -2890,7 +2889,7 @@
       "downloadPdf": "下载 PDF",
       "previewPdf": "预览 PDF",
       "sendEmail": "通过电子邮件发送",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "使用账户余额付款"
     },
     "recordPayment": "记录付款",
     "paymentAmount": "金额",
@@ -3044,7 +3043,7 @@
       "sentByWhatsapp": "发票已通过 WhatsApp 发送",
       "creditNoteCreated": "贷项通知单已创建",
       "paymentRecorded": "付款已记录",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "已应用账户余额付款"
     },
     "send": {
       "title": "发送发票",
@@ -3080,7 +3079,7 @@
       "itemRequired": "描述和价格为必填项",
       "selectCatalogItem": "请从目录中选择治疗项目",
       "cannotEdit": "仅可编辑草稿发票",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "应用账户余额付款时出错"
     },
     "newItemsPending": "新项目待保存",
     "linkedPlan": "治疗计划"

@@ -669,8 +669,8 @@
       "upperArch": "Arcade supérieure",
       "lowerArch": "Arcade inférieure",
       "searchPlaceholder": "Rechercher un traitement…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "Réalisé",
+      "deleteConfirmPlanned": "Supprimer {name} ? Cette action est irréversible.",
       "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
@@ -2829,21 +2829,20 @@
       "noteExcessToOnAccount": "crédité au compte du patient.",
       "noteInvoiceSettled": "Cette facture est déjà payée.",
       "noteToOnAccount": "sera créditée au compte du patient.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "Ce patient a {amount} en acompte",
+      "onAccountWarningHint": "Imputez un acompte existant au lieu d'enregistrer un nouveau paiement, afin d'éviter un double encaissement.",
+      "applyOnAccountInstead": "Imputer plutôt un acompte"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "Ce patient a {amount} en acompte",
+      "modalTitle": "Imputer des acomptes",
+      "modalDescription": "Sélectionnez les acomptes existants à imputer à cette facture. Les plus anciens sont présélectionnés jusqu'à couvrir le montant dû.",
+      "available": "Disponible",
+      "balanceDue": "Montant dû",
+      "willApply": "Sera imputé",
+      "remainingAfter": "Restant dû après imputation",
+      "confirm": "Imputer {amount}",
+      "empty": "Aucun acompte disponible pour ce patient."
     },
     "tooth": "Dent",
     "vat": "TVA",
@@ -2880,7 +2879,7 @@
       "downloadPdf": "Télécharger le PDF",
       "previewPdf": "Aperçu du PDF",
       "sendEmail": "Envoyer par email",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "Imputer des acomptes"
     },
     "recordPayment": "Enregistrer le paiement",
     "paymentAmount": "Montant",
@@ -3034,7 +3033,7 @@
       "sentByWhatsapp": "Facture envoyée par WhatsApp",
       "creditNoteCreated": "Facture rectificative créée",
       "paymentRecorded": "Paiement enregistré",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "Acomptes imputés"
     },
     "send": {
       "title": "Envoyer la facture",
@@ -3070,7 +3069,7 @@
       "itemRequired": "La description et le prix sont requis",
       "selectCatalogItem": "Veuillez sélectionner un traitement dans le catalogue",
       "cannotEdit": "Seules les factures en brouillon peuvent être modifiées",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "Erreur lors de l'imputation des acomptes"
     },
     "newItemsPending": "Nouvelles lignes en attente d'enregistrement",
     "linkedPlan": "Plan de traitement"

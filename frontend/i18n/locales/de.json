@@ -669,8 +669,8 @@
       "upperArch": "Oberkiefer",
       "lowerArch": "Unterkiefer",
       "searchPlaceholder": "Behandlung suchen…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "Durchgeführt",
+      "deleteConfirmPlanned": "{name} löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteConfirmPerformed": "{name} löschen? Eine beim Markieren als durchgeführt gebuchte Gebühr wird entfernt. Gebühren für Sitzungen eines Behandlungsplans bleiben bestehen. Dies kann nicht rückgängig gemacht werden."
     },
     "performed": {
@@ -2829,21 +2829,20 @@
       "noteExcessToOnAccount": "dem Patientenkonto gutgeschrieben.",
       "noteInvoiceSettled": "Diese Rechnung ist bereits bezahlt.",
       "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "Dieser Patient hat {amount} Guthaben",
+      "onAccountWarningHint": "Rechnen Sie eine vorhandene Guthabenzahlung an, statt eine neue zu erfassen, um eine doppelte Verbuchung zu vermeiden.",
+      "applyOnAccountInstead": "Stattdessen Guthaben anrechnen"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "Dieser Patient hat {amount} Guthaben",
+      "modalTitle": "Guthaben anrechnen",
+      "modalDescription": "Wählen Sie vorhandene Guthabenzahlungen aus, die auf diese Rechnung angerechnet werden sollen. Die ältesten sind vorausgewählt, bis der offene Betrag gedeckt ist.",
+      "available": "Verfügbar",
+      "balanceDue": "Offener Betrag",
+      "willApply": "Wird angerechnet",
+      "remainingAfter": "Danach noch offen",
+      "confirm": "{amount} anrechnen",
+      "empty": "Für diesen Patienten ist kein Guthaben verfügbar."
     },
     "tooth": "Zahn",
     "vat": "MwSt.",
@@ -2880,7 +2879,7 @@
       "downloadPdf": "PDF herunterladen",
       "previewPdf": "PDF-Vorschau",
       "sendEmail": "Per E-Mail senden",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "Guthaben anrechnen"
     },
     "recordPayment": "Zahlung erfassen",
     "paymentAmount": "Betrag",
@@ -3034,7 +3033,7 @@
       "sentByWhatsapp": "Rechnung per WhatsApp gesendet",
       "creditNoteCreated": "Stornorechnung erstellt",
       "paymentRecorded": "Zahlung erfasst",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "Guthaben angerechnet"
     },
     "send": {
       "title": "Rechnung senden",
@@ -3070,7 +3069,7 @@
       "itemRequired": "Beschreibung und Preis sind erforderlich",
       "selectCatalogItem": "Bitte wählen Sie eine Behandlung aus dem Katalog",
       "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "Fehler beim Anrechnen des Guthabens"
     },
     "newItemsPending": "Neue Positionen noch nicht gespeichert",
     "linkedPlan": "Behandlungsplan"

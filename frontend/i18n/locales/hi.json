@@ -669,8 +669,8 @@
       "upperArch": "ऊपरी जबड़ा",
       "lowerArch": "निचला जबड़ा",
       "searchPlaceholder": "उपचार खोजें…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "किया गया",
+      "deleteConfirmPlanned": "{name} हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
       "deleteConfirmPerformed": "क्या {name} हटाएँ? उपचार को पूरा हुआ दर्ज करते समय जोड़ा गया शुल्क हट जाएगा। उपचार योजना के सत्रों के शुल्क बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।"
     },
     "performed": {
@@ -2839,21 +2839,20 @@
       "noteExcessToOnAccount": "मरीज़ के अग्रिम खाते में जमा।",
       "noteInvoiceSettled": "इस चालान का भुगतान पहले ही हो चुका है।",
       "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "onAccountWarningHint": "दोहरी वसूली से बचने के लिए नया भुगतान दर्ज करने के बजाय मौजूदा अग्रिम भुगतान लागू करें।",
+      "applyOnAccountInstead": "इसके बजाय अग्रिम लागू करें"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "modalTitle": "अग्रिम भुगतान लागू करें",
+      "modalDescription": "इस चालान पर लागू करने के लिए मौजूदा अग्रिम भुगतान चुनें। शेष देय राशि पूरी होने तक सबसे पुराने भुगतान पहले से चुने गए हैं।",
+      "available": "उपलब्ध",
+      "balanceDue": "शेष देय राशि",
+      "willApply": "लागू होगा",
+      "remainingAfter": "लागू करने के बाद शेष",
+      "confirm": "{amount} लागू करें",
+      "empty": "इस मरीज़ के लिए कोई अग्रिम भुगतान उपलब्ध नहीं है।"
     },
     "tooth": "दाँत",
     "vat": "VAT",
@@ -2890,7 +2889,7 @@
       "downloadPdf": "PDF डाउनलोड करें",
       "previewPdf": "PDF पूर्वावलोकन",
       "sendEmail": "ईमेल से भेजें",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "अग्रिम भुगतान लागू करें"
     },
     "recordPayment": "भुगतान दर्ज करें",
     "paymentAmount": "राशि",
@@ -3044,7 +3043,7 @@
       "sentByWhatsapp": "चालान WhatsApp से भेजा गया",
       "creditNoteCreated": "क्रेडिट नोट बनाया गया",
       "paymentRecorded": "भुगतान दर्ज किया गया",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "अग्रिम भुगतान लागू किए गए"
     },
     "send": {
       "title": "चालान भेजें",
@@ -3080,7 +3079,7 @@
       "itemRequired": "विवरण और मूल्य आवश्यक हैं",
       "selectCatalogItem": "कृपया कैटलॉग से उपचार चुनें",
       "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "अग्रिम भुगतान लागू करने में त्रुटि"
     },
     "newItemsPending": "नई मदें सहेजना बाकी",
     "linkedPlan": "उपचार योजना"

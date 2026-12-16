@@ -669,8 +669,8 @@
       "upperArch": "Łuk górny",
       "lowerArch": "Łuk dolny",
       "searchPlaceholder": "Szukaj zabiegu…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "Wykonane",
+      "deleteConfirmPlanned": "Usunąć {name}? Tej operacji nie można cofnąć.",
       "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
@@ -2829,21 +2829,20 @@
       "noteExcessToOnAccount": "zapisano na koncie pacjenta.",
       "noteInvoiceSettled": "Ta faktura jest już opłacona.",
       "noteToOnAccount": "zostanie zapisane na koncie pacjenta.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "Ten pacjent ma {amount} na koncie",
+      "onAccountWarningHint": "Zalicz istniejącą wpłatę z konta pacjenta zamiast rejestrować nową, aby uniknąć podwójnego zaksięgowania.",
+      "applyOnAccountInstead": "Zalicz wpłatę z konta"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "Ten pacjent ma {amount} na koncie",
+      "modalTitle": "Zalicz wpłaty z konta",
+      "modalDescription": "Wybierz istniejące wpłaty z konta pacjenta, które chcesz zaliczyć na tę fakturę. Najstarsze są zaznaczone z góry, aż do pokrycia kwoty do zapłaty.",
+      "available": "Dostępne",
+      "balanceDue": "Do zapłaty",
+      "willApply": "Zostanie zaliczone",
+      "remainingAfter": "Pozostanie do zapłaty",
+      "confirm": "Zalicz {amount}",
+      "empty": "Brak dostępnych wpłat na koncie tego pacjenta."
     },
     "tooth": "Ząb",
     "vat": "VAT",
@@ -2880,7 +2879,7 @@
       "downloadPdf": "Pobierz PDF",
       "previewPdf": "Podgląd PDF",
       "sendEmail": "Wyślij e-mailem",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "Zalicz wpłaty z konta"
     },
     "recordPayment": "Zarejestruj płatność",
     "paymentAmount": "Kwota",
@@ -3034,7 +3033,7 @@
       "sentByWhatsapp": "Faktura wysłana przez WhatsApp",
       "creditNoteCreated": "Utworzono fakturę korygującą",
       "paymentRecorded": "Płatność zarejestrowana",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "Wpłaty z konta zaliczone"
     },
     "send": {
       "title": "Wyślij fakturę",
@@ -3070,7 +3069,7 @@
       "itemRequired": "Opis i cena są wymagane",
       "selectCatalogItem": "Wybierz zabieg z katalogu",
       "cannotEdit": "Edytować można tylko faktury robocze",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "Błąd podczas zaliczania wpłat z konta"
     },
     "newItemsPending": "Nowe pozycje oczekują na zapis",
     "linkedPlan": "Plan leczenia"

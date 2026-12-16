@@ -669,8 +669,8 @@
       "upperArch": "الفك العلوي",
       "lowerArch": "الفك السفلي",
       "searchPlaceholder": "ابحث عن علاج…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "منفَّذ",
+      "deleteConfirmPlanned": "حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
       "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
@@ -2829,21 +2829,20 @@
       "noteExcessToOnAccount": "قُيّد الفائض كرصيد دائن للمريض.",
       "noteInvoiceSettled": "هذه الفاتورة مدفوعة بالكامل.",
       "noteToOnAccount": "سيُقيّدها كرصيد دائن للمريض.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "لدى هذا المريض {amount} كرصيد دائن",
+      "onAccountWarningHint": "طبّق دفعة موجودة في رصيد المريض بدلًا من تسجيل دفعة جديدة لتجنب تكرار التحصيل.",
+      "applyOnAccountInstead": "تطبيق من الرصيد بدلًا من ذلك"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "لدى هذا المريض {amount} كرصيد دائن",
+      "modalTitle": "تطبيق دفعات من الرصيد",
+      "modalDescription": "اختر الدفعات الموجودة في رصيد المريض لتطبيقها على هذه الفاتورة. تُحدَّد الأقدم أولًا حتى تغطية الرصيد المستحق.",
+      "available": "المتاح",
+      "balanceDue": "الرصيد المستحق",
+      "willApply": "سيُطبَّق",
+      "remainingAfter": "المتبقي بعد التطبيق",
+      "confirm": "تطبيق {amount}",
+      "empty": "لا توجد دفعات متاحة في رصيد هذا المريض."
     },
     "tooth": "السن",
     "vat": "ضريبة القيمة المضافة",
@@ -2880,7 +2879,7 @@
       "downloadPdf": "تنزيل PDF",
       "previewPdf": "معاينة PDF",
       "sendEmail": "إرسال بالبريد الإلكتروني",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "تطبيق دفعات من الرصيد"
     },
     "recordPayment": "تسجيل دفعة",
     "paymentAmount": "المبلغ",
@@ -3034,7 +3033,7 @@
       "paymentRecorded": "تم تسجيل الدفع",
       "creditNoteCreated": "تم إنشاء إشعار الدائن",
       "sentByWhatsapp": "أُرسلت الفاتورة عبر واتساب",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "تم تطبيق الدفعات من الرصيد"
     },
     "send": {
       "title": "إرسال الفاتورة",
@@ -3070,7 +3069,7 @@
       "itemRequired": "الوصف والسعر مطلوبان",
       "selectCatalogItem": "يُرجى اختيار علاج من الكتالوج",
       "cannotEdit": "لا يمكن تعديل إلا الفواتير في وضع المسودة",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "خطأ في تطبيق الدفعات من الرصيد"
     },
     "newItemsPending": "بنود جديدة بانتظار الحفظ",
     "linkedPlan": "خطة العلاج"

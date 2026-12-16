@@ -2837,7 +2837,6 @@
       "patientBalanceHint": "This patient has {amount} on account",
       "modalTitle": "Apply payments on account",
       "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
       "available": "Available",
       "balanceDue": "Balance due",
       "willApply": "Will apply",

@@ -2612,7 +2612,6 @@
       "patientBalanceHint": "Este paciente tiene {amount} a cuenta",
       "modalTitle": "Aplicar cobros a cuenta",
       "modalDescription": "Selecciona los cobros a cuenta existentes que quieres aplicar a esta factura. Se preseleccionan por orden de antigüedad hasta cubrir el saldo pendiente.",
-      "totalPayment": "Importe",
       "available": "Disponible",
       "balanceDue": "Saldo pendiente",
       "willApply": "Se aplicará",

@@ -669,8 +669,8 @@
       "upperArch": "மேல் வளைவு",
       "lowerArch": "கீழ் வளைவு",
       "searchPlaceholder": "சிகிச்சையைத் தேடு…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "செய்யப்பட்டது",
+      "deleteConfirmPlanned": "{name} நீக்கவா? இந்தச் செயலை மீட்டெடுக்க முடியாது.",
       "deleteConfirmPerformed": "{name} என்பதை நீக்கவா? சிகிச்சை முடிந்ததாகப் பதிவு செய்தபோது சேர்க்கப்பட்ட கட்டணம் நீக்கப்படும். சிகிச்சைத் திட்டத்தின் அமர்வுகளுக்கான கட்டணங்கள் நீக்கப்படாது. இந்தச் செயலைத் திரும்பப் பெற முடியாது."
     },
     "performed": {
@@ -2829,21 +2829,20 @@
       "noteExcessToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
       "noteInvoiceSettled": "இந்த விலைப்பட்டியல் ஏற்கனவே செலுத்தப்பட்டுள்ளது.",
       "noteToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "இந்த நோயாளியின் முன்பணக் கணக்கில் {amount} உள்ளது",
+      "onAccountWarningHint": "இரட்டை வசூலைத் தவிர்க்க, புதிய கட்டணத்தைப் பதிவு செய்வதற்குப் பதிலாக ஏற்கனவே உள்ள முன்பணத்தைப் பயன்படுத்தவும்.",
+      "applyOnAccountInstead": "பதிலாக முன்பணத்தைப் பயன்படுத்து"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "இந்த நோயாளியின் முன்பணக் கணக்கில் {amount} உள்ளது",
+      "modalTitle": "முன்பணத்தைப் பயன்படுத்து",
+      "modalDescription": "இந்த விலைப்பட்டியலுக்குப் பயன்படுத்த வேண்டிய முன்பணங்களைத் தேர்ந்தெடுக்கவும். செலுத்த வேண்டிய மீதியை ஈடுகட்டும் வரை பழையவை முன்தேர்வு செய்யப்பட்டுள்ளன.",
+      "available": "கிடைப்பது",
+      "balanceDue": "செலுத்த வேண்டிய மீதி",
+      "willApply": "பயன்படுத்தப்படும்",
+      "remainingAfter": "அதன் பின் மீதி",
+      "confirm": "{amount} பயன்படுத்து",
+      "empty": "இந்த நோயாளிக்கு முன்பணம் எதுவும் இல்லை."
     },
     "tooth": "பல்",
     "vat": "வாட்",
@@ -2880,7 +2879,7 @@
       "downloadPdf": "PDF பதிவிறக்கு",
       "previewPdf": "PDF முன்னோட்டம்",
       "sendEmail": "மின்னஞ்சல் மூலம் அனுப்பு",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "முன்பணத்தைப் பயன்படுத்து"
     },
     "recordPayment": "பணம் செலுத்தியதைப் பதிவு செய்",
     "paymentAmount": "தொகை",
@@ -3034,7 +3033,7 @@
       "sentByWhatsapp": "விலைப்பட்டியல் WhatsApp மூலம் அனுப்பப்பட்டது",
       "creditNoteCreated": "வரவுக் குறிப்பு உருவாக்கப்பட்டது",
       "paymentRecorded": "கட்டணம் பதிவு செய்யப்பட்டது",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "முன்பணம் பயன்படுத்தப்பட்டது"
     },
     "send": {
       "title": "விலைப்பட்டியலை அனுப்பு",
@@ -3070,7 +3069,7 @@
       "itemRequired": "விளக்கமும் விலையும் தேவை",
       "selectCatalogItem": "தயவுசெய்து பட்டியலிலிருந்து ஒரு சிகிச்சையைத் தேர்ந்தெடுக்கவும்",
       "cannotEdit": "வரைவு விலைப்பட்டியல்களை மட்டுமே திருத்த முடியும்",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "முன்பணத்தைப் பயன்படுத்துவதில் பிழை"
     },
     "newItemsPending": "புதிய உருப்படிகள் சேமிப்புக்காகக் காத்திருக்கின்றன",
     "linkedPlan": "சிகிச்சைத் திட்டம்"
