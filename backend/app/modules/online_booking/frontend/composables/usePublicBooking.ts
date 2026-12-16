@@ -85,6 +85,7 @@ export function usePublicBooking(clinicId: string) {
       call<{
         message: string
         status: 'pending_confirmation' | 'confirmed'
+        clinic_phone?: string | null
         confirmation_minutes: number | null
       }>('/requests', { method: 'POST', body }),
     confirm: (token: string) =>

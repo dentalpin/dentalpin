@@ -2,6 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import en from '#module-layers/online_booking/frontend/i18n/locales/en.json'
+import es from '#module-layers/online_booking/frontend/i18n/locales/es.json'
 import BookingPage from '#module-layers/online_booking/frontend/pages/p/booking/[clinicId].vue'
 import { PublicBookingError } from '#module-layers/online_booking/frontend/utils/publicBookingError'
 
@@ -28,7 +29,7 @@ const locale = vi.hoisted(() => ({ value: 'en' }))
 const loadLocaleMessages = vi.hoisted(() => vi.fn(async () => {}))
 
 mockNuxtImport('useRoute', () => () => ({ params: { clinicId: CLINIC }, meta: {} }))
-// Real English copy, so a missing key fails the test instead of printing the key.
+// Real English and Spanish copy, so a missing key fails the test instead of printing the key.
 mockNuxtImport('useI18n', () => () => ({
   locale: ref(locale.value),
   locales: ref([
@@ -40,7 +41,7 @@ mockNuxtImport('useI18n', () => () => ({
   ]),
   loadLocaleMessages,
   t: (key: string, values: Record<string, string> = {}) => {
-    const text = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en)
+    const text = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], locale.value === 'es' ? es : en)
     if (typeof text !== 'string') throw new Error(`missing i18n key ${key}`)
     return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '')
   }
@@ -196,8 +197,15 @@ describe('public booking page', () => {
     expect(wrapper.text()).toContain('30 minutes')
   })
 
-  it('shows the requested time without asking for another confirmation on direct receipt', async () => {
-    api.createRequest.mockResolvedValue({ status: 'confirmed', message: 'Request received.' })
+  it.each([
+    ['es', '+1 202 555 0100'],
+    ['es', null],
+    ['en', '+1 202 555 0100'],
+    ['en', '   ']
+  ] as const)('explains direct receipt in %s with clinic phone %s', async (language, phone) => {
+    locale.value = language
+    const spanish = language === 'es'
+    api.createRequest.mockResolvedValue({ status: 'confirmed', message: 'Request received.', clinic_phone: phone })
     wrapper = await mount()
     await ready(wrapper)
     const slot = wrapper.findAll('[data-testid="booking-slot"]')[0]!
@@ -206,8 +214,22 @@ describe('public booking page', () => {
     await fill(wrapper)
     proofInput(wrapper)
     await wrapper.find('form').trigger('submit')
-    await vi.waitFor(() => expect(wrapper!.text()).toContain('Request received'))
-    expect(wrapper.text()).toContain(time)
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
+    const result = wrapper.get('[data-testid="booking-result"]')
+    expect(result.get('h1').text()).toBe(spanish ? 'Solicitud recibida' : 'Request received')
+    expect(result.get('strong').text()).toContain(time)
+    expect(result.text()).toContain(spanish ? 'Hemos recibido tu solicitud para el' : 'We received your request for')
+    expect(result.findAll('strong')[1]!.text()).toBe(spanish ? 'Aún no es una cita confirmada.' : 'Your appointment is not yet confirmed.')
+    expect(result.text()).toContain(spanish
+      ? 'La clínica revisará la agenda y te escribirá por correo electrónico para confirmarla o proponerte otra hora.'
+      : 'The clinic will check the schedule and email you to confirm your appointment or suggest another time.')
+    expect(result.text()).toContain(spanish
+      ? 'Te hemos enviado un correo con el resumen; si no lo ves, revisa la carpeta de correo no deseado.'
+      : 'We sent you a summary by email. If you don’t see it, check your spam folder.')
+    const contact = spanish ? 'Si tienes cualquier duda, llámanos al' : 'If you have any questions, call us at'
+    if (phone?.trim()) expect(result.text()).toContain(`${contact} ${phone}.`)
+    else expect(result.text()).not.toContain(contact)
+    expect(result.get('a').text()).toBe(spanish ? 'Hacer otra solicitud' : 'Make another request')
     expect(wrapper.text()).not.toContain('Check your email')
     expect(api.confirm).not.toHaveBeenCalled()
   })
@@ -299,6 +321,9 @@ describe('public booking page', () => {
     await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledWith('t'.repeat(40)))
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
     expect(wrapper.text()).toContain('Request received')
+    expect(wrapper.text()).toContain('We will contact you to confirm your appointment')
+    expect(wrapper.text()).toContain('Start again')
+    expect(wrapper.text()).not.toContain('Make another request')
     expect(wrapper.text()).toContain('Monday, January 7')
     expect(wrapper.text()).toContain('09:00 AM')
   })

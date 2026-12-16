@@ -129,7 +129,7 @@ def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
         )
     if key == "booking_received":
         return (
-            ("clinic_name", "patient_name", "appointment_date", "appointment_time")
+            ("clinic_name", "clinic_phone", "patient_name", "appointment_date", "appointment_time")
             if channel == Channel.EMAIL
             else ()
         )
@@ -204,5 +204,5 @@ def optional_fields(key: TemplateKey) -> set[str]:
     if key == "booking_staff_alert":
         return set()
     if key == "booking_received":
-        return set()
+        return {"clinic_phone"}
     return _OPTIONAL | _PATH_OPTIONAL.get(key, set())

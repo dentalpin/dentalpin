@@ -264,6 +264,7 @@ class ConfirmOut(BaseModel):
 class RequestCreated(BaseModel):
     message: str
     status: Literal["pending_confirmation", "confirmed"]
+    clinic_phone: str | None = None
     confirmation_minutes: int | None = None
 
 

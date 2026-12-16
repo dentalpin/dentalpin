@@ -29,22 +29,36 @@ def _receipts():
     for locale in ("es", "en", "ar", "de", "fr", "hi", "hu", "it", "pl", "pt", "ta", "te"):
         if locale == "es":
             subject = "Solicitud recibida en {{ clinic_name }}"
-            body = (
-                "Hemos recibido tu solicitud para el {{ appointment_date }} a las "
-                "{{ appointment_time }}. Te confirmaremos la cita."
+            received = "Hemos recibido tu solicitud para el {{ appointment_date }} a las {{ appointment_time }}."
+            pending = "Aún no es una cita confirmada."
+            review = (
+                "La clínica revisará la agenda y te escribirá por correo electrónico "
+                "para confirmarla o proponerte otra hora."
             )
+            contact = "Si tienes cualquier duda, llámanos al {{ clinic_phone }}."
         else:
             subject = "Request received by {{ clinic_name }}"
-            body = (
-                "We received your request for {{ appointment_date }} at {{ appointment_time }}. "
-                "We will contact you to confirm your appointment."
+            received = (
+                "We received your request for {{ appointment_date }} at {{ appointment_time }}."
             )
+            pending = "Your appointment is not yet confirmed."
+            review = (
+                "The clinic will check the schedule and email you to confirm your appointment "
+                "or suggest another time."
+            )
+            contact = "If you have any questions, call us at {{ clinic_phone }}."
         yield {
             "marker": _MARKER,
             "locale": locale,
             "subject": subject,
-            "html": f"<p>{body}</p>",
-            "body": body,
+            "html": (
+                f"<p>{received}</p><p><strong>{pending}</strong> {review}</p>"
+                "{% if clinic_phone %}<p>" + contact + "</p>{% endif %}"
+            ),
+            "body": (
+                f"{received}\n\n{pending} {review}"
+                "{% if clinic_phone %}\n\n" + contact + "{% endif %}"
+            ),
         }
 
 

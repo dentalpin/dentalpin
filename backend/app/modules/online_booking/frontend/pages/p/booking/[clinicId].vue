@@ -51,7 +51,7 @@ const clinicId = computed(() => String(route.params.clinicId || ''))
 const validClinic = validClinicId(clinicId.value)
 const api = usePublicBooking(clinicId.value)
 
-type Stage = 'loading' | 'booking' | 'queued' | 'confirm' | 'confirmed' | 'unavailable'
+type Stage = 'loading' | 'booking' | 'queued' | 'received' | 'confirm' | 'confirmed' | 'unavailable'
 const stage = ref<Stage>(validClinic ? 'loading' : 'unavailable')
 const config = ref<PublicBookingConfig | null>(null)
 const timezone = ref('UTC')
@@ -60,6 +60,7 @@ const showRestart = ref(false)
 const submitting = ref(false)
 const confirmToken = ref<string | null>(null)
 const resultStart = ref('')
+const clinicPhone = ref('')
 const confirmationMinutes = ref(10)
 const bookingRoot = ref<HTMLElement | null>(null)
 let heightObserver: ResizeObserver | null = null
@@ -343,7 +344,8 @@ async function submit() {
     })
     resultStart.value = start
     confirmationMinutes.value = result.confirmation_minutes ?? 10
-    stage.value = result.status === 'confirmed' ? 'confirmed' : 'queued'
+    clinicPhone.value = result.clinic_phone?.trim() || ''
+    stage.value = result.status === 'confirmed' ? 'received' : 'queued'
     const target = safeUrl(config.value?.redirect_url)
     if (target) window.location.assign(target)
   } catch (error) {
@@ -521,22 +523,36 @@ const resultBodyValues = computed(() => {
       </div>
     </UCard>
 
-    <UCard v-else-if="stage === 'confirmed' || stage === 'queued'">
+    <UCard v-else-if="stage === 'received' || stage === 'confirmed' || stage === 'queued'">
       <div
         class="space-y-3"
         data-testid="booking-result"
       >
         <h1 class="text-xl font-semibold">
-          {{ t(stage === 'confirmed' ? 'onlineBooking.public.receivedTitle' : 'onlineBooking.public.queuedTitle') }}
+          {{ t(stage === 'queued' ? 'onlineBooking.public.queuedTitle' : 'onlineBooking.public.receivedTitle') }}
         </h1>
-        <p>
+        <template v-if="stage === 'received'">
+          <p>
+            {{ t('onlineBooking.public.directIntro') }}
+            <strong>{{ t('onlineBooking.public.directTime', resultBodyValues) }}</strong>.
+          </p>
+          <p>
+            <strong>{{ t('onlineBooking.public.directPending') }}</strong>
+            {{ t('onlineBooking.public.directReview') }}
+          </p>
+          <p>{{ t('onlineBooking.public.directSummary') }}</p>
+          <p v-if="clinicPhone">
+            {{ t('onlineBooking.public.directPhone', { phone: clinicPhone }) }}
+          </p>
+        </template>
+        <p v-else>
           {{ t(stage === 'confirmed' ? 'onlineBooking.public.receivedBody' : 'onlineBooking.public.queuedBody', resultBodyValues) }}
         </p>
         <a
           href="#"
           class="underline text-sm"
           @click.prevent="restart"
-        >{{ t('onlineBooking.public.restart') }}</a>
+        >{{ t(stage === 'received' ? 'onlineBooking.public.directRestart' : 'onlineBooking.public.restart') }}</a>
       </div>
     </UCard>
 

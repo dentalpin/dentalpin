@@ -87,7 +87,7 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   WhatsApp preference, a transactional `patient.updated` event setting
   `do_not_contact`, or erasure cancels an outstanding draft.
 
-The email editor supports `booking_received` for online booking. This transactional receipt has no confirmation token. Keep it separate from notification preferences and manual sends.
+The email editor supports `booking_received` for online booking. This transactional receipt has no confirmation token. Guard the entire call sentence with `{% if clinic_phone %}` in both bodies. Keep it separate from notification preferences and manual sends.
 
 ## Public API
 

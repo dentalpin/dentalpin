@@ -439,8 +439,8 @@ async def _queue_email(
     *,
     locale: str | None = None,
     **extra: object,
-) -> None:
-    """Queue a message with the notifications gateway in the caller's transaction.
+) -> str | None:
+    """Queue the email and return the clinic phone used for the public receipt.
 
     The requester is not a patient, so only the recipient address is passed.
     Both messages answer the requester's own action: ``force_send`` skips the
@@ -448,10 +448,13 @@ async def _queue_email(
     email whatever channel the clinic prefers for patient reminders.
     """
     clinic = await db.get(Clinic, clinic_id)
+    phone = clinic.phone if clinic else None
+    if notification_type == "booking_received":
+        phone = (phone or "").strip() or None
     context = {
         "patient_name": item.contact_name,
         "clinic_name": clinic.name if clinic else "DentalPin",
-        "clinic_phone": clinic.phone if clinic else None,
+        "clinic_phone": phone,
         "clinic_address": clinic.address if clinic else None,
         # Dated in the language the message renders in (#1211).
         **appointment_when_context(
@@ -472,13 +475,14 @@ async def _queue_email(
         dedup_key=f"online_booking:{notification_type}:{item.id}",
     )
     if queued is None:
-        return
+        return phone
     if queued.status == "skipped":
         raise BookingUnavailableError("Email delivery unavailable")
     if locale:
         # The requester picked a language in the public widget; the gateway
         # would otherwise use the clinic's. Dispatch renders in this locale.
         queued.context_data = {**queued.context_data, "locale": locale}
+    return phone
 
 
 async def _queue_staff_alerts(
@@ -735,8 +739,10 @@ class BookingService:
         )
         await reserve(db, clinic_id, config, item, now)
         if token is None:
-            await _queue_email(db, clinic_id, item, "booking_received", locale=data.language)
-            return {"status": item.status, "message": "Request received."}
+            phone = await _queue_email(
+                db, clinic_id, item, "booking_received", locale=data.language
+            )
+            return {"status": item.status, "message": "Request received.", "clinic_phone": phone}
         # The client-side confirmation page must consume the fragment explicitly.
         await _queue_email(
             db,

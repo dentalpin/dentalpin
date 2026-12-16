@@ -32,9 +32,11 @@ def payload(clinic_id, language="es"):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("language,copy", [("es", "Hemos recibido"), ("en", "We received")])
+@pytest.mark.parametrize("phone", ["+1 202 555 0100", None, "   "])
 async def test_direct_receipt(
-    client, db_session, test_clinic, open_hours, delivery, language, copy
+    client, db_session, test_clinic, open_hours, delivery, language, copy, phone
 ):
+    test_clinic.phone = phone
     user = await professional(db_session, test_clinic.id)
     config = await configure(db_session, test_clinic.id, user.id)
     config.require_email_confirmation = False
@@ -45,6 +47,7 @@ async def test_direct_receipt(
     )
     assert response.status_code == 201, response.text
     assert response.json()["data"]["status"] == "confirmed"
+    assert response.json()["data"]["clinic_phone"] == ((phone or "").strip() or None)
     item = (await db_session.scalars(select(BookingRequest))).one()
     assert item.status == "confirmed" and item.token_hash is None and item.appointment_id is None
     queued = (await db_session.scalars(select(CommunicationMessage))).one()
@@ -53,6 +56,19 @@ async def test_direct_receipt(
     assert await dispatch(db_session) == 1
     for body in (delivery[0].body_html, delivery[0].body_text):
         assert copy in body and "#token=" not in body
+        if language == "es":
+            assert "Aún no es una cita confirmada." in body
+            assert "por correo electrónico para confirmarla o proponerte otra hora." in body
+            contact = "Si tienes cualquier duda, llámanos al"
+        else:
+            assert "Your appointment is not yet confirmed." in body
+            assert "email you to confirm your appointment or suggest another time." in body
+            contact = "If you have any questions, call us at"
+        if phone and phone.strip():
+            assert f"{contact} {phone}." in body
+        else:
+            assert contact not in body
+        assert item.contact_phone not in body
         assert queued.context_data["appointment_time"] in body
         assert queued.context_data["appointment_date"] in body
 
@@ -158,6 +174,7 @@ async def test_receipt_editor(db_session, test_clinic, email_templates):
         selection = await editor.selection()
         assert selection.current.subject.startswith(subject)
         assert "confirm_url" not in {v.key for v in selection.variables}
+        assert any(v.key == "clinic_phone" and v.optional for v in selection.variables)
         selection.current.subject = "Updated"
         await editor.save(selection.current)
         preview = await editor.preview(TemplatePreviewRequest())
