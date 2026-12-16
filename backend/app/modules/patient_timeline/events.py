@@ -92,6 +92,7 @@ async def _record(
     event_data: dict | None = None,
     occurred_at_key: str = "occurred_at",
     created_by_key: str | None = None,
+    once_per_source: bool = False,
     db: AsyncSession | None = None,
 ) -> None:
     """Insert a timeline row, using the caller's transaction when provided.
@@ -107,6 +108,10 @@ async def _record(
     share its transaction or miss it entirely; they run inside a savepoint so
     that sharing the transaction does not cost the #183 guarantee — a failed
     insert rolls back the savepoint, not the appointment.
+
+    ``once_per_source`` skips the insert when the patient already has an
+    entry with the same ``(event_type, source_id)``: for events that can be
+    published more than once for the same row (a retried send).
     """
     ids = _required_ids(data, "clinic_id", "patient_id", source_id_key)
     if ids is None:
@@ -124,6 +129,10 @@ async def _record(
             created_by = None
 
     async def insert(session: AsyncSession) -> None:
+        if once_per_source and await TimelineService.has_entry(
+            session, clinic_id, patient_id, event_type, source_table, source_id
+        ):
+            return
         await TimelineService.add_entry(
             db=session,
             clinic_id=clinic_id,
@@ -587,6 +596,7 @@ async def on_notification_sent(data: dict) -> None:
             "subject": data.get("subject"),
             "template_key": data.get("template_key"),
         },
+        once_per_source=True,
     )
 
 
@@ -603,11 +613,19 @@ async def on_notification_reply_received(data: dict) -> None:
             "channel": data.get("channel"),
             "from_address": data.get("from_address"),
         },
+        once_per_source=True,
     )
 
 
 async def on_notification_failed(data: dict) -> None:
-    """Record a failed outbound send (every channel) from ``notification.failed``."""
+    """Record a failed outbound send (every channel) from ``notification.failed``.
+
+    The gateway publishes ``notification.failed`` on every failed attempt
+    (up to ``max_attempts``), so a message keeps at most one failed entry.
+    If a later retry goes through, ``notification.sent`` adds its own entry
+    after it: the feed is append-only, so the failure stays on record and the
+    newer "sent" entry shows the outcome.
+    """
     subject = data.get("subject") or data.get("template_key") or "mensaje"
     await _record(
         event_type=EventType.NOTIFICATION_FAILED,
@@ -623,6 +641,7 @@ async def on_notification_failed(data: dict) -> None:
             "template_key": data.get("template_key"),
             "error_message": data.get("error_message"),
         },
+        once_per_source=True,
     )
 
 

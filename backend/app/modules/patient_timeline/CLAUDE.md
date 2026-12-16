@@ -61,6 +61,11 @@ updates. See `docs/events-catalog.md` for the full list.
   than deleting the original.
 - **Event handlers must be cheap and idempotent.** The same event can
   arrive twice; deduplicate by `(event_type, source_id)`.
+  `_record(..., once_per_source=True)` does that check; the notification
+  handlers use it (#1682). `notification.failed` is published on every failed
+  attempt, so a retried message keeps one "failed" entry, and a retry that
+  goes through adds its "sent" entry after it. The failed entry is not
+  removed (append-only); the newer "sent" entry shows the outcome.
 - **Titles are stored in Spanish, shown in the viewer's language (#1174).**
   The UI rebuilds each heading from `event_type` + `event_data`
   (`frontend/utils/timelineTitle.ts`, keys `patients.timeline.titles.*` in
