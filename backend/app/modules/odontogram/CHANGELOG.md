@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- feat(#1658): Show a one-time hint about quoting a treatment after changing its status to Planned in Diagnosis.
-
 - feat(#1629): show a compact **Performed by** selector (`PerformedBySelect`) next to the **Record as performed** switch in `TreatmentBar` while the switch is on, defaulting to the logged-in user when they are a clinical professional (otherwise empty) and resetting when switched off. `OdontogramChart` keeps the choice (`v-model:performed-by`) and forwards it through `createPerformedTreatment` and `createGlobalTreatment` to `PATCH …/perform`. Also fixes `OdontogramChart`'s hover preview reading `recordPerformed` instead of `isRecordingPerformed` in planning mode. Frontend only.
+
+- feat(#1658): Show a one-time hint about quoting a treatment after changing its status to Planned in Diagnosis.
 
 - feat(#1606): choose who performed a treatment ("Performed by"). `performed_by` (optional UUID) on `PATCH /treatments/{id}/perform`, `POST /patients/{id}/treatments` and `PUT /treatments/{id}`; it must be an active professional of the clinic, otherwise 422. Default: the current user. New nullable `treatments.performed_recorded_by` (migration `odo_0003`) keeps the recorder; responses add `recorded_by` / `recorded_by_name` (name only when different). `odontogram.treatment.performed` keeps `performed_by` as the chosen performer and adds `recorded_by`.
 
