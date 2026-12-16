@@ -1,5 +1,5 @@
 ---
-last_verified_commit: 698c75eb
+last_verified_commit: 6578473d
 ---
 # Online booking backend
 
@@ -13,6 +13,8 @@ The clinic settings API accepts `require_email_confirmation` (default true) and 
 
 - `pending_confirmation` includes the configured `data.confirmation_minutes`. The hold expires at its stored deadline. Email confirmation consumes a hashed single-use token.
 - `confirmed` skips token generation. The deadline column contains creation time and is ignored. The outbox queues `booking_received` without a confirmation link. The response includes the optional `clinic_phone` used for the email, drawn from the clinic record. The public page and both email bodies omit the call sentence if the phone is blank. The editor treats this variable as optional. Only the direct submission shows this receipt. The token landing keeps its own success message. The contact email is unverified. Only staff acceptance creates an appointment.
+
+If the gateway returns `skipped` for `booking_received`, the receipt is informational. Log a warning with the clinic ID only, keep the direct request confirmed (HTTP 201) and queue the configured staff alerts independently. If it returns `skipped` for `booking_confirmation`, the visitor cannot obtain the token. Raise `BookingUnavailableError` (HTTP 503) and roll back the request and its hold. These rules apply at enqueue time. Delivery happens after commit.
 
 Migration `ob_0008` adds both settings, seeds the receipt and updates only the original system confirmation templates to render whole hours or minutes. The numeric `expires_minutes` context remains available to queued messages and clinic overrides. Downgrade removes the two settings and seeded receipts and restores the original time wording. Clinic overrides survive.
 

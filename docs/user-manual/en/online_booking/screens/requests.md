@@ -19,7 +19,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: 6578473d
 ---
 # Online requests
 
@@ -57,4 +57,4 @@ Staff alerts go out when the patient confirms by email or immediately if email c
 
 In **Public page settings**, **Require email confirmation** is on by default. Links last 10 minutes. Choose a window from 10 to 1440 minutes (24 hours) and save. Changes apply to new requests.
 
-Clear the checkbox and save to receive new requests as **Confirmed** immediately. They hold the slot until a decision or the requested start time. After that time, you have seven days to reject the request or accept it for a future slot. The email address is unverified, so check the contact details before creating the appointment. In **Notifications → Templates**, select email and **Online request received** to edit the receipt in English or Spanish.
+Clear the checkbox and save to receive new requests as **Confirmed** immediately. They hold the slot until a decision or the requested start time. After that time, you have seven days to reject the request or accept it for a future slot. The email address is unverified, so check the contact details before creating the appointment. In **Notifications → Templates**, select email and **Online request received** to edit the receipt in English or Spanish. If the system skips the summary email, the request still reaches the inbox and staff alerts are still attempted.

@@ -19,7 +19,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: 6578473d
 ---
 # Solicitudes online
 
@@ -57,4 +57,4 @@ El aviso se envía cuando el paciente confirma por correo o de inmediato si la c
 
 En **Ajustes de la página pública**, **Pedir confirmación por email** está activado por defecto. El enlace dura 10 minutos. Puedes elegir entre 10 y 1440 minutos (24 horas) y guardar. El nuevo plazo se aplica a las siguientes solicitudes.
 
-Si desmarcas la opción y guardas, cada solicitud nueva llega como **Confirmada** y retiene el hueco hasta que decidas o llegue la hora solicitada. Pasada esa hora, tienes siete días para rechazar la solicitud o aceptarla para una hora futura. El correo del paciente queda sin verificar. Revisa sus datos antes de crear la cita. En **Notificaciones → Plantillas**, selecciona el canal de correo y **Solicitud online recibida** para editar el acuse en español o inglés.
+Si desmarcas la opción y guardas, cada solicitud nueva llega como **Confirmada** y retiene el hueco hasta que decidas o llegue la hora solicitada. Pasada esa hora, tienes siete días para rechazar la solicitud o aceptarla para una hora futura. El correo del paciente queda sin verificar. Revisa sus datos antes de crear la cita. En **Notificaciones → Plantillas**, selecciona el canal de correo y **Solicitud online recibida** para editar el acuse en español o inglés. Si el sistema omite el correo de resumen, la solicitud llega igualmente a la bandeja y se intenta avisar al personal configurado.

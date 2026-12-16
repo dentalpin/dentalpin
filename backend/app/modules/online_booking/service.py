@@ -477,6 +477,9 @@ async def _queue_email(
     if queued is None:
         return phone
     if queued.status == "skipped":
+        if notification_type == "booking_received":
+            logger.warning("Booking receipt skipped for clinic %s", clinic_id)
+            return phone
         raise BookingUnavailableError("Email delivery unavailable")
     if locale:
         # The requester picked a language in the public widget; the gateway

@@ -1,6 +1,7 @@
 """Public request receipt, using the real outbox and a fake email sink."""
 
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from alembic.migration import MigrationContext
@@ -28,6 +29,61 @@ def payload(clinic_id, language="es"):
         "language": language,
         "altcha": proof_for(clinic_id),
     }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("require_confirmation", [False, True], ids=["direct", "token"])
+async def test_skipped_request_email(
+    client, db_session, test_clinic, open_hours, delivery, monkeypatch, caplog, require_confirmation
+):
+    monkeypatch.setattr(service.settings, "ALLOWED_ORIGINS", "https://staff.example.org")
+    test_clinic.phone = "+1 202 555 0100"
+    user = await professional(db_session, test_clinic.id)
+    config = await configure(db_session, test_clinic.id, user.id)
+    config.require_email_confirmation = require_confirmation
+    config.staff_emails = ["desk@example.org"]
+    await db_session.commit()
+    enqueue = service.NotificationGateway.enqueue
+
+    async def skip_requester(db, clinic_id, notification_type, **kwargs):
+        if notification_type == "booking_staff_alert":
+            return await enqueue(db, clinic_id, notification_type, **kwargs)
+        return SimpleNamespace(status="skipped")
+
+    monkeypatch.setattr(service.NotificationGateway, "enqueue", skip_requester)
+    response = await client.post(
+        f"/api/v1/online_booking/public/{config.clinic_id}/requests",
+        json=payload(config.clinic_id),
+    )
+    if require_confirmation:
+        assert response.status_code == 503
+        assert await db_session.scalar(select(CommunicationMessage)) is None
+        # The test client shares a session. Mirror get_db's rollback on HTTP errors.
+        await db_session.rollback()
+        assert await db_session.scalar(select(BookingRequest)) is None
+        return
+
+    assert response.status_code == 201, response.text
+    assert response.json()["data"]["clinic_phone"] == test_clinic.phone
+    await db_session.commit()
+    item = (await db_session.scalars(select(BookingRequest))).one()
+    assert item.status == "confirmed" and item.token_hash is None
+    assert "Booking receipt skipped" in caplog.text
+    alert = (await db_session.scalars(select(CommunicationMessage))).one()
+    assert alert.template_key == "booking_staff_alert" and alert.status == "queued"
+
+
+@pytest.mark.asyncio
+async def test_confirmation_settings_round_trip(client, auth_headers, test_clinic):
+    headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
+    url = "/api/v1/online_booking/settings"
+    settings = {"require_email_confirmation": False, "confirmation_minutes": 1440}
+    saved = await client.put(url, headers=headers, json=settings)
+    assert saved.status_code == 200, saved.text
+    loaded = await client.get(url, headers=headers)
+    assert loaded.status_code == 200, loaded.text
+    assert loaded.json()["data"]["require_email_confirmation"] is False
+    assert loaded.json()["data"]["confirmation_minutes"] == 1440
 
 
 @pytest.mark.asyncio
