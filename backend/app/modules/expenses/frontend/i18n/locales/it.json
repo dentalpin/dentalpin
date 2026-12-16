@@ -7,6 +7,7 @@
     "amount": "Importo",
     "description": "Descrizione",
     "filterByCategory": "Filtra per categoria",
+    "allCategories": "Tutte le categorie",
     "delete": "Elimina",
     "deleteTitle": "Elimina spesa",
     "deleteMessage": "Eliminare questa spesa? L'operazione non può essere annullata.",
