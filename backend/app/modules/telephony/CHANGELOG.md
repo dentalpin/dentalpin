@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1670): "Search patient" for an unknown or ambiguous caller (calls page banner and call pop) links to `/patients?q=<number>`, so the patient list opens searched for the number. It linked `?phone=`, which the list does not read, and opened unfiltered.
 - feat: a call whose number is no patient's main phone is matched against `secondary_phones` (same full-number check, exactly one patient). Imported landlines sit there.
 - fix(#1559): the calls list goes back to page 1 when the status filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
 - fix(#1571): a GDPR `phone` erasure now replaces the patient's number on their call log rows with `[erased]` (rows are kept), and the erasure coverage lists a `telephony` row. The call log used to keep the number.
