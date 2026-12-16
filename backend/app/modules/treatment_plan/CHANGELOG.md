@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: pipeline rows of `do_not_contact` patients show a "Do not contact" badge and no Call / WhatsApp buttons. They stay listed: the tabs also hold internal work. Pipeline rows return `patient.do_not_contact`.
 - fix(#1646): `list_pipeline` leaves out plans of archived patients (`patients.status = 'archived'`) in every tab and in the total, as `patients/CLAUDE.md` asks of call/outreach lists; restore brings them back. `do_not_contact` is not filtered yet.
 - refactor(#1654): `_snapshot_sessions_from_catalog` is now public as `snapshot_sessions_from_catalog` so `migration_import` builds imported items' sessions with the same helper as `add_item`. No behaviour change.
 - feat(#1606): completing an item or session accepts `performed_by`; without it the performer defaults to the line's (or plan's) assigned professional, then the appointment's professional (appointment completion), then the current user if a professional, then the current user. Invalid performer returns 422. `item_session_completed` gains `performed_by` and `recorded_by`. The appointment follow-up prompt has a "Performed by" selector.

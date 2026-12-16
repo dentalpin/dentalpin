@@ -1749,6 +1749,7 @@ class TreatmentPlanService:
                 pat.first_name,
                 pat.last_name,
                 pat.phone,
+                pat.do_not_contact,
                 COALESCE(items.total_count, 0) AS items_total,
                 COALESCE(items.completed_count, 0) AS items_completed,
                 b.id AS budget_id,
@@ -1802,6 +1803,7 @@ class TreatmentPlanService:
                 "first_name": r["first_name"],
                 "last_name": r["last_name"],
                 "phone": r["phone"],
+                "do_not_contact": r["do_not_contact"],
             }
             budget_brief = None
             if r["budget_id"]:

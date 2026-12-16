@@ -3089,3 +3089,31 @@ async def test_pipeline_leaves_out_archived_patients(
     assert restored.status_code == 200, restored.text
     await _sync(db_session)
     assert await sin_cita() == ([plan_id], 1)
+
+
+@pytest.mark.asyncio
+async def test_pipeline_keeps_and_flags_do_not_contact_patients(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """An opted-out patient's plan is still work to do: the row stays, flagged,
+    and the screen drops its contact actions."""
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    await _activate_plan(client, auth_headers, db_session, plan_id)
+
+    for flag in (False, True):
+        saved = await client.put(
+            f"/api/v1/patients/{setup['patient_id']}",
+            headers=auth_headers,
+            json={"do_not_contact": flag},
+        )
+        assert saved.status_code == 200, saved.text
+        await _sync(db_session)
+        tab = await client.get(
+            "/api/v1/treatment_plan/treatment-plans/pipeline",
+            headers=auth_headers,
+            params={"tab": "sin_cita"},
+        )
+        assert tab.status_code == 200, tab.text
+        assert [(r["plan_id"], r["patient"]["do_not_contact"]) for r in tab.json()["data"]] == [
+            (plan_id, flag)
+        ]
