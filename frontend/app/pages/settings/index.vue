@@ -12,6 +12,7 @@ definePageMeta({ middleware: 'auth' })
 
 const router = useRouter()
 const { t } = useI18n()
+useHead({ title: () => t('nav.settings') })
 const registry = useSettingsRegistry()
 const { isDesktop } = useBreakpoint()
 

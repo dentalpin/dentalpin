@@ -3,6 +3,16 @@ import { fr, es, en, pt, pt_br, de, hu, pl, it, ar, fa_ir, zh_cn } from '@nuxt/u
 import { intlLocale } from '~/utils/intlLocale'
 
 const { t, locale } = useI18n()
+const route = useRoute()
+
+const isPublicPage = computed(() => {
+  const path = route.path ?? ''
+  return path === '/p' || path.startsWith('/p/')
+})
+
+function formatAppTitle(titleChunk?: string) {
+  return titleChunk && titleChunk !== 'DentalPin' ? `${titleChunk} · DentalPin` : 'DentalPin'
+}
 
 // @nuxt/ui does not ship Tamil or Telugu locales yet; fall back to English for
 // built-in UI labels while vue-i18n still serves the app's ta/te messages.
@@ -17,6 +27,7 @@ const nuxtUILocale = computed(() => nuxtUILocales[locale.value] || en)
 const htmlDir = computed(() => nuxtUILocale.value.dir ?? 'ltr')
 
 useHead(() => ({
+  titleTemplate: isPublicPage.value ? null : formatAppTitle,
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
   ],

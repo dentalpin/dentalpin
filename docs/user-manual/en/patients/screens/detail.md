@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 5bf86e62
+last_verified_commit: 7614695c
 screenshots:
   - patients/document-type-after.png
 ---
@@ -63,7 +63,11 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
 - **Sticky header** — avatar, name, age, ID, contact, critical
   allergy chips (allergy, pregnancy, anticoagulant…) and *Edit* +
   *Actions ▾* buttons (Appointment, Collect, Note, Archive). Stays
-  visible while scrolling and across tabs.
+  visible while scrolling and across tabs. The browser tab title shows
+  the patient's first name and the initial of the first surname (e.g.
+  `María G. · DentalPin`) so multiple open records can be told apart
+  without storing full surnames in browser history; while loading or on
+  error it shows `Patients · DentalPin`.
 - **Summary (dashboard)** — smart-cards contributed by each owning
   module via the `patient.summary.cards` slot:
   - **Active plan** *(treatment_plan)* — title, progress bar, n/m

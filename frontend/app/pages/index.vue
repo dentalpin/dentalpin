@@ -16,6 +16,7 @@ const hasAnyContent = computed(() =>
 )
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.dashboard') })
 </script>
 
 <template>

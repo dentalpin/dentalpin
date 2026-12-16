@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1688): set browser tab title for `/appointments` (`Schedule · DentalPin` / `Agenda · DentalPin`).
 - fix(#1644): the week and day views widen their hour range to cover the appointments shown, so one booked before opening or after closing gets rows and time labels instead of being drawn above the grid (under the header) or below the last row; blocked-time overlays are shifted onto the widened grid.
 - fix(#1561): the home widgets (Unconfirmed for tomorrow, Appointments today, In clinic now, today's timeline) refetch on every mount instead of only while the shared `useHomeAgenda` state is empty; the app has no `<KeepAlive>`, so the `onActivated` refresh never ran and Home showed the session's first load until a reload. Cached rows stay on screen while it loads, and widgets mounting together share one request per range.
 - fix(#1577): The last-visit card includes performed treatments and links to the clinical tab when a treatment is most recent.

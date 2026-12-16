@@ -12,6 +12,10 @@ const {
 } = useTreatmentPlans()
 
 const planId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentPlan.value?.id === planId.value && currentPlan.value.plan_number)
+    || t('nav.treatmentPlans')
+})
 
 onMounted(async () => {
   await fetchPlan(planId.value)

@@ -31,6 +31,7 @@ interface PatientDebtSummary {
 }
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.patients') })
 const api = useApi()
 const toast = useToast()
 const router = useRouter()

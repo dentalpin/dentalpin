@@ -24,6 +24,7 @@ import { intlLocale } from '~~/app/utils/intlLocale'
  */
 
 const { t, locale } = useI18n()
+useHead({ title: () => t('nav.invoices') })
 const router = useRouter()
 const toast = useToast()
 const api = useApi()

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1688): set browser tab titles for `/treatment-plans` (`Treatment Plans · DentalPin`) and `/treatment-plans/[id]` (plan number, falling back to the section title while loading).
 - feat: pipeline rows of `do_not_contact` patients show a "Do not contact" badge and no Call / WhatsApp buttons. They stay listed: the tabs also hold internal work. Pipeline rows return `patient.do_not_contact`.
 - fix(#1646): `list_pipeline` leaves out plans of archived patients (`patients.status = 'archived'`) in every tab and in the total, as `patients/CLAUDE.md` asks of call/outreach lists; restore brings them back. `do_not_contact` is not filtered yet.
 - refactor(#1654): `_snapshot_sessions_from_catalog` is now public as `snapshot_sessions_from_catalog` so `migration_import` builds imported items' sessions with the same helper as `add_item`. No behaviour change.
