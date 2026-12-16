@@ -1160,7 +1160,19 @@
     "sendReminderVia": "发送提醒（{channel}）",
     "sendCancellationVia": "发送取消通知（{channel}）",
     "loadError": "无法加载预约",
-    "planAwaitingBudget": "报价单待接受"
+    "planAwaitingBudget": "报价单待接受",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {

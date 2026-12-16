@@ -1160,7 +1160,19 @@
     "sendReminderVia": "अनुस्मारक भेजें ({channel})",
     "sendCancellationVia": "रद्दीकरण सूचना भेजें ({channel})",
     "loadError": "अपॉइंटमेंट लोड नहीं हो सके",
-    "planAwaitingBudget": "उपचार अनुमान स्वीकृति की प्रतीक्षा में"
+    "planAwaitingBudget": "उपचार अनुमान स्वीकृति की प्रतीक्षा में",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {

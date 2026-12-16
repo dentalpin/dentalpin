@@ -233,6 +233,16 @@ async function handleWeekChange(newStart: Date) {
   await loadWeekAppointments()
 }
 
+// Week → day shortcut: clicking a day header opens that day in day view
+function handleDaySelect(date: Date) {
+  currentDate.value = new Date(date)
+  if (viewMode.value === 'day') {
+    void loadDayAppointments()
+  } else {
+    viewMode.value = 'day'
+  }
+}
+
 // Handle slot click from weekly view - open modal for new appointment
 function handleSlotClick(date: Date, time: string) {
   selectedAppointment.value = null
@@ -728,6 +738,7 @@ watch(isMobile, async (mobile) => {
         @slot-drag-create="handleSlotDragCreate"
         @appointment-click="handleAppointmentClick"
         @week-change="handleWeekChange"
+        @day-select="handleDaySelect"
         @appointment-move="handleAppointmentMove"
         @appointment-resize="handleAppointmentResize"
         @highlight-cleared="clearHighlight"

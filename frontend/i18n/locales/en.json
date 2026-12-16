@@ -1160,7 +1160,19 @@
     "sendReminderVia": "Send reminder ({channel})",
     "sendCancellationVia": "Send cancellation ({channel})",
     "loadError": "Couldn't load appointments",
-    "planAwaitingBudget": "Quote awaiting acceptance"
+    "planAwaitingBudget": "Quote awaiting acceptance",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {

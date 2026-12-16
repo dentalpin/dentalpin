@@ -1160,7 +1160,19 @@
     "sendReminderVia": "Enviar recordatorio ({channel})",
     "sendCancellationVia": "Enviar cancelación ({channel})",
     "loadError": "No se pudieron cargar las citas",
-    "planAwaitingBudget": "Presupuesto sin aceptar"
+    "planAwaitingBudget": "Presupuesto sin aceptar",
+    "zoom": {
+      "label": "Zoom del calendario",
+      "in": "Acercar",
+      "out": "Alejar",
+      "wheelHint": "Ctrl/Cmd + rueda del ratón para hacer zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} citas solapadas más",
+      "hiddenTitle": "{count} más en esta franja"
+    },
+    "nowLine": "Hora actual: {time}",
+    "openDayView": "Abrir {date} en vista diaria"
   },
   "dashboard": {
     "greetings": {

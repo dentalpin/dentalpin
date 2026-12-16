@@ -1160,7 +1160,19 @@
     "sendReminderVia": "إرسال التذكير ({channel})",
     "sendCancellationVia": "إرسال الإلغاء ({channel})",
     "loadError": "تعذّر تحميل المواعيد",
-    "planAwaitingBudget": "عرض سعر بانتظار القبول"
+    "planAwaitingBudget": "عرض سعر بانتظار القبول",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {
