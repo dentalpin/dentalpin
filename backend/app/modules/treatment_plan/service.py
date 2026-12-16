@@ -1769,6 +1769,9 @@ class TreatmentPlanService:
             LEFT JOIN next_appt na ON na.plan_id = p.id
             WHERE p.clinic_id = :clinic_id
               AND p.deleted_at IS NULL
+              -- Reception's call list: archived patients stay out (#1646),
+              -- as patients/CLAUDE.md asks of every outreach list.
+              AND pat.status <> 'archived'
               AND ({tab_where})
               {extra_where}
         """

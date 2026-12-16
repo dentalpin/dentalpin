@@ -50,7 +50,8 @@ surfaces the follow-up queue.
   or *other*).
 - **Pipeline.** Aggregate inbox view (`GET /pipeline`) with totals
   per column and plans that need front-desk action (pending with no
-  recent contact, unsent budget, etc.).
+  recent contact, unsent budget, etc.). Plans of archived patients are
+  left out; they come back when the patient is restored.
 - **Search and filters.** Search by patient, title or plan number; filter
   by assigned professional, creation date, and closure reason.
 - **Budget sync.** Each plan has a linked budget (or creates one on

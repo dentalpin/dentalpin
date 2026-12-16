@@ -3059,3 +3059,33 @@ async def test_pipeline_row_carries_patient_phone(
     assert tab.status_code == 200, tab.text
     row = next(r for r in tab.json()["data"] if r["plan_id"] == plan.json()["data"]["id"])
     assert row["patient"]["phone"] == "+34666333444"
+
+
+@pytest.mark.asyncio
+async def test_pipeline_leaves_out_archived_patients(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """The pipeline is reception's call list: an archived patient drops out
+    of the rows and the total, and comes back on restore (#1646)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    await _activate_plan(client, auth_headers, db_session, plan_id)
+
+    async def sin_cita() -> tuple[list[str], int]:
+        tab = await client.get(f"{base}/pipeline", headers=auth_headers, params={"tab": "sin_cita"})
+        assert tab.status_code == 200, tab.text
+        return [r["plan_id"] for r in tab.json()["data"]], tab.json()["total"]
+
+    assert await sin_cita() == ([plan_id], 1)
+
+    archived = await client.delete(f"/api/v1/patients/{setup['patient_id']}", headers=auth_headers)
+    assert archived.status_code == 204, archived.text
+    await _sync(db_session)
+    assert await sin_cita() == ([], 0)
+
+    restored = await client.post(
+        f"/api/v1/patients/{setup['patient_id']}/restore", headers=auth_headers
+    )
+    assert restored.status_code == 200, restored.text
+    await _sync(db_session)
+    assert await sin_cita() == ([plan_id], 1)
