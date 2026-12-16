@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 50e0edbd
+last_verified_commit: 698c75eb
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -45,7 +45,9 @@ la clínica, ordenados por los más recientes.
   *Certificado médico*, …) siguen el idioma en el que estés usando la
   aplicación — los diez, con el árabe y el persa maquetados de derecha
   a izquierda. El texto clínico que hayas escrito se reproduce tal cual;
-  no se traduce.
+  no se traduce. El bloque del paciente muestra su documento de
+  identidad (p. ej. *DNI 12345678Z*) si está guardado en su ficha; si
+  no, la fila no aparece.
 - **Descargar** — guarda el PDF generado desde una fila con estado
   `generado`.
 - **Archivar** (borrado suave) — oculta el documento de la lista

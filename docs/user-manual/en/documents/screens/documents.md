@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 50e0edbd
+last_verified_commit: 698c75eb
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -43,7 +43,9 @@ by most recent.
   labels and its title (*Referral letter*, *Medical certificate*, …)
   follow the language you are using the app in — all ten of them, with
   Arabic and Persian laid out right-to-left. Clinical text you typed is reproduced
-  as written; it is not translated.
+  as written; it is not translated. The patient block shows the
+  patient's identity document (e.g. *DNI 12345678Z*) when one is saved
+  in their file, and leaves the row out otherwise.
 - **Download** — save the generated PDF from a `generated` row.
 - **Archive** (soft-delete) — hides the document from the active list
   but preserves the record for history.

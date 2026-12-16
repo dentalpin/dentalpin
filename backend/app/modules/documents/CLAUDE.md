@@ -158,6 +158,10 @@ reference an out-of-clinic patient.
   "Valid from" / "Valid until" blocks, each only when set. Rows saved before `PATCH`
   validated content (#1410) may hold a non-ISO value; `_pdf_date_text`
   prints it verbatim (escaped) instead of failing.
+- The patient block prints the identity document (#1650) as
+  `<NATIONAL_ID_TYPE upper> <national_id>` (`_patient_id_document`)
+  under the localized `doc` label, escaped, and drops the row when
+  `national_id` is empty. Never the patient UUID.
 
 ## Events
 
