@@ -8,6 +8,7 @@ related_endpoints:
   - GET /api/v1/billing/invoices
   - GET /api/v1/billing/invoices/{invoice_id}
   - GET /api/v1/billing/invoices/{invoice_id}/history
+  - GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates
   - GET /api/v1/billing/invoices/{invoice_id}/payments
   - GET /api/v1/billing/invoices/{invoice_id}/pdf
   - GET /api/v1/billing/invoices/{invoice_id}/pdf/preview
@@ -17,6 +18,7 @@ related_endpoints:
   - PATCH /api/v1/billing/invoices/{invoice_id}/billing-party
   - POST /api/v1/billing/invoices
   - POST /api/v1/billing/invoices/from-budget/{budget_id}
+  - POST /api/v1/billing/invoices/{invoice_id}/apply-on-account
   - POST /api/v1/billing/invoices/{invoice_id}/credit-note
   - POST /api/v1/billing/invoices/{invoice_id}/issue
   - POST /api/v1/billing/invoices/{invoice_id}/items
@@ -36,7 +38,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0000000
+last_verified_commit: 9076f9b4
 ---
 
 # Detalle de factura
@@ -63,7 +65,14 @@ se emite un abono.
   emitir una factura desde un presupuesto ya cobrado (anticipo) la
   factura nace `paid`. Lo devuelto del presupuesto antes de la factura
   no cuenta: 1000 cobrados y 500 devueltos pagan una factura de 500, y
-  su fila de cobro muestra 500.
+  su fila de cobro muestra 500. En una **factura manual** (sin
+  presupuesto), si el paciente tiene cobros *a cuenta* sin imputar, un
+  aviso junto al saldo muestra el importe disponible y la acción
+  **Aplicar cobros a cuenta** abre un diálogo con los cobros candidatos
+  preseleccionados por orden de antigüedad hasta cubrir el saldo pendiente
+  (enlazando el cobro existente sin duplicar dinero). El diálogo de
+  **Registrar pago** también avisa cuando existe saldo a cuenta y permite
+  aplicarlo en su lugar.
 - **PDF.** Dos formatos: borrador (vista previa con marca de agua)
   y definitivo (solo desde `issued`). El PDF borrador muestra los datos de
   facturación actuales del paciente (nombre de facturación, o si no el
@@ -140,6 +149,9 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
   `verifactu` para el motivo. Suele requerir editar datos del
   emisor o del receptor y reenviar manualmente.
 - **Cobré desde la ficha del paciente y la factura sigue sin cobrar.**
-  El cobro quedó *a cuenta* (sin presupuesto). En Administración →
-  Pagos usa **Asignar a presupuesto…** sobre ese cobro; si la factura
-  viene de ese presupuesto, se imputa sola.
+  El cobro quedó *a cuenta* (sin presupuesto). Si es una **factura
+  manual** (sin presupuesto), pulsa **Aplicar cobros a cuenta** en el
+  detalle de la factura para enlazar el cobro existente sin duplicarlo.
+  Si la factura viene de un presupuesto, ve a Administración → Pagos y
+  usa **Asignar a presupuesto…** sobre ese cobro para que se impute
+  automáticamente.

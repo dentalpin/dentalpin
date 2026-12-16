@@ -2828,7 +2828,22 @@
       "noteToInvoice": "aplicados a esta fatura e",
       "noteExcessToOnAccount": "creditados na conta corrente do paciente.",
       "noteInvoiceSettled": "Esta fatura já está paga.",
-      "noteToOnAccount": "serão creditados na conta corrente do paciente."
+      "noteToOnAccount": "serão creditados na conta corrente do paciente.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -2864,7 +2879,8 @@
       "createCreditNote": "Criar nota de crédito",
       "downloadPdf": "Descarregar PDF",
       "previewPdf": "Pré-visualizar PDF",
-      "sendEmail": "Enviar por email"
+      "sendEmail": "Enviar por email",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Registar pagamento",
     "paymentAmount": "Montante",
@@ -3017,7 +3033,8 @@
       "sentManually": "Fatura marcada como enviada",
       "sentByWhatsapp": "Fatura enviada por WhatsApp",
       "creditNoteCreated": "Nota de crédito criada",
-      "paymentRecorded": "Pagamento registrado"
+      "paymentRecorded": "Pagamento registrado",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Enviar fatura",
@@ -3052,7 +3069,8 @@
       "itemsRequired": "É necessária pelo menos uma linha",
       "itemRequired": "A descrição e o preço são obrigatórios",
       "selectCatalogItem": "Selecione um tratamento do catálogo",
-      "cannotEdit": "Só é possível editar faturas em rascunho"
+      "cannotEdit": "Só é possível editar faturas em rascunho",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Novas linhas por guardar",
     "linkedPlan": "Plano de tratamento"

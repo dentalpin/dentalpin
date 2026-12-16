@@ -1,11 +1,12 @@
 """Billing module service layer - business logic."""
 
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from sqlalchemy import case, desc, func, or_, select
+from sqlalchemy import case, desc, func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -14,6 +15,7 @@ from app.core.list_query import parse_sort
 from app.core.utils.dates import clinic_today_for
 from app.modules.budget.pricing import check_percentage_cap
 from app.modules.payments.models import Payment as PaymentModel
+from app.modules.payments.models import PaymentAllocation as PaymentAllocationModel
 from app.modules.payments.models import Refund as RefundModel
 
 from .hooks import BillingHookRegistry
@@ -1556,6 +1558,196 @@ async def compute_paid_summaries_for_invoices(
     return summaries
 
 
+_ZERO = Decimal("0.00")
+
+
+class OnAccountApplyConflictError(ValueError):
+    """Raised when an invoice is not eligible to receive on-account payments (HTTP 409)."""
+
+
+@dataclass(frozen=True)
+class _OnAccountCandidateState:
+    payment: PaymentModel
+    gross_cap: Decimal
+    available: Decimal
+    existing_link_pairs: list[tuple[UUID, Decimal]]
+    refunds: list[tuple[UUID, Decimal]]
+
+
+def _validate_manual_invoice_for_on_account(invoice: Invoice) -> None:
+    """Enforce that ``invoice`` can receive existing on-account payments."""
+    if invoice.is_historical:
+        raise OnAccountApplyConflictError("Historical invoices cannot receive on-account payments")
+    if invoice.credit_note_for_id is not None:
+        raise OnAccountApplyConflictError("Credit notes cannot receive on-account payments")
+    if invoice.budget_id is not None:
+        raise OnAccountApplyConflictError(
+            "This invoice is linked to a budget; reassign the payment to that budget instead"
+        )
+    if invoice.status not in ("issued", "partial"):
+        raise OnAccountApplyConflictError(
+            f"Cannot apply on-account payments to an invoice with status '{invoice.status}'"
+        )
+
+
+def _gross_for_net_with_links(
+    *,
+    payment_amount: Decimal,
+    refunds: Sequence[tuple[UUID, Decimal]],
+    existing_links: Sequence[tuple[UUID, Decimal]],
+    wanted: Decimal,
+    cap: Decimal,
+) -> Decimal:
+    """Smallest gross link (cents, ≤ ``cap``) whose net after refunds reaches ``wanted``.
+
+    Mirrors ``payment_bridge._gross_for_net`` (#1030) using pre-loaded links
+    and refunds so refunded on-account payments impute net of prior refunds.
+    """
+    if not refunds:
+        return min(wanted, cap)
+    new_id = uuid4()
+
+    def net(gross: Decimal) -> Decimal:
+        shares = allocate_refunds(refunds, payment_amount, [*existing_links, (new_id, gross)])
+        return gross - sum(shares[new_id].values(), _ZERO)
+
+    if net(cap) < wanted:
+        return cap if net(cap) > _ZERO else _ZERO
+    lo, hi = 0, int(cap / _CENT)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if net(mid * _CENT) >= wanted:
+            hi = mid
+        else:
+            lo = mid
+    return hi * _CENT
+
+
+async def _load_on_account_candidates(
+    db: AsyncSession,
+    clinic_id: UUID,
+    patient_id: UUID,
+    *,
+    payment_ids: set[UUID] | None = None,
+) -> list[_OnAccountCandidateState]:
+    """Load patient payments with unlinked on-account money, FIFO by date then created_at.
+
+    Available money per payment is the net value (after proportional refund
+    shares via ``allocate_refunds``) of the unlinked ``on_account`` portion
+    (capped by ``payment.amount - Σ all_links`` so a reallocated payment can
+    never be over-linked).
+    """
+    if payment_ids is not None and not payment_ids:
+        return []
+
+    on_account_subq = (
+        select(
+            PaymentAllocationModel.payment_id.label("payment_id"),
+            func.sum(PaymentAllocationModel.amount).label("on_account_amount"),
+        )
+        .where(
+            PaymentAllocationModel.clinic_id == clinic_id,
+            PaymentAllocationModel.target_type == "on_account",
+        )
+        .group_by(PaymentAllocationModel.payment_id)
+        .subquery()
+    )
+
+    stmt = (
+        select(PaymentModel, on_account_subq.c.on_account_amount)
+        .join(on_account_subq, on_account_subq.c.payment_id == PaymentModel.id)
+        .where(
+            PaymentModel.clinic_id == clinic_id,
+            PaymentModel.patient_id == patient_id,
+        )
+        .order_by(PaymentModel.payment_date.asc(), PaymentModel.created_at.asc(), PaymentModel.id)
+    )
+    if payment_ids is not None:
+        stmt = stmt.where(PaymentModel.id.in_(payment_ids))
+
+    rows = (await db.execute(stmt)).all()
+    if not rows:
+        return []
+
+    found_ids = [payment.id for payment, _ in rows]
+
+    link_rows = (
+        await db.execute(
+            select(
+                InvoicePayment.id,
+                InvoicePayment.payment_id,
+                InvoicePayment.amount,
+                Invoice.budget_id,
+            )
+            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
+            .where(
+                InvoicePayment.clinic_id == clinic_id,
+                Invoice.clinic_id == clinic_id,
+                InvoicePayment.payment_id.in_(found_ids),
+            )
+            .order_by(InvoicePayment.created_at, InvoicePayment.id)
+        )
+    ).all()
+    links_by_payment: dict[UUID, list[tuple[UUID, Decimal, UUID | None]]] = {}
+    for link_id, pid, amt, budget_id in link_rows:
+        links_by_payment.setdefault(pid, []).append((link_id, amt, budget_id))
+
+    refund_rows = (
+        await db.execute(
+            select(RefundModel.id, RefundModel.payment_id, RefundModel.amount)
+            .where(
+                RefundModel.clinic_id == clinic_id,
+                RefundModel.payment_id.in_(found_ids),
+            )
+            .order_by(RefundModel.refunded_at, RefundModel.id)
+        )
+    ).all()
+    refunds_by_payment: dict[UUID, list[tuple[UUID, Decimal]]] = {}
+    for refund_id, pid, amt in refund_rows:
+        refunds_by_payment.setdefault(pid, []).append((refund_id, amt))
+
+    candidates: list[_OnAccountCandidateState] = []
+    for payment, on_account_gross in rows:
+        all_links = links_by_payment.get(payment.id, [])
+        all_links_gross = sum((amt for _, amt, _ in all_links), _ZERO)
+        manual_links_gross = sum((amt for _, amt, b_id in all_links if b_id is None), _ZERO)
+        gross_cap = max(
+            _ZERO,
+            min(on_account_gross - manual_links_gross, payment.amount - all_links_gross),
+        )
+        if gross_cap <= _ZERO:
+            continue
+
+        existing_pairs = [(lid, amt) for lid, amt, _ in all_links]
+        refunds = refunds_by_payment.get(payment.id, [])
+        if not refunds:
+            available = gross_cap.quantize(_CENT, rounding=ROUND_HALF_UP)
+        else:
+            sentinel = uuid4()
+            shares = allocate_refunds(
+                refunds, payment.amount, [*existing_pairs, (sentinel, gross_cap)]
+            )
+            available = max(
+                _ZERO,
+                (gross_cap - sum(shares[sentinel].values(), _ZERO)).quantize(
+                    _CENT, rounding=ROUND_HALF_UP
+                ),
+            )
+        if available <= _ZERO:
+            continue
+
+        candidates.append(
+            _OnAccountCandidateState(
+                payment=payment,
+                gross_cap=gross_cap,
+                available=available,
+                existing_link_pairs=existing_pairs,
+                refunds=refunds,
+            )
+        )
+    return candidates
+
+
 class InvoicePaymentService:
     """Operations on the ``invoice_payments`` link table."""
 
@@ -1580,3 +1772,196 @@ class InvoicePaymentService:
             .order_by(desc(InvoicePayment.created_at))
         )
         return list(result.scalars().unique().all())
+
+    @staticmethod
+    async def list_on_account_candidates(
+        db: AsyncSession, clinic_id: UUID, invoice_id: UUID
+    ) -> list[dict]:
+        """List available on-account payments of the invoice's patient (FIFO).
+
+        Returns an empty list for invoices that cannot receive on-account
+        payments (historical, credit note, budget-linked, or not issued/partial).
+        """
+        invoice = (
+            await db.execute(
+                select(Invoice).where(
+                    Invoice.id == invoice_id,
+                    Invoice.clinic_id == clinic_id,
+                    Invoice.deleted_at.is_(None),
+                )
+            )
+        ).scalar_one_or_none()
+        if invoice is None:
+            raise LookupError("Invoice not found")
+
+        if (
+            invoice.is_historical
+            or invoice.credit_note_for_id is not None
+            or invoice.budget_id is not None
+            or invoice.status not in ("issued", "partial")
+        ):
+            return []
+
+        candidates = await _load_on_account_candidates(db, clinic_id, invoice.patient_id)
+        return [
+            {
+                "id": c.payment.id,
+                "payment_date": c.payment.payment_date,
+                "method": c.payment.method,
+                "amount": c.payment.amount,
+                "available": c.available,
+                "reference": c.payment.reference,
+                "notes": c.payment.notes,
+            }
+            for c in candidates
+        ]
+
+    @staticmethod
+    async def apply_on_account(
+        db: AsyncSession,
+        clinic_id: UUID,
+        invoice_id: UUID,
+        actor_id: UUID,
+        *,
+        payment_id: UUID | None = None,
+        payment_ids: list[UUID] | None = None,
+        amount: Decimal | None = None,
+    ) -> tuple[list[InvoicePayment], str, Decimal, Decimal, Decimal]:
+        """Link existing on-account payments of the patient to a manual invoice.
+
+        Lock order is ``Payment`` (ordered by id) → ``Invoice`` to match
+        ``payments.workflow.refund_payment`` and serialize concurrent applies
+        both on the same invoice and across two invoices sharing a payment.
+        Idempotent-safe: when nothing is available or nothing is due on an
+        eligible invoice, returns empty links without modifying state.
+        """
+        from .workflow import InvoiceWorkflowService
+
+        invoice = (
+            await db.execute(
+                select(Invoice).where(
+                    Invoice.id == invoice_id,
+                    Invoice.clinic_id == clinic_id,
+                    Invoice.deleted_at.is_(None),
+                )
+            )
+        ).scalar_one_or_none()
+        if invoice is None:
+            raise LookupError("Invoice not found")
+
+        _validate_manual_invoice_for_on_account(invoice)
+
+        selected_ids: set[UUID] | None
+        if payment_id is not None:
+            selected_ids = {payment_id}
+        elif payment_ids is not None:
+            selected_ids = set(payment_ids)
+        else:
+            selected_ids = None
+
+        # Lock candidate payments first (stable id order, matching refund_payment).
+        if selected_ids is not None:
+            if selected_ids:
+                locked = (
+                    (
+                        await db.execute(
+                            select(PaymentModel.id)
+                            .where(
+                                PaymentModel.clinic_id == clinic_id,
+                                PaymentModel.patient_id == invoice.patient_id,
+                                PaymentModel.id.in_(selected_ids),
+                            )
+                            .order_by(PaymentModel.id)
+                            .with_for_update()
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+                if len(locked) != len(selected_ids):
+                    raise LookupError("Payment not found")
+        else:
+            on_account_ids = (
+                select(PaymentAllocationModel.payment_id)
+                .where(
+                    PaymentAllocationModel.clinic_id == clinic_id,
+                    PaymentAllocationModel.target_type == "on_account",
+                )
+                .distinct()
+            )
+            await db.execute(
+                select(PaymentModel.id)
+                .where(
+                    PaymentModel.clinic_id == clinic_id,
+                    PaymentModel.patient_id == invoice.patient_id,
+                    PaymentModel.id.in_(on_account_ids),
+                )
+                .order_by(PaymentModel.id)
+                .with_for_update()
+            )
+
+        # Lock the invoice row and refresh its columns to see post-lock status.
+        await db.execute(
+            select(Invoice.id)
+            .where(Invoice.id == invoice_id, Invoice.clinic_id == clinic_id)
+            .with_for_update()
+        )
+        columns = [attr.key for attr in inspect(Invoice).column_attrs]
+        await db.refresh(invoice, attribute_names=columns)
+        _validate_manual_invoice_for_on_account(invoice)
+
+        total_paid_before, balance_due = await compute_paid_summary(db, clinic_id, invoice_id)
+        if balance_due <= _ZERO or (selected_ids is not None and not selected_ids):
+            return [], invoice.status, total_paid_before, balance_due, _ZERO
+
+        remaining = min(balance_due, amount) if amount is not None else balance_due
+        candidates = await _load_on_account_candidates(
+            db, clinic_id, invoice.patient_id, payment_ids=selected_ids
+        )
+
+        created_links: list[InvoicePayment] = []
+        for cand in candidates:
+            if remaining <= _ZERO:
+                break
+            wanted = min(cand.available, remaining)
+            if wanted <= _ZERO:
+                continue
+            take = _gross_for_net_with_links(
+                payment_amount=cand.payment.amount,
+                refunds=cand.refunds,
+                existing_links=cand.existing_link_pairs,
+                wanted=wanted,
+                cap=cand.gross_cap,
+            )
+            if take <= _ZERO:
+                continue
+
+            link = InvoicePayment(
+                clinic_id=clinic_id,
+                invoice_id=invoice_id,
+                payment_id=cand.payment.id,
+                amount=take,
+                created_by=actor_id,
+            )
+            db.add(link)
+            created_links.append(link)
+
+            if not cand.refunds:
+                applied_net = take
+            else:
+                sentinel = uuid4()
+                shares = allocate_refunds(
+                    cand.refunds,
+                    cand.payment.amount,
+                    [*cand.existing_link_pairs, (sentinel, take)],
+                )
+                applied_net = take - sum(shares[sentinel].values(), _ZERO)
+            remaining -= applied_net
+
+        if created_links:
+            await db.flush()
+            await InvoiceWorkflowService.recalc_invoice_status(db, invoice, actor_id=actor_id)
+
+        total_paid_after, balance_due_after = await compute_paid_summary(db, clinic_id, invoice_id)
+        applied_amount = max(_ZERO, total_paid_after - total_paid_before)
+        return created_links, invoice.status, total_paid_after, balance_due_after, applied_amount

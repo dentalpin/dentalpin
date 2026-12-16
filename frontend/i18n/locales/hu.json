@@ -2828,7 +2828,22 @@
       "noteToInvoice": "erre a számlára könyvelve, és",
       "noteExcessToOnAccount": "a páciens előlegszámlájára írva.",
       "noteInvoiceSettled": "Ez a számla már ki van fizetve.",
-      "noteToOnAccount": "a páciens előlegszámlájára kerül."
+      "noteToOnAccount": "a páciens előlegszámlájára kerül.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Fog",
     "vat": "Áfa",
@@ -2864,7 +2879,8 @@
       "createCreditNote": "Jóváíró számla készítése",
       "downloadPdf": "PDF letöltése",
       "previewPdf": "PDF előnézet",
-      "sendEmail": "Küldés e-mailben"
+      "sendEmail": "Küldés e-mailben",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Befizetés rögzítése",
     "paymentAmount": "Összeg",
@@ -3017,7 +3033,8 @@
       "sentManually": "Számla elküldöttként megjelölve",
       "sentByWhatsapp": "Számla WhatsAppon elküldve",
       "creditNoteCreated": "Helyesbítő számla létrehozva",
-      "paymentRecorded": "Befizetés rögzítve"
+      "paymentRecorded": "Befizetés rögzítve",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Számla küldése",
@@ -3052,7 +3069,8 @@
       "itemsRequired": "Legalább egy tétel szükséges",
       "itemRequired": "A megnevezés és az ár kötelező",
       "selectCatalogItem": "Kérjük, válasszon kezelést a katalógusból",
-      "cannotEdit": "Csak piszkozat állapotú számla szerkeszthető"
+      "cannotEdit": "Csak piszkozat állapotú számla szerkeszthető",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Új tételek mentésre várnak",
     "linkedPlan": "Kezelési terv"

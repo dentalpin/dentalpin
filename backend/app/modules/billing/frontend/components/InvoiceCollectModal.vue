@@ -17,14 +17,17 @@ const props = withDefaults(defineProps<{
   patientName?: string
   balanceDue: number
   total: number
+  availableOnAccount?: number
 }>(), {
   invoiceNumber: undefined,
-  patientName: undefined
+  patientName: undefined,
+  availableOnAccount: 0
 })
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void
   (e: 'recorded', payment: InvoicePayment): void
+  (e: 'apply-on-account'): void
 }>()
 
 const { t } = useI18n()
@@ -89,6 +92,37 @@ async function handleSubmit(payload: {
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
+    <template #banner>
+      <section
+        v-if="availableOnAccount > 0"
+        class="rounded-md border-s-4 border-amber-400 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+      >
+        <div class="flex items-start gap-2.5">
+          <UIcon
+            name="i-lucide-alert-triangle"
+            class="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+          />
+          <div class="flex-1 space-y-2">
+            <p class="font-medium">
+              {{ t('invoice.collect.onAccountWarningTitle', { amount: fmt(availableOnAccount) }) }}
+            </p>
+            <p class="text-xs opacity-90">
+              {{ t('invoice.collect.onAccountWarningHint') }}
+            </p>
+            <UButton
+              size="xs"
+              color="warning"
+              variant="soft"
+              icon="i-lucide-wallet"
+              @click="emit('apply-on-account')"
+            >
+              {{ t('invoice.collect.applyOnAccountInstead') }}
+            </UButton>
+          </div>
+        </div>
+      </section>
+    </template>
+
     <template #narration="{ amount, pending }">
       <section
         v-if="amount > 0"

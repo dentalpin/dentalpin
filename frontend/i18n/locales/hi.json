@@ -2838,7 +2838,22 @@
       "noteToInvoice": "इस चालान पर लागू और",
       "noteExcessToOnAccount": "मरीज़ के अग्रिम खाते में जमा।",
       "noteInvoiceSettled": "इस चालान का भुगतान पहले ही हो चुका है।",
-      "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।"
+      "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "दाँत",
     "vat": "VAT",
@@ -2874,7 +2889,8 @@
       "createCreditNote": "क्रेडिट नोट बनाएँ",
       "downloadPdf": "PDF डाउनलोड करें",
       "previewPdf": "PDF पूर्वावलोकन",
-      "sendEmail": "ईमेल से भेजें"
+      "sendEmail": "ईमेल से भेजें",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "भुगतान दर्ज करें",
     "paymentAmount": "राशि",
@@ -3027,7 +3043,8 @@
       "sentManually": "चालान भेजा गया चिह्नित हुआ",
       "sentByWhatsapp": "चालान WhatsApp से भेजा गया",
       "creditNoteCreated": "क्रेडिट नोट बनाया गया",
-      "paymentRecorded": "भुगतान दर्ज किया गया"
+      "paymentRecorded": "भुगतान दर्ज किया गया",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "चालान भेजें",
@@ -3062,7 +3079,8 @@
       "itemsRequired": "कम से कम एक मद आवश्यक है",
       "itemRequired": "विवरण और मूल्य आवश्यक हैं",
       "selectCatalogItem": "कृपया कैटलॉग से उपचार चुनें",
-      "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं"
+      "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "नई मदें सहेजना बाकी",
     "linkedPlan": "उपचार योजना"

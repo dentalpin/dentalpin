@@ -2838,7 +2838,22 @@
       "noteToInvoice": "已应用于此发票，并",
       "noteExcessToOnAccount": "已计入患者账户余额。",
       "noteInvoiceSettled": "该发票已付清。",
-      "noteToOnAccount": "将计入患者账户余额。"
+      "noteToOnAccount": "将计入患者账户余额。",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "牙位",
     "vat": "增值税",
@@ -2874,7 +2889,8 @@
       "createCreditNote": "创建贷项通知单",
       "downloadPdf": "下载 PDF",
       "previewPdf": "预览 PDF",
-      "sendEmail": "通过电子邮件发送"
+      "sendEmail": "通过电子邮件发送",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "记录付款",
     "paymentAmount": "金额",
@@ -3027,7 +3043,8 @@
       "sentManually": "发票已标记为已发送",
       "sentByWhatsapp": "发票已通过 WhatsApp 发送",
       "creditNoteCreated": "贷项通知单已创建",
-      "paymentRecorded": "付款已记录"
+      "paymentRecorded": "付款已记录",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "发送发票",
@@ -3062,7 +3079,8 @@
       "itemsRequired": "至少需要一个项目",
       "itemRequired": "描述和价格为必填项",
       "selectCatalogItem": "请从目录中选择治疗项目",
-      "cannotEdit": "仅可编辑草稿发票"
+      "cannotEdit": "仅可编辑草稿发票",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "新项目待保存",
     "linkedPlan": "治疗计划"

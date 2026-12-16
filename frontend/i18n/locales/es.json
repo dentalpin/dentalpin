@@ -2603,7 +2603,22 @@
       "noteToInvoice": "se imputan a la factura y",
       "noteExcessToOnAccount": "quedan a cuenta del paciente.",
       "noteInvoiceSettled": "La factura ya está cobrada.",
-      "noteToOnAccount": "se ingresarán a cuenta del paciente."
+      "noteToOnAccount": "se ingresarán a cuenta del paciente.",
+      "onAccountWarningTitle": "Este paciente tiene {amount} a cuenta",
+      "onAccountWarningHint": "Aplica un cobro a cuenta existente en lugar de registrar uno nuevo para evitar duplicar el cobro.",
+      "applyOnAccountInstead": "Aplicar cobros a cuenta"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Este paciente tiene {amount} a cuenta",
+      "modalTitle": "Aplicar cobros a cuenta",
+      "modalDescription": "Selecciona los cobros a cuenta existentes que quieres aplicar a esta factura. Se preseleccionan por orden de antigüedad hasta cubrir el saldo pendiente.",
+      "totalPayment": "Importe",
+      "available": "Disponible",
+      "balanceDue": "Saldo pendiente",
+      "willApply": "Se aplicará",
+      "remainingAfter": "Pendiente tras aplicar",
+      "confirm": "Aplicar {amount}",
+      "empty": "No hay cobros a cuenta disponibles para este paciente."
     },
     "tooth": "Diente",
     "vat": "IVA",
@@ -2647,7 +2662,8 @@
       "createCreditNote": "Crear rectificativa",
       "downloadPdf": "Descargar PDF",
       "previewPdf": "Vista previa PDF",
-      "sendEmail": "Enviar por email"
+      "sendEmail": "Enviar por email",
+      "applyOnAccount": "Aplicar cobros a cuenta"
     },
     "recordPayment": "Registrar pago",
     "paymentAmount": "Importe",
@@ -2728,7 +2744,8 @@
       "itemUpdated": "Tratamiento actualizado",
       "sentByEmail": "Factura enviada por email",
       "sentManually": "Factura marcada como enviada",
-      "sentByWhatsapp": "Factura enviada por WhatsApp"
+      "sentByWhatsapp": "Factura enviada por WhatsApp",
+      "onAccountApplied": "Cobros a cuenta aplicados"
     },
     "send": {
       "title": "Enviar factura",
@@ -2763,7 +2780,8 @@
       "itemsRequired": "Debe añadir al menos una línea",
       "itemRequired": "Descripción y precio son obligatorios",
       "selectCatalogItem": "Debe seleccionar un tratamiento del catálogo",
-      "cannotEdit": "Solo se pueden editar facturas en borrador"
+      "cannotEdit": "Solo se pueden editar facturas en borrador",
+      "applyOnAccount": "Error al aplicar los cobros a cuenta"
     },
     "newItemsPending": "Nuevas líneas pendientes de guardar",
     "filters": {

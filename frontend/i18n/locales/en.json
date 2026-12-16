@@ -2828,7 +2828,22 @@
       "noteToInvoice": "applied to this invoice and",
       "noteExcessToOnAccount": "credited to the patient on-account.",
       "noteInvoiceSettled": "This invoice is already paid.",
-      "noteToOnAccount": "will be credited to the patient on-account."
+      "noteToOnAccount": "will be credited to the patient on-account.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Tooth",
     "vat": "VAT",
@@ -2864,7 +2879,8 @@
       "createCreditNote": "Create credit note",
       "downloadPdf": "Download PDF",
       "previewPdf": "Preview PDF",
-      "sendEmail": "Send by email"
+      "sendEmail": "Send by email",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Record payment",
     "paymentAmount": "Amount",
@@ -3017,7 +3033,8 @@
       "sentManually": "Invoice marked as sent",
       "sentByWhatsapp": "Invoice sent by WhatsApp",
       "creditNoteCreated": "Credit note created",
-      "paymentRecorded": "Payment recorded"
+      "paymentRecorded": "Payment recorded",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Send invoice",
@@ -3052,7 +3069,8 @@
       "itemsRequired": "At least one item is required",
       "itemRequired": "Description and price are required",
       "selectCatalogItem": "Please select a treatment from the catalog",
-      "cannotEdit": "Only draft invoices can be edited"
+      "cannotEdit": "Only draft invoices can be edited",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "New items pending save",
     "linkedPlan": "Treatment plan"

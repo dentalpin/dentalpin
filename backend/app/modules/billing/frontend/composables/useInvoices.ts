@@ -1,5 +1,7 @@
 import type {
   ApiResponse,
+  ApplyOnAccountRequest,
+  ApplyOnAccountResponse,
   CreditNoteCreate,
   Invoice,
   InvoiceCreate,
@@ -17,6 +19,7 @@ import type {
   InvoiceSendRequest,
   InvoiceStatus,
   InvoiceUpdate,
+  OnAccountPaymentCandidate,
   PaginatedResponse,
   PatientBillingSummary,
   InvoicePayment,
@@ -405,6 +408,36 @@ export function useInvoices() {
     return response.data
   }
 
+  async function fetchOnAccountCandidates(invoiceId: string): Promise<OnAccountPaymentCandidate[]> {
+    try {
+      const response = await api.get<ApiResponse<OnAccountPaymentCandidate[]>>(
+        `/api/v1/billing/invoices/${invoiceId}/on-account-candidates`,
+        { errorToast: false }
+      )
+      return response.data
+    } catch (e) {
+      console.error('Failed to fetch on-account candidates:', e)
+      return []
+    }
+  }
+
+  async function applyOnAccount(
+    invoiceId: string,
+    data: ApplyOnAccountRequest = {}
+  ): Promise<ApplyOnAccountResponse> {
+    const response = await api.post<ApiResponse<ApplyOnAccountResponse>>(
+      `/api/v1/billing/invoices/${invoiceId}/apply-on-account`,
+      data,
+      { errorToast: false }
+    )
+
+    if (currentInvoice.value?.id === invoiceId) {
+      await fetchInvoice(invoiceId)
+    }
+
+    return response.data
+  }
+
   // ============================================================================
   // History
   // ============================================================================
@@ -500,6 +533,15 @@ export function useInvoices() {
     return !invoice.is_historical && ['issued', 'partial'].includes(invoice.status)
   }
 
+  function canApplyOnAccount(invoice: Invoice | InvoiceDetail): boolean {
+    return (
+      !invoice.is_historical
+      && invoice.credit_note_for_id == null
+      && invoice.budget_id == null
+      && ['issued', 'partial'].includes(invoice.status)
+    )
+  }
+
   function canVoid(invoice: Invoice | InvoiceDetail | InvoiceListItem): boolean {
     return !invoice.is_historical && invoice.status === 'draft'
   }
@@ -565,6 +607,8 @@ export function useInvoices() {
     // payments module — not exposed from this composable.
     fetchPayments,
     recordPayment,
+    fetchOnAccountCandidates,
+    applyOnAccount,
 
     // History
     fetchHistory,
@@ -581,6 +625,7 @@ export function useInvoices() {
     canEdit,
     canIssue,
     canRecordPayment,
+    canApplyOnAccount,
     canVoid,
     canCreateCreditNote,
     canSend,

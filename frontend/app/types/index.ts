@@ -1514,6 +1514,30 @@ export interface InvoicePaymentApply {
   notes?: string
 }
 
+export interface OnAccountPaymentCandidate {
+  id: string
+  payment_date: string
+  method: PaymentMethod
+  amount: number
+  available: number
+  reference?: string | null
+  notes?: string | null
+}
+
+export interface ApplyOnAccountRequest {
+  payment_id?: string
+  payment_ids?: string[]
+  amount?: number
+}
+
+export interface ApplyOnAccountResponse {
+  links: InvoicePayment[]
+  invoice_status: InvoiceStatus
+  total_paid: number
+  balance_due: number
+  applied_amount: number
+}
+
 export type SeriesType = 'invoice' | 'credit_note'
 
 // Invoice Series

@@ -5,7 +5,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +23,8 @@ from app.modules.payments.schemas import PaymentResponse
 from .hooks import BillingHookRegistry
 from .models import Invoice
 from .schemas import (
+    ApplyOnAccountRequest,
+    ApplyOnAccountResponse,
     BillingPartyUpdate,
     BillingSettingsResponse,
     BillingSettingsUpdate,
@@ -45,6 +47,7 @@ from .schemas import (
     InvoiceSeriesResponse,
     InvoiceSeriesUpdate,
     InvoiceUpdate,
+    OnAccountPaymentCandidate,
     PatientBillingSummary,
     SeriesResetRequest,
 )
@@ -54,6 +57,7 @@ from .service import (
     InvoicePaymentService,
     InvoiceSeriesService,
     InvoiceService,
+    OnAccountApplyConflictError,
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
     imputed_link_amounts,
@@ -1026,6 +1030,77 @@ async def apply_payment_to_invoice(
     await db.commit()
 
     return ApiResponse(data=InvoicePaymentResponse.model_validate(link))
+
+
+@router.get(
+    "/invoices/{invoice_id}/on-account-candidates",
+    response_model=ApiResponse[list[OnAccountPaymentCandidate]],
+)
+async def list_invoice_on_account_candidates(
+    invoice_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("billing.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[OnAccountPaymentCandidate]]:
+    """List existing on-account payments of the patient with available balance."""
+    try:
+        candidates = await InvoicePaymentService.list_on_account_candidates(
+            db, ctx.clinic_id, invoice_id
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return ApiResponse(data=[OnAccountPaymentCandidate(**c) for c in candidates])
+
+
+@router.post(
+    "/invoices/{invoice_id}/apply-on-account",
+    response_model=ApiResponse[ApplyOnAccountResponse],
+)
+async def apply_on_account_payments_to_invoice(
+    invoice_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("billing.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    payload: ApplyOnAccountRequest | None = Body(default=None),
+) -> ApiResponse[ApplyOnAccountResponse]:
+    """Link existing on-account payments of the patient to a manual invoice."""
+    try:
+        (
+            created_links,
+            invoice_status,
+            total_paid,
+            balance_due,
+            applied_amount,
+        ) = await InvoicePaymentService.apply_on_account(
+            db,
+            ctx.clinic_id,
+            invoice_id,
+            ctx.user_id,
+            payment_id=payload.payment_id if payload else None,
+            payment_ids=payload.payment_ids if payload else None,
+            amount=payload.amount if payload else None,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except OnAccountApplyConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    link_responses = [InvoicePaymentResponse.model_validate(link) for link in created_links]
+    if link_responses:
+        await _attach_imputed_amounts(db, ctx.clinic_id, link_responses)
+
+    await db.commit()
+
+    return ApiResponse(
+        data=ApplyOnAccountResponse(
+            links=link_responses,
+            invoice_status=invoice_status,
+            total_paid=total_paid,
+            balance_due=balance_due,
+            applied_amount=applied_amount,
+        )
+    )
 
 
 # ============================================================================

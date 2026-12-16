@@ -2838,7 +2838,22 @@
       "noteToInvoice": "ఈ ఇన్‌వాయిస్‌కు వర్తింపజేయబడింది మరియు",
       "noteExcessToOnAccount": "రోగి ఖాతాలో జమ చేయబడింది.",
       "noteInvoiceSettled": "ఈ ఇన్‌వాయిస్ ఇప్పటికే చెల్లించబడింది.",
-      "noteToOnAccount": "రోగి ఖాతాలో జమ చేయబడుతుంది."
+      "noteToOnAccount": "రోగి ఖాతాలో జమ చేయబడుతుంది.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "దంతం",
     "vat": "పన్ను",
@@ -2874,7 +2889,8 @@
       "createCreditNote": "క్రెడిట్ నోట్ సృష్టించండి",
       "downloadPdf": "PDF డౌన్‌లోడ్ చేయండి",
       "previewPdf": "PDF ప్రివ్యూ",
-      "sendEmail": "ఈమెయిల్ ద్వారా పంపండి"
+      "sendEmail": "ఈమెయిల్ ద్వారా పంపండి",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "చెల్లింపు నమోదు చేయండి",
     "paymentAmount": "మొత్తం",
@@ -3027,7 +3043,8 @@
       "sentManually": "ఇన్‌వాయిస్ పంపినట్లు గుర్తించబడింది",
       "sentByWhatsapp": "ఇన్‌వాయిస్ WhatsApp ద్వారా పంపబడింది",
       "creditNoteCreated": "క్రెడిట్ నోట్ సృష్టించబడింది",
-      "paymentRecorded": "చెల్లింపు నమోదైంది"
+      "paymentRecorded": "చెల్లింపు నమోదైంది",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "ఇన్‌వాయిస్ పంపండి",
@@ -3062,7 +3079,8 @@
       "itemsRequired": "కనీసం ఒక అంశం అవసరం",
       "itemRequired": "వివరణ మరియు ధర తప్పనిసరి",
       "selectCatalogItem": "దయచేసి క్యాటలాగ్ నుండి చికిత్సను ఎంచుకోండి",
-      "cannotEdit": "డ్రాఫ్ట్ ఇన్‌వాయిస్‌లను మాత్రమే సవరించగలరు"
+      "cannotEdit": "డ్రాఫ్ట్ ఇన్‌వాయిస్‌లను మాత్రమే సవరించగలరు",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "కొత్త అంశాలు సేవ్ చేయాల్సి ఉంది",
     "linkedPlan": "చికిత్స ప్రణాళిక"
