@@ -278,6 +278,7 @@
     "billingAddress": "Adres na fakturze",
     "billingComplete": "Kompletne",
     "billingIncomplete": "Niekompletne",
+    "billingOverrideHelp": "Wypełnij te pola, aby wystawić fakturę na innego odbiorcę. Puste pola pobiorą imię i nazwisko, DNI/NIE oraz e-mail pacjenta. Adres pacjenta zostanie użyty tylko wtedy, gdy cały adres do faktury jest pusty.",
     "demographics": "Dane osobowe",
     "nationalId": "Dokument tożsamości",
     "nationalIdType": "Rodzaj dokumentu",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Który łuk dla \"{name}\"?",
       "upperArch": "Łuk górny",
       "lowerArch": "Łuk dolny",
-      "searchPlaceholder": "Szukaj zabiegu…"
+      "searchPlaceholder": "Szukaj zabiegu…",
+      "statusPerformed": "Wykonane",
+      "deleteConfirmPlanned": "Usunąć {name}? Tej operacji nie można cofnąć.",
+      "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
       "toggle": "Zapisz jako wykonane",
@@ -2582,6 +2586,7 @@
       "skipReason": "Powód niewysłania",
       "skipReasons": {
         "appointment_inactive": "Wizyta została odwołana lub pacjent się nie stawił",
+        "appointment_started": "Wizyta już się rozpoczęła lub odbyła",
         "verified_consent_required": "Pacjent nie udzielił wymaganej zgody",
         "whatsapp_consent_required": "Wymagana jest zgoda na WhatsApp",
         "sms_rate_limited": "Osiągnięto dzienny limit SMS-ów"
@@ -2786,6 +2791,8 @@
     "billingDataComplete": "Kompletne",
     "billingDataIncomplete": "Niekompletne",
     "billingDataIncompleteHint": "Pacjentowi brakuje części danych do faktury.",
+    "noTaxId": "Brak NIP",
+    "noTaxIdHint": "Brak NIP odbiorcy. Możesz go dodać w danych pacjenta do faktury.",
     "editPatientBilling": "Edytuj dane pacjenta",
     "fromPatient": "Z karty pacjenta",
     "editInPatient": "Edytuj w profilu",
@@ -2841,7 +2848,21 @@
       "noteToInvoice": "zaliczono na tę fakturę, a",
       "noteExcessToOnAccount": "zapisano na koncie pacjenta.",
       "noteInvoiceSettled": "Ta faktura jest już opłacona.",
-      "noteToOnAccount": "zostanie zapisane na koncie pacjenta."
+      "noteToOnAccount": "zostanie zapisane na koncie pacjenta.",
+      "onAccountWarningTitle": "Ten pacjent ma {amount} na koncie",
+      "onAccountWarningHint": "Zalicz istniejącą wpłatę z konta pacjenta zamiast rejestrować nową, aby uniknąć podwójnego zaksięgowania.",
+      "applyOnAccountInstead": "Zalicz wpłatę z konta"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Ten pacjent ma {amount} na koncie",
+      "modalTitle": "Zalicz wpłaty z konta",
+      "modalDescription": "Wybierz istniejące wpłaty z konta pacjenta, które chcesz zaliczyć na tę fakturę. Najstarsze są zaznaczone z góry, aż do pokrycia kwoty do zapłaty.",
+      "available": "Dostępne",
+      "balanceDue": "Do zapłaty",
+      "willApply": "Zostanie zaliczone",
+      "remainingAfter": "Pozostanie do zapłaty",
+      "confirm": "Zalicz {amount}",
+      "empty": "Brak dostępnych wpłat na koncie tego pacjenta."
     },
     "tooth": "Ząb",
     "vat": "VAT",
@@ -2877,7 +2898,8 @@
       "createCreditNote": "Wystaw korektę",
       "downloadPdf": "Pobierz PDF",
       "previewPdf": "Podgląd PDF",
-      "sendEmail": "Wyślij e-mailem"
+      "sendEmail": "Wyślij e-mailem",
+      "applyOnAccount": "Zalicz wpłaty z konta"
     },
     "recordPayment": "Zarejestruj płatność",
     "paymentAmount": "Kwota",
@@ -3013,6 +3035,7 @@
     "confirmations": {
       "issue": "Wystawić fakturę?",
       "issueDescription": "Po wystawieniu faktury nie można edytować. Można jedynie rejestrować płatności lub wystawiać korekty.",
+      "issueWithoutTaxId": "Wnioskujesz o wystawienie faktury bez NIP odbiorcy. Obowiązują zasady fakturowania kliniki.",
       "void": "Unieważnić fakturę?",
       "voidDescription": "Tej operacji nie można cofnąć.",
       "delete": "Usunąć fakturę?",
@@ -3030,7 +3053,8 @@
       "sentManually": "Faktura oznaczona jako wysłana",
       "sentByWhatsapp": "Faktura wysłana przez WhatsApp",
       "creditNoteCreated": "Utworzono fakturę korygującą",
-      "paymentRecorded": "Płatność zarejestrowana"
+      "paymentRecorded": "Płatność zarejestrowana",
+      "onAccountApplied": "Wpłaty z konta zaliczone"
     },
     "send": {
       "title": "Wyślij fakturę",
@@ -3065,7 +3089,8 @@
       "itemsRequired": "Wymagana jest co najmniej jedna pozycja",
       "itemRequired": "Opis i cena są wymagane",
       "selectCatalogItem": "Wybierz zabieg z katalogu",
-      "cannotEdit": "Edytować można tylko faktury robocze"
+      "cannotEdit": "Edytować można tylko faktury robocze",
+      "applyOnAccount": "Błąd podczas zaliczania wpłat z konta"
     },
     "newItemsPending": "Nowe pozycje oczekują na zapis",
     "linkedPlan": "Plan leczenia"

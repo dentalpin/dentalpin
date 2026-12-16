@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: 698c75eb
 ---
 
 # Informes de presupuestos
@@ -36,7 +36,10 @@ mejor.
 - **Por profesional** — tasa de aceptación (misma fórmula que la
   tarjeta de resumen) y volumen monetario por profesional. Útil para benchmarking interno y formación.
 - **Por tratamiento** — qué ítems del catálogo aparecen con más
-  frecuencia y cuáles tienen peor conversión.
+  frecuencia y cuáles tienen peor conversión. El total de cada
+  tratamiento es lo que cobran por él los presupuestos, tras el
+  descuento de la línea y su parte del descuento global, así que suma
+  lo mismo que los totales de los presupuestos.
 
 ## Drill-downs
 

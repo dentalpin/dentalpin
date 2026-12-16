@@ -81,6 +81,10 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   muestran los profesionales disponibles y sus tramos. Al filtrar la semana
   a un profesional, se sombrean sus horas no disponibles. Requiere schedules
   y el permiso `schedules.availability.read`.
+- **Horas del calendario** — las vistas semanal y diaria muestran el
+  horario de apertura de la clínica. Una cita creada fuera de él añade
+  filas, así que el calendario empieza a su hora o termina después;
+  con schedules, esas horas extra aparecen sombreadas como cerradas.
 - **Gabinetes inactivos** — un gabinete desactivado en Ajustes →
   Gabinetes no se ofrece en el formulario de cita ni tiene chip de
   filtro, salvo que alguna cita del rango cargado siga en él. No se

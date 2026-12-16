@@ -47,7 +47,7 @@ const { t } = useI18n()
       </div>
     </template>
 
-    <div class="mb-4">
+    <div class="mb-3">
       <UBadge
         v-if="patient.has_complete_billing_info"
         color="success"
@@ -75,6 +75,10 @@ const { t } = useI18n()
         {{ t('patients.billingIncomplete') }}
       </UBadge>
     </div>
+
+    <p class="text-caption text-subtle mb-4">
+      {{ t('patients.billingOverrideHelp') }}
+    </p>
 
     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
       <DataField

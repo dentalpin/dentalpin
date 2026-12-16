@@ -278,6 +278,7 @@
     "billingAddress": "Indirizzo di fatturazione",
     "billingComplete": "Completi",
     "billingIncomplete": "Incompleti",
+    "billingOverrideHelp": "Usa questi campi per fatturare a terzi. I campi vuoti usano nome, DNI/NIE ed e-mail del paziente. Il suo indirizzo viene usato solo se l’intero indirizzo di fatturazione è vuoto.",
     "demographics": "Dati anagrafici",
     "nationalId": "Documento d'identità",
     "nationalIdType": "Tipo di documento",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Quale arcata per \"{name}\"?",
       "upperArch": "Arcata superiore",
       "lowerArch": "Arcata inferiore",
-      "searchPlaceholder": "Cerca trattamento…"
+      "searchPlaceholder": "Cerca trattamento…",
+      "statusPerformed": "Eseguito",
+      "deleteConfirmPlanned": "Eliminare {name}? Questa azione non può essere annullata.",
+      "deleteConfirmPerformed": "Eliminare {name}? L’addebito registrato quando il trattamento è stato contrassegnato come eseguito viene rimosso. Gli addebiti delle sedute del piano di trattamento restano invariati. Questa azione è irreversibile."
     },
     "performed": {
       "toggle": "Registra come eseguito",
@@ -2582,6 +2586,7 @@
       "skipReason": "Motivo del mancato invio",
       "skipReasons": {
         "appointment_inactive": "L'appuntamento è stato annullato o il paziente non si è presentato",
+        "appointment_started": "L'appuntamento era già iniziato o si era già svolto",
         "verified_consent_required": "Il paziente non ha dato il consenso richiesto",
         "whatsapp_consent_required": "È richiesto il consenso WhatsApp",
         "sms_rate_limited": "È stato raggiunto il limite giornaliero di SMS"
@@ -2786,6 +2791,8 @@
     "billingDataComplete": "Completi",
     "billingDataIncomplete": "Incompleti",
     "billingDataIncompleteHint": "Al paziente mancano alcuni dati di fatturazione.",
+    "noTaxId": "Senza codice fiscale",
+    "noTaxIdHint": "Manca il codice fiscale del destinatario. Puoi aggiungerlo nei dati di fatturazione del paziente.",
     "editPatientBilling": "Modifica i dati del paziente",
     "fromPatient": "Dal paziente",
     "editInPatient": "Modifica nel profilo",
@@ -2841,7 +2848,21 @@
       "noteToInvoice": "imputato a questa fattura e",
       "noteExcessToOnAccount": "accreditato sul conto del paziente.",
       "noteInvoiceSettled": "Questa fattura è già pagata.",
-      "noteToOnAccount": "sarà accreditato sul conto del paziente."
+      "noteToOnAccount": "sarà accreditato sul conto del paziente.",
+      "onAccountWarningTitle": "Questo paziente ha {amount} in acconto",
+      "onAccountWarningHint": "Imputa un acconto esistente invece di registrare un nuovo pagamento, per evitare un doppio incasso.",
+      "applyOnAccountInstead": "Imputa invece un acconto"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Questo paziente ha {amount} in acconto",
+      "modalTitle": "Imputa acconti",
+      "modalDescription": "Seleziona gli acconti esistenti da imputare a questa fattura. I più vecchi sono preselezionati fino a coprire il saldo dovuto.",
+      "available": "Disponibile",
+      "balanceDue": "Saldo dovuto",
+      "willApply": "Verrà imputato",
+      "remainingAfter": "Residuo dopo l'imputazione",
+      "confirm": "Imputa {amount}",
+      "empty": "Nessun acconto disponibile per questo paziente."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -2877,7 +2898,8 @@
       "createCreditNote": "Crea nota di credito",
       "downloadPdf": "Scarica PDF",
       "previewPdf": "Anteprima PDF",
-      "sendEmail": "Invia via e-mail"
+      "sendEmail": "Invia via e-mail",
+      "applyOnAccount": "Imputa acconti"
     },
     "recordPayment": "Registra pagamento",
     "paymentAmount": "Importo",
@@ -3013,6 +3035,7 @@
     "confirmations": {
       "issue": "Emettere la fattura?",
       "issueDescription": "Una volta emessa, la fattura non è più modificabile. Si possono solo registrare pagamenti o creare note di credito.",
+      "issueWithoutTaxId": "Stai richiedendo l’emissione senza il codice fiscale del destinatario. Si applicano le regole di fatturazione dello studio.",
       "void": "Stornare la fattura?",
       "voidDescription": "Questa azione non può essere annullata.",
       "delete": "Eliminare la fattura?",
@@ -3030,7 +3053,8 @@
       "sentManually": "Fattura contrassegnata come inviata",
       "sentByWhatsapp": "Fattura inviata via WhatsApp",
       "creditNoteCreated": "Nota di credito creata",
-      "paymentRecorded": "Pagamento registrato"
+      "paymentRecorded": "Pagamento registrato",
+      "onAccountApplied": "Acconti imputati"
     },
     "send": {
       "title": "Invia fattura",
@@ -3065,7 +3089,8 @@
       "itemsRequired": "È richiesta almeno una voce",
       "itemRequired": "Descrizione e prezzo sono obbligatori",
       "selectCatalogItem": "Seleziona un trattamento dal listino",
-      "cannotEdit": "Solo le fatture in bozza sono modificabili"
+      "cannotEdit": "Solo le fatture in bozza sono modificabili",
+      "applyOnAccount": "Errore durante l'imputazione degli acconti"
     },
     "newItemsPending": "Nuove voci in attesa di salvataggio",
     "linkedPlan": "Piano di cura"

@@ -278,6 +278,7 @@
     "billingAddress": "Billing address",
     "billingComplete": "Complete",
     "billingIncomplete": "Incomplete",
+    "billingOverrideHelp": "Use these fields to invoice someone else. Blank fields use the patient's name, DNI/NIE and email. The patient's address is used only if the entire billing address is blank.",
     "demographics": "Demographics",
     "nationalId": "ID document",
     "nationalIdType": "Document type",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Which arch for \"{name}\"?",
       "upperArch": "Upper arch",
       "lowerArch": "Lower arch",
-      "searchPlaceholder": "Search treatment…"
+      "searchPlaceholder": "Search treatment…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
       "toggle": "Record as performed",
@@ -2582,6 +2586,7 @@
       "skipReason": "Reason it was not sent",
       "skipReasons": {
         "appointment_inactive": "The appointment was cancelled or the patient did not attend",
+        "appointment_started": "The appointment had already started or taken place",
         "verified_consent_required": "The patient has not given the required consent",
         "whatsapp_consent_required": "WhatsApp consent is required",
         "sms_rate_limited": "The daily SMS limit was reached"
@@ -2786,6 +2791,8 @@
     "billingDataComplete": "Complete",
     "billingDataIncomplete": "Incomplete",
     "billingDataIncompleteHint": "The patient is missing some billing information.",
+    "noTaxId": "No tax ID",
+    "noTaxIdHint": "The recipient has no tax ID on file. You can add one in the patient's billing data.",
     "editPatientBilling": "Edit patient data",
     "fromPatient": "From patient",
     "editInPatient": "Edit in profile",
@@ -2841,7 +2848,21 @@
       "noteToInvoice": "applied to this invoice and",
       "noteExcessToOnAccount": "credited to the patient on-account.",
       "noteInvoiceSettled": "This invoice is already paid.",
-      "noteToOnAccount": "will be credited to the patient on-account."
+      "noteToOnAccount": "will be credited to the patient on-account.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Tooth",
     "vat": "VAT",
@@ -2877,7 +2898,8 @@
       "createCreditNote": "Create credit note",
       "downloadPdf": "Download PDF",
       "previewPdf": "Preview PDF",
-      "sendEmail": "Send by email"
+      "sendEmail": "Send by email",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Record payment",
     "paymentAmount": "Amount",
@@ -3013,6 +3035,7 @@
     "confirmations": {
       "issue": "Issue invoice?",
       "issueDescription": "Once issued, the invoice cannot be edited. Only payments can be recorded or credit notes created.",
+      "issueWithoutTaxId": "You are requesting issue without a recipient tax ID. The clinic’s invoicing rules still apply.",
       "void": "Void invoice?",
       "voidDescription": "This action cannot be undone.",
       "delete": "Delete invoice?",
@@ -3030,7 +3053,8 @@
       "sentManually": "Invoice marked as sent",
       "sentByWhatsapp": "Invoice sent by WhatsApp",
       "creditNoteCreated": "Credit note created",
-      "paymentRecorded": "Payment recorded"
+      "paymentRecorded": "Payment recorded",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Send invoice",
@@ -3065,7 +3089,8 @@
       "itemsRequired": "At least one item is required",
       "itemRequired": "Description and price are required",
       "selectCatalogItem": "Please select a treatment from the catalog",
-      "cannotEdit": "Only draft invoices can be edited"
+      "cannotEdit": "Only draft invoices can be edited",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "New items pending save",
     "linkedPlan": "Treatment plan"

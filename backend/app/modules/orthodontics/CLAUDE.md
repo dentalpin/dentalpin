@@ -102,6 +102,9 @@ drives the recall upsert.
   endpoint pages at 100 oldest-first, so never filter future visits client-side only.
   It drops `cancelled` / `no_show` rows client-side (#1537): the endpoint's
   `status` filter takes one value only, and the picker shows date + time only.
+- **Case photo upload** (`OrthoCaseSheet.vue`) posts to the media photo
+  route, which requires `title` and, for `media_kind=photo`, a
+  `media_category`: it sends the file name and `clinical` (#1648).
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 

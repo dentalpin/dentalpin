@@ -143,6 +143,11 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
 
 - **Both searches match term by term** (#1038) on number, title and
   patient name, so "Juan Pérez" works. Keep `list` and `list_pipeline` alike.
+- **The pipeline skips archived patients** (#1646): it is reception's call
+  list, so `list_pipeline` filters `pat.status <> 'archived'` in the shared
+  WHERE (rows and total). `list` (the plan search) still shows them.
+  `do_not_contact` patients stay listed (the tabs are also an internal work
+  list) with a badge and without the Call / WhatsApp actions.
 - **Reactivation undoes closing on the chart** (#1034): closing soft-deletes
   the plan's planned treatments in the transaction that stamps `closed_at`,
   and both revive paths restore those. Any new way into `closed` must stamp

@@ -278,6 +278,7 @@
     "billingAddress": "نشانی صورت‌حساب",
     "billingComplete": "کامل",
     "billingIncomplete": "ناقص",
+    "billingOverrideHelp": "برای صدور صورتحساب به نام شخص دیگری این قسمت‌ها را پر کنید. برای قسمت‌های خالی از نام، DNI/NIE و ایمیل بیمار استفاده می‌شود. نشانی بیمار فقط وقتی استفاده می‌شود که تمام نشانی صورتحساب خالی باشد.",
     "demographics": "مشخصات فردی",
     "nationalId": "مدرک شناسایی",
     "nationalIdType": "نوع مدرک",
@@ -668,7 +669,10 @@
       "archPickerTitle": "کدام فک برای «{name}»؟",
       "upperArch": "فک بالا",
       "lowerArch": "فک پایین",
-      "searchPlaceholder": "جستجوی درمان…"
+      "searchPlaceholder": "جستجوی درمان…",
+      "statusPerformed": "انجام‌شده",
+      "deleteConfirmPlanned": "{name} حذف شود؟ این کار برگشت‌پذیر نیست.",
+      "deleteConfirmPerformed": "آیا {name} حذف شود؟ هزینه‌ای که هنگام ثبت درمان به‌عنوان انجام‌شده منظور شده است حذف می‌شود. هزینه‌های جلسات طرح درمان باقی می‌مانند. این اقدام قابل بازگشت نیست."
     },
     "performed": {
       "toggle": "ثبت به‌عنوان انجام‌شده",
@@ -2592,6 +2596,7 @@
       "skipReason": "دلیل ارسال نشدن",
       "skipReasons": {
         "appointment_inactive": "نوبت لغو شد یا بیمار حاضر نشد",
+        "appointment_started": "نوبت قبلاً شروع شده یا انجام شده بود",
         "verified_consent_required": "بیمار رضایت لازم را نداده است",
         "whatsapp_consent_required": "رضایت WhatsApp لازم است",
         "sms_rate_limited": "سقف روزانه SMS پر شده است"
@@ -2796,6 +2801,8 @@
     "billingDataComplete": "کامل",
     "billingDataIncomplete": "ناقص",
     "billingDataIncompleteHint": "بخشی از اطلاعات صورت‌حساب بیمار وارد نشده است.",
+    "noTaxId": "بدون شناسه مالیاتی",
+    "noTaxIdHint": "شناسه مالیاتی گیرنده ثبت نشده است. می‌توانید آن را در اطلاعات صورتحساب بیمار اضافه کنید.",
     "editPatientBilling": "ویرایش اطلاعات بیمار",
     "fromPatient": "از بیمار",
     "editInPatient": "ویرایش در پرونده بیمار",
@@ -2851,7 +2858,21 @@
       "noteToInvoice": "به این فاکتور اعمال می‌شود و",
       "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
       "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
-      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود."
+      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
+      "onAccountWarningTitle": "این بیمار {amount} علی‌الحساب دارد",
+      "onAccountWarningHint": "برای جلوگیری از ثبت تکراری، به‌جای ثبت پرداخت جدید، یک پرداخت علی‌الحساب موجود را اعمال کنید.",
+      "applyOnAccountInstead": "در عوض از علی‌الحساب اعمال شود"
+    },
+    "onAccount": {
+      "patientBalanceHint": "این بیمار {amount} علی‌الحساب دارد",
+      "modalTitle": "اعمال پرداخت‌های علی‌الحساب",
+      "modalDescription": "پرداخت‌های علی‌الحساب موجود را برای اعمال به این فاکتور انتخاب کنید. قدیمی‌ترین‌ها تا پوشش مانده قابل پرداخت از پیش انتخاب شده‌اند.",
+      "available": "موجود",
+      "balanceDue": "مانده قابل پرداخت",
+      "willApply": "اعمال می‌شود",
+      "remainingAfter": "مانده پس از اعمال",
+      "confirm": "اعمال {amount}",
+      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -2887,7 +2908,8 @@
       "createCreditNote": "ایجاد فاکتور برگشتی",
       "downloadPdf": "دانلود PDF",
       "previewPdf": "پیش‌نمایش PDF",
-      "sendEmail": "ارسال با ایمیل"
+      "sendEmail": "ارسال با ایمیل",
+      "applyOnAccount": "اعمال پرداخت‌های علی‌الحساب"
     },
     "recordPayment": "ثبت پرداخت",
     "paymentAmount": "مبلغ",
@@ -3023,6 +3045,7 @@
     "confirmations": {
       "issue": "فاکتور صادر شود؟",
       "issueDescription": "پس از صدور، فاکتور قابل ویرایش نیست. فقط می‌توان پرداخت ثبت کرد یا فاکتور برگشتی ایجاد کرد.",
+      "issueWithoutTaxId": "درخواست صدور صورتحساب بدون شناسه مالیاتی گیرنده را دارید. قوانین صدور صورتحساب کلینیک اعمال می‌شود.",
       "void": "فاکتور ابطال شود؟",
       "voidDescription": "این کار برگشت‌پذیر نیست.",
       "delete": "فاکتور حذف شود؟",
@@ -3040,7 +3063,8 @@
       "sentManually": "فاکتور به‌عنوان ارسال‌شده ثبت شد",
       "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
       "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
-      "paymentRecorded": "پرداخت ثبت شد"
+      "paymentRecorded": "پرداخت ثبت شد",
+      "onAccountApplied": "پرداخت‌های علی‌الحساب اعمال شد"
     },
     "send": {
       "title": "ارسال فاکتور",
@@ -3075,7 +3099,8 @@
       "itemsRequired": "دست‌کم یک قلم لازم است",
       "itemRequired": "شرح و قیمت الزامی است",
       "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
-      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند"
+      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند",
+      "applyOnAccount": "خطا در اعمال پرداخت‌های علی‌الحساب"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
     "linkedPlan": "طرح درمان"

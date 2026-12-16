@@ -106,8 +106,13 @@ class TelephonyService:
         the search page instead of guessing a household member. Archived
         patients are ignored: an archived duplicate must not hide the live
         file, and an archived file is never popped (#1525).
+
+        Secondary phones count only when no main phone matches: the owner of
+        the number wins over a file that lists it as a home or work number,
+        and several main-phone matches stay ambiguous.
         """
         from app.modules.patients.models import Patient
+        from app.modules.patients.service import secondary_phone_match
 
         if not number:
             return None
@@ -115,26 +120,27 @@ class TelephonyService:
         if len(digits) < 6:
             return None
         tail = digits[-9:]
-        cleaned = func.regexp_replace(Patient.phone, r"[^0-9]", "", "g")
-        rows = (
-            (
-                await db.execute(
-                    select(Patient).where(
-                        Patient.clinic_id == clinic_id,
-                        Patient.status != "archived",
-                        Patient.phone.is_not(None),
-                        cleaned.like(f"%{tail}"),
-                    )
-                )
-            )
-            .scalars()
-            .all()
-        )
+        live = (Patient.clinic_id == clinic_id, Patient.status != "archived")
         # Confirm on the whole number, normalized the same way as the
         # caller's: a foreign number or a short extension that only shares
         # the last digits is someone else (#973).
         wanted = normalize_number(number, default_country)
+
+        cleaned = func.regexp_replace(Patient.phone, r"[^0-9]", "", "g")
+        rows = await db.scalars(
+            select(Patient).where(*live, Patient.phone.is_not(None), cleaned.like(f"%{tail}"))
+        )
         exact = [p for p in rows if normalize_number(p.phone, default_country) == wanted]
+        if not exact:
+            rows = await db.scalars(select(Patient).where(*live, secondary_phone_match(tail)))
+            exact = [
+                p
+                for p in rows
+                if any(
+                    normalize_number(extra.get("number"), default_country) == wanted
+                    for extra in p.secondary_phones or []
+                )
+            ]
         return exact[0] if len(exact) == 1 else None
 
     # ------------------------------------------------------------- ingest

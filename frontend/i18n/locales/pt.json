@@ -278,6 +278,7 @@
     "billingAddress": "Morada de faturação",
     "billingComplete": "Completo",
     "billingIncomplete": "Incompleto",
+    "billingOverrideHelp": "Use estes campos para faturar a terceiros. Os campos vazios usam o nome, DNI/NIE e email do paciente. A morada do paciente só é usada se toda a morada de faturação estiver em branco.",
     "demographics": "Dados demográficos",
     "nationalId": "Documento de identificação",
     "nationalIdType": "Tipo de documento",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Qual a arcada para \"{name}\"?",
       "upperArch": "Arcada superior",
       "lowerArch": "Arcada inferior",
-      "searchPlaceholder": "Pesquisar tratamento…"
+      "searchPlaceholder": "Pesquisar tratamento…",
+      "statusPerformed": "Realizado",
+      "deleteConfirmPlanned": "Eliminar {name}? Esta ação não pode ser anulada.",
+      "deleteConfirmPerformed": "Eliminar {name}? O valor lançado ao marcar o tratamento como realizado será removido. Os valores das sessões do plano de tratamento serão mantidos. Esta ação não pode ser desfeita."
     },
     "performed": {
       "toggle": "Registar como realizado",
@@ -2582,6 +2586,7 @@
       "skipReason": "Motivo de não ter sido enviado",
       "skipReasons": {
         "appointment_inactive": "A consulta foi cancelada ou o paciente faltou",
+        "appointment_started": "A consulta já tinha começado ou sido realizada",
         "verified_consent_required": "O paciente não deu o consentimento necessário",
         "whatsapp_consent_required": "É necessário o consentimento do WhatsApp",
         "sms_rate_limited": "Foi atingido o limite diário de SMS"
@@ -2786,6 +2791,8 @@
     "billingDataComplete": "Completos",
     "billingDataIncomplete": "Incompletos",
     "billingDataIncompleteHint": "Faltam alguns dados de faturação do paciente.",
+    "noTaxId": "Sem NIF",
+    "noTaxIdHint": "O NIF do destinatário não está registado. Pode adicioná-lo nos dados de faturação do paciente.",
     "editPatientBilling": "Editar dados do paciente",
     "fromPatient": "Do paciente",
     "editInPatient": "Editar no perfil",
@@ -2841,7 +2848,21 @@
       "noteToInvoice": "aplicados a esta fatura e",
       "noteExcessToOnAccount": "creditados na conta corrente do paciente.",
       "noteInvoiceSettled": "Esta fatura já está paga.",
-      "noteToOnAccount": "serão creditados na conta corrente do paciente."
+      "noteToOnAccount": "serão creditados na conta corrente do paciente.",
+      "onAccountWarningTitle": "Este paciente tem {amount} em conta corrente",
+      "onAccountWarningHint": "Aplique um pagamento existente em conta corrente em vez de registar um novo, para evitar duplicar a cobrança.",
+      "applyOnAccountInstead": "Aplicar antes da conta corrente"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Este paciente tem {amount} em conta corrente",
+      "modalTitle": "Aplicar pagamentos em conta",
+      "modalDescription": "Selecione os pagamentos existentes em conta corrente que pretende aplicar a esta fatura. Os mais antigos são pré-selecionados até cobrir o saldo em dívida.",
+      "available": "Disponível",
+      "balanceDue": "Saldo em dívida",
+      "willApply": "Será aplicado",
+      "remainingAfter": "Em dívida após aplicar",
+      "confirm": "Aplicar {amount}",
+      "empty": "Não há pagamentos em conta corrente disponíveis para este paciente."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -2877,7 +2898,8 @@
       "createCreditNote": "Criar nota de crédito",
       "downloadPdf": "Descarregar PDF",
       "previewPdf": "Pré-visualizar PDF",
-      "sendEmail": "Enviar por email"
+      "sendEmail": "Enviar por email",
+      "applyOnAccount": "Aplicar pagamentos em conta"
     },
     "recordPayment": "Registar pagamento",
     "paymentAmount": "Montante",
@@ -3013,6 +3035,7 @@
     "confirmations": {
       "issue": "Emitir a fatura?",
       "issueDescription": "Depois de emitida, a fatura não pode ser editada. Só é possível registar pagamentos ou criar notas de crédito.",
+      "issueWithoutTaxId": "Está a pedir a emissão sem o NIF do destinatário. Aplicam-se as regras de faturação da clínica.",
       "void": "Anular a fatura?",
       "voidDescription": "Esta ação não pode ser anulada.",
       "delete": "Eliminar a fatura?",
@@ -3030,7 +3053,8 @@
       "sentManually": "Fatura marcada como enviada",
       "sentByWhatsapp": "Fatura enviada por WhatsApp",
       "creditNoteCreated": "Nota de crédito criada",
-      "paymentRecorded": "Pagamento registrado"
+      "paymentRecorded": "Pagamento registrado",
+      "onAccountApplied": "Pagamentos em conta aplicados"
     },
     "send": {
       "title": "Enviar fatura",
@@ -3065,7 +3089,8 @@
       "itemsRequired": "É necessária pelo menos uma linha",
       "itemRequired": "A descrição e o preço são obrigatórios",
       "selectCatalogItem": "Selecione um tratamento do catálogo",
-      "cannotEdit": "Só é possível editar faturas em rascunho"
+      "cannotEdit": "Só é possível editar faturas em rascunho",
+      "applyOnAccount": "Erro ao aplicar os pagamentos em conta"
     },
     "newItemsPending": "Novas linhas por guardar",
     "linkedPlan": "Plano de tratamento"

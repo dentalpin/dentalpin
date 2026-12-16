@@ -154,6 +154,16 @@ function whatsappPatient(row: PipelineRow) {
                   >
                     {{ t(`treatmentPlans.status.${row.plan_status}`) }}
                   </UBadge>
+                  <UBadge
+                    v-if="row.patient.do_not_contact"
+                    color="warning"
+                    variant="soft"
+                    size="xs"
+                    icon="i-lucide-bell-off"
+                    data-testid="do-not-contact"
+                  >
+                    {{ t('patients.doNotContact.badge') }}
+                  </UBadge>
                   <span v-if="row.closure_reason">
                     · {{ t(`treatmentPlans.closureReason.${row.closure_reason}`) }}
                   </span>
@@ -217,7 +227,7 @@ function whatsappPatient(row: PipelineRow) {
 
           <div class="flex items-center gap-2 mt-3 md:mt-0">
             <UButton
-              v-if="row.patient.phone"
+              v-if="row.patient.phone && !row.patient.do_not_contact"
               icon="i-lucide-phone"
               :aria-label="t('pipeline.actions.call')"
               variant="ghost"
@@ -227,7 +237,7 @@ function whatsappPatient(row: PipelineRow) {
               @click="callPatient(row)"
             />
             <UButton
-              v-if="row.patient.phone"
+              v-if="row.patient.phone && !row.patient.do_not_contact"
               icon="i-lucide-message-circle"
               :aria-label="t('pipeline.actions.whatsapp')"
               variant="ghost"

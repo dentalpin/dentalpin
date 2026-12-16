@@ -59,7 +59,8 @@ The generate endpoint:
    falling back per-key to the clinic's native profile (name, address,
    phone, email, tax_id).
 3. Renders an HTML template (`pdf.py`) with the document content,
-   patient demographics and clinic branding — `body`-only if
+   patient demographics (name, birth date, identity document when
+   set — never the internal UUID) and clinic branding — `body`-only if
    WeasyPrint is unavailable it falls back to raw HTML.
 4. Renders via WeasyPrint off the event loop (`asyncio.to_thread`,
    same pattern as billing).

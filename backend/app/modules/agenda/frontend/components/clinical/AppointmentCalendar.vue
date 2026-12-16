@@ -20,6 +20,7 @@ import {
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
 import { formatLocalDate } from '../../utils/date'
+import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import AgendaZoomControl from './AgendaZoomControl.vue'
@@ -75,17 +76,29 @@ const { t, locale } = useI18n()
 // get narrowed to the actual clinic opening hours when the schedules
 // module is installed (the composable is 404-tolerant — if schedules
 // is uninstalled it silently falls back to 8–21).
-const startHour = ref(8)
-const endHour = ref(21)
+// The grid then widens to cover any appointment of the week booked
+// outside those hours (#1644).
+const openBounds = ref({ startHour: 8, endHour: 21 })
+
+const weekDateKeys = computed(() => new Set(weekDays.value.map(formatLocalDate)))
+const visibleBounds = computed(() => boundsCoveringAppointments(
+  openBounds.value,
+  props.appointments.filter(apt => apt.status !== 'cancelled' && weekDateKeys.value.has(apt.start_time.split('T')[0] ?? ''))
+))
+const startHour = computed(() => visibleBounds.value.startHour)
+const endHour = computed(() => visibleBounds.value.endHour)
 
 const { compute: computeCalendarBounds } = useCalendarBounds()
+// Segments are computed on a whole-day grid and shifted onto the visible
+// one, so they stay aligned when the bounds widen.
 const { compute: computeBlockedSegments, rangesToSegments } = useBlockedSegments({
-  startHour,
-  endHour,
+  startHour: ref(0),
+  endHour: ref(24),
   slotMinutes: SLOT_MINUTES
 })
 
 const blockedSegments = ref<BlockedSegment[]>([])
+const visibleBlockedSegments = computed(() => segmentsOnGrid(blockedSegments.value, visibleBounds.value, SLOTS_PER_HOUR))
 
 const { load: loadWeekAvailability } = useWeekAvailability()
 const availabilityChips = ref<Record<string, AvailabilityChip[]>>({})
@@ -103,8 +116,7 @@ async function refreshBounds() {
     loadWeekAvailability(start, visible)
   ])
   if (version !== refreshVersion) return
-  startHour.value = bounds.startHour
-  endHour.value = bounds.endHour
+  openBounds.value = bounds
   availabilityChips.value = weekly.chips
   const single = props.singleProfessionalFilter && visible.length === 1 ? visible[0] : undefined
   const segments = single
@@ -788,7 +800,7 @@ function openDay(day: Date): void {
               >
                 <!-- Blocked availability overlay (schedules module) -->
                 <div
-                  v-for="(seg, segIdx) in blockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
+                  v-for="(seg, segIdx) in visibleBlockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
                   :key="`blocked-${day.toISOString()}-${segIdx}`"
                   class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
                   :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"
