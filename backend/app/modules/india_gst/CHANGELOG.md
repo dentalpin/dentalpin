@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1684): an invoice could not be issued for a patient with a national ID (e.g. Aadhaar) and no billing tax ID: since #1627 that ID reached the hook as the recipient GSTIN and was refused as invalid. `IndiaGstHook.national_id_is_tax_id` is now `False`, so only an explicit billing tax ID is the recipient GSTIN; the invoice issues as B2C and the ID is not printed or reported as a GSTIN.
+
 - fix(#1344): "Show SAC codes on invoice" had no effect and the PDF never printed SAC codes. Issue now snapshots each line's SAC into `compliance_data['IN']['line_sac_codes']`, and `enhance_pdf_data` hands them to billing as `item_annotations` ("SAC 999312") when the snapshotted switch is on. Invoices issued before this fix have no per-line snapshot and print no SAC.
 
 - fix(#768): every `SELECT … FOR UPDATE` in this module now re-reads the locked row (`populate_existing`). A locking select on a row already in the session returned the cached instance with its pre-lock values. A guard test now enforces this across the tree.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1684): `BillingComplianceHook.national_id_is_tax_id` (default `True`) lets a country hook say a patient's national ID is not a tax ID; the issue snapshot and the draft PDF then copy only the explicit billing tax ID.
+
 - feat(#1637): apply existing on-account payments to issued/partial manual (non-budget) invoices without duplicating money. Adds `GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates` and `POST /api/v1/billing/invoices/{invoice_id}/apply-on-account` (row-locked, net of refunds, FIFO or explicit payment selection), an **Apply payments on account** action + FIFO modal and balance hint on `/invoices/[id]`, and a duplicate-payment warning with a one-click switch inside the record-payment modal.
 
 - fix(#1627): issuing copies the patient's billing data to the draft before the country hook validates it. With Verifactu enabled, an invoice over 400 € was refused as "without NIF" although the patient had one.
