@@ -151,9 +151,11 @@ class PipelineNextAppointment(BaseModel):
 
 class PipelinePatientBrief(PatientBrief):
     """The pipeline row's patient: its Call / WhatsApp actions need the
-    phone (#1161). The plan detail keeps the lean ``PatientBrief``."""
+    phone (#1161) and drop out on ``do_not_contact``. The plan detail keeps
+    the lean ``PatientBrief``."""
 
     phone: str | None = None
+    do_not_contact: bool = False
 
 
 class PipelineRow(BaseModel):

@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treatment plans:** the plan pipeline marks patients set to "Do not contact" and no longer offers Call / WhatsApp for them; their plans stay listed.
 - **Reports:** the total of each treatment under "Top treatments" in the budget report takes off the quote's global discount, so it matches the quote totals and the summary card instead of showing more (#1638).
 - **Billing:** "Total budgeted" on a patient's Administración tab counts a quote once even when it was resent or duplicated as a new version, instead of adding up every version (#1640).
 - **Agenda:** in the week and day views, an appointment booked before opening or after closing time is shown on the calendar; the calendar adds the hours it needs instead of drawing it under the day header or below the last row (#1644).

@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 0f9f9430
+last_verified_commit: f5a2f2cf
 ---
 
 # Plans inbox
@@ -51,7 +51,9 @@ surfaces the follow-up queue.
 - **Pipeline.** Aggregate inbox view (`GET /pipeline`) with totals
   per column and plans that need front-desk action (pending with no
   recent contact, unsent budget, etc.). Plans of archived patients are
-  left out; they come back when the patient is restored.
+  left out; they come back when the patient is restored. Patients set to
+  *Do not contact* stay listed with a badge and without the Call and
+  WhatsApp buttons.
 - **Search and filters.** Search by patient, title or plan number; filter
   by assigned professional, creation date, and closure reason.
 - **Budget sync.** Each plan has a linked budget (or creates one on
