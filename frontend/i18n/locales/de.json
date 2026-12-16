@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} Hinweis | {count} Hinweise",
-      "label": "Klinische Hinweise"
+      "label": "Klinische Hinweise",
+      "types": {
+        "allergy": "Allergie: {name}",
+        "pregnancy": "Schwanger",
+        "pregnancyWeek": "Schwanger (SSW {week})",
+        "lactating": "Stillend",
+        "anticoagulant": "Antikoagulanzien",
+        "anticoagulantMedication": "Antikoagulanzien: {medication}",
+        "anesthesiaReaction": "Unverträglichkeit von Anästhetika"
+      }
     },
     "editDemographics": "Stammdaten bearbeiten",
     "editEmergencyContact": "Notfallkontakt bearbeiten",

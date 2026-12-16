@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} alert | {count} alerts",
-      "label": "Clinical alerts"
+      "label": "Clinical alerts",
+      "types": {
+        "allergy": "Allergy: {name}",
+        "pregnancy": "Pregnant",
+        "pregnancyWeek": "Pregnant (week {week})",
+        "lactating": "Breastfeeding",
+        "anticoagulant": "Anticoagulants",
+        "anticoagulantMedication": "Anticoagulants: {medication}",
+        "anesthesiaReaction": "Adverse reaction to anesthesia"
+      }
     },
     "editDemographics": "Edit demographics",
     "editEmergencyContact": "Edit emergency contact",

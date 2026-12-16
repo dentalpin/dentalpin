@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} تنبيه | {count} تنبيهات",
-      "label": "التنبيهات السريرية"
+      "label": "التنبيهات السريرية",
+      "types": {
+        "allergy": "حساسية: {name}",
+        "pregnancy": "حامل",
+        "pregnancyWeek": "حامل (الأسبوع {week})",
+        "lactating": "مرضعة",
+        "anticoagulant": "مضادات التخثر",
+        "anticoagulantMedication": "مضادات التخثر: {medication}",
+        "anesthesiaReaction": "رد فعل سلبي تجاه التخدير"
+      }
     },
     "editDemographics": "تعديل البيانات الديموغرافية",
     "editEmergencyContact": "تعديل جهة اتصال الطوارئ",

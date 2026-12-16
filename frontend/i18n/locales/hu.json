@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} figyelmeztetés | {count} figyelmeztetés",
-      "label": "Klinikai figyelmeztetések"
+      "label": "Klinikai figyelmeztetések",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "Várandós",
+        "pregnancyWeek": "Várandós ({week}. hét)",
+        "lactating": "Szoptat",
+        "anticoagulant": "Véralvadásgátlók",
+        "anticoagulantMedication": "Véralvadásgátlók: {medication}",
+        "anesthesiaReaction": "Érzéstelenítőre adott mellékhatás"
+      }
     },
     "editDemographics": "Személyes adatok szerkesztése",
     "editEmergencyContact": "Vészhelyzeti kapcsolattartó szerkesztése",

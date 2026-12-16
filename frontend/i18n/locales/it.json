@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} avviso | {count} avvisi",
-      "label": "Avvisi clinici"
+      "label": "Avvisi clinici",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "In gravidanza",
+        "pregnancyWeek": "In gravidanza (settimana {week})",
+        "lactating": "In allattamento",
+        "anticoagulant": "Anticoagulanti",
+        "anticoagulantMedication": "Anticoagulanti: {medication}",
+        "anesthesiaReaction": "Reazione avversa all'anestesia"
+      }
     },
     "editDemographics": "Modifica dati anagrafici",
     "editEmergencyContact": "Modifica contatto di emergenza",

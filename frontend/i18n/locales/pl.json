@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} ostrzeżenie | {count} ostrzeżenia | {count} ostrzeżeń",
-      "label": "Ostrzeżenia kliniczne"
+      "label": "Ostrzeżenia kliniczne",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "W ciąży",
+        "pregnancyWeek": "W ciąży ({week}. tydzień)",
+        "lactating": "Karmi piersią",
+        "anticoagulant": "Leki przeciwzakrzepowe",
+        "anticoagulantMedication": "Leki przeciwzakrzepowe: {medication}",
+        "anesthesiaReaction": "Niepożądana reakcja na znieczulenie"
+      }
     },
     "editDemographics": "Edytuj dane osobowe",
     "editEmergencyContact": "Edytuj kontakt alarmowy",

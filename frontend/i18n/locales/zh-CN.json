@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} 条警示 | {count} 条警示",
-      "label": "临床警示"
+      "label": "临床警示",
+      "types": {
+        "allergy": "过敏：{name}",
+        "pregnancy": "妊娠",
+        "pregnancyWeek": "妊娠（孕 {week} 周）",
+        "lactating": "哺乳期",
+        "anticoagulant": "抗凝治疗",
+        "anticoagulantMedication": "抗凝治疗：{medication}",
+        "anesthesiaReaction": "麻醉不良反应"
+      }
     },
     "editDemographics": "编辑基本信息",
     "editEmergencyContact": "编辑紧急联系人",

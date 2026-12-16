@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} எச்சரிக்கை | {count} எச்சரிக்கைகள்",
-      "label": "மருத்துவ எச்சரிக்கைகள்"
+      "label": "மருத்துவ எச்சரிக்கைகள்",
+      "types": {
+        "allergy": "ஒவ்வாமை: {name}",
+        "pregnancy": "கர்ப்பம்",
+        "pregnancyWeek": "கர்ப்பம் (வாரம் {week})",
+        "lactating": "தாய்ப்பால் ஊட்டுகிறார்",
+        "anticoagulant": "இரத்த உறைவு தடுப்பு மருந்துகள்",
+        "anticoagulantMedication": "இரத்த உறைவு தடுப்பு மருந்துகள்: {medication}",
+        "anesthesiaReaction": "மயக்க மருந்துக்கு பாதகமான எதிர்வினை"
+      }
     },
     "editDemographics": "தனிநபர் தகவலைத் திருத்து",
     "editEmergencyContact": "அவசர தொடர்பைத் திருத்து",
