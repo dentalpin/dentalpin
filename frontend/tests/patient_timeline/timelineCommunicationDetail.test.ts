@@ -150,7 +150,8 @@ describe('communication entry detail (#1611)', () => {
     expect(apiGet).not.toHaveBeenCalledWith(expect.stringContaining('/notifications/messages/'))
 
     await card.trigger('click')
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Message details'))
+    // The details are an async component: its first load can pass the default 1 s on CI.
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Message details'), { timeout: 5000 })
     await flushPromises()
 
     expect(apiGet).toHaveBeenCalledWith(`/api/v1/notifications/messages/${MESSAGE_ID}`)
