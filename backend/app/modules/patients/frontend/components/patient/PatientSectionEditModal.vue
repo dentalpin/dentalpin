@@ -272,6 +272,8 @@ async function handleSave() {
 
 const billingPlaceholders = computed(() => {
   const p = props.patient
+  // The invoice falls back to the whole address, never individual lines.
+  const address = addressPayload(billingForm.billing_address) ? undefined : p.address
   const fullName = [p.first_name, p.last_name].filter(Boolean).join(' ').trim()
   const taxId = p.national_id && p.national_id_type !== 'passport'
     ? p.national_id
@@ -280,11 +282,11 @@ const billingPlaceholders = computed(() => {
     name: fullName || t('patients.billingNamePlaceholder'),
     taxId,
     email: p.email || undefined,
-    street: p.address?.street || undefined,
-    city: p.address?.city || undefined,
-    postalCode: p.address?.postal_code || undefined,
-    province: p.address?.province || undefined,
-    country: p.address?.country || undefined
+    street: address?.street || undefined,
+    city: address?.city || undefined,
+    postalCode: address?.postal_code || undefined,
+    province: address?.province || undefined,
+    country: address?.country || undefined
   }
 })
 

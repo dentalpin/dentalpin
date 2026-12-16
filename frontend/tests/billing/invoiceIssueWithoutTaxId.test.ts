@@ -3,23 +3,21 @@ import { flushPromises } from '@vue/test-utils'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import InvoiceDetailPage from '#module-layers/billing/frontend/pages/invoices/[id]/index.vue'
+import { patientBillingEditPath, useInvoices } from '#module-layers/billing/frontend/composables/useInvoices'
 import type { EntityAction } from '~/components/shared/EntityActionBar.vue'
 
 // #1627: issuing without a recipient tax id is a backend / compliance-hook
-// decision. The draft invoice page must keep the normal Issue action and open
-// the confirmation modal instead of redirecting to patient billing.
+// decision. Without a hook, guide the user to the required billing data.
 
-const { push, toastAdd, issueInvoice, invoiceRef, fetchInvoice } = vi.hoisted(() => ({
+const { push, toastAdd, get, post } = vi.hoisted(() => ({
   push: vi.fn(),
   toastAdd: vi.fn(),
-  issueInvoice: vi.fn(),
-  invoiceRef: { current: null as Record<string, unknown> | null },
-  fetchInvoice: vi.fn()
+  get: vi.fn(),
+  post: vi.fn()
 }))
 
-const currentInvoice = ref<Record<string, unknown> | null>(null)
-const isLoading = ref(false)
-
+mockNuxtImport('useApi', () => () => ({ get, post }))
+mockNuxtImport('useCurrency', () => () => ({ format: String }))
 mockNuxtImport('useRoute', () => () => ({
   params: { id: 'inv-1' },
   query: {},
@@ -35,37 +33,13 @@ mockNuxtImport('useClinic', () => () => ({
   currentClinic: ref({ id: 'clinic-1', country: 'ES' })
 }))
 
-vi.stubGlobal('useInvoices', () => ({
-  currentInvoice,
-  isLoading,
-  fetchInvoice: async (id: string) => {
-    fetchInvoice(id)
-    currentInvoice.value = invoiceRef.current
-    return invoiceRef.current
-  },
-  issueInvoice,
-  voidInvoice: vi.fn(),
-  sendInvoice: vi.fn(),
-  createCreditNote: vi.fn(),
-  downloadPDF: vi.fn(),
-  canEdit: (inv: { status: string, is_historical?: boolean }) => !inv.is_historical && inv.status === 'draft',
-  canIssue: (inv: { status: string, is_historical?: boolean }) => !inv.is_historical && inv.status === 'draft',
-  canRecordPayment: () => false,
-  canVoid: () => false,
-  canCreateCreditNote: () => false,
-  canSend: () => false,
-  formatCurrency: (n: number) => `${n} €`
-}))
-
+vi.stubGlobal('useInvoices', useInvoices)
+vi.stubGlobal('patientBillingEditPath', patientBillingEditPath)
 vi.stubGlobal('useClinicNotificationChannels', () => ({
   documentButtonsForPatient: () => [],
   preferredChannel: ref(null),
   ensureLoaded: vi.fn()
 }))
-
-vi.stubGlobal('patientBillingEditPath', (patientId: string, returnTo: string) =>
-  `/patients/${patientId}?tab=info&edit=billing&returnTo=${encodeURIComponent(returnTo)}`
-)
 
 afterAll(() => vi.unstubAllGlobals())
 
@@ -106,7 +80,10 @@ const stubs = {
   DetailPageHeader: { template: '<div><slot name="status" /><slot name="subtitle" /><slot name="actions" /></div>' },
   EntityActionBar: EntityActionBarStub,
   EntityStatusChips: true,
-  EntityCriticalBanner: true,
+  EntityCriticalBanner: {
+    props: ['title', 'cta'],
+    template: '<button data-test="critical" @click="cta.onClick">{{ title }} {{ cta.label }}</button>'
+  },
   EntityTotalsCard: true,
   EntityInfoCard: true,
   ModuleSlot: true,
@@ -161,9 +138,10 @@ function makeDraftInvoice(hasCompleteBillingInfo: boolean) {
   }
 }
 
-async function mountInvoicePage(hasCompleteBillingInfo: boolean) {
-  invoiceRef.current = makeDraftInvoice(hasCompleteBillingInfo)
-  currentInvoice.value = null
+async function mountInvoicePage(hasCompleteBillingInfo: boolean, required = false) {
+  get.mockResolvedValue({
+    data: { ...makeDraftInvoice(hasCompleteBillingInfo), recipient_tax_id_required: required }
+  })
   const wrapper = await mountSuspended(InvoiceDetailPage, {
     global: { stubs }
   })
@@ -175,8 +153,8 @@ describe('Invoice detail issue without tax id (#1627)', () => {
   beforeEach(() => {
     push.mockClear()
     toastAdd.mockClear()
-    issueInvoice.mockReset()
-    fetchInvoice.mockClear()
+    post.mockReset()
+    get.mockReset()
   })
 
   it('keeps the normal Issue action and opens confirmation with no-tax-id notice when tax id is missing', async () => {
@@ -186,8 +164,9 @@ describe('Invoice detail issue without tax id (#1627)', () => {
       expect(issueBtn.text()).toBe('invoice.actions.issue')
       expect(issueBtn.attributes('data-action-icon')).toBe('i-lucide-send')
 
-      expect(wrapper.text()).toContain('invoice.billingDataIncomplete')
-      expect(wrapper.text()).toContain('invoice.billingDataIncompleteHint')
+      expect(wrapper.find('[data-test="critical"]').exists()).toBe(false)
+      expect(wrapper.text()).toContain('invoice.noTaxId')
+      expect(wrapper.text()).toContain('invoice.noTaxIdHint')
       expect(wrapper.text()).toContain('invoice.editPatientBilling')
 
       await issueBtn.trigger('click')
@@ -202,12 +181,31 @@ describe('Invoice detail issue without tax id (#1627)', () => {
     }
   })
 
+  it('uses the critical banner and redirects to billing when the tax id is required', async () => {
+    const wrapper = await mountInvoicePage(false, true)
+    try {
+      const banner = wrapper.get('[data-test="critical"]')
+      const issue = wrapper.get('[data-action-key="issue"]')
+      expect(banner.text()).toContain('invoice.criticalBanner.billingIncomplete.title')
+      expect(issue.text()).toBe('invoice.criticalBanner.billingIncomplete.cta')
+      expect(wrapper.text()).not.toContain('invoice.noTaxIdHint')
+      for (const button of [banner, issue]) {
+        push.mockClear()
+        await button.trigger('click')
+        expect(push).toHaveBeenCalledWith('/patients/pat-1?tab=info&edit=billing&returnTo=%2Finvoices%2Finv-1')
+        expect(wrapper.find('[data-test="modal"]').exists()).toBe(false)
+      }
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('omits the no-tax-id warning line in the confirmation modal when billing info is complete', async () => {
-    const wrapper = await mountInvoicePage(true)
+    const wrapper = await mountInvoicePage(true, true)
     try {
       const issueBtn = wrapper.get('[data-action-key="issue"]')
       expect(issueBtn.text()).toBe('invoice.actions.issue')
-      expect(wrapper.text()).not.toContain('invoice.billingDataIncompleteHint')
+      expect(wrapper.text()).not.toContain('invoice.noTaxIdHint')
 
       await issueBtn.trigger('click')
       await flushPromises()
@@ -221,10 +219,10 @@ describe('Invoice detail issue without tax id (#1627)', () => {
   })
 
   it('surfaces backend rejection messages in the error toast when issuing fails', async () => {
-    issueInvoice.mockRejectedValueOnce({
+    post.mockRejectedValueOnce({
       statusCode: 400,
       data: {
-        message: 'Cannot issue invoice: incomplete billing data. billing_tax_id is required (update patient billing info)'
+        message: 'Recipient tax ID required for this amount'
       }
     })
 
@@ -238,10 +236,10 @@ describe('Invoice detail issue without tax id (#1627)', () => {
       await confirmBtn.trigger('click')
       await flushPromises()
 
-      expect(issueInvoice).toHaveBeenCalledWith('inv-1')
+      expect(post).toHaveBeenCalledWith('/api/v1/billing/invoices/inv-1/issue', {}, expect.anything())
       expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({
         title: 'common.error',
-        description: 'Cannot issue invoice: incomplete billing data. billing_tax_id is required (update patient billing info)',
+        description: 'Recipient tax ID required for this amount',
         color: 'error'
       }))
     } finally {

@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: e9a90a53
+last_verified_commit: 5bf86e62
 screenshots:
   - patients/document-type-after.png
 ---
@@ -333,3 +333,7 @@ expiry.
   installed and you have its read permission.
 
 The contact section can show and edit additional labelled phone numbers. Emergency contacts remain separate.
+
+## Billing address
+
+Leave the entire billing address blank to use the patient’s address. Entering even one line replaces the whole address and hides the suggested values.

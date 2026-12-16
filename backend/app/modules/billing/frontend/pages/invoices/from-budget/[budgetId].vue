@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ApiResponse, BudgetDetail, BudgetItem, InvoiceItemFromBudget, Patient, VatType } from '~~/app/types'
+import { useRecipientTaxIdRequired } from '../../../composables/useRecipientTaxIdRequired'
 import { errorMessage } from '~~/app/utils/error'
 
 const { t, locale } = useI18n()
@@ -10,6 +11,7 @@ const { fetchBudget } = useBudgets()
 const { createFromBudget } = useInvoices()
 const { currentClinic, fetchClinic, defaultPaymentTermDays } = useClinic()
 const api = useApi()
+const recipientTaxIdRequired = useRecipientTaxIdRequired()
 
 const budgetId = route.params.budgetId as string
 
@@ -465,10 +467,10 @@ function goBack() {
             />
             <div class="flex-1">
               <p class="font-medium">
-                {{ t('invoice.billingDataIncomplete') }}
+                {{ recipientTaxIdRequired ? t('invoice.billingDataIncomplete') : t('invoice.noTaxId') }}
               </p>
               <p class="text-sm text-warning-accent">
-                {{ t('invoice.billingDataIncompleteHint') }}
+                {{ recipientTaxIdRequired ? t('invoice.billingDataIncompleteHint') : t('invoice.noTaxIdHint') }}
               </p>
             </div>
             <UButton

@@ -23,6 +23,7 @@ the scaffold could not infer.
 - `GET /api/v1/billing/invoices/{invoice_id}/pdf/preview`
 - `GET /api/v1/billing/patients/{patient_id}/summary`
 - `GET /api/v1/billing/series`
+- `GET /api/v1/billing/issue-requirements`
 - `GET /api/v1/billing/settings`
 - `PATCH /api/v1/billing/invoices/{invoice_id}/billing-party`
 - `POST /api/v1/billing/invoices`
@@ -67,3 +68,7 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/billing/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+## Draft billing data (#1627)
+
+Invoice detail and the issue requirements endpoint expose a read-only `recipient_tax_id_required` flag. It is true when the active clinic has no registered country hook. Otherwise the hook decides at issue time. A false flag does not guarantee acceptance. The creation pages read `GET /api/v1/billing/issue-requirements` and default to the required wording if unavailable. Draft detail reads the flag from `GET /api/v1/billing/invoices/{invoice_id}`.

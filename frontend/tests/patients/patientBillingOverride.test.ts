@@ -111,6 +111,22 @@ describe('Patient billing override UX (#1627)', () => {
     }
   })
 
+  it.each(['street', 'city', 'postalCode', 'province'])('drops the entire address fallback when %s is entered', async (line) => {
+    const wrapper = mountBillingModal(makePatient())
+    try {
+      const input = inputFor(wrapper, `invoice.${line}`)
+      await input.setValue('Example')
+      for (const field of ['street', 'city', 'postalCode', 'province', 'country']) {
+        expect(inputFor(wrapper, `invoice.${field}`).attributes('placeholder')).toBeUndefined()
+      }
+      expect(inputFor(wrapper, 'patients.billingEmail').attributes('placeholder')).toBe('ana@example.com')
+      await input.setValue('  ')
+      expect(inputFor(wrapper, 'invoice.city').attributes('placeholder')).toBe('Madrid')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('does not use a passport as the tax id placeholder', () => {
     const wrapper = mountBillingModal(makePatient({
       national_id: 'PA998877',

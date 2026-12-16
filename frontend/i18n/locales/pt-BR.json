@@ -165,6 +165,7 @@
     "billingName": "Nome de faturamento",
     "billingEmail": "Email de faturamento",
     "billingAddress": "Endereço de faturamento",
+    "billingOverrideHelp": "Use estes campos para faturar em nome de terceiros. Campos vazios usam o nome, DNI/NIE e e-mail do paciente. O endereço dele só é usado se todo o endereço de faturamento estiver em branco.",
     "columns": {
       "contact": "Contato"
     },
@@ -421,7 +422,12 @@
     "billingName": "Nome de faturamento",
     "billingEmail": "Email de faturamento",
     "billingAddress": "Endereço de faturamento",
-    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
+    "billingDataIncompleteHint": "Faltam alguns dados de faturamento do paciente.",
+    "noTaxId": "Sem CPF/CNPJ",
+    "noTaxIdHint": "O CPF/CNPJ do destinatário não foi informado. Você pode adicioná-lo nos dados de faturamento do paciente.",
+    "confirmations": {
+      "issueWithoutTaxId": "Você está solicitando a emissão sem o CPF/CNPJ do destinatário. Aplicam-se as regras de faturamento da clínica."
+    },
     "billingFromPatientHint": "Estes dados provêm da ficha do paciente. Para os alterar, edite os dados de faturamento do paciente.",
     "noBillingData": "Sem dados de faturamento",
     "criticalBanner": {

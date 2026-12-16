@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 5bf86e62
 ---
 
 # Detalle de factura
@@ -89,20 +89,9 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
 
 > Requiere `billing.write`.
 
-1. Comprueba que los datos legales y las líneas son correctos. Una
-   vez emitida, no se podrá editar. Si el paciente no tiene NIF (ni
-   DNI/NIE), el borrador muestra un aviso informativo *Sin NIF/CIF* con
-   un acceso **Editar datos del paciente** por si quieres añadirlo,
-   pero el botón principal sigue siendo **Emitir**.
-2. Pulsa **Emitir**. Si el paciente no tiene NIF/CIF, el diálogo de
-   confirmación avisa de que la factura se emitirá sin NIF/CIF del
-   destinatario; la validación de si se permite emitir sin NIF/CIF
-   corresponde al backend y al *hook* fiscal activo (por ejemplo,
-   VeriFactu en España permite facturas simplificadas F2 mientras está
-   desactivado o hasta 400 €). Al confirmar, la serie activa asigna
-   número fiscal, se publica `invoice.issued` y se congela el documento.
-3. Si `verifactu` está instalado, el *hook* encolará el envío a
-   AEAT y verás el estado en el panel lateral.
+1. Revisa el destinatario, los importes y las líneas. Una vez emitida, la factura no se puede editar.
+2. Si falta un NIF/CIF obligatorio, pulsa **Completar datos** en el aviso o en la cabecera. Guarda los datos de facturación para volver al borrador.
+3. Si aparece **Emitir** con el aviso **Sin NIF/CIF**, puedes añadirlo o pasar a la confirmación. Las reglas de la clínica pueden exigirlo para esta factura. Si se acepta, la serie activa asigna el número y la factura queda cerrada.
 
 ## Enviar por email
 

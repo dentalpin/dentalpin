@@ -1,7 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
-- fix(#1627): clarify in the billing edit modal and administrative card that billing fields are only needed when invoicing a third party (leaving them empty uses the patient's own name, DNI/NIE, email and address), and show the patient's current values (excluding passport) as placeholders without prefilling or saving them.
+- fix(#1627): Describe billing overrides and show the patient address as a fallback only while the whole billing address is empty.
 - fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
 
 - refactor(#1553): the search clause (term by term, phone on digits) moved to `app.core.list_query.search_condition`, shared with leads; no behaviour change.

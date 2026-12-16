@@ -1707,6 +1707,7 @@ export interface Invoice {
 }
 
 export interface InvoiceDetail extends Invoice {
+  recipient_tax_id_required: boolean
   items: InvoiceItem[]
   invoice_payments: InvoicePayment[]
   /** Plan behind the linked quote, resolved at read time. */

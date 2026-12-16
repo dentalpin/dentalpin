@@ -527,9 +527,16 @@ class InvoiceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class InvoiceIssueRequirements(BaseModel):
+    """The country hook may still require an ID for an individual invoice."""
+
+    recipient_tax_id_required: bool
+
+
 class InvoiceDetailResponse(InvoiceResponse):
     """Schema for invoice with full details including items and payment links."""
 
+    recipient_tax_id_required: bool = True
     items: list[InvoiceItemResponse] = []
     invoice_payments: list[InvoicePaymentResponse] = []
 
