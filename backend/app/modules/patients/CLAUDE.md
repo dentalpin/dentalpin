@@ -82,7 +82,8 @@ None.
   any future outreach module. Sibling modules MUST filter
   `Patient.do_not_contact == False` in addition to the
   `Patient.status != "archived"` filter when building call/outreach
-  lists.
+  lists. Exception: the treatment plan pipeline, also an internal work
+  list, keeps them with a badge and no contact actions.
 - **Patient-detail slots** — three stable contracts exposed by this
   module so siblings can plug into the patient file without imports:
   - `patient.summary.cards` — entries in the Resumen grid. Ctx
