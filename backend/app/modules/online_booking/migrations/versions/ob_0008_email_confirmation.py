@@ -66,14 +66,14 @@ def _receipts():
 _WINDOWS = (
     (
         "en los próximos {{ expires_minutes }} minutos",
-        "en un plazo de {% if expires_minutes == 60 %}1 hora"
-        "{% elif expires_minutes % 60 == 0 %}{{ expires_minutes // 60 }} horas"
+        "en un plazo de {% if expires_hours | default(none) == 1 %}1 hora"
+        "{% elif expires_hours | default(none) %}{{ expires_hours }} horas"
         "{% else %}{{ expires_minutes }} minutos{% endif %}",
     ),
     (
         "within the next {{ expires_minutes }} minutes",
-        "within {% if expires_minutes == 60 %}1 hour"
-        "{% elif expires_minutes % 60 == 0 %}{{ expires_minutes // 60 }} hours"
+        "within {% if expires_hours | default(none) == 1 %}1 hour"
+        "{% elif expires_hours | default(none) %}{{ expires_hours }} hours"
         "{% else %}{{ expires_minutes }} minutes{% endif %}",
     ),
 )

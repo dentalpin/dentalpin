@@ -61,7 +61,7 @@ const submitting = ref(false)
 const confirmToken = ref<string | null>(null)
 const resultStart = ref('')
 const clinicPhone = ref('')
-const confirmationMinutes = ref(10)
+const confirmationWindow = ref<{ amount: number, unit: 'hour' | 'minute' }>({ amount: 10, unit: 'minute' })
 const bookingRoot = ref<HTMLElement | null>(null)
 let heightObserver: ResizeObserver | null = null
 let parentOrigin = ''
@@ -343,7 +343,9 @@ async function submit() {
       altcha: proof
     })
     resultStart.value = start
-    confirmationMinutes.value = result.confirmation_minutes ?? 10
+    confirmationWindow.value = result.confirmation_hours
+      ? { amount: result.confirmation_hours, unit: 'hour' }
+      : { amount: result.confirmation_minutes ?? 10, unit: 'minute' }
     clinicPhone.value = result.clinic_phone?.trim() || ''
     stage.value = result.status === 'confirmed' ? 'received' : 'queued'
     const target = safeUrl(config.value?.redirect_url)
@@ -425,12 +427,18 @@ onMounted(async () => {
   }
 })
 
+const requestedTime = computed(() => new Intl.DateTimeFormat(intlLocale(locale.value), {
+  timeZone: timezone.value, weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+}).format(new Date(resultStart.value)))
+
 const resultBodyValues = computed(() => {
   const start = resultStart.value
   return {
     day: start ? formatDayOf(start) : '',
     hour: start ? formatTime(start) : '',
-    minutes: confirmationMinutes.value
+    duration: new Intl.NumberFormat(intlLocale(locale.value), {
+      style: 'unit', unit: confirmationWindow.value.unit, unitDisplay: 'long'
+    }).format(confirmationWindow.value.amount)
   }
 })
 </script>
@@ -532,10 +540,16 @@ const resultBodyValues = computed(() => {
           {{ t(stage === 'queued' ? 'onlineBooking.public.queuedTitle' : 'onlineBooking.public.receivedTitle') }}
         </h1>
         <template v-if="stage === 'received'">
-          <p>
-            {{ t('onlineBooking.public.directIntro') }}
-            <strong>{{ t('onlineBooking.public.directTime', resultBodyValues) }}</strong>.
-          </p>
+          <i18n-t
+            keypath="onlineBooking.public.directIntro"
+            tag="p"
+            scope="global"
+            :locale="locale"
+          >
+            <template #time>
+              <strong>{{ requestedTime }}</strong>
+            </template>
+          </i18n-t>
           <p>
             <strong>{{ t('onlineBooking.public.directPending') }}</strong>
             {{ t('onlineBooking.public.directReview') }}

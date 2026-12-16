@@ -226,7 +226,13 @@ def roundtrip(conn):
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "language,minutes,window",
-    [("es", 30, "30 minutos"), ("es", 1440, "24 horas"), ("en", 60, "1 hour")],
+    [
+        ("es", 30, "30 minutos"),
+        ("es", 1440, "24 horas"),
+        ("en", 60, "1 hour"),
+        ("en", 90, "90 minutes"),
+        ("en", 120, "2 hours"),
+    ],
 )
 async def test_window_and_migration(
     client, db_session, test_clinic, open_hours, delivery, language, minutes, window
@@ -244,6 +250,10 @@ async def test_window_and_migration(
     assert result["status"] == "pending_confirmation" and result["confirmation_minutes"] == minutes
     item = (await db_session.scalars(select(BookingRequest))).one()
     assert item.token_hash
+    queued = (await db_session.scalars(select(CommunicationMessage))).one()
+    assert queued.context_data["expires_minutes"] == minutes
+    assert result["confirmation_hours"] == queued.context_data["expires_hours"]
+    assert result["confirmation_hours"] == {60: 1, 120: 2, 1440: 24}.get(minutes)
     assert before <= item.confirmation_deadline - timedelta(minutes=minutes) <= datetime.now(UTC)
     assert await dispatch(db_session) == 1
     assert window in delivery[0].body_html and window in delivery[0].body_text

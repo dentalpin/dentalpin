@@ -431,6 +431,12 @@ async def _locked_request(db: AsyncSession, clinic_id: UUID, *clauses) -> Bookin
     )
 
 
+def _confirmation_hours(minutes: int) -> int | None:
+    """Share the exact whole-hour window between the public page and system email."""
+    hours, remainder = divmod(minutes, 60)
+    return hours if not remainder else None
+
+
 async def _queue_email(
     db: AsyncSession,
     clinic_id: UUID,
@@ -747,6 +753,7 @@ class BookingService:
             )
             await _queue_staff_alerts(db, clinic_id, config, item)
             return {"status": item.status, "message": "Request received.", "clinic_phone": phone}
+        hours = _confirmation_hours(config.confirmation_minutes)
         # The client-side confirmation page must consume the fragment explicitly.
         await _queue_email(
             db,
@@ -756,11 +763,13 @@ class BookingService:
             locale=data.language,
             confirm_url=f"{config.public_url}#token={token}",
             expires_minutes=config.confirmation_minutes,
+            expires_hours=hours,
         )
         return {
             "status": item.status,
             "message": "Your confirmation email has been queued.",
             "confirmation_minutes": config.confirmation_minutes,
+            "confirmation_hours": hours,
         }
 
     @staticmethod
