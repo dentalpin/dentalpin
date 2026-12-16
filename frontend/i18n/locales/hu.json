@@ -278,6 +278,7 @@
     "billingAddress": "Számlázási cím",
     "billingComplete": "Teljes",
     "billingIncomplete": "Hiányos",
+    "billingOverrideHelp": "Más személy vagy cég nevére szóló számlához töltse ki. Az üres mezők a páciens nevét, DNI/NIE azonosítóját és e-mail-címét veszik át. A páciens címe csak teljesen üres számlázási cím esetén kerül a számlára.",
     "demographics": "Személyes adatok",
     "nationalId": "Személyazonosító okmány",
     "nationalIdType": "Okmány típusa",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Melyik fogívre kerüljön: \"{name}\"?",
       "upperArch": "Felső fogív",
       "lowerArch": "Alsó fogív",
-      "searchPlaceholder": "Kezelés keresése…"
+      "searchPlaceholder": "Kezelés keresése…",
+      "statusPerformed": "Elvégezve",
+      "deleteConfirmPlanned": "Törli a következőt: {name}? Ez a művelet nem vonható vissza.",
+      "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
       "toggle": "Rögzítés elvégzettként",
@@ -2577,6 +2581,7 @@
       "skipReason": "Miért nem lett elküldve",
       "skipReasons": {
         "appointment_inactive": "Az időpontot lemondták, vagy a beteg nem jelent meg",
+        "appointment_started": "Az időpont már elkezdődött vagy lezajlott",
         "verified_consent_required": "A beteg nem adta meg a szükséges hozzájárulást",
         "whatsapp_consent_required": "WhatsApp-hozzájárulás szükséges",
         "sms_rate_limited": "Elérte a napi SMS-korlátot"
@@ -2781,6 +2786,8 @@
     "billingDataComplete": "Teljes",
     "billingDataIncomplete": "Hiányos",
     "billingDataIncompleteHint": "A páciens néhány számlázási adata hiányzik.",
+    "noTaxId": "Nincs adóazonosító",
+    "noTaxIdHint": "A címzett adóazonosítója hiányzik. A páciens számlázási adatainál adhatja meg.",
     "editPatientBilling": "Páciens adatainak szerkesztése",
     "fromPatient": "A pácienstől",
     "editInPatient": "Szerkesztés a profilban",
@@ -2836,7 +2843,21 @@
       "noteToInvoice": "erre a számlára könyvelve, és",
       "noteExcessToOnAccount": "a páciens előlegszámlájára írva.",
       "noteInvoiceSettled": "Ez a számla már ki van fizetve.",
-      "noteToOnAccount": "a páciens előlegszámlájára kerül."
+      "noteToOnAccount": "a páciens előlegszámlájára kerül.",
+      "onAccountWarningTitle": "A páciens előlegszámláján {amount} van",
+      "onAccountWarningHint": "A kettős könyvelés elkerülése érdekében új fizetés rögzítése helyett használjon fel egy meglévő előleget.",
+      "applyOnAccountInstead": "Inkább előleg felhasználása"
+    },
+    "onAccount": {
+      "patientBalanceHint": "A páciens előlegszámláján {amount} van",
+      "modalTitle": "Előlegek felhasználása",
+      "modalDescription": "Válassza ki a számlára felhasználandó meglévő előlegeket. A legrégebbiek előre ki vannak jelölve a fizetendő egyenleg erejéig.",
+      "available": "Elérhető",
+      "balanceDue": "Fizetendő egyenleg",
+      "willApply": "Felhasználásra kerül",
+      "remainingAfter": "Utána fennmaradó",
+      "confirm": "{amount} felhasználása",
+      "empty": "Ennek a páciensnek nincs elérhető előlege."
     },
     "tooth": "Fog",
     "vat": "Áfa",
@@ -2872,7 +2893,8 @@
       "createCreditNote": "Jóváíró számla készítése",
       "downloadPdf": "PDF letöltése",
       "previewPdf": "PDF előnézet",
-      "sendEmail": "Küldés e-mailben"
+      "sendEmail": "Küldés e-mailben",
+      "applyOnAccount": "Előlegek felhasználása"
     },
     "recordPayment": "Befizetés rögzítése",
     "paymentAmount": "Összeg",
@@ -3008,6 +3030,7 @@
     "confirmations": {
       "issue": "Kiállítja a számlát?",
       "issueDescription": "A kiállítás után a számla nem szerkeszthető. Csak befizetés rögzíthető vagy jóváíró számla készíthető.",
+      "issueWithoutTaxId": "A számla kiállítását a címzett adóazonosítója nélkül kéri. A rendelő számlázási szabályai érvényesek.",
       "void": "Érvényteleníti a számlát?",
       "voidDescription": "Ez a művelet nem vonható vissza.",
       "delete": "Törli a számlát?",
@@ -3025,7 +3048,8 @@
       "sentManually": "Számla elküldöttként megjelölve",
       "sentByWhatsapp": "Számla WhatsAppon elküldve",
       "creditNoteCreated": "Helyesbítő számla létrehozva",
-      "paymentRecorded": "Befizetés rögzítve"
+      "paymentRecorded": "Befizetés rögzítve",
+      "onAccountApplied": "Előlegek felhasználva"
     },
     "send": {
       "title": "Számla küldése",
@@ -3060,7 +3084,8 @@
       "itemsRequired": "Legalább egy tétel szükséges",
       "itemRequired": "A megnevezés és az ár kötelező",
       "selectCatalogItem": "Kérjük, válasszon kezelést a katalógusból",
-      "cannotEdit": "Csak piszkozat állapotú számla szerkeszthető"
+      "cannotEdit": "Csak piszkozat állapotú számla szerkeszthető",
+      "applyOnAccount": "Hiba az előlegek felhasználásakor"
     },
     "newItemsPending": "Új tételek mentésre várnak",
     "linkedPlan": "Kezelési terv"

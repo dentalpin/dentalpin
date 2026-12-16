@@ -282,6 +282,7 @@ async def test_simultaneous_http_requests(client, db_session, test_clinic, open_
 
 @pytest.mark.asyncio
 async def test_cleanup_expiry_and_contact_retention(db_session, test_clinic):
+    from app.modules.online_booking.service import CONFIRMED_GRACE
     from app.modules.online_booking.tasks import cleanup
 
     now = datetime.now(UTC)
@@ -305,7 +306,7 @@ async def test_cleanup_expiry_and_contact_retention(db_session, test_clinic):
         )
 
     expired = item("pending_confirmation", timedelta(days=1))
-    finished = item("confirmed", -timedelta(hours=1))
+    finished = item("confirmed", -(CONFIRMED_GRACE + timedelta(hours=1)))
     rejected = item("rejected", -timedelta(days=32), -timedelta(days=31))
     accepted = item("accepted", -timedelta(days=100), -timedelta(days=91))
     recent = item("accepted", -timedelta(days=2), -timedelta(days=1))
@@ -605,6 +606,8 @@ async def test_appointment_timeline_is_transactional_and_savepoint_isolated(
 async def test_staff_list_paginates_and_excludes_expired_requests(
     client, db_session, auth_headers, test_clinic, delivery
 ):
+    from app.modules.online_booking.service import CONFIRMED_GRACE
+
     now = datetime.now(UTC)
     professional_id = await clinic_user(db_session, test_clinic.id)
 
@@ -630,7 +633,9 @@ async def test_staff_list_paginates_and_excludes_expired_requests(
     stale_pending = request(
         "pending_confirmation", now + timedelta(days=1), now - timedelta(seconds=1)
     )
-    stale_confirmed = request("confirmed", now - timedelta(minutes=1), now - timedelta(minutes=10))
+    stale_confirmed = request(
+        "confirmed", now - CONFIRMED_GRACE - timedelta(minutes=1), now - timedelta(minutes=10)
+    )
     db_session.add_all([stale_pending, stale_confirmed])
     await db_session.commit()
     headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
@@ -817,11 +822,13 @@ async def test_queue_count_and_visit_default(client, db_session, auth_headers, t
             ],
         )
     )
+    from app.modules.online_booking.service import CONFIRMED_GRACE
+
     for status, start, reason in (
         ("confirmed", now + timedelta(days=1), "checkup"),
         ("confirmed", now + timedelta(days=2), "first_visit"),
         ("pending_confirmation", now + timedelta(days=3), "checkup"),
-        ("confirmed", now - timedelta(minutes=30), "checkup"),
+        ("confirmed", now - CONFIRMED_GRACE - timedelta(minutes=30), "checkup"),
     ):
         db_session.add(
             BookingRequest(

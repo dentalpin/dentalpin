@@ -85,6 +85,51 @@ async def test_archived_patient_is_never_matched(db_session: AsyncSession, test_
     assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34611223344") is None
 
 
+def _extra(*numbers: str) -> list[dict]:
+    return [{"number": n, "label": "Casa"} for n in numbers]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "files, expected",
+    [
+        # One patient lists it, next to another number.
+        ([("600000001", ["93 000 00 00", "91 555 66 77"])], 0),
+        # The main-phone owner wins over a file listing it as secondary.
+        ([("600000001", ["915556677"]), ("915556677", [])], 1),
+        # Two main phones stay ambiguous: no fall back to the secondary one.
+        ([("915556677", []), ("+34915556677", []), ("600000001", ["915556677"])], None),
+        # Two patients share the landline.
+        ([("600000001", ["915556677"]), ("600000002", ["915556677"])], None),
+        # Same tail, another country.
+        ([("600000001", ["+351915556677"])], None),
+    ],
+)
+async def test_secondary_phone_fallback(
+    db_session: AsyncSession, test_clinic, files: list, expected: int | None
+):
+    made = []
+    for phone, extra in files:
+        p = await _patient(db_session, test_clinic.id, phone=phone)
+        p.secondary_phones = _extra(*extra) or None
+        made.append(p.id)
+    await db_session.commit()
+
+    match = await TelephonyService.match_patient(db_session, test_clinic.id, "+34915556677")
+
+    assert (match and match.id) == (None if expected is None else made[expected])
+
+
+@pytest.mark.asyncio
+async def test_secondary_phone_of_an_archived_patient_links_nobody(
+    db_session: AsyncSession, test_clinic
+):
+    p = await _patient(db_session, test_clinic.id, phone="600000001", status="archived")
+    p.secondary_phones = _extra("915556677")
+    await db_session.commit()
+    assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34915556677") is None
+
+
 # --- ingest lifecycle ----------------------------------------------------
 
 

@@ -8,11 +8,17 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import column, func, literal, select, table, union_all
+from sqlalchemy import case, cast, column, func, literal, or_, select, table, union_all
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
-from app.core.list_query import parse_sort, search_condition
+from app.core.list_query import (
+    parse_sort,
+    phone_digits_match,
+    phone_search_key,
+    search_condition,
+)
 
 from .models import Patient
 
@@ -118,8 +124,37 @@ def _search_condition(search: str | None):
     two columns. A phone-shaped search also matches the stored phone on
     digits only, whatever its spacing or country prefix (#1373). The rules
     live in ``app.core.list_query.search_condition``, shared with leads.
+
+    The same digits-only match runs over each ``secondary_phones`` number
+    (#1652), so a landline the importer moved there still finds the
+    patient. It is an ``EXISTS``, one row per patient, so the count and
+    the pages stay right.
     """
-    return search_condition(search, _SEARCH_FIELDS, phone_column=Patient.phone)
+    clause = search_condition(search, _SEARCH_FIELDS, phone_column=Patient.phone)
+    key = phone_search_key(search)
+    if clause is None or key is None:
+        return clause
+    return or_(clause, secondary_phone_match(key))
+
+
+def secondary_phone_match(key: str):
+    """Some ``secondary_phones[*].number`` holds ``key`` on digits only.
+
+    Each number is compared on its own, so digits never run across two
+    numbers. A NULL column or a JSON ``null`` (the importer writes
+    ``None`` for "no extra numbers") is read as an empty list.
+    """
+    phones = case(
+        (func.jsonb_typeof(Patient.secondary_phones) == "array", Patient.secondary_phones),
+        else_=cast(literal("[]"), JSONB),
+    )
+    item = func.jsonb_array_elements(phones).table_valued(column("value", JSONB)).alias("sp")
+    return (
+        select(literal(1))
+        .select_from(item)
+        .where(phone_digits_match(item.c.value["number"].astext, key))
+        .exists()
+    )
 
 
 class PatientService:

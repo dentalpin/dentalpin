@@ -38,9 +38,9 @@ export function computeNowLine(
  * configured wall-clock timezone.
  */
 export function useAgendaNowLine(options: {
-  startHour: Ref<number>
-  endHour: Ref<number>
-  slotHeight: Ref<number>
+  startHour: Readonly<Ref<number>>
+  endHour: Readonly<Ref<number>>
+  slotHeight: Readonly<Ref<number>>
   slotMinutes?: number
 }) {
   const { currentClinic } = useClinicState()

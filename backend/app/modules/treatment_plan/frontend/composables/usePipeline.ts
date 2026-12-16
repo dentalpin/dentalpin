@@ -20,6 +20,7 @@ export interface PipelinePatientBrief {
   first_name: string
   last_name: string
   phone: string | null
+  do_not_contact: boolean
 }
 
 export interface PipelineBudgetBrief {

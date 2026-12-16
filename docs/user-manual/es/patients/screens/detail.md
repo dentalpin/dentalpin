@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: e9a90a53
+last_verified_commit: 5bf86e62
 screenshots:
   - patients/document-type-after.png
 ---
@@ -343,3 +343,7 @@ sin puntos ni caducidad.
   módulo está instalado y de que tienes su permiso de lectura.
 
 La sección de contacto permite ver y editar teléfonos adicionales con etiqueta. El contacto de emergencia se mantiene por separado.
+
+## Dirección de facturación
+
+Deja en blanco toda la dirección de facturación para usar la del paciente. Al escribir una sola línea se sustituye la dirección completa y desaparecen las sugerencias.

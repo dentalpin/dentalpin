@@ -278,6 +278,7 @@
     "billingAddress": "Dirección de facturación",
     "billingComplete": "Datos completos",
     "billingIncomplete": "Faltan datos",
+    "billingOverrideHelp": "Usa estos campos para facturar a otra persona o entidad. Los campos vacíos toman el nombre, DNI/NIE y correo del paciente. Solo se usa su dirección si dejas en blanco toda la dirección de facturación.",
     "demographics": "Datos demográficos",
     "nationalId": "Documento de identidad",
     "nationalIdType": "Tipo de documento",
@@ -668,7 +669,10 @@
       "archPickerTitle": "¿En qué arcada aplicar «{name}»?",
       "upperArch": "Arcada superior",
       "lowerArch": "Arcada inferior",
-      "searchPlaceholder": "Buscar tratamiento…"
+      "searchPlaceholder": "Buscar tratamiento…",
+      "statusPerformed": "Realizado",
+      "deleteConfirmPlanned": "¿Eliminar {name}? Esta acción no se puede deshacer.",
+      "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
       "toggle": "Registrar como realizado",
@@ -2557,6 +2561,8 @@
     "billingDataComplete": "Datos completos",
     "billingDataIncomplete": "Faltan datos",
     "billingDataIncompleteHint": "El paciente no tiene todos los datos de facturación.",
+    "noTaxId": "Sin NIF/CIF",
+    "noTaxIdHint": "No consta el NIF/CIF del destinatario. Puedes añadirlo en los datos de facturación del paciente.",
     "editPatientBilling": "Editar datos del paciente",
     "fromPatient": "Datos del paciente",
     "editInPatient": "Editar en ficha",
@@ -2612,7 +2618,21 @@
       "noteToInvoice": "se imputan a la factura y",
       "noteExcessToOnAccount": "quedan a cuenta del paciente.",
       "noteInvoiceSettled": "La factura ya está cobrada.",
-      "noteToOnAccount": "se ingresarán a cuenta del paciente."
+      "noteToOnAccount": "se ingresarán a cuenta del paciente.",
+      "onAccountWarningTitle": "Este paciente tiene {amount} a cuenta",
+      "onAccountWarningHint": "Aplica un cobro a cuenta existente en lugar de registrar uno nuevo para evitar duplicar el cobro.",
+      "applyOnAccountInstead": "Aplicar cobros a cuenta"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Este paciente tiene {amount} a cuenta",
+      "modalTitle": "Aplicar cobros a cuenta",
+      "modalDescription": "Selecciona los cobros a cuenta existentes que quieres aplicar a esta factura. Se preseleccionan por orden de antigüedad hasta cubrir el saldo pendiente.",
+      "available": "Disponible",
+      "balanceDue": "Saldo pendiente",
+      "willApply": "Se aplicará",
+      "remainingAfter": "Pendiente tras aplicar",
+      "confirm": "Aplicar {amount}",
+      "empty": "No hay cobros a cuenta disponibles para este paciente."
     },
     "tooth": "Diente",
     "vat": "IVA",
@@ -2656,7 +2676,8 @@
       "createCreditNote": "Crear rectificativa",
       "downloadPdf": "Descargar PDF",
       "previewPdf": "Vista previa PDF",
-      "sendEmail": "Enviar por email"
+      "sendEmail": "Enviar por email",
+      "applyOnAccount": "Aplicar cobros a cuenta"
     },
     "recordPayment": "Registrar pago",
     "paymentAmount": "Importe",
@@ -2720,6 +2741,7 @@
     "confirmations": {
       "issue": "¿Emitir factura?",
       "issueDescription": "Una vez emitida, la factura no se podrá modificar.",
+      "issueWithoutTaxId": "Vas a solicitar la emisión sin NIF/CIF del destinatario. Se aplicarán las reglas de facturación de la clínica.",
       "void": "¿Anular factura?",
       "voidDescription": "Esta acción no se puede deshacer.",
       "delete": "¿Eliminar factura?",
@@ -2737,7 +2759,8 @@
       "itemUpdated": "Tratamiento actualizado",
       "sentByEmail": "Factura enviada por email",
       "sentManually": "Factura marcada como enviada",
-      "sentByWhatsapp": "Factura enviada por WhatsApp"
+      "sentByWhatsapp": "Factura enviada por WhatsApp",
+      "onAccountApplied": "Cobros a cuenta aplicados"
     },
     "send": {
       "title": "Enviar factura",
@@ -2772,7 +2795,8 @@
       "itemsRequired": "Debe añadir al menos una línea",
       "itemRequired": "Descripción y precio son obligatorios",
       "selectCatalogItem": "Debe seleccionar un tratamiento del catálogo",
-      "cannotEdit": "Solo se pueden editar facturas en borrador"
+      "cannotEdit": "Solo se pueden editar facturas en borrador",
+      "applyOnAccount": "Error al aplicar los cobros a cuenta"
     },
     "newItemsPending": "Nuevas líneas pendientes de guardar",
     "filters": {
@@ -3095,6 +3119,7 @@
       "skipReason": "Motivo por el que no se envió",
       "skipReasons": {
         "appointment_inactive": "La cita se canceló o el paciente no acudió",
+        "appointment_started": "La cita ya había empezado o se había realizado",
         "verified_consent_required": "El paciente no ha dado el consentimiento necesario",
         "whatsapp_consent_required": "Se requiere el consentimiento de WhatsApp",
         "sms_rate_limited": "Se alcanzó el límite diario de SMS"

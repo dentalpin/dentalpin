@@ -278,6 +278,7 @@
     "billingAddress": "账单地址",
     "billingComplete": "已完善",
     "billingIncomplete": "未完善",
+    "billingOverrideHelp": "为第三方开票时请填写这些字段。留空时默认使用患者的姓名、DNI/NIE 和电子邮箱。只有开票地址全部留空时才使用患者的地址。",
     "demographics": "人口统计信息",
     "nationalId": "身份证件",
     "nationalIdType": "证件类型",
@@ -668,7 +669,10 @@
       "archPickerTitle": "将“{name}”添加到哪个牙弓？",
       "upperArch": "上牙弓",
       "lowerArch": "下牙弓",
-      "searchPlaceholder": "搜索治疗…"
+      "searchPlaceholder": "搜索治疗…",
+      "statusPerformed": "已完成",
+      "deleteConfirmPlanned": "删除{name}？此操作无法撤销。",
+      "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
       "toggle": "记录为已完成",
@@ -2587,6 +2591,7 @@
       "skipReason": "未发送的原因",
       "skipReasons": {
         "appointment_inactive": "预约已取消或患者未到诊",
+        "appointment_started": "预约已开始或已完成",
         "verified_consent_required": "患者未提供所需的同意",
         "whatsapp_consent_required": "需要 WhatsApp 同意",
         "sms_rate_limited": "已达到每日短信上限"
@@ -2791,6 +2796,8 @@
     "billingDataComplete": "完整",
     "billingDataIncomplete": "不完整",
     "billingDataIncompleteHint": "患者缺少部分开票信息。",
+    "noTaxId": "无税号",
+    "noTaxIdHint": "尚未记录收票方税号。可在患者的开票信息中添加。",
     "editPatientBilling": "编辑患者信息",
     "fromPatient": "来自患者",
     "editInPatient": "在患者档案中编辑",
@@ -2846,7 +2853,21 @@
       "noteToInvoice": "已应用于此发票，并",
       "noteExcessToOnAccount": "已计入患者账户余额。",
       "noteInvoiceSettled": "该发票已付清。",
-      "noteToOnAccount": "将计入患者账户余额。"
+      "noteToOnAccount": "将计入患者账户余额。",
+      "onAccountWarningTitle": "该患者账户余额中有 {amount}",
+      "onAccountWarningHint": "请使用患者账户中的现有付款，而不是登记新的付款，以免重复收款。",
+      "applyOnAccountInstead": "改用账户余额"
+    },
+    "onAccount": {
+      "patientBalanceHint": "该患者账户余额中有 {amount}",
+      "modalTitle": "使用账户余额付款",
+      "modalDescription": "选择要应用于此发票的账户余额付款。系统按时间从早到晚预选，直至覆盖应付余额。",
+      "available": "可用",
+      "balanceDue": "应付余额",
+      "willApply": "将应用",
+      "remainingAfter": "应用后剩余",
+      "confirm": "应用 {amount}",
+      "empty": "该患者没有可用的账户余额付款。"
     },
     "tooth": "牙位",
     "vat": "增值税",
@@ -2882,7 +2903,8 @@
       "createCreditNote": "创建贷项通知单",
       "downloadPdf": "下载 PDF",
       "previewPdf": "预览 PDF",
-      "sendEmail": "通过电子邮件发送"
+      "sendEmail": "通过电子邮件发送",
+      "applyOnAccount": "使用账户余额付款"
     },
     "recordPayment": "记录付款",
     "paymentAmount": "金额",
@@ -3018,6 +3040,7 @@
     "confirmations": {
       "issue": "开具发票？",
       "issueDescription": "发票开具后，将无法编辑。仅可记录付款或创建贷项通知单。",
+      "issueWithoutTaxId": "您正在申请开具不含收票方税号的发票。仍须遵守诊所的开票规则。",
       "void": "作废发票？",
       "voidDescription": "此操作无法撤销。",
       "delete": "删除发票？",
@@ -3035,7 +3058,8 @@
       "sentManually": "发票已标记为已发送",
       "sentByWhatsapp": "发票已通过 WhatsApp 发送",
       "creditNoteCreated": "贷项通知单已创建",
-      "paymentRecorded": "付款已记录"
+      "paymentRecorded": "付款已记录",
+      "onAccountApplied": "已应用账户余额付款"
     },
     "send": {
       "title": "发送发票",
@@ -3070,7 +3094,8 @@
       "itemsRequired": "至少需要一个项目",
       "itemRequired": "描述和价格为必填项",
       "selectCatalogItem": "请从目录中选择治疗项目",
-      "cannotEdit": "仅可编辑草稿发票"
+      "cannotEdit": "仅可编辑草稿发票",
+      "applyOnAccount": "应用账户余额付款时出错"
     },
     "newItemsPending": "新项目待保存",
     "linkedPlan": "治疗计划"

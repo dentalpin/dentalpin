@@ -18,6 +18,7 @@ import {
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
 import { formatLocalDate } from '../../utils/date'
+import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import AgendaZoomControl from './AgendaZoomControl.vue'
@@ -60,22 +61,31 @@ const { t, locale } = useI18n()
 
 // Time slots configuration. Narrowed to actual clinic hours via
 // schedules module; 8–21 fallback when that module is uninstalled.
-const startHour = ref(8)
-const endHour = ref(21)
+// The grid then widens to cover any appointment in a shown column booked
+// outside those hours (#1644).
+const openBounds = ref({ startHour: 8, endHour: 21 })
+
+const visibleBounds = computed(() => boundsCoveringAppointments(
+  openBounds.value,
+  props.professionals.flatMap(p => appointmentsByProfId.value.get(p.id) ?? [])
+))
+const startHour = computed(() => visibleBounds.value.startHour)
+const endHour = computed(() => visibleBounds.value.endHour)
 
 const { compute: computeCalendarBounds } = useCalendarBounds()
+// Segments are computed on a whole-day grid and shifted onto the visible
+// one, so they stay aligned when the bounds widen.
 const { compute: computeBlockedSegments } = useBlockedSegments({
-  startHour,
-  endHour,
+  startHour: ref(0),
+  endHour: ref(24),
   slotMinutes: SLOT_MINUTES
 })
 
 const blockedSegments = ref<BlockedSegment[]>([])
+const visibleBlockedSegments = computed(() => segmentsOnGrid(blockedSegments.value, visibleBounds.value, SLOTS_PER_HOUR))
 
 async function refreshAvailability() {
-  const bounds = await computeCalendarBounds({ start: props.currentDate, end: props.currentDate })
-  startHour.value = bounds.startHour
-  endHour.value = bounds.endHour
+  openBounds.value = await computeCalendarBounds({ start: props.currentDate, end: props.currentDate })
 
   blockedSegments.value = await computeBlockedSegments({
     start: props.currentDate,
@@ -719,7 +729,7 @@ const appointmentsByProfIndex = computed(() => {
               >
                 <!-- Blocked availability overlay (schedules module) -->
                 <div
-                  v-for="(seg, segIdx) in blockedSegments.filter(s => s.professionalId === prof.id)"
+                  v-for="(seg, segIdx) in visibleBlockedSegments.filter(s => s.professionalId === prof.id)"
                   :key="`blocked-${prof.id}-${segIdx}`"
                   class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
                   :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"

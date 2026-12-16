@@ -108,8 +108,9 @@ class BillingReportService:
         """Get billing summary for a specific patient.
 
         Returns:
-            - total_budgeted: Sum of all budgets
-            - total_discount: Sum of line + global discounts on those budgets
+            - total_budgeted: Sum of all quotes, each quote number once
+              (its latest live version)
+            - total_discount: Sum of line + global discounts on those versions
             - work_in_progress: Sum of accepted budgets not yet fully invoiced
             - work_completed: Sum of accepted budgets fully invoiced
             - total_invoiced: Sum of issued invoices
@@ -142,12 +143,36 @@ class BillingReportService:
         # Budgets with no items have no row in ``items_state`` → not completed.
         fully_invoiced = func.coalesce(items_state.c.fully_invoiced, False)
 
+        # A quote number counts once in ``total_budgeted`` / ``total_discount``:
+        # resend and duplicate create a new version with the same number
+        # (``BudgetService.next_version``), and summing every row counted a
+        # quote rejected as v1 and accepted as v2 twice (#1640). The latest
+        # live (not deleted) version stands for the quote. The work KPIs
+        # stay per accepted row: an accepted version keeps its contract
+        # after a newer draft is duplicated from it.
+        latest = (
+            select(
+                Budget.budget_number.label("budget_number"),
+                func.max(Budget.version).label("version"),
+            )
+            .where(
+                Budget.clinic_id == clinic_id,
+                Budget.patient_id == patient_id,
+                Budget.deleted_at.is_(None),
+            )
+            .group_by(Budget.budget_number)
+            .subquery()
+        )
+        is_latest = latest.c.version.isnot(None)
+
         budget_result = await db.execute(
             select(
-                func.coalesce(func.sum(Budget.total), Decimal("0")).label("total_budgeted"),
-                func.coalesce(func.sum(Budget.total_discount), Decimal("0")).label(
-                    "total_discount"
-                ),
+                func.coalesce(
+                    func.sum(case((is_latest, Budget.total), else_=0)), Decimal("0")
+                ).label("total_budgeted"),
+                func.coalesce(
+                    func.sum(case((is_latest, Budget.total_discount), else_=0)), Decimal("0")
+                ).label("total_discount"),
                 func.coalesce(
                     func.sum(
                         case(
@@ -172,6 +197,13 @@ class BillingReportService:
             )
             .select_from(Budget)
             .outerjoin(items_state, items_state.c.budget_id == Budget.id)
+            .outerjoin(
+                latest,
+                and_(
+                    latest.c.budget_number == Budget.budget_number,
+                    latest.c.version == Budget.version,
+                ),
+            )
             .where(
                 Budget.clinic_id == clinic_id,
                 Budget.patient_id == patient_id,

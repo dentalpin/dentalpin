@@ -278,6 +278,7 @@
     "billingAddress": "عنوان الفوترة",
     "billingComplete": "مكتملة",
     "billingIncomplete": "غير مكتملة",
+    "billingOverrideHelp": "استخدم هذه الحقول لإصدار فاتورة لطرف آخر. تستخدم الحقول الفارغة اسم المريض ورقم DNI/NIE وبريده الإلكتروني. لا يُستخدم عنوان المريض إلا إذا كان عنوان الفوترة فارغًا بالكامل.",
     "demographics": "البيانات الديموغرافية",
     "nationalId": "وثيقة الهوية",
     "nationalIdType": "نوع الوثيقة",
@@ -668,7 +669,10 @@
       "archPickerTitle": "أي فك لـ\"{name}\"؟",
       "upperArch": "الفك العلوي",
       "lowerArch": "الفك السفلي",
-      "searchPlaceholder": "ابحث عن علاج…"
+      "searchPlaceholder": "ابحث عن علاج…",
+      "statusPerformed": "منفَّذ",
+      "deleteConfirmPlanned": "حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+      "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
       "toggle": "تسجيل كمنفَّذ",
@@ -2577,6 +2581,7 @@
       "skipReason": "سبب عدم الإرسال",
       "skipReasons": {
         "appointment_inactive": "أُلغي الموعد أو لم يحضر المريض",
+        "appointment_started": "كان الموعد قد بدأ أو انتهى بالفعل",
         "verified_consent_required": "لم يمنح المريض الموافقة المطلوبة",
         "whatsapp_consent_required": "موافقة WhatsApp مطلوبة",
         "sms_rate_limited": "تم بلوغ الحد اليومي للرسائل القصيرة"
@@ -2781,6 +2786,8 @@
     "billingDataComplete": "مكتملة",
     "billingDataIncomplete": "غير مكتملة",
     "billingDataIncompleteHint": "تنقص بعض بيانات الفوترة لدى المريض.",
+    "noTaxId": "بدون رقم ضريبي",
+    "noTaxIdHint": "الرقم الضريبي للمستلم غير مسجل. يمكنك إضافته في بيانات فوترة المريض.",
     "editPatientBilling": "تعديل بيانات المريض",
     "fromPatient": "من ملف المريض",
     "editInPatient": "التعديل في الملف",
@@ -2836,7 +2843,21 @@
       "noteToInvoice": "طُبقت على هذه الفاتورة و",
       "noteExcessToOnAccount": "قُيّد الفائض كرصيد دائن للمريض.",
       "noteInvoiceSettled": "هذه الفاتورة مدفوعة بالكامل.",
-      "noteToOnAccount": "سيُقيّدها كرصيد دائن للمريض."
+      "noteToOnAccount": "سيُقيّدها كرصيد دائن للمريض.",
+      "onAccountWarningTitle": "لدى هذا المريض {amount} كرصيد دائن",
+      "onAccountWarningHint": "طبّق دفعة موجودة في رصيد المريض بدلًا من تسجيل دفعة جديدة لتجنب تكرار التحصيل.",
+      "applyOnAccountInstead": "تطبيق من الرصيد بدلًا من ذلك"
+    },
+    "onAccount": {
+      "patientBalanceHint": "لدى هذا المريض {amount} كرصيد دائن",
+      "modalTitle": "تطبيق دفعات من الرصيد",
+      "modalDescription": "اختر الدفعات الموجودة في رصيد المريض لتطبيقها على هذه الفاتورة. تُحدَّد الأقدم أولًا حتى تغطية الرصيد المستحق.",
+      "available": "المتاح",
+      "balanceDue": "الرصيد المستحق",
+      "willApply": "سيُطبَّق",
+      "remainingAfter": "المتبقي بعد التطبيق",
+      "confirm": "تطبيق {amount}",
+      "empty": "لا توجد دفعات متاحة في رصيد هذا المريض."
     },
     "tooth": "السن",
     "vat": "ضريبة القيمة المضافة",
@@ -2872,7 +2893,8 @@
       "createCreditNote": "إنشاء إشعار دائن",
       "downloadPdf": "تنزيل PDF",
       "previewPdf": "معاينة PDF",
-      "sendEmail": "إرسال بالبريد الإلكتروني"
+      "sendEmail": "إرسال بالبريد الإلكتروني",
+      "applyOnAccount": "تطبيق دفعات من الرصيد"
     },
     "recordPayment": "تسجيل دفعة",
     "paymentAmount": "المبلغ",
@@ -3008,6 +3030,7 @@
     "confirmations": {
       "issue": "إصدار الفاتورة؟",
       "issueDescription": "بعد الإصدار لا يمكن تعديل الفاتورة. يمكن فقط تسجيل دفعات أو إنشاء إشعارات دائنة.",
+      "issueWithoutTaxId": "تطلب إصدار فاتورة دون رقم ضريبي للمستلم. تسري قواعد الفوترة في العيادة.",
       "void": "إبطال الفاتورة؟",
       "voidDescription": "لا يمكن التراجع عن هذا الإجراء.",
       "delete": "حذف الفاتورة؟",
@@ -3025,7 +3048,8 @@
       "sentManually": "عُلمت الفاتورة كمُرسلة",
       "paymentRecorded": "تم تسجيل الدفع",
       "creditNoteCreated": "تم إنشاء إشعار الدائن",
-      "sentByWhatsapp": "أُرسلت الفاتورة عبر واتساب"
+      "sentByWhatsapp": "أُرسلت الفاتورة عبر واتساب",
+      "onAccountApplied": "تم تطبيق الدفعات من الرصيد"
     },
     "send": {
       "title": "إرسال الفاتورة",
@@ -3060,7 +3084,8 @@
       "itemsRequired": "بند واحد على الأقل مطلوب",
       "itemRequired": "الوصف والسعر مطلوبان",
       "selectCatalogItem": "يُرجى اختيار علاج من الكتالوج",
-      "cannotEdit": "لا يمكن تعديل إلا الفواتير في وضع المسودة"
+      "cannotEdit": "لا يمكن تعديل إلا الفواتير في وضع المسودة",
+      "applyOnAccount": "خطأ في تطبيق الدفعات من الرصيد"
     },
     "newItemsPending": "بنود جديدة بانتظار الحفظ",
     "linkedPlan": "خطة العلاج"

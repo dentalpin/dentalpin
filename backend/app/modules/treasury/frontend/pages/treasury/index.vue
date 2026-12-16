@@ -48,6 +48,10 @@ const transferFrom = ref<string | undefined>(undefined)
 const transferTo = ref<string | undefined>(undefined)
 const transferAmount = ref('')
 const transferMemo = ref('')
+// In-flight guards: a second click while the POST runs would book the
+// transfer / correction twice (the API has no request id).
+const transferring = ref(false)
+const correcting = ref(false)
 
 const showCorrectModal = ref(false)
 const correctAmount = ref('')
@@ -160,24 +164,40 @@ async function toggleActive() {
 }
 
 async function doTransfer() {
+  if (transferring.value) return
   if (!transferFrom.value || !transferTo.value || !transferAmount.value) return
+  transferring.value = true
   try {
     await transfer(transferFrom.value, transferTo.value, normAmount(transferAmount.value), transferMemo.value || undefined)
     showTransferModal.value = false
+    // Clear the form so reopening the dialog cannot repeat the transfer.
+    transferFrom.value = undefined
+    transferTo.value = undefined
+    transferAmount.value = ''
     transferMemo.value = ''
     await refresh()
-  } catch (e: unknown) { fail(e) }
+  } catch (e: unknown) {
+    fail(e)
+  } finally {
+    transferring.value = false
+  }
 }
 
 async function doCorrect() {
+  if (correcting.value) return
   if (!selectedId.value || !correctAmount.value || !correctMemo.value.trim()) return
+  correcting.value = true
   try {
     await correct(selectedId.value, normAmount(correctAmount.value), correctDirection.value, correctMemo.value.trim())
     showCorrectModal.value = false
     correctAmount.value = ''
     correctMemo.value = ''
     await refresh()
-  } catch (e: unknown) { fail(e) }
+  } catch (e: unknown) {
+    fail(e)
+  } finally {
+    correcting.value = false
+  }
 }
 
 onMounted(refresh)
@@ -418,7 +438,11 @@ watch(selectedId, () => loadStatement())
           >
             {{ t('common.close') }}
           </UButton>
-          <UButton @click="doTransfer">
+          <UButton
+            :loading="transferring"
+            :disabled="transferring"
+            @click="doTransfer"
+          >
             {{ t('treasury.transfer') }}
           </UButton>
         </div>
@@ -462,7 +486,8 @@ watch(selectedId, () => loadStatement())
             {{ t('common.close') }}
           </UButton>
           <UButton
-            :disabled="!correctMemo.trim()"
+            :loading="correcting"
+            :disabled="correcting || !correctMemo.trim()"
             @click="doCorrect"
           >
             {{ t('treasury.correct') }}

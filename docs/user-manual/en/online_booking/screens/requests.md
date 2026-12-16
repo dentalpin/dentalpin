@@ -19,13 +19,13 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: e9a90a53
+last_verified_commit: 698c75eb
 ---
 # Online requests
 
 The menu shows the number of confirmed requests awaiting a decision. Review the date, reason and status. Select **Accept** on a confirmed request to open the form. To create an appointment, check the professional (preselected from the request when still available), an optional cabinet and duration (initially the configured duration for the reason). Select a suggested patient matching the phone or email, search for one, or create one after reviewing the editable prefilled contact details (a single full name is split at its last space: everything before it is the first name). Select **Create appointment**.
 
-The **Date** and **Time** fields in the accept form start at the requested slot, on the clinic's clock. If you agreed another time with the patient, change them: the appointment is created at that time (it must be in the future), the patient's appointment email shows it, and the form shows **Requested: ...** with the original. The original slot is released. If the new time is occupied for the professional or cabinet you chose, the form reports it and nothing is created.
+The **Date** and **Time** fields in the accept form start at the requested slot, on the clinic's clock. If you agreed another time with the patient, change them: the appointment is created at that time (it must be in the future), the patient's appointment email shows it, and the form shows **Requested: ...** with the original. The original slot is released. If a confirmed request's requested slot has already passed, it stays in **Pending** for 7 days with a **Requested time has passed** badge; you can still reject it or accept it by entering a new future date and time (the date and time fields start empty and are required). If the new time is occupied for the professional or cabinet you chose, the form reports it and nothing is created.
 
 Patient suggestions show whether the match is by email, phone or name. A name match is weaker, so verify the patient before selecting. The search box starts with the requester’s name.
 
@@ -45,7 +45,7 @@ Creating a patient while accepting a request does not send the generic patient w
 
 ## History of handled requests
 
-Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired** filter the requests. **Pending** is the list described above. The other tabs are read-only and show the newest decision first, with the slot, the decision date, who decided it and, for rejected requests, the message sent. An accepted request links to its appointment in the agenda (the link is missing if the appointment was later deleted). **Expired** lists requests the patient never confirmed in time, and confirmed requests nobody decided before the visit time; they have no decision maker. The history follows data retention: rejected and expired requests are removed 30 days after the decision, and accepted requests lose the contact name, email, phone and comment after 90 days, shown as "Contact data removed".
+Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired** filter the requests. **Pending** is the list described above. The other tabs are read-only and show the newest decision first, with the slot, the decision date, who decided it and, for rejected requests, the message sent. An accepted request links to its appointment in the agenda (the link is missing if the appointment was later deleted). **Expired** lists requests the patient never confirmed in time, and confirmed requests nobody decided within 7 days after the requested visit time; they have no decision maker. The history follows data retention: rejected and expired requests are removed 30 days after the decision, and accepted requests lose the contact name, email, phone and comment after 90 days, shown as "Contact data removed".
 
 ## Email staff about confirmed requests
 

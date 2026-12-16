@@ -278,6 +278,7 @@
     "billingAddress": "Rechnungsadresse",
     "billingComplete": "Vollständig",
     "billingIncomplete": "Unvollständig",
+    "billingOverrideHelp": "Für Rechnungen an Dritte. Leere Felder übernehmen Name, DNI/NIE und E-Mail des Patienten. Seine Adresse wird nur verwendet, wenn die gesamte Rechnungsadresse leer ist.",
     "demographics": "Stammdaten",
     "nationalId": "Ausweisdokument",
     "nationalIdType": "Dokumenttyp",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Welcher Kiefer für \"{name}\"?",
       "upperArch": "Oberkiefer",
       "lowerArch": "Unterkiefer",
-      "searchPlaceholder": "Behandlung suchen…"
+      "searchPlaceholder": "Behandlung suchen…",
+      "statusPerformed": "Durchgeführt",
+      "deleteConfirmPlanned": "{name} löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteConfirmPerformed": "{name} löschen? Eine beim Markieren als durchgeführt gebuchte Gebühr wird entfernt. Gebühren für Sitzungen eines Behandlungsplans bleiben bestehen. Dies kann nicht rückgängig gemacht werden."
     },
     "performed": {
       "toggle": "Als durchgeführt erfassen",
@@ -2577,6 +2581,7 @@
       "skipReason": "Grund für den ausgebliebenen Versand",
       "skipReasons": {
         "appointment_inactive": "Der Termin wurde abgesagt oder der Patient ist nicht erschienen",
+        "appointment_started": "Der Termin hatte bereits begonnen oder stattgefunden",
         "verified_consent_required": "Der Patient hat die erforderliche Einwilligung nicht erteilt",
         "whatsapp_consent_required": "Die WhatsApp-Einwilligung ist erforderlich",
         "sms_rate_limited": "Das tägliche SMS-Limit wurde erreicht"
@@ -2781,6 +2786,8 @@
     "billingDataComplete": "Vollständig",
     "billingDataIncomplete": "Unvollständig",
     "billingDataIncompleteHint": "Beim Patienten fehlen einige Rechnungsdaten.",
+    "noTaxId": "Keine Steuer-ID",
+    "noTaxIdHint": "Für den Rechnungsempfänger ist keine Steuer-ID hinterlegt. Sie können sie in den Rechnungsdaten des Patienten ergänzen.",
     "editPatientBilling": "Patientendaten bearbeiten",
     "fromPatient": "Vom Patienten",
     "editInPatient": "Im Profil bearbeiten",
@@ -2836,7 +2843,21 @@
       "noteToInvoice": "auf diese Rechnung angerechnet und",
       "noteExcessToOnAccount": "dem Patientenkonto gutgeschrieben.",
       "noteInvoiceSettled": "Diese Rechnung ist bereits bezahlt.",
-      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben."
+      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben.",
+      "onAccountWarningTitle": "Dieser Patient hat {amount} Guthaben",
+      "onAccountWarningHint": "Rechnen Sie eine vorhandene Guthabenzahlung an, statt eine neue zu erfassen, um eine doppelte Verbuchung zu vermeiden.",
+      "applyOnAccountInstead": "Stattdessen Guthaben anrechnen"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Dieser Patient hat {amount} Guthaben",
+      "modalTitle": "Guthaben anrechnen",
+      "modalDescription": "Wählen Sie vorhandene Guthabenzahlungen aus, die auf diese Rechnung angerechnet werden sollen. Die ältesten sind vorausgewählt, bis der offene Betrag gedeckt ist.",
+      "available": "Verfügbar",
+      "balanceDue": "Offener Betrag",
+      "willApply": "Wird angerechnet",
+      "remainingAfter": "Danach noch offen",
+      "confirm": "{amount} anrechnen",
+      "empty": "Für diesen Patienten ist kein Guthaben verfügbar."
     },
     "tooth": "Zahn",
     "vat": "MwSt.",
@@ -2872,7 +2893,8 @@
       "createCreditNote": "Stornorechnung erstellen",
       "downloadPdf": "PDF herunterladen",
       "previewPdf": "PDF-Vorschau",
-      "sendEmail": "Per E-Mail senden"
+      "sendEmail": "Per E-Mail senden",
+      "applyOnAccount": "Guthaben anrechnen"
     },
     "recordPayment": "Zahlung erfassen",
     "paymentAmount": "Betrag",
@@ -3008,6 +3030,7 @@
     "confirmations": {
       "issue": "Rechnung ausstellen?",
       "issueDescription": "Nach der Ausstellung kann die Rechnung nicht mehr bearbeitet werden. Es können nur Zahlungen erfasst oder Stornorechnungen erstellt werden.",
+      "issueWithoutTaxId": "Sie beantragen die Ausstellung ohne Steuer-ID des Empfängers. Die Rechnungsregeln der Praxis gelten weiterhin.",
       "void": "Rechnung annullieren?",
       "voidDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
       "delete": "Rechnung löschen?",
@@ -3025,7 +3048,8 @@
       "sentManually": "Rechnung als gesendet markiert",
       "sentByWhatsapp": "Rechnung per WhatsApp gesendet",
       "creditNoteCreated": "Stornorechnung erstellt",
-      "paymentRecorded": "Zahlung erfasst"
+      "paymentRecorded": "Zahlung erfasst",
+      "onAccountApplied": "Guthaben angerechnet"
     },
     "send": {
       "title": "Rechnung senden",
@@ -3060,7 +3084,8 @@
       "itemsRequired": "Mindestens eine Position ist erforderlich",
       "itemRequired": "Beschreibung und Preis sind erforderlich",
       "selectCatalogItem": "Bitte wählen Sie eine Behandlung aus dem Katalog",
-      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden"
+      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden",
+      "applyOnAccount": "Fehler beim Anrechnen des Guthabens"
     },
     "newItemsPending": "Neue Positionen noch nicht gespeichert",
     "linkedPlan": "Behandlungsplan"

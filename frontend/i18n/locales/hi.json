@@ -278,6 +278,7 @@
     "billingAddress": "बिलिंग पता",
     "billingComplete": "पूर्ण",
     "billingIncomplete": "अपूर्ण",
+    "billingOverrideHelp": "किसी और के नाम पर बिल बनाने के लिए ये फ़ील्ड भरें। खाली फ़ील्ड में रोगी का नाम, DNI/NIE और ईमेल इस्तेमाल होते हैं। रोगी का पता तभी इस्तेमाल होता है जब बिलिंग पता पूरी तरह खाली हो।",
     "demographics": "व्यक्तिगत विवरण",
     "nationalId": "पहचान दस्तावेज़",
     "nationalIdType": "दस्तावेज़ का प्रकार",
@@ -668,7 +669,10 @@
       "archPickerTitle": "\"{name}\" के लिए कौन-सा जबड़ा?",
       "upperArch": "ऊपरी जबड़ा",
       "lowerArch": "निचला जबड़ा",
-      "searchPlaceholder": "उपचार खोजें…"
+      "searchPlaceholder": "उपचार खोजें…",
+      "statusPerformed": "किया गया",
+      "deleteConfirmPlanned": "{name} हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
+      "deleteConfirmPerformed": "क्या {name} हटाएँ? उपचार को पूरा हुआ दर्ज करते समय जोड़ा गया शुल्क हट जाएगा। उपचार योजना के सत्रों के शुल्क बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।"
     },
     "performed": {
       "toggle": "किया गया के रूप में दर्ज करें",
@@ -2587,6 +2591,7 @@
       "skipReason": "न भेजे जाने का कारण",
       "skipReasons": {
         "appointment_inactive": "अपॉइंटमेंट रद्द हुई या मरीज़ नहीं आया",
+        "appointment_started": "अपॉइंटमेंट पहले ही शुरू हो चुकी थी या हो चुकी थी",
         "verified_consent_required": "मरीज़ ने आवश्यक सहमति नहीं दी है",
         "whatsapp_consent_required": "WhatsApp की सहमति आवश्यक है",
         "sms_rate_limited": "दैनिक SMS सीमा पूरी हो गई"
@@ -2791,6 +2796,8 @@
     "billingDataComplete": "पूर्ण",
     "billingDataIncomplete": "अपूर्ण",
     "billingDataIncompleteHint": "मरीज़ की कुछ बिलिंग जानकारी अनुपलब्ध है।",
+    "noTaxId": "कर आईडी नहीं है",
+    "noTaxIdHint": "प्राप्तकर्ता की कर आईडी दर्ज नहीं है। आप इसे रोगी के बिलिंग विवरण में जोड़ सकते हैं।",
     "editPatientBilling": "मरीज़ का डेटा संपादित करें",
     "fromPatient": "मरीज़ से",
     "editInPatient": "प्रोफ़ाइल में संपादित करें",
@@ -2846,7 +2853,21 @@
       "noteToInvoice": "इस चालान पर लागू और",
       "noteExcessToOnAccount": "मरीज़ के अग्रिम खाते में जमा।",
       "noteInvoiceSettled": "इस चालान का भुगतान पहले ही हो चुका है।",
-      "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।"
+      "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।",
+      "onAccountWarningTitle": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "onAccountWarningHint": "दोहरी वसूली से बचने के लिए नया भुगतान दर्ज करने के बजाय मौजूदा अग्रिम भुगतान लागू करें।",
+      "applyOnAccountInstead": "इसके बजाय अग्रिम लागू करें"
+    },
+    "onAccount": {
+      "patientBalanceHint": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "modalTitle": "अग्रिम भुगतान लागू करें",
+      "modalDescription": "इस चालान पर लागू करने के लिए मौजूदा अग्रिम भुगतान चुनें। शेष देय राशि पूरी होने तक सबसे पुराने भुगतान पहले से चुने गए हैं।",
+      "available": "उपलब्ध",
+      "balanceDue": "शेष देय राशि",
+      "willApply": "लागू होगा",
+      "remainingAfter": "लागू करने के बाद शेष",
+      "confirm": "{amount} लागू करें",
+      "empty": "इस मरीज़ के लिए कोई अग्रिम भुगतान उपलब्ध नहीं है।"
     },
     "tooth": "दाँत",
     "vat": "VAT",
@@ -2882,7 +2903,8 @@
       "createCreditNote": "क्रेडिट नोट बनाएँ",
       "downloadPdf": "PDF डाउनलोड करें",
       "previewPdf": "PDF पूर्वावलोकन",
-      "sendEmail": "ईमेल से भेजें"
+      "sendEmail": "ईमेल से भेजें",
+      "applyOnAccount": "अग्रिम भुगतान लागू करें"
     },
     "recordPayment": "भुगतान दर्ज करें",
     "paymentAmount": "राशि",
@@ -3018,6 +3040,7 @@
     "confirmations": {
       "issue": "चालान जारी करें?",
       "issueDescription": "जारी होने के बाद चालान संपादित नहीं किया जा सकता। केवल भुगतान दर्ज किए जा सकते हैं या क्रेडिट नोट बनाए जा सकते हैं।",
+      "issueWithoutTaxId": "आप प्राप्तकर्ता की कर आईडी के बिना बिल जारी करने का अनुरोध कर रहे हैं। क्लिनिक के बिलिंग नियम लागू होंगे।",
       "void": "चालान अमान्य करें?",
       "voidDescription": "इस कार्रवाई को पूर्ववत नहीं किया जा सकता।",
       "delete": "चालान हटाएँ?",
@@ -3035,7 +3058,8 @@
       "sentManually": "चालान भेजा गया चिह्नित हुआ",
       "sentByWhatsapp": "चालान WhatsApp से भेजा गया",
       "creditNoteCreated": "क्रेडिट नोट बनाया गया",
-      "paymentRecorded": "भुगतान दर्ज किया गया"
+      "paymentRecorded": "भुगतान दर्ज किया गया",
+      "onAccountApplied": "अग्रिम भुगतान लागू किए गए"
     },
     "send": {
       "title": "चालान भेजें",
@@ -3070,7 +3094,8 @@
       "itemsRequired": "कम से कम एक मद आवश्यक है",
       "itemRequired": "विवरण और मूल्य आवश्यक हैं",
       "selectCatalogItem": "कृपया कैटलॉग से उपचार चुनें",
-      "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं"
+      "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं",
+      "applyOnAccount": "अग्रिम भुगतान लागू करने में त्रुटि"
     },
     "newItemsPending": "नई मदें सहेजना बाकी",
     "linkedPlan": "उपचार योजना"

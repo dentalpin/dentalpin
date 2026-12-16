@@ -62,6 +62,8 @@
     "acceptTime": "Hora",
     "requestedSlot": "Solicitado: {when}",
     "startInPast": "Elige una fecha y hora futuras.",
+    "requestedTimePassed": "La hora solicitada ya ha pasado",
+    "newTimeRequired": "La hora solicitada ya ha pasado. Elige una nueva fecha y hora.",
     "email": "Correo electrónico",
     "phone": "Teléfono",
     "resourcesRequired": "Selecciona un profesional y una duración válida.",

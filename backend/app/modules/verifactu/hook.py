@@ -531,6 +531,13 @@ class VerifactuHook(BillingComplianceHook):
         return []
 
     async def validate_before_issue(self, invoice, db) -> tuple[bool, str | None]:
+        # Simplified invoices go up to 400 €; above it the recipient's NIF is
+        # required. A Spanish invoicing rule (RD 1619/2012, art. 4), not a
+        # Verifactu one: it applies with the module disabled too (#1627).
+        if not invoice.credit_note_for_id and not invoice.billing_tax_id:
+            if Decimal(str(invoice.total or 0)) > Decimal("400"):
+                return False, "Las facturas de más de 400 € requieren el NIF del destinatario."
+
         settings = await db.execute(
             select(VerifactuSettings).where(VerifactuSettings.clinic_id == invoice.clinic_id)
         )
@@ -553,14 +560,6 @@ class VerifactuHook(BillingComplianceHook):
                 False,
                 "Falta firmar la declaración responsable del productor del SIF.",
             )
-
-        # F2 cap: simplified invoices ≤ 400 €. >400 € requires NIF (F1).
-        if not invoice.credit_note_for_id and not invoice.billing_tax_id:
-            if Decimal(str(invoice.total or 0)) > Decimal("400"):
-                return (
-                    False,
-                    "Facturas > 400 € requieren NIF del destinatario para Verifactu (F1).",
-                )
 
         # Block issuing new invoices while a prior record is rejected
         # OR while a transient failure carries a business error code

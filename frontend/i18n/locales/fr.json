@@ -278,6 +278,7 @@
     "billingAddress": "Adresse de facturation",
     "billingComplete": "Complet",
     "billingIncomplete": "Incomplet",
+    "billingOverrideHelp": "Pour facturer un tiers, renseignez ces champs. Les champs vides reprennent le nom, le DNI/NIE et l’adresse e-mail du patient. Son adresse postale est utilisée uniquement si l’adresse de facturation est entièrement vide.",
     "demographics": "Données démographiques",
     "nationalId": "Pièce d'identité",
     "nationalIdType": "Type de document",
@@ -668,7 +669,10 @@
       "archPickerTitle": "Quelle arcade pour « {name} » ?",
       "upperArch": "Arcade supérieure",
       "lowerArch": "Arcade inférieure",
-      "searchPlaceholder": "Rechercher un traitement…"
+      "searchPlaceholder": "Rechercher un traitement…",
+      "statusPerformed": "Réalisé",
+      "deleteConfirmPlanned": "Supprimer {name} ? Cette action est irréversible.",
+      "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
       "toggle": "Enregistrer comme réalisé",
@@ -2577,6 +2581,7 @@
       "skipReason": "Raison de l'absence d'envoi",
       "skipReasons": {
         "appointment_inactive": "Le rendez-vous a été annulé ou le patient ne s'est pas présenté",
+        "appointment_started": "Le rendez-vous avait déjà commencé ou eu lieu",
         "verified_consent_required": "Le patient n'a pas donné le consentement requis",
         "whatsapp_consent_required": "Le consentement WhatsApp est requis",
         "sms_rate_limited": "La limite quotidienne de SMS a été atteinte"
@@ -2781,6 +2786,8 @@
     "billingDataComplete": "Complet",
     "billingDataIncomplete": "Incomplet",
     "billingDataIncompleteHint": "Il manque des informations de facturation au patient.",
+    "noTaxId": "Sans identifiant fiscal",
+    "noTaxIdHint": "Aucun identifiant fiscal du destinataire n’est enregistré. Vous pouvez l’ajouter aux données de facturation du patient.",
     "editPatientBilling": "Modifier les données du patient",
     "fromPatient": "Depuis le patient",
     "editInPatient": "Modifier dans le profil",
@@ -2836,7 +2843,21 @@
       "noteToInvoice": "appliqué à cette facture et",
       "noteExcessToOnAccount": "crédité au compte du patient.",
       "noteInvoiceSettled": "Cette facture est déjà payée.",
-      "noteToOnAccount": "sera créditée au compte du patient."
+      "noteToOnAccount": "sera créditée au compte du patient.",
+      "onAccountWarningTitle": "Ce patient a {amount} en acompte",
+      "onAccountWarningHint": "Imputez un acompte existant au lieu d'enregistrer un nouveau paiement, afin d'éviter un double encaissement.",
+      "applyOnAccountInstead": "Imputer plutôt un acompte"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Ce patient a {amount} en acompte",
+      "modalTitle": "Imputer des acomptes",
+      "modalDescription": "Sélectionnez les acomptes existants à imputer à cette facture. Les plus anciens sont présélectionnés jusqu'à couvrir le montant dû.",
+      "available": "Disponible",
+      "balanceDue": "Montant dû",
+      "willApply": "Sera imputé",
+      "remainingAfter": "Restant dû après imputation",
+      "confirm": "Imputer {amount}",
+      "empty": "Aucun acompte disponible pour ce patient."
     },
     "tooth": "Dent",
     "vat": "TVA",
@@ -2872,7 +2893,8 @@
       "createCreditNote": "Créer un avoir",
       "downloadPdf": "Télécharger le PDF",
       "previewPdf": "Aperçu du PDF",
-      "sendEmail": "Envoyer par email"
+      "sendEmail": "Envoyer par email",
+      "applyOnAccount": "Imputer des acomptes"
     },
     "recordPayment": "Enregistrer le paiement",
     "paymentAmount": "Montant",
@@ -3008,6 +3030,7 @@
     "confirmations": {
       "issue": "Émettre la facture ?",
       "issueDescription": "Une fois émise, la facture ne peut plus être modifiée. Seuls les paiements peuvent être enregistrés ou des avoirs créés.",
+      "issueWithoutTaxId": "Vous demandez une émission sans identifiant fiscal du destinataire. Les règles de facturation du cabinet s’appliquent.",
       "void": "Annuler la facture ?",
       "voidDescription": "Cette action est irréversible.",
       "delete": "Supprimer la facture ?",
@@ -3025,7 +3048,8 @@
       "sentManually": "Facture marquée comme envoyée",
       "sentByWhatsapp": "Facture envoyée par WhatsApp",
       "creditNoteCreated": "Facture rectificative créée",
-      "paymentRecorded": "Paiement enregistré"
+      "paymentRecorded": "Paiement enregistré",
+      "onAccountApplied": "Acomptes imputés"
     },
     "send": {
       "title": "Envoyer la facture",
@@ -3060,7 +3084,8 @@
       "itemsRequired": "Au moins une ligne est requise",
       "itemRequired": "La description et le prix sont requis",
       "selectCatalogItem": "Veuillez sélectionner un traitement dans le catalogue",
-      "cannotEdit": "Seules les factures en brouillon peuvent être modifiées"
+      "cannotEdit": "Seules les factures en brouillon peuvent être modifiées",
+      "applyOnAccount": "Erreur lors de l'imputation des acomptes"
     },
     "newItemsPending": "Nouvelles lignes en attente d'enregistrement",
     "linkedPlan": "Plan de traitement"

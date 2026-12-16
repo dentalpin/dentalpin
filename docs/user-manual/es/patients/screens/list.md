@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: c84c3c08
+last_verified_commit: 698c75eb
 screenshots:
   - patients.png
 ---
@@ -43,6 +43,8 @@ buscar, filtrar, abrir la ficha de un paciente o crear uno nuevo.
    de búsqueda. La consulta filtra por coincidencias exactas y parciales.
    Un teléfono se encuentra igual que se guardara: a partir de 6 dígitos
    se ignoran espacios, guiones, paréntesis y el prefijo de país ("+34").
+   La búsqueda también mira los teléfonos secundarios del paciente (casa,
+   trabajo, otro) de la misma forma.
 2. Pulsa **Enter** o espera al debounce — los resultados se actualizan
    en sitio.
 3. Haz clic en una fila para abrir la

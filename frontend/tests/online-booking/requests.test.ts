@@ -324,4 +324,62 @@ describe('online booking reception', () => {
     await clickByText(wrapper, 'onlineBooking.confirmAccept')
     expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', expect.objectContaining({ first_name: 'Cher', last_name: 'Synthetic' }), { errorToast: false })
   })
+
+  it('badges a past-slot confirmed request and requires a new future date/time on accept (#1630)', async () => {
+    const pastRow = {
+      ...row,
+      id: 'request-past',
+      start_time: '2020-01-07T09:00:00Z',
+      end_time: '2020-01-07T09:30:00Z'
+    }
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      if (url === '/api/v1/agenda/cabinets') return { data: [] }
+      return { data: [pastRow, row] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await vi.waitFor(() => expect(wrapper!.findAll('article')).toHaveLength(2))
+
+    // Only the past-slot row carries the "Requested time has passed" badge.
+    const articles = wrapper.findAll('article')
+    expect(articles[0]!.find('[data-testid="past-slot-badge"]').text()).toContain('onlineBooking.requestedTimePassed')
+    expect(articles[1]!.find('[data-testid="past-slot-badge"]').exists()).toBe(false)
+
+    // Opening Accept leaves date and time empty (required) and shows the original requested slot.
+    const acceptBtn = articles[0]!.findAll('button').find(b => b.text() === 'onlineBooking.accept')
+    await acceptBtn!.trigger('click')
+    const dateInput = wrapper.find('input[type=date]')
+    const timeInput = wrapper.find('input[type=time]')
+    expect((dateInput.element as HTMLInputElement).value).toBe('')
+    expect((timeInput.element as HTMLInputElement).value).toBe('')
+    expect(dateInput.attributes('required')).toBeDefined()
+    expect(timeInput.attributes('required')).toBeDefined()
+    expect(wrapper.text()).toContain('onlineBooking.requestedSlot')
+
+    // Link patient and professional, then try submitting empty → blocked.
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Patient'))
+    await clickByText(wrapper, 'Synthetic Patient')
+    ;(wrapper.vm as unknown as { professionalId: string }).professionalId = 'professional-1'
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('onlineBooking.newTimeRequired')
+
+    // Past date/time → blocked.
+    await dateInput.setValue('2020-01-08')
+    await timeInput.setValue('10:00')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('onlineBooking.startInPast')
+
+    // Future date/time → accepted with start_time in body.
+    await dateInput.setValue('2030-01-08')
+    await timeInput.setValue('16:30')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).toHaveBeenCalledWith(
+      '/api/v1/online_booking/requests/request-past/accept',
+      { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45, start_time: '2030-01-08T15:30:00.000Z' },
+      { errorToast: false }
+    )
+  })
 })

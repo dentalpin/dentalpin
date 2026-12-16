@@ -130,6 +130,14 @@ mappers. Used to bump `ImportJob.processed_entities`.
   its original in `EntityMapping` (#1449). A mapper whose rows depend on
   siblings in the same table needs the same treatment there, not a
   DPMF sort change.
+- **Imported plan items need sessions.** Every completion goes through a
+  session, but `AppliedTreatmentMapper` writes `PlannedTreatmentItem`
+  rows directly. Sessions come from `applied_treatment_phase` (each worth
+  `percent_to_bill` % of the parent `Treatment.price_snapshot`); after the
+  pipeline, `_finalise_migrated_plan_sessions` gives any pending imported
+  item still without sessions the ones `add_item` would build
+  (`treatment_plan.service.snapshot_sessions_from_catalog`). Before #1654
+  such items could never be completed.
 - **`clinic_id` always comes from `ctx`**, never from the DPMF payload.
   Mappers that read `clinic_id` from the file are a tenancy bug.
 - **External IDs are never used as FKs.** Every cross-entity reference

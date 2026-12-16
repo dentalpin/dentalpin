@@ -30,6 +30,10 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   row whose `context_data.appointment_id` points to a `cancelled` or
   `no_show` appointment is `skipped` with `appointment_inactive`, never
   tried or retried, so it cannot follow the cancellation notice (#1529).
+  Likewise one whose appointment has started (`start_time` passed, or
+  `checked_in` / `in_treatment` / `completed`) is `skipped` with
+  `appointment_started`; `on_appointment_scheduled` queues no confirmation
+  for an appointment booked after its start (#1656).
   `appointment_cancelled` itself is not rechecked.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
