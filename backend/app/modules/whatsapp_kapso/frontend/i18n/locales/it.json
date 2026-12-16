@@ -25,6 +25,8 @@
     "template": "Modello",
     "map": "Associa",
     "mapped": "Modello associato",
+    "mappedFor": "Usato per i pazienti la cui lingua è {locale}.",
+    "mappedNotApproved": "Associato, ma il modello non è ancora approvato: WhatsApp non lo invierà.",
     "mapError": "Impossibile associare il modello",
     "test": "Invio di prova",
     "sendTest": "Invia prova",
