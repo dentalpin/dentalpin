@@ -30,7 +30,9 @@ gestoría.
 2. Pulsa **Previsualizar**. Verás el número de facturas y de cobros, los
    totales (base y total) y una muestra de las primeras filas.
 3. Pulsa **Descargar (.zip)**. Se descarga un ZIP con `facturas.csv` y
-   `cobros.csv`.
+   `cobros.csv`, exactamente del periodo previsualizado. Si cambias el
+   periodo, la vista previa se borra y Descargar queda desactivado hasta
+   que vuelvas a previsualizar.
 
 ## Qué incluye el fichero
 
