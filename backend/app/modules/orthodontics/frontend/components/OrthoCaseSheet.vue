@@ -366,9 +366,14 @@ async function onPhotoPicked(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file || !item.value || !canPhoto.value) return
+  // The media route requires a title, and a photo a category: same
+  // defaults as the media gallery (file name without extension) and the
+  // clinical notes composer (`clinical`), since no view is picked here.
   const form = new FormData()
   form.append('file', file)
+  form.append('title', (file.name.replace(/\.[^.]+$/, '') || file.name || 'photo').slice(0, 255))
   form.append('media_kind', 'photo')
+  form.append('media_category', 'clinical')
   try {
     const up = await api.post<{ data: { id: string } }>(
       `/api/v1/media/patients/${item.value.patient_id}/photos`,

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1648): the case sheet's photo upload sends a `title` (file name without extension) and `media_category=clinical` to `POST /media/patients/{id}/photos`; it sent only `file` and `media_kind`, so every upload was refused (422, then 400) and nothing was attached to the case.
 - fix: the patient summary's orthodontics card reads the patient from the slot's `ctx` prop; it read a `patientId` prop the summary never passes, so it listed every active case in the clinic and showed the same case on every patient's summary.
 - fix(#1537): the new-control form's appointment picker leaves out the patient's cancelled and no-show appointments; it listed every upcoming one by date and time, so a cancelled visit looked like the next appointment.
 - fix(#1526): a control saved for an archived patient's case no longer upserts the `ortho_review` recall (recalls now refuses archived patients); the control itself is still recorded.
