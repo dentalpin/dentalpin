@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: a8635c84
+last_verified_commit: 67c1a4a5
 ---
 
 # Appointments
