@@ -2568,6 +2568,7 @@
       "skipReason": "Motivo de não ter sido enviado",
       "skipReasons": {
         "appointment_inactive": "A consulta foi cancelada ou o paciente faltou",
+        "appointment_started": "A consulta já tinha começado ou sido realizada",
         "verified_consent_required": "O paciente não deu o consentimento necessário",
         "whatsapp_consent_required": "É necessário o consentimento do WhatsApp",
         "sms_rate_limited": "Foi atingido o limite diário de SMS"

@@ -2568,6 +2568,7 @@
       "skipReason": "Motivo del mancato invio",
       "skipReasons": {
         "appointment_inactive": "L'appuntamento è stato annullato o il paziente non si è presentato",
+        "appointment_started": "L'appuntamento era già iniziato o si era già svolto",
         "verified_consent_required": "Il paziente non ha dato il consenso richiesto",
         "whatsapp_consent_required": "È richiesto il consenso WhatsApp",
         "sms_rate_limited": "È stato raggiunto il limite giornaliero di SMS"

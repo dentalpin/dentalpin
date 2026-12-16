@@ -2578,6 +2578,7 @@
       "skipReason": "دلیل ارسال نشدن",
       "skipReasons": {
         "appointment_inactive": "نوبت لغو شد یا بیمار حاضر نشد",
+        "appointment_started": "نوبت قبلاً شروع شده یا انجام شده بود",
         "verified_consent_required": "بیمار رضایت لازم را نداده است",
         "whatsapp_consent_required": "رضایت WhatsApp لازم است",
         "sms_rate_limited": "سقف روزانه SMS پر شده است"

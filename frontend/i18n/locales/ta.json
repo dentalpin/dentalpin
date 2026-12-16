@@ -2568,6 +2568,7 @@
       "skipReason": "அனுப்பப்படாததற்கான காரணம்",
       "skipReasons": {
         "appointment_inactive": "அப்பாயிண்ட்மெண்ட் ரத்து செய்யப்பட்டது அல்லது நோயாளி வரவில்லை",
+        "appointment_started": "அப்பாயிண்ட்மெண்ட் ஏற்கனவே தொடங்கிவிட்டது அல்லது நடந்துவிட்டது",
         "verified_consent_required": "நோயாளி தேவையான ஒப்புதலை வழங்கவில்லை",
         "whatsapp_consent_required": "WhatsApp ஒப்புதல் தேவை",
         "sms_rate_limited": "தினசரி SMS வரம்பு எட்டப்பட்டது"

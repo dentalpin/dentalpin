@@ -30,6 +30,8 @@ from app.modules.patients.models import Patient
 # 2026-01-15 01:00 UTC is 2026-01-14 19:00 in Mexico City (UTC-6).
 START_UTC = datetime(2026, 1, 15, 1, 0, tzinfo=UTC)
 LOCAL_DATE, LOCAL_TIME = "14/01/2026", "19:00"
+# A confirmation is only queued for a visit that has not started yet (#1656).
+UPCOMING_UTC = datetime(2099, 1, 15, 1, 0, tzinfo=UTC)
 
 
 async def _setup(
@@ -73,12 +75,12 @@ async def _context(db: AsyncSession, clinic_id, template_key: str) -> dict:
 async def test_confirmation_uses_clinic_time(
     db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient
 ):
-    appointment = await _setup(db_session, test_clinic, test_patient, "scheduled")
+    appointment = await _setup(db_session, test_clinic, test_patient, "scheduled", UPCOMING_UTC)
     await NotificationHandlers.on_appointment_scheduled(
         {"clinic_id": str(test_clinic.id), "appointment_id": str(appointment.id)}, db=db_session
     )
     context = await _context(db_session, test_clinic.id, "appointment_confirmation")
-    assert (context["appointment_date"], context["appointment_time"]) == (LOCAL_DATE, LOCAL_TIME)
+    assert (context["appointment_date"], context["appointment_time"]) == ("14/01/2099", LOCAL_TIME)
 
 
 @pytest.mark.asyncio

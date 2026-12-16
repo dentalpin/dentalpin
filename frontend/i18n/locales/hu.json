@@ -2568,6 +2568,7 @@
       "skipReason": "Miért nem lett elküldve",
       "skipReasons": {
         "appointment_inactive": "Az időpontot lemondták, vagy a beteg nem jelent meg",
+        "appointment_started": "Az időpont már elkezdődött vagy lezajlott",
         "verified_consent_required": "A beteg nem adta meg a szükséges hozzájárulást",
         "whatsapp_consent_required": "WhatsApp-hozzájárulás szükséges",
         "sms_rate_limited": "Elérte a napi SMS-korlátot"

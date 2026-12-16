@@ -2568,6 +2568,7 @@
       "skipReason": "سبب عدم الإرسال",
       "skipReasons": {
         "appointment_inactive": "أُلغي الموعد أو لم يحضر المريض",
+        "appointment_started": "كان الموعد قد بدأ أو انتهى بالفعل",
         "verified_consent_required": "لم يمنح المريض الموافقة المطلوبة",
         "whatsapp_consent_required": "موافقة WhatsApp مطلوبة",
         "sms_rate_limited": "تم بلوغ الحد اليومي للرسائل القصيرة"

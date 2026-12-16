@@ -2578,6 +2578,7 @@
       "skipReason": "न भेजे जाने का कारण",
       "skipReasons": {
         "appointment_inactive": "अपॉइंटमेंट रद्द हुई या मरीज़ नहीं आया",
+        "appointment_started": "अपॉइंटमेंट पहले ही शुरू हो चुकी थी या हो चुकी थी",
         "verified_consent_required": "मरीज़ ने आवश्यक सहमति नहीं दी है",
         "whatsapp_consent_required": "WhatsApp की सहमति आवश्यक है",
         "sms_rate_limited": "दैनिक SMS सीमा पूरी हो गई"

@@ -3086,6 +3086,7 @@
       "skipReason": "Motivo por el que no se envió",
       "skipReasons": {
         "appointment_inactive": "La cita se canceló o el paciente no acudió",
+        "appointment_started": "La cita ya había empezado o se había realizado",
         "verified_consent_required": "El paciente no ha dado el consentimiento necesario",
         "whatsapp_consent_required": "Se requiere el consentimiento de WhatsApp",
         "sms_rate_limited": "Se alcanzó el límite diario de SMS"

@@ -2568,6 +2568,7 @@
       "skipReason": "Powód niewysłania",
       "skipReasons": {
         "appointment_inactive": "Wizyta została odwołana lub pacjent się nie stawił",
+        "appointment_started": "Wizyta już się rozpoczęła lub odbyła",
         "verified_consent_required": "Pacjent nie udzielił wymaganej zgody",
         "whatsapp_consent_required": "Wymagana jest zgoda na WhatsApp",
         "sms_rate_limited": "Osiągnięto dzienny limit SMS-ów"
