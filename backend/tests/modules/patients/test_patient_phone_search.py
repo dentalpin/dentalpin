@@ -108,3 +108,81 @@ async def test_digit_search_still_matches_national_id(client: AsyncClient, heade
     ids, _ = await _search(client, headers, "12345678")
 
     assert patient_id in ids
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("typed", ["915556677", "91 555 66 77", "+34 915-55-66-77", "9155566"])
+async def test_phone_search_matches_secondary_phones(
+    client: AsyncClient, headers: dict, typed: str
+) -> None:
+    """A secondary number (the importer puts landlines there) finds the patient (#1652)."""
+    patient_id = await _create(
+        client,
+        headers,
+        first_name="Ana",
+        last_name="Ruiz",
+        phone="+34 600 111 222",
+        secondary_phones=[
+            {"number": "93 000 00 00", "label": "Trabajo"},
+            {"number": "91 555 66 77", "label": "Casa"},
+        ],
+    )
+    await _create(client, headers, first_name="Otro", last_name="Paciente", phone="699 00 00 00")
+
+    ids, total = await _search(client, headers, typed)
+
+    assert ids == {patient_id}
+    assert total == 1
+
+
+@pytest.mark.asyncio
+async def test_secondary_phone_digits_do_not_run_across_numbers(
+    client: AsyncClient, headers: dict
+) -> None:
+    """Each secondary number is compared on its own: the tail of one plus
+    the head of the next is not a match."""
+    await _create(
+        client,
+        headers,
+        first_name="Ana",
+        last_name="Dos",
+        phone="600 111 222",
+        secondary_phones=[
+            {"number": "911 222 333", "label": "Casa"},
+            {"number": "944 555 666", "label": "Trabajo"},
+        ],
+    )
+
+    ids, total = await _search(client, headers, "333944")
+
+    assert ids == set()
+    assert total == 0
+
+
+@pytest.mark.asyncio
+async def test_main_and_secondary_match_count_once(client: AsyncClient, headers: dict) -> None:
+    """A patient matching on both phones is one row, and a null list is fine."""
+    patient_id = await _create(
+        client,
+        headers,
+        first_name="Ana",
+        last_name="Mismo",
+        phone="612 34 56 78",
+        secondary_phones=[{"number": "+34 612345678", "label": "Otro"}],
+    )
+    without_id = await _create(
+        client,
+        headers,
+        first_name="Sin",
+        last_name="Secundarios",
+        phone="612 34 56 79",
+        secondary_phones=None,
+    )
+
+    ids, total = await _search(client, headers, "612345678")
+    assert ids == {patient_id}
+    assert total == 1
+
+    ids, total = await _search(client, headers, "612345679")
+    assert ids == {without_id}
+    assert total == 1

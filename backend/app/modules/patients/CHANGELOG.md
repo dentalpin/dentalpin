@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix(#1652): a phone-shaped search also matches each `secondary_phones` number on digits only (same trailing-9-digit rule as `phone`, through `app.core.list_query.phone_search_key` / `phone_digits_match`), as an `EXISTS` so counts and pages stay one row per patient. Caller recognition (telephony, WhatsApp) still matches `phone` only.
 - fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
 
 - refactor(#1553): the search clause (term by term, phone on digits) moved to `app.core.list_query.search_condition`, shared with leads; no behaviour change.
