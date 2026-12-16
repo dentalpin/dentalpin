@@ -2824,7 +2824,22 @@
       "noteToInvoice": "இந்த விலைப்பட்டியலுக்குப் பயன்படுத்தப்பட்டது, மேலும்",
       "noteExcessToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
       "noteInvoiceSettled": "இந்த விலைப்பட்டியல் ஏற்கனவே செலுத்தப்பட்டுள்ளது.",
-      "noteToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்."
+      "noteToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "பல்",
     "vat": "வாட்",
@@ -2860,7 +2875,8 @@
       "createCreditNote": "கடன் குறிப்பை உருவாக்கு",
       "downloadPdf": "PDF பதிவிறக்கு",
       "previewPdf": "PDF முன்னோட்டம்",
-      "sendEmail": "மின்னஞ்சல் மூலம் அனுப்பு"
+      "sendEmail": "மின்னஞ்சல் மூலம் அனுப்பு",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "பணம் செலுத்தியதைப் பதிவு செய்",
     "paymentAmount": "தொகை",
@@ -3013,7 +3029,8 @@
       "sentManually": "விலைப்பட்டியல் அனுப்பப்பட்டதாகக் குறிக்கப்பட்டது",
       "sentByWhatsapp": "விலைப்பட்டியல் WhatsApp மூலம் அனுப்பப்பட்டது",
       "creditNoteCreated": "வரவுக் குறிப்பு உருவாக்கப்பட்டது",
-      "paymentRecorded": "கட்டணம் பதிவு செய்யப்பட்டது"
+      "paymentRecorded": "கட்டணம் பதிவு செய்யப்பட்டது",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "விலைப்பட்டியலை அனுப்பு",
@@ -3048,7 +3065,8 @@
       "itemsRequired": "குறைந்தது ஒரு உருப்படியாவது தேவை",
       "itemRequired": "விளக்கமும் விலையும் தேவை",
       "selectCatalogItem": "தயவுசெய்து பட்டியலிலிருந்து ஒரு சிகிச்சையைத் தேர்ந்தெடுக்கவும்",
-      "cannotEdit": "வரைவு விலைப்பட்டியல்களை மட்டுமே திருத்த முடியும்"
+      "cannotEdit": "வரைவு விலைப்பட்டியல்களை மட்டுமே திருத்த முடியும்",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "புதிய உருப்படிகள் சேமிப்புக்காகக் காத்திருக்கின்றன",
     "linkedPlan": "சிகிச்சைத் திட்டம்"

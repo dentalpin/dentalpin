@@ -2824,7 +2824,22 @@
       "noteToInvoice": "imputato a questa fattura e",
       "noteExcessToOnAccount": "accreditato sul conto del paziente.",
       "noteInvoiceSettled": "Questa fattura è già pagata.",
-      "noteToOnAccount": "sarà accreditato sul conto del paziente."
+      "noteToOnAccount": "sarà accreditato sul conto del paziente.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -2860,7 +2875,8 @@
       "createCreditNote": "Crea nota di credito",
       "downloadPdf": "Scarica PDF",
       "previewPdf": "Anteprima PDF",
-      "sendEmail": "Invia via e-mail"
+      "sendEmail": "Invia via e-mail",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Registra pagamento",
     "paymentAmount": "Importo",
@@ -3013,7 +3029,8 @@
       "sentManually": "Fattura contrassegnata come inviata",
       "sentByWhatsapp": "Fattura inviata via WhatsApp",
       "creditNoteCreated": "Nota di credito creata",
-      "paymentRecorded": "Pagamento registrato"
+      "paymentRecorded": "Pagamento registrato",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Invia fattura",
@@ -3048,7 +3065,8 @@
       "itemsRequired": "È richiesta almeno una voce",
       "itemRequired": "Descrizione e prezzo sono obbligatori",
       "selectCatalogItem": "Seleziona un trattamento dal listino",
-      "cannotEdit": "Solo le fatture in bozza sono modificabili"
+      "cannotEdit": "Solo le fatture in bozza sono modificabili",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Nuove voci in attesa di salvataggio",
     "linkedPlan": "Piano di cura"

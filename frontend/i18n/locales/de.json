@@ -2824,7 +2824,22 @@
       "noteToInvoice": "auf diese Rechnung angerechnet und",
       "noteExcessToOnAccount": "dem Patientenkonto gutgeschrieben.",
       "noteInvoiceSettled": "Diese Rechnung ist bereits bezahlt.",
-      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben."
+      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Zahn",
     "vat": "MwSt.",
@@ -2860,7 +2875,8 @@
       "createCreditNote": "Stornorechnung erstellen",
       "downloadPdf": "PDF herunterladen",
       "previewPdf": "PDF-Vorschau",
-      "sendEmail": "Per E-Mail senden"
+      "sendEmail": "Per E-Mail senden",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Zahlung erfassen",
     "paymentAmount": "Betrag",
@@ -3013,7 +3029,8 @@
       "sentManually": "Rechnung als gesendet markiert",
       "sentByWhatsapp": "Rechnung per WhatsApp gesendet",
       "creditNoteCreated": "Stornorechnung erstellt",
-      "paymentRecorded": "Zahlung erfasst"
+      "paymentRecorded": "Zahlung erfasst",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Rechnung senden",
@@ -3048,7 +3065,8 @@
       "itemsRequired": "Mindestens eine Position ist erforderlich",
       "itemRequired": "Beschreibung und Preis sind erforderlich",
       "selectCatalogItem": "Bitte wählen Sie eine Behandlung aus dem Katalog",
-      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden"
+      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Neue Positionen noch nicht gespeichert",
     "linkedPlan": "Behandlungsplan"

@@ -2834,7 +2834,22 @@
       "noteToInvoice": "به این فاکتور اعمال می‌شود و",
       "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
       "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
-      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود."
+      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -2870,7 +2885,8 @@
       "createCreditNote": "ایجاد فاکتور برگشتی",
       "downloadPdf": "دانلود PDF",
       "previewPdf": "پیش‌نمایش PDF",
-      "sendEmail": "ارسال با ایمیل"
+      "sendEmail": "ارسال با ایمیل",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "ثبت پرداخت",
     "paymentAmount": "مبلغ",
@@ -3023,7 +3039,8 @@
       "sentManually": "فاکتور به‌عنوان ارسال‌شده ثبت شد",
       "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
       "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
-      "paymentRecorded": "پرداخت ثبت شد"
+      "paymentRecorded": "پرداخت ثبت شد",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "ارسال فاکتور",
@@ -3058,7 +3075,8 @@
       "itemsRequired": "دست‌کم یک قلم لازم است",
       "itemRequired": "شرح و قیمت الزامی است",
       "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
-      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند"
+      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
     "linkedPlan": "طرح درمان"

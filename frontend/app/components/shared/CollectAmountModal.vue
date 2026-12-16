@@ -141,6 +141,9 @@ const submitText = computed(() => props.submitLabel ?? t('shared.collect.submit'
   >
     <template #body>
       <div class="space-y-5">
+        <!-- Optional caller-supplied banner (e.g. existing on-account warning) -->
+        <slot name="banner" />
+
         <!-- Amount -->
         <section class="space-y-2">
           <label class="block text-sm font-medium text-default">

@@ -2824,7 +2824,22 @@
       "noteToInvoice": "appliqué à cette facture et",
       "noteExcessToOnAccount": "crédité au compte du patient.",
       "noteInvoiceSettled": "Cette facture est déjà payée.",
-      "noteToOnAccount": "sera créditée au compte du patient."
+      "noteToOnAccount": "sera créditée au compte du patient.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Dent",
     "vat": "TVA",
@@ -2860,7 +2875,8 @@
       "createCreditNote": "Créer un avoir",
       "downloadPdf": "Télécharger le PDF",
       "previewPdf": "Aperçu du PDF",
-      "sendEmail": "Envoyer par email"
+      "sendEmail": "Envoyer par email",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Enregistrer le paiement",
     "paymentAmount": "Montant",
@@ -3013,7 +3029,8 @@
       "sentManually": "Facture marquée comme envoyée",
       "sentByWhatsapp": "Facture envoyée par WhatsApp",
       "creditNoteCreated": "Facture rectificative créée",
-      "paymentRecorded": "Paiement enregistré"
+      "paymentRecorded": "Paiement enregistré",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Envoyer la facture",
@@ -3048,7 +3065,8 @@
       "itemsRequired": "Au moins une ligne est requise",
       "itemRequired": "La description et le prix sont requis",
       "selectCatalogItem": "Veuillez sélectionner un traitement dans le catalogue",
-      "cannotEdit": "Seules les factures en brouillon peuvent être modifiées"
+      "cannotEdit": "Seules les factures en brouillon peuvent être modifiées",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Nouvelles lignes en attente d'enregistrement",
     "linkedPlan": "Plan de traitement"
