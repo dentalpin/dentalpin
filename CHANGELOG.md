@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Inventory:** a treatment marked performed and then deleted or set back to planned no longer counts as consumption in the reorder suggestions, so it no longer leads to a suggestion to order material that was never used (#1666).
 - **Telephony:** a call from a patient's secondary number (home, work, other) is linked to them when no patient has it as main phone and only one patient lists it.
 - **Treatment plans:** the plan pipeline marks patients set to "Do not contact" and no longer offers Call / WhatsApp for them; their plans stay listed.
 - **Reports:** the total of each treatment under "Top treatments" in the budget report takes off the quote's global discount, so it matches the quote totals and the summary card instead of showing more (#1638).
