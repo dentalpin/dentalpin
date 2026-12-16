@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Clinical notes:** a photo or document attached while editing a note is linked to the note, as on a new note; it used to land only in the patient's documents while the edit said "saved". Editing a diagnosis note no longer offers "bind to tooth", which the edit never saved (#1678).
 - **Telephony:** a call from a patient's secondary number (home, work, other) is linked to them when no patient has it as main phone and only one patient lists it.
 - **Treatment plans:** the plan pipeline marks patients set to "Do not contact" and no longer offers Call / WhatsApp for them; their plans stay listed.
 - **Reports:** the total of each treatment under "Top treatments" in the budget report takes off the quote's global discount, so it matches the quote totals and the summary card instead of showing more (#1638).

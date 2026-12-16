@@ -2315,6 +2315,8 @@ export interface ClinicalNoteCreate {
 
 export interface ClinicalNoteUpdate {
   body: string
+  /** Append-only: linked to the note on top of its current attachments. */
+  attachment_document_ids?: string[]
 }
 
 export interface NoteAttachmentCreate {
