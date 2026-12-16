@@ -22,7 +22,8 @@ Under `/api/v1/treatment_plan`, the read endpoint lists only planned,
 non-deleted treatments for the current clinic and patient. Any plan item
 excludes its treatment, including items on closed or deleted plans.
 
-The bulk endpoint accepts a non-empty `treatment_ids` array of UUIDs.
+The bulk endpoint requires a non-empty `treatment_ids` array of unique UUIDs.
+Repeated IDs in the same request fail validation (422) before any item is added.
 It returns the created items in request order (201). A missing, deleted,
 non-planned or mismatched treatment fails the request (400). A locked
 plan or a treatment already linked to a plan returns the same 409 as a

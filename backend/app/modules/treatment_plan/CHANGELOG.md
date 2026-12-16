@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat(#1658): Link selected planned odontogram treatments to an editable plan in one transaction. Reuse the original treatments and sync draft quote lines through the existing item events.
+- feat(#1658): Link selected planned odontogram treatments to an editable plan in one transaction. Reuse the original treatments and sync draft quote lines through the existing item events. Repeated treatment IDs in a single request return 422.
 
 - feat(#1606): completing an item or session accepts `performed_by`; without it the performer defaults to the line's (or plan's) assigned professional, then the appointment's professional (appointment completion), then the current user if a professional, then the current user. Invalid performer returns 422. `item_session_completed` gains `performed_by` and `recorded_by`. The appointment follow-up prompt has a "Performed by" selector.
 

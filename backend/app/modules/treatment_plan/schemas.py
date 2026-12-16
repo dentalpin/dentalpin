@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Nested brief schemas
@@ -227,6 +227,13 @@ class UnplannedTreatmentResponse(BaseModel):
 
 class BulkAddItemsRequest(BaseModel):
     treatment_ids: list[UUID] = Field(min_length=1)
+
+    @field_validator("treatment_ids")
+    @classmethod
+    def validate_unique_treatment_ids(cls, ids: list[UUID]) -> list[UUID]:
+        if len(set(ids)) != len(ids):
+            raise ValueError("Treatment IDs must be unique")
+        return ids
 
 
 class PlannedTreatmentItemCreate(BaseModel):

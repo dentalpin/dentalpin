@@ -36,7 +36,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `GET   /treatment-plans/{id}`         — detail
 - `PUT   /treatment-plans/{id}`         — update; status transitions
 - `GET   /treatment-plans/patient/{patient_id}/unplanned-treatments` — `plans.read`. Planned, non-deleted treatments without a plan item, including checks against closed and deleted plans.
-- `POST  /treatment-plans/{id}/items/bulk` — `plans.write`. Lock the selected treatments in ID order, check planned status, then call `add_item` in selection order inside one savepoint. This includes session snapshots and draft quote sync (#1658).
+- `POST  /treatment-plans/{id}/items/bulk` — `plans.write`. Reject repeated treatment IDs in the request schema (422). Lock the selected treatments in ID order, check planned status, then call `add_item` in selection order inside one savepoint. This includes session snapshots and draft quote sync (#1658).
 - `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
 - `PUT   /treatment-plans/{id}/items/reorder`
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`

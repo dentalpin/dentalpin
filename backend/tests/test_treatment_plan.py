@@ -371,6 +371,23 @@ async def test_unplanned_treatments_and_bulk_budget(
 
 
 @pytest.mark.asyncio
+async def test_bulk_add_rejects_repeated_treatment_ids(
+    client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    plan = await _new_plan(client, auth_headers, setup)
+    tid = await _create_treatment(client, auth_headers, setup)
+    url = f"/api/v1/treatment_plan/treatment-plans/{plan['id']}/items/bulk"
+
+    response = await client.post(url, headers=auth_headers, json={"treatment_ids": [tid, tid]})
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"][0]["loc"] == ["body", "treatment_ids"]
+
+    # A corrected request can still add the treatment.
+    retry = await client.post(url, headers=auth_headers, json={"treatment_ids": [tid]})
+    assert retry.status_code == 201, retry.text
+
+
+@pytest.mark.asyncio
 async def test_bulk_add_locked_plan(
     db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
 ) -> None:
