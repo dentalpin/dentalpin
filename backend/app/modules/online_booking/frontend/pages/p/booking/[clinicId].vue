@@ -60,6 +60,7 @@ const showRestart = ref(false)
 const submitting = ref(false)
 const confirmToken = ref<string | null>(null)
 const resultStart = ref('')
+const confirmationMinutes = ref(10)
 const bookingRoot = ref<HTMLElement | null>(null)
 let heightObserver: ResizeObserver | null = null
 let parentOrigin = ''
@@ -325,8 +326,9 @@ async function submit() {
   }
   submitting.value = true
   try {
-    await api.createRequest({
-      start_time: selected.value,
+    const start = selected.value
+    const result = await api.createRequest({
+      start_time: start,
       contact_name: `${form.firstName.trim()} ${form.lastName.trim()}`,
       contact_first_name: form.firstName.trim(),
       contact_last_name: form.lastName.trim(),
@@ -339,7 +341,9 @@ async function submit() {
       website: form.website,
       altcha: proof
     })
-    stage.value = 'queued'
+    resultStart.value = start
+    confirmationMinutes.value = result.confirmation_minutes ?? 10
+    stage.value = result.status === 'confirmed' ? 'confirmed' : 'queued'
     const target = safeUrl(config.value?.redirect_url)
     if (target) window.location.assign(target)
   } catch (error) {
@@ -420,8 +424,12 @@ onMounted(async () => {
 })
 
 const resultBodyValues = computed(() => {
-  const start = stage.value === 'confirmed' ? resultStart.value : selected.value
-  return start ? { day: formatDayOf(start), hour: formatTime(start) } : { day: '', hour: '' }
+  const start = resultStart.value
+  return {
+    day: start ? formatDayOf(start) : '',
+    hour: start ? formatTime(start) : '',
+    minutes: confirmationMinutes.value
+  }
 })
 </script>
 

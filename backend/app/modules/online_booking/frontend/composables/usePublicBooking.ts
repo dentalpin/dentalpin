@@ -82,7 +82,11 @@ export function usePublicBooking(clinicId: string) {
         query: { from_day: fromDay, days, reason }
       }),
     createRequest: (body: PublicRequestBody) =>
-      call<{ message: string }>('/requests', { method: 'POST', body }),
+      call<{
+        message: string
+        status: 'pending_confirmation' | 'confirmed'
+        confirmation_minutes: number | null
+      }>('/requests', { method: 'POST', body }),
     confirm: (token: string) =>
       call<{ status: string, start_time: string, timezone?: string }>('/confirm', {
         method: 'POST', body: { token }

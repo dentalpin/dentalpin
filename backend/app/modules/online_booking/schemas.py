@@ -67,6 +67,8 @@ class SettingsInput(BaseModel):
         default_factory=default_reasons, min_length=1, max_length=30, validate_default=True
     )
     enabled: bool = False
+    require_email_confirmation: bool = True
+    confirmation_minutes: int = Field(default=10, ge=10, le=1440)
     professional_id: UUID | None = None
     public_url: str | None = Field(default=None, max_length=500)
     accent_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
@@ -259,8 +261,10 @@ class ConfirmOut(BaseModel):
     timezone: str
 
 
-class MessageOut(BaseModel):
+class RequestCreated(BaseModel):
     message: str
+    status: Literal["pending_confirmation", "confirmed"]
+    confirmation_minutes: int | None = None
 
 
 class StatusOut(BaseModel):

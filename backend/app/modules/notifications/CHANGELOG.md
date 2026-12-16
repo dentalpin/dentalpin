@@ -14,6 +14,7 @@
 - fix(#1529): the outbox skips (`appointment_inactive`) a queued or retrying appointment confirmation or reminder whose appointment is cancelled or no-show, instead of sending it after the cancellation notice.
 - Remove the unused `NotificationService.require_verified_consent` helper after intake enrollment moved to administrative review (#1524).
 
+- feat(#1593) Add the online booking receipt to the email template editor when online booking is installed.
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
 - fix(#1580): Insert optional fields with a condition that keeps zero values and renders missing or null values as empty text. Identify a missing variable in validation feedback.
 

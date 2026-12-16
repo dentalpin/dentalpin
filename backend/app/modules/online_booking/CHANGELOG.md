@@ -13,6 +13,7 @@
 
 - refactor(#1329): the public booking page sets `dir` from the active locale's `dir` in `nuxt.config.ts` (rtl for `ar` and `fa`) instead of `locale === 'ar'`; Arabic is unchanged and the language picker list stays as it is.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
+- feat(#1593) Allow clinics to skip the email confirmation step or set its window to 10–1440 minutes. Public requests return their status. Direct submissions queue an editable receipt and still await reception review. Migration `ob_0007` keeps existing clinics on the ten-minute flow.
 - fix(#1310): booking quotas count an accepted request on its appointment's day and drop it once the appointment is cancelled or no-show
 - **Deployment change:** public booking now uses the page origin for API, ALTCHA and logo. Split frontend/API deployments must forward the public booking API routes on the page host or enable the Nuxt API proxy. Development and Coolify Compose enable that proxy.
 - fix: identify invalid settings fields when the server returns a validation error.

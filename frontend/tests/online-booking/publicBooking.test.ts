@@ -116,7 +116,7 @@ describe('public booking page', () => {
         return { date, starts: [`${date}T09:00:00Z`, `${date}T15:00:00Z`] }
       })
     }))
-    api.createRequest.mockResolvedValue({ message: 'ok' })
+    api.createRequest.mockResolvedValue({ message: 'ok', status: 'pending_confirmation', confirmation_minutes: 30 })
     window.history.replaceState(null, '', `/p/booking/${CLINIC}`)
   })
   afterEach(() => {
@@ -193,6 +193,23 @@ describe('public booking page', () => {
     })
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
     expect(wrapper.text()).toContain('Check your email')
+    expect(wrapper.text()).toContain('30 minutes')
+  })
+
+  it('shows the requested time without asking for another confirmation on direct receipt', async () => {
+    api.createRequest.mockResolvedValue({ status: 'confirmed', message: 'Request received.' })
+    wrapper = await mount()
+    await ready(wrapper)
+    const slot = wrapper.findAll('[data-testid="booking-slot"]')[0]!
+    const time = slot.text()
+    await slot.trigger('click')
+    await fill(wrapper)
+    proofInput(wrapper)
+    await wrapper.find('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Request received'))
+    expect(wrapper.text()).toContain(time)
+    expect(wrapper.text()).not.toContain('Check your email')
+    expect(api.confirm).not.toHaveBeenCalled()
   })
 
   it('sends the honeypot value untouched so the server can reject bots', async () => {
@@ -281,7 +298,7 @@ describe('public booking page', () => {
     await wrapper.find('[data-testid="booking-confirm"]').trigger('click')
     await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledWith('t'.repeat(40)))
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
-    expect(wrapper.text()).toContain('Received!')
+    expect(wrapper.text()).toContain('Request received')
     expect(wrapper.text()).toContain('Monday, January 7')
     expect(wrapper.text()).toContain('09:00 AM')
   })

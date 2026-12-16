@@ -26,8 +26,9 @@ Los pacientes pueden abrir el enlace de reserva sin acceso al sitio del personal
 
 1. Elige el motivo de la visita, un día (los días sin horas libres están desactivados; con las flechas cambia de semana) y una hora.
 2. Escribe nombre, apellidos, correo y teléfono (con prefijo internacional si no es español). Si lo activas, también responde «¿Ya eres paciente?» y puede añadir un comentario breve; la página le pide que no incluya datos médicos.
-3. Marca la política de privacidad, supera la verificación ALTCHA y envía. La página le pide que revise su correo.
-4. El enlace del correo abre la misma página con el botón **Confirmar solicitud**. Abrir el enlace no confirma nada; pulsar el botón, sí. La solicitud queda entonces pendiente de recepción.
+3. Marca la política de privacidad, supera la verificación ALTCHA y envía.
+4. Si la clínica pide confirmación, revisa su correo y pulsa **Confirmar solicitud** en la página del enlace antes de que venza el plazo indicado. Abrir el enlace por sí solo no confirma la solicitud.
+5. Con la confirmación desactivada, ve **Solicitud recibida** al enviar y recibe un correo informativo sin enlace. En ambos casos, recepción aún debe aceptar la cita.
 
 La página usa tu logotipo, color principal, título e introducción. Está disponible en los doce idiomas de la aplicación; cada visitante elige el suyo en el selector y la primera propuesta sale de su navegador. En español e inglés se usan tus textos y nombres de motivo; en los demás idiomas se muestra el texto estándar traducido y los nombres de motivo en inglés. Si configuras una URL de redirección, el paciente va allí tras enviar la solicitud.
 

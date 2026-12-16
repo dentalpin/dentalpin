@@ -54,7 +54,6 @@ from .schemas import AcceptInput, LogoInput, RejectInput, RequestInput, Settings
 logger = logging.getLogger(__name__)
 
 ACTIVE = ("scheduled", "confirmed", "checked_in", "in_treatment")
-CONFIRMATION_MINUTES = 10
 CONFIRMED_GRACE = timedelta(days=7)
 PAGE_SIZE = 50
 SLOT_TAKEN = "Time slot is no longer available"
@@ -691,10 +690,12 @@ class BookingService:
         return {"days": entries, "slot_minutes": config.slot_minutes}
 
     @staticmethod
-    async def create_request(db: AsyncSession, clinic_id: UUID, data: RequestInput) -> str:
+    async def create_request(db: AsyncSession, clinic_id: UUID, data: RequestInput) -> dict:
         config = await BookingService.public_settings(db, clinic_id)
         # The clinic lock also makes the contact quota check atomic for this clinic.
         await lock_clinic(db, clinic_id)
+        # Settings may have changed while waiting for the clinic lock.
+        await db.refresh(config)
         now = datetime.now(UTC)
         email = str(data.contact_email).strip().lower()
         recent = await db.scalar(
@@ -708,14 +709,15 @@ class BookingService:
         )
         if recent >= 3:
             raise BookingRateLimitedError("Too many requests")
-        token = secrets.token_urlsafe(32)
+        require_confirmation = config.require_email_confirmation
+        token = secrets.token_urlsafe(32) if require_confirmation else None
         start = data.start_time.astimezone(UTC)
         item = BookingRequest(
             clinic_id=clinic_id,
             professional_id=config.professional_id,
             start_time=start,
             end_time=start + timedelta(minutes=config.slot_minutes),
-            status="pending_confirmation",
+            status="pending_confirmation" if token else "confirmed",
             contact_name=data.contact_name,
             contact_first_name=data.contact_first_name,
             contact_last_name=data.contact_last_name,
@@ -725,10 +727,16 @@ class BookingService:
             comment=data.comment if config.allow_comment else None,
             reason=data.reason,
             language=data.language if "language" in data.model_fields_set else None,
-            confirmation_deadline=now + timedelta(minutes=CONFIRMATION_MINUTES),
-            token_hash=digest(token),
+            # Non-null by design. Only pending holds use the deadline.
+            confirmation_deadline=now + timedelta(minutes=config.confirmation_minutes)
+            if token
+            else now,
+            token_hash=digest(token) if token else None,
         )
         await reserve(db, clinic_id, config, item, now)
+        if token is None:
+            await _queue_email(db, clinic_id, item, "booking_received", locale=data.language)
+            return {"status": item.status, "message": "Request received."}
         # The client-side confirmation page must consume the fragment explicitly.
         await _queue_email(
             db,
@@ -737,9 +745,13 @@ class BookingService:
             "booking_confirmation",
             locale=data.language,
             confirm_url=f"{config.public_url}#token={token}",
-            expires_minutes=CONFIRMATION_MINUTES,
+            expires_minutes=config.confirmation_minutes,
         )
-        return "Your confirmation email has been queued."
+        return {
+            "status": item.status,
+            "message": "Your confirmation email has been queued.",
+            "confirmation_minutes": config.confirmation_minutes,
+        }
 
     @staticmethod
     async def confirm(db: AsyncSession, clinic_id: UUID, token: str) -> dict:

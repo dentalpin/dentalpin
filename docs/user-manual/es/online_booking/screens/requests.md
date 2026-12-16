@@ -52,3 +52,9 @@ Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **
 En **Ajustes de la página pública**, busca **Avisar de nuevas solicitudes a**. Pulsa **Añadir correo** por cada dirección del personal autorizado (hasta diez) y guarda los cambios. Las direcciones repetidas se guardan una sola vez. Para desactivar los avisos, elimina todas las direcciones con el icono de papelera y guarda.
 
 Cuando el paciente confirma la solicitud, cada destinatario recibe un correo independiente con fecha, hora, motivo, profesional y un enlace a la bandeja. Abre el enlace e inicia sesión en la clínica para aceptar o rechazar la solicitud. El correo omite los datos de contacto, el nombre y el comentario del paciente. Puedes editar **Solicitud online confirmada (personal)** en las plantillas de correo de Notificaciones.
+
+## Confirmación por correo
+
+En **Ajustes de la página pública**, **Pedir confirmación por email** está activado por defecto. El enlace dura 10 minutos. Puedes elegir entre 10 y 1440 minutos (24 horas) y guardar. El nuevo plazo se aplica a las siguientes solicitudes.
+
+Si desmarcas la opción y guardas, cada solicitud nueva llega como **Confirmada** y retiene el hueco hasta que decidas o llegue la hora solicitada. El correo del paciente queda sin verificar. Revisa sus datos antes de crear la cita. En **Notificaciones → Plantillas**, selecciona el canal de correo y **Solicitud online recibida** para editar el acuse en español o inglés.
