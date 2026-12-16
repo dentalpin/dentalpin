@@ -62,6 +62,8 @@
     "acceptTime": "Time",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
+    "requestedTimePassed": "अनुरोधित समय बीत चुका है",
+    "newTimeRequired": "अनुरोधित समय बीत चुका है। नई तारीख और समय चुनें।",
     "email": "Email",
     "phone": "Phone",
     "resourcesRequired": "Select a professional and a valid duration.",

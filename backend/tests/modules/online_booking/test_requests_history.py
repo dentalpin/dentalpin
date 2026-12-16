@@ -13,6 +13,7 @@ from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.service import create_access_token, hash_password
 from app.modules.online_booking.migrations.versions import ob_0007_decided_by as migration
 from app.modules.online_booking.models import BookingRequest
+from app.modules.online_booking.service import CONFIRMED_GRACE
 
 URL = "/api/v1/online_booking/requests"
 NOW = datetime.now(UTC)
@@ -74,7 +75,9 @@ async def test_each_filter_returns_its_rows_and_default_is_unchanged(
         future,
         confirmation_deadline=NOW - timedelta(minutes=1),
     )
-    lazy_confirmed = make(test_clinic.id, pro, "confirmed", NOW - timedelta(minutes=1))
+    lazy_confirmed = make(
+        test_clinic.id, pro, "confirmed", NOW - CONFIRMED_GRACE - timedelta(minutes=1)
+    )
     db_session.add_all(
         [pending, confirmed, accepted, rejected, marked, lazy_pending, lazy_confirmed]
     )
