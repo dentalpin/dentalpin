@@ -219,6 +219,10 @@ describe('public booking page', () => {
     expect(result.get('h1').text()).toBe(spanish ? 'Solicitud recibida' : 'Request received')
     expect(result.get('strong').text()).toContain(time)
     expect(result.text()).toContain(spanish ? 'Hemos recibido tu solicitud para el' : 'We received your request for')
+    const sentence = result.get('p').element.textContent!.replace(/\s+/g, ' ').trim()
+    expect(sentence).toMatch(/\S\.$/)
+    expect(sentence).not.toMatch(/\s\.$/)
+    expect(sentence).toBe(`${spanish ? 'Hemos recibido tu solicitud para el' : 'We received your request for'} ${result.get('strong').element.textContent}.`)
     expect(result.findAll('strong')[1]!.text()).toBe(spanish ? 'Aún no es una cita confirmada.' : 'Your appointment is not yet confirmed.')
     expect(result.text()).toContain(spanish
       ? 'La clínica revisará la agenda y te escribirá por correo electrónico para confirmarla o proponerte otra hora.'
