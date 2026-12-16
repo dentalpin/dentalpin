@@ -1172,7 +1172,12 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Loading notes…",
+      "moreNotes": "+{count} more"
+    }
   },
   "dashboard": {
     "greetings": {

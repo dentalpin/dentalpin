@@ -24,6 +24,8 @@ import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/a
 import { intlLocale } from '~~/app/utils/intlLocale'
 import AgendaZoomControl from './AgendaZoomControl.vue'
 import AgendaOverlapPopover from './AgendaOverlapPopover.vue'
+import AppointmentHoverCard from './AppointmentHoverCard.vue'
+import { useAppointmentHoverCard } from '../../composables/useAppointmentHoverCard'
 
 const notesIndicator = useAppointmentNotesIndicator()
 
@@ -158,6 +160,12 @@ const calendarRef = ref<HTMLElement | null>(null)
 const gridContentRef = ref<HTMLElement | null>(null)
 const wasDragging = ref(false)
 const hasMoved = ref(false)
+
+const isDragActive = computed(() => Boolean(dragState.value || createDragState.value))
+const hoverCard = useAppointmentHoverCard({
+  disabled: isDragActive,
+  scrollContainerRef: calendarRef
+})
 
 const dayCount = computed(() => 7)
 const { columnWidthPx: dayColumnWidth } = useGridColumnWidth(
@@ -435,6 +443,7 @@ function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | '
   event.preventDefault()
   event.stopPropagation()
   hoveredSlotIndex.value = null
+  hoverCard.close()
 
   const startTime = appointmentClockTime(appointment.start_time)
   const endTime = appointmentClockTime(appointment.end_time)
@@ -844,6 +853,9 @@ function openDay(day: Date): void {
                   :style="{ ...getAppointmentStyle(appointment), ...getAppointmentColorStyle(appointment), ...getOverlapStyle(appointment) }"
                   @click="handleAppointmentClick(appointment, $event)"
                   @mousedown="startDrag(appointment, $event, 'move')"
+                  @mouseenter="hoverCard.onCardEnter(appointment, $event)"
+                  @mouseleave="hoverCard.onCardLeave()"
+                  @touchstart.passive="hoverCard.onTouchStart()"
                 >
                   <!-- Drag/resize time feedback pill -->
                   <div
@@ -870,6 +882,7 @@ function openDay(day: Date): void {
                       class="absolute top-0.5 start-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-20"
                       @click.stop
                       @mousedown.stop
+                      @mouseenter.stop="hoverCard.onCardLeave()"
                     >
                       <AppointmentQuickActions
                         :appointment="appointment"
@@ -937,6 +950,14 @@ function openDay(day: Date): void {
         </div>
       </div>
     </div>
+
+    <AppointmentHoverCard
+      :open="hoverCard.isOpen.value"
+      :appointment="hoverCard.activeAppointment.value"
+      :anchor-rect="hoverCard.anchorRect.value"
+      :professional="hoverCard.activeAppointment.value ? (getProfessional(hoverCard.activeAppointment.value.professional_id) ?? null) : null"
+      :cabinet-color="hoverCard.activeAppointment.value?.cabinet ? getCabinetColor(hoverCard.activeAppointment.value.cabinet) : null"
+    />
   </div>
 </template>
 

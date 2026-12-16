@@ -1172,7 +1172,12 @@
       "hiddenTitle": "{count} más en esta franja"
     },
     "nowLine": "Hora actual: {time}",
-    "openDayView": "Abrir {date} en vista diaria"
+    "openDayView": "Abrir {date} en vista diaria",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Cargando notas…",
+      "moreNotes": "+{count} más"
+    }
   },
   "dashboard": {
     "greetings": {
