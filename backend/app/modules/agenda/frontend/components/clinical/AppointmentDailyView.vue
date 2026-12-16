@@ -16,10 +16,17 @@ interface ProfessionalWithColor extends Professional {
 const props = defineProps<{
   appointments: Appointment[]
   professionals: ProfessionalWithColor[]
+  visibleProfessionals?: ProfessionalWithColor[]
   currentDate: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
 }>()
+
+const displayedProfessionals = computed(() =>
+  props.visibleProfessionals && props.visibleProfessionals.length > 0
+    ? props.visibleProfessionals
+    : props.professionals
+)
 
 const emit = defineEmits<{
   'slot-click': [professionalId: string, time: string]
@@ -52,7 +59,7 @@ const SLOTS_PER_HOUR = 60 / SLOT_MINUTES
 
 const visibleBounds = computed(() => boundsCoveringAppointments(
   openBounds.value,
-  props.professionals.flatMap(p => appointmentsByProfId.value.get(p.id) ?? [])
+  displayedProfessionals.value.flatMap(p => appointmentsByProfId.value.get(p.id) ?? [])
 ))
 const startHour = computed(() => visibleBounds.value.startHour)
 const endHour = computed(() => visibleBounds.value.endHour)
@@ -75,12 +82,12 @@ async function refreshAvailability() {
   blockedSegments.value = await computeBlockedSegments({
     start: props.currentDate,
     end: props.currentDate,
-    professionals: props.professionals
+    professionals: displayedProfessionals.value
   })
 }
 
 watch(
-  () => [props.currentDate, props.professionals.map(p => p.id).join(',')],
+  () => [props.currentDate, displayedProfessionals.value.map(p => p.id).join(',')],
   () => { void refreshAvailability() },
   { immediate: true }
 )
@@ -292,7 +299,7 @@ function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | '
   const endTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? '08:15'
   const startSlot = getSlotIndex(startTime)
   const endSlot = getSlotIndex(endTime)
-  const professionalIndex = props.professionals.findIndex(p => p.id === appointment.professional_id)
+  const professionalIndex = displayedProfessionals.value.findIndex(p => p.id === appointment.professional_id)
 
   dragState.value = {
     type,
@@ -343,12 +350,12 @@ function handleDragMove(event: MouseEvent) {
     const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
-    // Calculate professional change
-    if (calendarRef.value && props.professionals.length > 1) {
-      const calendarWidth = calendarRef.value.offsetWidth
-      const columnWidth = calendarWidth / (props.professionals.length + 1) // +1 for time column
+    // Calculate professional change across visible columns
+    if (calendarRef.value && displayedProfessionals.value.length > 1) {
+      const totalWidth = Math.max(calendarRef.value.offsetWidth - 80, 1)
+      const columnWidth = totalWidth / displayedProfessionals.value.length
       const profDelta = Math.round(deltaX / columnWidth)
-      const newProfIndex = Math.max(0, Math.min(props.professionals.length - 1, dragState.value.originalProfessionalIndex + profDelta))
+      const newProfIndex = Math.max(0, Math.min(displayedProfessionals.value.length - 1, dragState.value.originalProfessionalIndex + profDelta))
       dragState.value.currentProfessionalIndex = newProfIndex
     }
   }
@@ -404,7 +411,7 @@ function handleDragEnd() {
     const newStartTime = slotIndexToTime(newStartSlot)
     // Keep the real duration, not the slot height (#1531).
     const newEndTime = addMinutesToClockTime(newStartTime, dragState.value.durationMinutes)
-    const newProfessional = props.professionals[dragState.value.currentProfessionalIndex]
+    const newProfessional = displayedProfessionals.value[dragState.value.currentProfessionalIndex]
 
     const oldStartTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? ''
     const oldProfessionalId = appointment.professional_id
@@ -470,14 +477,14 @@ const appointmentsByProfIndex = computed(() => {
   const dragId = dragState.value?.appointmentId
   const dragType = dragState.value?.type
   const dragProfIdx = dragState.value?.currentProfessionalIndex
-  for (let i = 0; i < props.professionals.length; i++) {
-    const profId = props.professionals[i]!.id
+  for (let i = 0; i < displayedProfessionals.value.length; i++) {
+    const profId = displayedProfessionals.value[i]!.id
     map.set(i, appointmentsByProfId.value.get(profId)?.slice() ?? [])
   }
   if (dragId && dragType === 'move' && typeof dragProfIdx === 'number') {
     const dragged = props.appointments.find(a => a.id === dragId)
     if (dragged) {
-      const originalIdx = props.professionals.findIndex(p => p.id === dragged.professional_id)
+      const originalIdx = displayedProfessionals.value.findIndex(p => p.id === dragged.professional_id)
       if (originalIdx !== dragProfIdx) {
         const fromBucket = map.get(originalIdx)
         if (fromBucket) {
@@ -543,7 +550,7 @@ const appointmentsByProfIndex = computed(() => {
 
     <!-- No professionals message -->
     <div
-      v-else-if="professionals.length === 0"
+      v-else-if="displayedProfessionals.length === 0"
       class="flex items-center justify-center py-12 text-muted"
     >
       {{ t('appointments.noProfessionals') }}
@@ -557,17 +564,18 @@ const appointmentsByProfIndex = computed(() => {
     >
       <div
         class="min-w-[600px]"
-        :style="{ minWidth: `${200 * professionals.length + 80}px` }"
+        :style="{ minWidth: `${200 * displayedProfessionals.length + 80}px` }"
       >
         <!-- Professional headers -->
         <div
           class="grid border-b border-default bg-surface-muted sticky top-0 z-10"
-          :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+          :style="{ gridTemplateColumns: `80px repeat(${displayedProfessionals.length}, 1fr)` }"
         >
           <div class="p-2 text-center text-caption text-subtle border-e border-subtle" />
           <div
-            v-for="prof in professionals"
+            v-for="prof in displayedProfessionals"
             :key="prof.id"
+            data-testid="daily-professional-header"
             class="p-2 text-center border-e border-subtle last:border-e-0"
           >
             <div class="flex items-center justify-center gap-2">
@@ -591,7 +599,7 @@ const appointmentsByProfIndex = computed(() => {
             :key="slot"
             class="grid border-b border-[var(--color-border-subtle)] h-[var(--density-slot-height,28px)]"
             :class="{ 'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0 }"
-            :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+            :style="{ gridTemplateColumns: `80px repeat(${displayedProfessionals.length}, 1fr)` }"
           >
             <div class="p-1 text-end border-e border-subtle flex items-center justify-end pe-2">
               <span
@@ -602,7 +610,7 @@ const appointmentsByProfIndex = computed(() => {
               </span>
             </div>
             <div
-              v-for="(prof, profIdx) in professionals"
+              v-for="(prof, profIdx) in displayedProfessionals"
               :key="`${prof.id}-${slot}`"
               class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/50 transition-colors relative"
               :class="{ 'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0 }"
@@ -614,13 +622,13 @@ const appointmentsByProfIndex = computed(() => {
           <div class="absolute inset-0 pointer-events-none">
             <div
               class="grid h-full"
-              :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+              :style="{ gridTemplateColumns: `80px repeat(${displayedProfessionals.length}, 1fr)` }"
             >
               <div class="border-e border-subtle" />
 
               <!-- Professional columns -->
               <div
-                v-for="(prof, profIndex) in professionals"
+                v-for="(prof, profIndex) in displayedProfessionals"
                 :key="`appointments-${prof.id}`"
                 class="relative border-e border-subtle last:border-e-0"
               >

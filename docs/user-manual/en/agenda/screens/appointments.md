@@ -50,7 +50,9 @@ professionals and rooms, and walk them through their workflow
   the header, except on mobile where only the daily view exists.
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
-  front desk can drag them onto the right room.
+  front desk can drag them onto the right room. In the daily view,
+  deselecting a professional hides their column too; clearing every
+  selection shows all columns again.
 - **Professional availability** — week headers and the mobile day summary
   show the available professionals and their working intervals. When the week
   is filtered to one professional, unavailable times are shaded. This needs

@@ -738,6 +738,7 @@ watch(isMobile, async (mobile) => {
         v-else-if="viewMode === 'day'"
         :appointments="filteredAppointments"
         :professionals="professionalsWithColors"
+        :visible-professionals="visibleProfessionals"
         :current-date="currentDate"
         :is-loading="isLoading"
         :highlighted-appointment-id="highlightedAppointmentId"
