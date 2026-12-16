@@ -88,15 +88,9 @@ The **Historical** badge indicates a read-only imported invoice. You can consult
 
 > Requires `billing.write`.
 
-1. Verify that the legal data and line items are correct. Once
-   issued, the document cannot be edited. If the patient has no tax
-   id (nor DNI/NIE), the draft shows *Missing data* and the primary
-   button becomes **Complete data**: it opens the patient's billing
-   modal and returns to the invoice on save.
-2. Click **Issue**. The active series assigns the fiscal number,
-   `invoice.issued` is published, and the document is frozen.
-3. If `verifactu` is installed, the hook will queue the AEAT
-   submission and you'll see the state on the sidebar.
+1. Check the recipient, amounts and items. Issued invoices cannot be edited.
+2. If the tax ID is required and missing, select **Complete data** in the warning or the header. Save the billing data to return to the draft.
+3. If **Issue** is available with a **No tax ID** notice, you can add the ID or proceed to confirmation. The clinic’s invoicing rules may still require it for this invoice. If accepted, the active series assigns the number and the invoice is frozen.
 
 ## Send by email
 

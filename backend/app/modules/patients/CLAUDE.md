@@ -123,3 +123,7 @@ registered component.
 ## Last visit
 
 The latest completed appointment or non-deleted performed treatment with a non-null, non-future performed timestamp counts as a visit. Planned treatments, other appointment statuses, and clinical or administrative notes do not count. The patients service owns the shared event query; agenda uses it for the summary endpoint. Both sources are clinic-scoped.
+
+## Draft billing data (#1627)
+
+Billing address overrides replace the entire patient address. Use the same `addressPayload` rule for saving and for hiding patient address placeholders, including the default country exception. Name, tax ID and email still fall back independently.

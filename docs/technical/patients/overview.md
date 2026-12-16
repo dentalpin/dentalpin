@@ -78,3 +78,7 @@ leaves.
 - Module CLAUDE notes: [`backend/app/modules/patients/CLAUDE.md`](../../../backend/app/modules/patients/CLAUDE.md).
 
 Patient demographics support optional labelled `secondary_phones`; they are distinct from the clinical emergency contact. Existing primary `phone` behavior is unchanged. The list search (`GET /patients`, `POST /patients/search`, `search_patients` tool) matches a phone-shaped search against each secondary number on digits only, like `phone` (#1652); caller recognition in telephony and WhatsApp still matches `phone` only.
+
+## Draft billing data (#1627)
+
+Billing address overrides replace the entire patient address. Use the same `addressPayload` rule for saving and for hiding patient address placeholders, including the default country exception. Name, tax ID and email still fall back independently.

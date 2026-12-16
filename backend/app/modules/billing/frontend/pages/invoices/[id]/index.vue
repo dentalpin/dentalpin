@@ -165,6 +165,10 @@ const hasBillingDataIncomplete = computed(() => {
   return currentInvoice.value.patient?.has_complete_billing_info === false
 })
 
+const mustCompleteBilling = computed(() =>
+  hasBillingDataIncomplete.value && currentInvoice.value?.recipient_tax_id_required !== false
+)
+
 // AEAT/compliance rejection summary — picks the worst severity across
 // all country-keyed compliance entries. Used to surface a critical
 // banner when the invoice was rejected.
@@ -191,13 +195,10 @@ function goToPatientBilling() {
 
 function requestIssue() {
   if (!currentInvoice.value) return
-
-  // Billing data missing: send the user to fix it and come back.
-  if (hasBillingDataIncomplete.value) {
+  if (mustCompleteBilling.value) {
     goToPatientBilling()
     return
   }
-
   showIssueConfirm.value = true
 }
 
@@ -445,23 +446,13 @@ const primaryActions = computed<EntityAction[]>(() => {
   }
 
   if (canIssue(inv) && can(PERMISSIONS.billing.write)) {
-    actions.push(
-      hasBillingDataIncomplete.value
-        ? {
-            key: 'issue',
-            label: t('invoice.criticalBanner.billingIncomplete.cta'),
-            icon: 'i-lucide-user-pen',
-            color: 'warning',
-            onClick: requestIssue
-          }
-        : {
-            key: 'issue',
-            label: t('invoice.actions.issue'),
-            icon: 'i-lucide-send',
-            color: 'primary',
-            onClick: requestIssue
-          }
-    )
+    actions.push({
+      key: 'issue',
+      label: mustCompleteBilling.value ? t('invoice.criticalBanner.billingIncomplete.cta') : t('invoice.actions.issue'),
+      icon: mustCompleteBilling.value ? 'i-lucide-user-pen' : 'i-lucide-send',
+      color: mustCompleteBilling.value ? 'warning' : 'primary',
+      onClick: requestIssue
+    })
   }
 
   if (canSend(inv) && can(PERMISSIONS.billing.write)) {
@@ -720,6 +711,18 @@ function goToCreditNoteFor() {
         }"
       />
 
+      <EntityCriticalBanner
+        v-if="mustCompleteBilling"
+        role="warning"
+        :title="t('invoice.criticalBanner.billingIncomplete.title')"
+        :description="t('invoice.billingDataIncompleteHint')"
+        :cta="{
+          label: t('invoice.criticalBanner.billingIncomplete.cta'),
+          icon: 'i-lucide-user-pen',
+          onClick: goToPatientBilling
+        }"
+      />
+
       <!-- Main content grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Left column - Invoice details -->
@@ -754,7 +757,7 @@ function goToCreditNoteFor() {
               </div>
               <!-- Billing data incomplete warning -->
               <div
-                v-if="hasBillingDataIncomplete"
+                v-if="hasBillingDataIncomplete && !mustCompleteBilling"
                 class="col-span-2 flex items-center gap-2 px-3 py-2 alert-surface-warning rounded-token-md"
               >
                 <UIcon
@@ -763,10 +766,10 @@ function goToCreditNoteFor() {
                 />
                 <div class="flex-1">
                   <p class="font-medium">
-                    {{ t('invoice.billingDataIncomplete') }}
+                    {{ t('invoice.noTaxId') }}
                   </p>
                   <p class="text-sm text-warning-accent">
-                    {{ t('invoice.billingDataIncompleteHint') }}
+                    {{ t('invoice.noTaxIdHint') }}
                   </p>
                 </div>
                 <UButton
@@ -1040,6 +1043,12 @@ function goToCreditNoteFor() {
               </p>
               <p class="text-caption text-subtle">
                 {{ t('invoice.confirmations.issueDescription') }}
+              </p>
+              <p
+                v-if="hasBillingDataIncomplete && !mustCompleteBilling"
+                class="text-caption text-warning-accent font-medium"
+              >
+                {{ t('invoice.confirmations.issueWithoutTaxId') }}
               </p>
             </div>
           </div>

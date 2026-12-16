@@ -4,7 +4,7 @@ screen: create
 route: /invoices/new
 related_endpoints:
   - GET /api/v1/billing/series
-  - GET /api/v1/billing/settings
+  - GET /api/v1/billing/issue-requirements
   - POST /api/v1/billing/invoices
   - POST /api/v1/billing/invoices/{invoice_id}/items
 related_permissions:
@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/new.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0a9b7300
+last_verified_commit: 5bf86e62
 ---
 
 # New invoice
@@ -50,8 +50,7 @@ entry errors.
 
 > Requires `billing.write`.
 
-1. Pick the patient. If the badge says billing data is missing,
-   complete it on the patient card first (link under the selector).
+1. Pick the patient. If the recipient tax ID is required, complete the billing data in the patient record before issuing. If the clinic can check the requirement at issue time, **No tax ID** is informational. You can still add the ID from the patient record.
 2. Add lines: catalog item, quantity, discount, VAT.
 3. Review totals (subtotal, discount, VAT, total). Each line's
    discount comes off before VAT, so the row totals and the summary

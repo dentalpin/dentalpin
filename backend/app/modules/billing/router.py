@@ -34,6 +34,7 @@ from .schemas import (
     InvoiceFromBudgetCreate,
     InvoiceHistoryResponse,
     InvoiceIssueRequest,
+    InvoiceIssueRequirements,
     InvoiceItemCreate,
     InvoiceItemResponse,
     InvoiceItemUpdate,
@@ -296,6 +297,22 @@ async def list_invoices(
     )
 
 
+def _recipient_tax_id_required(ctx: ClinicContext) -> bool:
+    """Without a country hook, issue() always requires the recipient tax ID."""
+    return BillingHookRegistry.get_for_clinic(ctx.clinic) is None
+
+
+@router.get("/issue-requirements", response_model=ApiResponse[InvoiceIssueRequirements])
+async def get_issue_requirements(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("billing.read"))],
+) -> ApiResponse[InvoiceIssueRequirements]:
+    """Return the active clinic's requirements before a draft exists."""
+    return ApiResponse(
+        data=InvoiceIssueRequirements(recipient_tax_id_required=_recipient_tax_id_required(ctx))
+    )
+
+
 @router.get("/invoices/{invoice_id}", response_model=ApiResponse[InvoiceDetailResponse])
 async def get_invoice(
     invoice_id: UUID,
@@ -311,6 +328,7 @@ async def get_invoice(
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     response = InvoiceDetailResponse.model_validate(invoice)
+    response.recipient_tax_id_required = _recipient_tax_id_required(ctx)
     if invoice.budget_id:
         response.treatment_plan = await lookup_linked_plan(db, ctx.clinic_id, invoice.budget_id)
     summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, [invoice.id])
@@ -680,6 +698,9 @@ async def issue_invoice(
 
         hook_callback = None
         if hook:
+            # The hook decides on the recipient's data; a draft has none yet.
+            await InvoiceWorkflowService.snapshot_billing_party(db, invoice)
+
             # Validate required fields
             for field in hook.get_required_fields():
                 value = getattr(invoice, field, None)

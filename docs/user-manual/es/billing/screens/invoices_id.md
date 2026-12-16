@@ -98,15 +98,9 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
 
 > Requiere `billing.write`.
 
-1. Comprueba que los datos legales y las líneas son correctos. Una
-   vez emitida, no se podrá editar. Si el paciente no tiene NIF (ni
-   DNI/NIE), el borrador muestra *Faltan datos* y el botón principal
-   pasa a ser **Completar datos**: abre el modal de facturación del
-   paciente y vuelve a la factura al guardar.
-2. Pulsa **Emitir**. La serie activa asigna número fiscal, se
-   publica `invoice.issued` y se congela el documento.
-3. Si `verifactu` está instalado, el *hook* encolará el envío a
-   AEAT y verás el estado en el panel lateral.
+1. Revisa el destinatario, los importes y las líneas. Una vez emitida, la factura no se puede editar.
+2. Si falta un NIF/CIF obligatorio, pulsa **Completar datos** en el aviso o en la cabecera. Guarda los datos de facturación para volver al borrador.
+3. Si aparece **Emitir** con el aviso **Sin NIF/CIF**, puedes añadirlo o pasar a la confirmación. Las reglas de la clínica pueden exigirlo para esta factura. Si se acepta, la serie activa asigna el número y la factura queda cerrada.
 
 ## Enviar por email
 

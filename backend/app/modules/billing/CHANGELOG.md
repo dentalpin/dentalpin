@@ -4,6 +4,8 @@
 
 - feat(#1637): apply existing on-account payments to issued/partial manual (non-budget) invoices without duplicating money. Adds `GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates` and `POST /api/v1/billing/invoices/{invoice_id}/apply-on-account` (row-locked, net of refunds, FIFO or explicit payment selection), an **Apply payments on account** action + FIFO modal and balance hint on `/invoices/[id]`, and a duplicate-payment warning with a one-click switch inside the record-payment modal.
 
+- fix(#1627): issuing copies the patient's billing data to the draft before the country hook validates it. With Verifactu enabled, an invoice over 400 € was refused as "without NIF" although the patient had one.
+- fix(#1627): Expose the clinic’s recipient tax ID requirement on invoice detail and via `GET /issue-requirements`. Guide users to complete required billing data or keep Issue available when a country hook decides.
 - fix(#1622): an invoice's billing address falls back to the patient's own address when the patient has no billing address, like the name, tax id and email already do; invoices for patients who only filled in their personal address printed no recipient address.
 
 - fix(#1563): a quote line invoiced in parts adds up to the quote. `create_from_budget` gives the part that invoices the line's last remaining units what is left of the line's discount (quote discount less the discount on its live invoices, credit notes netted, voided/deleted ones ignored) instead of a fresh prorated share; three 1-unit invoices of 3 x 100 with 10 off summed 290.01 against a 290.00 quote. A percentage-only line discount switches to absolute on that part only when the percentage would not land on the remainder.

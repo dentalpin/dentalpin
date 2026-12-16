@@ -141,6 +141,30 @@ class InvoiceWorkflowService:
             )
 
     @staticmethod
+    async def snapshot_billing_party(db: AsyncSession, invoice: Invoice) -> None:
+        """Copy the patient's billing data to a draft (drafts don't store it).
+
+        No-op once copied. The issue route calls it before the country hook,
+        which decides on the recipient's tax ID.
+        """
+        if invoice.billing_name is not None:
+            return
+        from sqlalchemy import select
+
+        from app.modules.patients.models import Patient
+
+        result = await db.execute(
+            select(Patient).where(
+                Patient.id == invoice.patient_id, Patient.clinic_id == invoice.clinic_id
+            )
+        )
+        patient = result.scalar_one_or_none()
+        if not patient:
+            raise InvoiceWorkflowError("Patient not found")
+        for field, value in patient_billing_snapshot(patient).items():
+            setattr(invoice, field, value)
+
+    @staticmethod
     async def issue_invoice(
         db: AsyncSession,
         invoice: Invoice,
@@ -190,19 +214,7 @@ class InvoiceWorkflowService:
             if not invoice.items:
                 raise InvoiceWorkflowError("Cannot issue empty invoice")
 
-        # Snapshot billing data from patient (drafts don't store it)
-        if invoice.billing_name is None:
-            from sqlalchemy import select
-
-            from app.modules.patients.models import Patient
-
-            result = await db.execute(select(Patient).where(Patient.id == invoice.patient_id))
-            patient = result.scalar_one_or_none()
-            if not patient:
-                raise InvoiceWorkflowError("Patient not found")
-
-            for field, value in patient_billing_snapshot(patient).items():
-                setattr(invoice, field, value)
+        await InvoiceWorkflowService.snapshot_billing_party(db, invoice)
 
         # Validate billing data completeness.
         #

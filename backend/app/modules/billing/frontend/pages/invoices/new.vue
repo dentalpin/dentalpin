@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { InvoiceItemCreate, Patient, VatType } from '~~/app/types'
+import { useRecipientTaxIdRequired } from '../../composables/useRecipientTaxIdRequired'
 import { errorMessage } from '~~/app/utils/error'
 import { lineAmounts, sumLineAmounts, type LineAmounts } from '../../utils/lineAmounts'
 
@@ -10,6 +11,7 @@ const toast = useToast()
 const { createInvoice } = useInvoices()
 const { currentClinic, fetchClinic, defaultPaymentTermDays } = useClinic()
 const api = useApi()
+const recipientTaxIdRequired = useRecipientTaxIdRequired()
 
 // Track if coming from patient page
 const comesFromPatient = computed(() => route.query.from === 'patient' && route.query.patient_id)
@@ -209,14 +211,14 @@ function goBack() {
                 name="i-lucide-alert-triangle"
                 class="w-3 h-3 me-1"
               />
-              {{ t('invoice.billingDataIncomplete') }}
+              {{ recipientTaxIdRequired ? t('invoice.billingDataIncomplete') : t('invoice.noTaxId') }}
             </UBadge>
           </div>
           <p
             v-if="selectedPatient && !selectedPatient.has_complete_billing_info"
             class="text-xs text-warning-accent mt-1"
           >
-            {{ t('invoice.billingDataIncompleteHint') }}
+            {{ recipientTaxIdRequired ? t('invoice.billingDataIncompleteHint') : t('invoice.noTaxIdHint') }}
             <NuxtLink
               :to="patientBillingEditPath(selectedPatient.id, route.fullPath)"
               class="underline"

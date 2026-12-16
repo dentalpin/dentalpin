@@ -4,7 +4,7 @@ screen: create
 route: /invoices/new
 related_endpoints:
   - GET /api/v1/billing/series
-  - GET /api/v1/billing/settings
+  - GET /api/v1/billing/issue-requirements
   - POST /api/v1/billing/invoices
   - POST /api/v1/billing/invoices/{invoice_id}/items
 related_permissions:
@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/new.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0a9b7300
+last_verified_commit: 5bf86e62
 ---
 
 # Nueva factura
@@ -50,9 +50,7 @@ Para facturar a partir de un presupuesto aceptado usa la
 
 > Requiere `billing.write`.
 
-1. Selecciona paciente. Si la etiqueta indica que faltan datos de
-   facturación, complétalos en la ficha del paciente (enlace bajo el
-   selector).
+1. Selecciona al paciente. Si se exige el NIF/CIF, completa los datos de facturación en la ficha del paciente antes de emitir. Si la clínica puede comprobarlo al emitir, **Sin NIF/CIF** es un aviso informativo. Puedes añadir el identificador desde la ficha.
 2. Añade líneas: ítem del catálogo, cantidad, descuento, IVA.
 3. Revisa totales (subtotal, descuento, IVA, total). El descuento
    de cada línea se resta antes del IVA, así que los totales de las
