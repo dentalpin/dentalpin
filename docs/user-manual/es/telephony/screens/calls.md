@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/telephony/router.py
   - backend/app/modules/telephony/frontend/pages/calls/index.vue
-last_verified_commit: f70d47ff
+last_verified_commit: f5a2f2cf
 screenshots: []
 ---
 
@@ -22,7 +22,9 @@ El registro muestra todas las llamadas recibidas por la pasarela de
 telefonía, vinculadas al paciente cuando exactamente una ficha tiene el
 número del otro interlocutor: quien llama en una llamada entrante, el
 número marcado en una saliente. Los pacientes archivados no cuentan, así
-que archivar una ficha duplicada deja vinculada la ficha activa.
+que archivar una ficha duplicada deja vinculada la ficha activa. Si nadie
+tiene el número como teléfono principal, se miran del mismo modo los
+teléfonos secundarios (casa, trabajo, otro).
 
 ## Llamadas en curso
 
