@@ -134,10 +134,10 @@ def _search_condition(search: str | None):
     key = phone_search_key(search)
     if clause is None or key is None:
         return clause
-    return or_(clause, _secondary_phone_match(key))
+    return or_(clause, secondary_phone_match(key))
 
 
-def _secondary_phone_match(key: str):
+def secondary_phone_match(key: str):
     """Some ``secondary_phones[*].number`` holds ``key`` on digits only.
 
     Each number is compared on its own, so digits never run across two

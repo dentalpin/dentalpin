@@ -1,6 +1,6 @@
 # Patients module
 
-Secondary phone numbers are optional labelled demographic values; they are not emergency contacts. The list search matches them on digits like `phone` (`_secondary_phone_match` in `service.py`); caller recognition in other modules does not.
+Secondary phone numbers are optional labelled demographic values; they are not emergency contacts. The list search matches them on digits like `phone` (`secondary_phone_match` in `service.py`). Telephony falls back to them when no main phone matches the caller; WhatsApp / SMS replies match `phone` only, because they are filed on the record unattended and a secondary number may be a relative's or a workplace.
 
 Patient identity: name, contact, demographics, status. Foundational
 module — most other modules depend on it. Soft-deleted via `status`,

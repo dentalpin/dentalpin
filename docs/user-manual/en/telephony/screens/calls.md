@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/telephony/router.py
   - backend/app/modules/telephony/frontend/pages/calls/index.vue
-last_verified_commit: f70d47ff
+last_verified_commit: f5a2f2cf
 screenshots: []
 ---
 
@@ -22,7 +22,9 @@ The call log lists every phone call the telephony gateway received —
 matched to a patient when exactly one record owns the other party's
 number: the caller on an incoming call, the number dialled on an
 outgoing one. Archived patients are not counted, so archiving a
-duplicate record leaves the live one matched.
+duplicate record leaves the live one matched. If nobody has the number as
+main phone, the secondary numbers (home, work, other) are checked the
+same way.
 
 ## Live calls
 
