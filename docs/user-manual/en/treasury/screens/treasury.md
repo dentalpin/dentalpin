@@ -2,7 +2,7 @@
 module: treasury
 screen: treasury
 route: /treasury
-last_verified_commit: 6a1154a2
+last_verified_commit: 698c75eb
 related_endpoints:
   - GET /api/v1/treasury/accounts
   - POST /api/v1/treasury/accounts
@@ -30,7 +30,9 @@ error instead of closing the modal silently.
 - **Create** cash or bank accounts (names unique per clinic), with
   an optional opening balance.
 - **Transfer** between accounts — both legs share one operation and
-  appear in both statements.
+  appear in both statements. While a transfer or correction is being
+  saved its button shows a spinner and ignores further clicks; after a
+  transfer the form starts empty again.
 - **Correct** an account with a mandatory memo (audit trail, never
   silent edits).
 - **Deactivate** accounts you no longer use (reversible, from the
