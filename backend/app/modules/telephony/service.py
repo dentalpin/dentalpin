@@ -30,6 +30,10 @@ _EVENT_STATUS = {
     "call.missed": "missed",
 }
 
+# Forward-only ordering of CallLog.status; ended and missed are terminal.
+_RANK = {"ringing": 0, "answered": 1, "ended": 2, "missed": 2}
+_TERMINAL = ("ended", "missed")
+
 _BUS_EVENT = {
     "call.ringing": EventType.CALL_RINGING,
     "call.answered": EventType.CALL_ANSWERED,
@@ -178,7 +182,7 @@ class TelephonyService:
         ).scalar_one_or_none()
 
         now = datetime.now(UTC)
-        previous_status = row.status if row is not None else None
+        fresh: CallLog | None = None
         if row is None:
             direction = payload.get("direction") or "inbound"
             # The patient is the far end: the caller on an inbound call, the
@@ -218,27 +222,41 @@ class TelephonyService:
                     )
                 ).scalar_one()
 
-        row.status = status
-        if status == "answered" and row.answered_at is None:
-            row.answered_at = _parse_ts(payload.get("answered_at")) or now
-        if status in ("ended", "missed"):
-            row.ended_at = _parse_ts(payload.get("ended_at")) or now
-            if payload.get("duration_seconds") is not None:
-                try:
-                    row.duration_seconds = int(payload["duration_seconds"])
-                except (TypeError, ValueError):
-                    pass
-            # An inbound call that ends without ever being answered was missed.
-            if status == "ended" and row.answered_at is None and row.direction == "inbound":
-                row.status = "missed"
-
+        # Forward-only (webhooks retry and do not guarantee order): status
+        # moves ringing -> answered -> ended/missed and never back. A stale
+        # or repeated event records nothing new and publishes nothing; the
+        # one exception is a late ``answered`` on a finished call that has
+        # no ``answered_at`` yet: it records the answer, and a call stored
+        # as ``missed`` becomes ``ended`` (it was answered after all).
+        previous_status = None if row is fresh else row.status
         settings.last_event_at = now
-        await db.flush()
+        if previous_status is not None and _RANK[status] <= _RANK[previous_status]:
+            if status in _TERMINAL and row.duration_seconds is None:
+                _set_duration(row, payload)
+            late_answer = (
+                status == "answered" and previous_status in _TERMINAL and row.answered_at is None
+            )
+            if late_answer:
+                row.answered_at = _parse_ts(payload.get("answered_at")) or now
+                row.status = "ended"
+            await db.flush()
+            if not late_answer:
+                return row
+        else:
+            row.status = status
+            if status == "answered" and row.answered_at is None:
+                row.answered_at = _parse_ts(payload.get("answered_at")) or now
+            if status in _TERMINAL:
+                row.ended_at = _parse_ts(payload.get("ended_at")) or now
+                _set_duration(row, payload)
+                # An inbound call that ends without ever being answered was missed.
+                if status == "ended" and row.answered_at is None and row.direction == "inbound":
+                    row.status = "missed"
+            await db.flush()
 
         # The bus carries what was recorded: an ended call stored as missed
-        # is a ``call.missed`` (#986), unless an explicit missed event
-        # already announced it.
-        if event == "call.ended" and row.status == "missed" and previous_status != "missed":
+        # is a ``call.missed`` (#986).
+        if event == "call.ended" and row.status == "missed":
             event = "call.missed"
 
         bus_payload = {
@@ -311,6 +329,14 @@ class TelephonyService:
             .all()
         )
         return [r for r in rows if (r.started_at or r.created_at).timestamp() >= cutoff]
+
+
+def _set_duration(row: CallLog, payload: dict[str, Any]) -> None:
+    if payload.get("duration_seconds") is not None:
+        try:
+            row.duration_seconds = int(payload["duration_seconds"])
+        except (TypeError, ValueError):
+            pass
 
 
 def _parse_ts(value: Any) -> datetime | None:
