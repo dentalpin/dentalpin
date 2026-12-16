@@ -668,7 +668,10 @@
       "archPickerTitle": "Quelle arcade pour « {name} » ?",
       "upperArch": "Arcade supérieure",
       "lowerArch": "Arcade inférieure",
-      "searchPlaceholder": "Rechercher un traitement…"
+      "searchPlaceholder": "Rechercher un traitement…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
       "toggle": "Enregistrer comme réalisé",

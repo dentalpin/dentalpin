@@ -668,7 +668,10 @@
       "archPickerTitle": "Który łuk dla \"{name}\"?",
       "upperArch": "Łuk górny",
       "lowerArch": "Łuk dolny",
-      "searchPlaceholder": "Szukaj zabiegu…"
+      "searchPlaceholder": "Szukaj zabiegu…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
       "toggle": "Zapisz jako wykonane",

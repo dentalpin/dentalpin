@@ -668,7 +668,10 @@
       "archPickerTitle": "\"{name}\" కోసం ఏ దవడ?",
       "upperArch": "పై దవడ",
       "lowerArch": "కింది దవడ",
-      "searchPlaceholder": "చికిత్సను వెతకండి…"
+      "searchPlaceholder": "చికిత్సను వెతకండి…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "{name} తొలగించాలా? చికిత్స పూర్తయినట్లు నమోదు చేసినప్పుడు జోడించిన రుసుము తొలగించబడుతుంది. చికిత్స ప్రణాళికలోని సెషన్ల రుసుములు అలాగే ఉంటాయి. ఈ చర్యను రద్దు చేయలేరు."
     },
     "performed": {
       "toggle": "చేసినట్లుగా నమోదు చేయండి",

@@ -668,7 +668,10 @@
       "archPickerTitle": "\"{name}\" के लिए कौन-सा जबड़ा?",
       "upperArch": "ऊपरी जबड़ा",
       "lowerArch": "निचला जबड़ा",
-      "searchPlaceholder": "उपचार खोजें…"
+      "searchPlaceholder": "उपचार खोजें…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "क्या {name} हटाएँ? उपचार को पूरा हुआ दर्ज करते समय जोड़ा गया शुल्क हट जाएगा। उपचार योजना के सत्रों के शुल्क बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।"
     },
     "performed": {
       "toggle": "किया गया के रूप में दर्ज करें",

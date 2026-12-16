@@ -668,7 +668,10 @@
       "archPickerTitle": "Quale arcata per \"{name}\"?",
       "upperArch": "Arcata superiore",
       "lowerArch": "Arcata inferiore",
-      "searchPlaceholder": "Cerca trattamento…"
+      "searchPlaceholder": "Cerca trattamento…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Eliminare {name}? L’addebito registrato quando il trattamento è stato contrassegnato come eseguito viene rimosso. Gli addebiti delle sedute del piano di trattamento restano invariati. Questa azione è irreversibile."
     },
     "performed": {
       "toggle": "Registra come eseguito",

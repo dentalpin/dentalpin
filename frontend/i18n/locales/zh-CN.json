@@ -668,7 +668,10 @@
       "archPickerTitle": "将“{name}”添加到哪个牙弓？",
       "upperArch": "上牙弓",
       "lowerArch": "下牙弓",
-      "searchPlaceholder": "搜索治疗…"
+      "searchPlaceholder": "搜索治疗…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
       "toggle": "记录为已完成",

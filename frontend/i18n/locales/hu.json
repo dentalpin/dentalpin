@@ -668,7 +668,10 @@
       "archPickerTitle": "Melyik fogívre kerüljön: \"{name}\"?",
       "upperArch": "Felső fogív",
       "lowerArch": "Alsó fogív",
-      "searchPlaceholder": "Kezelés keresése…"
+      "searchPlaceholder": "Kezelés keresése…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
       "toggle": "Rögzítés elvégzettként",

@@ -668,7 +668,10 @@
       "archPickerTitle": "¿En qué arcada aplicar «{name}»?",
       "upperArch": "Arcada superior",
       "lowerArch": "Arcada inferior",
-      "searchPlaceholder": "Buscar tratamiento…"
+      "searchPlaceholder": "Buscar tratamiento…",
+      "statusPerformed": "Realizado",
+      "deleteConfirmPlanned": "¿Eliminar {name}? Esta acción no se puede deshacer.",
+      "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
       "toggle": "Registrar como realizado",

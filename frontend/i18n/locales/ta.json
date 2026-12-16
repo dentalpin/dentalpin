@@ -668,7 +668,10 @@
       "archPickerTitle": "\"{name}\"-க்கு எந்த வளைவு?",
       "upperArch": "மேல் வளைவு",
       "lowerArch": "கீழ் வளைவு",
-      "searchPlaceholder": "சிகிச்சையைத் தேடு…"
+      "searchPlaceholder": "சிகிச்சையைத் தேடு…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "{name} என்பதை நீக்கவா? சிகிச்சை முடிந்ததாகப் பதிவு செய்தபோது சேர்க்கப்பட்ட கட்டணம் நீக்கப்படும். சிகிச்சைத் திட்டத்தின் அமர்வுகளுக்கான கட்டணங்கள் நீக்கப்படாது. இந்தச் செயலைத் திரும்பப் பெற முடியாது."
     },
     "performed": {
       "toggle": "செய்யப்பட்டதாகப் பதிவு செய்",

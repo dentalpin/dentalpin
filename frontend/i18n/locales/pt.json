@@ -668,7 +668,10 @@
       "archPickerTitle": "Qual a arcada para \"{name}\"?",
       "upperArch": "Arcada superior",
       "lowerArch": "Arcada inferior",
-      "searchPlaceholder": "Pesquisar tratamento…"
+      "searchPlaceholder": "Pesquisar tratamento…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Eliminar {name}? O valor lançado ao marcar o tratamento como realizado será removido. Os valores das sessões do plano de tratamento serão mantidos. Esta ação não pode ser desfeita."
     },
     "performed": {
       "toggle": "Registar como realizado",

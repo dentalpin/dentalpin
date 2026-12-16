@@ -668,7 +668,10 @@
       "archPickerTitle": "Which arch for \"{name}\"?",
       "upperArch": "Upper arch",
       "lowerArch": "Lower arch",
-      "searchPlaceholder": "Search treatment…"
+      "searchPlaceholder": "Search treatment…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
       "toggle": "Record as performed",

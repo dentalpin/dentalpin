@@ -663,21 +663,57 @@ async function handleTreatmentUpdate(
 }
 
 // Deleting a treatment is destructive and has no undo endpoint — the
-// edit modal's delete button opens a confirmation first (issue #101).
+// edit modal and global-chip delete buttons open a confirmation first (issue #101, #1626).
 const showDeleteTreatmentConfirm = ref(false)
 const deletingTreatment = ref(false)
 const pendingDeleteTreatmentId = ref<string | null>(null)
+const pendingDeleteGlobalTreatment = ref<{ status: TreatmentStatus, label: string } | null>(null)
 
 const deleteTreatmentLabel = computed(() => {
+  if (pendingDeleteGlobalTreatment.value) {
+    return pendingDeleteGlobalTreatment.value.label
+  }
   const tr = editingTreatment.value
   if (!tr) return ''
   return t(`odontogram.treatments.types.${tr.clinical_type}`, tr.clinical_type)
 })
 
+const deleteConfirmMessage = computed(() => {
+  const globalTr = pendingDeleteGlobalTreatment.value
+  if (globalTr) {
+    if (globalTr.status === 'existing') {
+      return t('odontogram.globals.deleteConfirmPerformed', {
+        name: deleteTreatmentLabel.value
+      })
+    }
+    return t('odontogram.globals.deleteConfirmPlanned', {
+      name: deleteTreatmentLabel.value
+    })
+  }
+  return t('odontogram.treatments.deleteConfirm', {
+    name: deleteTreatmentLabel.value,
+    tooth: editingTreatment.value?.tooth_number ?? ''
+  })
+})
+
 function handleTreatmentDelete(treatmentId: string) {
+  pendingDeleteGlobalTreatment.value = null
   pendingDeleteTreatmentId.value = treatmentId
   showDeleteTreatmentConfirm.value = true
 }
+
+function handleGlobalTreatmentDelete(treatment: Treatment, label: string) {
+  pendingDeleteGlobalTreatment.value = { status: treatment.status, label }
+  pendingDeleteTreatmentId.value = treatment.id
+  showDeleteTreatmentConfirm.value = true
+}
+
+watch(showDeleteTreatmentConfirm, (open) => {
+  if (!open && !deletingTreatment.value) {
+    pendingDeleteTreatmentId.value = null
+    pendingDeleteGlobalTreatment.value = null
+  }
+})
 
 async function confirmTreatmentDelete() {
   if (!pendingDeleteTreatmentId.value) return
@@ -688,6 +724,7 @@ async function confirmTreatmentDelete() {
     const ok = await deleteTreatment(pendingDeleteTreatmentId.value)
     showDeleteTreatmentConfirm.value = false
     pendingDeleteTreatmentId.value = null
+    pendingDeleteGlobalTreatment.value = null
     if (!ok) return
     emit('treatmentsChanged')
     showTreatmentEditModal.value = false
@@ -953,8 +990,10 @@ defineExpose({
       <GlobalTreatmentsStrip
         :treatments="displayTreatments"
         :highlighted-ids="highlightedGlobalIds"
+        :readonly="isReadonly || isPlanningMode"
         @treatment-hover="handleGlobalHover"
         @arch-hover="handleArchHover"
+        @delete-treatment="handleGlobalTreatmentDelete"
       />
 
       <!-- Treatment Bar -->
@@ -1022,10 +1061,7 @@ defineExpose({
             {{ t('common.delete') }}
           </h2>
           <p class="text-caption text-subtle">
-            {{ t('odontogram.treatments.deleteConfirm', {
-              name: deleteTreatmentLabel,
-              tooth: editingTreatment?.tooth_number ?? ''
-            }) }}
+            {{ deleteConfirmMessage }}
           </p>
           <div class="flex justify-end gap-2">
             <UButton
