@@ -742,6 +742,7 @@ class BookingService:
             phone = await _queue_email(
                 db, clinic_id, item, "booking_received", locale=data.language
             )
+            await _queue_staff_alerts(db, clinic_id, config, item)
             return {"status": item.status, "message": "Request received.", "clinic_phone": phone}
         # The client-side confirmation page must consume the fragment explicitly.
         await _queue_email(

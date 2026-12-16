@@ -74,6 +74,35 @@ async def test_direct_receipt(
 
 
 @pytest.mark.asyncio
+async def test_direct_request_alerts_staff_and_keeps_inbox_grace(
+    client, db_session, test_clinic, open_hours, delivery, monkeypatch
+):
+    monkeypatch.setattr(service.settings, "ALLOWED_ORIGINS", "https://staff.example.org")
+    user = await professional(db_session, test_clinic.id)
+    config = await configure(db_session, test_clinic.id, user.id)
+    config.require_email_confirmation = False
+    config.staff_emails = ["desk@example.org"]
+    await db_session.commit()
+    response = await client.post(
+        f"/api/v1/online_booking/public/{config.clinic_id}/requests",
+        json=payload(config.clinic_id),
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["data"]["status"] == "confirmed"
+    queued = await db_session.scalars(select(CommunicationMessage.template_key))
+    assert sorted(queued) == ["booking_received", "booking_staff_alert"]
+
+    item = (await db_session.scalars(select(BookingRequest))).one()
+    cutoff = item.start_time + service.CONFIRMED_GRACE
+    query = select(BookingRequest.id)
+    assert await db_session.scalar(query.where(service.live_hold(item.start_time))) is None
+    before = cutoff - timedelta(seconds=1)
+    assert await db_session.scalar(query.where(service.inbox_pending(before))) == item.id
+    assert await db_session.scalar(query.where(service.inbox_pending(cutoff))) is None
+    assert await db_session.scalar(query.where(service.confirmed_is_expired(cutoff))) == item.id
+
+
+@pytest.mark.asyncio
 async def test_slot_taken_while_waiting_for_lock(
     client, db_session, test_clinic, open_hours, delivery, monkeypatch
 ):
