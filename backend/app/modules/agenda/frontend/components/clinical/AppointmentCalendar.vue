@@ -288,7 +288,7 @@ function getAppointmentStyle(appointment: Appointment): Record<string, string> {
       height: `${dragState.value.currentHeight}px`,
       minHeight: `${getSlotHeight()}px`,
       opacity: '0.85',
-      zIndex: '50'
+      zIndex: '20'
     }
   }
 
@@ -704,7 +704,7 @@ function openDay(day: Date): void {
       >
         <!-- Day headers -->
         <div
-          class="grid border-b border-default bg-surface-muted sticky top-0 z-20"
+          class="grid border-b border-default bg-surface-muted sticky top-0 z-30"
           :style="gridColumnsStyle"
         >
           <div class="p-2 text-center text-caption text-subtle border-e border-subtle">
@@ -769,7 +769,7 @@ function openDay(day: Date): void {
                     ? 'text-xs font-medium text-default'
                     : slotIndex % SLOTS_PER_HOUR === 2
                       ? 'text-[10px] text-subtle'
-                      : 'text-[10px] text-subtle/75'"
+                      : 'text-[10px] text-subtle opacity-55'"
               >
                 {{ formatGutterLabel(slot, slotIndex, hoveredSlotIndex === slotIndex) }}
               </span>
@@ -802,7 +802,7 @@ function openDay(day: Date): void {
                 <div
                   v-for="(seg, segIdx) in visibleBlockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
                   :key="`blocked-${day.toISOString()}-${segIdx}`"
-                  class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
+                  class="absolute inset-x-0 pointer-events-none z-[5] schedules-blocked"
                   :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"
                   :style="{
                     top: `${seg.startSlot * getSlotHeight()}px`,
@@ -814,7 +814,7 @@ function openDay(day: Date): void {
                 <div
                   v-if="nowLine.visible.value && isToday(day)"
                   data-testid="agenda-now-line"
-                  class="absolute inset-x-0 pointer-events-none z-30 flex items-center -translate-y-1/2"
+                  class="absolute inset-x-0 pointer-events-none z-[15] flex items-center -translate-y-1/2"
                   :style="{ top: `${nowLine.topPx.value}px` }"
                   :aria-label="t('appointments.nowLine', { time: nowLine.timeLabel.value })"
                 >
@@ -826,7 +826,7 @@ function openDay(day: Date): void {
                 <div
                   v-if="createDragState && createDragState.dayIndex === dayIndex"
                   data-testid="create-drag-preview"
-                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-40 flex items-start p-1"
+                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-20 flex items-start p-1"
                   :style="{
                     top: `${createDragState.startSlot * getSlotHeight()}px`,
                     height: `${Math.max(1, createDragState.currentSlot - createDragState.startSlot + 1) * getSlotHeight()}px`,
@@ -856,11 +856,11 @@ function openDay(day: Date): void {
                   :key="appointment.id"
                   data-testid="agenda-appointment-card"
                   :data-compact="isCardCompact(appointment) ? 'true' : 'false'"
-                  class="group absolute rounded pointer-events-auto select-none shadow-sm"
+                  class="group absolute z-10 rounded pointer-events-auto select-none shadow-sm"
                   :class="[
                     getStatusClass(appointment.status),
                     dragState?.appointmentId === appointment.id ? 'cursor-grabbing ring-2 ring-primary-500 overflow-visible' : 'cursor-grab overflow-hidden hover:ring-2 hover:ring-primary-500',
-                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-50' : ''
+                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-20' : ''
                   ]"
                   :style="{ ...getAppointmentStyle(appointment), ...getAppointmentColorStyle(appointment), ...getOverlapStyle(appointment) }"
                   @click="handleAppointmentClick(appointment, $event)"

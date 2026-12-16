@@ -26,18 +26,24 @@ export interface OverlapLayoutResult {
   overflows: OverlapOverflowGroup[]
 }
 
+interface TimedAppointment {
+  apt: Appointment
+  start: number
+  end: number
+}
+
 /**
  * Partition overlapping appointments into transitive groups, sorted by start time.
  */
-function buildOverlapGroups(profAppointments: Appointment[]): Appointment[][] {
+function buildOverlapGroups(profAppointments: Appointment[]): TimedAppointment[][] {
   if (profAppointments.length === 0) return []
 
-  const items = profAppointments.map(apt => ({
+  const items: TimedAppointment[] = profAppointments.map(apt => ({
     apt,
     start: new Date(apt.start_time).getTime(),
     end: new Date(apt.end_time).getTime()
   }))
-  items.sort((a, b) => a.start - b.start || a.end - b.end)
+  items.sort((a, b) => a.start - b.start || a.end - b.end || a.apt.id.localeCompare(b.apt.id))
 
   // DSU
   const parent = new Array(items.length).fill(0).map((_, i) => i)
@@ -83,10 +89,10 @@ function buildOverlapGroups(profAppointments: Appointment[]): Appointment[][] {
     g.push(i)
   }
 
-  const result: Appointment[][] = []
+  const result: TimedAppointment[][] = []
   for (const g of groups.values()) {
     g.sort((a, b) => items[a]!.start - items[b]!.start || items[a]!.end - items[b]!.end)
-    result.push(g.map(idx => items[idx]!.apt))
+    result.push(g.map(idx => items[idx]!))
   }
   return result
 }
@@ -104,19 +110,49 @@ export function calculateOverlapGroups(
   const result = new Map<string, { index: number, total: number }>()
   for (const group of buildOverlapGroups(profAppointments)) {
     const total = group.length
-    group.forEach((apt, columnIndex) => {
-      result.set(apt.id, { index: columnIndex, total })
+    group.forEach((entry, columnIndex) => {
+      result.set(entry.apt.id, { index: columnIndex, total })
     })
   }
   return result
 }
 
 /**
- * Compute side-by-side overlap layout with a minimum card width.
+ * Assign each appointment in a connected overlap group to the first lane
+ * that is free at its start time (`laneEnd <= start`). Returns the lane
+ * assignment per appointment and the total number of concurrent lanes.
+ */
+function assignLanes(group: TimedAppointment[]): {
+  assigned: Array<TimedAppointment & { lane: number }>
+  laneCount: number
+} {
+  const laneEndTimes: number[] = []
+  const assigned: Array<TimedAppointment & { lane: number }> = []
+
+  for (const entry of group) {
+    let lane = laneEndTimes.findIndex(endTime => endTime <= entry.start)
+    if (lane === -1) {
+      lane = laneEndTimes.length
+      laneEndTimes.push(entry.end)
+    } else {
+      laneEndTimes[lane] = entry.end
+    }
+    assigned.push({ ...entry, lane })
+  }
+
+  return { assigned, laneCount: laneEndTimes.length }
+}
+
+/**
+ * Compute lane-based side-by-side overlap layout with a minimum card width.
  *
- * When a group does not fit inside `columnWidthPx` at `minCardWidth` per card,
- * only the first `N` cards stay rendered and the remaining `K` are collapsed
- * into an overflow pill descriptor.
+ * Appointments inside each transitive overlap group are packed into the
+ * minimum number of concurrent lanes (first free lane at start time). Card
+ * width is driven by lane count rather than total group size so a staggered
+ * chain of visits (e.g. 8 one-hour visits starting every 30 min) uses only
+ * 2 lanes. When lanes exceed column capacity at `minCardWidth`, only the
+ * overflow lanes are hidden and one `+K` pill is emitted per overlapping
+ * time cluster of hidden appointments.
  */
 export function layoutOverlapGroups(
   columnAppointments: Appointment[],
@@ -131,54 +167,68 @@ export function layoutOverlapGroups(
   const effectiveColumnWidth = columnWidthPx > 0 ? columnWidthPx : minCardWidth * 2
 
   for (const group of buildOverlapGroups(columnAppointments)) {
-    const total = group.length
-    const groupId = group[0]!.id
-    const fitsAll = total <= 1 || total * minCardWidth <= effectiveColumnWidth
+    const { assigned, laneCount } = assignLanes(group)
+    const baseGroupId = group[0]!.apt.id
+    const fitsAll = laneCount <= 1 || laneCount * minCardWidth <= effectiveColumnWidth
 
     if (fitsAll) {
-      const cardWidthPx = effectiveColumnWidth / total
-      group.forEach((apt, index) => {
-        items.set(apt.id, {
-          index,
-          total,
-          visibleCount: total,
+      const cardWidthPx = effectiveColumnWidth / Math.max(1, laneCount)
+      for (const entry of assigned) {
+        items.set(entry.apt.id, {
+          index: entry.lane,
+          total: laneCount,
+          visibleCount: laneCount,
           hidden: false,
           hasOverflow: false,
-          groupId,
+          groupId: baseGroupId,
           cardWidthPx
         })
-      })
+      }
       continue
     }
 
     const effectivePillWidth = Math.min(pillWidth, Math.max(24, effectiveColumnWidth * 0.4))
     const availableWidth = Math.max(minCardWidth, effectiveColumnWidth - effectivePillWidth)
-    const visibleCount = Math.min(total - 1, Math.max(1, Math.floor(availableWidth / minCardWidth)))
-    const cardWidthPx = availableWidth / visibleCount
+    const visibleCount = Math.min(laneCount - 1, Math.max(1, Math.floor(availableWidth / minCardWidth)))
 
-    const hiddenAppointments: Appointment[] = []
-    group.forEach((apt, index) => {
-      const hidden = index >= visibleCount
-      if (hidden) hiddenAppointments.push(apt)
-      items.set(apt.id, {
-        index,
-        total,
+    const hiddenEntries = assigned.filter(entry => entry.lane >= visibleCount)
+    const hiddenClusters = buildOverlapGroups(hiddenEntries.map(entry => entry.apt))
+
+    const clusterRanges = hiddenClusters.map(cluster => ({
+      start: cluster[0]!.start,
+      end: Math.max(...cluster.map(c => c.end))
+    }))
+
+    for (const entry of assigned) {
+      const hidden = entry.lane >= visibleCount
+      const overlapsHiddenCluster = hidden || clusterRanges.some(
+        range => entry.start < range.end && entry.end > range.start
+      )
+      const cardWidthPx = overlapsHiddenCluster
+        ? availableWidth / visibleCount
+        : effectiveColumnWidth / visibleCount
+
+      items.set(entry.apt.id, {
+        index: entry.lane,
+        total: laneCount,
         visibleCount,
         hidden,
-        hasOverflow: true,
-        groupId,
+        hasOverflow: overlapsHiddenCluster,
+        groupId: baseGroupId,
         cardWidthPx
       })
-    })
+    }
 
-    if (hiddenAppointments.length > 0) {
+    const allGroupAppointments = group.map(entry => entry.apt)
+    hiddenClusters.forEach((cluster, clusterIdx) => {
+      const hiddenAppointments = cluster.map(entry => entry.apt)
       overflows.push({
-        groupId,
+        groupId: `${baseGroupId}-${clusterIdx}`,
         startTime: appointmentClockTime(hiddenAppointments[0]!.start_time),
         hiddenAppointments,
-        allAppointments: group
+        allAppointments: allGroupAppointments
       })
-    }
+    })
   }
 
   return { items, overflows }

@@ -32,7 +32,7 @@ function accentColor(appointment: Appointment): string {
 
 <template>
   <div
-    class="absolute end-0.5 z-30 pointer-events-auto"
+    class="absolute end-0.5 z-[16] pointer-events-auto"
     :style="{ top: `${topPx}px` }"
     @click.stop
     @mousedown.stop
