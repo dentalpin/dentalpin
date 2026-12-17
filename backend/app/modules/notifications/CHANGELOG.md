@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1209): the `budget_sent` email names each treatment in the language it is sent in (patient preference, else clinic language), as the quote PDF does, instead of always in Spanish. `budget_treatments_context` takes the message `locale` and `core.i18n_names.catalog_name` an optional `locale` that wins over the shared order (then its base language); without one the order is unchanged.
 - fix(#1656): no appointment confirmation is queued for an appointment booked after its start (a visit entered afterwards), and the outbox skips (`appointment_started`) a queued or retrying confirmation or reminder once its appointment has started or is checked in, in treatment or completed.
 - feat(#1611): `GET /notifications/messages/{id}` (`notifications.logs.read`, clinic-scoped, 404 for another clinic) returns one message's channel, direction, recipient, template, subject, status (skip reason or error, attempts, next attempt), timestamps, trigger and content. Literal text (session, inbound, deferred drafts) is returned as is; a template send is rendered again from the stored context with the dispatch renderer and flagged `rerendered`. When that is not possible (template deleted, context erased) `content` is null with `content_unavailable_reason`. No snapshot column and no migration. `EmailService.render_templated` is the render step `send_templated` now shares with it. A new `patient.timeline.entryDetail` slot entry opens these details as a slideover from a patient timeline entry; HTML email goes only into a sandboxed iframe.
 
