@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1686): the daily view now respects the professional filter (`visibleProfessionals`), hiding columns for deselected professionals, scoping blocked-time availability to visible columns, and mapping horizontal drag-moves across visible columns (clearing all selections still shows every column, matching the weekly view).
 - feat(#1632): improve week and day calendar readability — label every 15-minute row in the time gutter (`HH:00` prominent, `:15`/`:30`/`:45` muted with solid/dashed/faint grid lines), highlight hovered empty rows with their exact time, render a clinic-wall-clock "now" line updated every minute, show live `HH:MM–HH:MM` feedback during create/move/resize, add a 4-level `−`/`+` zoom control (`18`/`28`/`40`/`56` px, persisted in `localStorage` under `agenda:zoom` + Ctrl/Cmd + wheel), enforce a 64 px minimum width on overlapping cards with a `+K` popover for collapsed appointments, adapt card content density to available space, and open the daily view when clicking a week day header.
 - feat(#1688): set browser tab title for `/appointments` (`Schedule · DentalPin` / `Agenda · DentalPin`).
 - fix(#1644): the week and day views widen their hour range to cover the appointments shown, so one booked before opening or after closing gets rows and time labels instead of being drawn above the grid (under the header) or below the last row; blocked-time overlays are shifted onto the widened grid.

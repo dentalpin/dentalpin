@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 20fcb095
+last_verified_commit: c7bec892
 ---
 
 # Citas
@@ -68,7 +68,9 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   completo.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
-  para que recepción pueda arrastrarlas al gabinete que toque.
+  para que recepción pueda arrastrarlas al gabinete que toque. En la
+  vista diaria, deseleccionar un profesional oculta también su
+  columna; si no queda ninguno seleccionado vuelven a mostrarse todas.
 - **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
   muestran los profesionales disponibles y sus tramos. Al filtrar la semana
   a un profesional, se sombrean sus horas no disponibles. Requiere schedules

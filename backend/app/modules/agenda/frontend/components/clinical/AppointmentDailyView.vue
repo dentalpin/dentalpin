@@ -33,10 +33,17 @@ interface ProfessionalWithColor extends Professional {
 const props = defineProps<{
   appointments: Appointment[]
   professionals: ProfessionalWithColor[]
+  visibleProfessionals?: ProfessionalWithColor[]
   currentDate: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
 }>()
+
+const displayedProfessionals = computed(() =>
+  props.visibleProfessionals && props.visibleProfessionals.length > 0
+    ? props.visibleProfessionals
+    : props.professionals
+)
 
 const emit = defineEmits<{
   'slot-click': [professionalId: string, time: string]
@@ -67,7 +74,7 @@ const openBounds = ref({ startHour: 8, endHour: 21 })
 
 const visibleBounds = computed(() => boundsCoveringAppointments(
   openBounds.value,
-  props.professionals.flatMap(p => appointmentsByProfId.value.get(p.id) ?? [])
+  displayedProfessionals.value.flatMap(p => appointmentsByProfId.value.get(p.id) ?? [])
 ))
 const startHour = computed(() => visibleBounds.value.startHour)
 const endHour = computed(() => visibleBounds.value.endHour)
@@ -90,12 +97,12 @@ async function refreshAvailability() {
   blockedSegments.value = await computeBlockedSegments({
     start: props.currentDate,
     end: props.currentDate,
-    professionals: props.professionals
+    professionals: displayedProfessionals.value
   })
 }
 
 watch(
-  () => [props.currentDate, props.professionals.map(p => p.id).join(',')],
+  () => [props.currentDate, displayedProfessionals.value.map(p => p.id).join(',')],
   () => { void refreshAvailability() },
   { immediate: true }
 )
@@ -144,7 +151,7 @@ const gridContentRef = ref<HTMLElement | null>(null)
 const wasDragging = ref(false)
 const hasMoved = ref(false)
 
-const profCount = computed(() => props.professionals.length)
+const profCount = computed(() => displayedProfessionals.value.length)
 const { columnWidthPx: profColumnWidth } = useGridColumnWidth(
   gridContentRef,
   profCount,
@@ -153,7 +160,7 @@ const { columnWidthPx: profColumnWidth } = useGridColumnWidth(
 )
 
 const gridColumnsStyle = computed(() => ({
-  gridTemplateColumns: `${AGENDA_GUTTER_WIDTH}px repeat(${props.professionals.length}, minmax(0, 1fr))`
+  gridTemplateColumns: `${AGENDA_GUTTER_WIDTH}px repeat(${displayedProfessionals.value.length}, minmax(0, 1fr))`
 }))
 
 onUnmounted(() => {
@@ -358,7 +365,7 @@ function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | '
   const endTime = appointmentClockTime(appointment.end_time)
   const startSlot = getSlotIndex(startTime)
   const endSlot = getSlotIndex(endTime)
-  const professionalIndex = props.professionals.findIndex(p => p.id === appointment.professional_id)
+  const professionalIndex = displayedProfessionals.value.findIndex(p => p.id === appointment.professional_id)
 
   dragState.value = {
     type,
@@ -409,11 +416,12 @@ function handleDragMove(event: MouseEvent) {
     const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
-    if (calendarRef.value && props.professionals.length > 1) {
+    // Calculate professional change across visible columns
+    if (calendarRef.value && displayedProfessionals.value.length > 1) {
       const totalWidth = Math.max(calendarRef.value.offsetWidth - AGENDA_GUTTER_WIDTH, 1)
-      const columnWidth = totalWidth / props.professionals.length
+      const columnWidth = totalWidth / displayedProfessionals.value.length
       const profDelta = Math.round(deltaX / columnWidth)
-      const newProfIndex = Math.max(0, Math.min(props.professionals.length - 1, dragState.value.originalProfessionalIndex + profDelta))
+      const newProfIndex = Math.max(0, Math.min(displayedProfessionals.value.length - 1, dragState.value.originalProfessionalIndex + profDelta))
       dragState.value.currentProfessionalIndex = newProfIndex
     }
   }
@@ -469,7 +477,7 @@ function handleDragEnd() {
     const newStartTime = slotIndexToTime(newStartSlot)
     // Keep the real duration, not the slot height (#1531).
     const newEndTime = addMinutesToClockTime(newStartTime, dragState.value.durationMinutes)
-    const newProfessional = props.professionals[dragState.value.currentProfessionalIndex]
+    const newProfessional = displayedProfessionals.value[dragState.value.currentProfessionalIndex]
 
     const oldStartTime = appointmentClockTime(appointment.start_time)
     const oldProfessionalId = appointment.professional_id
@@ -535,8 +543,8 @@ const appointmentsByProfIndex = computed(() => {
   const dragId = dragState.value?.appointmentId
   const dragType = dragState.value?.type
   const dragProfIdx = dragState.value?.currentProfessionalIndex
-  for (let i = 0; i < props.professionals.length; i++) {
-    const profId = props.professionals[i]!.id
+  for (let i = 0; i < displayedProfessionals.value.length; i++) {
+    const profId = displayedProfessionals.value[i]!.id
     const visible = (appointmentsByProfId.value.get(profId) ?? []).filter((apt) => {
       const layout = overlapLayoutById.value.get(apt.id)
       return !layout?.hidden || dragId === apt.id
@@ -546,7 +554,7 @@ const appointmentsByProfIndex = computed(() => {
   if (dragId && dragType === 'move' && typeof dragProfIdx === 'number') {
     const dragged = props.appointments.find(a => a.id === dragId)
     if (dragged) {
-      const originalIdx = props.professionals.findIndex(p => p.id === dragged.professional_id)
+      const originalIdx = displayedProfessionals.value.findIndex(p => p.id === dragged.professional_id)
       if (originalIdx !== dragProfIdx) {
         const fromBucket = map.get(originalIdx)
         if (fromBucket) {
@@ -614,7 +622,7 @@ const appointmentsByProfIndex = computed(() => {
 
     <!-- No professionals message -->
     <div
-      v-else-if="professionals.length === 0"
+      v-else-if="displayedProfessionals.length === 0"
       class="flex items-center justify-center py-12 text-muted"
     >
       {{ t('appointments.noProfessionals') }}
@@ -630,7 +638,7 @@ const appointmentsByProfIndex = computed(() => {
       <div
         ref="gridContentRef"
         class="min-w-[600px]"
-        :style="{ minWidth: `${200 * professionals.length + AGENDA_GUTTER_WIDTH}px` }"
+        :style="{ minWidth: `${200 * displayedProfessionals.length + AGENDA_GUTTER_WIDTH}px` }"
       >
         <!-- Professional headers -->
         <div
@@ -639,8 +647,9 @@ const appointmentsByProfIndex = computed(() => {
         >
           <div class="p-2 text-center text-caption text-subtle border-e border-subtle" />
           <div
-            v-for="prof in professionals"
+            v-for="prof in displayedProfessionals"
             :key="prof.id"
+            data-testid="daily-professional-header"
             class="p-2 text-center border-e border-subtle last:border-e-0"
           >
             <div class="flex items-center justify-center gap-2">
@@ -694,7 +703,7 @@ const appointmentsByProfIndex = computed(() => {
               </span>
             </div>
             <div
-              v-for="(prof, profIdx) in professionals"
+              v-for="(prof, profIdx) in displayedProfessionals"
               :key="`${prof.id}-${slot}`"
               class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/45 transition-colors relative"
               @mousedown="startCreateDrag(prof.id, slot, profIdx, $event)"
@@ -723,7 +732,7 @@ const appointmentsByProfIndex = computed(() => {
 
               <!-- Professional columns -->
               <div
-                v-for="(prof, profIndex) in professionals"
+                v-for="(prof, profIndex) in displayedProfessionals"
                 :key="`appointments-${prof.id}`"
                 class="relative border-e border-subtle last:border-e-0"
               >
