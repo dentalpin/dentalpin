@@ -10,6 +10,7 @@
  * smart-card on the Resumen.
  */
 import type { PatientExtended, PatientAlert } from '~~/app/types'
+import { patientAlertTitle } from '../../utils/patientAlertTitle'
 
 interface Ctx {
   patient: PatientExtended
@@ -46,7 +47,7 @@ const importantAlerts = computed<PatientAlert[]>(() =>
           :name="getAlertIcon(alert.type)"
           class="w-3 h-3 me-1 shrink-0"
         />
-        {{ alert.title }}
+        {{ patientAlertTitle(alert, t) }}
       </UBadge>
     </UTooltip>
     <UBadge
@@ -61,7 +62,7 @@ const importantAlerts = computed<PatientAlert[]>(() =>
         :name="getAlertIcon(alert.type)"
         class="w-3 h-3 me-1 shrink-0"
       />
-      {{ alert.title }}
+      {{ patientAlertTitle(alert, t) }}
     </UBadge>
   </template>
 </template>

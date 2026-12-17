@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} هشدار | {count} هشدار",
-      "label": "هشدارهای بالینی"
+      "label": "هشدارهای بالینی",
+      "types": {
+        "allergy": "حساسیت: {name}",
+        "pregnancy": "باردار",
+        "pregnancyWeek": "باردار (هفته {week})",
+        "lactating": "شیرده",
+        "anticoagulant": "داروهای ضدانعقاد",
+        "anticoagulantMedication": "داروهای ضدانعقاد: {medication}",
+        "anesthesiaReaction": "واکنش نامطلوب به بی‌حسی"
+      }
     },
     "editDemographics": "ویرایش مشخصات فردی",
     "editEmergencyContact": "ویرایش تماس اضطراری",
