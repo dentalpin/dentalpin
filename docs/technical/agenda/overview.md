@@ -53,6 +53,10 @@ cooperating writers and the existing overlap rules still apply.
 ## Frontend
 
 - `backend/app/modules/agenda/frontend/pages/appointments/index.vue` → `/appointments`
+- Slot `appointment.mobile.quick_actions` (ctx `{ appointment, patient }`)
+  in the mobile quick-actions sheet. Agenda only renders the call link; it
+  cannot read channel consent, so messaging actions such as manual
+  WhatsApp are contributed by the modules that own that check.
 
 The appointment editor keeps the stored elapsed duration, including values
 outside the standard presets. Its partial update omits start and end times

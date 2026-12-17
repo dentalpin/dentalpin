@@ -52,9 +52,22 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   las citas. En móvil la cabecera apila la barra de fecha en una sola
   línea con botón **Hoy** visible, la tira semanal de 7 columnas
   (círculo relleno en el día seleccionado, anillo en hoy y punto en
-  los días con citas) y el selector de recurso. Pulsar sobre cualquier
-  cabecera de día en la vista semanal abre directamente ese día en la
-  vista diaria.
+  los días con citas) y un selector compacto de recurso (hoja inferior
+  con **Profesionales** y **Gabinetes**) junto a **Buscar hueco**
+  (busca hasta 60 días el próximo hueco de 15/30/45/60 min y lo
+  resalta para reservar con un toque). Las tarjetas muestran paciente,
+  tratamiento y duración omitiendo profesional redundante, gabinete si
+  solo hay uno y el estado por defecto *programada*; tocar una cita
+  abre una hoja de acciones rápidas (**Llamar**, cambio de estado,
+  **Mover**, **Cancelar** con confirmación y **Abrir**). Con el módulo
+  WhatsApp manual activo aparece también **Enviar por WhatsApp**: prepara
+  un borrador en la bandeja, que solo se abre en WhatsApp si el paciente
+  tiene el consentimiento registrado.
+  Los huecos cortos (< 30 min) son filas compactas clicables, hoy
+  muestra una línea roja de hora actual con desplazamiento automático
+  inicial y el deslizamiento horizontal cambia de día. Pulsar sobre
+  cualquier cabecera de día en la vista semanal abre directamente ese
+  día en la vista diaria.
 - **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
   el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
   `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias

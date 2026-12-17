@@ -16,7 +16,10 @@ import type {
   ResourceRef,
   DayBounds
 } from '../../composables/useFreeSlots'
-import { useFreeSlots } from '../../composables/useFreeSlots'
+import {
+  computeDayBounds,
+  useFreeSlots
+} from '../../composables/useFreeSlots'
 import type { AvailabilityPayload } from '../../composables/useScheduleAvailability'
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
 import { useWeekAvailability } from '../../composables/useWeekAvailability'
@@ -24,6 +27,7 @@ import type { AvailabilityChip } from '../../composables/useWeekAvailability'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { formatMobileHeaderDate } from '../../utils/date'
+import { evaluateSwipeGesture, freeSlotKey } from '../../utils/mobileAgenda'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -41,6 +45,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'appointment-click': [appointment: Appointment]
+  'appointment-updated': []
   'date-change': [date: Date]
   'create-at': [date: Date]
   'free-slot-tap': [payload: { slot: FreeSlotEntry, resource: ResourceRef }]
@@ -153,6 +158,12 @@ const resource = computed<ResourceRef | null>(() => {
   return { kind: resourceKind.value, id: resourceId.value }
 })
 
+function onSelectResource(payload: { kind: ResourceKind, id: string }) {
+  resourceKind.value = payload.kind
+  resourceId.value = payload.id
+  persistResource()
+}
+
 function onUpdateResourceKind(kind: ResourceKind) {
   resourceKind.value = kind
   // Reset resourceId so the watcher above picks the default for the new kind.
@@ -163,6 +174,78 @@ function onUpdateResourceKind(kind: ResourceKind) {
 function onUpdateResourceId(id: string) {
   resourceId.value = id
   persistResource()
+}
+
+// ---- Quick actions & Find-a-slot sheets (#1692) -------------------
+
+const quickActionAppointment = ref<Appointment | null>(null)
+const isQuickActionsOpen = ref(false)
+const isFindSlotOpen = ref(false)
+const highlightedSlotKey = ref<string | null>(null)
+let slotHighlightTimer: ReturnType<typeof setTimeout> | null = null
+
+const findSlotDefaultProfessionalId = computed<string | null>(() => {
+  if (resourceKind.value === 'professional' && resourceId.value) {
+    return resourceId.value
+  }
+  return defaultProfessionalId()
+})
+
+function onAppointmentCardTap(appointment: Appointment) {
+  quickActionAppointment.value = appointment
+  isQuickActionsOpen.value = true
+}
+
+function onSlotFound(payload: { date: Date, slot: FreeSlotEntry, professionalId: string }) {
+  resourceKind.value = 'professional'
+  resourceId.value = payload.professionalId
+  persistResource()
+  if (payload.slot.durationMin < minDurationMin.value) {
+    onUpdateMinDuration(payload.slot.durationMin)
+  }
+  highlightedSlotKey.value = freeSlotKey(payload.slot.start, payload.slot.end)
+  if (slotHighlightTimer !== null) clearTimeout(slotHighlightTimer)
+  slotHighlightTimer = setTimeout(() => {
+    highlightedSlotKey.value = null
+  }, 10_000)
+  emit('date-change', new Date(payload.date))
+}
+
+onBeforeUnmount(() => {
+  if (slotHighlightTimer !== null) {
+    clearTimeout(slotHighlightTimer)
+    slotHighlightTimer = null
+  }
+})
+
+// ---- Swipe left/right on timeline to change day (#1692) -----------
+
+let touchStartX = 0
+let touchStartY = 0
+let trackingTouch = false
+
+function onTimelineTouchStart(e: TouchEvent) {
+  if (e.touches.length !== 1) {
+    trackingTouch = false
+    return
+  }
+  const touch = e.touches[0]
+  if (!touch) return
+  touchStartX = touch.clientX
+  touchStartY = touch.clientY
+  trackingTouch = true
+}
+
+function onTimelineTouchEnd(e: TouchEvent) {
+  if (!trackingTouch) return
+  trackingTouch = false
+  const touch = e.changedTouches[0]
+  if (!touch) return
+  const dx = touch.clientX - touchStartX
+  const dy = touch.clientY - touchStartY
+  const dir = evaluateSwipeGesture(dx, dy)
+  if (dir === 'next') shiftDay(1)
+  else if (dir === 'prev') shiftDay(-1)
 }
 
 // ---- Min-duration filter (persisted) ------------------------------
@@ -232,26 +315,7 @@ const availability = computed<AvailabilityPayload | null>(() => {
 
 // ---- Bounds (derive from availability open ranges; default 8–21) --
 
-const DEFAULT_BOUNDS: DayBounds = { startHour: 8, endHour: 21 }
-
-const bounds = computed<DayBounds>(() => {
-  const payload = availability.value
-  if (!payload) return DEFAULT_BOUNDS
-  const open = payload.ranges.filter(r => r.state === 'open')
-  if (open.length === 0) return DEFAULT_BOUNDS
-  let minHour = 24
-  let maxHour = 0
-  for (const r of open) {
-    const s = parseWallClock(r.start)
-    const e = parseWallClock(r.end)
-    minHour = Math.min(minHour, s.getHours())
-    const eh = e.getMinutes() > 0 || e.getSeconds() > 0 ? e.getHours() + 1 : e.getHours()
-    maxHour = Math.max(maxHour, eh)
-  }
-  minHour = Math.max(0, Math.min(minHour, 23))
-  maxHour = Math.max(minHour + 1, Math.min(maxHour, 24))
-  return { startHour: minHour, endHour: maxHour }
-})
+const bounds = computed<DayBounds>(() => computeDayBounds(availability.value))
 
 // ---- Free-slot engine -------------------------------------------
 
@@ -466,14 +530,21 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
         :summary="summary"
         :min-duration-min="minDurationMin"
         :is-loading="isLoading"
+        @select-resource="onSelectResource"
         @update:resource-kind="onUpdateResourceKind"
         @update:resource-id="onUpdateResourceId"
         @update:min-duration-min="onUpdateMinDuration"
+        @open-find-slot="isFindSlotOpen = true"
       />
     </div>
 
-    <!-- Timeline body -->
-    <div class="flex-1 overflow-y-auto pb-24">
+    <!-- Timeline body (supports horizontal swipe left/right to change day) -->
+    <div
+      data-testid="mobile-timeline-scroll"
+      class="flex-1 overflow-y-auto pb-24"
+      @touchstart.passive="onTimelineTouchStart"
+      @touchend.passive="onTimelineTouchEnd"
+    >
       <div
         v-if="isLoading"
         class="p-6 flex justify-center"
@@ -525,11 +596,34 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
         v-else
         :entries="entries"
         :professionals="professionals"
+        :current-date="currentDate"
+        :timezone="clinicTimeZone"
+        :filtered-by-single-professional="resourceKind === 'professional'"
+        :cabinet-count="cabinets.length"
         :highlighted-appointment-id="highlightedAppointmentId"
-        @appointment-click="emit('appointment-click', $event)"
+        :highlighted-slot-key="highlightedSlotKey"
+        @appointment-click="onAppointmentCardTap"
         @free-slot-tap="onFreeSlotTap"
       />
     </div>
+
+    <!-- Quick actions bottom sheet (#1692) -->
+    <AppointmentMobileQuickActionsSheet
+      v-model:open="isQuickActionsOpen"
+      :appointment="quickActionAppointment"
+      @open-appointment="emit('appointment-click', $event)"
+      @move-appointment="emit('appointment-click', $event)"
+      @updated="emit('appointment-updated')"
+    />
+
+    <!-- Find a slot bottom sheet (#1692) -->
+    <AppointmentMobileFindSlotSheet
+      v-model:open="isFindSlotOpen"
+      :professionals="professionals"
+      :default-professional-id="findSlotDefaultProfessionalId"
+      :timezone="clinicTimeZone"
+      @found="onSlotFound"
+    />
 
     <!-- FAB: create appointment -->
     <UButton

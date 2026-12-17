@@ -1188,7 +1188,19 @@
     "openDayView": "Open {date} in day view",
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
-      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
     }
   },
   "dashboard": {

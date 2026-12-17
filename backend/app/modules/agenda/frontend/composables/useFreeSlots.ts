@@ -3,7 +3,7 @@
  * single resource (professional or cabinet) on a given day.
  *
  * Pure client-side: subtracts existing appointments + availability
- * blocked ranges from the day window. Issue #61.
+ * blocked ranges from the day window. Issue #61 / #1692.
  */
 import type { Appointment } from '~~/app/types'
 import type { AvailabilityPayload } from './useScheduleAvailability'
@@ -52,6 +52,13 @@ export interface DayBounds {
   endHour: number
 }
 
+export interface NextFreeSlotMatch {
+  date: Date
+  slot: FreeSlotEntry
+}
+
+export const DEFAULT_DAY_BOUNDS: DayBounds = { startHour: 8, endHour: 21 }
+
 interface Interval {
   start: Date
   end: Date
@@ -61,6 +68,13 @@ function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear()
     && a.getMonth() === b.getMonth()
     && a.getDate() === b.getDate()
+}
+
+function localDateKey(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
 }
 
 function dayWindow(date: Date, bounds: DayBounds): Interval {
@@ -119,6 +133,186 @@ function durationMinutes(interval: Interval): number {
   return Math.round((interval.end.getTime() - interval.start.getTime()) / 60000)
 }
 
+/**
+ * Derive visible day bounds from open availability ranges, falling back
+ * to `DEFAULT_DAY_BOUNDS` (08:00–21:00) when no open ranges exist.
+ */
+export function computeDayBounds(
+  availability: AvailabilityPayload | null,
+  fallback: DayBounds = DEFAULT_DAY_BOUNDS
+): DayBounds {
+  if (!availability) return fallback
+  const open = availability.ranges.filter(r => r.state === 'open')
+  if (open.length === 0) return fallback
+  let minHour = 24
+  let maxHour = 0
+  for (const r of open) {
+    const s = parseWallClock(r.start)
+    const e = parseWallClock(r.end)
+    minHour = Math.min(minHour, s.getHours())
+    const eh = e.getMinutes() > 0 || e.getSeconds() > 0 ? e.getHours() + 1 : e.getHours()
+    maxHour = Math.max(maxHour, eh)
+  }
+  minHour = Math.max(0, Math.min(minHour, 23))
+  maxHour = Math.max(minHour + 1, Math.min(maxHour, 24))
+  return { startHour: minHour, endHour: maxHour }
+}
+
+/**
+ * Pure day computation shared by `useFreeSlots` and the 60-day slot finder.
+ */
+export function computeDayTimeline(opts: {
+  appointments: readonly Appointment[]
+  availability: AvailabilityPayload | null
+  resource: ResourceRef | null
+  date: Date
+  minDurationMin: number
+  bounds: DayBounds
+}): {
+  resourceAppointments: Appointment[]
+  blockedRanges: BlockedEntry[]
+  freeIntervals: FreeSlotEntry[]
+  entries: TimelineEntry[]
+} {
+  const { appointments, availability, resource, date, minDurationMin, bounds } = opts
+  const window_ = dayWindow(date, bounds)
+
+  const resourceAppointments = !resource
+    ? []
+    : appointments.filter((apt) => {
+        if (apt.status === 'cancelled') return false
+        const start = parseWallClock(apt.start_time)
+        if (!isSameDay(start, date)) return false
+        if (resource.kind === 'professional') return apt.professional_id === resource.id
+        return apt.cabinet === resource.id
+      })
+
+  const blockedRanges: BlockedEntry[] = []
+  if (availability) {
+    for (const r of availability.ranges) {
+      if (r.state === 'open') continue
+      if (resource?.kind === 'cabinet' && r.state === 'professional_off') continue
+      if (resource?.kind === 'professional' && r.state === 'professional_off') {
+        if (r.professional_id && r.professional_id !== resource.id) continue
+      }
+      const clamped = clamp(
+        { start: parseWallClock(r.start), end: parseWallClock(r.end) },
+        window_
+      )
+      if (!clamped) continue
+      const reason: BlockedEntry['reason']
+        = r.state === 'clinic_closed' ? 'clinic_closed' : 'professional_off'
+      blockedRanges.push({ type: 'blocked', start: clamped.start, end: clamped.end, reason })
+    }
+  }
+
+  const busyIntervals: Interval[] = []
+  for (const apt of resourceAppointments) {
+    const clamped = clamp(
+      { start: parseWallClock(apt.start_time), end: parseWallClock(apt.end_time) },
+      window_
+    )
+    if (clamped) busyIntervals.push(clamped)
+  }
+  for (const b of blockedRanges) {
+    busyIntervals.push({ start: b.start, end: b.end })
+  }
+  const busyMerged = mergeIntervals(busyIntervals)
+
+  const freeIntervals: FreeSlotEntry[] = complement(window_, busyMerged).map((iv) => {
+    const dur = durationMinutes(iv)
+    return {
+      type: 'free' as const,
+      start: iv.start,
+      end: iv.end,
+      durationMin: dur,
+      qualifies: dur >= minDurationMin
+    }
+  })
+
+  const entries: TimelineEntry[] = []
+  for (const apt of resourceAppointments) {
+    entries.push({
+      type: 'busy',
+      start: parseWallClock(apt.start_time),
+      end: parseWallClock(apt.end_time),
+      appointment: apt
+    })
+  }
+  for (const b of blockedRanges) entries.push(b)
+  for (const f of freeIntervals) {
+    if (f.durationMin > 0) entries.push(f)
+  }
+  entries.sort((a, b) => a.start.getTime() - b.start.getTime())
+
+  return { resourceAppointments, blockedRanges, freeIntervals, entries }
+}
+
+/**
+ * Find the earliest free slot `>= minDurationMin` at or after `now` within
+ * `[startDate, startDate + days - 1]` using the exact same day free-slot
+ * logic as the mobile day view.
+ */
+export function findNextFreeSlotInRange(opts: {
+  appointments: readonly Appointment[]
+  availability: AvailabilityPayload | null
+  resource: ResourceRef
+  startDate: Date
+  days: number
+  minDurationMin: number
+  now: Date
+}): NextFreeSlotMatch | null {
+  const { appointments, availability, resource, startDate, days, minDurationMin, now } = opts
+  // Round `now` up to the next whole minute so we never suggest a minute already elapsed.
+  const floorNow = new Date(now)
+  if (floorNow.getSeconds() > 0 || floorNow.getMilliseconds() > 0) {
+    floorNow.setMinutes(floorNow.getMinutes() + 1, 0, 0)
+  } else {
+    floorNow.setSeconds(0, 0)
+  }
+
+  for (let offset = 0; offset < days; offset++) {
+    const day = new Date(startDate)
+    day.setHours(0, 0, 0, 0)
+    day.setDate(day.getDate() + offset)
+
+    const key = localDateKey(day)
+    const dayAvailability: AvailabilityPayload | null = availability
+      ? { ...availability, ranges: availability.ranges.filter(r => r.start.slice(0, 10) === key) }
+      : null
+
+    const bounds = computeDayBounds(dayAvailability)
+    const { freeIntervals } = computeDayTimeline({
+      appointments,
+      availability: dayAvailability,
+      resource,
+      date: day,
+      minDurationMin,
+      bounds
+    })
+
+    for (const gap of freeIntervals) {
+      if (gap.end.getTime() <= floorNow.getTime()) continue
+      const effectiveStart = gap.start.getTime() < floorNow.getTime() ? new Date(floorNow) : gap.start
+      const effectiveDur = durationMinutes({ start: effectiveStart, end: gap.end })
+      if (effectiveDur >= minDurationMin) {
+        return {
+          date: day,
+          slot: {
+            type: 'free',
+            start: effectiveStart,
+            end: gap.end,
+            durationMin: effectiveDur,
+            qualifies: true
+          }
+        }
+      }
+    }
+  }
+
+  return null
+}
+
 export function useFreeSlots(opts: {
   appointments: Ref<readonly Appointment[]> | ComputedRef<readonly Appointment[]>
   availability: Ref<AvailabilityPayload | null>
@@ -129,108 +323,20 @@ export function useFreeSlots(opts: {
 }) {
   const { appointments, availability, resource, date, minDurationMin, bounds } = opts
 
-  const window = computed<Interval>(() => dayWindow(date.value, bounds.value))
+  const computedDay = computed(() => computeDayTimeline({
+    appointments: appointments.value,
+    availability: availability.value,
+    resource: resource.value,
+    date: date.value,
+    minDurationMin: minDurationMin.value,
+    bounds: bounds.value
+  }))
 
-  // Appointments for this resource on this day, excluding cancelled.
-  const resourceAppointments = computed<Appointment[]>(() => {
-    const res = resource.value
-    if (!res) return []
-    return appointments.value.filter((apt) => {
-      if (apt.status === 'cancelled') return false
-      const start = parseWallClock(apt.start_time)
-      if (!isSameDay(start, date.value)) return false
-      if (res.kind === 'professional') return apt.professional_id === res.id
-      // Cabinet: name-based match (Appointment.cabinet stores cabinet name).
-      // Unassigned cabinet appointments must NOT count as busy for any
-      // specific cabinet — they belong nowhere yet.
-      return apt.cabinet === res.id
-    })
-  })
-
-  // Blocked ranges from availability (clinic closed, professional off).
-  const blockedRanges = computed<BlockedEntry[]>(() => {
-    const payload = availability.value
-    if (!payload) return []
-    const res = resource.value
-    const window_ = window.value
-    const out: BlockedEntry[] = []
-    for (const r of payload.ranges) {
-      if (r.state === 'open') continue
-      // Filter by resource: if we are showing a cabinet, only clinic_closed
-      // applies; professional_off ranges are scoped to a specific
-      // professional and shouldn't gray out other cabinets.
-      if (res?.kind === 'cabinet' && r.state === 'professional_off') continue
-      if (res?.kind === 'professional' && r.state === 'professional_off') {
-        if (r.professional_id && r.professional_id !== res.id) continue
-      }
-      const clamped = clamp(
-        { start: parseWallClock(r.start), end: parseWallClock(r.end) },
-        window_
-      )
-      if (!clamped) continue
-      const reason: BlockedEntry['reason']
-        = r.state === 'clinic_closed' ? 'clinic_closed' : 'professional_off'
-      out.push({ type: 'blocked', start: clamped.start, end: clamped.end, reason })
-    }
-    return out
-  })
-
-  // Busy = appointments + blocked, merged.
-  const busyMerged = computed<Interval[]>(() => {
-    const intervals: Interval[] = []
-    for (const apt of resourceAppointments.value) {
-      const clamped = clamp(
-        { start: parseWallClock(apt.start_time), end: parseWallClock(apt.end_time) },
-        window.value
-      )
-      if (clamped) intervals.push(clamped)
-    }
-    for (const b of blockedRanges.value) {
-      intervals.push({ start: b.start, end: b.end })
-    }
-    return mergeIntervals(intervals)
-  })
-
-  const freeIntervals = computed<FreeSlotEntry[]>(() => {
-    const min = minDurationMin.value
-    return complement(window.value, busyMerged.value).map((iv) => {
-      const dur = durationMinutes(iv)
-      return {
-        type: 'free' as const,
-        start: iv.start,
-        end: iv.end,
-        durationMin: dur,
-        qualifies: dur >= min
-      }
-    })
-  })
-
-  // Chronological union for the timeline view.
-  const entries = computed<TimelineEntry[]>(() => {
-    const out: TimelineEntry[] = []
-    for (const apt of resourceAppointments.value) {
-      out.push({
-        type: 'busy',
-        start: parseWallClock(apt.start_time),
-        end: parseWallClock(apt.end_time),
-        appointment: apt
-      })
-    }
-    for (const b of blockedRanges.value) {
-      out.push(b)
-    }
-    for (const f of freeIntervals.value) {
-      // Drop zero-length artefacts that can appear when busy intervals
-      // touch the window edges.
-      if (f.durationMin > 0) out.push(f)
-    }
-    out.sort((a, b) => a.start.getTime() - b.start.getTime())
-    return out
-  })
+  const freeIntervals = computed<FreeSlotEntry[]>(() => computedDay.value.freeIntervals)
+  const entries = computed<TimelineEntry[]>(() => computedDay.value.entries)
 
   const summary = computed<DaySummary>(() => {
     const slots = freeIntervals.value
-    const min = minDurationMin.value
     // Slots are clinic wall-clock, so compare against the clinic's clock.
     const now = clinicNow(availability.value?.timezone)
     let totalFreeMin = 0
@@ -256,7 +362,6 @@ export function useFreeSlots(opts: {
         nextFreeDurationMin = first.durationMin
       }
     }
-    void min
     return { totalFreeMin, nextFreeStart, nextFreeDurationMin, qualifyingGapsCount }
   })
 
