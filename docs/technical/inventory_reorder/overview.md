@@ -45,7 +45,11 @@ For each **active** inventory item in the clinic:
    adjustments (breakage, expiry); positive deltas (stock-in) are
    ignored. Stock **corrections** (an absolute stock set through
    `PATCH /inventory/{id}`, ledger reason `correction`) are ignored in
-   both directions: fixing a mistyped count is not demand. If there is
+   both directions: fixing a mistyped count is not demand. A treatment
+   deduction that was put back because the treatment was deleted or set
+   back to planned is not demand either: the return (a positive
+   `correction` referencing the treatment) cancels its deduction, as long
+   as that deduction is inside the window too. If there is
    **no usage** in the window, the item is **skipped** (no demand ⇒ no
    suggestion).
 2. **Sourcing** — the item's supplier link is chosen as: the

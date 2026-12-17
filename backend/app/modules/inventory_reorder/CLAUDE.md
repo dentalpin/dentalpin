@@ -28,7 +28,14 @@ For each active item, in order:
    stock set through `PATCH /inventory/{id}` that fixes a wrong count,
    not demand (#1360); `consumption`, manual `adjustment` and any other
    negative row still count (`initial` / `purchase_receipt` are never
-   negative). No usage → item **skipped** (no demand).
+   negative). A treatment deduction put back by an undone treatment
+   (#1359) is not demand either (#1666): its reversal (positive
+   `correction` with `reference_type = 'treatment_performance'`) is
+   subtracted, but only when a `consumption` row for the same item and
+   reference sits in the window at or before it, so a deduction from
+   before the cutoff cannot cancel newer usage. A PATCH correction has
+   no reference and offsets nothing. Net usage `<= 0` → item **skipped**
+   (no demand).
 2. Sourcing — `preferred` supplier link first, else first link ordered
    by supplier name. No link → **skipped**.
 3. `lead_time_days` — chosen supplier's value; `None` → treated as `0`.
