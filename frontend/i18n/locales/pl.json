@@ -1185,7 +1185,11 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1299,11 +1303,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Ustawienia kliniczne" },
-      "clinicalManagement": { "label": "Zarządzanie kliniką" },
-      "financialConfiguration": { "label": "Konfiguracja finansowa" },
-      "systemAddons": { "label": "System i dodatki" },
-      "myPreferences": { "label": "Moje preferencje" }
+      "clinicalSetup": {
+        "label": "Ustawienia kliniczne"
+      },
+      "clinicalManagement": {
+        "label": "Zarządzanie kliniką"
+      },
+      "financialConfiguration": {
+        "label": "Konfiguracja finansowa"
+      },
+      "systemAddons": {
+        "label": "System i dodatki"
+      },
+      "myPreferences": {
+        "label": "Moje preferencje"
+      }
     },
     "search": {
       "placeholder": "Szukaj w ustawieniach…",

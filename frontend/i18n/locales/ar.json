@@ -1185,7 +1185,11 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1299,11 +1303,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "إعدادات العيادة" },
-      "clinicalManagement": { "label": "إدارة العيادة" },
-      "financialConfiguration": { "label": "الإعدادات المالية" },
-      "systemAddons": { "label": "النظام والإضافات" },
-      "myPreferences": { "label": "تفضيلاتي" }
+      "clinicalSetup": {
+        "label": "إعدادات العيادة"
+      },
+      "clinicalManagement": {
+        "label": "إدارة العيادة"
+      },
+      "financialConfiguration": {
+        "label": "الإعدادات المالية"
+      },
+      "systemAddons": {
+        "label": "النظام والإضافات"
+      },
+      "myPreferences": {
+        "label": "تفضيلاتي"
+      }
     },
     "search": {
       "placeholder": "ابحث في الإعدادات…",

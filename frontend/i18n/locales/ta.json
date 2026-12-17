@@ -1185,7 +1185,11 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1299,11 +1303,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "மருத்துவ அமைப்பு" },
-      "clinicalManagement": { "label": "மருத்துவ மேலாண்மை" },
-      "financialConfiguration": { "label": "நிதி உள்ளமைவு" },
-      "systemAddons": { "label": "அமைப்பு மற்றும் துணைநிரல்கள்" },
-      "myPreferences": { "label": "என் விருப்பங்கள்" }
+      "clinicalSetup": {
+        "label": "மருத்துவ அமைப்பு"
+      },
+      "clinicalManagement": {
+        "label": "மருத்துவ மேலாண்மை"
+      },
+      "financialConfiguration": {
+        "label": "நிதி உள்ளமைவு"
+      },
+      "systemAddons": {
+        "label": "அமைப்பு மற்றும் துணைநிரல்கள்"
+      },
+      "myPreferences": {
+        "label": "என் விருப்பங்கள்"
+      }
     },
     "search": {
       "placeholder": "அமைப்புகளைத் தேடு…",
