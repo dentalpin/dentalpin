@@ -152,7 +152,9 @@ const previewNotes = computed<string[]>(() => {
 const extraNotesCount = computed(() => Math.max(0, cachedNotes.value.length - MAX_PREVIEW_NOTES))
 
 watch(
-  () => [popoverOpen.value, props.appointment?.id] as const,
+  // The indicator revision is watched too: if notes are refetched while
+  // the card is open, the stale cached text is dropped and reloaded.
+  () => [popoverOpen.value, props.appointment?.id, notesIndicator.revision?.value] as const,
   ([isOpen, aptId]) => {
     if (!isOpen || !aptId) return
     void hoverNotes.fetchIfNeeded(aptId, notesIndicator.has(aptId))

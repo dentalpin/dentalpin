@@ -29,6 +29,14 @@ export function useAppointmentNotesIndicator() {
     'agenda:appointment-notes:fetching',
     () => false
   )
+  // Bumped on every refetch. Consumers that cache note bodies (the hover
+  // card) treat anything fetched under an older revision as stale, so a
+  // note added or edited in the appointment modal shows up on the next
+  // hover instead of after a full reload.
+  const revision = useState<number>(
+    'agenda:appointment-notes:revision',
+    () => 0
+  )
 
   function has(appointmentId: string | null | undefined): boolean {
     if (!appointmentId) return false
@@ -39,6 +47,7 @@ export function useAppointmentNotesIndicator() {
     // Receptionist + clinical roles all have ``clinical_notes.notes.read``
     // by default. Skip the round-trip when the current user doesn't.
     if (!can('clinical_notes.notes.read')) return
+    revision.value += 1
     const unique = Array.from(new Set(appointmentIds.filter(Boolean)))
     if (unique.length === 0) {
       idsWithNotes.value = {}
@@ -80,6 +89,7 @@ export function useAppointmentNotesIndicator() {
   return {
     idsWithNotes: readonly(idsWithNotes),
     fetching: readonly(fetching),
+    revision: readonly(revision),
     has,
     fetchFor,
     markHasNotes,

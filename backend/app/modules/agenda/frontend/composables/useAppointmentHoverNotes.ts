@@ -1,7 +1,17 @@
 import type { ApiResponse, ClinicalNote } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
-const inFlightRequests = new Map<string, Promise<ClinicalNote[]>>()
+interface CachedNotes {
+  revision: number
+  notes: ClinicalNote[]
+}
+
+interface InFlight {
+  revision: number
+  request?: Promise<ClinicalNote[]>
+}
+
+const inFlightRequests = new Map<string, InFlight>()
 
 /**
  * Lazy, cached appointment notes loader for the agenda hover card.
@@ -10,12 +20,17 @@ const inFlightRequests = new Map<string, Promise<ClinicalNote[]>>()
  * JS imports, preserving module isolation) and only fetches when the caller
  * confirms the appointment has notes via `useAppointmentNotesIndicator` AND
  * the user holds `clinical_notes.notes.read`.
+ *
+ * Cached notes are tied to the indicator's `revision`: every indicator
+ * refetch (visible appointments changed, appointment modal closed) makes
+ * them stale, so the next hover reloads them instead of showing old text.
  */
 export function useAppointmentHoverNotes() {
   const api = useApi()
   const { can } = usePermissions()
+  const notesIndicator = useAppointmentNotesIndicator()
 
-  const cache = useState<Record<string, ClinicalNote[]>>(
+  const cache = useState<Record<string, CachedNotes>>(
     'agenda:hover-notes:cache',
     () => ({})
   )
@@ -25,10 +40,13 @@ export function useAppointmentHoverNotes() {
   )
 
   const canReadNotes = computed(() => can(PERMISSIONS.clinicalNotes.read))
+  const currentRevision = computed(() => notesIndicator.revision?.value ?? 0)
 
   function getCached(appointmentId: string | null | undefined): ClinicalNote[] | undefined {
     if (!appointmentId) return undefined
-    return cache.value[appointmentId]
+    const entry = cache.value[appointmentId]
+    if (!entry || entry.revision !== currentRevision.value) return undefined
+    return entry.notes
   }
 
   function isLoading(appointmentId: string | null | undefined): boolean {
@@ -44,12 +62,19 @@ export function useAppointmentHoverNotes() {
       return []
     }
 
-    const existing = cache.value[appointmentId]
+    const revision = currentRevision.value
+
+    const existing = getCached(appointmentId)
     if (existing) return existing
 
     const pending = inFlightRequests.get(appointmentId)
-    if (pending) return pending
+    if (pending?.request && pending.revision === revision) return pending.request
 
+    // Registered before the request starts so a newer fetch (after a
+    // revision bump) owns the slot and an older one finishing late does
+    // not clear its loading flag.
+    const entry: InFlight = { revision }
+    inFlightRequests.set(appointmentId, entry)
     loadingIds.value = { ...loadingIds.value, [appointmentId]: true }
 
     const request = (async () => {
@@ -63,18 +88,22 @@ export function useAppointmentHoverNotes() {
           { errorToast: false }
         )
         const notes = Array.isArray(response.data) ? response.data : []
-        cache.value = { ...cache.value, [appointmentId]: notes }
+        if (inFlightRequests.get(appointmentId) === entry) {
+          cache.value = { ...cache.value, [appointmentId]: { revision, notes } }
+        }
         return notes
       } catch {
         return []
       } finally {
-        inFlightRequests.delete(appointmentId)
-        const { [appointmentId]: _removed, ...rest } = loadingIds.value
-        loadingIds.value = rest
+        if (inFlightRequests.get(appointmentId) === entry) {
+          inFlightRequests.delete(appointmentId)
+          const { [appointmentId]: _removed, ...rest } = loadingIds.value
+          loadingIds.value = rest
+        }
       }
     })()
 
-    inFlightRequests.set(appointmentId, request)
+    entry.request = request
     return request
   }
 
