@@ -30,10 +30,10 @@ from .schemas import (
     ConfirmOut,
     LogoInput,
     LogoState,
-    MessageOut,
     PatientSuggestion,
     PublicConfig,
     RejectInput,
+    RequestCreated,
     RequestInput,
     SettingsInput,
     StatusOut,
@@ -155,12 +155,12 @@ async def public_challenge(request: Request, clinic_id: UUID, db: DB):
 
 
 @router.post(
-    "/public/{clinic_id}/requests", status_code=201, response_model=ApiResponse[MessageOut]
+    "/public/{clinic_id}/requests", status_code=201, response_model=ApiResponse[RequestCreated]
 )
 @limiter.limit("10/hour")
 async def create_request(
     request: Request, clinic_id: UUID, data: RequestInput, db: DB
-) -> ApiResponse[MessageOut]:
+) -> ApiResponse[RequestCreated]:
     await consume_rate("request-ip", _client(request), 10)
     if data.website:
         # Honeypot: answer like any other malformed request.
@@ -168,8 +168,8 @@ async def create_request(
     await consume_rate("request-contact", f"{clinic_id}:{str(data.contact_email).lower()}", 3)
     await BookingService.public_settings(db, clinic_id)
     await consume(db, clinic_id, data.altcha)
-    message = await BookingService.create_request(db, clinic_id, data)
-    return ApiResponse(data=MessageOut(message=message))
+    result = await BookingService.create_request(db, clinic_id, data)
+    return ApiResponse(data=RequestCreated(**result))
 
 
 @router.post("/public/{clinic_id}/confirm", response_model=ApiResponse[ConfirmOut])

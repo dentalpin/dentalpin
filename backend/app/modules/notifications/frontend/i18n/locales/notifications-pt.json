@@ -24,6 +24,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "Modelos",
       "description": "Edite os textos de notificação da sua clínica.",
       "type": "Tipo de mensagem",

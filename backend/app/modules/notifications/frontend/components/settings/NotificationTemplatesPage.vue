@@ -26,6 +26,7 @@ const types = computed(() => {
   const options = notificationTypes.value.map(type => ({ label: type.label, value: String(type.key) }))
   if (channel.value === 'email' && modules.value.some(module => module.name === 'online_booking')) {
     options.push({ label: label('bookingStaffAlert'), value: 'booking_staff_alert' })
+    options.push({ label: label('bookingReceived'), value: 'booking_received' })
   }
   return options
 })
@@ -198,7 +199,7 @@ onMounted(load)
           :items="channels"
           :disabled="!!pending"
           class="w-full"
-          @update:model-value="value => choose(() => { channel = value; if (type === 'booking_staff_alert') type = 'appointment_confirmation' })"
+          @update:model-value="value => choose(() => { channel = value; if (type === 'booking_staff_alert' || type === 'booking_received') type = 'appointment_confirmation' })"
         />
       </UFormField>
       <UFormField :label="label('language')">

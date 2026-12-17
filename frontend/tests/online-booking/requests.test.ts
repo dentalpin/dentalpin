@@ -29,7 +29,7 @@ describe('online booking reception', () => {
     put.mockReset()
     put.mockResolvedValue({ data: {} })
     get.mockImplementation(async (url: string) => {
-      if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+      if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
       if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [{ id: 'cabinet-1', name: 'Room' }] }
@@ -253,6 +253,19 @@ describe('online booking reception', () => {
     await clickByText(wrapper, 'onlineBooking.saveSettings')
     await vi.waitFor(() => expect(put).toHaveBeenCalledWith('/api/v1/online_booking/settings',
       expect.objectContaining({ staff_emails: ['two@example.org'] }), { errorToast: false }))
+  })
+
+  it('keeps the confirmation window when turning email confirmation off', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    const minutes = '[data-testid="booking-confirmation-minutes"]'
+    await vi.waitFor(() => expect(wrapper!.find(minutes).exists()).toBe(true))
+    await wrapper.find(minutes).setValue('120')
+    await wrapper.find('[data-testid="booking-require-email"]').setValue(false)
+    expect(wrapper.find(minutes).exists()).toBe(false)
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalledWith('/api/v1/online_booking/settings',
+      expect.objectContaining({ require_email_confirmation: false, confirmation_minutes: 120 }), { errorToast: false }))
   })
 
   it('saves public branding without losing other settings', async () => {
