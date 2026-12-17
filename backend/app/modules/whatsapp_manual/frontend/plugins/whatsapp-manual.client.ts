@@ -15,6 +15,20 @@ export default defineNuxtPlugin(() => {
     order: 30
   })
 
+  // Mobile agenda quick actions (#1692): agenda cannot read WhatsApp
+  // consent, so the only WhatsApp entry there is this tray draft, which
+  // the gateway and the tray re-check against the patient's consent.
+  registerSlot('appointment.mobile.quick_actions', {
+    id: 'whatsapp_manual.appointment.mobile.quick_actions',
+    component: button,
+    permission: PERMISSIONS.whatsappManual.write,
+    condition: (ctx) => {
+      const patient = (ctx as { patient?: { id?: string, phone?: string | null } | null }).patient
+      return installed() && !!patient?.id && !!patient.phone
+    },
+    order: 30
+  })
+
   registerSlot('app.overlays', {
     id: 'whatsapp_manual.navigation-count',
     component: defineAsyncComponent(() => import('../components/ManualWhatsAppNavigation')),

@@ -210,5 +210,6 @@ describe('AppointmentMobileDayView header layout (#1693)', () => {
     expect(pageHeader.exists()).toBe(true)
     expect(pageHeader.classes()).toContain('hidden')
     expect(pageHeader.classes()).toContain('md:block')
+    wrapper.unmount()
   })
 })
