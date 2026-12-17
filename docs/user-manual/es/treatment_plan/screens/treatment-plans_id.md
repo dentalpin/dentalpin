@@ -24,6 +24,7 @@ related_endpoints:
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/sync-budget
   - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
+  - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/installments
 related_permissions:
   - treatment_plan.plans.read
   - treatment_plan.plans.write
@@ -33,7 +34,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: e9a90a53
+last_verified_commit: 20834fea
 ---
 
 # Detalle del plan de tratamiento
@@ -96,6 +97,16 @@ pestaña **Boca completa**:
   filtrar por nombre.
 - En la lista del plan, los tratamientos de boca completa se muestran
   sin número de diente; los de arcada indican superior/inferior.
+- **Cuotas periódicas con número de cuotas** — al añadir un ítem en un
+  plan editable, el campo opcional **Nº de cuotas** (`2–120`) crea una
+  sola línea con precio `N × P` y `N` sesiones pendientes de `P`
+  etiquetadas `Cuota 1/N`, `Cuota 2/N`, …. Los tratamientos del catálogo
+  marcados como **Cuota periódica** precargan `12` cuotas con vista
+  previa del total. En cualquier línea pendiente editable, la acción
+  **Cambiar nº de cuotas** añade o elimina solo sesiones pendientes del
+  final sin tocar las ya completadas, e impide bajar por debajo de las
+  completadas. El presupuesto generado o sincronizado muestra la línea
+  como `N × P` usando la cantidad `N`.
 
 ## Confirmar un plan
 

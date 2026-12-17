@@ -35,7 +35,8 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans`              — create; `treatment_plan.plans.write`
 - `GET   /treatment-plans/{id}`         — detail
 - `PUT   /treatment-plans/{id}`         — update; status transitions
-- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. Accepts optional `installments` (2–120) and `installment_labels` to create one line priced `N × P` with `N` equal pending sessions of `P` (#1698). A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `PUT   /treatment-plans/{id}/items/{item_id}/installments` — `plans.write`; adjust instalment count (1–120) on an unlocked pending item via the session services, keeping completed sessions untouched, refusing `< completed_count` (400), repricing to `N × P`, relabelling pending sessions `k/N`, and syncing any linked draft budget (#1698).
 - `PUT   /treatment-plans/{id}/items/reorder`
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`
 - `POST  /treatment-plans/{id}/confirm`     — `plans.confirm`; draft → pending

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1698): recurring plan items with a number of instalments (2–120). `POST /treatment-plans/{id}/items` accepts optional `installments` and `installment_labels` to create one line priced `N × P` with `N` pending sessions of `P` labelled `"k/N"` (i18n). New `PUT /treatment-plans/{id}/items/{item_id}/installments` (`treatment_plan.plans.write`) adjusts `N` on pending items via the existing session/repricing services: adds trailing pending sessions, removes only trailing pending sessions, leaves completed sessions untouched, refuses going below completed sessions (400), and syncs any linked draft quote. Plan→budget generation and sync emit `quantity = N, unit_price = P` for recurring instalment lines while keeping regular and catalog-staged items at `quantity = 1`.
 - feat(#1688): set browser tab titles for `/treatment-plans` (`Treatment Plans · DentalPin`) and `/treatment-plans/[id]` (plan number, falling back to the section title while loading).
 - feat: pipeline rows of `do_not_contact` patients show a "Do not contact" badge and no Call / WhatsApp buttons. They stay listed: the tabs also hold internal work. Pipeline rows return `patient.do_not_contact`.
 - fix(#1646): `list_pipeline` leaves out plans of archived patients (`patients.status = 'archived'`) in every tab and in the total, as `patients/CLAUDE.md` asks of call/outreach lists; restore brings them back. `do_not_contact` is not filtered yet.

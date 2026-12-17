@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1698): add `is_recurring` boolean on catalog items (migration `cat_0006` on the `catalog` branch, clinic-owned even on system items, exposed on `/odontogram-treatments` and `CatalogItemModal`) so recurring fee items prefill 12 instalments when added to a treatment plan.
 - fix: the catalog item modal labels its odontogram display types from `odontogram.treatments.types`; it read `odontogram.treatments.<type>`, which does not exist, so every option showed the raw key (filling, pulpitis, periapical_medium…).
 
 - fix(#1527): `PUT /vat-types/{id}` follows the DELETE rule. Deactivating the default VAT type, unsetting it without another taking over, or making an inactive type the default is a 400; before, the type stayed `is_default: true, is_active: false`, `get_default_vat_type` found no default and new treatments were saved without VAT. The edit dialog locks the default type's Active and Default switches and turns a type active when it is made the default.
