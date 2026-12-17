@@ -114,6 +114,14 @@ class IndiaGstHook(BillingComplianceHook):
         # generic getattr-based required-fields check can't see it).
         return []
 
+    @property
+    def national_id_is_tax_id(self) -> bool:
+        # The recipient GSTIN comes only from the explicit billing tax ID.
+        # An Aadhaar or other personal ID is not a GSTIN: without this,
+        # issuing rejected it as an invalid GSTIN, and before #1627 it was
+        # printed and reported as one (#1684).
+        return False
+
     async def validate_before_issue(self, invoice, db) -> tuple[bool, str | None]:
         settings = await _get_settings(db, invoice.clinic_id)
         if settings is None or settings.registration_type != "regular":
