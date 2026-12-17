@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 7614695c
+last_verified_commit: b43f0555
 screenshots:
   - patients/document-type-after.png
 ---
@@ -49,6 +49,8 @@ The default **Summary** tab is a modular dashboard where each block
 is contributed by a different module (plans, agenda, payments,
 dental chart, medical history). Every block is also a deep link —
 one click reaches the detail.
+
+**Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
 
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
