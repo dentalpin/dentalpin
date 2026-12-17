@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1703): the invoice PDF header takes the display name, phone, email and logo from the document letterhead when set; legal name (now printed), tax ID and registered address always come from the clinic profile. Noto Sans first in the font stack.
 - fix(#1684): `BillingComplianceHook.national_id_is_tax_id` (default `True`) lets a country hook say a patient's national ID is not a tax ID; the issue snapshot and the draft PDF then copy only the explicit billing tax ID.
 
 - feat(#1688): set browser tab titles for `/invoices` (`Invoices · DentalPin`) and `/invoices/[id]` (invoice number, e.g. `FAC-2026-0001 · DentalPin`, falling back to `Invoices · DentalPin` while loading or for unnumbered drafts).
