@@ -67,6 +67,8 @@ const emit = defineEmits<{
   'session-complete': [itemId: string, sessionId: string]
   /** Fired when the user cancels a specific session. */
   'session-cancel': [itemId: string, sessionId: string]
+  /** Fired when the user clicks "Change number of instalments" on a pending item. */
+  'item-change-installments': [itemId: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -250,6 +252,25 @@ function sessionProgress(item: PlannedTreatmentItem): { done: number, total: num
   }
 }
 
+const SESSION_COLLAPSE_THRESHOLD = 6
+const expandedSessionItems = ref<Record<string, boolean>>({})
+
+function toggleSessionsExpanded(itemId: string) {
+  expandedSessionItems.value[itemId] = !expandedSessionItems.value[itemId]
+}
+
+function visibleSessions(item: PlannedTreatmentItem) {
+  const sessions = item.sessions ?? []
+  if (sessions.length <= SESSION_COLLAPSE_THRESHOLD || expandedSessionItems.value[item.id]) {
+    return sessions
+  }
+  return sessions.slice(0, 4)
+}
+
+function hasHiddenSessions(item: PlannedTreatmentItem): boolean {
+  return (item.sessions?.length ?? 0) > SESSION_COLLAPSE_THRESHOLD
+}
+
 // Format currency — clinic-wide via useCurrency.
 const { format: formatCurrency } = useCurrency()
 </script>
@@ -417,6 +438,17 @@ const { format: formatCurrency } = useCurrency()
                 v-if="!readonly"
                 size="xs"
                 variant="ghost"
+                color="neutral"
+                icon="i-lucide-calendar-range"
+                :aria-label="t('clinical.plans.instalments.changeAction')"
+                :title="t('clinical.plans.instalments.changeAction')"
+                data-testid="change-installments-btn"
+                @click.stop="emit('item-change-installments', item.id)"
+              />
+              <UButton
+                v-if="!readonly"
+                size="xs"
+                variant="ghost"
                 color="error"
                 icon="i-lucide-trash-2"
                 :aria-label="t('common.delete')"
@@ -436,13 +468,29 @@ const { format: formatCurrency } = useCurrency()
           @click.stop
         >
           <PlanItemSessionRow
-            v-for="session in item.sessions"
+            v-for="session in visibleSessions(item)"
             :key="session.id"
             :session="session"
             :can-complete="completeEnabled"
             @complete="(sessionId) => emit('session-complete', item.id, sessionId)"
             @cancel="(sessionId) => handleSessionCancel(item, sessionId)"
           />
+          <UButton
+            v-if="hasHiddenSessions(item)"
+            type="button"
+            variant="ghost"
+            color="neutral"
+            size="xs"
+            :icon="expandedSessionItems[item.id] ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            data-testid="toggle-sessions-btn"
+            @click.stop="toggleSessionsExpanded(item.id)"
+          >
+            {{
+              expandedSessionItems[item.id]
+                ? t('clinical.plans.instalments.collapseSessions')
+                : t('clinical.plans.instalments.showAllSessions', { count: item.sessions?.length ?? 0 })
+            }}
+          </UButton>
         </div>
       </div>
     </VueDraggable>

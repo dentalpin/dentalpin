@@ -1010,7 +1010,27 @@
         "subtitle": "Kosztorys {number} został wystawiony. Aby edytować zabiegi, użyj opcji Otwórz ponownie (jeśli oczekuje) lub renegocjuj kosztorys.",
         "viewBudget": "Zobacz kosztorys"
       },
-      "removeItemConfirm": "Usunąć {name} z tego planu? Tej operacji nie można cofnąć."
+      "removeItemConfirm": "Usunąć {name} z tego planu? Tej operacji nie można cofnąć.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Ząb"
   },
@@ -1299,11 +1319,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Ustawienia kliniczne" },
-      "clinicalManagement": { "label": "Zarządzanie kliniką" },
-      "financialConfiguration": { "label": "Konfiguracja finansowa" },
-      "systemAddons": { "label": "System i dodatki" },
-      "myPreferences": { "label": "Moje preferencje" }
+      "clinicalSetup": {
+        "label": "Ustawienia kliniczne"
+      },
+      "clinicalManagement": {
+        "label": "Zarządzanie kliniką"
+      },
+      "financialConfiguration": {
+        "label": "Konfiguracja finansowa"
+      },
+      "systemAddons": {
+        "label": "System i dodatki"
+      },
+      "myPreferences": {
+        "label": "Moje preferencje"
+      }
     },
     "search": {
       "placeholder": "Szukaj w ustawieniach…",
@@ -1860,7 +1890,9 @@
     "loadDefaultsHint": "Stawki VAT, kategorie i referencyjne zabiegi dla kraju gabinetu. Dodawane są tylko brakujące pozycje.",
     "defaultsLoaded": "Katalog wczytany: {categories} kategorii, {items} zabiegów, {vat_types} stawek VAT",
     "defaultsFailed": "Nie udało się wczytać domyślnego katalogu",
-    "loadError": "Nie udało się wczytać katalogu zabiegów"
+    "loadError": "Nie udało się wczytać katalogu zabiegów",
+    "isRecurring": "Recurring fee",
+    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
   },
   "placeholders": {
     "selectRole": "Wybierz rolę..."

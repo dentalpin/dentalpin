@@ -1010,7 +1010,27 @@
         "subtitle": "Kostenvoranschlag {number} wurde ausgestellt. Um Behandlungen zu bearbeiten, verwenden Sie „Wieder öffnen“ (falls offen) oder verhandeln Sie den Kostenvoranschlag neu.",
         "viewBudget": "Kostenvoranschlag anzeigen"
       },
-      "removeItemConfirm": "{name} aus diesem Plan entfernen? Diese Aktion kann nicht rückgängig gemacht werden."
+      "removeItemConfirm": "{name} aus diesem Plan entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Zahn"
   },
@@ -1299,11 +1319,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Klinikeinrichtung" },
-      "clinicalManagement": { "label": "Klinikverwaltung" },
-      "financialConfiguration": { "label": "Finanzkonfiguration" },
-      "systemAddons": { "label": "System und Erweiterungen" },
-      "myPreferences": { "label": "Meine Einstellungen" }
+      "clinicalSetup": {
+        "label": "Klinikeinrichtung"
+      },
+      "clinicalManagement": {
+        "label": "Klinikverwaltung"
+      },
+      "financialConfiguration": {
+        "label": "Finanzkonfiguration"
+      },
+      "systemAddons": {
+        "label": "System und Erweiterungen"
+      },
+      "myPreferences": {
+        "label": "Meine Einstellungen"
+      }
     },
     "search": {
       "placeholder": "Einstellungen durchsuchen…",
@@ -1860,7 +1890,9 @@
     "loadDefaultsHint": "Steuersätze, Kategorien und Referenzbehandlungen für das Land der Praxis. Nur fehlende Einträge werden ergänzt.",
     "defaultsLoaded": "Katalog geladen: {categories} Kategorien, {items} Behandlungen, {vat_types} Steuersätze",
     "defaultsFailed": "Standardkatalog konnte nicht geladen werden",
-    "loadError": "Leistungskatalog konnte nicht geladen werden"
+    "loadError": "Leistungskatalog konnte nicht geladen werden",
+    "isRecurring": "Recurring fee",
+    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
   },
   "placeholders": {
     "selectRole": "Rolle auswählen..."

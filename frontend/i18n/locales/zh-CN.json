@@ -1010,7 +1010,27 @@
       },
       "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
       "cancelled": "本次已取消",
-      "cancelledItems": "已取消的项目"
+      "cancelledItems": "已取消的项目",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "牙齿"
   },
@@ -1870,7 +1890,9 @@
     "loadDefaultsHint": "加载诊所所在国家/地区的 VAT 类型、分类和参考治疗项目。仅添加缺失的记录。",
     "defaultsLoaded": "目录已加载：{categories} 个分类，{items} 个治疗项目，{vat_types} 个 VAT 类型",
     "defaultsFailed": "无法加载默认目录",
-    "loadError": "无法加载治疗项目目录"
+    "loadError": "无法加载治疗项目目录",
+    "isRecurring": "Recurring fee",
+    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
   },
   "placeholders": {
     "selectRole": "选择角色..."

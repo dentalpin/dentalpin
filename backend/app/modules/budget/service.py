@@ -679,13 +679,14 @@ class BudgetService:
             if not catalog_item_id_raw or not treatment_id_raw:
                 continue
             unit_price_raw = item_snapshot.get("unit_price")
+            quantity = int(item_snapshot.get("quantity") or 1)
             await BudgetItemService.create_item(
                 db,
                 clinic_id,
                 budget.id,
                 {
                     "catalog_item_id": UUID(catalog_item_id_raw),
-                    "quantity": 1,
+                    "quantity": quantity,
                     "treatment_id": UUID(treatment_id_raw),
                     "tooth_number": item_snapshot.get("tooth_number"),
                     "surfaces": item_snapshot.get("surfaces"),

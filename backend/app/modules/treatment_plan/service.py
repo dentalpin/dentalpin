@@ -8,6 +8,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import func, or_, select, update
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -67,7 +68,10 @@ def _treatment_loader() -> selectinload:
 
     return selectinload(PlannedTreatmentItem.treatment).options(
         selectinload(Treatment.teeth),
-        selectinload(Treatment.catalog_item).selectinload(TreatmentCatalogItem.category),
+        selectinload(Treatment.catalog_item).options(
+            selectinload(TreatmentCatalogItem.category),
+            selectinload(TreatmentCatalogItem.sessions),
+        ),
     )
 
 
@@ -77,6 +81,78 @@ def _item_with_sessions_loader() -> list:
         _treatment_loader(),
         selectinload(PlannedTreatmentItem.sessions),
     ]
+
+
+MIN_ADD_INSTALLMENTS = 2
+MAX_INSTALLMENTS = 120
+
+
+def build_installment_sessions(
+    installments: int,
+    unit_price: Decimal,
+    installment_labels: list[str] | None = None,
+) -> list[PlannedTreatmentItemSession]:
+    """Build N equal pending instalment sessions for a recurring plan item."""
+    if installments < MIN_ADD_INSTALLMENTS or installments > MAX_INSTALLMENTS:
+        raise ValueError(
+            f"installments must be between {MIN_ADD_INSTALLMENTS} and {MAX_INSTALLMENTS}"
+        )
+    if installment_labels is not None and len(installment_labels) != installments:
+        raise ValueError("installment_labels must hold exactly one label per installment")
+    rows: list[PlannedTreatmentItemSession] = []
+    for k in range(1, installments + 1):
+        label = installment_labels[k - 1] if installment_labels else f"{k}/{installments}"
+        rows.append(
+            PlannedTreatmentItemSession(
+                sequence=k,
+                label=label,
+                amount=unit_price,
+                status="pending",
+            )
+        )
+    return rows
+
+
+def _budget_line_pricing(item: PlannedTreatmentItem) -> tuple[int, Decimal | None]:
+    """Return ``(quantity, unit_price)`` for a plan item when quoting/syncing.
+
+    Recurring instalment lines (N >= 2 live sessions of equal unit price P on a
+    catalog item without a staged session template) emit ``(N, P)`` so quotes
+    show ``N × P`` via ``BudgetItem.quantity``. Regular items and staged
+    catalog-template items (e.g. a crown split into impressions + placement)
+    stay ``(1, treatment.price_snapshot)``.
+    """
+    treatment = item.treatment
+    fallback_price = treatment.price_snapshot if treatment is not None else None
+    live_sessions = [s for s in (item.sessions or []) if s.status != "cancelled"]
+    if len(live_sessions) < 2 or treatment is None:
+        return 1, fallback_price
+
+    amounts = {Decimal(str(s.amount)) for s in live_sessions}
+    if len(amounts) != 1:
+        return 1, fallback_price
+
+    catalog_item = treatment.catalog_item
+    if catalog_item is not None and "sessions" not in sa_inspect(catalog_item).unloaded:
+        if catalog_item.sessions:
+            return 1, fallback_price
+
+    unit = next(iter(amounts))
+    total_count = len(live_sessions)
+    pending = [s for s in live_sessions if s.status == "pending"]
+    has_installment_labels = bool(pending) and all(
+        bool(s.label) and s.label.endswith(f"/{total_count}") for s in pending
+    )
+    matches_catalog_unit = (
+        catalog_item is not None
+        and catalog_item.default_price is not None
+        and Decimal(str(catalog_item.default_price)) == unit
+    )
+    is_recurring = bool(getattr(catalog_item, "is_recurring", False))
+
+    if is_recurring or matches_catalog_unit or has_installment_labels:
+        return total_count, unit
+    return 1, fallback_price
 
 
 def snapshot_sessions_from_catalog(
@@ -368,6 +444,8 @@ class TreatmentPlanService:
         plan_id: UUID,
     ) -> TreatmentPlan | None:
         """Get a single treatment plan with all relationships."""
+        from app.modules.catalog.models import TreatmentCatalogItem
+
         result = await db.execute(
             select(TreatmentPlan)
             .where(
@@ -380,10 +458,12 @@ class TreatmentPlanService:
                 selectinload(TreatmentPlan.budget),
                 selectinload(TreatmentPlan.items)
                 .selectinload(PlannedTreatmentItem.treatment)
-                .selectinload(Treatment.teeth),
-                selectinload(TreatmentPlan.items)
-                .selectinload(PlannedTreatmentItem.treatment)
-                .selectinload(Treatment.catalog_item),
+                .options(
+                    selectinload(Treatment.teeth),
+                    selectinload(Treatment.catalog_item).selectinload(
+                        TreatmentCatalogItem.sessions
+                    ),
+                ),
                 selectinload(TreatmentPlan.items).selectinload(PlannedTreatmentItem.sessions),
             )
         )
@@ -759,6 +839,20 @@ class TreatmentPlanService:
         if assigned_professional_id is not None:
             await _validate_professional_in_clinic(db, clinic_id, assigned_professional_id)
 
+        installments = data.get("installments")
+        installment_labels = data.get("installment_labels")
+        if installments is not None:
+            if not isinstance(installments, int) or isinstance(installments, bool):
+                raise ValueError("installments must be an integer")
+            if installments < MIN_ADD_INSTALLMENTS or installments > MAX_INSTALLMENTS:
+                raise ValueError(
+                    f"installments must be between {MIN_ADD_INSTALLMENTS} and {MAX_INSTALLMENTS}"
+                )
+            if installment_labels is not None and len(installment_labels) != installments:
+                raise ValueError("installment_labels must hold exactly one label per installment")
+        elif installment_labels is not None:
+            raise ValueError("installment_labels requires installments")
+
         item = PlannedTreatmentItem(
             clinic_id=clinic_id,
             treatment_plan_id=plan_id,
@@ -791,7 +885,20 @@ class TreatmentPlanService:
             .where(Treatment.id == treatment_id)
         )
         treatment_loaded = treatment_full.scalar_one()
-        for session_row in snapshot_sessions_from_catalog(item, treatment_loaded):
+        if installments is not None:
+            unit_price = (
+                Decimal(str(treatment_loaded.price_snapshot))
+                if treatment_loaded.price_snapshot is not None
+                else Decimal("0.00")
+            )
+            treatment_loaded.price_snapshot = (unit_price * installments).quantize(Decimal("0.01"))
+            session_rows = build_installment_sessions(
+                installments, unit_price, installment_labels=installment_labels
+            )
+        else:
+            session_rows = snapshot_sessions_from_catalog(item, treatment_loaded)
+
+        for session_row in session_rows:
             session_row.plan_item_id = item.id
             db.add(session_row)
         await db.flush()
@@ -800,8 +907,12 @@ class TreatmentPlanService:
         reloaded = await db.execute(
             select(PlannedTreatmentItem)
             .options(
-                selectinload(PlannedTreatmentItem.treatment).selectinload(Treatment.teeth),
-                selectinload(PlannedTreatmentItem.treatment).selectinload(Treatment.catalog_item),
+                selectinload(PlannedTreatmentItem.treatment).options(
+                    selectinload(Treatment.teeth),
+                    selectinload(Treatment.catalog_item).selectinload(
+                        TreatmentCatalogItem.sessions
+                    ),
+                ),
                 selectinload(PlannedTreatmentItem.sessions),
             )
             .where(PlannedTreatmentItem.id == item.id)
@@ -813,6 +924,7 @@ class TreatmentPlanService:
         treatment = item.treatment
         primary_tooth = treatment.teeth[0].tooth_number if treatment and treatment.teeth else None
         primary_surfaces = treatment.teeth[0].surfaces if treatment and treatment.teeth else None
+        budget_qty, budget_unit_price = _budget_line_pricing(item)
         await event_bus.publish(
             EventType.TREATMENT_PLAN_TREATMENT_ADDED,
             {
@@ -829,11 +941,8 @@ class TreatmentPlanService:
                 ),
                 "tooth_number": primary_tooth,
                 "surfaces": primary_surfaces,
-                "unit_price": (
-                    str(treatment.price_snapshot)
-                    if treatment and treatment.price_snapshot is not None
-                    else None
-                ),
+                "quantity": budget_qty,
+                "unit_price": (str(budget_unit_price) if budget_unit_price is not None else None),
                 "assigned_professional_id": (
                     str(item.assigned_professional_id) if item.assigned_professional_id else None
                 ),
@@ -1447,6 +1556,8 @@ class TreatmentPlanService:
         plan_id: UUID,
         item_id: UUID,
         session_id: UUID,
+        *,
+        allow_zero_pending: bool = False,
     ) -> PlannedTreatmentItem | None:
         """Remove a pending session without deleting the last pending one."""
         item = await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
@@ -1462,12 +1573,166 @@ class TreatmentPlanService:
         await TreatmentPlanService._ensure_unlocked(db, clinic_id, plan_id)
 
         pending_count = sum(1 for s in item.sessions if s.status == "pending")
-        if pending_count <= 1:
+        completed_count = sum(1 for s in item.sessions if s.status == "completed")
+        if pending_count <= 1 and not (allow_zero_pending and completed_count > 0):
             raise ValueError("Cannot delete the only remaining pending session")
 
         item.sessions.remove(session)
         await db.flush()
         return item
+
+    @staticmethod
+    async def update_installments(
+        db: AsyncSession,
+        clinic_id: UUID,
+        plan_id: UUID,
+        item_id: UUID,
+        installments: int,
+        user_id: UUID,
+        installment_labels: list[str] | None = None,
+    ) -> PlannedTreatmentItem | None:
+        """Change the number of instalments on a plan item.
+
+        Reuses ``add_session_manual``, ``delete_session``, ``update_session``
+        and ``_reprice_sessions``:
+        - Completed sessions are never modified; refuses going below their count.
+        - Increasing appends pending sessions at the item's unit price P.
+        - Decreasing deletes only pending sessions from the end.
+        - Pending sessions are relabelled ``k/N`` (or via caller-provided labels).
+        - Reprices the line to ``N × P`` via ``_reprice_sessions`` and syncs any
+          linked draft budget.
+        """
+        if not isinstance(installments, int) or isinstance(installments, bool):
+            raise ValueError("installments must be an integer")
+        if installments < 1 or installments > MAX_INSTALLMENTS:
+            raise ValueError(f"installments must be between 1 and {MAX_INSTALLMENTS}")
+        if installment_labels is not None and len(installment_labels) != installments:
+            raise ValueError("installment_labels must hold exactly one label per installment")
+
+        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        if not plan:
+            return None
+        if plan.status not in ("draft", "pending", "active"):
+            raise ValueError("Cannot modify instalments on a completed/closed plan")
+        await TreatmentPlanService._ensure_unlocked(db, clinic_id, plan_id)
+
+        item = await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
+        if not item:
+            return None
+        if item.status != "pending":
+            raise ValueError("Cannot change instalments on a non-pending item")
+
+        sessions_sorted = sorted(item.sessions, key=lambda s: s.sequence)
+        completed = [s for s in sessions_sorted if s.status == "completed"]
+        pending = [s for s in sessions_sorted if s.status == "pending"]
+        completed_count = len(completed)
+
+        if installments < completed_count:
+            raise ValueError(
+                f"Cannot reduce instalments to {installments}: "
+                f"{completed_count} session(s) already completed"
+            )
+
+        if pending:
+            unit_price = Decimal(str(pending[-1].amount))
+        elif completed:
+            unit_price = Decimal(str(completed[-1].amount))
+        elif (
+            item.treatment
+            and item.treatment.catalog_item
+            and item.treatment.catalog_item.default_price is not None
+        ):
+            unit_price = Decimal(str(item.treatment.catalog_item.default_price))
+        else:
+            unit_price = Decimal("0.00")
+
+        target_pending = installments - completed_count
+        delta = target_pending - len(pending)
+
+        if delta > 0:
+            for _ in range(delta):
+                await TreatmentPlanService.add_session_manual(
+                    db,
+                    clinic_id,
+                    plan_id,
+                    item_id,
+                    {"amount": unit_price, "label": None},
+                )
+        elif delta < 0:
+            to_remove = list(reversed(pending[target_pending:]))
+            for session_row in to_remove:
+                await TreatmentPlanService.delete_session(
+                    db,
+                    clinic_id,
+                    plan_id,
+                    item_id,
+                    session_row.id,
+                    allow_zero_pending=(completed_count > 0),
+                )
+
+        # Relabel remaining pending sessions k/N (never touch completed rows).
+        item = await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
+        if item is None:
+            return None
+        updated_pending = [
+            s for s in sorted(item.sessions, key=lambda x: x.sequence) if s.status == "pending"
+        ]
+        for offset, session_row in enumerate(updated_pending, start=1):
+            ordinal = completed_count + offset
+            new_label = (
+                installment_labels[ordinal - 1]
+                if installment_labels
+                else f"{ordinal}/{installments}"
+            )
+            await TreatmentPlanService.update_session(
+                db,
+                clinic_id,
+                plan_id,
+                item_id,
+                session_row.id,
+                {"label": new_label},
+            )
+
+        # Reprice via the existing repricing rules so completed rows stay
+        # immutable and the line total matches N × P.
+        plan_reloaded = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        booked = sum((Decimal(str(s.amount)) for s in completed), Decimal("0.00"))
+        target_total = (unit_price * installments).quantize(Decimal("0.01"))
+        if booked > target_total:
+            target_total = (booked + unit_price * target_pending).quantize(Decimal("0.01"))
+
+        if plan_reloaded is not None:
+            TreatmentPlanService._reprice_sessions(plan_reloaded, {item.treatment_id: target_total})
+
+        item = await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
+        if item is None:
+            return None
+        if item.treatment is not None:
+            item.treatment.price_snapshot = target_total
+        await db.flush()
+
+        # If every remaining pending session was removed down to completed_count,
+        # finalize the item when the plan is active (mirrors cancel_session).
+        terminal_states = {"completed", "cancelled"}
+        all_terminal = bool(item.sessions) and all(
+            s.status in terminal_states for s in item.sessions
+        )
+        if all_terminal and completed_count > 0 and item.status != "completed":
+            if plan.status == "active":
+                await TreatmentPlanService._finalize_item(
+                    db,
+                    clinic_id=clinic_id,
+                    plan_id=plan_id,
+                    item=item,
+                    user_id=user_id,
+                    completed_without_appointment=False,
+                    notes=None,
+                )
+
+        if plan.budget_id is not None:
+            await TreatmentPlanService.request_budget_sync(db, clinic_id, plan_id)
+
+        return await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
 
     @staticmethod
     async def _check_and_complete_plan(
@@ -1567,9 +1832,19 @@ class TreatmentPlanService:
         if not plan or not plan.budget_id:
             return False
 
+        from app.modules.catalog.models import TreatmentCatalogItem
+
         plan_items = await db.execute(
             select(PlannedTreatmentItem)
-            .options(selectinload(PlannedTreatmentItem.treatment).selectinload(Treatment.teeth))
+            .options(
+                selectinload(PlannedTreatmentItem.treatment).options(
+                    selectinload(Treatment.teeth),
+                    selectinload(Treatment.catalog_item).selectinload(
+                        TreatmentCatalogItem.sessions
+                    ),
+                ),
+                selectinload(PlannedTreatmentItem.sessions),
+            )
             .where(
                 PlannedTreatmentItem.treatment_plan_id == plan_id,
                 PlannedTreatmentItem.clinic_id == clinic_id,
@@ -1584,6 +1859,7 @@ class TreatmentPlanService:
                 continue
             primary_tooth = treatment.teeth[0].tooth_number if treatment.teeth else None
             primary_surfaces = treatment.teeth[0].surfaces if treatment.teeth else None
+            budget_qty, budget_unit_price = _budget_line_pricing(plan_item)
             items_payload.append(
                 {
                     "item_id": str(plan_item.id),
@@ -1591,10 +1867,9 @@ class TreatmentPlanService:
                     "catalog_item_id": str(treatment.catalog_item_id),
                     "tooth_number": primary_tooth,
                     "surfaces": primary_surfaces,
+                    "quantity": budget_qty,
                     "unit_price": (
-                        str(treatment.price_snapshot)
-                        if treatment.price_snapshot is not None
-                        else None
+                        str(budget_unit_price) if budget_unit_price is not None else None
                     ),
                 }
             )
@@ -1859,12 +2134,11 @@ class TreatmentPlanService:
                 continue
             primary_tooth = treatment.teeth[0].tooth_number if treatment.teeth else None
             primary_surfaces = treatment.teeth[0].surfaces if treatment.teeth else None
-            unit_price = (
-                str(treatment.price_snapshot) if treatment.price_snapshot is not None else None
-            )
-            if unit_price is not None:
+            budget_qty, budget_unit_price = _budget_line_pricing(item)
+            unit_price = str(budget_unit_price) if budget_unit_price is not None else None
+            if budget_unit_price is not None:
                 try:
-                    total_estimated += float(unit_price)
+                    total_estimated += float(budget_unit_price) * budget_qty
                 except (TypeError, ValueError):
                     pass
             items_payload.append(
@@ -1876,6 +2150,7 @@ class TreatmentPlanService:
                     ),
                     "tooth_number": primary_tooth,
                     "surfaces": primary_surfaces,
+                    "quantity": budget_qty,
                     "unit_price": unit_price,
                 }
             )

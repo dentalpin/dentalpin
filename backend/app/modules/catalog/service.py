@@ -755,6 +755,7 @@ class OdontogramCatalogService:
                     "treatment_scope": item.treatment_scope,
                     "requires_surfaces": item.requires_surfaces,
                     "is_diagnostic": item.is_diagnostic,
+                    "is_recurring": item.is_recurring,
                     "pricing_strategy": item.pricing_strategy or "flat",
                     "pricing_config": item.pricing_config,
                     # Tiers only price a per_surface item; a row switched away

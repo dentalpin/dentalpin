@@ -176,7 +176,7 @@ class BudgetModule(BaseModule):
             UUID(budget_id_raw),
             {
                 "catalog_item_id": UUID(catalog_item_id_raw),
-                "quantity": 1,
+                "quantity": int(data.get("quantity") or 1),
                 "treatment_id": UUID(treatment_id_raw),
                 "tooth_number": tooth_number,
                 "surfaces": surfaces,
@@ -256,7 +256,9 @@ class BudgetModule(BaseModule):
                 BudgetItem.treatment_id.isnot(None),
             )
         )
-        existing_treatment_ids = {item.treatment_id for item in existing_result.scalars().all()}
+        existing_by_treatment = {
+            item.treatment_id: item for item in existing_result.scalars().all()
+        }
 
         for snap in items_payload:
             treatment_id_raw = snap.get("treatment_id")
@@ -264,16 +266,23 @@ class BudgetModule(BaseModule):
             if not treatment_id_raw or not catalog_item_id_raw:
                 continue
             treatment_uuid = UUID(treatment_id_raw)
-            if treatment_uuid in existing_treatment_ids:
-                continue
             unit_price_raw = snap.get("unit_price")
+            quantity = int(snap.get("quantity") or 1)
+            existing = existing_by_treatment.get(treatment_uuid)
+            if existing is not None:
+                if existing.quantity != quantity:
+                    update_fields: dict[str, Any] = {"quantity": quantity}
+                    if unit_price_raw is not None:
+                        update_fields["unit_price"] = Decimal(unit_price_raw)
+                    await BudgetItemService.update_item(db, existing, update_fields)
+                continue
             await BudgetItemService.create_item(
                 db,
                 UUID(clinic_id),
                 UUID(budget_id_raw),
                 {
                     "catalog_item_id": UUID(catalog_item_id_raw),
-                    "quantity": 1,
+                    "quantity": quantity,
                     "treatment_id": treatment_uuid,
                     "tooth_number": snap.get("tooth_number"),
                     "surfaces": snap.get("surfaces"),
