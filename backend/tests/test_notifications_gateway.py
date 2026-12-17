@@ -587,6 +587,49 @@ async def test_reply_outside_window_is_blocked(db_session, test_patient, whatsap
     assert msg.status == "skipped"
 
 
+@pytest.mark.asyncio
+async def test_reply_outside_window_is_allowed_for_session_window_free_adapter(
+    db_session, test_patient, whatsapp_adapter
+):
+    """An adapter without a 24h window (a linked WhatsApp Web session) may
+    send a free-form reply even when the patient never wrote first."""
+    whatsapp_adapter.session_window_free = True
+    msg = await NotificationGateway.enqueue(
+        db_session,
+        test_patient.clinic_id,
+        "reply",
+        context={},
+        patient_id=test_patient.id,
+        channels=["whatsapp"],
+        message_kind="session",
+        body_text="Reminder from the clinic",
+        force_send=True,
+    )
+    assert msg is not None
+    assert msg.status == "queued"
+    assert msg.message_kind == "session"
+
+
+@pytest.mark.asyncio
+async def test_session_window_free_does_not_override_opt_out_of_session_replies(
+    db_session, test_patient, whatsapp_adapter
+):
+    whatsapp_adapter.session_window_free = True
+    whatsapp_adapter.supports_session_replies = False
+    msg = await NotificationGateway.enqueue(
+        db_session,
+        test_patient.clinic_id,
+        "reply",
+        context={},
+        patient_id=test_patient.id,
+        channels=["whatsapp"],
+        message_kind="session",
+        body_text="No session replies here",
+        force_send=True,
+    )
+    assert msg.status == "skipped"
+
+
 # --------------------------------------------------------------------------- #
 # #287 — clinic preferred channel + fallback ordering
 # --------------------------------------------------------------------------- #
