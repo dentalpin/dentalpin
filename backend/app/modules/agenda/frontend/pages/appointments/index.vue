@@ -724,6 +724,7 @@ watch(isMobile, async (mobile) => {
           :is-loading="isLoading"
           :highlighted-appointment-id="highlightedAppointmentId"
           @appointment-click="handleAppointmentClick"
+          @appointment-updated="reloadActiveView"
           @date-change="handleDateChange"
           @create-at="(d) => { currentDate = d; openCreateModal(d) }"
           @free-slot-tap="handleFreeSlotTap"

@@ -50,9 +50,19 @@ professionals and rooms, and walk them through their workflow
   the header, except on mobile where only the daily view exists and
   the big page title is hidden so appointments appear higher. On
   phones, the sticky header stacks a single-line date bar with a
-  visible **Today** button above a full-width 7-day strip (filled
-  circle for the selected day, ring for today, small dot on days with
-  appointments) and the resource selector.
+  visible **Today** button, a full-width 7-day strip (filled circle
+  for the selected day, ring for today, small dot on days with
+  appointments), and a compact resource picker button (**Professionals**
+  and **Cabinets** in a bottom sheet) paired with **Find slot**
+  (searches up to 60 days ahead for the next gap matching 15/30/45/60
+  min and highlights it for one-tap booking). Appointment cards show
+  patient name, treatment, and duration while hiding redundant
+  professional/cabinet rows and default *scheduled* chips; tapping an
+  appointment opens a quick-actions sheet (**Call**, **WhatsApp**,
+  status changes, **Move**, **Cancel** with confirmation, **Open**).
+  Short gaps (< 30 min) render as thin tappable rows, today shows a
+  live red current-time line with one-time auto-scroll, and horizontal
+  swipes change day.
   Clicking any day header in the weekly view jumps straight to that
   day in the daily view.
 - **15-minute scale, hover guide, and "now" line** — every 15-minute
