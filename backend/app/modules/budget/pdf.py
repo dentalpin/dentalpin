@@ -86,6 +86,18 @@ class BudgetPDFService:
         return hashlib.sha256(pdf_bytes).hexdigest()
 
     @staticmethod
+    def _letterhead_overrides(clinic: "Clinic") -> dict:
+        """Letterhead overrides saved by the documents module, or ``{}``."""
+        settings = getattr(clinic, "settings", None)
+        if not isinstance(settings, dict):
+            return {}
+        block = settings.get("documents") or {}
+        letterhead = block.get("letterhead") if isinstance(block, dict) else None
+        if not isinstance(letterhead, dict):
+            return {}
+        return {k: str(v) for k, v in letterhead.items() if isinstance(v, str) and v.strip()}
+
+    @staticmethod
     def _render_signature_section(
         signature: "BudgetSignature | None",
         labels: dict,
@@ -269,27 +281,48 @@ class BudgetPDFService:
         )
 
         # Clinic identity: trade name big, legal name and tax id small, so the
-        # quote says who is making the offer.
-        clinic_name = escape(clinic.name) if clinic and clinic.name else "Dental Clinic"
+        # quote says who is making the offer. Name, address, phone, email and
+        # logo honour the documents letterhead (Settings > Billing > Document
+        # letterhead), read from clinic.settings so budget needs no import
+        # of the documents module; every key falls back to the clinic profile.
+        letterhead = BudgetPDFService._letterhead_overrides(clinic)
+        native_name = getattr(clinic, "name", None) or "Dental Clinic"
+        clinic_name = escape(letterhead.get("name") or native_name)
         legal_name = getattr(clinic, "legal_name", None)
         tax_id = getattr(clinic, "tax_id", None)
         identity = " · ".join(
             filter(
                 None,
                 [
-                    escape(legal_name) if legal_name and legal_name != clinic.name else "",
+                    escape(legal_name) if legal_name and legal_name != native_name else "",
                     f"{labels['tax_id']} {escape(tax_id)}" if tax_id else "",
                 ],
             )
         )
-        address = escape(BudgetPDFService._format_address(getattr(clinic, "address", None)))
+        address = escape(
+            letterhead.get("address")
+            or BudgetPDFService._format_address(getattr(clinic, "address", None))
+        )
         contact = escape(
             " · ".join(
-                filter(None, [getattr(clinic, "phone", None), getattr(clinic, "email", None)])
+                filter(
+                    None,
+                    [
+                        letterhead.get("phone") or getattr(clinic, "phone", None),
+                        letterhead.get("email") or getattr(clinic, "email", None),
+                    ],
+                )
             )
         )
         clinic_lines = "".join(
             f"<div>{line}</div>" for line in (identity, address, contact) if line
+        )
+        # Only an inline image: a URL here would make the renderer fetch it.
+        logo = letterhead.get("logo") or ""
+        logo_html = (
+            f'<img class="clinic-logo" src="{escape(logo)}" alt="" />'
+            if logo.startswith("data:image/")
+            else ""
         )
 
         def info_cell(label: str, value: str) -> str:
@@ -391,6 +424,12 @@ class BudgetPDFService:
                     vertical-align: top;
                     padding: 0 0 12pt;
                     border-bottom: 2pt solid {accent};
+                }}
+                .clinic-logo {{
+                    display: block;
+                    max-height: 20mm;
+                    max-width: 55mm;
+                    margin-bottom: 6pt;
                 }}
                 .clinic-name {{
                     font-size: 17pt;
@@ -610,6 +649,7 @@ class BudgetPDFService:
             <table class="header">
                 <tr>
                     <td>
+                        {logo_html}
                         <div class="clinic-name">{clinic_name}</div>
                         <div class="clinic-details">{clinic_lines}</div>
                     </td>

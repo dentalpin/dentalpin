@@ -118,3 +118,42 @@ def test_footer_carries_the_page_counter():
     html = _html([_item()])
     assert "counter(page)" in html
     assert "counter(pages)" in html
+
+
+def _clinic_with_letterhead(letterhead):
+    return N(
+        name="Synthetic Clinic",
+        tax_id="X0000000",
+        timezone="UTC",
+        currency="EUR",
+        address={"street": "1 Test Street", "city": "Testville"},
+        phone="000",
+        email="clinic@example.test",
+        settings={"documents": {"letterhead": letterhead}},
+    )
+
+
+def test_letterhead_overrides_and_logo():
+    html = _html(
+        [_item()],
+        clinic=_clinic_with_letterhead(
+            {
+                "name": "Letterhead Name",
+                "phone": "111",
+                "logo": "data:image/png;base64,AAAA",
+            }
+        ),
+    )
+    assert "Letterhead Name" in html
+    assert "111" in html
+    assert "clinic@example.test" in html  # not overridden: profile value
+    assert "1 Test Street" in html
+    assert 'src="data:image/png;base64,AAAA"' in html
+
+
+def test_letterhead_logo_must_be_inline():
+    html = _html(
+        [_item()],
+        clinic=_clinic_with_letterhead({"logo": "http://example.test/logo.png"}),
+    )
+    assert "example.test/logo.png" not in html
