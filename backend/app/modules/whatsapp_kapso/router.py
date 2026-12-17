@@ -25,10 +25,11 @@ from .schemas import (
     KapsoSettingsResponse,
     KapsoSettingsUpdate,
     KapsoTemplateMapRequest,
+    KapsoTemplateMapResponse,
     KapsoTemplateResponse,
     KapsoTestRequest,
 )
-from .service import KapsoService, PhoneNumberIdTakenError
+from .service import KapsoService, PhoneNumberIdTakenError, TemplateNotSyncedError
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -87,19 +88,37 @@ async def sync_templates(
     return ApiResponse(data=[KapsoTemplateResponse.model_validate(t) for t in templates])
 
 
-@router.post("/templates/map", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/templates/map", response_model=ApiResponse[KapsoTemplateMapResponse])
 async def map_template(
     data: KapsoTemplateMapRequest,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("whatsapp_kapso.settings.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> None:
-    await KapsoService.map_template(
-        db,
-        ctx.clinic_id,
-        notification_type=data.notification_type,
-        locale=data.locale,
-        template_name=data.template_name,
+) -> ApiResponse[KapsoTemplateMapResponse]:
+    try:
+        locale, tmpl = await KapsoService.map_template(
+            db,
+            ctx.clinic_id,
+            notification_type=data.notification_type,
+            template_name=data.template_name,
+            template_language=data.template_language,
+            locale=data.locale,
+        )
+    except TemplateNotSyncedError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Template not synced. Sync templates first.",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return ApiResponse(
+        data=KapsoTemplateMapResponse(
+            notification_type=data.notification_type,
+            template_name=tmpl.name,
+            template_language=tmpl.language,
+            locale=locale,
+            status=tmpl.status,
+        )
     )
 
 

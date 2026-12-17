@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} चेतावनी | {count} चेतावनियाँ",
-      "label": "नैदानिक चेतावनियाँ"
+      "label": "नैदानिक चेतावनियाँ",
+      "types": {
+        "allergy": "एलर्जी: {name}",
+        "pregnancy": "गर्भवती",
+        "pregnancyWeek": "गर्भवती (सप्ताह {week})",
+        "lactating": "स्तनपान करा रही हैं",
+        "anticoagulant": "एंटीकोएगुलेंट",
+        "anticoagulantMedication": "एंटीकोएगुलेंट: {medication}",
+        "anesthesiaReaction": "एनेस्थीसिया से प्रतिकूल प्रतिक्रिया"
+      }
     },
     "editDemographics": "व्यक्तिगत विवरण संपादित करें",
     "editEmergencyContact": "आपातकालीन संपर्क संपादित करें",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {

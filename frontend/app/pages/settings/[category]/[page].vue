@@ -6,6 +6,7 @@ definePageMeta({ middleware: 'auth' })
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+useHead({ title: () => t('nav.settings') })
 const registry = useSettingsRegistry()
 
 const categoryId = computed(() => route.params.category as SettingsCategoryId)

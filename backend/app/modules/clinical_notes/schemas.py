@@ -101,9 +101,15 @@ class ClinicalNoteCreate(BaseModel):
 
 
 class ClinicalNoteUpdate(BaseModel):
-    """Edit a note body. Author or admin only."""
+    """Edit a note body and add attachments. Author or admin only.
+
+    ``attachment_document_ids`` is append-only: the listed documents are
+    linked to the note (and its owner) on top of the existing ones, the
+    same way create links them. Removing an attachment is not an edit.
+    """
 
     body: str = Field(..., min_length=1)
+    attachment_document_ids: list[UUID] = Field(default_factory=list)
 
 
 class ClinicalNoteResponse(BaseModel):

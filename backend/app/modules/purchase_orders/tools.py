@@ -49,7 +49,12 @@ class TransitionPurchaseOrderArgs(BaseModel):
 
 class ReceivePurchaseOrderArgs(BaseModel):
     order_id: UUID = Field(description="Id of the purchase order")
-    line_ids: list[UUID] = Field(description="Ids of the PO lines being delivered")
+    line_ids: list[UUID] = Field(
+        description=(
+            "Ids of the PO lines being delivered: the `id` of each entry in the order's "
+            "`lines` (from get_purchase_order), not the inventory item id"
+        )
+    )
     quantities: list[Decimal] = Field(
         description="Received quantity per line, parallel to line_ids"
     )
@@ -71,10 +76,14 @@ def _order_summary(response: dict) -> dict:
         "received_at": response["received_at"],
         "lines": [
             {
+                # receive_purchase_order takes these ids as line_ids.
+                "id": line["id"],
                 "inventory_item_id": line["inventory_item_id"],
                 "item_name": line["item_name"],
                 "quantity_ordered": line["quantity_ordered"],
                 "quantity_received": line["quantity_received"],
+                # Most that can still be received (rejected units never count).
+                "quantity_remaining": line["quantity_ordered"] - line["quantity_received"],
                 "unit_price": line["unit_price"],
             }
             for line in response["lines"]
@@ -166,7 +175,10 @@ def get_all_tools() -> list[Tool]:
         ),
         Tool(
             name="get_purchase_order",
-            description="Get a purchase order and its lines by ID",
+            description=(
+                "Get a purchase order and its lines by ID; each line carries the `id` "
+                "that receive_purchase_order takes as line_ids"
+            ),
             category=ToolCategory.READ,
             permissions=["purchase_orders.read"],
             handler=_get_purchase_order,

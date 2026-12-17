@@ -7,6 +7,7 @@
     "amount": "Montant",
     "description": "Description",
     "filterByCategory": "Filtrer par catégorie",
+    "allCategories": "Toutes les catégories",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer la dépense",
     "deleteMessage": "Supprimer cette dépense ? Cette action est irréversible.",

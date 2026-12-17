@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 67c1a4a5
+last_verified_commit: 50422abc
 ---
 
 # Citas
@@ -48,8 +48,13 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Cuatro vistas** — semana, día y kanban en escritorio, y una vista
   móvil de un día simplificada en pantallas pequeñas. El selector
   vive en la cabecera, salvo en móvil donde solo existe la vista
-  diaria. Pulsar sobre cualquier cabecera de día en la vista semanal
-  abre directamente ese día en la vista diaria.
+  diaria y se oculta el título grande de página para mostrar antes
+  las citas. En móvil la cabecera apila la barra de fecha en una sola
+  línea con botón **Hoy** visible, la tira semanal de 7 columnas
+  (círculo relleno en el día seleccionado, anillo en hoy y punto en
+  los días con citas) y el selector de recurso. Pulsar sobre cualquier
+  cabecera de día en la vista semanal abre directamente ese día en la
+  vista diaria.
 - **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
   el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
   `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias
@@ -76,7 +81,9 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   dispositivos táctiles para que el toque abra la cita directamente.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
-  para que recepción pueda arrastrarlas al gabinete que toque.
+  para que recepción pueda arrastrarlas al gabinete que toque. En la
+  vista diaria, deseleccionar un profesional oculta también su
+  columna; si no queda ninguno seleccionado vuelven a mostrarse todas.
 - **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
   muestran los profesionales disponibles y sus tramos. Al filtrar la semana
   a un profesional, se sombrean sus horas no disponibles. Requiere schedules

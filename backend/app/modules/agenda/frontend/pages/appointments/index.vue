@@ -15,6 +15,7 @@ const AppointmentKanbanView = defineAsyncComponent(() => import('../../component
 const AppointmentMobileDayView = defineAsyncComponent(() => import('../../components/clinical/AppointmentMobileDayView.vue'))
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.appointments') })
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
@@ -601,10 +602,12 @@ watch(isMobile, async (mobile) => {
 
 <template>
   <div class="h-full flex flex-col w-full min-w-0 overflow-hidden">
-    <PageHeader :title="t('appointments.title')">
+    <PageHeader
+      class="hidden md:block"
+      :title="t('appointments.title')"
+    >
       <template #actions>
         <SegmentedControl
-          v-if="!isMobile"
           :model-value="viewMode"
           :options="[
             { value: 'week', label: t('appointments.weeklyView'), icon: 'i-lucide-calendar-days' },
@@ -614,7 +617,6 @@ watch(isMobile, async (mobile) => {
           @update:model-value="(v) => (viewMode = v as 'week' | 'day' | 'kanban')"
         />
         <UButton
-          v-if="!isMobile"
           color="primary"
           variant="soft"
           icon="i-lucide-plus"
@@ -627,8 +629,7 @@ watch(isMobile, async (mobile) => {
 
     <!-- Filters (hidden on mobile to save space; mobile uses simple day view) -->
     <div
-      v-if="!isMobile"
-      class="flex flex-wrap items-center gap-x-6 gap-y-[var(--density-gap,0.75rem)] mb-[var(--density-gap,1rem)] shrink-0"
+      class="hidden md:flex flex-wrap items-center gap-x-6 gap-y-[var(--density-gap,0.75rem)] mb-[var(--density-gap,1rem)] shrink-0"
     >
       <div
         v-if="cabinetFilterOptions.length > 0"
@@ -706,73 +707,94 @@ watch(isMobile, async (mobile) => {
         }]"
       />
 
-      <!-- Mobile day view (replaces all desktop views on <md) -->
-      <AppointmentMobileDayView
-        v-else-if="isMobile"
-        :appointments="filteredAppointments"
-        :professionals="professionalsWithColors"
-        :visible-professionals="visibleProfessionals"
-        :cabinets="visibleCabinets"
-        :current-date="currentDate"
-        :is-loading="isLoading"
-        :highlighted-appointment-id="highlightedAppointmentId"
-        @appointment-click="handleAppointmentClick"
-        @date-change="handleDateChange"
-        @create-at="(d) => { currentDate = d; openCreateModal(d) }"
-        @free-slot-tap="handleFreeSlotTap"
-        @highlight-cleared="clearHighlight"
-      />
+      <!-- Responsive view switch lives in ClientOnly because `isMobile`
+           comes from matchMedia and is always false on SSR. Without it,
+           a phone hydrates AppointmentMobileDayView onto AppointmentCalendar's
+           SSR DOM and inherits its horizontal toolbar flex classes (#1693). -->
+      <ClientOnly v-else>
+        <!-- Mobile day view (replaces all desktop views on <md) -->
+        <AppointmentMobileDayView
+          v-if="isMobile"
+          key="mobile-day"
+          :appointments="filteredAppointments"
+          :professionals="professionalsWithColors"
+          :visible-professionals="visibleProfessionals"
+          :cabinets="visibleCabinets"
+          :current-date="currentDate"
+          :is-loading="isLoading"
+          :highlighted-appointment-id="highlightedAppointmentId"
+          @appointment-click="handleAppointmentClick"
+          @date-change="handleDateChange"
+          @create-at="(d) => { currentDate = d; openCreateModal(d) }"
+          @free-slot-tap="handleFreeSlotTap"
+          @highlight-cleared="clearHighlight"
+        />
 
-      <!-- Weekly view -->
-      <AppointmentCalendar
-        v-else-if="viewMode === 'week'"
-        :appointments="filteredAppointments"
-        :cabinets="clinic.cabinets.value"
-        :professionals="professionalsWithColors"
-        :visible-professionals="visibleProfessionals"
-        :single-professional-filter="selectedProfessionals.length === 1"
-        :current-week-start="currentWeekStart"
-        :is-loading="isLoading"
-        :highlighted-appointment-id="highlightedAppointmentId"
-        @slot-click="handleSlotClick"
-        @slot-drag-create="handleSlotDragCreate"
-        @appointment-click="handleAppointmentClick"
-        @week-change="handleWeekChange"
-        @day-select="handleDaySelect"
-        @appointment-move="handleAppointmentMove"
-        @appointment-resize="handleAppointmentResize"
-        @highlight-cleared="clearHighlight"
-      />
+        <!-- Weekly view -->
+        <AppointmentCalendar
+          v-else-if="viewMode === 'week'"
+          key="desktop-week"
+          :appointments="filteredAppointments"
+          :cabinets="clinic.cabinets.value"
+          :professionals="professionalsWithColors"
+          :visible-professionals="visibleProfessionals"
+          :single-professional-filter="selectedProfessionals.length === 1"
+          :current-week-start="currentWeekStart"
+          :is-loading="isLoading"
+          :highlighted-appointment-id="highlightedAppointmentId"
+          @slot-click="handleSlotClick"
+          @slot-drag-create="handleSlotDragCreate"
+          @appointment-click="handleAppointmentClick"
+          @week-change="handleWeekChange"
+          @day-select="handleDaySelect"
+          @appointment-move="handleAppointmentMove"
+          @appointment-resize="handleAppointmentResize"
+          @highlight-cleared="clearHighlight"
+        />
 
-      <!-- Daily view -->
-      <AppointmentDailyView
-        v-else-if="viewMode === 'day'"
-        :appointments="filteredAppointments"
-        :professionals="professionalsWithColors"
-        :current-date="currentDate"
-        :is-loading="isLoading"
-        :highlighted-appointment-id="highlightedAppointmentId"
-        @slot-click="handleDailySlotClick"
-        @slot-drag-create="handleDailySlotDragCreate"
-        @appointment-click="handleAppointmentClick"
-        @date-change="handleDateChange"
-        @appointment-move="handleDailyAppointmentMove"
-        @appointment-resize="handleDailyAppointmentResize"
-        @highlight-cleared="clearHighlight"
-      />
+        <!-- Daily view -->
+        <AppointmentDailyView
+          v-else-if="viewMode === 'day'"
+          key="desktop-day"
+          :appointments="filteredAppointments"
+          :professionals="professionalsWithColors"
+          :visible-professionals="visibleProfessionals"
+          :current-date="currentDate"
+          :is-loading="isLoading"
+          :highlighted-appointment-id="highlightedAppointmentId"
+          @slot-click="handleDailySlotClick"
+          @slot-drag-create="handleDailySlotDragCreate"
+          @appointment-click="handleAppointmentClick"
+          @date-change="handleDateChange"
+          @appointment-move="handleDailyAppointmentMove"
+          @appointment-resize="handleDailyAppointmentResize"
+          @highlight-cleared="clearHighlight"
+        />
 
-      <!-- Kanban view -->
-      <AppointmentKanbanView
-        v-else
-        :appointments="filteredAppointments"
-        :cabinets="visibleCabinets"
-        :professionals="professionalsWithColors"
-        :current-date="currentDate"
-        :is-loading="isLoading"
-        @appointment-click="handleAppointmentClick"
-        @date-change="handleDateChange"
-        @professional-filter="handleProfessionalFilter"
-      />
+        <!-- Kanban view -->
+        <AppointmentKanbanView
+          v-else
+          key="desktop-kanban"
+          :appointments="filteredAppointments"
+          :cabinets="visibleCabinets"
+          :professionals="professionalsWithColors"
+          :current-date="currentDate"
+          :is-loading="isLoading"
+          @appointment-click="handleAppointmentClick"
+          @date-change="handleDateChange"
+          @professional-filter="handleProfessionalFilter"
+        />
+
+        <template #fallback>
+          <div class="p-6 flex justify-center">
+            <UIcon
+              name="i-lucide-loader-2"
+              class="w-8 h-8 animate-spin"
+              :style="{ color: 'var(--color-primary)' }"
+            />
+          </div>
+        </template>
+      </ClientOnly>
     </div>
 
     <!-- Appointment Modal -->

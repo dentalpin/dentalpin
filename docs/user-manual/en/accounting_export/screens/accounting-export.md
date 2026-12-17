@@ -30,7 +30,9 @@ accountant.
 2. Click **Preview**. You'll see the invoice and payment counts, the
    totals (base and total), and a sample of the first rows.
 3. Click **Download (.zip)**. A ZIP with `facturas.csv` and `cobros.csv`
-   is downloaded.
+   is downloaded, for exactly the period you previewed. If you change
+   the period, the preview is cleared and Download stays disabled until
+   you preview again.
 
 ## What the file contains
 

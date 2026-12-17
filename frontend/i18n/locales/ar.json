@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} تنبيه | {count} تنبيهات",
-      "label": "التنبيهات السريرية"
+      "label": "التنبيهات السريرية",
+      "types": {
+        "allergy": "حساسية: {name}",
+        "pregnancy": "حامل",
+        "pregnancyWeek": "حامل (الأسبوع {week})",
+        "lactating": "مرضعة",
+        "anticoagulant": "مضادات التخثر",
+        "anticoagulantMedication": "مضادات التخثر: {medication}",
+        "anesthesiaReaction": "رد فعل سلبي تجاه التخدير"
+      }
     },
     "editDemographics": "تعديل البيانات الديموغرافية",
     "editEmergencyContact": "تعديل جهة اتصال الطوارئ",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "إعدادات العيادة" },
-      "clinicalManagement": { "label": "إدارة العيادة" },
-      "financialConfiguration": { "label": "الإعدادات المالية" },
-      "systemAddons": { "label": "النظام والإضافات" },
-      "myPreferences": { "label": "تفضيلاتي" }
+      "clinicalSetup": {
+        "label": "إعدادات العيادة"
+      },
+      "clinicalManagement": {
+        "label": "إدارة العيادة"
+      },
+      "financialConfiguration": {
+        "label": "الإعدادات المالية"
+      },
+      "systemAddons": {
+        "label": "النظام والإضافات"
+      },
+      "myPreferences": {
+        "label": "تفضيلاتي"
+      }
     },
     "search": {
       "placeholder": "ابحث في الإعدادات…",

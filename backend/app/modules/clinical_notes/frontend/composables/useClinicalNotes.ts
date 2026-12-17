@@ -101,9 +101,13 @@ export function useClinicalNotes() {
     }
   }
 
-  async function updateNote(noteId: string, body: string): Promise<ClinicalNote | null> {
+  async function updateNote(
+    noteId: string,
+    body: string,
+    attachmentDocumentIds: string[] = []
+  ): Promise<ClinicalNote | null> {
     try {
-      const payload: ClinicalNoteUpdate = { body }
+      const payload: ClinicalNoteUpdate = { body, attachment_document_ids: attachmentDocumentIds }
       const response = await api.patch<ApiResponse<ClinicalNote>>(
         `/api/v1/clinical_notes/notes/${noteId}`,
         payload,

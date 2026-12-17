@@ -7,6 +7,7 @@
     "amount": "Valor",
     "description": "Descrição",
     "filterByCategory": "Filtrar por categoria",
+    "allCategories": "Todas as categorias",
     "delete": "Excluir",
     "deleteTitle": "Excluir despesa",
     "deleteMessage": "Excluir esta despesa? Esta ação não pode ser desfeita.",

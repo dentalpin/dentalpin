@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} avviso | {count} avvisi",
-      "label": "Avvisi clinici"
+      "label": "Avvisi clinici",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "In gravidanza",
+        "pregnancyWeek": "In gravidanza (settimana {week})",
+        "lactating": "In allattamento",
+        "anticoagulant": "Anticoagulanti",
+        "anticoagulantMedication": "Anticoagulanti: {medication}",
+        "anesthesiaReaction": "Reazione avversa all'anestesia"
+      }
     },
     "editDemographics": "Modifica dati anagrafici",
     "editEmergencyContact": "Modifica contatto di emergenza",
@@ -966,7 +975,7 @@
         "progress": "{done}/{total} sedute",
         "markDone": "Segna la seduta come eseguita",
         "cancel": "Annulla seduta",
-        "confirmLastCancel": "Questa è l\u0027ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
+        "confirmLastCancel": "Questa è l'ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
         "markedDone": "Seduta segnata come eseguita",
         "cancelled": "Seduta annullata",
         "untitled": "Seduta {n}"
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configurazione clinica" },
-      "clinicalManagement": { "label": "Gestione clinica" },
-      "financialConfiguration": { "label": "Configurazione finanziaria" },
-      "systemAddons": { "label": "Sistema e componenti aggiuntivi" },
-      "myPreferences": { "label": "Le mie preferenze" }
+      "clinicalSetup": {
+        "label": "Configurazione clinica"
+      },
+      "clinicalManagement": {
+        "label": "Gestione clinica"
+      },
+      "financialConfiguration": {
+        "label": "Configurazione finanziaria"
+      },
+      "systemAddons": {
+        "label": "Sistema e componenti aggiuntivi"
+      },
+      "myPreferences": {
+        "label": "Le mie preferenze"
+      }
     },
     "search": {
       "placeholder": "Cerca nelle impostazioni…",

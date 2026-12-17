@@ -4,6 +4,7 @@ import { PERMISSIONS } from '~/config/permissions'
 import { errorMessage } from '~/utils/error'
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.settings') })
 const toast = useToast()
 const { can } = usePermissions()
 const modulesNav = useModules()

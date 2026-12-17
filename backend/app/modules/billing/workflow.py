@@ -23,15 +23,24 @@ VALID_TRANSITIONS: dict[str, list[str]] = {
 }
 
 
-def patient_billing_snapshot(patient) -> dict:  # noqa: ANN001 - patients.Patient
+def clinic_national_id_is_tax_id(clinic) -> bool:  # noqa: ANN001 - core Clinic
+    """The clinic's country hook decides; without one a DNI/NIE counts."""
+    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
+    return hook.national_id_is_tax_id if hook else True
+
+
+def patient_billing_snapshot(patient, *, national_id_is_tax_id: bool = True) -> dict:  # noqa: ANN001 - patients.Patient
     """The billing columns ``issue_invoice`` freezes from the patient.
 
     Drafts store no billing data; the draft PDF renders this same dict so
     the copy a patient checks matches what issuing will print (#1103).
+    ``national_id_is_tax_id`` comes from the clinic's country hook: False
+    copies only the explicit billing tax ID, never the national ID (#1684).
     """
+    tax_id = patient.effective_billing_tax_id if national_id_is_tax_id else patient.billing_tax_id
     return {
         "billing_name": patient.effective_billing_name,
-        "billing_tax_id": patient.effective_billing_tax_id,
+        "billing_tax_id": tax_id or None,
         # Same fallback as name / tax id / email: a patient who pays for
         # themselves keeps one address, not a copy in "billing data" (#1622).
         "billing_address": patient.billing_address or patient.address,
@@ -161,7 +170,10 @@ class InvoiceWorkflowService:
         patient = result.scalar_one_or_none()
         if not patient:
             raise InvoiceWorkflowError("Patient not found")
-        for field, value in patient_billing_snapshot(patient).items():
+        snapshot = patient_billing_snapshot(
+            patient, national_id_is_tax_id=clinic_national_id_is_tax_id(invoice.clinic)
+        )
+        for field, value in snapshot.items():
             setattr(invoice, field, value)
 
     @staticmethod

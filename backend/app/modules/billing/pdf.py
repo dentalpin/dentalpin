@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from app.core.auth.models import Clinic
 
 from .models import Invoice
-from .workflow import patient_billing_snapshot
+from .workflow import clinic_national_id_is_tax_id, patient_billing_snapshot
 
 
 class InvoicePDFService:
@@ -231,7 +231,9 @@ class InvoicePDFService:
         billing_tax_id = invoice.billing_tax_id
         billing_address = invoice.billing_address
         if invoice.status == "draft" and billing_name is None and invoice.patient:
-            snapshot = patient_billing_snapshot(invoice.patient)
+            snapshot = patient_billing_snapshot(
+                invoice.patient, national_id_is_tax_id=clinic_national_id_is_tax_id(clinic)
+            )
             billing_name = snapshot["billing_name"]
             billing_tax_id = snapshot["billing_tax_id"]
             billing_address = snapshot["billing_address"]

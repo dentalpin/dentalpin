@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} Hinweis | {count} Hinweise",
-      "label": "Klinische Hinweise"
+      "label": "Klinische Hinweise",
+      "types": {
+        "allergy": "Allergie: {name}",
+        "pregnancy": "Schwanger",
+        "pregnancyWeek": "Schwanger (SSW {week})",
+        "lactating": "Stillend",
+        "anticoagulant": "Antikoagulanzien",
+        "anticoagulantMedication": "Antikoagulanzien: {medication}",
+        "anesthesiaReaction": "Unverträglichkeit von Anästhetika"
+      }
     },
     "editDemographics": "Stammdaten bearbeiten",
     "editEmergencyContact": "Notfallkontakt bearbeiten",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Klinikeinrichtung" },
-      "clinicalManagement": { "label": "Klinikverwaltung" },
-      "financialConfiguration": { "label": "Finanzkonfiguration" },
-      "systemAddons": { "label": "System und Erweiterungen" },
-      "myPreferences": { "label": "Meine Einstellungen" }
+      "clinicalSetup": {
+        "label": "Klinikeinrichtung"
+      },
+      "clinicalManagement": {
+        "label": "Klinikverwaltung"
+      },
+      "financialConfiguration": {
+        "label": "Finanzkonfiguration"
+      },
+      "systemAddons": {
+        "label": "System und Erweiterungen"
+      },
+      "myPreferences": {
+        "label": "Meine Einstellungen"
+      }
     },
     "search": {
       "placeholder": "Einstellungen durchsuchen…",

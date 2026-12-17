@@ -2003,8 +2003,11 @@ export interface MedicalHistory {
 export interface PatientAlert {
   type: 'allergy' | 'pregnancy' | 'lactating' | 'anticoagulant' | 'anesthesia_reaction' | 'systemic_disease'
   severity: 'low' | 'medium' | 'high' | 'critical'
+  /** Spanish fallback label from the API; render ``alertTitle()`` instead. */
   title: string
   details?: string
+  /** Raw values behind the label (name, week, medication, inr), by type. */
+  params?: Record<string, string | number | null>
 }
 
 // Extended Patient (with all new fields)
@@ -2315,6 +2318,8 @@ export interface ClinicalNoteCreate {
 
 export interface ClinicalNoteUpdate {
   body: string
+  /** Append-only: linked to the note on top of its current attachments. */
+  attachment_document_ids?: string[]
 }
 
 export interface NoteAttachmentCreate {

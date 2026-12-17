@@ -50,6 +50,11 @@ Routes mounted at `/api/v1/patients_clinical/`.
   call skip the request without `PERMISSIONS.medicalHistory.read`.
 - **Allergies and medications drive UI alerts.** Schema changes here
   affect the patient header banner — coordinate frontend.
+- **Alert `title` is a Spanish fallback** (#1676). `compute_alerts` also
+  returns `params` (allergy/systemic_disease `name`, pregnancy `week`,
+  anticoagulant `medication` + `inr`); the UI labels alerts through
+  `utils/patientAlertTitle.ts` + `patients.alerts.types.*` in every
+  locale. A new alert type needs its params, a label key and a case there.
 - **Audit every write.** This is the most sensitive surface in the
   product after billing.
 

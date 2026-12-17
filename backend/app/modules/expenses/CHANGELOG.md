@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1672): the list page's category filter has an "All categories" item (`'all'` sentinel, sent as no `category` param); once a category was picked the list could not go back to every category without a reload.
+
 - fix(#1114): CSV import no longer answers 500 on a row with more cells than the header (extra cells are ignored), and reads a column whose header has surrounding spaces.
 
 - fix(#962): the CSV import reads thousands separators in both conventions (`1,200`, `1.200`, `1,234.56`, `1.234,56`). `1,200` and `1.200` used to be imported as 1.20, valid and silent, so the expense was stored 1000 times too small; `1,234.56` and `1.234,56` were refused.

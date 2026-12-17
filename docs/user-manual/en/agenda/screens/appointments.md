@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 67c1a4a5
+last_verified_commit: 50422abc
 ---
 
 # Appointments
@@ -47,7 +47,12 @@ professionals and rooms, and walk them through their workflow
 
 - **Four views** — weekly, daily, and kanban on desktop; a simplified
   one-day mobile view on small screens. The view selector lives in
-  the header, except on mobile where only the daily view exists.
+  the header, except on mobile where only the daily view exists and
+  the big page title is hidden so appointments appear higher. On
+  phones, the sticky header stacks a single-line date bar with a
+  visible **Today** button above a full-width 7-day strip (filled
+  circle for the selected day, ring for today, small dot on days with
+  appointments) and the resource selector.
   Clicking any day header in the weekly view jumps straight to that
   day in the daily view.
 - **15-minute scale, hover guide, and "now" line** — every 15-minute
@@ -73,7 +78,9 @@ professionals and rooms, and walk them through their workflow
   on touch devices so tapping opens the appointment directly.
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
-  front desk can drag them onto the right room.
+  front desk can drag them onto the right room. In the daily view,
+  deselecting a professional hides their column too; clearing every
+  selection shows all columns again.
 - **Professional availability** — week headers and the mobile day summary
   show the available professionals and their working intervals. When the week
   is filtered to one professional, unavailable times are shaded. This needs

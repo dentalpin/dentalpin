@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} alerta | {count} alertas",
-      "label": "Alertas clínicos"
+      "label": "Alertas clínicos",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "Grávida",
+        "pregnancyWeek": "Grávida (semana {week})",
+        "lactating": "Em período de amamentação",
+        "anticoagulant": "Anticoagulantes",
+        "anticoagulantMedication": "Anticoagulantes: {medication}",
+        "anesthesiaReaction": "Reação adversa à anestesia"
+      }
     },
     "editDemographics": "Editar dados demográficos",
     "editEmergencyContact": "Editar contacto de emergência",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configuração clínica" },
-      "clinicalManagement": { "label": "Gestão clínica" },
-      "financialConfiguration": { "label": "Configuração financeira" },
-      "systemAddons": { "label": "Sistema e complementos" },
-      "myPreferences": { "label": "As minhas preferências" }
+      "clinicalSetup": {
+        "label": "Configuração clínica"
+      },
+      "clinicalManagement": {
+        "label": "Gestão clínica"
+      },
+      "financialConfiguration": {
+        "label": "Configuração financeira"
+      },
+      "systemAddons": {
+        "label": "Sistema e complementos"
+      },
+      "myPreferences": {
+        "label": "As minhas preferências"
+      }
     },
     "search": {
       "placeholder": "Procurar nas definições…",

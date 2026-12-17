@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { toISODate } from '~~/app/utils/wallClock'
-import { useAccountingExport, type ExportPreview } from '../composables/useAccountingExport'
+import { useAccountingExport, type ExportFilters, type ExportPreview } from '../composables/useAccountingExport'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -43,26 +43,48 @@ const range = computed(() => {
 const isCustom = computed(() => selectedPreset.value === 'custom')
 
 const preview = ref<ExportPreview | null>(null)
+// The filters the shown preview was computed for. Download sends exactly
+// these, so the ZIP always matches the figures on screen.
+const previewFilters = ref<ExportFilters | null>(null)
 const loadingPreview = ref(false)
 const downloading = ref(false)
 
-function filters() {
+function filters(): ExportFilters {
   return { date_from: range.value.from || undefined, date_to: range.value.to || undefined }
 }
 
+function sameFilters(a: ExportFilters, b: ExportFilters) {
+  return a.date_from === b.date_from && a.date_to === b.date_to
+}
+
+// A new period invalidates the preview: Download stays off until the new
+// range is previewed.
+watch(range, () => {
+  if (previewFilters.value && !sameFilters(previewFilters.value, filters())) {
+    preview.value = null
+    previewFilters.value = null
+  }
+})
+
 async function runPreview() {
+  const requested = filters()
   loadingPreview.value = true
   try {
-    preview.value = (await exportApi.preview(filters())).data
+    const result = (await exportApi.preview(requested)).data
+    // The period changed while the request was in flight: drop the answer.
+    if (!sameFilters(requested, filters())) return
+    preview.value = result
+    previewFilters.value = requested
   } finally {
     loadingPreview.value = false
   }
 }
 
 async function download() {
+  if (!previewFilters.value) return
   downloading.value = true
   try {
-    await exportApi.download(filters())
+    await exportApi.download(previewFilters.value)
   } finally {
     downloading.value = false
   }

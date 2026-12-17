@@ -52,6 +52,29 @@ class TimelineService:
         return [TimelineEntry.model_validate(e) for e in entries], total
 
     @staticmethod
+    async def has_entry(
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient_id: UUID,
+        event_type: str,
+        source_table: str,
+        source_id: UUID,
+    ) -> bool:
+        """Whether this patient already has an entry for this event and source."""
+        found = await db.scalar(
+            select(PatientTimeline.id)
+            .where(
+                PatientTimeline.clinic_id == clinic_id,
+                PatientTimeline.patient_id == patient_id,
+                PatientTimeline.event_type == event_type,
+                PatientTimeline.source_table == source_table,
+                PatientTimeline.source_id == source_id,
+            )
+            .limit(1)
+        )
+        return found is not None
+
+    @staticmethod
     async def add_entry(
         db: AsyncSession,
         clinic_id: UUID,

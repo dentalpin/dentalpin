@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} ostrzeżenie | {count} ostrzeżenia | {count} ostrzeżeń",
-      "label": "Ostrzeżenia kliniczne"
+      "label": "Ostrzeżenia kliniczne",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "W ciąży",
+        "pregnancyWeek": "W ciąży ({week}. tydzień)",
+        "lactating": "Karmi piersią",
+        "anticoagulant": "Leki przeciwzakrzepowe",
+        "anticoagulantMedication": "Leki przeciwzakrzepowe: {medication}",
+        "anesthesiaReaction": "Niepożądana reakcja na znieczulenie"
+      }
     },
     "editDemographics": "Edytuj dane osobowe",
     "editEmergencyContact": "Edytuj kontakt alarmowy",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Ustawienia kliniczne" },
-      "clinicalManagement": { "label": "Zarządzanie kliniką" },
-      "financialConfiguration": { "label": "Konfiguracja finansowa" },
-      "systemAddons": { "label": "System i dodatki" },
-      "myPreferences": { "label": "Moje preferencje" }
+      "clinicalSetup": {
+        "label": "Ustawienia kliniczne"
+      },
+      "clinicalManagement": {
+        "label": "Zarządzanie kliniką"
+      },
+      "financialConfiguration": {
+        "label": "Konfiguracja finansowa"
+      },
+      "systemAddons": {
+        "label": "System i dodatki"
+      },
+      "myPreferences": {
+        "label": "Moje preferencje"
+      }
     },
     "search": {
       "placeholder": "Szukaj w ustawieniach…",

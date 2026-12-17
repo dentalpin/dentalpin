@@ -82,6 +82,9 @@ native UUID/Decimal values (jsonify at the registry). All are marked
 `exposes_free_text=True` (item/supplier names and notes are user-entered
 prose kept off the cloud LLM path).
 
+Order lines in tool results carry their `id` and `quantity_remaining`;
+`receive_purchase_order` takes those line ids as `line_ids` (#1664).
+
 ## Tenancy
 
 Every query filters by `clinic_id`; a cross-clinic supplier or item during

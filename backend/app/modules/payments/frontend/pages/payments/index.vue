@@ -18,6 +18,7 @@ import { intlLocale } from '~~/app/utils/intlLocale'
 definePageMeta({ middleware: 'auth' })
 
 const { t, locale } = useI18n()
+useHead({ title: () => t('payments.nav.payments') })
 const api = useApi()
 const { can } = usePermissions()
 // Passed as `ctx.clinic` to `payments.list.row.meta` — the shape the

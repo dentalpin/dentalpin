@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} figyelmeztetés | {count} figyelmeztetés",
-      "label": "Klinikai figyelmeztetések"
+      "label": "Klinikai figyelmeztetések",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "Várandós",
+        "pregnancyWeek": "Várandós ({week}. hét)",
+        "lactating": "Szoptat",
+        "anticoagulant": "Véralvadásgátlók",
+        "anticoagulantMedication": "Véralvadásgátlók: {medication}",
+        "anesthesiaReaction": "Érzéstelenítőre adott mellékhatás"
+      }
     },
     "editDemographics": "Személyes adatok szerkesztése",
     "editEmergencyContact": "Vészhelyzeti kapcsolattartó szerkesztése",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
@@ -1295,11 +1308,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Rendelő beállításai" },
-      "clinicalManagement": { "label": "Rendelő kezelése" },
-      "financialConfiguration": { "label": "Pénzügyi beállítások" },
-      "systemAddons": { "label": "Rendszer és kiegészítők" },
-      "myPreferences": { "label": "Saját beállítások" }
+      "clinicalSetup": {
+        "label": "Rendelő beállításai"
+      },
+      "clinicalManagement": {
+        "label": "Rendelő kezelése"
+      },
+      "financialConfiguration": {
+        "label": "Pénzügyi beállítások"
+      },
+      "systemAddons": {
+        "label": "Rendszer és kiegészítők"
+      },
+      "myPreferences": {
+        "label": "Saját beállítások"
+      }
     },
     "search": {
       "placeholder": "Keresés a beállításokban…",

@@ -245,6 +245,10 @@ The recipient's (patient's) GSTIN is stored in `Invoice.billing_tax_id`
 (billing-owned, generic column) — not in india_gst tables. Enter it
 in the invoice's billing info section before issuing.
 
+Only the patient's explicit billing tax ID becomes the recipient GSTIN.
+A patient's national ID (Aadhaar or other) is never copied to the
+invoice: such a patient is invoiced as B2C, with no recipient GSTIN.
+
 ---
 
 ## 5. Daily operation

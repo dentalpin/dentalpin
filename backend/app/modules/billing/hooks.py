@@ -230,6 +230,18 @@ class BillingComplianceHook(ABC):
         """
         return []  # Default: no required fields
 
+    @property
+    def national_id_is_tax_id(self) -> bool:
+        """Whether a patient's national ID doubles as the recipient tax ID.
+
+        Issuing freezes the explicit billing tax ID, else the patient's
+        non-passport national ID (a Spanish DNI/NIE is a NIF). A country
+        whose personal ID is not a tax ID returns False, and then only the
+        explicit billing tax ID is copied to the invoice (India: an Aadhaar
+        number is not a GSTIN).
+        """
+        return True
+
     def get_pdf_template(self) -> str | None:
         """Optional custom PDF template name for this country.
 

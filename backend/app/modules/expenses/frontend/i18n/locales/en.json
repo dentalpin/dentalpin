@@ -7,6 +7,7 @@
     "amount": "Amount",
     "description": "Description",
     "filterByCategory": "Filter by category",
+    "allCategories": "All categories",
     "delete": "Delete",
     "deleteTitle": "Delete expense",
     "deleteMessage": "Delete this expense? This cannot be undone.",

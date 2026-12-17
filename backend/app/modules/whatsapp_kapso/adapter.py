@@ -23,6 +23,7 @@ from app.modules.notifications.channels import (
 
 from . import client
 from .models import WhatsappKapsoSettings
+from .service import KapsoService
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -68,10 +69,12 @@ class KapsoAdapter:
         if msg.message_kind == "session":
             payload = client.text_payload(msg.to_address, msg.body_text or "")
         else:
+            name = msg.provider_template_name or msg.template_key
             payload = client.template_payload(
                 to=msg.to_address,
-                name=msg.provider_template_name or msg.template_key,
-                language=msg.locale,
+                name=name,
+                # Meta wants the template's own code (en_US), not the locale.
+                language=await KapsoService.provider_language(db, msg.clinic_id, name, msg.locale),
                 components=client.build_named_components(msg.context),
             )
 

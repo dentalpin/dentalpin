@@ -392,7 +392,7 @@ class NotificationHandlers:
                 money = money_formatter(clinic, locale)
 
                 # Get budget items
-                treatments = await budget_treatments_context(db, budget_id, money)
+                treatments = await budget_treatments_context(db, budget_id, money, locale)
 
                 # Build context
                 context = {

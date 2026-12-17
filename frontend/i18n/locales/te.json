@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} హెచ్చరిక | {count} హెచ్చరికలు",
-      "label": "క్లినికల్ హెచ్చరికలు"
+      "label": "క్లినికల్ హెచ్చరికలు",
+      "types": {
+        "allergy": "అలర్జీ: {name}",
+        "pregnancy": "గర్భవతి",
+        "pregnancyWeek": "గర్భవతి ({week}వ వారం)",
+        "lactating": "పాలిచ్చే తల్లి",
+        "anticoagulant": "రక్తం పలుచబరిచే మందులు",
+        "anticoagulantMedication": "రక్తం పలుచబరిచే మందులు: {medication}",
+        "anesthesiaReaction": "మత్తుమందుకు ప్రతికూల ప్రతిచర్య"
+      }
     },
     "editDemographics": "వ్యక్తిగత వివరాలు సవరించండి",
     "editEmergencyContact": "అత్యవసర సంప్రదింపు సవరించండి",
@@ -1181,6 +1190,10 @@
       "durationMinutes": "{minutes} min",
       "loadingNotes": "Loading notes…",
       "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
     }
   },
   "dashboard": {
