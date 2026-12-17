@@ -1164,7 +1164,19 @@
     "sendReminderVia": "Envoyer un rappel ({channel})",
     "sendCancellationVia": "Envoyer l'annulation ({channel})",
     "loadError": "Impossible de charger les rendez-vous",
-    "planAwaitingBudget": "Devis en attente d'acceptation"
+    "planAwaitingBudget": "Devis en attente d'acceptation",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {

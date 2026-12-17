@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 20fcb095
 ---
 
 # Citas
@@ -48,7 +48,24 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Cuatro vistas** — semana, día y kanban en escritorio, y una vista
   móvil de un día simplificada en pantallas pequeñas. El selector
   vive en la cabecera, salvo en móvil donde solo existe la vista
-  diaria.
+  diaria. Pulsar sobre cualquier cabecera de día en la vista semanal
+  abre directamente ese día en la vista diaria.
+- **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
+  el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
+  `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias
+  horas y cuartos. Al pasar el cursor por una fila vacía se resalta la
+  franja y su hora exacta. Una línea roja marca la hora actual de la
+  clínica y se actualiza cada minuto.
+- **Control de zoom** — usa los botones **− / +** de la barra del
+  calendario (o `Ctrl`/`Cmd` + rueda del ratón sobre la cuadrícula) para
+  alternar entre cuatro alturas de franja (`18`, `28`, `40`, `56` px).
+  La preferencia se guarda por navegador.
+- **Solapes legibles y densidad adaptable** — las citas solapadas
+  mantienen un ancho mínimo; si no caben todas en la columna, las
+  restantes se agrupan en una etiqueta **+K** que despliega un listado
+  clicable para abrirlas. Las tarjetas cortas o estrechas muestran solo
+  hora de inicio y apellido; con espacio suficiente muestran el detalle
+  completo.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
   para que recepción pueda arrastrarlas al gabinete que toque.

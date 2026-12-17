@@ -1,11 +1,28 @@
 <script setup lang="ts">
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
-import { calculateOverlapGroups } from '../../composables/calculateOverlapGroups'
+import type { OverlapLayoutResult } from '../../composables/calculateOverlapGroups'
+import { getOverlapItemStyle, layoutOverlapGroups } from '../../composables/calculateOverlapGroups'
+import { useAgendaZoom } from '../../composables/useAgendaZoom'
+import { useAgendaNowLine } from '../../composables/useAgendaNowLine'
+import { useGridColumnWidth } from '../../composables/useGridColumnWidth'
+import {
+  AGENDA_GUTTER_WIDTH,
+  SLOT_MINUTES,
+  SLOTS_PER_HOUR,
+  appointmentClockTime,
+  appointmentPatientLabel,
+  formatGutterLabel,
+  formatTimeRange,
+  getSlotRowBorderClass,
+  isCompactAppointmentCard
+} from '../../utils/agendaGrid'
 import { formatLocalDate } from '../../utils/date'
 import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import AgendaZoomControl from './AgendaZoomControl.vue'
+import AgendaOverlapPopover from './AgendaOverlapPopover.vue'
 
 const notesIndicator = useAppointmentNotesIndicator()
 
@@ -47,8 +64,6 @@ const { t, locale } = useI18n()
 // The grid then widens to cover any appointment in a shown column booked
 // outside those hours (#1644).
 const openBounds = ref({ startHour: 8, endHour: 21 })
-const SLOT_MINUTES = 15
-const SLOTS_PER_HOUR = 60 / SLOT_MINUTES
 
 const visibleBounds = computed(() => boundsCoveringAppointments(
   openBounds.value,
@@ -85,10 +100,19 @@ watch(
   { immediate: true }
 )
 
-const { density: _calendarDensity } = useDensity()
-function getSlotHeight() {
-  return _calendarDensity.value === 'compact' ? 18 : 28
+const { slotHeight, handleWheelZoom } = useAgendaZoom()
+function getSlotHeight(): number {
+  return slotHeight.value
 }
+
+const nowLine = useAgendaNowLine({
+  startHour,
+  endHour,
+  slotHeight
+})
+
+// Single reactive row index for empty-grid hover feedback
+const hoveredSlotIndex = ref<number | null>(null)
 
 // Drag state
 const dragState = ref<{
@@ -116,8 +140,21 @@ const createDragState = ref<{
 } | null>(null)
 
 const calendarRef = ref<HTMLElement | null>(null)
+const gridContentRef = ref<HTMLElement | null>(null)
 const wasDragging = ref(false)
 const hasMoved = ref(false)
+
+const profCount = computed(() => props.professionals.length)
+const { columnWidthPx: profColumnWidth } = useGridColumnWidth(
+  gridContentRef,
+  profCount,
+  AGENDA_GUTTER_WIDTH,
+  200
+)
+
+const gridColumnsStyle = computed(() => ({
+  gridTemplateColumns: `${AGENDA_GUTTER_WIDTH}px repeat(${props.professionals.length}, minmax(0, 1fr))`
+}))
 
 onUnmounted(() => {
   document.removeEventListener('mousemove', handleDragMove)
@@ -146,10 +183,9 @@ const formattedDate = computed(() => {
   })
 })
 
-// Check if current date is today
+// Check if current date is today (clinic wall-clock)
 const isToday = computed(() => {
-  const today = new Date()
-  return props.currentDate.toDateString() === today.toDateString()
+  return formatLocalDate(props.currentDate) === nowLine.todayDateKey.value
 })
 
 // Navigate days
@@ -184,6 +220,18 @@ function slotIndexToTime(slotIndex: number): string {
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
 }
 
+function getAppointmentHeightPx(appointment: Appointment): number {
+  if (dragState.value?.appointmentId === appointment.id) {
+    return dragState.value.currentHeight
+  }
+  const startTime = appointmentClockTime(appointment.start_time)
+  const endTime = appointmentClockTime(appointment.end_time)
+  const startSlot = getSlotIndex(startTime)
+  const endSlot = getSlotIndex(endTime)
+  const spanSlots = Math.max(1, endSlot - startSlot)
+  return spanSlots * getSlotHeight()
+}
+
 // Get appointment style
 function getAppointmentStyle(appointment: Appointment): Record<string, string> {
   if (dragState.value?.appointmentId === appointment.id) {
@@ -191,19 +239,14 @@ function getAppointmentStyle(appointment: Appointment): Record<string, string> {
       top: `${dragState.value.currentTop}px`,
       height: `${dragState.value.currentHeight}px`,
       minHeight: `${getSlotHeight()}px`,
-      opacity: '0.8',
-      zIndex: '50'
+      opacity: '0.85',
+      zIndex: '20'
     }
   }
 
-  const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
-  const endTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? '08:15'
-
+  const startTime = appointmentClockTime(appointment.start_time)
   const startSlot = getSlotIndex(startTime)
-  const endSlot = getSlotIndex(endTime)
-  const spanSlots = Math.max(1, endSlot - startSlot)
-
-  const height = spanSlots * getSlotHeight()
+  const height = getAppointmentHeightPx(appointment)
   const topOffset = startSlot * getSlotHeight()
 
   return {
@@ -212,6 +255,27 @@ function getAppointmentStyle(appointment: Appointment): Record<string, string> {
     minHeight: `${getSlotHeight()}px`
   }
 }
+
+// Live time range label while moving or resizing an appointment
+const dragPreviewRange = computed<string | null>(() => {
+  const state = dragState.value
+  if (!state || !state.appointmentId || !hasMoved.value) return null
+  if (state.type === 'move') {
+    const newStartSlot = Math.round(state.currentTop / getSlotHeight())
+    const start = slotIndexToTime(newStartSlot)
+    const end = addMinutesToClockTime(start, state.durationMinutes)
+    return formatTimeRange(start, end)
+  }
+  if (state.type === 'resize') {
+    const appointment = props.appointments.find(a => a.id === state.appointmentId)
+    if (!appointment) return null
+    const start = appointmentClockTime(appointment.start_time)
+    const startSlot = getSlotIndex(start)
+    const newEndSlot = startSlot + Math.round(state.currentHeight / getSlotHeight())
+    return formatTimeRange(start, slotIndexToTime(newEndSlot))
+  }
+  return null
+})
 
 // Tint + rail for an appointment block (DESIGN §7.3): fill alpha 0.12, left border 3 px.
 function getProfessionalFill(hex: string): Record<string, string> {
@@ -262,6 +326,7 @@ function getStatusIcon(status: Appointment['status']): string {
 function startCreateDrag(professionalId: string, timeSlot: string, profIndex: number, event: MouseEvent) {
   if (dragState.value) return
   event.preventDefault()
+  hoveredSlotIndex.value = null
 
   const startSlot = getSlotIndex(timeSlot)
   createDragState.value = {
@@ -287,9 +352,10 @@ function handleAppointmentClick(appointment: Appointment, event: Event) {
 function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | 'resize') {
   event.preventDefault()
   event.stopPropagation()
+  hoveredSlotIndex.value = null
 
-  const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
-  const endTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? '08:15'
+  const startTime = appointmentClockTime(appointment.start_time)
+  const endTime = appointmentClockTime(appointment.end_time)
   const startSlot = getSlotIndex(startTime)
   const endSlot = getSlotIndex(endTime)
   const professionalIndex = props.professionals.findIndex(p => p.id === appointment.professional_id)
@@ -343,10 +409,9 @@ function handleDragMove(event: MouseEvent) {
     const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
-    // Calculate professional change
     if (calendarRef.value && props.professionals.length > 1) {
-      const calendarWidth = calendarRef.value.offsetWidth
-      const columnWidth = calendarWidth / (props.professionals.length + 1) // +1 for time column
+      const totalWidth = Math.max(calendarRef.value.offsetWidth - AGENDA_GUTTER_WIDTH, 1)
+      const columnWidth = totalWidth / props.professionals.length
       const profDelta = Math.round(deltaX / columnWidth)
       const newProfIndex = Math.max(0, Math.min(props.professionals.length - 1, dragState.value.originalProfessionalIndex + profDelta))
       dragState.value.currentProfessionalIndex = newProfIndex
@@ -390,12 +455,12 @@ function handleDragEnd() {
   }
 
   if (dragState.value.type === 'resize') {
-    const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
+    const startTime = appointmentClockTime(appointment.start_time)
     const startSlot = getSlotIndex(startTime)
     const newEndSlot = startSlot + Math.round(dragState.value.currentHeight / getSlotHeight())
     const newEndTime = slotIndexToTime(newEndSlot)
 
-    const oldEndTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? ''
+    const oldEndTime = appointmentClockTime(appointment.end_time)
     if (newEndTime !== oldEndTime) {
       emit('appointment-resize', dragState.value.appointmentId, newEndTime)
     }
@@ -406,7 +471,7 @@ function handleDragEnd() {
     const newEndTime = addMinutesToClockTime(newStartTime, dragState.value.durationMinutes)
     const newProfessional = props.professionals[dragState.value.currentProfessionalIndex]
 
-    const oldStartTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? ''
+    const oldStartTime = appointmentClockTime(appointment.start_time)
     const oldProfessionalId = appointment.professional_id
 
     if (newProfessional && (newStartTime !== oldStartTime || newProfessional.id !== oldProfessionalId)) {
@@ -437,34 +502,34 @@ const appointmentsByProfId = computed(() => {
   return map
 })
 
-// Per-id overlap position {index,total}. Independent of drag state so it does
-// not recompute on every mousemove.
-const overlapPositions = computed(() => {
-  const positions = new Map<string, { index: number, total: number }>()
-  for (const bucket of appointmentsByProfId.value.values()) {
-    const profPositions = calculateOverlapGroups(bucket)
-    profPositions.forEach((pos, id) => positions.set(id, pos))
+// Per-professional overlap layout (minimum card width + "+K" overflow groups)
+const profOverlapLayouts = computed<Map<string, OverlapLayoutResult>>(() => {
+  const map = new Map<string, OverlapLayoutResult>()
+  for (const [profId, bucket] of appointmentsByProfId.value.entries()) {
+    map.set(profId, layoutOverlapGroups(bucket, profColumnWidth.value))
   }
-  return positions
+  return map
+})
+
+const overlapLayoutById = computed(() => {
+  const map = new Map<string, ReturnType<typeof layoutOverlapGroups>['items'] extends Map<string, infer V> ? V : never>()
+  for (const layout of profOverlapLayouts.value.values()) {
+    layout.items.forEach((item, id) => map.set(id, item))
+  }
+  return map
 })
 
 function getOverlapStyle(appointment: Appointment): Record<string, string> {
-  const pos = overlapPositions.value.get(appointment.id)
-  if (!pos || pos.total <= 1) {
-    return { left: '2px', right: '2px' }
-  }
-  const widthPercent = 100 / pos.total
-  const leftPercent = pos.index * widthPercent
-  return {
-    left: `calc(${leftPercent}% + 1px)`,
-    width: `calc(${widthPercent}% - 2px)`,
-    right: 'auto'
-  }
+  return getOverlapItemStyle(overlapLayoutById.value.get(appointment.id))
 }
 
-// Day's appointments keyed by the column index the template iterates. Splits
-// the dragged appointment into its current column so the template still finds
-// it; no per-column .filter() in the v-for.
+function isCardCompact(appointment: Appointment): boolean {
+  const heightPx = getAppointmentHeightPx(appointment)
+  const widthPx = overlapLayoutById.value.get(appointment.id)?.cardWidthPx ?? profColumnWidth.value
+  return isCompactAppointmentCard(heightPx, widthPx)
+}
+
+// Day's visible appointments keyed by column index. Splits dragged appointment into target column.
 const appointmentsByProfIndex = computed(() => {
   const map = new Map<number, Appointment[]>()
   const dragId = dragState.value?.appointmentId
@@ -472,7 +537,11 @@ const appointmentsByProfIndex = computed(() => {
   const dragProfIdx = dragState.value?.currentProfessionalIndex
   for (let i = 0; i < props.professionals.length; i++) {
     const profId = props.professionals[i]!.id
-    map.set(i, appointmentsByProfId.value.get(profId)?.slice() ?? [])
+    const visible = (appointmentsByProfId.value.get(profId) ?? []).filter((apt) => {
+      const layout = overlapLayoutById.value.get(apt.id)
+      return !layout?.hidden || dragId === apt.id
+    })
+    map.set(i, visible)
   }
   if (dragId && dragType === 'move' && typeof dragProfIdx === 'number') {
     const dragged = props.appointments.find(a => a.id === dragId)
@@ -496,7 +565,7 @@ const appointmentsByProfIndex = computed(() => {
 <template>
   <div class="flex flex-col h-full">
     <!-- Header -->
-    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+    <div class="flex items-center justify-between gap-3 mb-4 flex-shrink-0">
       <div class="flex items-center gap-2">
         <UButton
           variant="outline"
@@ -527,6 +596,8 @@ const appointmentsByProfIndex = computed(() => {
       >
         {{ formattedDate }}
       </h2>
+
+      <AgendaZoomControl />
     </div>
 
     <!-- Loading -->
@@ -554,15 +625,17 @@ const appointmentsByProfIndex = computed(() => {
       v-else
       ref="calendarRef"
       class="flex-1 overflow-auto ring-1 ring-[var(--color-border)] rounded-token-lg"
+      @wheel="handleWheelZoom"
     >
       <div
+        ref="gridContentRef"
         class="min-w-[600px]"
-        :style="{ minWidth: `${200 * professionals.length + 80}px` }"
+        :style="{ minWidth: `${200 * professionals.length + AGENDA_GUTTER_WIDTH}px` }"
       >
         <!-- Professional headers -->
         <div
-          class="grid border-b border-default bg-surface-muted sticky top-0 z-10"
-          :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+          class="grid border-b border-default bg-surface-muted sticky top-0 z-30"
+          :style="gridColumnsStyle"
         >
           <div class="p-2 text-center text-caption text-subtle border-e border-subtle" />
           <div
@@ -585,36 +658,66 @@ const appointmentsByProfIndex = computed(() => {
         </div>
 
         <!-- Time rows -->
-        <div class="relative">
+        <div
+          class="relative"
+          @mouseleave="hoveredSlotIndex = null"
+        >
           <div
             v-for="(slot, slotIndex) in timeSlots"
             :key="slot"
-            class="grid border-b border-[var(--color-border-subtle)] h-[var(--density-slot-height,28px)]"
-            :class="{ 'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0 }"
-            :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+            data-testid="agenda-time-row"
+            class="grid transition-colors"
+            :class="[
+              getSlotRowBorderClass(slotIndex),
+              hoveredSlotIndex === slotIndex ? 'bg-[var(--color-primary-soft)]/25' : ''
+            ]"
+            :style="{ ...gridColumnsStyle, height: `${slotHeight}px` }"
+            @mouseenter="hoveredSlotIndex = slotIndex"
           >
-            <div class="p-1 text-end border-e border-subtle flex items-center justify-end pe-2">
+            <div
+              data-testid="agenda-gutter-label"
+              :data-slot-time="slot"
+              :data-hovered="hoveredSlotIndex === slotIndex ? 'true' : undefined"
+              class="px-1.5 text-end border-e border-subtle flex items-center justify-end select-none"
+            >
               <span
-                v-if="slotIndex % SLOTS_PER_HOUR === 0"
-                class="text-caption text-subtle tnum"
+                class="tnum leading-none transition-colors"
+                :class="hoveredSlotIndex === slotIndex
+                  ? 'rounded px-1 py-0.5 bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-text)] text-[11px] font-semibold'
+                  : slotIndex % SLOTS_PER_HOUR === 0
+                    ? 'text-xs font-medium text-default'
+                    : slotIndex % SLOTS_PER_HOUR === 2
+                      ? 'text-[10px] text-subtle'
+                      : 'text-[10px] text-subtle opacity-55'"
               >
-                {{ slot }}
+                {{ formatGutterLabel(slot, slotIndex, hoveredSlotIndex === slotIndex) }}
               </span>
             </div>
             <div
               v-for="(prof, profIdx) in professionals"
               :key="`${prof.id}-${slot}`"
-              class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/50 transition-colors relative"
-              :class="{ 'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0 }"
+              class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/45 transition-colors relative"
               @mousedown="startCreateDrag(prof.id, slot, profIdx, $event)"
             />
+          </div>
+
+          <!-- Current-time ("now") indicator across all professional columns -->
+          <div
+            v-if="nowLine.visible.value && isToday"
+            data-testid="agenda-now-line"
+            class="absolute end-0 pointer-events-none z-[15] flex items-center -translate-y-1/2"
+            :style="{ top: `${nowLine.topPx.value}px`, insetInlineStart: `${AGENDA_GUTTER_WIDTH}px` }"
+            :aria-label="t('appointments.nowLine', { time: nowLine.timeLabel.value })"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 -ms-1.25 shrink-0 shadow-xs" />
+            <span class="h-[2px] flex-1 bg-red-500" />
           </div>
 
           <!-- Appointments overlay -->
           <div class="absolute inset-0 pointer-events-none">
             <div
               class="grid h-full"
-              :style="{ gridTemplateColumns: `80px repeat(${professionals.length}, 1fr)` }"
+              :style="gridColumnsStyle"
             >
               <div class="border-e border-subtle" />
 
@@ -628,8 +731,8 @@ const appointmentsByProfIndex = computed(() => {
                 <div
                   v-for="(seg, segIdx) in visibleBlockedSegments.filter(s => s.professionalId === prof.id)"
                   :key="`blocked-${prof.id}-${segIdx}`"
-                  class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
-                  :title="seg.reason || (seg.state === 'clinic_closed' ? 'Clínica cerrada' : 'No disponible')"
+                  class="absolute inset-x-0 pointer-events-none z-[5] schedules-blocked"
+                  :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"
                   :style="{
                     top: `${seg.startSlot * getSlotHeight()}px`,
                     height: `${(seg.endSlot - seg.startSlot) * getSlotHeight()}px`
@@ -639,7 +742,8 @@ const appointmentsByProfIndex = computed(() => {
                 <!-- Ghost block during drag-to-create -->
                 <div
                   v-if="createDragState && createDragState.professionalIndex === profIndex"
-                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-40 flex items-start p-1"
+                  data-testid="create-drag-preview"
+                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-20 flex items-start p-1"
                   :style="{
                     top: `${createDragState.startSlot * getSlotHeight()}px`,
                     height: `${Math.max(1, createDragState.currentSlot - createDragState.startSlot + 1) * getSlotHeight()}px`,
@@ -647,21 +751,33 @@ const appointmentsByProfIndex = computed(() => {
                   }"
                 >
                   <span
-                    v-if="createDragState.currentSlot > createDragState.startSlot"
-                    class="text-xs text-primary-700 dark:text-primary-300 font-medium leading-none"
+                    data-testid="drag-time-feedback"
+                    class="text-[11px] text-[var(--color-primary-soft-text)] font-semibold leading-none tnum"
                   >
-                    {{ slotIndexToTime(createDragState.startSlot) }} – {{ slotIndexToTime(createDragState.currentSlot + 1) }}
+                    {{ formatTimeRange(slotIndexToTime(createDragState.startSlot), slotIndexToTime(createDragState.currentSlot + 1)) }}
                   </span>
                 </div>
+
+                <!-- Overflow "+K" pills for crowded overlap groups -->
+                <AgendaOverlapPopover
+                  v-for="overflow in profOverlapLayouts.get(prof.id)?.overflows ?? []"
+                  :key="`overflow-${prof.id}-${overflow.groupId}`"
+                  :appointments="overflow.hiddenAppointments"
+                  :top-px="getSlotIndex(overflow.startTime) * getSlotHeight() + 2"
+                  :get-accent-color="() => prof.color"
+                  @select="(apt) => emit('appointment-click', apt)"
+                />
 
                 <div
                   v-for="appointment in (appointmentsByProfIndex.get(profIndex) ?? [])"
                   :key="appointment.id"
-                  class="group absolute rounded overflow-hidden pointer-events-auto select-none shadow-sm border-s-4"
+                  data-testid="agenda-appointment-card"
+                  :data-compact="isCardCompact(appointment) ? 'true' : 'false'"
+                  class="group absolute z-10 rounded pointer-events-auto select-none shadow-sm border-s-4"
                   :class="[
                     getStatusClass(appointment.status),
-                    dragState?.appointmentId === appointment.id ? 'cursor-grabbing ring-2 ring-primary-500' : 'cursor-grab hover:ring-2 hover:ring-primary-500',
-                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-50' : ''
+                    dragState?.appointmentId === appointment.id ? 'cursor-grabbing ring-2 ring-primary-500 overflow-visible' : 'cursor-grab overflow-hidden hover:ring-2 hover:ring-primary-500',
+                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-20' : ''
                   ]"
                   :style="{
                     ...getAppointmentStyle(appointment),
@@ -671,8 +787,17 @@ const appointmentsByProfIndex = computed(() => {
                   @click="handleAppointmentClick(appointment, $event)"
                   @mousedown="startDrag(appointment, $event, 'move')"
                 >
+                  <!-- Drag/resize time feedback pill -->
+                  <div
+                    v-if="dragState?.appointmentId === appointment.id && dragPreviewRange"
+                    data-testid="drag-time-feedback"
+                    class="absolute -top-6 start-0 z-50 px-1.5 py-0.5 rounded bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold tnum shadow-sm whitespace-nowrap pointer-events-none"
+                  >
+                    {{ dragPreviewRange }}
+                  </div>
+
                   <!-- Content -->
-                  <div class="px-1.5 h-full flex flex-col py-0.5 relative">
+                  <div class="px-1.5 h-full flex flex-col justify-start py-0.5 relative overflow-hidden">
                     <!-- Quick-action dropdown (shown on hover) -->
                     <div
                       class="absolute top-0.5 end-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-20"
@@ -684,28 +809,51 @@ const appointmentsByProfIndex = computed(() => {
                         dense
                       />
                     </div>
-                    <div class="flex items-center gap-1 min-h-[18px] pe-6">
-                      <UIcon
-                        v-if="getStatusIcon(appointment.status)"
-                        :name="getStatusIcon(appointment.status)"
-                        class="w-3 h-3 flex-shrink-0"
-                      />
-                      <span class="text-xs font-medium truncate">
-                        {{ appointment.patient ? `${appointment.patient.first_name} ${appointment.patient.last_name}` : 'Sin paciente' }}
-                      </span>
-                      <UIcon
-                        v-if="notesIndicator.has(appointment.id)"
-                        name="i-lucide-sticky-note"
-                        class="w-3 h-3 flex-shrink-0 text-primary"
-                        :title="t('appointments.hasNotes', 'Tiene notas')"
-                      />
-                    </div>
-                    <div
-                      v-if="appointment.treatment_type"
-                      class="text-xs opacity-60 truncate"
-                    >
-                      {{ appointment.treatment_type }}
-                    </div>
+
+                    <template v-if="isCardCompact(appointment)">
+                      <div class="flex items-center gap-1 min-w-0 leading-tight pe-5">
+                        <span class="text-[11px] text-muted tnum shrink-0">
+                          {{ appointmentClockTime(appointment.start_time) }}
+                        </span>
+                        <span class="text-xs font-medium truncate">
+                          {{ appointmentPatientLabel(appointment, true, t('appointments.noPatient')) }}
+                        </span>
+                        <UIcon
+                          v-if="notesIndicator.has(appointment.id)"
+                          name="i-lucide-sticky-note"
+                          class="w-3 h-3 flex-shrink-0 text-primary"
+                          :title="t('appointments.hasNotes')"
+                        />
+                      </div>
+                    </template>
+
+                    <template v-else>
+                      <div class="flex items-center gap-1 min-h-[18px] pe-6">
+                        <UIcon
+                          v-if="getStatusIcon(appointment.status)"
+                          :name="getStatusIcon(appointment.status)"
+                          class="w-3 h-3 flex-shrink-0"
+                        />
+                        <span class="text-[11px] text-muted tnum shrink-0">
+                          {{ appointmentClockTime(appointment.start_time) }}
+                        </span>
+                        <span class="text-xs font-medium truncate">
+                          {{ appointmentPatientLabel(appointment, false, t('appointments.noPatient')) }}
+                        </span>
+                        <UIcon
+                          v-if="notesIndicator.has(appointment.id)"
+                          name="i-lucide-sticky-note"
+                          class="w-3 h-3 flex-shrink-0 text-primary"
+                          :title="t('appointments.hasNotes')"
+                        />
+                      </div>
+                      <div
+                        v-if="appointment.treatment_type || appointment.cabinet"
+                        class="text-xs opacity-60 truncate"
+                      >
+                        {{ appointment.cabinet }}{{ appointment.treatment_type ? `${appointment.cabinet ? ' · ' : ''}${appointment.treatment_type}` : '' }}
+                      </div>
+                    </template>
                   </div>
 
                   <!-- Resize handle -->
