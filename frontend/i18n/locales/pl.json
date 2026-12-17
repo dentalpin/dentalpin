@@ -1188,8 +1188,8 @@
     "openDayView": "Open {date} in day view",
     "hoverCard": {
       "durationMinutes": "{minutes} min",
-      "loadingNotes": "Loading notes…",
-      "moreNotes": "+{count} more"
+      "loadingNotes": "Wczytywanie notatek…",
+      "moreNotes": "+{count} więcej"
     },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",

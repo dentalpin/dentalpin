@@ -1187,9 +1187,9 @@
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
     "hoverCard": {
-      "durationMinutes": "{minutes} min",
-      "loadingNotes": "Loading notes…",
-      "moreNotes": "+{count} more"
+      "durationMinutes": "{minutes} मिनट",
+      "loadingNotes": "नोट्स लोड हो रहे हैं…",
+      "moreNotes": "+{count} और"
     },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",

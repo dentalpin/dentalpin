@@ -1187,9 +1187,9 @@
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
     "hoverCard": {
-      "durationMinutes": "{minutes} min",
-      "loadingNotes": "Loading notes…",
-      "moreNotes": "+{count} more"
+      "durationMinutes": "{minutes} 分钟",
+      "loadingNotes": "正在加载备注…",
+      "moreNotes": "另外 {count} 条"
     },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
