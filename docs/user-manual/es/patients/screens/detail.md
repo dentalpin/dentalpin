@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 5bf86e62
+last_verified_commit: 7614695c
 screenshots:
   - patients/document-type-after.png
 ---
@@ -63,7 +63,11 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
 - **Cabecera sticky** — avatar, nombre, edad, DNI, contacto, chips de
   alergias críticas (alergia, embarazo, anticoagulante…) y botones
   *Editar* + *Acciones ▾* (Cita, Cobrar, Nota, Archivar).
-  Permanece visible al hacer scroll y entre pestañas.
+  Permanece visible al hacer scroll y entre pestañas. El título de la
+  pestaña del navegador muestra el nombre de pila y la inicial del
+  primer apellido (p. ej. `María G. · DentalPin`) para distinguir varias
+  fichas abiertas sin exponer el apellido completo en el historial;
+  mientras carga o en caso de error muestra `Pacientes · DentalPin`.
 - **Resumen (dashboard)** — grid de smart-cards aportadas por cada
   módulo dueño vía el slot `patient.summary.cards`:
   - **Plan activo** *(treatment_plan)* — nombre, progreso, n/m

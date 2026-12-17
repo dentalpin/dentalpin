@@ -20,6 +20,10 @@ const {
 const { currentClinic } = useClinic()
 
 const invoiceId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentInvoice.value?.id === invoiceId.value && currentInvoice.value.invoice_number)
+    || t('nav.invoices')
+})
 
 // State
 const isSaving = ref(false)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1688): set browser tab titles for `/budgets` (`Quotes · DentalPin` / `Presupuestos · DentalPin`) and `/budgets/[id]` (budget number, falling back to the section title while loading).
 - fix(#1567): the quote PDF strikes a line total only when the global discount lowers it, like the budget page and the public quote page. A line with only its own discount printed the same amount twice, once struck through.
 - fix(#1542): the list's payment (Cobro) filter also forwards search, validity and date range to `/payments/filters/budgets-by-status`, so they narrow the id set before its 1000-id cap too. The list's filter conditions live in `BudgetService.list_filter_conditions`, which payments reuses, so both endpoints apply the same rules.
 - fix(#1487): the list's payment (Cobro) filter forwards the Status and Professional filters to `/payments/filters/budgets-by-status`, so they narrow the id set before its 1000-id cap instead of after it.

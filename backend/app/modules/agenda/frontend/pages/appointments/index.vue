@@ -15,6 +15,7 @@ const AppointmentKanbanView = defineAsyncComponent(() => import('../../component
 const AppointmentMobileDayView = defineAsyncComponent(() => import('../../components/clinical/AppointmentMobileDayView.vue'))
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.appointments') })
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
