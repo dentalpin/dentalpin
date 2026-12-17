@@ -293,6 +293,11 @@ Click one of these entries to open a panel on the right with:
 - when it was created, sent, delivered and read, and who or what triggered it;
 - the message content.
 
+When a send fails, the system tries again a few times. The timeline shows
+one "failed" entry for the message, however many attempts failed, and a
+"sent" entry after it if a later attempt went through. Either entry opens the
+same panel, which shows the message's current status.
+
 Messages that were typed by hand or received from the patient show their
 exact text. For messages sent from a template, the system does not keep a
 copy of what went out, so the content is rebuilt from the template and the

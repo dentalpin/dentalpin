@@ -301,6 +301,12 @@ con:
 - cuándo se creó, envió, entregó y leyó, y quién o qué lo originó;
 - el contenido del mensaje.
 
+Cuando un envío falla, el sistema lo reintenta varias veces. La línea de
+actividad muestra una sola entrada de "fallido" para el mensaje, aunque hayan
+fallado varios intentos, y después una de "enviado" si un intento posterior
+salió bien. Las dos entradas abren el mismo panel, con el estado actual del
+mensaje.
+
 Los mensajes escritos a mano o recibidos del paciente muestran su texto
 exacto. En los mensajes enviados desde una plantilla el sistema no guarda una
 copia de lo que salió, así que el contenido se reconstruye a partir de la
