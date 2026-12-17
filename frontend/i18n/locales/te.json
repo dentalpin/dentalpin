@@ -1185,7 +1185,11 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+    }
   },
   "dashboard": {
     "greetings": {

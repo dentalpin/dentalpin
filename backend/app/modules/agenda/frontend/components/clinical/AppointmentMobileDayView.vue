@@ -21,8 +21,9 @@ import type { AvailabilityPayload } from '../../composables/useScheduleAvailabil
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
 import { useWeekAvailability } from '../../composables/useWeekAvailability'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
-import { parseWallClock } from '~~/app/utils/wallClock'
+import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import { formatMobileHeaderDate } from '../../utils/date'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -48,6 +49,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const auth = useAuth()
+const clinic = useClinic()
 const { fetch: fetchAvailability } = useScheduleAvailability()
 
 const STORAGE_PREFIX = 'agenda:mobile:'
@@ -61,22 +63,41 @@ watch(() => props.highlightedAppointmentId, (newId) => {
 const resourceKind = ref<ResourceKind>(loadKind())
 const resourceId = ref<string | null>(null)
 
+function readStorage(key: string): string | null {
+  if (import.meta.server || typeof window === 'undefined') return null
+  try {
+    return typeof window.localStorage?.getItem === 'function'
+      ? window.localStorage.getItem(key)
+      : null
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  if (import.meta.server || typeof window === 'undefined') return
+  try {
+    if (typeof window.localStorage?.setItem === 'function') {
+      window.localStorage.setItem(key, value)
+    }
+  } catch {
+    // Ignore storage quota / private-mode errors
+  }
+}
+
 function loadKind(): ResourceKind {
-  if (import.meta.server) return 'professional'
-  const v = window.localStorage.getItem(STORAGE_PREFIX + 'resourceKind')
+  const v = readStorage(STORAGE_PREFIX + 'resourceKind')
   return v === 'cabinet' ? 'cabinet' : 'professional'
 }
 
 function loadResourceId(kind: ResourceKind): string | null {
-  if (import.meta.server) return null
-  return window.localStorage.getItem(STORAGE_PREFIX + 'resourceId:' + kind)
+  return readStorage(STORAGE_PREFIX + 'resourceId:' + kind)
 }
 
 function persistResource() {
-  if (import.meta.server) return
-  window.localStorage.setItem(STORAGE_PREFIX + 'resourceKind', resourceKind.value)
+  writeStorage(STORAGE_PREFIX + 'resourceKind', resourceKind.value)
   if (resourceId.value) {
-    window.localStorage.setItem(
+    writeStorage(
       STORAGE_PREFIX + 'resourceId:' + resourceKind.value,
       resourceId.value
     )
@@ -149,17 +170,14 @@ function onUpdateResourceId(id: string) {
 const minDurationMin = ref<number>(loadMinDuration())
 
 function loadMinDuration(): number {
-  if (import.meta.server) return 20
-  const raw = window.localStorage.getItem(STORAGE_PREFIX + 'minDurationMin')
+  const raw = readStorage(STORAGE_PREFIX + 'minDurationMin')
   const n = raw ? Number.parseInt(raw, 10) : NaN
   return Number.isFinite(n) && n > 0 ? n : 20
 }
 
 function onUpdateMinDuration(value: number) {
   minDurationMin.value = value
-  if (!import.meta.server) {
-    window.localStorage.setItem(STORAGE_PREFIX + 'minDurationMin', String(value))
-  }
+  writeStorage(STORAGE_PREFIX + 'minDurationMin', String(value))
 }
 
 // ---- Availability fetch ------------------------------------------
@@ -279,17 +297,20 @@ const weekDays = computed<Date[]>(() => {
   })
 })
 
+const clinicTimeZone = computed(
+  () => availability.value?.timezone ?? clinic.currentClinic.value?.timezone
+)
+
+function todayDate(): Date {
+  return clinicNow(clinicTimeZone.value)
+}
+
 function formatWeekdayShort(date: Date): string {
   return new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'narrow' }).format(date)
 }
 
 function formatHeaderDate(date: Date): string {
-  return new Intl.DateTimeFormat(intlLocale(locale.value), {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  }).format(date)
+  return formatMobileHeaderDate(date, intlLocale(locale.value))
 }
 
 function countForDay(day: Date): number {
@@ -297,6 +318,15 @@ function countForDay(day: Date): number {
     const d = parseWallClock(apt.start_time)
     return isSameDay(d, day) && apt.status !== 'cancelled'
   }).length
+}
+
+function dayAriaLabel(day: Date): string {
+  const dateLabel = formatHeaderDate(day)
+  const count = countForDay(day)
+  if (count === 0) {
+    return t('appointments.mobile.dayAriaEmpty', { date: dateLabel })
+  }
+  return t('appointments.mobile.dayAriaCount', { date: dateLabel, count }, count)
 }
 
 function shiftDay(days: number) {
@@ -310,7 +340,13 @@ function selectDay(d: Date) {
 }
 
 function isToday(d: Date): boolean {
-  return isSameDay(d, new Date())
+  return isSameDay(d, todayDate())
+}
+
+const isViewingToday = computed(() => isToday(props.currentDate))
+
+function jumpToToday() {
+  emit('date-change', todayDate())
 }
 
 function createNow() {
@@ -322,64 +358,105 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
 
 <template>
   <div class="flex flex-col h-full w-full min-w-0">
-    <!-- Sticky header: date nav + week strip + day summary -->
-    <div class="sticky top-0 z-20 bg-surface border-b border-subtle">
-      <div class="flex items-center justify-between px-3 py-2">
+    <!-- Sticky header: stacked date nav + 7-day strip + day summary -->
+    <div
+      data-testid="mobile-agenda-header"
+      class="sticky top-0 z-20 flex flex-col w-full min-w-0 bg-surface border-b border-subtle"
+    >
+      <!-- Row 1: date navigation + visible Today button -->
+      <div
+        data-testid="mobile-date-nav"
+        class="flex items-center justify-between gap-2 px-2 py-1.5 w-full min-w-0"
+      >
+        <div class="flex items-center gap-1 min-w-0 flex-1">
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon="i-lucide-chevron-left"
+            class="min-h-11 min-w-11 justify-center shrink-0"
+            :aria-label="t('common.previous', 'Anterior')"
+            @click="shiftDay(-1)"
+          />
+          <span
+            data-testid="mobile-header-date"
+            class="text-ui font-semibold text-default whitespace-nowrap truncate text-center flex-1 min-w-0"
+          >
+            {{ formatHeaderDate(currentDate) }}
+          </span>
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon="i-lucide-chevron-right"
+            class="min-h-11 min-w-11 justify-center shrink-0"
+            :aria-label="t('common.next', 'Siguiente')"
+            @click="shiftDay(1)"
+          />
+        </div>
         <UButton
-          variant="ghost"
-          color="neutral"
+          data-testid="mobile-today-btn"
+          :variant="isViewingToday ? 'outline' : 'soft'"
+          :color="isViewingToday ? 'neutral' : 'primary'"
           size="sm"
-          icon="i-lucide-chevron-left"
-          :aria-label="t('common.previous', 'Anterior')"
-          @click="shiftDay(-1)"
-        />
-        <button
-          type="button"
-          class="text-ui text-default capitalize px-3 py-1 rounded-token-md hover:bg-surface-muted min-h-[36px]"
-          @click="emit('date-change', new Date())"
+          class="min-h-11 px-3 shrink-0"
+          @click="jumpToToday"
         >
-          {{ formatHeaderDate(currentDate) }}
-        </button>
-        <UButton
-          variant="ghost"
-          color="neutral"
-          size="sm"
-          icon="i-lucide-chevron-right"
-          :aria-label="t('common.next', 'Siguiente')"
-          @click="shiftDay(1)"
-        />
+          {{ t('appointments.today') }}
+        </UButton>
       </div>
 
-      <!-- 7-day strip -->
-      <div class="grid grid-cols-7 gap-1 px-2 pb-2">
+      <!-- Row 2: full-width 7-day strip -->
+      <div
+        data-testid="mobile-week-strip"
+        class="grid grid-cols-7 gap-1 px-2 pb-2 w-full"
+      >
         <button
           v-for="d in weekDays"
-          :key="d.toISOString()"
+          :key="isoLocalDate(d)"
           type="button"
-          class="flex flex-col items-center gap-1 py-2 rounded-token-md transition-colors"
-          :class="[
-            isSameDay(d, currentDate)
-              ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-text)]'
-              : 'text-muted hover:bg-surface-muted',
-            isToday(d) && !isSameDay(d, currentDate) ? 'ring-1 ring-[var(--color-primary)]' : ''
-          ]"
+          data-testid="mobile-week-day"
+          :data-date="isoLocalDate(d)"
+          :aria-pressed="isSameDay(d, currentDate)"
+          :aria-current="isToday(d) ? 'date' : undefined"
+          :aria-label="dayAriaLabel(d)"
+          class="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[60px] min-w-0 rounded-token-md transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           @click="selectDay(d)"
         >
-          <span class="text-caption uppercase">{{ formatWeekdayShort(d) }}</span>
-          <span class="text-ui tnum font-medium">{{ d.getDate() }}</span>
-          <span
-            v-if="countForDay(d) > 0"
-            class="text-[10px] leading-none px-1.5 py-0.5 rounded-full bg-[var(--color-primary)] text-white tnum"
-          >
-            {{ countForDay(d) }}
+          <span class="text-caption uppercase leading-none text-muted">
+            {{ formatWeekdayShort(d) }}
           </span>
           <span
+            data-testid="mobile-day-number"
+            class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ui tnum font-medium transition-colors"
+            :class="[
+              isSameDay(d, currentDate)
+                ? 'bg-[var(--color-primary-soft-text)] text-white dark:bg-[var(--color-primary)] dark:text-slate-950 font-semibold'
+                : isToday(d)
+                  ? 'ring-2 ring-[var(--color-primary-soft-text)] text-[var(--color-primary-soft-text)] font-semibold'
+                  : 'text-default',
+              isSameDay(d, currentDate) && isToday(d)
+                ? 'ring-2 ring-offset-1 ring-[var(--color-primary-soft-text)]'
+                : ''
+            ]"
+          >
+            {{ d.getDate() }}
+          </span>
+          <span
+            v-if="countForDay(d) > 0"
+            data-testid="mobile-day-dot"
+            aria-hidden="true"
+            class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary-soft-text)]"
+          />
+          <span
             v-else
-            class="h-[14px]"
+            aria-hidden="true"
+            class="w-1.5 h-1.5"
           />
         </button>
       </div>
 
+      <!-- Row 3: resource selector and filters -->
       <AppointmentMobileDaySummary
         :resource-kind="resourceKind"
         :resource-id="resourceId"

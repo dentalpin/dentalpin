@@ -975,7 +975,7 @@
         "progress": "{done}/{total} séances",
         "markDone": "Marquer la séance comme terminée",
         "cancel": "Annuler la séance",
-        "confirmLastCancel": "C\u0027est la dernière séance en attente. Son annulation annulera le traitement. Continuer ?",
+        "confirmLastCancel": "C'est la dernière séance en attente. Son annulation annulera le traitement. Continuer ?",
         "markedDone": "Séance marquée comme terminée",
         "cancelled": "Séance annulée",
         "untitled": "Séance {n}"
@@ -1185,7 +1185,11 @@
       "hiddenTitle": "{count} more in this slot"
     },
     "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view"
+    "openDayView": "Open {date} in day view",
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1299,11 +1303,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configuration clinique" },
-      "clinicalManagement": { "label": "Gestion clinique" },
-      "financialConfiguration": { "label": "Configuration financière" },
-      "systemAddons": { "label": "Système et extensions" },
-      "myPreferences": { "label": "Mes préférences" }
+      "clinicalSetup": {
+        "label": "Configuration clinique"
+      },
+      "clinicalManagement": {
+        "label": "Gestion clinique"
+      },
+      "financialConfiguration": {
+        "label": "Configuration financière"
+      },
+      "systemAddons": {
+        "label": "Système et extensions"
+      },
+      "myPreferences": {
+        "label": "Mes préférences"
+      }
     },
     "search": {
       "placeholder": "Rechercher dans les paramètres…",

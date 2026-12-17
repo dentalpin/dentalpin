@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: c7bec892
+last_verified_commit: b43f0555
 ---
 
 # Citas
@@ -48,8 +48,13 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Cuatro vistas** — semana, día y kanban en escritorio, y una vista
   móvil de un día simplificada en pantallas pequeñas. El selector
   vive en la cabecera, salvo en móvil donde solo existe la vista
-  diaria. Pulsar sobre cualquier cabecera de día en la vista semanal
-  abre directamente ese día en la vista diaria.
+  diaria y se oculta el título grande de página para mostrar antes
+  las citas. En móvil la cabecera apila la barra de fecha en una sola
+  línea con botón **Hoy** visible, la tira semanal de 7 columnas
+  (círculo relleno en el día seleccionado, anillo en hoy y punto en
+  los días con citas) y el selector de recurso. Pulsar sobre cualquier
+  cabecera de día en la vista semanal abre directamente ese día en la
+  vista diaria.
 - **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
   el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
   `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias

@@ -71,11 +71,11 @@ function minDurationLabel(value: number): string {
 
 <template>
   <div class="bg-surface border-b border-subtle">
-    <!-- Resource type tabs (Profesional / Cabinete) -->
+    <!-- Resource type tabs (Profesional / Gabinete) -->
     <div class="flex items-center gap-2 px-3 pt-2">
       <button
         type="button"
-        class="flex-1 px-3 py-1.5 rounded-token-md text-ui transition-colors min-h-[36px]"
+        class="flex-1 px-3 py-2 rounded-token-md text-ui transition-colors min-h-11"
         :class="resourceKind === 'professional'
           ? 'bg-surface-muted text-default font-medium ring-1 ring-[var(--color-border-strong)]'
           : 'text-muted hover:bg-surface-muted/60'"
@@ -89,7 +89,7 @@ function minDurationLabel(value: number): string {
       </button>
       <button
         type="button"
-        class="flex-1 px-3 py-1.5 rounded-token-md text-ui transition-colors min-h-[36px]"
+        class="flex-1 px-3 py-2 rounded-token-md text-ui transition-colors min-h-11"
         :class="resourceKind === 'cabinet'
           ? 'bg-surface-muted text-default font-medium ring-1 ring-[var(--color-border-strong)]'
           : 'text-muted hover:bg-surface-muted/60'"
@@ -115,12 +115,12 @@ function minDurationLabel(value: number): string {
         :color="prof.color"
         :initials="professionalInitials(prof)"
         :selected="resourceId === prof.id"
-        class="shrink-0"
+        class="shrink-0 min-h-11"
         @toggle="selectResource(prof.id)"
       />
       <span
         v-if="professionals.length === 0"
-        class="text-caption text-subtle px-2"
+        class="text-caption text-muted px-2"
       >
         {{ t('appointments.noProfessionals') }}
       </span>
@@ -135,12 +135,12 @@ function minDurationLabel(value: number): string {
         :label="cab.name"
         :color="cab.color"
         :selected="resourceId === cab.name"
-        class="shrink-0"
+        class="shrink-0 min-h-11"
         @toggle="selectResource(cab.name)"
       />
       <span
         v-if="cabinets.length === 0"
-        class="text-caption text-subtle px-2"
+        class="text-caption text-muted px-2"
       >
         {{ t('appointments.cabinetAssignment.unassigned') }}
       </span>
@@ -173,7 +173,7 @@ function minDurationLabel(value: number): string {
           {{ summary.totalFreeMin > 0
             ? formatDuration(summary.totalFreeMin)
             : t('appointments.freeSlots.noFreeTime', 'Sin huecos') }}
-          <span class="text-subtle">
+          <span class="text-[var(--color-primary-soft-text)]">
             {{ t('appointments.freeSlots.freeShort', 'libres') }}
           </span>
         </span>
@@ -190,7 +190,7 @@ function minDurationLabel(value: number): string {
           {{ t('appointments.freeSlots.nextFreeAt', {
             time: formatNextFreeTime(summary.nextFreeStart)
           }) }}
-          <span class="text-subtle">
+          <span class="text-muted">
             ({{ formatDuration(summary.nextFreeDurationMin) }})
           </span>
         </span>
@@ -213,16 +213,16 @@ function minDurationLabel(value: number): string {
 
     <!-- Min-duration chips -->
     <div class="flex items-center gap-1.5 px-3 pb-2 overflow-x-auto no-scrollbar">
-      <span class="text-caption text-subtle shrink-0 me-1">
+      <span class="text-caption text-muted shrink-0 me-1">
         {{ t('appointments.freeSlots.minDuration', 'Mínimo') }}
       </span>
       <button
         v-for="opt in MIN_DURATION_OPTIONS"
         :key="opt"
         type="button"
-        class="shrink-0 px-2.5 py-1 rounded-token-sm text-ui transition-colors min-h-[32px] tnum"
+        class="shrink-0 px-3 py-1.5 rounded-token-sm text-ui transition-colors min-h-11 min-w-11 tnum"
         :class="minDurationMin === opt
-          ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-text)] font-medium ring-1 ring-[var(--color-primary)]'
+          ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-text)] font-medium ring-1 ring-[var(--color-primary-soft-text)]'
           : 'text-muted hover:bg-surface-muted'"
         @click="selectMinDuration(opt)"
       >
