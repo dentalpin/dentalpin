@@ -58,8 +58,11 @@ professionals and rooms, and walk them through their workflow
   min and highlights it for one-tap booking). Appointment cards show
   patient name, treatment, and duration while hiding redundant
   professional/cabinet rows and default *scheduled* chips; tapping an
-  appointment opens a quick-actions sheet (**Call**, **WhatsApp**,
-  status changes, **Move**, **Cancel** with confirmation, **Open**).
+  appointment opens a quick-actions sheet (**Call**, status changes,
+  **Move**, **Cancel** with confirmation, **Open**). With the Manual
+  WhatsApp module active it also shows **Send by WhatsApp**, which
+  queues a tray draft that only opens in WhatsApp when the patient's
+  consent is recorded.
   Short gaps (< 30 min) render as thin tappable rows, today shows a
   live red current-time line with one-time auto-scroll, and horizontal
   swipes change day.

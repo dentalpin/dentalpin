@@ -2,10 +2,15 @@
 /**
  * Mobile appointment quick-actions bottom sheet (#1692).
  *
- * Opens on appointment card tap with phone/WhatsApp links (only when a
- * phone is present, and without prefilled health data), status changes
- * via the canonical transition API, move/open modal triggers, and the
- * cancel flow with confirmation — gated by `PERMISSIONS.appointments.write`.
+ * Opens on appointment card tap with a phone link (only when a phone is
+ * present), status changes via the canonical transition API, move/open
+ * modal triggers, and the cancel flow with confirmation — gated by
+ * `PERMISSIONS.appointments.write`.
+ *
+ * Messaging actions (e.g. WhatsApp) are not built here: agenda cannot
+ * see the patient's channel consent without depending on notifications.
+ * Modules that own that check register into the
+ * `appointment.mobile.quick_actions` slot instead.
  */
 import type { Appointment } from '~~/app/types'
 import type { TransitionDescriptor } from '../../composables/useAppointmentStatus'
@@ -16,7 +21,6 @@ import { intlLocale } from '~~/app/utils/intlLocale'
 import { formatDuration } from '../../composables/useFreeSlots'
 import {
   buildTelHref,
-  buildWhatsAppHref,
   formatAppointmentTreatment
 } from '../../utils/mobileAgenda'
 
@@ -83,7 +87,10 @@ const timeRangeLabel = computed(() => {
 })
 
 const telHref = computed(() => buildTelHref(props.appointment?.patient?.phone))
-const whatsappHref = computed(() => buildWhatsAppHref(props.appointment?.patient?.phone))
+const quickActionsSlotCtx = computed(() => ({
+  appointment: props.appointment,
+  patient: props.appointment?.patient ?? null
+}))
 
 const nonDestructiveTransitions = computed<readonly TransitionDescriptor[]>(() => {
   if (!props.appointment || !canWrite.value) return []
@@ -221,10 +228,12 @@ function handleOpen() {
           v-else
           class="flex flex-col gap-2"
         >
-          <!-- Phone actions (only when payload carries a valid phone) -->
+          <!-- Phone and module-provided contact actions. The call link only
+               renders with a valid phone; slot entries (e.g. manual WhatsApp)
+               decide their own visibility and consent checks. -->
           <div
-            v-if="telHref || whatsappHref"
-            class="grid grid-cols-2 gap-2"
+            data-testid="qa-contact-actions"
+            class="grid grid-cols-2 gap-2 empty:hidden"
           >
             <a
               v-if="telHref"
@@ -238,20 +247,10 @@ function handleOpen() {
               />
               <span>{{ t('appointments.mobile.call') }}</span>
             </a>
-            <a
-              v-if="whatsappHref"
-              data-testid="qa-whatsapp"
-              :href="whatsappHref"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="min-h-11 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-token-md border border-default bg-surface text-ui font-medium text-default hover:bg-surface-muted transition-colors"
-            >
-              <UIcon
-                name="i-lucide-message-circle"
-                class="w-4 h-4 text-[var(--color-success-text)]"
-              />
-              <span>{{ t('appointments.mobile.whatsapp') }}</span>
-            </a>
+            <ModuleSlot
+              name="appointment.mobile.quick_actions"
+              :ctx="quickActionsSlotCtx"
+            />
           </div>
 
           <!-- Status transitions (e.g. Ha llegado / Confirmar / En sala / Completar) -->

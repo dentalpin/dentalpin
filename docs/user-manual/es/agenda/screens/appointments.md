@@ -58,8 +58,11 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   resalta para reservar con un toque). Las tarjetas muestran paciente,
   tratamiento y duración omitiendo profesional redundante, gabinete si
   solo hay uno y el estado por defecto *programada*; tocar una cita
-  abre una hoja de acciones rápidas (**Llamar**, **WhatsApp**, cambio
-  de estado, **Mover**, **Cancelar** con confirmación y **Abrir**).
+  abre una hoja de acciones rápidas (**Llamar**, cambio de estado,
+  **Mover**, **Cancelar** con confirmación y **Abrir**). Con el módulo
+  WhatsApp manual activo aparece también **Enviar por WhatsApp**: prepara
+  un borrador en la bandeja, que solo se abre en WhatsApp si el paciente
+  tiene el consentimiento registrado.
   Los huecos cortos (< 30 min) son filas compactas clicables, hoy
   muestra una línea roja de hora actual con desplazamiento automático
   inicial y el deslizamiento horizontal cambia de día. Pulsar sobre

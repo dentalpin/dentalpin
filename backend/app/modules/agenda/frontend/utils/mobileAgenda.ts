@@ -31,18 +31,6 @@ export function buildTelHref(phone: string | null | undefined): string | null {
 }
 
 /**
- * Build a privacy-safe `https://wa.me/<digits>` link with NO prefilled
- * message or health data. Returns `null` when fewer than 7 digits remain.
- */
-export function buildWhatsAppHref(phone: string | null | undefined): string | null {
-  if (!phone) return null
-  let digits = phone.replace(/\D+/g, '')
-  if (digits.startsWith('00')) digits = digits.slice(2)
-  if (digits.length < 7) return null
-  return `https://wa.me/${digits}`
-}
-
-/**
  * Decide whether a touch gesture on the mobile timeline should change day.
  * Requires at least `threshold` px horizontal movement and a predominantly
  * horizontal angle (`|dx| > |dy| * 1.5`) so vertical scrolling is unaffected.

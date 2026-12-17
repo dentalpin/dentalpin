@@ -1,4 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import type { Appointment, Cabinet, Professional } from '../../app/types'
@@ -9,9 +10,9 @@ import {
   type TimelineEntry
 } from '../../module_layers/agenda/frontend/composables/useFreeSlots'
 import type { AvailabilityPayload } from '../../module_layers/agenda/frontend/composables/useScheduleAvailability'
+import { clearSlots, registerSlot } from '../../app/composables/useModuleSlots'
 import {
   buildTelHref,
-  buildWhatsAppHref,
   evaluateSwipeGesture,
   formatCompactProfessionalLabel
 } from '../../module_layers/agenda/frontend/utils/mobileAgenda'
@@ -173,13 +174,9 @@ describe('mobile utility helpers (#1692)', () => {
     expect(evaluateSwipeGesture(65, 50)).toBeNull()
   })
 
-  it('builds sanitized tel: and privacy-safe wa.me links with no prefilled text', () => {
+  it('builds sanitized tel: links', () => {
     expect(buildTelHref('+34 600-111-222')).toBe('tel:+34600111222')
     expect(buildTelHref('')).toBeNull()
-    expect(buildWhatsAppHref('+34 600 111 222')).toBe('https://wa.me/34600111222')
-    expect(buildWhatsAppHref('0034 600 111 222')).toBe('https://wa.me/34600111222')
-    expect(buildWhatsAppHref('+34 600 111 222')).not.toContain('text=')
-    expect(buildWhatsAppHref('123')).toBeNull()
   })
 
   it('formats compact professional labels', () => {
@@ -320,7 +317,11 @@ describe('AppointmentMobileQuickActionsSheet visibility by permission and phone 
     }))
   })
 
-  it('shows phone, WhatsApp (no health text), status change, move, open and cancel when user has write permission and phone', async () => {
+  afterEach(() => {
+    clearSlots('appointment.mobile.quick_actions')
+  })
+
+  it('shows phone, status change, move, open and cancel when user has write permission and phone', async () => {
     mockCan.mockImplementation((perm: string) => perm === PERMISSIONS.appointments.write)
 
     const apt = makeApt({
@@ -341,9 +342,8 @@ describe('AppointmentMobileQuickActionsSheet visibility by permission and phone 
     await flushPromises()
 
     expect(wrapper.find('[data-testid="qa-call"]').attributes('href')).toBe('tel:+34600111222')
-    const waHref = wrapper.find('[data-testid="qa-whatsapp"]').attributes('href')
-    expect(waHref).toBe('https://wa.me/34600111222')
-    expect(waHref).not.toContain('text=')
+    // No raw wa.me link: agenda cannot check WhatsApp consent itself.
+    expect(wrapper.find('a[href^="https://wa.me"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="qa-status-checked_in"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="qa-move"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="qa-open"]').exists()).toBe(true)
@@ -391,11 +391,44 @@ describe('AppointmentMobileQuickActionsSheet visibility by permission and phone 
     await flushPromises()
 
     expect(wrapper.find('[data-testid="qa-call"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="qa-whatsapp"]').exists()).toBe(false)
+    expect(wrapper.find('a[href^="https://wa.me"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="qa-status-checked_in"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="qa-move"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="qa-cancel"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="qa-open"]').exists()).toBe(true)
+  })
+
+  it('renders contact actions from the appointment.mobile.quick_actions slot with the patient', async () => {
+    mockCan.mockImplementation(() => true)
+    registerSlot('appointment.mobile.quick_actions', {
+      id: 'test.appointment.mobile.quick_actions',
+      component: defineComponent({
+        props: { ctx: { type: Object, required: true } },
+        setup(props) {
+          const ctx = props.ctx as { appointment: { id: string }, patient: { id: string } }
+          return () => h('button', { 'data-testid': 'qa-slot-entry' }, `${ctx.appointment.id}:${ctx.patient.id}`)
+        }
+      })
+    })
+
+    const apt = makeApt({
+      id: 'apt-3',
+      start_time: '2026-12-17T09:00:00+01:00',
+      end_time: '2026-12-17T09:30:00+01:00'
+    })
+    const wrapper = await mountSuspended(AppointmentMobileQuickActionsSheet, {
+      props: { open: true, appointment: apt },
+      global: {
+        stubs: {
+          USlideover: { template: '<div><slot name="body" /></div>' }
+        }
+      }
+    })
+    await flushPromises()
+
+    const entry = wrapper.find('[data-testid="qa-contact-actions"] [data-testid="qa-slot-entry"]')
+    expect(entry.exists()).toBe(true)
+    expect(entry.text()).toBe('apt-3:pat-1')
   })
 })
 
