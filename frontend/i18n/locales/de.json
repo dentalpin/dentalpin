@@ -1164,7 +1164,19 @@
     "sendReminderVia": "Erinnerung senden ({channel})",
     "sendCancellationVia": "Absage senden ({channel})",
     "loadError": "Termine konnten nicht geladen werden",
-    "planAwaitingBudget": "Kostenvoranschlag noch nicht angenommen"
+    "planAwaitingBudget": "Kostenvoranschlag noch nicht angenommen",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view"
   },
   "dashboard": {
     "greetings": {

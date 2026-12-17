@@ -93,7 +93,7 @@ describe('day view professional filter (#1686)', () => {
       professionals: visible
     }))
 
-    // Dragging horizontally across 1 column (totalWidth = 680 - 80 = 600 -> 300px per column)
+    // Dragging horizontally across 1 column (totalWidth = 680 - 68 = 612 -> 306px per column)
     // must move the appointment from p1 to p3 (the next visible column), NOT hidden p2.
     type DragVm = {
       startDrag: (a: unknown, e: unknown, t: 'move' | 'resize') => void
@@ -105,6 +105,42 @@ describe('day view professional filter (#1686)', () => {
     await flushPromises()
 
     expect(wrapper.emitted('appointment-move')?.[0]).toEqual(['a1', 'p3', '10:00', '10:30'])
+  })
+
+  it('sizes overlap columns using visible professionals so hiding 1 of 3 avoids unnecessary "+K" overflow', async () => {
+    // Container width 468px minus 68px gutter = 400px usable:
+    // - 3 columns -> 133.3px/col (< 3 * 64px = 192px) -> triggers "+K" pill
+    // - 2 visible columns -> 200px/col (>= 192px) -> all 3 overlapping cards fit with no "+K"
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(468)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(468)
+
+    const overlapping = [
+      makeApt('o1', 'p1'),
+      makeApt('o2', 'p1'),
+      makeApt('o3', 'p1')
+    ]
+
+    const wrapper = await mountSuspended(AppointmentDailyView, {
+      props: {
+        appointments: overlapping,
+        professionals: allProfessionals,
+        visibleProfessionals: allProfessionals,
+        currentDate: dayDate
+      }
+    })
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="overlap-overflow-pill"]')).toHaveLength(1)
+    expect(wrapper.findAll('[data-testid="agenda-appointment-card"]').length).toBeLessThan(3)
+
+    // Hide p2 -> 2 visible columns -> column width expands to 200px, all 3 cards fit without "+K"
+    await wrapper.setProps({
+      visibleProfessionals: [allProfessionals[0]!, allProfessionals[2]!]
+    })
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-testid="overlap-overflow-pill"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-testid="agenda-appointment-card"]')).toHaveLength(3)
   })
 
   it('shows all professionals when visibleProfessionals is empty (same rule as week view)', async () => {

@@ -48,6 +48,22 @@ professionals and rooms, and walk them through their workflow
 - **Four views** — weekly, daily, and kanban on desktop; a simplified
   one-day mobile view on small screens. The view selector lives in
   the header, except on mobile where only the daily view exists.
+  Clicking any day header in the weekly view jumps straight to that
+  day in the daily view.
+- **15-minute scale, hover guide, and "now" line** — every 15-minute
+  row is labelled in the time gutter (`10:00` prominent, `:15`/`:30`/`:45`
+  muted) with distinct hour, half-hour, and quarter dividers. Hovering
+  an empty row highlights it and shows its exact time in the gutter. A
+  red current-time line tracks today's clinic time every minute.
+- **Zoom control** — use the **− / +** buttons in the calendar toolbar
+  (or `Ctrl`/`Cmd` + mouse wheel over the grid) to switch between four
+  slot heights (`18`, `28`, `40`, `56` px). The preference is saved per
+  browser.
+- **Readable overlaps & adaptive card density** — overlapping
+  appointments keep a minimum width; when more overlap than fit in a
+  column, the extra ones collapse into a **+K** pill whose popover lists
+  and opens each hidden visit. Short or narrow cards show start time and
+  surname; taller/wider cards show full details.
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
   front desk can drag them onto the right room. In the daily view,

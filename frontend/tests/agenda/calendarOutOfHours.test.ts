@@ -85,8 +85,11 @@ async function mount(Comp: unknown, props: Record<string, unknown>, appointments
 
 type Wrapper = Awaited<ReturnType<typeof mount>>
 
-const rows = (w: Wrapper) => w.findAll('[class*="h-[var(--density-slot-height"]')
-const hourLabels = (w: Wrapper) => w.findAll('span.tnum').map(s => s.text())
+const rows = (w: Wrapper) => w.findAll('[data-testid="agenda-time-row"]')
+const hourLabels = (w: Wrapper) => w
+  .findAll('[data-testid="agenda-gutter-label"]')
+  .map(s => s.text())
+  .filter(text => /^\d{2}:00$/.test(text))
 const topOf = (w: Wrapper, id: string) => w.findAll('.group.absolute').find(el => el.text().includes(id))?.attributes('style')?.match(/top: (-?[\d.]+)px/)?.[1]
 
 describe('appointments outside opening hours stay on the grid (#1644)', () => {
