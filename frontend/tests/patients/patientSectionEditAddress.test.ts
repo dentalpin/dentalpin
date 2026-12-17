@@ -136,6 +136,14 @@ describe('PatientSectionEditModal addresses (#1092)', () => {
     expect(body.address).toMatchObject({ country: 'FR' })
   })
 
+  it('drops the address when every line, country included, is cleared', async () => {
+    const wrapper = mountModal('demographics', patient({ address: { street: 'Calle Mayor 1', country: 'ES' } }))
+    await input(wrapper, 'invoice.street').setValue('')
+    await input(wrapper, 'invoice.country').setValue('')
+    const [, body] = await save(wrapper)
+    expect(body.address).toBeNull()
+  })
+
   it('edits the home address from the demographics form', async () => {
     const p = patient({ address: { street: 'Calle Mayor 1', city: 'Madrid', postal_code: '28013', province: 'Madrid', country: 'ES' } })
     const wrapper = mountModal('demographics', p)

@@ -189,7 +189,7 @@ async function handleSave() {
 
     if (props.section === 'demographics') {
       const address = addressPayload(demographicsForm.address)
-        || (props.patient.address?.country ? { ...demographicsForm.address } : null)
+        || (props.patient.address?.country && demographicsForm.address.country?.trim() ? { ...demographicsForm.address } : null)
       updateData = {
         first_name: demographicsForm.first_name,
         last_name: demographicsForm.last_name,
