@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Katalógus betöltve: {categories} kategória, {items} kezelés, {vat_types} áfakulcs",
     "defaultsFailed": "Nem sikerült betölteni az alapkatalógust",
     "loadError": "Nem sikerült betölteni a kezeléskatalógust",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Válasszon szerepkört..."

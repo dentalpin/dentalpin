@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Catálogo carregado: {categories} categorias, {items} tratamentos, {vat_types} tipos de IVA",
     "defaultsFailed": "Não foi possível carregar o catálogo predefinido",
     "loadError": "Não foi possível carregar o catálogo de tratamentos",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Selecionar perfil..."

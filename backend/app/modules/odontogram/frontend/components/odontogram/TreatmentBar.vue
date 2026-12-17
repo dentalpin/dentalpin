@@ -415,9 +415,19 @@ const archPickerItem = ref<OdontogramTreatment | null>(null)
 const recurringPickerItem = ref<OdontogramTreatment | null>(null)
 const applyingGlobal = ref(false)
 
-// Optional "Number of instalments" field — visible whenever adding items to a plan.
+// Instalments can be set only when adding to a plan (#1698)...
 const showInstallmentsField = computed(() =>
   Boolean(props.selectedPlanId) && !performedActive.value && props.mode !== 'diagnosis'
+)
+// ...and only for catalog items flagged "allows instalments" (is_recurring).
+// The banner field serves tooth-level items; global items use their own picker.
+const selectedCatalogIsRecurring = computed(() => {
+  const id = props.selectedCatalogItemId
+  if (!id) return false
+  return Boolean(treatmentCatalog.treatments.value.find(c => c.id === id)?.is_recurring)
+})
+const showBannerInstallmentsField = computed(() =>
+  showInstallmentsField.value && selectedCatalogIsRecurring.value
 )
 const installmentsRaw = ref<string>('')
 const pickerInstallmentsRaw = ref<string>('')
@@ -449,8 +459,12 @@ const pickerInstallmentsError = computed(() => {
   return t('clinical.plans.instalments.errors.invalidInteger')
 })
 
-watch(installmentsValidation, (v) => {
-  installmentsModel.value = v.valid ? v.value : null
+watch([installmentsValidation, showBannerInstallmentsField], ([v, visible]) => {
+  installmentsModel.value = visible && v.valid ? v.value : null
+})
+
+watch(showBannerInstallmentsField, (visible) => {
+  if (!visible) installmentsRaw.value = ''
 })
 
 watch(installmentsModel, (val) => {
@@ -560,11 +574,16 @@ async function applyGlobalTreatment(
 async function selectGlobalArch(arch: Arch) {
   const item = archPickerItem.value
   if (!item) return
-  if (showInstallmentsField.value && !pickerInstallmentsValidation.value.valid) return
-  const count = showInstallmentsField.value ? pickerInstallmentsValidation.value.value : null
+  const withInstallments = showArchInstallmentsField.value
+  if (withInstallments && !pickerInstallmentsValidation.value.valid) return
+  const count = withInstallments ? pickerInstallmentsValidation.value.value : null
   archPickerItem.value = null
   await applyGlobalTreatment(item.id, 'global_arch', arch, count)
 }
+
+const showArchInstallmentsField = computed(() =>
+  showInstallmentsField.value && Boolean(archPickerItem.value?.is_recurring)
+)
 
 function cancelArchPicker() {
   archPickerItem.value = null
@@ -588,34 +607,21 @@ function selectTreatment(item: TreatmentBarItem) {
   // Globals shortcut: apply directly (mouth) or prompt for arch (arch).
   const global = isGlobalItem(item)
   if (global) {
-    if (showInstallmentsField.value && !installmentsValidation.value.valid) {
-      return
-    }
+    // Instalments only for items flagged in the catalog; their picker
+    // carries the single instalments field (prefilled to 12).
+    const recurring = showInstallmentsField.value && Boolean(global.catalog.is_recurring)
+    pickerInstallmentsRaw.value = recurring ? String(DEFAULT_RECURRING_INSTALLMENTS) : ''
     if (global.scope === 'global_mouth') {
-      if (
-        showInstallmentsField.value
-        && global.catalog.is_recurring
-        && installmentsRaw.value.trim() === ''
-      ) {
+      if (recurring) {
         archPickerItem.value = null
         recurringPickerItem.value = global.catalog
-        pickerInstallmentsRaw.value = String(DEFAULT_RECURRING_INSTALLMENTS)
         return
       }
-      const count = showInstallmentsField.value ? installmentsValidation.value.value : null
-      void applyGlobalTreatment(global.catalog.id, 'global_mouth', undefined, count)
+      recurringPickerItem.value = null
+      void applyGlobalTreatment(global.catalog.id, 'global_mouth')
     } else {
       recurringPickerItem.value = null
       archPickerItem.value = global.catalog
-      if (showInstallmentsField.value) {
-        if (installmentsRaw.value.trim() !== '') {
-          pickerInstallmentsRaw.value = installmentsRaw.value.trim()
-        } else if (global.catalog.is_recurring) {
-          pickerInstallmentsRaw.value = String(DEFAULT_RECURRING_INSTALLMENTS)
-        } else {
-          pickerInstallmentsRaw.value = ''
-        }
-      }
     }
     return
   }
@@ -632,14 +638,16 @@ function selectTreatmentRegular(item: TreatmentBarItem) {
   }
 
   // Prefill instalments when picking a recurring catalog item in plan mode.
-  if (showInstallmentsField.value && item.catalogItemId) {
-    const catalogItem = treatmentCatalog.treatments.value.find(c => c.id === item.catalogItemId)
-    if (catalogItem?.is_recurring && installmentsRaw.value.trim() === '') {
+  const catalogItem = item.catalogItemId
+    ? treatmentCatalog.treatments.value.find(c => c.id === item.catalogItemId)
+    : undefined
+  if (showInstallmentsField.value && catalogItem?.is_recurring) {
+    if (installmentsRaw.value.trim() === '') {
       installmentsRaw.value = String(DEFAULT_RECURRING_INSTALLMENTS)
       autoPrefilledInstallments.value = true
-    } else if (!catalogItem?.is_recurring && autoPrefilledInstallments.value) {
-      resetInstallmentsInput()
     }
+  } else {
+    resetInstallmentsInput()
   }
 
   // Atomic multi-tooth (bridge, splint) and regular treatments share the same flow:
@@ -797,7 +805,7 @@ const planMenuItems = computed(() => [
   >
     <!-- Fixed-plan context banner: shown when adding treatments inside a plan detail view. -->
     <div
-      v-if="(planContextTitle && mode === 'planning') || showInstallmentsField"
+      v-if="(planContextTitle && mode === 'planning') || showBannerInstallmentsField"
       class="plan-context-banner"
     >
       <template v-if="planContextTitle && mode === 'planning'">
@@ -809,9 +817,10 @@ const planMenuItems = computed(() => [
         <span class="plan-context-title">{{ planContextTitle }}</span>
       </template>
 
-      <!-- Optional "Number of instalments" field (2..120) when adding to a plan. -->
+      <!-- "Number of instalments" (2..120): only for a selected tooth-level item
+           that allows instalments; global items use their picker below. -->
       <div
-        v-if="showInstallmentsField"
+        v-if="showBannerInstallmentsField"
         class="plan-installments-control"
         data-testid="plan-installments-field"
       >
@@ -1111,7 +1120,7 @@ const planMenuItems = computed(() => [
         </div>
         <div class="arch-picker-buttons">
           <label
-            v-if="showInstallmentsField"
+            v-if="showArchInstallmentsField"
             class="plan-installments-label"
           >
             {{ t('clinical.plans.instalments.fieldLabel') }}:
@@ -1128,7 +1137,7 @@ const planMenuItems = computed(() => [
             >
           </label>
           <span
-            v-if="showInstallmentsField && pickerInstallmentsError"
+            v-if="showArchInstallmentsField && pickerInstallmentsError"
             class="plan-installments-error"
           >
             {{ pickerInstallmentsError }}
@@ -1136,7 +1145,7 @@ const planMenuItems = computed(() => [
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal || (showInstallmentsField && !pickerInstallmentsValidation.valid)"
+            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
             @click="selectGlobalArch('upper')"
           >
             <UIcon
@@ -1148,7 +1157,7 @@ const planMenuItems = computed(() => [
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal || (showInstallmentsField && !pickerInstallmentsValidation.valid)"
+            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
             @click="selectGlobalArch('lower')"
           >
             <UIcon

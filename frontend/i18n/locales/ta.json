@@ -1891,8 +1891,8 @@
     "defaultsFailed": "இயல்புநிலை பட்டியலை ஏற்ற முடியவில்லை",
     "loadError": "சிகிச்சைப் பட்டியலை ஏற்ற முடியவில்லை",
     "systemItemHint": "கணினி சிகிச்சை: குறியீடு, வகை, விலை உத்தி மற்றும் நோக்கம் பூட்டப்பட்டுள்ளன; விலை, செலவு, VAT, பெயர்கள், கால அளவு, அமர்வுகள் மற்றும் நிலையைத் திருத்தலாம்.",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "பங்கைத் தேர்ந்தெடுக்கவும்..."

@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Listino caricato: {categories} categorie, {items} trattamenti, {vat_types} aliquote IVA",
     "defaultsFailed": "Impossibile caricare il listino predefinito",
     "loadError": "Impossibile caricare il listino prestazioni",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Seleziona ruolo..."

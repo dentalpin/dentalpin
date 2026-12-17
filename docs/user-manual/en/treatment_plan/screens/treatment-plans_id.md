@@ -95,12 +95,13 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
   filter by name.
 - In the plan item list, full-mouth treatments show no tooth number;
   arch treatments indicate upper/lower.
-- **Recurring fees with instalments** — when adding an item to an
-  editable plan, enter an optional **Number of instalments** (`2–120`)
-  to create a single line priced `N × P` with `N` pending sessions of
-  `P` labelled `1/N`, `2/N`, …. Catalog items marked **Recurring fee**
-  prefill `12` instalments with a live total preview. From any editable
-  pending line, use **Change number of instalments** to add or remove
+- **Recurring fees with instalments** — only catalog items marked
+  **Allows instalments** accept a **Number of instalments** (`2–120`)
+  when added to an editable plan; it creates a single line priced
+  `N × P` with `N` pending sessions of `P` labelled `1/N`, `2/N`, ….
+  The field appears once, prefilled to `12` (with a live total preview
+  for full-mouth and arch items). From an editable pending line of such
+  an item, use **Change number of instalments** to add or remove
   trailing pending sessions without touching already completed sessions;
   reducing below the number of completed sessions is refused. Quotes
   generated or synced from the plan display the line as `N × P` using

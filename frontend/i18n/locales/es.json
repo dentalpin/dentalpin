@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Catálogo cargado: {categories} categorías, {items} tratamientos, {vat_types} tipos de IVA",
     "defaultsFailed": "No se pudo cargar el catálogo por defecto",
     "loadError": "No se pudo cargar el catálogo de tratamientos",
-    "isRecurring": "Cuota periódica",
-    "isRecurringHint": "Al añadirlo a un plan de tratamiento se precargará el nº de cuotas (12 por defecto)."
+    "isRecurring": "Permite pagar en cuotas",
+    "isRecurringHint": "Solo los tratamientos con esta opción admiten nº de cuotas en el plan de tratamiento (se precargan 12)."
   },
   "placeholders": {
     "selectRole": "Seleccionar rol..."

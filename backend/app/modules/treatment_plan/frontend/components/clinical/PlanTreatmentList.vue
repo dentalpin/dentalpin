@@ -183,6 +183,11 @@ function isHighlighted(itemId: string): boolean {
   return props.highlightedItems?.includes(itemId) ?? false
 }
 
+// Instalments are offered only for catalog items flagged in the catalog (#1698).
+function allowsInstallments(item: PlannedTreatmentItem): boolean {
+  return Boolean(item.catalog_item?.is_recurring || item.treatment?.catalog_item?.is_recurring)
+}
+
 // Format item name: catalog name (localized) > notes (when migrated
 // free-text with no catalog link) > clinical_type i18n key.
 // The catalog link lives on the Treatment — check item.catalog_item first (item
@@ -435,7 +440,7 @@ const { format: formatCurrency } = useCurrency()
                 @click.stop="openConfirmModal(item)"
               />
               <UButton
-                v-if="!readonly"
+                v-if="!readonly && allowsInstallments(item)"
                 size="xs"
                 variant="ghost"
                 color="neutral"

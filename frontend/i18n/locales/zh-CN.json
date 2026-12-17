@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "目录已加载：{categories} 个分类，{items} 个治疗项目，{vat_types} 个 VAT 类型",
     "defaultsFailed": "无法加载默认目录",
     "loadError": "无法加载治疗项目目录",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "选择角色..."

@@ -3457,6 +3457,50 @@ async def test_instalments_quote_uses_quantity_and_syncs_draft_budget(
 
 
 @pytest.mark.asyncio
+async def test_instalments_refused_for_items_that_do_not_allow_them(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Only catalog items flagged is_recurring accept instalments (add and change)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plain_id = await _seed_recurring_catalog_item(
+        db_session, setup["clinic_id"], code="PLAIN-FEE", is_recurring=False
+    )
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Plain plan"},
+    )
+    assert plan_resp.status_code == 201, plan_resp.text
+    plan_id = plan_resp.json()["data"]["id"]
+
+    t_id = await _create_global_treatment(client, auth_headers, setup["patient_id"], plain_id)
+    refused = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id, "installments": 6},
+    )
+    assert refused.status_code == 400, refused.text
+    assert "instalments" in refused.text
+
+    # Without instalments the same item is added as a regular single line.
+    added = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id},
+    )
+    assert added.status_code == 201, added.text
+    item_id = added.json()["data"]["id"]
+
+    change = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 4},
+    )
+    assert change.status_code == 400, change.text
+
+
+@pytest.mark.asyncio
 async def test_instalments_clinic_isolation_and_permission(
     db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
 ) -> None:

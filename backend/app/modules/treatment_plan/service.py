@@ -113,6 +113,17 @@ def build_installment_sessions(
     return rows
 
 
+async def _ensure_recurring_catalog_item(db: AsyncSession, catalog_item_id: UUID | None) -> None:
+    """Refuse instalments unless the catalog item is flagged ``is_recurring`` (#1698)."""
+    from app.modules.catalog.models import TreatmentCatalogItem
+
+    catalog_item = (
+        await db.get(TreatmentCatalogItem, catalog_item_id) if catalog_item_id is not None else None
+    )
+    if catalog_item is None or not catalog_item.is_recurring:
+        raise ValueError("installments are only allowed for catalog items that allow instalments")
+
+
 def _budget_line_pricing(item: PlannedTreatmentItem) -> tuple[int, Decimal | None]:
     """Return ``(quantity, unit_price)`` for a plan item when quoting/syncing.
 
@@ -852,6 +863,8 @@ class TreatmentPlanService:
                 raise ValueError("installment_labels must hold exactly one label per installment")
         elif installment_labels is not None:
             raise ValueError("installment_labels requires installments")
+        if installments is not None:
+            await _ensure_recurring_catalog_item(db, treatment.catalog_item_id)
 
         item = PlannedTreatmentItem(
             clinic_id=clinic_id,
@@ -1621,6 +1634,10 @@ class TreatmentPlanService:
             return None
         if item.status != "pending":
             raise ValueError("Cannot change instalments on a non-pending item")
+        if installments > 1:
+            await _ensure_recurring_catalog_item(
+                db, item.treatment.catalog_item_id if item.treatment else None
+            )
 
         sessions_sorted = sorted(item.sessions, key=lambda s: s.sequence)
         completed = [s for s in sessions_sorted if s.status == "completed"]

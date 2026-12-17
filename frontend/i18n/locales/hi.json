@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "कैटलॉग लोड हुआ: {categories} श्रेणियाँ, {items} उपचार, {vat_types} VAT प्रकार",
     "defaultsFailed": "डिफ़ॉल्ट कैटलॉग लोड नहीं हो सका",
     "loadError": "उपचार कैटलॉग लोड नहीं हो सका",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "भूमिका चुनें..."

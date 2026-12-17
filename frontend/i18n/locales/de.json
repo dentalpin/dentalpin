@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Katalog geladen: {categories} Kategorien, {items} Behandlungen, {vat_types} Steuersätze",
     "defaultsFailed": "Standardkatalog konnte nicht geladen werden",
     "loadError": "Leistungskatalog konnte nicht geladen werden",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Rolle auswählen..."

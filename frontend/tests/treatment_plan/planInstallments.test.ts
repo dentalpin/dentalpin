@@ -94,7 +94,23 @@ const recurringMonthly = {
   category_names: { en: 'Orthodontics', es: 'Ortodoncia' }
 }
 
-function makePlanItem(total: number, completed: number): PlannedTreatmentItem {
+const regularArch = {
+  ...regularGlobal,
+  id: '33333333-3333-4333-8333-333333333333',
+  internal_code: 'ARCH-GUARD',
+  names: { en: 'Night guard', es: 'Férula' },
+  treatment_scope: 'global_arch'
+}
+
+const recurringArch = {
+  ...recurringMonthly,
+  id: '44444444-4444-4444-8444-444444444444',
+  internal_code: 'ARCH-RET',
+  names: { en: 'Retainer fee', es: 'Cuota retenedor' },
+  treatment_scope: 'global_arch'
+}
+
+function makePlanItem(total: number, completed: number, isRecurring = true): PlannedTreatmentItem {
   return {
     id: 'item-1',
     clinic_id: 'clinic-1',
@@ -117,7 +133,7 @@ function makePlanItem(total: number, completed: number): PlannedTreatmentItem {
         internal_code: 'ORTHO-FEE',
         names: { en: 'Monthly ortho fee', es: 'Cuota mensual ortodoncia' },
         default_price: '120.00',
-        is_recurring: true
+        is_recurring: isRecurring
       }
     },
     sessions: Array.from({ length: total }, (_, idx) => ({
@@ -135,7 +151,7 @@ beforeEach(() => {
   get.mockReset()
   get.mockImplementation(async (url: string) => {
     if (url.includes('/catalog/odontogram-treatments')) {
-      return { data: [regularGlobal, recurringMonthly] }
+      return { data: [regularGlobal, recurringMonthly, regularArch, recurringArch] }
     }
     return { data: [] }
   })
@@ -185,113 +201,92 @@ describe('planInstallments pure helpers', () => {
 })
 
 describe('TreatmentBar instalments field and recurring picker', () => {
-  it('shows instalments field only when adding to a plan (hidden without plan or in diagnosis)', async () => {
+  const planningProps = {
+    selectedStatus: 'planned',
+    patientId: PATIENT,
+    mode: 'planning',
+    selectedPlanId: PLAN,
+    planContextTitle: 'Ortho Plan'
+  } as const
+
+  async function openGlobalsTab(wrapper: Awaited<ReturnType<typeof mountSuspended>>) {
+    const globalsTab = wrapper.findAll('.category-tab').find(b => b.text().includes('odontogram.globals.category'))
+    expect(globalsTab).toBeTruthy()
+    await globalsTab!.trigger('click')
+    await flushPromises()
+  }
+
+  async function clickTreatment(wrapper: Awaited<ReturnType<typeof mountSuspended>>, name: string) {
+    const btn = wrapper.findAll('.treatment-btn').find(b => b.text().includes(name))
+    expect(btn).toBeTruthy()
+    await btn!.trigger('click')
+    await flushPromises()
+  }
+
+  it('shows the banner field only for a selected item that allows instalments', async () => {
+    const nothingSelected = await mountSuspended(TreatmentBar, { props: { ...planningProps } })
+    await flushPromises()
+    expect(nothingSelected.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
+
+    const regular = await mountSuspended(TreatmentBar, {
+      props: { ...planningProps, selectedCatalogItemId: regularGlobal.id }
+    })
+    await flushPromises()
+    expect(regular.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
+
+    const recurring = await mountSuspended(TreatmentBar, {
+      props: { ...planningProps, selectedCatalogItemId: recurringMonthly.id }
+    })
+    await flushPromises()
+    expect(recurring.find('[data-testid="plan-installments-input"]').exists()).toBe(true)
+
     const noPlan = await mountSuspended(TreatmentBar, {
-      props: { selectedStatus: 'planned', patientId: PATIENT, mode: 'full', selectedPlanId: null }
+      props: { ...planningProps, selectedPlanId: null, selectedCatalogItemId: recurringMonthly.id }
     })
     await flushPromises()
     expect(noPlan.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
 
     const diagnosis = await mountSuspended(TreatmentBar, {
-      props: { selectedStatus: 'existing', patientId: PATIENT, mode: 'diagnosis', selectedPlanId: PLAN }
+      props: {
+        ...planningProps,
+        selectedStatus: 'existing',
+        mode: 'diagnosis',
+        selectedCatalogItemId: recurringMonthly.id
+      }
     })
     await flushPromises()
     expect(diagnosis.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
-
-    const planning = await mountSuspended(TreatmentBar, {
-      props: {
-        selectedStatus: 'planned',
-        patientId: PATIENT,
-        mode: 'planning',
-        selectedPlanId: PLAN,
-        planContextTitle: 'Ortho Plan'
-      }
-    })
-    await flushPromises()
-    expect(planning.find('[data-testid="plan-installments-input"]').exists()).toBe(true)
   })
 
-  it('validates invalid instalments input and blocks adding', async () => {
+  it('validates the banner field when it is shown', async () => {
     const wrapper = await mountSuspended(TreatmentBar, {
-      props: {
-        selectedStatus: 'planned',
-        patientId: PATIENT,
-        mode: 'planning',
-        selectedPlanId: PLAN,
-        planContextTitle: 'Ortho Plan'
-      }
+      props: { ...planningProps, selectedCatalogItemId: recurringMonthly.id }
     })
     await flushPromises()
-
-    const input = wrapper.find('[data-testid="plan-installments-input"]')
-    await input.setValue('1')
+    await wrapper.find('[data-testid="plan-installments-input"]').setValue('1')
     await flushPromises()
     expect(wrapper.find('[data-testid="plan-installments-error"]').text()).toContain('2')
-
-    // Switch to Globals tab and click regular item -> blocked by validation error
-    const globalsTab = wrapper.findAll('.category-tab').find(b => b.text().includes('odontogram.globals.category'))
-    expect(globalsTab).toBeTruthy()
-    await globalsTab!.trigger('click')
-    await flushPromises()
-
-    const cleanBtn = wrapper.findAll('.treatment-btn').find(b => b.text().includes('Cleaning'))
-    expect(cleanBtn).toBeTruthy()
-    await cleanBtn!.trigger('click')
-    await flushPromises()
-    expect(addItem).not.toHaveBeenCalled()
   })
 
-  it('passes N and k/N labels when adding a global item with valid N', async () => {
-    const wrapper = await mountSuspended(TreatmentBar, {
-      props: {
-        selectedStatus: 'planned',
-        patientId: PATIENT,
-        mode: 'planning',
-        selectedPlanId: PLAN,
-        planContextTitle: 'Ortho Plan'
-      }
-    })
+  it('adds a global item that does not allow instalments without any instalments field', async () => {
+    const wrapper = await mountSuspended(TreatmentBar, { props: { ...planningProps } })
     await flushPromises()
+    await openGlobalsTab(wrapper)
+    await clickTreatment(wrapper, 'Cleaning')
 
-    await wrapper.find('[data-testid="plan-installments-input"]').setValue('18')
-    const globalsTab = wrapper.findAll('.category-tab').find(b => b.text().includes('odontogram.globals.category'))
-    await globalsTab!.trigger('click')
-    await flushPromises()
-
-    const cleanBtn = wrapper.findAll('.treatment-btn').find(b => b.text().includes('Cleaning'))
-    await cleanBtn!.trigger('click')
-    await flushPromises()
-
-    expect(addItem).toHaveBeenCalledWith(PLAN, {
-      treatment_id: 'created-treat-1',
-      installments: 18,
-      installment_labels: Array.from({ length: 18 }, (_, i) => `Instalment ${i + 1}/18`)
-    })
+    expect(wrapper.find('[data-testid="recurring-picker"]').exists()).toBe(false)
+    expect(addItem).toHaveBeenCalledWith(PLAN, { treatment_id: 'created-treat-1' })
   })
 
-  it('opens recurring picker prefilled to 12 for is_recurring global items', async () => {
-    const wrapper = await mountSuspended(TreatmentBar, {
-      props: {
-        selectedStatus: 'planned',
-        patientId: PATIENT,
-        mode: 'planning',
-        selectedPlanId: PLAN,
-        planContextTitle: 'Ortho Plan'
-      }
-    })
+  it('opens a single prefilled picker for full-mouth items that allow instalments', async () => {
+    const wrapper = await mountSuspended(TreatmentBar, { props: { ...planningProps } })
     await flushPromises()
+    await openGlobalsTab(wrapper)
+    await clickTreatment(wrapper, 'Monthly ortho fee')
 
-    const globalsTab = wrapper.findAll('.category-tab').find(b => b.text().includes('odontogram.globals.category'))
-    await globalsTab!.trigger('click')
-    await flushPromises()
-
-    const feeBtn = wrapper.findAll('.treatment-btn').find(b => b.text().includes('Monthly ortho fee'))
-    expect(feeBtn).toBeTruthy()
-    await feeBtn!.trigger('click')
-    await flushPromises()
-
-    const picker = wrapper.find('[data-testid="recurring-picker"]')
-    expect(picker.exists()).toBe(true)
+    expect(wrapper.find('[data-testid="recurring-picker"]').exists()).toBe(true)
+    // The field appears once: in the picker, not in the plan banner.
+    expect(wrapper.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
     const pickerInput = wrapper.find('[data-testid="recurring-installments-input"]')
     expect((pickerInput.element as HTMLInputElement).value).toBe(String(DEFAULT_RECURRING_INSTALLMENTS))
     expect(wrapper.find('[data-testid="recurring-picker-preview"]').text()).toContain('1440.00')
@@ -304,6 +299,23 @@ describe('TreatmentBar instalments field and recurring picker', () => {
       installments: 12,
       installment_labels: Array.from({ length: 12 }, (_, i) => `Instalment ${i + 1}/12`)
     })
+  })
+
+  it('shows the instalments field in the arch picker only for items that allow instalments', async () => {
+    const wrapper = await mountSuspended(TreatmentBar, { props: { ...planningProps } })
+    await flushPromises()
+    await openGlobalsTab(wrapper)
+
+    await clickTreatment(wrapper, 'Night guard')
+    expect(wrapper.find('.arch-picker').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="arch-installments-input"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
+
+    await clickTreatment(wrapper, 'Retainer fee')
+    const archInput = wrapper.find('[data-testid="arch-installments-input"]')
+    expect(archInput.exists()).toBe(true)
+    expect((archInput.element as HTMLInputElement).value).toBe(String(DEFAULT_RECURRING_INSTALLMENTS))
+    expect(wrapper.find('[data-testid="plan-installments-input"]').exists()).toBe(false)
   })
 })
 
@@ -338,6 +350,19 @@ describe('ChangeInstallmentsModal & PlanTreatmentList action', () => {
     })
     await flushPromises()
     expect(ro.find('[data-testid="change-installments-btn"]').exists()).toBe(false)
+
+    const notRecurring = await mountSuspended(PlanTreatmentList, {
+      props: { items: [makePlanItem(1, 0, false)], readonly: false, planStatus: 'draft' },
+      global: {
+        stubs: {
+          PlanItemDoctorChip: true,
+          CompletionNudgeModal: true,
+          ModuleSlot: true
+        }
+      }
+    })
+    await flushPromises()
+    expect(notRecurring.find('[data-testid="change-installments-btn"]').exists()).toBe(false)
   })
 
   it('refuses going below completed sessions and emits k/N labels on valid save', async () => {

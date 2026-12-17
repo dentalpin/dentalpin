@@ -1891,8 +1891,8 @@
     "defaultsLoaded": "Katalog wczytany: {categories} kategorii, {items} zabiegów, {vat_types} stawek VAT",
     "defaultsFailed": "Nie udało się wczytać domyślnego katalogu",
     "loadError": "Nie udało się wczytać katalogu zabiegów",
-    "isRecurring": "Recurring fee",
-    "isRecurringHint": "Prefills the number of instalments (12 by default) when added to a treatment plan."
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Wybierz rolę..."
