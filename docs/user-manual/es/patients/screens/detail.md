@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 7614695c
+last_verified_commit: b43f0555
 screenshots:
   - patients/document-type-after.png
 ---
@@ -49,6 +49,8 @@ de pestañas. La pestaña por defecto **Resumen** es un dashboard
 modular donde cada bloque lo aporta un módulo distinto (planes,
 agenda, cobros, odontograma, historial médico). Los bloques son
 también deep-links — un click llega al detalle.
+
+En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
 
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
