@@ -1205,7 +1205,23 @@
       "hiddenTitle": "{count} más en esta franja"
     },
     "nowLine": "Hora actual: {time}",
-    "openDayView": "Abrir {date} en vista diaria"
+    "openDayView": "Abrir {date} en vista diaria",
+    "mobile": {
+      "dayAriaEmpty": "{date}, sin citas",
+      "dayAriaCount": "{date}, {count} cita | {date}, {count} citas",
+      "findSlot": "Buscar hueco",
+      "findSlotTitle": "Buscar próximo hueco",
+      "slotDuration": "Duración",
+      "searchSlot": "Buscar",
+      "searchingSlots": "Buscando…",
+      "noSlotIn60Days": "No hay huecos libres en los próximos 60 días",
+      "selectResource": "Seleccionar profesional o gabinete",
+      "professionalsSection": "Profesionales",
+      "cabinetsSection": "Gabinetes",
+      "call": "Llamar",
+      "move": "Mover",
+      "open": "Abrir"
+    }
   },
   "dashboard": {
     "greetings": {
