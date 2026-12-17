@@ -114,7 +114,7 @@ const statusColor: Record<string, 'success' | 'warning' | 'error' | 'neutral'> =
           v-else
           size="xs"
           variant="outline"
-          :to="`/patients?phone=${encodeURIComponent(c.from_number)}`"
+          :to="`/patients?q=${encodeURIComponent(c.from_number)}`"
         >
           {{ t('telephony.calls.searchPatient') }}
         </UButton>
