@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership
@@ -509,3 +510,138 @@ async def test_author_can_still_edit_their_own_note(
     )
     assert resp.status_code == 200, resp.text
     assert resp.json()["data"]["body"] == "Mine, edited"
+
+
+# ---------------------------------------------------------------------------
+# Attachments added while editing a note
+# ---------------------------------------------------------------------------
+
+
+async def _seed_document(db_session: AsyncSession, clinic_id, patient_id, title: str) -> str:
+    """A patient document as the composer's uploader leaves it: not linked yet."""
+    from app.core.auth.models import User
+    from app.modules.media.models import Document
+
+    user_id = (await db_session.execute(select(User))).scalars().first().id
+    doc = Document(
+        clinic_id=clinic_id,
+        patient_id=patient_id,
+        document_type="other",
+        title=title,
+        original_filename=f"{title}.pdf",
+        storage_path=f"{clinic_id}/{patient_id}/{uuid4()}.pdf",
+        mime_type="application/pdf",
+        file_size=10,
+        uploaded_by=user_id,
+    )
+    db_session.add(doc)
+    await db_session.commit()
+    return str(doc.id)
+
+
+async def _diagnosis_note_with(client, auth_headers, patient_id: str, doc_id: str) -> str:
+    resp = await client.post(
+        "/api/v1/clinical_notes/notes",
+        headers=auth_headers,
+        json={
+            "note_type": "diagnosis",
+            "owner_type": "patient",
+            "owner_id": patient_id,
+            "body": "Caries 36",
+            "attachment_document_ids": [doc_id],
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    return resp.json()["data"]["id"]
+
+
+@pytest.mark.asyncio
+async def test_edit_links_attachments_added_in_the_composer(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_clinic,
+    test_patient,
+):
+    """Every note surface shows the attach button while editing. The edit
+    used to send only ``body``, so the uploaded file landed in the patient's
+    documents and was never linked to the note, under a "saved" toast."""
+    pid = str(test_patient.id)
+    first = await _seed_document(db_session, test_clinic.id, test_patient.id, "xray-at-create")
+    note_id = await _diagnosis_note_with(client, auth_headers, pid, first)
+    added = await _seed_document(db_session, test_clinic.id, test_patient.id, "xray-at-edit")
+
+    resp = await client.patch(
+        f"/api/v1/clinical_notes/notes/{note_id}",
+        headers=auth_headers,
+        json={"body": "Caries 36, see x-ray", "attachment_document_ids": [added]},
+    )
+    assert resp.status_code == 200, resp.text
+    attachments = resp.json()["data"]["attachments"]
+    assert [a["document_id"] for a in attachments] == [first, added]
+    # Appended after the existing attachment, not interleaved with it.
+    assert [a["display_order"] for a in attachments] == [0, 1]
+
+    feed = await client.get(f"/api/v1/clinical_notes/patients/{pid}/recent", headers=auth_headers)
+    entry = next(e for e in feed.json()["data"] if e["id"] == note_id)
+    assert [a["document_id"] for a in entry["attachments"]] == [first, added]
+
+    # Linked to the note's owner too, as create does, so the owner's gallery sees it.
+    owner = await client.get(
+        f"/api/v1/media/attachments?owner_type=patient&owner_id={pid}", headers=auth_headers
+    )
+    assert added in [a["document_id"] for a in owner.json()["data"]]
+
+
+@pytest.mark.asyncio
+async def test_body_only_edit_keeps_existing_attachments(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_clinic,
+    test_patient,
+):
+    pid = str(test_patient.id)
+    first = await _seed_document(db_session, test_clinic.id, test_patient.id, "xray")
+    note_id = await _diagnosis_note_with(client, auth_headers, pid, first)
+
+    resp = await client.patch(
+        f"/api/v1/clinical_notes/notes/{note_id}",
+        headers=auth_headers,
+        json={"body": "Caries 36, reworded"},
+    )
+    assert resp.status_code == 200, resp.text
+    assert [a["document_id"] for a in resp.json()["data"]["attachments"]] == [first]
+
+
+@pytest.mark.asyncio
+async def test_edit_refuses_another_patients_document(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_clinic,
+    test_patient,
+):
+    from app.modules.patients.models import Patient
+
+    pid = str(test_patient.id)
+    first = await _seed_document(db_session, test_clinic.id, test_patient.id, "xray")
+    note_id = await _diagnosis_note_with(client, auth_headers, pid, first)
+
+    other = Patient(id=uuid4(), clinic_id=test_clinic.id, first_name="Otro", last_name="Paciente")
+    db_session.add(other)
+    await db_session.commit()
+    foreign = await _seed_document(db_session, test_clinic.id, other.id, "not-yours")
+
+    resp = await client.patch(
+        f"/api/v1/clinical_notes/notes/{note_id}",
+        headers=auth_headers,
+        json={"body": "Caries 36, edited", "attachment_document_ids": [foreign]},
+    )
+    assert resp.status_code == 400, resp.text
+
+    # Nothing of the failed edit stuck: body and attachments are unchanged.
+    feed = await client.get(f"/api/v1/clinical_notes/patients/{pid}/recent", headers=auth_headers)
+    entry = next(e for e in feed.json()["data"] if e["id"] == note_id)
+    assert entry["body"] == "Caries 36"
+    assert [a["document_id"] for a in entry["attachments"]] == [first]

@@ -19,6 +19,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Telephony:** "Search patient" on an unknown caller opens the patient list searched for the caller's number instead of the full, unfiltered list (#1670).
 - **Accountant export:** changing the period clears the preview, and Download exports only the period that was previewed; it used to export the new period while the old figures stayed on screen (#1674).
 - **Patients:** the clinical alert chips in the patient header (allergy, pregnancy, anticoagulants, anesthesia reaction) are shown in the UI language; they were always in Spanish ("Alergia", "Embarazada", "Anticoagulantes") (#1676).
+- **Clinical notes:** a photo or document attached while editing a note is linked to the note, as on a new note; it used to land only in the patient's documents while the edit said "saved". Editing a diagnosis note no longer offers "bind to tooth", which the edit never saved (#1678).
 - **Telephony:** a call from a patient's secondary number (home, work, other) is linked to them when no patient has it as main phone and only one patient lists it.
 - **Treatment plans:** the plan pipeline marks patients set to "Do not contact" and no longer offers Call / WhatsApp for them; their plans stay listed.
 - **Reports:** the total of each treatment under "Top treatments" in the budget report takes off the quote's global discount, so it matches the quote totals and the summary card instead of showing more (#1638).
