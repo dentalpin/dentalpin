@@ -649,6 +649,10 @@ function handleEditTreatment(treatment: ToothTreatmentView) {
   showTreatmentEditModal.value = true
 }
 
+// Diagnosis creates existing tooth records. The edit modal is where a
+// clinician can explicitly change one to planned. Keep the hint across remounts.
+const shownPlannedHint = useState('odontogram:shownPlannedHint', () => false)
+
 async function handleTreatmentUpdate(
   treatmentId: string,
   data: { status?: TreatmentStatus, notes?: string, surfaces?: Surface[] }
@@ -657,6 +661,10 @@ async function handleTreatmentUpdate(
   // open with the user's edits so nothing is lost and a retry works.
   const updated = await updateTreatment(treatmentId, data)
   if (!updated) return
+  if (isDiagnosisMode.value && data.status === 'planned' && updated.status === 'planned' && !shownPlannedHint.value) {
+    shownPlannedHint.value = true
+    toast.add({ title: t('odontogram.plannedInDiagnosis'), color: 'info', duration: 9000 })
+  }
   emit('treatmentsChanged')
   showTreatmentEditModal.value = false
   editingTreatment.value = null

@@ -874,6 +874,7 @@
       "clickToEdit": "Fai clic per modificare"
     },
     "planning": "Pianificazione",
+    "plannedInDiagnosis": "Il trattamento pianificato in modalità Diagnosi non fa ancora parte di alcun piano di cura. Per includerlo in un preventivo, aggiungilo a un piano in Clinica → Piani di cura.",
     "diagnosisMode": "Diagnosi",
     "treatmentList": {
       "title": "Elenco trattamenti",
@@ -1992,6 +1993,7 @@
     "items": {
       "title": "Trattamenti",
       "add": "Aggiungi trattamento",
+      "addFromChart": "Aggiungi i trattamenti pianificati dall’odontogramma",
       "addSelected": "Aggiungi {count} trattamento | Aggiungi {count} trattamenti",
       "remove": "Rimuovi trattamento",
       "empty": "Nessun trattamento in questo piano",

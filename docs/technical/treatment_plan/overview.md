@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: 0000000
+last_verified_commit: 02474f65
 ---
 
 # Treatment Plan — technical overview
@@ -17,6 +17,7 @@ the scaffold could not infer.
 - `DELETE /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}`
 - `GET /api/v1/treatment_plan/treatment-plans`
 - `GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}`
+- `GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments`
 - `GET /api/v1/treatment_plan/treatment-plans/pipeline`
 - `GET /api/v1/treatment_plan/treatment-plans/{plan_id}`
 - `PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder`
@@ -28,6 +29,7 @@ the scaffold could not infer.
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/contact-log`
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget`
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items`
+- `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk`
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/link-budget`
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reactivate`
 - `POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reopen`

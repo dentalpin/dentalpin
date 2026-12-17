@@ -699,6 +699,57 @@ class TreatmentPlanService:
     # -------------------------------------------------------------------------
 
     @staticmethod
+    async def list_unplanned_treatments(
+        db: AsyncSession, clinic_id: UUID, patient_id: UUID
+    ) -> list[Treatment]:
+        # Match the unique constraint even for items on closed or deleted plans.
+        linked = select(PlannedTreatmentItem.id).where(
+            PlannedTreatmentItem.clinic_id == clinic_id,
+            PlannedTreatmentItem.treatment_id == Treatment.id,
+        )
+        result = await db.scalars(
+            select(Treatment)
+            .where(
+                Treatment.clinic_id == clinic_id,
+                Treatment.patient_id == patient_id,
+                Treatment.status == "planned",
+                Treatment.deleted_at.is_(None),
+                ~linked.exists(),
+            )
+            .options(selectinload(Treatment.teeth), selectinload(Treatment.catalog_item))
+            .order_by(Treatment.recorded_at, Treatment.id)
+        )
+        return list(result)
+
+    @staticmethod
+    async def add_items(
+        db: AsyncSession, clinic_id: UUID, plan_id: UUID, treatment_ids: list[UUID]
+    ) -> list[PlannedTreatmentItem]:
+        """Keep the whole selection, sessions and draft quote lines atomic."""
+        async with db.begin_nested():
+            # Lock in stable order so a concurrent perform cannot change status
+            # between this check and linking. add_item owns all other checks.
+            planned = await db.scalars(
+                select(Treatment.id)
+                .where(
+                    Treatment.clinic_id == clinic_id,
+                    Treatment.id.in_(treatment_ids),
+                    Treatment.status == "planned",
+                )
+                .order_by(Treatment.id)
+                .with_for_update()
+            )
+            if set(planned) != set(treatment_ids):
+                raise ValueError("Invalid treatment for this plan")
+
+            return [
+                await TreatmentPlanService.add_item(
+                    db, clinic_id, plan_id, {"treatment_id": treatment_id}
+                )
+                for treatment_id in treatment_ids
+            ]
+
+    @staticmethod
     async def add_item(
         db: AsyncSession,
         clinic_id: UUID,
