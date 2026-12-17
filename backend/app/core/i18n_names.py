@@ -34,19 +34,27 @@ CATALOG_NAME_PRIORITY: tuple[str, ...] = (
 )
 
 
-def catalog_name(names: dict | None) -> str | None:
+def catalog_name(names: dict | None, locale: str | None = None) -> str | None:
     """Resolve a display name from a catalog ``names`` JSONB dict.
 
-    Priority order per :data:`CATALOG_NAME_PRIORITY`, then any non-empty
-    translation (items created under a core-only locale never degrade to
-    ``None``/internal code), else ``None``. Whitespace-only strings are
-    treated as missing.
+    When ``locale`` is given (a patient-facing message rendered in that
+    language), its translation wins, then its base language (``pt`` for
+    ``pt-BR``). After that, priority order per
+    :data:`CATALOG_NAME_PRIORITY`, then any non-empty translation (items
+    created under a core-only locale never degrade to ``None``/internal
+    code), else ``None``. Whitespace-only strings are treated as missing.
     """
     if not isinstance(names, dict):
         return None
 
     def usable(value: object) -> bool:
         return bool(isinstance(value, str) and value.strip())
+
+    if locale:
+        for lang in (locale, locale.split("-")[0]):
+            value = names.get(lang)
+            if usable(value):
+                return value  # type: ignore[return-value]
 
     for lang in CATALOG_NAME_PRIORITY:
         value = names.get(lang)
