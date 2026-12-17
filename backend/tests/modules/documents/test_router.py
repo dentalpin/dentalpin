@@ -520,3 +520,32 @@ async def test_patch_accepts_the_edit_modal_payload(
     assert edited.status_code == 200, edited.text
     assert edited.json()["data"]["status"] == "draft"
     assert edited.json()["data"]["content"] == {**expected, key: changed[key]}
+
+
+@pytest.mark.asyncio
+async def test_letterhead_settings_reach_the_database(
+    client, auth_headers, test_clinic: Clinic, db_session: AsyncSession
+) -> None:
+    """The PUT must write the row, not just mutate the loaded dict.
+
+    Mutating ``clinic.settings`` in place and assigning the same object back
+    leaves SQLAlchemy nothing to compare against, so no UPDATE is emitted and
+    the next request (a fresh session) reads the old, empty settings.
+    """
+    from sqlalchemy import text
+
+    response = await client.put(
+        "/api/v1/documents/settings/letterhead",
+        headers=auth_headers,
+        json={"name": "Stored Clinic", "logo": "data:image/png;base64,AAAA"},
+    )
+    assert response.status_code == 200
+
+    row = await db_session.execute(
+        text("SELECT settings FROM clinics WHERE id = :id"), {"id": test_clinic.id}
+    )
+    stored = row.scalar_one()
+    assert stored["documents"]["letterhead"] == {
+        "name": "Stored Clinic",
+        "logo": "data:image/png;base64,AAAA",
+    }
