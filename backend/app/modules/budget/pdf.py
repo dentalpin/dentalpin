@@ -9,6 +9,7 @@ from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from app.core.pdf_letterhead import letterhead_logo_html, letterhead_overrides
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
@@ -84,18 +85,6 @@ class BudgetPDFService:
     def generate_pdf_hash(pdf_bytes: bytes) -> str:
         """Generate SHA-256 hash of PDF content for signature verification."""
         return hashlib.sha256(pdf_bytes).hexdigest()
-
-    @staticmethod
-    def _letterhead_overrides(clinic: "Clinic") -> dict:
-        """Letterhead overrides saved by the documents module, or ``{}``."""
-        settings = getattr(clinic, "settings", None)
-        if not isinstance(settings, dict):
-            return {}
-        block = settings.get("documents") or {}
-        letterhead = block.get("letterhead") if isinstance(block, dict) else None
-        if not isinstance(letterhead, dict):
-            return {}
-        return {k: str(v) for k, v in letterhead.items() if isinstance(v, str) and v.strip()}
 
     @staticmethod
     def _render_signature_section(
@@ -282,10 +271,9 @@ class BudgetPDFService:
 
         # Clinic identity: trade name big, legal name and tax id small, so the
         # quote says who is making the offer. Name, address, phone, email and
-        # logo honour the documents letterhead (Settings > Billing > Document
-        # letterhead), read from clinic.settings so budget needs no import
-        # of the documents module; every key falls back to the clinic profile.
-        letterhead = BudgetPDFService._letterhead_overrides(clinic)
+        # logo honour the documents letterhead (app.core.pdf_letterhead); every
+        # key falls back to the clinic profile.
+        letterhead = letterhead_overrides(clinic)
         native_name = getattr(clinic, "name", None) or "Dental Clinic"
         clinic_name = escape(letterhead.get("name") or native_name)
         legal_name = getattr(clinic, "legal_name", None)
@@ -317,13 +305,7 @@ class BudgetPDFService:
         clinic_lines = "".join(
             f"<div>{line}</div>" for line in (identity, address, contact) if line
         )
-        # Only an inline image: a URL here would make the renderer fetch it.
-        logo = letterhead.get("logo") or ""
-        logo_html = (
-            f'<img class="clinic-logo" src="{escape(logo)}" alt="" />'
-            if logo.startswith("data:image/")
-            else ""
-        )
+        logo_html = letterhead_logo_html(letterhead)
 
         def info_cell(label: str, value: str) -> str:
             return f'<td><div class="info-label">{label}</div><div class="info-value">{value}</div></td>'

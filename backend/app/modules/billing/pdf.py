@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from babel.numbers import format_decimal as _babel_format_decimal
 
+from app.core.pdf_letterhead import letterhead_logo_html, letterhead_overrides
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
@@ -42,6 +43,46 @@ class InvoicePDFService:
         if address.get("country"):
             parts.append(address["country"])
         return ", ".join(parts)
+
+    @staticmethod
+    def _issuer_header(clinic: "Clinic", labels: dict) -> dict:
+        """Header block for the issuing clinic.
+
+        The letterhead (``app.core.pdf_letterhead``) may change the display
+        name, phone, email and logo. The fiscal identity an invoice must carry
+        (legal name, tax id and registered address) always comes from the
+        clinic profile, never from the letterhead.
+        """
+        letterhead = letterhead_overrides(clinic)
+        native_name = getattr(clinic, "name", None) or "Dental Clinic"
+        legal_name = getattr(clinic, "legal_name", None)
+        tax_id = getattr(clinic, "tax_id", None)
+        fiscal = " · ".join(
+            filter(
+                None,
+                [
+                    escape(legal_name) if legal_name and legal_name != native_name else "",
+                    f"{labels['tax_id']}: {escape(tax_id)}" if tax_id else "",
+                ],
+            )
+        )
+        address = escape(InvoicePDFService._format_address(getattr(clinic, "address", None)))
+        contact = escape(
+            " | ".join(
+                filter(
+                    None,
+                    [
+                        letterhead.get("phone") or getattr(clinic, "phone", None),
+                        letterhead.get("email") or getattr(clinic, "email", None),
+                    ],
+                )
+            )
+        )
+        return {
+            "name": escape(letterhead.get("name") or native_name),
+            "details": "<br>".join(line for line in (address, contact, fiscal) if line),
+            "logo_html": letterhead_logo_html(letterhead),
+        }
 
     @staticmethod
     def _settings_text(namespace: dict, key: str) -> str | None:
@@ -290,6 +331,7 @@ class InvoicePDFService:
         # of ``.invoice-info`` so it does not push the layout.
         qr_b64 = extra.get("compliance_qr_png_b64") or extra.get("verifactu_qr_png_b64")
         qr_label = extra.get("compliance_qr_label") or "VERI*FACTU"
+        issuer = InvoicePDFService._issuer_header(clinic, labels)
         qr_block_html = ""
         if qr_b64:
             qr_block_html = f"""
@@ -358,7 +400,7 @@ class InvoicePDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -374,6 +416,12 @@ class InvoicePDFService:
                 }}
                 .clinic-info {{
                     max-width: 60%;
+                }}
+                .clinic-logo {{
+                    display: block;
+                    max-height: 20mm;
+                    max-width: 55mm;
+                    margin-bottom: 6px;
                 }}
                 .clinic-name {{
                     font-size: 18pt;
@@ -659,21 +707,9 @@ class InvoicePDFService:
 
             <div class="header">
                 <div class="clinic-info">
-                    <div class="clinic-name">{clinic.name if clinic else "Dental Clinic"}</div>
-                    <div class="clinic-details">
-                        {
-            InvoicePDFService._format_address(clinic.address)
-            if hasattr(clinic, "address") and clinic.address
-            else ""
-        }<br>
-                        {clinic.phone if hasattr(clinic, "phone") and clinic.phone else ""}
-                        {f" | {clinic.email}" if hasattr(clinic, "email") and clinic.email else ""}
-                        {
-            f"<br>{labels['tax_id']}: {clinic.tax_id}"
-            if hasattr(clinic, "tax_id") and clinic.tax_id
-            else ""
-        }
-                    </div>
+                    {issuer["logo_html"]}
+                    <div class="clinic-name">{issuer["name"]}</div>
+                    <div class="clinic-details">{issuer["details"]}</div>
                 </div>
                 <div class="invoice-info">
                     <div class="invoice-number">{doc_title} {doc_number}</div>
