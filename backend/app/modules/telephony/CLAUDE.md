@@ -54,8 +54,20 @@ path); authenticity is the HMAC — a guessed id without the secret is
 - `call.ended` on an inbound call that was never answered records
   `missed` (some PBXs don't send an explicit missed event) and is
   published as `call.missed`, so a missed-call subscriber hears about it
-  whichever way the PBX reports it (#986). A `call.ended` after an
-  explicit `call.missed` stays `call.ended`.
+  whichever way the PBX reports it (#986).
+- **Status is forward-only** (#1668): ringing → answered → ended/missed;
+  `ended` and `missed` are terminal. PBX/Zapier webhooks retry and don't
+  guarantee order, so an event at or behind the call's current status
+  (a retried `call.ringing` after the hang-up, a repeated `answered`, a
+  `call.ended` after `call.missed`) is a no-op: status and timestamps
+  stay, nothing is published (it only fills a missing
+  `duration_seconds`). One exception: a late `call.answered` on a
+  finished call with no `answered_at` (`ended` delivered before
+  `answered`) records `answered_at`, turns `missed` into `ended` and
+  publishes `call.answered` — the `call.missed` already on the bus is
+  not retracted, so a subscriber acting on missed calls should listen
+  for that `call.answered` too. Each call publishes at most one terminal
+  event.
 - Numbers normalize via `phonenumbers` with the clinic's
   `default_country`; unparseable input is kept verbatim (a call log with
   an odd number beats a dropped event).
