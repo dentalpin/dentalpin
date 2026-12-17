@@ -74,6 +74,7 @@ def _tpl(name, language, status="APPROVED"):
         ("pt_BR", "pt-BR"),
         ("pt_PT", "pt"),
         ("fr", "fr"),
+        ("zh_CN", "zh-CN"),
     ],
 )
 def test_locale_for_language(language, locale):

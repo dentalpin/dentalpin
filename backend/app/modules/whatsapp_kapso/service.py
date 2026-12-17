@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email.encryption import decrypt_password, encrypt_password
+from app.core.pdf_locales import PDF_LOCALES
 from app.modules.notifications.service import NotificationService
 
 from . import client
@@ -27,9 +28,10 @@ class TemplateNotSyncedError(LookupError):
     """The template name/language is not among the clinic's synced templates."""
 
 
-# DentalPin communication locales that keep a region. Every other Meta
-# template language (``en_US``, ``es_MX``, ``pt_PT``) serves its base language.
-_REGIONAL_LOCALES = frozenset({"pt-BR"})
+# DentalPin communication locales that keep a region (pt-BR, zh-CN). Every
+# other Meta template language (``en_US``, ``es_MX``, ``pt_PT``) serves its
+# base language.
+_REGIONAL_LOCALES = frozenset(code for code in PDF_LOCALES if "-" in code)
 
 
 def locale_for_language(language: str) -> str:
