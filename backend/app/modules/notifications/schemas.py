@@ -220,21 +220,66 @@ class EmailLogResponse(BaseModel):
     id: UUID
     clinic_id: UUID
     channel: str
+    direction: str = "outbound"
     to_address: str
     patient_id: UUID | None
+    patient_name: str | None = None
     template_key: str
     subject: str | None
     status: str
+    status_reason: str | None = None
+    skip_category: str | None = None
     attempts: int
+    max_attempts: int = 5
+    next_attempt_at: datetime | None = None
     provider: str | None
     provider_message_id: str | None
     error_message: str | None
+    sent_manually: bool = False
     created_at: datetime
     sent_at: datetime | None
     delivered_at: datetime | None
+    read_at: datetime | None = None
     triggered_by_event: str | None
+    triggered_by_user_id: UUID | None = None
 
     model_config = {"from_attributes": True}
+
+
+class MessageLogsSummaryResponse(BaseModel):
+    """Summary counters for outbound/inbound communication messages."""
+
+    days: int
+    failed: int
+    failed_last_7_days: int
+    pending: int
+    skipped_consent: int
+    total: int
+    by_status: dict[str, int] = Field(default_factory=dict)
+
+
+class ChannelConsentStatus(BaseModel):
+    """Effective communication permission state for a single patient channel."""
+
+    channel: Literal["email", "whatsapp", "sms"]
+    status: Literal["allowed", "blocked_by_patient", "unverified_consent", "missing_contact"]
+    enabled: bool
+    has_contact: bool
+    opt_in_at: datetime | None = None
+    verified: bool | None = None
+    channel_configured: bool = False
+
+
+class PatientConsentStatusResponse(BaseModel):
+    """Read-only per-channel communication consent summary for a patient."""
+
+    patient_id: UUID
+    do_not_contact: bool
+    has_verified_consents: bool
+    channels: list[ChannelConsentStatus] = Field(default_factory=list)
+    blocked_types: list[str] = Field(default_factory=list)
+    preferences: dict[str, bool] = Field(default_factory=dict)
+    preferred_locale: str | None = None
 
 
 class MessageContent(BaseModel):

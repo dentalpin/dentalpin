@@ -1,0 +1,488 @@
+"""Tests for outbound messages log, summary, retry/cancel, consent status, and skip details."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+
+from app.core.auth.models import Clinic, ClinicMembership, User
+from app.core.auth.permissions import has_permission
+from app.core.auth.service import create_access_token
+from app.modules.notifications.gateway import NotificationGateway
+from app.modules.notifications.models import CommunicationMessage, NotificationPreference
+from app.modules.notifications.service import NotificationService
+from app.modules.patients.models import Patient
+
+pytestmark = pytest.mark.asyncio
+
+BASE = "/api/v1/notifications"
+
+
+async def _create_staff_headers(db, clinic_id, role: str) -> tuple[User, dict[str, str]]:
+    user = User(
+        email=f"{role}-{uuid4().hex[:8]}@example.test",
+        password_hash="not-a-real-hash",
+        first_name=role.capitalize(),
+        last_name="Synthetic",
+    )
+    db.add(user)
+    await db.flush()
+    db.add(ClinicMembership(user_id=user.id, clinic_id=clinic_id, role=role))
+    await db.commit()
+    token = create_access_token(user.id, token_version=user.token_version)
+    return user, {"Authorization": f"Bearer {token}"}
+
+
+async def _create_patient(db, clinic_id, **overrides) -> Patient:
+    values = {
+        "clinic_id": clinic_id,
+        "first_name": "Alex",
+        "last_name": "Synthetic",
+        "email": f"alex-{uuid4().hex[:6]}@example.test",
+        "phone": "+34600000111",
+    }
+    values.update(overrides)
+    patient = Patient(**values)
+    db.add(patient)
+    await db.commit()
+    await db.refresh(patient)
+    return patient
+
+
+async def _create_msg(db, clinic_id, patient_id=None, **overrides) -> CommunicationMessage:
+    values = {
+        "clinic_id": clinic_id,
+        "patient_id": patient_id,
+        "channel": "email",
+        "direction": "outbound",
+        "to_address": "alex@example.test",
+        "template_key": "appointment_confirmation",
+        "message_kind": "template",
+        "status": "sent",
+        "attempts": 1,
+        "max_attempts": 5,
+        "context_data": {"locale": "es", "patient_name": "Alex Synthetic", "clinic_name": "Demo"},
+    }
+    values.update(overrides)
+    msg = CommunicationMessage(**values)
+    db.add(msg)
+    await db.commit()
+    await db.refresh(msg)
+    return msg
+
+
+async def test_logs_manage_permission_is_admin_only():
+    assert has_permission("admin", "notifications.logs.manage") is True
+    for role in ("dentist", "hygienist", "assistant", "receptionist"):
+        assert has_permission(role, "notifications.logs.manage") is False
+
+
+async def test_logs_filters_patient_name_and_tenant_isolation(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    p1 = await _create_patient(db_session, test_clinic.id, first_name="Lucia", last_name="Ejemplo")
+    p2 = await _create_patient(db_session, test_clinic.id, first_name="Carlos", last_name="Prueba")
+    other_clinic = Clinic(id=uuid4(), name="Other Clinic", tax_id="B99999999", settings={})
+    db_session.add(other_clinic)
+    await db_session.commit()
+    p_other = await _create_patient(
+        db_session, other_clinic.id, first_name="Hidden", last_name="Other"
+    )
+
+    now = datetime.now(UTC)
+    old = now - timedelta(days=10)
+
+    m_email = await _create_msg(
+        db_session,
+        test_clinic.id,
+        p1.id,
+        channel="email",
+        status="failed",
+        template_key="appointment_reminder",
+        to_address="lucia@example.test",
+        error_message="SMTP 550",
+        created_at=now,
+    )
+    m_wa_pending = await _create_msg(
+        db_session,
+        test_clinic.id,
+        p2.id,
+        channel="whatsapp",
+        status="awaiting_manual",
+        template_key="budget_sent",
+        to_address="+34600000222",
+        created_at=old,
+    )
+    m_inbound = await _create_msg(
+        db_session,
+        test_clinic.id,
+        p1.id,
+        channel="whatsapp",
+        direction="inbound",
+        status="received",
+        template_key="inbound",
+        to_address="+34600000111",
+        created_at=now,
+    )
+    m_skipped_consent = await _create_msg(
+        db_session,
+        test_clinic.id,
+        p2.id,
+        channel="email",
+        status="skipped",
+        error_message="no_viable_channel",
+        context_data={"skip_detail": "patient_opted_out_email"},
+        created_at=now,
+    )
+    await _create_msg(
+        db_session,
+        other_clinic.id,
+        p_other.id,
+        channel="email",
+        status="failed",
+        to_address="hidden@example.test",
+        created_at=now,
+    )
+
+    # Default direction=outbound excludes inbound and other clinic
+    res = await client.get(f"{BASE}/logs", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    ids = {row["id"] for row in res.json()["data"]}
+    assert str(m_email.id) in ids
+    assert str(m_wa_pending.id) in ids
+    assert str(m_skipped_consent.id) in ids
+    assert str(m_inbound.id) not in ids
+    assert all(row["clinic_id"] == str(test_clinic.id) for row in res.json()["data"])
+
+    # Patient full name is returned
+    by_id = {row["id"]: row for row in res.json()["data"]}
+    assert by_id[str(m_email.id)]["patient_name"] == "Lucia Ejemplo"
+    assert by_id[str(m_skipped_consent.id)]["status_reason"] == "patient_opted_out_email"
+    assert by_id[str(m_skipped_consent.id)]["skip_category"] == "consent"
+
+    # direction=all includes inbound
+    res_all = await client.get(
+        f"{BASE}/logs", params={"patient_id": str(p1.id), "direction": "all"}, headers=auth_headers
+    )
+    assert {row["id"] for row in res_all.json()["data"]} == {str(m_email.id), str(m_inbound.id)}
+
+    # channel filter
+    res_wa = await client.get(f"{BASE}/logs", params={"channel": "whatsapp"}, headers=auth_headers)
+    assert [row["id"] for row in res_wa.json()["data"]] == [str(m_wa_pending.id)]
+
+    # status=pending shortcut
+    res_pending = await client.get(
+        f"{BASE}/logs", params={"status": "pending"}, headers=auth_headers
+    )
+    assert [row["id"] for row in res_pending.json()["data"]] == [str(m_wa_pending.id)]
+
+    # skip_category=consent filter
+    res_consent = await client.get(
+        f"{BASE}/logs", params={"skip_category": "consent"}, headers=auth_headers
+    )
+    assert [row["id"] for row in res_consent.json()["data"]] == [str(m_skipped_consent.id)]
+
+    # date_from filter excludes 10-day-old row
+    cutoff = (now - timedelta(days=2)).date().isoformat()
+    res_recent = await client.get(
+        f"{BASE}/logs", params={"date_from": cutoff}, headers=auth_headers
+    )
+    recent_ids = {row["id"] for row in res_recent.json()["data"]}
+    assert str(m_email.id) in recent_ids
+    assert str(m_wa_pending.id) not in recent_ids
+
+    # patient_search matches patient name
+    res_search = await client.get(
+        f"{BASE}/logs", params={"patient_search": "Lucia"}, headers=auth_headers
+    )
+    assert [row["id"] for row in res_search.json()["data"]] == [str(m_email.id)]
+
+
+async def test_summary_and_failed_count_respect_windows_and_tenant(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    other_clinic = Clinic(id=uuid4(), name="Other Clinic", tax_id="B88888888", settings={})
+    db_session.add(other_clinic)
+    await db_session.commit()
+
+    now = datetime.now(UTC)
+    await _create_msg(db_session, test_clinic.id, status="failed", created_at=now)
+    await _create_msg(
+        db_session, test_clinic.id, status="failed", created_at=now - timedelta(days=12)
+    )
+    await _create_msg(
+        db_session, test_clinic.id, status="queued", created_at=now - timedelta(days=40)
+    )
+    await _create_msg(db_session, test_clinic.id, status="awaiting_manual", created_at=now)
+    await _create_msg(
+        db_session,
+        test_clinic.id,
+        status="skipped",
+        error_message="do_not_contact",
+        created_at=now,
+    )
+    # Other clinic noise must never appear
+    await _create_msg(db_session, other_clinic.id, status="failed", created_at=now)
+
+    res = await client.get(f"{BASE}/logs/summary", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["failed"] == 2
+    assert data["failed_last_7_days"] == 1
+    assert data["pending"] == 2  # queued (even >30d) + awaiting_manual
+    assert data["skipped_consent"] == 1
+
+    count_res = await client.get(f"{BASE}/logs/failed-count", headers=auth_headers)
+    assert count_res.status_code == 200
+    assert count_res.json()["data"] == 1
+
+
+async def test_retry_failed_resets_attempts_preserves_dedup_and_audits(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient
+):
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        status="failed",
+        attempts=5,
+        max_attempts=5,
+        error_message="SMTP timeout",
+        dedup_key="appointment_reminder:synth-1",
+    )
+
+    clinic_id = test_clinic.id
+    msg_id = msg.id
+    res = await client.post(f"{BASE}/messages/{msg_id}/retry", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    body = res.json()["data"]
+    assert body["status"] == "queued"
+    assert body["attempts"] == 0
+    assert body["max_attempts"] == 5
+    assert body["error_message"] is None
+    assert body["next_attempt_at"] is not None
+    assert body["triggered_by_user_id"] is not None
+
+    # Same row updated in place, dedup_key intact, audit recorded in context_data
+    db_session.expire_all()
+    rows = (
+        (
+            await db_session.execute(
+                select(CommunicationMessage).where(
+                    CommunicationMessage.clinic_id == clinic_id,
+                    CommunicationMessage.dedup_key == "appointment_reminder:synth-1",
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert len(rows) == 1
+    assert rows[0].id == msg_id
+    actions = rows[0].context_data.get("_manual_actions", [])
+    assert len(actions) == 1
+    assert actions[0]["action"] == "retry"
+    assert actions[0]["previous_attempts"] == 5
+
+    # Retrying an already-queued message returns 409
+    again = await client.post(f"{BASE}/messages/{msg_id}/retry", headers=auth_headers)
+    assert again.status_code == 409
+
+
+async def test_retry_respects_revoked_consent_and_marks_skipped(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    patient = await _create_patient(db_session, test_clinic.id, do_not_contact=True)
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        patient.id,
+        channel="email",
+        status="failed",
+        attempts=3,
+        error_message="SMTP error",
+    )
+
+    res = await client.post(f"{BASE}/messages/{msg.id}/retry", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    body = res.json()["data"]
+    assert body["status"] == "skipped"
+    assert body["status_reason"] == "do_not_contact"
+    assert body["skip_category"] == "consent"
+    assert body["next_attempt_at"] is None
+
+
+async def test_retry_respects_channel_opt_out_and_verified_consents(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    patient = await _create_patient(db_session, test_clinic.id)
+    prefs = NotificationPreference(
+        clinic_id=test_clinic.id,
+        patient_id=patient.id,
+        email_enabled=False,
+    )
+    db_session.add(prefs)
+    await db_session.commit()
+
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        patient.id,
+        channel="email",
+        status="failed",
+        attempts=2,
+        error_message="SMTP error",
+    )
+
+    res = await client.post(f"{BASE}/messages/{msg.id}/retry", headers=auth_headers)
+    assert res.status_code == 200
+    assert res.json()["data"]["status"] == "skipped"
+    assert res.json()["data"]["status_reason"] == "patient_opted_out_email"
+
+
+async def test_cancel_pending_message_marks_skipped_with_actor(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient
+):
+    msg_q = await _create_msg(
+        db_session, test_clinic.id, test_patient.id, status="queued", attempts=0
+    )
+    msg_m = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        channel="whatsapp",
+        status="awaiting_manual",
+        attempts=1,
+    )
+    msg_sent = await _create_msg(
+        db_session, test_clinic.id, test_patient.id, status="sent", attempts=1
+    )
+
+    r1 = await client.post(f"{BASE}/messages/{msg_q.id}/cancel", headers=auth_headers)
+    assert r1.status_code == 200, r1.text
+    d1 = r1.json()["data"]
+    assert d1["status"] == "skipped"
+    assert d1["status_reason"] == "cancelado por Test User"
+    assert d1["skip_category"] == "cancelled"
+    assert d1["triggered_by_user_id"] is not None
+
+    r2 = await client.post(f"{BASE}/messages/{msg_m.id}/cancel", headers=auth_headers)
+    assert r2.status_code == 200
+    assert r2.json()["data"]["status"] == "skipped"
+
+    r3 = await client.post(f"{BASE}/messages/{msg_sent.id}/cancel", headers=auth_headers)
+    assert r3.status_code == 409
+
+
+async def test_retry_and_cancel_require_logs_manage_and_tenant_scope(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient
+):
+    msg_failed = await _create_msg(
+        db_session, test_clinic.id, test_patient.id, status="failed", attempts=1
+    )
+    msg_queued = await _create_msg(
+        db_session, test_clinic.id, test_patient.id, status="queued", attempts=0
+    )
+
+    _, receptionist_headers = await _create_staff_headers(
+        db_session, test_clinic.id, "receptionist"
+    )
+    _, dentist_headers = await _create_staff_headers(db_session, test_clinic.id, "dentist")
+
+    for headers in (receptionist_headers, dentist_headers):
+        assert (
+            await client.post(f"{BASE}/messages/{msg_failed.id}/retry", headers=headers)
+        ).status_code == 403
+        assert (
+            await client.post(f"{BASE}/messages/{msg_queued.id}/cancel", headers=headers)
+        ).status_code == 403
+
+    # Cross-clinic isolation returns 404
+    other_clinic = Clinic(id=uuid4(), name="Foreign Clinic", tax_id="B77777777", settings={})
+    db_session.add(other_clinic)
+    await db_session.commit()
+    foreign_msg = await _create_msg(db_session, other_clinic.id, status="failed")
+    assert (
+        await client.post(f"{BASE}/messages/{foreign_msg.id}/retry", headers=auth_headers)
+    ).status_code == 404
+    assert (
+        await client.post(f"{BASE}/messages/{foreign_msg.id}/cancel", headers=auth_headers)
+    ).status_code == 404
+
+
+async def test_patient_consent_status_channels_and_permissions(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    opt_in = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
+    patient = await _create_patient(db_session, test_clinic.id, email=None, phone="+34600000333")
+    prefs = NotificationPreference(
+        clinic_id=test_clinic.id,
+        patient_id=patient.id,
+        email_enabled=True,
+        whatsapp_enabled=True,
+        whatsapp_opt_in_at=opt_in,
+        sms_enabled=False,
+        verified_consents={
+            "whatsapp": NotificationService.contact_binding(patient, "+34600000333"),
+            "appointment_reminder": False,
+        },
+        preferences={"welcome": False},
+    )
+    db_session.add(prefs)
+    await db_session.commit()
+
+    res = await client.get(f"{BASE}/patients/{patient.id}/consent-status", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["do_not_contact"] is False
+    assert data["has_verified_consents"] is True
+    by_ch = {c["channel"]: c for c in data["channels"]}
+    assert by_ch["email"]["status"] == "missing_contact"
+    assert by_ch["whatsapp"]["status"] == "allowed"
+    assert by_ch["whatsapp"]["opt_in_at"] is not None
+    assert by_ch["sms"]["status"] == "blocked_by_patient"
+    assert "welcome" in data["blocked_types"]
+    assert "appointment_reminder" in data["blocked_types"]
+
+    # Hygienist lacks notifications.preferences.read -> 403
+    _, hyg_headers = await _create_staff_headers(db_session, test_clinic.id, "hygienist")
+    assert (
+        await client.get(f"{BASE}/patients/{patient.id}/consent-status", headers=hyg_headers)
+    ).status_code == 403
+
+    # Foreign patient -> 404
+    other_clinic = Clinic(id=uuid4(), name="Foreign 2", tax_id="B66666666", settings={})
+    db_session.add(other_clinic)
+    await db_session.commit()
+    foreign_p = await _create_patient(db_session, other_clinic.id)
+    assert (
+        await client.get(f"{BASE}/patients/{foreign_p.id}/consent-status", headers=auth_headers)
+    ).status_code == 404
+
+
+async def test_gateway_records_concrete_skip_detail_for_no_viable_channel(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    patient = await _create_patient(db_session, test_clinic.id, email=None, phone=None)
+    msg = await NotificationGateway.enqueue(
+        db_session,
+        test_clinic.id,
+        "appointment_confirmation",
+        context={"patient_name": "Alex Synthetic"},
+        patient_id=patient.id,
+        channels=["email"],
+        force_send=True,
+    )
+    await db_session.commit()
+    assert msg is not None
+    assert msg.status == "skipped"
+    assert msg.error_message == "no_viable_channel"
+    assert (msg.context_data or {}).get("skip_detail") == "no_contact_address"
+
+    detail_res = await client.get(f"{BASE}/messages/{msg.id}", headers=auth_headers)
+    assert detail_res.status_code == 200
+    assert detail_res.json()["data"]["status_reason"] == "no_contact_address"
+    assert detail_res.json()["data"]["content"] is None
+    assert detail_res.json()["data"]["content_unavailable_reason"] == "context_unavailable"

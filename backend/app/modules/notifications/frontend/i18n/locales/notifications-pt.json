@@ -117,6 +117,152 @@
         "reason": "Motivo da revisão",
         "due_month": "Mês da revisão"
       }
+    },
+    "messages": {
+      "nav": "Mensagens",
+      "tabTitle": "Mensagens",
+      "title": "Mensagens",
+      "description": "Registo de mensagens enviadas por e-mail, WhatsApp, SMS e push.",
+      "loadError": "Não foi possível carregar as mensagens.",
+      "empty": "Nenhuma mensagem corresponde aos filtros atuais.",
+      "channels": {
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push web"
+      },
+      "directions": {
+        "all": "Todas as direções",
+        "outbound": "Enviadas",
+        "inbound": "Recebidas"
+      },
+      "statuses": {
+        "received": "Recebida"
+      },
+      "templates": {
+        "reply": "Resposta de conversa",
+        "inbound": "Mensagem recebida",
+        "booking_staff_alert": "Pedido online confirmado (equipa)"
+      },
+      "origin": {
+        "manual": "Manual",
+        "inbound": "Resposta do paciente"
+      },
+      "events": {
+        "appointment_scheduled": "Appointment scheduled",
+        "appointment_cancelled": "Appointment cancelled",
+        "scheduler_appointment_reminder": "Automatic reminder",
+        "patient_created": "New patient",
+        "budget_sent": "Estimate sent",
+        "budget_accepted": "Estimate accepted",
+        "budget_reminder_sent": "Estimate reminder",
+        "invoice_sent": "Invoice sent"
+      },
+      "counters": {
+        "failed30d": "Falhadas (últimos 30 dias)",
+        "pendingNow": "Pendentes agora",
+        "skippedConsent30d": "Omitidas por consentimento (30 dias)"
+      },
+      "shortcuts": {
+        "all": "Todas",
+        "failed": "Falhadas",
+        "pending": "Pendentes",
+        "skippedConsent": "Omitidas por consentimento"
+      },
+      "filters": {
+        "allChannels": "All channels",
+        "allStatuses": "All statuses",
+        "allTemplates": "All message types",
+        "channel": "Channel",
+        "status": "Status",
+        "template": "Message type",
+        "direction": "Direction",
+        "dateFrom": "From date",
+        "dateTo": "To date",
+        "searchPatient": "Search patient or address…",
+        "clear": "Clear filters"
+      },
+      "columns": {
+        "date": "Date",
+        "channel": "Channel",
+        "patient": "Patient",
+        "recipient": "Recipient",
+        "template": "Message type",
+        "status": "Status",
+        "attempts": "Attempts",
+        "origin": "Origin",
+        "actions": "Actions"
+      },
+      "actions": {
+        "retry": "Tentar novamente",
+        "cancel": "Cancelar",
+        "viewDetail": "Ver detalhe",
+        "reload": "Recarregar",
+        "retrySuccess": "Message queued for retry.",
+        "retrySkipped": "Message skipped under current consent or delivery rules.",
+        "retryError": "Could not retry the message.",
+        "cancelSuccess": "Pending message cancelled.",
+        "cancelError": "Could not cancel the message."
+      },
+      "pagination": {
+        "summary": "{count} mensagens · Página {page} de {totalPages}",
+        "previous": "Anterior",
+        "next": "Seguinte"
+      },
+      "skipReasons": {
+        "do_not_contact": "Patient marked as do not contact",
+        "patient_opted_out": "Blocked by patient communication preferences",
+        "patient_opted_out_email": "Patient disabled email notifications",
+        "patient_opted_out_whatsapp": "Patient disabled WhatsApp notifications",
+        "patient_opted_out_sms": "Patient disabled SMS notifications",
+        "patient_opted_out_push": "Patient disabled push notifications",
+        "patientOptedOutOfType": "Patient opted out of {type}",
+        "verified_consent_required": "No verified consent for this channel or destination",
+        "whatsapp_consent_required": "Recorded WhatsApp consent is required",
+        "no_contact_address": "Patient has no contact address for this channel",
+        "invalid_contact_address": "Patient contact address is not valid for this channel",
+        "channel_not_configured": "Channel is not configured for this clinic",
+        "disabled_at_clinic_level": "Message type disabled in clinic settings",
+        "manual_send_required": "Clinic requires manual sending for this type",
+        "whatsapp_template_not_approved": "No approved WhatsApp template for this language",
+        "whatsapp_session_closed": "WhatsApp 24-hour session window is closed",
+        "sms_rate_limited": "Daily SMS limit reached",
+        "adapter_uninstalled": "Channel adapter was uninstalled",
+        "no_viable_channel": "No viable channel available",
+        "appointment_inactive": "Appointment was cancelled or marked no-show",
+        "appointment_started": "Appointment already started or completed",
+        "cancelledBy": "Cancelled by {user}"
+      },
+      "consent": {
+        "title": "Consentimentos de comunicação do paciente",
+        "editLink": "Editar preferências",
+        "loadError": "Could not load consent status.",
+        "doNotContact": "Do not contact is active for this patient.",
+        "optInAt": "Opted in on {date}",
+        "notConfigured": "Channel not configured",
+        "blockedTypes": "Opted-out message types",
+        "states": {
+          "allowed": "Permitido",
+          "blockedByPatient": "Bloqueado pelo paciente",
+          "unverifiedConsent": "Sem autorização verificada",
+          "missingContact": "Sem dados de contacto"
+        }
+      },
+      "permissions": {
+        "title": "Quem pode fazer o quê",
+        "description": "Effective messaging permissions per role in this clinic (read-only).",
+        "manageRolesLink": "Gerir utilizadores e funções",
+        "loadError": "Could not load role permissions.",
+        "allowed": "Allowed",
+        "denied": "Not allowed",
+        "columns": {
+          "role": "Função",
+          "logsRead": "Ver mensagens",
+          "preferencesRead": "Ver consentimentos",
+          "send": "Envio manual",
+          "logsManage": "Tentar novamente / cancelar"
+        }
+      }
     }
   }
 }

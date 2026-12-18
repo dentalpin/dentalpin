@@ -1,22 +1,42 @@
 <script setup lang="ts">
+import { PERMISSIONS } from '~~/app/config/permissions'
+import { errorDetail } from '~~/app/utils/error'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { emailPreview } from '../../utils/emailPreview'
+import { formatSkipReason, formatTemplateLabel } from '../../utils/messageFormatting'
 import { useMessageDetail } from '../../composables/useMessageDetail'
+import { useMessageLogs } from '../../composables/useMessageLogs'
+import PatientConsentStatusCard from '../messages/PatientConsentStatusCard.vue'
 
 /**
  * Slideover with the details of one communication message, opened from the
- * patient timeline through the `patient.timeline.entryDetail` slot (#1611).
+ * patient timeline through the `patient.timeline.entryDetail` slot (#1611)
+ * and reused by the Messages log table and the patient Messages tab.
  * HTML email only ever goes into a sandboxed iframe, never into the page.
  */
 const props = defineProps<{
-  ctx: { sourceTable: string, sourceId: string, close: () => void }
+  ctx: { sourceTable: string, sourceId: string, close: () => void, onChanged?: () => void }
 }>()
 
 const { t, te, locale } = useI18n()
+const { can } = usePermissions()
+const toast = useToast()
 const { detail, loading, failed, load } = useMessageDetail()
+const { retryMessage, cancelMessage } = useMessageLogs()
 const open = ref(true)
+const acting = ref(false)
 
 watch(() => props.ctx.sourceId, id => load(id), { immediate: true })
+
+const canManage = computed(() => can(PERMISSIONS.notifications.logsManage))
+const canRetry = computed(() =>
+  canManage.value && detail.value?.direction === 'outbound' && detail.value?.status === 'failed'
+)
+const canCancel = computed(() =>
+  canManage.value
+  && detail.value?.direction === 'outbound'
+  && (detail.value?.status === 'queued' || detail.value?.status === 'awaiting_manual')
+)
 
 function onOpenChange(value: boolean) {
   open.value = value
@@ -34,6 +54,58 @@ function translated(prefix: string, code: string | null): string | null {
   return te(key) ? t(key) : code
 }
 
+async function onRetry() {
+  if (!detail.value || acting.value) return
+  acting.value = true
+  try {
+    const res = await retryMessage(detail.value.id)
+    if (res.data.status === 'skipped') {
+      toast.add({
+        title: t('notifications.messages.actions.retrySkipped'),
+        description: formatSkipReason(res.data.status_reason, t, te),
+        color: 'warning'
+      })
+    } else {
+      toast.add({
+        title: t('notifications.messages.actions.retrySuccess'),
+        color: 'success'
+      })
+    }
+    await load(detail.value.id)
+    props.ctx.onChanged?.()
+  } catch (e: unknown) {
+    toast.add({
+      title: t('notifications.messages.actions.retryError'),
+      description: errorDetail(e),
+      color: 'error'
+    })
+  } finally {
+    acting.value = false
+  }
+}
+
+async function onCancel() {
+  if (!detail.value || acting.value) return
+  acting.value = true
+  try {
+    await cancelMessage(detail.value.id)
+    toast.add({
+      title: t('notifications.messages.actions.cancelSuccess'),
+      color: 'success'
+    })
+    await load(detail.value.id)
+    props.ctx.onChanged?.()
+  } catch (e: unknown) {
+    toast.add({
+      title: t('notifications.messages.actions.cancelError'),
+      description: errorDetail(e),
+      color: 'error'
+    })
+  } finally {
+    acting.value = false
+  }
+}
+
 const rows = computed(() => {
   const d = detail.value
   if (!d) return []
@@ -44,7 +116,7 @@ const rows = computed(() => {
     [labels('channel'), translated('channels', d.channel)],
     [labels('direction'), translated('directions', d.direction)],
     [labels('recipient'), d.recipient],
-    [labels('template'), d.template_key],
+    [labels('template'), formatTemplateLabel(d.template_key, t, te)],
     [labels('subject'), d.subject],
     [labels('status'), translated('statuses', d.status)],
     [labels('attempts'), d.direction === 'outbound' && d.attempts > 0
@@ -137,9 +209,43 @@ const frame = computed(() => {
               {{ t('notifications.messageDetail.skipReason') }}
             </p>
             <p class="mt-1 break-words">
-              {{ translated('skipReasons', detail.status_reason) }}
+              {{ formatSkipReason(detail.status_reason, t, te) }}
             </p>
           </div>
+
+          <div
+            v-if="canRetry || canCancel"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <UButton
+              v-if="canRetry"
+              color="primary"
+              variant="soft"
+              size="sm"
+              icon="i-lucide-rotate-cw"
+              :loading="acting"
+              :label="t('notifications.messages.actions.retry')"
+              data-testid="detail-retry-button"
+              @click="onRetry"
+            />
+            <UButton
+              v-if="canCancel"
+              color="error"
+              variant="soft"
+              size="sm"
+              icon="i-lucide-x-circle"
+              :loading="acting"
+              :label="t('notifications.messages.actions.cancel')"
+              data-testid="detail-cancel-button"
+              @click="onCancel"
+            />
+          </div>
+
+          <PatientConsentStatusCard
+            v-if="detail.patient_id"
+            :patient-id="detail.patient_id"
+            compact
+          />
 
           <section class="space-y-2">
             <h3 class="text-sm font-semibold">

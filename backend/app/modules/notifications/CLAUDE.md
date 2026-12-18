@@ -132,7 +132,8 @@ The email editor includes `booking_staff_alert` when online booking is active. K
 `notifications.preferences.{read,write}`,
 `notifications.push.{read,write}`,
 `notifications.settings.{read,write}`,
-`notifications.logs.read`.
+`notifications.logs.read`,
+`notifications.logs.manage` (retry failed / cancel pending; admin only by default).
 
 ## Tools exposed
 

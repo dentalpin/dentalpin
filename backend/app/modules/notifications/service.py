@@ -792,36 +792,31 @@ class NotificationService:
         patient_id: UUID | None = None,
         status: str | None = None,
         template_key: str | None = None,
-    ) -> tuple[list[CommunicationMessage], int]:
-        """List email logs with optional filters."""
-        conditions = [CommunicationMessage.clinic_id == clinic_id]
+        channel: str | None = None,
+        direction: str = "outbound",
+        date_from: datetime | date | None = None,
+        date_to: datetime | date | None = None,
+        patient_search: str | None = None,
+        skip_category: str | None = None,
+    ) -> tuple[list, int]:
+        """List communication logs with optional filters and patient full names."""
+        from .message_logs import list_message_logs
 
-        if patient_id:
-            conditions.append(CommunicationMessage.patient_id == patient_id)
-        if status:
-            conditions.append(CommunicationMessage.status == status)
-        if template_key:
-            conditions.append(CommunicationMessage.template_key == template_key)
-
-        # Count total
-        count_query = select(func.count()).select_from(CommunicationMessage)
-        for condition in conditions:
-            count_query = count_query.where(condition)
-        total_result = await db.execute(count_query)
-        total = total_result.scalar() or 0
-
-        # Get items
-        query = select(CommunicationMessage).order_by(
-            CommunicationMessage.created_at.desc(), CommunicationMessage.id
+        return await list_message_logs(
+            db,
+            clinic_id,
+            page=page,
+            page_size=page_size,
+            patient_id=patient_id,
+            status=status,
+            template_key=template_key,
+            channel=channel,
+            direction=direction,  # type: ignore[arg-type]
+            date_from=date_from,
+            date_to=date_to,
+            patient_search=patient_search,
+            skip_category=skip_category,  # type: ignore[arg-type]
         )
-        for condition in conditions:
-            query = query.where(condition)
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await db.execute(query)
-        items = list(result.scalars().all())
-
-        return items, total
 
     @staticmethod
     async def list_conversation(
