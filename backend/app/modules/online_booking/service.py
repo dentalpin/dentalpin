@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
+from app.core.email.encryption import decrypt_password, encrypt_password
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import AppointmentService, CabinetService
@@ -49,7 +50,15 @@ from .exceptions import (
 )
 from .logo import sanitize_logo
 from .models import BookingRequest, BookingSettings
-from .schemas import AcceptInput, LogoInput, RejectInput, RequestInput, SettingsInput, https_origin
+from .schemas import (
+    AcceptInput,
+    IntegrationRequestInput,
+    LogoInput,
+    RejectInput,
+    RequestInput,
+    SettingsInput,
+    https_origin,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +70,8 @@ SLOT_TAKEN = "Time slot is no longer available"
 SLOT_OCCUPIED = "Time slot is occupied; choose another time"
 LIMIT_REACHED = "Booking limit reached"
 PATIENT_LIMIT_REACHED = "Active request limit reached"
+# obk_ prefix for secret scanning, mirroring tel_ / dp_ / whsec_.
+INTEGRATION_SECRET_PREFIX = "obk_"
 
 
 def find_reason(config: BookingSettings, reason_id: str | None, *, active: bool = True):
@@ -138,6 +149,14 @@ def decision_time():
             else_=confirmed_deadline(),
         ),
     )
+
+
+def effective_status(row: BookingRequest, now: datetime) -> str:
+    """Stored status, or ``expired`` for a confirmed request past its grace
+    window that the periodic cleanup has not marked yet."""
+    if row.status == "confirmed" and row.start_time + CONFIRMED_GRACE <= now:
+        return "expired"
+    return row.status
 
 
 def minutes(value):
@@ -401,6 +420,10 @@ async def reserve(
         raise BookingConflictError(LIMIT_REACHED)
     if config.active_patient_limit:
         # Pending holds the same contact already has with this professional.
+        # A request from an integration may carry no email: match the phone only.
+        contact = [BookingRequest.contact_phone == item.contact_phone]
+        if item.contact_email:
+            contact.append(func.lower(BookingRequest.contact_email) == item.contact_email.lower())
         active = await db.scalar(
             select(func.count())
             .select_from(BookingRequest)
@@ -408,10 +431,7 @@ async def reserve(
                 BookingRequest.clinic_id == clinic_id,
                 BookingRequest.professional_id == config.professional_id,
                 live_hold(now),
-                or_(
-                    func.lower(BookingRequest.contact_email) == item.contact_email.lower(),
-                    BookingRequest.contact_phone == item.contact_phone,
-                ),
+                or_(*contact),
             )
         )
         if active >= config.active_patient_limit:
@@ -742,6 +762,96 @@ class BookingService:
         return "Your confirmation email has been queued."
 
     @staticmethod
+    async def integration_secret(db: AsyncSession, clinic_id: UUID) -> str | None:
+        """The clinic's signing secret in clear, or None while the entry is closed."""
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None or not config.integration_secret_encrypted:
+            return None
+        return decrypt_password(config.integration_secret_encrypted)
+
+    @staticmethod
+    async def has_integration_secret(db: AsyncSession, clinic_id: UUID) -> bool:
+        config = await db.get(BookingSettings, clinic_id)
+        return bool(config and config.integration_secret_encrypted)
+
+    @staticmethod
+    async def rotate_integration_secret(db: AsyncSession, clinic_id: UUID) -> str:
+        """Generate (or replace) the signing secret; the clear value is returned once."""
+        await lock_clinic(db, clinic_id)
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None:
+            raise BookingConflictError("Save booking settings first")
+        plaintext = INTEGRATION_SECRET_PREFIX + secrets.token_urlsafe(32)
+        config.integration_secret_encrypted = encrypt_password(plaintext)
+        await db.flush()
+        return plaintext
+
+    @staticmethod
+    async def revoke_integration_secret(db: AsyncSession, clinic_id: UUID) -> None:
+        """Close the integration entry; requests already received are kept."""
+        await lock_clinic(db, clinic_id)
+        config = await db.get(BookingSettings, clinic_id)
+        if config:
+            config.integration_secret_encrypted = None
+            await db.flush()
+
+    @staticmethod
+    async def create_integration_request(
+        db: AsyncSession, clinic_id: UUID, data: IntegrationRequestInput
+    ) -> tuple[BookingRequest, bool]:
+        """Store a request an authenticated integration took on the clinic's behalf.
+
+        Same rules as the public form (``reserve``), but the integration already
+        confirmed with the person: no captcha, no confirmation email, and the
+        request is ``confirmed`` at once so it reaches the inbox. Returns the
+        request and whether this call created it: a retry with the same
+        ``external_ref`` returns the stored request and creates nothing.
+        """
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None:
+            raise BookingNotFoundError("Integration not configured")
+        # The clinic lock makes the reference lookup and the reservation atomic.
+        await lock_clinic(db, clinic_id)
+        now = datetime.now(UTC)
+        start = data.start_time.astimezone(UTC)
+        existing = await db.scalar(
+            select(BookingRequest).where(
+                BookingRequest.clinic_id == clinic_id,
+                BookingRequest.external_ref == data.external_ref,
+            )
+        )
+        if existing is not None:
+            # Contact data of an old accepted request may be erased (retention).
+            if (
+                existing.start_time != start
+                or existing.reason != data.reason
+                or existing.source != data.source
+                or existing.contact_phone not in (None, data.contact_phone)
+                or existing.contact_name not in (None, data.contact_name)
+            ):
+                raise BookingConflictError("external_ref was already used with different data")
+            return existing, False
+        item = BookingRequest(
+            clinic_id=clinic_id,
+            professional_id=config.professional_id,
+            start_time=start,
+            end_time=start + timedelta(minutes=config.slot_minutes),
+            status="confirmed",
+            contact_name=data.contact_name,
+            contact_email=str(data.contact_email).strip().lower() if data.contact_email else None,
+            contact_phone=data.contact_phone,
+            reason=data.reason,
+            language=data.language,
+            # Never pending: the column is NOT NULL, so it records the arrival.
+            confirmation_deadline=now,
+            source=data.source,
+            external_ref=data.external_ref,
+        )
+        await reserve(db, clinic_id, config, item, now)
+        await _queue_staff_alerts(db, clinic_id, config, item)
+        return item, True
+
+    @staticmethod
     async def confirm(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
         config = await BookingService.public_settings(db, clinic_id)
         await lock_clinic(db, clinic_id)
@@ -851,6 +961,7 @@ class BookingService:
                     "reason_name_es": reason["name_es"] if reason else row.reason,
                     "reason_name_en": reason["name_en"] if reason else row.reason,
                     "default_duration_minutes": reason["duration_minutes"] if reason else minutes,
+                    "source": row.source,
                     "decided_at": decided_at if handled else None,
                     "decided_by_name": (decider or None) if handled else None,
                     "rejection_message": row.rejection_message if handled else None,
