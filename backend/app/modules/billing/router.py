@@ -62,7 +62,6 @@ from .service import (
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
     imputed_link_amounts,
-    vat_legal_notes_for_invoice,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 
@@ -655,8 +654,6 @@ async def issue_invoice(
     """Issue an invoice or credit note (transition from draft to issued)."""
     from sqlalchemy import select
 
-    from .models import Invoice
-
     invoice = await InvoiceService.get_invoice(
         db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
     )
@@ -962,7 +959,7 @@ async def apply_payment_to_invoice(
 
     from app.modules.payments.workflow import PaymentWorkflowError, record_payment
 
-    from .models import Invoice, InvoicePayment
+    from .models import InvoicePayment
     from .payment_bridge import lock_budget
 
     invoice = await InvoiceService.get_invoice(
@@ -1155,26 +1152,6 @@ async def get_invoice_history(
 # ============================================================================
 
 
-async def _merge_vat_legal_notes(
-    db: AsyncSession,
-    clinic_id: UUID,
-    invoice: Invoice,
-    extra_pdf_data: dict | None,
-) -> dict | None:
-    """Prepend the lines' VAT statutory clauses to the legal-notices block.
-
-    E.g. the Spanish dental exemption (art. 20.Uno.5º LIVA) carried by
-    the exempt VAT type (#204). Hook-supplied notices keep their spot
-    after the VAT clauses.
-    """
-    notes = await vat_legal_notes_for_invoice(db, clinic_id, invoice)
-    if not notes:
-        return extra_pdf_data
-    merged = dict(extra_pdf_data or {})
-    merged["legal_notices"] = [*notes, *(merged.get("legal_notices") or [])]
-    return merged
-
-
 @router.get("/invoices/{invoice_id}/pdf")
 async def download_invoice_pdf(
     invoice_id: UUID,
@@ -1191,31 +1168,9 @@ async def download_invoice_pdf(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    # Get clinic for branding
-    from app.core.auth.models import Clinic
-
-    clinic = await db.get(Clinic, ctx.clinic_id)
-
-    from .hooks import BillingHookRegistry
     from .pdf import InvoicePDFService
 
-    # Country compliance modules (e.g. Veri*Factu) inject QR + legal
-    # notices via the registered hook. Billing stays country-agnostic
-    # — it only forwards the resulting dict to the PDF service.
-    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
-    extra_pdf_data = hook.enhance_pdf_data({}, invoice) if hook else None
-    extra_pdf_data = await _merge_vat_legal_notes(db, ctx.clinic_id, invoice, extra_pdf_data)
-
-    total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice.id)
-    pdf_bytes = await InvoicePDFService.generate_pdf(
-        invoice,
-        clinic,
-        is_preview=False,
-        locale=locale,
-        extra_pdf_data=extra_pdf_data,
-        total_paid=total_paid,
-        balance_due=balance_due,
-    )
+    pdf_bytes = await InvoicePDFService.render(db, invoice, locale, is_preview=False)
 
     # Generate filename
     if invoice.invoice_number:
@@ -1248,28 +1203,9 @@ async def preview_invoice_pdf(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    # Get clinic for branding
-    from app.core.auth.models import Clinic
-
-    clinic = await db.get(Clinic, ctx.clinic_id)
-
-    from .hooks import BillingHookRegistry
     from .pdf import InvoicePDFService
 
-    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
-    extra_pdf_data = hook.enhance_pdf_data({}, invoice) if hook else None
-    extra_pdf_data = await _merge_vat_legal_notes(db, ctx.clinic_id, invoice, extra_pdf_data)
-
-    total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice.id)
-    pdf_bytes = await InvoicePDFService.generate_pdf(
-        invoice,
-        clinic,
-        is_preview=True,
-        locale=locale,
-        extra_pdf_data=extra_pdf_data,
-        total_paid=total_paid,
-        balance_due=balance_due,
-    )
+    pdf_bytes = await InvoicePDFService.render(db, invoice, locale, is_preview=True)
 
     if invoice.patient_id is not None:
         await record_access(invoice.patient_id, "invoice_pdf")

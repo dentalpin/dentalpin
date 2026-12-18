@@ -1,12 +1,4 @@
-"""Every locale's ``budget_sent`` email carries the custom message and the
-public quote link (#1205, #1206).
-
-``on_budget_sent`` puts the Send dialog's ``custom_message`` and the
-``/p/budget/{token}`` ``public_url`` into the context, but eight locales
-dropped the message and no locale linked the public page, so the patient
-could neither read the note nor open, accept or sign the quote from the
-email.
-"""
+"""System quote templates keep the custom message and omit the public URL (#1714)."""
 
 from __future__ import annotations
 
@@ -66,13 +58,12 @@ def test_every_communication_locale_ships_budget_sent() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("locale", LOCALES)
-async def test_budget_sent_renders_custom_message_and_public_link(locale: str) -> None:
+async def test_budget_sent_renders_custom_message_without_public_link(locale: str) -> None:
     message = await _render(locale, _context(custom_message=MESSAGE, public_url=PUBLIC_URL))
 
     assert MESSAGE in message.body_html, f"{locale}/budget_sent.html drops custom_message"
-    assert f'href="{PUBLIC_URL}"' in message.body_html, (
-        f"{locale}/budget_sent.html has no link to public_url"
-    )
+    assert PUBLIC_URL not in message.body_html
+    assert PUBLIC_URL not in (message.body_text or "")
 
 
 @pytest.mark.asyncio

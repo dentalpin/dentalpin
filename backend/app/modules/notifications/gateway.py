@@ -560,6 +560,15 @@ class NotificationGateway:
             # Internal draft freshness metadata is not a provider variable.
             context.pop("appointment_start_at", None)
             context.pop("appointment_id", None)
+        # Never pass internal references as template variables. Only the two
+        # document events can request an attachment, never free-form context.
+        from .documents import document_id
+
+        context.pop("_pdf_id", None)
+        metadata: dict = {"literal_body": literal_body}
+        if pdf_id := document_id(msg):
+            if msg.channel == Channel.EMAIL or getattr(adapter, "manual_delivery", False):
+                metadata["pdf_id"] = pdf_id
         outbound = OutboundMessage(
             channel=Channel(msg.channel),
             to_address=msg.to_address,
@@ -574,7 +583,7 @@ class NotificationGateway:
             subject=template.subject if template else msg.subject,
             body_html=template.body_html if template else None,
             body_text=msg.body_text if literal_body else template_text,
-            metadata={"literal_body": literal_body},
+            metadata=metadata,
         )
 
         result = await adapter.send(db, outbound)

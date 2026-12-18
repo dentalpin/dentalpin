@@ -56,6 +56,12 @@ export function useDraftSequence(api: TrayApi, refresh: () => Promise<void>, rep
         stop()
         return
       }
+      if (first.budget_id || first.invoice_id) {
+        popup?.close()
+        stop()
+        report('openPdfFirst')
+        return
+      }
       if (!popup || popup.closed) {
         report('popupBlocked')
         stop()

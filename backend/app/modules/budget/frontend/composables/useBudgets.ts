@@ -421,7 +421,7 @@ export function useBudgets() {
   }
 
   function canSend(budget: Budget | BudgetDetail | BudgetListItem): boolean {
-    return budget.status === 'draft'
+    return budget.status === 'draft' || budget.status === 'sent'
   }
 
   function canAccept(budget: Budget | BudgetDetail | BudgetListItem): boolean {

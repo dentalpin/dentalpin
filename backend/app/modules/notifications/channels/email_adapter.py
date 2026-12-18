@@ -39,7 +39,26 @@ class EmailAdapter:
         return True
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
+        from ..documents import pdf_attachment
+
+        attachments = []
+        if pdf_id := msg.metadata.get("pdf_id"):
+            try:
+                async with db.begin_nested():
+                    attachment = await pdf_attachment(db, msg, pdf_id)
+            except Exception:
+                # A renderer error can contain document data. Store a safe
+                # retry reason and never deliver the body on its own.
+                return AdapterResult(
+                    SendStatus.FAILED, self.adapter_name, error_message="pdf_generation_failed"
+                )
+            if attachment is None:
+                return AdapterResult(
+                    SendStatus.SKIPPED, self.adapter_name, error_message="document_unavailable"
+                )
+            attachments.append(attachment)
         result = await email_service.send_templated(
+            attachments=attachments,
             to_email=msg.to_address,
             template_key=msg.template_key,
             context=msg.context,

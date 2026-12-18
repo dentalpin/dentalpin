@@ -17,6 +17,8 @@ from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_dateti
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
     from app.core.auth.models import Clinic
 
 from .models import Invoice
@@ -97,6 +99,34 @@ class InvoicePDFService:
         """
         value = namespace.get(key)
         return value.strip() if isinstance(value, str) and value.strip() else None
+
+    @staticmethod
+    async def render(
+        db: "AsyncSession", invoice: Invoice, locale: str, *, is_preview: bool = False
+    ) -> bytes:
+        """Share compliance, statutory notes and balances across downloads and email."""
+        from app.core.auth.models import Clinic
+
+        from .hooks import BillingHookRegistry
+        from .service import compute_paid_summary, vat_legal_notes_for_invoice
+
+        clinic = await db.get(Clinic, invoice.clinic_id)
+        hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
+        extra = hook.enhance_pdf_data({}, invoice) if hook else None
+        notes = await vat_legal_notes_for_invoice(db, invoice.clinic_id, invoice)
+        if notes:
+            extra = dict(extra or {})
+            extra["legal_notices"] = [*notes, *(extra.get("legal_notices") or [])]
+        paid, due = await compute_paid_summary(db, invoice.clinic_id, invoice.id)
+        return await InvoicePDFService.generate_pdf(
+            invoice,
+            clinic,
+            is_preview=is_preview,
+            locale=locale,
+            extra_pdf_data=extra,
+            total_paid=paid,
+            balance_due=due,
+        )
 
     @staticmethod
     async def generate_pdf(

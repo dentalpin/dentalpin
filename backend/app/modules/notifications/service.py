@@ -953,7 +953,7 @@ def clinic_date_label(instant: datetime, clinic, locale: str) -> str:
 
 
 async def budget_treatments_context(
-    db: AsyncSession, budget_id: UUID, money: Money, locale: str | None = None
+    db: AsyncSession, clinic_id: UUID, budget_id: UUID, money: Money, locale: str | None = None
 ) -> list[dict]:
     """The ``treatments`` table every locale's ``budget_sent.html`` renders.
 
@@ -978,7 +978,7 @@ async def budget_treatments_context(
         (
             await db.execute(
                 select(BudgetItem)
-                .where(BudgetItem.budget_id == budget_id)
+                .where(BudgetItem.clinic_id == clinic_id, BudgetItem.budget_id == budget_id)
                 .order_by(BudgetItem.display_order)
             )
         )
@@ -995,7 +995,8 @@ async def budget_treatments_context(
             (
                 await db.execute(
                     select(TreatmentCatalogItem.id, TreatmentCatalogItem.names).where(
-                        TreatmentCatalogItem.id.in_(catalog_ids)
+                        TreatmentCatalogItem.clinic_id == clinic_id,
+                        TreatmentCatalogItem.id.in_(catalog_ids),
                     )
                 )
             )
@@ -1178,6 +1179,8 @@ async def build_manual_send_context(
             context["accepted_date"] = clinic_date_label(budget.updated_at, clinic, locale)
 
         if notification_type == "budget_sent":
-            context["treatments"] = await budget_treatments_context(db, budget.id, money, locale)
+            context["treatments"] = await budget_treatments_context(
+                db, clinic_id, budget.id, money, locale
+            )
 
     return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)
