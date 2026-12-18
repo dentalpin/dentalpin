@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 6a1154a2
+last_verified_commit: 4c541872
 ---
 
 # Budget detail
@@ -93,16 +93,13 @@ signed, invoiced, or renegotiated.
 3. The backend rewrites the totals invariant on save (no `update`
    event yet).
 
-## Send to the patient
+## View and send the PDF
 
-> Requires `budget.write`.
+With `budget.read`, choose **⋯ → View PDF** to review the quote without downloading it. Drafts show a watermark. The signed PDF download remains separate.
 
-1. Click **Send to patient**. The budget transitions to `sent`, a
-   public code is generated, and the email goes out.
-2. `budget.sent` is published so messaging modules can complement
-   the email.
-3. The sidebar then shows the [public link](./p_budget_token.md)
-   card with the verification code.
+1. With `budget.write`, choose **Send to patient** and select a channel. Email queues the quote as a PDF attachment. The system template omits the [public link](./p_budget_token.md), which remains available separately.
+2. For manual WhatsApp, finish in the tray using **Open with PDF**. **Mark as sent** only records hand delivery.
+3. In `sent`, choose **Send again** to deliver the same version. History records the new send and reminders count from that date. The status stays the same.
 
 ## Accept or reject
 
@@ -167,5 +164,4 @@ signed, invoiced, or renegotiated.
   gave, not a generic message. The common ones are *Cannot send
   empty budget* (add at least one line first), *Patient has no email
   address* (fill it in on the patient record, or untick *Send email*
-  and mark it as delivered by hand), and *Cannot send budget from
-  status 'sent'* (it was already sent — reload the page).
+  and mark it as delivered by hand).

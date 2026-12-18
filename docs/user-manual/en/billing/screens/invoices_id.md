@@ -32,7 +32,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 9076f9b4
+last_verified_commit: 4c541872
 ---
 
 # Invoice detail
@@ -67,8 +67,7 @@ or issue a credit note.
   the existing payment without duplicating money). The **Record payment**
   modal also warns when on-account money is available and offers a
   shortcut to apply it instead.
-- **PDF.** Two formats: draft (watermarked preview) and final (only
-  for `issued`). The draft PDF shows the patient's current billing
+- **PDF.** Two formats: draft (watermarked preview) and final (after issue). The draft PDF shows the patient's current billing
   details (billing name, else the patient's name; tax id; billing
   address), the same data issuing will freeze on the invoice. PDF generation uses WeasyPrint. When a line uses a
   VAT type carrying a statutory note (e.g. the Spanish exemption,
@@ -92,13 +91,15 @@ The **Historical** badge indicates a read-only imported invoice. You can consult
 2. If the tax ID is required and missing, select **Complete data** in the warning or the header. Save the billing data to return to the draft.
 3. If **Issue** is available with a **No tax ID** notice, you can add the ID or proceed to confirmation. The clinic’s invoicing rules may still require it for this invoice. If accepted, the active series assigns the number and the invoice is frozen.
 
-## Send by email
+## View and send the PDF
 
-> Requires `billing.write`.
+With `billing.read`, choose **⋯ → View PDF** to review the invoice without downloading it. Drafts show a watermark.
 
-1. Click **Send by email**. The PDF is sent to the receiver's
-   contact email.
-2. `invoice.sent` is published. The history records the send.
+With `billing.write`, choose **Send invoice** on an issued, partially paid or paid invoice. You can repeat the send. History records each request. Historical invoices are read-only.
+
+- Email delivers the PDF as an attachment without requiring a link.
+- For manual WhatsApp, choose **Open with PDF** in the tray to finish delivery.
+- **Mark as sent** only records hand delivery.
 
 ## Void or issue a credit note
 
