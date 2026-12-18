@@ -20,7 +20,7 @@ from app.core.events import EventType, event_bus
 
 from .channels import Channel, ChannelAdapter, OutboundMessage, SendStatus, channel_registry
 from .models import ClinicChannelSettings, CommunicationMessage, NotificationTemplate
-from .service import NotificationService, resolve_communication_locale
+from .service import NotificationService, is_care_type, resolve_communication_locale
 from .template_rendering import with_address_line
 
 logger = logging.getLogger(__name__)
@@ -204,6 +204,12 @@ class NotificationGateway:
         # Locale: clinic default → patient preference override.
         locale = await resolve_communication_locale(db, clinic_id, prefs)
 
+        # Read clinic care-without-consent setting once per enqueue.
+        care_without_consent = False
+        if message_kind != "session" and is_care_type(notification_type):
+            clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
+
         # Channel resolution: first viable channel from the ordered list.
         requested = channels or await NotificationGateway._clinic_channels(db, clinic_id)
         resolved = await NotificationGateway._resolve_channel(
@@ -216,6 +222,7 @@ class NotificationGateway:
             requested,
             to_address,
             message_kind,
+            care_without_consent=care_without_consent,
         )
         if resolved is None:
             return await NotificationGateway._skip(
@@ -250,6 +257,7 @@ class NotificationGateway:
                     rest,
                     to_address,
                     message_kind,
+                    care_without_consent=care_without_consent,
                 )
                 if rest
                 else None
@@ -479,18 +487,28 @@ class NotificationGateway:
             await NotificationGateway._mark_failed(db, msg, f"no adapter for channel {msg.channel}")
             return
 
+        care_without_consent = False
+        if msg.message_kind != "session" and is_care_type(msg.template_key):
+            clinic_settings = await NotificationService.get_clinic_settings(db, msg.clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
+
         prefs = (
             await NotificationService.get_patient_preferences(db, msg.clinic_id, msg.patient_id)
             if msg.patient_id
             else None
         )
-        if prefs is not None and prefs.verified_consents is not None:
+        verify_care_recipient = care_without_consent and msg.channel in ("email", "sms", "whatsapp")
+        if verify_care_recipient or (prefs is not None and prefs.verified_consents is not None):
             patient = await NotificationGateway._load_patient(db, msg.clinic_id, msg.patient_id)
             allowed = (
                 patient is not None
                 and not patient.do_not_contact
                 and NotificationService.verified_consent_allows(
-                    prefs, patient, msg.channel, msg.template_key
+                    prefs,
+                    patient,
+                    msg.channel,
+                    msg.template_key,
+                    care_without_consent=care_without_consent,
                 )
                 and not NotificationService.opted_out_of_type(prefs, msg.template_key)
                 and getattr(prefs, f"{msg.channel}_enabled", True)
@@ -512,7 +530,11 @@ class NotificationGateway:
         if requires_opt_in:
             patient = await NotificationGateway._load_patient(db, msg.clinic_id, msg.patient_id)
             if not await NotificationGateway.has_whatsapp_consent(
-                db, msg.clinic_id, patient, msg.template_key
+                db,
+                msg.clinic_id,
+                patient,
+                msg.template_key,
+                care_without_consent=care_without_consent,
             ):
                 msg.status = "skipped"
                 msg.error_message = "whatsapp_consent_required"
@@ -603,7 +625,11 @@ class NotificationGateway:
             if (patient is not None and patient.do_not_contact) or (
                 requires_opt_in
                 and not await NotificationGateway.has_whatsapp_consent(
-                    db, msg.clinic_id, patient, msg.template_key
+                    db,
+                    msg.clinic_id,
+                    patient,
+                    msg.template_key,
+                    care_without_consent=care_without_consent,
                 )
             ):
                 msg.status = "skipped"
@@ -815,18 +841,44 @@ class NotificationGateway:
 
     @staticmethod
     async def has_whatsapp_consent(
-        db: AsyncSession, clinic_id: UUID, patient, notification_type: str
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient,
+        notification_type: str,
+        *,
+        care_without_consent: bool | None = None,
     ) -> bool:
         """Check the current affirmative WhatsApp consent and contact blocks."""
         if patient is None or patient.do_not_contact:
             return False
+        if care_without_consent is None and is_care_type(notification_type):
+            clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
         prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient.id)
+        if care_without_consent and is_care_type(notification_type):
+            return bool(
+                patient.status == "active"
+                and patient.phone
+                and (prefs is None or prefs.whatsapp_enabled)
+                and NotificationService.verified_consent_allows(
+                    prefs,
+                    patient,
+                    "whatsapp",
+                    notification_type,
+                    care_without_consent=True,
+                )
+                and not NotificationService.opted_out_of_type(prefs, notification_type)
+            )
         return bool(
             prefs
             and prefs.whatsapp_enabled
             and prefs.whatsapp_opt_in_at
             and NotificationService.verified_consent_allows(
-                prefs, patient, "whatsapp", notification_type
+                prefs,
+                patient,
+                "whatsapp",
+                notification_type,
+                care_without_consent=False,
             )
             and not NotificationService.opted_out_of_type(prefs, notification_type)
         )
@@ -866,6 +918,8 @@ class NotificationGateway:
         requested,
         to_address,
         requested_kind=None,
+        *,
+        care_without_consent: bool = False,
     ):
         for name in requested:
             try:
@@ -873,7 +927,11 @@ class NotificationGateway:
             except ValueError:
                 continue
             if not NotificationService.verified_consent_allows(
-                prefs, patient, channel, notification_type
+                prefs,
+                patient,
+                channel,
+                notification_type,
+                care_without_consent=care_without_consent,
             ):
                 continue
             adapter = await NotificationGateway._supporting_adapter(db, clinic_id, channel)
@@ -892,8 +950,11 @@ class NotificationGateway:
                 addr = patient.phone if patient else None
                 if not addr:
                     continue
-                if getattr(adapter, "requires_whatsapp_opt_in", False) and not (
-                    prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at
+                care_wa_bypass = care_without_consent and is_care_type(notification_type)
+                if (
+                    getattr(adapter, "requires_whatsapp_opt_in", False)
+                    and not care_wa_bypass
+                    and not (prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at)
                 ):
                     continue
                 # A session reply still requires an open patient-initiated window.

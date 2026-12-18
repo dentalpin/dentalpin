@@ -166,6 +166,7 @@ class ClinicNotificationSettingsBase(BaseModel):
     fallback_enabled: bool = True
     sms_daily_limit: int = 100
     manual_channels: list[str] = Field(default_factory=lambda: ["email"])
+    care_without_consent: bool = False
     settings: dict = Field(
         default_factory=lambda: {
             "appointment_confirmation": {"auto_send": True, "enabled": True},
@@ -189,6 +190,7 @@ class ClinicNotificationSettingsUpdate(BaseModel):
     fallback_enabled: bool | None = None
     sms_daily_limit: int | None = Field(default=None, ge=0)
     manual_channels: list[str] | None = None
+    care_without_consent: bool | None = None
 
     _check_manual_channels = field_validator("manual_channels")(_validate_manual_channels)
 

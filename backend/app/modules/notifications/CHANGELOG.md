@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1722): add clinic setting `care_without_consent` (default `false`, migration `notif_0010`) with a toggle in Settings → Communications. When enabled, purely organizational appointment notices (`appointment_confirmation`, `appointment_reminder`, `appointment_cancelled`) bypass signed verified-consent purpose/contact-binding and WhatsApp opt-in gates while continuing to enforce `do_not_contact`, per-type opt-outs, explicit channel disables, inactive patients, missing contacts, and recipient address matching; commercial types stay unchanged. Remove optional `treatment_type` and `notes` blocks from system appointment email templates.
 - feat(#1724): let clinics opt into patient calendar files and Google Calendar links in appointment email, including cancellation files.
 - fix(#1209): the `budget_sent` email names each treatment in the language it is sent in (patient preference, else clinic language), as the quote PDF does, instead of always in Spanish. `budget_treatments_context` takes the message `locale` and `core.i18n_names.catalog_name` an optional `locale` that wins over the shared order (then its base language); without one the order is unchanged.
 - fix(#1656): no appointment confirmation is queued for an appointment booked after its start (a visit entered afterwards), and the outbox skips (`appointment_started`) a queued or retrying confirmation or reminder once its appointment has started or is checked in, in treatment or completed.

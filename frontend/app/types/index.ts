@@ -1202,6 +1202,8 @@ export interface ClinicNotificationSettings {
   manual_channels: string[]
   /** Max outbound SMS per clinic per day (sms_gateway budget). */
   sms_daily_limit: number
+  /** Allow purely organizational appointment notices without signed consent. */
+  care_without_consent: boolean
   /** Computed server-side: channels whose adapter supports this clinic. */
   available_channels: string[]
   settings: Record<string, NotificationTypeSettings>
@@ -1214,6 +1216,7 @@ export interface ClinicNotificationSettingsUpdate {
   fallback_enabled?: boolean
   manual_channels?: string[]
   sms_daily_limit?: number
+  care_without_consent?: boolean
   settings?: Record<string, Partial<NotificationTypeSettings>>
 }
 

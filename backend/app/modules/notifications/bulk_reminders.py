@@ -84,31 +84,41 @@ async def visits(db, clinic_id, ids, *, lock=False):
     return (await db.execute(stmt)).all()
 
 
-def allowed(patient, prefs, channel):
+def allowed(patient, prefs, channel, *, care_without_consent: bool = False):
     if patient.do_not_contact or NotificationService.opted_out_of_type(prefs, REMINDER):
         return False
-    if not NotificationService.verified_consent_allows(prefs, patient, channel, REMINDER):
+    if not NotificationService.verified_consent_allows(
+        prefs, patient, channel, REMINDER, care_without_consent=care_without_consent
+    ):
         return False
     if channel == "email":
         return prefs is None or prefs.email_enabled
     if channel != "whatsapp":
         return prefs is None or getattr(prefs, f"{channel}_enabled", True)
+    if care_without_consent:
+        return prefs is None or prefs.whatsapp_enabled
     return bool(prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at)
 
 
 async def preview(db, clinic_id, selection):
     channels, adapter = await available(db, clinic_id)
+    clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+    care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
     contacts = {}
     # Keep the clinic loaded for the manual adapter's phone normalization.
     clinic = await db.get(Clinic, clinic_id)
     for visit, patient, prefs in await visits(db, clinic.id, selection.appointment_ids):
         contacts[visit.id] = Contact(
             phone=bool(patient.phone),
-            email=bool("email" in channels and patient.email and allowed(patient, prefs, "email")),
+            email=bool(
+                "email" in channels
+                and patient.email
+                and allowed(patient, prefs, "email", care_without_consent=care_without_consent)
+            ),
             whatsapp=bool(
                 "whatsapp" in channels
                 and patient.phone
-                and allowed(patient, prefs, "whatsapp")
+                and allowed(patient, prefs, "whatsapp", care_without_consent=care_without_consent)
                 and await adapter.normalize_recipient(db, clinic_id, patient.phone)
             ),
         )
@@ -117,6 +127,8 @@ async def preview(db, clinic_id, selection):
 
 async def prepare(db: AsyncSession, clinic_id: UUID, user_id: UUID, data: ReminderRequest):
     available_channels, _ = await available(db, clinic_id)
+    clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+    care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
     if data.channels:
         channels = [name for name in data.channels if name in available_channels]
     else:
@@ -140,7 +152,12 @@ async def prepare(db: AsyncSession, clinic_id: UUID, user_id: UUID, data: Remind
             result.skipped[visit.id] = "duplicate"
         elif msg.status == "skipped":
             result.skipped[visit.id] = (
-                "channel" if any(allowed(patient, prefs, c) for c in addressed) else "consent"
+                "channel"
+                if any(
+                    allowed(patient, prefs, c, care_without_consent=care_without_consent)
+                    for c in addressed
+                )
+                else "consent"
             )
         else:
             del result.skipped[visit.id]

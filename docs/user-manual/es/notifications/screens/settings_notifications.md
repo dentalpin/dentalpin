@@ -58,6 +58,15 @@ Configuración de notificaciones de la clínica.
 Abre [Plantillas](notification_templates.md) para editar el texto de
 correo o WhatsApp manual por tipo de mensaje e idioma.
 
+### Enviar avisos de cita sin consentimiento firmado
+
+Un administrador de la clínica puede activar esta opción en **Canales** y
+guardar. Está desactivada por defecto. Se aplica a confirmaciones,
+recordatorios y cancelaciones de cita, incluidos los borradores para
+WhatsApp manual. Se respetan las bajas y las preferencias de contacto del
+paciente. Las plantillas del sistema omiten los tratamientos y las notas.
+Los demás tipos de mensajes conservan sus reglas de consentimiento.
+
 ### Añadir citas al calendario
 
 En **Canales**, activa **Añadir la cita al calendario desde el correo** y guarda los cambios. La opción está desactivada por defecto para cada clínica.
