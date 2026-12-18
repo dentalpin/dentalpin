@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
+  inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
+  placed M on the left and D on the right, so right-quadrant teeth (11–18,
+  41–48, 51–55, 81–85) showed M away from the midline and left-quadrant teeth
+  mirrored it to the right. Swapped M/D in `buildOcclusalSurfaces` and the
+  four occlusal `surfaceCenters` definitions (plus `SurfaceSelectorPopup`'s
+  `labelAnchors` fallbacks and comment) so clickable sectors, surface labels,
+  and rendered fills/dots all face the midline consistently in both
+  `SurfaceSelectorPopup` and `ToothDualView`. Frontend only; no data
+  migration required.
 - feat(#1698): `TreatmentBar` and `OdontogramChart` offer a "Number of instalments" (`2–120`) field when adding items to a treatment plan, only for catalog items flagged `is_recurring` ("Allows instalments") and prefilled to 12: in the plan banner for tooth-level items, and inside the confirmation picker (full mouth) or the arch picker for global items, so the field never appears twice. Frontend only.
 - feat(#1626): whole-mouth / arch chips (`GlobalTreatmentsStrip`) are interactive buttons that open a popover showing the treatment name, status badge (Planned / Performed), date (`performed_at || recorded_at`), `performed_by_name` when present, and a destructive Delete button when the user has `odontogram.treatments.write` outside read-only, history and planning modes. Deleting reuses `OdontogramChart`'s confirmation modal and `deleteTreatment` flow, naming the treatment and distinguishing charges removed on deletion from retained plan session charges. Performed global chips now render a check icon and solid green style (light & dark mode) to distinguish them clearly from striped planned chips. Frontend only: no backend change.
 
