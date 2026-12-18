@@ -55,13 +55,16 @@ class InvoicePDFService:
         """
         letterhead = letterhead_overrides(clinic)
         native_name = getattr(clinic, "name", None) or "Dental Clinic"
-        legal_name = getattr(clinic, "legal_name", None)
+        display_name = letterhead.get("name") or native_name
+        # The issuer's legal name must appear on the invoice: printed apart
+        # whenever the header shows a different (e.g. letterhead brand) name.
+        legal_name = getattr(clinic, "legal_name", None) or native_name
         tax_id = getattr(clinic, "tax_id", None)
         fiscal = " · ".join(
             filter(
                 None,
                 [
-                    escape(legal_name) if legal_name and legal_name != native_name else "",
+                    escape(legal_name) if legal_name != display_name else "",
                     f"{labels['tax_id']}: {escape(tax_id)}" if tax_id else "",
                 ],
             )
@@ -79,7 +82,7 @@ class InvoicePDFService:
             )
         )
         return {
-            "name": escape(letterhead.get("name") or native_name),
+            "name": escape(display_name),
             "details": "<br>".join(line for line in (address, contact, fiscal) if line),
             "logo_html": letterhead_logo_html(letterhead),
         }

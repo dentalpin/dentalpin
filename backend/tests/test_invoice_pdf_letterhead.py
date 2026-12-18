@@ -50,6 +50,14 @@ def test_letterhead_changes_presentation_but_not_fiscal_identity():
     assert 'src="data:image/png;base64,AAAA"' in header["logo_html"]
 
 
+def test_letterhead_brand_keeps_the_legal_name_on_the_invoice():
+    clinic = _clinic({"name": "Brand Name"})
+    clinic.legal_name = None  # the clinic name is the legal name
+    header = InvoicePDFService._issuer_header(clinic, LABELS)
+    assert header["name"] == "Brand Name"
+    assert "Synthetic Clinic" in header["details"]
+
+
 def test_overrides_ignore_blank_and_non_string_values():
     clinic = _clinic({"name": "  ", "phone": None, "email": "a@example.test"})
     assert letterhead_overrides(clinic) == {"email": "a@example.test"}
