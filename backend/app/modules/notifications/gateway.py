@@ -896,10 +896,12 @@ class NotificationGateway:
                     prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at
                 ):
                     continue
-                # A session reply still requires an open patient-initiated window.
+                # A session reply still requires an open patient-initiated window,
+                # unless the adapter has no such window (``session_window_free``).
                 if requested_kind == "session":
                     if not getattr(adapter, "supports_session_replies", True) or not (
-                        _session_window_open(prefs)
+                        getattr(adapter, "session_window_free", False)
+                        or _session_window_open(prefs)
                     ):
                         continue
                 elif prefs is not None and not prefs.whatsapp_enabled:
