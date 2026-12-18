@@ -15,6 +15,7 @@ const archivingId = ref('')
 const editing = ref('')
 const title = ref('')
 const body = ref('')
+const editorCard = ref<HTMLElement | null>(null)
 
 // Keep in sync with VARIABLE_NAMES in backend consent_variables.py.
 const TEMPLATE_VARIABLES = ['patient_name', 'patient_id_document', 'patient_birth_date', 'patient_phone', 'clinic_name', 'professional_name', 'professional_license', 'date']
@@ -40,10 +41,14 @@ function reset(): void {
   body.value = ''
 }
 
-function edit(template: ConsentTemplate): void {
+async function edit(template: ConsentTemplate): Promise<void> {
   editing.value = template.id
   title.value = template.title
   body.value = template.body
+  // The editor sits below the list: bring it into view so the click visibly does something.
+  await nextTick()
+  editorCard.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  editorCard.value?.querySelector('textarea')?.focus({ preventScroll: true })
 }
 
 async function save(): Promise<void> {
@@ -148,51 +153,53 @@ onMounted(fetchTemplates)
       </ul>
     </UCard>
 
-    <UCard>
-      <template #header>
-        <h3 class="font-semibold">
-          {{ t('documents.consent.manageTemplate') }}
-        </h3>
-      </template>
-      <div class="space-y-4">
-        <UFormField :label="t('documents.consent.templateTitle')">
-          <UInput
-            v-model="title"
-            class="w-full"
-            :maxlength="200"
-          />
-        </UFormField>
-        <UFormField :label="t('documents.consent.templateText')">
-          <UTextarea
-            v-model="body"
-            class="w-full"
-            :rows="10"
-          />
-          <template #help>
-            {{ t('documents.consent.formatHelp') }}
-            <span data-testid="consent-variables-help">{{ t('documents.consent.variablesHelp', { variables: variableList }) }}</span>
-          </template>
-        </UFormField>
-      </div>
-      <template #footer>
-        <div class="flex justify-end gap-2">
-          <UButton
-            v-if="editing"
-            variant="ghost"
-            @click="reset"
-          >
-            {{ t('common.cancel') }}
-          </UButton>
-          <UButton
-            color="primary"
-            :disabled="!canSave"
-            :loading="saving"
-            @click="save"
-          >
-            {{ t('documents.consent.saveTemplate') }}
-          </UButton>
+    <div ref="editorCard">
+      <UCard>
+        <template #header>
+          <h3 class="font-semibold">
+            {{ t('documents.consent.manageTemplate') }}
+          </h3>
+        </template>
+        <div class="space-y-4">
+          <UFormField :label="t('documents.consent.templateTitle')">
+            <UInput
+              v-model="title"
+              class="w-full"
+              :maxlength="200"
+            />
+          </UFormField>
+          <UFormField :label="t('documents.consent.templateText')">
+            <UTextarea
+              v-model="body"
+              class="w-full"
+              :rows="10"
+            />
+            <template #help>
+              {{ t('documents.consent.formatHelp') }}
+              <span data-testid="consent-variables-help">{{ t('documents.consent.variablesHelp', { variables: variableList }) }}</span>
+            </template>
+          </UFormField>
         </div>
-      </template>
-    </UCard>
+        <template #footer>
+          <div class="flex justify-end gap-2">
+            <UButton
+              v-if="editing"
+              variant="ghost"
+              @click="reset"
+            >
+              {{ t('common.cancel') }}
+            </UButton>
+            <UButton
+              color="primary"
+              :disabled="!canSave"
+              :loading="saving"
+              @click="save"
+            >
+              {{ t('documents.consent.saveTemplate') }}
+            </UButton>
+          </div>
+        </template>
+      </UCard>
+    </div>
   </div>
 </template>
