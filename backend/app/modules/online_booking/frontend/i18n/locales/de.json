@@ -179,6 +179,29 @@
         "rejected": "Abgelehnt",
         "expired": "Abgelaufen"
       }
+    },
+    "source": {
+      "phone": "Telefon",
+      "chat": "Chat",
+      "other": "Anderer Kanal"
+    },
+    "rejectNoEmail": "Diese Anfrage hat keine E-Mail-Adresse: Die Nachricht wird gespeichert, aber nicht gesendet. Rufen Sie die Person an, um sie zu informieren.",
+    "integration": {
+      "title": "Anfragen von Integrationen",
+      "help": "Ein Telefonassistent, ein Chat oder ein Callcenter kann Anfragen mit einer gewählten Uhrzeit an diesen Eingang senden. Jede Anfrage wird mit dem Geheimnis dieser Praxis signiert (X-DentalPin-Signature) und folgt denselben Buchungsregeln wie die öffentliche Seite.",
+      "endpoint": "Adresse für die Integration",
+      "active": "Zugang offen",
+      "inactive": "Zugang geschlossen",
+      "generate": "Geheimnis erzeugen",
+      "rotate": "Geheimnis ersetzen",
+      "revoke": "Zugang schließen",
+      "secret": "Signaturgeheimnis",
+      "secretShownOnce": "Kopieren Sie dieses Geheimnis jetzt: Es wird nur einmal angezeigt. Übergeben Sie es der Integration über einen sicheren Kanal.",
+      "copy": "Kopieren",
+      "copied": "In die Zwischenablage kopiert.",
+      "rotateConfirm": "Das aktuelle Geheimnis funktioniert sofort nicht mehr. Fortfahren?",
+      "revokeConfirm": "Die Integration kann keine Anfragen mehr senden. Fortfahren?",
+      "saveFirst": "Speichern Sie die Einstellungen, bevor Sie ein Geheimnis erzeugen."
     }
   }
 }

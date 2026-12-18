@@ -8,10 +8,14 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/online_booking/settings/integration
+  - POST /api/v1/online_booking/settings/integration/secret
+  - DELETE /api/v1/online_booking/settings/integration/secret
   - GET /api/v1/patients
 related_permissions:
   - online_booking.read
   - online_booking.write
+  - online_booking.settings
   - agenda.appointments.write
   - patients.read
   - patients.write
@@ -19,7 +23,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: c2ec5383
 ---
 # Online requests
 
@@ -52,3 +56,13 @@ Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired**
 In **Public page settings**, find **Notify new requests to**. Select **Add email** for each authorized staff address (up to ten) and save. Duplicate addresses count once. To turn alerts off, remove every address with the trash icon and save.
 
 When the patient confirms the request, each recipient gets a separate email with the date, time, reason, professional and an inbox link. Open the link and sign in to the clinic to accept or reject the request. The email omits the patient's name, contact details and comment. Edit **Confirmed online request (staff)** in the Notifications email templates.
+
+## Requests taken by phone or chat
+
+If the clinic uses a phone assistant, a chat or a call centre connected to DentalPin, the requests it takes arrive in this same list with a **Phone**, **Chat** or **Other channel** label next to the status. The person already chose the time with the assistant, so the request arrives confirmed and holds the slot. Accept or reject it as usual.
+
+These requests often have no email. Find the patient by the phone number or create one. If you reject a request without email, the message is saved but not sent: call the person to tell them.
+
+To connect an integration, an administrator opens **Public page settings**, saves the settings if they were never saved, and under **Requests from integrations** selects **Generate secret**. Copy the secret then: it is shown only once. Give the integration provider the secret and the **Address for the integration** through a secure channel, never by ordinary email or chat. The integration follows the same rules as the public page: booking enabled, visit reasons, limits and free times.
+
+**Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list.
