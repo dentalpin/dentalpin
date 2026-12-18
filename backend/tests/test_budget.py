@@ -570,6 +570,28 @@ async def test_send_budget(client: AsyncClient, auth_headers: dict, budget_clini
     assert data["status"] == "sent"
 
 
+@pytest.mark.asyncio
+async def test_send_again_keeps_version_and_records_only_one_transition(
+    client: AsyncClient, auth_headers: dict, budget_clinic_setup: dict
+):
+    budget_id = await _create_sendable_budget(client, auth_headers, budget_clinic_setup)
+    path = f"/api/v1/budget/budgets/{budget_id}"
+    versions = []
+    for _ in range(2):
+        response = await client.post(
+            f"{path}/send", json={"send_method": "email"}, headers=auth_headers
+        )
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert data["id"] == budget_id and data["status"] == "sent"
+        versions.append(data["version"])
+    assert versions[0] == versions[1]
+    history = await client.get(f"{path}/history", headers=auth_headers)
+    actions = [entry["action"] for entry in history.json()["data"]]
+    assert actions.count("sent") == 2
+    assert actions.count("status_changed") == 1
+
+
 async def _create_sendable_budget(
     client: AsyncClient, auth_headers: dict, budget_clinic_setup: dict
 ) -> str:

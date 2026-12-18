@@ -134,7 +134,7 @@ class TemplateEditor:
         text = bundled[0]
         if self.key.startswith("appointment_"):
             text += "\n{{ appointment_date }} · {{ appointment_time }}"
-        elif self.key in ("budget_sent", "budget_reminder"):
+        elif self.key == "budget_reminder":
             text += "\n{{ public_url | default('', true) }}"
         return TemplateCopy(body_text=text)
 

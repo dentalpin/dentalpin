@@ -1604,6 +1604,8 @@
     "deleteFailed": "Impossibile eliminare"
   },
   "common": {
+    "viewPdf": "Visualizza PDF",
+    "pdfLoadError": "Impossibile caricare il PDF. Riprova.",
     "andMore": "+{count} altri",
     "save": "Salva",
     "add": "Aggiungi",
@@ -2281,6 +2283,7 @@
     "actions": {
       "send": "Invia al paziente",
       "accept": "Accetta preventivo",
+      "sendAgain": "Invia di nuovo",
       "acceptPartial": "Accetta selezionati",
       "reject": "Rifiuta",
       "cancel": "Annulla preventivo",

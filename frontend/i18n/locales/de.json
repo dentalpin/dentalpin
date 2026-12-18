@@ -1604,6 +1604,8 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "common": {
+    "viewPdf": "PDF ansehen",
+    "pdfLoadError": "Die PDF-Datei konnte nicht geladen werden. Bitte erneut versuchen.",
     "andMore": "+{count} weitere",
     "save": "Speichern",
     "add": "Hinzufügen",
@@ -2281,6 +2283,7 @@
     "actions": {
       "send": "An Patienten senden",
       "accept": "Kostenvoranschlag annehmen",
+      "sendAgain": "Erneut senden",
       "acceptPartial": "Ausgewählte annehmen",
       "reject": "Ablehnen",
       "cancel": "Kostenvoranschlag stornieren",

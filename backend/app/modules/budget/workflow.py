@@ -151,35 +151,36 @@ class BudgetWorkflowService:
             sent_by: User ID who triggered the send.
             send_method: How it was sent ("manual" for printed/handed,
                 "email" / "whatsapp" for a gateway send on that channel).
-                WhatsApp follows the exact email path: status ``sent``,
-                the existing ``public_token`` link, and ``budget.sent``
-                published with ``send_method=whatsapp`` so the
-                notifications module queues the message (issue #287).
+                Another send of the same sent version records delivery
+                history and publishes ``budget.sent`` without a transition.
             recipient_email: Email address if sent by email.
         """
         if send_method not in ("manual", "email", "whatsapp"):
             raise BudgetWorkflowError(f"Invalid send_method '{send_method}'")
         await BudgetWorkflowService._lock_status(db, budget)
-        if not BudgetWorkflowService.can_transition(budget.status, "sent"):
+        if budget.status != "sent" and not BudgetWorkflowService.can_transition(
+            budget.status, "sent"
+        ):
             raise BudgetWorkflowError(f"Cannot send budget from status '{budget.status}'")
 
         # Check budget has items
         if not budget.items:
             raise BudgetWorkflowError("Cannot send empty budget")
 
-        previous_status = budget.status
-        budget.status = "sent"
+        if budget.status != "sent":
+            previous_status = budget.status
+            budget.status = "sent"
 
-        # Add history
-        await BudgetHistoryService.add_entry(
-            db,
-            clinic_id=budget.clinic_id,
-            budget_id=budget.id,
-            action="status_changed",
-            changed_by=sent_by,
-            previous_state={"status": previous_status},
-            new_state={"status": "sent"},
-        )
+            # Add history
+            await BudgetHistoryService.add_entry(
+                db,
+                clinic_id=budget.clinic_id,
+                budget_id=budget.id,
+                action="status_changed",
+                changed_by=sent_by,
+                previous_state={"status": previous_status},
+                new_state={"status": "sent"},
+            )
 
         await BudgetHistoryService.add_entry(
             db,

@@ -38,7 +38,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 9076f9b4
+last_verified_commit: 4c541872
 ---
 
 # Detalle de factura
@@ -102,13 +102,15 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
 2. Si falta un NIF/CIF obligatorio, pulsa **Completar datos** en el aviso o en la cabecera. Guarda los datos de facturación para volver al borrador.
 3. Si aparece **Emitir** con el aviso **Sin NIF/CIF**, puedes añadirlo o pasar a la confirmación. Las reglas de la clínica pueden exigirlo para esta factura. Si se acepta, la serie activa asigna el número y la factura queda cerrada.
 
-## Enviar por email
+## Ver y enviar el PDF
 
-> Requiere `billing.write`.
+Con `billing.read`, abre **⋯ → Ver PDF** para revisar la factura sin descargarla. El borrador lleva marca de agua.
 
-1. Pulsa **Enviar por email**. Se manda al correo de contacto del
-   receptor con el PDF adjunto.
-2. Publica `invoice.sent`. El historial registra el envío.
+Con `billing.write`, pulsa **Enviar factura** en una factura emitida, parcialmente cobrada o pagada. Puedes repetir el envío. El historial registra cada solicitud. Las facturas históricas son de solo lectura.
+
+- Por email, el paciente recibe el PDF adjunto sin necesidad de abrir un enlace.
+- Si la clínica usa WhatsApp manual, completa el envío desde **Abrir con PDF** en la bandeja.
+- **Marcar como enviada** solo registra la entrega en mano.
 
 ## Anular o emitir abono
 

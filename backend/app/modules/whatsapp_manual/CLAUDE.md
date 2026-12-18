@@ -4,6 +4,10 @@ Optional community module for staff-operated WhatsApp delivery. It depends on
 `notifications`, `patients`, and `agenda`. It registers its adapter and expiry
 job on activation and owns an Alembic branch and the declaration table.
 
+## Document delivery (#1714)
+
+Tray items optionally expose `budget_id` or `invoice_id` for staff document sends. The selected draft preloads one PDF through its authenticated read route. Always call `/tray/{id}/open` on confirmation, including native sharing. It checks `unavailable_reason` and document ownership. The sequence stops at a document. Only a separate declaration marks it sent. Document drafts use the bundled title if no text is configured and blank the public link variable.
+
 ## Home reminders (#1587)
 
 useDraftSequence always opens the first pending draft and tracks its exact ID until a decision. Focus and visibility events can only display the question. Only an explicit affirmative action calls mark_sent. Closing or declining stops the sequence.
@@ -35,7 +39,7 @@ carry literal text. The patient button uses `patient.summary.actions`;
 the same button fills agenda's `appointment.mobile.quick_actions` slot
 (mobile quick-actions sheet) when the patient has a phone.
 Appointment notifications use the existing agenda menu.
-Missing or invalid text is recorded as skipped.
+Invalid text is skipped. Missing text is skipped except for the document fallback above.
 
 Record affirmative WhatsApp consent on the patient's communications
 preferences card. The adapter requires the existing consent timestamp.

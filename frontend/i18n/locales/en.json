@@ -1604,6 +1604,8 @@
     "deleteFailed": "Failed to delete"
   },
   "common": {
+    "viewPdf": "View PDF",
+    "pdfLoadError": "Could not load the PDF. Try again.",
     "andMore": "+{count} more",
     "save": "Save",
     "add": "Add",
@@ -2281,6 +2283,7 @@
     "actions": {
       "send": "Send to patient",
       "accept": "Accept quote",
+      "sendAgain": "Send again",
       "acceptPartial": "Accept selected",
       "reject": "Reject",
       "cancel": "Cancel quote",

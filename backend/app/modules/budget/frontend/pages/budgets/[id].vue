@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PdfPreviewModal from '~~/app/components/shared/PdfPreviewModal.vue'
 import type { DeepReadonly } from 'vue'
 import type { BudgetItem, DocumentSendMethod, InvoiceListItem, PaginatedResponse, SignatureCreate } from '~~/app/types'
 import { BUDGET_STATUS_ROLE } from '~~/app/config/severity'
@@ -16,6 +17,7 @@ import { intlLocale } from '~~/app/utils/intlLocale'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const showPdf = ref(false)
 const toast = useToast()
 const { can } = usePermissions()
 const api = useApi()
@@ -113,6 +115,10 @@ onMounted(() => {
 const isAddItemModalOpen = ref(false)
 const isSignatureModalOpen = ref(false)
 const isSendModalOpen = ref(false)
+const sending = ref(false)
+const sendTitle = computed(() => currentBudget.value?.status === 'sent'
+  ? t('budget.actions.sendAgain')
+  : t('budget.actions.send'))
 const isShareLinkModalOpen = ref(false)
 const isSignatureViewModalOpen = ref(false)
 const signatureAction = ref<'accept' | 'reject'>('accept')
@@ -331,7 +337,8 @@ async function handleCancel() {
 }
 
 async function handleSend() {
-  if (!currentBudget.value) return
+  if (!currentBudget.value || sending.value) return
+  sending.value = true
 
   try {
     await sendBudget(currentBudget.value.id, {
@@ -361,6 +368,8 @@ async function handleSend() {
       description: errorMessage(e, t('budget.errors.send')),
       color: 'error'
     })
+  } finally {
+    sending.value = false
   }
 }
 
@@ -451,9 +460,15 @@ const primaryActions = computed<EntityAction[]>(() => {
   if (canSend(budget) && can(PERMISSIONS.budget.write)) {
     actions.push({
       key: 'send',
-      label: t('budget.actions.send'),
+      label: sendTitle.value,
       icon: 'i-lucide-send',
-      onClick: () => { isSendModalOpen.value = true }
+      onClick: () => {
+        resetSendForm()
+        if (budget.status === 'sent') {
+          sendForm.method = sendMethodOptions.value.find(option => !option.disabled)?.value ?? 'manual'
+        }
+        isSendModalOpen.value = true
+      }
     })
   }
 
@@ -522,6 +537,12 @@ const overflowActions = computed<EntityAction[]>(() => {
   const budget = currentBudget.value
   if (!budget) return []
   const actions: EntityAction[] = [
+    {
+      key: 'previewPdf',
+      label: t('common.viewPdf'),
+      icon: 'i-lucide-file-text',
+      onClick: () => { showPdf.value = true }
+    },
     {
       key: 'downloadPdf',
       label: t('budget.actions.downloadPdf'),
@@ -660,6 +681,12 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
           />
         </template>
       </DetailPageHeader>
+      <PdfPreviewModal
+        :id="currentBudget.id"
+        v-model:open="showPdf"
+        kind="budget"
+        :draft="currentBudget.status === 'draft'"
+      />
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Main content -->
@@ -936,7 +963,7 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
           <template #header>
             <div class="flex items-center justify-between">
               <h2 class="text-h1 text-default">
-                {{ t('budget.actions.send') }}
+                {{ sendTitle }}
               </h2>
               <UButton
                 variant="ghost"
@@ -1024,6 +1051,7 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
               </UButton>
               <UButton
                 color="primary"
+                :loading="sending"
                 @click="handleSend"
               >
                 {{ sendButtonLabel }}

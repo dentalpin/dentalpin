@@ -1604,6 +1604,8 @@
     "deleteFailed": "删除失败"
   },
   "common": {
+    "viewPdf": "查看 PDF",
+    "pdfLoadError": "无法加载 PDF，请重试。",
     "andMore": "另有 {count} 个",
     "save": "保存",
     "add": "添加",
@@ -2281,6 +2283,7 @@
     "actions": {
       "send": "发送给患者",
       "accept": "接受报价单",
+      "sendAgain": "再次发送",
       "acceptPartial": "接受所选项目",
       "reject": "拒绝",
       "cancel": "取消报价单",

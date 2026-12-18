@@ -8,7 +8,7 @@ related_endpoints:
   - POST /api/v1/whatsapp_manual/tray/actions
   - POST /api/v1/whatsapp_manual/drafts
   - PUT /api/v1/whatsapp_manual/settings
-last_verified_commit: 0f9f943
+last_verified_commit: 4c541872
 ---
 
 # Bandeja de WhatsApp manual
@@ -30,3 +30,12 @@ lo necesitas.
 ## Recorrer la bandeja
 
 Pulsa **Abrir siguiente** y permite las ventanas emergentes. Envía el primer borrador pendiente en WhatsApp y vuelve. El contador indica tu posición. Pulsa **Sí, siguiente** solo si lo has enviado. Se registra tu declaración y se abre el siguiente borrador. **No** o cerrar la pregunta deja el borrador pendiente y detiene la secuencia.
+
+## Presupuestos y facturas
+
+**Abrir siguiente** se detiene ante un documento. Pulsa **Abrir con PDF** en el borrador y comprueba el número de teléfono. Necesitas permiso de lectura del documento. Al confirmar, DentalPin vuelve a comprobar la autorización del paciente.
+
+- Si aparece **Compartir PDF**, elige WhatsApp y verifica el chat de destino antes de enviar.
+- Con **Descargar y abrir WhatsApp**, adjunta el PDF descargado en el chat. Elimina la copia local cuando ya no la necesites.
+
+Marca el borrador como enviado solo después de enviarlo en WhatsApp.

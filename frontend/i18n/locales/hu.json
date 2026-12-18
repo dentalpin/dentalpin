@@ -1604,6 +1604,8 @@
     "deleteFailed": "Nem sikerült törölni"
   },
   "common": {
+    "viewPdf": "PDF megtekintése",
+    "pdfLoadError": "A PDF betöltése nem sikerült. Próbálja újra.",
     "andMore": "+{count} további",
     "save": "Mentés",
     "add": "Hozzáadás",
@@ -2281,6 +2283,7 @@
     "actions": {
       "send": "Küldés a páciensnek",
       "accept": "Árajánlat elfogadása",
+      "sendAgain": "Újraküldés",
       "acceptPartial": "Kijelöltek elfogadása",
       "reject": "Elutasítás",
       "cancel": "Árajánlat törlése",
