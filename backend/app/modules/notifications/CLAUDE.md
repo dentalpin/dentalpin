@@ -6,6 +6,10 @@ adapters that put a rendered message on the wire. Email ships built-in;
 WhatsApp arrives via the `whatsapp_kapso` community module (Phase 2).
 Heavy subscriber + now a publisher. See ADR 0016.
 
+## Appointment calendars (#1724)
+
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+
 ## Home reminders (#1587)
 
 The appointment-reminders preview returns contact flags only. The send endpoint locks future scheduled visits and shares tasks.enqueue_reminder and the appointment/start key with the sweep. Explicit WhatsApp requires a manual adapter. Automatic delivery uses the clinic order and fallback, excluding disabled mail. Background dispatch after commit is limited to newly prepared rows. Normal outbox retries still apply.

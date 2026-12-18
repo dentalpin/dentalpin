@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Termine per E-Mail zum Kalender hinzufügen",
+    "appointmentCalendarHelp": "Bestätigungen und Erinnerungen enthalten eine .ics-Datei und einen Google-Kalender-Link. Absagen enthalten eine Stornierungsdatei.",
     "conversation": {
       "awaitingManual": "Manueller Versand ausstehend",
       "manuallySent": "Versand vom Personal bestätigt",
