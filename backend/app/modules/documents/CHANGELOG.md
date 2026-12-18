@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix: on Settings → Consent templates, "Edit template" scrolls the editor below the list into view and focuses the text; before, the click loaded the template off-screen and looked like it did nothing.
 - fix(#1650): the PDF patient block (certificates, referrals, radiology requests, signed consents) prints the patient's identity document (`DNI 12345678Z`) under the localized "Document" label instead of the internal patient UUID under a hard-coded "ID"; the row is left out when the patient has no `national_id`.
 - fix(#1559): the documents list goes back to page 1 when the type or status filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
 - feat(#1595): Staff with `documents.write` can confirm deletion of an unsigned consent draft without a PDF. This hides it, invalidates outstanding signing links and records the deletion.
