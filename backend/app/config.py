@@ -95,6 +95,11 @@ class Settings(BaseSettings):
     # convenience, but production deploys must set it explicitly so a
     # leak of one key does not compromise the other.
     BUDGET_PUBLIC_SECRET_KEY: str = ""
+    # Independent secret used to sign the patient "manage my appointment"
+    # links in appointment emails (online_booking). Unlike the keys above it
+    # is only needed once a clinic enables those links: without it in
+    # production no link is generated and the public routes answer 404.
+    APPOINTMENT_LINK_SECRET_KEY: str = ""
     # Independent secret used to sign QR check-in tokens (agenda). Falls
     # back to ``SECRET_KEY`` for local/dev convenience, but production
     # deploys must set it explicitly so a printed token never shares a

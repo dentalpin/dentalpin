@@ -43,4 +43,10 @@
     <p>Apple Calendar మరియు Outlook కోసం జత చేసిన .ics ఫైల్‌ను తెరవండి.</p>
 </div>
 {% endif %}
+{% if appointment_cancel_url or appointment_change_url %}
+<div class="button-container">
+    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">నా అపాయింట్‌మెంట్ మార్చండి</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">నా అపాయింట్‌మెంట్ రద్దు చేయండి</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

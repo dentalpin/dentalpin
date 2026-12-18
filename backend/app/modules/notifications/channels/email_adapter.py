@@ -40,12 +40,14 @@ class EmailAdapter:
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
         from ..appointment_calendar import prepare_calendar
+        from ..manage_links import prepare_manage_links
 
         attachments = []
         context = dict(msg.context)
         event = await prepare_calendar(
             db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
         )
+        await prepare_manage_links(db, msg.clinic_id, msg.patient_id, msg.template_key, context)
         if event:
             attachments.append(
                 {

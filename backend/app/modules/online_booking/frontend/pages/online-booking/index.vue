@@ -32,6 +32,9 @@ interface BookingRequest {
   appointment_id?: string | null
   appointment_start_time?: string | null
   source?: 'web' | 'phone' | 'chat' | 'other'
+  replaces_appointment_id?: string | null
+  replaces_start_time?: string | null
+  patient_id?: string | null
 }
 interface IntegrationState { has_secret: boolean, endpoint_path: string, secret: string | null }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
@@ -50,8 +53,8 @@ const settingsLoading = ref(false)
 const settingsReady = ref(false)
 const settingsError = ref('')
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
-interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
-const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
+const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
   set: (value: string) => { settingsData.value.embed_origins = value.split('\n').map(line => line.trim()).filter(Boolean) }
@@ -185,6 +188,7 @@ function settingsValidationError(error: unknown): string {
     window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
     weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
     staff_emails: 'staffEmails', embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
+    manage_links_enabled: 'manageLinks', manage_min_notice_hours: 'manageNoticeHours',
     reasons: 'visitReasons', id: 'visitReasons', name_es: 'nameEs', name_en: 'nameEn',
     duration_minutes: 'reasonDuration', active: 'reasonActive', buffer_before: 'bufferBefore', buffer_after: 'bufferAfter'
   }
@@ -308,7 +312,10 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   selected.value = row
   action.value = mode
   patientMode.value = 'existing'
-  patient.value = null
+  // A change request already carries the patient (signed link): no search needed.
+  patient.value = row.replaces_appointment_id && row.patient_id
+    ? { id: row.patient_id, first_name: row.contact_first_name || '', last_name: row.contact_last_name || '', email: row.contact_email, phone: row.contact_phone }
+    : null
   patientQuery.value = (row.contact_name || '').trim()
   patientResults.value = []
   patientError.value = ''
@@ -659,6 +666,22 @@ onMounted(load)
             v-model="settingsData.allow_comment"
             type="checkbox"
           > {{ t('onlineBooking.allowComment') }}</label>
+          <label><input
+            v-model="settingsData.manage_links_enabled"
+            type="checkbox"
+          > {{ t('onlineBooking.manageLinks') }}</label>
+          <UFormField
+            v-if="settingsData.manage_links_enabled"
+            :label="t('onlineBooking.manageNoticeHours')"
+            :help="t('onlineBooking.manageLinksHelp')"
+          >
+            <UInput
+              v-model.number="settingsData.manage_min_notice_hours"
+              type="number"
+              min="0"
+              max="720"
+            />
+          </UFormField>
         </div>
         <p class="text-sm text-muted">
           {{ t('onlineBooking.scheduleExceptions') }}
@@ -1005,6 +1028,13 @@ onMounted(load)
                 {{ t(`onlineBooking.source.${row.source}`) }}
               </UBadge>
               <UBadge
+                v-if="row.replaces_appointment_id"
+                color="info"
+                variant="subtle"
+              >
+                {{ t('onlineBooking.changeRequest') }}
+              </UBadge>
+              <UBadge
                 v-if="!isHistory && isPastRequestedSlot(row)"
                 color="warning"
                 variant="subtle"
@@ -1021,6 +1051,12 @@ onMounted(load)
               class="text-sm"
             >
               {{ t('onlineBooking.askExisting') }}: {{ row.existing_patient ? (locale === 'es' ? 'Sí' : 'Yes') : 'No' }}
+            </p>
+            <p
+              v-if="row.replaces_appointment_id"
+              class="text-sm text-muted"
+            >
+              {{ row.replaces_start_time ? t('onlineBooking.replacesAt', { when: formatDate(row.replaces_start_time) }) : t('onlineBooking.replacesGone') }}
             </p>
             <p
               v-if="row.comment"

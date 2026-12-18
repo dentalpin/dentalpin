@@ -100,6 +100,8 @@ class SettingsInput(BaseModel):
     embed_origins: list[str] = Field(default_factory=list, max_length=10)
     ask_existing_patient: bool = False
     allow_comment: bool = False
+    manage_links_enabled: bool = False
+    manage_min_notice_hours: int = Field(default=24, ge=0, le=720)
 
     staff_emails: list[EmailStr] = Field(default_factory=list, max_length=10)
 
@@ -251,6 +253,33 @@ class ConfirmInput(BaseModel):
     token: str = Field(min_length=30, max_length=200)
 
 
+class ManageTokenInput(BaseModel):
+    """Signed per-appointment link token (#1727); sent in the body, never in the URL."""
+
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=30, max_length=1000)
+
+
+class ManageChangeInput(ManageTokenInput):
+    start_time: datetime
+    language: str | None = Field(default=None, max_length=10)
+
+
+class ManageMeta(BaseModel):
+    """Only what the patient already knows: when, and which clinic. Nothing clinical."""
+
+    clinic_name: str
+    clinic_phone: str | None
+    start_time: datetime
+    end_time: datetime
+    timezone: str
+    status: str  # "open" | "late"
+    can_cancel: bool
+    can_change: bool
+    reason: str | None = None
+    slot_minutes: int | None = None
+
+
 class AcceptInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     patient_id: UUID | None = None
@@ -340,6 +369,10 @@ class BookingRequestOut(BaseModel):
     rejection_message: str | None = None
     appointment_id: UUID | None = None
     appointment_start_time: datetime | None = None
+    # Change-of-appointment request (#1727): the visit it will replace.
+    replaces_appointment_id: UUID | None = None
+    replaces_start_time: datetime | None = None
+    patient_id: UUID | None = None
 
 
 class PatientSuggestion(BaseModel):

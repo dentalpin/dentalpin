@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Corrispondenza per email", "phone": "Corrispondenza per telefono", "name": "Corrispondenza per nome (meno affidabile)" },
+    "matchReason": {
+      "email": "Corrispondenza per email",
+      "phone": "Corrispondenza per telefono",
+      "name": "Corrispondenza per nome (meno affidabile)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -202,6 +206,35 @@
       "rotateConfirm": "Il segreto attuale smetterà subito di funzionare. Continuare?",
       "revokeConfirm": "L'integrazione non potrà più inviare richieste. Continuare?",
       "saveFirst": "Salva le impostazioni prima di generare un segreto."
+    },
+    "manageLinks": "Consenti di annullare o modificare dalle e-mail dell'appuntamento",
+    "manageLinksHelp": "Aggiunge i pulsanti Annulla e Modifica alle e-mail di conferma e promemoria. Disattivato di default.",
+    "manageNoticeHours": "Preavviso minimo (ore)",
+    "changeRequest": "Cambio di appuntamento",
+    "replacesAt": "Sostituisce l'appuntamento del {when}",
+    "replacesGone": "Sostituisce un appuntamento che non esiste più",
+    "manage": {
+      "title": "Gestisci il tuo appuntamento",
+      "current": "Il tuo appuntamento",
+      "invalidTitle": "Questo link non è più valido",
+      "invalid": "Chiama lo studio per gestire il tuo appuntamento.",
+      "cancelledTitle": "Appuntamento annullato",
+      "cancelled": "Il tuo appuntamento è stato annullato.",
+      "requestedTitle": "Richiesta ricevuta",
+      "requested": "Abbiamo ricevuto la tua richiesta. Il tuo appuntamento attuale resta valido finché lo studio non conferma il nuovo orario. Riceverai un'e-mail.",
+      "late": "Questo appuntamento è troppo vicino per essere modificato online. Chiama lo studio.",
+      "callClinic": "Chiama lo studio",
+      "optionCancel": "Annulla l'appuntamento",
+      "optionChange": "Scegli un altro orario",
+      "cancelQuestion": "Vuoi annullare questo appuntamento?",
+      "cancelButton": "Sì, annulla il mio appuntamento",
+      "changeByPhone": "Per modificare questo appuntamento, chiama lo studio:",
+      "changeIntro": "Scegli un nuovo orario. Il tuo appuntamento attuale resta valido finché lo studio non conferma il nuovo.",
+      "noSlots": "Nessun orario libero nelle prossime due settimane. Chiama lo studio.",
+      "changeButton": "Richiedi questo orario",
+      "conflict": "Questo orario non è più disponibile. Scegline un altro.",
+      "rateLimited": "Troppi tentativi. Riprova più tardi.",
+      "error": "Qualcosa è andato storto. Riprova o chiama lo studio."
     }
   }
 }

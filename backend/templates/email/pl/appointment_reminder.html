@@ -73,4 +73,10 @@
     <p>W przypadku Kalendarza Apple i programu Outlook otwórz załączony plik .ics.</p>
 </div>
 {% endif %}
+{% if appointment_cancel_url or appointment_change_url %}
+<div class="button-container">
+    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">Zmień termin wizyty</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">Odwołaj wizytę</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

@@ -43,4 +43,10 @@
     <p>For Apple Calendar and Outlook, open the attached .ics file.</p>
 </div>
 {% endif %}
+{% if appointment_cancel_url or appointment_change_url %}
+<div class="button-container">
+    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">Change my appointment</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">Cancel my appointment</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

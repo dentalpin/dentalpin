@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Correspondência por email", "phone": "Correspondência por telefone", "name": "Correspondência por nome (menos fiável)" },
+    "matchReason": {
+      "email": "Correspondência por email",
+      "phone": "Correspondência por telefone",
+      "name": "Correspondência por nome (menos fiável)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -202,6 +206,35 @@
       "rotateConfirm": "O segredo atual deixará de funcionar de imediato. Continuar?",
       "revokeConfirm": "A integração deixará de poder enviar pedidos. Continuar?",
       "saveFirst": "Guarde as definições antes de gerar um segredo."
+    },
+    "manageLinks": "Permitir cancelar ou alterar a partir dos e-mails da consulta",
+    "manageLinksHelp": "Adiciona os botões Cancelar e Alterar aos e-mails de confirmação e lembrete. Desativado por predefinição.",
+    "manageNoticeHours": "Antecedência mínima (horas)",
+    "changeRequest": "Alteração de consulta",
+    "replacesAt": "Substitui a consulta de {when}",
+    "replacesGone": "Substitui uma consulta que já não existe",
+    "manage": {
+      "title": "Gerir a sua consulta",
+      "current": "A sua consulta",
+      "invalidTitle": "Esta ligação já não é válida",
+      "invalid": "Ligue para a clínica para gerir a sua consulta.",
+      "cancelledTitle": "Consulta cancelada",
+      "cancelled": "A sua consulta foi cancelada.",
+      "requestedTitle": "Pedido recebido",
+      "requested": "Recebemos o seu pedido. A sua consulta atual mantém-se até a clínica confirmar a nova hora. Receberá um e-mail.",
+      "late": "Esta consulta está demasiado próxima para ser alterada online. Ligue para a clínica.",
+      "callClinic": "Ligar para a clínica",
+      "optionCancel": "Cancelar a consulta",
+      "optionChange": "Escolher outra hora",
+      "cancelQuestion": "Quer cancelar esta consulta?",
+      "cancelButton": "Sim, cancelar a minha consulta",
+      "changeByPhone": "Para alterar esta consulta, ligue para a clínica:",
+      "changeIntro": "Escolha uma nova hora. A sua consulta atual mantém-se até a clínica confirmar a nova.",
+      "noSlots": "Não há horas livres nas próximas duas semanas. Ligue para a clínica.",
+      "changeButton": "Pedir esta hora",
+      "conflict": "Essa hora já não está disponível. Escolha outra.",
+      "rateLimited": "Demasiadas tentativas. Tente mais tarde.",
+      "error": "Algo correu mal. Tente de novo ou ligue para a clínica."
     }
   }
 }

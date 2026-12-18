@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Email match", "phone": "Phone match", "name": "Name match (weaker)" },
+    "matchReason": {
+      "email": "Email match",
+      "phone": "Phone match",
+      "name": "Name match (weaker)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -202,6 +206,35 @@
       "rotateConfirm": "The current secret will stop working at once. Continue?",
       "revokeConfirm": "The integration will no longer be able to send requests. Continue?",
       "saveFirst": "Save the settings before generating a secret."
+    },
+    "manageLinks": "Let patients cancel or change from the appointment emails",
+    "manageLinksHelp": "Adds Cancel and Change buttons to confirmation and reminder emails. Off by default.",
+    "manageNoticeHours": "Minimum notice (hours)",
+    "changeRequest": "Change of appointment",
+    "replacesAt": "Replaces the appointment on {when}",
+    "replacesGone": "Replaces an appointment that no longer exists",
+    "manage": {
+      "title": "Manage your appointment",
+      "current": "Your appointment",
+      "invalidTitle": "This link is no longer valid",
+      "invalid": "Please call the clinic to manage your appointment.",
+      "cancelledTitle": "Appointment cancelled",
+      "cancelled": "Your appointment has been cancelled.",
+      "requestedTitle": "Request received",
+      "requested": "We have received your request. Your current appointment stays as it is until the clinic confirms the new time. You will receive an email.",
+      "late": "This appointment is too close to be changed online. Please call the clinic.",
+      "callClinic": "Call the clinic",
+      "optionCancel": "Cancel appointment",
+      "optionChange": "Choose another time",
+      "cancelQuestion": "Do you want to cancel this appointment?",
+      "cancelButton": "Yes, cancel my appointment",
+      "changeByPhone": "To change this appointment, please call the clinic:",
+      "changeIntro": "Choose a new time. Your current appointment stays as it is until the clinic confirms the new one.",
+      "noSlots": "No free times in the next two weeks. Please call the clinic.",
+      "changeButton": "Request this time",
+      "conflict": "That time is no longer available. Please choose another.",
+      "rateLimited": "Too many attempts. Please try again later.",
+      "error": "Something went wrong. Please try again or call the clinic."
     }
   }
 }

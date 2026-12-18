@@ -49,4 +49,10 @@
     <p>Apple Calendar மற்றும் Outlook பயனர்கள் இணைக்கப்பட்ட .ics கோப்பைத் திறக்கவும்.</p>
 </div>
 {% endif %}
+{% if appointment_cancel_url or appointment_change_url %}
+<div class="button-container">
+    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">என் சந்திப்பை மாற்றுங்கள்</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">என் சந்திப்பை ரத்து செய்யுங்கள்</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

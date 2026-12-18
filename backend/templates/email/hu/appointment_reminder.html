@@ -73,4 +73,10 @@
     <p>Az Apple Naptárhoz és az Outlookhoz nyissa meg a csatolt .ics fájlt.</p>
 </div>
 {% endif %}
+{% if appointment_cancel_url or appointment_change_url %}
+<div class="button-container">
+    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">Időpont módosítása</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">Időpont lemondása</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

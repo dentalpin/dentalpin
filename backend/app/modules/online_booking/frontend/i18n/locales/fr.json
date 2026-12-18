@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Correspondance par e-mail", "phone": "Correspondance par téléphone", "name": "Correspondance par nom (moins fiable)" },
+    "matchReason": {
+      "email": "Correspondance par e-mail",
+      "phone": "Correspondance par téléphone",
+      "name": "Correspondance par nom (moins fiable)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -202,6 +206,35 @@
       "rotateConfirm": "Le secret actuel cessera de fonctionner immédiatement. Continuer ?",
       "revokeConfirm": "L'intégration ne pourra plus envoyer de demandes. Continuer ?",
       "saveFirst": "Enregistrez les paramètres avant de générer un secret."
+    },
+    "manageLinks": "Permettre d'annuler ou de modifier depuis les e-mails de rendez-vous",
+    "manageLinksHelp": "Ajoute les boutons Annuler et Modifier aux e-mails de confirmation et de rappel. Désactivé par défaut.",
+    "manageNoticeHours": "Préavis minimum (heures)",
+    "changeRequest": "Changement de rendez-vous",
+    "replacesAt": "Remplace le rendez-vous du {when}",
+    "replacesGone": "Remplace un rendez-vous qui n'existe plus",
+    "manage": {
+      "title": "Gérer votre rendez-vous",
+      "current": "Votre rendez-vous",
+      "invalidTitle": "Ce lien n'est plus valide",
+      "invalid": "Veuillez appeler la clinique pour gérer votre rendez-vous.",
+      "cancelledTitle": "Rendez-vous annulé",
+      "cancelled": "Votre rendez-vous a été annulé.",
+      "requestedTitle": "Demande reçue",
+      "requested": "Nous avons bien reçu votre demande. Votre rendez-vous actuel reste valable tant que la clinique n'a pas confirmé le nouvel horaire. Vous recevrez un e-mail.",
+      "late": "Ce rendez-vous est trop proche pour être modifié en ligne. Veuillez appeler la clinique.",
+      "callClinic": "Appeler la clinique",
+      "optionCancel": "Annuler le rendez-vous",
+      "optionChange": "Choisir un autre horaire",
+      "cancelQuestion": "Voulez-vous annuler ce rendez-vous ?",
+      "cancelButton": "Oui, annuler mon rendez-vous",
+      "changeByPhone": "Pour modifier ce rendez-vous, veuillez appeler la clinique :",
+      "changeIntro": "Choisissez un nouvel horaire. Votre rendez-vous actuel reste valable tant que la clinique n'a pas confirmé le nouveau.",
+      "noSlots": "Aucun horaire libre dans les deux prochaines semaines. Veuillez appeler la clinique.",
+      "changeButton": "Demander cet horaire",
+      "conflict": "Cet horaire n'est plus disponible. Veuillez en choisir un autre.",
+      "rateLimited": "Trop de tentatives. Réessayez plus tard.",
+      "error": "Une erreur est survenue. Réessayez ou appelez la clinique."
     }
   }
 }
