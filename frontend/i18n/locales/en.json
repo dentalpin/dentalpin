@@ -1010,7 +1010,27 @@
         "subtitle": "Quote {number} has been issued. To edit treatments, use Reopen (if pending) or Renegotiate the quote.",
         "viewBudget": "View quote"
       },
-      "removeItemConfirm": "Remove {name} from this plan? This cannot be undone."
+      "removeItemConfirm": "Remove {name} from this plan? This cannot be undone.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Tooth"
   },
@@ -1891,7 +1911,9 @@
     "loadDefaultsHint": "VAT types, categories and reference treatments for the clinic country. Only missing rows are added.",
     "defaultsLoaded": "Catalog loaded: {categories} categories, {items} treatments, {vat_types} VAT types",
     "defaultsFailed": "Could not load the default catalog",
-    "loadError": "Couldn't load the treatment catalog"
+    "loadError": "Couldn't load the treatment catalog",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Select role..."

@@ -18,6 +18,7 @@ import ReopenPlanModal from './modals/ReopenPlanModal.vue'
 import ClosePlanModal from './modals/ClosePlanModal.vue'
 import ReactivatePlanModal from './modals/ReactivatePlanModal.vue'
 import ContactLogModal from './modals/ContactLogModal.vue'
+import ChangeInstallmentsModal from './modals/ChangeInstallmentsModal.vue'
 import { itemEffectivePrice } from '../../composables/useTreatmentPlans'
 
 const props = withDefaults(defineProps<{
@@ -62,6 +63,7 @@ const {
   completeItem,
   completeSession,
   cancelSession,
+  updateItemInstallments,
   removeItem,
   reorderItems,
   changeItemDoctor,
@@ -395,10 +397,11 @@ const showRemoveItemConfirm = ref(false)
 const removingItem = ref(false)
 const itemToRemove = ref<PlannedTreatmentItem | null>(null)
 
-// Mirrors PlanTreatmentList.getItemName: catalog name (localized) >
-// clinical_type i18n key > generic fallback.
-const removeItemName = computed(() => {
-  const item = itemToRemove.value
+const showChangeInstallmentsModal = ref(false)
+const changingInstallments = ref(false)
+const itemToChangeInstallments = ref<PlannedTreatmentItem | null>(null)
+
+function resolveItemName(item: PlannedTreatmentItem | null): string {
   if (!item) return ''
   const names = item.catalog_item?.names || item.treatment?.catalog_item?.names
   if (names) {
@@ -412,7 +415,40 @@ const removeItemName = computed(() => {
     if (translated !== key) return translated
   }
   return t('clinical.plans.unknownTreatment')
-})
+}
+
+// Mirrors PlanTreatmentList.getItemName: catalog name (localized) >
+// clinical_type i18n key > generic fallback.
+const removeItemName = computed(() => resolveItemName(itemToRemove.value))
+const changeInstallmentsItemName = computed(() => resolveItemName(itemToChangeInstallments.value))
+
+function handleOpenChangeInstallments(itemId: string) {
+  itemToChangeInstallments.value = props.plan.items.find(item => item.id === itemId) ?? null
+  if (itemToChangeInstallments.value) {
+    showChangeInstallmentsModal.value = true
+  }
+}
+
+async function handleConfirmChangeInstallments(
+  payload: { installments: number, installment_labels: string[] }
+) {
+  if (!itemToChangeInstallments.value || !updateItemInstallments) return
+  changingInstallments.value = true
+  try {
+    const updated = await updateItemInstallments(
+      props.plan.id,
+      itemToChangeInstallments.value.id,
+      payload
+    )
+    if (updated) {
+      showChangeInstallmentsModal.value = false
+      itemToChangeInstallments.value = null
+      await refreshPlan()
+    }
+  } finally {
+    changingInstallments.value = false
+  }
+}
 
 function handleRemoveItem(itemId: string) {
   itemToRemove.value = props.plan.items.find(item => item.id === itemId) ?? null
@@ -735,6 +771,7 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
             @item-hover="hoveredItemId = $event"
             @item-complete="handleCompleteItem"
             @item-remove="handleRemoveItem"
+            @item-change-installments="handleOpenChangeInstallments"
             @session-complete="handleSessionComplete"
             @session-cancel="handleSessionCancel"
             @reorder="handleReorder"
@@ -846,6 +883,16 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
       @update:open="(v) => (showContactLogModal = v)"
       @confirm="onLogContact"
       @cancel="showContactLogModal = false"
+    />
+
+    <ChangeInstallmentsModal
+      :open="showChangeInstallmentsModal"
+      :item="itemToChangeInstallments"
+      :item-name="changeInstallmentsItemName"
+      :loading="changingInstallments"
+      @update:open="(v) => (showChangeInstallmentsModal = v)"
+      @confirm="handleConfirmChangeInstallments"
+      @cancel="itemToChangeInstallments = null"
     />
 
     <!-- Remove-item confirmation (destructive, no undo endpoint) -->

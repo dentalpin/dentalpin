@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # ---------------------------------------------------------------------------
 # Nested brief schemas
@@ -52,6 +52,7 @@ class CatalogItemBrief(BaseModel):
     names: dict
     default_price: float | None = None
     default_duration_minutes: int | None = None
+    is_recurring: bool = False
 
 
 class TreatmentBrief(BaseModel):
@@ -216,6 +217,25 @@ class TreatmentPlanDetailResponse(TreatmentPlanResponse):
 # ---------------------------------------------------------------------------
 
 
+def _validate_installment_labels(
+    installments: int | None,
+    labels: list[str] | None,
+) -> list[str] | None:
+    if labels is None:
+        return None
+    if installments is None:
+        raise ValueError("installment_labels requires installments")
+    if len(labels) != installments:
+        raise ValueError("installment_labels must hold exactly one label per installment")
+    cleaned: list[str] = []
+    for raw in labels:
+        label = raw.strip()
+        if not label or len(label) > 120:
+            raise ValueError("Each installment label must be 1..120 characters")
+        cleaned.append(label)
+    return cleaned
+
+
 class PlannedTreatmentItemCreate(BaseModel):
     """Add a treatment to a plan by Treatment id."""
 
@@ -225,6 +245,31 @@ class PlannedTreatmentItemCreate(BaseModel):
     # When omitted, the service inherits the plan's ``assigned_professional_id``.
     # Pass an explicit value to override at creation time.
     assigned_professional_id: UUID | None = None
+    # Optional recurring instalment count (2..120): creates N equal pending
+    # sessions of the unit price and sets the item total to N * unit_price.
+    installments: int | None = Field(default=None, ge=2, le=120)
+    installment_labels: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_labels(self) -> "PlannedTreatmentItemCreate":
+        self.installment_labels = _validate_installment_labels(
+            self.installments, self.installment_labels
+        )
+        return self
+
+
+class UpdateItemInstallmentsRequest(BaseModel):
+    """Change the number of instalments on an existing plan item."""
+
+    installments: int = Field(..., ge=1, le=120)
+    installment_labels: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_labels(self) -> "UpdateItemInstallmentsRequest":
+        self.installment_labels = _validate_installment_labels(
+            self.installments, self.installment_labels
+        )
+        return self
 
 
 class PlannedTreatmentItemUpdate(BaseModel):

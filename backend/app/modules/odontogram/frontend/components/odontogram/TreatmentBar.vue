@@ -14,6 +14,13 @@ import {
   type TreatmentClinicalCategory
 } from '~~/app/config/odontogramConstants'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import {
+  DEFAULT_RECURRING_INSTALLMENTS,
+  MAX_INSTALLMENTS,
+  MIN_ADD_INSTALLMENTS,
+  buildInstallmentLabels,
+  parseAddInstallments
+} from '~~/app/utils/planInstallments'
 
 export type TreatmentBarMode = 'diagnosis' | 'planning' | 'full'
 
@@ -43,6 +50,7 @@ const props = withDefaults(defineProps<{
 })
 
 const performedBy = defineModel<string | null>('performedBy', { default: null })
+const installmentsModel = defineModel<number | null>('installments', { default: null })
 
 const emit = defineEmits<{
   'update:selectedTreatment': [treatment: string | null]
@@ -402,7 +410,92 @@ const performedToast = usePerformedToast()
 
 // Arch picker state: non-null while user must choose upper/lower for a global_arch.
 const archPickerItem = ref<OdontogramTreatment | null>(null)
+// Recurring-item picker: shown for global_mouth catalog items flagged is_recurring
+// so the user sees the prefilled instalments count (12) and live total before adding.
+const recurringPickerItem = ref<OdontogramTreatment | null>(null)
 const applyingGlobal = ref(false)
+
+// Instalments can be set only when adding to a plan (#1698)...
+const showInstallmentsField = computed(() =>
+  Boolean(props.selectedPlanId) && !performedActive.value && props.mode !== 'diagnosis'
+)
+// ...and only for catalog items flagged "allows instalments" (is_recurring).
+// The banner field serves tooth-level items; global items use their own picker.
+const selectedCatalogIsRecurring = computed(() => {
+  const id = props.selectedCatalogItemId
+  if (!id) return false
+  return Boolean(treatmentCatalog.treatments.value.find(c => c.id === id)?.is_recurring)
+})
+const showBannerInstallmentsField = computed(() =>
+  showInstallmentsField.value && selectedCatalogIsRecurring.value
+)
+const installmentsRaw = ref<string>('')
+const pickerInstallmentsRaw = ref<string>('')
+const autoPrefilledInstallments = ref(false)
+
+const installmentsValidation = computed(() => parseAddInstallments(installmentsRaw.value))
+const installmentsError = computed(() => {
+  if (installmentsValidation.value.valid || !installmentsValidation.value.errorKey) return null
+  if (installmentsValidation.value.errorKey === 'outOfRange') {
+    return t('clinical.plans.instalments.errors.addRange', {
+      min: MIN_ADD_INSTALLMENTS,
+      max: MAX_INSTALLMENTS
+    })
+  }
+  return t('clinical.plans.instalments.errors.invalidInteger')
+})
+
+const pickerInstallmentsValidation = computed(() => parseAddInstallments(pickerInstallmentsRaw.value))
+const pickerInstallmentsError = computed(() => {
+  if (pickerInstallmentsValidation.value.valid || !pickerInstallmentsValidation.value.errorKey) {
+    return null
+  }
+  if (pickerInstallmentsValidation.value.errorKey === 'outOfRange') {
+    return t('clinical.plans.instalments.errors.addRange', {
+      min: MIN_ADD_INSTALLMENTS,
+      max: MAX_INSTALLMENTS
+    })
+  }
+  return t('clinical.plans.instalments.errors.invalidInteger')
+})
+
+watch([installmentsValidation, showBannerInstallmentsField], ([v, visible]) => {
+  installmentsModel.value = visible && v.valid ? v.value : null
+})
+
+watch(showBannerInstallmentsField, (visible) => {
+  if (!visible) installmentsRaw.value = ''
+})
+
+watch(installmentsModel, (val) => {
+  if (val === null && installmentsValidation.value.value !== null) {
+    installmentsRaw.value = ''
+    autoPrefilledInstallments.value = false
+  }
+})
+
+function onInstallmentsInput() {
+  autoPrefilledInstallments.value = false
+}
+
+function pickerUnitPrice(item: OdontogramTreatment | null): number {
+  if (!item?.default_price) return 0
+  const n = Number(item.default_price)
+  return Number.isFinite(n) ? n : 0
+}
+
+function pickerPreviewTotal(item: OdontogramTreatment | null): number | null {
+  if (!item || !pickerInstallmentsValidation.value.valid) return null
+  const count = pickerInstallmentsValidation.value.value ?? 1
+  return count * pickerUnitPrice(item)
+}
+
+function resetInstallmentsInput() {
+  installmentsRaw.value = ''
+  pickerInstallmentsRaw.value = ''
+  autoPrefilledInstallments.value = false
+  installmentsModel.value = null
+}
 
 function isGlobalItem(item: TreatmentBarItem): {
   catalog: OdontogramTreatment
@@ -419,7 +512,8 @@ function isGlobalItem(item: TreatmentBarItem): {
 async function applyGlobalTreatment(
   catalogItemId: string,
   scope: 'global_mouth' | 'global_arch',
-  arch?: Arch
+  arch?: Arch,
+  installmentsCount?: number | null
 ) {
   if (!props.patientId) {
     console.error('TreatmentBar: patientId is required to apply a global treatment')
@@ -454,7 +548,17 @@ async function applyGlobalTreatment(
 
     // Link to the currently selected plan (if any).
     if (props.selectedPlanId) {
-      await treatmentPlansApi.addItem(props.selectedPlanId, { treatment_id: created.id })
+      const payload = installmentsCount != null
+        ? {
+            treatment_id: created.id,
+            installments: installmentsCount,
+            installment_labels: buildInstallmentLabels(installmentsCount, t)
+          }
+        : { treatment_id: created.id }
+      await treatmentPlansApi.addItem(props.selectedPlanId, payload)
+      if (installmentsCount != null) {
+        resetInstallmentsInput()
+      }
     }
 
     toast.add({
@@ -469,22 +573,54 @@ async function applyGlobalTreatment(
 
 async function selectGlobalArch(arch: Arch) {
   const item = archPickerItem.value
-  archPickerItem.value = null
   if (!item) return
-  await applyGlobalTreatment(item.id, 'global_arch', arch)
+  const withInstallments = showArchInstallmentsField.value
+  if (withInstallments && !pickerInstallmentsValidation.value.valid) return
+  const count = withInstallments ? pickerInstallmentsValidation.value.value : null
+  archPickerItem.value = null
+  await applyGlobalTreatment(item.id, 'global_arch', arch, count)
 }
+
+const showArchInstallmentsField = computed(() =>
+  showInstallmentsField.value && Boolean(archPickerItem.value?.is_recurring)
+)
 
 function cancelArchPicker() {
   archPickerItem.value = null
+  pickerInstallmentsRaw.value = ''
+}
+
+async function confirmRecurringPicker() {
+  const item = recurringPickerItem.value
+  if (!item || !pickerInstallmentsValidation.value.valid) return
+  const count = pickerInstallmentsValidation.value.value
+  recurringPickerItem.value = null
+  await applyGlobalTreatment(item.id, 'global_mouth', undefined, count)
+}
+
+function cancelRecurringPicker() {
+  recurringPickerItem.value = null
+  pickerInstallmentsRaw.value = ''
 }
 
 function selectTreatment(item: TreatmentBarItem) {
   // Globals shortcut: apply directly (mouth) or prompt for arch (arch).
   const global = isGlobalItem(item)
   if (global) {
+    // Instalments only for items flagged in the catalog; their picker
+    // carries the single instalments field (prefilled to 12).
+    const recurring = showInstallmentsField.value && Boolean(global.catalog.is_recurring)
+    pickerInstallmentsRaw.value = recurring ? String(DEFAULT_RECURRING_INSTALLMENTS) : ''
     if (global.scope === 'global_mouth') {
+      if (recurring) {
+        archPickerItem.value = null
+        recurringPickerItem.value = global.catalog
+        return
+      }
+      recurringPickerItem.value = null
       void applyGlobalTreatment(global.catalog.id, 'global_mouth')
     } else {
+      recurringPickerItem.value = null
       archPickerItem.value = global.catalog
     }
     return
@@ -499,6 +635,19 @@ function selectTreatmentRegular(item: TreatmentBarItem) {
   const [fallbackStatus] = allowedStatuses
   if (!performedActive.value && fallbackStatus && !allowedStatuses.includes(props.selectedStatus)) {
     emit('update:selectedStatus', fallbackStatus)
+  }
+
+  // Prefill instalments when picking a recurring catalog item in plan mode.
+  const catalogItem = item.catalogItemId
+    ? treatmentCatalog.treatments.value.find(c => c.id === item.catalogItemId)
+    : undefined
+  if (showInstallmentsField.value && catalogItem?.is_recurring) {
+    if (installmentsRaw.value.trim() === '') {
+      installmentsRaw.value = String(DEFAULT_RECURRING_INSTALLMENTS)
+      autoPrefilledInstallments.value = true
+    }
+  } else {
+    resetInstallmentsInput()
   }
 
   // Atomic multi-tooth (bridge, splint) and regular treatments share the same flow:
@@ -540,6 +689,9 @@ function selectStatus(status: TreatmentStatus) {
 }
 
 function handleCancel() {
+  if (autoPrefilledInstallments.value) {
+    resetInstallmentsInput()
+  }
   emit('update:selectedTreatment', null)
   emit('update:selectedCatalogItemId', null)
   emit('cancel')
@@ -653,15 +805,52 @@ const planMenuItems = computed(() => [
   >
     <!-- Fixed-plan context banner: shown when adding treatments inside a plan detail view. -->
     <div
-      v-if="planContextTitle && mode === 'planning'"
+      v-if="(planContextTitle && mode === 'planning') || showBannerInstallmentsField"
       class="plan-context-banner"
     >
-      <UIcon
-        name="i-lucide-clipboard-list"
-        class="w-4 h-4"
-      />
-      <span class="plan-context-label">{{ t('clinical.plans.addingToPlan') }}:</span>
-      <span class="plan-context-title">{{ planContextTitle }}</span>
+      <template v-if="planContextTitle && mode === 'planning'">
+        <UIcon
+          name="i-lucide-clipboard-list"
+          class="w-4 h-4 shrink-0"
+        />
+        <span class="plan-context-label">{{ t('clinical.plans.addingToPlan') }}:</span>
+        <span class="plan-context-title">{{ planContextTitle }}</span>
+      </template>
+
+      <!-- "Number of instalments" (2..120): only for a selected tooth-level item
+           that allows instalments; global items use their picker below. -->
+      <div
+        v-if="showBannerInstallmentsField"
+        class="plan-installments-control"
+        data-testid="plan-installments-field"
+      >
+        <label
+          for="plan-installments-input"
+          class="plan-installments-label"
+        >
+          {{ t('clinical.plans.instalments.fieldLabel') }}:
+        </label>
+        <input
+          id="plan-installments-input"
+          v-model="installmentsRaw"
+          type="number"
+          :min="MIN_ADD_INSTALLMENTS"
+          :max="MAX_INSTALLMENTS"
+          step="1"
+          :placeholder="t('clinical.plans.instalments.placeholder')"
+          class="plan-installments-input"
+          :class="{ 'plan-installments-input-error': !!installmentsError }"
+          data-testid="plan-installments-input"
+          @input="onInstallmentsInput"
+        >
+        <span
+          v-if="installmentsError"
+          class="plan-installments-error"
+          data-testid="plan-installments-error"
+        >
+          {{ installmentsError }}
+        </span>
+      </div>
     </div>
 
     <!-- Top row: Status + Categories + Instructions -->
@@ -834,6 +1023,83 @@ const planMenuItems = computed(() => [
       </div>
     </div>
 
+    <!-- Recurring global_mouth picker: shown when clicking an is_recurring item so the
+         prefilled instalments count (12) and total can be reviewed before adding. -->
+    <Transition
+      enter-active-class="transition-all duration-200 ease-out"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition-all duration-150 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="recurringPickerItem"
+        class="arch-picker"
+        data-testid="recurring-picker"
+      >
+        <div class="arch-picker-label">
+          {{ recurringPickerItem.names[locale] || recurringPickerItem.names.es || recurringPickerItem.internal_code }}
+          <span
+            v-if="pickerPreviewTotal(recurringPickerItem) !== null"
+            class="font-semibold ms-2"
+            data-testid="recurring-picker-preview"
+          >
+            ({{ pickerInstallmentsValidation.value ?? 1 }} × <Money :value="pickerUnitPrice(recurringPickerItem)" /> = <Money :value="pickerPreviewTotal(recurringPickerItem)" />)
+          </span>
+        </div>
+        <div class="arch-picker-buttons">
+          <label class="plan-installments-label">
+            {{ t('clinical.plans.instalments.fieldLabel') }}:
+            <input
+              v-model="pickerInstallmentsRaw"
+              type="number"
+              :min="MIN_ADD_INSTALLMENTS"
+              :max="MAX_INSTALLMENTS"
+              step="1"
+              :placeholder="t('clinical.plans.instalments.placeholder')"
+              class="plan-installments-input ms-1"
+              :class="{ 'plan-installments-input-error': !!pickerInstallmentsError }"
+              data-testid="recurring-installments-input"
+            >
+          </label>
+          <span
+            v-if="pickerInstallmentsError"
+            class="plan-installments-error"
+            data-testid="recurring-installments-error"
+          >
+            {{ pickerInstallmentsError }}
+          </span>
+          <button
+            type="button"
+            class="arch-btn"
+            :disabled="applyingGlobal || !pickerInstallmentsValidation.valid"
+            data-testid="recurring-picker-confirm"
+            @click="confirmRecurringPicker"
+          >
+            <UIcon
+              name="i-lucide-plus"
+              class="w-4 h-4"
+            />
+            <span>{{ t('common.add') }}</span>
+          </button>
+          <button
+            type="button"
+            class="arch-btn arch-btn-cancel"
+            :disabled="applyingGlobal"
+            data-testid="recurring-picker-cancel"
+            @click="cancelRecurringPicker"
+          >
+            <UIcon
+              name="i-lucide-x"
+              class="w-4 h-4"
+            />
+            <span>{{ t('common.cancel') }}</span>
+          </button>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Arch picker: shown when user selected a global_arch item and must pick arch. -->
     <Transition
       enter-active-class="transition-all duration-200 ease-out"
@@ -853,10 +1119,33 @@ const planMenuItems = computed(() => [
           }) }}
         </div>
         <div class="arch-picker-buttons">
+          <label
+            v-if="showArchInstallmentsField"
+            class="plan-installments-label"
+          >
+            {{ t('clinical.plans.instalments.fieldLabel') }}:
+            <input
+              v-model="pickerInstallmentsRaw"
+              type="number"
+              :min="MIN_ADD_INSTALLMENTS"
+              :max="MAX_INSTALLMENTS"
+              step="1"
+              :placeholder="t('clinical.plans.instalments.placeholder')"
+              class="plan-installments-input ms-1"
+              :class="{ 'plan-installments-input-error': !!pickerInstallmentsError }"
+              data-testid="arch-installments-input"
+            >
+          </label>
+          <span
+            v-if="showArchInstallmentsField && pickerInstallmentsError"
+            class="plan-installments-error"
+          >
+            {{ pickerInstallmentsError }}
+          </span>
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal"
+            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
             @click="selectGlobalArch('upper')"
           >
             <UIcon
@@ -868,7 +1157,7 @@ const planMenuItems = computed(() => [
           <button
             type="button"
             class="arch-btn"
-            :disabled="applyingGlobal"
+            :disabled="applyingGlobal || (showArchInstallmentsField && !pickerInstallmentsValidation.valid)"
             @click="selectGlobalArch('lower')"
           >
             <UIcon
@@ -1036,6 +1325,7 @@ const planMenuItems = computed(() => [
 .plan-context-banner {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 8px 12px;
   background: linear-gradient(90deg, #FEF3C7 0%, #FDE68A 100%);
@@ -1043,6 +1333,53 @@ const planMenuItems = computed(() => [
   border-radius: 8px;
   color: #78350F;
   font-size: 13px;
+}
+
+.plan-installments-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.plan-installments-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.plan-installments-input {
+  width: 72px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #D97706;
+  background: white;
+  color: #18181B;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+:root.dark .plan-installments-input {
+  background: #18181B;
+  color: #FAFAFA;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.plan-installments-input-error {
+  border-color: #DC2626 !important;
+}
+
+.plan-installments-error {
+  font-size: 11px;
+  font-weight: 500;
+  color: #DC2626;
+}
+
+:root.dark .plan-installments-error {
+  color: #FCA5A5;
 }
 
 :root.dark .plan-context-banner {

@@ -1010,7 +1010,27 @@
         "subtitle": "O orçamento {number} já foi emitido. Para editar os tratamentos, use Reabrir (se estiver pendente) ou Renegociar o orçamento.",
         "viewBudget": "Ver orçamento"
       },
-      "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser anulada."
+      "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser anulada.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Dente"
   },
@@ -1891,7 +1911,9 @@
     "loadDefaultsHint": "Tipos de IVA, categorias e tratamentos de referência segundo o país da clínica. Só se adicionam os que faltam.",
     "defaultsLoaded": "Catálogo carregado: {categories} categorias, {items} tratamentos, {vat_types} tipos de IVA",
     "defaultsFailed": "Não foi possível carregar o catálogo predefinido",
-    "loadError": "Não foi possível carregar o catálogo de tratamentos"
+    "loadError": "Não foi possível carregar o catálogo de tratamentos",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Selecionar perfil..."
