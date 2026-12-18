@@ -1186,6 +1186,11 @@
     },
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Chargement des notes…",
+      "moreNotes": "+{count} de plus"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
       "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",

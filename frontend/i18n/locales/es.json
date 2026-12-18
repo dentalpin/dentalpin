@@ -1186,6 +1186,11 @@
     },
     "nowLine": "Hora actual: {time}",
     "openDayView": "Abrir {date} en vista diaria",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Cargando notas…",
+      "moreNotes": "+{count} más"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, sin citas",
       "dayAriaCount": "{date}, {count} cita | {date}, {count} citas",

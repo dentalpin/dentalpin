@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: b43f0555
+last_verified_commit: 50422abc
 ---
 
 # Citas
@@ -84,6 +84,14 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   clicable para abrirlas. Las tarjetas cortas o estrechas muestran solo
   hora de inicio y apellido; con espacio suficiente muestran el detalle
   completo.
+- **Tarjeta de vista rápida al pasar el cursor** — mantener el cursor
+  ~300 ms sobre una cita en la vista semanal o diaria muestra una
+  tarjeta flotante de solo lectura con nombre completo y teléfono del
+  paciente, horario y duración, profesional, gabinete, estado,
+  tratamientos o motivo y las primeras líneas de las notas de la cita
+  (cargadas bajo demanda si el usuario tiene permiso). Se oculta al
+  arrastrar, redimensionar o hacer scroll, y no se muestra en
+  dispositivos táctiles para que el toque abra la cita directamente.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
   para que recepción pueda arrastrarlas al gabinete que toque. En la
