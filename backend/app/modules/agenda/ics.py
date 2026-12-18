@@ -40,6 +40,12 @@ def _escape(value: str) -> str:
     )
 
 
+def _param(value: str) -> str:
+    """Quote a parameter value per RFC 5545 §3.2 (DQUOTE and controls are not allowed)."""
+    cleaned = "".join(" " if ord(ch) < 32 or ch == "\x7f" else ch for ch in value)
+    return '"' + " ".join(cleaned.replace('"', "'").split()) + '"'
+
+
 def _fold(line: str) -> list[str]:
     """Fold a content line at 75 octets (continuation lines start with a space)."""
     encoded = line.encode("utf-8")
@@ -142,6 +148,14 @@ def _sequence(appointment: Appointment) -> int:
     )
 
 
+def _clinic_details(clinic: Clinic) -> list[str]:
+    """Clinic contact block for the patient's event: name, address and phone only."""
+    address = clinic.address or {}
+    town = " ".join(str(address[k]) for k in ("postal_code", "city") if address.get(k))
+    lines = [clinic.name, str(address.get("street") or ""), town, getattr(clinic, "phone", None)]
+    return [line for line in lines if line]
+
+
 def build_patient_calendar(
     appointment: Appointment, clinic: Clinic, locale: str, *, now: datetime | None = None
 ) -> PatientCalendar:
@@ -151,12 +165,13 @@ def build_patient_calendar(
     cancelled = appointment.status in _CANCELLED_STATUSES
     method = "CANCEL" if cancelled else "PUBLISH"
     status = "CANCELLED" if cancelled else "CONFIRMED"
+    details = _clinic_details(clinic)
     content = _serialize(
         appointment,
         clinic,
         summary,
         status,
-        [],
+        details,
         now=now,
         method=method,
         sequence=_sequence(appointment) + int(cancelled),
@@ -169,6 +184,7 @@ def build_patient_calendar(
                 "text": summary,
                 "dates": f"{_utc(appointment.start_time)}/{_utc(appointment.end_time)}",
                 "location": _location(clinic),
+                "details": "\n".join(details),
             },
             safe="/",
         )
@@ -204,8 +220,15 @@ def _serialize(
     if sequence is not None:
         # iTIP requires the same organizer on PUBLISH and CANCEL. Use an
         # opaque URI, with no mailbox, staff identity or invitation to reply.
+        # CN gives calendar apps the clinic name to show instead of the URI;
+        # matching a later CANCEL still relies on the URI alone.
         organizer = uuid5(NAMESPACE_URL, f"urn:dentalpin:clinic:{clinic.id}")
-        lines.extend([f"ORGANIZER:{organizer.urn}", f"SEQUENCE:{sequence}"])
+        lines.extend(
+            [
+                f"ORGANIZER;CN={_param(clinic.name)}:{organizer.urn}",
+                f"SEQUENCE:{sequence}",
+            ]
+        )
     if description_parts:
         lines.append(f"DESCRIPTION:{_escape(chr(10).join(description_parts))}")
     lines.append(f"LOCATION:{_escape(_location(clinic))}")

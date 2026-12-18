@@ -51,12 +51,13 @@ def test_private_event_allowlist_and_revision():
         id=uuid4(),
         name="Clínica & " + "É" * 50,
         address={"street": "Calle 1, 2; 3\r\nPlanta 4", "city": "Ciudad"},
+        phone="+34 900 000 000",
     )
     staff = build_appointment_ics(visit, clinic)
     event = build_patient_calendar(visit, clinic, "es")
     assert event.filename == "cita.ics" and event.method == "PUBLISH"
     assert "PRIVATE-" in staff
-    assert "PRIVATE-" not in event.content and "DESCRIPTION:" not in event.content
+    assert "PRIVATE-" not in event.content
     assert "\n" not in event.content.replace("\r\n", "")
     assert event.content.endswith("END:VCALENDAR\r\n")
     assert all(len(line.encode()) <= 75 for line in event.content.split("\r\n"))
@@ -76,7 +77,11 @@ def test_private_event_allowlist_and_revision():
         "text": ["Cita · " + clinic.name],
         "dates": ["20270702T090000Z/20270702T094700Z"],
         "location": [clinic.name + ", Calle 1, 2; 3\r\nPlanta 4, Ciudad"],
+        "details": [clinic.name + "\nCalle 1, 2; 3\r\nPlanta 4\nCiudad\n+34 900 000 000"],
     }
+    description = _property(event.content, "DESCRIPTION")
+    assert description.endswith(r"Ciudad\n+34 900 000 000")
+    assert "PRIVATE-" not in description
     visit.start_time -= timedelta(days=1)
     visit.end_time -= timedelta(days=1)
     visit.updated_at += timedelta(minutes=1)
@@ -89,9 +94,9 @@ def test_private_event_allowlist_and_revision():
     assert "STATUS:CANCELLED\r\n" in cancelled.content
     versions = [event, moved, cancelled]
     assert {_property(v.content, "UID") for v in versions} == {_property(staff, "UID")}
-    organizer = _property(event.content, "ORGANIZER")
+    organizer = _property(event.content, f'ORGANIZER;CN="{clinic.name}"')
     assert organizer.startswith("urn:uuid:") and str(clinic.id) not in organizer
-    assert {_property(v.content, "ORGANIZER") for v in versions} == {organizer}
+    assert {_property(v.content, f'ORGANIZER;CN="{clinic.name}"') for v in versions} == {organizer}
     assert all("ATTENDEE" not in v.content for v in versions)
     first, second, third = [int(_property(v.content, "SEQUENCE")) for v in versions]
     assert first < second < third
@@ -183,3 +188,21 @@ async def test_calendar_editor_and_attachment_delivery(db_session, monkeypatch):
         db, clinic_id, {"settings": {"appointment_calendar": {"enabled": False}}}
     )
     assert not (await deliver(CANCEL)).attachments
+
+
+def test_organizer_name_is_a_quoted_parameter():
+    clinic = SimpleNamespace(
+        id=uuid4(), name='Dental "Sur"; Norte:\nCentro', address={}, timezone="Europe/Madrid"
+    )
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+    visit = SimpleNamespace(
+        id=uuid4(),
+        status="scheduled",
+        start_time=now,
+        end_time=now + timedelta(minutes=30),
+        created_at=now,
+        updated_at=now,
+    )
+    content = build_patient_calendar(visit, clinic, "es").content
+    line = next(x for x in content.split("\r\n") if x.startswith("ORGANIZER"))
+    assert line.startswith("ORGANIZER;CN=\"Dental 'Sur'; Norte: Centro\":urn:uuid:")
