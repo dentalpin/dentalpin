@@ -45,8 +45,8 @@
 {% endif %}
 {% if appointment_cancel_url or appointment_change_url %}
 <div class="button-container">
-    {% if appointment_change_url %}<a class="button" href="{{ appointment_change_url }}">मेरी अपॉइंटमेंट बदलें</a>{% endif %}
-    {% if appointment_cancel_url %}<a class="button" href="{{ appointment_cancel_url }}">मेरी अपॉइंटमेंट रद्द करें</a>{% endif %}
+    {% if appointment_change_url %}<a class="button" style="display:inline-block;margin:4px 8px 4px 0;" href="{{ appointment_change_url }}">मेरी अपॉइंटमेंट बदलें</a>{% endif %}
+    {% if appointment_cancel_url %}<a class="button" style="display:inline-block;margin:4px 8px 4px 0;" href="{{ appointment_cancel_url }}">मेरी अपॉइंटमेंट रद्द करें</a>{% endif %}
 </div>
 {% endif %}
 {% endblock %}
