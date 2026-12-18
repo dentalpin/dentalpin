@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: b43f0555
+last_verified_commit: 50422abc
 ---
 
 # Appointments
@@ -82,6 +82,13 @@ professionals and rooms, and walk them through their workflow
   column, the extra ones collapse into a **+K** pill whose popover lists
   and opens each hidden visit. Short or narrow cards show start time and
   surname; taller/wider cards show full details.
+- **Appointment hover preview** — hovering an appointment card for
+  ~300 ms in the weekly or daily view opens a read-only floating card
+  with patient name and phone, time range and duration, professional,
+  cabinet, status, linked treatments or reason, and a truncated preview
+  of any appointment notes (loaded lazily on hover when permitted). The
+  preview hides while dragging, resizing, or scrolling, and is disabled
+  on touch devices so tapping opens the appointment directly.
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
   front desk can drag them onto the right room. In the daily view,

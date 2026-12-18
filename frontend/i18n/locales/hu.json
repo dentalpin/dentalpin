@@ -1010,7 +1010,27 @@
         "subtitle": "A(z) {number} árajánlat ki lett állítva. A kezelések szerkesztéséhez nyissa újra (ha függőben van), vagy tárgyalja újra az árajánlatot.",
         "viewBudget": "Árajánlat megtekintése"
       },
-      "removeItemConfirm": "Eltávolítja a következőt a tervből: {name}? Ez a művelet nem vonható vissza."
+      "removeItemConfirm": "Eltávolítja a következőt a tervből: {name}? Ez a művelet nem vonható vissza.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Fog"
   },
@@ -1186,6 +1206,11 @@
     },
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} perc",
+      "loadingNotes": "Jegyzetek betöltése…",
+      "moreNotes": "+{count} további"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
       "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
@@ -1886,7 +1911,9 @@
     "loadDefaultsHint": "Áfakulcsok, kategóriák és referenciakezelések a rendelő országához. Csak a hiányzó sorok kerülnek hozzáadásra.",
     "defaultsLoaded": "Katalógus betöltve: {categories} kategória, {items} kezelés, {vat_types} áfakulcs",
     "defaultsFailed": "Nem sikerült betölteni az alapkatalógust",
-    "loadError": "Nem sikerült betölteni a kezeléskatalógust"
+    "loadError": "Nem sikerült betölteni a kezeléskatalógust",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Válasszon szerepkört..."

@@ -243,6 +243,7 @@ class CatalogItemCreate(BaseModel):
     treatment_scope: Literal["tooth", "multi_tooth", "global_mouth", "global_arch"] = "tooth"
     is_diagnostic: bool = False
     requires_surfaces: bool = False
+    is_recurring: bool = False
 
     # Material
     material_notes: str | None = None
@@ -287,6 +288,7 @@ class CatalogItemUpdate(BaseModel):
     treatment_scope: Literal["tooth", "multi_tooth", "global_mouth", "global_arch"] | None = None
     is_diagnostic: bool | None = None
     requires_surfaces: bool | None = None
+    is_recurring: bool | None = None
 
     # Material
     material_notes: str | None = None
@@ -340,6 +342,7 @@ class CatalogItemResponse(BaseModel):
     treatment_scope: str
     is_diagnostic: bool
     requires_surfaces: bool
+    is_recurring: bool = False
 
     # Material
     material_notes: str | None
@@ -372,6 +375,7 @@ class CatalogItemBrief(BaseModel):
     # The invoice line picker starts from the treatment's own VAT (#1028).
     vat_type_id: UUID | None
     is_active: bool
+    is_recurring: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -397,6 +401,7 @@ class OdontogramTreatmentResponse(BaseModel):
     treatment_scope: str
     requires_surfaces: bool
     is_diagnostic: bool
+    is_recurring: bool = False
 
     # Pricing strategy (for multi-tooth price preview).
     pricing_strategy: str

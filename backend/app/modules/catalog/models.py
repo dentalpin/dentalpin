@@ -180,6 +180,7 @@ class TreatmentCatalogItem(Base, TimestampMixin):
     treatment_scope: Mapped[str] = mapped_column(String(20), default="tooth")
     is_diagnostic: Mapped[bool] = mapped_column(Boolean, default=False)
     requires_surfaces: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_recurring: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # Billing configuration
     billing_mode: Mapped[str] = mapped_column(

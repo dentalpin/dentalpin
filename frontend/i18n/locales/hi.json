@@ -1010,7 +1010,27 @@
         "subtitle": "उपचार अनुमान {number} जारी हो चुका है। उपचार बदलने के लिए 'फिर से खोलें' (यदि लंबित हो) या उपचार अनुमान पर 'पुनः बातचीत' का उपयोग करें।",
         "viewBudget": "उपचार अनुमान देखें"
       },
-      "removeItemConfirm": "{name} को इस योजना से हटाएँ? इसे पूर्ववत नहीं किया जा सकता।"
+      "removeItemConfirm": "{name} को इस योजना से हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "दाँत"
   },
@@ -1186,6 +1206,11 @@
     },
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} मिनट",
+      "loadingNotes": "नोट्स लोड हो रहे हैं…",
+      "moreNotes": "+{count} और"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
       "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
@@ -1886,7 +1911,9 @@
     "loadDefaultsHint": "क्लिनिक के देश के लिए VAT प्रकार, श्रेणियाँ और संदर्भ उपचार। केवल अनुपलब्ध पंक्तियाँ जोड़ी जाती हैं।",
     "defaultsLoaded": "कैटलॉग लोड हुआ: {categories} श्रेणियाँ, {items} उपचार, {vat_types} VAT प्रकार",
     "defaultsFailed": "डिफ़ॉल्ट कैटलॉग लोड नहीं हो सका",
-    "loadError": "उपचार कैटलॉग लोड नहीं हो सका"
+    "loadError": "उपचार कैटलॉग लोड नहीं हो सका",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "भूमिका चुनें..."

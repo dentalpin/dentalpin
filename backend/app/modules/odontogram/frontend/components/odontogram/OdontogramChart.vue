@@ -21,6 +21,7 @@ import type {
 import { PERMANENT_TEETH, DECIDUOUS_TEETH, TREATMENT_SHORTCUTS } from '~~/app/constants/odontogram'
 import { calculateToothRange, getMultiToothConfig, isSameArch } from '~~/app/config/odontogramConstants'
 import { viewsForTooth } from '~~/app/utils/treatmentView'
+import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
 
 export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning'
@@ -131,6 +132,8 @@ const selectedTreatmentStatus = ref<TreatmentStatus>('existing')
 const recordPerformed = ref(false)
 // Professional attributed to walk-in performed treatments (#1629).
 const recordPerformedBy = ref<string | null>(null)
+// Optional recurring instalments count selected in the TreatmentBar (#1698).
+const selectedInstallments = ref<number | null>(null)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -522,7 +525,16 @@ async function confirmMultiToothSelection(
   }
 
   if (isPlanningMode.value && props.planId) {
-    await treatmentPlansApi.addItem(props.planId, { treatment_id: created.id })
+    const count = selectedInstallments.value
+    const itemPayload = count != null
+      ? {
+          treatment_id: created.id,
+          installments: count,
+          installment_labels: buildInstallmentLabels(count, t)
+        }
+      : { treatment_id: created.id }
+    await treatmentPlansApi.addItem(props.planId, itemPayload)
+    if (count != null) selectedInstallments.value = null
   }
 
   undoStack.value.push({ treatmentId: created.id, type: cfg.key })
@@ -582,7 +594,16 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   // In planning mode linked to a specific plan, attach the new Treatment as a
   // PlannedTreatmentItem so it shows up in the plan's list.
   if (isPlanningMode.value && props.planId) {
-    await treatmentPlansApi.addItem(props.planId, { treatment_id: treatment.id })
+    const count = selectedInstallments.value
+    const itemPayload = count != null
+      ? {
+          treatment_id: treatment.id,
+          installments: count,
+          installment_labels: buildInstallmentLabels(count, t)
+        }
+      : { treatment_id: treatment.id }
+    await treatmentPlansApi.addItem(props.planId, itemPayload)
+    if (count != null) selectedInstallments.value = null
   }
 
   undoStack.value.push({ treatmentId: treatment.id, type: treatment.clinical_type })
@@ -1003,6 +1024,7 @@ defineExpose({
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         v-model:record-performed="recordPerformed"
         v-model:performed-by="recordPerformedBy"
+        v-model:installments="selectedInstallments"
         :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"

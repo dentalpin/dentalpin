@@ -67,6 +67,8 @@ const emit = defineEmits<{
   'session-complete': [itemId: string, sessionId: string]
   /** Fired when the user cancels a specific session. */
   'session-cancel': [itemId: string, sessionId: string]
+  /** Fired when the user clicks "Change number of instalments" on a pending item. */
+  'item-change-installments': [itemId: string]
 }>()
 
 const { t, locale } = useI18n()
@@ -181,6 +183,11 @@ function isHighlighted(itemId: string): boolean {
   return props.highlightedItems?.includes(itemId) ?? false
 }
 
+// Instalments are offered only for catalog items flagged in the catalog (#1698).
+function allowsInstallments(item: PlannedTreatmentItem): boolean {
+  return Boolean(item.catalog_item?.is_recurring || item.treatment?.catalog_item?.is_recurring)
+}
+
 // Format item name: catalog name (localized) > notes (when migrated
 // free-text with no catalog link) > clinical_type i18n key.
 // The catalog link lives on the Treatment — check item.catalog_item first (item
@@ -248,6 +255,25 @@ function sessionProgress(item: PlannedTreatmentItem): { done: number, total: num
     done: sessions.filter(s => s.status === 'completed').length,
     total: sessions.length
   }
+}
+
+const SESSION_COLLAPSE_THRESHOLD = 6
+const expandedSessionItems = ref<Record<string, boolean>>({})
+
+function toggleSessionsExpanded(itemId: string) {
+  expandedSessionItems.value[itemId] = !expandedSessionItems.value[itemId]
+}
+
+function visibleSessions(item: PlannedTreatmentItem) {
+  const sessions = item.sessions ?? []
+  if (sessions.length <= SESSION_COLLAPSE_THRESHOLD || expandedSessionItems.value[item.id]) {
+    return sessions
+  }
+  return sessions.slice(0, 4)
+}
+
+function hasHiddenSessions(item: PlannedTreatmentItem): boolean {
+  return (item.sessions?.length ?? 0) > SESSION_COLLAPSE_THRESHOLD
 }
 
 // Format currency — clinic-wide via useCurrency.
@@ -414,6 +440,17 @@ const { format: formatCurrency } = useCurrency()
                 @click.stop="openConfirmModal(item)"
               />
               <UButton
+                v-if="!readonly && allowsInstallments(item)"
+                size="xs"
+                variant="ghost"
+                color="neutral"
+                icon="i-lucide-calendar-range"
+                :aria-label="t('clinical.plans.instalments.changeAction')"
+                :title="t('clinical.plans.instalments.changeAction')"
+                data-testid="change-installments-btn"
+                @click.stop="emit('item-change-installments', item.id)"
+              />
+              <UButton
                 v-if="!readonly"
                 size="xs"
                 variant="ghost"
@@ -436,13 +473,29 @@ const { format: formatCurrency } = useCurrency()
           @click.stop
         >
           <PlanItemSessionRow
-            v-for="session in item.sessions"
+            v-for="session in visibleSessions(item)"
             :key="session.id"
             :session="session"
             :can-complete="completeEnabled"
             @complete="(sessionId) => emit('session-complete', item.id, sessionId)"
             @cancel="(sessionId) => handleSessionCancel(item, sessionId)"
           />
+          <UButton
+            v-if="hasHiddenSessions(item)"
+            type="button"
+            variant="ghost"
+            color="neutral"
+            size="xs"
+            :icon="expandedSessionItems[item.id] ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            data-testid="toggle-sessions-btn"
+            @click.stop="toggleSessionsExpanded(item.id)"
+          >
+            {{
+              expandedSessionItems[item.id]
+                ? t('clinical.plans.instalments.collapseSessions')
+                : t('clinical.plans.instalments.showAllSessions', { count: item.sessions?.length ?? 0 })
+            }}
+          </UButton>
         </div>
       </div>
     </VueDraggable>

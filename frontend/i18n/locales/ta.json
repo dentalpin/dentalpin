@@ -1010,7 +1010,27 @@
         "subtitle": "மதிப்பீடு {number} வழங்கப்பட்டுள்ளது. சிகிச்சைகளைத் திருத்த, (நிலுவையில் இருந்தால்) மீண்டும் திற அல்லது மதிப்பீட்டை மறு பேச்சுவார்த்தை செய்யவும்.",
         "viewBudget": "மதிப்பீட்டைக் காண்க"
       },
-      "removeItemConfirm": "இந்தத் திட்டத்திலிருந்து {name} அகற்றவா? இந்தச் செயலை மீட்டெடுக்க முடியாது."
+      "removeItemConfirm": "இந்தத் திட்டத்திலிருந்து {name} அகற்றவா? இந்தச் செயலை மீட்டெடுக்க முடியாது.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "பல்"
   },
@@ -1186,6 +1206,11 @@
     },
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} நிமி",
+      "loadingNotes": "குறிப்புகளை ஏற்றுகிறது…",
+      "moreNotes": "+{count} மேலும்"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
       "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
@@ -1886,7 +1911,9 @@
     "defaultsLoaded": "பட்டியல் ஏற்றப்பட்டது: {categories} வகைகள், {items} சிகிச்சைகள், {vat_types} VAT வகைகள்",
     "defaultsFailed": "இயல்புநிலை பட்டியலை ஏற்ற முடியவில்லை",
     "loadError": "சிகிச்சைப் பட்டியலை ஏற்ற முடியவில்லை",
-    "systemItemHint": "கணினி சிகிச்சை: குறியீடு, வகை, விலை உத்தி மற்றும் நோக்கம் பூட்டப்பட்டுள்ளன; விலை, செலவு, VAT, பெயர்கள், கால அளவு, அமர்வுகள் மற்றும் நிலையைத் திருத்தலாம்."
+    "systemItemHint": "கணினி சிகிச்சை: குறியீடு, வகை, விலை உத்தி மற்றும் நோக்கம் பூட்டப்பட்டுள்ளன; விலை, செலவு, VAT, பெயர்கள், கால அளவு, அமர்வுகள் மற்றும் நிலையைத் திருத்தலாம்.",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "பங்கைத் தேர்ந்தெடுக்கவும்..."

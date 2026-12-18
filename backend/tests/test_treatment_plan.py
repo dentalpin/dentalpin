@@ -3117,3 +3117,542 @@ async def test_pipeline_keeps_and_flags_do_not_contact_patients(
         assert [(r["plan_id"], r["patient"]["do_not_contact"]) for r in tab.json()["data"]] == [
             (plan_id, flag)
         ]
+
+
+# ---------------------------------------------------------------------------
+# Recurring plan item with a number of instalments (#1698)
+# ---------------------------------------------------------------------------
+
+
+async def _seed_recurring_catalog_item(
+    db_session: AsyncSession,
+    clinic_id: str,
+    *,
+    code: str = "ORTHO-MONTHLY",
+    price: Decimal = Decimal("120.00"),
+    is_recurring: bool = True,
+    is_system: bool = False,
+) -> str:
+    clinic_uuid = UUID(clinic_id)
+    cat = (
+        await db_session.execute(
+            select(TreatmentCategory).where(TreatmentCategory.clinic_id == clinic_uuid).limit(1)
+        )
+    ).scalar_one()
+    vat = (
+        await db_session.execute(select(VatType).where(VatType.clinic_id == clinic_uuid).limit(1))
+    ).scalar_one()
+    item = TreatmentCatalogItem(
+        clinic_id=clinic_uuid,
+        category_id=cat.id,
+        internal_code=code,
+        names={"es": "Cuota mensual ortodoncia", "en": "Monthly ortho fee"},
+        default_price=price,
+        pricing_strategy="flat",
+        treatment_scope="global_mouth",
+        vat_type_id=vat.id,
+        is_recurring=is_recurring,
+        is_system=is_system,
+    )
+    db_session.add(item)
+    await db_session.commit()
+    return str(item.id)
+
+
+async def _create_global_treatment(
+    client: AsyncClient,
+    auth_headers: dict,
+    patient_id: str,
+    catalog_item_id: str,
+) -> str:
+    r = await client.post(
+        f"/api/v1/odontogram/patients/{patient_id}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": catalog_item_id,
+            "scope": "global_mouth",
+            "status": "planned",
+        },
+    )
+    assert r.status_code == 201, r.text
+    return r.json()["data"]["id"]
+
+
+@pytest.mark.asyncio
+async def test_add_item_with_18_instalments_and_default_behaviour(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Creating a plan item with N=18 and P=120 produces 1 line of 2160 with 18 pending sessions."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    fee_id = await _seed_recurring_catalog_item(db_session, setup["clinic_id"])
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Ortho plan"},
+    )
+    assert plan_resp.status_code == 201, plan_resp.text
+    plan_id = plan_resp.json()["data"]["id"]
+
+    # Add with N=18
+    t_id = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    add_resp = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id, "installments": 18},
+    )
+    assert add_resp.status_code == 201, add_resp.text
+    item = add_resp.json()["data"]
+    assert Decimal(str(item["treatment"]["price_snapshot"])) == Decimal("2160.00")
+    assert len(item["sessions"]) == 18
+    assert [s["label"] for s in item["sessions"]] == [f"{k}/18" for k in range(1, 19)]
+    assert all(Decimal(str(s["amount"])) == Decimal("120.00") for s in item["sessions"])
+    assert all(s["status"] == "pending" for s in item["sessions"])
+
+    # Custom i18n labels
+    t_i18n = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    labels = [f"Cuota {k}/3" for k in range(1, 4)]
+    add_i18n = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_i18n, "installments": 3, "installment_labels": labels},
+    )
+    assert add_i18n.status_code == 201, add_i18n.text
+    assert [s["label"] for s in add_i18n.json()["data"]["sessions"]] == labels
+    assert Decimal(str(add_i18n.json()["data"]["treatment"]["price_snapshot"])) == Decimal("360.00")
+
+    # Without installments -> unchanged single-session behaviour
+    t_plain = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    add_plain = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_plain},
+    )
+    assert add_plain.status_code == 201, add_plain.text
+    plain_item = add_plain.json()["data"]
+    assert len(plain_item["sessions"]) == 1
+    assert plain_item["sessions"][0]["label"] is None
+    assert Decimal(str(plain_item["treatment"]["price_snapshot"])) == Decimal("120.00")
+
+    # Invalid counts rejected with 422
+    t_bad = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    for bad_n in (0, 1, 121):
+        bad = await client.post(
+            f"{base}/{plan_id}/items",
+            headers=auth_headers,
+            json={"treatment_id": t_bad, "installments": bad_n},
+        )
+        assert bad.status_code == 422, (
+            f"Expected 422 for installments={bad_n}, got {bad.status_code}"
+        )
+
+
+@pytest.mark.asyncio
+async def test_change_instalments_up_down_and_refuse_below_completed(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Changing N from 18 -> 20 -> 15 preserves 3 completed sessions and refuses N < 3."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    fee_id = await _seed_recurring_catalog_item(db_session, setup["clinic_id"])
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Adjust plan"},
+    )
+    plan_id = plan_resp.json()["data"]["id"]
+    t_id = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    add = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id, "installments": 18},
+    )
+    assert add.status_code == 201, add.text
+    item_id = add.json()["data"]["id"]
+    sessions = add.json()["data"]["sessions"]
+
+    # Activate via budget, complete 3 sessions, then cancel the budget so the
+    # plan is unlocked again (simulating renegotiation mid-treatment).
+    budget_id = await _activate_plan(client, auth_headers, db_session, plan_id)
+    for s in sessions[:3]:
+        done = await client.patch(
+            f"{base}/{plan_id}/items/{item_id}/sessions/{s['id']}/complete",
+            headers=auth_headers,
+            json={},
+        )
+        assert done.status_code == 200, done.text
+
+    # Locked while budget is accepted -> 409
+    locked = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 20},
+    )
+    assert locked.status_code == 409, locked.text
+
+    # Cancel the accepted budget to unlock edits
+    cancelled = await client.post(
+        f"/api/v1/budget/budgets/{budget_id}/cancel",
+        headers=auth_headers,
+        json={"reason": "Adjust instalments"},
+    )
+    assert cancelled.status_code == 200, cancelled.text
+    await _sync(db_session)
+
+    # Refuse N below completed (3 completed, request 2) -> 400
+    too_low = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 2},
+    )
+    assert too_low.status_code == 400, too_low.text
+    assert "3" in (too_low.json().get("message") or too_low.json().get("detail") or "")
+
+    # Increase 18 -> 20
+    up = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 20},
+    )
+    assert up.status_code == 200, up.text
+    up_item = up.json()["data"]
+    up_sessions = sorted(up_item["sessions"], key=lambda x: x["sequence"])
+    assert len(up_sessions) == 20
+    assert Decimal(str(up_item["treatment"]["price_snapshot"])) == Decimal("2400.00")
+    assert [s["status"] for s in up_sessions[:3]] == ["completed"] * 3
+    assert [s["label"] for s in up_sessions[:3]] == ["1/18", "2/18", "3/18"]
+    assert [s["status"] for s in up_sessions[3:]] == ["pending"] * 17
+    assert [s["label"] for s in up_sessions[3:]] == [f"{k}/20" for k in range(4, 21)]
+    assert sum(Decimal(str(s["amount"])) for s in up_sessions) == Decimal("2400.00")
+
+    # Decrease 20 -> 15 (removes only trailing pending sessions)
+    down = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 15},
+    )
+    assert down.status_code == 200, down.text
+    down_item = down.json()["data"]
+    down_sessions = sorted(down_item["sessions"], key=lambda x: x["sequence"])
+    assert len(down_sessions) == 15
+    assert Decimal(str(down_item["treatment"]["price_snapshot"])) == Decimal("1800.00")
+    assert [s["id"] for s in down_sessions[:3]] == [s["id"] for s in sessions[:3]]
+    assert [s["status"] for s in down_sessions[:3]] == ["completed"] * 3
+    assert [s["label"] for s in down_sessions[:3]] == ["1/18", "2/18", "3/18"]
+    assert [s["status"] for s in down_sessions[3:]] == ["pending"] * 12
+    assert [s["label"] for s in down_sessions[3:]] == [f"{k}/15" for k in range(4, 16)]
+    assert sum(Decimal(str(s["amount"])) for s in down_sessions) == Decimal("1800.00")
+
+
+@pytest.mark.asyncio
+async def test_instalments_quote_uses_quantity_and_syncs_draft_budget(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Confirm/generate-budget emits quantity=N, unit_price=P for recurring lines while leaving staged catalog items at qty=1."""
+    from app.modules.catalog.models import CatalogItemSession
+
+    base = "/api/v1/treatment_plan/treatment-plans"
+    fee_id = await _seed_recurring_catalog_item(db_session, setup["clinic_id"])
+
+    # Also seed a catalog item with a 2-session template (equal prices) to prove it stays quantity=1
+    clinic_uuid = UUID(setup["clinic_id"])
+    cat = (
+        await db_session.execute(
+            select(TreatmentCategory).where(TreatmentCategory.clinic_id == clinic_uuid).limit(1)
+        )
+    ).scalar_one()
+    vat = (
+        await db_session.execute(select(VatType).where(VatType.clinic_id == clinic_uuid).limit(1))
+    ).scalar_one()
+    staged = TreatmentCatalogItem(
+        clinic_id=clinic_uuid,
+        category_id=cat.id,
+        internal_code="STAGED-2X",
+        names={"es": "Tratamiento en fases"},
+        default_price=Decimal("600.00"),
+        pricing_strategy="flat",
+        treatment_scope="global_mouth",
+        vat_type_id=vat.id,
+        is_recurring=False,
+    )
+    db_session.add(staged)
+    await db_session.flush()
+    db_session.add_all(
+        [
+            CatalogItemSession(
+                catalog_item_id=staged.id,
+                sequence=1,
+                labels={"es": "Fase 1"},
+                default_price=Decimal("300.00"),
+            ),
+            CatalogItemSession(
+                catalog_item_id=staged.id,
+                sequence=2,
+                labels={"es": "Fase 2"},
+                default_price=Decimal("300.00"),
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Quote instalments plan"},
+    )
+    plan_id = plan_resp.json()["data"]["id"]
+
+    t_fee = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    add_fee = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_fee, "installments": 18},
+    )
+    assert add_fee.status_code == 201, add_fee.text
+    fee_item_id = add_fee.json()["data"]["id"]
+
+    t_staged = await _create_global_treatment(
+        client, auth_headers, setup["patient_id"], str(staged.id)
+    )
+    add_staged = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_staged},
+    )
+    assert add_staged.status_code == 201, add_staged.text
+
+    # Confirm plan -> creates draft budget
+    conf = await client.post(f"{base}/{plan_id}/confirm", headers=auth_headers, json={})
+    assert conf.status_code == 200, conf.text
+    budget_id = conf.json()["data"]["budget_id"]
+    await _sync(db_session)
+
+    budget_resp = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert budget_resp.status_code == 200, budget_resp.text
+    budget_data = budget_resp.json()["data"]
+    by_treatment = {i["treatment_id"]: i for i in budget_data["items"]}
+    assert by_treatment[t_fee]["quantity"] == 18
+    assert Decimal(str(by_treatment[t_fee]["unit_price"])) == Decimal("120.00")
+    assert Decimal(str(by_treatment[t_fee]["line_total"])) == Decimal("2160.00")
+    assert by_treatment[t_staged]["quantity"] == 1
+    assert Decimal(str(by_treatment[t_staged]["unit_price"])) == Decimal("600.00")
+    assert Decimal(str(budget_data["total"])) == Decimal("2760.00")
+
+    # Change instalments on draft budget (plan unlocked while budget is draft) -> syncs budget line!
+    upd = await client.put(
+        f"{base}/{plan_id}/items/{fee_item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 12},
+    )
+    assert upd.status_code == 200, upd.text
+    await _sync(db_session)
+
+    budget_after = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
+    assert budget_after.status_code == 200, budget_after.text
+    by_treatment_after = {i["treatment_id"]: i for i in budget_after.json()["data"]["items"]}
+    assert by_treatment_after[t_fee]["quantity"] == 12
+    assert Decimal(str(by_treatment_after[t_fee]["unit_price"])) == Decimal("120.00")
+    assert Decimal(str(by_treatment_after[t_fee]["line_total"])) == Decimal("1440.00")
+    assert Decimal(str(budget_after.json()["data"]["total"])) == Decimal("2040.00")
+
+
+@pytest.mark.asyncio
+async def test_instalments_refused_for_items_that_do_not_allow_them(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Only catalog items flagged is_recurring accept instalments (add and change)."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plain_id = await _seed_recurring_catalog_item(
+        db_session, setup["clinic_id"], code="PLAIN-FEE", is_recurring=False
+    )
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Plain plan"},
+    )
+    assert plan_resp.status_code == 201, plan_resp.text
+    plan_id = plan_resp.json()["data"]["id"]
+
+    t_id = await _create_global_treatment(client, auth_headers, setup["patient_id"], plain_id)
+    refused = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id, "installments": 6},
+    )
+    assert refused.status_code == 400, refused.text
+    assert "instalments" in refused.text
+
+    # Without instalments the same item is added as a regular single line.
+    added = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id},
+    )
+    assert added.status_code == 201, added.text
+    item_id = added.json()["data"]["id"]
+
+    change = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers=auth_headers,
+        json={"installments": 4},
+    )
+    assert change.status_code == 400, change.text
+
+
+@pytest.mark.asyncio
+async def test_instalments_clinic_isolation_and_permission(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Changing instalments enforces clinic isolation (404) and treatment_plan.plans.write (403)."""
+    from app.core.auth.models import User
+    from app.core.auth.service import create_access_token, hash_password
+
+    base = "/api/v1/treatment_plan/treatment-plans"
+    fee_id = await _seed_recurring_catalog_item(db_session, setup["clinic_id"])
+
+    plan_resp = await client.post(
+        base,
+        headers=auth_headers,
+        json={"patient_id": setup["patient_id"], "title": "Isolated plan"},
+    )
+    plan_id = plan_resp.json()["data"]["id"]
+    t_id = await _create_global_treatment(client, auth_headers, setup["patient_id"], fee_id)
+    add = await client.post(
+        f"{base}/{plan_id}/items",
+        headers=auth_headers,
+        json={"treatment_id": t_id, "installments": 6},
+    )
+    assert add.status_code == 201, add.text
+    item_id = add.json()["data"]["id"]
+
+    # Hygienist in same clinic lacks treatment_plan.plans.write -> 403
+    hygienist = User(
+        id=uuid4(),
+        email=f"hyg-{uuid4().hex[:8]}@synthetic.test",
+        password_hash=hash_password("SyntheticPass123!"),
+        first_name="Hyg",
+        last_name="Synthetic",
+        is_active=True,
+    )
+    db_session.add(hygienist)
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(
+            id=uuid4(),
+            user_id=hygienist.id,
+            clinic_id=UUID(setup["clinic_id"]),
+            role="hygienist",
+        )
+    )
+    await db_session.commit()
+    hyg_token = create_access_token(
+        user_id=hygienist.id,
+        clinic_id=UUID(setup["clinic_id"]),
+    )
+    forbid = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers={"Authorization": f"Bearer {hyg_token}"},
+        json={"installments": 8},
+    )
+    assert forbid.status_code == 403, forbid.text
+
+    # Admin in another clinic -> 404 (clinic isolation)
+    other_clinic = Clinic(
+        id=uuid4(),
+        name="Other Synthetic Clinic",
+        tax_id="B22222222",
+        address={"street": "x", "city": "y"},
+        settings={},
+    )
+    other_user = User(
+        id=uuid4(),
+        email=f"other-{uuid4().hex[:8]}@synthetic.test",
+        password_hash=hash_password("SyntheticPass123!"),
+        first_name="Other",
+        last_name="Admin",
+        is_active=True,
+    )
+    db_session.add_all([other_clinic, other_user])
+    await db_session.flush()
+    db_session.add(
+        ClinicMembership(
+            id=uuid4(),
+            user_id=other_user.id,
+            clinic_id=other_clinic.id,
+            role="admin",
+        )
+    )
+    await db_session.commit()
+    other_token = create_access_token(
+        user_id=other_user.id,
+        clinic_id=other_clinic.id,
+    )
+    not_found = await client.put(
+        f"{base}/{plan_id}/items/{item_id}/installments",
+        headers={"Authorization": f"Bearer {other_token}"},
+        json={"installments": 8},
+    )
+    assert not_found.status_code == 404, not_found.text
+
+
+@pytest.mark.asyncio
+async def test_catalog_is_recurring_flag_and_system_item_lock(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, setup: dict
+) -> None:
+    """Catalog is_recurring is exposed via odontogram-treatments and editable on system items without breaking locked fields (#1530)."""
+    # Elevate setup user to admin so catalog.write is granted
+    membership = (
+        await db_session.execute(
+            select(ClinicMembership).where(
+                ClinicMembership.clinic_id == UUID(setup["clinic_id"]),
+                ClinicMembership.user_id == UUID(setup["user_id"]),
+            )
+        )
+    ).scalar_one()
+    membership.role = "admin"
+    await db_session.commit()
+
+    sys_id = await _seed_recurring_catalog_item(
+        db_session,
+        setup["clinic_id"],
+        code="SYS-ORTHO-FEE",
+        is_recurring=False,
+        is_system=True,
+    )
+
+    # Resubmitting locked fields unchanged while toggling is_recurring succeeds
+    get_r = await client.get(f"/api/v1/catalog/items/{sys_id}", headers=auth_headers)
+    assert get_r.status_code == 200, get_r.text
+    current = get_r.json()["data"]
+    assert current["is_recurring"] is False
+
+    upd_ok = await client.put(
+        f"/api/v1/catalog/items/{sys_id}",
+        headers=auth_headers,
+        json={
+            "internal_code": current["internal_code"],
+            "category_id": current["category_id"],
+            "pricing_strategy": current["pricing_strategy"],
+            "treatment_scope": current["treatment_scope"],
+            "is_diagnostic": current["is_diagnostic"],
+            "requires_surfaces": current["requires_surfaces"],
+            "is_recurring": True,
+        },
+    )
+    assert upd_ok.status_code == 200, upd_ok.text
+    assert upd_ok.json()["data"]["is_recurring"] is True
+
+    # Exposed in /catalog/odontogram-treatments for TreatmentBar
+    odo = await client.get("/api/v1/catalog/odontogram-treatments", headers=auth_headers)
+    assert odo.status_code == 200, odo.text
+    found = next(t for t in odo.json()["data"] if t["id"] == sys_id)
+    assert found["is_recurring"] is True
+
+    # Changing a locked field on the system item still returns 403
+    upd_locked = await client.put(
+        f"/api/v1/catalog/items/{sys_id}",
+        headers=auth_headers,
+        json={"internal_code": "RENAMED-CODE", "is_recurring": False},
+    )
+    assert upd_locked.status_code == 403, upd_locked.text

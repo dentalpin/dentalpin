@@ -1010,7 +1010,27 @@
         "subtitle": "అంచనా {number} జారీ చేయబడింది. చికిత్సలను సవరించడానికి మళ్ళీ తెరవండి (పెండింగ్ అయితే) లేదా అంచనాను మళ్ళీ చర్చించండి.",
         "viewBudget": "అంచనా చూడండి"
       },
-      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు."
+      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "దంతం"
   },
@@ -1186,6 +1206,11 @@
     },
     "nowLine": "Current time: {time}",
     "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} నిమి",
+      "loadingNotes": "గమనికలు లోడ్ అవుతున్నాయి…",
+      "moreNotes": "+{count} మరిన్ని"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, no appointments",
       "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
@@ -1886,7 +1911,9 @@
     "loadDefaultsHint": "క్లినిక్ దేశం కోసం పన్ను రకాలు, వర్గాలు మరియు సూచన చికిత్సలు. లేని వరుసలు మాత్రమే జోడించబడతాయి.",
     "defaultsLoaded": "క్యాటలాగ్ లోడ్ అయింది: {categories} వర్గాలు, {items} చికిత్సలు, {vat_types} పన్ను రకాలు",
     "defaultsFailed": "డిఫాల్ట్ క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
-    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము"
+    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "పాత్రను ఎంచుకోండి..."

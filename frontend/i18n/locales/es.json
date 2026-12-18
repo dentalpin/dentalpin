@@ -1010,7 +1010,27 @@
         "subtitle": "Presupuesto {number} emitido. Para editar tratamientos, usa Reabrir (si está pendiente) o Renegociar el presupuesto.",
         "viewBudget": "Ver presupuesto"
       },
-      "removeItemConfirm": "¿Quitar {name} de este plan? Esta acción no se puede deshacer."
+      "removeItemConfirm": "¿Quitar {name} de este plan? Esta acción no se puede deshacer.",
+      "instalments": {
+        "fieldLabel": "Nº de cuotas",
+        "placeholder": "Opcional (2-120)",
+        "sessionLabel": "Cuota {n}/{total}",
+        "changeAction": "Cambiar nº de cuotas",
+        "changeTitle": "Cambiar número de cuotas",
+        "completedImmutableHint": "{count} cuota(s) ya completada(s): no se modificarán. El mínimo permitido es {count}.",
+        "newTotal": "Nuevo total",
+        "willAdd": "Se añadirán {count} cuota(s) pendiente(s).",
+        "willRemove": "Se eliminarán {count} cuota(s) pendiente(s) del final.",
+        "updated": "Número de cuotas actualizado",
+        "showAllSessions": "Ver las {count} cuotas",
+        "collapseSessions": "Mostrar menos",
+        "errors": {
+          "invalidInteger": "Introduce un número entero válido.",
+          "addRange": "Introduce un número entre {min} y {max}.",
+          "changeRange": "Introduce un número entre {min} y {max}.",
+          "belowCompleted": "No puede ser menor que las {count} cuota(s) ya completada(s)."
+        }
+      }
     },
     "tooth": "Diente"
   },
@@ -1186,6 +1206,11 @@
     },
     "nowLine": "Hora actual: {time}",
     "openDayView": "Abrir {date} en vista diaria",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Cargando notas…",
+      "moreNotes": "+{count} más"
+    },
     "mobile": {
       "dayAriaEmpty": "{date}, sin citas",
       "dayAriaCount": "{date}, {count} cita | {date}, {count} citas",
@@ -1886,7 +1911,9 @@
     "loadDefaultsHint": "Tipos de IVA, categorías y tratamientos de referencia según el país de la clínica. Se añaden solo los que faltan.",
     "defaultsLoaded": "Catálogo cargado: {categories} categorías, {items} tratamientos, {vat_types} tipos de IVA",
     "defaultsFailed": "No se pudo cargar el catálogo por defecto",
-    "loadError": "No se pudo cargar el catálogo de tratamientos"
+    "loadError": "No se pudo cargar el catálogo de tratamientos",
+    "isRecurring": "Permite pagar en cuotas",
+    "isRecurringHint": "Solo los tratamientos con esta opción admiten nº de cuotas en el plan de tratamiento (se precargan 12)."
   },
   "placeholders": {
     "selectRole": "Seleccionar rol..."
