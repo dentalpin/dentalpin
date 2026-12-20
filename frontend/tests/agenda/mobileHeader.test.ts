@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { ref } from 'vue'
 import type { Appointment, Cabinet, Professional } from '../../app/types'
 import { formatMobileHeaderDate, uppercaseFirst } from '../../module_layers/agenda/frontend/utils/date'
@@ -41,6 +41,15 @@ function makeApt(id: string, dayIso: string, status: Appointment['status'] = 'sc
     patient: { id: 'pat-1', first_name: 'Sofía', last_name: 'Delgado' }
   } as Appointment
 }
+
+// useProfessionals is a host Nuxt auto-import, so vi.stubGlobal does not reach
+// it: the real composable would fire a request that can settle after the test
+// environment is torn down (flaky "unhandled error" in CI).
+const { pageComposables } = vi.hoisted(() => ({
+  pageComposables: { useProfessionals: undefined as undefined | (() => unknown) }
+}))
+mockNuxtImport('useProfessionals', original => (...args: unknown[]) =>
+  pageComposables.useProfessionals ? pageComposables.useProfessionals() : (original as (...a: unknown[]) => unknown)(...args))
 
 describe('mobile agenda date formatting helpers (#1693)', () => {
   it('uppercaseFirst uppercases only the first character and leaves the rest untouched', () => {
@@ -190,11 +199,11 @@ describe('AppointmentMobileDayView header layout (#1693)', () => {
       fetchAppointments: vi.fn(async () => []),
       updateAppointment: vi.fn(async () => ({}))
     }))
-    vi.stubGlobal('useProfessionals', () => ({
+    pageComposables.useProfessionals = () => ({
       professionals: ref(sampleProfessionals),
       fetchProfessionals: vi.fn(async () => {}),
       getProfessionalColor: () => '#0EA5E9'
-    }))
+    })
 
     const wrapper = await mountSuspended(AppointmentsPage, {
       global: {
