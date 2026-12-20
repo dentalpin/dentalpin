@@ -446,6 +446,29 @@ async def test_generate_orders_groups_one_po_per_supplier(
 
 
 @pytest.mark.asyncio
+async def test_generate_orders_leave_notes_empty(db_session: AsyncSession, test_clinic: Clinic):
+    """Generated drafts carry no notes (#1770).
+
+    Notes print on the supplier PDF under the translated "Notes" heading as
+    the clinic's own remark; a fixed English "Reorder suggestions" went out
+    to Spanish, German or Hungarian suppliers as it was.
+    """
+    from app.modules.purchase_orders.pdf import PurchaseOrderPDFService
+
+    _, supplier = await _make_supplier(db_session, test_clinic.id)
+    item = await _make_item(db_session, test_clinic.id, name="Guantes", stock=0)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    await _add_consumption(db_session, test_clinic.id, item.id, 45, 10)
+
+    [order] = await ReorderService.generate_orders(
+        db_session, test_clinic.id, [item.id], created_by=None
+    )
+    assert order["notes"] is None
+    html = PurchaseOrderPDFService._generate_html(order, test_clinic, "es")
+    assert 'class="notes-section"' not in html
+
+
+@pytest.mark.asyncio
 async def test_generate_orders_ignores_a_repeated_item_id(
     db_session: AsyncSession, test_clinic: Clinic
 ):
