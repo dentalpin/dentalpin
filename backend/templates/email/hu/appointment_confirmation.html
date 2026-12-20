@@ -59,4 +59,10 @@
 {% endif %}
 
 <p>Szeretettel várjuk!</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">Hozzáadás a naptáramhoz</a>
+    <p>Az Apple Naptárhoz és az Outlookhoz nyissa meg a csatolt .ics fájlt.</p>
+</div>
+{% endif %}
 {% endblock %}
