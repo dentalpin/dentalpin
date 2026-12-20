@@ -31,4 +31,10 @@
 </div>
 
 <p>If you need to reschedule or cancel, please contact us as soon as possible.</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">Add to my calendar</a>
+    <p>For Apple Calendar and Outlook, open the attached .ics file.</p>
+</div>
+{% endif %}
 {% endblock %}

@@ -9,8 +9,11 @@ folding, escaping of ``, ; \\`` and newlines in text values, UTC
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
+from urllib.parse import urlencode
+from uuid import NAMESPACE_URL, uuid5
 
 if TYPE_CHECKING:
     from app.core.auth.models import Clinic
@@ -32,8 +35,15 @@ def _escape(value: str) -> str:
         .replace(";", "\\;")
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
+        .replace("\r", "\\n")
         .replace("\n", "\\n")
     )
+
+
+def _param(value: str) -> str:
+    """Quote a parameter value per RFC 5545 §3.2 (DQUOTE and controls are not allowed)."""
+    cleaned = "".join(" " if ord(ch) < 32 or ch == "\x7f" else ch for ch in value)
+    return '"' + " ".join(cleaned.replace('"', "'").split()) + '"'
 
 
 def _fold(line: str) -> list[str]:
@@ -46,10 +56,10 @@ def _fold(line: str) -> list[str]:
     first = True
     while rest:
         limit = 75 if first else 74  # continuation lines lose one octet to the space
+        # If the first excluded byte is a continuation, back up to its lead byte.
+        while limit < len(rest) and (rest[limit] & 0xC0) == 0x80:
+            limit -= 1
         chunk = rest[:limit]
-        # Never split inside a UTF-8 multi-byte sequence.
-        while chunk and (chunk[-1] & 0xC0) == 0x80:
-            chunk = chunk[:-1]
         out.append(("" if first else " ") + chunk.decode("utf-8"))
         rest = rest[len(chunk) :]
         first = False
@@ -83,8 +93,6 @@ def build_appointment_ics(
     appointment already shows: treatment type and the people involved.
     ``now`` is injectable for deterministic tests.
     """
-    stamp = _utc(now if now is not None else datetime.now(UTC))
-
     summary = appointment.treatment_type or "Dental appointment"
 
     description_parts: list[str] = []
@@ -100,12 +108,108 @@ def build_appointment_ics(
 
     status = "CANCELLED" if appointment.status in _CANCELLED_STATUSES else "CONFIRMED"
 
+    return _serialize(appointment, clinic, summary, status, description_parts, now=now)
+
+
+@dataclass(frozen=True)
+class PatientCalendar:
+    filename: str
+    method: str
+    content: str
+    google_url: str | None
+
+
+_LABELS = {
+    "es": ("Cita", "cita.ics"),
+    "en": ("Appointment", "appointment.ics"),
+    "ar": ("موعد", "موعد.ics"),
+    "de": ("Termin", "termin.ics"),
+    "fr": ("Rendez-vous", "rendez-vous.ics"),
+    "hi": ("अपॉइंटमेंट", "अपॉइंटमेंट.ics"),
+    "hu": ("Időpont", "idopont.ics"),
+    "it": ("Appuntamento", "appuntamento.ics"),
+    "pl": ("Wizyta", "wizyta.ics"),
+    "pt": ("Consulta", "consulta.ics"),
+    "ta": ("சந்திப்பு", "சந்திப்பு.ics"),
+    "te": ("అపాయింట్‌మెంట్", "అపాయింట్‌మెంట్.ics"),
+}
+
+
+def _sequence(appointment: Appointment) -> int:
+    """Version from the stored revision, never the send time.
+
+    Use milliseconds for rapid edits around booking, then seconds so the
+    signed 32-bit iCalendar integer covers appointments decades ahead.
+    """
+    age = max(appointment.updated_at - appointment.created_at, timedelta(0))
+    day = timedelta(days=1)
+    return min(age, day) // timedelta(milliseconds=1) + max(age - day, timedelta(0)) // timedelta(
+        seconds=1
+    )
+
+
+def _clinic_details(clinic: Clinic) -> list[str]:
+    """Clinic contact block for the patient's event: name, address and phone only."""
+    address = clinic.address or {}
+    town = " ".join(str(address[k]) for k in ("postal_code", "city") if address.get(k))
+    lines = [clinic.name, str(address.get("street") or ""), town, getattr(clinic, "phone", None)]
+    return [line for line in lines if line]
+
+
+def build_patient_calendar(
+    appointment: Appointment, clinic: Clinic, locale: str, *, now: datetime | None = None
+) -> PatientCalendar:
+    """Build both patient artifacts from the same allowlist, without reading relationships."""
+    label, filename = _LABELS.get(locale.split("-")[0], _LABELS["en"])
+    summary = f"{label} · {clinic.name}"
+    cancelled = appointment.status in _CANCELLED_STATUSES
+    method = "CANCEL" if cancelled else "PUBLISH"
+    status = "CANCELLED" if cancelled else "CONFIRMED"
+    details = _clinic_details(clinic)
+    content = _serialize(
+        appointment,
+        clinic,
+        summary,
+        status,
+        details,
+        now=now,
+        method=method,
+        sequence=_sequence(appointment) + int(cancelled),
+    )
+    url = None
+    if not cancelled:
+        params = urlencode(
+            {
+                "action": "TEMPLATE",
+                "text": summary,
+                "dates": f"{_utc(appointment.start_time)}/{_utc(appointment.end_time)}",
+                "location": _location(clinic),
+                "details": "\n".join(details),
+            },
+            safe="/",
+        )
+        url = f"https://calendar.google.com/calendar/render?{params}"
+    return PatientCalendar(filename, method, content, url)
+
+
+def _serialize(
+    appointment: Appointment,
+    clinic: Clinic,
+    summary: str,
+    status: str,
+    description_parts: list[str],
+    *,
+    now: datetime | None,
+    method: str = "PUBLISH",
+    sequence: int | None = None,
+) -> str:
+    stamp = _utc(now if now is not None else datetime.now(UTC))
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         f"PRODID:{PRODID}",
         "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
+        f"METHOD:{method}",
         "BEGIN:VEVENT",
         f"UID:{appointment.id}@{UID_DOMAIN}",
         f"DTSTAMP:{stamp}",
@@ -113,6 +217,18 @@ def build_appointment_ics(
         f"DTEND:{_utc(appointment.end_time)}",
         f"SUMMARY:{_escape(summary)}",
     ]
+    if sequence is not None:
+        # iTIP requires the same organizer on PUBLISH and CANCEL. Use an
+        # opaque URI, with no mailbox, staff identity or invitation to reply.
+        # CN gives calendar apps the clinic name to show instead of the URI;
+        # matching a later CANCEL still relies on the URI alone.
+        organizer = uuid5(NAMESPACE_URL, f"urn:dentalpin:clinic:{clinic.id}")
+        lines.extend(
+            [
+                f"ORGANIZER;CN={_param(clinic.name)}:{organizer.urn}",
+                f"SEQUENCE:{sequence}",
+            ]
+        )
     if description_parts:
         lines.append(f"DESCRIPTION:{_escape(chr(10).join(description_parts))}")
     lines.append(f"LOCATION:{_escape(_location(clinic))}")

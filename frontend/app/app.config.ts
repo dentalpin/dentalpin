@@ -29,6 +29,20 @@ export default defineAppConfig({
         footer: 'px-4 py-3 sm:px-5 sm:py-4 border-t border-[var(--color-border-subtle)]'
       }
     },
+    // Select menus open exactly as wide as their trigger by default, so a
+    // select sized to its current value ("Otro", "Tarjeta") truncated the
+    // longer options to "Pago…". Let the menu grow to fit its options; a
+    // full-width trigger still gets a menu at least as wide as itself.
+    select: {
+      slots: {
+        content: 'min-w-fit'
+      }
+    },
+    selectMenu: {
+      slots: {
+        content: 'min-w-fit'
+      }
+    },
     modal: {
       slots: {
         overlay: 'bg-[rgba(15,17,22,0.40)] dark:bg-[rgba(0,0,0,0.55)]',
