@@ -2637,7 +2637,8 @@
         "failed": "Sikertelen",
         "skipped": "Kihagyva",
         "delivered": "Kézbesítve",
-        "read": "Elolvasva"
+        "read": "Elolvasva",
+        "received": "Beérkezett"
       },
       "error": "Hiba",
       "skipReason": "Miért nem lett elküldve",

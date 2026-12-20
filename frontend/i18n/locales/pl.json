@@ -2637,7 +2637,8 @@
         "failed": "Nie powiodło się",
         "skipped": "Pominięto",
         "delivered": "Dostarczono",
-        "read": "Przeczytano"
+        "read": "Przeczytano",
+        "received": "Odebrano"
       },
       "error": "Błąd",
       "skipReason": "Powód niewysłania",

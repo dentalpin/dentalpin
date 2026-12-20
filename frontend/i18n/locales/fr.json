@@ -2637,7 +2637,8 @@
         "failed": "Échec",
         "skipped": "Ignoré",
         "delivered": "Distribué",
-        "read": "Lu"
+        "read": "Lu",
+        "received": "Reçu"
       },
       "error": "Erreur",
       "skipReason": "Raison de l'absence d'envoi",
