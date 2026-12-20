@@ -67,4 +67,10 @@
 </div>
 {% endif %}
 
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">Aggiungi al mio calendario</a>
+    <p>Per Calendario di Apple e Outlook, apri il file .ics allegato.</p>
+</div>
+{% endif %}
 {% endblock %}

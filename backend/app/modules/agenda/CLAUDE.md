@@ -3,6 +3,10 @@
 Appointments, scheduling, cabinets. Owns the `Appointment` entity and
 its state machine.
 
+## Patient calendar export (#1724)
+
+`ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
+
 ## Home reminders (#1587)
 
 Home queries seven local dates through useScheduleAvailability and falls back to tomorrow. The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
