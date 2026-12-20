@@ -2168,7 +2168,14 @@
         "description": "योजना की स्थिति बदले बिना संपर्क दर्ज करता है।",
         "channelLabel": "माध्यम",
         "noteLabel": "टिप्पणी (वैकल्पिक)",
-        "submit": "दर्ज करें"
+        "submit": "दर्ज करें",
+        "channels": {
+          "call": "कॉल",
+          "whatsapp": "WhatsApp",
+          "email": "ईमेल",
+          "in_person": "क्लिनिक में",
+          "other": "अन्य"
+        }
       }
     },
     "newBudgetHint": {

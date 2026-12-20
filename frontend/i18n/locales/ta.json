@@ -2168,7 +2168,14 @@
         "description": "திட்ட நிலையை மாற்றாமல் தொடர்பைப் பதிவு செய்கிறது.",
         "channelLabel": "வழி",
         "noteLabel": "குறிப்பு (விருப்பமானது)",
-        "submit": "பதிவு செய்"
+        "submit": "பதிவு செய்",
+        "channels": {
+          "call": "அழைப்பு",
+          "whatsapp": "WhatsApp",
+          "email": "மின்னஞ்சல்",
+          "in_person": "மருத்துவமனையில் நேரில்",
+          "other": "மற்றவை"
+        }
       }
     },
     "newBudgetHint": {

@@ -2168,7 +2168,14 @@
         "description": "يسجل نقطة التواصل دون تغيير حالة الخطة.",
         "channelLabel": "القناة",
         "noteLabel": "ملاحظة (اختياري)",
-        "submit": "تسجيل"
+        "submit": "تسجيل",
+        "channels": {
+          "call": "مكالمة",
+          "whatsapp": "واتساب",
+          "email": "البريد الإلكتروني",
+          "in_person": "في العيادة",
+          "other": "أخرى"
+        }
       }
     },
     "newBudgetHint": {

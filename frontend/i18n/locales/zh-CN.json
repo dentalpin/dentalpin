@@ -2168,7 +2168,14 @@
         "description": "记录此次联系，不改变治疗计划状态。",
         "channelLabel": "渠道",
         "noteLabel": "备注（可选）",
-        "submit": "记录"
+        "submit": "记录",
+        "channels": {
+          "call": "电话",
+          "whatsapp": "WhatsApp",
+          "email": "电子邮件",
+          "in_person": "到诊所",
+          "other": "其他"
+        }
       }
     },
     "newBudgetHint": {

@@ -2168,7 +2168,14 @@
         "description": "Registra il contatto senza cambiare lo stato del piano.",
         "channelLabel": "Canale",
         "noteLabel": "Nota (facoltativa)",
-        "submit": "Registra"
+        "submit": "Registra",
+        "channels": {
+          "call": "Chiamata",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In studio",
+          "other": "Altro"
+        }
       }
     },
     "newBudgetHint": {

@@ -2168,7 +2168,14 @@
         "description": "Enregistre le point de contact sans modifier le statut du plan.",
         "channelLabel": "Canal",
         "noteLabel": "Note (facultatif)",
-        "submit": "Enregistrer"
+        "submit": "Enregistrer",
+        "channels": {
+          "call": "Appel",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Au cabinet",
+          "other": "Autre"
+        }
       }
     },
     "newBudgetHint": {

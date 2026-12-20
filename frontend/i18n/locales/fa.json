@@ -2168,7 +2168,14 @@
         "description": "این تماس را بدون تغییر وضعیت طرح ثبت می‌کند.",
         "channelLabel": "کانال",
         "noteLabel": "یادداشت (اختیاری)",
-        "submit": "ثبت"
+        "submit": "ثبت",
+        "channels": {
+          "call": "تماس تلفنی",
+          "whatsapp": "واتس‌اپ",
+          "email": "ایمیل",
+          "in_person": "حضوری در کلینیک",
+          "other": "سایر"
+        }
       }
     },
     "newBudgetHint": {

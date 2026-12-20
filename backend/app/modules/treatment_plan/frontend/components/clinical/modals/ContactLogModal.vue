@@ -22,16 +22,9 @@ const CHANNELS = ['call', 'whatsapp', 'email', 'in_person', 'other'] as const
 const channel = ref<typeof CHANNELS[number]>('call')
 const note = ref('')
 
-const channelLabels: Record<string, string> = {
-  call: 'Llamada',
-  whatsapp: 'WhatsApp',
-  email: 'Email',
-  in_person: 'En clínica',
-  other: 'Otro'
-}
-
+// The stored value stays the backend enum; only the label is localised.
 const channelOptions = computed(() =>
-  CHANNELS.map(c => ({ value: c, label: channelLabels[c] || c }))
+  CHANNELS.map(c => ({ value: c, label: t(`treatmentPlans.modals.contactLog.channels.${c}`) }))
 )
 
 function submit() {

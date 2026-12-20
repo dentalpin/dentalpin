@@ -2168,7 +2168,14 @@
         "description": "Registra el seguimiento sin cambiar el estado del plan.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registrar"
+        "submit": "Registrar",
+        "channels": {
+          "call": "Llamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "En clínica",
+          "other": "Otro"
+        }
       }
     },
     "newBudgetHint": {

@@ -2168,7 +2168,14 @@
         "description": "Erfasst den Kontaktpunkt, ohne den Planstatus zu ändern.",
         "channelLabel": "Kanal",
         "noteLabel": "Notiz (optional)",
-        "submit": "Protokollieren"
+        "submit": "Protokollieren",
+        "channels": {
+          "call": "Anruf",
+          "whatsapp": "WhatsApp",
+          "email": "E-Mail",
+          "in_person": "In der Praxis",
+          "other": "Sonstiges"
+        }
       }
     },
     "newBudgetHint": {
