@@ -31,4 +31,10 @@
 </div>
 
 <p>यदि आपको समय बदलना या अपॉइंटमेंट रद्द करना हो, तो कृपया जल्द से जल्द हमसे संपर्क करें।</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">मेरे कैलेंडर में जोड़ें</a>
+    <p>Apple Calendar और Outlook के लिए संलग्न .ics फ़ाइल खोलें।</p>
+</div>
+{% endif %}
 {% endblock %}

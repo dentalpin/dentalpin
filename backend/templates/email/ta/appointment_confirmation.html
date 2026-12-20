@@ -37,4 +37,10 @@
 
 
 <p>நேரத்தை மாற்ற அல்லது சந்திப்பை ரத்து செய்ய வேண்டுமெனில், முடிந்தவரை விரைவாக எங்களைத் தொடர்பு கொள்ளவும்.</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">எனது காலெண்டரில் சேர்</a>
+    <p>Apple Calendar மற்றும் Outlook பயனர்கள் இணைக்கப்பட்ட .ics கோப்பைத் திறக்கவும்.</p>
+</div>
+{% endif %}
 {% endblock %}
