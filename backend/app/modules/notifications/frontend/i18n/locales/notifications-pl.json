@@ -23,6 +23,8 @@
       "error": "Nie udało się włączyć powiadomień. Spróbuj ponownie."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Szablony",
       "description": "Edytuj treść powiadomień swojej kliniki.",
@@ -115,7 +117,10 @@
         "balance_due": "Kwota do zapłaty",
         "billing_name": "Nazwa do faktury",
         "reason": "Powód kontroli",
-        "due_month": "Miesiąc kontroli"
+        "due_month": "Miesiąc kontroli",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     }
   }

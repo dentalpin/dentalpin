@@ -119,7 +119,7 @@ read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
 Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
 
-The email editor includes `booking_staff_alert` when online booking is active. Keep this staff-only key out of patient notification preferences and manual sends. Its field list is restricted to appointment date, time, professional, catalog reason and inbox URL.
+The email editor includes `booking_confirmation`, `booking_rejection`, and `booking_staff_alert` when online booking is active (#1589, #1728). All three are email-only (`EMAIL_ONLY_KEYS`, 422 `email_only` on other channels) and must stay out of patient notification preferences, auto-send switches, and manual sends. `booking_staff_alert` is restricted to appointment date, time, professional, catalog reason and inbox URL; `booking_confirmation` and `booking_rejection` expose the requester variables queued by `online_booking/service.py`. DB-seeded system email templates extending `base.html` or wrapping plain text in `{% autoescape false %}` are unwrapped into editable fragments on selection.
 
 ## Dependencies
 

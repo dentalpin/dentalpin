@@ -20,7 +20,7 @@ from .template_editor import (
     TemplateSelection,
     copy_is_editable,
 )
-from .template_variables import TemplateKey
+from .template_variables import EMAIL_ONLY_KEYS, TemplateKey
 
 editor_router = APIRouter(prefix="/templates/editor")
 Read = Annotated[None, Depends(require_permission("notifications.templates.read"))]
@@ -34,7 +34,7 @@ async def _selection(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> TemplateEditor:
-    if template_key == "booking_staff_alert" and channel != Channel.EMAIL:
+    if template_key in EMAIL_ONLY_KEYS and channel != Channel.EMAIL:
         raise HTTPException(422, "email_only")
     return TemplateEditor(db, ctx.clinic, template_key, locale, channel)
 

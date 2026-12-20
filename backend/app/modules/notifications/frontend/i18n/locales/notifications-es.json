@@ -23,6 +23,8 @@
       "error": "No se pudieron activar las notificaciones. Inténtelo de nuevo."
     },
     "templateEditor": {
+      "bookingConfirmation": "Solicitud online: confirmar por email",
+      "bookingRejection": "Solicitud online: rechazada",
       "bookingStaffAlert": "Solicitud online confirmada (personal)",
       "title": "Plantillas",
       "description": "Edita los mensajes de notificación de tu clínica.",
@@ -115,7 +117,10 @@
         "balance_due": "Importe pendiente",
         "billing_name": "Nombre de facturación",
         "reason": "Motivo de la revisión",
-        "due_month": "Mes de la revisión"
+        "due_month": "Mes de la revisión",
+        "confirm_url": "Enlace de confirmación",
+        "expires_minutes": "Minutos para confirmar",
+        "rejection_message": "Mensaje de la clínica"
       }
     }
   }

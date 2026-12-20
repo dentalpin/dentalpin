@@ -23,6 +23,8 @@
       "error": "Impossible d'activer les notifications. Réessayez."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Modèles",
       "description": "Modifiez les messages de notification du cabinet.",
@@ -115,7 +117,10 @@
         "balance_due": "Solde dû",
         "billing_name": "Nom de facturation",
         "reason": "Motif du rappel",
-        "due_month": "Mois du rappel"
+        "due_month": "Mois du rappel",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     }
   }

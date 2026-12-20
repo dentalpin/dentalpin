@@ -23,6 +23,8 @@
    "error": "నోటిఫికేషన్లను ప్రారంభించలేకపోయాము. మళ్ళీ ప్రయత్నించండి."
   },
   "templateEditor": {
+   "bookingConfirmation": "Online request: confirm by email",
+   "bookingRejection": "Online request: declined",
    "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "టెంప్లేట్‌లు",
    "description": "మీ క్లినిక్ నోటిఫికేషన్ సందేశాలను సవరించండి.",
@@ -115,7 +117,10 @@
     "balance_due": "చెల్లించాల్సిన మొత్తం",
     "billing_name": "బిల్లింగ్ పేరు",
     "reason": "తదుపరి పరీక్షకు కారణం",
-    "due_month": "తదుపరి పరీక్ష నెల"
+    "due_month": "తదుపరి పరీక్ష నెల",
+    "confirm_url": "Confirmation link",
+    "expires_minutes": "Minutes to confirm",
+    "rejection_message": "Message from the clinic"
    }
   }
  }

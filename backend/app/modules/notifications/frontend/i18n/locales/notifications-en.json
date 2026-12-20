@@ -23,6 +23,8 @@
    "error": "Could not enable notifications. Retry."
   },
   "templateEditor": {
+   "bookingConfirmation": "Online request: confirm by email",
+   "bookingRejection": "Online request: declined",
    "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "Templates",
    "description": "Manage the messages your clinic uses for notifications.",
@@ -115,7 +117,10 @@
     "balance_due": "Balance due",
     "billing_name": "Billing name",
     "reason": "Recall reason",
-    "due_month": "Recall month"
+    "due_month": "Recall month",
+    "confirm_url": "Confirmation link",
+    "expires_minutes": "Minutes to confirm",
+    "rejection_message": "Message from the clinic"
    }
   }
  }
