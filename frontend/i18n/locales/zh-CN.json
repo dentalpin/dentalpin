@@ -2751,6 +2751,10 @@
       "description": "配置 SMTP 服务器，以便从诊所发送邮件。每个诊所可拥有独立配置。",
       "configure": "配置",
       "provider": "服务商",
+      "providers": {
+        "console": "控制台（开发）",
+        "disabled": "已关闭"
+      },
       "host": "服务器",
       "port": "端口",
       "username": "用户名",
@@ -2760,6 +2764,7 @@
       "useSsl": "使用 SSL",
       "fromEmail": "发件人邮箱",
       "fromName": "发件人名称",
+      "fromNamePlaceholder": "我的牙科诊所",
       "security": "安全",
       "testConnection": "测试连接",
       "testConnectionTitle": "保存前测试配置",

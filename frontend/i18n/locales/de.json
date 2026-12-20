@@ -2751,6 +2751,10 @@
       "description": "Konfigurieren Sie den SMTP-Server für den E-Mail-Versand Ihrer Praxis. Jede Praxis kann ihre eigene Konfiguration haben.",
       "configure": "Konfigurieren",
       "provider": "Anbieter",
+      "providers": {
+        "console": "Konsole (Entwicklung)",
+        "disabled": "Deaktiviert"
+      },
       "host": "Server",
       "port": "Port",
       "username": "Benutzername",
@@ -2760,6 +2764,7 @@
       "useSsl": "SSL verwenden",
       "fromEmail": "Absender-E-Mail",
       "fromName": "Absendername",
+      "fromNamePlaceholder": "Meine Zahnarztpraxis",
       "security": "Sicherheit",
       "testConnection": "Verbindung testen",
       "testConnectionTitle": "Konfiguration vor dem Speichern testen",

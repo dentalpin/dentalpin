@@ -2751,6 +2751,10 @@
       "description": "Configure o servidor SMTP para enviar emails a partir da sua clínica. Cada clínica pode ter a sua própria configuração.",
       "configure": "Configurar",
       "provider": "Fornecedor",
+      "providers": {
+        "console": "Consola (desenvolvimento)",
+        "disabled": "Desativado"
+      },
       "host": "Servidor",
       "port": "Porta",
       "username": "Nome de utilizador",
@@ -2760,6 +2764,7 @@
       "useSsl": "Usar SSL",
       "fromEmail": "Email do remetente",
       "fromName": "Nome do remetente",
+      "fromNamePlaceholder": "A minha clínica dentária",
       "security": "Segurança",
       "testConnection": "Testar ligação",
       "testConnectionTitle": "Testar a configuração antes de guardar",
