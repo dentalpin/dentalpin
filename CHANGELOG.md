@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Copilot:** the assistant can find any stock item by name and page through the whole stock list and a month's recalls; it used to see only the first 100 items and the first 50 recalls (#1768).
 - **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
 - **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).
 - **Purchase orders:** the copilot can receive a delivery against a purchase order; the order details it reads now include the line ids the receive step needs (#1664).

@@ -64,7 +64,8 @@ Agent tools in `tools.py` (wrap `RecallService`, no logic duplicated).
 excluded) and omits `reason_note`, so it stays cloud-eligible under
 redaction. `get_recall` returns the free-text notes and attempt log —
 flagged `exposes_free_text=True`, the bridge drops it from the tool list
-when redaction is on.
+when redaction is on. `list_due_recalls` takes a `page` (`limit` stays the
+page size, max 50) and answers `total`, `page` and `has_more` (#1768).
 
 ## Events emitted
 
