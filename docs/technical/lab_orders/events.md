@@ -19,6 +19,10 @@ auto-stamps `received_date` on `received`). Constant:
 - `status`
 - `work_type`
 - `tooth_reference`
+- `user_id`: the user who changed the status (`ctx.user_id` on PATCH,
+  the supervising user for the `update_lab_order_status` tool, `null`
+  for a copilot run without one). activity_journal takes it as the
+  actor (#1750).
 
 The module ships no subscriber. Optional modules may consume the event without importing `lab_orders` directly.
 

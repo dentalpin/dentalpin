@@ -74,7 +74,11 @@ async def _create(ctx: AgentContext, params: CreateLabOrderArgs) -> dict:
 
 async def _update_status(ctx: AgentContext, params: UpdateLabOrderStatusArgs) -> dict:
     order = await LabOrderService.update_order(
-        ctx.db, ctx.clinic_id, params.order_id, LabOrderUpdate(status=params.status)
+        ctx.db,
+        ctx.clinic_id,
+        params.order_id,
+        LabOrderUpdate(status=params.status),
+        changed_by=ctx.supervisor_id,
     )
     return _summary(order)
 

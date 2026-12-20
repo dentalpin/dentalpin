@@ -79,11 +79,13 @@ async def test_draft_issue_cancel_lifecycle(
         await PrescriptionService.update_draft(db_session, test_clinic.id, row.id, {"notes": "x"})
     assert exc.value.status_code == 422
 
-    cancelled = await PrescriptionService.cancel(db_session, test_clinic.id, row.id)
+    cancelled = await PrescriptionService.cancel(
+        db_session, test_clinic.id, row.id, cancelled_by=doc.id
+    )
     await db_session.commit()
     assert cancelled.status == "cancelled"
     with pytest.raises(HTTPException) as exc2:
-        await PrescriptionService.cancel(db_session, test_clinic.id, row.id)
+        await PrescriptionService.cancel(db_session, test_clinic.id, row.id, cancelled_by=doc.id)
     assert exc2.value.status_code == 409
 
 

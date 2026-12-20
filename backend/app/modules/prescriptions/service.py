@@ -214,13 +214,24 @@ class PrescriptionService:
                 "prescription_id": str(row.id),
                 "clinic_id": str(clinic_id),
                 "patient_id": str(row.patient_id),
+                # The issuer is the actor activity_journal / patient_timeline
+                # attribute the row to.
+                "user_id": str(prescriber_id),
             },
             db=db,
         )
         return row
 
     @staticmethod
-    async def cancel(db: AsyncSession, clinic_id: UUID, prescription_id: UUID) -> Prescription:
+    async def cancel(
+        db: AsyncSession,
+        clinic_id: UUID,
+        prescription_id: UUID,
+        *,
+        cancelled_by: UUID | None,
+    ) -> Prescription:
+        """Cancel a prescription. ``cancelled_by`` is the acting user,
+        published as ``user_id`` so the journal and timeline name them."""
         row = await PrescriptionService._get(db, clinic_id, prescription_id, for_update=True)
         if row.status == "cancelled":
             raise HTTPException(http_status.HTTP_409_CONFLICT, "Prescription is already cancelled")
@@ -232,6 +243,7 @@ class PrescriptionService:
                 "prescription_id": str(row.id),
                 "clinic_id": str(clinic_id),
                 "patient_id": str(row.patient_id),
+                "user_id": str(cancelled_by) if cancelled_by else None,
             },
             db=db,
         )

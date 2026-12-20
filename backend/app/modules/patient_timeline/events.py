@@ -857,6 +857,7 @@ async def on_prescription_issued(data: dict) -> None:
         data=data,
         source_id_key="source_id",
         title="Receta emitida",
+        created_by_key="user_id",
     )
 
 
@@ -869,6 +870,7 @@ async def on_prescription_cancelled(data: dict) -> None:
         data=data,
         source_id_key="source_id",
         title="Receta cancelada",
+        created_by_key="user_id",
     )
 
 

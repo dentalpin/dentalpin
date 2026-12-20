@@ -48,7 +48,7 @@ async def test_create_list_and_receive_lab_order(
     # date made this test fail everywhere but on its authoring day).
     expected_receipt = clinic_today(test_clinic.timezone)
     updated = await LabOrderService.update_order(
-        db_session, test_clinic.id, order.id, LabOrderUpdate(status="received")
+        db_session, test_clinic.id, order.id, LabOrderUpdate(status="received"), changed_by=None
     )
     assert updated.status == "received"
     assert updated.received_date == expected_receipt
@@ -57,10 +57,14 @@ async def test_create_list_and_receive_lab_order(
     # original receipt date (stamping happens only on the transition).
     original_receipt = date(2026, 8, 25)
     await LabOrderService.update_order(
-        db_session, test_clinic.id, order.id, LabOrderUpdate(received_date=original_receipt)
+        db_session,
+        test_clinic.id,
+        order.id,
+        LabOrderUpdate(received_date=original_receipt),
+        changed_by=None,
     )
     re_received = await LabOrderService.update_order(
-        db_session, test_clinic.id, order.id, LabOrderUpdate(status="received")
+        db_session, test_clinic.id, order.id, LabOrderUpdate(status="received"), changed_by=None
     )
     assert re_received.received_date == original_receipt
 
@@ -144,6 +148,10 @@ async def test_lab_must_be_a_lab_contact(
     )
     with pytest.raises(HTTPException) as moved:
         await LabOrderService.update_order(
-            db_session, test_clinic.id, order.id, LabOrderUpdate(lab_contact_id=supplier.id)
+            db_session,
+            test_clinic.id,
+            order.id,
+            LabOrderUpdate(lab_contact_id=supplier.id),
+            changed_by=None,
         )
     assert moved.value.status_code == 400
