@@ -128,3 +128,9 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/notifications/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+## Appointment calendars (#1724)
+
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+
+With the switch enabled, confirmation and reminder templates receive `calendar_google_url` and SMTP sends a `text/calendar` PUBLISH attachment alongside the alternative body. Cancellation uses CANCEL and the same UID without a link. No new public endpoint, subscription or automatic email on edit. The link opens a separate copy on Google Calendar.

@@ -448,6 +448,13 @@ if (!isAdmin.value) {
             </div>
           </div>
 
+          <USwitch
+            :model-value="localSettings.appointment_calendar?.enabled === true"
+            :label="t('notifications.appointmentCalendar')"
+            :description="t('notifications.appointmentCalendarHelp')"
+            @update:model-value="updateLocalSetting('appointment_calendar', 'enabled', $event)"
+          />
+
           <!-- SMS daily budget -->
           <UFormField
             :label="t('notifications.channels.smsDailyLimitLabel')"
