@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treasury:** an amount typed with a thousands separator and no cents (`1.250`, `1,250`) in a transfer, correction or opening balance is now 1250; it used to be stored as 1.25 (#1731).
 - **Purchase orders:** the copilot can receive a delivery against a purchase order; the order details it reads now include the line ids the receive step needs (#1664).
 - **Inventory:** a treatment marked performed and then deleted or set back to planned no longer counts as consumption in the reorder suggestions, so it no longer leads to a suggestion to order material that was never used (#1666).
 - **Telephony:** a repeated or late call event from the phone system no longer puts a finished call back to "Ringing" or "Answered" (it used to reappear in the live view and pop up again); an answer reported after the hang-up turns a missed call into an ended one (#1668).

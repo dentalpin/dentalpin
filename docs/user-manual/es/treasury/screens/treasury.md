@@ -2,7 +2,7 @@
 module: treasury
 screen: treasury
 route: /treasury
-last_verified_commit: 698c75eb
+last_verified_commit: 142a1da1
 related_endpoints:
   - GET /api/v1/treasury/accounts
   - POST /api/v1/treasury/accounts
@@ -40,7 +40,9 @@ en silencio.
   extracto); las desactivadas salen de los desplegables de traspaso.
 - El extracto muestra fecha e importe con signo en las salidas; los
   saldos negativos se ven en rojo (aviso, nunca bloqueo). Los
-  importes aceptan coma decimal (`25,50`, también `1.234,50`) y los
+  importes aceptan coma decimal (`25,50`, también `1.234,50`); un
+  punto o una coma delante de grupos de tres cifras separa miles
+  (`1.250` y `1,250` son 1250) y los
   desplegables de traspaso solo listan cuentas activas. Corregir
   exige concepto (el botón se habilita al escribirlo).
 - El extracto lista primero los 100 movimientos más recientes;
