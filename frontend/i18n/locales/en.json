@@ -3497,6 +3497,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Date",
     "exifHint": "Auto from EXIF",
+    "kind": {
+      "document": "Document",
+      "photo": "Photo",
+      "xray": "X-ray",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "All",
       "intraoral": "Intraoral",

@@ -3497,6 +3497,13 @@
     "titlePlaceholder": "Frontális intraorális — 02/05",
     "capturedAt": "Dátum",
     "exifHint": "Automatikusan az EXIF-ből",
+    "kind": {
+      "document": "Dokumentum",
+      "photo": "Fotó",
+      "xray": "Röntgen",
+      "scan": "Szken",
+      "video": "Videó"
+    },
     "cat": {
       "all": "Összes",
       "intraoral": "Intraorális",

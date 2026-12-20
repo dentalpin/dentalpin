@@ -3497,6 +3497,13 @@
     "titlePlaceholder": "داخلية أمامية — ٠٢/٠٥",
     "capturedAt": "التاريخ",
     "exifHint": "تلقائيًا من EXIF",
+    "kind": {
+      "document": "مستند",
+      "photo": "صورة",
+      "xray": "أشعة سينية",
+      "scan": "مسح ضوئي",
+      "video": "فيديو"
+    },
     "cat": {
       "all": "الكل",
       "intraoral": "داخل الفم",

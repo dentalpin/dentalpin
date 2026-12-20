@@ -3497,6 +3497,13 @@
     "titlePlaceholder": "முன்பக்க வாய்க்குள் — 02/05",
     "capturedAt": "தேதி",
     "exifHint": "EXIF-இலிருந்து தானாக",
+    "kind": {
+      "document": "ஆவணம்",
+      "photo": "புகைப்படம்",
+      "xray": "எக்ஸ்-ரே",
+      "scan": "ஸ்கேன்",
+      "video": "வீடியோ"
+    },
     "cat": {
       "all": "அனைத்தும்",
       "intraoral": "வாய்க்குள்",

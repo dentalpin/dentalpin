@@ -3497,6 +3497,13 @@
     "titlePlaceholder": "口内正面 — 02/05",
     "capturedAt": "日期",
     "exifHint": "自动取自 EXIF",
+    "kind": {
+      "document": "文档",
+      "photo": "照片",
+      "xray": "X 光片",
+      "scan": "扫描",
+      "video": "视频"
+    },
     "cat": {
       "all": "全部",
       "intraoral": "口内",
