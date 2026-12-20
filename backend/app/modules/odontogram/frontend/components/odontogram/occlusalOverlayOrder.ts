@@ -31,8 +31,8 @@ function getOverlayLayerRank(treatment: Pick<OcclusalOverlaySortable, 'treatment
 }
 
 /**
- * Pathology (diagnostic category, e.g. caries) paints before restorations on identical
- * timestamps so a restoration recorded at the same instant wins over the pathology.
+ * Pathology (diagnostic category, e.g. caries) paints before restorations at the same
+ * clinical time so a restoration recorded at the same instant wins over the pathology.
  */
 function isPathologyTreatment(treatmentType: string): boolean {
   const category = getCategoryForTreatment(treatmentType)
@@ -75,13 +75,11 @@ function compareIds(a: string, b: string): number {
  *
  * Rules (occlusal view only):
  *  1. Planned solid fills paint below existing / performed solid fills.
- *  2. Existing / performed solid fills sort by clinical time (`performed_at ?? recorded_at`),
- *     then `created_at`.
+ *  2. Within the same layer and status, sort by clinical time (`performed_at || recorded_at`).
  *     - Earlier caries + later (or same-time) restoration -> restoration on top.
  *     - Earlier restoration + later caries (secondary caries) -> caries on top.
- *  3. On identical timestamps, pathology paints before restoration so the restoration wins
- *     regardless of `id`.
- *  4. Final tie-breaker: `id` ascending.
+ *  3. At the same clinical time, pathology paints before restoration.
+ *  4. Remaining ties are broken by `created_at`, then `id` (ascending).
  *  5. `outline` (sealant) and `dot` (incipient caries, pigmentation) markers always paint
  *     after solid fills so they are never hidden.
  */
@@ -92,6 +90,7 @@ export function sortOcclusalOverlays<T extends OcclusalOverlaySortable>(
     const layerDiff = getOverlayLayerRank(a) - getOverlayLayerRank(b)
     if (layerDiff !== 0) return layerDiff
 
+    // Only outline and dot layers can mix planned and existing items.
     const statusA = a.status === 'planned' ? 0 : 1
     const statusB = b.status === 'planned' ? 0 : 1
     if (statusA !== statusB) return statusA - statusB
@@ -102,14 +101,13 @@ export function sortOcclusalOverlays<T extends OcclusalOverlaySortable>(
     )
     if (clinicalDiff !== 0) return clinicalDiff
 
-    const createdDiff = compareTimestamps(a.created_at, b.created_at)
-    if (createdDiff !== 0) return createdDiff
-
-    // Identical timestamps: pathology (0) paints before restoration (1),
-    // so the restoration wins regardless of UUID / id ordering.
+    // A restoration wins at the same clinical time, including imported history.
     const roleA = isPathologyTreatment(a.treatment_type) ? 0 : 1
     const roleB = isPathologyTreatment(b.treatment_type) ? 0 : 1
     if (roleA !== roleB) return roleA - roleB
+
+    const createdDiff = compareTimestamps(a.created_at, b.created_at)
+    if (createdDiff !== 0) return createdDiff
 
     return compareIds(a.id, b.id)
   })

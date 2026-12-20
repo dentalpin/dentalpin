@@ -255,6 +255,28 @@ describe('ToothDualView occlusal overlay paint order on tooth 46 (#1723)', () =>
     }
   })
 
+  it('paints the filling blue when imported caries and filling share a clinical time', async () => {
+    const caries = makeTreatment({
+      id: 'imported-caries',
+      treatment_type: 'caries',
+      recorded_at: '2026-12-18T10:00:00Z',
+      created_at: '2026-12-20T14:00:01Z'
+    })
+    const filling = makeTreatment({
+      id: 'imported-filling',
+      treatment_type: 'filling_composite',
+      recorded_at: '2026-12-18T10:00:00Z',
+      created_at: '2026-12-20T14:00:00Z'
+    })
+
+    for (const treatments of [[caries, filling], [filling, caries]]) {
+      const wrapper = await mountTooth46(treatments)
+      const fills = wrapper.findAll('path.treatment-surface-overlay').map(el => el.attributes('fill'))
+      expect(fills).toEqual([CARIES_RED, COMPOSITE_BLUE])
+      wrapper.unmount()
+    }
+  })
+
   it('paints secondary caries red on top of earlier composite filling in both input orders', async () => {
     const filling = makeTreatment({
       id: 't-filling',
