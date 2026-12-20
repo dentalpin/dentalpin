@@ -32,7 +32,9 @@ describe('ConditionsList global conditions', () => {
     })
 
     expect(wrapper.findAll('li')).toHaveLength(1)
-    expect(wrapper.text()).not.toContain('noConditions')
+    const text = wrapper.text()
+    expect(text).toContain('General conditions')
+    expect(text).toContain('prophylaxis')
   })
 
   it('shows the arch of a whole-arch condition next to the per-tooth rows', async () => {
@@ -46,6 +48,8 @@ describe('ConditionsList global conditions', () => {
     })
 
     expect(wrapper.findAll('li')).toHaveLength(2)
-    expect(wrapper.text()).toContain('16')
+    const text = wrapper.text()
+    expect(text).toContain('16')
+    expect(text).toContain('Upper arch')
   })
 })
