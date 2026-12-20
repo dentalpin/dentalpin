@@ -113,6 +113,7 @@ day instead of UTC. Thanks @ZoliQua, @ricksesp, @BuiltByJL, @Shreyashgol,
 
 ### Added
 
+- **Agenda:** clinics can include a calendar attachment and Google Calendar link in patient appointment emails ([#1724](https://github.com/dentalpin/dentalpin/issues/1724)).
 - **Online booking:** a public booking page at `/p/booking/<clinic>` served by the app itself, embeddable in an iframe on the clinic's website (allowed origins in settings). Settings cover visit reasons with duration, buffers and quotas, booking window and notice, per-contact limits, optional questions, privacy-policy link, logo, colour and texts, in all 12 languages (#936, thanks @ricksesp).
 - **Notifications:** Settings → Notifications → Templates edits the email and manual WhatsApp copy per type and language, with a live preview in the clinic's layout, and restores the shipped text on request (#951, thanks @ricksesp).
 - **Persian (`fa`) interface, stage 1 of 3 (#1329):** the core app at exact key parity with English, right to left from the locale's `dir`, Nuxt UI's Persian labels, and Gregorian dates with Latin digits through `intlLocale()`. The invoice, quote, prescription, purchase-order and document PDFs print Persian labels right to left. Module layers stay in English until stage 2; Persian as a clinic communication language comes in stage 3.

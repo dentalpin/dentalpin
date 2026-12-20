@@ -8,7 +8,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Appointment calendars (#1724)
 
-`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
 
 ## Home reminders (#1587)
 

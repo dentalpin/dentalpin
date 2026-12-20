@@ -55,7 +55,10 @@ def test_private_event_allowlist_and_revision():
     )
     staff = build_appointment_ics(visit, clinic)
     event = build_patient_calendar(visit, clinic, "es")
-    assert event.filename == "cita.ics" and event.method == "PUBLISH"
+    assert event.filename == "appointment.ics" and event.method == "PUBLISH"
+    assert all(len(line.encode()) <= 75 for line in staff.split("\r\n"))
+    assert "\r\n " in staff
+    assert _property(staff, "LOCATION").startswith(clinic.name + r"\, Calle")
     assert "PRIVATE-" in staff
     assert "PRIVATE-" not in event.content
     assert "\n" not in event.content.replace("\r\n", "")
@@ -86,7 +89,7 @@ def test_private_event_allowlist_and_revision():
     visit.end_time -= timedelta(days=1)
     visit.updated_at += timedelta(minutes=1)
     moved = build_patient_calendar(visit, clinic, "pt-BR")
-    assert moved.filename == "consulta.ics"
+    assert moved.filename == "appointment.ics"
     visit.status = "cancelled"
     cancelled = build_patient_calendar(visit, clinic, "en")
     assert cancelled.google_url is None
@@ -103,10 +106,22 @@ def test_private_event_allowlist_and_revision():
 
 
 def test_all_bundled_locales_include_google_only_when_available():
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+    visit = SimpleNamespace(
+        id=uuid4(),
+        status="scheduled",
+        start_time=now,
+        end_time=now + timedelta(minutes=30),
+        created_at=now,
+        updated_at=now,
+    )
+    clinic = SimpleNamespace(id=uuid4(), name="Test clinic", address={})
     for path in TEMPLATES_DIR.glob("*/appointment_*.html"):
         if path.stem not in KEYS:
             continue
-        editor = TemplateEditor(None, None, path.stem, path.parent.name, Channel.EMAIL)
+        locale = path.parent.name
+        assert build_patient_calendar(visit, clinic, locale).filename == "appointment.ics"
+        editor = TemplateEditor(None, None, path.stem, locale, Channel.EMAIL)
         full = editor._render_copy(TemplateCopy())
         minimal = editor._render_copy(TemplateCopy(), minimal=True)
         assert "https://calendar.google.com/calendar/render?" in full.body_html
@@ -176,7 +191,7 @@ async def test_calendar_editor_and_attachment_delivery(db_session, monkeypatch):
         assert parsed.get_body().get_content_type() == "text/html"
         (attachment,) = parsed.iter_attachments()
         assert attachment.get_content_type() == "text/calendar"
-        assert attachment.get_filename() == "cita.ics"
+        assert attachment.get_filename() == "appointment.ics"
         assert attachment.get_content_charset() == "utf-8"
         assert attachment.get_param("method") == ("CANCEL" if key == CANCEL else "PUBLISH")
         text = attachment.get_payload(decode=True).decode()
@@ -188,6 +203,52 @@ async def test_calendar_editor_and_attachment_delivery(db_session, monkeypatch):
         db, clinic_id, {"settings": {"appointment_calendar": {"enabled": False}}}
     )
     assert not (await deliver(CANCEL)).attachments
+
+
+@pytest.mark.asyncio
+async def test_calendar_build_failure_still_sends_email(db_session, monkeypatch, caplog):
+    db = db_session
+    world = await _mkworld(db)
+    clinic_id = world["clinic_id"]
+    visit = await _mkapt(db, world, start=datetime.now(UTC) + timedelta(days=7))
+    clinic = await db.get(Clinic, clinic_id)
+    await NotificationService.update_clinic_settings(
+        db, clinic_id, {"settings": {"appointment_calendar": {"enabled": True}}}
+    )
+    # A legacy JSON address that is not an object fails during calendar construction.
+    clinic.address = "Synthetic legacy address"
+    await db.commit()
+
+    messages = []
+
+    async def capture(message, **kwargs):
+        messages.append(message)
+        return EmailResult(status=EmailStatus.SUCCESS, provider="test")
+
+    monkeypatch.setattr(email_service, "send", capture)
+    msg = OutboundMessage(
+        channel=Channel.EMAIL,
+        clinic_id=clinic_id,
+        patient_id=world["patient_id"],
+        template_key=KEYS[0],
+        to_address="test@example.invalid",
+        context={
+            **example_context(KEYS[0], "es", clinic),
+            "appointment_id": str(visit.id),
+            "calendar_google_url": "https://spoof.invalid",
+        },
+    )
+
+    assert (await EmailAdapter().send(db, msg)).is_sent
+    (message,) = messages
+    assert not message.attachments
+    assert "calendar.google.com" not in message.body_html
+    assert "spoof.invalid" not in message.body_html
+    assert any(
+        record.exc_info and record.exc_info[0] is AttributeError
+        for record in caplog.records
+        if record.name == "app.modules.notifications.channels.email_adapter"
+    )
 
 
 def test_organizer_name_is_a_quoted_parameter():
