@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -200,6 +200,31 @@ async def test_refund_partial_then_full(
         },
     )
     assert r2.status_code == 422, r2.text
+
+    # Requests share a session in this fixture. Reload the refund relationship
+    # as a subsequent request would in production.
+    db_session.expire_all()
+    payment_refunds = await client.get(
+        f"/api/v1/payments/{payment_id}/refunds?clinic_id={setup['clinic_id']}",
+        headers=auth_headers,
+    )
+    assert payment_refunds.status_code == 200, payment_refunds.text
+    assert [Decimal(refund["amount"]) for refund in payment_refunds.json()["data"]] == [
+        Decimal("50.00")
+    ]
+
+    today = date.today()
+    report = await client.get(
+        "/api/v1/payments/reports/refunds",
+        headers=auth_headers,
+        params={
+            "clinic_id": setup["clinic_id"],
+            "date_from": (today - timedelta(days=1)).isoformat(),
+            "date_to": (today + timedelta(days=1)).isoformat(),
+        },
+    )
+    assert report.status_code == 200, report.text
+    assert Decimal(report.json()["data"]["total_refunded"]) == Decimal("50.00")
 
 
 @pytest.mark.asyncio
