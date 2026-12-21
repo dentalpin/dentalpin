@@ -1,0 +1,34 @@
+{
+  "whatsapp_evolution": {
+    "settings": {
+      "title": "WhatsApp de la clínica",
+      "description": "Conecta el WhatsApp de la clínica con un código QR para enviar recordatorios, presupuestos y mensajes a los pacientes y recibir aquí sus respuestas."
+    },
+    "connection": "Conexión",
+    "stateOpen": "Conectado",
+    "stateClosed": "Desconectado",
+    "clinicNumber": "WhatsApp de la clínica",
+    "connectedHelp": "¡Listo! Los recordatorios, presupuestos y mensajes salen desde este número. Las respuestas de los pacientes aparecen en la conversación del paciente.",
+    "step1": "Haz clic en «Conectar WhatsApp» para generar el código QR.",
+    "step2": "En el móvil de la clínica, abre WhatsApp > Ajustes > Dispositivos vinculados > Vincular un dispositivo.",
+    "step3": "Apunta la cámara al código QR. Esta pantalla se actualiza sola cuando se conecte.",
+    "connect": "Conectar WhatsApp",
+    "newQr": "Nuevo código QR",
+    "qrAlt": "Código QR para conectar WhatsApp",
+    "qrWaiting": "Esperando a que se escanee el código QR…",
+    "connectedToast": "WhatsApp conectado",
+    "connectError": "No se pudo contactar con el servidor de WhatsApp",
+    "disconnect": "Desconectar",
+    "disconnectConfirm": "¿Desconectar WhatsApp? Los mensajes automáticos dejarán de enviarse hasta que vuelvas a conectar.",
+    "disconnectYes": "Sí, desconectar",
+    "disconnectedToast": "WhatsApp desconectado",
+    "notConfigured": "El servidor de WhatsApp aún no está configurado en este sistema. Contacta con el administrador.",
+    "riskTitle": "Usa WhatsApp Web, no la API oficial",
+    "riskText": "Esto conecta tu número a través de WhatsApp Web, no de la API oficial de WhatsApp Business. WhatsApp puede restringir los números usados de esta forma, y los mensajes pasan por el servidor Evolution que gestiona tu instalación. Usa un número cuyo acceso puedas permitirte perder.",
+    "test": "Mensaje de prueba",
+    "testHelp": "Envía un mensaje de prueba para comprobar que todo funciona.",
+    "sendTest": "Enviar prueba",
+    "testOk": "Mensaje de prueba enviado",
+    "testFail": "No se pudo enviar la prueba"
+  }
+}
