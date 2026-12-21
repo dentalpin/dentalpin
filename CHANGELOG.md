@@ -25,6 +25,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Online booking:** a visitor who books in English at a Spanish-language clinic now also gets the appointment confirmation, and later messages, in English once reception accepts the request as a new patient; it used to arrive in the clinic's language (#1764).
 - **Notifications:** push and SMS messages for patients whose language is not Spanish or English are sent with the English text; they used to be dropped (push) or sent empty (SMS) (#1766).
 - **Copilot:** the assistant can find any stock item by name and page through the whole stock list and a month's recalls; it used to see only the first 100 items and the first 50 recalls (#1768).
+- **Reorder:** purchase orders created from reorder suggestions no longer print the English note "Reorder suggestions" on the supplier PDF (#1770).
 - **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
 - **Odontogram:** whole-mouth and whole-arch conditions are listed in the Diagnosis tab instead of leaving the card empty ([#1712](https://github.com/dentalpin/dentalpin/issues/1712)).
 - **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).
