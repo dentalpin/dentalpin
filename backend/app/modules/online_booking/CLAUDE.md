@@ -18,7 +18,7 @@
 - `get_booking_branding(db, clinic_id)` returns only the saved accent and sanitised PNG. Optional consumers must check active state and `online_booking.settings` before reading. Copying does not enable public access or subscribe to updates.
 - Confirm tokens are random, hashed at rest, one-use, and transmitted in URL fragments.
 - Emails go through `NotificationGateway.enqueue` in the caller's transaction (types `booking_confirmation`, `booking_rejection`, `force_send`, email channel only); the core outbox delivers after commit. The module has no SMTP, outbox or worker of its own.
-- Each request stores the `language` the visitor sent (`ob_0005`); the confirmation and the rejection both render in it. NULL (no language sent, or older rows) falls back to the clinic's language (#1208).
+- Each request stores the `language` the visitor sent (`ob_0005`); the confirmation and the rejection both render in it. NULL (no language sent, or older rows) falls back to the clinic's language (#1208). Accepting for a new patient stores that language on the patient (`preferred_language`) and as their notification locale (`NotificationService.get_or_create_patient_preferences`, before the appointment is created so its confirmation uses it); an existing patient's preference is never changed (#1764).
 - System email templates are seeded by `ob_0003` (es, en; English copy for the other ten locales pending translation). Clinics may override them per locale.
 - The confirmation link is in the queued message context until delivery; cleanup cancels unsent confirmations of closed requests.
 - The installed module schedules expiry, 30-day deletion and 90-day contact erasure.

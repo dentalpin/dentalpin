@@ -31,6 +31,7 @@ from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import AppointmentService, CabinetService
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.service import (
+    NotificationService,
     appointment_when_context,
     resolve_clinic_communication_locale,
 )
@@ -1111,10 +1112,19 @@ class BookingService:
                     if "email" in data.model_fields_set
                     else row.contact_email,
                     "phone": data.phone if "phone" in data.model_fields_set else row.contact_phone,
+                    **({"preferred_language": row.language} if row.language else {}),
                 },
                 send_welcome=False,
             )
             patient_id = patient.id
+            if row.language:
+                # The new patient keeps the language they booked in: the
+                # appointment confirmation queued below reads this (#1764).
+                prefs = await NotificationService.get_or_create_patient_preferences(
+                    db, ctx.clinic_id, patient_id, commit=False
+                )
+                prefs.preferred_locale = row.language
+                await db.flush()
         try:
             appt = await AppointmentService.create_appointment(
                 db,
