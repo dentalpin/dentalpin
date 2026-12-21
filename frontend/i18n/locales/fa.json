@@ -2751,6 +2751,10 @@
       "description": "سرور SMTP را برای ارسال ایمیل از کلینیک خود تنظیم کنید. هر کلینیک می‌تواند تنظیمات خود را داشته باشد.",
       "configure": "تنظیم",
       "provider": "ارائه‌دهنده",
+      "providers": {
+        "console": "کنسول (توسعه)",
+        "disabled": "غیرفعال"
+      },
       "host": "سرور",
       "port": "پورت",
       "username": "نام کاربری",
@@ -2760,6 +2764,7 @@
       "useSsl": "استفاده از SSL",
       "fromEmail": "ایمیل فرستنده",
       "fromName": "نام فرستنده",
+      "fromNamePlaceholder": "کلینیک دندانپزشکی من",
       "security": "امنیت",
       "testConnection": "آزمایش اتصال",
       "testConnectionTitle": "پیش از ذخیره، تنظیمات را آزمایش کنید",

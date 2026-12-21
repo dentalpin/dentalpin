@@ -2751,6 +2751,10 @@
       "description": "هيّئ خادم SMTP لإرسال البريد من عيادتك. لكل عيادة إعدادها الخاص.",
       "configure": "تهيئة",
       "provider": "المزود",
+      "providers": {
+        "console": "الطرفية (تطوير)",
+        "disabled": "معطل"
+      },
       "host": "الخادم",
       "port": "المنفذ",
       "username": "اسم المستخدم",
@@ -2760,6 +2764,7 @@
       "useSsl": "استخدام SSL",
       "fromEmail": "بريد المُرسل",
       "fromName": "اسم المُرسل",
+      "fromNamePlaceholder": "عيادة الأسنان الخاصة بي",
       "security": "الأمان",
       "testConnection": "اختبار الاتصال",
       "testConnectionTitle": "اختبر الإعداد قبل الحفظ",

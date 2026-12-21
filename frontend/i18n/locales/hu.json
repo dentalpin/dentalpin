@@ -2751,6 +2751,10 @@
       "description": "Állítsa be az SMTP-szervert a rendelő e-mailjeinek küldéséhez. Minden rendelőnek lehet saját beállítása.",
       "configure": "Beállítás",
       "provider": "Szolgáltató",
+      "providers": {
+        "console": "Konzol (fejlesztés)",
+        "disabled": "Letiltva"
+      },
       "host": "Szerver",
       "port": "Port",
       "username": "Felhasználónév",
@@ -2760,6 +2764,7 @@
       "useSsl": "SSL használata",
       "fromEmail": "Feladó e-mail-címe",
       "fromName": "Feladó neve",
+      "fromNamePlaceholder": "Fogorvosi rendelőm",
       "security": "Biztonság",
       "testConnection": "Kapcsolat tesztelése",
       "testConnectionTitle": "Beállítások tesztelése mentés előtt",

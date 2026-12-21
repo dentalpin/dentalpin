@@ -2751,6 +2751,10 @@
       "description": "Configura il server SMTP per inviare e-mail dal tuo studio. Ogni studio può avere la propria configurazione.",
       "configure": "Configura",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (sviluppo)",
+        "disabled": "Disattivato"
+      },
       "host": "Server",
       "port": "Porta",
       "username": "Nome utente",
@@ -2760,6 +2764,7 @@
       "useSsl": "Usa SSL",
       "fromEmail": "E-mail mittente",
       "fromName": "Nome mittente",
+      "fromNamePlaceholder": "Il mio studio dentistico",
       "security": "Sicurezza",
       "testConnection": "Prova connessione",
       "testConnectionTitle": "Prova la configurazione prima di salvare",
