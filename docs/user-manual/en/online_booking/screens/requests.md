@@ -65,4 +65,6 @@ These requests often have no email. Find the patient by the phone number or crea
 
 To connect an integration, an administrator opens **Public page settings**, saves the settings if they were never saved, and under **Requests from integrations** selects **Generate secret**. Copy the secret then: it is shown only once. Give the integration provider the secret and the **Address for the integration** through a secure channel, never by ordinary email or chat. The integration follows the same rules as the public page: booking enabled, visit reasons, limits and free times.
 
-**Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list.
+**Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list. DentalPin keeps no record of who changes the secret or when: note it elsewhere if you need it.
+
+These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.

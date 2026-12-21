@@ -8,12 +8,15 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from booking_helpers import appointment, configure, dispatch, professional, tomorrow_at
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select, text
 
 from app.core.auth.models import Clinic
 from app.core.webhooks.signing import SIGNATURE_HEADER, sign
 from app.modules.notifications.models import CommunicationMessage
+from app.modules.online_booking.migrations.versions import ob_0008_integration_entry as migration
 from app.modules.online_booking.models import BookingRequest, BookingSettings
 
 SECRET_URL = "/api/v1/online_booking/settings/integration/secret"
@@ -201,6 +204,14 @@ async def test_retry_with_same_reference_creates_nothing(
     assert other.status_code == 409
     renamed = await client.post(url, **signed(payload(contact_name="Otra Persona"), secret))
     assert renamed.status_code == 409
+    # An email or a language the first call did not carry is other data too:
+    # answering 200 would drop it without telling the integration.
+    with_email = await client.post(
+        url, **signed(payload(contact_email="lucia@example.org"), secret)
+    )
+    assert with_email.status_code == 409
+    with_language = await client.post(url, **signed(payload(language="en"), secret))
+    assert with_language.status_code == 409
     assert await count(db_session, test_clinic.id) == 1
 
     # A retry still answers once reception has decided, with the new status.
@@ -456,3 +467,93 @@ async def test_clinic_hourly_limit(
     assert (await client.post(url, **signed(payload(), secret))).status_code == 201
     assert (await client.post(url, **signed(payload(), secret))).status_code == 200
     assert (await client.post(url, **signed(payload(), secret))).status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_retry_matches_email_and_language_and_survives_retention(
+    client, db_session, auth_headers, test_clinic, open_hours
+):
+    secret = await enable(client, db_session, auth_headers, test_clinic)
+    url = entry(test_clinic.id)
+    body = payload(contact_email="Lucia@Example.org", language="en")
+
+    first = await client.post(url, **signed(body, secret))
+    assert first.status_code == 201, first.text
+    # The stored email is normalised, so the same address in another case is a retry.
+    same = await client.post(url, **signed({**body, "contact_email": "lucia@example.org"}, secret))
+    assert same.status_code == 200, same.text
+    other = await client.post(url, **signed({**body, "contact_email": "otra@example.org"}, secret))
+    assert other.status_code == 409
+    dropped = await client.post(url, **signed(payload(language="en"), secret))
+    assert dropped.status_code == 409
+
+    # Retention erases the contact data of an old accepted request: a late retry
+    # still finds it by reference and slot instead of failing on the empty contact.
+    row = await db_session.scalar(
+        select(BookingRequest).where(BookingRequest.external_ref == "call-0001")
+    )
+    row.status = "accepted"
+    row.contact_name = row.contact_phone = row.contact_email = None
+    await db_session.commit()
+    late = await client.post(url, **signed(body, secret))
+    assert late.status_code == 200, late.text
+    assert late.json()["data"]["status"] == "accepted"
+
+
+@pytest.mark.asyncio
+async def test_migration_backfills_source_and_downgrades_cleanly(db_session, test_clinic):
+    user = await professional(db_session, test_clinic.id)
+    start = tomorrow_at(11)
+    row = BookingRequest(
+        clinic_id=test_clinic.id,
+        professional_id=user.id,
+        start_time=start,
+        end_time=start + timedelta(minutes=30),
+        reason="checkup",
+        status="confirmed",
+        confirmation_deadline=start,
+        contact_name="Synthetic Person",
+        contact_phone="+34600123456",
+        source="phone",
+        external_ref="call-migration",
+    )
+    db_session.add(row)
+    await db_session.commit()
+    row_id = row.id
+
+    def names(conn):
+        view = inspect(conn)
+        return (
+            {c["name"] for c in view.get_columns("online_booking_requests")},
+            {i["name"] for i in view.get_indexes("online_booking_requests")},
+            {c["name"] for c in view.get_check_constraints("online_booking_requests")},
+            {c["name"] for c in view.get_columns("online_booking_settings")},
+        )
+
+    def roundtrip(conn):
+        with Operations.context(MigrationContext.configure(conn)):
+            migration.downgrade()
+            columns, indexes, checks, settings_columns = names(conn)
+            assert not {"source", "external_ref"} & columns
+            assert "uq_ob_request_external_ref" not in indexes
+            assert "ck_ob_request_source" not in checks
+            assert "integration_secret_encrypted" not in settings_columns
+
+            migration.upgrade()
+            columns, indexes, checks, settings_columns = names(conn)
+            assert {"source", "external_ref"} <= columns
+            assert "uq_ob_request_external_ref" in indexes
+            assert "ck_ob_request_source" in checks
+            assert "integration_secret_encrypted" in settings_columns
+
+    conn = await db_session.connection()
+    await conn.run_sync(roundtrip)
+    # A row that existed before the upgrade is a public-form request.
+    stored = (
+        await conn.execute(
+            text("SELECT source, external_ref FROM online_booking_requests WHERE id = :id"),
+            {"id": row_id},
+        )
+    ).one()
+    assert stored.source == "web" and stored.external_ref is None
+    await db_session.rollback()

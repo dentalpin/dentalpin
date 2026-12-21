@@ -83,10 +83,16 @@ request = urllib.request.Request(
 | 422 | Invalid body. `detail` lists field paths and messages, never the submitted values. |
 | 429 | Over 300 signed requests for the clinic in the hour, or 240 per minute from one address. |
 
+**Retries.** A retry is the same request when `external_ref`, `start_time`, `reason`, `source`, `contact_name`, `contact_phone`, `contact_email` and `language` all match what was stored (the email is compared case-insensitively). Anything else is 409, including an email or a language the first call did not carry: the stored request is never updated through this entry, so a 200 would drop the new value without saying so. After retention has erased the contact data of an accepted request, only `start_time`, `reason` and `source` are compared.
+
 **Rules.** The request goes through `reserve()` under the shared clinic lock, so it meets the same checks as the public form: booking enabled, configured professional still bookable, reason active, daily, weekly and per-reason quotas, per-contact active limit and the slot still free with its buffers. Without an email the per-contact limit matches the phone. There is no captcha and no confirmation email, because the integration already confirmed with the person: the request is stored `confirmed`, holds the slot until decision or start, appears in the pending inbox and the navigation counter, and queues the staff alert if `staff_emails` is set. Rejecting a request without email queues no message; the inbox tells reception to call. Expiry (`CONFIRMED_GRACE`) and retention (30 and 90 days) are unchanged, so a retry of a request already purged is treated as new.
 
 **Limits.** Signed requests are counted per clinic (shared PostgreSQL counter, hashed key), not per address, because one integration may serve several clinics of an installation; the counter runs only after the signature is verified. Availability reads keep their per-address limits.
 
 **Perimeter.** For an integration that reaches the installation from the internet, add `POST /api/v1/online_booking/integration/{clinic_id}/requests` to the allowed public routes next to the availability route. Keep `/settings/integration*` private with the other staff routes. Serve it over TLS only.
+
+**Secret changes are not logged.** Generating, replacing and revoking the secret leaves no record of who did it or when (telephony's webhook secret behaves the same). Restrict `online_booking.settings` to the people who should manage it and, after a staff change, replace the secret.
+
+**Informing the person.** Requests that arrive here skip the public page, and with it the clinic's privacy link (`privacy_url`). The integration is responsible for telling the person, during the call or chat, who is collecting their data and how it is processed on the clinic's behalf, before it sends the request. DentalPin does not check this.
 
 **Data.** Migration `ob_0008` adds `source` to requests (`web`, `phone`, `chat`, `other`; existing rows become `web`), `external_ref` with a partial unique index on `(clinic_id, external_ref)`, and `integration_secret_encrypted` to the settings. `GET /requests` returns `source`.

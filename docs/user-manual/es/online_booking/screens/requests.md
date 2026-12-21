@@ -65,4 +65,6 @@ Estas solicitudes no suelen traer correo. Busca al paciente por el teléfono o c
 
 Para conectar una integración, un administrador abre **Ajustes de la página pública**, guarda los ajustes si nunca se habían guardado y, en **Solicitudes de integraciones**, pulsa **Generar secreto**. Copia el secreto en ese momento: solo se muestra una vez. Entrega al proveedor de la integración el secreto y la **Dirección para la integración** por un canal seguro, nunca por correo o chat ordinarios. La integración sigue las mismas reglas que la página pública: reserva activada, motivos de visita, límites y horas libres.
 
-**Sustituir secreto** crea uno nuevo y el anterior deja de funcionar de inmediato; úsalo si el secreto ha podido filtrarse o al cambiar de proveedor. **Cerrar acceso** impide que la integración envíe solicitudes; las ya recibidas siguen en la lista.
+**Sustituir secreto** crea uno nuevo y el anterior deja de funcionar de inmediato; úsalo si el secreto ha podido filtrarse o al cambiar de proveedor. **Cerrar acceso** impide que la integración envíe solicitudes; las ya recibidas siguen en la lista. DentalPin no guarda quién cambia el secreto ni cuándo: anótalo aparte si lo necesitas.
+
+Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.

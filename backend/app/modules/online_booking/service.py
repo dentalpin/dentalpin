@@ -820,14 +820,24 @@ class BookingService:
                 BookingRequest.external_ref == data.external_ref,
             )
         )
+        email = str(data.contact_email).strip().lower() if data.contact_email else None
         if existing is not None:
-            # Contact data of an old accepted request may be erased (retention).
+            # Retention erases the contact data of an old accepted request; name and
+            # phone are required here, so both empty means erased, not different.
+            erased = existing.contact_name is None and existing.contact_phone is None
             if (
                 existing.start_time != start
                 or existing.reason != data.reason
                 or existing.source != data.source
-                or existing.contact_phone not in (None, data.contact_phone)
-                or existing.contact_name not in (None, data.contact_name)
+                or (
+                    not erased
+                    and (
+                        existing.contact_name != data.contact_name
+                        or existing.contact_phone != data.contact_phone
+                        or existing.contact_email != email
+                        or existing.language != data.language
+                    )
+                )
             ):
                 raise BookingConflictError("external_ref was already used with different data")
             return existing, False
@@ -838,7 +848,7 @@ class BookingService:
             end_time=start + timedelta(minutes=config.slot_minutes),
             status="confirmed",
             contact_name=data.contact_name,
-            contact_email=str(data.contact_email).strip().lower() if data.contact_email else None,
+            contact_email=email,
             contact_phone=data.contact_phone,
             reason=data.reason,
             language=data.language,
