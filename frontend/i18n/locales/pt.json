@@ -2168,7 +2168,14 @@
         "description": "Regista o contacto sem alterar o estado do plano.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registar"
+        "submit": "Registar",
+        "channels": {
+          "call": "Chamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "Na clínica",
+          "other": "Outro"
+        }
       }
     },
     "newBudgetHint": {

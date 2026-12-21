@@ -2168,7 +2168,14 @@
         "description": "Zapisuje kontakt bez zmiany statusu planu.",
         "channelLabel": "Kanał",
         "noteLabel": "Notatka (opcjonalnie)",
-        "submit": "Zarejestruj"
+        "submit": "Zarejestruj",
+        "channels": {
+          "call": "Telefon",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "W gabinecie",
+          "other": "Inne"
+        }
       }
     },
     "newBudgetHint": {

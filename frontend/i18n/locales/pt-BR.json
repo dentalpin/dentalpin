@@ -435,7 +435,14 @@
     "modals": {
       "contactLog": {
         "title": "Registrar contato",
-        "description": "Registra o contato sem alterar o estado do plano."
+        "description": "Registra o contato sem alterar o estado do plano.",
+        "channels": {
+          "call": "Ligação",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Na clínica",
+          "other": "Outro"
+        }
       },
       "reopen": {
         "description": "Isso cancelará o orçamento atual. O plano voltará para Rascunho para você editar os tratamentos."

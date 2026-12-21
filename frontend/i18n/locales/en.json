@@ -2168,7 +2168,14 @@
         "description": "Records the touchpoint without changing the plan status.",
         "channelLabel": "Channel",
         "noteLabel": "Note (optional)",
-        "submit": "Log"
+        "submit": "Log",
+        "channels": {
+          "call": "Call",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In person",
+          "other": "Other"
+        }
       }
     },
     "newBudgetHint": {

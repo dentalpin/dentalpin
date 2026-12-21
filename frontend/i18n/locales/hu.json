@@ -2168,7 +2168,14 @@
         "description": "Rögzíti a kapcsolatfelvételt a terv állapotának módosítása nélkül.",
         "channelLabel": "Csatorna",
         "noteLabel": "Megjegyzés (opcionális)",
-        "submit": "Rögzítés"
+        "submit": "Rögzítés",
+        "channels": {
+          "call": "Telefonhívás",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Személyesen",
+          "other": "Egyéb"
+        }
       }
     },
     "newBudgetHint": {

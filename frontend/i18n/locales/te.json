@@ -2168,7 +2168,14 @@
         "description": "ప్రణాళిక స్థితిని మార్చకుండా సంప్రదింపును నమోదు చేస్తుంది.",
         "channelLabel": "మాధ్యమం",
         "noteLabel": "గమనిక (ఐచ్ఛికం)",
-        "submit": "నమోదు చేయండి"
+        "submit": "నమోదు చేయండి",
+        "channels": {
+          "call": "కాల్",
+          "whatsapp": "WhatsApp",
+          "email": "ఇమెయిల్",
+          "in_person": "క్లినిక్‌లో నేరుగా",
+          "other": "ఇతర"
+        }
       }
     },
     "newBudgetHint": {
