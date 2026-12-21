@@ -101,14 +101,24 @@ async def _find_free_slots(ctx: AgentContext, params: FreeSlotsArgs) -> dict:
     # The open ranges are on the clinic's clock; fetch bookings over the same
     # days, not UTC ones, or the last day's evening is never seen (#921).
     fetch_from, fetch_to = clinic_day_range(ZoneInfo(tz_name), start_day, end_day)
-    appts, _ = await AppointmentService.list_appointments(
-        ctx.db,
-        ctx.clinic_id,
-        start_date=fetch_from,
-        end_date=fetch_to,
-        professional_id=params.professional_id,
-        page_size=500,
-    )
+    # list_appointments caps a page at 500 rows; read every page, or the
+    # bookings past the 500th are offered as free.
+    appts: list = []
+    page = 1
+    while True:
+        batch, total = await AppointmentService.list_appointments(
+            ctx.db,
+            ctx.clinic_id,
+            start_date=fetch_from,
+            end_date=fetch_to,
+            professional_id=params.professional_id,
+            page=page,
+            page_size=500,
+        )
+        appts.extend(batch)
+        if not batch or len(appts) >= total:
+            break
+        page += 1
     busy = sorted(
         (a.start_time, a.end_time)
         for a in appts
