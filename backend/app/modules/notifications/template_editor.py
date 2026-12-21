@@ -146,7 +146,8 @@ class TemplateEditor:
             default_locale = self.locale if default else None
         else:
             system = await self._template(system_only=True)
-            default_locale = self.locale if system else None
+            # The row's own locale: push/SMS may fall back to English.
+            default_locale = system.locale if system else None
             if self.channel == Channel.EMAIL and (system is None or not system.body_html):
                 bundled = email_service.bundled_template(self.key, self.locale, "html")
                 default_locale = bundled[1] if bundled else None

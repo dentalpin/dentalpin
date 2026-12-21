@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1758): the patient's WhatsApp conversation card shows the translated message status (with a new `received` label for patient replies) and names a template message by its type ("Appointment reminder") instead of the raw status code and template key. A custom template key without a label is still shown as is.
+- fix(#1766): push and SMS messages in a language other than Spanish or English (clinic language or patient preference) use the English system template. The system push and SMS rows ship in es/en only, so `get_template` found none: push was skipped as "empty body" and SMS went to the provider with no text.
 - feat(#1724): let clinics opt into patient calendar files and Google Calendar links in appointment email, including cancellation files.
 - fix(#1741): the SMTP settings modal takes the `console` and `disabled` provider labels (`notifications.smtp.providers.*`) and the from-name placeholder (`notifications.smtp.fromNamePlaceholder`) from i18n in every locale; they were hard-coded Spanish.
 - fix(#1209): the `budget_sent` email names each treatment in the language it is sent in (patient preference, else clinic language), as the quote PDF does, instead of always in Spanish. `budget_treatments_context` takes the message `locale` and `core.i18n_names.catalog_name` an optional `locale` that wins over the shared order (then its base language); without one the order is unchanged.
