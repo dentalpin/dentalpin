@@ -2637,7 +2637,8 @@
         "failed": "Failed",
         "skipped": "Skipped",
         "delivered": "Delivered",
-        "read": "Read"
+        "read": "Read",
+        "received": "Received"
       },
       "error": "Error",
       "skipReason": "Reason it was not sent",

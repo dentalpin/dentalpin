@@ -2637,7 +2637,8 @@
         "failed": "失败",
         "skipped": "已跳过",
         "delivered": "已送达",
-        "read": "已读"
+        "read": "已读",
+        "received": "已接收"
       },
       "error": "错误",
       "skipReason": "未发送的原因",

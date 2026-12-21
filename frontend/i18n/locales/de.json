@@ -2637,7 +2637,8 @@
         "failed": "Fehlgeschlagen",
         "skipped": "Übersprungen",
         "delivered": "Zugestellt",
-        "read": "Gelesen"
+        "read": "Gelesen",
+        "received": "Empfangen"
       },
       "error": "Fehler",
       "skipReason": "Grund für den ausgebliebenen Versand",

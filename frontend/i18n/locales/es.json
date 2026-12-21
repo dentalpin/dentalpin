@@ -3175,7 +3175,8 @@
         "failed": "Fallido",
         "skipped": "Omitido",
         "delivered": "Entregado",
-        "read": "Leído"
+        "read": "Leído",
+        "received": "Recibido"
       },
       "error": "Error",
       "skipReason": "Motivo por el que no se envió",

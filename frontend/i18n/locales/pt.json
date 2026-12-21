@@ -2637,7 +2637,8 @@
         "failed": "Falhou",
         "skipped": "Ignorado",
         "delivered": "Entregue",
-        "read": "Lido"
+        "read": "Lido",
+        "received": "Recebido"
       },
       "error": "Erro",
       "skipReason": "Motivo de não ter sido enviado",
