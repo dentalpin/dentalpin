@@ -153,7 +153,9 @@ reference an out-of-clinic patient.
   typed is reproduced verbatim — only the captions are localized.
   Printed dates go through `app.core.pdf_locales.format_pdf_date` /
   `format_pdf_datetime` (#1180), shared with every other PDF, so a
-  Hungarian page reads `2026. 11. 26.`; never hard-code `%d/%m/%Y`.
+  Hungarian page reads `2026. 11. 26.`; never hard-code `%d/%m/%Y`. The
+  consent signature line too (#1743): `sign_consent` formats `signed_at` with
+  `format_pdf_datetime` in the link locale plus the zone abbreviation.
 - A medical certificate prints `valid_from` / `valid_until` (#1411) as
   "Valid from" / "Valid until" blocks, each only when set. Rows saved before `PATCH`
   validated content (#1410) may hold a non-ISO value; `_pdf_date_text`

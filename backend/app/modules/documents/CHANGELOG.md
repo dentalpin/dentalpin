@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix(#1743): the signed (and revoked) consent PDF prints the signature time in the link locale's date order through `format_pdf_datetime` (`2026. 12. 20. 04:26 EST` in Hungarian) instead of a fixed `dd/mm/yyyy`; es/en output is unchanged. Consents already signed keep their stored PDF.
 - fix(#1702): saving the document letterhead persists it. The PUT mutated the loaded `clinic.settings` dict in place and assigned the same object back, so no UPDATE was written and the settings page showed empty fields after a reload.
 - fix(#1708): on Settings → Consent templates, "Edit template" scrolls the editor below the list into view and focuses the text; before, the click loaded the template off-screen and looked like it did nothing.
 - fix(#1650): the PDF patient block (certificates, referrals, radiology requests, signed consents) prints the patient's identity document (`DNI 12345678Z`) under the localized "Document" label instead of the internal patient UUID under a hard-coded "ID"; the row is left out when the patient has no `national_id`.
