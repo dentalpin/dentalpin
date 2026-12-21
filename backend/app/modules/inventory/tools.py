@@ -75,9 +75,7 @@ async def _create_item(ctx: AgentContext, params: CreateItemArgs) -> dict:
         stock_quantity=params.stock_quantity,
         min_quantity=params.min_quantity,
     )
-    # AgentContext carries no user identity — agent-created items are
-    # attributed to no staff row; the actor trail lives in agent_audit_logs.
-    item = await InventoryService.create_item(ctx.db, ctx.clinic_id, payload, None)
+    item = await InventoryService.create_item(ctx.db, ctx.clinic_id, payload, ctx.supervisor_id)
     return _summary(item)
 
 
@@ -89,6 +87,7 @@ async def _adjust_stock(ctx: AgentContext, params: AdjustStockArgs) -> dict:
         params.delta,
         reason=params.reason,
         note=params.note,
+        created_by=ctx.supervisor_id,
     )
     return _summary(item)
 
