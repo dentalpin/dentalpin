@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
+- **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
 - **Odontogram:** whole-mouth and whole-arch conditions are listed in the Diagnosis tab instead of leaving the card empty ([#1712](https://github.com/dentalpin/dentalpin/issues/1712)).
 - **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).

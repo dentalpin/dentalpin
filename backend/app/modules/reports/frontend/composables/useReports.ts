@@ -1,6 +1,7 @@
 import type {
   ApiResponse,
   BillingSummary,
+  BudgetStatus,
   OverdueInvoiceList,
   PaymentMethodSummary,
   ProfessionalBillingSummary,
@@ -719,16 +720,19 @@ export function useReports() {
     return format(num)
   }
 
+  // Typed over BudgetStatus so a status added to the budget module
+  // without a label here fails typecheck instead of rendering raw.
   function getBudgetStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
+    const labels: Record<BudgetStatus, string> = {
       draft: t('budget.status.draft'),
+      sent: t('budget.status.sent'),
       accepted: t('budget.status.accepted'),
       rejected: t('budget.status.rejected'),
       completed: t('budget.status.completed'),
       expired: t('budget.status.expired'),
       cancelled: t('budget.status.cancelled')
     }
-    return labels[status] || status
+    return labels[status as BudgetStatus] || status
   }
 
   function getBudgetStatusColor(status: string): string {
