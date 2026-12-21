@@ -209,6 +209,10 @@ builds `DocumentCreate`, so `content` is validated against
 `CONTENT_SCHEMAS` and dates are normalised exactly as on
 `POST /documents`; a payload that does not fit returns
 `{"error": "invalid", "detail": ...}` and nothing is stored (#1182).
+The tool has no UI locale, so the PDF renders in the clinic's
+`communication_language` (`es` when unset, `en` when it is not a PDF
+locale), resolved like the consent signing link, not the service's `es`
+default (#1747).
 `title` is capped at 200 in the arg schema. Returns
 structured metadata only — no free prose — so it stays cloud-eligible
 (no `exposes_free_text`).
