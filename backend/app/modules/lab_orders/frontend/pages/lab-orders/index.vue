@@ -117,6 +117,9 @@ onMounted(load)
           {{ t('labOrders.details') }}
         </UButton>
       </template>
+      <template #work_type-cell="{ row }">
+        {{ t(`labOrders.workTypes.${row.original.work_type}`) }}
+      </template>
       <template #status-cell="{ row }">
         <USelect
           v-if="can(PERMISSIONS.labOrders.write)"
