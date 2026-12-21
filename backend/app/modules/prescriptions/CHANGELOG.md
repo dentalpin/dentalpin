@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1750): `prescription.issued` / `prescription.cancelled` carry `user_id` (the issuer / the canceller), so the activity journal and the patient timeline name them instead of no one. `PrescriptionService.cancel` takes a required keyword `cancelled_by`.
 - feat(#1329): Persian (`fa`) labels for the prescription PDF, printed right to left through the shared `RTL_LOCALES` list.
 - feat(i18n): Chinese (zh-CN) prescription PDF labels, with a CJK font fallback.
 

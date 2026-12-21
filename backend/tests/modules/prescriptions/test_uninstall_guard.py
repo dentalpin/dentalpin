@@ -59,7 +59,7 @@ async def _cancelled_after_issue(db_session, clinic_id) -> None:
         items=[{"medication_name": "Amoxicilina"}],
     )
     await PrescriptionService.issue(db_session, clinic_id, row.id, user.id)
-    await PrescriptionService.cancel(db_session, clinic_id, row.id)
+    await PrescriptionService.cancel(db_session, clinic_id, row.id, cancelled_by=user.id)
     await db_session.commit()
 
 
