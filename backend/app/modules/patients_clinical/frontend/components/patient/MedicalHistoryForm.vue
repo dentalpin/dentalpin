@@ -21,9 +21,10 @@ const { t, te } = useI18n()
 
 // Allergy `type` is free text and old rows may hold a severity outside the
 // four codes, so an unknown value is shown as stored.
+// te() ignores the fallback chain (pt-BR -> pt -> en), so check en too.
 function allergyLabel(group: 'severity' | 'allergyTypes', value: string): string {
   const key = `patients.medicalHistory.${group}.${value}`
-  return te(key) ? t(key) : value
+  return te(key) || te(key, 'en') ? t(key) : value
 }
 
 // Local copy for editing

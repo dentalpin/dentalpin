@@ -27,7 +27,8 @@ function lookup(key: string): string | undefined {
 mockNuxtImport('useI18n', () => () => ({
   t: (key: string, params?: unknown) =>
     lookup(key) ?? (typeof params === 'string' ? params : key),
-  te: (key: string) => lookup(key) !== undefined,
+  // Like pt-BR, which has none of these keys: t() falls back, te() does not.
+  te: (key: string, loc?: string) => loc === 'en' && lookup(key) !== undefined,
   locale: ref('en')
 }))
 
