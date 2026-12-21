@@ -1,5 +1,5 @@
 ---
-last_verified_commit: 698c75eb
+last_verified_commit: c2ec5383
 ---
 # Online booking backend
 
@@ -41,3 +41,58 @@ Migration `ob_0006` adds `staff_emails` to the private clinic settings. Send an 
 Set the first `ALLOWED_ORIGINS` entry to the HTTPS origin of the staff application (HTTP is accepted on loopback). Verify that appending `/online-booking` opens the private inbox. A missing or invalid origin logs an error and suppresses the alerts. The public confirmation URL can be on a different host.
 
 On the transition to `confirmed`, the gateway queues one email per address in the confirmation transaction. Savepoints isolate enqueue failures. A rollback discards queued messages. After commit the outbox sends through the clinic provider and records failures for normal retry. Staff receive the clinic language, local date and time, catalog reason, original professional and inbox link. The editable `booking_staff_alert` email has no patient variables or confirmation token. The migration seeds Spanish and English copy with English for other locales. Downgrade preserves clinic overrides.
+
+## Requests from trusted integrations
+
+Issue [#1548](https://github.com/dentalpin/dentalpin/issues/1548). A phone assistant, a chat or a call centre that already agreed a slot with the person can leave the request in the same inbox. The assistant reads free slots from the public availability route (`GET /public/{clinic_id}/availability`, unchanged) and then posts to `POST /api/v1/online_booking/integration/{clinic_id}/requests`. Reception accepts or rejects it like any other request.
+
+**Credential.** One secret per clinic, generated under **Public page settings → Requests from integrations** (`POST /settings/integration/secret`, permission `online_booking.settings`). It starts with `obk_`, is stored Fernet-encrypted and is shown once; generating again replaces it and `DELETE /settings/integration/secret` closes the entry. The request is signed like telephony events and outbound webhooks: header `X-DentalPin-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>." + raw body>`, five-minute tolerance. A Stripe-style webhook signer works unchanged.
+
+```python
+import hashlib, hmac, json, time, urllib.request
+
+body = json.dumps({
+    "start_time": "2030-01-07T10:00:00+01:00",
+    "reason": "first_visit",
+    "contact_name": "Synthetic Person",
+    "contact_phone": "+34600000000",
+    "source": "phone",
+    "external_ref": "call-0001",
+}).encode()
+ts = int(time.time())
+mac = hmac.new(SECRET.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+request = urllib.request.Request(
+    f"{BASE_URL}/api/v1/online_booking/integration/{CLINIC_ID}/requests",
+    data=body,  # send exactly the bytes that were signed
+    headers={"Content-Type": "application/json", "X-DentalPin-Signature": f"t={ts},v1={mac}"},
+)
+```
+
+**Body.** `start_time` (timezone-aware, one of the starts the availability route returned for that reason), `reason` (an active reason id), `contact_name`, `contact_phone` (validated, stored as E.164; a number without country code is read as Spanish, like the public form), optional `contact_email`, optional `language` (`es` or `en`, used for a later rejection email; omitted uses the clinic's), `source` (`phone`, `chat` or `other`) and `external_ref` (1–64 characters from `A-Z a-z 0-9 . _ : -`, unique per clinic; use an opaque value, not a phone number or a provider's call id). Unknown fields are rejected and there is no comment field: the entry carries contact and scheduling data only.
+
+**Answers.**
+
+| Status | Meaning |
+|---|---|
+| 201 | Created. `data` is `{"id", "status": "confirmed"}`. |
+| 200 | Same `external_ref` and same data as a stored request: nothing is created, `data` has its `id` and current `status` (`confirmed`, `accepted`, `rejected` or `expired`). Retry freely after a timeout. |
+| 401 | Missing, wrong or stale signature. |
+| 404 | The clinic has no secret (entry closed) or does not exist. |
+| 409 | Booking disabled, reason no longer available, a quota or the per-contact limit reached, slot no longer free, or `external_ref` already used with other data. The `detail` text says which. |
+| 413 | Body over 4 KiB. |
+| 422 | Invalid body. `detail` lists field paths and messages, never the submitted values. |
+| 429 | Over 300 signed requests for the clinic in the hour, or 240 per minute from one address. |
+
+**Retries.** A retry is the same request when `external_ref`, `start_time`, `reason`, `source`, `contact_name`, `contact_phone`, `contact_email` and `language` all match what was stored (the email is compared case-insensitively). Anything else is 409, including an email or a language the first call did not carry: the stored request is never updated through this entry, so a 200 would drop the new value without saying so. After retention has erased the contact data of an accepted request, only `start_time`, `reason` and `source` are compared.
+
+**Rules.** The request goes through `reserve()` under the shared clinic lock, so it meets the same checks as the public form: booking enabled, configured professional still bookable, reason active, daily, weekly and per-reason quotas, per-contact active limit and the slot still free with its buffers. Without an email the per-contact limit matches the phone. There is no captcha and no confirmation email, because the integration already confirmed with the person: the request is stored `confirmed`, holds the slot until decision or start, appears in the pending inbox and the navigation counter, and queues the staff alert if `staff_emails` is set. Rejecting a request without email queues no message; the inbox tells reception to call. Expiry (`CONFIRMED_GRACE`) and retention (30 and 90 days) are unchanged, so a retry of a request already purged is treated as new.
+
+**Limits.** Signed requests are counted per clinic (shared PostgreSQL counter, hashed key), not per address, because one integration may serve several clinics of an installation; the counter runs only after the signature is verified. Availability reads keep their per-address limits.
+
+**Perimeter.** For an integration that reaches the installation from the internet, add `POST /api/v1/online_booking/integration/{clinic_id}/requests` to the allowed public routes next to the availability route. Keep `/settings/integration*` private with the other staff routes. Serve it over TLS only.
+
+**Secret changes are not logged.** Generating, replacing and revoking the secret leaves no record of who did it or when (telephony's webhook secret behaves the same). Restrict `online_booking.settings` to the people who should manage it and, after a staff change, replace the secret.
+
+**Informing the person.** Requests that arrive here skip the public page, and with it the clinic's privacy link (`privacy_url`). The integration is responsible for telling the person, during the call or chat, who is collecting their data and how it is processed on the clinic's behalf, before it sends the request. DentalPin does not check this.
+
+**Data.** Migration `ob_0008` adds `source` to requests (`web`, `phone`, `chat`, `other`; existing rows become `web`), `external_ref` with a partial unique index on `(clinic_id, external_ref)`, and `integration_secret_encrypted` to the settings. `GET /requests` returns `source`.
