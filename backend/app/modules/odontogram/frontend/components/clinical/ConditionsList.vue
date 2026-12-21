@@ -40,7 +40,29 @@ const groupedByTooth = computed(() => {
     .map(([toothNumber, treatments]) => ({ toothNumber, treatments }))
 })
 
-const generalConditions = computed<ToothTreatmentView[]>(() => [])
+// Whole-mouth / whole-arch conditions have no teeth, so they never appear in
+// the per-tooth rows above. List them separately (otherwise the card header
+// counts them but the expanded body looks empty).
+const generalConditions = computed<Treatment[]>(() =>
+  props.conditions.filter(
+    c => c.scope === 'global_mouth' || c.scope === 'global_arch'
+  )
+)
+
+function getGeneralLabel(condition: Treatment): string {
+  const name = getTreatmentDisplayName(
+    { treatment_type: condition.clinical_type, catalog_item: condition.catalog_item },
+    locale.value,
+    t
+  )
+  if (condition.scope === 'global_arch' && condition.arch) {
+    const arch = condition.arch === 'upper'
+      ? t('odontogram.globals.upperArch')
+      : t('odontogram.globals.lowerArch')
+    return `${name} · ${arch}`
+  }
+  return name
+}
 
 function getTreatmentLabel(treatment: ToothTreatmentView): string {
   return getTreatmentDisplayName(treatment, locale.value, t)
@@ -77,7 +99,7 @@ function isHighlighted(toothNumber: number): boolean {
 
     <!-- Conditions by tooth: one compact row per tooth -->
     <ul
-      v-else
+      v-else-if="groupedByTooth.length > 0"
       class="divide-y divide-[var(--color-border-subtle)]"
     >
       <li
@@ -133,7 +155,8 @@ function isHighlighted(toothNumber: number): boolean {
     <!-- General conditions (no tooth) -->
     <div
       v-if="generalConditions.length > 0"
-      class="mt-3 alert-surface-info rounded-token-lg p-3"
+      :class="{ 'mt-3': groupedByTooth.length > 0 }"
+      class="alert-surface-info rounded-token-lg p-3"
     >
       <div class="flex items-center gap-2 mb-2">
         <UIcon
@@ -148,7 +171,7 @@ function isHighlighted(toothNumber: number): boolean {
           :key="condition.id"
           class="text-sm"
         >
-          {{ getTreatmentLabel(condition) }}
+          {{ getGeneralLabel(condition) }}
         </li>
       </ul>
     </div>
