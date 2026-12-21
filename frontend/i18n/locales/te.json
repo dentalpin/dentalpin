@@ -3510,6 +3510,13 @@
     "titlePlaceholder": "ముందు నోటి లోపలి ఫోటో — 02/05",
     "capturedAt": "తేదీ",
     "exifHint": "EXIF నుండి స్వయంచాలకంగా",
+    "kind": {
+      "document": "పత్రం",
+      "photo": "ఫోటో",
+      "xray": "ఎక్స్-రే",
+      "scan": "స్కాన్",
+      "video": "వీడియో"
+    },
     "cat": {
       "all": "అన్నీ",
       "intraoral": "నోటి లోపల (intraoral)",

@@ -3510,6 +3510,13 @@
     "titlePlaceholder": "داخل دهانی روبه‌رو — 02/05",
     "capturedAt": "تاریخ",
     "exifHint": "خودکار از EXIF",
+    "kind": {
+      "document": "سند",
+      "photo": "عکس",
+      "xray": "رادیوگرافی",
+      "scan": "اسکن",
+      "video": "ویدیو"
+    },
     "cat": {
       "all": "همه",
       "intraoral": "داخل دهانی",

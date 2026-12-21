@@ -3510,6 +3510,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Datum",
     "exifHint": "Automatisch aus EXIF",
+    "kind": {
+      "document": "Dokument",
+      "photo": "Foto",
+      "xray": "Röntgenbild",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "Alle",
       "intraoral": "Intraoral",

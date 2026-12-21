@@ -3510,6 +3510,13 @@
     "titlePlaceholder": "सामने का इंट्राओरल — 02/05",
     "capturedAt": "तिथि",
     "exifHint": "EXIF से अपने-आप",
+    "kind": {
+      "document": "दस्तावेज़",
+      "photo": "फ़ोटो",
+      "xray": "एक्स-रे",
+      "scan": "स्कैन",
+      "video": "वीडियो"
+    },
     "cat": {
       "all": "सभी",
       "intraoral": "इंट्राओरल",

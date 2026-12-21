@@ -3510,6 +3510,13 @@
     "titlePlaceholder": "Wewnątrzustne frontalne — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automatycznie z EXIF",
+    "kind": {
+      "document": "Dokument",
+      "photo": "Zdjęcie",
+      "xray": "RTG",
+      "scan": "Skan",
+      "video": "Wideo"
+    },
     "cat": {
       "all": "Wszystkie",
       "intraoral": "Wewnątrzustne",
