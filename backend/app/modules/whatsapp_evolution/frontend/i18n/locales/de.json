@@ -23,6 +23,8 @@
     "disconnectYes": "Ja, trennen",
     "disconnectedToast": "WhatsApp getrennt",
     "notConfigured": "Der WhatsApp-Server ist in diesem System noch nicht konfiguriert. Wenden Sie sich an den Administrator.",
+    "riskTitle": "Nutzt WhatsApp Web, nicht die offizielle API",
+    "riskText": "Damit wird Ihre Nummer über WhatsApp Web verbunden, nicht über die offizielle WhatsApp Business API. WhatsApp kann so genutzte Nummern einschränken, und die Nachrichten laufen über den Evolution-Server Ihrer Installation. Verwenden Sie eine Nummer, auf die Sie notfalls verzichten können.",
     "test": "Testnachricht",
     "testHelp": "Senden Sie eine Testnachricht, um zu prüfen, ob alles funktioniert.",
     "sendTest": "Test senden",

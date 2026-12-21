@@ -118,6 +118,14 @@ async function onTest() {
         :title="t('whatsapp_evolution.notConfigured')"
       />
 
+      <UAlert
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-shield-alert"
+        :title="t('whatsapp_evolution.riskTitle')"
+        :description="t('whatsapp_evolution.riskText')"
+      />
+
       <UCard>
         <template #header>
           <div class="flex items-center justify-between gap-3">

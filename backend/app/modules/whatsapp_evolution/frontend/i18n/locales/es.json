@@ -23,6 +23,8 @@
     "disconnectYes": "Sí, desconectar",
     "disconnectedToast": "WhatsApp desconectado",
     "notConfigured": "El servidor de WhatsApp aún no está configurado en este sistema. Contacta con el administrador.",
+    "riskTitle": "Usa WhatsApp Web, no la API oficial",
+    "riskText": "Esto conecta tu número a través de WhatsApp Web, no de la API oficial de WhatsApp Business. WhatsApp puede restringir los números usados de esta forma, y los mensajes pasan por el servidor Evolution que gestiona tu instalación. Usa un número cuyo acceso puedas permitirte perder.",
     "test": "Mensaje de prueba",
     "testHelp": "Envía un mensaje de prueba para comprobar que todo funciona.",
     "sendTest": "Enviar prueba",

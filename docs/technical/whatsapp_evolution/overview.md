@@ -10,6 +10,17 @@ Evolution API server** (v2). Community module, installable/removable. The
 clinic scans a QR code to link its own WhatsApp number; messages then go out
 from that number and replies come back into the patient conversation.
 
+> **Warning — WhatsApp Web, not the official API.** This connects your
+> number through WhatsApp Web, not the official WhatsApp Business API.
+> WhatsApp may restrict numbers used this way, and messages pass through the
+> Evolution server your installation runs. Use a number you can afford to lose
+> access to. The same warning is shown on the settings page, above the
+> connect button.
+
+Because there is no 24h window, the gateway still enforces the patient's
+WhatsApp opt-out for free-form (`session`) replies: a patient with
+`whatsapp_enabled = False` never receives one, even with `force_send`.
+
 ## What it is
 
 The wire under the channel-adapter architecture (ADR 0016), registered from
