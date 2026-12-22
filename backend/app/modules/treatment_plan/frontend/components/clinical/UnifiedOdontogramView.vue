@@ -82,7 +82,7 @@ function openInvoiceCollect(invoice: NonNullable<ReturnType<typeof billingOf>>['
   showInvoiceCollect.value = true
 }
 
-const intent = ref<'plan' | 'existing' | 'diagnosis'>('plan')
+const intent = ref<'plan' | 'existing' | 'diagnosis'>('diagnosis')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
 const performer = ref<string | null>(null)
@@ -243,25 +243,6 @@ watch(intent, async (value, previous) => {
     data-testid="unified-odontogram"
   >
     <div class="flex flex-wrap items-center gap-2">
-      <template v-if="unified.canPlan.value">
-        <UButton
-          :variant="intent === 'plan' ? 'solid' : 'outline'"
-          size="sm"
-          data-testid="intent-plan"
-          @click="intent = 'plan'"
-        >
-          {{ t('treatmentPlans.unifiedOdontogram.intentPlan') }}
-        </UButton>
-        <UButton
-          :variant="intent === 'existing' ? 'solid' : 'outline'"
-          color="neutral"
-          size="sm"
-          data-testid="intent-existing"
-          @click="intent = 'existing'"
-        >
-          {{ t('treatmentPlans.unifiedOdontogram.intentExisting') }}
-        </UButton>
-      </template>
       <UButton
         :variant="intent === 'diagnosis' ? 'solid' : 'outline'"
         color="neutral"
@@ -271,26 +252,39 @@ watch(intent, async (value, previous) => {
       >
         {{ t('treatmentPlans.unifiedOdontogram.intentDiagnosis') }}
       </UButton>
+      <template v-if="unified.canPlan.value">
+        <UButton
+          :variant="intent === 'existing' ? 'solid' : 'outline'"
+          color="neutral"
+          size="sm"
+          data-testid="intent-existing"
+          @click="intent = 'existing'"
+        >
+          {{ t('treatmentPlans.unifiedOdontogram.intentExisting') }}
+        </UButton>
+        <UButton
+          :variant="intent === 'plan' ? 'solid' : 'outline'"
+          size="sm"
+          data-testid="intent-plan"
+          @click="intent = 'plan'"
+        >
+          {{ t('treatmentPlans.unifiedOdontogram.intentPlan') }}
+        </UButton>
+      </template>
       <UIcon
         v-if="unified.busy.value"
         name="i-lucide-loader-circle"
         class="animate-spin text-muted"
       />
     </div>
-
-    <!-- Conditions (caries, lesions...): the classic diagnosis screen, unchanged, so they
-         are saved the same way and never enter the plan or the budget. -->
-    <DiagnosisModeContainer
-      v-if="intent === 'diagnosis'"
-      :patient-id="patientId"
-      @create-plan="intent = 'plan'"
-      @continue-plan="intent = 'plan'"
-    />
-
-    <div
-      v-else
-      class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]"
+    <p
+      class="text-sm text-muted"
+      data-testid="intent-hint"
     >
+      {{ t(`treatmentPlans.unifiedOdontogram.hint.${intent}`) }}
+    </p>
+
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div class="space-y-3 min-w-0">
         <UAlert
           v-if="!unified.canPlan.value"
@@ -309,7 +303,18 @@ watch(intent, async (value, previous) => {
           :actions="[{ label: t('treatmentPlans.unifiedOdontogram.reload'), onClick: reload }]"
         />
 
+        <!-- Conditions (caries, lesions...): the classic diagnosis screen, so they are saved the
+             same way and never enter the plan or the budget. Its notes rail is hidden: the
+             notes live in the right column for every mode. -->
+        <DiagnosisModeContainer
+          v-if="intent === 'diagnosis'"
+          hide-sidebar
+          :patient-id="patientId"
+          @create-plan="intent = 'plan'"
+          @continue-plan="intent = 'plan'"
+        />
         <OdontogramChart
+          v-else
           ref="chart"
           :patient-id="patientId"
           :mode="unified.canPlan.value ? 'unified' : 'view-only'"

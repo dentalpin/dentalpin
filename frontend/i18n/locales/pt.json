@@ -1964,6 +1964,11 @@
       "billPaid": "Collected and invoiced",
       "invoice": "Invoice…",
       "collectBudget": "Collect…",
+      "hint": {
+        "diagnosis": "What the patient has: caries, lesions",
+        "existing": "Work already done before; it does not go in the plan",
+        "plan": "What we are going to do; the quote comes from here"
+      },
       "planLines": "What the patient needs",
       "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
       "total": "Total",

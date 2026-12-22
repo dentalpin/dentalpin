@@ -17,6 +17,7 @@ import { useModuleSlots } from '~~/app/composables/useModuleSlots'
 const props = defineProps<{
   patientId: string
   readonly?: boolean
+  hideSidebar?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -83,6 +84,7 @@ watch(activeKey, (value) => {
     v-if="subtabs.length === 0"
     :patient-id="patientId"
     :readonly="readonly"
+    :hide-sidebar="hideSidebar"
     @create-plan="emit('create-plan')"
     @continue-plan="(planId) => emit('continue-plan', planId)"
   />
@@ -102,6 +104,7 @@ watch(activeKey, (value) => {
       <DiagnosisMode
         :patient-id="patientId"
         :readonly="readonly"
+        :hide-sidebar="hideSidebar"
         @create-plan="emit('create-plan')"
         @continue-plan="(planId) => emit('continue-plan', planId)"
       />

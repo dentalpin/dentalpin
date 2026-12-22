@@ -1964,6 +1964,11 @@
       "billPaid": "Cobrado y facturado",
       "invoice": "Facturar…",
       "collectBudget": "Cobrar…",
+      "hint": {
+        "diagnosis": "Lo que tiene: caries, lesiones",
+        "existing": "Lo que trae hecho de antes; no entra en el plan",
+        "plan": "Lo que le vamos a hacer; de aquí sale el presupuesto"
+      },
       "planLines": "Lo que necesita",
       "emptyPlan": "Todavía no hay nada apuntado. Elige un tratamiento y pulsa la pieza.",
       "total": "Total",
