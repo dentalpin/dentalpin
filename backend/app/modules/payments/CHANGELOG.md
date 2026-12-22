@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1835): expose a production report action on the payments report through the reports module slot.
 - feat(#1688): set browser tab title for `/payments` (`Payments · DentalPin` / `Cobros · DentalPin`).
 - fix(#1542): `GET /filters/budgets-by-status` takes the budget list's `search`, `expired`, `valid_until_before`, `valid_until_after`, `date_from` and `date_to` (same meaning as `GET /budget/budgets`, via `BudgetService.list_filter_conditions`) and narrows the set by them before the 1000-id cap. The budget list applied them only after intersecting with the capped set, so with more than 1000 budgets of a payment status an older matching quote went missing.
 - fix(#1487): `GET /filters/budgets-by-status` takes an optional repeatable `budget_status` (the budget's workflow status) and narrows the set by it before the 1000-id cap, like `patient_id` / `assigned_professional_id`. The budget list intersected the capped set with its Status filter afterwards, so with more than 1000 unpaid budgets (drafts included) older accepted quotes went missing.

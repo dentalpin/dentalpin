@@ -28,6 +28,7 @@ class ReportsModule(BaseModule):
             "patients",
             "agenda",
             "catalog",
+            "odontogram",
             "budget",
             "billing",
             "payments",

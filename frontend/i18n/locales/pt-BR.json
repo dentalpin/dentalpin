@@ -1391,5 +1391,35 @@
   "consumables": {
     "deleteMessage": "Remover este vínculo? O tratamento não listará mais este item como consumível.",
     "empty": "Nenhum vínculo ainda. Use “Vincular consumível” para associar um tratamento a um item do estoque."
+  },
+  "productionReport": {
+    "title": "Produção por profissional",
+    "allProfessionals": "Todos os profissionais",
+    "unassigned": "Sem profissional",
+    "unknownProfessional": "Nome do profissional indisponível",
+    "unknownTreatment": "Tratamento sem nome",
+    "professional": "Profissional",
+    "from": "De",
+    "to": "Até",
+    "apply": "Consultar",
+    "date": "Data",
+    "patient": "Paciente",
+    "treatment": "Tratamento",
+    "tooth": "Dente",
+    "amount": "Valor",
+    "invoice": "Fatura",
+    "invoiced": "Faturada",
+    "paid": "Paga",
+    "subtotal": "Subtotal",
+    "treatmentSubtotals": "Subtotais por tratamento",
+    "periodTotal": "Total do período",
+    "export": "Exportar CSV",
+    "print": "Imprimir",
+    "forbidden": "Este relatório exige acesso de administrador.",
+    "invalidRange": "Selecione um período válido.",
+    "loadError": "Não foi possível carregar o relatório.",
+    "exportError": "Não foi possível exportar o CSV.",
+    "empty": "Nenhuma produção corresponde a esses filtros.",
+    "invoiceHint": "A coluna Fatura mostra a situação das faturas vinculadas ao tratamento. Um traço indica que não foi possível confirmar o vínculo."
   }
 }

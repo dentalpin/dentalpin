@@ -305,6 +305,10 @@ const allReportsEmpty = computed(() => {
       :subtitle="t('payments.reports.subtitle')"
     >
       <template #actions>
+        <ModuleSlot
+          name="payments.reports.actions"
+          :ctx="range"
+        />
         <FilterDateRange v-model="range" />
         <UButton
           variant="ghost"

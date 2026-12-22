@@ -1,0 +1,35 @@
+---
+module: reports
+screen: production_by_professional
+route: /reports/payments/production-by-professional
+related_endpoints:
+  - GET /api/v1/reports/payments/production-by-professional
+related_permissions:
+  - reports.budgets.read
+related_paths:
+  - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
+last_verified_commit: 0000000
+---
+
+# Production by professional
+
+Open **Reports → Payments → Production by professional**. The report is
+available to clinic administrators.
+
+![Production report with synthetic data](../../../../screenshots/reports/production-by-professional-en.png)
+
+1. Pick **From** and **To**, then select **Run report**. Both dates are
+   included in the clinic's time zone.
+2. Select a professional, **All professionals**, or **Unassigned**.
+3. Review the entries, the subtotal for each professional, the treatment
+   subtotals and the displayed period total. Each row represents a performed
+   treatment or a completed session. Negative amounts are shown and included
+   in the total.
+4. Select **Export CSV** to download the filtered entries with the internal
+   chart reference. The screen and print view display patient names.
+   **Print** opens the browser dialog, which also lets you save a PDF.
+
+The **Invoice** column shows the status of invoices linked to the treatment.
+A dash indicates that no invoice link could be confirmed. Production uses the
+amount booked for the work, including any discounts already applied. Refunds
+and credit notes leave the production total unchanged.

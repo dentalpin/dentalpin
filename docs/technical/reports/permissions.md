@@ -1,6 +1,6 @@
 ---
 module: reports
-last_verified_commit: 0000000
+last_verified_commit: acdbe92ac
 ---
 
 # Reports — permissions
@@ -11,7 +11,7 @@ Returned by `ReportsModule.get_permissions()`
 | Permission | Allows | Required by |
 |------------|--------|-------------|
 | `reports.billing.read` | Billing summaries, overdue list, VAT, gaps | `GET /api/v1/reports/billing/summary`, `/billing/overdue`, `/billing/by-payment-method`, `/billing/by-professional`, `/billing/vat-summary`, `/billing/gaps` |
-| `reports.budgets.read` | Budget summaries and breakdowns | `GET /api/v1/reports/budgets/summary`, `/budgets/by-professional`, `/budgets/by-treatment`, `/budgets/by-status` |
+| `reports.budgets.read` | Budget summaries and breakdowns. Clinic administrators can also read detailed production. | `GET /api/v1/reports/budgets/summary`, `/budgets/by-professional`, `/budgets/by-treatment`, `/budgets/by-status`, `/payments/production-by-professional` (admin only) |
 | `reports.scheduling.read` | Scheduling summaries and analytics | `GET /api/v1/reports/scheduling/*` |
 | `reports.financial.read` | Outstanding aging buckets + issued trend (invoice axis only) | `GET /api/v1/reports/billing/aging`, `/billing/issued-trend` |
 | `reports.patient_stats.read` | Patient demographics + visits | `GET /api/v1/reports/patients/demographics`, `/patients/visits` |
