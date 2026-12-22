@@ -1982,6 +1982,9 @@
       "issueInvoice": "Issue invoice",
       "collectInvoice": "Collect invoice",
       "billPaid": "Collected and invoiced",
+      "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
+      "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
+      "billRetry": "Retry",
       "invoice": "Invoice…",
       "collectBudget": "Collect…",
       "hint": {

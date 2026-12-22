@@ -1,19 +1,26 @@
 import type { Invoice, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
+export interface QuoteInvoice {
+  id: string
+  number: string | null
+  status: Invoice['status']
+  total: number
+  balanceDue: number
+}
+
 export interface QuoteBilling {
   /** Net collected on the budget (before it is invoiced) */
   collected: number
   /** What is still pending on the budget itself */
   pending: number
-  /** The live (not cancelled / voided) invoice made from this budget, if any */
-  invoice: {
-    id: string
-    number: string | null
-    status: Invoice['status']
-    total: number
-    balanceDue: number
-  } | null
+  /**
+   * All live (not cancelled / voided) invoices made from this budget. `null` means
+   * "unknown" (the lookup failed or billing.read is missing): the card must offer
+   * neither Invoice nor Collect then, or the same work could be billed or collected twice.
+   */
+  invoices: QuoteInvoice[] | null
+  unknownReason: 'denied' | 'error' | null
 }
 
 /**
@@ -30,27 +37,25 @@ export function useQuoteBilling() {
   /** Patient's general on-account balance. Information only: it is never applied from here. */
   const onAccount = ref(0)
 
-  async function loadInvoice(budgetId: string): Promise<QuoteBilling['invoice']> {
-    if (!can(PERMISSIONS.billing.read)) return null
+  async function loadInvoices(budgetId: string): Promise<Pick<QuoteBilling, 'invoices' | 'unknownReason'>> {
+    if (!can(PERMISSIONS.billing.read)) return { invoices: null, unknownReason: 'denied' }
     try {
       const list = await api.get<PaginatedResponse<Invoice>>(
         `/api/v1/billing/invoices?budget_id=${budgetId}&page_size=100`,
         { errorToast: false }
       )
-      const live = list.data.find(row =>
-        !row.credit_note_for_id && row.status !== 'cancelled' && row.status !== 'voided'
-      )
-      return live
-        ? {
-            id: live.id,
-            number: live.invoice_number,
-            status: live.status,
-            total: Number(live.total),
-            balanceDue: Number(live.balance_due ?? 0)
-          }
-        : null
+      const invoices = list.data
+        .filter(row => !row.credit_note_for_id && row.status !== 'cancelled' && row.status !== 'voided')
+        .map(row => ({
+          id: row.id,
+          number: row.invoice_number,
+          status: row.status,
+          total: Number(row.total),
+          balanceDue: Number(row.balance_due ?? 0)
+        }))
+      return { invoices, unknownReason: null }
     } catch {
-      return null
+      return { invoices: null, unknownReason: 'error' }
     }
   }
 
@@ -69,7 +74,7 @@ export function useQuoteBilling() {
       next[id] = {
         collected: Number(summary?.collected ?? 0),
         pending: Number(summary?.pending ?? 0),
-        invoice: await loadInvoice(id)
+        ...await loadInvoices(id)
       }
     }))
     byBudget.value = { ...byBudget.value, ...next }

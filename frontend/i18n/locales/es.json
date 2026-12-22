@@ -1982,6 +1982,9 @@
       "issueInvoice": "Emitir factura",
       "collectInvoice": "Cobrar factura",
       "billPaid": "Cobrado y facturado",
+      "billUnknown": "No se pudieron comprobar las facturas de este presupuesto. Reintenta antes de facturar o cobrar.",
+      "billUnknownDenied": "No puedes ver las facturas de este presupuesto, así que no se ofrece facturar ni cobrar desde aquí.",
+      "billRetry": "Reintentar",
       "invoice": "Facturar…",
       "collectBudget": "Cobrar…",
       "hint": {
