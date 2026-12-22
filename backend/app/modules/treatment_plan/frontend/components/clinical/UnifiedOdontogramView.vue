@@ -92,18 +92,17 @@ function draftOf(plan: { budget?: { id: string } | null }) {
 function collectableOf(plan: { budget?: { id: string } | null }) {
   return invoicesOf(plan).filter(row => row.status !== 'draft' && row.balanceDue > 0.005)
 }
-function invoicedTotal(plan: { budget?: { id: string } | null }) {
-  return invoicesOf(plan).reduce((sum, row) => sum + row.total, 0)
-}
 function owedOnInvoices(plan: { budget?: { id: string } | null }) {
   return collectableOf(plan).reduce((sum, row) => sum + row.balanceDue, 0)
 }
-/** Done work not covered by any live invoice yet. */
+/** Done work with budget lines not (fully) on a live invoice yet. By quantity, not by amount. */
 function uninvoicedOf(plan: NonNullable<Parameters<typeof linesOf>[0]> & { budget?: { id: string } | null }) {
-  return Math.max(0, doneAmount(plan) - invoicedTotal(plan))
+  const lines = billingOf(plan)?.lines ?? []
+  const done = new Set(linesOf(plan).filter(line => line.treatment.status === 'existing').map(line => line.treatment.id))
+  return lines.filter(row => row.treatmentId && done.has(row.treatmentId) && row.invoiced < row.quantity).length
 }
 function fullySettled(plan: NonNullable<Parameters<typeof linesOf>[0]> & { budget?: { id: string } | null }) {
-  return invoicesOf(plan).length > 0 && !draftOf(plan) && !collectableOf(plan).length && uninvoicedOf(plan) < 0.01
+  return invoicesOf(plan).length > 0 && !draftOf(plan) && !collectableOf(plan).length && uninvoicedOf(plan) === 0
 }
 
 const intent = ref<'plan' | 'existing' | 'diagnosis'>('diagnosis')
@@ -671,7 +670,7 @@ watch(intent, async (value, previous) => {
                     {{ t('treatmentPlans.unifiedOdontogram.collectInvoice') }}
                   </UButton>
                   <UButton
-                    v-if="!draftOf(plan) && uninvoicedOf(plan) >= 0.01 && can(PERMISSIONS.billing.write)"
+                    v-if="!draftOf(plan) && uninvoicedOf(plan) > 0 && can(PERMISSIONS.billing.write)"
                     block
                     color="neutral"
                     :variant="collectableOf(plan).length ? 'outline' : 'solid'"

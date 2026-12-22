@@ -1,4 +1,4 @@
-import type { Invoice, PaginatedResponse } from '~~/app/types'
+import type { ApiResponse, Invoice, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
 export interface QuoteInvoice {
@@ -20,6 +20,12 @@ export interface QuoteBilling {
    * neither Invoice nor Collect then, or the same work could be billed or collected twice.
    */
   invoices: QuoteInvoice[] | null
+  /**
+   * Budget lines with how much of each is already on a live invoice (drafts count,
+   * credit notes subtract: the server derives it, #175). Compared by quantity, never by
+   * amount, so discounts, a price changed when performing or a credit note do not matter.
+   */
+  lines: { treatmentId: string | null, quantity: number, invoiced: number }[] | null
   unknownReason: 'denied' | 'error' | null
 }
 
@@ -37,8 +43,11 @@ export function useQuoteBilling() {
   /** Patient's general on-account balance. Information only: it is never applied from here. */
   const onAccount = ref(0)
 
-  async function loadInvoices(budgetId: string): Promise<Pick<QuoteBilling, 'invoices' | 'unknownReason'>> {
-    if (!can(PERMISSIONS.billing.read)) return { invoices: null, unknownReason: 'denied' }
+  async function loadInvoices(budgetId: string, credited: Record<string, number> | null): Promise<Pick<QuoteBilling, 'invoices' | 'lines' | 'unknownReason'>> {
+    if (!can(PERMISSIONS.billing.read) || !can(PERMISSIONS.budget.read)) {
+      return { invoices: null, lines: null, unknownReason: 'denied' }
+    }
+    if (!credited) return { invoices: null, lines: null, unknownReason: 'error' }
     try {
       const list = await api.get<PaginatedResponse<Invoice>>(
         `/api/v1/billing/invoices?budget_id=${budgetId}&page_size=100`,
@@ -51,11 +60,39 @@ export function useQuoteBilling() {
           number: row.invoice_number,
           status: row.status,
           total: Number(row.total),
-          balanceDue: Number(row.balance_due ?? 0)
+          // A credit note (rectificativa) does not touch the original's own balance: net it here.
+          balanceDue: Math.max(0, Number(row.balance_due ?? 0) - (credited[row.id] ?? 0))
         }))
-      return { invoices, unknownReason: null }
+      const budget = await api.get<ApiResponse<{
+        items: { treatment_id: string | null, quantity: number, invoiced_quantity: number }[]
+      }>>(`/api/v1/budget/budgets/${budgetId}`, { errorToast: false })
+      const lines = budget.data.items.map(row => ({
+        treatmentId: row.treatment_id,
+        quantity: Number(row.quantity),
+        invoiced: Number(row.invoiced_quantity ?? 0)
+      }))
+      return { invoices, lines, unknownReason: null }
     } catch {
-      return { invoices: null, unknownReason: 'error' }
+      return { invoices: null, lines: null, unknownReason: 'error' }
+    }
+  }
+
+  /** Issued credit notes of the patient, summed per rectified invoice (positive amounts). */
+  async function loadCredited(patientId?: string): Promise<Record<string, number> | null> {
+    if (!patientId || !can(PERMISSIONS.billing.read)) return {}
+    try {
+      const list = await api.get<PaginatedResponse<Invoice>>(
+        `/api/v1/billing/invoices?patient_id=${patientId}&is_credit_note=true&page_size=100`,
+        { errorToast: false }
+      )
+      const credited: Record<string, number> = {}
+      for (const row of list.data) {
+        if (!row.credit_note_for_id || row.status === 'draft' || row.status === 'cancelled' || row.status === 'voided') continue
+        credited[row.credit_note_for_id] = (credited[row.credit_note_for_id] ?? 0) + Math.abs(Number(row.total))
+      }
+      return credited
+    } catch {
+      return null
     }
   }
 
@@ -68,13 +105,14 @@ export function useQuoteBilling() {
     const summaries = can(PERMISSIONS.payments.recordRead)
       ? await fetchBudgetSummaries(budgetIds)
       : {}
+    const credited = await loadCredited(patientId)
     const next: Record<string, QuoteBilling> = {}
     await Promise.all(budgetIds.map(async (id) => {
       const summary = summaries[id] as { collected?: string | number, pending?: string | number } | undefined
       next[id] = {
         collected: Number(summary?.collected ?? 0),
         pending: Number(summary?.pending ?? 0),
-        ...await loadInvoices(id)
+        ...await loadInvoices(id, credited)
       }
     }))
     byBudget.value = { ...byBudget.value, ...next }
