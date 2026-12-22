@@ -6,12 +6,12 @@ import asyncio
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
-from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
+from app.core.pdf_render import html_to_pdf
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -557,10 +557,6 @@ class PurchaseOrderPDFService:
     @staticmethod
     def _html_to_pdf(html_content: str) -> bytes:
         try:
-            from weasyprint import HTML
-
-            pdf_buffer = BytesIO()
-            HTML(string=html_content).write_pdf(pdf_buffer)
-            return pdf_buffer.getvalue()
+            return html_to_pdf(html_content)
         except ImportError:
             return html_content.encode("utf-8")
