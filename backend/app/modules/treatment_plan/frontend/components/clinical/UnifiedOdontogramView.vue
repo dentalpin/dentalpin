@@ -26,6 +26,26 @@ const { format: formatCurrency } = useCurrency()
 const unified = useUnifiedOdontogram(currentClinic.value?.id ?? '', props.patientId)
 const chart = ref<{ refetchTreatments: () => Promise<unknown> } | null>(null)
 
+// Context the notes panel expects (see DiagnosisMode): a note can attach to the
+// selected tooth or to any treatment of the patient.
+const treatmentsToothById = computed<Record<string, number[]>>(() => {
+  const map: Record<string, number[]> = {}
+  for (const row of unified.treatments.value) {
+    const teeth = (row.teeth || [])
+      .map(entry => entry.tooth_number)
+      .filter((n): n is number => typeof n === 'number')
+    if (row.id && teeth.length) map[row.id] = teeth
+  }
+  return map
+})
+const notesCtx = computed(() => ({
+  patientId: props.patientId,
+  selectedTooth: selected.value?.teeth?.[0]?.tooth_number ?? null,
+  sessionTreatmentIds: [] as string[],
+  treatmentsToothById: treatmentsToothById.value,
+  onTeethHover: () => {}
+}))
+
 const intent = ref<'plan' | 'existing'>('plan')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
@@ -483,6 +503,14 @@ onMounted(async () => {
           </UButton>
         </div>
       </UCard>
+
+      <!-- Clinical notes: same slot the classic diagnosis screen renders on its right rail. -->
+      <div data-testid="unified-notes">
+        <ModuleSlot
+          name="odontogram.diagnosis.sidebar"
+          :ctx="notesCtx"
+        />
+      </div>
     </aside>
   </div>
 </template>
