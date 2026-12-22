@@ -110,6 +110,8 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
    receptor con el PDF adjunto.
 2. Publica `invoice.sent`. El historial registra el envío.
 
+Al emitir una factura manual, los cobros a cuenta disponibles se aplican empezando por el más antiguo. La factura queda **Pagada** si cubren el total o en **Pago parcial** si queda importe pendiente. El sobrante sigue a cuenta. Si hay cobros disponibles después de emitir, puedes usar **Aplicar cobros a cuenta**. Los cobros aplicados aparecen en la lista de cobros de la factura.
+
 ## Anular o emitir abono
 
 > Requiere `billing.admin` para anular, `billing.write` para emitir

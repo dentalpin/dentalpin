@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1779): issuing a manual invoice applies the patient's available on-account payments oldest first, up to the amount due. The issue response reflects the resulting balance status, and the invoice history and patient timeline retain the applied payment IDs and amounts.
+
 - feat(#1703): the invoice PDF header takes the display name, phone, email and logo from the document letterhead when set; legal name (now printed), tax ID and registered address always come from the clinic profile. Noto Sans first in the font stack.
 - fix(#1684): `BillingComplianceHook.national_id_is_tax_id` (default `True`) lets a country hook say a patient's national ID is not a tax ID; the issue snapshot and the draft PDF then copy only the explicit billing tax ID.
 

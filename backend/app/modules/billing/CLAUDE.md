@@ -32,9 +32,9 @@ by tests in `tests/test_module_tools.py`.
 
 ## Events emitted
 
-- `invoice.issued`
+- `invoice.issued` — published with the issuing session. When a manual invoice applies on-account payments, the payload and issue history carry `on_account_application`.
 - `invoice.sent`
-- `invoice.paid`
+- `invoice.paid` — published with the session that recalculates the balance.
 
 ## Events consumed
 
@@ -53,6 +53,14 @@ that event was never published.
   module for AEAT specifics).
 
 ## Gotchas
+
+- **Issuing a manual invoice also applies eligible on-account payments.**
+  `InvoiceWorkflowService.issue_invoice` uses `InvoicePaymentService.apply_on_account`
+  within the issuing transaction. The invoice is still a draft to other
+  transactions when issuance locks the payment rows. The service reads only
+  those locked payments, oldest first, net of refunds, and leaves any excess
+  available for another invoice. Budget invoices use the existing budget
+  sweep. Credit notes and historical invoices are excluded.
 
 - **A series prefix is unique per clinic, not per series type.**
   `uq_invoice_series_clinic_prefix` covers `(clinic_id, prefix)`, so a

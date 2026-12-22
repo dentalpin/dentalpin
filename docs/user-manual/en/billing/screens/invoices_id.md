@@ -100,6 +100,8 @@ The **Historical** badge indicates a read-only imported invoice. You can consult
    contact email.
 2. `invoice.sent` is published. The history records the send.
 
+When you issue a manual invoice, available on-account payments are applied oldest first. The invoice shows **Paid** if they cover the total or **Partially paid** if a balance remains. Any excess stays on account. Use **Apply payments on account** to apply payments that become available after issue. The applied payments appear in the invoice's collections list.
+
 ## Void or issue a credit note
 
 > Voiding requires `billing.admin`; issuing a credit note requires

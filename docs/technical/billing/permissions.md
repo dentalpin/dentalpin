@@ -14,6 +14,10 @@ Returned by `BillingModule.get_permissions()` (relative names
 | `billing.write` | Creating and modifying draft invoices, creating invoices from budgets, patching billing party details, deleting draft invoices, managing line items, issuing invoices, emailing invoices, issuing credit notes, recording invoice payments, and applying existing on-account payments to manual invoices. | `POST /invoices`, `POST /invoices/from-budget/{budget_id}`, `PUT /invoices/{invoice_id}`, `PATCH /invoices/{invoice_id}/billing-party`, `DELETE /invoices/{invoice_id}`, `POST /invoices/{invoice_id}/items`, `PUT /invoices/{invoice_id}/items/{item_id}`, `DELETE /invoices/{invoice_id}/items/{item_id}`, `POST /invoices/{invoice_id}/issue`, `POST /invoices/{invoice_id}/send-email`, `POST /invoices/{invoice_id}/credit-note`, `POST /invoices/{invoice_id}/payments`, `POST /invoices/{invoice_id}/apply-on-account`. |
 | `billing.admin` | Managing invoice numbering series (list, create, update, reset), voiding draft invoices, and updating clinic billing settings. | `GET /series`, `POST /series`, `PUT /series/{series_id}`, `POST /series/{series_id}/reset`, `POST /invoices/{invoice_id}/void`, `PUT /settings`, `PATCH /api/v1/settings/billing`. |
 
+Issuing a manual invoice with `billing.write` also applies the patient's
+eligible on-account payments within the issue transaction. The standalone
+apply action uses the same permission.
+
 The generic settings routes live outside the module prefix, so their
 paths are written in full. `PATCH /api/v1/settings/billing` requires
 `billing.read` for every key it contains in addition to `billing.admin`;

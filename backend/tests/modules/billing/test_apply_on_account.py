@@ -86,11 +86,12 @@ async def test_on_account_then_manual_invoice_apply_pays_without_touching_paymen
     test_patient: Patient,
     db_session: AsyncSession,
 ) -> None:
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "120.00", budget=None)
+    await _issue(client, auth_headers, inv.id)
+
     payment = await _pay_on_account(
         client, auth_headers, test_patient.id, "120.00", method="card", reference="TPV-1001"
     )
-    inv = await _draft_invoice(db_session, test_clinic, test_patient, "120.00", budget=None)
-    await _issue(client, auth_headers, inv.id)
 
     ledger_before = await _get_ledger(client, auth_headers, test_patient.id)
 
@@ -162,15 +163,15 @@ async def test_partial_apply_and_explicit_amount_and_fifo_ordering(
     test_patient: Patient,
     db_session: AsyncSession,
 ) -> None:
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
+    await _issue(client, auth_headers, inv.id)
+
     p_old = await _pay_on_account(
         client, auth_headers, test_patient.id, "40.00", payment_date=TODAY - timedelta(days=5)
     )
     p_new = await _pay_on_account(
         client, auth_headers, test_patient.id, "80.00", payment_date=TODAY - timedelta(days=1)
     )
-
-    inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
-    await _issue(client, auth_headers, inv.id)
 
     # Candidates ordered FIFO (oldest payment_date first)
     cands = (
@@ -220,17 +221,12 @@ async def test_partial_apply_and_explicit_amount_and_fifo_ordering(
         (p_new["id"], Decimal("60.00")),
     ]
 
-    # Second manual invoice sees only the 20.00 leftover on p_new (p_old is fully linked)
+    # The next issue picks up the remaining 20.00 automatically.
     inv2 = await _draft_invoice(db_session, test_clinic, test_patient, "50.00", budget=None)
     await _issue(client, auth_headers, inv2.id)
-    cands_inv2 = (
-        await client.get(
-            f"/api/v1/billing/invoices/{inv2.id}/on-account-candidates", headers=auth_headers
-        )
-    ).json()["data"]
-    assert [(c["id"], Decimal(str(c["available"]))) for c in cands_inv2] == [
-        (p_new["id"], Decimal("20.00")),
-    ]
+    data = await _get_invoice(client, auth_headers, inv2.id)
+    assert data["status"] == "partial"
+    assert Decimal(str(data["total_paid"])) == Decimal("20.00")
 
 
 @pytest.mark.asyncio
@@ -279,14 +275,14 @@ async def test_refunded_part_is_excluded_and_imputes_net(
     test_patient: Patient,
     db_session: AsyncSession,
 ) -> None:
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
+    await _issue(client, auth_headers, inv.id)
+
     p_partial_ref = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
     await _refund(client, auth_headers, p_partial_ref["id"], "30.00")
 
     p_full_ref = await _pay_on_account(client, auth_headers, test_patient.id, "50.00")
     await _refund(client, auth_headers, p_full_ref["id"], "50.00")
-
-    inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
-    await _issue(client, auth_headers, inv.id)
 
     # Only p_partial_ref is offered, with 70.00 net available; fully refunded payment excluded
     cands = (
@@ -330,6 +326,9 @@ async def test_mixed_budget_and_on_account_payment_only_offers_on_account_part(
     db_session: AsyncSession,
 ) -> None:
     budget = await _budget(db_session, test_clinic, test_patient, "200.00")
+    inv_manual = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
+    await _issue(client, auth_headers, inv_manual.id)
+
     payment = await _pay(
         client,
         auth_headers,
@@ -339,8 +338,6 @@ async def test_mixed_budget_and_on_account_payment_only_offers_on_account_part(
             {"target_type": "on_account", "amount": "40.00"},
         ],
     )
-    inv_manual = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
-    await _issue(client, auth_headers, inv_manual.id)
 
     cands = (
         await client.get(
@@ -408,7 +405,6 @@ async def test_guard_rails_budget_draft_paid_historical_credit_note_409(
     # 3. Paid invoice → 409
     inv_paid = await _draft_invoice(db_session, test_clinic, test_patient, "50.00", budget=None)
     await _issue(client, auth_headers, inv_paid.id)
-    await _pay_invoice(client, auth_headers, inv_paid.id, "50.00")
     r_paid = await client.post(
         f"/api/v1/billing/invoices/{inv_paid.id}/apply-on-account",
         json={},
@@ -538,9 +534,11 @@ async def test_concurrent_double_apply_cannot_overlink(
     db_session: AsyncSession,
 ) -> None:
     """Two concurrent transactions applying the same payment cannot over-link."""
-    payment = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
     inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
     await _issue(client, auth_headers, inv.id)
+
+    payment = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
+    await db_session.commit()  # The worker sessions must see the payment.
     actor_id = await _user_id(db_session)
 
     engine = create_async_engine(settings.DATABASE_URL, echo=False, poolclass=NullPool)
@@ -591,11 +589,12 @@ async def test_concurrent_apply_across_two_invoices_cannot_overlink_payment(
     db_session: AsyncSession,
 ) -> None:
     """Two manual invoices racing for the same on-account payment cannot exceed its balance."""
-    payment = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
     inv1 = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
     inv2 = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
     await _issue(client, auth_headers, inv1.id)
     await _issue(client, auth_headers, inv2.id)
+    payment = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
+    await db_session.commit()  # The worker sessions must see the payment.
     actor_id = await _user_id(db_session)
 
     engine = create_async_engine(settings.DATABASE_URL, echo=False, poolclass=NullPool)
@@ -640,6 +639,9 @@ async def test_payment_ids_subset_selection_and_validation(
     test_patient: Patient,
     db_session: AsyncSession,
 ) -> None:
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "60.00", budget=None)
+    await _issue(client, auth_headers, inv.id)
+
     p1 = await _pay_on_account(
         client, auth_headers, test_patient.id, "30.00", payment_date=TODAY - timedelta(days=3)
     )
@@ -649,9 +651,6 @@ async def test_payment_ids_subset_selection_and_validation(
     p3 = await _pay_on_account(
         client, auth_headers, test_patient.id, "50.00", payment_date=TODAY - timedelta(days=1)
     )
-
-    inv = await _draft_invoice(db_session, test_clinic, test_patient, "60.00", budget=None)
-    await _issue(client, auth_headers, inv.id)
 
     # Both payment_id and payment_ids → 422
     r_both = await client.post(
