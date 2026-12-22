@@ -18,6 +18,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **GDPR:** the patient access log CSV gives each access time in the clinic's timezone with its UTC offset, as the screen shows it; it printed UTC, so an access just after midnight appeared on the previous day, outside the requested dates (#1822).
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
