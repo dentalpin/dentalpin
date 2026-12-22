@@ -46,6 +46,42 @@ const notesCtx = computed(() => ({
   onTeethHover: () => {}
 }))
 
+const quoteBilling = useQuoteBilling()
+const collectTarget = ref<{ budgetId: string, number: string, pending: number } | null>(null)
+const invoiceCollect = ref<{ id: string, number: string | null, balanceDue: number, total: number } | null>(null)
+const showBudgetCollect = ref(false)
+const showInvoiceCollect = ref(false)
+
+const BILLABLE = ['accepted', 'completed']
+const billableQuotes = computed(() =>
+  unified.quotedPlans.value.filter(plan => plan.budget && BILLABLE.includes(plan.budget.status))
+)
+/** What is already done in this quote, to decide what to bill. */
+function doneAmount(plan: Parameters<typeof linesOf>[0]) {
+  return linesOf(plan)
+    .filter(line => line.treatment.status === 'existing')
+    .reduce((sum, line) => sum + Number(line.treatment.price_snapshot ?? 0), 0)
+}
+function billingOf(plan: { budget?: { id: string } | null }) {
+  return plan.budget ? quoteBilling.byBudget.value[plan.budget.id] : undefined
+}
+function refreshBilling() {
+  return quoteBilling.refresh(billableQuotes.value.map(plan => plan.budget!.id))
+}
+watch(billableQuotes, refreshBilling, { immediate: true })
+
+function openBudgetCollect(plan: { budget?: { id: string, budget_number: string } | null }) {
+  if (!plan.budget) return
+  const billing = billingOf(plan)
+  collectTarget.value = { budgetId: plan.budget.id, number: plan.budget.budget_number, pending: billing?.pending ?? 0 }
+  showBudgetCollect.value = true
+}
+function openInvoiceCollect(invoice: NonNullable<ReturnType<typeof billingOf>>['invoice']) {
+  if (!invoice) return
+  invoiceCollect.value = { id: invoice.id, number: invoice.number, balanceDue: invoice.balanceDue, total: invoice.total }
+  showInvoiceCollect.value = true
+}
+
 const intent = ref<'plan' | 'existing' | 'diagnosis'>('plan')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
@@ -420,10 +456,113 @@ watch(intent, async (value, previous) => {
               >
                 {{ t('treatmentPlans.unifiedOdontogram.acceptInClinic') }}
               </UButton>
+
+              <div
+                v-if="BILLABLE.includes(plan.budget!.status)"
+                class="space-y-2 border-t border-default pt-2"
+                :data-testid="`billing-${plan.id}`"
+              >
+                <dl class="text-sm space-y-1">
+                  <div class="flex justify-between">
+                    <dt class="text-muted">
+                      {{ t('treatmentPlans.unifiedOdontogram.billTotal') }}
+                    </dt>
+                    <dd class="tabular-nums">
+                      {{ formatCurrency(plan.budget!.total) }}
+                    </dd>
+                  </div>
+                  <div class="flex justify-between">
+                    <dt class="text-muted">
+                      {{ t('treatmentPlans.unifiedOdontogram.billDone') }}
+                    </dt>
+                    <dd
+                      class="tabular-nums"
+                      data-testid="bill-done"
+                    >
+                      {{ formatCurrency(doneAmount(plan)) }}
+                    </dd>
+                  </div>
+                  <div
+                    v-if="billingOf(plan)?.invoice"
+                    class="flex justify-between"
+                  >
+                    <dt class="text-muted">
+                      {{ t('treatmentPlans.unifiedOdontogram.billInvoice') }}
+                    </dt>
+                    <dd data-testid="bill-invoice">
+                      {{ billingOf(plan)!.invoice!.number ?? t('treatmentPlans.unifiedOdontogram.billDraftInvoice') }}
+                      · {{ formatCurrency(billingOf(plan)!.invoice!.balanceDue) }}
+                    </dd>
+                  </div>
+                  <div
+                    v-else
+                    class="flex justify-between"
+                  >
+                    <dt class="text-muted">
+                      {{ t('treatmentPlans.unifiedOdontogram.billCollected') }}
+                    </dt>
+                    <dd
+                      class="tabular-nums"
+                      data-testid="bill-collected"
+                    >
+                      {{ formatCurrency(billingOf(plan)?.collected ?? 0) }}
+                    </dd>
+                  </div>
+                </dl>
+
+                <!-- Done -> invoice -> collect on the invoice. Collecting on the budget is only for
+                     money taken before there is an invoice. -->
+                <template v-if="billingOf(plan)?.invoice">
+                  <UButton
+                    v-if="billingOf(plan)!.invoice!.status === 'draft' && can(PERMISSIONS.billing.write)"
+                    block
+                    :to="`/invoices/${billingOf(plan)!.invoice!.id}`"
+                    data-testid="issue-invoice"
+                  >
+                    {{ t('treatmentPlans.unifiedOdontogram.issueInvoice') }}
+                  </UButton>
+                  <UButton
+                    v-else-if="['issued', 'partial'].includes(billingOf(plan)!.invoice!.status) && billingOf(plan)!.invoice!.balanceDue > 0 && can(PERMISSIONS.payments.recordWrite)"
+                    block
+                    data-testid="collect-invoice"
+                    @click="openInvoiceCollect(billingOf(plan)!.invoice)"
+                  >
+                    {{ t('treatmentPlans.unifiedOdontogram.collectInvoice') }}
+                  </UButton>
+                  <UBadge
+                    v-else-if="billingOf(plan)!.invoice!.status === 'paid'"
+                    color="success"
+                    variant="subtle"
+                    data-testid="bill-paid"
+                  >
+                    {{ t('treatmentPlans.unifiedOdontogram.billPaid') }}
+                  </UBadge>
+                </template>
+                <template v-else-if="billingOf(plan)">
+                  <UButton
+                    v-if="doneAmount(plan) > 0 && can(PERMISSIONS.billing.write)"
+                    block
+                    :to="`/invoices/from-budget/${plan.budget!.id}`"
+                    data-testid="bill-invoice-btn"
+                  >
+                    {{ t('treatmentPlans.unifiedOdontogram.invoice') }}
+                  </UButton>
+                  <UButton
+                    v-if="billingOf(plan)!.pending > 0 && can(PERMISSIONS.payments.recordWrite)"
+                    block
+                    color="neutral"
+                    :variant="doneAmount(plan) > 0 && can(PERMISSIONS.billing.write) ? 'outline' : 'solid'"
+                    data-testid="collect-budget"
+                    @click="openBudgetCollect(plan)"
+                  >
+                    {{ t('treatmentPlans.unifiedOdontogram.collectBudget') }}
+                  </UButton>
+                </template>
+              </div>
             </div>
 
             <UButton
-              v-if="unified.quotedPlans.value.length && can(PERMISSIONS.payments.recordWrite)"
+              v-if="unified.quotedPlans.value.length && !billableQuotes.length && can(PERMISSIONS.payments.recordWrite)"
               block
               color="neutral"
               variant="outline"
@@ -434,6 +573,25 @@ watch(intent, async (value, previous) => {
             </UButton>
           </div>
         </UCard>
+
+        <BudgetCollectModal
+          v-if="collectTarget"
+          v-model:open="showBudgetCollect"
+          :budget-id="collectTarget.budgetId"
+          :budget-number="collectTarget.number"
+          :patient-id="patientId"
+          :pending-amount="collectTarget.pending"
+          @created="refreshBilling"
+        />
+        <InvoiceCollectModal
+          v-if="invoiceCollect"
+          v-model:open="showInvoiceCollect"
+          :invoice-id="invoiceCollect.id"
+          :invoice-number="invoiceCollect.number"
+          :balance-due="invoiceCollect.balanceDue"
+          :total="invoiceCollect.total"
+          @recorded="refreshBilling"
+        />
 
         <ConfirmPlanModal
           v-model:open="showConfirmModal"
