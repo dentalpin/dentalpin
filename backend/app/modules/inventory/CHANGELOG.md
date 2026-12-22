@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1808): the stock page's quick +/- buttons send no note; they reused the adjust popover's note, which Apply did not clear, so a note typed for one item was saved on every later +/- click of any item. Apply now resets the popover form.
 - fix(#1745): `create_inventory_item` and `adjust_inventory_stock` pass `ctx.supervisor_id`, so the item's `created_by` and the stock movement's author name the user who confirmed the copilot action (both were empty).
 - fix(#1768): the `list_inventory_items` copilot tool takes `search` (as `GET /`) and `page`, and answers `page` and `has_more`; it only ever read the first `limit` (max 100) items, so an item past them had no id for `adjust_inventory_stock` / `get_stock_movements`.
 - fix(#1359): `reverse_consumption` books a `correction` movement for exactly what a treatment's auto-deduction applied (read from its ledger rows by reference). A consumption is now skipped only while the same reference's deduction is outstanding, so a reverted treatment deducts again when performed again; `inv_0003` replaces the partial unique index `uq_stock_movements_consumption_ref` with the plain `ix_stock_movements_reference`.

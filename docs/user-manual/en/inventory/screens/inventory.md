@@ -29,12 +29,12 @@ last_verified_commit: 76e5f4df
 - **Add item** — modal with name, category, unit, initial stock,
   minimum threshold, unit cost and optional notes.
 - **Quick +/- adjustments** per row — each click is an atomic server-side
-  change; an adjustment that would drive stock below zero is rejected
-  with `409`.
+  change, recorded as a restock (+) or consumption (−) without a note;
+  an adjustment that would drive stock below zero is rejected with `409`.
 - **Arbitrary-size adjustment** — clicking the stock figure opens a
   field to apply a +/- delta of any size, with a reason (restock /
   consumption / adjustment / correction) and an optional note, through
-  the same atomic path.
+  the same atomic path. The note is saved with that adjustment only.
 - **Edit item** — opens the same modal pre-filled, including the unit
   cost used by the stock valuation (absolute quantity set, e.g. after a
   manual count, is recorded as a correction in the ledger).
