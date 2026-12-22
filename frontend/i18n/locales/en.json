@@ -278,6 +278,7 @@
     "billingAddress": "Billing address",
     "billingComplete": "Complete",
     "billingIncomplete": "Incomplete",
+    "billingOverrideHelp": "Use these fields to invoice someone else. Blank fields use the patient's name, DNI/NIE and email. The patient's address is used only if the entire billing address is blank.",
     "demographics": "Demographics",
     "nationalId": "ID document",
     "nationalIdType": "Document type",
@@ -515,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} alert | {count} alerts",
-      "label": "Clinical alerts"
+      "label": "Clinical alerts",
+      "types": {
+        "allergy": "Allergy: {name}",
+        "pregnancy": "Pregnant",
+        "pregnancyWeek": "Pregnant (week {week})",
+        "lactating": "Breastfeeding",
+        "anticoagulant": "Anticoagulants",
+        "anticoagulantMedication": "Anticoagulants: {medication}",
+        "anesthesiaReaction": "Adverse reaction to anesthesia"
+      }
     },
     "editDemographics": "Edit demographics",
     "editEmergencyContact": "Edit emergency contact",
@@ -668,7 +678,10 @@
       "archPickerTitle": "Which arch for \"{name}\"?",
       "upperArch": "Upper arch",
       "lowerArch": "Lower arch",
-      "searchPlaceholder": "Search treatment…"
+      "searchPlaceholder": "Search treatment…",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
       "toggle": "Record as performed",
@@ -998,7 +1011,27 @@
         "subtitle": "Quote {number} has been issued. To edit treatments, use Reopen (if pending) or Renegotiate the quote.",
         "viewBudget": "View quote"
       },
-      "removeItemConfirm": "Remove {name} from this plan? This cannot be undone."
+      "removeItemConfirm": "Remove {name} from this plan? This cannot be undone.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Tooth"
   },
@@ -1161,7 +1194,40 @@
     "sendReminderVia": "Send reminder ({channel})",
     "sendCancellationVia": "Send cancellation ({channel})",
     "loadError": "Couldn't load appointments",
-    "planAwaitingBudget": "Quote awaiting acceptance"
+    "planAwaitingBudget": "Quote awaiting acceptance",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Loading notes…",
+      "moreNotes": "+{count} more"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1275,11 +1341,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Clinical setup" },
-      "clinicalManagement": { "label": "Clinical management" },
-      "financialConfiguration": { "label": "Financial configuration" },
-      "systemAddons": { "label": "System & add-ons" },
-      "myPreferences": { "label": "My preferences" }
+      "clinicalSetup": {
+        "label": "Clinical setup"
+      },
+      "clinicalManagement": {
+        "label": "Clinical management"
+      },
+      "financialConfiguration": {
+        "label": "Financial configuration"
+      },
+      "systemAddons": {
+        "label": "System & add-ons"
+      },
+      "myPreferences": {
+        "label": "My preferences"
+      }
     },
     "search": {
       "placeholder": "Search settings…",
@@ -1836,7 +1912,9 @@
     "loadDefaultsHint": "VAT types, categories and reference treatments for the clinic country. Only missing rows are added.",
     "defaultsLoaded": "Catalog loaded: {categories} categories, {items} treatments, {vat_types} VAT types",
     "defaultsFailed": "Could not load the default catalog",
-    "loadError": "Couldn't load the treatment catalog"
+    "loadError": "Couldn't load the treatment catalog",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Select role..."
@@ -2092,7 +2170,14 @@
         "description": "Records the touchpoint without changing the plan status.",
         "channelLabel": "Channel",
         "noteLabel": "Note (optional)",
-        "submit": "Log"
+        "submit": "Log",
+        "channels": {
+          "call": "Call",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In person",
+          "other": "Other"
+        }
       }
     },
     "newBudgetHint": {
@@ -2561,12 +2646,14 @@
         "failed": "Failed",
         "skipped": "Skipped",
         "delivered": "Delivered",
-        "read": "Read"
+        "read": "Read",
+        "received": "Received"
       },
       "error": "Error",
       "skipReason": "Reason it was not sent",
       "skipReasons": {
         "appointment_inactive": "The appointment was cancelled or the patient did not attend",
+        "appointment_started": "The appointment had already started or taken place",
         "verified_consent_required": "The patient has not given the required consent",
         "whatsapp_consent_required": "WhatsApp consent is required",
         "sms_rate_limited": "The daily SMS limit was reached"
@@ -2674,6 +2761,10 @@
       "description": "Configure the SMTP server to send emails from your clinic. Each clinic can have its own configuration.",
       "configure": "Configure",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (development)",
+        "disabled": "Disabled"
+      },
       "host": "Server",
       "port": "Port",
       "username": "Username",
@@ -2683,6 +2774,7 @@
       "useSsl": "Use SSL",
       "fromEmail": "From email",
       "fromName": "From name",
+      "fromNamePlaceholder": "My Dental Clinic",
       "security": "Security",
       "testConnection": "Test connection",
       "testConnectionTitle": "Test configuration before saving",
@@ -2771,6 +2863,8 @@
     "billingDataComplete": "Complete",
     "billingDataIncomplete": "Incomplete",
     "billingDataIncompleteHint": "The patient is missing some billing information.",
+    "noTaxId": "No tax ID",
+    "noTaxIdHint": "The recipient has no tax ID on file. You can add one in the patient's billing data.",
     "editPatientBilling": "Edit patient data",
     "fromPatient": "From patient",
     "editInPatient": "Edit in profile",
@@ -2826,7 +2920,21 @@
       "noteToInvoice": "applied to this invoice and",
       "noteExcessToOnAccount": "credited to the patient on-account.",
       "noteInvoiceSettled": "This invoice is already paid.",
-      "noteToOnAccount": "will be credited to the patient on-account."
+      "noteToOnAccount": "will be credited to the patient on-account.",
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
+    },
+    "onAccount": {
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Tooth",
     "vat": "VAT",
@@ -2862,7 +2970,8 @@
       "createCreditNote": "Create credit note",
       "downloadPdf": "Download PDF",
       "previewPdf": "Preview PDF",
-      "sendEmail": "Send by email"
+      "sendEmail": "Send by email",
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Record payment",
     "paymentAmount": "Amount",
@@ -2998,6 +3107,7 @@
     "confirmations": {
       "issue": "Issue invoice?",
       "issueDescription": "Once issued, the invoice cannot be edited. Only payments can be recorded or credit notes created.",
+      "issueWithoutTaxId": "You are requesting issue without a recipient tax ID. The clinic’s invoicing rules still apply.",
       "void": "Void invoice?",
       "voidDescription": "This action cannot be undone.",
       "delete": "Delete invoice?",
@@ -3015,7 +3125,8 @@
       "sentManually": "Invoice marked as sent",
       "sentByWhatsapp": "Invoice sent by WhatsApp",
       "creditNoteCreated": "Credit note created",
-      "paymentRecorded": "Payment recorded"
+      "paymentRecorded": "Payment recorded",
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Send invoice",
@@ -3050,7 +3161,8 @@
       "itemsRequired": "At least one item is required",
       "itemRequired": "Description and price are required",
       "selectCatalogItem": "Please select a treatment from the catalog",
-      "cannotEdit": "Only draft invoices can be edited"
+      "cannotEdit": "Only draft invoices can be edited",
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "New items pending save",
     "linkedPlan": "Treatment plan"
@@ -3400,6 +3512,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Date",
     "exifHint": "Auto from EXIF",
+    "kind": {
+      "document": "Document",
+      "photo": "Photo",
+      "xray": "X-ray",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "All",
       "intraoral": "Intraoral",

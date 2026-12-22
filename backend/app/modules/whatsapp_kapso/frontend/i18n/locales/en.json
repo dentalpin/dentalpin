@@ -25,6 +25,8 @@
     "template": "Template",
     "map": "Map",
     "mapped": "Template mapped",
+    "mappedFor": "Used for patients whose language is {locale}.",
+    "mappedNotApproved": "Mapped, but the template is not approved yet: WhatsApp will not send it.",
     "mapError": "Could not map the template",
     "test": "Test send",
     "sendTest": "Send test",

@@ -53,6 +53,10 @@ cooperating writers and the existing overlap rules still apply.
 ## Frontend
 
 - `backend/app/modules/agenda/frontend/pages/appointments/index.vue` → `/appointments`
+- Slot `appointment.mobile.quick_actions` (ctx `{ appointment, patient }`)
+  in the mobile quick-actions sheet. Agenda only renders the call link; it
+  cannot read channel consent, so messaging actions such as manual
+  WhatsApp are contributed by the modules that own that check.
 
 The appointment editor keeps the stored elapsed duration, including values
 outside the standard presets. Its partial update omits start and end times
@@ -85,3 +89,9 @@ and, when one professional is filtered, for the blocked overlay. The mobile
 day summary uses the same weekly ranges. The clinic-only overlay remains in
 the multi-professional week view. The optional HTTP integration returns no
 availability on 403 or 404 without displaying an error.
+
+## Patient calendar export (#1724)
+
+`ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
+
+PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no invitees or description. The revision is derived from the time between creation and the last update, in milliseconds for the first day and seconds thereafter, plus one for cancellation. Two edits within the same tick can share a revision. The staff endpoint retains its existing fields.

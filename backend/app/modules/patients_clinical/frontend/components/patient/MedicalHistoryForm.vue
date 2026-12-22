@@ -17,7 +17,15 @@ const emit = defineEmits<{
   'save': []
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
+
+// Allergy `type` is free text and old rows may hold a severity outside the
+// four codes, so an unknown value is shown as stored.
+// te() ignores the fallback chain (pt-BR -> pt -> en), so check en too.
+function allergyLabel(group: 'severity' | 'allergyTypes', value: string): string {
+  const key = `patients.medicalHistory.${group}.${value}`
+  return te(key) || te(key, 'en') ? t(key) : value
+}
 
 // Local copy for editing
 const localData = computed({
@@ -218,13 +226,13 @@ function handleSave() {
               :color="allergy.severity === 'critical' ? 'error' : allergy.severity === 'high' ? 'warning' : 'info'"
               size="xs"
             >
-              {{ allergy.severity }}
+              {{ allergyLabel('severity', allergy.severity) }}
             </UBadge>
             <span class="flex-1 font-medium">{{ allergy.name }}</span>
             <span
               v-if="allergy.type"
               class="text-caption text-subtle"
-            >{{ allergy.type }}</span>
+            >{{ allergyLabel('allergyTypes', allergy.type) }}</span>
             <UButton
               v-if="!readonly"
               variant="ghost"

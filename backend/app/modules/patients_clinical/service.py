@@ -385,7 +385,13 @@ class PatientsClinicalService:
 
     @staticmethod
     async def compute_alerts(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> list[dict]:
-        """Compute active alerts from normalized clinical rows."""
+        """Compute active alerts from normalized clinical rows.
+
+        ``title`` is a Spanish fallback label (kept for API clients that
+        print it). The UI builds the label from ``type`` + ``params`` in
+        the user's language, so add any new value a label needs to
+        ``params`` (#1676).
+        """
         context = await PatientsClinicalService.get_medical_context(db, clinic_id, patient_id)
         allergies = await PatientsClinicalService.list_allergies(db, clinic_id, patient_id)
         diseases = await PatientsClinicalService.list_systemic_diseases(db, clinic_id, patient_id)
@@ -400,6 +406,7 @@ class PatientsClinicalService:
                         "severity": allergy.severity,
                         "title": f"Alergia: {allergy.name}",
                         "details": allergy.reaction,
+                        "params": {"name": allergy.name},
                     }
                 )
 
@@ -414,6 +421,7 @@ class PatientsClinicalService:
                     "severity": "high",
                     "title": f"Embarazada{f' ({week} semanas)' if week else ''}",
                     "details": None,
+                    "params": {"week": week},
                 }
             )
 
@@ -424,6 +432,7 @@ class PatientsClinicalService:
                     "severity": "medium",
                     "title": "En período de lactancia",
                     "details": None,
+                    "params": {},
                 }
             )
 
@@ -436,6 +445,7 @@ class PatientsClinicalService:
                     "severity": "critical",
                     "title": f"Anticoagulantes{f': {med}' if med else ''}",
                     "details": f"INR: {inr}" if inr else None,
+                    "params": {"medication": med, "inr": inr},
                 }
             )
 
@@ -446,6 +456,7 @@ class PatientsClinicalService:
                     "severity": "critical",
                     "title": "Reacción adversa a anestesia",
                     "details": context.anesthesia_reaction_details,
+                    "params": {},
                 }
             )
 
@@ -457,6 +468,7 @@ class PatientsClinicalService:
                         "severity": "high",
                         "title": disease.name,
                         "details": disease.notes,
+                        "params": {"name": disease.name},
                     }
                 )
 

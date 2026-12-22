@@ -17,6 +17,7 @@ that was never booked (issue #183).
 """
 
 import logging
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -116,6 +117,12 @@ class NotificationHandlers:
                 appointment = result.scalar_one_or_none()
                 if not appointment:
                     logger.error(f"Appointment not found: {appointment_id}")
+                    return
+
+                # A visit entered after it happened (walk-in, catch-up) gets
+                # no "your appointment is confirmed" message (#1656).
+                if appointment.start_time <= datetime.now(UTC):
+                    logger.info(f"Appointment already started, no confirmation: {appointment_id}")
                     return
 
                 # Get patient
@@ -385,7 +392,7 @@ class NotificationHandlers:
                 money = money_formatter(clinic, locale)
 
                 # Get budget items
-                treatments = await budget_treatments_context(db, budget_id, money)
+                treatments = await budget_treatments_context(db, budget_id, money, locale)
 
                 # Build context
                 context = {

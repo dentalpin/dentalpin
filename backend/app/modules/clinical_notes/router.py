@@ -196,7 +196,7 @@ async def update_note(
     _: Annotated[None, Depends(require_permission("clinical_notes.notes.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[ClinicalNoteResponse]:
-    """Edit a note body. Author or admin only."""
+    """Edit a note body and link new attachments. Author or admin only."""
     try:
         note = await NoteService.update(
             db,
@@ -205,9 +205,14 @@ async def update_note(
             body=data.body,
             user_id=ctx.user_id,
             is_admin=_is_admin_role(ctx),
+            attachment_document_ids=data.attachment_document_ids,
         )
     except PermissionError as e:
         raise HTTPException(status_code=403, detail=str(e)) from e
+    except NoteOwnerError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except AttachmentPatientMismatchError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     if note is None:
         raise HTTPException(status_code=404, detail="Note not found")
     return ApiResponse(data=await _decorate_note(db, ctx.clinic_id, note))

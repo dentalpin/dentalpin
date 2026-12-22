@@ -69,6 +69,8 @@ async def update_lab_order(
     order_id: UUID,
     payload: LabOrderUpdate,
 ) -> ApiResponse[LabOrderResponse]:
-    order = await LabOrderService.update_order(db, ctx.clinic_id, order_id, payload)
+    order = await LabOrderService.update_order(
+        db, ctx.clinic_id, order_id, payload, changed_by=ctx.user_id
+    )
     enriched = await LabOrderService.get_order_response(db, ctx.clinic_id, order.id)
     return ApiResponse(data=LabOrderResponse.model_validate(enriched))

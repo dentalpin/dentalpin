@@ -62,3 +62,29 @@ export function clinicDayOffset(iso: string, today: string): number {
     (Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(y!, m! - 1, d!)) / 86_400_000
   )
 }
+
+/**
+ * Uppercase only the first character of ``value`` (sentence case) without
+ * altering subsequent words (unlike CSS ``capitalize``, which turns Spanish
+ * dates like "vie, 18 dic." into "Vie, 18 Dic.").
+ */
+export function uppercaseFirst(value: string, locale?: string): string {
+  if (!value) return value
+  const chars = Array.from(value)
+  const first = chars[0]
+  if (!first) return value
+  return first.toLocaleUpperCase(locale) + chars.slice(1).join('')
+}
+
+/**
+ * Format a compact single-line mobile agenda header date in sentence case
+ * (e.g. ``Vie, 18 dic.`` in es or ``Fri, Dec 18`` in en).
+ */
+export function formatMobileHeaderDate(date: Date, locale: string): string {
+  const formatted = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short'
+  }).format(date)
+  return uppercaseFirst(formatted, locale)
+}

@@ -78,6 +78,10 @@ function goToCreateInvoice() {
 }
 
 const budgetId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentBudget.value?.id === budgetId.value && currentBudget.value.budget_number)
+    || t('nav.budgets')
+})
 const comesFromPatient = computed(() => route.query.from === 'patient' && route.query.patientId)
 const backLabel = computed(() => comesFromPatient.value ? t('common.back') : t('budget.title'))
 

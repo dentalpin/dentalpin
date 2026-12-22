@@ -49,11 +49,15 @@ Consumed by `patient_timeline` (payload-only rows).
 | Tool | Category | Wraps | Permission |
 |---|---|---|---|
 | `get_ortho_case_status` | READ | `OrthoCaseService.get` | `orthodontics.cases.read` |
+| `list_patient_ortho_cases` | READ | `OrthoCaseService.list_for_patient` | `orthodontics.cases.read` |
 | `list_overdue_ortho_controls` | READ | `OrthoCaseService.list_overdue` | `orthodontics.cases.read` |
 | `register_ortho_control` | WRITE | `OrthoControlService.register` | `orthodontics.controls.write` |
 
 Readers omit free-text notes (cloud-eligible); registration also
-drives the recall upsert.
+drives the recall upsert. `list_patient_ortho_cases` is where the
+agent gets the `case_id` that `get_ortho_case_status` and
+`register_ortho_control` take; the overdue list only covers late
+cases (#1733).
 
 ## Later (v2, separate issues)
 
@@ -102,6 +106,9 @@ drives the recall upsert.
   endpoint pages at 100 oldest-first, so never filter future visits client-side only.
   It drops `cancelled` / `no_show` rows client-side (#1537): the endpoint's
   `status` filter takes one value only, and the picker shows date + time only.
+- **Case photo upload** (`OrthoCaseSheet.vue`) posts to the media photo
+  route, which requires `title` and, for `media_kind=photo`, a
+  `media_category`: it sends the file name and `clinical` (#1648).
 - **Collection never happens here** — the widget deep-links to
   `/payments?patient_id=`; session completion books the money (ADR 0010).
 

@@ -6,6 +6,10 @@ adapters that put a rendered message on the wire. Email ships built-in;
 WhatsApp arrives via the `whatsapp_kapso` community module (Phase 2).
 Heavy subscriber + now a publisher. See ADR 0016.
 
+## Appointment calendars (#1724)
+
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+
 ## Home reminders (#1587)
 
 The appointment-reminders preview returns contact flags only. The send endpoint locks future scheduled visits and shares tasks.enqueue_reminder and the appointment/start key with the sweep. Explicit WhatsApp requires a manual adapter. Automatic delivery uses the clinic order and fallback, excluding disabled mail. Background dispatch after commit is limited to newly prepared rows. Normal outbox retries still apply.
@@ -30,6 +34,10 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   row whose `context_data.appointment_id` points to a `cancelled` or
   `no_show` appointment is `skipped` with `appointment_inactive`, never
   tried or retried, so it cannot follow the cancellation notice (#1529).
+  Likewise one whose appointment has started (`start_time` passed, or
+  `checked_in` / `in_treatment` / `completed`) is `skipped` with
+  `appointment_started`; `on_appointment_scheduled` queues no confirmation
+  for an appointment booked after its start (#1656).
   `appointment_cancelled` itself is not rechecked.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
@@ -59,6 +67,9 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   regional locale falls back to its base (`pt-BR` -> `pt`), like the file
   loader in `core/email`. WhatsApp (provider templates are approved per
   language) and `exact_locale=True` (the create duplicate check) match exactly.
+  Push and SMS system rows ship in es/en only, so a push/SMS lookup that finds
+  nothing for the locale (or its base) ends with the English system row, as
+  email ends with the English file template (#1766).
 - Tables: `communication_messages` (outbox + audit), `notification_templates`,
   `notification_preferences`, `clinic_notification_settings`,
   `clinic_channel_settings`, `clinic_smtp_settings`.

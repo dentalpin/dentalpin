@@ -39,6 +39,7 @@ const order = {
 const bare = {
   ...order,
   id: 'o-2',
+  work_type: 'orthodontic',
   tooth_reference: null,
   impression_type: null,
   antagonist_info: null,
@@ -109,5 +110,12 @@ describe('Lab order details (#1428)', () => {
     await close!.trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="lab-order-details"]').exists()).toBe(false)
+  })
+
+  // #1729: the work type column printed the stored code ("crown").
+  it('shows the work type in the list translated, not as the raw code', async () => {
+    wrapper = await mountPage()
+    const cells = wrapper.findAll('tbody tr').map(r => r.findAll('td').map(td => td.text()))
+    expect(cells.map(row => row[2])).toEqual(['labOrders.workTypes.crown', 'labOrders.workTypes.orthodontic'])
   })
 })

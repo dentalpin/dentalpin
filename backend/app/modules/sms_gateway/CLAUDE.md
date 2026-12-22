@@ -37,7 +37,9 @@ Single table `sms_gateway_settings` (one row per clinic):
 Migration `smg_0001_initial` on own Alembic branch (`sms_gateway`), no
 `depends_on` (core-auth FK only — kapso pattern). `smg_0002` seeds the
 18 system SMS template rows (channel `sms`, clinic NULL); downgrade
-deletes exactly those rows by marker.
+deletes exactly those rows by marker. Other languages get the English row
+(`NotificationService.get_template`). The adapter skips an SMS with an
+empty body ("empty body — nothing to send") instead of reporting it sent.
 
 ## Providers
 

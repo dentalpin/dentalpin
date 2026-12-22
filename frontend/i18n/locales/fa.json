@@ -278,6 +278,7 @@
     "billingAddress": "نشانی صورت‌حساب",
     "billingComplete": "کامل",
     "billingIncomplete": "ناقص",
+    "billingOverrideHelp": "برای صدور صورتحساب به نام شخص دیگری این قسمت‌ها را پر کنید. برای قسمت‌های خالی از نام، DNI/NIE و ایمیل بیمار استفاده می‌شود. نشانی بیمار فقط وقتی استفاده می‌شود که تمام نشانی صورتحساب خالی باشد.",
     "demographics": "مشخصات فردی",
     "nationalId": "مدرک شناسایی",
     "nationalIdType": "نوع مدرک",
@@ -515,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} هشدار | {count} هشدار",
-      "label": "هشدارهای بالینی"
+      "label": "هشدارهای بالینی",
+      "types": {
+        "allergy": "حساسیت: {name}",
+        "pregnancy": "باردار",
+        "pregnancyWeek": "باردار (هفته {week})",
+        "lactating": "شیرده",
+        "anticoagulant": "داروهای ضدانعقاد",
+        "anticoagulantMedication": "داروهای ضدانعقاد: {medication}",
+        "anesthesiaReaction": "واکنش نامطلوب به بی‌حسی"
+      }
     },
     "editDemographics": "ویرایش مشخصات فردی",
     "editEmergencyContact": "ویرایش تماس اضطراری",
@@ -668,7 +678,10 @@
       "archPickerTitle": "کدام فک برای «{name}»؟",
       "upperArch": "فک بالا",
       "lowerArch": "فک پایین",
-      "searchPlaceholder": "جستجوی درمان…"
+      "searchPlaceholder": "جستجوی درمان…",
+      "statusPerformed": "انجام‌شده",
+      "deleteConfirmPlanned": "{name} حذف شود؟ این کار برگشت‌پذیر نیست.",
+      "deleteConfirmPerformed": "آیا {name} حذف شود؟ هزینه‌ای که هنگام ثبت درمان به‌عنوان انجام‌شده منظور شده است حذف می‌شود. هزینه‌های جلسات طرح درمان باقی می‌مانند. این اقدام قابل بازگشت نیست."
     },
     "performed": {
       "toggle": "ثبت به‌عنوان انجام‌شده",
@@ -998,7 +1011,27 @@
       },
       "removeItemConfirm": "{name} از این طرح حذف شود؟ این کار برگشت‌پذیر نیست.",
       "cancelled": "جلسه لغو شد",
-      "cancelledItems": "موارد لغوشده"
+      "cancelledItems": "موارد لغوشده",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "دندان"
   },
@@ -1161,7 +1194,40 @@
     "sendReminderVia": "ارسال یادآوری ({channel})",
     "sendCancellationVia": "ارسال اطلاعیه لغو ({channel})",
     "loadError": "نوبت‌ها بارگیری نشد",
-    "planAwaitingBudget": "برآورد هزینه در انتظار پذیرش"
+    "planAwaitingBudget": "برآورد هزینه در انتظار پذیرش",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} دقیقه",
+      "loadingNotes": "در حال بارگیری یادداشت‌ها…",
+      "moreNotes": "+{count} مورد دیگر"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1846,7 +1912,9 @@
     "loadDefaultsHint": "انواع مالیات بر ارزش افزوده، دسته‌ها و درمان‌های مرجع برای کشور کلینیک. فقط ردیف‌های ناموجود اضافه می‌شوند.",
     "defaultsLoaded": "کاتالوگ بارگیری شد: {categories} دسته، {items} درمان، {vat_types} نوع مالیات بر ارزش افزوده",
     "defaultsFailed": "بارگیری کاتالوگ پیش‌فرض ممکن نشد",
-    "loadError": "کاتالوگ درمان‌ها بارگیری نشد"
+    "loadError": "کاتالوگ درمان‌ها بارگیری نشد",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "انتخاب نقش..."
@@ -2102,7 +2170,14 @@
         "description": "این تماس را بدون تغییر وضعیت طرح ثبت می‌کند.",
         "channelLabel": "کانال",
         "noteLabel": "یادداشت (اختیاری)",
-        "submit": "ثبت"
+        "submit": "ثبت",
+        "channels": {
+          "call": "تماس تلفنی",
+          "whatsapp": "واتس‌اپ",
+          "email": "ایمیل",
+          "in_person": "حضوری در کلینیک",
+          "other": "سایر"
+        }
       }
     },
     "newBudgetHint": {
@@ -2571,12 +2646,14 @@
         "failed": "ناموفق",
         "skipped": "رد شد",
         "delivered": "تحویل داده شد",
-        "read": "خوانده شد"
+        "read": "خوانده شد",
+        "received": "دریافت شد"
       },
       "error": "خطا",
       "skipReason": "دلیل ارسال نشدن",
       "skipReasons": {
         "appointment_inactive": "نوبت لغو شد یا بیمار حاضر نشد",
+        "appointment_started": "نوبت قبلاً شروع شده یا انجام شده بود",
         "verified_consent_required": "بیمار رضایت لازم را نداده است",
         "whatsapp_consent_required": "رضایت WhatsApp لازم است",
         "sms_rate_limited": "سقف روزانه SMS پر شده است"
@@ -2684,6 +2761,10 @@
       "description": "سرور SMTP را برای ارسال ایمیل از کلینیک خود تنظیم کنید. هر کلینیک می‌تواند تنظیمات خود را داشته باشد.",
       "configure": "تنظیم",
       "provider": "ارائه‌دهنده",
+      "providers": {
+        "console": "کنسول (توسعه)",
+        "disabled": "غیرفعال"
+      },
       "host": "سرور",
       "port": "پورت",
       "username": "نام کاربری",
@@ -2693,6 +2774,7 @@
       "useSsl": "استفاده از SSL",
       "fromEmail": "ایمیل فرستنده",
       "fromName": "نام فرستنده",
+      "fromNamePlaceholder": "کلینیک دندانپزشکی من",
       "security": "امنیت",
       "testConnection": "آزمایش اتصال",
       "testConnectionTitle": "پیش از ذخیره، تنظیمات را آزمایش کنید",
@@ -2781,6 +2863,8 @@
     "billingDataComplete": "کامل",
     "billingDataIncomplete": "ناقص",
     "billingDataIncompleteHint": "بخشی از اطلاعات صورت‌حساب بیمار وارد نشده است.",
+    "noTaxId": "بدون شناسه مالیاتی",
+    "noTaxIdHint": "شناسه مالیاتی گیرنده ثبت نشده است. می‌توانید آن را در اطلاعات صورتحساب بیمار اضافه کنید.",
     "editPatientBilling": "ویرایش اطلاعات بیمار",
     "fromPatient": "از بیمار",
     "editInPatient": "ویرایش در پرونده بیمار",
@@ -2836,7 +2920,21 @@
       "noteToInvoice": "به این فاکتور اعمال می‌شود و",
       "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
       "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
-      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود."
+      "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
+      "onAccountWarningTitle": "این بیمار {amount} علی‌الحساب دارد",
+      "onAccountWarningHint": "برای جلوگیری از ثبت تکراری، به‌جای ثبت پرداخت جدید، یک پرداخت علی‌الحساب موجود را اعمال کنید.",
+      "applyOnAccountInstead": "در عوض از علی‌الحساب اعمال شود"
+    },
+    "onAccount": {
+      "patientBalanceHint": "این بیمار {amount} علی‌الحساب دارد",
+      "modalTitle": "اعمال پرداخت‌های علی‌الحساب",
+      "modalDescription": "پرداخت‌های علی‌الحساب موجود را برای اعمال به این فاکتور انتخاب کنید. قدیمی‌ترین‌ها تا پوشش مانده قابل پرداخت از پیش انتخاب شده‌اند.",
+      "available": "موجود",
+      "balanceDue": "مانده قابل پرداخت",
+      "willApply": "اعمال می‌شود",
+      "remainingAfter": "مانده پس از اعمال",
+      "confirm": "اعمال {amount}",
+      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -2872,7 +2970,8 @@
       "createCreditNote": "ایجاد فاکتور برگشتی",
       "downloadPdf": "دانلود PDF",
       "previewPdf": "پیش‌نمایش PDF",
-      "sendEmail": "ارسال با ایمیل"
+      "sendEmail": "ارسال با ایمیل",
+      "applyOnAccount": "اعمال پرداخت‌های علی‌الحساب"
     },
     "recordPayment": "ثبت پرداخت",
     "paymentAmount": "مبلغ",
@@ -3008,6 +3107,7 @@
     "confirmations": {
       "issue": "فاکتور صادر شود؟",
       "issueDescription": "پس از صدور، فاکتور قابل ویرایش نیست. فقط می‌توان پرداخت ثبت کرد یا فاکتور برگشتی ایجاد کرد.",
+      "issueWithoutTaxId": "درخواست صدور صورتحساب بدون شناسه مالیاتی گیرنده را دارید. قوانین صدور صورتحساب کلینیک اعمال می‌شود.",
       "void": "فاکتور ابطال شود؟",
       "voidDescription": "این کار برگشت‌پذیر نیست.",
       "delete": "فاکتور حذف شود؟",
@@ -3025,7 +3125,8 @@
       "sentManually": "فاکتور به‌عنوان ارسال‌شده ثبت شد",
       "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
       "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
-      "paymentRecorded": "پرداخت ثبت شد"
+      "paymentRecorded": "پرداخت ثبت شد",
+      "onAccountApplied": "پرداخت‌های علی‌الحساب اعمال شد"
     },
     "send": {
       "title": "ارسال فاکتور",
@@ -3060,7 +3161,8 @@
       "itemsRequired": "دست‌کم یک قلم لازم است",
       "itemRequired": "شرح و قیمت الزامی است",
       "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
-      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند"
+      "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند",
+      "applyOnAccount": "خطا در اعمال پرداخت‌های علی‌الحساب"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
     "linkedPlan": "طرح درمان"
@@ -3410,6 +3512,13 @@
     "titlePlaceholder": "داخل دهانی روبه‌رو — 02/05",
     "capturedAt": "تاریخ",
     "exifHint": "خودکار از EXIF",
+    "kind": {
+      "document": "سند",
+      "photo": "عکس",
+      "xray": "رادیوگرافی",
+      "scan": "اسکن",
+      "video": "ویدیو"
+    },
     "cat": {
       "all": "همه",
       "intraoral": "داخل دهانی",

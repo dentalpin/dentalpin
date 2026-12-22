@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DocumentSendMethod } from '~~/app/types'
+import type { DocumentSendMethod, OnAccountPaymentCandidate } from '~~/app/types'
 import { INVOICE_STATUS_ROLE } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
@@ -20,6 +20,7 @@ const {
   currentInvoice,
   isLoading,
   fetchInvoice,
+  fetchOnAccountCandidates,
   issueInvoice,
   voidInvoice,
   sendInvoice,
@@ -28,6 +29,7 @@ const {
   canEdit,
   canIssue,
   canRecordPayment,
+  canApplyOnAccount,
   canVoid,
   canCreateCreditNote,
   canSend,
@@ -43,17 +45,41 @@ const complianceSlotCtx = computed(() => ({
 }))
 
 const invoiceId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentInvoice.value?.id === invoiceId.value && currentInvoice.value.invoice_number)
+    || t('nav.invoices')
+})
 const comesFromPatient = computed(() => route.query.from === 'patient' && route.query.patientId)
 const backLabel = computed(() => comesFromPatient.value ? t('common.back') : t('invoice.title'))
 
 // Modal states
 const showPaymentModal = ref(false)
+const showApplyOnAccountModal = ref(false)
 const showCreditNoteModal = ref(false)
 const showSendModal = ref(false)
 const showIssueConfirm = ref(false)
 const isProcessing = ref(false)
 const isDownloadingPdf = ref(false)
 const isSending = ref(false)
+
+// Available on-account payments for manual issued/partial invoices
+const onAccountCandidates = ref<OnAccountPaymentCandidate[]>([])
+const onAccountTotal = computed(() => {
+  const cents = onAccountCandidates.value.reduce(
+    (acc, cand) => acc + Math.max(0, Math.round(Number(cand.available || 0) * 100)),
+    0
+  )
+  return cents / 100
+})
+
+async function refreshInvoiceAndCandidates() {
+  const inv = await fetchInvoice(invoiceId.value)
+  if (inv && canApplyOnAccount(inv)) {
+    onAccountCandidates.value = await fetchOnAccountCandidates(invoiceId.value)
+  } else {
+    onAccountCandidates.value = []
+  }
+}
 
 // Credit note form
 const creditNoteForm = ref({
@@ -108,7 +134,7 @@ const sendButtonLabel = computed(() => {
 
 // Load invoice
 onMounted(async () => {
-  await fetchInvoice(invoiceId.value)
+  await refreshInvoiceAndCandidates()
   if (can(PERMISSIONS.notifications.settingsRead)) {
     ensureChannelsLoaded()
   }
@@ -143,6 +169,10 @@ const hasBillingDataIncomplete = computed(() => {
   return currentInvoice.value.patient?.has_complete_billing_info === false
 })
 
+const mustCompleteBilling = computed(() =>
+  hasBillingDataIncomplete.value && currentInvoice.value?.recipient_tax_id_required !== false
+)
+
 // AEAT/compliance rejection summary — picks the worst severity across
 // all country-keyed compliance entries. Used to surface a critical
 // banner when the invoice was rejected.
@@ -169,13 +199,10 @@ function goToPatientBilling() {
 
 function requestIssue() {
   if (!currentInvoice.value) return
-
-  // Billing data missing: send the user to fix it and come back.
-  if (hasBillingDataIncomplete.value) {
+  if (mustCompleteBilling.value) {
     goToPatientBilling()
     return
   }
-
   showIssueConfirm.value = true
 }
 
@@ -191,7 +218,7 @@ async function handleIssue() {
       color: 'success'
     })
     showIssueConfirm.value = false
-    await fetchInvoice(invoiceId.value)
+    await refreshInvoiceAndCandidates()
   } catch (e: unknown) {
     toast.add({
       title: t('common.error'),
@@ -230,6 +257,16 @@ async function handleVoid() {
 function openPaymentModal() {
   if (!currentInvoice.value) return
   showPaymentModal.value = true
+}
+
+function openApplyOnAccountModal() {
+  if (!currentInvoice.value) return
+  showApplyOnAccountModal.value = true
+}
+
+function switchToApplyOnAccount() {
+  showPaymentModal.value = false
+  showApplyOnAccountModal.value = true
 }
 
 // Voiding a payment was removed from this screen — refunds happen
@@ -401,24 +438,25 @@ const primaryActions = computed<EntityAction[]>(() => {
     })
   }
 
+  if (canApplyOnAccount(inv) && can(PERMISSIONS.billing.write) && onAccountCandidates.value.length > 0) {
+    actions.push({
+      key: 'applyOnAccount',
+      label: t('invoice.actions.applyOnAccount'),
+      icon: 'i-lucide-wallet',
+      color: 'primary',
+      variant: 'soft',
+      onClick: openApplyOnAccountModal
+    })
+  }
+
   if (canIssue(inv) && can(PERMISSIONS.billing.write)) {
-    actions.push(
-      hasBillingDataIncomplete.value
-        ? {
-            key: 'issue',
-            label: t('invoice.criticalBanner.billingIncomplete.cta'),
-            icon: 'i-lucide-user-pen',
-            color: 'warning',
-            onClick: requestIssue
-          }
-        : {
-            key: 'issue',
-            label: t('invoice.actions.issue'),
-            icon: 'i-lucide-send',
-            color: 'primary',
-            onClick: requestIssue
-          }
-    )
+    actions.push({
+      key: 'issue',
+      label: mustCompleteBilling.value ? t('invoice.criticalBanner.billingIncomplete.cta') : t('invoice.actions.issue'),
+      icon: mustCompleteBilling.value ? 'i-lucide-user-pen' : 'i-lucide-send',
+      color: mustCompleteBilling.value ? 'warning' : 'primary',
+      onClick: requestIssue
+    })
   }
 
   if (canSend(inv) && can(PERMISSIONS.billing.write)) {
@@ -677,6 +715,18 @@ function goToCreditNoteFor() {
         }"
       />
 
+      <EntityCriticalBanner
+        v-if="mustCompleteBilling"
+        role="warning"
+        :title="t('invoice.criticalBanner.billingIncomplete.title')"
+        :description="t('invoice.billingDataIncompleteHint')"
+        :cta="{
+          label: t('invoice.criticalBanner.billingIncomplete.cta'),
+          icon: 'i-lucide-user-pen',
+          onClick: goToPatientBilling
+        }"
+      />
+
       <!-- Main content grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Left column - Invoice details -->
@@ -711,7 +761,7 @@ function goToCreditNoteFor() {
               </div>
               <!-- Billing data incomplete warning -->
               <div
-                v-if="hasBillingDataIncomplete"
+                v-if="hasBillingDataIncomplete && !mustCompleteBilling"
                 class="col-span-2 flex items-center gap-2 px-3 py-2 alert-surface-warning rounded-token-md"
               >
                 <UIcon
@@ -720,10 +770,10 @@ function goToCreditNoteFor() {
                 />
                 <div class="flex-1">
                   <p class="font-medium">
-                    {{ t('invoice.billingDataIncomplete') }}
+                    {{ t('invoice.noTaxId') }}
                   </p>
                   <p class="text-sm text-warning-accent">
-                    {{ t('invoice.billingDataIncompleteHint') }}
+                    {{ t('invoice.noTaxIdHint') }}
                   </p>
                 </div>
                 <UButton
@@ -903,6 +953,30 @@ function goToCreditNoteFor() {
             :lines="totalsLines"
           />
 
+          <div
+            v-if="canApplyOnAccount(currentInvoice) && onAccountTotal > 0"
+            class="flex items-start gap-2.5 rounded-token-md border border-info-accent/30 bg-info-50 px-3 py-2.5 text-sm text-info-900 dark:bg-info-950 dark:text-info-100"
+          >
+            <UIcon
+              name="i-lucide-wallet"
+              class="mt-0.5 h-4 w-4 shrink-0 text-info-accent"
+            />
+            <div class="flex-1 space-y-1.5">
+              <p class="font-medium">
+                {{ t('invoice.onAccount.patientBalanceHint', { amount: formatCurrency(onAccountTotal) }) }}
+              </p>
+              <UButton
+                v-if="can(PERMISSIONS.billing.write)"
+                size="xs"
+                color="primary"
+                variant="soft"
+                @click="openApplyOnAccountModal"
+              >
+                {{ t('invoice.actions.applyOnAccount') }}
+              </UButton>
+            </div>
+          </div>
+
           <EntityInfoCard
             v-if="infoItems.length"
             :items="infoItems"
@@ -974,6 +1048,12 @@ function goToCreditNoteFor() {
               <p class="text-caption text-subtle">
                 {{ t('invoice.confirmations.issueDescription') }}
               </p>
+              <p
+                v-if="hasBillingDataIncomplete && !mustCompleteBilling"
+                class="text-caption text-warning-accent font-medium"
+              >
+                {{ t('invoice.confirmations.issueWithoutTaxId') }}
+              </p>
             </div>
           </div>
         </div>
@@ -1011,7 +1091,23 @@ function goToCreditNoteFor() {
         : undefined"
       :balance-due="currentInvoice.balance_due"
       :total="currentInvoice.total"
-      @recorded="fetchInvoice(invoiceId)"
+      :available-on-account="canApplyOnAccount(currentInvoice) ? onAccountTotal : 0"
+      @recorded="refreshInvoiceAndCandidates"
+      @apply-on-account="switchToApplyOnAccount"
+    />
+
+    <!-- Apply existing on-account payments modal (manual invoices only) -->
+    <InvoiceApplyOnAccountModal
+      v-if="currentInvoice && canApplyOnAccount(currentInvoice)"
+      v-model:open="showApplyOnAccountModal"
+      :invoice-id="invoiceId"
+      :invoice-number="currentInvoice.invoice_number"
+      :patient-name="currentInvoice.patient
+        ? `${currentInvoice.patient.first_name} ${currentInvoice.patient.last_name}`
+        : undefined"
+      :balance-due="currentInvoice.balance_due"
+      :candidates="onAccountCandidates"
+      @applied="refreshInvoiceAndCandidates"
     />
 
     <!-- Credit Note Modal -->

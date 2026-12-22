@@ -109,7 +109,7 @@ async function handleSubmit(payload: {
     // The composable toasts on failure and returns null — keep the
     // draft (composer state) intact so the user can retry.
     const saved = editingId.value
-      ? await updateNote(editingId.value, payload.body)
+      ? await updateNote(editingId.value, payload.body, payload.attachmentDocumentIds)
       : await createNote({
           note_type: 'diagnosis',
           owner_type: 'patient',
@@ -203,6 +203,7 @@ watch(
       note-type="diagnosis"
       :initial-body="composerBody"
       :tooth-number="composerToothNumber"
+      :hide-tooth-binding="editingId !== null"
       :patient-id="props.ctx?.patientId"
       :busy="saving"
       @submit="handleSubmit"

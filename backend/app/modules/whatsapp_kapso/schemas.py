@@ -42,8 +42,20 @@ class KapsoTemplateResponse(BaseModel):
 
 class KapsoTemplateMapRequest(BaseModel):
     notification_type: NotificationType
-    locale: str = Field(..., max_length=10)
     template_name: str = Field(..., max_length=200)
+    # The synced template's Meta language (``en_US``). The mapping's locale
+    # is derived from it; ``locale`` only narrows a name synced in several
+    # languages when ``template_language`` is omitted.
+    template_language: str | None = Field(default=None, max_length=10)
+    locale: str | None = Field(default=None, max_length=10)
+
+
+class KapsoTemplateMapResponse(BaseModel):
+    notification_type: str
+    template_name: str
+    template_language: str
+    locale: str
+    status: str
 
 
 class KapsoTestRequest(BaseModel):

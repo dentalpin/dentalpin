@@ -8,6 +8,7 @@ related_endpoints:
   - GET /api/v1/billing/invoices
   - GET /api/v1/billing/invoices/{invoice_id}
   - GET /api/v1/billing/invoices/{invoice_id}/history
+  - GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates
   - GET /api/v1/billing/invoices/{invoice_id}/payments
   - GET /api/v1/billing/invoices/{invoice_id}/pdf
   - GET /api/v1/billing/invoices/{invoice_id}/pdf/preview
@@ -17,6 +18,7 @@ related_endpoints:
   - PATCH /api/v1/billing/invoices/{invoice_id}/billing-party
   - POST /api/v1/billing/invoices
   - POST /api/v1/billing/invoices/from-budget/{budget_id}
+  - POST /api/v1/billing/invoices/{invoice_id}/apply-on-account
   - POST /api/v1/billing/invoices/{invoice_id}/credit-note
   - POST /api/v1/billing/invoices/{invoice_id}/issue
   - POST /api/v1/billing/invoices/{invoice_id}/items
@@ -36,7 +38,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0000000
+last_verified_commit: 9076f9b4
 ---
 
 # Detalle de factura
@@ -63,7 +65,14 @@ se emite un abono.
   emitir una factura desde un presupuesto ya cobrado (anticipo) la
   factura nace `paid`. Lo devuelto del presupuesto antes de la factura
   no cuenta: 1000 cobrados y 500 devueltos pagan una factura de 500, y
-  su fila de cobro muestra 500.
+  su fila de cobro muestra 500. En una **factura manual** (sin
+  presupuesto), si el paciente tiene cobros *a cuenta* sin imputar, un
+  aviso junto al saldo muestra el importe disponible y la acción
+  **Aplicar cobros a cuenta** abre un diálogo con los cobros candidatos
+  preseleccionados por orden de antigüedad hasta cubrir el saldo pendiente
+  (enlazando el cobro existente sin duplicar dinero). El diálogo de
+  **Registrar pago** también avisa cuando existe saldo a cuenta y permite
+  aplicarlo en su lugar.
 - **PDF.** Dos formatos: borrador (vista previa con marca de agua)
   y definitivo (solo desde `issued`). El PDF borrador muestra los datos de
   facturación actuales del paciente (nombre de facturación, o si no el
@@ -89,15 +98,9 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
 
 > Requiere `billing.write`.
 
-1. Comprueba que los datos legales y las líneas son correctos. Una
-   vez emitida, no se podrá editar. Si el paciente no tiene NIF (ni
-   DNI/NIE), el borrador muestra *Faltan datos* y el botón principal
-   pasa a ser **Completar datos**: abre el modal de facturación del
-   paciente y vuelve a la factura al guardar.
-2. Pulsa **Emitir**. La serie activa asigna número fiscal, se
-   publica `invoice.issued` y se congela el documento.
-3. Si `verifactu` está instalado, el *hook* encolará el envío a
-   AEAT y verás el estado en el panel lateral.
+1. Revisa el destinatario, los importes y las líneas. Una vez emitida, la factura no se puede editar.
+2. Si falta un NIF/CIF obligatorio, pulsa **Completar datos** en el aviso o en la cabecera. Guarda los datos de facturación para volver al borrador.
+3. Si aparece **Emitir** con el aviso **Sin NIF/CIF**, puedes añadirlo o pasar a la confirmación. Las reglas de la clínica pueden exigirlo para esta factura. Si se acepta, la serie activa asigna el número y la factura queda cerrada.
 
 ## Enviar por email
 
@@ -140,6 +143,9 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
   `verifactu` para el motivo. Suele requerir editar datos del
   emisor o del receptor y reenviar manualmente.
 - **Cobré desde la ficha del paciente y la factura sigue sin cobrar.**
-  El cobro quedó *a cuenta* (sin presupuesto). En Administración →
-  Pagos usa **Asignar a presupuesto…** sobre ese cobro; si la factura
-  viene de ese presupuesto, se imputa sola.
+  El cobro quedó *a cuenta* (sin presupuesto). Si es una **factura
+  manual** (sin presupuesto), pulsa **Aplicar cobros a cuenta** en el
+  detalle de la factura para enlazar el cobro existente sin duplicarlo.
+  Si la factura viene de un presupuesto, ve a Administración → Pagos y
+  usa **Asignar a presupuesto…** sobre ese cobro para que se impute
+  automáticamente.

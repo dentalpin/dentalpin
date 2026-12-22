@@ -48,6 +48,19 @@ def https_origin(value: str, *, allow_local: bool = False) -> str | None:
     return f"{parsed.scheme}://{hostname.lower()}" + (f":{port}" if port else "")
 
 
+def e164_phone(value: str) -> str:
+    """Validate a phone number (Spanish when no country code) and return it as E.164."""
+    import phonenumbers
+
+    try:
+        number = phonenumbers.parse(value, "ES")
+    except phonenumbers.NumberParseException as exc:
+        raise ValueError("Invalid phone number") from exc
+    if not phonenumbers.is_valid_number(number) or number.extension:
+        raise ValueError("Invalid phone number")
+    return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+
+
 class ReasonInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     id: str = Field(min_length=1, max_length=30, pattern=r"^[a-z0-9_]+$")
@@ -184,15 +197,7 @@ class RequestInput(BaseModel):
     @field_validator("contact_phone")
     @classmethod
     def valid_phone(cls, value: str) -> str:
-        import phonenumbers
-
-        try:
-            number = phonenumbers.parse(value, "ES")
-        except phonenumbers.NumberParseException as exc:
-            raise ValueError("Invalid phone number") from exc
-        if not phonenumbers.is_valid_number(number) or number.extension:
-            raise ValueError("Invalid phone number")
-        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+        return e164_phone(value)
 
     @field_validator("start_time")
     @classmethod
@@ -200,6 +205,45 @@ class RequestInput(BaseModel):
         if value.utcoffset() is None:
             raise ValueError("Timezone required")
         return value
+
+
+class IntegrationRequestInput(BaseModel):
+    """A request sent by a trusted integration (phone assistant, chat, call centre).
+
+    Contact and scheduling data only: unknown fields are rejected, and there is
+    no comment or other free text. The email is optional because it is rarely
+    collected on the phone.
+    """
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    start_time: AwareDatetime
+    reason: str = Field(min_length=1, max_length=30, pattern=r"^[a-z0-9_]+$")
+    contact_name: str = Field(min_length=1, max_length=120)
+    contact_phone: str = Field(min_length=1, max_length=30, pattern=r"^\+?[0-9 ()-]+$")
+    contact_email: EmailStr | None = None
+    language: Literal["es", "en"] | None = None
+    # ``web`` is reserved for the public form.
+    source: Literal["phone", "chat", "other"]
+    external_ref: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._:-]+$")
+
+    @field_validator("contact_phone")
+    @classmethod
+    def valid_phone(cls, value: str) -> str:
+        return e164_phone(value)
+
+
+class IntegrationRequestOut(BaseModel):
+    id: UUID
+    status: str
+
+
+class IntegrationState(BaseModel):
+    """Integration entry of the clinic. ``secret`` is present only in the
+    response to the call that generated it."""
+
+    has_secret: bool
+    endpoint_path: str
+    secret: str | None = None
 
 
 class ConfirmInput(BaseModel):
@@ -289,6 +333,7 @@ class BookingRequestOut(BaseModel):
     reason_name_es: str
     reason_name_en: str
     default_duration_minutes: int
+    source: Literal["web", "phone", "chat", "other"] = "web"
     # Decision data, filled only by the handled-history filters (#1615).
     decided_at: datetime | None = None
     decided_by_name: str | None = None

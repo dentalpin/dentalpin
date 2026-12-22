@@ -64,7 +64,8 @@ None.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's
   NULL-session earned row when it is deleted or leaves `performed` (#896).
-  The deleted payload carries `old_status`.
+  The deleted payload carries `old_status`. Plan session charges stay.
+  In planning mode remove items through the plan list, never the global chip.
 - **`price_snapshot` is the whole treatment's price** (#1014): per-tooth and
   per-role pricing are already applied, so `unit_price` carries it as is.
 - **`unit_price: null` on `treatment.performed` is a contract**, not a

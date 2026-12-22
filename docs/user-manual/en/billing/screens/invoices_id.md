@@ -8,6 +8,7 @@ related_endpoints:
   - GET /api/v1/billing/invoices
   - GET /api/v1/billing/invoices/{invoice_id}
   - GET /api/v1/billing/invoices/{invoice_id}/history
+  - GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates
   - GET /api/v1/billing/invoices/{invoice_id}/payments
   - GET /api/v1/billing/invoices/{invoice_id}/pdf
   - GET /api/v1/billing/invoices/{invoice_id}/pdf/preview
@@ -15,6 +16,7 @@ related_endpoints:
   - GET /api/v1/billing/series
   - GET /api/v1/billing/settings
   - PATCH /api/v1/billing/invoices/{invoice_id}/billing-party
+  - POST /api/v1/billing/invoices/{invoice_id}/apply-on-account
   - POST /api/v1/billing/invoices/{invoice_id}/credit-note
   - POST /api/v1/billing/invoices/{invoice_id}/issue
   - POST /api/v1/billing/invoices/{invoice_id}/items
@@ -30,7 +32,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 0000000
+last_verified_commit: 9076f9b4
 ---
 
 # Invoice detail
@@ -57,7 +59,14 @@ or issue a credit note.
   an invoice from a quote that was already collected (deposit) makes
   the invoice born `paid`. Money refunded from the quote before the
   invoice is not counted: 1000 collected and 500 refunded pays a 500
-  invoice, and its payment row shows 500.
+  invoice, and its payment row shows 500. For a **manual invoice**
+  (not linked to a quote), if the patient already has unlinked
+  *on-account* payments, a hint near the balance shows the available
+  amount and the **Apply payments on account** action opens a modal
+  with candidates preselected oldest-first up to the balance due (linking
+  the existing payment without duplicating money). The **Record payment**
+  modal also warns when on-account money is available and offers a
+  shortcut to apply it instead.
 - **PDF.** Two formats: draft (watermarked preview) and final (only
   for `issued`). The draft PDF shows the patient's current billing
   details (billing name, else the patient's name; tax id; billing
@@ -79,15 +88,9 @@ The **Historical** badge indicates a read-only imported invoice. You can consult
 
 > Requires `billing.write`.
 
-1. Verify that the legal data and line items are correct. Once
-   issued, the document cannot be edited. If the patient has no tax
-   id (nor DNI/NIE), the draft shows *Missing data* and the primary
-   button becomes **Complete data**: it opens the patient's billing
-   modal and returns to the invoice on save.
-2. Click **Issue**. The active series assigns the fiscal number,
-   `invoice.issued` is published, and the document is frozen.
-3. If `verifactu` is installed, the hook will queue the AEAT
-   submission and you'll see the state on the sidebar.
+1. Check the recipient, amounts and items. Issued invoices cannot be edited.
+2. If the tax ID is required and missing, select **Complete data** in the warning or the header. Save the billing data to return to the draft.
+3. If **Issue** is available with a **No tax ID** notice, you can add the ID or proceed to confirmation. The clinic’s invoicing rules may still require it for this invoice. If accepted, the active series assigns the number and the invoice is frozen.
 
 ## Send by email
 
@@ -129,6 +132,9 @@ The **Historical** badge indicates a read-only imported invoice. You can consult
   `verifactu` module for the reason. Usually requires editing
   issuer or receiver data and re-submitting manually.
 - **I collected from the patient record and the invoice is still
-  unpaid.** The payment was left *on account* (no quote). Under
-  Administration → Payments use **Assign to quote…** on that payment;
-  if the invoice comes from that quote it is applied automatically.
+  unpaid.** The payment was left *on account* (no quote). For a
+  **manual invoice** (no quote), click **Apply payments on account**
+  right from the invoice detail screen to link the existing payment
+  without creating a duplicate. For an invoice created from a quote, go
+  to Administration → Payments and use **Assign to quote…** on that
+  payment so it is applied automatically.

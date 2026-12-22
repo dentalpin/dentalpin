@@ -28,6 +28,12 @@ Para un paciente que llega y se trata el mismo día, sin plan de tratamiento:
 
 No hace falta plan, y la regla de planes de tratamiento (el plan debe estar activo para completar sus tratamientos) no cambia. **Existente** sigue significando trabajo registrado solo en la ficha: nunca se cobra. Si el tratamiento se crea pero no se puede marcar como realizado, un aviso lo indica y queda como planificado; márcalo como realizado desde su diente.
 
+## Pastillas de boca completa y arcada
+
+Los tratamientos de boca completa y arcada aparecen como pastillas debajo del odontograma. Las planificadas mantienen un estilo rayado; las realizadas muestran un estilo verde sólido con un icono de verificación para distinguirlas a simple vista.
+
+Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del tratamiento, su estado (**Planificado** o **Realizado**), la fecha y el profesional que lo realizó (si consta). Quien tenga el permiso `odontogram.treatments.write` fuera de los modos de solo lectura, historial y planificación verá además un botón **Eliminar** con confirmación previa. Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. En planificación, elimina el elemento desde la lista del plan.
+
 ## Pantallas
 
 Este módulo no aporta páginas Nuxt propias.

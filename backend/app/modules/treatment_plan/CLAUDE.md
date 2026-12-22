@@ -37,7 +37,8 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `PUT   /treatment-plans/{id}`         — update; status transitions
 - `GET   /treatment-plans/patient/{patient_id}/unplanned-treatments` — `plans.read`. Planned, non-deleted treatments without a plan item, including checks against closed and deleted plans.
 - `POST  /treatment-plans/{id}/items/bulk` — `plans.write`. Reject repeated treatment IDs in the request schema (422). Lock the selected treatments in ID order, check planned status, then call `add_item` in selection order inside one savepoint. This includes session snapshots and draft quote sync (#1658).
-- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. Accepts optional `installments` (2–120) and `installment_labels` to create one line priced `N × P` with `N` equal pending sessions of `P` (#1698); only for catalog items with `is_recurring` ("Allows instalments"), otherwise 400. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `PUT   /treatment-plans/{id}/items/{item_id}/installments` — `plans.write`; adjust instalment count (1–120) on an unlocked pending item via the session services, keeping completed sessions untouched, refusing `< completed_count` (400) and `N > 1` on items whose catalog item is not `is_recurring` (400), repricing to `N × P`, relabelling pending sessions `k/N`, and syncing any linked draft budget (#1698).
 - `PUT   /treatment-plans/{id}/items/reorder`
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`
 - `POST  /treatment-plans/{id}/confirm`     — `plans.confirm`; draft → pending
@@ -145,6 +146,11 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
 
 - **Both searches match term by term** (#1038) on number, title and
   patient name, so "Juan Pérez" works. Keep `list` and `list_pipeline` alike.
+- **The pipeline skips archived patients** (#1646): it is reception's call
+  list, so `list_pipeline` filters `pat.status <> 'archived'` in the shared
+  WHERE (rows and total). `list` (the plan search) still shows them.
+  `do_not_contact` patients stay listed (the tabs are also an internal work
+  list) with a badge and without the Call / WhatsApp actions.
 - **Reactivation undoes closing on the chart** (#1034): closing soft-deletes
   the plan's planned treatments in the transaction that stamps `closed_at`,
   and both revive paths restore those. Any new way into `closed` must stamp

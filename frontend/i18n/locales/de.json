@@ -46,41 +46,41 @@
     "documents": "Dokumente"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Zwei-Faktor-Authentifizierung",
+    "enroll": "Zwei-Faktor-Authentifizierung einrichten",
+    "verify": "Anmeldung bestätigen",
+    "scan": "Scannen Sie den QR-Code mit einer Authenticator-App oder geben Sie den Einrichtungsschlüssel manuell ein.",
+    "qrAlt": "QR-Code für die Authenticator-App",
+    "manualKey": "Einrichtungsschlüssel",
+    "code": "Sechsstelliger Code",
+    "codeOrRecovery": "Authenticator- oder Wiederherstellungscode",
+    "confirm": "Bestätigen",
+    "recoveryTitle": "Wiederherstellungscodes speichern",
+    "saveRecovery": "Bewahren Sie diese Codes an einem sicheren Ort auf. Sie werden nur einmal angezeigt und jeder Code ist nur einmal gültig.",
+    "savedRecovery": "Ich habe die Codes gespeichert",
+    "enabled": "Die Zwei-Faktor-Authentifizierung ist für Ihr Konto aktiv.",
+    "required": "Ihre Praxis verlangt die Zwei-Faktor-Authentifizierung.",
+    "notEnabled": "Die Zwei-Faktor-Authentifizierung ist nicht aktiv.",
+    "offByPolicy": "Ihre Praxis hat die Einrichtung deaktiviert.",
+    "disable": "Zwei-Faktor-Authentifizierung deaktivieren",
+    "expired": "Diese Bestätigung ist abgelaufen. Beginnen Sie erneut.",
+    "invalidCode": "Der Code ist ungültig oder wurde bereits verwendet.",
+    "locked": "Zu viele Versuche. Versuchen Sie es später erneut.",
+    "unavailable": "Die Zwei-Faktor-Authentifizierung ist nicht verfügbar. Wenden Sie sich an Ihren Administrator.",
+    "policy": "Zwei-Faktor-Authentifizierung der Praxis",
+    "policyDescription": "Legen Sie fest, wer sie vor der Anmeldung einrichten muss. Personal, bei dem die Zwei-Faktor-Authentifizierung bereits aktiv ist, bestätigt die Anmeldung weiterhin damit.",
     "mode": {
-      "off": "Off",
+      "off": "Aus",
       "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "required_all": "Für das gesamte Personal erforderlich",
+      "required_roles": "Für ausgewählte Rollen erforderlich"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Rollen, die Zwei-Faktor-Authentifizierung erfordern",
+    "policySaved": "Richtlinie gespeichert",
+    "reset": "Zwei-Faktor-Authentifizierung zurücksetzen",
+    "resetConfirm": "Zwei-Faktor-Authentifizierung für {name} zurücksetzen? Die Sitzungen und Wiederherstellungscodes werden widerrufen und die Einrichtung muss erneut erfolgen.",
+    "resetDone": "Zwei-Faktor-Authentifizierung zurückgesetzt",
+    "resetForbidden": "Nur ein Administrator aller Praxen dieses Benutzers kann die Zwei-Faktor-Authentifizierung zurücksetzen."
   },
   "auth": {
     "login": "Anmelden",
@@ -278,6 +278,7 @@
     "billingAddress": "Rechnungsadresse",
     "billingComplete": "Vollständig",
     "billingIncomplete": "Unvollständig",
+    "billingOverrideHelp": "Für Rechnungen an Dritte. Leere Felder übernehmen Name, DNI/NIE und E-Mail des Patienten. Seine Adresse wird nur verwendet, wenn die gesamte Rechnungsadresse leer ist.",
     "demographics": "Stammdaten",
     "nationalId": "Ausweisdokument",
     "nationalIdType": "Dokumenttyp",
@@ -515,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} Hinweis | {count} Hinweise",
-      "label": "Klinische Hinweise"
+      "label": "Klinische Hinweise",
+      "types": {
+        "allergy": "Allergie: {name}",
+        "pregnancy": "Schwanger",
+        "pregnancyWeek": "Schwanger (SSW {week})",
+        "lactating": "Stillend",
+        "anticoagulant": "Antikoagulanzien",
+        "anticoagulantMedication": "Antikoagulanzien: {medication}",
+        "anesthesiaReaction": "Unverträglichkeit von Anästhetika"
+      }
     },
     "editDemographics": "Stammdaten bearbeiten",
     "editEmergencyContact": "Notfallkontakt bearbeiten",
@@ -668,7 +678,10 @@
       "archPickerTitle": "Welcher Kiefer für \"{name}\"?",
       "upperArch": "Oberkiefer",
       "lowerArch": "Unterkiefer",
-      "searchPlaceholder": "Behandlung suchen…"
+      "searchPlaceholder": "Behandlung suchen…",
+      "statusPerformed": "Durchgeführt",
+      "deleteConfirmPlanned": "{name} löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteConfirmPerformed": "{name} löschen? Eine beim Markieren als durchgeführt gebuchte Gebühr wird entfernt. Gebühren für Sitzungen eines Behandlungsplans bleiben bestehen. Dies kann nicht rückgängig gemacht werden."
     },
     "performed": {
       "toggle": "Als durchgeführt erfassen",
@@ -998,7 +1011,27 @@
         "subtitle": "Kostenvoranschlag {number} wurde ausgestellt. Um Behandlungen zu bearbeiten, verwenden Sie „Wieder öffnen“ (falls offen) oder verhandeln Sie den Kostenvoranschlag neu.",
         "viewBudget": "Kostenvoranschlag anzeigen"
       },
-      "removeItemConfirm": "{name} aus diesem Plan entfernen? Diese Aktion kann nicht rückgängig gemacht werden."
+      "removeItemConfirm": "{name} aus diesem Plan entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Zahn"
   },
@@ -1161,7 +1194,40 @@
     "sendReminderVia": "Erinnerung senden ({channel})",
     "sendCancellationVia": "Absage senden ({channel})",
     "loadError": "Termine konnten nicht geladen werden",
-    "planAwaitingBudget": "Kostenvoranschlag noch nicht angenommen"
+    "planAwaitingBudget": "Kostenvoranschlag noch nicht angenommen",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} Min.",
+      "loadingNotes": "Notizen werden geladen…",
+      "moreNotes": "+{count} weitere"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1275,11 +1341,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Klinikeinrichtung" },
-      "clinicalManagement": { "label": "Klinikverwaltung" },
-      "financialConfiguration": { "label": "Finanzkonfiguration" },
-      "systemAddons": { "label": "System und Erweiterungen" },
-      "myPreferences": { "label": "Meine Einstellungen" }
+      "clinicalSetup": {
+        "label": "Klinikeinrichtung"
+      },
+      "clinicalManagement": {
+        "label": "Klinikverwaltung"
+      },
+      "financialConfiguration": {
+        "label": "Finanzkonfiguration"
+      },
+      "systemAddons": {
+        "label": "System und Erweiterungen"
+      },
+      "myPreferences": {
+        "label": "Meine Einstellungen"
+      }
     },
     "search": {
       "placeholder": "Einstellungen durchsuchen…",
@@ -1836,7 +1912,9 @@
     "loadDefaultsHint": "Steuersätze, Kategorien und Referenzbehandlungen für das Land der Praxis. Nur fehlende Einträge werden ergänzt.",
     "defaultsLoaded": "Katalog geladen: {categories} Kategorien, {items} Behandlungen, {vat_types} Steuersätze",
     "defaultsFailed": "Standardkatalog konnte nicht geladen werden",
-    "loadError": "Leistungskatalog konnte nicht geladen werden"
+    "loadError": "Leistungskatalog konnte nicht geladen werden",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Rolle auswählen..."
@@ -2092,7 +2170,14 @@
         "description": "Erfasst den Kontaktpunkt, ohne den Planstatus zu ändern.",
         "channelLabel": "Kanal",
         "noteLabel": "Notiz (optional)",
-        "submit": "Protokollieren"
+        "submit": "Protokollieren",
+        "channels": {
+          "call": "Anruf",
+          "whatsapp": "WhatsApp",
+          "email": "E-Mail",
+          "in_person": "In der Praxis",
+          "other": "Sonstiges"
+        }
       }
     },
     "newBudgetHint": {
@@ -2561,12 +2646,14 @@
         "failed": "Fehlgeschlagen",
         "skipped": "Übersprungen",
         "delivered": "Zugestellt",
-        "read": "Gelesen"
+        "read": "Gelesen",
+        "received": "Empfangen"
       },
       "error": "Fehler",
       "skipReason": "Grund für den ausgebliebenen Versand",
       "skipReasons": {
         "appointment_inactive": "Der Termin wurde abgesagt oder der Patient ist nicht erschienen",
+        "appointment_started": "Der Termin hatte bereits begonnen oder stattgefunden",
         "verified_consent_required": "Der Patient hat die erforderliche Einwilligung nicht erteilt",
         "whatsapp_consent_required": "Die WhatsApp-Einwilligung ist erforderlich",
         "sms_rate_limited": "Das tägliche SMS-Limit wurde erreicht"
@@ -2674,6 +2761,10 @@
       "description": "Konfigurieren Sie den SMTP-Server für den E-Mail-Versand Ihrer Praxis. Jede Praxis kann ihre eigene Konfiguration haben.",
       "configure": "Konfigurieren",
       "provider": "Anbieter",
+      "providers": {
+        "console": "Konsole (Entwicklung)",
+        "disabled": "Deaktiviert"
+      },
       "host": "Server",
       "port": "Port",
       "username": "Benutzername",
@@ -2683,6 +2774,7 @@
       "useSsl": "SSL verwenden",
       "fromEmail": "Absender-E-Mail",
       "fromName": "Absendername",
+      "fromNamePlaceholder": "Meine Zahnarztpraxis",
       "security": "Sicherheit",
       "testConnection": "Verbindung testen",
       "testConnectionTitle": "Konfiguration vor dem Speichern testen",
@@ -2771,6 +2863,8 @@
     "billingDataComplete": "Vollständig",
     "billingDataIncomplete": "Unvollständig",
     "billingDataIncompleteHint": "Beim Patienten fehlen einige Rechnungsdaten.",
+    "noTaxId": "Keine Steuer-ID",
+    "noTaxIdHint": "Für den Rechnungsempfänger ist keine Steuer-ID hinterlegt. Sie können sie in den Rechnungsdaten des Patienten ergänzen.",
     "editPatientBilling": "Patientendaten bearbeiten",
     "fromPatient": "Vom Patienten",
     "editInPatient": "Im Profil bearbeiten",
@@ -2826,7 +2920,21 @@
       "noteToInvoice": "auf diese Rechnung angerechnet und",
       "noteExcessToOnAccount": "dem Patientenkonto gutgeschrieben.",
       "noteInvoiceSettled": "Diese Rechnung ist bereits bezahlt.",
-      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben."
+      "noteToOnAccount": "wird dem Patientenkonto gutgeschrieben.",
+      "onAccountWarningTitle": "Dieser Patient hat {amount} Guthaben",
+      "onAccountWarningHint": "Rechnen Sie eine vorhandene Guthabenzahlung an, statt eine neue zu erfassen, um eine doppelte Verbuchung zu vermeiden.",
+      "applyOnAccountInstead": "Stattdessen Guthaben anrechnen"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Dieser Patient hat {amount} Guthaben",
+      "modalTitle": "Guthaben anrechnen",
+      "modalDescription": "Wählen Sie vorhandene Guthabenzahlungen aus, die auf diese Rechnung angerechnet werden sollen. Die ältesten sind vorausgewählt, bis der offene Betrag gedeckt ist.",
+      "available": "Verfügbar",
+      "balanceDue": "Offener Betrag",
+      "willApply": "Wird angerechnet",
+      "remainingAfter": "Danach noch offen",
+      "confirm": "{amount} anrechnen",
+      "empty": "Für diesen Patienten ist kein Guthaben verfügbar."
     },
     "tooth": "Zahn",
     "vat": "MwSt.",
@@ -2862,7 +2970,8 @@
       "createCreditNote": "Stornorechnung erstellen",
       "downloadPdf": "PDF herunterladen",
       "previewPdf": "PDF-Vorschau",
-      "sendEmail": "Per E-Mail senden"
+      "sendEmail": "Per E-Mail senden",
+      "applyOnAccount": "Guthaben anrechnen"
     },
     "recordPayment": "Zahlung erfassen",
     "paymentAmount": "Betrag",
@@ -2998,6 +3107,7 @@
     "confirmations": {
       "issue": "Rechnung ausstellen?",
       "issueDescription": "Nach der Ausstellung kann die Rechnung nicht mehr bearbeitet werden. Es können nur Zahlungen erfasst oder Stornorechnungen erstellt werden.",
+      "issueWithoutTaxId": "Sie beantragen die Ausstellung ohne Steuer-ID des Empfängers. Die Rechnungsregeln der Praxis gelten weiterhin.",
       "void": "Rechnung annullieren?",
       "voidDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
       "delete": "Rechnung löschen?",
@@ -3015,7 +3125,8 @@
       "sentManually": "Rechnung als gesendet markiert",
       "sentByWhatsapp": "Rechnung per WhatsApp gesendet",
       "creditNoteCreated": "Stornorechnung erstellt",
-      "paymentRecorded": "Zahlung erfasst"
+      "paymentRecorded": "Zahlung erfasst",
+      "onAccountApplied": "Guthaben angerechnet"
     },
     "send": {
       "title": "Rechnung senden",
@@ -3050,7 +3161,8 @@
       "itemsRequired": "Mindestens eine Position ist erforderlich",
       "itemRequired": "Beschreibung und Preis sind erforderlich",
       "selectCatalogItem": "Bitte wählen Sie eine Behandlung aus dem Katalog",
-      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden"
+      "cannotEdit": "Nur Rechnungsentwürfe können bearbeitet werden",
+      "applyOnAccount": "Fehler beim Anrechnen des Guthabens"
     },
     "newItemsPending": "Neue Positionen noch nicht gespeichert",
     "linkedPlan": "Behandlungsplan"
@@ -3400,6 +3512,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Datum",
     "exifHint": "Automatisch aus EXIF",
+    "kind": {
+      "document": "Dokument",
+      "photo": "Foto",
+      "xray": "Röntgenbild",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "Alle",
       "intraoral": "Intraoral",

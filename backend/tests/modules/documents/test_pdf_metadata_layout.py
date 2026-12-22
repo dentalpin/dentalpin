@@ -22,7 +22,14 @@ def test_generated_document_keeps_patient_and_issuer_visible(locale):
         settings={},
         timezone="UTC",
     )
-    patient = N(first_name="Fictional", last_name="Patient", id="TEST-123", date_of_birth=None)
+    patient = N(
+        first_name="Fictional",
+        last_name="Patient",
+        id="internal-uuid",
+        date_of_birth=None,
+        national_id="TEST-123",
+        national_id_type="dni",
+    )
     document = N(
         document_type="medical_certificate",
         content={"diagnosis": "Fictional", "description": "Sample"},
@@ -37,6 +44,7 @@ def test_generated_document_keeps_patient_and_issuer_visible(locale):
     ).stdout.decode("utf-8")
     assert "Test Doctor" in out
     assert "Fictional Patient" in out
-    assert "TEST-123" in out
+    assert "DNI TEST-123" in out
+    assert "internal-uuid" not in out
     if locale == "ar":
         assert any("\u0600" <= char <= "\u06ff" for char in out)

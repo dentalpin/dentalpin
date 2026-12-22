@@ -18,6 +18,8 @@ Routes mounted at `/api/v1/inventory_reorder/` (the loader uses
   `inventory_reorder.write`. 400 when an item_id has no current
   suggestion. A repeated item_id counts once (#992) — each supplier's PO
   is committed by `create_order`, so a 400 halfway left orders behind.
+  The drafts carry no `notes` (#1770): notes print on the supplier PDF
+  as the clinic's own remark, so a fixed English line went out as it was.
 
 ### Suggestion formula
 
@@ -28,7 +30,14 @@ For each active item, in order:
    stock set through `PATCH /inventory/{id}` that fixes a wrong count,
    not demand (#1360); `consumption`, manual `adjustment` and any other
    negative row still count (`initial` / `purchase_receipt` are never
-   negative). No usage → item **skipped** (no demand).
+   negative). A treatment deduction put back by an undone treatment
+   (#1359) is not demand either (#1666): its reversal (positive
+   `correction` with `reference_type = 'treatment_performance'`) is
+   subtracted, but only when a `consumption` row for the same item and
+   reference sits in the window at or before it, so a deduction from
+   before the cutoff cannot cancel newer usage. A PATCH correction has
+   no reference and offsets nothing. Net usage `<= 0` → item **skipped**
+   (no demand).
 2. Sourcing — `preferred` supplier link first, else first link ordered
    by supplier name. No link → **skipped**.
 3. `lead_time_days` — chosen supplier's value; `None` → treated as `0`.

@@ -31,7 +31,8 @@ otros.
 
 ## Qué hace esta pantalla
 
-- **Filtrar** la lista por categoría.
+- **Filtrar** la lista por categoría; **Todas las categorías** vuelve
+  a mostrar todos los gastos.
 - **Añadir gasto** — abre un modal para categoría, importe, fecha y una
   descripción opcional.
 - **Totales mensuales** — una insignia por categoría para el mes actual.

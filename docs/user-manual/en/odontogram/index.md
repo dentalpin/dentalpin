@@ -27,6 +27,12 @@ For a patient who walks in and is treated the same day, without a treatment plan
 
 No plan is needed, and the treatment plan rule (a plan must be active to complete its treatments) is unchanged. **Existing** still means work charted for the record only: it is never charged. If the treatment is created but cannot be marked as performed, a warning says so and it stays as planned; mark it as performed from its tooth.
 
+## Whole-mouth and arch chips
+
+Whole-mouth and arch treatments appear as chips under the odontogram chart. Planned chips use a striped style; performed chips display a solid green style with a check icon so they stand out clearly at a glance.
+
+Click any chip to open a popover showing the treatment name, status badge (**Planned** or **Performed**), date, and the professional who performed it (when available). Users with `odontogram.treatments.write` outside read-only, history and planning modes also see a **Delete** button that asks for confirmation. A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. In planning mode, remove the item from the plan list.
+
 ## Screens
 
 This module ships no Nuxt pages of its own.

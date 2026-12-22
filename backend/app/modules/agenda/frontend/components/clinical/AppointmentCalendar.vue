@@ -2,10 +2,31 @@
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
+import type { OverlapLayoutResult } from '../../composables/calculateOverlapGroups'
 import { useWeekAvailability } from '../../composables/useWeekAvailability'
+import { getOverlapItemStyle, layoutOverlapGroups } from '../../composables/calculateOverlapGroups'
+import { useAgendaZoom } from '../../composables/useAgendaZoom'
+import { useAgendaNowLine } from '../../composables/useAgendaNowLine'
+import { useGridColumnWidth } from '../../composables/useGridColumnWidth'
+import {
+  AGENDA_GUTTER_WIDTH,
+  SLOT_MINUTES,
+  SLOTS_PER_HOUR,
+  appointmentClockTime,
+  appointmentPatientLabel,
+  formatGutterLabel,
+  formatTimeRange,
+  getSlotRowBorderClass,
+  isCompactAppointmentCard
+} from '../../utils/agendaGrid'
 import { formatLocalDate } from '../../utils/date'
+import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import AgendaZoomControl from './AgendaZoomControl.vue'
+import AgendaOverlapPopover from './AgendaOverlapPopover.vue'
+import AppointmentHoverCard from './AppointmentHoverCard.vue'
+import { useAppointmentHoverCard } from '../../composables/useAppointmentHoverCard'
 
 const notesIndicator = useAppointmentNotesIndicator()
 
@@ -34,6 +55,7 @@ const emit = defineEmits<{
   'slot-drag-create': [date: Date, startTime: string, endTime: string]
   'appointment-click': [appointment: Appointment]
   'week-change': [weekStart: Date]
+  'day-select': [date: Date]
   'appointment-move': [appointmentId: string, newDate: string, newStartTime: string, newEndTime: string]
   'appointment-resize': [appointmentId: string, newEndTime: string]
   'highlight-cleared': []
@@ -54,19 +76,29 @@ const { t, locale } = useI18n()
 // get narrowed to the actual clinic opening hours when the schedules
 // module is installed (the composable is 404-tolerant — if schedules
 // is uninstalled it silently falls back to 8–21).
-const startHour = ref(8)
-const endHour = ref(21)
-const SLOT_MINUTES = 15
-const SLOTS_PER_HOUR = 60 / SLOT_MINUTES
+// The grid then widens to cover any appointment of the week booked
+// outside those hours (#1644).
+const openBounds = ref({ startHour: 8, endHour: 21 })
+
+const weekDateKeys = computed(() => new Set(weekDays.value.map(formatLocalDate)))
+const visibleBounds = computed(() => boundsCoveringAppointments(
+  openBounds.value,
+  props.appointments.filter(apt => apt.status !== 'cancelled' && weekDateKeys.value.has(apt.start_time.split('T')[0] ?? ''))
+))
+const startHour = computed(() => visibleBounds.value.startHour)
+const endHour = computed(() => visibleBounds.value.endHour)
 
 const { compute: computeCalendarBounds } = useCalendarBounds()
+// Segments are computed on a whole-day grid and shifted onto the visible
+// one, so they stay aligned when the bounds widen.
 const { compute: computeBlockedSegments, rangesToSegments } = useBlockedSegments({
-  startHour,
-  endHour,
+  startHour: ref(0),
+  endHour: ref(24),
   slotMinutes: SLOT_MINUTES
 })
 
 const blockedSegments = ref<BlockedSegment[]>([])
+const visibleBlockedSegments = computed(() => segmentsOnGrid(blockedSegments.value, visibleBounds.value, SLOTS_PER_HOUR))
 
 const { load: loadWeekAvailability } = useWeekAvailability()
 const availabilityChips = ref<Record<string, AvailabilityChip[]>>({})
@@ -84,8 +116,7 @@ async function refreshBounds() {
     loadWeekAvailability(start, visible)
   ])
   if (version !== refreshVersion) return
-  startHour.value = bounds.startHour
-  endHour.value = bounds.endHour
+  openBounds.value = bounds
   availabilityChips.value = weekly.chips
   const single = props.singleProfessionalFilter && visible.length === 1 ? visible[0] : undefined
   const segments = single
@@ -98,10 +129,19 @@ watch([() => props.currentWeekStart, () => props.visibleProfessionals, () => pro
   void refreshBounds()
 }, { immediate: true })
 
-const { density: _calendarDensity } = useDensity()
-function getSlotHeight() {
-  return _calendarDensity.value === 'compact' ? 18 : 28
+const { slotHeight, handleWheelZoom } = useAgendaZoom()
+function getSlotHeight(): number {
+  return slotHeight.value
 }
+
+const nowLine = useAgendaNowLine({
+  startHour,
+  endHour,
+  slotHeight
+})
+
+// Single reactive row index for empty-grid hover feedback
+const hoveredSlotIndex = ref<number | null>(null)
 
 // Drag state
 const dragState = ref<{
@@ -129,8 +169,27 @@ const createDragState = ref<{
 } | null>(null)
 
 const calendarRef = ref<HTMLElement | null>(null)
+const gridContentRef = ref<HTMLElement | null>(null)
 const wasDragging = ref(false)
 const hasMoved = ref(false)
+
+const isDragActive = computed(() => Boolean(dragState.value || createDragState.value))
+const hoverCard = useAppointmentHoverCard({
+  disabled: isDragActive,
+  scrollContainerRef: calendarRef
+})
+
+const dayCount = computed(() => 7)
+const { columnWidthPx: dayColumnWidth } = useGridColumnWidth(
+  gridContentRef,
+  dayCount,
+  AGENDA_GUTTER_WIDTH,
+  140
+)
+
+const gridColumnsStyle = computed(() => ({
+  gridTemplateColumns: `${AGENDA_GUTTER_WIDTH}px repeat(7, minmax(0, 1fr))`
+}))
 
 onUnmounted(() => {
   document.removeEventListener('mousemove', handleDragMove)
@@ -167,10 +226,9 @@ function formatDayHeader(date: Date): string {
   return `${dayName} ${dayNum}`
 }
 
-// Check if date is today
+// Check if date is today (clinic wall-clock)
 function isToday(date: Date): boolean {
-  const today = new Date()
-  return date.toDateString() === today.toDateString()
+  return formatLocalDate(date) === nowLine.todayDateKey.value
 }
 
 // Navigate weeks
@@ -211,26 +269,32 @@ function slotIndexToTime(slotIndex: number): string {
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`
 }
 
+function getAppointmentHeightPx(appointment: Appointment): number {
+  if (dragState.value?.appointmentId === appointment.id) {
+    return dragState.value.currentHeight
+  }
+  const startTime = appointmentClockTime(appointment.start_time)
+  const endTime = appointmentClockTime(appointment.end_time)
+  const startSlot = getSlotIndex(startTime)
+  const endSlot = getSlotIndex(endTime)
+  const spanSlots = Math.max(1, endSlot - startSlot)
+  return spanSlots * getSlotHeight()
+}
+
 function getAppointmentStyle(appointment: Appointment): Record<string, string> {
-  // Check if this appointment is being dragged
   if (dragState.value?.appointmentId === appointment.id) {
     return {
       top: `${dragState.value.currentTop}px`,
       height: `${dragState.value.currentHeight}px`,
       minHeight: `${getSlotHeight()}px`,
-      opacity: '0.8',
-      zIndex: '50'
+      opacity: '0.85',
+      zIndex: '20'
     }
   }
 
-  const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
-  const endTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? '08:15'
-
+  const startTime = appointmentClockTime(appointment.start_time)
   const startSlot = getSlotIndex(startTime)
-  const endSlot = getSlotIndex(endTime)
-  const spanSlots = Math.max(1, endSlot - startSlot)
-
-  const height = spanSlots * getSlotHeight()
+  const height = getAppointmentHeightPx(appointment)
   const topOffset = startSlot * getSlotHeight()
 
   return {
@@ -239,6 +303,27 @@ function getAppointmentStyle(appointment: Appointment): Record<string, string> {
     minHeight: `${getSlotHeight()}px`
   }
 }
+
+// Live time range label while moving or resizing an appointment
+const dragPreviewRange = computed<string | null>(() => {
+  const state = dragState.value
+  if (!state || !state.appointmentId || !hasMoved.value) return null
+  if (state.type === 'move') {
+    const newStartSlot = Math.round(state.currentTop / getSlotHeight())
+    const start = slotIndexToTime(newStartSlot)
+    const end = addMinutesToClockTime(start, state.durationMinutes)
+    return formatTimeRange(start, end)
+  }
+  if (state.type === 'resize') {
+    const appointment = props.appointments.find(a => a.id === state.appointmentId)
+    if (!appointment) return null
+    const start = appointmentClockTime(appointment.start_time)
+    const startSlot = getSlotIndex(start)
+    const newEndSlot = startSlot + Math.round(state.currentHeight / getSlotHeight())
+    return formatTimeRange(start, slotIndexToTime(newEndSlot))
+  }
+  return null
+})
 
 // Get the day index for drag preview
 function getAppointmentDayIndex(appointment: Appointment): number {
@@ -299,8 +384,6 @@ function getAppointmentColorStyle(appointment: Appointment): Record<string, stri
 }
 
 // Get status-based styling
-// Calendar block: fill = professional colour alpha 0.12 (inline), left border 3 px in full
-// professional colour (inline). Status modulates text colour and opacity only.
 function getStatusClass(status: Appointment['status']): string {
   const baseClass = 'bg-surface ring-1 ring-[var(--color-border)]'
 
@@ -345,6 +428,7 @@ function getStatusIcon(status: Appointment['status']): string {
 function startCreateDrag(date: Date, timeSlot: string, dayIndex: number, event: MouseEvent) {
   if (dragState.value) return
   event.preventDefault()
+  hoveredSlotIndex.value = null
 
   const startSlot = getSlotIndex(timeSlot)
   createDragState.value = {
@@ -361,7 +445,7 @@ function startCreateDrag(date: Date, timeSlot: string, dayIndex: number, event: 
 
 // Handle appointment click
 function handleAppointmentClick(appointment: Appointment, event: Event) {
-  if (dragState.value || wasDragging.value) return // Don't trigger click during/after drag
+  if (dragState.value || wasDragging.value) return
   event.stopPropagation()
   emit('appointment-click', appointment)
 }
@@ -370,9 +454,11 @@ function handleAppointmentClick(appointment: Appointment, event: Event) {
 function startDrag(appointment: Appointment, event: MouseEvent, type: 'move' | 'resize') {
   event.preventDefault()
   event.stopPropagation()
+  hoveredSlotIndex.value = null
+  hoverCard.close()
 
-  const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
-  const endTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? '08:15'
+  const startTime = appointmentClockTime(appointment.start_time)
+  const endTime = appointmentClockTime(appointment.end_time)
   const startSlot = getSlotIndex(startTime)
   const endSlot = getSlotIndex(endTime)
   const aptDate = appointment.start_time.split('T')[0]
@@ -413,30 +499,23 @@ function handleDragMove(event: MouseEvent) {
   const deltaY = event.clientY - dragState.value.startY
   const deltaX = event.clientX - dragState.value.startX
 
-  // Detect if there was significant movement (more than 5 pixels)
   if (Math.abs(deltaY) > 5 || Math.abs(deltaX) > 5) {
     hasMoved.value = true
   }
 
   if (dragState.value.type === 'resize') {
-    // Resize: change height
     const newHeight = Math.max(getSlotHeight(), dragState.value.originalHeight + deltaY)
-    // Snap to slot boundaries
     const slots = Math.round(newHeight / getSlotHeight())
     dragState.value.currentHeight = slots * getSlotHeight()
   } else if (dragState.value.type === 'move') {
-    // Move: change position and potentially day
     const newTop = Math.max(0, dragState.value.originalTop + deltaY)
-    // Snap to slot boundaries
     const slots = Math.round(newTop / getSlotHeight())
     const maxSlots = (endHour.value - startHour.value) * SLOTS_PER_HOUR - Math.max(1, Math.ceil(dragState.value.durationMinutes / SLOT_MINUTES))
     dragState.value.currentTop = Math.min(slots, maxSlots) * getSlotHeight()
 
-    // Calculate day change based on horizontal movement
-    // Estimate column width (calendar width / 8 columns, first is time)
     if (calendarRef.value) {
-      const calendarWidth = calendarRef.value.offsetWidth
-      const columnWidth = calendarWidth / 8
+      const totalWidth = Math.max(calendarRef.value.offsetWidth - AGENDA_GUTTER_WIDTH, 1)
+      const columnWidth = totalWidth / 7
       const dayDelta = Math.round(deltaX / columnWidth)
       const newDayIndex = Math.max(0, Math.min(6, dragState.value.originalDayIndex + dayDelta))
       dragState.value.currentDayIndex = newDayIndex
@@ -460,7 +539,6 @@ function handleDragEnd() {
     return
   }
 
-  // Only set flag if there was actual movement
   if (hasMoved.value) {
     wasDragging.value = true
     setTimeout(() => {
@@ -481,19 +559,16 @@ function handleDragEnd() {
   }
 
   if (dragState.value.type === 'resize') {
-    // Calculate new end time
-    const startTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? '08:00'
+    const startTime = appointmentClockTime(appointment.start_time)
     const startSlot = getSlotIndex(startTime)
     const newEndSlot = startSlot + Math.round(dragState.value.currentHeight / getSlotHeight())
     const newEndTime = slotIndexToTime(newEndSlot)
 
-    // Only emit if changed
-    const oldEndTime = appointment.end_time.split('T')[1]?.substring(0, 5) ?? ''
+    const oldEndTime = appointmentClockTime(appointment.end_time)
     if (newEndTime !== oldEndTime) {
       emit('appointment-resize', dragState.value.appointmentId, newEndTime)
     }
   } else if (dragState.value.type === 'move') {
-    // Calculate new date and times
     const newStartSlot = Math.round(dragState.value.currentTop / getSlotHeight())
     const newStartTime = slotIndexToTime(newStartSlot)
     // Keep the real duration, not the slot height (#1531).
@@ -501,9 +576,8 @@ function handleDragEnd() {
     const dayAtIndex = weekDays.value[dragState.value.currentDayIndex]
     const newDate = dayAtIndex ? formatLocalDate(dayAtIndex) : ''
 
-    // Only emit if changed
     const oldDate = appointment.start_time.split('T')[0]
-    const oldStartTime = appointment.start_time.split('T')[1]?.substring(0, 5) ?? ''
+    const oldStartTime = appointmentClockTime(appointment.start_time)
 
     if (newDate !== oldDate || newStartTime !== oldStartTime) {
       emit('appointment-move', dragState.value.appointmentId, newDate, newStartTime, newEndTime)
@@ -525,141 +599,55 @@ const weekRangeText = computed(() => {
   return `${startStr} - ${endStr}`
 })
 
-// Check if two appointments overlap in time
-function appointmentsOverlap(apt1: Appointment, apt2: Appointment): boolean {
-  const start1 = new Date(apt1.start_time).getTime()
-  const end1 = new Date(apt1.end_time).getTime()
-  const start2 = new Date(apt2.start_time).getTime()
-  const end2 = new Date(apt2.end_time).getTime()
-
-  return start1 < end2 && end1 > start2
-}
-
-// Group overlapping appointments and calculate their positions
-function calculateOverlapGroups(dayAppointments: Appointment[]): Map<string, { index: number, total: number }> {
-  const result = new Map<string, { index: number, total: number }>()
-
-  if (dayAppointments.length === 0) return result
-
-  // Sort by start time
-  const sorted = [...dayAppointments].sort((a, b) =>
-    new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
-  )
-
-  // Find all overlapping groups
-  const groups: Appointment[][] = []
-
-  for (const apt of sorted) {
-    // Find a group this appointment overlaps with
-    let addedToGroup = false
-
-    for (const group of groups) {
-      // Check if this appointment overlaps with any in the group
-      const overlapsWithGroup = group.some(existing => appointmentsOverlap(apt, existing))
-
-      if (overlapsWithGroup) {
-        group.push(apt)
-        addedToGroup = true
-        break
-      }
-    }
-
-    if (!addedToGroup) {
-      groups.push([apt])
-    }
-  }
-
-  // Merge groups that have overlapping appointments
-  let merged = true
-  while (merged) {
-    merged = false
-    for (let i = 0; i < groups.length; i++) {
-      for (let j = i + 1; j < groups.length; j++) {
-        // Check if any appointment in group i overlaps with any in group j
-        const shouldMerge = groups[i]!.some(apt1 =>
-          groups[j]!.some(apt2 => appointmentsOverlap(apt1, apt2))
-        )
-
-        if (shouldMerge) {
-          groups[i]!.push(...groups[j]!)
-          groups.splice(j, 1)
-          merged = true
-          break
-        }
-      }
-      if (merged) break
-    }
-  }
-
-  // Assign positions within each group
-  for (const group of groups) {
-    const total = group.length
-    // Sort by start time within group for consistent positioning
-    group.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
-
-    group.forEach((apt, index) => {
-      result.set(apt.id, { index, total })
-    })
-  }
-
-  return result
-}
-
-// Computed overlap positions for all days
-const overlapPositions = computed(() => {
-  const positions = new Map<string, { index: number, total: number }>()
-
-  for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
-    const day = weekDays.value[dayIndex]
-    if (!day) continue
-
+// Per-day overlap layout (respects minimum card width and collapses excess into +K pills)
+const dayOverlapLayouts = computed<OverlapLayoutResult[]>(() => {
+  return weekDays.value.map((day) => {
     const dateStr = formatLocalDate(day)
     const dayAppointments = props.appointments.filter((apt) => {
       if (apt.status === 'cancelled') return false
-      const aptDate = apt.start_time.split('T')[0]
-      return aptDate === dateStr
+      return apt.start_time.split('T')[0] === dateStr
     })
-
-    const dayPositions = calculateOverlapGroups(dayAppointments)
-    dayPositions.forEach((pos, id) => positions.set(id, pos))
-  }
-
-  return positions
+    return layoutOverlapGroups(dayAppointments, dayColumnWidth.value)
+  })
 })
 
-// Get overlap style for an appointment
+const overlapLayoutById = computed(() => {
+  const map = new Map<string, ReturnType<typeof layoutOverlapGroups>['items'] extends Map<string, infer V> ? V : never>()
+  for (const layout of dayOverlapLayouts.value) {
+    layout.items.forEach((item, id) => map.set(id, item))
+  }
+  return map
+})
+
 function getOverlapStyle(appointment: Appointment): Record<string, string> {
-  const pos = overlapPositions.value.get(appointment.id)
-  if (!pos || pos.total <= 1) {
-    return { left: '2px', right: '2px' }
-  }
-
-  const widthPercent = 100 / pos.total
-  const leftPercent = pos.index * widthPercent
-
-  return {
-    left: `calc(${leftPercent}% + 1px)`,
-    width: `calc(${widthPercent}% - 2px)`,
-    right: 'auto'
-  }
+  return getOverlapItemStyle(overlapLayoutById.value.get(appointment.id))
 }
 
-// All appointments flat for drag preview rendering
-const allAppointmentsWithDayIndex = computed(() => {
-  return props.appointments
-    .filter(apt => apt.status !== 'cancelled')
-    .map(apt => ({
-      appointment: apt,
-      dayIndex: getAppointmentDayIndex(apt)
-    }))
-    .filter(item => item.dayIndex >= 0 && item.dayIndex < 7)
-})
+function isCardCompact(appointment: Appointment): boolean {
+  const heightPx = getAppointmentHeightPx(appointment)
+  const widthPx = overlapLayoutById.value.get(appointment.id)?.cardWidthPx ?? dayColumnWidth.value
+  return isCompactAppointmentCard(heightPx, widthPx)
+}
+
+function visibleAppointmentsForDay(dayIndex: number): Appointment[] {
+  return props.appointments.filter((apt) => {
+    if (apt.status === 'cancelled') return false
+    if (getAppointmentDayIndex(apt) !== dayIndex) return false
+    const layout = overlapLayoutById.value.get(apt.id)
+    if (layout?.hidden && dragState.value?.appointmentId !== apt.id) return false
+    return true
+  })
+}
+
+function openDay(day: Date): void {
+  emit('day-select', new Date(day))
+}
 </script>
 
 <template>
   <div class="flex flex-col h-full">
     <!-- Calendar header -->
-    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+    <div class="flex items-center justify-between gap-3 mb-4 flex-shrink-0">
       <div class="flex items-center gap-2">
         <UButton
           variant="outline"
@@ -687,6 +675,8 @@ const allAppointmentsWithDayIndex = computed(() => {
       <h2 class="text-h2 text-default">
         {{ weekRangeText }}
       </h2>
+
+      <AgendaZoomControl />
     </div>
 
     <!-- Loading overlay -->
@@ -706,25 +696,37 @@ const allAppointmentsWithDayIndex = computed(() => {
       v-else
       ref="calendarRef"
       class="flex-1 overflow-auto ring-1 ring-[var(--color-border)] rounded-token-lg"
+      @wheel="handleWheelZoom"
     >
-      <div class="min-w-[800px]">
+      <div
+        ref="gridContentRef"
+        class="min-w-[800px]"
+      >
         <!-- Day headers -->
-        <div class="grid grid-cols-8 border-b border-default bg-surface-muted sticky top-0 z-10">
+        <div
+          class="grid border-b border-default bg-surface-muted sticky top-0 z-30"
+          :style="gridColumnsStyle"
+        >
           <div class="p-2 text-center text-caption text-subtle border-e border-subtle">
             <!-- Empty -->
           </div>
           <div
             v-for="day in weekDays"
             :key="day.toISOString()"
-            class="p-2 text-center border-e border-subtle last:border-e-0"
+            class="p-1.5 text-center border-e border-subtle last:border-e-0"
             :class="{ 'bg-[var(--color-primary-soft)]': isToday(day) }"
           >
-            <span
-              class="text-ui"
-              :class="isToday(day) ? 'text-[var(--color-primary-soft-text)]' : 'text-default'"
+            <button
+              type="button"
+              data-testid="week-day-header"
+              class="inline-flex items-center justify-center rounded-md px-2 py-0.5 text-ui transition-colors cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
+              :class="isToday(day) ? 'text-[var(--color-primary-soft-text)] font-semibold' : 'text-default'"
+              :title="t('appointments.openDayView', { date: formatDayHeader(day) })"
+              :aria-label="t('appointments.openDayView', { date: formatDayHeader(day) })"
+              @click="openDay(day)"
             >
               {{ formatDayHeader(day) }}
-            </span>
+            </button>
             <div
               v-for="chip in availabilityChips[formatLocalDate(day)] ?? []"
               :key="chip.id"
@@ -737,36 +739,56 @@ const allAppointmentsWithDayIndex = computed(() => {
         </div>
 
         <!-- Time rows -->
-        <div class="relative">
+        <div
+          class="relative"
+          @mouseleave="hoveredSlotIndex = null"
+        >
           <div
             v-for="(slot, slotIndex) in timeSlots"
             :key="slot"
-            class="grid grid-cols-8 border-b border-[var(--color-border-subtle)] h-[var(--density-slot-height,28px)]"
-            :class="{ 'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0 }"
+            data-testid="agenda-time-row"
+            class="grid transition-colors"
+            :class="[
+              getSlotRowBorderClass(slotIndex),
+              hoveredSlotIndex === slotIndex ? 'bg-[var(--color-primary-soft)]/25' : ''
+            ]"
+            :style="{ ...gridColumnsStyle, height: `${slotHeight}px` }"
+            @mouseenter="hoveredSlotIndex = slotIndex"
           >
-            <div class="p-1 text-end border-e border-subtle flex items-center justify-end pe-2">
+            <div
+              data-testid="agenda-gutter-label"
+              :data-slot-time="slot"
+              :data-hovered="hoveredSlotIndex === slotIndex ? 'true' : undefined"
+              class="px-1.5 text-end border-e border-subtle flex items-center justify-end select-none"
+            >
               <span
-                v-if="slotIndex % SLOTS_PER_HOUR === 0"
-                class="text-caption text-subtle tnum"
+                class="tnum leading-none transition-colors"
+                :class="hoveredSlotIndex === slotIndex
+                  ? 'rounded px-1 py-0.5 bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-text)] text-[11px] font-semibold'
+                  : slotIndex % SLOTS_PER_HOUR === 0
+                    ? 'text-xs font-medium text-default'
+                    : slotIndex % SLOTS_PER_HOUR === 2
+                      ? 'text-[10px] text-subtle'
+                      : 'text-[10px] text-subtle opacity-55'"
               >
-                {{ slot }}
+                {{ formatGutterLabel(slot, slotIndex, hoveredSlotIndex === slotIndex) }}
               </span>
             </div>
             <div
               v-for="(day, dayIdx) in weekDays"
               :key="`${day.toISOString()}-${slot}`"
-              class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/50 transition-colors relative"
-              :class="{
-                'bg-[var(--color-primary-soft)]/40': isToday(day),
-                'border-[var(--color-border)]': slotIndex % SLOTS_PER_HOUR === 0
-              }"
+              class="border-e border-[var(--color-border-subtle)] last:border-e-0 cursor-cell hover:bg-[var(--color-primary-soft)]/45 transition-colors relative"
+              :class="{ 'bg-[var(--color-primary-soft)]/30': isToday(day) }"
               @mousedown="startCreateDrag(day, slot, dayIdx, $event)"
             />
           </div>
 
           <!-- Appointments overlay -->
           <div class="absolute inset-0 pointer-events-none">
-            <div class="grid grid-cols-8 h-full">
+            <div
+              class="grid h-full"
+              :style="gridColumnsStyle"
+            >
               <!-- Time column spacer -->
               <div class="border-e border-default" />
 
@@ -776,14 +798,11 @@ const allAppointmentsWithDayIndex = computed(() => {
                 :key="`appointments-${day.toISOString()}`"
                 class="relative border-e border-subtle last:border-e-0"
               >
-                <!-- Blocked availability overlay (schedules module).
-                     Per-day clinic_closed ranges — paints late-start
-                     mornings, early-close evenings, midday gaps, and
-                     fully-closed days. -->
+                <!-- Blocked availability overlay (schedules module) -->
                 <div
-                  v-for="(seg, segIdx) in blockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
+                  v-for="(seg, segIdx) in visibleBlockedSegments.filter(s => s.dateKey === formatLocalDate(day))"
                   :key="`blocked-${day.toISOString()}-${segIdx}`"
-                  class="absolute inset-x-0 pointer-events-none z-10 schedules-blocked"
+                  class="absolute inset-x-0 pointer-events-none z-[5] schedules-blocked"
                   :title="seg.reason || (seg.state === 'clinic_closed' ? t('appointments.freeSlots.clinicClosed') : t('appointments.freeSlots.professionalOff'))"
                   :style="{
                     top: `${seg.startSlot * getSlotHeight()}px`,
@@ -791,10 +810,23 @@ const allAppointmentsWithDayIndex = computed(() => {
                   }"
                 />
 
+                <!-- Current-time ("now") indicator -->
+                <div
+                  v-if="nowLine.visible.value && isToday(day)"
+                  data-testid="agenda-now-line"
+                  class="absolute inset-x-0 pointer-events-none z-[15] flex items-center -translate-y-1/2"
+                  :style="{ top: `${nowLine.topPx.value}px` }"
+                  :aria-label="t('appointments.nowLine', { time: nowLine.timeLabel.value })"
+                >
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-500 -ms-1.25 shrink-0 shadow-xs" />
+                  <span class="h-[2px] flex-1 bg-red-500" />
+                </div>
+
                 <!-- Ghost block during drag-to-create -->
                 <div
                   v-if="createDragState && createDragState.dayIndex === dayIndex"
-                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-40 flex items-start p-1"
+                  data-testid="create-drag-preview"
+                  class="absolute start-1 end-1 rounded border-2 border-dashed border-[var(--color-primary)] bg-[var(--color-primary-soft)] pointer-events-none z-20 flex items-start p-1"
                   :style="{
                     top: `${createDragState.startSlot * getSlotHeight()}px`,
                     height: `${Math.max(1, createDragState.currentSlot - createDragState.startSlot + 1) * getSlotHeight()}px`,
@@ -802,31 +834,55 @@ const allAppointmentsWithDayIndex = computed(() => {
                   }"
                 >
                   <span
-                    v-if="createDragState.currentSlot > createDragState.startSlot"
-                    class="text-xs text-primary-700 dark:text-primary-300 font-medium leading-none"
+                    data-testid="drag-time-feedback"
+                    class="text-[11px] text-[var(--color-primary-soft-text)] font-semibold leading-none tnum"
                   >
-                    {{ slotIndexToTime(createDragState.startSlot) }} – {{ slotIndexToTime(createDragState.currentSlot + 1) }}
+                    {{ formatTimeRange(slotIndexToTime(createDragState.startSlot), slotIndexToTime(createDragState.currentSlot + 1)) }}
                   </span>
                 </div>
 
+                <!-- Overflow "+K" pills for crowded overlap groups -->
+                <AgendaOverlapPopover
+                  v-for="overflow in dayOverlapLayouts[dayIndex]?.overflows ?? []"
+                  :key="`overflow-${dayIndex}-${overflow.groupId}`"
+                  :appointments="overflow.hiddenAppointments"
+                  :top-px="getSlotIndex(overflow.startTime) * getSlotHeight() + 2"
+                  :get-accent-color="(apt) => getCabinetColor(apt.cabinet)"
+                  @select="(apt) => emit('appointment-click', apt)"
+                />
+
                 <div
-                  v-for="{ appointment } in allAppointmentsWithDayIndex.filter(a => a.dayIndex === dayIndex)"
+                  v-for="appointment in visibleAppointmentsForDay(dayIndex)"
                   :key="appointment.id"
-                  class="group absolute rounded overflow-hidden pointer-events-auto select-none shadow-sm"
+                  data-testid="agenda-appointment-card"
+                  :data-compact="isCardCompact(appointment) ? 'true' : 'false'"
+                  class="group absolute z-10 rounded pointer-events-auto select-none shadow-sm"
                   :class="[
                     getStatusClass(appointment.status),
-                    dragState?.appointmentId === appointment.id ? 'cursor-grabbing ring-2 ring-primary-500' : 'cursor-grab hover:ring-2 hover:ring-primary-500',
-                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-50' : ''
+                    dragState?.appointmentId === appointment.id ? 'cursor-grabbing ring-2 ring-primary-500 overflow-visible' : 'cursor-grab overflow-hidden hover:ring-2 hover:ring-primary-500',
+                    highlightedAppointmentId === appointment.id ? 'ring-4 ring-warning-500 animate-pulse z-20' : ''
                   ]"
                   :style="{ ...getAppointmentStyle(appointment), ...getAppointmentColorStyle(appointment), ...getOverlapStyle(appointment) }"
                   @click="handleAppointmentClick(appointment, $event)"
                   @mousedown="startDrag(appointment, $event, 'move')"
+                  @mouseenter="hoverCard.onCardEnter(appointment, $event)"
+                  @mouseleave="hoverCard.onCardLeave()"
+                  @touchstart.passive="hoverCard.onTouchStart()"
                 >
+                  <!-- Drag/resize time feedback pill -->
+                  <div
+                    v-if="dragState?.appointmentId === appointment.id && dragPreviewRange"
+                    data-testid="drag-time-feedback"
+                    class="absolute -top-6 start-0 z-50 px-1.5 py-0.5 rounded bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-[11px] font-semibold tnum shadow-sm whitespace-nowrap pointer-events-none"
+                  >
+                    {{ dragPreviewRange }}
+                  </div>
+
                   <!-- Content -->
-                  <div class="px-1.5 h-full flex flex-col py-0.5 relative">
-                    <!-- Professional badge -->
+                  <div class="px-1.5 h-full flex flex-col justify-start py-0.5 relative overflow-hidden">
+                    <!-- Professional badge (hidden on very compact cards to keep text legible) -->
                     <div
-                      v-if="professionals && professionals.length > 0"
+                      v-if="!isCardCompact(appointment) && professionals && professionals.length > 0"
                       class="absolute top-0.5 end-0.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-sm"
                       :style="{ backgroundColor: getProfessionalColor(appointment.professional_id) }"
                       :title="getProfessionalFullName(appointment.professional_id)"
@@ -838,34 +894,58 @@ const allAppointmentsWithDayIndex = computed(() => {
                       class="absolute top-0.5 start-0.5 opacity-0 group-hover:opacity-100 transition-opacity z-20"
                       @click.stop
                       @mousedown.stop
+                      @mouseenter.stop="hoverCard.onCardLeave()"
                     >
                       <AppointmentQuickActions
                         :appointment="appointment"
                         dense
                       />
                     </div>
-                    <div class="flex items-center gap-1 min-h-[18px] pe-5 ps-5">
-                      <UIcon
-                        v-if="getStatusIcon(appointment.status)"
-                        :name="getStatusIcon(appointment.status)"
-                        class="w-3 h-3 flex-shrink-0"
-                      />
-                      <span class="text-xs font-medium truncate">
-                        {{ appointment.patient ? `${appointment.patient.last_name}` : 'Sin paciente' }}
-                      </span>
-                      <UIcon
-                        v-if="notesIndicator.has(appointment.id)"
-                        name="i-lucide-sticky-note"
-                        class="w-3 h-3 flex-shrink-0 text-primary"
-                        :title="$t('appointments.hasNotes', 'Tiene notas')"
-                      />
-                    </div>
-                    <div
-                      v-if="appointment.treatment_type || appointment.cabinet"
-                      class="text-xs opacity-60 truncate"
-                    >
-                      {{ appointment.cabinet }}{{ appointment.treatment_type ? ` · ${appointment.treatment_type}` : '' }}
-                    </div>
+
+                    <template v-if="isCardCompact(appointment)">
+                      <div class="flex items-center gap-1 min-w-0 leading-tight">
+                        <span class="text-[11px] text-muted tnum shrink-0">
+                          {{ appointmentClockTime(appointment.start_time) }}
+                        </span>
+                        <span class="text-xs font-medium truncate">
+                          {{ appointmentPatientLabel(appointment, true, t('appointments.noPatient')) }}
+                        </span>
+                        <UIcon
+                          v-if="notesIndicator.has(appointment.id)"
+                          name="i-lucide-sticky-note"
+                          class="w-3 h-3 flex-shrink-0 text-primary"
+                          :title="t('appointments.hasNotes')"
+                        />
+                      </div>
+                    </template>
+
+                    <template v-else>
+                      <div class="flex items-center gap-1 min-h-[18px] pe-5 ps-5">
+                        <UIcon
+                          v-if="getStatusIcon(appointment.status)"
+                          :name="getStatusIcon(appointment.status)"
+                          class="w-3 h-3 flex-shrink-0"
+                        />
+                        <span class="text-[11px] text-muted tnum shrink-0">
+                          {{ appointmentClockTime(appointment.start_time) }}
+                        </span>
+                        <span class="text-xs font-medium truncate">
+                          {{ appointmentPatientLabel(appointment, false, t('appointments.noPatient')) }}
+                        </span>
+                        <UIcon
+                          v-if="notesIndicator.has(appointment.id)"
+                          name="i-lucide-sticky-note"
+                          class="w-3 h-3 flex-shrink-0 text-primary"
+                          :title="t('appointments.hasNotes')"
+                        />
+                      </div>
+                      <div
+                        v-if="appointment.treatment_type || appointment.cabinet"
+                        class="text-xs opacity-60 truncate"
+                      >
+                        {{ appointment.cabinet }}{{ appointment.treatment_type ? `${appointment.cabinet ? ' · ' : ''}${appointment.treatment_type}` : '' }}
+                      </div>
+                    </template>
                   </div>
 
                   <!-- Resize handle -->
@@ -882,6 +962,14 @@ const allAppointmentsWithDayIndex = computed(() => {
         </div>
       </div>
     </div>
+
+    <AppointmentHoverCard
+      :open="hoverCard.isOpen.value"
+      :appointment="hoverCard.activeAppointment.value"
+      :anchor-rect="hoverCard.anchorRect.value"
+      :professional="hoverCard.activeAppointment.value ? (getProfessional(hoverCard.activeAppointment.value.professional_id) ?? null) : null"
+      :cabinet-color="hoverCard.activeAppointment.value?.cabinet ? getCabinetColor(hoverCard.activeAppointment.value.cabinet) : null"
+    />
   </div>
 </template>
 

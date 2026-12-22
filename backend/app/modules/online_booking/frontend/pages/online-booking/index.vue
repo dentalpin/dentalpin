@@ -31,7 +31,9 @@ interface BookingRequest {
   rejection_message?: string | null
   appointment_id?: string | null
   appointment_start_time?: string | null
+  source?: 'web' | 'phone' | 'chat' | 'other'
 }
+interface IntegrationState { has_secret: boolean, endpoint_path: string, secret: string | null }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
 interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null, match_reason?: 'email' | 'phone' | 'name' }
 
@@ -65,6 +67,51 @@ const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
 const runtimeConfig = useRuntimeConfig()
+// Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
+const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
+const integration = ref<IntegrationState | null>(null)
+const integrationSecret = ref('')
+const integrationBusy = ref(false)
+const integrationAddress = computed(() => integration.value ? `${runtimeConfig.public.apiBaseUrl || useRequestURL().origin}${integration.value.endpoint_path}` : '')
+async function loadIntegration() {
+  integrationSecret.value = ''
+  try {
+    integration.value = (await api.get<ApiResponse<IntegrationState>>(INTEGRATION_URL, { errorToast: false })).data
+  } catch {
+    integration.value = null
+  }
+}
+async function generateIntegrationSecret() {
+  if (integration.value?.has_secret && !window.confirm(t('onlineBooking.integration.rotateConfirm'))) return
+  integrationBusy.value = true
+  settingsError.value = ''
+  try {
+    const state = (await api.post<ApiResponse<IntegrationState>>(`${INTEGRATION_URL}/secret`, {}, { errorToast: false })).data
+    integrationSecret.value = state.secret || ''
+    integration.value = { ...state, secret: null }
+  } catch (error) {
+    settingsError.value = errorStatus(error) === 409 ? t('onlineBooking.integration.saveFirst') : t('onlineBooking.settingsError')
+  } finally {
+    integrationBusy.value = false
+  }
+}
+async function revokeIntegrationSecret() {
+  if (!window.confirm(t('onlineBooking.integration.revokeConfirm'))) return
+  integrationBusy.value = true
+  settingsError.value = ''
+  try {
+    integration.value = (await api.del<ApiResponse<IntegrationState>>(`${INTEGRATION_URL}/secret`)).data
+    integrationSecret.value = ''
+  } catch {
+    settingsError.value = t('onlineBooking.settingsError')
+  } finally {
+    integrationBusy.value = false
+  }
+}
+function copyText(value: string) {
+  void navigator.clipboard?.writeText(value)
+  success.value = t('onlineBooking.integration.copied')
+}
 async function loadSavedLogo() {
   if (savedLogoUrl.value) URL.revokeObjectURL(savedLogoUrl.value)
   savedLogoUrl.value = ''
@@ -122,6 +169,7 @@ async function openSettings() {
     professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
+    void loadIntegration()
     settingsData.value = { ...received, staff_emails: received.staff_emails || [], redirect_url: received.redirect_url || '', privacy_url: received.privacy_url || '', embed_origins: received.embed_origins || [], public_url: received.public_url || '', professional_id: received.professional_id || '', accent_color: received.accent_color || '', title_es: received.title_es || '', intro_es: received.intro_es || '', title_en: received.title_en || '', intro_en: received.intro_en || '' }
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
@@ -243,9 +291,13 @@ function clinicZone() {
   return currentClinic.value?.timezone || 'UTC'
 }
 
+function isPastRequestedSlot(row: BookingRequest): boolean {
+  return row.status === 'confirmed' && Date.parse(row.start_time) <= Date.now()
+}
+
 // The slot reception types, as an instant; null while the fields are incomplete.
 const chosenStart = computed(() => clinicInstant(acceptDate.value, acceptTime.value, clinicZone()))
-// Sent only when it differs from the requested slot (#1614).
+// Sent when it differs from the requested slot (#1614) or the requested slot has passed (#1630).
 const startChanged = computed(() => {
   if (!selected.value || !chosenStart.value) return false
   return Date.parse(chosenStart.value) !== Date.parse(selected.value.start_time)
@@ -267,9 +319,14 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   email.value = row.contact_email || ''
   phone.value = row.contact_phone || ''
   duration.value = row.default_duration_minutes || Math.round((Date.parse(row.end_time) - Date.parse(row.start_time)) / 60000)
-  const slot = clinicDateTime(row.start_time, clinicZone())
-  acceptDate.value = slot.date
-  acceptTime.value = slot.time
+  if (isPastRequestedSlot(row)) {
+    acceptDate.value = ''
+    acceptTime.value = ''
+  } else {
+    const slot = clinicDateTime(row.start_time, clinicZone())
+    acceptDate.value = slot.date
+    acceptTime.value = slot.time
+  }
   professionalId.value = ''
   cabinetId.value = '__none__'
   message.value = ''
@@ -345,11 +402,12 @@ async function submit() {
     formError.value = t('onlineBooking.resourcesRequired')
     return
   }
+  const requestedPassed = isPastRequestedSlot(selected.value)
   if (action.value === 'accept' && !chosenStart.value) {
-    formError.value = t('onlineBooking.resourcesRequired')
+    formError.value = requestedPassed ? t('onlineBooking.newTimeRequired') : t('onlineBooking.resourcesRequired')
     return
   }
-  if (action.value === 'accept' && startChanged.value && Date.parse(chosenStart.value!) <= Date.now()) {
+  if (action.value === 'accept' && (startChanged.value || requestedPassed) && Date.parse(chosenStart.value!) <= Date.now()) {
     formError.value = t('onlineBooking.startInPast')
     return
   }
@@ -362,7 +420,7 @@ async function submit() {
   try {
     const id = selected.value.id
     if (action.value === 'accept') {
-      const resources = { professional_id: professionalId.value, cabinet_id: cabinetId.value === '__none__' ? null : cabinetId.value, duration_minutes: Number(duration.value), ...(startChanged.value ? { start_time: chosenStart.value } : {}) }
+      const resources = { professional_id: professionalId.value, cabinet_id: cabinetId.value === '__none__' ? null : cabinetId.value, duration_minutes: Number(duration.value), ...(startChanged.value || requestedPassed ? { start_time: chosenStart.value } : {}) }
       const body = patientMode.value === 'existing'
         ? { patient_id: patient.value!.id, ...resources }
         : { first_name: firstName.value.trim(), last_name: lastName.value.trim(), email: email.value.trim() || null, phone: phone.value.trim() || null, ...resources }
@@ -680,6 +738,73 @@ onMounted(load)
           rel="noopener noreferrer"
           class="text-primary underline"
         >{{ t('onlineBooking.previewPage') }}</a>
+        <fieldset
+          v-if="integration"
+          class="space-y-2"
+          data-testid="integration-settings"
+        >
+          <legend class="font-semibold">
+            {{ t('onlineBooking.integration.title') }}
+          </legend>
+          <p class="text-sm text-muted">
+            {{ t('onlineBooking.integration.help') }}
+          </p>
+          <p class="text-sm">
+            <UBadge
+              :color="integration.has_secret ? 'success' : 'neutral'"
+              variant="subtle"
+            >
+              {{ t(integration.has_secret ? 'onlineBooking.integration.active' : 'onlineBooking.integration.inactive') }}
+            </UBadge>
+          </p>
+          <p class="break-all text-sm text-muted">
+            {{ t('onlineBooking.integration.endpoint') }}: <code data-testid="integration-address">{{ integrationAddress }}</code>
+          </p>
+          <div
+            v-if="integrationSecret"
+            class="space-y-2 rounded-md bg-elevated p-3"
+          >
+            <p class="text-sm">
+              {{ t('onlineBooking.integration.secretShownOnce') }}
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <UInput
+                :model-value="integrationSecret"
+                readonly
+                :aria-label="t('onlineBooking.integration.secret')"
+                data-testid="integration-secret"
+                class="min-w-0 flex-1 font-mono"
+              />
+              <UButton
+                icon="i-lucide-copy"
+                variant="outline"
+                @click="copyText(integrationSecret)"
+              >
+                {{ t('onlineBooking.integration.copy') }}
+              </UButton>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              variant="outline"
+              icon="i-lucide-key-round"
+              :loading="integrationBusy"
+              data-testid="integration-generate"
+              @click="generateIntegrationSecret"
+            >
+              {{ t(integration.has_secret ? 'onlineBooking.integration.rotate' : 'onlineBooking.integration.generate') }}
+            </UButton>
+            <UButton
+              v-if="integration.has_secret"
+              variant="outline"
+              color="neutral"
+              :disabled="integrationBusy"
+              @click="revokeIntegrationSecret"
+            >
+              {{ t('onlineBooking.integration.revoke') }}
+            </UButton>
+          </div>
+        </fieldset>
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
         <h3 class="font-semibold sm:col-span-2">
@@ -871,6 +996,22 @@ onMounted(load)
               >
                 {{ t(`onlineBooking.status.${row.status}`) }}
               </UBadge>
+              <UBadge
+                v-if="row.source && row.source !== 'web'"
+                color="info"
+                variant="subtle"
+                data-testid="source-badge"
+              >
+                {{ t(`onlineBooking.source.${row.source}`) }}
+              </UBadge>
+              <UBadge
+                v-if="!isHistory && isPastRequestedSlot(row)"
+                color="warning"
+                variant="subtle"
+                data-testid="past-slot-badge"
+              >
+                {{ t('onlineBooking.requestedTimePassed') }}
+              </UBadge>
             </div>
             <p class="text-sm">
               {{ formatDate(row.appointment_start_time || row.start_time) }} ({{ currentClinic?.timezone || 'UTC' }}) · {{ (locale === 'es' ? row.reason_name_es : row.reason_name_en) || t(`onlineBooking.reason.${row.reason}`) }}
@@ -958,6 +1099,7 @@ onMounted(load)
                 <UInput
                   v-model="acceptDate"
                   type="date"
+                  required
                   class="w-full"
                 />
               </UFormField>
@@ -968,11 +1110,12 @@ onMounted(load)
                 <UInput
                   v-model="acceptTime"
                   type="time"
+                  required
                   class="w-full"
                 />
               </UFormField>
               <p
-                v-if="startChanged"
+                v-if="startChanged || isPastRequestedSlot(row)"
                 class="self-end pb-2 text-sm text-muted"
               >
                 {{ t('onlineBooking.requestedSlot', { when: formatDate(row.start_time) }) }}
@@ -1149,18 +1292,26 @@ onMounted(load)
               </UFormField>
             </div>
           </template>
-          <UFormField
-            v-else
-            :label="t('onlineBooking.rejectionMessage')"
-            required
-          >
-            <UTextarea
-              v-model="message"
-              class="w-full"
-              :maxlength="500"
-              :rows="3"
-            />
-          </UFormField>
+          <template v-else>
+            <UFormField
+              :label="t('onlineBooking.rejectionMessage')"
+              required
+            >
+              <UTextarea
+                v-model="message"
+                class="w-full"
+                :maxlength="500"
+                :rows="3"
+              />
+            </UFormField>
+            <p
+              v-if="!row.contact_email"
+              class="text-sm text-muted"
+              data-testid="reject-no-email"
+            >
+              {{ t('onlineBooking.rejectNoEmail') }}
+            </p>
+          </template>
           <p
             v-if="formError"
             role="alert"

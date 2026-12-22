@@ -30,7 +30,8 @@ supplies, equipment, insurance, maintenance, and other.
 
 ## What this screen does
 
-- **Filter** the list by category.
+- **Filter** the list by category; **All categories** shows every
+  expense again.
 - **Add expense** — opens a modal for category, amount, date, and an
   optional description.
 - **Monthly totals** — one badge per category for the current month.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1680): a template mapped on the settings page is stored under the language of the template itself (`en_US` serves English patients, `pt_BR` Brazilian Portuguese, `zh_CN` Simplified Chinese) instead of always Spanish, and the message and the test send go out with the template's own Meta language code. It used to be saved as Spanish and "pending" while the page said mapped, so non-Spanish patients got no WhatsApp. `POST /templates/map` now answers the stored locale and status, and refuses a template that was not synced (404).
 - fix(#1506): emptying the WhatsApp business account ID or the display number on the settings page clears it; it used to report "saved" and keep the old value (template sync kept using the old account). Omitted keys and the write-only secrets are left alone.
 - fix(#965): an inbound reply from a number several patients share is recorded without a patient instead of failing with a 500 (so Kapso retried and the reply was lost) or being attached, with its 24h window, to an arbitrary family member.
 - fix(#972): a `phone_number_id` another clinic already uses is refused with 409, and the webhook picks, among the clinics carrying the id, the one whose secret verifies the signature. A second clinic saving the same id used to make every webhook for it raise `MultipleResultsFound` (500), so the first clinic stopped receiving replies and receipts.

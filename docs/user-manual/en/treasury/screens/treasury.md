@@ -2,7 +2,7 @@
 module: treasury
 screen: treasury
 route: /treasury
-last_verified_commit: 6a1154a2
+last_verified_commit: 142a1da1
 related_endpoints:
   - GET /api/v1/treasury/accounts
   - POST /api/v1/treasury/accounts
@@ -30,14 +30,18 @@ error instead of closing the modal silently.
 - **Create** cash or bank accounts (names unique per clinic), with
   an optional opening balance.
 - **Transfer** between accounts — both legs share one operation and
-  appear in both statements.
+  appear in both statements. While a transfer or correction is being
+  saved its button shows a spinner and ignores further clicks; after a
+  transfer the form starts empty again.
 - **Correct** an account with a mandatory memo (audit trail, never
   silent edits).
 - **Deactivate** accounts you no longer use (reversible, from the
   statement header); deactivated accounts leave the transfer pickers.
 - The statement shows dates and signed amounts on outgoing legs;
   negative balances render red (warning, never a block). Amounts
-  accept a decimal comma (`25,50`, also `1.234,50`), and the transfer
+  accept a decimal comma (`25,50`, also `1.234,50`); a dot or comma
+  before groups of three digits is a thousands separator (`1.250` and
+  `1,250` are 1250), and the transfer
   pickers list active accounts only. Correcting requires a memo (the
   button enables once you type it).
 - The statement lists the newest 100 movements first; **Load older

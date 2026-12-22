@@ -66,8 +66,9 @@ const occlusalGroupTransform = computed(() => {
   return transforms.join(' ')
 })
 
-// Get correct X position for M label based on quadrant
-// M (mesial) is always toward midline: left side of view for right teeth, right side for left teeth
+// M (mesial) always faces the midline: right side of view for right-quadrant teeth
+// (Q1/Q4/Q5/Q8, rendered on the left half of the chart) and left side for left-quadrant
+// teeth (Q2/Q3/Q6/Q7, rendered on the right half).
 // M/D/V/L/O labels sit at their surface centers, which stay inside the anatomical
 // outline. The labels render outside the mirror group, so apply the same quadrant
 // mirror the group transform applies.
@@ -80,8 +81,8 @@ const labelAnchors = computed(() => {
   const anchor = (surface: string, fallback: { x: number, y: number }) =>
     mirror(centers[surface] ?? fallback)
   return {
-    M: anchor('M', { x: 12, y: 25 }),
-    D: anchor('D', { x: 38, y: 25 }),
+    M: anchor('M', { x: 38, y: 25 }),
+    D: anchor('D', { x: 12, y: 25 }),
     V: anchor('V', { x: 25, y: 12 }),
     L: anchor('L', { x: 25, y: 38 }),
     O: anchor('O', { x: 25, y: 25 })

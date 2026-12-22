@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: e9a90a53
+last_verified_commit: b43f0555
 screenshots:
   - patients/document-type-after.png
 ---
@@ -49,6 +49,8 @@ The default **Summary** tab is a modular dashboard where each block
 is contributed by a different module (plans, agenda, payments,
 dental chart, medical history). Every block is also a deep link —
 one click reaches the detail.
+
+**Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
 
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
@@ -63,7 +65,11 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
 - **Sticky header** — avatar, name, age, ID, contact, critical
   allergy chips (allergy, pregnancy, anticoagulant…) and *Edit* +
   *Actions ▾* buttons (Appointment, Collect, Note, Archive). Stays
-  visible while scrolling and across tabs.
+  visible while scrolling and across tabs. The browser tab title shows
+  the patient's first name and the initial of the first surname (e.g.
+  `María G. · DentalPin`) so multiple open records can be told apart
+  without storing full surnames in browser history; while loading or on
+  error it shows `Patients · DentalPin`.
 - **Summary (dashboard)** — smart-cards contributed by each owning
   module via the `patient.summary.cards` slot:
   - **Active plan** *(treatment_plan)* — title, progress bar, n/m
@@ -293,6 +299,11 @@ Click one of these entries to open a panel on the right with:
 - when it was created, sent, delivered and read, and who or what triggered it;
 - the message content.
 
+When a send fails, the system tries again a few times. The timeline shows
+one "failed" entry for the message, however many attempts failed, and a
+"sent" entry after it if a later attempt went through. Either entry opens the
+same panel, which shows the message's current status.
+
 Messages that were typed by hand or received from the patient show their
 exact text. For messages sent from a template, the system does not keep a
 copy of what went out, so the content is rebuilt from the template and the
@@ -333,3 +344,7 @@ expiry.
   installed and you have its read permission.
 
 The contact section can show and edit additional labelled phone numbers. Emergency contacts remain separate.
+
+## Billing address
+
+Leave the entire billing address blank to use the patient’s address. Entering even one line replaces the whole address and hides the suggested values.

@@ -299,8 +299,8 @@ perspective:
 1. Create an invoice (draft). Add items. Save.
 2. Click **Emitir factura**. Workflow validates billing data, runs
    the `validate_before_issue` hook (Verifactu checks: NIF emisor,
-   producer signed, certificate active, F2 cap ≤400€ if no
-   destinatario NIF), assigns invoice number, writes
+   producer signed, certificate active; the ≤400€ cap without
+   destinatario NIF applies even with Verifactu disabled), assigns invoice number, writes
    `compliance_data['ES']` with huella + QR URL + record_id.
 3. The invoice transitions to `issued`. The Verifactu panel on the
    invoice detail page shows the QR + huella + state.

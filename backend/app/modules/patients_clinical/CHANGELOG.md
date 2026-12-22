@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1754): the medical-history editor's allergy rows and the summary card's allergy list label severity and type with `patients.medicalHistory.severity.*` / `allergyTypes.*` instead of printing the stored code; a value outside those keys is shown as stored.
+- fix(#1676): patient alerts return `params` (name, week, medication, INR) next to the Spanish `title`, and the header chips and alerts banner label them in the UI language instead of printing the Spanish title.
 - fix(#1268): `useMedicalHistory` and `usePatientAlerts` skip their request without `patients_clinical.medical.read`, so a role without it no longer gets a 403 toast.
 - fix(#1151): updating an allergy (`name`, `severity`), medication (`name`), systemic disease (`name`, `is_controlled`, `is_critical`) or surgical history entry (`procedure`) with that field set to `null` is a 422 instead of a 500.
 

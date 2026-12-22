@@ -1,0 +1,34 @@
+{
+  "whatsapp_evolution": {
+    "settings": {
+      "title": "Clinic WhatsApp",
+      "description": "Connect the clinic's WhatsApp with a QR code to send reminders, estimates and messages to patients and receive their replies here."
+    },
+    "connection": "Connection",
+    "stateOpen": "Connected",
+    "stateClosed": "Disconnected",
+    "clinicNumber": "Clinic WhatsApp",
+    "connectedHelp": "Done! Reminders, estimates and messages go out from this number. Patient replies show up in the patient's conversation.",
+    "step1": "Click “Connect WhatsApp” to generate the QR code.",
+    "step2": "On the clinic phone, open WhatsApp > Settings > Linked devices > Link a device.",
+    "step3": "Point the camera at the QR code. This page updates by itself once connected.",
+    "connect": "Connect WhatsApp",
+    "newQr": "New QR code",
+    "qrAlt": "QR code to connect WhatsApp",
+    "qrWaiting": "Waiting for the QR code to be scanned…",
+    "connectedToast": "WhatsApp connected",
+    "connectError": "Could not reach the WhatsApp server",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect WhatsApp? Automatic messages stop until you connect again.",
+    "disconnectYes": "Yes, disconnect",
+    "disconnectedToast": "WhatsApp disconnected",
+    "notConfigured": "The WhatsApp server is not configured on this system yet. Contact support.",
+    "riskTitle": "Uses WhatsApp Web, not the official API",
+    "riskText": "This connects your number through WhatsApp Web, not the official WhatsApp Business API. WhatsApp may restrict numbers used this way, and messages pass through the Evolution server your installation runs. Use a number you can afford to lose access to.",
+    "test": "Test message",
+    "testHelp": "Send a test message to check everything works.",
+    "sendTest": "Send test",
+    "testOk": "Test message sent",
+    "testFail": "Could not send the test"
+  }
+}

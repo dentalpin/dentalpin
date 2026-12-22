@@ -12,6 +12,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from app.core.agents import Tool, ToolCategory
+from app.core.auth.models import Clinic
+from app.core.pdf_locales import PDF_LOCALES
 
 from .schemas import DocumentCreate, validation_detail
 
@@ -73,9 +75,14 @@ async def _generate_document(ctx, params: GenerateDocumentArgs) -> dict:
     )
     if doc is None:
         return {"error": "patient_not_found"}
-    # Generate the PDF
+    # A tool call carries no UI locale (``POST /documents/generate`` gets
+    # the user's), so the PDF takes the clinic's communication language,
+    # resolved the way consent_service does, instead of the service's "es".
+    clinic = await ctx.db.get(Clinic, ctx.clinic_id)
+    language = (clinic.settings or {}).get("communication_language", "es") if clinic else "es"
+    locale = language if language in PDF_LOCALES else "en"
     generated = await DocumentService.generate_pdf(
-        ctx.db, ctx.clinic_id, doc.id, generated_by=ctx.supervisor_id
+        ctx.db, ctx.clinic_id, doc.id, locale=locale, generated_by=ctx.supervisor_id
     )
     return {
         "id": generated.id,  # native UUID — the registry's jsonify coerces

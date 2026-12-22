@@ -32,6 +32,7 @@ vi.stubGlobal('useTreatmentPlans', () => ({
   completeItem: vi.fn(),
   completeSession: vi.fn(),
   cancelSession: vi.fn(),
+  updateItemInstallments: vi.fn(),
   removeItem: vi.fn(),
   reorderItems: vi.fn(),
   changeItemDoctor: vi.fn(),
@@ -83,6 +84,7 @@ const stubs = {
   ClosePlanModal: true,
   ReactivatePlanModal: true,
   ContactLogModal: true,
+  ChangeInstallmentsModal: true,
   UModal: defineComponent({
     props: { open: Boolean },
     template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>'

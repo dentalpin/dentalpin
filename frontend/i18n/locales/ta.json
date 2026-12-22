@@ -46,41 +46,41 @@
     "documents": "ஆவணங்கள்"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "இரு-காரணி அங்கீகாரம்",
+    "enroll": "இரு-காரணி அங்கீகாரத்தை அமைக்கவும்",
+    "verify": "உங்கள் உள்நுழைவைச் சரிபார்க்கவும்",
+    "scan": "அங்கீகரிப்புச் செயலி மூலம் QR குறியீட்டை ஸ்கேன் செய்யவும் அல்லது அமைவு விசையைக் கைமுறையாக உள்ளிடவும்.",
+    "qrAlt": "அங்கீகரிப்புச் செயலிக்கான QR குறியீடு",
+    "manualKey": "அமைவு விசை",
+    "code": "ஆறு இலக்கக் குறியீடு",
+    "codeOrRecovery": "அங்கீகரிப்புக் குறியீடு அல்லது மீட்புக் குறியீடு",
+    "confirm": "உறுதிப்படுத்து",
+    "recoveryTitle": "உங்கள் மீட்புக் குறியீடுகளைச் சேமிக்கவும்",
+    "saveRecovery": "இந்தக் குறியீடுகளைப் பாதுகாப்பான இடத்தில் வைக்கவும். அவை ஒருமுறை மட்டுமே காட்டப்படும், ஒவ்வொரு குறியீடும் ஒருமுறை மட்டுமே செயல்படும்.",
+    "savedRecovery": "குறியீடுகளைச் சேமித்துவிட்டேன்",
+    "enabled": "உங்கள் கணக்கில் இரு-காரணி அங்கீகாரம் செயலில் உள்ளது.",
+    "required": "உங்கள் கிளினிக் இரு-காரணி அங்கீகாரத்தைக் கட்டாயமாக்கியுள்ளது.",
+    "notEnabled": "இரு-காரணி அங்கீகாரம் செயலில் இல்லை.",
+    "offByPolicy": "உங்கள் கிளினிக் இதை அமைப்பதை முடக்கியுள்ளது.",
+    "disable": "இரு-காரணி அங்கீகாரத்தை முடக்கவும்",
+    "expired": "இந்தச் சரிபார்ப்பு காலாவதியானது. மீண்டும் தொடங்கவும்.",
+    "invalidCode": "குறியீடு தவறானது அல்லது ஏற்கனவே பயன்படுத்தப்பட்டது.",
+    "locked": "அதிக முயற்சிகள். பின்னர் மீண்டும் முயற்சிக்கவும்.",
+    "unavailable": "இரு-காரணி அங்கீகாரம் கிடைக்கவில்லை. உங்கள் நிர்வாகியைத் தொடர்பு கொள்ளவும்.",
+    "policy": "கிளினிக்கின் இரு-காரணி அங்கீகாரம்",
+    "policyDescription": "உள்நுழைவதற்கு முன் யார் இதை அமைக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும். ஏற்கனவே இரு-காரணி அங்கீகாரம் செயலில் உள்ள பணியாளர்கள் உள்நுழையும்போது தொடர்ந்து சரிபார்ப்பார்கள்.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "முடக்கப்பட்டது",
+      "optional": "விருப்பத்தேர்வு",
+      "required_all": "அனைத்துப் பணியாளர்களுக்கும் கட்டாயம்",
+      "required_roles": "தேர்ந்தெடுத்த பங்குகளுக்குக் கட்டாயம்"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "இரு-காரணி அங்கீகாரம் தேவைப்படும் பங்குகள்",
+    "policySaved": "கொள்கை சேமிக்கப்பட்டது",
+    "reset": "இரு-காரணி அங்கீகாரத்தை மீட்டமைக்கவும்",
+    "resetConfirm": "{name} இன் இரு-காரணி அங்கீகாரத்தை மீட்டமைக்கவா? அவர்களின் அமர்வுகளும் மீட்புக் குறியீடுகளும் ரத்து செய்யப்படும், அவர்கள் மீண்டும் அமைக்க வேண்டும்.",
+    "resetDone": "இரு-காரணி அங்கீகாரம் மீட்டமைக்கப்பட்டது",
+    "resetForbidden": "இந்தப் பயனரின் அனைத்துக் கிளினிக்குகளுக்கும் நிர்வாகியாக உள்ளவர் மட்டுமே அவரது இரு-காரணி அங்கீகாரத்தை மீட்டமைக்க முடியும்."
   },
   "auth": {
     "login": "உள்நுழை",
@@ -278,6 +278,7 @@
     "billingAddress": "பில்லிங் முகவரி",
     "billingComplete": "முழுமையானது",
     "billingIncomplete": "முழுமையற்றது",
+    "billingOverrideHelp": "வேறொருவர் பெயரில் பில் வழங்க இந்தப் புலங்களை நிரப்பவும். காலியான புலங்களுக்கு நோயாளியின் பெயர், DNI/NIE மற்றும் மின்னஞ்சல் பயன்படுத்தப்படும். பில் முகவரி முழுவதும் காலியாக இருந்தால் மட்டுமே நோயாளியின் முகவரி பயன்படுத்தப்படும்.",
     "demographics": "தனிநபர் தகவல்",
     "nationalId": "அடையாள ஆவணம்",
     "nationalIdType": "ஆவண வகை",
@@ -515,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} எச்சரிக்கை | {count} எச்சரிக்கைகள்",
-      "label": "மருத்துவ எச்சரிக்கைகள்"
+      "label": "மருத்துவ எச்சரிக்கைகள்",
+      "types": {
+        "allergy": "ஒவ்வாமை: {name}",
+        "pregnancy": "கர்ப்பம்",
+        "pregnancyWeek": "கர்ப்பம் (வாரம் {week})",
+        "lactating": "தாய்ப்பால் ஊட்டுகிறார்",
+        "anticoagulant": "இரத்த உறைவு தடுப்பு மருந்துகள்",
+        "anticoagulantMedication": "இரத்த உறைவு தடுப்பு மருந்துகள்: {medication}",
+        "anesthesiaReaction": "மயக்க மருந்துக்கு பாதகமான எதிர்வினை"
+      }
     },
     "editDemographics": "தனிநபர் தகவலைத் திருத்து",
     "editEmergencyContact": "அவசர தொடர்பைத் திருத்து",
@@ -668,7 +678,10 @@
       "archPickerTitle": "\"{name}\"-க்கு எந்த வளைவு?",
       "upperArch": "மேல் வளைவு",
       "lowerArch": "கீழ் வளைவு",
-      "searchPlaceholder": "சிகிச்சையைத் தேடு…"
+      "searchPlaceholder": "சிகிச்சையைத் தேடு…",
+      "statusPerformed": "செய்யப்பட்டது",
+      "deleteConfirmPlanned": "{name} நீக்கவா? இந்தச் செயலை மீட்டெடுக்க முடியாது.",
+      "deleteConfirmPerformed": "{name} என்பதை நீக்கவா? சிகிச்சை முடிந்ததாகப் பதிவு செய்தபோது சேர்க்கப்பட்ட கட்டணம் நீக்கப்படும். சிகிச்சைத் திட்டத்தின் அமர்வுகளுக்கான கட்டணங்கள் நீக்கப்படாது. இந்தச் செயலைத் திரும்பப் பெற முடியாது."
     },
     "performed": {
       "toggle": "செய்யப்பட்டதாகப் பதிவு செய்",
@@ -998,7 +1011,27 @@
         "subtitle": "மதிப்பீடு {number} வழங்கப்பட்டுள்ளது. சிகிச்சைகளைத் திருத்த, (நிலுவையில் இருந்தால்) மீண்டும் திற அல்லது மதிப்பீட்டை மறு பேச்சுவார்த்தை செய்யவும்.",
         "viewBudget": "மதிப்பீட்டைக் காண்க"
       },
-      "removeItemConfirm": "இந்தத் திட்டத்திலிருந்து {name} அகற்றவா? இந்தச் செயலை மீட்டெடுக்க முடியாது."
+      "removeItemConfirm": "இந்தத் திட்டத்திலிருந்து {name} அகற்றவா? இந்தச் செயலை மீட்டெடுக்க முடியாது.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "பல்"
   },
@@ -1161,7 +1194,40 @@
     "sendReminderVia": "நினைவூட்டலை அனுப்பு ({channel})",
     "sendCancellationVia": "ரத்து அறிவிப்பை அனுப்பு ({channel})",
     "loadError": "சந்திப்புகளை ஏற்ற முடியவில்லை",
-    "planAwaitingBudget": "மதிப்பீடு ஏற்புக்காகக் காத்திருக்கிறது"
+    "planAwaitingBudget": "மதிப்பீடு ஏற்புக்காகக் காத்திருக்கிறது",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} நிமி",
+      "loadingNotes": "குறிப்புகளை ஏற்றுகிறது…",
+      "moreNotes": "+{count} மேலும்"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1275,11 +1341,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "மருத்துவ அமைப்பு" },
-      "clinicalManagement": { "label": "மருத்துவ மேலாண்மை" },
-      "financialConfiguration": { "label": "நிதி உள்ளமைவு" },
-      "systemAddons": { "label": "அமைப்பு மற்றும் துணைநிரல்கள்" },
-      "myPreferences": { "label": "என் விருப்பங்கள்" }
+      "clinicalSetup": {
+        "label": "மருத்துவ அமைப்பு"
+      },
+      "clinicalManagement": {
+        "label": "மருத்துவ மேலாண்மை"
+      },
+      "financialConfiguration": {
+        "label": "நிதி உள்ளமைவு"
+      },
+      "systemAddons": {
+        "label": "அமைப்பு மற்றும் துணைநிரல்கள்"
+      },
+      "myPreferences": {
+        "label": "என் விருப்பங்கள்"
+      }
     },
     "search": {
       "placeholder": "அமைப்புகளைத் தேடு…",
@@ -1836,7 +1912,9 @@
     "defaultsLoaded": "பட்டியல் ஏற்றப்பட்டது: {categories} வகைகள், {items} சிகிச்சைகள், {vat_types} VAT வகைகள்",
     "defaultsFailed": "இயல்புநிலை பட்டியலை ஏற்ற முடியவில்லை",
     "loadError": "சிகிச்சைப் பட்டியலை ஏற்ற முடியவில்லை",
-    "systemItemHint": "கணினி சிகிச்சை: குறியீடு, வகை, விலை உத்தி மற்றும் நோக்கம் பூட்டப்பட்டுள்ளன; விலை, செலவு, VAT, பெயர்கள், கால அளவு, அமர்வுகள் மற்றும் நிலையைத் திருத்தலாம்."
+    "systemItemHint": "கணினி சிகிச்சை: குறியீடு, வகை, விலை உத்தி மற்றும் நோக்கம் பூட்டப்பட்டுள்ளன; விலை, செலவு, VAT, பெயர்கள், கால அளவு, அமர்வுகள் மற்றும் நிலையைத் திருத்தலாம்.",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "பங்கைத் தேர்ந்தெடுக்கவும்..."
@@ -2092,7 +2170,14 @@
         "description": "திட்ட நிலையை மாற்றாமல் தொடர்பைப் பதிவு செய்கிறது.",
         "channelLabel": "வழி",
         "noteLabel": "குறிப்பு (விருப்பமானது)",
-        "submit": "பதிவு செய்"
+        "submit": "பதிவு செய்",
+        "channels": {
+          "call": "அழைப்பு",
+          "whatsapp": "WhatsApp",
+          "email": "மின்னஞ்சல்",
+          "in_person": "மருத்துவமனையில் நேரில்",
+          "other": "மற்றவை"
+        }
       }
     },
     "newBudgetHint": {
@@ -2561,12 +2646,14 @@
         "failed": "தோல்வி",
         "skipped": "தவிர்க்கப்பட்டது",
         "delivered": "வழங்கப்பட்டது",
-        "read": "படிக்கப்பட்டது"
+        "read": "படிக்கப்பட்டது",
+        "received": "பெறப்பட்டது"
       },
       "error": "பிழை",
       "skipReason": "அனுப்பப்படாததற்கான காரணம்",
       "skipReasons": {
         "appointment_inactive": "அப்பாயிண்ட்மெண்ட் ரத்து செய்யப்பட்டது அல்லது நோயாளி வரவில்லை",
+        "appointment_started": "அப்பாயிண்ட்மெண்ட் ஏற்கனவே தொடங்கிவிட்டது அல்லது நடந்துவிட்டது",
         "verified_consent_required": "நோயாளி தேவையான ஒப்புதலை வழங்கவில்லை",
         "whatsapp_consent_required": "WhatsApp ஒப்புதல் தேவை",
         "sms_rate_limited": "தினசரி SMS வரம்பு எட்டப்பட்டது"
@@ -2674,6 +2761,10 @@
       "description": "உங்கள் மருத்துவமனையிலிருந்து மின்னஞ்சல்களை அனுப்ப SMTP சேவையகத்தைக் கட்டமைக்கவும். ஒவ்வொரு மருத்துவமனையும் அதன் சொந்த கட்டமைப்பைக் கொண்டிருக்கலாம்.",
       "configure": "கட்டமை",
       "provider": "வழங்குநர்",
+      "providers": {
+        "console": "கன்சோல் (மேம்பாடு)",
+        "disabled": "முடக்கப்பட்டது"
+      },
       "host": "சேவையகம்",
       "port": "போர்ட்",
       "username": "பயனர்பெயர்",
@@ -2683,6 +2774,7 @@
       "useSsl": "SSL-ஐப் பயன்படுத்து",
       "fromEmail": "அனுப்புநர் மின்னஞ்சல்",
       "fromName": "அனுப்புநர் பெயர்",
+      "fromNamePlaceholder": "எனது பல் மருத்துவமனை",
       "security": "பாதுகாப்பு",
       "testConnection": "இணைப்பைச் சோதி",
       "testConnectionTitle": "சேமிக்கும் முன் கட்டமைப்பைச் சோதிக்கவும்",
@@ -2771,6 +2863,8 @@
     "billingDataComplete": "முழுமையானது",
     "billingDataIncomplete": "முழுமையற்றது",
     "billingDataIncompleteHint": "நோயாளியின் சில பில்லிங் தகவல்கள் இல்லை.",
+    "noTaxId": "வரி அடையாள எண் இல்லை",
+    "noTaxIdHint": "பெறுநரின் வரி அடையாள எண் பதிவு செய்யப்படவில்லை. நோயாளியின் பில் விவரங்களில் அதைச் சேர்க்கலாம்.",
     "editPatientBilling": "நோயாளி தரவைத் திருத்து",
     "fromPatient": "நோயாளியிடமிருந்து",
     "editInPatient": "சுயவிவரத்தில் திருத்து",
@@ -2826,7 +2920,21 @@
       "noteToInvoice": "இந்த விலைப்பட்டியலுக்குப் பயன்படுத்தப்பட்டது, மேலும்",
       "noteExcessToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
       "noteInvoiceSettled": "இந்த விலைப்பட்டியல் ஏற்கனவே செலுத்தப்பட்டுள்ளது.",
-      "noteToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்."
+      "noteToOnAccount": "நோயாளியின் முன்பணக் கணக்கில் வரவு வைக்கப்படும்.",
+      "onAccountWarningTitle": "இந்த நோயாளியின் முன்பணக் கணக்கில் {amount} உள்ளது",
+      "onAccountWarningHint": "இரட்டை வசூலைத் தவிர்க்க, புதிய கட்டணத்தைப் பதிவு செய்வதற்குப் பதிலாக ஏற்கனவே உள்ள முன்பணத்தைப் பயன்படுத்தவும்.",
+      "applyOnAccountInstead": "பதிலாக முன்பணத்தைப் பயன்படுத்து"
+    },
+    "onAccount": {
+      "patientBalanceHint": "இந்த நோயாளியின் முன்பணக் கணக்கில் {amount} உள்ளது",
+      "modalTitle": "முன்பணத்தைப் பயன்படுத்து",
+      "modalDescription": "இந்த விலைப்பட்டியலுக்குப் பயன்படுத்த வேண்டிய முன்பணங்களைத் தேர்ந்தெடுக்கவும். செலுத்த வேண்டிய மீதியை ஈடுகட்டும் வரை பழையவை முன்தேர்வு செய்யப்பட்டுள்ளன.",
+      "available": "கிடைப்பது",
+      "balanceDue": "செலுத்த வேண்டிய மீதி",
+      "willApply": "பயன்படுத்தப்படும்",
+      "remainingAfter": "அதன் பின் மீதி",
+      "confirm": "{amount} பயன்படுத்து",
+      "empty": "இந்த நோயாளிக்கு முன்பணம் எதுவும் இல்லை."
     },
     "tooth": "பல்",
     "vat": "வாட்",
@@ -2862,7 +2970,8 @@
       "createCreditNote": "கடன் குறிப்பை உருவாக்கு",
       "downloadPdf": "PDF பதிவிறக்கு",
       "previewPdf": "PDF முன்னோட்டம்",
-      "sendEmail": "மின்னஞ்சல் மூலம் அனுப்பு"
+      "sendEmail": "மின்னஞ்சல் மூலம் அனுப்பு",
+      "applyOnAccount": "முன்பணத்தைப் பயன்படுத்து"
     },
     "recordPayment": "பணம் செலுத்தியதைப் பதிவு செய்",
     "paymentAmount": "தொகை",
@@ -2998,6 +3107,7 @@
     "confirmations": {
       "issue": "விலைப்பட்டியலை வழங்கவா?",
       "issueDescription": "வழங்கப்பட்ட பிறகு, விலைப்பட்டியலைத் திருத்த முடியாது. பணம் செலுத்தியதைப் பதிவு செய்யவோ அல்லது கடன் குறிப்புகளை உருவாக்கவோ மட்டுமே முடியும்.",
+      "issueWithoutTaxId": "பெறுநரின் வரி அடையாள எண் இல்லாமல் பில் வழங்கக் கோருகிறீர்கள். மருத்துவமனையின் பில் விதிகள் பொருந்தும்.",
       "void": "விலைப்பட்டியலை செல்லாக்கவா?",
       "voidDescription": "இந்தச் செயலை மீட்டெடுக்க முடியாது.",
       "delete": "விலைப்பட்டியலை நீக்கவா?",
@@ -3015,7 +3125,8 @@
       "sentManually": "விலைப்பட்டியல் அனுப்பப்பட்டதாகக் குறிக்கப்பட்டது",
       "sentByWhatsapp": "விலைப்பட்டியல் WhatsApp மூலம் அனுப்பப்பட்டது",
       "creditNoteCreated": "வரவுக் குறிப்பு உருவாக்கப்பட்டது",
-      "paymentRecorded": "கட்டணம் பதிவு செய்யப்பட்டது"
+      "paymentRecorded": "கட்டணம் பதிவு செய்யப்பட்டது",
+      "onAccountApplied": "முன்பணம் பயன்படுத்தப்பட்டது"
     },
     "send": {
       "title": "விலைப்பட்டியலை அனுப்பு",
@@ -3050,7 +3161,8 @@
       "itemsRequired": "குறைந்தது ஒரு உருப்படியாவது தேவை",
       "itemRequired": "விளக்கமும் விலையும் தேவை",
       "selectCatalogItem": "தயவுசெய்து பட்டியலிலிருந்து ஒரு சிகிச்சையைத் தேர்ந்தெடுக்கவும்",
-      "cannotEdit": "வரைவு விலைப்பட்டியல்களை மட்டுமே திருத்த முடியும்"
+      "cannotEdit": "வரைவு விலைப்பட்டியல்களை மட்டுமே திருத்த முடியும்",
+      "applyOnAccount": "முன்பணத்தைப் பயன்படுத்துவதில் பிழை"
     },
     "newItemsPending": "புதிய உருப்படிகள் சேமிப்புக்காகக் காத்திருக்கின்றன",
     "linkedPlan": "சிகிச்சைத் திட்டம்"
@@ -3400,6 +3512,13 @@
     "titlePlaceholder": "முன்பக்க வாய்க்குள் — 02/05",
     "capturedAt": "தேதி",
     "exifHint": "EXIF-இலிருந்து தானாக",
+    "kind": {
+      "document": "ஆவணம்",
+      "photo": "புகைப்படம்",
+      "xray": "எக்ஸ்-ரே",
+      "scan": "ஸ்கேன்",
+      "video": "வீடியோ"
+    },
     "cat": {
       "all": "அனைத்தும்",
       "intraoral": "வாய்க்குள்",

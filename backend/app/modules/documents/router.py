@@ -73,7 +73,10 @@ async def set_letterhead_settings(
     Stored namespaced as ``settings["documents"]["letterhead"]`` so it
     never collides with other modules' clinic settings (budget, …).
     """
-    current = ctx.clinic.settings or {}
+    # A new dict, not the loaded one mutated in place: assigning the same
+    # object back gives SQLAlchemy no change to detect, so no UPDATE is
+    # written and the next request reads the old settings.
+    current = dict(ctx.clinic.settings or {})
     doc_block = dict(current.get("documents") or {})
     # Only keys present in the payload are stored — absent ones fall
     # back to the clinic profile at render time.

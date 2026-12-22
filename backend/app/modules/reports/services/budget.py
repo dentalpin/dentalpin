@@ -7,10 +7,12 @@ from uuid import UUID
 
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.auth.models import User
 from app.core.utils.dates import clinic_day_range, clinic_zone_for
 from app.modules.budget.models import Budget, BudgetItem
+from app.modules.budget.pricing import allocate_global_discount, net_line_total
 from app.modules.catalog.models import TreatmentCatalogItem
 
 
@@ -175,14 +177,18 @@ class BudgetReportService:
         date_to: date,
         limit: int = 10,
     ) -> list[dict[str, Any]]:
-        """Get most common treatments in budgets."""
+        """Get most common treatments in budgets.
+
+        ``total_amount`` sums each line after its own and its share of the
+        quote's global discount (``budget.pricing.net_line_total``), the
+        figure the quote charges, so it adds up to ``Budget.total`` (#1638).
+        """
         day_start, day_end = await _clinic_days(db, clinic_id, date_from, date_to)
         result = await db.execute(
             select(
                 BudgetItem.catalog_item_id,
                 func.count(BudgetItem.id).label("occurrence_count"),
                 func.coalesce(func.sum(BudgetItem.quantity), 0).label("total_quantity"),
-                func.coalesce(func.sum(BudgetItem.line_total), Decimal("0")).label("total_amount"),
             )
             .join(Budget, BudgetItem.budget_id == Budget.id)
             .where(
@@ -201,7 +207,33 @@ class BudgetReportService:
         # Get treatment names
         catalog_ids = [r.catalog_item_id for r in rows if r.catalog_item_id]
         treatment_names: dict[UUID, str] = {}
+        amounts: dict[UUID, Decimal] = dict.fromkeys(catalog_ids, Decimal("0.00"))
         if catalog_ids:
+            # The global share of a line depends on every line of its quote,
+            # so load whole quotes and prorate with the budget helper.
+            budgets = await db.execute(
+                select(Budget)
+                .where(
+                    Budget.clinic_id == clinic_id,
+                    Budget.created_at >= day_start,
+                    Budget.created_at < day_end,
+                    Budget.deleted_at.is_(None),
+                    Budget.id.in_(
+                        select(BudgetItem.budget_id).where(
+                            BudgetItem.catalog_item_id.in_(catalog_ids)
+                        )
+                    ),
+                )
+                .options(selectinload(Budget.items))
+            )
+            for budget in budgets.scalars():
+                shares = allocate_global_discount(
+                    budget.global_discount_type, budget.global_discount_value, budget.items
+                )
+                for item, share in zip(budget.items, shares, strict=True):
+                    if item.catalog_item_id in amounts:
+                        amounts[item.catalog_item_id] += net_line_total(item, share)
+
             result = await db.execute(
                 select(TreatmentCatalogItem).where(TreatmentCatalogItem.id.in_(catalog_ids))
             )
@@ -214,7 +246,7 @@ class BudgetReportService:
                 "treatment_name": treatment_names.get(row.catalog_item_id, "-"),
                 "occurrence_count": row.occurrence_count,
                 "total_quantity": row.total_quantity,
-                "total_amount": row.total_amount,
+                "total_amount": amounts.get(row.catalog_item_id, Decimal("0.00")),
             }
             for row in rows
         ]

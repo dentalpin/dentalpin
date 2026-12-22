@@ -166,6 +166,10 @@ export const PERMISSIONS = {
     settingsRead: 'whatsapp_webhook.settings.read',
     settingsWrite: 'whatsapp_webhook.settings.write'
   },
+  whatsappEvolution: {
+    settingsRead: 'whatsapp_evolution.settings.read',
+    settingsWrite: 'whatsapp_evolution.settings.write'
+  },
   navOnline: {
     settingsRead: 'nav_online.settings.read',
     settingsConfigure: 'nav_online.settings.configure',

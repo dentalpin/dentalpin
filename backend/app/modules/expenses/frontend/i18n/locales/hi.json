@@ -7,6 +7,7 @@
     "amount": "राशि",
     "description": "विवरण",
     "filterByCategory": "श्रेणी से फ़िल्टर करें",
+    "allCategories": "सभी श्रेणियाँ",
     "delete": "हटाएँ",
     "deleteTitle": "खर्च हटाएँ",
     "deleteMessage": "यह खर्च हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",

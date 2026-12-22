@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 0f9f9430
+last_verified_commit: f5a2f2cf
 ---
 
 # Bandeja de planes
@@ -51,6 +51,9 @@ más una vista de pipeline con la cola de seguimiento.
 - **Pipeline.** Vista de bandeja agregada (`GET /pipeline`) con
   totales por columna y los planes que necesitan acción de recepción
   (pendientes sin contacto reciente, presupuesto sin enviar, etc.).
+  Los planes de pacientes archivados no aparecen; vuelven al restaurar
+  al paciente. Los pacientes marcados como *No contactar* siguen en la
+  lista, con una etiqueta y sin los botones de llamada y WhatsApp.
 - **Búsqueda y filtros.** Buscar por paciente, título o número de plan;
   filtros por profesional asignado, fecha de creación y motivo de
   cierre.

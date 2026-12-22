@@ -84,7 +84,7 @@ None.
 - **System items are partially locked** — `SYSTEM_ITEM_LOCKED_FIELDS` in
   `router.py` (code, category, pricing strategy, scope, diagnostic,
   surfaces) return 403 only when the value actually changes; price, cost,
-  VAT, names, duration, sessions and `is_active` are clinic-owned and
+  VAT, names, duration, sessions, `is_recurring` (#1698) and `is_active` are clinic-owned and
   editable. Rows are per-clinic and downstream consumers snapshot the
   price, so editing it never rewrites history (#237).
 - **`update_item` treats `None` as "not sent"** except for the nullable

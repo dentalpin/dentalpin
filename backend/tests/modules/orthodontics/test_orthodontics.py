@@ -1172,3 +1172,112 @@ async def test_http_finished_case_leaves_the_call_list(client, auth_headers, tes
     pending = await client.get("/api/v1/recalls/?status=pending", headers=auth_headers)
     assert pending.status_code == 200, pending.text
     assert pending.json()["total"] == 0
+
+
+@pytest.mark.asyncio
+async def test_ortho_schedule_coexists_with_plan_item_instalments(
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+    test_patient,
+) -> None:
+    """An ortho case linked to a plan item created with N instalments reads all N
+    sessions and still validates totals when generating an ortho schedule (#1698)."""
+    from app.core.auth.models import User
+    from app.core.auth.service import hash_password
+    from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory, VatType
+    from app.modules.odontogram.models import Treatment
+    from app.modules.treatment_plan.service import TreatmentPlanService
+
+    user = User(
+        id=uuid4(),
+        email=f"ortho-coexist-{uuid4().hex[:8]}@synthetic.test",
+        password_hash=hash_password("SyntheticPass123!"),
+        first_name="Ortho",
+        last_name="Synthetic",
+        is_active=True,
+    )
+    db_session.add(user)
+    vat = VatType(clinic_id=test_clinic.id, names={"es": "Exento"}, rate=0.0, is_default=True)
+    cat = TreatmentCategory(
+        clinic_id=test_clinic.id, key="ortho_coexist", names={"es": "Ortodoncia"}
+    )
+    db_session.add_all([vat, cat])
+    await db_session.flush()
+    fee = TreatmentCatalogItem(
+        clinic_id=test_clinic.id,
+        category_id=cat.id,
+        internal_code="ORTHO-CUOTA-COEXIST",
+        names={"es": "Cuota mensual"},
+        default_price=Decimal("120.00"),
+        pricing_strategy="flat",
+        treatment_scope="global_mouth",
+        vat_type_id=vat.id,
+        is_recurring=True,
+    )
+    db_session.add(fee)
+    await db_session.flush()
+
+    treatment = Treatment(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        clinical_type="other",
+        scope="global_mouth",
+        catalog_item_id=fee.id,
+        status="planned",
+        recorded_at=datetime.now(UTC),
+        price_snapshot=Decimal("120.00"),
+    )
+    db_session.add(treatment)
+    await db_session.commit()
+
+    clinic_id = test_clinic.id
+    patient_id = test_patient.id
+    plan = await TreatmentPlanService.create(
+        db_session,
+        clinic_id,
+        user.id,
+        {"patient_id": patient_id, "title": "Coexistence plan"},
+    )
+    item = await TreatmentPlanService.add_item(
+        db_session,
+        clinic_id,
+        plan.id,
+        {"treatment_id": treatment.id, "installments": 18},
+    )
+    assert len(item.sessions) == 18
+    plan_id = plan.id
+    item_id = item.id
+    await db_session.commit()
+    db_session.expire_all()
+
+    case, _ = await OrthoCaseService.create(db_session, clinic_id, _case_data(patient_id))
+    await OrthoCaseService.link_plan(db_session, clinic_id, case.id, plan_id, item_id)
+
+    # Ortho reads the 18 instalment sessions seamlessly
+    before = await OrthoCaseService.installments(db_session, clinic_id, case.id)
+    assert before["pending_count"] == 18
+    assert before["completed_count"] == 0
+    assert sum((s["amount"] for s in before["sessions"]), Decimal("0")) == Decimal("2160.00")
+
+    # Wrong total is still rejected by generate_schedule
+    with pytest.raises(ValueError, match="does not match pending amount"):
+        await OrthoCaseService.generate_schedule(
+            db_session,
+            clinic_id,
+            case.id,
+            down_payment=Decimal("0.00"),
+            months=12,
+            monthly_amount=Decimal("100.00"),
+        )
+
+    # Matching total replaces the 18 pending sessions cleanly
+    after = await OrthoCaseService.generate_schedule(
+        db_session,
+        clinic_id,
+        case.id,
+        down_payment=Decimal("360.00"),
+        months=18,
+        monthly_amount=Decimal("100.00"),
+    )
+    assert after["pending_count"] == 19
+    assert sum((s["amount"] for s in after["sessions"]), Decimal("0")) == Decimal("2160.00")

@@ -12,11 +12,13 @@ from decimal import ROUND_CEILING, Decimal
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.modules.contacts.models import Contact
 from app.modules.inventory.models import InventoryItem, StockMovement
+from app.modules.inventory.service import CONSUMPTION_REVERSAL_REASON, TREATMENT_REFERENCE_TYPE
 from app.modules.purchase_orders.models import PurchaseOrder, PurchaseOrderLine
 from app.modules.purchase_orders.schemas import PurchaseOrderCreate, PurchaseOrderLineCreate
 from app.modules.purchase_orders.service import PurchaseOrderService
@@ -36,30 +38,56 @@ class ReorderService:
 
     @staticmethod
     async def _usage_90d(db: AsyncSession, clinic_id: UUID) -> dict[UUID, Decimal]:
-        """Sum of negative deltas in the last 90 days, per item.
+        """Net demand in the last 90 days, per item.
 
-        ``correction`` rows are excluded (#1360): they are absolute stock
-        sets through ``PATCH /inventory/{id}`` that fix a wrong count, not
-        demand. Every other negative row (consumption, manual adjustment,
-        a negative restock) still counts.
+        Every negative row counts except ``correction`` (#1360): those are
+        absolute stock sets through ``PATCH /inventory/{id}`` that fix a
+        wrong count, not demand. Consumption, manual adjustment and a
+        negative restock still count.
+
+        A treatment deduction that was put back (treatment deleted or set
+        back to planned, #1359) is not demand either (#1666): its reversal
+        row (positive ``correction`` with a ``treatment_performance``
+        reference) is subtracted, but only when the deduction it returns
+        is in the window too, so a deduction from before the cutoff cannot
+        cancel later real usage. A PATCH correction carries no reference
+        and never offsets anything.
         """
         cutoff = datetime.now(UTC) - timedelta(days=LOOKBACK_DAYS)
+        deduction = aliased(StockMovement)
+        reversed_in_window = (
+            select(deduction.id)
+            .where(
+                deduction.clinic_id == StockMovement.clinic_id,
+                deduction.inventory_item_id == StockMovement.inventory_item_id,
+                deduction.reference_type == StockMovement.reference_type,
+                deduction.reference_id == StockMovement.reference_id,
+                deduction.reason == "consumption",
+                deduction.created_at >= cutoff,
+                deduction.created_at <= StockMovement.created_at,
+            )
+            .exists()
+        )
+        is_demand = and_(StockMovement.delta < 0, StockMovement.reason != "correction")
+        is_reversal = and_(
+            StockMovement.delta > 0,
+            StockMovement.reason == CONSUMPTION_REVERSAL_REASON,
+            StockMovement.reference_type == TREATMENT_REFERENCE_TYPE,
+            reversed_in_window,
+        )
+        net = func.sum(case((or_(is_demand, is_reversal), -StockMovement.delta), else_=0))
         rows = (
             await db.execute(
-                select(
-                    StockMovement.inventory_item_id,
-                    func.sum(-StockMovement.delta),
-                )
+                select(StockMovement.inventory_item_id, net)
                 .where(
                     StockMovement.clinic_id == clinic_id,
-                    StockMovement.delta < 0,
-                    StockMovement.reason != "correction",
                     StockMovement.created_at >= cutoff,
+                    or_(is_demand, is_reversal),
                 )
                 .group_by(StockMovement.inventory_item_id)
             )
         ).all()
-        return {item_id: usage for item_id, usage in rows}
+        return {item_id: usage for item_id, usage in rows if usage > 0}
 
     @staticmethod
     async def _on_order(db: AsyncSession, clinic_id: UUID) -> dict[UUID, Decimal]:
@@ -217,7 +245,9 @@ class ReorderService:
         for supplier_id, entries in by_supplier.items():
             payload = PurchaseOrderCreate(
                 supplier_id=supplier_id,
-                notes="Reorder suggestions",
+                # No notes (#1770): they print on the supplier PDF as the
+                # clinic's own remark, and a fixed English line read as
+                # "Observaciones: Reorder suggestions".
                 lines=[
                     PurchaseOrderLineCreate(
                         inventory_item_id=entry["inventory_item_id"],

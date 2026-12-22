@@ -33,7 +33,13 @@ owns no comms state.
   `display_phone_number` sent as `null` are cleared and omitted keys are kept;
   the write-only secrets change only when a new value is sent.
 - `whatsapp_kapso_templates` — cached Meta templates (name/language/status) for
-  the mapping picker.
+  the mapping picker. `POST /templates/map` takes the picked template's
+  `template_language` (Meta code, `en_US`) and stores the notifications
+  mapping under the DentalPin locale it serves (`locale_for_language`:
+  `en_US` -> `en`, `pt_BR` -> `pt-BR`, `pt_PT` -> `pt`) with the template's
+  synced status; an unsynced template is a 404. The adapter sends the synced
+  Meta code back (`KapsoService.provider_language`), falling back to the
+  message locale (#1680).
 
 Both on the `whatsapp_kapso` Alembic branch (`wak_0001`), dropped cleanly on
 uninstall.

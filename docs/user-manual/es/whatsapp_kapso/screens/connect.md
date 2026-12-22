@@ -8,7 +8,7 @@ related_endpoints:
   - POST /api/v1/whatsapp_kapso/templates/sync
   - POST /api/v1/whatsapp_kapso/templates/map
   - POST /api/v1/whatsapp_kapso/test
-last_verified_commit: f70d47ff
+last_verified_commit: 7614695c
 ---
 
 # Conectar WhatsApp (Kapso)
@@ -27,7 +27,11 @@ Página en **Ajustes → Integraciones → WhatsApp (Kapso)** (solo administrado
    estados de entrega y las respuestas de los pacientes.
 3. **Plantillas.** Pulsa *Sincronizar* para traer tus plantillas aprobadas de
    Meta. Luego asocia cada tipo de notificación (p. ej. "recordatorio de cita")
-   a una plantilla aprobada.
+   a una plantilla aprobada. La lista muestra cada plantilla con su idioma,
+   p. ej. `recordatorio (es)`. La plantilla se usa con los pacientes cuyo idioma
+   corresponde al suyo (`es` y `es_MX` sirven al español, `pt_BR` al portugués
+   de Brasil): asocia una plantilla por cada idioma de tus pacientes. La
+   confirmación indica ese idioma.
 4. **Prueba.** Envía un mensaje de prueba a un número para verificar la conexión.
 
 ## Responder a un paciente
