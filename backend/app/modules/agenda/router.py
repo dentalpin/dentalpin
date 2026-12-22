@@ -56,6 +56,7 @@ from .schemas import (
     CheckinResultResponse,
     CheckinTokenResponse,
     KanbanDaySnapshot,
+    ProfessionalAppointmentDay,
     ProfessionalVisitBatchUpdate,
     ProfessionalVisitResponse,
 )
@@ -823,6 +824,41 @@ async def public_appointment_checkin(
 
 
 # --- Professional visit days -------------------------------------------
+
+
+@router.get(
+    "/professional-appointment-days",
+    response_model=ApiResponse[list[ProfessionalAppointmentDay]],
+)
+async def list_professional_appointment_days(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    start: date_type = Query(...),
+    end: date_type = Query(...),
+    professional_id: UUID | None = Query(default=None),
+) -> ApiResponse[list[ProfessionalAppointmentDay]]:
+    """List clinic-local appointment counts for up to 62 inclusive dates."""
+    if not 0 <= (end - start).days < 62:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Expected start <= end and at most 62 dates",
+        )
+
+    rows = await AppointmentService.list_professional_appointment_days(
+        db,
+        ctx.clinic_id,
+        start=start,
+        end=end,
+        clinic_tz=safe_zone(ctx.clinic.timezone),
+        professional_id=professional_id,
+    )
+    return ApiResponse(
+        data=[
+            ProfessionalAppointmentDay(professional_id=professional, date=day, count=count)
+            for professional, day, count in rows
+        ]
+    )
 
 
 @router.get(

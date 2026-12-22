@@ -399,6 +399,12 @@ class KanbanDaySnapshot(BaseModel):
 # --- Professional visit days -------------------------------------------
 
 
+class ProfessionalAppointmentDay(BaseModel):
+    professional_id: UUID
+    date: date
+    count: int
+
+
 class ProfessionalVisitBatchUpdate(BaseModel):
     """Idempotent batch mark/unmark of visit days for a professional."""
 

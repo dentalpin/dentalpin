@@ -23,6 +23,7 @@ the scaffold could not infer.
 - `GET /api/v1/agenda/cabinets`
 - `GET /api/v1/agenda/kanban/day`
 - `GET /api/v1/agenda/professional-visits`
+- `GET /api/v1/agenda/professional-appointment-days`
 - `PATCH /api/v1/agenda/appointment-treatments/{appointment_treatment_id}`
 - `PATCH /api/v1/agenda/appointments/{appointment_id}/cabinet`
 - `POST /api/v1/agenda/appointments`
@@ -102,3 +103,7 @@ PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no in
 ## Professional visit days
 
 Informative specialist visit-day marks are stored in `agenda_professional_visits` (`(clinic_id, user_id, visit_date)` unique, optional `start_time`/`end_time`, optional `note` up to 200 chars). They are managed in batch from the agenda toolbar (`PUT /api/v1/agenda/professional-visits`) and rendered as high-contrast solid pills in week, day, and mobile views without depending on `schedules` or altering slot availability.
+
+The monthly picker also loads `GET /api/v1/agenda/professional-appointment-days?start=YYYY-MM-DD&end=YYYY-MM-DD[&professional_id=…]` in parallel with the visit marks. The endpoint requires `agenda.appointments.read`. The inclusive range accepts up to 62 dates and returns HTTP 400 for a longer or reversed range. PostgreSQL groups non-cancelled appointments by professional and start date in the active clinic's time zone. Each row contains only `professional_id`, `date` and `count`.
+
+A filled dot denotes a marked visit and a bar denotes appointments. The cell shows up to four marks and a count of the remaining marks. Its tooltip includes all marks and appointment counts. If the appointment request fails, the picker shows a notice and the visit editor stays available.

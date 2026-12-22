@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1834): show clinic-local appointment counts by professional in the Visit days calendar, with separate markers for appointments and marked visits and updated badge contrast.
 - feat: add informative specialist visit-day marks (`agenda_professional_visits`, `GET`/`PUT`/`DELETE /api/v1/agenda/professional-visits`) with a multi-select monthly modal from the agenda toolbar and high-contrast colored badges in week, day, and mobile views. Independent of `schedules`.
 - feat(#1724): share the RFC 5545 writer with a localized, patient-safe appointment calendar and matching Google Calendar URL.
 - feat(#1633): show a read-only floating hover card after a 300 ms delay over appointments in the week and day views with patient name, start–end time and duration, professional (with colour), cabinet, phone, treatments/reason, status, and lazy-loaded appointment notes (fetched via `/api/v1/clinical_notes/notes` only when `useAppointmentNotesIndicator` reports notes and the user holds `clinical_notes.notes.read`; cached per appointment until the indicator refetches, e.g. when the visible appointments change or the appointment modal closes, so edited notes are not shown stale). Respects field permissions, hides while dragging/resizing or scrolling, and stays disabled on touch devices.
