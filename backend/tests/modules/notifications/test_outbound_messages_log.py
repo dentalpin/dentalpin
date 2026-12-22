@@ -486,3 +486,169 @@ async def test_gateway_records_concrete_skip_detail_for_no_viable_channel(
     assert detail_res.json()["data"]["status_reason"] == "no_contact_address"
     assert detail_res.json()["data"]["content"] is None
     assert detail_res.json()["data"]["content_unavailable_reason"] == "context_unavailable"
+
+
+async def test_window_free_session_reply_records_opt_out_and_eligibility(
+    db_session, test_clinic, monkeypatch
+):
+    from app.modules.notifications.channels import Channel
+
+    class _FakeWindowFreeAdapter:
+        channel = Channel.WHATSAPP
+        adapter_name = "whatsapp_evolution"
+        requires_provider_template = False
+        requires_whatsapp_opt_in = False
+        supports_session_replies = True
+        session_window_free = True
+
+        async def supports(self, db, clinic_id):
+            return True
+
+    class _FakeWindowedAdapter:
+        channel = Channel.WHATSAPP
+        adapter_name = "whatsapp_kapso"
+        requires_provider_template = True
+        requires_whatsapp_opt_in = False
+        supports_session_replies = True
+        session_window_free = False
+
+        async def supports(self, db, clinic_id):
+            return True
+
+    window_free = _FakeWindowFreeAdapter()
+    windowed = _FakeWindowedAdapter()
+
+    async def _supporting(db, clinic_id, channel):
+        return window_free if channel in (Channel.WHATSAPP, "whatsapp") else None
+
+    monkeypatch.setattr(NotificationGateway, "_supporting_adapter", staticmethod(_supporting))
+
+    patient = await _create_patient(db_session, test_clinic.id, email=None, phone="+34600000444")
+    prefs = NotificationPreference(
+        clinic_id=test_clinic.id,
+        patient_id=patient.id,
+        whatsapp_enabled=False,
+    )
+    db_session.add(prefs)
+    await db_session.commit()
+
+    # Window-free session reply with whatsapp_enabled=False records concrete skip_detail.
+    skipped = await NotificationGateway.enqueue(
+        db_session,
+        test_clinic.id,
+        "reply",
+        context={"patient_name": "Alex Synthetic"},
+        patient_id=patient.id,
+        channels=["whatsapp"],
+        message_kind="session",
+        body_text="Hola",
+        force_send=True,
+    )
+    await db_session.commit()
+    assert skipped is not None
+    assert skipped.status == "skipped"
+    assert skipped.error_message == "no_viable_channel"
+    assert (skipped.context_data or {}).get("skip_detail") == "patient_opted_out_whatsapp"
+
+    # check_dispatch_eligibility mirrors the same rules on retry/dispatch.
+    session_msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        patient.id,
+        channel="whatsapp",
+        template_key="reply",
+        status="failed",
+        to_address="+34600000444",
+    )
+    session_msg.message_kind = "session"
+    await db_session.commit()
+
+    assert (
+        await NotificationGateway.check_dispatch_eligibility(db_session, session_msg, window_free)
+        == "patient_opted_out_whatsapp"
+    )
+    # Windowed adapter with closed 24h window -> whatsapp_session_closed.
+    assert (
+        await NotificationGateway.check_dispatch_eligibility(db_session, session_msg, windowed)
+        == "whatsapp_session_closed"
+    )
+
+    # Opening the 24h window lets a windowed adapter reply even with whatsapp_enabled=False.
+    prefs.last_inbound_at = datetime.now(UTC) - timedelta(hours=1)
+    await db_session.commit()
+    assert (
+        await NotificationGateway.check_dispatch_eligibility(db_session, session_msg, windowed)
+        is None
+    )
+
+    # Enabling WhatsApp lets a window-free adapter reply even with no 24h window.
+    prefs.last_inbound_at = None
+    prefs.whatsapp_enabled = True
+    await db_session.commit()
+    assert (
+        await NotificationGateway.check_dispatch_eligibility(db_session, session_msg, window_free)
+        is None
+    )
+
+
+async def test_retry_appointment_email_preserves_calendar_attachment(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient, monkeypatch
+):
+    from app.core.email import email_service
+    from app.core.email.providers.base import EmailResult, EmailStatus
+    from app.modules.agenda.models import Appointment
+
+    clinic_settings = await NotificationService.get_or_create_clinic_settings(
+        db_session, test_clinic.id
+    )
+    clinic_settings.settings = {
+        **(clinic_settings.settings or {}),
+        "appointment_calendar": {"enabled": True},
+    }
+    dentist, _ = await _create_staff_headers(db_session, test_clinic.id, "dentist")
+    start = datetime.now(UTC) + timedelta(days=2)
+    appt = Appointment(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        professional_id=dentist.id,
+        start_time=start,
+        end_time=start + timedelta(minutes=30),
+        status="scheduled",
+    )
+    db_session.add(appt)
+    await db_session.flush()
+
+    failed_msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        channel="email",
+        template_key="appointment_confirmation",
+        status="failed",
+        attempts=5,
+        to_address=test_patient.email,
+        context_data={
+            "patient_name": f"{test_patient.first_name} {test_patient.last_name}",
+            "appointment_id": str(appt.id),
+            "locale": "es",
+        },
+    )
+
+    retry_res = await client.post(f"{BASE}/messages/{failed_msg.id}/retry", headers=auth_headers)
+    assert retry_res.status_code == 200, retry_res.text
+    assert retry_res.json()["data"]["status"] == "queued"
+
+    captured: list[dict] = []
+
+    async def _fake_send_templated(**kwargs):
+        captured.append(kwargs)
+        return EmailResult(status=EmailStatus.SUCCESS, provider="smtp", message_id="cal-retry-1")
+
+    monkeypatch.setattr(email_service, "send_templated", _fake_send_templated)
+    await NotificationGateway.dispatch_outbox(db_session)
+
+    assert len(captured) == 1
+    attachments = captured[0].get("attachments") or []
+    assert len(attachments) == 1
+    assert attachments[0]["filename"].endswith(".ics")
+    assert "text/calendar" in attachments[0]["mime_type"]

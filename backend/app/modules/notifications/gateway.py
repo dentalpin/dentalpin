@@ -502,10 +502,20 @@ class NotificationGateway:
             if not allowed:
                 return "verified_consent_required"
 
+        is_wa_session = msg.channel == Channel.WHATSAPP.value and msg.message_kind == "session"
+        window_free = getattr(adapter, "session_window_free", False) if adapter else False
+
+        if is_wa_session and adapter is not None:
+            if not getattr(adapter, "supports_session_replies", True) or not (
+                window_free or _session_window_open(prefs)
+            ):
+                return "whatsapp_session_closed"
+
         if (
             prefs is not None
             and msg.channel in ("email", "whatsapp", "sms", "push")
             and not getattr(prefs, f"{msg.channel}_enabled", True)
+            and not (is_wa_session and not window_free)
         ):
             return f"patient_opted_out_{msg.channel}"
 
@@ -988,6 +998,7 @@ class NotificationGateway:
                     # Without a patient-initiated window there is no implicit
                     # consent, so an explicit WhatsApp opt-out must still block.
                     if window_free and prefs is not None and not prefs.whatsapp_enabled:
+                        reasons[name] = "patient_opted_out_whatsapp"
                         continue
                 elif prefs is not None and not prefs.whatsapp_enabled:
                     reasons[name] = "patient_opted_out_whatsapp"
