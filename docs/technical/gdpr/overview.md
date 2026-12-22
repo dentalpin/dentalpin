@@ -135,6 +135,7 @@ row per scope with a `status` of `erased`, `retained` (legal basis, Art.
 | `notifications` | recipient/subject/body/context/failure text on the communication log (contributor) | `erased` when a contact category was erasable |
 | `recalls` | contact-attempt notes (contributor) | `erased` when a contact category was erasable |
 | `leads` | `phone` / `email` on the leads converted into the patient (contributor) | `erased` when a contact category was erasable |
+| `payment_gateways` | email / phone in the checkout payload stored on the patient's payment requests (Razorpay `prefill`), blanked to `""`; amounts, states and provider references kept; copies held by the provider not reached (contributor) | `erased` when a contact category was erasable |
 | `telephony` | the patient's number on their call log rows, anonymised to `[erased]`, rows kept (contributor) | `erased` when `phone` was erasable; `not_applicable` unless `phone` is in the run |
 | `patient_timeline` | append-only activity feed (contributor) | `retained` (Art. 17(3)(b)) |
 | `budget` | signer email on signed quotes (contributor) | `retained` (Art. 17(3)(e)); `not_applicable` unless `email` is in the run |
