@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
   - GET /api/v1/treatment_plan/treatment-plans
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
+  - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
@@ -18,6 +19,7 @@ related_endpoints:
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/contact-log
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items
+  - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/link-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reactivate
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reopen
@@ -34,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 20834fea
+last_verified_commit: 0000000
 ---
 
 # Treatment plan detail
@@ -106,6 +108,20 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
   reducing below the number of completed sessions is refused. Quotes
   generated or synced from the plan display the line as `N × P` using
   quantity `N`.
+
+### If you already marked treatments as planned in Diagnosis
+
+1. Open the patient's plan under **Clinical → Treatment plans**.
+2. Choose **Add planned treatments from the odontogram**. The count shows
+   how many treatments have no plan. The button appears only when there
+   are eligible treatments and you can edit the plan.
+3. Review the name, teeth or area and recorded price. All treatments start
+   selected. Uncheck any you want to keep for another plan.
+4. Click **Add**. An existing draft quote updates automatically. Otherwise
+   you can quote the treatments from the plan.
+
+If someone has already added one of the treatments, the whole batch is
+cancelled. Review the refreshed list and select again.
 
 ## Confirm a plan
 

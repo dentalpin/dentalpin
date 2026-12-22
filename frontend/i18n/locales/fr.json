@@ -874,6 +874,7 @@
       "clickToEdit": "Cliquer pour modifier"
     },
     "planning": "Planification",
+    "plannedInDiagnosis": "Ce traitement a été planifié en mode Diagnostic et ne fait encore partie d’aucun plan de traitement. Pour l’inclure dans un devis, ajoutez-le à un plan dans Clinique → Plans de traitement.",
     "diagnosisMode": "Diagnostic",
     "treatmentList": {
       "title": "Liste des traitements",
@@ -2019,6 +2020,7 @@
     "items": {
       "title": "Traitements",
       "add": "Ajouter un traitement",
+      "addFromChart": "Ajouter les traitements planifiés depuis l’odontogramme",
       "addSelected": "Ajouter {count} traitement | Ajouter {count} traitements",
       "remove": "Retirer le traitement",
       "empty": "Aucun traitement dans ce plan",
