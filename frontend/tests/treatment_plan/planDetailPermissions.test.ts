@@ -81,6 +81,7 @@ const stubs = {
   ReactivatePlanModal: true,
   ContactLogModal: true,
   ChangeInstallmentsModal: true,
+  UncoveredDiagnosesStrip: true,
   UModal: true
 }
 

@@ -1005,6 +1005,11 @@
       "addedToPlan": "Added to plan",
       "addingToPlan": "Adding to this plan",
       "cancelPlan": "Cancel plan",
+      "uncoveredDiagnoses": {
+        "title": "Unplanned diagnoses",
+        "addButton": "Plan",
+        "addedToast": "{treatment} added to tooth {tooth}"
+      },
       "locked": {
         "title": "Plan locked",
         "subtitle": "Quote {number} has been issued. To edit treatments, use Reopen (if pending) or Renegotiate the quote.",
@@ -2001,7 +2006,15 @@
       "titleHint": "Optional - helps identify the plan",
       "additionalNotes": "Additional notes",
       "quickTip": "After creating the plan you can add treatments from the odontogram or catalog.",
-      "createButton": "Create plan"
+      "createButton": "Create plan",
+      "fromDiagnosis": {
+        "title": "Include from diagnosis ({count})",
+        "subtitle": "Editable suggestions inheriting tooth and surfaces.",
+        "selectAll": "Select all",
+        "clearAll": "Clear",
+        "createWithCount": "Create plan ({count})",
+        "addedToast": "{count} treatment(s) added to the plan"
+      }
     },
     "actions": {
       "activate": "Activate plan",

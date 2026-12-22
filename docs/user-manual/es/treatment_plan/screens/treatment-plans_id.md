@@ -34,7 +34,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 20834fea
+last_verified_commit: 2fff8fb8
 ---
 
 # Detalle del plan de tratamiento
@@ -85,6 +85,16 @@ La barra de tratamientos bajo el odontograma muestra las categorías
 terapéuticas (Restauradora, Cirugía, Endodoncia, Ortodoncia) y la
 pestaña **Boca completa**:
 
+- **Franja de diagnósticos sin planificar (planes borrador).** En un
+  plan `draft` desbloqueado, los usuarios con
+  `odontogram.treatments.write` ven la franja desplegable **Diagnósticos
+  sin planificar** sobre la lista de ítems siempre que el paciente
+  conserve patologías diagnosticadas sin un tratamiento planificado o
+  activo que las cubra. Pasar el ratón por una fila resalta el diente en
+  el odontograma; pulsar **Planificar** crea el tratamiento terapéutico
+  sugerido (editable) heredando diente y superficies y lo añade al plan
+  en un solo paso. Si falla la vinculación al plan, el tratamiento
+  planificado recién creado se revierte automáticamente.
 - **Tratamientos por diente** — selecciona el tratamiento y pulsa el
   diente (o dientes) en el odontograma.
 - **Boca completa** — tratamientos sin diente asociado (primera

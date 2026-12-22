@@ -1030,6 +1030,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Diagnósticos por planear",
+        "addButton": "Planear",
+        "addedToast": "{treatment} adicionado ao dente {tooth}"
       }
     },
     "tooth": "Dente"
@@ -2001,7 +2006,15 @@
       "titleHint": "Opcional - ajuda a identificar o plano",
       "additionalNotes": "Notas adicionais",
       "quickTip": "Depois de criar o plano pode adicionar tratamentos a partir do odontograma ou do catálogo.",
-      "createButton": "Criar plano"
+      "createButton": "Criar plano",
+      "fromDiagnosis": {
+        "title": "Incluir a partir do diagnóstico ({count})",
+        "subtitle": "Sugestões editáveis herdando dente e superfícies.",
+        "selectAll": "Selecionar tudo",
+        "clearAll": "Limpar",
+        "createWithCount": "Criar plano ({count})",
+        "addedToast": "{count} tratamento(s) adicionado(s) ao plano"
+      }
     },
     "actions": {
       "activate": "Ativar plano",

@@ -1030,6 +1030,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "ప్రణాళిక చేయని నిర్ధారణలు",
+        "addButton": "ప్రణాళిక చేయి",
+        "addedToast": "దంతం {tooth}కు {treatment} జోడించబడింది"
       }
     },
     "tooth": "దంతం"
@@ -2001,7 +2006,15 @@
       "titleHint": "ఐచ్ఛికం - ప్రణాళికను గుర్తించడానికి సహాయపడుతుంది",
       "additionalNotes": "అదనపు గమనికలు",
       "quickTip": "ప్రణాళిక సృష్టించిన తర్వాత ఓడోంటోగ్రామ్ లేదా క్యాటలాగ్ నుండి చికిత్సలు జోడించవచ్చు.",
-      "createButton": "ప్రణాళిక సృష్టించండి"
+      "createButton": "ప్రణాళిక సృష్టించండి",
+      "fromDiagnosis": {
+        "title": "నిర్ధారణ నుండి చేర్చు ({count})",
+        "subtitle": "దంతం మరియు ఉపరితలాలను తీసుకునే సవరించదగిన సూచనలు.",
+        "selectAll": "అన్నీ ఎంచుకోండి",
+        "clearAll": "తొలగించు",
+        "createWithCount": "ప్రణాళికను సృష్టించు ({count})",
+        "addedToast": "ప్రణాళికలో {count} చికిత్స(లు) జోడించబడ్డాయి"
+      }
     },
     "actions": {
       "activate": "ప్రణాళికను సక్రియం చేయండి",

@@ -1030,6 +1030,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "अयोजित निदान",
+        "addButton": "योजना बनाएँ",
+        "addedToast": "दाँत {tooth} में {treatment} जोड़ा गया"
       }
     },
     "tooth": "दाँत"
@@ -2001,7 +2006,15 @@
       "titleHint": "वैकल्पिक - योजना पहचानने में मदद करता है",
       "additionalNotes": "अतिरिक्त टिप्पणियाँ",
       "quickTip": "योजना बनाने के बाद आप ओडोंटोग्राम या कैटलॉग से उपचार जोड़ सकते हैं।",
-      "createButton": "योजना बनाएँ"
+      "createButton": "योजना बनाएँ",
+      "fromDiagnosis": {
+        "title": "निदान से शामिल करें ({count})",
+        "subtitle": "दाँत और सतहों को लेकर संपादन योग्य सुझाव।",
+        "selectAll": "सभी चुनें",
+        "clearAll": "साफ़ करें",
+        "createWithCount": "योजना बनाएँ ({count})",
+        "addedToast": "योजना में {count} उपचार जोड़े गए"
+      }
     },
     "actions": {
       "activate": "योजना सक्रिय करें",

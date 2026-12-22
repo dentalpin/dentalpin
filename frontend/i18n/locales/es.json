@@ -1005,6 +1005,11 @@
       "addedToPlan": "Añadido al plan",
       "addingToPlan": "Añadiendo a este plan",
       "cancelPlan": "Cancelar plan",
+      "uncoveredDiagnoses": {
+        "title": "Diagnósticos sin planificar",
+        "addButton": "Planificar",
+        "addedToast": "{treatment} añadido al diente {tooth}"
+      },
       "locked": {
         "title": "Plan bloqueado",
         "subtitle": "Presupuesto {number} emitido. Para editar tratamientos, usa Reabrir (si está pendiente) o Renegociar el presupuesto.",
@@ -2001,7 +2006,15 @@
       "titleHint": "Opcional - ayuda a identificar el plan",
       "additionalNotes": "Notas adicionales",
       "quickTip": "Después de crear el plan podrás añadir tratamientos desde el odontograma o el catálogo.",
-      "createButton": "Crear plan"
+      "createButton": "Crear plan",
+      "fromDiagnosis": {
+        "title": "Incluir desde el diagnóstico ({count})",
+        "subtitle": "Sugerencias editables heredando diente y superficies.",
+        "selectAll": "Seleccionar todo",
+        "clearAll": "Ninguno",
+        "createWithCount": "Crear plan ({count})",
+        "addedToast": "{count} tratamiento(s) añadido(s) al plan"
+      }
     },
     "actions": {
       "activate": "Activar plan",
