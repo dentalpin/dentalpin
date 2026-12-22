@@ -1953,6 +1953,7 @@
       "title": "Single odontogram",
       "intentPlan": "Add to the plan",
       "intentExisting": "Already had it",
+      "intentDiagnosis": "Diagnosis",
       "planLines": "What the patient needs",
       "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
       "total": "Total",

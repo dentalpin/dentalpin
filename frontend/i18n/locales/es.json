@@ -1953,6 +1953,7 @@
       "title": "Odontograma único",
       "intentPlan": "Apuntar para el plan",
       "intentExisting": "Ya lo tenía",
+      "intentDiagnosis": "Diagnóstico",
       "planLines": "Lo que necesita",
       "emptyPlan": "Todavía no hay nada apuntado. Elige un tratamiento y pulsa la pieza.",
       "total": "Total",

@@ -46,7 +46,7 @@ const notesCtx = computed(() => ({
   onTeethHover: () => {}
 }))
 
-const intent = ref<'plan' | 'existing'>('plan')
+const intent = ref<'plan' | 'existing' | 'diagnosis'>('plan')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
 const performer = ref<string | null>(null)
@@ -194,18 +194,20 @@ async function presentBudget(planId: string) {
 onMounted(async () => {
   report(await unified.load())
 })
+
+// Back from the diagnosis screen: conditions saved there are patient treatments too.
+watch(intent, async (value, previous) => {
+  if (previous === 'diagnosis' && value !== 'diagnosis') report(await unified.load())
+})
 </script>
 
 <template>
   <div
-    class="unified-odontogram grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]"
+    class="unified-odontogram space-y-3"
     data-testid="unified-odontogram"
   >
-    <div class="space-y-3 min-w-0">
-      <div
-        v-if="unified.canPlan.value"
-        class="flex flex-wrap items-center gap-2"
-      >
+    <div class="flex flex-wrap items-center gap-2">
+      <template v-if="unified.canPlan.value">
         <UButton
           :variant="intent === 'plan' ? 'solid' : 'outline'"
           size="sm"
@@ -223,294 +225,320 @@ onMounted(async () => {
         >
           {{ t('treatmentPlans.unifiedOdontogram.intentExisting') }}
         </UButton>
-        <UIcon
-          v-if="unified.busy.value"
-          name="i-lucide-loader-circle"
-          class="animate-spin text-muted"
-        />
-      </div>
-      <UAlert
-        v-else
+      </template>
+      <UButton
+        :variant="intent === 'diagnosis' ? 'solid' : 'outline'"
         color="neutral"
-        variant="subtle"
-        :title="t('treatmentPlans.unifiedOdontogram.noRights')"
-      />
-
-      <UAlert
-        v-if="errorMessage"
-        color="error"
-        variant="subtle"
-        icon="i-lucide-triangle-alert"
-        :title="errorMessage"
-        data-testid="unified-error"
-        :actions="[{ label: t('treatmentPlans.unifiedOdontogram.reload'), onClick: reload }]"
-      />
-
-      <OdontogramChart
-        ref="chart"
-        :patient-id="patientId"
-        :mode="unified.canPlan.value ? 'unified' : 'view-only'"
-        @unified-apply="handleApply"
-        @unified-select="handleSelect"
+        size="sm"
+        data-testid="intent-diagnosis"
+        @click="intent = 'diagnosis'"
+      >
+        {{ t('treatmentPlans.unifiedOdontogram.intentDiagnosis') }}
+      </UButton>
+      <UIcon
+        v-if="unified.busy.value"
+        name="i-lucide-loader-circle"
+        class="animate-spin text-muted"
       />
     </div>
 
-    <aside class="space-y-3">
-      <UCard>
-        <template #header>
-          <h3 class="font-semibold">
-            {{ t('treatmentPlans.unifiedOdontogram.planLines') }}
-          </h3>
-        </template>
+    <!-- Conditions (caries, lesions...): the classic diagnosis screen, unchanged, so they
+         are saved the same way and never enter the plan or the budget. -->
+    <DiagnosisModeContainer
+      v-if="intent === 'diagnosis'"
+      :patient-id="patientId"
+      @create-plan="intent = 'plan'"
+      @continue-plan="intent = 'plan'"
+    />
 
-        <p
-          v-if="!sections.length || !lines.length"
-          class="text-sm text-muted"
-          data-testid="unified-empty"
-        >
-          {{ t('treatmentPlans.unifiedOdontogram.emptyPlan') }}
-        </p>
-        <div
-          v-for="sec in sections"
-          :key="sec.key"
-          class="mb-3 last:mb-0"
-          :data-testid="`unified-section-${sec.key}`"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <UBadge
-              :color="sec.editable ? 'neutral' : 'primary'"
-              variant="subtle"
-            >
-              {{ sec.editable
-                ? t('treatmentPlans.unifiedOdontogram.draftPlan')
-                : t('treatmentPlans.unifiedOdontogram.confirmedPlan') }}
-            </UBadge>
-            <span
-              class="text-sm font-semibold tabular-nums"
-              :data-testid="`unified-total-${sec.key}`"
-            >
-              {{ formatCurrency(sec.total) }}
-            </span>
-          </div>
-          <ul class="divide-y divide-default">
-            <li
-              v-for="line in sec.lines"
-              :key="line.item.id"
-              class="flex items-center justify-between gap-2 py-2"
-            >
-              <button
-                type="button"
-                class="text-left text-sm flex-1 hover:underline"
-                :class="{ 'font-semibold': line.treatment.id === selectedId }"
-                @click="selectedId = line.treatment.id; faces = [...(line.treatment.teeth[0]?.surfaces ?? [])]; performer = null"
-              >
-                {{ label(line.treatment) }}
-              </button>
-              <UBadge
-                v-if="line.treatment.status === 'existing'"
-                color="success"
-                variant="subtle"
-                size="sm"
-              >
-                {{ t('treatmentPlans.unifiedOdontogram.done') }}
-              </UBadge>
-              <span class="text-sm tabular-nums">{{ formatCurrency(Number(line.treatment.price_snapshot ?? 0)) }}</span>
-            </li>
-          </ul>
-        </div>
-      </UCard>
+    <div
+      v-else
+      class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]"
+    >
+      <div class="space-y-3 min-w-0">
+        <UAlert
+          v-if="!unified.canPlan.value"
+          color="neutral"
+          variant="subtle"
+          :title="t('treatmentPlans.unifiedOdontogram.noRights')"
+        />
 
-      <UCard data-testid="unified-budget">
-        <template #header>
-          <h3 class="font-semibold">
-            {{ t('treatmentPlans.unifiedOdontogram.budgetTitle') }}
-          </h3>
-        </template>
+        <UAlert
+          v-if="errorMessage"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-triangle-alert"
+          :title="errorMessage"
+          data-testid="unified-error"
+          :actions="[{ label: t('treatmentPlans.unifiedOdontogram.reload'), onClick: reload }]"
+        />
 
-        <div class="space-y-3">
-          <div
-            v-if="unified.activePlan.value && pendingLines"
-            class="space-y-2"
+        <OdontogramChart
+          ref="chart"
+          :patient-id="patientId"
+          :mode="unified.canPlan.value ? 'unified' : 'view-only'"
+          @unified-apply="handleApply"
+          @unified-select="handleSelect"
+        />
+      </div>
+
+      <aside class="space-y-3">
+        <UCard>
+          <template #header>
+            <h3 class="font-semibold">
+              {{ t('treatmentPlans.unifiedOdontogram.planLines') }}
+            </h3>
+          </template>
+
+          <p
+            v-if="!sections.length || !lines.length"
+            class="text-sm text-muted"
+            data-testid="unified-empty"
           >
-            <UButton
-              v-if="mayConfirm"
-              block
-              :disabled="unified.busy.value"
-              data-testid="confirm-plan"
-              @click="showConfirmModal = true"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.confirmPlan') }}
-            </UButton>
-            <p
-              v-else
-              class="text-sm text-muted"
-              data-testid="confirm-waiting"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.confirmWaiting') }}
-            </p>
-          </div>
-
+            {{ t('treatmentPlans.unifiedOdontogram.emptyPlan') }}
+          </p>
           <div
-            v-for="plan in unified.quotedPlans.value.filter(row => row.budget)"
-            :key="plan.id"
-            class="space-y-2 rounded-md border border-default p-2"
-            :data-testid="`quote-${plan.id}`"
+            v-for="sec in sections"
+            :key="sec.key"
+            class="mb-3 last:mb-0"
+            :data-testid="`unified-section-${sec.key}`"
           >
-            <div class="flex items-center justify-between text-sm">
-              <span class="font-medium">{{ plan.budget!.budget_number }}</span>
+            <div class="flex items-center justify-between mb-1">
               <UBadge
-                color="neutral"
+                :color="sec.editable ? 'neutral' : 'primary'"
                 variant="subtle"
               >
-                {{ t(`budget.status.${plan.budget!.status}`) }}
+                {{ sec.editable
+                  ? t('treatmentPlans.unifiedOdontogram.draftPlan')
+                  : t('treatmentPlans.unifiedOdontogram.confirmedPlan') }}
               </UBadge>
+              <span
+                class="text-sm font-semibold tabular-nums"
+                :data-testid="`unified-total-${sec.key}`"
+              >
+                {{ formatCurrency(sec.total) }}
+              </span>
             </div>
-            <UButton
-              v-if="plan.budget!.status === 'draft' && can(PERMISSIONS.budget.write)"
-              block
-              :disabled="unified.busy.value"
-              data-testid="present-budget"
-              @click="presentBudget(plan.id)"
+            <ul class="divide-y divide-default">
+              <li
+                v-for="line in sec.lines"
+                :key="line.item.id"
+                class="flex items-center justify-between gap-2 py-2"
+              >
+                <button
+                  type="button"
+                  class="text-left text-sm flex-1 hover:underline"
+                  :class="{ 'font-semibold': line.treatment.id === selectedId }"
+                  @click="selectedId = line.treatment.id; faces = [...(line.treatment.teeth[0]?.surfaces ?? [])]; performer = null"
+                >
+                  {{ label(line.treatment) }}
+                </button>
+                <UBadge
+                  v-if="line.treatment.status === 'existing'"
+                  color="success"
+                  variant="subtle"
+                  size="sm"
+                >
+                  {{ t('treatmentPlans.unifiedOdontogram.done') }}
+                </UBadge>
+                <span class="text-sm tabular-nums">{{ formatCurrency(Number(line.treatment.price_snapshot ?? 0)) }}</span>
+              </li>
+            </ul>
+          </div>
+        </UCard>
+
+        <UCard data-testid="unified-budget">
+          <template #header>
+            <h3 class="font-semibold">
+              {{ t('treatmentPlans.unifiedOdontogram.budgetTitle') }}
+            </h3>
+          </template>
+
+          <div class="space-y-3">
+            <div
+              v-if="unified.activePlan.value && pendingLines"
+              class="space-y-2"
             >
-              {{ t('treatmentPlans.unifiedOdontogram.presentBudget') }}
-            </UButton>
+              <UButton
+                v-if="mayConfirm"
+                block
+                :disabled="unified.busy.value"
+                data-testid="confirm-plan"
+                @click="showConfirmModal = true"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.confirmPlan') }}
+              </UButton>
+              <p
+                v-else
+                class="text-sm text-muted"
+                data-testid="confirm-waiting"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.confirmWaiting') }}
+              </p>
+            </div>
+
+            <div
+              v-for="plan in unified.quotedPlans.value.filter(row => row.budget)"
+              :key="plan.id"
+              class="space-y-2 rounded-md border border-default p-2"
+              :data-testid="`quote-${plan.id}`"
+            >
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium">{{ plan.budget!.budget_number }}</span>
+                <UBadge
+                  color="neutral"
+                  variant="subtle"
+                >
+                  {{ t(`budget.status.${plan.budget!.status}`) }}
+                </UBadge>
+              </div>
+              <UButton
+                v-if="plan.budget!.status === 'draft' && can(PERMISSIONS.budget.write)"
+                block
+                :disabled="unified.busy.value"
+                data-testid="present-budget"
+                @click="presentBudget(plan.id)"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.presentBudget') }}
+              </UButton>
+              <UButton
+                v-if="plan.budget!.status === 'draft' && can(PERMISSIONS.budget.write)"
+                block
+                color="neutral"
+                variant="outline"
+                :to="`/budgets/${plan.budget!.id}`"
+                data-testid="edit-amounts"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.editAmounts') }}
+              </UButton>
+              <UButton
+                v-if="plan.budget!.status === 'sent' && can(PERMISSIONS.budget.acceptInClinic)"
+                block
+                color="success"
+                :to="`/budgets/${plan.budget!.id}`"
+                data-testid="accept-in-clinic"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.acceptInClinic') }}
+              </UButton>
+            </div>
+
             <UButton
-              v-if="plan.budget!.status === 'draft' && can(PERMISSIONS.budget.write)"
+              v-if="unified.quotedPlans.value.length && can(PERMISSIONS.payments.recordWrite)"
               block
               color="neutral"
               variant="outline"
-              :to="`/budgets/${plan.budget!.id}`"
-              data-testid="edit-amounts"
+              :to="`/patients/${patientId}?tab=administration&adminMode=payments`"
+              data-testid="go-collect"
             >
-              {{ t('treatmentPlans.unifiedOdontogram.editAmounts') }}
-            </UButton>
-            <UButton
-              v-if="plan.budget!.status === 'sent' && can(PERMISSIONS.budget.acceptInClinic)"
-              block
-              color="success"
-              :to="`/budgets/${plan.budget!.id}`"
-              data-testid="accept-in-clinic"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.acceptInClinic') }}
+              {{ t('treatmentPlans.unifiedOdontogram.goCollect') }}
             </UButton>
           </div>
+        </UCard>
 
-          <UButton
-            v-if="unified.quotedPlans.value.length && can(PERMISSIONS.payments.recordWrite)"
-            block
-            color="neutral"
-            variant="outline"
-            :to="`/patients/${patientId}?tab=administration&adminMode=payments`"
-            data-testid="go-collect"
-          >
-            {{ t('treatmentPlans.unifiedOdontogram.goCollect') }}
-          </UButton>
-        </div>
-      </UCard>
+        <ConfirmPlanModal
+          v-model:open="showConfirmModal"
+          :plan-number="unified.activePlan.value?.plan_number"
+          :item-count="pendingLines"
+          :total-estimated="sections.find(sec => sec.editable)?.total ?? 0"
+          :loading="unified.busy.value"
+          @confirm="confirmPlan"
+          @cancel="showConfirmModal = false"
+        />
 
-      <ConfirmPlanModal
-        v-model:open="showConfirmModal"
-        :plan-number="unified.activePlan.value?.plan_number"
-        :item-count="pendingLines"
-        :total-estimated="sections.find(sec => sec.editable)?.total ?? 0"
-        :loading="unified.busy.value"
-        @confirm="confirmPlan"
-        @cancel="showConfirmModal = false"
-      />
-
-      <UCard
-        v-if="selected"
-        data-testid="unified-selected"
-      >
-        <template #header>
-          <h3 class="font-semibold">
-            {{ label(selected) }}
-          </h3>
-        </template>
-
-        <p
-          v-if="!selectedIsPlanned"
-          class="text-sm text-muted"
+        <UCard
+          v-if="selected"
+          data-testid="unified-selected"
         >
-          {{ t('treatmentPlans.unifiedOdontogram.existingNote') }}
-        </p>
-
-        <div
-          v-else-if="unified.canPlan.value"
-          class="space-y-3"
-        >
-          <div v-if="selectedIsSurface && selectedEditable">
-            <div class="mb-1 text-sm font-medium">
-              {{ t('treatmentPlans.unifiedOdontogram.changeFaces') }}
-            </div>
-            <div class="flex gap-1">
-              <UButton
-                v-for="face in ALL_FACES"
-                :key="face"
-                size="xs"
-                :variant="faces.includes(face) ? 'solid' : 'outline'"
-                color="neutral"
-                :data-testid="`face-${face}`"
-                @click="toggleFace(face)"
-              >
-                {{ face }}
-              </UButton>
-              <UButton
-                size="xs"
-                :disabled="!faces.length || unified.busy.value"
-                data-testid="save-faces"
-                @click="saveFaces"
-              >
-                {{ t('treatmentPlans.unifiedOdontogram.saveFaces') }}
-              </UButton>
-            </div>
-          </div>
-
-          <div>
-            <div class="mb-1 text-sm font-medium">
-              {{ t('treatmentPlans.unifiedOdontogram.performedBy') }}
-            </div>
-            <PerformedBySelect v-model="performer" />
-            <UButton
-              class="mt-2"
-              size="sm"
-              color="success"
-              :disabled="!performer || unified.busy.value"
-              data-testid="mark-performed"
-              @click="perform"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.markPerformed') }}
-            </UButton>
-          </div>
+          <template #header>
+            <h3 class="font-semibold">
+              {{ label(selected) }}
+            </h3>
+          </template>
 
           <p
-            v-if="!selectedEditable"
+            v-if="!selectedIsPlanned"
             class="text-sm text-muted"
-            data-testid="confirmed-line-note"
           >
-            {{ t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
+            {{ t('treatmentPlans.unifiedOdontogram.existingNote') }}
           </p>
-          <UButton
-            v-if="selectedEditable"
-            size="sm"
-            color="error"
-            variant="outline"
-            :disabled="unified.busy.value"
-            data-testid="remove-line"
-            @click="removeSelected()"
-          >
-            {{ t('treatmentPlans.unifiedOdontogram.remove') }}
-          </UButton>
-        </div>
-      </UCard>
 
-      <!-- Clinical notes: same slot the classic diagnosis screen renders on its right rail. -->
-      <div data-testid="unified-notes">
-        <ModuleSlot
-          name="odontogram.diagnosis.sidebar"
-          :ctx="notesCtx"
-        />
-      </div>
-    </aside>
+          <div
+            v-else-if="unified.canPlan.value"
+            class="space-y-3"
+          >
+            <div v-if="selectedIsSurface && selectedEditable">
+              <div class="mb-1 text-sm font-medium">
+                {{ t('treatmentPlans.unifiedOdontogram.changeFaces') }}
+              </div>
+              <div class="flex gap-1">
+                <UButton
+                  v-for="face in ALL_FACES"
+                  :key="face"
+                  size="xs"
+                  :variant="faces.includes(face) ? 'solid' : 'outline'"
+                  color="neutral"
+                  :data-testid="`face-${face}`"
+                  @click="toggleFace(face)"
+                >
+                  {{ face }}
+                </UButton>
+                <UButton
+                  size="xs"
+                  :disabled="!faces.length || unified.busy.value"
+                  data-testid="save-faces"
+                  @click="saveFaces"
+                >
+                  {{ t('treatmentPlans.unifiedOdontogram.saveFaces') }}
+                </UButton>
+              </div>
+            </div>
+
+            <div>
+              <div class="mb-1 text-sm font-medium">
+                {{ t('treatmentPlans.unifiedOdontogram.performedBy') }}
+              </div>
+              <PerformedBySelect v-model="performer" />
+              <UButton
+                class="mt-2"
+                size="sm"
+                color="success"
+                :disabled="!performer || unified.busy.value"
+                data-testid="mark-performed"
+                @click="perform"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.markPerformed') }}
+              </UButton>
+            </div>
+
+            <p
+              v-if="!selectedEditable"
+              class="text-sm text-muted"
+              data-testid="confirmed-line-note"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
+            </p>
+            <UButton
+              v-if="selectedEditable"
+              size="sm"
+              color="error"
+              variant="outline"
+              :disabled="unified.busy.value"
+              data-testid="remove-line"
+              @click="removeSelected()"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+            </UButton>
+          </div>
+        </UCard>
+
+        <!-- Clinical notes: same slot the classic diagnosis screen renders on its right rail. -->
+        <div data-testid="unified-notes">
+          <ModuleSlot
+            name="odontogram.diagnosis.sidebar"
+            :ctx="notesCtx"
+          />
+        </div>
+      </aside>
+    </div>
   </div>
 </template>
