@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1743): the signed (and revoked) consent PDF prints the signature time in the link locale's date order through `format_pdf_datetime` (`2026. 12. 20. 04:26 EST` in Hungarian) instead of a fixed `dd/mm/yyyy`; es/en output is unchanged. Consents already signed keep their stored PDF.
 - fix(#1747): a document the copilot's `generate_document` tool generates renders in the clinic's `communication_language` (`en` when it is not a PDF locale); it was always rendered in Spanish, the service default.
 - fix(#1702): saving the document letterhead persists it. The PUT mutated the loaded `clinic.settings` dict in place and assigned the same object back, so no UPDATE was written and the settings page showed empty fields after a reload.
