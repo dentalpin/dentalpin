@@ -184,11 +184,14 @@ class InvoiceWorkflowService:
         issue_date: date | None = None,
         hook_callback=None,
         today: date | None = None,
+        *,
+        apply_on_account: bool = False,
+        on_account_amount: Decimal | None = None,
     ) -> Invoice:
         """Issue an invoice or credit note (transition from draft to issued).
 
         For regular invoices:
-            - Status becomes "issued", "partial" or "paid" after applying available payments.
+            - Status becomes "issued", "partial" or "paid" depending on the payments applied.
 
         For credit notes (rectificativas):
             - Status changes to "issued"
@@ -206,6 +209,8 @@ class InvoiceWorkflowService:
             today: The clinic's calendar date (``clinic_today``). Used for the
                 default issue date and the year in the number, so the two
                 always agree. Defaults to the server's date.
+            apply_on_account: Whether the caller opted into applying payments on account.
+            on_account_amount: Optional maximum net amount approved by the caller.
 
         Returns:
             Updated invoice with its post-issue status
@@ -387,13 +392,13 @@ class InvoiceWorkflowService:
             "issued_by": str(issued_by),
             "occurred_at": issue_history.changed_at.isoformat(),
         }
-        if invoice.budget_id is None and invoice.credit_note_for_id is None:
+        if apply_on_account and invoice.budget_id is None and invoice.credit_note_for_id is None:
             # This transaction already owns the draft. Other transactions
             # cannot apply payments to it until issue commits.
             links, _, _, _, applied_amount = await InvoicePaymentService.apply_on_account(
-                db, invoice.clinic_id, invoice.id, issued_by
+                db, invoice.clinic_id, invoice.id, issued_by, amount=on_account_amount
             )
-            if links:
+            if applied_amount > 0:
                 application = {
                     "applied_amount": str(applied_amount),
                     "links": [

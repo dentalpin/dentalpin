@@ -2834,6 +2834,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Für den Patienten sind {available} als Guthaben verfügbar. {amount} auf diese Rechnung anrechnen?",
+      "apply": "{amount} anrechnen",
+      "skip": "Ohne Anrechnung ausstellen"
+    },
     "title": "Rechnungen",
     "description": "Rechnungen und Abrechnung verwalten",
     "new": "Neue Rechnung",

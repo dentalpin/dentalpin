@@ -1781,7 +1781,7 @@ class InvoicePaymentService:
         """List available on-account payments of the invoice's patient (FIFO).
 
         Returns an empty list for invoices that cannot receive on-account
-        payments (historical, credit note, budget-linked, or not issued/partial).
+        payments (historical, credit note, budget-linked, or not draft/issued/partial).
         """
         invoice = (
             await db.execute(
@@ -1799,7 +1799,7 @@ class InvoicePaymentService:
             invoice.is_historical
             or invoice.credit_note_for_id is not None
             or invoice.budget_id is not None
-            or invoice.status not in ("issued", "partial")
+            or invoice.status not in ("draft", "issued", "partial")
         ):
             return []
 

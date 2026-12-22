@@ -54,13 +54,15 @@ that event was never published.
 
 ## Gotchas
 
-- **Issuing a manual invoice also applies eligible on-account payments.**
-  `InvoiceWorkflowService.issue_invoice` uses `InvoicePaymentService.apply_on_account`
-  within the issuing transaction. The invoice is still a draft to other
-  transactions when issuance locks the payment rows. The service reads only
-  those locked payments, oldest first, net of refunds, and leaves any excess
-  available for another invoice. Budget invoices use the existing budget
-  sweep. Credit notes and historical invoices are excluded.
+- **Applying on-account payments at issue requires explicit opt-in.**
+  `GET /invoices/{id}/on-account-candidates` also serves eligible manual drafts
+  with `billing.read`. `POST /invoices/{id}/issue` uses the existing allocator
+  only with `apply_on_account: true`. `on_account_amount` optionally caps the
+  net amount at what the user confirmed. Availability is recalculated from
+  locked payment rows, net of refunds and oldest first, inside the issuing
+  transaction. If the balance falls, the invoice still issues with the
+  applicable amount. Budget invoices use the existing sweep and credit notes
+  retain their regular issue path.
 
 - **A series prefix is unique per clinic, not per series type.**
   `uq_invoice_series_clinic_prefix` covers `(clinic_id, prefix)`, so a

@@ -651,6 +651,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "O paciente tem {available} de saldo disponível. Aplicar {amount} a esta fatura?",
+      "apply": "Aplicar {amount}",
+      "skip": "Emitir sem aplicar"
+    },
     "description": "Gerencie as faturas e o faturamento",
     "billingData": "Dados de faturamento",
     "billingName": "Nome de faturamento",

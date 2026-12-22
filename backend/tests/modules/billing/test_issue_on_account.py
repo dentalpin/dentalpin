@@ -25,6 +25,82 @@ from .test_payment_bridge import _budget, _draft_invoice, _issue, _pay, _pay_inv
 pytestmark = pytest.mark.asyncio
 
 
+async def _issue_with_account(client, headers, invoice_id, **options):
+    response = await client.post(
+        f"/api/v1/billing/invoices/{invoice_id}/issue",
+        json={"apply_on_account": True, **options},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["data"]
+
+
+async def _assert_no_application(client, headers, db, invoice_id):
+    history = await client.get(f"/api/v1/billing/invoices/{invoice_id}/history", headers=headers)
+    assert history.status_code == 200, history.text
+    [issued] = [row for row in history.json()["data"] if row["action"] == "issued"]
+    assert "on_account_application" not in issued["new_state"]
+    timeline = await db.scalar(
+        select(PatientTimeline).where(
+            PatientTimeline.source_id == invoice_id,
+            PatientTimeline.event_type == EventType.INVOICE_ISSUED,
+        )
+    )
+    assert timeline is not None
+    assert "on_account_application" not in timeline.event_data
+
+
+@pytest.mark.parametrize("choice", [{}, {"apply_on_account": False}])
+async def test_issue_requires_explicit_opt_in(
+    client, auth_headers, test_clinic, test_patient, db_session, choice
+):
+    payment = await _pay_on_account(client, auth_headers, test_patient.id, "100.00")
+    invoice = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
+    response = await client.post(
+        f"/api/v1/billing/invoices/{invoice.id}/issue", json=choice, headers=auth_headers
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"]["status"] == "issued"
+    assert await db_session.scalar(select(InvoicePayment.id)) is None
+    await _assert_no_application(client, auth_headers, db_session, invoice.id)
+
+    candidates = await client.get(
+        f"/api/v1/billing/invoices/{invoice.id}/on-account-candidates", headers=auth_headers
+    )
+    assert candidates.status_code == 200, candidates.text
+    [candidate] = candidates.json()["data"]
+    assert candidate["id"] == payment["id"]
+    assert Decimal(str(candidate["available"])) == Decimal("100.00")
+
+
+@pytest.mark.parametrize(
+    ("refund", "new_payment", "expected"),
+    [("30.00", None, "30.00"), ("60.00", None, "0.00"), (None, "40.00", "60.00")],
+)
+async def test_issue_recalculates_changed_balance_within_confirmed_amount(
+    client, auth_headers, test_clinic, test_patient, db_session, refund, new_payment, expected
+):
+    payment = await _pay_on_account(client, auth_headers, test_patient.id, "60.00")
+    invoice = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
+    preview = await client.get(
+        f"/api/v1/billing/invoices/{invoice.id}/on-account-candidates", headers=auth_headers
+    )
+    assert preview.status_code == 200, preview.text
+    [candidate] = preview.json()["data"]
+    assert Decimal(str(candidate["available"])) == Decimal("60.00")
+
+    if refund:
+        await _refund(client, auth_headers, payment["id"], refund)
+    if new_payment:
+        await _pay_on_account(client, auth_headers, test_patient.id, new_payment)
+    await _issue_with_account(client, auth_headers, invoice.id, on_account_amount="60.00")
+    data = await _get_invoice(client, auth_headers, invoice.id)
+    assert Decimal(str(data["total_paid"])) == Decimal(expected)
+    assert data["status"] == ("issued" if Decimal(expected) == 0 else "partial")
+    if Decimal(expected) == 0:
+        await _assert_no_application(client, auth_headers, db_session, invoice.id)
+
+
 async def test_issue_caps_application_and_uses_remainder_once(
     client, auth_headers, test_clinic, test_patient, db_session
 ):
@@ -33,11 +109,8 @@ async def test_issue_caps_application_and_uses_remainder_once(
     second = await _draft_invoice(db_session, test_clinic, test_patient, "50.00", budget=None)
     ledger_before = await _get_ledger(client, auth_headers, test_patient.id)
 
-    response = await client.post(
-        f"/api/v1/billing/invoices/{first.id}/issue", json={}, headers=auth_headers
-    )
-    assert response.status_code == 200, response.text
-    assert response.json()["data"]["status"] == "paid"
+    result = await _issue_with_account(client, auth_headers, first.id)
+    assert result["status"] == "paid"
     first_data = await _get_invoice(client, auth_headers, first.id)
     assert Decimal(str(first_data["total_paid"])) == Decimal("100.00")
     assert Decimal(str(first_data["balance_due"])) == 0
@@ -45,15 +118,18 @@ async def test_issue_caps_application_and_uses_remainder_once(
     candidates = await client.get(
         f"/api/v1/billing/invoices/{second.id}/on-account-candidates", headers=auth_headers
     )
-    assert candidates.json()["data"] == []  # Still a draft.
-    await _issue(client, auth_headers, second.id)
+    [candidate] = candidates.json()["data"]
+    assert Decimal(str(candidate["available"])) == Decimal("20.00")
+    await _issue_with_account(client, auth_headers, second.id)
     second_data = await _get_invoice(client, auth_headers, second.id)
     assert second_data["status"] == "partial"
     assert Decimal(str(second_data["total_paid"])) == Decimal("20.00")
     assert Decimal(str(second_data["balance_due"])) == Decimal("30.00")
 
     retry = await client.post(
-        f"/api/v1/billing/invoices/{first.id}/issue", json={}, headers=auth_headers
+        f"/api/v1/billing/invoices/{first.id}/issue",
+        json={"apply_on_account": True},
+        headers=auth_headers,
     )
     assert retry.status_code == 400
     links = (
@@ -81,7 +157,14 @@ async def test_issue_applies_fifo_net_of_refunds_and_records_both_histories(
     )
     await _refund(client, auth_headers, older["id"], "10.00")
     draft = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
-    await _issue(client, auth_headers, draft.id)
+    preview = await client.get(
+        f"/api/v1/billing/invoices/{draft.id}/on-account-candidates", headers=auth_headers
+    )
+    assert [
+        (candidate["id"], Decimal(str(candidate["available"])))
+        for candidate in preview.json()["data"]
+    ] == [(older["id"], Decimal("40.00")), (newer["id"], Decimal("30.00"))]
+    await _issue_with_account(client, auth_headers, draft.id)
     data = await _get_invoice(client, auth_headers, draft.id)
     assert data["status"] == "partial"
     assert Decimal(str(data["total_paid"])) == Decimal("70.00")
@@ -125,14 +208,14 @@ async def test_issue_skips_unavailable_payments_and_credit_notes(
         [{"target_type": "budget", "target_id": str(budget.id), "amount": "80.00"}],
     )
     draft = await _draft_invoice(db_session, test_clinic, test_patient, "60.00", budget=None)
-    await _issue(client, auth_headers, draft.id)
+    await _issue_with_account(client, auth_headers, draft.id)
     assert (await _get_invoice(client, auth_headers, draft.id))["status"] == "issued"
 
     on_account = await _pay_on_account(client, auth_headers, test_patient.id, "50.00")
     quote_invoice = await _draft_invoice(
         db_session, test_clinic, test_patient, "100.00", budget=budget
     )
-    await _issue(client, auth_headers, quote_invoice.id)
+    await _issue_with_account(client, auth_headers, quote_invoice.id)
     assert (await _get_invoice(client, auth_headers, quote_invoice.id))["status"] == "partial"
 
     db_session.add(
@@ -143,10 +226,25 @@ async def test_issue_skips_unavailable_payments_and_credit_notes(
     credit_note = await _draft_invoice(db_session, test_clinic, test_patient, "-60.00", budget=None)
     credit_note.credit_note_for_id = original.id
     await db_session.commit()
-    await _issue(client, auth_headers, credit_note.id)
+    await _issue_with_account(client, auth_headers, credit_note.id)
     credit_data = await _get_invoice(client, auth_headers, credit_note.id)
     assert credit_data["status"] == "issued"
     assert Decimal(str(credit_data["balance_due"])) == Decimal("-60.00")
+
+    historical = await _draft_invoice(db_session, test_clinic, test_patient, "50.00", budget=None)
+    historical.is_historical = True
+    await db_session.commit()
+    response = await client.post(
+        f"/api/v1/billing/invoices/{historical.id}/issue",
+        json={"apply_on_account": True},
+        headers=auth_headers,
+    )
+    assert response.status_code == 400
+    for excluded in (quote_invoice, credit_note, historical):
+        candidates = await client.get(
+            f"/api/v1/billing/invoices/{excluded.id}/on-account-candidates", headers=auth_headers
+        )
+        assert candidates.json()["data"] == []
 
     links = (await db_session.scalars(select(InvoicePayment))).all()
     assert {(str(link.payment_id), link.invoice_id, link.amount) for link in links} == {
@@ -154,7 +252,7 @@ async def test_issue_skips_unavailable_payments_and_credit_notes(
         (allocated["id"], quote_invoice.id, Decimal("80.00")),
     }
     manual = await _draft_invoice(db_session, test_clinic, test_patient, "50.00", budget=None)
-    await _issue(client, auth_headers, manual.id)
+    await _issue_with_account(client, auth_headers, manual.id)
     link = await db_session.scalar(
         select(InvoicePayment).where(InvoicePayment.invoice_id == manual.id)
     )
@@ -192,7 +290,7 @@ async def test_issue_cannot_use_on_account_payment_from_another_clinic(
     await db_session.commit()
 
     draft = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget=None)
-    await _issue(client, auth_headers, draft.id)
+    await _issue_with_account(client, auth_headers, draft.id)
     assert (await _get_invoice(client, auth_headers, draft.id))["status"] == "issued"
     assert await db_session.scalar(select(InvoicePayment.id)) is None
 
@@ -221,7 +319,7 @@ async def test_concurrent_issue_in_different_series_cannot_spend_payment_twice(
                 db, clinic_id, invoice_id, include_items=True, include_payments=False
             )
             await barrier.wait()
-            await InvoiceWorkflowService.issue_invoice(db, draft, actor_id)
+            await InvoiceWorkflowService.issue_invoice(db, draft, actor_id, apply_on_account=True)
             return draft.status
 
     try:
@@ -256,7 +354,9 @@ async def test_issue_rolls_back_links_and_timeline_before_retry(
             db_session, clinic_id, invoice_id, include_items=True, include_payments=False
         )
         with pytest.raises(RuntimeError, match="synthetic transaction failure"):
-            await InvoiceWorkflowService.issue_invoice(db_session, loaded, actor_id)
+            await InvoiceWorkflowService.issue_invoice(
+                db_session, loaded, actor_id, apply_on_account=True
+            )
         await db_session.rollback()
     finally:
         event_bus.unsubscribe(EventType.INVOICE_ISSUED, fail_issue)
@@ -269,5 +369,5 @@ async def test_issue_rolls_back_links_and_timeline_before_retry(
         is None
     )
     assert (await _get_invoice(client, auth_headers, invoice_id))["status"] == "draft"
-    await _issue(client, auth_headers, invoice_id)
+    await _issue_with_account(client, auth_headers, invoice_id)
     assert (await _get_invoice(client, auth_headers, invoice_id))["status"] == "paid"

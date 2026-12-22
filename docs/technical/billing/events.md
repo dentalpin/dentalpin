@@ -17,7 +17,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 | `invoice.sent` | `POST /invoices/{id}/send` — published **transactionally** (`db=db`, ADR 0019). | `clinic_id`, `invoice_id`, `patient_id`, `send_method`, `recipient_email`, `custom_message` | `activity_journal`, `notifications` |
 
 
-When issue applies on-account money, `on_account_application` records the net
+When the caller opts in at issue and money is applied, `on_account_application` records the net
 `applied_amount` and the FIFO list of `links`, each with `payment_id` and
 `gross_amount` before refunds. The same object is stored in the invoice's
 `issued` history entry and in the patient's `invoice.issued` timeline data.

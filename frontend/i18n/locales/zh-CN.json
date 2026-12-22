@@ -2834,6 +2834,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "患者账户有 {available} 可用余额。要将 {amount} 抵扣到此发票吗？",
+      "apply": "抵扣 {amount}",
+      "skip": "不抵扣并开具"
+    },
     "title": "发票",
     "description": "管理发票和账单",
     "new": "新建发票",

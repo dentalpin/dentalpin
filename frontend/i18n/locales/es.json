@@ -2602,6 +2602,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "El paciente tiene {available} disponibles a cuenta. ¿Quieres aplicar {amount} a esta factura?",
+      "apply": "Aplicar {amount}",
+      "skip": "Emitir sin aplicar"
+    },
     "title": "Facturas",
     "description": "Gestiona facturas y pagos de pacientes",
     "createFromBudget": "Crear factura desde presupuesto",
