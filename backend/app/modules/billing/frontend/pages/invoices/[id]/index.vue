@@ -632,9 +632,10 @@ function goToCreditNoteFor() {
 
 <template>
   <div class="space-y-6">
-    <!-- Loading state -->
+    <!-- Loading state. `currentInvoice` is shared state: never render one
+         whose id is not the route's. -->
     <div
-      v-if="isLoading && !currentInvoice"
+      v-if="isLoading && currentInvoice?.id !== invoiceId"
       class="space-y-4"
     >
       <USkeleton class="h-8 w-48" />
@@ -643,7 +644,7 @@ function goToCreditNoteFor() {
 
     <!-- Invoice not found -->
     <div
-      v-else-if="!currentInvoice"
+      v-else-if="currentInvoice?.id !== invoiceId"
       class="text-center py-12"
     >
       <UIcon
@@ -1082,7 +1083,7 @@ function goToCreditNoteFor() {
 
     <!-- Payment Modal — shared CollectAmountModal UX, identical to BudgetCollectModal. -->
     <InvoiceCollectModal
-      v-if="currentInvoice"
+      v-if="currentInvoice?.id === invoiceId"
       v-model:open="showPaymentModal"
       :invoice-id="invoiceId"
       :invoice-number="currentInvoice.invoice_number"
@@ -1098,7 +1099,7 @@ function goToCreditNoteFor() {
 
     <!-- Apply existing on-account payments modal (manual invoices only) -->
     <InvoiceApplyOnAccountModal
-      v-if="currentInvoice && canApplyOnAccount(currentInvoice)"
+      v-if="currentInvoice?.id === invoiceId && canApplyOnAccount(currentInvoice)"
       v-model:open="showApplyOnAccountModal"
       :invoice-id="invoiceId"
       :invoice-number="currentInvoice.invoice_number"

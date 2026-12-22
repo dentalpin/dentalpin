@@ -163,6 +163,10 @@ export function useInvoices() {
   async function fetchInvoice(id: string): Promise<InvoiceDetail | null> {
     isLoading.value = true
     error.value = null
+    // `invoices:current` is shared: drop a different invoice left from the
+    // last detail page so it neither renders under this id while loading
+    // nor stays on screen when this load fails.
+    if (currentInvoice.value?.id !== id) currentInvoice.value = null
 
     try {
       const response = await api.get<ApiResponse<InvoiceDetail>>(

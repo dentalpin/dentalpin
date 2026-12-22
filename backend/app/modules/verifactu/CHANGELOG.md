@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1810): the invoice panel drops the previous invoice's live record when the invoice changes, so a draft opened after a rejected invoice no longer shows that invoice's rejected banner, and Regenerate and retry no longer posts the other invoice's record id.
 - fix(#1627): the 400 € cap on invoices without recipient NIF applies also when Verifactu is disabled or not configured (RD 1619/2012, art. 4). Credit notes stay exempt.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1269): the global rejected banner polls `/health` only with `verifactu.settings.read`, the invoice panel fetches `/records` only with `verifactu.records.read`, its Regenerate button needs `verifactu.queue.manage` and its NIF check runs only with `verifactu.settings.read`, so dentists, receptionists, hygienists and assistants no longer get an "Access denied" toast.
