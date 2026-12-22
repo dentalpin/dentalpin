@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import type { Appointment } from '~~/app/types'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import { defineAsyncComponent } from 'vue'
 import { formatLocalDate } from '../../utils/date'
 import { countAppointmentOverlaps } from '../../composables/countAppointmentOverlaps'
 import { createAppointmentDate } from '../../utils/createDate'
 import { agendaCabinets } from '../../utils/activeCabinets'
+import {
+  groupVisitsByDate,
+  useProfessionalVisits,
+  type ProfessionalVisit,
+  type VisitBadge
+} from '../../composables/useProfessionalVisits'
 
 // Mode-specific scheduler views are heavy (drag grids, overlap math, mobile
 // timeline). Lazy-load each so the initial /agenda payload only ships the
@@ -13,6 +20,7 @@ const AppointmentCalendar = defineAsyncComponent(() => import('../../components/
 const AppointmentDailyView = defineAsyncComponent(() => import('../../components/clinical/AppointmentDailyView.vue'))
 const AppointmentKanbanView = defineAsyncComponent(() => import('../../components/clinical/AppointmentKanbanView.vue'))
 const AppointmentMobileDayView = defineAsyncComponent(() => import('../../components/clinical/AppointmentMobileDayView.vue'))
+const ProfessionalVisitDaysModal = defineAsyncComponent(() => import('../../components/clinical/ProfessionalVisitDaysModal.vue'))
 
 const { t } = useI18n()
 useHead({ title: () => t('nav.appointments') })
@@ -23,6 +31,12 @@ const clinic = useClinic()
 const { appointments, isLoading, error: loadError, fetchAppointments, updateAppointment } = useAppointments()
 const { professionals, fetchProfessionals, getProfessionalColor } = useProfessionals()
 const { isMobile } = useBreakpoint()
+const { can } = usePermissions()
+const { fetchVisits } = useProfessionalVisits()
+
+const canManageVisitDays = computed(() => can(PERMISSIONS.appointments.write))
+const isVisitDaysModalOpen = ref(false)
+const professionalVisits = ref<ProfessionalVisit[]>([])
 
 // Query params for pre-selecting patient from treatment plan flow
 const initialPatientId = ref<string | undefined>(
@@ -138,6 +152,35 @@ const visibleProfessionals = computed(() => selectedProfessionals.value.length
   ? professionalsWithColors.value.filter(p => selectedProfessionals.value.includes(p.id))
   : professionalsWithColors.value)
 
+const visibleVisitBadgesByDate = computed<Record<string, VisitBadge[]>>(() =>
+  groupVisitsByDate(professionalVisits.value, visibleProfessionals.value)
+)
+
+const dayVisitBadgesByProfessional = computed<Record<string, VisitBadge>>(() => {
+  const badges = visibleVisitBadgesByDate.value[formatLocalDate(currentDate.value)] ?? []
+  const byProf: Record<string, VisitBadge> = {}
+  for (const badge of badges) {
+    byProf[badge.userId] = badge
+  }
+  return byProf
+})
+
+let visitsRequestVersion = 0
+async function loadVisibleVisits() {
+  const version = ++visitsRequestVersion
+  const anchor = !isMobile.value && viewMode.value === 'week'
+    ? currentWeekStart.value
+    : getMonday(currentDate.value)
+  const end = new Date(anchor)
+  end.setDate(end.getDate() + 6)
+  const loaded = await fetchVisits({
+    start: formatLocalDate(anchor),
+    end: formatLocalDate(end)
+  })
+  if (version !== visitsRequestVersion) return
+  professionalVisits.value = loaded
+}
+
 // Toggle cabinet filter
 function toggleCabinet(cabinetName: string) {
   const index = selectedCabinets.value.indexOf(cabinetName)
@@ -218,9 +261,9 @@ async function loadWeekAppointments() {
 // changed agenda data.
 async function reloadActiveView() {
   if (!isMobile.value && viewMode.value === 'week') {
-    await loadWeekAppointments()
+    await Promise.all([loadWeekAppointments(), loadVisibleVisits()])
   } else {
-    await loadDayAppointments()
+    await Promise.all([loadDayAppointments(), loadVisibleVisits()])
   }
 }
 
@@ -576,11 +619,18 @@ watch(viewMode, async (mode) => {
   }
 })
 
+// Watch active window to keep informative visit badges in sync
+watch(
+  [viewMode, isMobile, currentWeekStart, currentDate],
+  () => { void loadVisibleVisits() }
+)
+
 // Load initial data
 onMounted(async () => {
   await Promise.all([
     isMobile.value ? loadDayAppointments() : loadWeekAppointments(),
-    fetchProfessionals()
+    fetchProfessionals(),
+    loadVisibleVisits()
   ])
   if (route.query.new === '1') {
     openCreateModal()
@@ -616,6 +666,16 @@ watch(isMobile, async (mobile) => {
           ]"
           @update:model-value="(v) => (viewMode = v as 'week' | 'day' | 'kanban')"
         />
+        <UButton
+          v-if="canManageVisitDays"
+          data-testid="visit-days-btn"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-calendar-check-2"
+          @click="isVisitDaysModalOpen = true"
+        >
+          {{ t('appointments.visitDays.button') }}
+        </UButton>
         <UButton
           color="primary"
           variant="soft"
@@ -720,6 +780,8 @@ watch(isMobile, async (mobile) => {
           :professionals="professionalsWithColors"
           :visible-professionals="visibleProfessionals"
           :cabinets="visibleCabinets"
+          :visit-badges-by-date="visibleVisitBadgesByDate"
+          :can-manage-visit-days="canManageVisitDays"
           :current-date="currentDate"
           :is-loading="isLoading"
           :highlighted-appointment-id="highlightedAppointmentId"
@@ -729,6 +791,7 @@ watch(isMobile, async (mobile) => {
           @create-at="(d) => { currentDate = d; openCreateModal(d) }"
           @free-slot-tap="handleFreeSlotTap"
           @highlight-cleared="clearHighlight"
+          @open-visit-days="isVisitDaysModalOpen = true"
         />
 
         <!-- Weekly view -->
@@ -740,6 +803,7 @@ watch(isMobile, async (mobile) => {
           :professionals="professionalsWithColors"
           :visible-professionals="visibleProfessionals"
           :single-professional-filter="selectedProfessionals.length === 1"
+          :visit-badges="visibleVisitBadgesByDate"
           :current-week-start="currentWeekStart"
           :is-loading="isLoading"
           :highlighted-appointment-id="highlightedAppointmentId"
@@ -760,6 +824,7 @@ watch(isMobile, async (mobile) => {
           :appointments="filteredAppointments"
           :professionals="professionalsWithColors"
           :visible-professionals="visibleProfessionals"
+          :visit-badges="dayVisitBadgesByProfessional"
           :current-date="currentDate"
           :is-loading="isLoading"
           :highlighted-appointment-id="highlightedAppointmentId"
@@ -812,6 +877,14 @@ watch(isMobile, async (mobile) => {
       :existing-appointments="appointments"
       @saved="handleSaved"
       @cancelled="handleCancelled"
+    />
+
+    <!-- Specialist visit days modal -->
+    <ProfessionalVisitDaysModal
+      v-model:open="isVisitDaysModalOpen"
+      :professionals="professionalsWithColors"
+      :initial-date="!isMobile && viewMode === 'week' ? currentWeekStart : currentDate"
+      @saved="loadVisibleVisits"
     />
 
     <!-- Renders the post-completion follow-up modal once for the

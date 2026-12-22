@@ -1,6 +1,6 @@
 ---
 module: agenda
-last_verified_commit: 6f563741
+last_verified_commit: 2fff8fb8
 ---
 
 # Agenda — technical overview
@@ -15,12 +15,14 @@ the scaffold could not infer.
 
 - `DELETE /api/v1/agenda/appointments/{appointment_id}`
 - `DELETE /api/v1/agenda/cabinets/{cabinet_id}`
+- `DELETE /api/v1/agenda/professional-visits/{visit_id}`
 - `GET /api/v1/agenda/appointments`
 - `GET /api/v1/agenda/appointments/{appointment_id}`
 - `GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history`
 - `GET /api/v1/agenda/appointments/{appointment_id}/transitions`
 - `GET /api/v1/agenda/cabinets`
 - `GET /api/v1/agenda/kanban/day`
+- `GET /api/v1/agenda/professional-visits`
 - `PATCH /api/v1/agenda/appointment-treatments/{appointment_treatment_id}`
 - `PATCH /api/v1/agenda/appointments/{appointment_id}/cabinet`
 - `POST /api/v1/agenda/appointments`
@@ -28,6 +30,7 @@ the scaffold could not infer.
 - `POST /api/v1/agenda/cabinets`
 - `PUT /api/v1/agenda/appointments/{appointment_id}`
 - `PUT /api/v1/agenda/cabinets/{cabinet_id}`
+- `PUT /api/v1/agenda/professional-visits`
 
 ## Inactive cabinets
 
@@ -95,3 +98,7 @@ availability on 403 or 404 without displaying an error.
 `ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
 
 PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no invitees or description. The revision is derived from the time between creation and the last update, in milliseconds for the first day and seconds thereafter, plus one for cancellation. Two edits within the same tick can share a revision. The staff endpoint retains its existing fields.
+
+## Professional visit days
+
+Informative specialist visit-day marks are stored in `agenda_professional_visits` (`(clinic_id, user_id, visit_date)` unique, optional `start_time`/`end_time`, optional `note` up to 200 chars). They are managed in batch from the agenda toolbar (`PUT /api/v1/agenda/professional-visits`) and rendered as high-contrast solid pills in week, day, and mobile views without depending on `schedules` or altering slot availability.

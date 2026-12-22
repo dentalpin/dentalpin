@@ -4,11 +4,11 @@ Moved from ``app.modules.clinical.schemas`` in Fase B.2 chunk 1.
 Patient-related schemas come from ``app.modules.patients.schemas``.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.modules.patients.schemas import PatientBrief
 
@@ -394,3 +394,55 @@ class KanbanDaySnapshot(BaseModel):
     date: date
     clinic_id: UUID
     professionals: list[KanbanProfessionalState]
+
+
+# --- Professional visit days -------------------------------------------
+
+
+class ProfessionalVisitBatchUpdate(BaseModel):
+    """Idempotent batch mark/unmark of visit days for a professional."""
+
+    user_id: UUID
+    add_dates: list[date] = Field(default_factory=list)
+    remove_dates: list[date] = Field(default_factory=list)
+    start_time: time | None = None
+    end_time: time | None = None
+    note: str | None = Field(default=None, max_length=200)
+
+    @field_validator("note", mode="before")
+    @classmethod
+    def normalize_note(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            stripped = value.strip()
+            return stripped or None
+        return value
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> "ProfessionalVisitBatchUpdate":
+        if (self.start_time is None) != (self.end_time is None):
+            raise ValueError("start_time and end_time must both be set or both be omitted")
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.end_time <= self.start_time
+        ):
+            raise ValueError("end_time must be after start_time")
+        if set(self.add_dates) & set(self.remove_dates):
+            raise ValueError("add_dates and remove_dates must not overlap")
+        return self
+
+
+class ProfessionalVisitResponse(BaseModel):
+    """Informative visit-day mark returned by the agenda API."""
+
+    id: UUID
+    clinic_id: UUID
+    user_id: UUID
+    visit_date: date
+    start_time: time | None = None
+    end_time: time | None = None
+    note: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

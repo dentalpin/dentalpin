@@ -5,7 +5,9 @@ route: /appointments
 related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
+  - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-visits
   - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
@@ -22,6 +24,7 @@ related_endpoints:
   - POST /api/v1/agenda/public/check-in/{token}
   - PUT /api/v1/agenda/appointments/{appointment_id}
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
+  - PUT /api/v1/agenda/professional-visits
 related_permissions:
   - agenda.appointments.read
   - schedules.availability.read
@@ -33,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 50422abc
+last_verified_commit: 2fff8fb8
 ---
 
 # Citas
@@ -97,6 +100,14 @@ flujo (programada → confirmada → en sala → completada → cobrada).
   para que recepción pueda arrastrarlas al gabinete que toque. En la
   vista diaria, deseleccionar un profesional oculta también su
   columna; si no queda ninguno seleccionado vuelven a mostrarse todas.
+- **Días de visita de especialistas** — pulsa **Días de visita** en la barra
+  de la agenda (requiere `agenda.appointments.write`, incluido para recepción
+  y auxiliares) para elegir un profesional y marcar varios días del mes de una
+  vez en el mini calendario, con horario y nota opcionales. Los puntos de color
+  muestran qué otros profesionales vienen ese mes. Los días marcados destacan
+  con píldoras sólidas en el color del profesional en las cabeceras de la vista
+  semanal, en la columna del profesional en la vista diaria y en la tira de
+  días y resumen móvil. Son solo informativos y no bloquean ni abren huecos.
 - **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
   muestran los profesionales disponibles y sus tramos. Al filtrar la semana
   a un profesional, se sombrean sus horas no disponibles. Requiere schedules

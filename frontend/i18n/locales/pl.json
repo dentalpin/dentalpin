@@ -1226,6 +1226,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Dni wizyt",
+      "modalTitle": "Dni wizyt specjalistów",
+      "modalSubtitle": "Zaznacz dni, w których specjalista przyjmuje w klinice. Tylko informacyjnie — nie blokuje ani nie otwiera terminów.",
+      "badgeLabel": "Wizyta",
+      "hint": "Kliknij dni, aby je zaznaczyć lub odznaczyć. Kolorowe kropki pokazują innych specjalistów obecnych tego dnia.",
+      "allDay": "Cały dzień",
+      "startTime": "Godzina rozpoczęcia",
+      "endTime": "Godzina zakończenia",
+      "invalidTimeRange": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "Np. Ortodoncja, implanty…",
+      "pendingAdd": "+{count} dzień do dodania | +{count} dni do dodania | +{count} dni do dodania",
+      "pendingRemove": "-{count} dzień do usunięcia | -{count} dni do usunięcia | -{count} dni do usunięcia",
+      "saved": "Zapisano dni wizyt",
+      "saveError": "Nie udało się zapisać dni wizyt"
     }
   },
   "dashboard": {

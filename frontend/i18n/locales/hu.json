@@ -1226,6 +1226,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Rendelési napok",
+      "modalTitle": "Szakorvosok rendelési napjai",
+      "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
+      "badgeLabel": "Rendel",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "allDay": "Egész nap",
+      "startTime": "Kezdés",
+      "endTime": "Befejezés",
+      "invalidTimeRange": "A befejezési időnek a kezdés után kell lennie.",
+      "note": "Megjegyzés (opcionális)",
+      "notePlaceholder": "Pl. Fogszabályozás, implantátumok…",
+      "pendingAdd": "+{count} nap hozzáadása | +{count} nap hozzáadása",
+      "pendingRemove": "-{count} nap eltávolítása | -{count} nap eltávolítása",
+      "saved": "Rendelési napok mentve",
+      "saveError": "Nem sikerült menteni a rendelési napokat"
     }
   },
   "dashboard": {

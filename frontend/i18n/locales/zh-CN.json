@@ -1226,6 +1226,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "出诊日",
+      "modalTitle": "专家出诊日",
+      "modalSubtitle": "标记该医生来诊所出诊的日期。仅作提示，不会锁定或开放预约时段。",
+      "badgeLabel": "出诊",
+      "hint": "点击日期以标记或取消标记。彩色圆点表示当天出诊的其他医生。",
+      "allDay": "全天",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "invalidTimeRange": "结束时间必须晚于开始时间。",
+      "note": "备注（可选）",
+      "notePlaceholder": "例如：正畸、种植…",
+      "pendingAdd": "+{count} 天待添加 | +{count} 天待添加",
+      "pendingRemove": "-{count} 天待移除 | -{count} 天待移除",
+      "saved": "出诊日已保存",
+      "saveError": "无法保存出诊日"
     }
   },
   "dashboard": {
