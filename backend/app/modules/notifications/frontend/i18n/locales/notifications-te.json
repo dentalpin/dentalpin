@@ -203,7 +203,10 @@
     "retrySkipped": "Message skipped under current consent or delivery rules.",
     "retryError": "Could not retry the message.",
     "cancelSuccess": "Pending message cancelled.",
-    "cancelError": "Could not cancel the message."
+    "cancelError": "Could not cancel the message.",
+    "retryDuplicateTitle": "నకిలీ సందేశం వచ్చే అవకాశం ఉన్న మళ్లీ ప్రయత్నాన్ని నిర్ధారించండి",
+    "retryDuplicateDescription": "ఈ సందేశంలో మునుపటి పంపిన వివరాలు ఉన్నాయి లేదా పంపేటప్పుడు అంతరాయం కలిగింది. మళ్లీ ప్రయత్నిస్తే రోగికి రెండుసార్లు సందేశం వెళ్లవచ్చు.",
+    "retryDuplicateConfirm": "అయినప్పటికీ మళ్లీ ప్రయత్నించండి"
    },
    "pagination": {
     "summary": "{count} messages · Page {page} of {totalPages}",
@@ -232,7 +235,8 @@
     "no_viable_channel": "No viable channel available",
     "appointment_inactive": "Appointment was cancelled or marked no-show",
     "appointment_started": "Appointment already started or completed",
-    "cancelledBy": "Cancelled by {user}"
+    "cancelledBy": "Cancelled by {user}",
+    "cancelledByUser": "సిబ్బంది ద్వారా రద్దు చేయబడింది"
    }
   }
  }

@@ -203,7 +203,10 @@
     "retrySkipped": "Message skipped under current consent or delivery rules.",
     "retryError": "Could not retry the message.",
     "cancelSuccess": "Pending message cancelled.",
-    "cancelError": "Could not cancel the message."
+    "cancelError": "Could not cancel the message.",
+    "retryDuplicateTitle": "संभावित डुप्लिकेट पुनः प्रयास की पुष्टि करें",
+    "retryDuplicateDescription": "इस संदेश में पहले के प्रेषण का विवरण मौजूद है या यह भेजते समय बाधित हुआ था। पुनः प्रयास करने से रोगी को दोहरा संदेश जा सकता है।",
+    "retryDuplicateConfirm": "फिर भी पुनः प्रयास करें"
    },
    "pagination": {
     "summary": "{count} messages · Page {page} of {totalPages}",
@@ -232,7 +235,8 @@
     "no_viable_channel": "No viable channel available",
     "appointment_inactive": "Appointment was cancelled or marked no-show",
     "appointment_started": "Appointment already started or completed",
-    "cancelledBy": "Cancelled by {user}"
+    "cancelledBy": "Cancelled by {user}",
+    "cancelledByUser": "स्टाफ द्वारा रद्द किया गया"
    }
   }
  }

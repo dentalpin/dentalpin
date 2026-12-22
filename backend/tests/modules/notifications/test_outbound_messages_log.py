@@ -100,10 +100,25 @@ async def test_logs_filters_patient_name_and_tenant_isolation(
         p1.id,
         channel="email",
         status="failed",
+        attempts=5,
+        max_attempts=5,
         template_key="appointment_reminder",
         to_address="lucia@example.test",
         error_message="SMTP 550",
         created_at=now,
+    )
+    m_retrying_failed = await _create_msg(
+        db_session,
+        test_clinic.id,
+        p2.id,
+        channel="sms",
+        status="failed",
+        attempts=1,
+        max_attempts=5,
+        template_key="appointment_reminder",
+        to_address="+34600000222",
+        error_message="temporary 503",
+        created_at=old,
     )
     m_wa_pending = await _create_msg(
         db_session,
@@ -172,11 +187,14 @@ async def test_logs_filters_patient_name_and_tenant_isolation(
     res_wa = await client.get(f"{BASE}/logs", params={"channel": "whatsapp"}, headers=auth_headers)
     assert [row["id"] for row in res_wa.json()["data"]] == [str(m_wa_pending.id)]
 
-    # status=pending shortcut
+    # status=pending shortcut includes queued/sending/awaiting_manual AND retrying failed rows
     res_pending = await client.get(
         f"{BASE}/logs", params={"status": "pending"}, headers=auth_headers
     )
-    assert [row["id"] for row in res_pending.json()["data"]] == [str(m_wa_pending.id)]
+    assert {row["id"] for row in res_pending.json()["data"]} == {
+        str(m_wa_pending.id),
+        str(m_retrying_failed.id),
+    }
 
     # skip_category=consent filter
     res_consent = await client.get(
@@ -208,9 +226,16 @@ async def test_summary_and_failed_count_respect_windows_and_tenant(
     await db_session.commit()
 
     now = datetime.now(UTC)
-    await _create_msg(db_session, test_clinic.id, status="failed", created_at=now)
     await _create_msg(
-        db_session, test_clinic.id, status="failed", created_at=now - timedelta(days=12)
+        db_session, test_clinic.id, status="failed", attempts=5, max_attempts=5, created_at=now
+    )
+    await _create_msg(
+        db_session,
+        test_clinic.id,
+        status="failed",
+        attempts=1,
+        max_attempts=5,
+        created_at=now - timedelta(days=12),
     )
     await _create_msg(
         db_session, test_clinic.id, status="queued", created_at=now - timedelta(days=40)
@@ -231,7 +256,7 @@ async def test_summary_and_failed_count_respect_windows_and_tenant(
     data = res.json()["data"]
     assert data["failed"] == 2
     assert data["failed_last_7_days"] == 1
-    assert data["pending"] == 2  # queued (even >30d) + awaiting_manual
+    assert data["pending"] == 3  # queued (even >30d) + awaiting_manual + retrying failed (< max)
     assert data["skipped_consent"] == 1
 
     count_res = await client.get(f"{BASE}/logs/failed-count", headers=auth_headers)
@@ -342,7 +367,7 @@ async def test_retry_respects_channel_opt_out_and_verified_consents(
     assert res.json()["data"]["status_reason"] == "patient_opted_out_email"
 
 
-async def test_cancel_pending_message_marks_skipped_with_actor(
+async def test_cancel_pending_message_marks_skipped_with_stable_code(
     client: AsyncClient, auth_headers, db_session, test_clinic, test_patient
 ):
     msg_q = await _create_msg(
@@ -356,6 +381,26 @@ async def test_cancel_pending_message_marks_skipped_with_actor(
         status="awaiting_manual",
         attempts=1,
     )
+    msg_retrying = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        status="failed",
+        attempts=2,
+        max_attempts=5,
+        next_attempt_at=datetime.now(UTC) + timedelta(minutes=5),
+    )
+    msg_exhausted = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        status="failed",
+        attempts=5,
+        max_attempts=5,
+    )
+    msg_sending = await _create_msg(
+        db_session, test_clinic.id, test_patient.id, status="sending", attempts=1
+    )
     msg_sent = await _create_msg(
         db_session, test_clinic.id, test_patient.id, status="sent", attempts=1
     )
@@ -364,16 +409,29 @@ async def test_cancel_pending_message_marks_skipped_with_actor(
     assert r1.status_code == 200, r1.text
     d1 = r1.json()["data"]
     assert d1["status"] == "skipped"
-    assert d1["status_reason"] == "cancelado por Test User"
+    assert d1["status_reason"] == "cancelled_by_user:"
     assert d1["skip_category"] == "cancelled"
     assert d1["triggered_by_user_id"] is not None
 
     r2 = await client.post(f"{BASE}/messages/{msg_m.id}/cancel", headers=auth_headers)
     assert r2.status_code == 200
     assert r2.json()["data"]["status"] == "skipped"
+    assert r2.json()["data"]["status_reason"] == "cancelled_by_user:"
 
-    r3 = await client.post(f"{BASE}/messages/{msg_sent.id}/cancel", headers=auth_headers)
-    assert r3.status_code == 409
+    # Retrying failed row (attempts < max_attempts) is cancellable and stops retries.
+    r_retry = await client.post(f"{BASE}/messages/{msg_retrying.id}/cancel", headers=auth_headers)
+    assert r_retry.status_code == 200, r_retry.text
+    d_retry = r_retry.json()["data"]
+    assert d_retry["status"] == "skipped"
+    assert d_retry["status_reason"] == "cancelled_by_user:"
+    assert d_retry["next_attempt_at"] is None
+
+    # Exhausted failed row, in-flight sending row, and sent row cannot be cancelled.
+    for blocked in (msg_exhausted, msg_sending, msg_sent):
+        res_blocked = await client.post(
+            f"{BASE}/messages/{blocked.id}/cancel", headers=auth_headers
+        )
+        assert res_blocked.status_code == 409
 
 
 async def test_retry_and_cancel_require_logs_manage_and_tenant_scope(
@@ -602,3 +660,201 @@ async def test_retry_appointment_email_preserves_calendar_attachment(
     assert len(attachments) == 1
     assert attachments[0]["filename"].endswith(".ics")
     assert "text/calendar" in attachments[0]["mime_type"]
+
+
+async def test_dispatch_strips_metadata_only_keys_after_retry_while_keeping_db_audit(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient, monkeypatch
+):
+    from app.modules.notifications.channels import AdapterResult, Channel, SendStatus
+
+    captured_contexts: list[dict] = []
+
+    class _CapturingAdapter:
+        channel = Channel.EMAIL
+        adapter_name = "capturing_email"
+        requires_provider_template = False
+        requires_whatsapp_opt_in = False
+
+        async def supports(self, db, clinic_id):
+            return True
+
+        async def send(self, db, outbound):
+            captured_contexts.append(dict(outbound.context))
+            return AdapterResult(
+                status=SendStatus.SENT,
+                provider="capturing",
+                provider_message_id="cap-1",
+            )
+
+    adapter = _CapturingAdapter()
+
+    async def _supporting(db, clinic_id, channel):
+        return adapter
+
+    monkeypatch.setattr(NotificationGateway, "_supporting_adapter", staticmethod(_supporting))
+
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        channel="email",
+        status="failed",
+        attempts=5,
+        max_attempts=5,
+        context_data={
+            "locale": "es",
+            "patient_name": "Alex Synthetic",
+            "clinic_name": "Demo",
+            "skip_detail": "stale_skip",
+            "channel_reasons": {"email": "stale"},
+        },
+    )
+
+    msg_id = msg.id
+    retry_res = await client.post(f"{BASE}/messages/{msg_id}/retry", headers=auth_headers)
+    assert retry_res.status_code == 200, retry_res.text
+
+    await NotificationGateway.dispatch_outbox(db_session)
+    assert len(captured_contexts) == 1
+    sent_ctx = captured_contexts[0]
+    assert sent_ctx["patient_name"] == "Alex Synthetic"
+    assert "_manual_actions" not in sent_ctx
+    assert "skip_detail" not in sent_ctx
+    assert "channel_reasons" not in sent_ctx
+
+    # Stored row still preserves _manual_actions audit metadata.
+    db_session.expire_all()
+    saved = await db_session.get(CommunicationMessage, msg_id)
+    assert saved is not None
+    assert len((saved.context_data or {}).get("_manual_actions", [])) == 1
+
+
+async def test_retry_clears_previous_delivery_fields_and_ignores_late_webhook(
+    client: AsyncClient, auth_headers, db_session, test_clinic, test_patient, monkeypatch
+):
+    from app.modules.notifications.channels import AdapterResult, Channel, SendStatus
+
+    old_ts = datetime.now(UTC) - timedelta(hours=2)
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        channel="email",
+        status="failed",
+        attempts=5,
+        max_attempts=5,
+        provider_message_id="old-prov-msg-999",
+        sent_at=old_ts,
+        delivered_at=old_ts,
+        error_message="delayed bounce",
+    )
+
+    msg_id = msg.id
+    clinic_id = test_clinic.id
+    retry_res = await client.post(f"{BASE}/messages/{msg_id}/retry", headers=auth_headers)
+    assert retry_res.status_code == 200, retry_res.text
+    body = retry_res.json()["data"]
+    assert body["status"] == "queued"
+    assert body["provider_message_id"] is None
+    assert body["sent_at"] is None
+    assert body["delivered_at"] is None
+
+    # A late webhook for the old provider_message_id must not match or flip the queued row.
+    late = await NotificationGateway.record_delivery_status(
+        db_session, clinic_id, "old-prov-msg-999", "delivered"
+    )
+    assert late is None
+
+    db_session.expire_all()
+    still_queued = await db_session.get(CommunicationMessage, msg_id)
+    assert still_queued is not None
+    assert still_queued.status == "queued"
+
+    class _SendAdapter:
+        channel = Channel.EMAIL
+        adapter_name = "send_email"
+        requires_provider_template = False
+        requires_whatsapp_opt_in = False
+
+        async def supports(self, db, clinic_id):
+            return True
+
+        async def send(self, db, outbound):
+            return AdapterResult(
+                status=SendStatus.SENT,
+                provider="smtp",
+                provider_message_id="new-prov-msg-1000",
+            )
+
+    adapter = _SendAdapter()
+
+    async def _supporting(db, clinic_id, channel):
+        return adapter
+
+    monkeypatch.setattr(NotificationGateway, "_supporting_adapter", staticmethod(_supporting))
+    attempted = await NotificationGateway.dispatch_outbox(db_session)
+    assert attempted == 1
+
+    db_session.expire_all()
+    sent_row = await db_session.get(CommunicationMessage, msg_id)
+    assert sent_row is not None
+    assert sent_row.status == "sent"
+    assert sent_row.provider_message_id == "new-prov-msg-1000"
+    assert sent_row.sent_at is not None
+
+
+async def test_dispatch_one_checks_visit_skip_reason_only_once(
+    db_session, test_clinic, test_patient, monkeypatch
+):
+    from app.modules.notifications import gateway as gateway_mod
+    from app.modules.notifications.channels import AdapterResult, Channel, SendStatus
+
+    calls = 0
+    original_visit_skip = gateway_mod._visit_skip_reason
+
+    async def _counting_visit_skip(db, msg):
+        nonlocal calls
+        calls += 1
+        return await original_visit_skip(db, msg)
+
+    class _NoopAdapter:
+        channel = Channel.EMAIL
+        adapter_name = "noop_email"
+        requires_provider_template = False
+        requires_whatsapp_opt_in = False
+
+        async def supports(self, db, clinic_id):
+            return True
+
+        async def send(self, db, outbound):
+            return AdapterResult(status=SendStatus.SENT, provider="noop", provider_message_id="n-1")
+
+    adapter = _NoopAdapter()
+
+    async def _supporting(db, clinic_id, channel):
+        return adapter
+
+    monkeypatch.setattr(gateway_mod, "_visit_skip_reason", _counting_visit_skip)
+    monkeypatch.setattr(NotificationGateway, "_supporting_adapter", staticmethod(_supporting))
+
+    msg = await _create_msg(
+        db_session,
+        test_clinic.id,
+        test_patient.id,
+        channel="email",
+        status="queued",
+        attempts=0,
+        template_key="appointment_confirmation",
+    )
+    await NotificationGateway._dispatch_one(db_session, msg)
+    assert calls == 1
+
+
+async def test_has_template_context_preserves_empty_dict_behavior():
+    from app.modules.notifications.message_detail import _has_template_context
+
+    assert _has_template_context(None) is False
+    assert _has_template_context({}) is True
+    assert _has_template_context({"skip_detail": "do_not_contact"}) is False
+    assert _has_template_context({"_manual_actions": [{"action": "cancel"}]}) is False
+    assert _has_template_context({"patient_name": "Alex", "_manual_actions": []}) is True

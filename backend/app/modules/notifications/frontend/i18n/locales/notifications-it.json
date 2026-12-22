@@ -203,7 +203,10 @@
         "retrySkipped": "Message skipped under current consent or delivery rules.",
         "retryError": "Could not retry the message.",
         "cancelSuccess": "Pending message cancelled.",
-        "cancelError": "Could not cancel the message."
+        "cancelError": "Could not cancel the message.",
+        "retryDuplicateTitle": "Conferma nuovo tentativo con possibile duplicato",
+        "retryDuplicateDescription": "Questo messaggio ha già dati di invio precedenti o è stato interrotto durante l’invio. Riprovare potrebbe inviare un messaggio duplicato al paziente.",
+        "retryDuplicateConfirm": "Riprova comunque"
       },
       "pagination": {
         "summary": "{count} messaggi · Pagina {page} di {totalPages}",
@@ -232,7 +235,8 @@
         "no_viable_channel": "No viable channel available",
         "appointment_inactive": "Appointment was cancelled or marked no-show",
         "appointment_started": "Appointment already started or completed",
-        "cancelledBy": "Cancelled by {user}"
+        "cancelledBy": "Cancelled by {user}",
+        "cancelledByUser": "Annullato dallo staff"
       }
     }
   }

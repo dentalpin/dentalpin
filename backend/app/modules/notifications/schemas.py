@@ -286,6 +286,7 @@ class MessageDetailResponse(BaseModel):
     max_attempts: int
     next_attempt_at: datetime | None
     provider: str | None
+    provider_message_id: str | None = None
     sent_manually: bool
     created_at: datetime
     sent_at: datetime | None
