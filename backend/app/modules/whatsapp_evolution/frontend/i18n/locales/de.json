@@ -1,0 +1,34 @@
+{
+  "whatsapp_evolution": {
+    "settings": {
+      "title": "WhatsApp der Praxis",
+      "description": "Verbinden Sie das WhatsApp der Praxis per QR-Code, um Erinnerungen, Kostenvoranschläge und Nachrichten an Patienten zu senden und deren Antworten hier zu empfangen."
+    },
+    "connection": "Verbindung",
+    "stateOpen": "Verbunden",
+    "stateClosed": "Getrennt",
+    "clinicNumber": "WhatsApp der Praxis",
+    "connectedHelp": "Fertig! Erinnerungen, Kostenvoranschläge und Nachrichten werden von dieser Nummer gesendet. Antworten der Patienten erscheinen in der Unterhaltung des Patienten.",
+    "step1": "Klicken Sie auf „WhatsApp verbinden“, um den QR-Code zu erzeugen.",
+    "step2": "Öffnen Sie auf dem Praxis-Handy WhatsApp > Einstellungen > Verknüpfte Geräte > Gerät verknüpfen.",
+    "step3": "Richten Sie die Kamera auf den QR-Code. Diese Seite aktualisiert sich von selbst, sobald die Verbindung steht.",
+    "connect": "WhatsApp verbinden",
+    "newQr": "Neuer QR-Code",
+    "qrAlt": "QR-Code zum Verbinden von WhatsApp",
+    "qrWaiting": "Warte auf das Scannen des QR-Codes…",
+    "connectedToast": "WhatsApp verbunden",
+    "connectError": "Der WhatsApp-Server ist nicht erreichbar",
+    "disconnect": "Trennen",
+    "disconnectConfirm": "WhatsApp trennen? Automatische Nachrichten werden nicht mehr gesendet, bis Sie sich erneut verbinden.",
+    "disconnectYes": "Ja, trennen",
+    "disconnectedToast": "WhatsApp getrennt",
+    "notConfigured": "Der WhatsApp-Server ist in diesem System noch nicht konfiguriert. Wenden Sie sich an den Administrator.",
+    "riskTitle": "Nutzt WhatsApp Web, nicht die offizielle API",
+    "riskText": "Damit wird Ihre Nummer über WhatsApp Web verbunden, nicht über die offizielle WhatsApp Business API. WhatsApp kann so genutzte Nummern einschränken, und die Nachrichten laufen über den Evolution-Server Ihrer Installation. Verwenden Sie eine Nummer, auf die Sie notfalls verzichten können.",
+    "test": "Testnachricht",
+    "testHelp": "Senden Sie eine Testnachricht, um zu prüfen, ob alles funktioniert.",
+    "sendTest": "Test senden",
+    "testOk": "Testnachricht gesendet",
+    "testFail": "Der Test konnte nicht gesendet werden"
+  }
+}

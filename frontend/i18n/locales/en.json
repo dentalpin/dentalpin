@@ -2168,7 +2168,14 @@
         "description": "Records the touchpoint without changing the plan status.",
         "channelLabel": "Channel",
         "noteLabel": "Note (optional)",
-        "submit": "Log"
+        "submit": "Log",
+        "channels": {
+          "call": "Call",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In person",
+          "other": "Other"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2644,8 @@
         "failed": "Failed",
         "skipped": "Skipped",
         "delivered": "Delivered",
-        "read": "Read"
+        "read": "Read",
+        "received": "Received"
       },
       "error": "Error",
       "skipReason": "Reason it was not sent",
@@ -2751,6 +2759,10 @@
       "description": "Configure the SMTP server to send emails from your clinic. Each clinic can have its own configuration.",
       "configure": "Configure",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (development)",
+        "disabled": "Disabled"
+      },
       "host": "Server",
       "port": "Port",
       "username": "Username",
@@ -2760,6 +2772,7 @@
       "useSsl": "Use SSL",
       "fromEmail": "From email",
       "fromName": "From name",
+      "fromNamePlaceholder": "My Dental Clinic",
       "security": "Security",
       "testConnection": "Test connection",
       "testConnectionTitle": "Test configuration before saving",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Date",
     "exifHint": "Auto from EXIF",
+    "kind": {
+      "document": "Document",
+      "photo": "Photo",
+      "xray": "X-ray",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "All",
       "intraoral": "Intraoral",

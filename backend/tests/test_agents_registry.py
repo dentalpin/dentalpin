@@ -202,6 +202,80 @@ async def test_call_validation_error_records_failure(db_session, test_clinic):
     assert "validation error" in (result.error or "")
 
 
+@pytest.mark.asyncio
+async def test_call_rejects_undeclared_argument(db_session, test_clinic):
+    """An argument the tool does not declare fails instead of being dropped.
+
+    Dropped silently, ``page: 2`` on a tool without ``page`` answered with
+    page 1 as if it were page 2.
+    """
+    from sqlalchemy import select
+
+    from app.core.agents.models import AgentAuditLog
+
+    agent, session = await _make_agent_and_session(db_session, test_clinic.id)
+    ctx = AgentContext(
+        agent_id=agent.id,
+        session_id=session.id,
+        clinic_id=test_clinic.id,
+        mode=AgentMode.AUTONOMOUS,
+        permissions=["fixture_agents.ping"],
+        tools=tool_registry,
+        db=db_session,
+    )
+    result = await tool_registry.call(
+        ctx, "fixture_agents.ping", {"message": "hi", "page": 2, "limit": 5}
+    )
+    assert result.ok is False
+    assert result.data is None  # the handler did not run
+    assert result.error == (
+        "validation error: unknown argument(s): limit, page; this tool accepts: message"
+    )
+    rows = (
+        (
+            await db_session.execute(
+                select(AgentAuditLog).where(AgentAuditLog.session_id == session.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert [r.status for r in rows] == ["FAILED"]
+
+
+def test_undeclared_arguments_accepts_aliases_and_extra_allow():
+    from pydantic import ConfigDict, Field
+
+    from app.core.agents.tools.registry import undeclared_arguments
+
+    class _Aliased(BaseModel):
+        day: str = Field(alias="date")
+
+    class _Open(BaseModel):
+        model_config = ConfigDict(extra="allow")
+
+    assert undeclared_arguments(_Aliased, {"date": "x"}) == []
+    assert undeclared_arguments(_Aliased, {"date": "x", "page": 2}) == ["page"]
+    assert undeclared_arguments(_Open, {"anything": 1}) == []
+
+
+@pytest.mark.parametrize("dialect", ["anthropic", "openai"])
+def test_schema_forbids_additional_properties(dialect):
+    schema = tool_registry.schemas_for(["fixture_agents.ping"], dialect=dialect)[0]
+    params = schema["input_schema"] if dialect == "anthropic" else schema["function"]["parameters"]
+    assert params["additionalProperties"] is False
+
+
+def test_every_module_tool_schema_forbids_additional_properties():
+    from app.core.plugins.registry import module_registry
+
+    for module in module_registry.list_discovered():
+        for tool in module.get_tools():
+            qualified = f"{module.name}.{tool.name}"
+            schema = tool_registry.schemas_for([qualified])[0]["input_schema"]
+            assert schema.get("additionalProperties") is False, qualified
+
+
 def test_unregister_module_drops_tools():
     assert "fixture_agents.ping" in tool_registry.list()
     tool_registry.unregister_module("fixture_agents")

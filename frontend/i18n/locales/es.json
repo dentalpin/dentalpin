@@ -2168,7 +2168,14 @@
         "description": "Registra el seguimiento sin cambiar el estado del plan.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registrar"
+        "submit": "Registrar",
+        "channels": {
+          "call": "Llamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "En clínica",
+          "other": "Otro"
+        }
       }
     },
     "newBudgetHint": {
@@ -3175,7 +3182,8 @@
         "failed": "Fallido",
         "skipped": "Omitido",
         "delivered": "Entregado",
-        "read": "Leído"
+        "read": "Leído",
+        "received": "Recibido"
       },
       "error": "Error",
       "skipReason": "Motivo por el que no se envió",
@@ -3289,6 +3297,10 @@
       "description": "Configura el servidor SMTP para enviar emails desde tu clínica. Cada clínica puede tener su propia configuración.",
       "configure": "Configurar",
       "provider": "Proveedor",
+      "providers": {
+        "console": "Consola (desarrollo)",
+        "disabled": "Deshabilitado"
+      },
       "host": "Servidor",
       "port": "Puerto",
       "username": "Usuario",
@@ -3298,6 +3310,7 @@
       "useSsl": "Usar SSL",
       "fromEmail": "Email remitente",
       "fromName": "Nombre remitente",
+      "fromNamePlaceholder": "Mi Clínica Dental",
       "security": "Seguridad",
       "testConnection": "Probar conexión",
       "testConnectionTitle": "Probar configuración antes de guardar",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Fecha",
     "exifHint": "Auto desde EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografía",
+      "scan": "Escaneo",
+      "video": "Vídeo"
+    },
     "cat": {
       "all": "Todas",
       "intraoral": "Intraoral",

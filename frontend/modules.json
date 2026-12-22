@@ -52,6 +52,7 @@
     "/module_layers/treatment_consumables/frontend",
     "/module_layers/treatment_plan/frontend",
     "/module_layers/verifactu/frontend",
+    "/module_layers/whatsapp_evolution/frontend",
     "/module_layers/whatsapp_kapso/frontend",
     "/module_layers/whatsapp_manual/frontend",
     "/module_layers/whatsapp_webhook/frontend"
@@ -419,6 +420,11 @@
         "/settings/verifactu/records",
         "/settings/verifactu/vat-mapping"
       ]
+    },
+    {
+      "name": "whatsapp_evolution",
+      "path": "/module_layers/whatsapp_evolution/frontend",
+      "routes": []
     },
     {
       "name": "whatsapp_kapso",

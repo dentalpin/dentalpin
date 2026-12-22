@@ -46,41 +46,41 @@
     "documents": "Documents"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Authentification à deux facteurs",
+    "enroll": "Configurer l'authentification à deux facteurs",
+    "verify": "Vérifiez votre connexion",
+    "scan": "Scannez le code QR avec une application d'authentification ou saisissez la clé de configuration manuellement.",
+    "qrAlt": "Code QR pour l'application d'authentification",
+    "manualKey": "Clé de configuration",
+    "code": "Code à six chiffres",
+    "codeOrRecovery": "Code d'authentification ou de récupération",
+    "confirm": "Confirmer",
+    "recoveryTitle": "Enregistrez vos codes de récupération",
+    "saveRecovery": "Conservez ces codes en lieu sûr. Ils ne sont affichés qu'une seule fois et chaque code ne fonctionne qu'une fois.",
+    "savedRecovery": "J'ai enregistré les codes",
+    "enabled": "L'authentification à deux facteurs est active sur votre compte.",
+    "required": "Votre clinique exige l'authentification à deux facteurs.",
+    "notEnabled": "L'authentification à deux facteurs est inactive.",
+    "offByPolicy": "Votre clinique a désactivé la configuration.",
+    "disable": "Désactiver l'authentification à deux facteurs",
+    "expired": "Cette vérification a expiré. Recommencez.",
+    "invalidCode": "Le code est invalide ou a déjà été utilisé.",
+    "locked": "Trop de tentatives. Réessayez plus tard.",
+    "unavailable": "L'authentification à deux facteurs n'est pas disponible. Contactez votre administrateur.",
+    "policy": "Authentification à deux facteurs de la clinique",
+    "policyDescription": "Choisissez qui doit la configurer avant de se connecter. Les membres du personnel dont l'authentification à deux facteurs est déjà active continueront à la valider à la connexion.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Désactivée",
+      "optional": "Facultative",
+      "required_all": "Obligatoire pour tout le personnel",
+      "required_roles": "Obligatoire pour les rôles sélectionnés"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Rôles qui exigent l'authentification à deux facteurs",
+    "policySaved": "Politique enregistrée",
+    "reset": "Réinitialiser l'authentification à deux facteurs",
+    "resetConfirm": "Réinitialiser l'authentification à deux facteurs de {name} ? Ses sessions et codes de récupération seront révoqués et la configuration devra être refaite.",
+    "resetDone": "Authentification à deux facteurs réinitialisée",
+    "resetForbidden": "Seul un administrateur de toutes les cliniques de cet utilisateur peut réinitialiser son authentification à deux facteurs."
   },
   "auth": {
     "login": "Connexion",
@@ -2168,7 +2168,14 @@
         "description": "Enregistre le point de contact sans modifier le statut du plan.",
         "channelLabel": "Canal",
         "noteLabel": "Note (facultatif)",
-        "submit": "Enregistrer"
+        "submit": "Enregistrer",
+        "channels": {
+          "call": "Appel",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Au cabinet",
+          "other": "Autre"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2644,8 @@
         "failed": "Échec",
         "skipped": "Ignoré",
         "delivered": "Distribué",
-        "read": "Lu"
+        "read": "Lu",
+        "received": "Reçu"
       },
       "error": "Erreur",
       "skipReason": "Raison de l'absence d'envoi",
@@ -2751,6 +2759,10 @@
       "description": "Configurez le serveur SMTP pour envoyer les emails depuis votre clinique. Chaque clinique peut avoir sa propre configuration.",
       "configure": "Configurer",
       "provider": "Fournisseur",
+      "providers": {
+        "console": "Console (développement)",
+        "disabled": "Désactivé"
+      },
       "host": "Serveur",
       "port": "Port",
       "username": "Nom d'utilisateur",
@@ -2760,6 +2772,7 @@
       "useSsl": "Utiliser SSL",
       "fromEmail": "Email d'expédition",
       "fromName": "Nom d'expédition",
+      "fromNamePlaceholder": "Mon cabinet dentaire",
       "security": "Sécurité",
       "testConnection": "Tester la connexion",
       "testConnectionTitle": "Tester la configuration avant d'enregistrer",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Date",
     "exifHint": "Automatique depuis l'EXIF",
+    "kind": {
+      "document": "Document",
+      "photo": "Photo",
+      "xray": "Radiographie",
+      "scan": "Scan",
+      "video": "Vidéo"
+    },
     "cat": {
       "all": "Toutes",
       "intraoral": "Intraorale",

@@ -16,6 +16,7 @@ import {
   getIconAnchors,
   getPatternId
 } from './ToothSVGPaths'
+import { sortOcclusalOverlays } from './occlusalOverlayOrder'
 import {
   getToothNameKey,
   getToothPositionKeys,
@@ -271,8 +272,10 @@ const needsPulpClip = computed(() => {
 
 // Rule 2: Occlusal surface treatments (cenital view)
 const occlusalSurfaceTreatments = computed(() => {
-  return toothTreatments.value.filter(t =>
-    hasVisualizationRule(t.treatment_type, 'occlusal_surface')
+  return sortOcclusalOverlays(
+    toothTreatments.value.filter(t =>
+      hasVisualizationRule(t.treatment_type, 'occlusal_surface')
+    )
   )
 })
 

@@ -167,7 +167,9 @@ async def cancel_prescription(
     _: Annotated[None, Depends(require_permission("prescriptions.issue"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[PrescriptionResponse]:
-    row = await PrescriptionService.cancel(db, ctx.clinic_id, prescription_id)
+    row = await PrescriptionService.cancel(
+        db, ctx.clinic_id, prescription_id, cancelled_by=ctx.user_id
+    )
     await db.commit()
     await db.refresh(row)
     return ApiResponse(data=await _full_response(db, ctx.clinic_id, row))

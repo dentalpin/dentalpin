@@ -896,11 +896,17 @@ class NotificationGateway:
                     prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at
                 ):
                     continue
-                # A session reply still requires an open patient-initiated window.
+                # A session reply still requires an open patient-initiated window,
+                # unless the adapter has no such window (``session_window_free``).
                 if requested_kind == "session":
+                    window_free = getattr(adapter, "session_window_free", False)
                     if not getattr(adapter, "supports_session_replies", True) or not (
-                        _session_window_open(prefs)
+                        window_free or _session_window_open(prefs)
                     ):
+                        continue
+                    # Without a patient-initiated window there is no implicit
+                    # consent, so an explicit WhatsApp opt-out must still block.
+                    if window_free and prefs is not None and not prefs.whatsapp_enabled:
                         continue
                 elif prefs is not None and not prefs.whatsapp_enabled:
                     continue

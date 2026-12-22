@@ -48,7 +48,9 @@ the professional's booked appointments from those windows and returns the
 (`slot_minutes`) / part-of-day / window. Returning the true extent of each
 gap (not fixed-size slots) lets the agent know whether a hole is 9:00–9:30
 or 9:00–18:00. Windows start from now at the earliest: time already
-gone today is never offered (#1008). It reads agenda appointments directly — allowed because
+gone today is never offered (#1008). Every booking in the window is
+subtracted: it pages through `list_appointments` (500 rows a page) until
+`total` (#1737). It reads agenda appointments directly — allowed because
 `agenda` is in `manifest.depends`.
 
 ## Events emitted

@@ -1,0 +1,34 @@
+{
+  "whatsapp_evolution": {
+    "settings": {
+      "title": "WhatsApp de la clinique",
+      "description": "Connectez le WhatsApp de la clinique avec un code QR pour envoyer des rappels, devis et messages aux patients et recevoir leurs réponses ici."
+    },
+    "connection": "Connexion",
+    "stateOpen": "Connecté",
+    "stateClosed": "Déconnecté",
+    "clinicNumber": "WhatsApp de la clinique",
+    "connectedHelp": "C'est prêt ! Les rappels, devis et messages partent de ce numéro. Les réponses des patients apparaissent dans la conversation du patient.",
+    "step1": "Cliquez sur « Connecter WhatsApp » pour générer le code QR.",
+    "step2": "Sur le téléphone de la clinique, ouvrez WhatsApp > Paramètres > Appareils connectés > Connecter un appareil.",
+    "step3": "Pointez l'appareil photo vers le code QR. Cet écran se met à jour tout seul une fois la connexion établie.",
+    "connect": "Connecter WhatsApp",
+    "newQr": "Nouveau code QR",
+    "qrAlt": "Code QR pour connecter WhatsApp",
+    "qrWaiting": "En attente de la lecture du code QR…",
+    "connectedToast": "WhatsApp connecté",
+    "connectError": "Impossible de joindre le serveur WhatsApp",
+    "disconnect": "Déconnecter",
+    "disconnectConfirm": "Déconnecter WhatsApp ? Les messages automatiques ne partiront plus tant que vous ne vous reconnectez pas.",
+    "disconnectYes": "Oui, déconnecter",
+    "disconnectedToast": "WhatsApp déconnecté",
+    "notConfigured": "Le serveur WhatsApp n'est pas encore configuré sur ce système. Contactez l'administrateur.",
+    "riskTitle": "Utilise WhatsApp Web, pas l'API officielle",
+    "riskText": "Cela connecte votre numéro via WhatsApp Web, et non via l'API officielle WhatsApp Business. WhatsApp peut restreindre les numéros utilisés de cette façon, et les messages transitent par le serveur Evolution de votre installation. Utilisez un numéro dont vous pouvez vous permettre de perdre l'accès.",
+    "test": "Message de test",
+    "testHelp": "Envoyez un message de test pour vérifier que tout fonctionne.",
+    "sendTest": "Envoyer le test",
+    "testOk": "Message de test envoyé",
+    "testFail": "Impossible d'envoyer le test"
+  }
+}
