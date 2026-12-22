@@ -21,7 +21,16 @@ const emit = defineEmits<{
   'plan-view-change': [view: 'list' | 'detail']
 }>()
 
-const { can } = usePermissions()
+const { can, isAdmin } = usePermissions()
+
+// Single odontogram: per-clinic option, off by default (treatment_plan module).
+const unifiedSetting = useUnifiedOdontogramSetting()
+const unifiedEnabled = unifiedSetting.enabled
+const { t } = useI18n()
+onMounted(() => { unifiedSetting.load() })
+async function toggleUnified(value: boolean) {
+  await unifiedSetting.save(value)
+}
 const router = useRouter()
 const route = useRoute()
 
@@ -111,10 +120,24 @@ watch(currentMode, (newMode) => {
     <!-- Mode Toggle -->
     <ClinicalModeToggle v-model="currentMode" />
 
+    <USwitch
+      v-if="isAdmin && currentMode === 'diagnosis'"
+      :model-value="unifiedEnabled"
+      :label="t('treatmentPlans.unifiedOdontogram.enableSwitch')"
+      data-testid="unified-switch"
+      @update:model-value="toggleUnified"
+    />
+
     <!-- Mode Content -->
     <HistoryMode
       v-if="currentMode === 'history'"
       :patient-id="patientId"
+    />
+
+    <UnifiedOdontogramView
+      v-else-if="currentMode === 'diagnosis' && unifiedEnabled"
+      :patient-id="patientId"
+      :readonly="readonly"
     />
 
     <DiagnosisModeContainer

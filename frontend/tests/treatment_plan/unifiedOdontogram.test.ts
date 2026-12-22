@@ -145,6 +145,43 @@ describe('useUnifiedOdontogram', () => {
     expect(post).not.toHaveBeenCalledWith(plans, expect.anything(), expect.anything())
   })
 
+  it('yields its empty new draft to an older draft made by another tab', async () => {
+    const { model } = await setup()
+    const handleGet = get.getMockImplementation()!
+    get.mockImplementation(async (url: string, config) => {
+      if (url === plans && config?.query?.page_size === 5) {
+        return { data: [
+          { id: 'draft', created_at: '2026-01-02T00:00:00Z' },
+          { id: 'other', created_at: '2026-01-01T00:00:00Z' }
+        ] }
+      }
+      if (url === `${plans}/other`) return { data: { id: 'other', status: 'draft', items: [] } }
+      return handleGet(url, config)
+    })
+    del.mockResolvedValue(undefined)
+    const handlePost = post.getMockImplementation()!
+    post.mockImplementation(async (url: string, body, config) => {
+      if (url === plans) return { data: { id: 'draft', status: 'draft', created_at: '2026-01-02T00:00:00Z' } }
+      if (url === `${plans}/other/items`) return { data: item(body.treatment_id) }
+      return handlePost(url, body, config)
+    })
+
+    expect((await model.addLine('crown', 26)).ok).toBe(true)
+    expect(del).toHaveBeenCalledWith(`${plans}/draft`, options)
+    expect(post).toHaveBeenCalledWith(`${plans}/other/items`, expect.anything(), options)
+    expect(model.activePlan.value?.id).toBe('other')
+  })
+
+  it('records an existing treatment from a catalog pick without creating a plan', async () => {
+    const { model } = await setup()
+    const result = await model.markExisting({ catalogItemId: 'filling' }, 16, ['O'])
+    expect(result.ok).toBe(true)
+    expect(post).toHaveBeenCalledWith(
+      treatments, { catalog_item_id: 'filling', tooth_numbers: [16], surfaces: ['O'], status: 'performed' }, options
+    )
+    expect(post).not.toHaveBeenCalledWith(plans, expect.anything(), expect.anything())
+  })
+
   it('deletes a newly created treatment when linking it fails', async () => {
     const { model, chart } = await setup(true)
     const handlePost = post.getMockImplementation()!

@@ -430,7 +430,28 @@
   "treatmentPlans": {
     "unifiedOdontogram": {
       "rollbackFailed": "Não foi possível desfazer a alteração. Remova manualmente o tratamento {id} do dente {tooth}.",
-      "removeUnverified": "Não foi possível verificar se o tratamento anterior foi removido. Recarregue o odontograma e confira o dente {tooth} antes de remover o novo tratamento {id}."
+      "removeUnverified": "Não foi possível verificar se o tratamento anterior foi removido. Recarregue o odontograma e confira o dente {tooth} antes de remover o novo tratamento {id}.",
+      "title": "Single odontogram",
+      "intentPlan": "Add to the plan",
+      "intentExisting": "Already had it",
+      "planLines": "What the patient needs",
+      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
+      "total": "Total",
+      "draftPlan": "Draft plan",
+      "changeFaces": "Change surfaces",
+      "saveFaces": "Save surfaces",
+      "remove": "Remove",
+      "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
+      "existingNote": "This treatment was already done and is not part of the plan.",
+      "reload": "Reload",
+      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
+      "added": "Added",
+      "performed": "Marked as performed",
+      "pickProfessional": "Choose who performed it",
+      "noRights": "Your role can only view the odontogram.",
+      "selected": "Tooth {tooth}",
+      "enableSwitch": "Single odontogram (trial)"
     },
     "actions": {
       "logContact": "Registrar contato"

@@ -119,6 +119,32 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     return activePlan.value
   }
 
+  /**
+   * Two tabs can both find no draft and both create one. Right after creating
+   * ours, look again: if another draft exists and ours is still empty, drop ours
+   * and use the other one. The newer empty draft always yields, so both tabs end
+   * on the same plan. A failed check keeps ours: an extra draft is harmless.
+   */
+  async function settleDraft(created: TreatmentPlanDetail) {
+    try {
+      const { data } = await api.get<PaginatedResponse<TreatmentPlan>>(plansPath, {
+        ...options,
+        query: { ...options.query, patient_id: patientId, status: 'draft', page_size: 5 }
+      })
+      const others = data.filter(row => row.id !== created.id)
+      const oldest = others[others.length - 1]
+      if (!oldest) return created
+      // Only the newer of two empty drafts yields; otherwise keep both.
+      if (new Date(oldest.created_at) > new Date(created.created_at)) return created
+      await api.del(`${plansPath}/${created.id}`, options)
+      const existing = await getPlan(others[0]!.id)
+      activePlan.value = existing
+      return existing
+    } catch {
+      return created
+    }
+  }
+
   async function loadTreatments() {
     if (!can(PERMISSIONS.odontogram.treatmentsRead)) {
       // The chart endpoint is available to read-only staff.
@@ -243,6 +269,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
           )
           activePlan.value = { ...data, items: [] }
           plan = activePlan.value
+          plan = await settleDraft(plan)
         }
       } catch {
         return failure('createPlan')
@@ -353,12 +380,19 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     })
   }
 
-  function markExisting(clinicalType: ClinicalType, tooth: number, surfaces: Surface[] = []) {
+  function markExisting(
+    pick: ClinicalType | { clinicalType?: ClinicalType | null, catalogItemId?: string | null },
+    tooth: number,
+    surfaces: Surface[] = []
+  ) {
+    const target = typeof pick === 'string' ? { clinicalType: pick } : pick
     return enqueue(async (): Promise<Result<Treatment>> => {
       if (!enabled.value || !canWriteTreatments.value) return failure('readonly')
       try {
+        if (!target.clinicalType && !target.catalogItemId) return failure('invalidLine')
         const treatment = await createTreatment({
-          clinical_type: clinicalType,
+          ...(target.catalogItemId ? { catalog_item_id: target.catalogItemId } : {}),
+          ...(target.clinicalType ? { clinical_type: target.clinicalType } : {}),
           tooth_numbers: [tooth],
           surfaces: [...new Set(surfaces)],
           status: 'performed'

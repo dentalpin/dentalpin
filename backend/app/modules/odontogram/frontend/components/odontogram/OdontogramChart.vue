@@ -24,7 +24,7 @@ import { viewsForTooth } from '~~/app/utils/treatmentView'
 import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
 
-export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning'
+export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning' | 'unified'
 
 const props = withDefaults(defineProps<{
   patientId: string
@@ -57,6 +57,13 @@ const emit = defineEmits<{
   globalHover: [treatmentId: string | null]
   /** Arch currently under hover (for painting the arch halo). */
   archHover: [arch: 'upper' | 'lower' | null]
+  /**
+   * `unified` mode only: the chart does not create anything. It reports the
+   * pick (catalog item or clinical type, tooth, faces) and the parent decides.
+   */
+  unifiedApply: [pick: { catalogItemId: string | null, clinicalType: ClinicalType | null, tooth: number, surfaces: Surface[] }]
+  /** `unified` mode only: a treatment pill was clicked. */
+  unifiedSelect: [treatment: ToothTreatmentView]
 }>()
 
 const { t } = useI18n()
@@ -160,16 +167,17 @@ const showLateral = true
 const isReadonly = computed(() => props.mode === 'view-only' || isViewingHistory.value)
 const isPlanningMode = computed(() => props.mode === 'planning')
 const isDiagnosisMode = computed(() => props.mode === 'diagnosis')
+const isUnifiedMode = computed(() => props.mode === 'unified')
 
 // Map OdontogramChart mode to TreatmentBar mode
 const treatmentBarMode = computed(() => {
   if (props.mode === 'diagnosis') return 'diagnosis'
-  if (props.mode === 'planning') return 'planning'
+  if (props.mode === 'planning' || props.mode === 'unified') return 'planning'
   return 'full'
 })
 /** Walk-in switch on and allowed: not in planning/view-only, and the user may write. */
 const isRecordingPerformed = computed(() =>
-  recordPerformed.value && !isReadonly.value && !isPlanningMode.value
+  recordPerformed.value && !isReadonly.value && !isPlanningMode.value && !isUnifiedMode.value
 )
 watch(isRecordingPerformed, (active) => {
   if (!active) recordPerformedBy.value = null
@@ -491,6 +499,12 @@ async function confirmMultiToothSelection(
 ) {
   const cfg = multiToothConfig.value
   if (!cfg) return
+  if (isUnifiedMode.value) {
+    // Bridges and splints are not part of the unified view yet.
+    toast.add({ title: t('treatmentPlans.unifiedOdontogram.multiToothUnavailable'), color: 'warning' })
+    cancelClickToApplyMode()
+    return
+  }
   const sortedTeeth = [...multiToothSelection.value.teeth].sort((a, b) => a - b)
 
   let status: TreatmentStatus = selectedTreatmentStatus.value
@@ -565,6 +579,18 @@ function handleToothContextMenu(toothNumber: number, event: MouseEvent) {
 
 async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   if (!selectedTreatmentType.value && !selectedCatalogItemId.value) return
+
+  if (isUnifiedMode.value) {
+    emit('unifiedApply', {
+      catalogItemId: selectedCatalogItemId.value,
+      clinicalType: selectedTreatmentType.value as ClinicalType | null,
+      tooth: toothNumber,
+      surfaces: surfaces ?? []
+    })
+    selectedTreatmentType.value = null
+    selectedCatalogItemId.value = null
+    return
+  }
 
   let status: TreatmentStatus = selectedTreatmentStatus.value
   if (isDiagnosisMode.value) status = 'existing'
@@ -666,6 +692,10 @@ async function handleGlobalTreatmentApplied(treatment: Treatment) {
 // ============================================================================
 
 function handleEditTreatment(treatment: ToothTreatmentView) {
+  if (isUnifiedMode.value) {
+    emit('unifiedSelect', treatment)
+    return
+  }
   editingTreatment.value = treatment
   showTreatmentEditModal.value = true
 }
@@ -1019,7 +1049,7 @@ defineExpose({
       <GlobalTreatmentsStrip
         :treatments="displayTreatments"
         :highlighted-ids="highlightedGlobalIds"
-        :readonly="isReadonly || isPlanningMode"
+        :readonly="isReadonly || isPlanningMode || isUnifiedMode"
         @treatment-hover="handleGlobalHover"
         @arch-hover="handleArchHover"
         @delete-treatment="handleGlobalTreatmentDelete"
