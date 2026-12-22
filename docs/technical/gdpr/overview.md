@@ -136,6 +136,7 @@ row per scope with a `status` of `erased`, `retained` (legal basis, Art.
 | `recalls` | contact-attempt notes (contributor) | `erased` when a contact category was erasable |
 | `leads` | `phone` / `email` on the leads converted into the patient (contributor) | `erased` when a contact category was erasable |
 | `telephony` | the patient's number on their call log rows, anonymised to `[erased]`, rows kept (contributor) | `erased` when `phone` was erasable; `not_applicable` unless `phone` is in the run |
+| `integrations` | `recipient_email` in the patient's webhook delivery payloads, unsent deliveries included (contributor) | `erased` when `email` was erasable; `not_applicable` unless `email` is in the run |
 | `patient_timeline` | append-only activity feed (contributor) | `retained` (Art. 17(3)(b)) |
 | `budget` | signer email on signed quotes (contributor) | `retained` (Art. 17(3)(e)); `not_applicable` unless `email` is in the run |
 | `billing` | issued-invoice fiscal snapshot (contributor) | `retained` (Art. 17(3)(b)); `not_applicable` unless `email`/`identity` is in the run |
