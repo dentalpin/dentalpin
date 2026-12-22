@@ -6,7 +6,9 @@
  * useUnifiedOdontogram (queue, rollback, one draft plan).
  */
 import { isSurfaceTreatment } from '~~/app/config/odontogramConstants'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import type { Surface, ToothTreatmentView, Treatment } from '~~/app/types'
+import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 
 // Writing is gated by odontogram.treatments.write + treatment_plan.plans.write
 // (useUnifiedOdontogram.canPlan). The patient page's `odontogram.write` gate is
@@ -17,6 +19,7 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const toast = useToast()
+const { can } = usePermissions()
 const { currentClinic } = useClinicState()
 const { format: formatCurrency } = useCurrency()
 
@@ -40,7 +43,8 @@ const selectedIsSurface = computed(() => {
 })
 
 const lines = computed(() => {
-  const plan = unified.activePlan.value
+  // The draft while one is open; after confirming, the confirmed plan (the quote's lines).
+  const plan = unified.activePlan.value ?? unified.quotedPlan.value
   if (!plan) return []
   return plan.items
     .filter(item => item.status !== 'cancelled')
@@ -139,6 +143,23 @@ async function reload() {
   await refreshChart()
 }
 
+const quoted = computed(() => unified.quotedPlan.value)
+const budget = computed(() => quoted.value?.budget ?? null)
+const pendingLines = computed(() => lines.value.filter(l => l.treatment.status === 'planned').length)
+const mayConfirm = computed(() => can(PERMISSIONS.treatmentPlans.confirm))
+const showConfirmModal = ref(false)
+
+async function confirmPlan() {
+  const ok = report(await unified.confirmPlan())
+  showConfirmModal.value = false
+  if (ok) toast.add({ title: t('treatmentPlans.unifiedOdontogram.confirmedToast'), color: 'success' })
+}
+
+async function presentBudget() {
+  const ok = report(await unified.presentBudget())
+  if (ok) toast.add({ title: t('treatmentPlans.unifiedOdontogram.presented'), color: 'success' })
+}
+
 onMounted(async () => {
   report(await unified.load())
 })
@@ -217,6 +238,13 @@ onMounted(async () => {
             >
               {{ t('treatmentPlans.unifiedOdontogram.draftPlan') }}
             </UBadge>
+            <UBadge
+              v-else-if="unified.quotedPlan.value"
+              color="primary"
+              variant="subtle"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.confirmedPlan') }}
+            </UBadge>
           </div>
         </template>
 
@@ -265,6 +293,95 @@ onMounted(async () => {
           </div>
         </template>
       </UCard>
+
+      <UCard data-testid="unified-budget">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">
+              {{ t('treatmentPlans.unifiedOdontogram.budgetTitle') }}
+            </h3>
+            <UBadge
+              v-if="budget"
+              color="neutral"
+              variant="subtle"
+            >
+              {{ budget.budget_number }} · {{ t(`budget.status.${budget.status}`) }}
+            </UBadge>
+          </div>
+        </template>
+
+        <div class="space-y-2">
+          <template v-if="unified.activePlan.value && pendingLines">
+            <UButton
+              v-if="mayConfirm"
+              block
+              :disabled="unified.busy.value"
+              data-testid="confirm-plan"
+              @click="showConfirmModal = true"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.confirmPlan') }}
+            </UButton>
+            <p
+              v-else
+              class="text-sm text-muted"
+              data-testid="confirm-waiting"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.confirmWaiting') }}
+            </p>
+          </template>
+
+          <template v-if="budget">
+            <UButton
+              v-if="budget.status === 'draft' && can(PERMISSIONS.budget.write)"
+              block
+              :disabled="unified.busy.value"
+              data-testid="present-budget"
+              @click="presentBudget"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.presentBudget') }}
+            </UButton>
+            <UButton
+              v-if="budget.status === 'draft' && can(PERMISSIONS.budget.write)"
+              block
+              color="neutral"
+              variant="outline"
+              :to="`/budgets/${budget.id}`"
+              data-testid="edit-amounts"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.editAmounts') }}
+            </UButton>
+            <UButton
+              v-if="budget.status === 'sent' && can(PERMISSIONS.budget.acceptInClinic)"
+              block
+              color="success"
+              :to="`/budgets/${budget.id}`"
+              data-testid="accept-in-clinic"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.acceptInClinic') }}
+            </UButton>
+            <UButton
+              v-if="can(PERMISSIONS.payments.recordWrite)"
+              block
+              color="neutral"
+              variant="outline"
+              :to="`/patients/${patientId}?tab=administration&adminMode=payments`"
+              data-testid="go-collect"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.goCollect') }}
+            </UButton>
+          </template>
+        </div>
+      </UCard>
+
+      <ConfirmPlanModal
+        v-model:open="showConfirmModal"
+        :plan-number="unified.activePlan.value?.plan_number"
+        :item-count="pendingLines"
+        :total-estimated="total"
+        :loading="unified.busy.value"
+        @confirm="confirmPlan"
+        @cancel="showConfirmModal = false"
+      />
 
       <UCard
         v-if="selected"

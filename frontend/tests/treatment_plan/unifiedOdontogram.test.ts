@@ -182,6 +182,77 @@ describe('useUnifiedOdontogram', () => {
     expect(post).not.toHaveBeenCalledWith(plans, expect.anything(), expect.anything())
   })
 
+  describe('quote', () => {
+    function quoteApi(budgetStatus: string | null) {
+      let confirmed = false
+      let sent = false
+      get.mockImplementation(async (url: string, config) => {
+        if (url === settings) return { data: { unified_odontogram_enabled: true } }
+        if (url === treatments) return { data: [], total: 0 }
+        if (url === plans) {
+          const wanted = config?.query?.status
+          if (wanted === 'draft') return { data: confirmed ? [] : [{ id: 'draft' }] }
+          return { data: confirmed || budgetStatus ? [{ id: 'quoted' }] : [] }
+        }
+        if (url === `${plans}/draft`) return { data: { id: 'draft', status: 'draft', items: [item('t1')] } }
+        if (url === `${plans}/quoted`) {
+          return { data: {
+            id: 'quoted', status: 'pending', items: [], budget_id: 'b1',
+            budget: { id: 'b1', status: sent ? 'sent' : (budgetStatus ?? 'draft') }
+          } }
+        }
+        throw new Error(`Unexpected GET ${url}`)
+      })
+      post.mockImplementation(async (url: string) => {
+        if (url === `${plans}/draft/confirm`) confirmed = true
+        if (url === '/api/v1/budget/budgets/b1/send') sent = true
+        return { data: {} }
+      })
+    }
+
+    it('confirms the draft plan and then holds the quote', async () => {
+      quoteApi(null)
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect(await model.confirmPlan()).toEqual({ ok: true, data: undefined })
+      expect(post).toHaveBeenCalledWith(`${plans}/draft/confirm`, undefined, options)
+      expect(model.activePlan.value).toBeNull()
+      expect(model.quotedPlan.value?.budget?.status).toBe('draft')
+    })
+
+    it('refuses to confirm without the confirm permission and sends nothing', async () => {
+      quoteApi(null)
+      can.mockImplementation((code: string) => code !== 'treatment_plan.plans.confirm')
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect(await model.confirmPlan()).toMatchObject({ ok: false, error: { code: 'readonly' } })
+      expect(post).not.toHaveBeenCalled()
+    })
+
+    it('presents a draft quote by hand and refuses one that is already sent', async () => {
+      quoteApi('draft')
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect((await model.presentBudget()).ok).toBe(true)
+      expect(post).toHaveBeenCalledWith(
+        '/api/v1/budget/budgets/b1/send', { send_email: false, send_method: 'manual' }, options
+      )
+      expect(model.quotedPlan.value?.budget?.status).toBe('sent')
+      post.mockClear()
+      expect(await model.presentBudget()).toMatchObject({ ok: false, error: { code: 'invalidLine' } })
+      expect(post).not.toHaveBeenCalled()
+    })
+
+    it('does not present without the budget write permission', async () => {
+      quoteApi('draft')
+      can.mockImplementation((code: string) => code !== 'budget.write')
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect(await model.presentBudget()).toMatchObject({ ok: false, error: { code: 'readonly' } })
+      expect(post).not.toHaveBeenCalled()
+    })
+  })
+
   it('deletes a newly created treatment when linking it fails', async () => {
     const { model, chart } = await setup(true)
     const handlePost = post.getMockImplementation()!

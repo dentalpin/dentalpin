@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1778): the unified odontogram view gets a Quote card: the dentist confirms the draft plan (`plans.confirm`, unchanged), reception presents the quote by hand (`POST /budget/budgets/{id}/send`, `send_method: manual`, needs `budget.write`), and links lead to the quote (edit amounts, accepted in clinic with its signature) and to the patient's payments. `useUnifiedOdontogram` gains `confirmPlan`, `presentBudget` and `quotedPlan`. No new permission.
 - feat(#1778): `UnifiedOdontogramView` and `useUnifiedOdontogram`: one chart where the dentist notes what the patient needs (lines go into one draft plan), records "already had it" without a plan, changes surfaces, removes a line and marks it performed with the existing perform flow. Two tabs creating the first draft at once converge on one plan (the newer empty draft yields). Per-clinic opt-in `unified_odontogram_enabled` (admins switch it on the Clinical tab); off by default. Bridges and splints are not in the view yet.
 - feat(#1778): persist the clinic opt-in for the unified odontogram and serialize patient draft-line operations, including surface replacement and cleanup after failed writes.
 - fix(#1760): the "Log contact" modal labels its channel options through i18n (`treatmentPlans.modals.contactLog.channels.*`, all locales); they were hardcoded Spanish in every language. Stored values (`call`, `whatsapp`, `email`, `in_person`, `other`) are unchanged.

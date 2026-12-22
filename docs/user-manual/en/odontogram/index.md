@@ -52,6 +52,8 @@ An administrator can switch on **Single odontogram (trial)** under Clinical › 
 2. **Already had it** records finished work without creating a plan.
 3. Under "What the patient needs", click a line to change its surfaces, remove it, or mark it performed and choose who did it.
 
+When the plan is ready, the dentist presses **Confirm plan** (the quote is created) and reception presses **Present quote**. **Edit amounts** and **Accepted in clinic** open the quote, where each line's price is changed and the signature is taken. **Go to payment** opens the patient's payments.
+
 Bridges and splints are not in this view yet. The price comes from the catalogue and is edited in the budget.
 
 ## Permissions

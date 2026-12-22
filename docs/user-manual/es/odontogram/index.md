@@ -53,6 +53,8 @@ Un administrador puede activar **Odontograma único (prueba)** en Clínico › D
 2. **Ya lo tenía** apunta un tratamiento ya hecho sin crear plan.
 3. En «Lo que necesita» pulsa una línea para cambiar las caras, quitarla o marcarla como realizada eligiendo quién la ha hecho.
 
+Cuando el plan está listo, la doctora pulsa **Confirmar plan** (se crea el presupuesto) y recepción pulsa **Presentar presupuesto**. **Editar importes** y **Aceptado en clínica** abren el presupuesto, donde se cambia el precio de cada línea y se recoge la firma. **Ir a cobrar** abre los cobros del paciente.
+
 Los puentes y las férulas todavía no están en esta vista. El importe sale del catálogo y se edita en el presupuesto.
 
 ## Permisos

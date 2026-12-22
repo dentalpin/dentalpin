@@ -21,7 +21,7 @@ const patientQueues = new Map<string, Promise<void>>()
 type TreatmentResponse = Omit<Treatment, 'status'> & { status: 'planned' | 'performed' }
 type Settings = { unified_odontogram_enabled: boolean }
 type ErrorCode = 'load' | 'readonly' | 'invalidLine' | 'createPlan' | 'createTreatment'
-  | 'addItem' | 'removeItem' | 'perform' | 'rollback' | 'unverified'
+  | 'addItem' | 'removeItem' | 'perform' | 'rollback' | 'unverified' | 'confirm' | 'present'
 
 interface Recovery {
   treatment: Treatment
@@ -62,6 +62,8 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
   const key = `${clinicId}/${patientId}`
   const treatments = ref<Treatment[]>([])
   const activePlan = ref<TreatmentPlanDetail | null>(null)
+  /** Newest confirmed plan (pending): the one that has the quote. */
+  const quotedPlan = ref<TreatmentPlanDetail | null>(null)
   const enabled = ref(false)
   const pending = ref(0)
   const busy = computed(() => pending.value > 0)
@@ -79,7 +81,9 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
       removeItem: 'errors.deleteFailed',
       perform: 'odontogram.messages.error',
       rollback: 'treatmentPlans.unifiedOdontogram.rollbackFailed',
-      unverified: 'treatmentPlans.unifiedOdontogram.removeUnverified'
+      unverified: 'treatmentPlans.unifiedOdontogram.removeUnverified',
+      confirm: 'errors.updateFailed',
+      present: 'errors.updateFailed'
     }
     const message = recovery
       ? t(messages[code], {
@@ -145,6 +149,16 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     }
   }
 
+  async function loadQuoted() {
+    quotedPlan.value = null
+    const { data } = await api.get<PaginatedResponse<TreatmentPlan>>(plansPath, {
+      ...options,
+      query: { ...options.query, patient_id: patientId, status: 'pending', page_size: 1 }
+    })
+    if (data[0]) quotedPlan.value = await getPlan(data[0].id)
+    return quotedPlan.value
+  }
+
   async function loadTreatments() {
     if (!can(PERMISSIONS.odontogram.treatmentsRead)) {
       // The chart endpoint is available to read-only staff.
@@ -175,6 +189,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
         if (!enabled.value) return { ok: true, data: undefined }
         treatments.value = await loadTreatments()
         await loadDraft()
+        await loadQuoted()
         return { ok: true, data: undefined }
       } catch {
         return failure('load')
@@ -427,10 +442,48 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     })
   }
 
+  /** The doctor closes the plan clinically (draft to pending); the server makes the draft quote. */
+  function confirmPlan() {
+    return enqueue(async (): Promise<Result<void>> => {
+      if (!enabled.value || !can(PERMISSIONS.treatmentPlans.confirm)) return failure('readonly')
+      try {
+        const plan = await loadDraft()
+        if (!plan || !plan.items.some(row => row.status === 'pending')) return failure('invalidLine')
+        await api.post(`${plansPath}/${plan.id}/confirm`, undefined, options)
+        await loadDraft()
+        await loadQuoted()
+        return { ok: true, data: undefined }
+      } catch {
+        return failure('confirm')
+      }
+    })
+  }
+
+  /** Reception hands the quote over (printed or by hand): mark it as sent, manual method. */
+  function presentBudget() {
+    return enqueue(async (): Promise<Result<void>> => {
+      if (!enabled.value || !can(PERMISSIONS.budget.write)) return failure('readonly')
+      try {
+        const plan = await loadQuoted()
+        if (!plan?.budget_id || plan.budget?.status !== 'draft') return failure('invalidLine')
+        await api.post(
+          `/api/v1/budget/budgets/${plan.budget_id}/send`,
+          { send_email: false, send_method: 'manual' },
+          options
+        )
+        await loadQuoted()
+        return { ok: true, data: undefined }
+      } catch {
+        return failure('present')
+      }
+    })
+  }
+
   return {
     // Computed refs keep callers from assigning, without deep-readonly array types.
     treatments: computed(() => treatments.value),
     activePlan: computed(() => activePlan.value),
+    quotedPlan: computed(() => quotedPlan.value),
     enabled: readonly(enabled),
     busy,
     canPlan,
@@ -440,6 +493,8 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     changeSurfaces,
     removeLine,
     markExisting,
-    markPerformed
+    markPerformed,
+    confirmPlan,
+    presentBudget
   }
 }
