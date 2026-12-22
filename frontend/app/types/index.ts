@@ -491,6 +491,7 @@ export interface TreatmentCatalogItemBrief {
   names: Record<string, string>
   default_price?: string | null
   default_duration_minutes?: number | null
+  is_recurring?: boolean
 }
 
 /** Treatment = one clinical act. Bridges, splints and multiple-veneers/crowns are
@@ -746,6 +747,7 @@ export interface TreatmentCatalogItem {
   treatment_scope: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic: boolean
   requires_surfaces: boolean
+  is_recurring?: boolean
   // Material
   material_notes?: string
   // Status
@@ -781,6 +783,7 @@ export interface TreatmentCatalogItemCreate {
   treatment_scope?: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic?: boolean
   requires_surfaces?: boolean
+  is_recurring?: boolean
   // Material
   material_notes?: string
   // Odontogram mapping
@@ -805,6 +808,7 @@ export interface TreatmentCatalogItemUpdate {
   treatment_scope?: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic?: boolean
   requires_surfaces?: boolean
+  is_recurring?: boolean
   material_notes?: string
   is_active?: boolean
   // null removes the mapping; omitted leaves it untouched (#1463)
@@ -830,6 +834,7 @@ export interface OdontogramTreatment {
   treatment_scope: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   requires_surfaces: boolean
   is_diagnostic: boolean
+  is_recurring?: boolean
   // Pricing
   pricing_strategy: PricingStrategy
   pricing_config?: Record<string, number> | null
@@ -2003,8 +2008,11 @@ export interface MedicalHistory {
 export interface PatientAlert {
   type: 'allergy' | 'pregnancy' | 'lactating' | 'anticoagulant' | 'anesthesia_reaction' | 'systemic_disease'
   severity: 'low' | 'medium' | 'high' | 'critical'
+  /** Spanish fallback label from the API; render ``alertTitle()`` instead. */
   title: string
   details?: string
+  /** Raw values behind the label (name, week, medication, inr), by type. */
+  params?: Record<string, string | number | null>
 }
 
 // Extended Patient (with all new fields)
@@ -2240,6 +2248,13 @@ export interface PlannedTreatmentItemCreate {
   sequence_order?: number
   notes?: string
   assigned_professional_id?: string | null
+  installments?: number | null
+  installment_labels?: string[]
+}
+
+export interface UpdateItemInstallmentsRequest {
+  installments: number
+  installment_labels?: string[]
 }
 
 export interface PlannedTreatmentItemUpdate {
@@ -2315,6 +2330,8 @@ export interface ClinicalNoteCreate {
 
 export interface ClinicalNoteUpdate {
   body: string
+  /** Append-only: linked to the note on top of its current attachments. */
+  attachment_document_ids?: string[]
 }
 
 export interface NoteAttachmentCreate {

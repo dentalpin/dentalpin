@@ -542,7 +542,16 @@
     },
     "alerts": {
       "title": "{count} alerta | {count} alertas",
-      "label": "Alertas clínicas"
+      "label": "Alertas clínicas",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "Embarazada",
+        "pregnancyWeek": "Embarazada (semana {week})",
+        "lactating": "En período de lactancia",
+        "anticoagulant": "Anticoagulantes",
+        "anticoagulantMedication": "Anticoagulantes: {medication}",
+        "anesthesiaReaction": "Reacción adversa a anestesia"
+      }
     },
     "editDemographics": "Editar datos demográficos",
     "editEmergencyContact": "Editar contacto de emergencia",
@@ -1001,7 +1010,27 @@
         "subtitle": "Presupuesto {number} emitido. Para editar tratamientos, usa Reabrir (si está pendiente) o Renegociar el presupuesto.",
         "viewBudget": "Ver presupuesto"
       },
-      "removeItemConfirm": "¿Quitar {name} de este plan? Esta acción no se puede deshacer."
+      "removeItemConfirm": "¿Quitar {name} de este plan? Esta acción no se puede deshacer.",
+      "instalments": {
+        "fieldLabel": "Nº de cuotas",
+        "placeholder": "Opcional (2-120)",
+        "sessionLabel": "Cuota {n}/{total}",
+        "changeAction": "Cambiar nº de cuotas",
+        "changeTitle": "Cambiar número de cuotas",
+        "completedImmutableHint": "{count} cuota(s) ya completada(s): no se modificarán. El mínimo permitido es {count}.",
+        "newTotal": "Nuevo total",
+        "willAdd": "Se añadirán {count} cuota(s) pendiente(s).",
+        "willRemove": "Se eliminarán {count} cuota(s) pendiente(s) del final.",
+        "updated": "Número de cuotas actualizado",
+        "showAllSessions": "Ver las {count} cuotas",
+        "collapseSessions": "Mostrar menos",
+        "errors": {
+          "invalidInteger": "Introduce un número entero válido.",
+          "addRange": "Introduce un número entre {min} y {max}.",
+          "changeRange": "Introduce un número entre {min} y {max}.",
+          "belowCompleted": "No puede ser menor que las {count} cuota(s) ya completada(s)."
+        }
+      }
     },
     "tooth": "Diente"
   },
@@ -1164,7 +1193,40 @@
     "sendReminderVia": "Enviar recordatorio ({channel})",
     "sendCancellationVia": "Enviar cancelación ({channel})",
     "loadError": "No se pudieron cargar las citas",
-    "planAwaitingBudget": "Presupuesto sin aceptar"
+    "planAwaitingBudget": "Presupuesto sin aceptar",
+    "zoom": {
+      "label": "Zoom del calendario",
+      "in": "Acercar",
+      "out": "Alejar",
+      "wheelHint": "Ctrl/Cmd + rueda del ratón para hacer zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} citas solapadas más",
+      "hiddenTitle": "{count} más en esta franja"
+    },
+    "nowLine": "Hora actual: {time}",
+    "openDayView": "Abrir {date} en vista diaria",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Cargando notas…",
+      "moreNotes": "+{count} más"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, sin citas",
+      "dayAriaCount": "{date}, {count} cita | {date}, {count} citas",
+      "findSlot": "Buscar hueco",
+      "findSlotTitle": "Buscar próximo hueco",
+      "slotDuration": "Duración",
+      "searchSlot": "Buscar",
+      "searchingSlots": "Buscando…",
+      "noSlotIn60Days": "No hay huecos libres en los próximos 60 días",
+      "selectResource": "Seleccionar profesional o gabinete",
+      "professionalsSection": "Profesionales",
+      "cabinetsSection": "Gabinetes",
+      "call": "Llamar",
+      "move": "Mover",
+      "open": "Abrir"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1276,11 +1338,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configuración clínica" },
-      "clinicalManagement": { "label": "Gestión clínica" },
-      "financialConfiguration": { "label": "Configuración financiera" },
-      "systemAddons": { "label": "Sistema y complementos" },
-      "myPreferences": { "label": "Mis preferencias" }
+      "clinicalSetup": {
+        "label": "Configuración clínica"
+      },
+      "clinicalManagement": {
+        "label": "Gestión clínica"
+      },
+      "financialConfiguration": {
+        "label": "Configuración financiera"
+      },
+      "systemAddons": {
+        "label": "Sistema y complementos"
+      },
+      "myPreferences": {
+        "label": "Mis preferencias"
+      }
     },
     "search": {
       "placeholder": "Buscar configuración…",
@@ -1839,7 +1911,9 @@
     "loadDefaultsHint": "Tipos de IVA, categorías y tratamientos de referencia según el país de la clínica. Se añaden solo los que faltan.",
     "defaultsLoaded": "Catálogo cargado: {categories} categorías, {items} tratamientos, {vat_types} tipos de IVA",
     "defaultsFailed": "No se pudo cargar el catálogo por defecto",
-    "loadError": "No se pudo cargar el catálogo de tratamientos"
+    "loadError": "No se pudo cargar el catálogo de tratamientos",
+    "isRecurring": "Permite pagar en cuotas",
+    "isRecurringHint": "Solo los tratamientos con esta opción admiten nº de cuotas en el plan de tratamiento (se precargan 12)."
   },
   "placeholders": {
     "selectRole": "Seleccionar rol..."
@@ -2094,7 +2168,14 @@
         "description": "Registra el seguimiento sin cambiar el estado del plan.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registrar"
+        "submit": "Registrar",
+        "channels": {
+          "call": "Llamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "En clínica",
+          "other": "Otro"
+        }
       }
     },
     "newBudgetHint": {
@@ -3101,7 +3182,8 @@
         "failed": "Fallido",
         "skipped": "Omitido",
         "delivered": "Entregado",
-        "read": "Leído"
+        "read": "Leído",
+        "received": "Recibido"
       },
       "error": "Error",
       "skipReason": "Motivo por el que no se envió",
@@ -3215,6 +3297,10 @@
       "description": "Configura el servidor SMTP para enviar emails desde tu clínica. Cada clínica puede tener su propia configuración.",
       "configure": "Configurar",
       "provider": "Proveedor",
+      "providers": {
+        "console": "Consola (desarrollo)",
+        "disabled": "Deshabilitado"
+      },
       "host": "Servidor",
       "port": "Puerto",
       "username": "Usuario",
@@ -3224,6 +3310,7 @@
       "useSsl": "Usar SSL",
       "fromEmail": "Email remitente",
       "fromName": "Nombre remitente",
+      "fromNamePlaceholder": "Mi Clínica Dental",
       "security": "Seguridad",
       "testConnection": "Probar conexión",
       "testConnectionTitle": "Probar configuración antes de guardar",
@@ -3423,6 +3510,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Fecha",
     "exifHint": "Auto desde EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografía",
+      "scan": "Escaneo",
+      "video": "Vídeo"
+    },
     "cat": {
       "all": "Todas",
       "intraoral": "Intraoral",

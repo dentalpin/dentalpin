@@ -19,6 +19,7 @@ function isValidTab(value: string | null | undefined): value is ActiveTab {
 }
 
 const { t } = useI18n()
+useHead({ title: () => t('nav.treatmentPlans') })
 const router = useRouter()
 const route = useRoute()
 const { can } = usePermissions()

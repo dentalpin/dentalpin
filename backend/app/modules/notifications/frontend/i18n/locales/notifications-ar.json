@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "إضافة المواعيد إلى التقويم من البريد الإلكتروني",
+    "appointmentCalendarHelp": "إرفاق ملف ‎.ics ورابط لتقويم Google بالتأكيدات والتذكيرات، وملف إلغاء عند إلغاء الموعد.",
     "conversation": {
       "awaitingManual": "بانتظار الإرسال اليدوي",
       "manuallySent": "أُبلغ عن الإرسال من قِبل الموظفين",

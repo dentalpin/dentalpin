@@ -307,8 +307,12 @@ class MedicalHistoryResponse(BaseModel):
 class PatientAlert(BaseModel):
     type: str
     severity: str
+    # Spanish fallback label; clients translate from ``type`` + ``params``.
     title: str
     details: str | None = None
+    # Raw values behind the label, by ``type``: allergy/systemic_disease
+    # ``name``, pregnancy ``week``, anticoagulant ``medication`` + ``inr``.
+    params: dict[str, str | int | float | None] = Field(default_factory=dict)
 
 
 class PatientAlertsResponse(BaseModel):

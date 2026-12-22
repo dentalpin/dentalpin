@@ -17,6 +17,11 @@ edited, #1186; cancelled when the case is paused, finished or transferred out
 and re-run from the latest control when it is active again, #1429), appointment link + session audit pointer on controls,
 `transferred_out` plan-close suggestion.
 
+Agent tools: `list_patient_ortho_cases` returns a patient's cases with
+their `id`, which `get_ortho_case_status` and `register_ortho_control`
+take as `case_id` (#1733); `list_overdue_ortho_controls` covers only
+late cases.
+
 ## Later (v2, separate issues)
 
 <`active` ↔ `paused`; either may finish or transfer out. `finished`

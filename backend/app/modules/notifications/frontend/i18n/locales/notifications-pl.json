@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Dodawanie wizyt do kalendarza z e-maila",
+    "appointmentCalendarHelp": "Dołącz plik .ics i link do Kalendarza Google do potwierdzeń i przypomnień. Wiadomości o odwołaniu zawierają plik anulowania.",
     "conversation": {
       "awaitingManual": "Oczekuje na ręczne wysłanie",
       "manuallySent": "Wysłanie zadeklarowane przez personel",

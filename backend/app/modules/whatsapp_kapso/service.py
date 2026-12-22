@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email.encryption import decrypt_password, encrypt_password
+from app.core.pdf_locales import PDF_LOCALES
 from app.modules.notifications.service import NotificationService
 
 from . import client
@@ -21,6 +22,24 @@ _CLEARABLE = ("business_account_id", "display_phone_number")
 
 class PhoneNumberIdTakenError(ValueError):
     """Another clinic already routes this Kapso ``phone_number_id``."""
+
+
+class TemplateNotSyncedError(LookupError):
+    """The template name/language is not among the clinic's synced templates."""
+
+
+# DentalPin communication locales that keep a region (pt-BR, zh-CN). Every
+# other Meta template language (``en_US``, ``es_MX``, ``pt_PT``) serves its
+# base language.
+_REGIONAL_LOCALES = frozenset(code for code in PDF_LOCALES if "-" in code)
+
+
+def locale_for_language(language: str) -> str:
+    """The DentalPin locale a Meta template language code serves."""
+    code = language.replace("_", "-")
+    if code in _REGIONAL_LOCALES:
+        return code
+    return code.split("-", 1)[0].lower()
 
 
 class KapsoService:
@@ -148,30 +167,82 @@ class KapsoService:
         clinic_id: UUID,
         *,
         notification_type: str,
-        locale: str,
         template_name: str,
-    ) -> None:
+        template_language: str | None = None,
+        locale: str | None = None,
+    ) -> tuple[str, WhatsappKapsoTemplate]:
         """Bind a notification type to a synced template, writing the mapping
-        into notifications via its public seam (the gateway resolves it)."""
-        tmpl = (
-            await db.execute(
-                select(WhatsappKapsoTemplate).where(
-                    WhatsappKapsoTemplate.clinic_id == clinic_id,
-                    WhatsappKapsoTemplate.name == template_name,
-                    WhatsappKapsoTemplate.language == locale,
-                )
-            )
-        ).scalar_one_or_none()
-        status = tmpl.status if tmpl else "pending"
+        into notifications via its public seam (the gateway resolves it).
+
+        The mapping is stored under the DentalPin locale the template's own
+        Meta language serves (``en_US`` -> ``en``), never a locale the caller
+        picked, because the gateway matches WhatsApp templates on the exact
+        patient locale (#1680). ``template_language`` names the synced
+        template; without it, ``locale`` only narrows a name synced in
+        several languages. Returns ``(locale, template)``.
+
+        Raises ``TemplateNotSyncedError`` for a template that was not synced
+        and ``ValueError`` when the name matches several languages.
+        """
+        query = select(WhatsappKapsoTemplate).where(
+            WhatsappKapsoTemplate.clinic_id == clinic_id,
+            WhatsappKapsoTemplate.name == template_name,
+        )
+        if template_language:
+            query = query.where(WhatsappKapsoTemplate.language == template_language)
+        candidates = list((await db.execute(query)).scalars().all())
+        if not template_language and locale:
+            candidates = [
+                t
+                for t in candidates
+                if t.language == locale or locale_for_language(t.language) == locale
+            ]
+        if not candidates:
+            raise TemplateNotSyncedError(template_name)
+        if len(candidates) > 1:
+            raise ValueError("Template exists in several languages; pass template_language.")
+        tmpl = candidates[0]
+        mapped_locale = locale_for_language(tmpl.language)
         await NotificationService.upsert_provider_template(
             db,
             clinic_id,
             template_key=notification_type,
-            locale=locale,
+            locale=mapped_locale,
             provider_template_name=template_name,
-            provider_template_status=status,
+            provider_template_status=tmpl.status,
             channel="whatsapp",
         )
+        return mapped_locale, tmpl
+
+    @staticmethod
+    async def provider_language(
+        db: AsyncSession, clinic_id: UUID, template_name: str, locale: str
+    ) -> str:
+        """The Meta language code to send ``template_name`` in for ``locale``.
+
+        Meta needs the template's own code (``en_US``, ``pt_BR``), not the
+        DentalPin locale. Prefers an exact code, then an approved synced
+        language serving the locale; falls back to ``locale`` itself.
+        """
+        rows = (
+            (
+                await db.execute(
+                    select(WhatsappKapsoTemplate).where(
+                        WhatsappKapsoTemplate.clinic_id == clinic_id,
+                        WhatsappKapsoTemplate.name == template_name,
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if any(t.language == locale for t in rows):
+            return locale
+        serving = sorted(
+            (t for t in rows if locale_for_language(t.language) == locale),
+            key=lambda t: (t.status != "approved", t.language),
+        )
+        return serving[0].language if serving else locale
 
     @staticmethod
     async def test_connection(

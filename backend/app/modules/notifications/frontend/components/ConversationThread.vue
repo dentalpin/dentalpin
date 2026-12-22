@@ -3,7 +3,7 @@ import { useConversation } from '../composables/useConversation'
 import { errorDetail } from '~~/app/utils/error'
 
 const props = defineProps<{ ctx: { patient: { id: string } } }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const toast = useToast()
 
 const patientId = props.ctx?.patient?.id ?? null
@@ -43,8 +43,24 @@ async function onSend() {
   }
 }
 
+// vue-i18n's te() ignores the fallback chain (pt-BR -> pt -> en); every
+// chain ends in en, so a key en has always translates.
+function has(key: string) {
+  return te(key) || te(key, 'en')
+}
+
+// A template send stores no text (only inbound, session and deferred
+// messages carry body_text), so name the message type instead of showing
+// the internal key. Unknown keys (custom templates) stay as they are.
 function label(m: { body_text: string | null, subject: string | null, template_key: string }) {
-  return m.body_text || m.subject || m.template_key
+  if (m.body_text || m.subject) return m.body_text || m.subject
+  const key = `notifications.types.${m.template_key}`
+  return m.template_key && has(key) ? t(key) : m.template_key
+}
+
+function statusLabel(status: string) {
+  const key = `notifications.messageDetail.statuses.${status}`
+  return has(key) ? t(key) : status
 }
 </script>
 
@@ -92,7 +108,7 @@ function label(m: { body_text: string | null, subject: string | null, template_k
               <span v-else-if="m.sent_manually">
                 {{ t('notifications.conversation.manuallySent') }}
               </span>
-              <span v-else>{{ m.status }}</span>
+              <span v-else>{{ statusLabel(m.status) }}</span>
               · {{ new Date(m.created_at).toLocaleString() }}
             </div>
           </div>

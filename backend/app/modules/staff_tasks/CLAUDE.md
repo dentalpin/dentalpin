@@ -48,8 +48,9 @@ within each group by due date (no date last), then newest. Sorted on
 | `create_staff_task` | WRITE | `StaffTaskService.create_task` | `staff_tasks.write` |
 | `update_staff_task_status` | WRITE | `StaffTaskService.update_task` | `staff_tasks.write` |
 
-Agent-initiated tasks set `created_by = null` (AgentContext carries no
-user identity); ids are returned as native UUIDs for jsonify.
+The write tools act as `ctx.supervisor_id` (the user who confirmed the
+action): it is the task's `created_by`, and a claim through the tool
+assigns it. Ids are returned as native UUIDs for jsonify.
 
 ## Events emitted
 

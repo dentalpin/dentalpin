@@ -46,41 +46,41 @@
     "documents": "పత్రాలు"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "రెండు-దశల ప్రామాణీకరణ",
+    "enroll": "రెండు-దశల ప్రామాణీకరణను సెటప్ చేయండి",
+    "verify": "మీ సైన్ ఇన్‌ను ధృవీకరించండి",
+    "scan": "ప్రామాణీకరణ యాప్‌తో QR కోడ్‌ను స్కాన్ చేయండి లేదా సెటప్ కీని మాన్యువల్‌గా నమోదు చేయండి.",
+    "qrAlt": "ప్రామాణీకరణ యాప్ కోసం QR కోడ్",
+    "manualKey": "సెటప్ కీ",
+    "code": "ఆరు అంకెల కోడ్",
+    "codeOrRecovery": "ప్రామాణీకరణ కోడ్ లేదా రికవరీ కోడ్",
+    "confirm": "నిర్ధారించండి",
+    "recoveryTitle": "మీ రికవరీ కోడ్‌లను సేవ్ చేయండి",
+    "saveRecovery": "ఈ కోడ్‌లను సురక్షితమైన చోట భద్రపరచండి. అవి ఒక్కసారి మాత్రమే చూపబడతాయి, ప్రతి కోడ్ ఒక్కసారి మాత్రమే పనిచేస్తుంది.",
+    "savedRecovery": "నేను కోడ్‌లను సేవ్ చేశాను",
+    "enabled": "మీ ఖాతాకు రెండు-దశల ప్రామాణీకరణ సక్రియంగా ఉంది.",
+    "required": "మీ క్లినిక్ రెండు-దశల ప్రామాణీకరణను తప్పనిసరి చేసింది.",
+    "notEnabled": "రెండు-దశల ప్రామాణీకరణ నిష్క్రియంగా ఉంది.",
+    "offByPolicy": "మీ క్లినిక్ దీని సెటప్‌ను నిలిపివేసింది.",
+    "disable": "రెండు-దశల ప్రామాణీకరణను నిలిపివేయండి",
+    "expired": "ఈ ధృవీకరణ గడువు ముగిసింది. మళ్ళీ ప్రారంభించండి.",
+    "invalidCode": "కోడ్ చెల్లదు లేదా ఇప్పటికే ఉపయోగించబడింది.",
+    "locked": "చాలా ఎక్కువ ప్రయత్నాలు. తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    "unavailable": "రెండు-దశల ప్రామాణీకరణ అందుబాటులో లేదు. మీ అడ్మినిస్ట్రేటర్‌ను సంప్రదించండి.",
+    "policy": "క్లినిక్ రెండు-దశల ప్రామాణీకరణ",
+    "policyDescription": "సైన్ ఇన్ చేయడానికి ముందు ఎవరు దీన్ని సెటప్ చేయాలో ఎంచుకోండి. ఇప్పటికే రెండు-దశల ప్రామాణీకరణ సక్రియంగా ఉన్న సిబ్బంది సైన్ ఇన్ సమయంలో ధృవీకరణను కొనసాగిస్తారు.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "ఆఫ్",
+      "optional": "ఐచ్ఛికం",
+      "required_all": "సిబ్బంది అందరికీ తప్పనిసరి",
+      "required_roles": "ఎంచుకున్న పాత్రలకు తప్పనిసరి"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "రెండు-దశల ప్రామాణీకరణ అవసరమైన పాత్రలు",
+    "policySaved": "విధానం సేవ్ చేయబడింది",
+    "reset": "రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయండి",
+    "resetConfirm": "{name} యొక్క రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయాలా? వారి సెషన్‌లు మరియు రికవరీ కోడ్‌లు రద్దు చేయబడతాయి, వారు మళ్ళీ సెటప్ చేయాల్సి ఉంటుంది.",
+    "resetDone": "రెండు-దశల ప్రామాణీకరణ రీసెట్ చేయబడింది",
+    "resetForbidden": "ఈ వినియోగదారు యొక్క అన్ని క్లినిక్‌లకు అడ్మినిస్ట్రేటర్ అయినవారు మాత్రమే వారి రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయగలరు."
   },
   "auth": {
     "login": "లాగిన్",
@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} హెచ్చరిక | {count} హెచ్చరికలు",
-      "label": "క్లినికల్ హెచ్చరికలు"
+      "label": "క్లినికల్ హెచ్చరికలు",
+      "types": {
+        "allergy": "అలర్జీ: {name}",
+        "pregnancy": "గర్భవతి",
+        "pregnancyWeek": "గర్భవతి ({week}వ వారం)",
+        "lactating": "పాలిచ్చే తల్లి",
+        "anticoagulant": "రక్తం పలుచబరిచే మందులు",
+        "anticoagulantMedication": "రక్తం పలుచబరిచే మందులు: {medication}",
+        "anesthesiaReaction": "మత్తుమందుకు ప్రతికూల ప్రతిచర్య"
+      }
     },
     "editDemographics": "వ్యక్తిగత వివరాలు సవరించండి",
     "editEmergencyContact": "అత్యవసర సంప్రదింపు సవరించండి",
@@ -1001,7 +1010,27 @@
         "subtitle": "అంచనా {number} జారీ చేయబడింది. చికిత్సలను సవరించడానికి మళ్ళీ తెరవండి (పెండింగ్ అయితే) లేదా అంచనాను మళ్ళీ చర్చించండి.",
         "viewBudget": "అంచనా చూడండి"
       },
-      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు."
+      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "దంతం"
   },
@@ -1164,7 +1193,40 @@
     "sendReminderVia": "రిమైండర్ పంపండి ({channel})",
     "sendCancellationVia": "రద్దు సమాచారం పంపండి ({channel})",
     "loadError": "అపాయింట్‌మెంట్లను లోడ్ చేయలేకపోయాము",
-    "planAwaitingBudget": "అంచనా అంగీకారం కోసం వేచి ఉంది"
+    "planAwaitingBudget": "అంచనా అంగీకారం కోసం వేచి ఉంది",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} నిమి",
+      "loadingNotes": "గమనికలు లోడ్ అవుతున్నాయి…",
+      "moreNotes": "+{count} మరిన్ని"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1849,7 +1911,9 @@
     "loadDefaultsHint": "క్లినిక్ దేశం కోసం పన్ను రకాలు, వర్గాలు మరియు సూచన చికిత్సలు. లేని వరుసలు మాత్రమే జోడించబడతాయి.",
     "defaultsLoaded": "క్యాటలాగ్ లోడ్ అయింది: {categories} వర్గాలు, {items} చికిత్సలు, {vat_types} పన్ను రకాలు",
     "defaultsFailed": "డిఫాల్ట్ క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
-    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము"
+    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "పాత్రను ఎంచుకోండి..."
@@ -2104,7 +2168,14 @@
         "description": "ప్రణాళిక స్థితిని మార్చకుండా సంప్రదింపును నమోదు చేస్తుంది.",
         "channelLabel": "మాధ్యమం",
         "noteLabel": "గమనిక (ఐచ్ఛికం)",
-        "submit": "నమోదు చేయండి"
+        "submit": "నమోదు చేయండి",
+        "channels": {
+          "call": "కాల్",
+          "whatsapp": "WhatsApp",
+          "email": "ఇమెయిల్",
+          "in_person": "క్లినిక్‌లో నేరుగా",
+          "other": "ఇతర"
+        }
       }
     },
     "newBudgetHint": {
@@ -2573,7 +2644,8 @@
         "failed": "విఫలమైంది",
         "skipped": "దాటవేయబడింది",
         "delivered": "డెలివర్ అయింది",
-        "read": "చదివారు"
+        "read": "చదివారు",
+        "received": "అందింది"
       },
       "error": "లోపం",
       "skipReason": "పంపకపోవడానికి కారణం",
@@ -2687,6 +2759,10 @@
       "description": "మీ క్లినిక్ నుండి ఈమెయిల్‌లు పంపడానికి SMTP సర్వర్‌ను కాన్ఫిగర్ చేయండి. ప్రతి క్లినిక్‌కు దాని స్వంత కాన్ఫిగరేషన్ ఉండవచ్చు.",
       "configure": "కాన్ఫిగర్ చేయండి",
       "provider": "ప్రొవైడర్",
+      "providers": {
+        "console": "కన్సోల్ (డెవలప్‌మెంట్)",
+        "disabled": "నిలిపివేయబడింది"
+      },
       "host": "సర్వర్",
       "port": "పోర్ట్",
       "username": "యూజర్‌నేమ్",
@@ -2696,6 +2772,7 @@
       "useSsl": "SSL వాడండి",
       "fromEmail": "పంపే ఈమెయిల్",
       "fromName": "పంపేవారి పేరు",
+      "fromNamePlaceholder": "నా డెంటల్ క్లినిక్",
       "security": "భద్రత",
       "testConnection": "కనెక్షన్ పరీక్షించండి",
       "testConnectionTitle": "సేవ్ చేసే ముందు కాన్ఫిగరేషన్ పరీక్షించండి",
@@ -3433,6 +3510,13 @@
     "titlePlaceholder": "ముందు నోటి లోపలి ఫోటో — 02/05",
     "capturedAt": "తేదీ",
     "exifHint": "EXIF నుండి స్వయంచాలకంగా",
+    "kind": {
+      "document": "పత్రం",
+      "photo": "ఫోటో",
+      "xray": "ఎక్స్-రే",
+      "scan": "స్కాన్",
+      "video": "వీడియో"
+    },
     "cat": {
       "all": "అన్నీ",
       "intraoral": "నోటి లోపల (intraoral)",

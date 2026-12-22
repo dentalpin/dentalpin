@@ -36,6 +36,7 @@ interface PatientBrief {
 }
 
 const { t, locale } = useI18n()
+useHead({ title: () => t('nav.budgets') })
 const router = useRouter()
 const toast = useToast()
 const api = useApi()

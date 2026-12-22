@@ -25,6 +25,8 @@
     "template": "Sablon",
     "map": "Hozzárendelés",
     "mapped": "Sablon hozzárendelve",
+    "mappedFor": "Azoknál a pácienseknél használjuk, akiknek a nyelve {locale}.",
+    "mappedNotApproved": "Hozzárendelve, de a sablon még nincs jóváhagyva: a WhatsApp nem küldi el.",
     "mapError": "Nem sikerült hozzárendelni a sablont",
     "test": "Tesztküldés",
     "sendTest": "Teszt küldése",

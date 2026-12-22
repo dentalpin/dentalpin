@@ -11,8 +11,10 @@ import type {
   TreatmentPlanCreate,
   TreatmentPlanDetail,
   TreatmentPlanStatusUpdate,
-  TreatmentPlanUpdate
+  TreatmentPlanUpdate,
+  UpdateItemInstallmentsRequest
 } from '~~/app/types'
+import { errorDetail } from '~~/app/utils/error'
 import { alreadyPlannedIn } from '../utils/addItemError'
 
 /**
@@ -296,6 +298,42 @@ export function useTreatmentPlans() {
     return await updateItem(planId, itemId, {
       assigned_professional_id: professionalId
     })
+  }
+
+  // Change the number of instalments on an existing pending plan item
+  async function updateItemInstallments(
+    planId: string,
+    itemId: string,
+    data: UpdateItemInstallmentsRequest
+  ) {
+    loading.value = true
+    try {
+      const response = await api.put<ApiResponse<PlannedTreatmentItem>>(
+        `/api/v1/treatment_plan/treatment-plans/${planId}/items/${itemId}/installments`,
+        data,
+        { errorToast: false }
+      )
+      if (currentPlan.value?.id === planId) {
+        const idx = currentPlan.value.items.findIndex(i => i.id === itemId)
+        if (idx !== -1) {
+          currentPlan.value.items[idx] = response.data
+        }
+      }
+      toast.add({
+        title: t('clinical.plans.instalments.updated'),
+        color: 'success'
+      })
+      return response.data
+    } catch (error) {
+      console.error('Error updating item instalments:', error)
+      toast.add({
+        title: errorDetail(error) || t('errors.updateFailed'),
+        color: 'error'
+      })
+      return null
+    } finally {
+      loading.value = false
+    }
   }
 
   // Remove item
@@ -735,6 +773,7 @@ export function useTreatmentPlans() {
     // Item operations
     addItem,
     updateItem,
+    updateItemInstallments,
     removeItem,
     reorderItems,
     completeItem,

@@ -1,5 +1,7 @@
 {
  "notifications": {
+  "appointmentCalendar": "ఇమెయిల్ నుండి క్యాలెండర్‌కు అపాయింట్‌మెంట్ జోడించండి",
+  "appointmentCalendarHelp": "నిర్ధారణలు, రిమైండర్‌లలో .ics ఫైల్ మరియు Google Calendar లింక్‌ను జోడించండి. రద్దు సందేశంలో రద్దు ఫైల్ ఉంటుంది.",
   "conversation": {
    "awaitingManual": "మాన్యువల్‌గా పంపాల్సి ఉంది",
    "manuallySent": "పంపినట్లు సిబ్బంది నమోదు చేశారు",

@@ -37,11 +37,24 @@ const form = reactive({
   display_phone_number: ''
 })
 
-const test = reactive({ to_number: '', template_name: '', language: 'es' })
-const mapping = reactive({ notification_type: 'appointment_reminder', template_name: '', locale: 'es' })
+// Template selects hold `name|language`: a name can be synced in several
+// languages and Meta needs the template's own language code (#1680).
+const test = reactive({ to_number: '', template: '' })
+const mapping = reactive({ notification_type: 'appointment_reminder', template: '' })
 
 const webhookUrl = computed(() => `${window.location.origin}/api/v1/whatsapp_kapso/webhook`)
 const approvedTemplates = computed(() => templates.value.filter(tpl => tpl.status === 'approved'))
+const templateItems = computed(() =>
+  approvedTemplates.value.map(tpl => ({
+    label: `${tpl.name} (${tpl.language})`,
+    value: `${tpl.name}|${tpl.language}`
+  }))
+)
+
+function splitTemplate(key: string): { name: string, language: string } {
+  const i = key.lastIndexOf('|')
+  return { name: key.slice(0, i), language: key.slice(i + 1) }
+}
 
 onMounted(async () => {
   await fetchSettings()
@@ -81,19 +94,29 @@ async function onSync() {
 }
 
 async function onMap() {
-  if (!mapping.template_name) return
+  if (!mapping.template) return
+  const { name, language } = splitTemplate(mapping.template)
   try {
-    await mapTemplate(mapping.notification_type, mapping.locale, mapping.template_name)
-    toast.add({ title: t('whatsapp_kapso.mapped'), color: 'success' })
+    const res = await mapTemplate(mapping.notification_type, name, language)
+    if (res.status === 'approved') {
+      toast.add({
+        title: t('whatsapp_kapso.mapped'),
+        description: t('whatsapp_kapso.mappedFor', { locale: res.locale }),
+        color: 'success'
+      })
+    } else {
+      toast.add({ title: t('whatsapp_kapso.mappedNotApproved'), color: 'warning' })
+    }
   } catch (e) {
     toast.add({ title: t('whatsapp_kapso.mapError'), description: errorDetail(e), color: 'error' })
   }
 }
 
 async function onTest() {
-  if (!test.to_number || !test.template_name) return
+  if (!test.to_number || !test.template) return
+  const { name, language } = splitTemplate(test.template)
   try {
-    const res = await testConnection(test.to_number, test.template_name, test.language)
+    const res = await testConnection(test.to_number, name, language)
     if (res.success) toast.add({ title: t('whatsapp_kapso.testOk'), color: 'success' })
     else toast.add({ title: t('whatsapp_kapso.testFail'), description: res.error ?? '', color: 'error' })
   } catch (e) {
@@ -255,13 +278,13 @@ function copyWebhook() {
               :placeholder="t('whatsapp_kapso.notificationType')"
             />
             <USelect
-              v-model="mapping.template_name"
-              :items="approvedTemplates.map(tpl => ({ label: `${tpl.name} (${tpl.language})`, value: tpl.name }))"
+              v-model="mapping.template"
+              :items="templateItems"
               :placeholder="t('whatsapp_kapso.template')"
             />
             <UButton
               icon="i-lucide-link"
-              :disabled="!mapping.template_name"
+              :disabled="!mapping.template"
               @click="onMap"
             >
               {{ t('whatsapp_kapso.map') }}
@@ -281,13 +304,13 @@ function copyWebhook() {
             placeholder="+34600112233"
           />
           <USelect
-            v-model="test.template_name"
-            :items="approvedTemplates.map(tpl => ({ label: tpl.name, value: tpl.name }))"
+            v-model="test.template"
+            :items="templateItems"
             :placeholder="t('whatsapp_kapso.template')"
           />
           <UButton
             icon="i-lucide-send"
-            :disabled="!test.to_number || !test.template_name"
+            :disabled="!test.to_number || !test.template"
             @click="onTest"
           >
             {{ t('whatsapp_kapso.sendTest') }}

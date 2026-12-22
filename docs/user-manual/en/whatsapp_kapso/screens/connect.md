@@ -8,7 +8,7 @@ related_endpoints:
   - POST /api/v1/whatsapp_kapso/templates/sync
   - POST /api/v1/whatsapp_kapso/templates/map
   - POST /api/v1/whatsapp_kapso/test
-last_verified_commit: f70d47ff
+last_verified_commit: 7614695c
 ---
 
 # Connect WhatsApp (Kapso)
@@ -27,6 +27,10 @@ Page at **Settings → Integrations → WhatsApp (Kapso)** (admins only).
    patient replies.
 3. **Templates.** Click *Sync* to fetch your Meta-approved templates, then map
    each notification type (e.g. "appointment reminder") to an approved template.
+   The list shows each template with its language, e.g. `reminder (en_US)`. The
+   template is used for patients whose language it serves (`en_US` and `en_GB`
+   serve English, `pt_BR` Brazilian Portuguese): map one template per language
+   your patients use. The confirmation names that language.
 4. **Test.** Send a test message to a number to verify the connection.
 
 ## Replying to a patient

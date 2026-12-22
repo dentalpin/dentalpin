@@ -187,6 +187,29 @@
         "rejected": "Odrzucono",
         "expired": "Wygasło"
       }
+    },
+    "source": {
+      "phone": "Telefon",
+      "chat": "Czat",
+      "other": "Inny kanał"
+    },
+    "rejectNoEmail": "To zgłoszenie nie ma adresu e-mail: wiadomość zostanie zapisana, ale nie zostanie wysłana. Zadzwoń do tej osoby, aby ją poinformować.",
+    "integration": {
+      "title": "Zgłoszenia z integracji",
+      "help": "Asystent telefoniczny, czat lub call center może wysyłać do tej skrzynki zgłoszenia z wybranym terminem. Każde zgłoszenie jest podpisane sekretem tej kliniki (X-DentalPin-Signature) i podlega tym samym zasadom rezerwacji co strona publiczna.",
+      "endpoint": "Adres dla integracji",
+      "active": "Dostęp otwarty",
+      "inactive": "Dostęp zamknięty",
+      "generate": "Wygeneruj sekret",
+      "rotate": "Zastąp sekret",
+      "revoke": "Zamknij dostęp",
+      "secret": "Sekret podpisu",
+      "secretShownOnce": "Skopiuj ten sekret teraz: jest wyświetlany tylko raz. Przekaż go integracji bezpiecznym kanałem.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano do schowka.",
+      "rotateConfirm": "Obecny sekret natychmiast przestanie działać. Kontynuować?",
+      "revokeConfirm": "Integracja nie będzie już mogła wysyłać zgłoszeń. Kontynuować?",
+      "saveFirst": "Zapisz ustawienia przed wygenerowaniem sekretu."
     }
   }
 }

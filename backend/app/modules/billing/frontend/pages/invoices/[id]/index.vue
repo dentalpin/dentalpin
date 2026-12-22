@@ -45,6 +45,10 @@ const complianceSlotCtx = computed(() => ({
 }))
 
 const invoiceId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentInvoice.value?.id === invoiceId.value && currentInvoice.value.invoice_number)
+    || t('nav.invoices')
+})
 const comesFromPatient = computed(() => route.query.from === 'patient' && route.query.patientId)
 const backLabel = computed(() => comesFromPatient.value ? t('common.back') : t('invoice.title'))
 

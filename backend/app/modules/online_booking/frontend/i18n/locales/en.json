@@ -187,6 +187,29 @@
         "rejected": "Rejected",
         "expired": "Expired"
       }
+    },
+    "source": {
+      "phone": "Phone",
+      "chat": "Chat",
+      "other": "Other channel"
+    },
+    "rejectNoEmail": "This request has no email address: the message is saved but not sent. Call the person to let them know.",
+    "integration": {
+      "title": "Requests from integrations",
+      "help": "A phone assistant, a chat or a call centre can send requests with a chosen time to this inbox. Each request is signed with this clinic's secret (X-DentalPin-Signature) and follows the same booking rules as the public page.",
+      "endpoint": "Address for the integration",
+      "active": "Access open",
+      "inactive": "Access closed",
+      "generate": "Generate secret",
+      "rotate": "Replace secret",
+      "revoke": "Close access",
+      "secret": "Signing secret",
+      "secretShownOnce": "Copy this secret now: it is shown only once. Hand it to the integration through a secure channel.",
+      "copy": "Copy",
+      "copied": "Copied to the clipboard.",
+      "rotateConfirm": "The current secret will stop working at once. Continue?",
+      "revokeConfirm": "The integration will no longer be able to send requests. Continue?",
+      "saveFirst": "Save the settings before generating a secret."
     }
   }
 }

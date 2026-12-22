@@ -8,10 +8,14 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/online_booking/settings/integration
+  - POST /api/v1/online_booking/settings/integration/secret
+  - DELETE /api/v1/online_booking/settings/integration/secret
   - GET /api/v1/patients
 related_permissions:
   - online_booking.read
   - online_booking.write
+  - online_booking.settings
   - agenda.appointments.write
   - patients.read
   - patients.write
@@ -19,7 +23,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 6578473d
+last_verified_commit: 0000000
 ---
 # Online requests
 
@@ -58,3 +62,15 @@ Staff alerts go out when the patient confirms by email or immediately if email c
 In **Public page settings**, **Require email confirmation** is on by default. Links last 10 minutes. Choose a window from 10 to 1440 minutes (24 hours) and save. Changes apply to new requests.
 
 Clear the checkbox and save to receive new requests as **Confirmed** immediately. They hold the slot until a decision or the requested start time. After that time, you have seven days to reject the request or accept it for a future slot. The email address is unverified, so check the contact details before creating the appointment. In **Notifications → Templates**, select email and **Online request received** to edit the receipt in English or Spanish. If the system skips the summary email, the request still reaches the inbox and staff alerts are still attempted.
+
+## Requests taken by phone or chat
+
+If the clinic uses a phone assistant, a chat or a call centre connected to DentalPin, the requests it takes arrive in this same list with a **Phone**, **Chat** or **Other channel** label next to the status. The person already chose the time with the assistant, so the request arrives confirmed and holds the slot. Accept or reject it as usual.
+
+These requests often have no email. Find the patient by the phone number or create one. If you reject a request without email, the message is saved but not sent: call the person to tell them.
+
+To connect an integration, an administrator opens **Public page settings**, saves the settings if they were never saved, and under **Requests from integrations** selects **Generate secret**. Copy the secret then: it is shown only once. Give the integration provider the secret and the **Address for the integration** through a secure channel, never by ordinary email or chat. The integration follows the same rules as the public page: booking enabled, visit reasons, limits and free times.
+
+**Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list. DentalPin keeps no record of who changes the secret or when: note it elsewhere if you need it.
+
+These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.

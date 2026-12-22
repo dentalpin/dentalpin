@@ -11,8 +11,48 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Added
+
+- **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
+- **`whatsapp_evolution`** — new community module: WhatsApp from the clinic's own number through a self-hosted Evolution API server (QR pairing, sending, patient replies and delivery receipts in the conversation). Notification channel adapters may now declare `session_window_free` to allow free-form replies outside the 24h window.
+
 ### Fixed
 
+- **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
+- **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
+- **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
+- **Treatment plans:** the "Log contact" channel options (Call, In person, Other) show in the user's language; they were in Spanish in every language (#1760).
+- **Photos:** the gallery card, the photo viewer's badges and the before/after pair picker show translated labels ("Left lateral", "Intraoral", "Photo") instead of the stored codes ("lateral_left", "intraoral", "photo") (#1762).
+- **Online booking:** a visitor who books in English at a Spanish-language clinic now also gets the appointment confirmation, and later messages, in English once reception accepts the request as a new patient; it used to arrive in the clinic's language (#1764).
+- **Notifications:** push and SMS messages for patients whose language is not Spanish or English are sent with the English text; they used to be dropped (push) or sent empty (SMS) (#1766).
+- **Copilot:** the assistant can find any stock item by name and page through the whole stock list and a month's recalls; it used to see only the first 100 items and the first 50 recalls (#1768).
+- **Reorder:** purchase orders created from reorder suggestions no longer print the English note "Reorder suggestions" on the supplier PDF (#1770).
+- **Copilot:** when the assistant passes a filter or option a tool does not have (a page number, a professional, a search term), the tool now refuses the call and names the options it has; it used to ignore it and answer as if it had applied it, e.g. page 1 again for "page 2" or the whole clinic's day for one professional (#1772).
+- **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
+- **Odontogram:** whole-mouth and whole-arch conditions are listed in the Diagnosis tab instead of leaving the card empty ([#1712](https://github.com/dentalpin/dentalpin/issues/1712)).
+- **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).
+- **Lab orders:** the order list shows the work type in the UI language ("Crown", "Corona"); it showed the internal code ("crown", "orthodontic") (#1729).
+- **Treasury:** an amount typed with a thousands separator and no cents (`1.250`, `1,250`) in a transfer, correction or opening balance is now 1250; it used to be stored as 1.25 (#1731).
+- **Orthodontics:** the copilot can read a patient's orthodontic cases and register a control on one whose next control is not overdue yet; it used to find a case only when the control was late (#1733).
+- **Two-factor authentication:** the sign-in code step, two-factor setup in the profile, the clinic two-factor policy page and the reset action on the users page are translated in German, French, Italian, Portuguese, Hungarian, Polish, Arabic, Hindi, Tamil and Telugu; they were shown in English (#1735).
+- **Copilot:** the copilot's free-slot search subtracts every booking of the professional; with more than 500 appointments in the searched days it used to offer the times of the later ones as free (#1737).
+- **Expenses:** the expense list shows each row's category in the UI language; it showed the stored code (`rent`, `utilities`) (#1739).
+- **Notifications:** the email server settings show the provider choices ("Console (development)", "Disabled") and the sender name example in the UI language; they were always in Spanish (#1741).
+- **Documents:** the signature time on a signed or revoked consent PDF uses the clinic language's date order, like the rest of the page, instead of always day/month/year; consents signed earlier keep their stored PDF (#1743).
+- **Copilot:** tasks, inventory items and stock adjustments, lab orders, expenses, purchase orders and receipts, reorder drafts and supplier reviews created through the copilot record the user who confirmed them; a task claimed through the copilot is assigned to that user instead of to nobody (#1745).
+- **Documents:** a document the assistant generates (referral, certificate, prescription, radiology request) is printed in the clinic's communication language instead of always in Spanish (#1747).
+- **Activity log:** issuing or cancelling a prescription and changing a lab order's status are logged with the staff member who did it instead of no one; the prescription entries on the patient timeline name them too (#1750).
+- **Purchase orders:** the copilot can receive a delivery against a purchase order; the order details it reads now include the line ids the receive step needs (#1664).
+- **Inventory:** a treatment marked performed and then deleted or set back to planned no longer counts as consumption in the reorder suggestions, so it no longer leads to a suggestion to order material that was never used (#1666).
+- **Telephony:** a repeated or late call event from the phone system no longer puts a finished call back to "Ringing" or "Answered" (it used to reappear in the live view and pop up again); an answer reported after the hang-up turns a missed call into an ended one (#1668).
+- **Telephony:** "Search patient" on an unknown caller opens the patient list searched for the caller's number instead of the full, unfiltered list (#1670).
+- **Accountant export:** changing the period clears the preview, and Download exports only the period that was previewed; it used to export the new period while the old figures stayed on screen (#1674).
+- **Patients:** the clinical alert chips in the patient header (allergy, pregnancy, anticoagulants, anesthesia reaction) are shown in the UI language; they were always in Spanish ("Alergia", "Embarazada", "Anticoagulantes") (#1676).
+- **Clinical notes:** a photo or document attached while editing a note is linked to the note, as on a new note; it used to land only in the patient's documents while the edit said "saved". Editing a diagnosis note no longer offers "bind to tooth", which the edit never saved (#1678).
+- **WhatsApp (Kapso):** a template mapped on the settings page is used for the patients of its own language (e.g. English for an `en_US` template) and sent with that language code, instead of always being saved as Spanish and "pending" while the page said mapped, which left non-Spanish patients without WhatsApp; the test message also uses the template's language (#1680).
+- **Patient timeline:** an email or WhatsApp that failed and was retried shows one "failed" entry on the patient's timeline instead of one per attempt, followed by "sent" if a retry went through (#1682).
+- **India GST:** an invoice can be issued again for a patient who has a national ID (e.g. Aadhaar) and no billing tax ID; it is issued as B2C, and the ID is no longer taken for the recipient GSTIN (#1684).
+- **Notifications:** the quote email names each treatment in the language the email is sent in, like the attached PDF; it always used the Spanish name.
 - **Telephony:** a call from a patient's secondary number (home, work, other) is linked to them when no patient has it as main phone and only one patient lists it.
 - **Treatment plans:** the plan pipeline marks patients set to "Do not contact" and no longer offers Call / WhatsApp for them; their plans stay listed.
 - **Reports:** the total of each treatment under "Top treatments" in the budget report takes off the quote's global discount, so it matches the quote totals and the summary card instead of showing more (#1638).
@@ -72,6 +112,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Sign-in:** the 10-per-minute limit on session refresh now counts requests per user (or per client IP without a token); it was keyed on an un-awaited coroutine, so every request got its own bucket and the limit never applied (#1495).
 - **Odontogram:** the treatment bar reloads the catalog each time it opens, so treatments created, renamed or deleted in Settings > Catalog show there without reloading the page; a deleted one is no longer offered, and a catalog seeded mid-session replaces the built-in fallback list (#1555).
 - **Orthodontics:** uploading a photo from a case sheet works; every upload used to fail with "save failed" and nothing was attached to the case (#1648).
+- **Expenses:** the category filter on the expenses list has an "All categories" item, so a picked category can be cleared without reloading the page (#1672).
 
 ## [2.13.0] - 2026-12-06
 

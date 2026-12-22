@@ -26,8 +26,8 @@ _CONTACT = ("clinic_phone", "clinic_address")
 # These are send-time keys, independent of the legacy template row's variables
 # metadata and of the internal fields used to identify or revalidate an event.
 _EVENT_FIELDS: dict[NotificationType, tuple[str, ...]] = {
-    "appointment_confirmation": (*_APPOINTMENT, *_CONTACT),
-    "appointment_reminder": (*_APPOINTMENT, *_CONTACT, "checkin_url"),
+    "appointment_confirmation": (*_APPOINTMENT, *_CONTACT, "calendar_google_url"),
+    "appointment_reminder": (*_APPOINTMENT, *_CONTACT, "checkin_url", "calendar_google_url"),
     "appointment_cancelled": (*_APPOINTMENT, "cancellation_reason", "clinic_phone"),
     "welcome": (*_CONTACT, "clinic_hours"),
     "budget_sent": (
@@ -72,6 +72,7 @@ _EVENT_FIELDS: dict[NotificationType, tuple[str, ...]] = {
 # Also treat fields absent on the generic staff-send path as optional. For
 # example, that path supplies a check-in link only if caller context has one.
 _OPTIONAL = {
+    "calendar_google_url",
     "clinic_phone",
     "clinic_address",
     "professional_name",
@@ -104,6 +105,7 @@ _PATH_OPTIONAL = {
 }
 
 _PRIVATE_ON_WHATSAPP = {
+    "calendar_google_url",
     "items",
     "treatments",
     "notes",
@@ -164,6 +166,7 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
         ),
         "cancellation_reason": "Schedule change",
         "inbox_url": "https://example.org/online-booking",
+        "calendar_google_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Appointment&dates=20270308T093000Z/20270308T100000Z",
         "checkin_url": "https://example.invalid/check-in",
         "public_url": "https://example.invalid/estimate",
         "budget_number": "QUOTE-001",

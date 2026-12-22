@@ -109,6 +109,7 @@ async function submit() {
         <UFormField :label="t('payments.patientPanel.refundModal.method')">
           <USelect
             v-model="form.method"
+            class="w-full"
             :items="PAYMENT_METHODS.map(m => ({ label: t(`payments.methods.${m}`), value: m }))"
           />
         </UFormField>
@@ -116,6 +117,7 @@ async function submit() {
         <UFormField :label="t('payments.patientPanel.refundModal.reason')">
           <USelect
             v-model="form.reason_code"
+            class="w-full"
             :items="REASON_CODES.map(r => ({ label: t(`payments.refund.reasonCodes.${r}`), value: r }))"
           />
         </UFormField>

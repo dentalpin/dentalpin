@@ -82,7 +82,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             onClick: () => {
               navigateTo(call.patient_id
                 ? `/patients/${call.patient_id}`
-                : `/patients?phone=${encodeURIComponent(call.from_number)}`)
+                : `/patients?q=${encodeURIComponent(call.from_number)}`)
             }
           }]
         })

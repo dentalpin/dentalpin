@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 50422abc
 ---
 
 # Citas
@@ -48,10 +48,55 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Cuatro vistas** — semana, día y kanban en escritorio, y una vista
   móvil de un día simplificada en pantallas pequeñas. El selector
   vive en la cabecera, salvo en móvil donde solo existe la vista
-  diaria.
+  diaria y se oculta el título grande de página para mostrar antes
+  las citas. En móvil la cabecera apila la barra de fecha en una sola
+  línea con botón **Hoy** visible, la tira semanal de 7 columnas
+  (círculo relleno en el día seleccionado, anillo en hoy y punto en
+  los días con citas) y un selector compacto de recurso (hoja inferior
+  con **Profesionales** y **Gabinetes**) junto a **Buscar hueco**
+  (busca hasta 60 días el próximo hueco de 15/30/45/60 min y lo
+  resalta para reservar con un toque). Las tarjetas muestran paciente,
+  tratamiento y duración omitiendo profesional redundante, gabinete si
+  solo hay uno y el estado por defecto *programada*; tocar una cita
+  abre una hoja de acciones rápidas (**Llamar**, cambio de estado,
+  **Mover**, **Cancelar** con confirmación y **Abrir**). Con el módulo
+  WhatsApp manual activo aparece también **Enviar por WhatsApp**: prepara
+  un borrador en la bandeja, que solo se abre en WhatsApp si el paciente
+  tiene el consentimiento registrado.
+  Los huecos cortos (< 30 min) son filas compactas clicables, hoy
+  muestra una línea roja de hora actual con desplazamiento automático
+  inicial y el deslizamiento horizontal cambia de día. Pulsar sobre
+  cualquier cabecera de día en la vista semanal abre directamente ese
+  día en la vista diaria.
+- **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
+  el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
+  `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias
+  horas y cuartos. Al pasar el cursor por una fila vacía se resalta la
+  franja y su hora exacta. Una línea roja marca la hora actual de la
+  clínica y se actualiza cada minuto.
+- **Control de zoom** — usa los botones **− / +** de la barra del
+  calendario (o `Ctrl`/`Cmd` + rueda del ratón sobre la cuadrícula) para
+  alternar entre cuatro alturas de franja (`18`, `28`, `40`, `56` px).
+  La preferencia se guarda por navegador.
+- **Solapes legibles y densidad adaptable** — las citas solapadas
+  mantienen un ancho mínimo; si no caben todas en la columna, las
+  restantes se agrupan en una etiqueta **+K** que despliega un listado
+  clicable para abrirlas. Las tarjetas cortas o estrechas muestran solo
+  hora de inicio y apellido; con espacio suficiente muestran el detalle
+  completo.
+- **Tarjeta de vista rápida al pasar el cursor** — mantener el cursor
+  ~300 ms sobre una cita en la vista semanal o diaria muestra una
+  tarjeta flotante de solo lectura con nombre completo y teléfono del
+  paciente, horario y duración, profesional, gabinete, estado,
+  tratamientos o motivo y las primeras líneas de las notas de la cita
+  (cargadas bajo demanda si el usuario tiene permiso). Se oculta al
+  arrastrar, redimensionar o hacer scroll, y no se muestra en
+  dispositivos táctiles para que el toque abra la cita directamente.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
-  para que recepción pueda arrastrarlas al gabinete que toque.
+  para que recepción pueda arrastrarlas al gabinete que toque. En la
+  vista diaria, deseleccionar un profesional oculta también su
+  columna; si no queda ninguno seleccionado vuelven a mostrarse todas.
 - **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
   muestran los profesionales disponibles y sus tramos. Al filtrar la semana
   a un profesional, se sombrean sus horas no disponibles. Requiere schedules

@@ -187,6 +187,29 @@
         "rejected": "Rechazada",
         "expired": "Caducada"
       }
+    },
+    "source": {
+      "phone": "Teléfono",
+      "chat": "Chat",
+      "other": "Otro canal"
+    },
+    "rejectNoEmail": "Esta solicitud no tiene correo: el mensaje se guarda pero no se envía. Llama a la persona para avisarla.",
+    "integration": {
+      "title": "Solicitudes de integraciones",
+      "help": "Un asistente telefónico, un chat o un centro de llamadas puede enviar a esta bandeja solicitudes con una hora elegida. Cada solicitud va firmada con el secreto de esta clínica (X-DentalPin-Signature) y sigue las mismas reglas de reserva que la página pública.",
+      "endpoint": "Dirección para la integración",
+      "active": "Acceso abierto",
+      "inactive": "Acceso cerrado",
+      "generate": "Generar secreto",
+      "rotate": "Sustituir secreto",
+      "revoke": "Cerrar acceso",
+      "secret": "Secreto de firma",
+      "secretShownOnce": "Copia este secreto ahora: solo se muestra una vez. Entrégalo a la integración por un canal seguro.",
+      "copy": "Copiar",
+      "copied": "Copiado al portapapeles.",
+      "rotateConfirm": "El secreto actual dejará de funcionar de inmediato. ¿Continuar?",
+      "revokeConfirm": "La integración ya no podrá enviar solicitudes. ¿Continuar?",
+      "saveFirst": "Guarda los ajustes antes de generar un secreto."
     }
   }
 }

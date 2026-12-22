@@ -46,41 +46,41 @@
     "documents": "Documentos"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Autenticação de dois fatores",
+    "enroll": "Configurar a autenticação de dois fatores",
+    "verify": "Verifique o seu início de sessão",
+    "scan": "Leia o código QR com uma aplicação de autenticação ou introduza a chave de configuração manualmente.",
+    "qrAlt": "Código QR para a aplicação de autenticação",
+    "manualKey": "Chave de configuração",
+    "code": "Código de seis dígitos",
+    "codeOrRecovery": "Código de autenticação ou de recuperação",
+    "confirm": "Confirmar",
+    "recoveryTitle": "Guarde os seus códigos de recuperação",
+    "saveRecovery": "Guarde estes códigos num local seguro. São apresentados uma única vez e cada código só funciona uma vez.",
+    "savedRecovery": "Guardei os códigos",
+    "enabled": "A autenticação de dois fatores está ativa na sua conta.",
+    "required": "A sua clínica exige a autenticação de dois fatores.",
+    "notEnabled": "A autenticação de dois fatores está inativa.",
+    "offByPolicy": "A sua clínica desativou a configuração.",
+    "disable": "Desativar a autenticação de dois fatores",
+    "expired": "Esta verificação expirou. Comece novamente.",
+    "invalidCode": "O código é inválido ou já foi utilizado.",
+    "locked": "Demasiadas tentativas. Tente novamente mais tarde.",
+    "unavailable": "A autenticação de dois fatores não está disponível. Contacte o administrador.",
+    "policy": "Autenticação de dois fatores da clínica",
+    "policyDescription": "Escolha quem tem de a configurar antes de iniciar sessão. Os membros da equipa que já têm a autenticação de dois fatores ativa continuarão a verificar-se ao iniciar sessão.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Desativada",
+      "optional": "Opcional",
+      "required_all": "Obrigatória para toda a equipa",
+      "required_roles": "Obrigatória para os perfis selecionados"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Perfis que exigem autenticação de dois fatores",
+    "policySaved": "Política guardada",
+    "reset": "Repor a autenticação de dois fatores",
+    "resetConfirm": "Repor a autenticação de dois fatores de {name}? As sessões e os códigos de recuperação serão revogados e será necessário configurá-la novamente.",
+    "resetDone": "Autenticação de dois fatores reposta",
+    "resetForbidden": "Apenas um administrador de todas as clínicas deste utilizador pode repor a autenticação de dois fatores."
   },
   "auth": {
     "login": "Iniciar sessão",
@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} alerta | {count} alertas",
-      "label": "Alertas clínicos"
+      "label": "Alertas clínicos",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "Grávida",
+        "pregnancyWeek": "Grávida (semana {week})",
+        "lactating": "Em período de amamentação",
+        "anticoagulant": "Anticoagulantes",
+        "anticoagulantMedication": "Anticoagulantes: {medication}",
+        "anesthesiaReaction": "Reação adversa à anestesia"
+      }
     },
     "editDemographics": "Editar dados demográficos",
     "editEmergencyContact": "Editar contacto de emergência",
@@ -1001,7 +1010,27 @@
         "subtitle": "O orçamento {number} já foi emitido. Para editar os tratamentos, use Reabrir (se estiver pendente) ou Renegociar o orçamento.",
         "viewBudget": "Ver orçamento"
       },
-      "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser anulada."
+      "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser anulada.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Dente"
   },
@@ -1164,7 +1193,40 @@
     "sendReminderVia": "Enviar lembrete ({channel})",
     "sendCancellationVia": "Enviar cancelamento ({channel})",
     "loadError": "Não foi possível carregar as consultas",
-    "planAwaitingBudget": "Orçamento aguardando aceitação"
+    "planAwaitingBudget": "Orçamento aguardando aceitação",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "A carregar notas…",
+      "moreNotes": "+{count} mais"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1278,11 +1340,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configuração clínica" },
-      "clinicalManagement": { "label": "Gestão clínica" },
-      "financialConfiguration": { "label": "Configuração financeira" },
-      "systemAddons": { "label": "Sistema e complementos" },
-      "myPreferences": { "label": "As minhas preferências" }
+      "clinicalSetup": {
+        "label": "Configuração clínica"
+      },
+      "clinicalManagement": {
+        "label": "Gestão clínica"
+      },
+      "financialConfiguration": {
+        "label": "Configuração financeira"
+      },
+      "systemAddons": {
+        "label": "Sistema e complementos"
+      },
+      "myPreferences": {
+        "label": "As minhas preferências"
+      }
     },
     "search": {
       "placeholder": "Procurar nas definições…",
@@ -1839,7 +1911,9 @@
     "loadDefaultsHint": "Tipos de IVA, categorias e tratamentos de referência segundo o país da clínica. Só se adicionam os que faltam.",
     "defaultsLoaded": "Catálogo carregado: {categories} categorias, {items} tratamentos, {vat_types} tipos de IVA",
     "defaultsFailed": "Não foi possível carregar o catálogo predefinido",
-    "loadError": "Não foi possível carregar o catálogo de tratamentos"
+    "loadError": "Não foi possível carregar o catálogo de tratamentos",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Selecionar perfil..."
@@ -2094,7 +2168,14 @@
         "description": "Regista o contacto sem alterar o estado do plano.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registar"
+        "submit": "Registar",
+        "channels": {
+          "call": "Chamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "Na clínica",
+          "other": "Outro"
+        }
       }
     },
     "newBudgetHint": {
@@ -2563,7 +2644,8 @@
         "failed": "Falhou",
         "skipped": "Ignorado",
         "delivered": "Entregue",
-        "read": "Lido"
+        "read": "Lido",
+        "received": "Recebido"
       },
       "error": "Erro",
       "skipReason": "Motivo de não ter sido enviado",
@@ -2677,6 +2759,10 @@
       "description": "Configure o servidor SMTP para enviar emails a partir da sua clínica. Cada clínica pode ter a sua própria configuração.",
       "configure": "Configurar",
       "provider": "Fornecedor",
+      "providers": {
+        "console": "Consola (desenvolvimento)",
+        "disabled": "Desativado"
+      },
       "host": "Servidor",
       "port": "Porta",
       "username": "Nome de utilizador",
@@ -2686,6 +2772,7 @@
       "useSsl": "Usar SSL",
       "fromEmail": "Email do remetente",
       "fromName": "Nome do remetente",
+      "fromNamePlaceholder": "A minha clínica dentária",
       "security": "Segurança",
       "testConnection": "Testar ligação",
       "testConnectionTitle": "Testar a configuração antes de guardar",
@@ -3423,6 +3510,13 @@
     "titlePlaceholder": "Intraoral frontal — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automático a partir do EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografia",
+      "scan": "Digitalização",
+      "video": "Vídeo"
+    },
     "cat": {
       "all": "Todas",
       "intraoral": "Intraoral",

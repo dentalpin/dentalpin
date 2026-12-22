@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1668): `ingest_event` is forward-only (ringing → answered → ended/missed). A repeated or out-of-order event on a call already past it changes nothing and is not published again (a retried `call.ringing` used to reopen an ended call into `/calls/active` and the pop). A late `call.answered` on a finished call without `answered_at` records it, turns `missed` into `ended` and publishes `call.answered`. A `call.ended` after an explicit `call.missed` is no longer published.
+- fix(#1670): "Search patient" for an unknown or ambiguous caller (calls page banner and call pop) links to `/patients?q=<number>`, so the patient list opens searched for the number. It linked `?phone=`, which the list does not read, and opened unfiltered.
 - feat: a call whose number is no patient's main phone is matched against `secondary_phones` (same full-number check, exactly one patient). Imported landlines sit there.
 - fix(#1559): the calls list goes back to page 1 when the status filter changes; it kept the current page, so filtering from page 3 showed an empty list with no pager to get back.
 - fix(#1571): a GDPR `phone` erasure now replaces the patient's number on their call log rows with `[erased]` (rows are kept), and the erasure coverage lists a `telephony` row. The call log used to keep the number.

@@ -20,6 +20,14 @@ export interface KapsoTemplate {
   synced_at: string | null
 }
 
+export interface KapsoTemplateMapping {
+  notification_type: string
+  template_name: string
+  template_language: string
+  locale: string
+  status: string
+}
+
 const BASE = '/api/v1/whatsapp_kapso'
 
 export function useKapso() {
@@ -63,15 +71,18 @@ export function useKapso() {
     }
   }
 
-  async function mapTemplate(notificationType: string, locale: string, templateName: string) {
-    await api.post(`${BASE}/templates/map`, {
+  // The backend stores the mapping under the locale the template's own
+  // language serves (en_US -> en) and answers with it and the status.
+  async function mapTemplate(notificationType: string, templateName: string, templateLanguage: string) {
+    const res = await api.post<ApiResponse<KapsoTemplateMapping>>(`${BASE}/templates/map`, {
       notification_type: notificationType,
-      locale,
-      template_name: templateName
+      template_name: templateName,
+      template_language: templateLanguage
     }, { errorToast: false })
+    return res.data
   }
 
-  async function testConnection(toNumber: string, templateName: string, language = 'es') {
+  async function testConnection(toNumber: string, templateName: string, language: string) {
     const res = await api.post<ApiResponse<{ success: boolean, error: string | null }>>(
       `${BASE}/test`,
       { to_number: toNumber, template_name: templateName, language },

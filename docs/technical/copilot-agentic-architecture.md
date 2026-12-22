@@ -107,7 +107,7 @@ Copilot does not use the queue (inline confirm, §1 refinement 1). It is what an
 Rules of the run:
 - **Two transactions.** The decision (status `approved`, reviewer, time, notes) is committed first, under a row lock, so a second approval (double click, second reviewer) gets 404 and runs nothing. The run and its outcome are the second; if the handler raises, its uncommitted work is rolled back and the committed decision moves on to `failed`. A handler that commits part of its work and then raises keeps the committed part.
 - **The reviewer's permissions.** The run's `AgentContext.permissions` are the reviewer's role grants (`granted_permissions_for`), not the agent session's: the reviewer needs `agents.supervise` *and* the tool's own permission, or the request ends `failed` (`permission denied: …`). `supervisor_id` is the reviewer, so write tools that stamp it record who approved (the general `supervisor_id` contract is #681).
-- **Re-validation.** The stored `arguments` go through the tool's parameter model again; arguments that no longer validate end `failed` without the handler being called.
+- **Re-validation.** The stored `arguments` go through the tool's parameter model again; arguments that no longer validate end `failed` without the handler being called. That includes a key the tool does not declare: it is not dropped, since the reviewer approved the arguments as shown. (`tool_registry.call` refuses such a call before it is queued.)
 - **No loop.** `execute_approved` skips the guardrail decision (otherwise the approved call would be queued again as `REQUIRE_APPROVAL`) and the rate limits, but still honours `blocked_tools`. An unknown or removed tool ends `failed`.
 
 ---
@@ -142,6 +142,16 @@ parameter instead of deep in the handler as `badly formed hexadecimal UUID
 string` (#677; `tests/test_tool_param_types.py` guards it). Returns are native
 too — `jsonify` at the registry coerces `UUID`/`Decimal`/`datetime`, so no
 hand-`str()`.
+
+**Undeclared arguments fail.** Pydantic drops keys a model does not declare, so
+`page: 2` on a tool without `page` used to return page 1 as if it were page 2.
+`tool_registry.call` refuses any key the parameter model does not declare
+(aliases count; a model with `extra="allow"` opts out) with
+`validation error: unknown argument(s): page; this tool accepts: …`, before
+guardrails, so it neither uses the rate limit nor opens an approval request.
+The exported schema says `additionalProperties: false`
+(`tests/test_agents_registry.py` guards every module's tools). A filter the
+model needs is a new parameter on the tool, not an extra key.
 
 ### 3.2 v1 tool set (only what the slice needs)
 | Module | Tool | Category | Wraps | Permission |

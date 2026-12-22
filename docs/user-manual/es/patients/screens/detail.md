@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 5bf86e62
+last_verified_commit: b43f0555
 screenshots:
   - patients/document-type-after.png
 ---
@@ -49,6 +49,8 @@ de pestañas. La pestaña por defecto **Resumen** es un dashboard
 modular donde cada bloque lo aporta un módulo distinto (planes,
 agenda, cobros, odontograma, historial médico). Los bloques son
 también deep-links — un click llega al detalle.
+
+En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
 
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
@@ -63,7 +65,11 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
 - **Cabecera sticky** — avatar, nombre, edad, DNI, contacto, chips de
   alergias críticas (alergia, embarazo, anticoagulante…) y botones
   *Editar* + *Acciones ▾* (Cita, Cobrar, Nota, Archivar).
-  Permanece visible al hacer scroll y entre pestañas.
+  Permanece visible al hacer scroll y entre pestañas. El título de la
+  pestaña del navegador muestra el nombre de pila y la inicial del
+  primer apellido (p. ej. `María G. · DentalPin`) para distinguir varias
+  fichas abiertas sin exponer el apellido completo en el historial;
+  mientras carga o en caso de error muestra `Pacientes · DentalPin`.
 - **Resumen (dashboard)** — grid de smart-cards aportadas por cada
   módulo dueño vía el slot `patient.summary.cards`:
   - **Plan activo** *(treatment_plan)* — nombre, progreso, n/m
@@ -300,6 +306,12 @@ con:
   intentos) u omitido (con el motivo por el que no se envió);
 - cuándo se creó, envió, entregó y leyó, y quién o qué lo originó;
 - el contenido del mensaje.
+
+Cuando un envío falla, el sistema lo reintenta varias veces. La línea de
+actividad muestra una sola entrada de "fallido" para el mensaje, aunque hayan
+fallado varios intentos, y después una de "enviado" si un intento posterior
+salió bien. Las dos entradas abren el mismo panel, con el estado actual del
+mensaje.
 
 Los mensajes escritos a mano o recibidos del paciente muestran su texto
 exacto. En los mensajes enviados desde una plantilla el sistema no guarda una

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Document } from '~~/app/types'
+import { mediaCategoryLabel, mediaSubtypeLabel } from '../../utils/mediaLabels'
 
 interface Props {
   document: Document
@@ -9,6 +10,7 @@ interface Props {
 const props = defineProps<Props>()
 defineEmits<{ open: [Document], select: [Document] }>()
 
+const { t } = useI18n()
 const api = useApi()
 
 // Build a fully-qualified, auth-aware thumb URL. The server returns a
@@ -44,7 +46,11 @@ const captureLabel = computed(() => {
   return ts ? new Date(ts).toLocaleDateString() : ''
 })
 
-const subtypeLabel = computed(() => props.document.media_subtype ?? props.document.media_category ?? '')
+const subtypeLabel = computed(() => {
+  const { media_subtype: subtype, media_category: category } = props.document
+  if (subtype) return mediaSubtypeLabel(t, subtype)
+  return category ? mediaCategoryLabel(t, category) : ''
+})
 </script>
 
 <template>

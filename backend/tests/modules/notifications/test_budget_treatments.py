@@ -198,3 +198,25 @@ async def test_empty_budget_issues_no_name_lookup(
         stop()
 
     assert len(seen) == 1, f"expected only the items query, got {len(seen)}"
+
+
+@pytest.mark.asyncio
+async def test_names_follow_the_message_locale(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    """The email names each line in the language it is rendered in, as the
+    quote PDF does, rather than always in Spanish (#1209)."""
+    budget_id = await _budget_with_items(db_session, test_clinic, 2)
+
+    english = await budget_treatments_context(
+        db_session, budget_id, money_formatter(None, "en"), "en"
+    )
+    spanish = await budget_treatments_context(db_session, budget_id, MONEY, "es")
+    # A language the catalog has no name in falls back to the shared order.
+    german = await budget_treatments_context(
+        db_session, budget_id, money_formatter(None, "de"), "de"
+    )
+
+    assert sorted(t["name"] for t in english) == ["Crown 0", "Crown 1"]
+    assert sorted(t["name"] for t in spanish) == ["Corona 0", "Corona 1"]
+    assert sorted(t["name"] for t in german) == ["Corona 0", "Corona 1"]

@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Ajouter un rendez-vous à l’agenda depuis un e-mail",
+    "appointmentCalendarHelp": "Joindre un fichier .ics et proposer un lien Google Agenda dans les confirmations et rappels. Les annulations incluent un fichier d’annulation.",
     "conversation": {
       "awaitingManual": "En attente d’envoi manuel",
       "manuallySent": "Envoi déclaré par le personnel",

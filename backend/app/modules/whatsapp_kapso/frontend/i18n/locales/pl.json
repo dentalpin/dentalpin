@@ -25,6 +25,8 @@
     "template": "Szablon",
     "map": "Przypisz",
     "mapped": "Szablon przypisany",
+    "mappedFor": "Używany dla pacjentów, których językiem jest {locale}.",
+    "mappedNotApproved": "Przypisano, ale szablon nie jest jeszcze zatwierdzony: WhatsApp go nie wyśle.",
     "mapError": "Nie udało się przypisać szablonu",
     "test": "Wysyłka testowa",
     "sendTest": "Wyślij test",

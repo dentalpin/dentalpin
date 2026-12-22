@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Añadir la cita al calendario desde el correo",
+    "appointmentCalendarHelp": "Adjunta un archivo .ics y ofrece un enlace a Google Calendar en confirmaciones y recordatorios. Las cancelaciones incluyen el archivo de cancelación.",
     "conversation": {
       "awaitingManual": "Pendiente de envío manual",
       "manuallySent": "Envío declarado por el personal",

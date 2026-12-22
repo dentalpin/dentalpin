@@ -44,7 +44,9 @@ test('agenda keeps a 75-minute appointment when reassigning the patient and save
 
   try {
     await loggedIn.goto(`/appointments?date=${date}`)
-    await loggedIn.getByText(original.last_name, { exact: true }).click()
+    // Wide cards show the full name, compact ones the surname (#1661): match the card.
+    const card = (lastName: string) => loggedIn.getByTestId('agenda-appointment-card').filter({ hasText: lastName })
+    await card(original.last_name).click()
     const editor = loggedIn.getByRole('dialog').filter({ hasText: 'Edit appointment' })
     await expect(editor.getByRole('button', { name: '75 min (current)' })).toHaveAttribute('aria-pressed', 'true')
     await editor.getByRole('button', { name: 'Clear', exact: true }).click()
@@ -74,7 +76,7 @@ test('agenda keeps a 75-minute appointment when reassigning the patient and save
     expect(reassigned.data.start_time).toBe(appointment.start_time)
     expect(reassigned.data.end_time).toBe(appointment.end_time)
 
-    await loggedIn.getByText(replacement.last_name, { exact: true }).click()
+    await card(replacement.last_name).click()
     await expect(editor.getByRole('button', { name: '75 min (current)' })).toHaveAttribute('aria-pressed', 'true')
     await editor.getByRole('button', { name: '45 min', exact: true }).click()
     const resized = await save()

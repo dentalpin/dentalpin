@@ -209,6 +209,13 @@ class NotificationService:
                 template = result.scalar_one_or_none()
                 if template and (not require_text or template.body_text):
                     return template
+        # The push and SMS system rows ship in es/en only and have no file
+        # template behind them, so another language falls back to the English
+        # system row, as email falls back to its English file template.
+        if not exact_locale and channel in (Channel.PUSH, Channel.SMS) and "en" not in locales:
+            return await NotificationService.get_template(
+                db, None, template_key, "en", channel, exact_locale=True, require_text=require_text
+            )
         return None
 
     @staticmethod
@@ -952,10 +959,14 @@ def clinic_date_label(instant: datetime, clinic, locale: str) -> str:
     )
 
 
-async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Money) -> list[dict]:
+async def budget_treatments_context(
+    db: AsyncSession, budget_id: UUID, money: Money, locale: str | None = None
+) -> list[dict]:
     """The ``treatments`` table every locale's ``budget_sent.html`` renders.
 
     ``price`` is already formatted by ``money`` (see :func:`money_formatter`).
+    ``name`` is the catalog name in ``locale``, the language the message is
+    rendered in, as the quote PDF does (#1209).
 
     Lived twice — once in ``handlers.py`` for the event-driven enqueue and
     once in ``router.py`` for the manual send. The copies diverged: #287
@@ -1002,7 +1013,8 @@ async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Mo
 
     return [
         {
-            "name": catalog_name(names_by_id.get(item.catalog_item_id, {})) or "Tratamiento",
+            "name": catalog_name(names_by_id.get(item.catalog_item_id, {}), locale)
+            or "Tratamiento",
             "tooth": item.tooth_number,
             "price": money(item.line_total),
         }
@@ -1173,6 +1185,6 @@ async def build_manual_send_context(
             context["accepted_date"] = clinic_date_label(budget.updated_at, clinic, locale)
 
         if notification_type == "budget_sent":
-            context["treatments"] = await budget_treatments_context(db, budget.id, money)
+            context["treatments"] = await budget_treatments_context(db, budget.id, money, locale)
 
     return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)

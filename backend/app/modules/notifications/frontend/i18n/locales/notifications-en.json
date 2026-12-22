@@ -1,5 +1,7 @@
 {
  "notifications": {
+  "appointmentCalendar": "Add appointments to calendars from email",
+  "appointmentCalendarHelp": "Attach an .ics file and offer a Google Calendar link in confirmations and reminders. Cancellations include a cancellation file.",
   "conversation": {
    "awaitingManual": "Awaiting manual delivery",
    "manuallySent": "Sent as declared by staff",

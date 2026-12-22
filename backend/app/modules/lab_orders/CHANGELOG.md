@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix(#1729): the list page's work type column shows the translated label (`labOrders.workTypes.*`) instead of the stored code (`crown`, `orthodontic`).
+- fix(#1745): `create_lab_order` passes `ctx.supervisor_id` as `created_by`; an order created through the copilot had no author.
+- fix(#1750): `lab_order.status_changed` carries `user_id` (who changed the status; the supervising user for the `update_lab_order_status` tool), so the activity journal names them. `LabOrderService.update_order` takes a required keyword `changed_by`.
 - fix(#1428): the list page has a read-only **Details** view per order showing every stored field (tooth, impression, antagonist, shade, notes, received date), which were entered on the form and never shown again.
 - fix(#1398): moving an order out of `received` clears `received_date`; `expected_date` / `received_date` earlier than `sent_date` are a 422 on create and update.
 - fix(#976): `PATCH` with `null` for `lab_contact_id`, `work_type` or `status` is a 422 (was a 500 from the NOT NULL column).

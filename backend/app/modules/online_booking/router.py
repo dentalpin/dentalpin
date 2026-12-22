@@ -2,20 +2,27 @@
 
 Routes only parse input, apply the per-IP and per-contact abuse limits and
 delegate to ``BookingService``; domain errors map to HTTP in ``BookingRoute``.
+
+``POST /integration/{clinic_id}/requests`` has no staff session either: a
+trusted integration signs the raw body with the clinic's secret
+(``X-DentalPin-Signature``, the scheme of ``app.core.webhooks`` that
+telephony also uses).
 """
 
 import hashlib
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.auth.router import limiter
 from app.core.schemas import ApiResponse, PaginatedApiResponse
+from app.core.webhooks.signing import SIGNATURE_HEADER, verify
 from app.database import get_db
 
 from .captcha import challenge, consume
@@ -28,6 +35,9 @@ from .schemas import (
     BookingRequestOut,
     ConfirmInput,
     ConfirmOut,
+    IntegrationRequestInput,
+    IntegrationRequestOut,
+    IntegrationState,
     LogoInput,
     LogoState,
     PatientSuggestion,
@@ -38,11 +48,23 @@ from .schemas import (
     SettingsInput,
     StatusOut,
 )
-from .service import PAGE_SIZE, BookingService
+from .service import PAGE_SIZE, BookingService, effective_status
 
 router = APIRouter(route_class=BookingRoute)
 DB = Annotated[AsyncSession, Depends(get_db)]
 CTX = Annotated[ClinicContext, Depends(get_clinic_context)]
+# Signed requests one clinic may receive per hour, whatever address they come
+# from: one integration can serve several clinics of an installation.
+INTEGRATION_HOURLY_LIMIT = 300
+INTEGRATION_MAX_BODY = 4096
+
+
+def _integration_state(clinic_id: UUID, has_secret: bool, secret: str | None = None):
+    return IntegrationState(
+        has_secret=has_secret,
+        endpoint_path=f"/api/v1/online_booking/integration/{clinic_id}/requests",
+        secret=secret,
+    )
 
 
 def _client(request: Request) -> str:
@@ -100,6 +122,32 @@ async def delete_logo(
 ) -> ApiResponse[LogoState]:
     await BookingService.delete_logo(db, ctx.clinic_id)
     return ApiResponse(data=LogoState(uploaded=False))
+
+
+@router.get("/settings/integration", response_model=ApiResponse[IntegrationState])
+async def integration_settings(
+    ctx: CTX, db: DB, _: Annotated[None, Depends(require_permission("online_booking.settings"))]
+) -> ApiResponse[IntegrationState]:
+    has_secret = await BookingService.has_integration_secret(db, ctx.clinic_id)
+    return ApiResponse(data=_integration_state(ctx.clinic_id, has_secret))
+
+
+@router.post("/settings/integration/secret", response_model=ApiResponse[IntegrationState])
+async def rotate_integration_secret(
+    ctx: CTX, db: DB, _: Annotated[None, Depends(require_permission("online_booking.settings"))]
+) -> ApiResponse[IntegrationState]:
+    """Generate or replace the signing secret. The clear value is returned
+    only here; the previous secret stops working at once."""
+    secret = await BookingService.rotate_integration_secret(db, ctx.clinic_id)
+    return ApiResponse(data=_integration_state(ctx.clinic_id, True, secret))
+
+
+@router.delete("/settings/integration/secret", response_model=ApiResponse[IntegrationState])
+async def revoke_integration_secret(
+    ctx: CTX, db: DB, _: Annotated[None, Depends(require_permission("online_booking.settings"))]
+) -> ApiResponse[IntegrationState]:
+    await BookingService.revoke_integration_secret(db, ctx.clinic_id)
+    return ApiResponse(data=_integration_state(ctx.clinic_id, False))
 
 
 @router.get("/public/{clinic_id}/logo")
@@ -179,6 +227,53 @@ async def confirm(
 ) -> ApiResponse[ConfirmOut]:
     await consume_rate("confirm-ip", _client(request), 120)
     return ApiResponse(data=ConfirmOut(**await BookingService.confirm(db, clinic_id, data.token)))
+
+
+# --------------------------------------------------------------------------- #
+# Integration entry: no staff session. Verified by the clinic's HMAC signature.
+# --------------------------------------------------------------------------- #
+@router.post(
+    "/integration/{clinic_id}/requests",
+    status_code=201,
+    response_model=ApiResponse[IntegrationRequestOut],
+)
+@limiter.limit("240/minute")
+async def create_integration_request(request: Request, clinic_id: UUID, db: DB):
+    """Request taken by a trusted integration (phone assistant, chat, call centre).
+
+    The clinic id is in the path; authenticity is the HMAC over the raw body
+    with that clinic's secret, so a guessed id without the secret is a 401.
+    201 creates the request; a retry with the same ``external_ref`` answers 200
+    with the stored request and creates nothing.
+    """
+    secret = await BookingService.integration_secret(db, clinic_id)
+    if not secret:
+        raise HTTPException(404, "Integration not configured")
+    raw = await request.body()
+    if len(raw) > INTEGRATION_MAX_BODY:
+        raise HTTPException(413, "Request body too large")
+    if not verify(secret, raw, request.headers.get(SIGNATURE_HEADER, "")):
+        raise HTTPException(401, "Invalid signature")
+    # Counted only once authenticated: unsigned traffic cannot use up the clinic's quota.
+    await consume_rate("integration-clinic", str(clinic_id), INTEGRATION_HOURLY_LIMIT)
+    try:
+        data = IntegrationRequestInput.model_validate_json(raw)
+    except ValidationError as exc:
+        # Field paths and messages only: the submitted values are never echoed.
+        raise HTTPException(
+            422,
+            [
+                {"loc": ["body", *error["loc"]], "msg": error["msg"], "type": error["type"]}
+                for error in exc.errors(include_url=False, include_context=False)
+            ],
+        ) from exc
+    item, created = await BookingService.create_integration_request(db, clinic_id, data)
+    body = ApiResponse(
+        data=IntegrationRequestOut(id=item.id, status=effective_status(item, datetime.now(UTC)))
+    )
+    if created:
+        return body
+    return JSONResponse(body.model_dump(mode="json"), status_code=200)
 
 
 @router.get("/requests/count", response_model=ApiResponse[int])

@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 0f9f943
+last_verified_commit: 61af3af
 screenshots:
   - notifications/notification-templates-email.png
   - notifications/notification-templates-whatsapp.png
@@ -30,7 +30,7 @@ texto de sistema.
 - **WhatsApp** permite editar texto sin formato cuando la clínica usa el
   adaptador manual. Las plantillas aprobadas se gestionan en los ajustes
   del proveedor.
-- **SMS y Push web** muestran el texto en modo de solo lectura.
+- **SMS y Push web** muestran el texto en modo de solo lectura. Su texto de serie existe en español e inglés; en cualquier otro idioma el paciente recibe el texto en inglés.
 
 La dirección de la clínica aparece en una línea. Se omiten las partes que falten.
 

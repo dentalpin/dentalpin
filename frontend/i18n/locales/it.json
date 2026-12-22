@@ -46,41 +46,41 @@
     "documents": "Documenti"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Autenticazione a due fattori",
+    "enroll": "Configura l'autenticazione a due fattori",
+    "verify": "Verifica il tuo accesso",
+    "scan": "Scansiona il codice QR con un'app di autenticazione o inserisci manualmente la chiave di configurazione.",
+    "qrAlt": "Codice QR per l'app di autenticazione",
+    "manualKey": "Chiave di configurazione",
+    "code": "Codice a sei cifre",
+    "codeOrRecovery": "Codice di autenticazione o di recupero",
+    "confirm": "Conferma",
+    "recoveryTitle": "Salva i tuoi codici di recupero",
+    "saveRecovery": "Conserva questi codici in un luogo sicuro. Vengono mostrati una sola volta e ogni codice si può usare una sola volta.",
+    "savedRecovery": "Ho salvato i codici",
+    "enabled": "L'autenticazione a due fattori è attiva per il tuo account.",
+    "required": "Il tuo studio richiede l'autenticazione a due fattori.",
+    "notEnabled": "L'autenticazione a due fattori non è attiva.",
+    "offByPolicy": "Il tuo studio ha disattivato la configurazione.",
+    "disable": "Disattiva l'autenticazione a due fattori",
+    "expired": "Questa verifica è scaduta. Ricomincia.",
+    "invalidCode": "Il codice non è valido o è già stato usato.",
+    "locked": "Troppi tentativi. Riprova più tardi.",
+    "unavailable": "L'autenticazione a due fattori non è disponibile. Contatta l'amministratore.",
+    "policy": "Autenticazione a due fattori dello studio",
+    "policyDescription": "Scegli chi deve configurarla prima di accedere. Il personale con l'autenticazione a due fattori già attiva continuerà a verificarsi all'accesso.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Disattivata",
+      "optional": "Facoltativa",
+      "required_all": "Obbligatoria per tutto il personale",
+      "required_roles": "Obbligatoria per i ruoli selezionati"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Ruoli che richiedono l'autenticazione a due fattori",
+    "policySaved": "Criterio salvato",
+    "reset": "Reimposta l'autenticazione a due fattori",
+    "resetConfirm": "Reimpostare l'autenticazione a due fattori di {name}? Le sessioni e i codici di recupero verranno revocati e sarà necessario configurarla di nuovo.",
+    "resetDone": "Autenticazione a due fattori reimpostata",
+    "resetForbidden": "Solo un amministratore di tutti gli studi di questo utente può reimpostarne l'autenticazione a due fattori."
   },
   "auth": {
     "login": "Accedi",
@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} avviso | {count} avvisi",
-      "label": "Avvisi clinici"
+      "label": "Avvisi clinici",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "In gravidanza",
+        "pregnancyWeek": "In gravidanza (settimana {week})",
+        "lactating": "In allattamento",
+        "anticoagulant": "Anticoagulanti",
+        "anticoagulantMedication": "Anticoagulanti: {medication}",
+        "anesthesiaReaction": "Reazione avversa all'anestesia"
+      }
     },
     "editDemographics": "Modifica dati anagrafici",
     "editEmergencyContact": "Modifica contatto di emergenza",
@@ -966,7 +975,7 @@
         "progress": "{done}/{total} sedute",
         "markDone": "Segna la seduta come eseguita",
         "cancel": "Annulla seduta",
-        "confirmLastCancel": "Questa è l\u0027ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
+        "confirmLastCancel": "Questa è l'ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
         "markedDone": "Seduta segnata come eseguita",
         "cancelled": "Seduta annullata",
         "untitled": "Seduta {n}"
@@ -1001,7 +1010,27 @@
         "subtitle": "Il preventivo {number} è stato emesso. Per modificare i trattamenti usa Riapri (se in sospeso) o rinegozia il preventivo.",
         "viewBudget": "Vedi preventivo"
       },
-      "removeItemConfirm": "Rimuovere {name} da questo piano? Questa azione non può essere annullata."
+      "removeItemConfirm": "Rimuovere {name} da questo piano? Questa azione non può essere annullata.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "Dente"
   },
@@ -1164,7 +1193,40 @@
     "sendReminderVia": "Invia promemoria ({channel})",
     "sendCancellationVia": "Invia avviso di annullamento ({channel})",
     "loadError": "Impossibile caricare gli appuntamenti",
-    "planAwaitingBudget": "Preventivo in attesa di accettazione"
+    "planAwaitingBudget": "Preventivo in attesa di accettazione",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Caricamento note…",
+      "moreNotes": "+{count} altre"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1278,11 +1340,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configurazione clinica" },
-      "clinicalManagement": { "label": "Gestione clinica" },
-      "financialConfiguration": { "label": "Configurazione finanziaria" },
-      "systemAddons": { "label": "Sistema e componenti aggiuntivi" },
-      "myPreferences": { "label": "Le mie preferenze" }
+      "clinicalSetup": {
+        "label": "Configurazione clinica"
+      },
+      "clinicalManagement": {
+        "label": "Gestione clinica"
+      },
+      "financialConfiguration": {
+        "label": "Configurazione finanziaria"
+      },
+      "systemAddons": {
+        "label": "Sistema e componenti aggiuntivi"
+      },
+      "myPreferences": {
+        "label": "Le mie preferenze"
+      }
     },
     "search": {
       "placeholder": "Cerca nelle impostazioni…",
@@ -1839,7 +1911,9 @@
     "loadDefaultsHint": "Aliquote IVA, categorie e trattamenti di riferimento per il paese dello studio. Vengono aggiunte solo le righe mancanti.",
     "defaultsLoaded": "Listino caricato: {categories} categorie, {items} trattamenti, {vat_types} aliquote IVA",
     "defaultsFailed": "Impossibile caricare il listino predefinito",
-    "loadError": "Impossibile caricare il listino prestazioni"
+    "loadError": "Impossibile caricare il listino prestazioni",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Seleziona ruolo..."
@@ -2094,7 +2168,14 @@
         "description": "Registra il contatto senza cambiare lo stato del piano.",
         "channelLabel": "Canale",
         "noteLabel": "Nota (facoltativa)",
-        "submit": "Registra"
+        "submit": "Registra",
+        "channels": {
+          "call": "Chiamata",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In studio",
+          "other": "Altro"
+        }
       }
     },
     "newBudgetHint": {
@@ -2563,7 +2644,8 @@
         "failed": "Non riuscito",
         "skipped": "Saltato",
         "delivered": "Consegnato",
-        "read": "Letto"
+        "read": "Letto",
+        "received": "Ricevuto"
       },
       "error": "Errore",
       "skipReason": "Motivo del mancato invio",
@@ -2677,6 +2759,10 @@
       "description": "Configura il server SMTP per inviare e-mail dal tuo studio. Ogni studio può avere la propria configurazione.",
       "configure": "Configura",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (sviluppo)",
+        "disabled": "Disattivato"
+      },
       "host": "Server",
       "port": "Porta",
       "username": "Nome utente",
@@ -2686,6 +2772,7 @@
       "useSsl": "Usa SSL",
       "fromEmail": "E-mail mittente",
       "fromName": "Nome mittente",
+      "fromNamePlaceholder": "Il mio studio dentistico",
       "security": "Sicurezza",
       "testConnection": "Prova connessione",
       "testConnectionTitle": "Prova la configurazione prima di salvare",
@@ -3423,6 +3510,13 @@
     "titlePlaceholder": "Frontale intraorale — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automatico da EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografia",
+      "scan": "Scansione",
+      "video": "Video"
+    },
     "cat": {
       "all": "Tutte",
       "intraoral": "Intraorali",

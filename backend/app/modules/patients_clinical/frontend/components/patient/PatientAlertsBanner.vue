@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PatientAlert } from '~~/app/types'
+import { patientAlertTitle } from '../../utils/patientAlertTitle'
 
 interface Props {
   alerts: PatientAlert[]
@@ -71,7 +72,7 @@ const showExpanded = ref(false)
           :name="getAlertIcon(alert.type)"
           class="w-3 h-3 me-1"
         />
-        {{ alert.title }}
+        {{ patientAlertTitle(alert, t) }}
       </UBadge>
     </div>
 
@@ -125,7 +126,7 @@ const showExpanded = ref(false)
                 :name="getAlertIcon(alert.type)"
                 class="w-3.5 h-3.5 me-1"
               />
-              {{ alert.title }}
+              {{ patientAlertTitle(alert, t) }}
             </UBadge>
           </UTooltip>
           <UBadge
@@ -138,7 +139,7 @@ const showExpanded = ref(false)
               :name="getAlertIcon(alert.type)"
               class="w-3.5 h-3.5 me-1"
             />
-            {{ alert.title }}
+            {{ patientAlertTitle(alert, t) }}
           </UBadge>
         </template>
         <span

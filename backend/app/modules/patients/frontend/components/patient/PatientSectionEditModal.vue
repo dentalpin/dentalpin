@@ -189,7 +189,7 @@ async function handleSave() {
 
     if (props.section === 'demographics') {
       const address = addressPayload(demographicsForm.address)
-        || (props.patient.address?.country ? { ...demographicsForm.address } : null)
+        || (props.patient.address?.country && demographicsForm.address.country?.trim() ? { ...demographicsForm.address } : null)
       updateData = {
         first_name: demographicsForm.first_name,
         last_name: demographicsForm.last_name,
@@ -428,6 +428,45 @@ const canSave = computed(() => {
             <UFormField :label="t('patients.workplace')">
               <UInput v-model="demographicsForm.workplace" />
             </UFormField>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-muted mb-3">
+              {{ t('patients.contactInfo.address') }}
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <UFormField :label="t('invoice.street')">
+                  <UInput
+                    v-model="demographicsForm.address.street"
+                    autocomplete="street-address"
+                  />
+                </UFormField>
+              </div>
+              <UFormField :label="t('invoice.city')">
+                <UInput
+                  v-model="demographicsForm.address.city"
+                  autocomplete="address-level2"
+                />
+              </UFormField>
+              <UFormField :label="t('invoice.postalCode')">
+                <UInput
+                  v-model="demographicsForm.address.postal_code"
+                  autocomplete="postal-code"
+                />
+              </UFormField>
+              <UFormField :label="t('invoice.province')">
+                <UInput
+                  v-model="demographicsForm.address.province"
+                  autocomplete="address-level1"
+                />
+              </UFormField>
+              <UFormField :label="t('invoice.country')">
+                <UInput
+                  v-model="demographicsForm.address.country"
+                  autocomplete="country"
+                />
+              </UFormField>
+            </div>
           </div>
           <UFormField :label="t('patients.notes')">
             <UTextarea

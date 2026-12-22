@@ -516,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} 条警示 | {count} 条警示",
-      "label": "临床警示"
+      "label": "临床警示",
+      "types": {
+        "allergy": "过敏：{name}",
+        "pregnancy": "妊娠",
+        "pregnancyWeek": "妊娠（孕 {week} 周）",
+        "lactating": "哺乳期",
+        "anticoagulant": "抗凝治疗",
+        "anticoagulantMedication": "抗凝治疗：{medication}",
+        "anesthesiaReaction": "麻醉不良反应"
+      }
     },
     "editDemographics": "编辑基本信息",
     "editEmergencyContact": "编辑紧急联系人",
@@ -1001,7 +1010,27 @@
       },
       "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
       "cancelled": "本次已取消",
-      "cancelledItems": "已取消的项目"
+      "cancelledItems": "已取消的项目",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      }
     },
     "tooth": "牙齿"
   },
@@ -1164,7 +1193,40 @@
     "sendReminderVia": "发送提醒（{channel}）",
     "sendCancellationVia": "发送取消通知（{channel}）",
     "loadError": "无法加载预约",
-    "planAwaitingBudget": "报价单待接受"
+    "planAwaitingBudget": "报价单待接受",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} 分钟",
+      "loadingNotes": "正在加载备注…",
+      "moreNotes": "另外 {count} 条"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1849,7 +1911,9 @@
     "loadDefaultsHint": "加载诊所所在国家/地区的 VAT 类型、分类和参考治疗项目。仅添加缺失的记录。",
     "defaultsLoaded": "目录已加载：{categories} 个分类，{items} 个治疗项目，{vat_types} 个 VAT 类型",
     "defaultsFailed": "无法加载默认目录",
-    "loadError": "无法加载治疗项目目录"
+    "loadError": "无法加载治疗项目目录",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "选择角色..."
@@ -2104,7 +2168,14 @@
         "description": "记录此次联系，不改变治疗计划状态。",
         "channelLabel": "渠道",
         "noteLabel": "备注（可选）",
-        "submit": "记录"
+        "submit": "记录",
+        "channels": {
+          "call": "电话",
+          "whatsapp": "WhatsApp",
+          "email": "电子邮件",
+          "in_person": "到诊所",
+          "other": "其他"
+        }
       }
     },
     "newBudgetHint": {
@@ -2573,7 +2644,8 @@
         "failed": "失败",
         "skipped": "已跳过",
         "delivered": "已送达",
-        "read": "已读"
+        "read": "已读",
+        "received": "已接收"
       },
       "error": "错误",
       "skipReason": "未发送的原因",
@@ -2687,6 +2759,10 @@
       "description": "配置 SMTP 服务器，以便从诊所发送邮件。每个诊所可拥有独立配置。",
       "configure": "配置",
       "provider": "服务商",
+      "providers": {
+        "console": "控制台（开发）",
+        "disabled": "已关闭"
+      },
       "host": "服务器",
       "port": "端口",
       "username": "用户名",
@@ -2696,6 +2772,7 @@
       "useSsl": "使用 SSL",
       "fromEmail": "发件人邮箱",
       "fromName": "发件人名称",
+      "fromNamePlaceholder": "我的牙科诊所",
       "security": "安全",
       "testConnection": "测试连接",
       "testConnectionTitle": "保存前测试配置",
@@ -3433,6 +3510,13 @@
     "titlePlaceholder": "口内正面 — 02/05",
     "capturedAt": "日期",
     "exifHint": "自动取自 EXIF",
+    "kind": {
+      "document": "文档",
+      "photo": "照片",
+      "xray": "X 光片",
+      "scan": "扫描",
+      "video": "视频"
+    },
     "cat": {
       "all": "全部",
       "intraoral": "口内",

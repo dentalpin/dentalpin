@@ -4,10 +4,12 @@ import asyncio
 import hashlib
 from datetime import UTC, datetime
 from decimal import Decimal
+from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from app.core.pdf_letterhead import letterhead_logo_html, letterhead_overrides
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.currency import format_currency as _fmt_currency
@@ -40,8 +42,8 @@ class BudgetPDFService:
         city_line = " ".join(filter(None, [address.get("postal_code"), address.get("city")]))
         if city_line:
             parts.append(city_line)
-        if address.get("country"):
-            parts.append(address["country"])
+        # The country is left out: a two-letter code ("ES") reads as noise on
+        # a document that stays in the clinic's own country.
         return ", ".join(parts)
 
     @staticmethod
@@ -195,20 +197,15 @@ class BudgetPDFService:
         shares = allocate_global_discount(
             budget.global_discount_type, budget.global_discount_value, budget.items
         )
-        items_html = ""
-        for i, (item, share) in enumerate(zip(budget.items, shares, strict=True), 1):
+        rows = []
+        for item, share in zip(budget.items, shares, strict=True):
             line_discount = (Decimal(str(item.line_discount)) + share).quantize(Decimal("0.01"))
             net_total = net_line_total(item, share)
             # Strike the line total only when the global discount share lowers
             # it, as the budget page and the public quote page do: line_total
             # is already after the line's own discount.
             line_total = Decimal(str(item.line_total))
-            struck = (
-                f"<small><s>{format_currency(line_total)}</s></small> "
-                if net_total < line_total
-                else ""
-            )
-            # Get item name from catalog
+            struck = f"<s>{format_currency(line_total)}</s><br>" if net_total < line_total else ""
             item_name = ""
             if item.catalog_item:
                 item_name = item.catalog_item.names.get(locale, "")
@@ -216,23 +213,33 @@ class BudgetPDFService:
                     # Fallback to first available name
                     item_name = next(iter(item.catalog_item.names.values()), "")
 
-            tooth_info = ""
+            # FDI tooth number in its own column; surfaces underneath.
+            tooth_html = ""
             if item.tooth_number:
-                tooth_info = f"#{item.tooth_number}"
+                tooth_html = f"{item.tooth_number}"
                 if item.surfaces:
-                    tooth_info += f" ({', '.join(item.surfaces)})"
+                    tooth_html += f'<div class="surfaces">{escape(", ".join(item.surfaces))}</div>'
 
+            notes_html = f'<div class="item-notes">{escape(item.notes)}</div>' if item.notes else ""
+            rows.append((line_discount, item_name, notes_html, tooth_html, item, struck, net_total))
+
+        show_discount = any(row[0] for row in rows)
+        show_tooth = any(row[3] for row in rows)
+        items_html = ""
+        for line_discount, item_name, notes_html, tooth_html, item, struck, net_total in rows:
+            discount_cell = (
+                f'<td class="discount">{"-" + format_currency(line_discount) if line_discount else ""}</td>'
+                if show_discount
+                else ""
+            )
+            tooth_cell = f'<td class="tooth">{tooth_html}</td>' if show_tooth else ""
             items_html += f"""
             <tr>
-                <td class="number">{i}</td>
-                <td class="description">
-                    {item_name}
-                    {f'<br><small class="tooth">{tooth_info}</small>' if tooth_info else ""}
-                    {f'<br><small class="notes">{item.notes}</small>' if item.notes else ""}
-                </td>
+                <td class="description"><div class="item-name">{escape(item_name)}</div>{notes_html}</td>
+                {tooth_cell}
                 <td class="quantity">{item.quantity}</td>
                 <td class="price">{format_currency(item.unit_price)}</td>
-                {f'<td class="discount">{format_currency(line_discount)}</td>' if line_discount else '<td class="discount">-</td>'}
+                {discount_cell}
                 <td class="total">{struck}{format_currency(net_total)}</td>
             </tr>
             """
@@ -241,21 +248,8 @@ class BudgetPDFService:
         status_label = labels["status"].get(budget.status, budget.status)
 
         # Watermark for preview
-        watermark_style = ""
         watermark_html = ""
         if is_preview or budget.status == "draft":
-            watermark_style = """
-            .watermark {
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%) rotate(-45deg);
-                font-size: 120px;
-                color: rgba(200, 200, 200, 0.3);
-                z-index: 1000;
-                pointer-events: none;
-            }
-            """
             watermark_html = f'<div class="watermark">{labels["draft"]}</div>'
 
         # Patient info
@@ -269,16 +263,105 @@ class BudgetPDFService:
             professional_name = f"{budget.assigned_professional.first_name} {budget.assigned_professional.last_name}"
 
         # Validity period
-        valid_from = format_pdf_date(budget.valid_from, locale) if budget.valid_from else "-"
         valid_until = (
             format_pdf_date(budget.valid_until, locale)
             if budget.valid_until
             else labels["no_expiry"]
         )
 
+        # Clinic identity: trade name big, legal name and tax id small, so the
+        # quote says who is making the offer. Name, address, phone, email and
+        # logo honour the documents letterhead (app.core.pdf_letterhead); every
+        # key falls back to the clinic profile.
+        letterhead = letterhead_overrides(clinic)
+        native_name = getattr(clinic, "name", None) or "Dental Clinic"
+        clinic_name = escape(letterhead.get("name") or native_name)
+        legal_name = getattr(clinic, "legal_name", None)
+        tax_id = getattr(clinic, "tax_id", None)
+        identity = " · ".join(
+            filter(
+                None,
+                [
+                    escape(legal_name) if legal_name and legal_name != native_name else "",
+                    f"{labels['tax_id']} {escape(tax_id)}" if tax_id else "",
+                ],
+            )
+        )
+        address = escape(
+            letterhead.get("address")
+            or BudgetPDFService._format_address(getattr(clinic, "address", None))
+        )
+        contact = escape(
+            " · ".join(
+                filter(
+                    None,
+                    [
+                        letterhead.get("phone") or getattr(clinic, "phone", None),
+                        letterhead.get("email") or getattr(clinic, "email", None),
+                    ],
+                )
+            )
+        )
+        clinic_lines = "".join(
+            f"<div>{line}</div>" for line in (identity, address, contact) if line
+        )
+        logo_html = letterhead_logo_html(letterhead)
+
+        def info_cell(label: str, value: str) -> str:
+            return f'<td><div class="info-label">{label}</div><div class="info-value">{value}</div></td>'
+
+        info_cells = info_cell(labels["patient"], escape(patient_name))
+        if professional_name:
+            info_cells += info_cell(labels["professional"], escape(professional_name))
+        info_cells += info_cell(labels["date"], created_at_str)
+        info_cells += info_cell(labels["valid_until"], valid_until)
+
+        discount_row = (
+            f"""
+                <tr>
+                    <td class="label">{labels["total_discount"]}</td>
+                    <td class="value">-{format_currency(budget.total_discount)}</td>
+                </tr>"""
+            if budget.total_discount
+            else ""
+        )
+        tax_row = (
+            f"""
+                <tr>
+                    <td class="label">{labels["tax"]}</td>
+                    <td class="value">{format_currency(budget.total_tax)}</td>
+                </tr>"""
+            if budget.total_tax
+            else ""
+        )
+        # A lone subtotal equal to the total is noise: show it only when
+        # something (discount, tax) sits between them.
+        subtotal_row = (
+            f"""
+                <tr>
+                    <td class="label">{labels["subtotal"]}</td>
+                    <td class="value">{format_currency(budget.subtotal)}</td>
+                </tr>"""
+            if discount_row or tax_row
+            else ""
+        )
+
+        notes_html = (
+            f"""
+            <div class="notes-section">
+                <div class="section-title">{labels["notes"]}</div>
+                <div class="notes-content">{escape(budget.patient_notes)}</div>
+            </div>
+            """
+            if budget.patient_notes
+            else ""
+        )
+
         # RTL_LOCALES (Arabic, Persian) mirror the whole document; every other host locale is
         # left-to-right (#485, same treatment as the invoice in #484).
         rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
+
+        accent = "#1e3a5f"
 
         # Build HTML
         html = f"""
@@ -294,54 +377,84 @@ class BudgetPDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', sans-serif;
-                    font-size: 11pt;
-                    line-height: 1.4;
-                    color: #333;
-                    padding: 20mm;
+                    /* Noto Sans first: the image ships it (fonts-noto-core) but
+                       not Helvetica or Arial, so Latin text used to fall
+                       through to the CJK face's Latin glyphs, with no real bold.
+                       Scripts Noto Sans lacks fall back along the list. */
+                    font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-size: 10pt;
+                    line-height: 1.45;
+                    color: #1f2937;
                 }}
-                {watermark_style}
+                .watermark {{
+                    position: fixed;
+                    top: 45%;
+                    left: 50%;
+                    transform: translate(-50%, -50%) rotate(-35deg);
+                    font-size: 90pt;
+                    font-weight: bold;
+                    letter-spacing: 6pt;
+                    color: rgba(30, 58, 95, 0.06);
+                    z-index: -1;
+                }}
                 .header {{
-                    display: flex;
-                    justify-content: space-between;
-                    margin-bottom: 30px;
-                    padding-bottom: 20px;
-                    border-bottom: 2px solid #2563eb;
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 18pt;
                 }}
-                .clinic-info {{
-                    max-width: 60%;
+                .header td {{
+                    vertical-align: top;
+                    padding: 0 0 12pt;
+                    border-bottom: 2pt solid {accent};
+                }}
+                .clinic-logo {{
+                    display: block;
+                    max-height: 20mm;
+                    max-width: 55mm;
+                    margin-bottom: 6pt;
                 }}
                 .clinic-name {{
-                    font-size: 18pt;
+                    font-size: 17pt;
                     font-weight: bold;
-                    color: #1e40af;
-                    margin-bottom: 5px;
+                    color: {accent};
+                    line-height: 1.2;
+                    margin-bottom: 4pt;
                 }}
                 .clinic-details {{
-                    font-size: 9pt;
-                    color: #666;
+                    font-size: 8.5pt;
+                    color: #4b5563;
+                    line-height: 1.5;
                 }}
-                .budget-info {{
+                .doc-info {{
                     text-align: end;
+                    width: 40%;
                 }}
-                .budget-number {{
-                    font-size: 14pt;
-                    font-weight: bold;
-                    color: #1e40af;
-                }}
-                .budget-meta {{
+                .doc-title {{
                     font-size: 9pt;
-                    color: #666;
-                    margin-top: 5px;
+                    font-weight: bold;
+                    letter-spacing: 1.5pt;
+                    text-transform: uppercase;
+                    color: #6b7280;
+                }}
+                .doc-number {{
+                    font-size: 15pt;
+                    font-weight: bold;
+                    color: #111827;
+                    line-height: 1.3;
+                }}
+                .doc-meta {{
+                    font-size: 8.5pt;
+                    color: #6b7280;
                 }}
                 .status-badge {{
                     display: inline-block;
-                    padding: 3px 10px;
-                    border-radius: 12px;
-                    font-size: 9pt;
+                    padding: 1pt 7pt;
+                    border-radius: 8pt;
+                    font-size: 7.5pt;
                     font-weight: bold;
                     text-transform: uppercase;
-                    margin-top: 8px;
+                    letter-spacing: 0.5pt;
+                    margin-top: 4pt;
                 }}
                 .status-draft {{ background: #e5e7eb; color: #374151; }}
                 .status-sent {{ background: #dbeafe; color: #1e40af; }}
@@ -349,146 +462,137 @@ class BudgetPDFService:
                 .status-rejected {{ background: #fee2e2; color: #991b1b; }}
                 .status-expired {{ background: #fef3c7; color: #92400e; }}
 
-                .section {{
-                    margin-bottom: 25px;
-                }}
-                .section-title {{
-                    font-size: 11pt;
-                    font-weight: bold;
-                    color: #1e40af;
-                    margin-bottom: 10px;
-                    padding-bottom: 5px;
-                    border-bottom: 1px solid #e5e7eb;
-                }}
-                .patient-info {{
-                    display: flex;
-                    gap: 40px;
-                }}
-                .info-group {{
-                    min-width: 200px;
-                }}
-                .info-label {{
-                    font-size: 9pt;
-                    color: #666;
-                    margin-bottom: 2px;
-                }}
-                .info-value {{
-                    font-weight: 500;
-                }}
-
-                table {{
+                .info {{
                     width: 100%;
                     border-collapse: collapse;
-                    margin-bottom: 20px;
+                    background: #f3f5f8;
+                    margin-bottom: 20pt;
                 }}
-                th {{
-                    background: #f3f4f6;
-                    padding: 10px 8px;
+                .info td {{
+                    padding: 8pt 10pt;
+                    vertical-align: top;
+                }}
+                .info-label {{
+                    font-size: 7.5pt;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6pt;
+                    color: #6b7280;
+                }}
+                .info-value {{
+                    font-size: 10pt;
+                    font-weight: bold;
+                    color: #111827;
+                }}
+
+                .items {{
+                    width: 100%;
+                    border-collapse: collapse;
+                }}
+                .items th {{
+                    padding: 0 6pt 5pt;
                     /* Logical, not physical: in a right-to-left document a physical
                        ``left`` puts the header at the opposite edge of a
                        wide column from its own cells (#485). */
                     text-align: start;
-                    font-size: 9pt;
-                    font-weight: 600;
-                    color: #374151;
-                    border-bottom: 2px solid #e5e7eb;
+                    font-size: 7.5pt;
+                    font-weight: bold;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6pt;
+                    color: #6b7280;
+                    border-bottom: 1pt solid #9ca3af;
                 }}
-                td {{
-                    padding: 10px 8px;
-                    border-bottom: 1px solid #e5e7eb;
+                .items td {{
+                    padding: 7pt 6pt;
+                    border-bottom: 0.5pt solid #e5e7eb;
                     vertical-align: top;
                 }}
-                tr:last-child td {{
-                    border-bottom: none;
+                .items tr {{
+                    break-inside: avoid;
                 }}
-                .number {{ width: 30px; text-align: center; }}
-                .description {{ width: auto; }}
-                .quantity {{ width: 60px; text-align: center; }}
-                .price {{ width: 100px; text-align: end; }}
-                .discount {{ width: 100px; text-align: end; color: #059669; }}
-                .total {{ width: 100px; text-align: end; font-weight: 500; }}
-                .tooth {{ color: #6b7280; }}
-                .notes {{ color: #9ca3af; font-style: italic; }}
+                .items .description {{ width: auto; }}
+                .item-name {{ font-weight: bold; color: #111827; }}
+                .item-notes {{ font-size: 8.5pt; color: #6b7280; }}
+                .items .tooth {{ width: 50pt; text-align: center; }}
+                .surfaces {{ font-size: 8pt; color: #6b7280; }}
+                .items .quantity {{ width: 38pt; text-align: center; }}
+                .items .price {{ width: 70pt; text-align: end; white-space: nowrap; }}
+                .items .discount {{ width: 66pt; text-align: end; white-space: nowrap; }}
+                .items td.discount {{ color: #047857; }}
+                .items .total {{ width: 76pt; text-align: end; white-space: nowrap; font-weight: bold; }}
+                .items .total s {{ font-size: 8pt; font-weight: normal; color: #9ca3af; text-decoration: line-through; }}
 
-                .totals {{
-                    float: right;
-                    width: 300px;
-                    margin-top: 20px;
+                .summary {{
+                    break-inside: avoid;
+                    margin-top: 14pt;
                 }}
-                .totals table {{
-                    margin-bottom: 0;
+                .totals {{
+                    margin-inline-start: auto;
+                    width: 220pt;
+                    border-collapse: collapse;
                 }}
                 .totals td {{
-                    padding: 6px 8px;
-                    border-bottom: none;
+                    padding: 3pt 6pt;
                 }}
                 .totals .label {{
                     text-align: start;
-                    color: #666;
+                    color: #4b5563;
                 }}
                 .totals .value {{
                     text-align: end;
-                    font-weight: 500;
+                    white-space: nowrap;
                 }}
-                .totals .grand-total {{
-                    font-size: 14pt;
+                .totals .grand-total td {{
+                    background: {accent};
+                    color: #ffffff;
+                    font-size: 13pt;
                     font-weight: bold;
-                    color: #1e40af;
-                    border-top: 2px solid #1e40af;
-                    padding-top: 10px;
+                    padding: 7pt 8pt;
                 }}
 
                 .notes-section {{
-                    clear: both;
-                    padding-top: 30px;
-                    margin-top: 30px;
-                    border-top: 1px solid #e5e7eb;
+                    break-inside: avoid;
+                    margin-top: 20pt;
+                }}
+                .section-title {{
+                    font-size: 7.5pt;
+                    font-weight: bold;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6pt;
+                    color: #6b7280;
+                    margin-bottom: 4pt;
                 }}
                 .notes-content {{
-                    background: #f9fafb;
-                    padding: 15px;
-                    border-radius: 8px;
-                    font-size: 10pt;
-                    color: #4b5563;
-                }}
-
-                .validity {{
-                    margin-top: 20px;
-                    padding: 15px;
-                    background: #eff6ff;
-                    border-radius: 8px;
-                    font-size: 10pt;
-                }}
-                .validity strong {{
-                    color: #1e40af;
+                    border-inline-start: 2pt solid {accent};
+                    padding: 2pt 0 2pt 10pt;
+                    font-size: 9pt;
+                    color: #374151;
+                    white-space: pre-line;
                 }}
 
                 .signature-section {{
                     break-inside: avoid;
-                    margin-top: 40px;
-                    padding-top: 20px;
+                    margin-top: 36pt;
+                    display: flex;
+                    gap: 30pt;
                 }}
                 .signature-box {{
-                    display: inline-block;
-                    width: 45%;
-                    margin-right: 5%;
-                    vertical-align: top;
+                    flex: 1;
                 }}
                 .signature-line {{
-                    border-bottom: 1px solid #333;
-                    height: 80px;
-                    margin-bottom: 5px;
+                    border-bottom: 0.75pt solid #374151;
+                    height: 60pt;
+                    margin-bottom: 4pt;
                     display: flex;
                     align-items: flex-end;
                     justify-content: center;
                 }}
                 .signature-label {{
-                    font-size: 9pt;
-                    color: #666;
+                    font-size: 8.5pt;
+                    color: #4b5563;
                 }}
                 .signature-meta {{
-                    margin-top: 10px;
-                    font-size: 8pt;
+                    margin-top: 8pt;
+                    font-size: 7.5pt;
                     color: #475569;
                     line-height: 1.5;
                 }}
@@ -503,149 +607,79 @@ class BudgetPDFService:
 
                 .footer {{
                     position: fixed;
-                    bottom: 15mm;
-                    left: 20mm;
-                    right: 20mm;
-                    font-size: 8pt;
+                    bottom: -13mm;
+                    left: 0;
+                    right: 0;
+                    font-size: 7.5pt;
                     color: #9ca3af;
-                    text-align: center;
-                    border-top: 1px solid #e5e7eb;
-                    padding-top: 10px;
+                    border-top: 0.5pt solid #e5e7eb;
+                    padding-top: 6pt;
+                }}
+                .page-number::after {{
+                    content: " | {labels["page"]} " counter(page) " / " counter(pages);
                 }}
 
                 @page {{
-                    margin: 20mm 20mm 28mm;
-                }}
-
-                @media print {{
-                    body {{ padding: 0; }}
-                    /* Position the fixed footer in the reserved page margin. */
-                    .footer {{
-                        bottom: -13mm;
-                        left: 0;
-                        right: 0;
-                    }}
+                    size: A4;
+                    margin: 18mm 18mm 26mm;
                 }}
             </style>
         </head>
         <body>
             {watermark_html}
 
-            <div class="header">
-                <div class="clinic-info">
-                    <div class="clinic-name">{clinic.name if clinic else "Dental Clinic"}</div>
-                    <div class="clinic-details">
-                        {
-            BudgetPDFService._format_address(clinic.address)
-            if hasattr(clinic, "address") and clinic.address
-            else ""
-        }<br>
-                        {clinic.phone if hasattr(clinic, "phone") and clinic.phone else ""}
-                        {f" | {clinic.email}" if hasattr(clinic, "email") and clinic.email else ""}
-                    </div>
-                </div>
-                <div class="budget-info">
-                    <div class="budget-number">{labels["budget"]} {budget.budget_number}</div>
-                    <div class="budget-meta">
-                        {labels["version"]}: {budget.version}<br>
-                        {labels["date"]}: {created_at_str}
-                    </div>
-                    <span class="status-badge status-{budget.status}">{status_label}</span>
-                </div>
-            </div>
+            <table class="header">
+                <tr>
+                    <td>
+                        {logo_html}
+                        <div class="clinic-name">{clinic_name}</div>
+                        <div class="clinic-details">{clinic_lines}</div>
+                    </td>
+                    <td class="doc-info">
+                        <div class="doc-title">{labels["budget"]}</div>
+                        <div class="doc-number">{budget.budget_number}</div>
+                        <div class="doc-meta">{labels["version"]} {budget.version}</div>
+                        <span class="status-badge status-{budget.status}">{status_label}</span>
+                    </td>
+                </tr>
+            </table>
 
-            <div class="section">
-                <div class="section-title">{labels["patient_info"]}</div>
-                <div class="patient-info">
-                    <div class="info-group">
-                        <div class="info-label">{labels["patient"]}</div>
-                        <div class="info-value">{patient_name}</div>
-                    </div>
-                    {
-            f'''
-                    <div class="info-group">
-                        <div class="info-label">{labels["professional"]}</div>
-                        <div class="info-value">{professional_name}</div>
-                    </div>
-                    '''
-            if professional_name
-            else ""
-        }
-                </div>
-            </div>
+            <table class="info">
+                <tr>{info_cells}</tr>
+            </table>
 
-            <div class="section">
-                <div class="section-title">{labels["treatments"]}</div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="number">#</th>
-                            <th class="description">{labels["description"]}</th>
-                            <th class="quantity">{labels["qty"]}</th>
-                            <th class="price">{labels["unit_price"]}</th>
-                            <th class="discount">{labels["discount"]}</th>
-                            <th class="total">{labels["total"]}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items_html}
-                    </tbody>
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th class="description">{labels["description"]}</th>
+                        {f'<th class="tooth">{labels["tooth"]}</th>' if show_tooth else ""}
+                        <th class="quantity">{labels["qty"]}</th>
+                        <th class="price">{labels["unit_price"]}</th>
+                        {f'<th class="discount">{labels["discount"]}</th>' if show_discount else ""}
+                        <th class="total">{labels["total"]}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {items_html}
+                </tbody>
+            </table>
+
+            <div class="summary">
+                <table class="totals">
+                    {subtotal_row}{discount_row}{tax_row}
+                    <tr class="grand-total">
+                        <td class="label">{labels["grand_total"]}</td>
+                        <td class="value">{format_currency(budget.total)}</td>
+                    </tr>
                 </table>
-
-                <div class="totals">
-                    <table>
-                        <tr>
-                            <td class="label">{labels["subtotal"]}:</td>
-                            <td class="value">{format_currency(budget.subtotal)}</td>
-                        </tr>
-                        {
-            f'''
-                        <tr>
-                            <td class="label">{labels["total_discount"]}:</td>
-                            <td class="value discount">-{format_currency(budget.total_discount)}</td>
-                        </tr>
-                        '''
-            if budget.total_discount
-            else ""
-        }
-                        {
-            f'''
-                        <tr>
-                            <td class="label">{labels["tax"]}:</td>
-                            <td class="value">{format_currency(budget.total_tax)}</td>
-                        </tr>
-                        '''
-            if budget.total_tax
-            else ""
-        }
-                        <tr>
-                            <td class="label grand-total">{labels["grand_total"]}:</td>
-                            <td class="value grand-total">{format_currency(budget.total)}</td>
-                        </tr>
-                    </table>
-                </div>
             </div>
 
-            <div class="validity">
-                <strong>{labels["validity"]}:</strong>
-                {labels["from"]} {valid_from} {labels["until"]} {valid_until}
-            </div>
-
-            {
-            f'''
-            <div class="notes-section">
-                <div class="section-title">{labels["notes"]}</div>
-                <div class="notes-content">{budget.patient_notes}</div>
-            </div>
-            '''
-            if budget.patient_notes
-            else ""
-        }
+            {notes_html}
 
             {BudgetPDFService._render_signature_section(signature, labels, locale, clinic_tz)}
 
             <div class="footer">
-                {labels["generated_by"]} DentalPin | {generated_at}
+                {labels["generated_by"]} DentalPin | {generated_at}<span class="page-number"></span>
             </div>
         </body>
         </html>
@@ -706,6 +740,10 @@ class BudgetPDFService:
             "signature_method_external": "Firma externa",
             "document_hash": "Hash del documento",
             "generated_by": "Generado por",
+            "tax_id": "NIF/CIF",
+            "tooth": "Pieza",
+            "page": "Página",
+            "valid_until": "Válido hasta",
             "status": {
                 "draft": "Borrador",
                 "sent": "Enviado",
@@ -752,6 +790,10 @@ class BudgetPDFService:
             "signature_method_external": "外部签名",
             "document_hash": "文档哈希",
             "generated_by": "生成人",
+            "tax_id": "税号",
+            "tooth": "牙位",
+            "page": "页",
+            "valid_until": "有效期至",
             "status": {
                 "draft": "草稿",
                 "sent": "已发送",
@@ -797,6 +839,10 @@ class BudgetPDFService:
             "signature_method_external": "External signature",
             "document_hash": "Document hash",
             "generated_by": "Generated by",
+            "tax_id": "Tax ID",
+            "tooth": "Tooth",
+            "page": "Page",
+            "valid_until": "Valid until",
             "status": {
                 "draft": "Draft",
                 "sent": "Sent",
@@ -843,6 +889,10 @@ class BudgetPDFService:
             "signature_method_external": "Signature externe",
             "document_hash": "Empreinte du document",
             "generated_by": "Créé par",
+            "tax_id": "Identifiant fiscal",
+            "tooth": "Dent",
+            "page": "Page",
+            "valid_until": "Valable jusqu'au",
             "status": {
                 "draft": "Brouillon",
                 "sent": "Envoyé",
@@ -889,6 +939,10 @@ class BudgetPDFService:
             "signature_method_external": "Assinatura externa",
             "document_hash": "Hash do documento",
             "generated_by": "Criado por",
+            "tax_id": "NIF / CNPJ",
+            "tooth": "Dente",
+            "page": "Página",
+            "valid_until": "Válido até",
             "status": {
                 "draft": "Rascunho",
                 "sent": "Enviado",
@@ -935,6 +989,10 @@ class BudgetPDFService:
             "signature_method_external": "Externe Unterschrift",
             "document_hash": "Dokument-Hash",
             "generated_by": "Erstellt von",
+            "tax_id": "Steuernummer",
+            "tooth": "Zahn",
+            "page": "Seite",
+            "valid_until": "Gültig bis",
             "status": {
                 "draft": "Entwurf",
                 "sent": "Gesendet",
@@ -981,6 +1039,10 @@ class BudgetPDFService:
             "signature_method_external": "Külső aláírás",
             "document_hash": "Dokumentum hash",
             "generated_by": "Létrehozta",
+            "tax_id": "Adószám",
+            "tooth": "Fog",
+            "page": "Oldal",
+            "valid_until": "Érvényes",
             "status": {
                 "draft": "Piszkozat",
                 "sent": "Elküldve",
@@ -1027,6 +1089,10 @@ class BudgetPDFService:
             "signature_method_external": "Podpis zewnętrzny",
             "document_hash": "Skrót dokumentu",
             "generated_by": "Utworzone przez",
+            "tax_id": "NIP",
+            "tooth": "Ząb",
+            "page": "Strona",
+            "valid_until": "Ważny do",
             "status": {
                 "draft": "Wersja robocza",
                 "sent": "Wysłany",
@@ -1073,6 +1139,10 @@ class BudgetPDFService:
             "signature_method_external": "Firma esterna",
             "document_hash": "Hash del documento",
             "generated_by": "Creato da",
+            "tax_id": "Codice fiscale / P. IVA",
+            "tooth": "Dente",
+            "page": "Pagina",
+            "valid_until": "Valido fino al",
             "status": {
                 "draft": "Bozza",
                 "sent": "Inviato",
@@ -1119,6 +1189,10 @@ class BudgetPDFService:
             "signature_method_external": "توقيع خارجي",
             "document_hash": "بصمة المستند",
             "generated_by": "أنشأها",
+            "tax_id": "الرقم الضريبي",
+            "tooth": "السن",
+            "page": "صفحة",
+            "valid_until": "صالح حتى",
             "status": {
                 "draft": "مسودة",
                 "sent": "مُرسل",
@@ -1165,6 +1239,10 @@ class BudgetPDFService:
             "signature_method_external": "امضای خارجی",
             "document_hash": "هش فایل",
             "generated_by": "تهیه‌شده توسط",
+            "tax_id": "شناسه مالیاتی",
+            "tooth": "دندان",
+            "page": "صفحه",
+            "valid_until": "معتبر تا",
             "status": {
                 "draft": "پیش‌نویس",
                 "sent": "ارسال‌شده",
@@ -1211,6 +1289,10 @@ class BudgetPDFService:
             "signature_method_external": "வெளிப்புற கையொப்பம்",
             "document_hash": "ஆவண ஹாஷ்",
             "generated_by": "உருவாக்கியது",
+            "tax_id": "வரிச் சான்றிதழ்",
+            "tooth": "பல்",
+            "page": "பக்கம்",
+            "valid_until": "செல்லுபடியாகும் வரை",
             "status": {
                 "draft": "வரைவு",
                 "sent": "அனுப்பப்பட்டது",
@@ -1257,6 +1339,10 @@ class BudgetPDFService:
             "signature_method_external": "బాహ్య సంతకం",
             "document_hash": "పత్రం హాష్",
             "generated_by": "రూపొందించినవారు",
+            "tax_id": "పన్ను ID",
+            "tooth": "దంతం",
+            "page": "పేజీ",
+            "valid_until": "చెల్లుబాటు గడువు",
             "status": {
                 "draft": "డ్రాఫ్ట్",
                 "sent": "పంపబడింది",
@@ -1303,6 +1389,10 @@ class BudgetPDFService:
             "signature_method_external": "बाहरी हस्ताक्षर",
             "document_hash": "दस्तावेज़ हैश",
             "generated_by": "द्वारा तैयार",
+            "tax_id": "कर पहचान संख्या",
+            "tooth": "दांत",
+            "page": "पृष्ठ",
+            "valid_until": "तक मान्य",
             "status": {
                 "draft": "मसौदा",
                 "sent": "भेजा गया",
