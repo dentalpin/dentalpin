@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 0000000
+last_verified_commit: 02474f65
 ---
 
 # Odontogram — technical overview
@@ -10,6 +10,13 @@ last_verified_commit: 0000000
 Auto-discovered facts about the `odontogram` module. See the module's
 own notes at `backend/app/modules/odontogram/CLAUDE.md` for context
 the scaffold could not infer.
+
+## Diagnosis and treatment plans
+
+The edit modal sends a status only when it changes. After an explicit
+change to `planned` succeeds in Diagnosis, the chart shows a translated
+hint once per Nuxt app session. It makes no plan lookup. Recording a
+walk-in visit and editing notes alone do not trigger this hint.
 
 ## API surface
 
