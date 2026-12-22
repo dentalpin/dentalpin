@@ -1,268 +1,270 @@
 {
-  "notifications": {
-    "conversation": {
-      "awaitingManual": "మాన్యువల్‌గా పంపాల్సి ఉంది",
-      "manuallySent": "పంపినట్లు సిబ్బంది నమోదు చేశారు",
-      "consent": "WhatsApp సమ్మతి నమోదు అయింది",
-      "consentHelp": "రోగి సమ్మతి ఇచ్చిన తర్వాత ఈ ఎంపికను ఆన్ చేయండి.",
-      "title": "WhatsApp సంభాషణ",
-      "empty": "ఇంకా సందేశాలు లేవు.",
-      "placeholder": "సమాధానం టైప్ చేయండి…",
-      "replyError": "సమాధానాన్ని పంపలేకపోయాము",
-      "windowClosed": "24 గంటల విండో ముగిసింది. సంభాషణను మళ్ళీ ప్రారంభించడానికి టెంప్లేట్ ఉపయోగించండి.",
-      "send": "పంపండి"
-    },
-    "pushSubscribe": {
-      "title": "అపాయింట్‌మెంట్ రిమైండర్లు",
-      "clinicLine": "{clinic} మీకు అపాయింట్‌మెంట్ రిమైండర్లు పంపాలనుకుంటోంది.",
-      "enable": "నోటిఫికేషన్లను ప్రారంభించండి",
-      "enabled": "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి. మీరు ఈ పేజీని మూసివేయవచ్చు.",
-      "denied": "బ్రౌజర్ అనుమతి నిరాకరించబడింది. బ్రౌజర్ సెట్టింగ్‌లలో నోటిఫికేషన్లను ప్రారంభించి మళ్ళీ ప్రయత్నించండి.",
-      "unsupported": "ఈ బ్రౌజర్ పుష్ నోటిఫికేషన్లకు మద్దతు ఇవ్వదు.",
-      "invalid": "ఈ లింక్ చెల్లదు లేదా గడువు ముగిసింది. క్లినిక్‌ను కొత్త లింక్ అడగండి.",
-      "error": "నోటిఫికేషన్లను ప్రారంభించలేకపోయాము. మళ్ళీ ప్రయత్నించండి."
-    },
-    "templateEditor": {
-      "bookingStaffAlert": "Confirmed online request (staff)",
-      "title": "టెంప్లేట్‌లు",
-      "description": "మీ క్లినిక్ నోటిఫికేషన్ సందేశాలను సవరించండి.",
-      "type": "సందేశం రకం",
-      "channelLabel": "ఛానల్",
-      "language": "టెంప్లేట్ భాష",
-      "channel": {
-        "email": "ఈమెయిల్",
-        "whatsapp": "WhatsApp",
-        "sms": "SMS",
-        "push": "వెబ్ పుష్"
-      },
-      "content": "సందేశ వచనం",
-      "custom": "క్లినిక్ వచనం",
-      "system": "సిస్టమ్ వచనం",
-      "noSystem": "సిస్టమ్ వచనం లేదు",
-      "manualOnly": "క్లినిక్ మాన్యువల్ WhatsApp ఉపయోగిస్తే వచనాన్ని సవరించవచ్చు. ఆమోదించిన టెంప్లేట్‌లను ప్రొవైడర్ సెట్టింగ్‌లలో నిర్వహించండి.",
-      "readOnlyChannel": "ఈ ఛానల్ చదవడానికి మాత్రమే.",
-      "readOnlyPermission": "ఈ టెంప్లేట్‌ను చూడటం మాత్రమే సాధ్యం.",
-      "overrideHint": "మీ వచనాన్ని కింద నమోదు చేసి సేవ్ చేయండి.",
-      "field": {
-        "subject": "విషయం",
-        "body_html": "HTML సందేశం",
-        "body_text": "సాదా వచనం"
-      },
-      "restore": "డిఫాల్ట్ వచనాన్ని పునరుద్ధరించండి",
-      "restoreConfirm": "ఈ రకం, ఛానల్, భాషకు క్లినిక్ వచనాన్ని తొలగించాలా?",
-      "restoreWithoutDefault": "ఈ ఎంపికకు సిస్టమ్ వచనం లేదు. క్లినిక్ వచనాన్ని తొలగిస్తే టెంప్లేట్ ఉండదు.",
-      "preview": "ముందస్తు వీక్షణ",
-      "sampleOnly": "నమూనా డేటాను ఉపయోగిస్తుంది.",
-      "refreshPreview": "ముందస్తు వీక్షణను నవీకరించండి",
-      "expandPreview": "విస్తరించండి",
-      "previewDefault": "డిఫాల్ట్ వచనాన్ని చూడండి",
-      "noPreview": "చూడటానికి వచనం లేదు.",
-      "fallbackLocale": "డిఫాల్ట్ వచనం {language} భాషలో అందుబాటులో ఉంది.",
-      "omitOptional": "ఐచ్ఛిక విలువలను వదిలేయండి",
-      "variables": "అందుబాటులో ఉన్న వేరియబుల్స్",
-      "optional": "ఐచ్ఛికం",
-      "exampleList": "అంశాల జాబితా",
-      "insert": "{variable} చేర్చండి",
-      "requestError": "చర్య పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.",
-      "retry": "మళ్లీ ప్రయత్నించండి",
-      "discard": "సేవ్ చేయని మార్పులను విస్మరించాలా?",
-      "saved": "టెంప్లేట్ సేవ్ అయింది.",
-      "restored": "క్లినిక్ వచనం తొలగించబడింది.",
-      "errors": {
-        "unknown_variable": "{line} పంక్తిలో తెలియని వేరియబుల్ {variable}.",
-        "invalid_jinja": "{line} పంక్తిలో చెల్లని సింటాక్స్.",
-        "unsupported_syntax": "{line} పంక్తిలో మద్దతు లేని సింటాక్స్. అందుబాటులో ఉన్న వేరియబుల్స్, షరతులు లేదా జాబితాలను వాడండి.",
-        "missing_value": "నమూనాలో విలువ లేదు. షరతు లేదా ప్రత్యామ్నాయ విలువను జోడించండి.",
-        "render_error": "నమూనా డేటాతో వచనాన్ని రూపొందించలేకపోయాము.",
-        "whatsapp_length": "ఫలిత వచనంలో 1 నుంచి 4096 అక్షరాలు ఉండాలి.",
-        "invalid_subject": "ఒకే పంక్తిలో 255 అక్షరాల వరకు విషయాన్ని నమోదు చేయండి.",
-        "required": "సందేశ వచనాన్ని నమోదు చేయండి.",
-        "too_long": "24,000 అక్షరాల వరకు ఉపయోగించండి."
-      },
-      "variable": {
-        "patient_name": "రోగి పేరు",
-        "clinic_name": "క్లినిక్ పేరు",
-        "locale": "భాష కోడ్",
-        "clinic_phone": "క్లినిక్ ఫోన్",
-        "clinic_address": "క్లినిక్ చిరునామా",
-        "appointment_date": "అపాయింట్‌మెంట్ తేదీ",
-        "appointment_time": "అపాయింట్‌మెంట్ సమయం",
-        "professional_name": "వైద్య నిపుణుడి పేరు",
-        "cabinet_name": "చికిత్స గది",
-        "treatment_type": "చికిత్స రకం",
-        "clinic_hours": "క్లినిక్ సమయాలు",
-        "cancellation_reason": "రద్దు కారణం",
-        "checkin_url": "రాక నమోదుకు లింక్",
-        "public_url": "అంచనా పబ్లిక్ లింక్",
-        "budget_number": "అంచనా సంఖ్య",
-        "budget_date": "అంచనా తేదీ",
-        "treatments": "అంచనాలోని అంశాలు",
-        "subtotal": "ఉపమొత్తం",
-        "total": "మొత్తం",
-        "discount_amount": "తగ్గింపు మొత్తం",
-        "validity_days": "చెల్లుబాటు రోజులు",
-        "notes": "రోగికి గమనికలు",
-        "custom_message": "సిబ్బంది సందేశం",
-        "accepted_date": "ఆమోద తేదీ",
-        "milestone_days": "పంపిన తర్వాత గడిచిన రోజులు",
-        "valid_until": "ఈ తేదీ వరకు చెల్లుతుంది",
-        "invoice_number": "ఇన్వాయిస్ సంఖ్య",
-        "invoice_date": "ఇన్వాయిస్ తేదీ",
-        "due_date": "చెల్లింపు గడువు",
-        "items": "ఇన్వాయిస్ అంశాలు",
-        "total_discount": "మొత్తం తగ్గింపు",
-        "total_tax": "మొత్తం పన్ను",
-        "balance_due": "చెల్లించాల్సిన మొత్తం",
-        "billing_name": "బిల్లింగ్ పేరు",
-        "reason": "తదుపరి పరీక్షకు కారణం",
-        "due_month": "తదుపరి పరీక్ష నెల"
-      }
-    },
-    "messages": {
-      "nav": "Messages",
-      "tabTitle": "Messages",
-      "title": "Messages",
-      "description": "Outbound communications log across email, WhatsApp, SMS, and push.",
-      "loadError": "Could not load messages.",
-      "empty": "No messages match the current filters.",
-      "channels": {
-        "email": "Email",
-        "whatsapp": "WhatsApp",
-        "sms": "SMS",
-        "push": "Web Push"
-      },
-      "directions": {
-        "all": "All directions",
-        "outbound": "Outbound",
-        "inbound": "Inbound"
-      },
-      "statuses": {
-        "received": "Received"
-      },
-      "templates": {
-        "reply": "Conversation reply",
-        "inbound": "Inbound message",
-        "booking_staff_alert": "Confirmed online request (staff)"
-      },
-      "origin": {
-        "manual": "Manual",
-        "inbound": "Patient reply"
-      },
-      "events": {
-        "appointment_scheduled": "Appointment scheduled",
-        "appointment_cancelled": "Appointment cancelled",
-        "scheduler_appointment_reminder": "Automatic reminder",
-        "patient_created": "New patient",
-        "budget_sent": "Estimate sent",
-        "budget_accepted": "Estimate accepted",
-        "budget_reminder_sent": "Estimate reminder",
-        "invoice_sent": "Invoice sent"
-      },
-      "counters": {
-        "failed30d": "Failed (last 30 days)",
-        "pendingNow": "Pending now",
-        "skippedConsent30d": "Skipped by consent (30 days)"
-      },
-      "shortcuts": {
-        "all": "All",
-        "failed": "Failed",
-        "pending": "Pending",
-        "skippedConsent": "Skipped by consent"
-      },
-      "filters": {
-        "allChannels": "All channels",
-        "allStatuses": "All statuses",
-        "allTemplates": "All message types",
-        "channel": "Channel",
-        "status": "Status",
-        "template": "Message type",
-        "direction": "Direction",
-        "dateFrom": "From date",
-        "dateTo": "To date",
-        "searchPatient": "Search patient or address…",
-        "clear": "Clear filters"
-      },
-      "columns": {
-        "date": "Date",
-        "channel": "Channel",
-        "patient": "Patient",
-        "recipient": "Recipient",
-        "template": "Message type",
-        "status": "Status",
-        "attempts": "Attempts",
-        "origin": "Origin",
-        "actions": "Actions"
-      },
-      "actions": {
-        "retry": "Retry",
-        "cancel": "Cancel",
-        "viewDetail": "View details",
-        "reload": "Reload",
-        "retrySuccess": "Message queued for retry.",
-        "retrySkipped": "Message skipped under current consent or delivery rules.",
-        "retryError": "Could not retry the message.",
-        "cancelSuccess": "Pending message cancelled.",
-        "cancelError": "Could not cancel the message."
-      },
-      "pagination": {
-        "summary": "{count} messages · Page {page} of {totalPages}",
-        "previous": "Previous",
-        "next": "Next"
-      },
-      "skipReasons": {
-        "do_not_contact": "Patient marked as do not contact",
-        "patient_opted_out": "Blocked by patient communication preferences",
-        "patient_opted_out_email": "Patient disabled email notifications",
-        "patient_opted_out_whatsapp": "Patient disabled WhatsApp notifications",
-        "patient_opted_out_sms": "Patient disabled SMS notifications",
-        "patient_opted_out_push": "Patient disabled push notifications",
-        "patientOptedOutOfType": "Patient opted out of {type}",
-        "verified_consent_required": "No verified consent for this channel or destination",
-        "whatsapp_consent_required": "Recorded WhatsApp consent is required",
-        "no_contact_address": "Patient has no contact address for this channel",
-        "invalid_contact_address": "Patient contact address is not valid for this channel",
-        "channel_not_configured": "Channel is not configured for this clinic",
-        "disabled_at_clinic_level": "Message type disabled in clinic settings",
-        "manual_send_required": "Clinic requires manual sending for this type",
-        "whatsapp_template_not_approved": "No approved WhatsApp template for this language",
-        "whatsapp_session_closed": "WhatsApp 24-hour session window is closed",
-        "sms_rate_limited": "Daily SMS limit reached",
-        "adapter_uninstalled": "Channel adapter was uninstalled",
-        "no_viable_channel": "No viable channel available",
-        "appointment_inactive": "Appointment was cancelled or marked no-show",
-        "appointment_started": "Appointment already started or completed",
-        "cancelledBy": "Cancelled by {user}"
-      },
-      "consent": {
-        "title": "Patient communication consent",
-        "editLink": "Edit preferences",
-        "loadError": "Could not load consent status.",
-        "doNotContact": "Do not contact is active for this patient.",
-        "optInAt": "Opted in on {date}",
-        "notConfigured": "Channel not configured",
-        "blockedTypes": "Opted-out message types",
-        "states": {
-          "allowed": "Allowed",
-          "blockedByPatient": "Blocked by patient",
-          "unverifiedConsent": "Unverified consent",
-          "missingContact": "No contact details"
-        }
-      },
-      "permissions": {
-        "title": "Who can do what",
-        "description": "Effective messaging permissions per role in this clinic (read-only).",
-        "manageRolesLink": "Manage users and roles",
-        "loadError": "Could not load role permissions.",
-        "allowed": "Allowed",
-        "denied": "Not allowed",
-        "columns": {
-          "role": "Role",
-          "logsRead": "View messages",
-          "preferencesRead": "View consent",
-          "send": "Manual send",
-          "logsManage": "Retry / cancel"
-        }
-      }
+ "notifications": {
+  "appointmentCalendar": "ఇమెయిల్ నుండి క్యాలెండర్‌కు అపాయింట్‌మెంట్ జోడించండి",
+  "appointmentCalendarHelp": "నిర్ధారణలు, రిమైండర్‌లలో .ics ఫైల్ మరియు Google Calendar లింక్‌ను జోడించండి. రద్దు సందేశంలో రద్దు ఫైల్ ఉంటుంది.",
+  "conversation": {
+   "awaitingManual": "మాన్యువల్‌గా పంపాల్సి ఉంది",
+   "manuallySent": "పంపినట్లు సిబ్బంది నమోదు చేశారు",
+   "consent": "WhatsApp సమ్మతి నమోదు అయింది",
+   "consentHelp": "రోగి సమ్మతి ఇచ్చిన తర్వాత ఈ ఎంపికను ఆన్ చేయండి.",
+   "title": "WhatsApp సంభాషణ",
+   "empty": "ఇంకా సందేశాలు లేవు.",
+   "placeholder": "సమాధానం టైప్ చేయండి…",
+   "replyError": "సమాధానాన్ని పంపలేకపోయాము",
+   "windowClosed": "24 గంటల విండో ముగిసింది. సంభాషణను మళ్ళీ ప్రారంభించడానికి టెంప్లేట్ ఉపయోగించండి.",
+   "send": "పంపండి"
+  },
+  "pushSubscribe": {
+   "title": "అపాయింట్‌మెంట్ రిమైండర్లు",
+   "clinicLine": "{clinic} మీకు అపాయింట్‌మెంట్ రిమైండర్లు పంపాలనుకుంటోంది.",
+   "enable": "నోటిఫికేషన్లను ప్రారంభించండి",
+   "enabled": "నోటిఫికేషన్లు ప్రారంభించబడ్డాయి. మీరు ఈ పేజీని మూసివేయవచ్చు.",
+   "denied": "బ్రౌజర్ అనుమతి నిరాకరించబడింది. బ్రౌజర్ సెట్టింగ్‌లలో నోటిఫికేషన్లను ప్రారంభించి మళ్ళీ ప్రయత్నించండి.",
+   "unsupported": "ఈ బ్రౌజర్ పుష్ నోటిఫికేషన్లకు మద్దతు ఇవ్వదు.",
+   "invalid": "ఈ లింక్ చెల్లదు లేదా గడువు ముగిసింది. క్లినిక్‌ను కొత్త లింక్ అడగండి.",
+   "error": "నోటిఫికేషన్లను ప్రారంభించలేకపోయాము. మళ్ళీ ప్రయత్నించండి."
+  },
+  "templateEditor": {
+   "bookingStaffAlert": "Confirmed online request (staff)",
+   "title": "టెంప్లేట్‌లు",
+   "description": "మీ క్లినిక్ నోటిఫికేషన్ సందేశాలను సవరించండి.",
+   "type": "సందేశం రకం",
+   "channelLabel": "ఛానల్",
+   "language": "టెంప్లేట్ భాష",
+   "channel": {
+    "email": "ఈమెయిల్",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "push": "వెబ్ పుష్"
+   },
+   "content": "సందేశ వచనం",
+   "custom": "క్లినిక్ వచనం",
+   "system": "సిస్టమ్ వచనం",
+   "noSystem": "సిస్టమ్ వచనం లేదు",
+   "manualOnly": "క్లినిక్ మాన్యువల్ WhatsApp ఉపయోగిస్తే వచనాన్ని సవరించవచ్చు. ఆమోదించిన టెంప్లేట్‌లను ప్రొవైడర్ సెట్టింగ్‌లలో నిర్వహించండి.",
+   "readOnlyChannel": "ఈ ఛానల్ చదవడానికి మాత్రమే.",
+   "readOnlyPermission": "ఈ టెంప్లేట్‌ను చూడటం మాత్రమే సాధ్యం.",
+   "overrideHint": "మీ వచనాన్ని కింద నమోదు చేసి సేవ్ చేయండి.",
+   "field": {
+    "subject": "విషయం",
+    "body_html": "HTML సందేశం",
+    "body_text": "సాదా వచనం"
+   },
+   "restore": "డిఫాల్ట్ వచనాన్ని పునరుద్ధరించండి",
+   "restoreConfirm": "ఈ రకం, ఛానల్, భాషకు క్లినిక్ వచనాన్ని తొలగించాలా?",
+   "restoreWithoutDefault": "ఈ ఎంపికకు సిస్టమ్ వచనం లేదు. క్లినిక్ వచనాన్ని తొలగిస్తే టెంప్లేట్ ఉండదు.",
+   "preview": "ముందస్తు వీక్షణ",
+   "sampleOnly": "నమూనా డేటాను ఉపయోగిస్తుంది.",
+   "refreshPreview": "ముందస్తు వీక్షణను నవీకరించండి",
+   "expandPreview": "విస్తరించండి",
+   "previewDefault": "డిఫాల్ట్ వచనాన్ని చూడండి",
+   "noPreview": "చూడటానికి వచనం లేదు.",
+   "fallbackLocale": "డిఫాల్ట్ వచనం {language} భాషలో అందుబాటులో ఉంది.",
+   "omitOptional": "ఐచ్ఛిక విలువలను వదిలేయండి",
+   "variables": "అందుబాటులో ఉన్న వేరియబుల్స్",
+   "optional": "ఐచ్ఛికం",
+   "exampleList": "అంశాల జాబితా",
+   "insert": "{variable} చేర్చండి",
+   "requestError": "చర్య పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.",
+   "retry": "మళ్లీ ప్రయత్నించండి",
+   "discard": "సేవ్ చేయని మార్పులను విస్మరించాలా?",
+   "saved": "టెంప్లేట్ సేవ్ అయింది.",
+   "restored": "క్లినిక్ వచనం తొలగించబడింది.",
+   "errors": {
+    "unknown_variable": "{line} పంక్తిలో తెలియని వేరియబుల్ {variable}.",
+    "invalid_jinja": "{line} పంక్తిలో చెల్లని సింటాక్స్.",
+    "unsupported_syntax": "{line} పంక్తిలో మద్దతు లేని సింటాక్స్. అందుబాటులో ఉన్న వేరియబుల్స్, షరతులు లేదా జాబితాలను వాడండి.",
+    "missing_value": "నమూనాలో విలువ లేదు. షరతు లేదా ప్రత్యామ్నాయ విలువను జోడించండి.",
+    "render_error": "నమూనా డేటాతో వచనాన్ని రూపొందించలేకపోయాము.",
+    "whatsapp_length": "ఫలిత వచనంలో 1 నుంచి 4096 అక్షరాలు ఉండాలి.",
+    "invalid_subject": "ఒకే పంక్తిలో 255 అక్షరాల వరకు విషయాన్ని నమోదు చేయండి.",
+    "required": "సందేశ వచనాన్ని నమోదు చేయండి.",
+    "too_long": "24,000 అక్షరాల వరకు ఉపయోగించండి."
+   },
+   "variable": {
+    "patient_name": "రోగి పేరు",
+    "clinic_name": "క్లినిక్ పేరు",
+    "locale": "భాష కోడ్",
+    "clinic_phone": "క్లినిక్ ఫోన్",
+    "clinic_address": "క్లినిక్ చిరునామా",
+    "appointment_date": "అపాయింట్‌మెంట్ తేదీ",
+    "appointment_time": "అపాయింట్‌మెంట్ సమయం",
+    "professional_name": "వైద్య నిపుణుడి పేరు",
+    "cabinet_name": "చికిత్స గది",
+    "treatment_type": "చికిత్స రకం",
+    "clinic_hours": "క్లినిక్ సమయాలు",
+    "cancellation_reason": "రద్దు కారణం",
+    "checkin_url": "రాక నమోదుకు లింక్",
+    "public_url": "అంచనా పబ్లిక్ లింక్",
+    "budget_number": "అంచనా సంఖ్య",
+    "budget_date": "అంచనా తేదీ",
+    "treatments": "అంచనాలోని అంశాలు",
+    "subtotal": "ఉపమొత్తం",
+    "total": "మొత్తం",
+    "discount_amount": "తగ్గింపు మొత్తం",
+    "validity_days": "చెల్లుబాటు రోజులు",
+    "notes": "రోగికి గమనికలు",
+    "custom_message": "సిబ్బంది సందేశం",
+    "accepted_date": "ఆమోద తేదీ",
+    "milestone_days": "పంపిన తర్వాత గడిచిన రోజులు",
+    "valid_until": "ఈ తేదీ వరకు చెల్లుతుంది",
+    "invoice_number": "ఇన్వాయిస్ సంఖ్య",
+    "invoice_date": "ఇన్వాయిస్ తేదీ",
+    "due_date": "చెల్లింపు గడువు",
+    "items": "ఇన్వాయిస్ అంశాలు",
+    "total_discount": "మొత్తం తగ్గింపు",
+    "total_tax": "మొత్తం పన్ను",
+    "balance_due": "చెల్లించాల్సిన మొత్తం",
+    "billing_name": "బిల్లింగ్ పేరు",
+    "reason": "తదుపరి పరీక్షకు కారణం",
+    "due_month": "తదుపరి పరీక్ష నెల"
+   }
+  },
+  "messages": {
+   "nav": "Messages",
+   "tabTitle": "Messages",
+   "title": "Messages",
+   "description": "Outbound communications log across email, WhatsApp, SMS, and push.",
+   "loadError": "Could not load messages.",
+   "empty": "No messages match the current filters.",
+   "channels": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "push": "Web Push"
+   },
+   "directions": {
+    "all": "All directions",
+    "outbound": "Outbound",
+    "inbound": "Inbound"
+   },
+   "statuses": {
+    "received": "Received"
+   },
+   "templates": {
+    "reply": "Conversation reply",
+    "inbound": "Inbound message",
+    "booking_staff_alert": "Confirmed online request (staff)"
+   },
+   "origin": {
+    "manual": "Manual",
+    "inbound": "Patient reply"
+   },
+   "events": {
+    "appointment_scheduled": "Appointment scheduled",
+    "appointment_cancelled": "Appointment cancelled",
+    "scheduler_appointment_reminder": "Automatic reminder",
+    "patient_created": "New patient",
+    "budget_sent": "Estimate sent",
+    "budget_accepted": "Estimate accepted",
+    "budget_reminder_sent": "Estimate reminder",
+    "invoice_sent": "Invoice sent"
+   },
+   "counters": {
+    "failed30d": "Failed (last 30 days)",
+    "pendingNow": "Pending now",
+    "skippedConsent30d": "Skipped by consent (30 days)"
+   },
+   "shortcuts": {
+    "all": "All",
+    "failed": "Failed",
+    "pending": "Pending",
+    "skippedConsent": "Skipped by consent"
+   },
+   "filters": {
+    "allChannels": "All channels",
+    "allStatuses": "All statuses",
+    "allTemplates": "All message types",
+    "channel": "Channel",
+    "status": "Status",
+    "template": "Message type",
+    "direction": "Direction",
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "searchPatient": "Search patient or address…",
+    "clear": "Clear filters"
+   },
+   "columns": {
+    "date": "Date",
+    "channel": "Channel",
+    "patient": "Patient",
+    "recipient": "Recipient",
+    "template": "Message type",
+    "status": "Status",
+    "attempts": "Attempts",
+    "origin": "Origin",
+    "actions": "Actions"
+   },
+   "actions": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "viewDetail": "View details",
+    "reload": "Reload",
+    "retrySuccess": "Message queued for retry.",
+    "retrySkipped": "Message skipped under current consent or delivery rules.",
+    "retryError": "Could not retry the message.",
+    "cancelSuccess": "Pending message cancelled.",
+    "cancelError": "Could not cancel the message."
+   },
+   "pagination": {
+    "summary": "{count} messages · Page {page} of {totalPages}",
+    "previous": "Previous",
+    "next": "Next"
+   },
+   "skipReasons": {
+    "do_not_contact": "Patient marked as do not contact",
+    "patient_opted_out": "Blocked by patient communication preferences",
+    "patient_opted_out_email": "Patient disabled email notifications",
+    "patient_opted_out_whatsapp": "Patient disabled WhatsApp notifications",
+    "patient_opted_out_sms": "Patient disabled SMS notifications",
+    "patient_opted_out_push": "Patient disabled push notifications",
+    "patientOptedOutOfType": "Patient opted out of {type}",
+    "verified_consent_required": "No verified consent for this channel or destination",
+    "whatsapp_consent_required": "Recorded WhatsApp consent is required",
+    "no_contact_address": "Patient has no contact address for this channel",
+    "invalid_contact_address": "Patient contact address is not valid for this channel",
+    "channel_not_configured": "Channel is not configured for this clinic",
+    "disabled_at_clinic_level": "Message type disabled in clinic settings",
+    "manual_send_required": "Clinic requires manual sending for this type",
+    "whatsapp_template_not_approved": "No approved WhatsApp template for this language",
+    "whatsapp_session_closed": "WhatsApp 24-hour session window is closed",
+    "sms_rate_limited": "Daily SMS limit reached",
+    "adapter_uninstalled": "Channel adapter was uninstalled",
+    "no_viable_channel": "No viable channel available",
+    "appointment_inactive": "Appointment was cancelled or marked no-show",
+    "appointment_started": "Appointment already started or completed",
+    "cancelledBy": "Cancelled by {user}"
+   },
+   "consent": {
+    "title": "Patient communication consent",
+    "editLink": "Edit preferences",
+    "loadError": "Could not load consent status.",
+    "doNotContact": "Do not contact is active for this patient.",
+    "optInAt": "Opted in on {date}",
+    "notConfigured": "Channel not configured",
+    "blockedTypes": "Opted-out message types",
+    "states": {
+     "allowed": "Allowed",
+     "blockedByPatient": "Blocked by patient",
+     "unverifiedConsent": "Unverified consent",
+     "missingContact": "No contact details"
     }
+   },
+   "permissions": {
+    "title": "Who can do what",
+    "description": "Effective messaging permissions per role in this clinic (read-only).",
+    "manageRolesLink": "Manage users and roles",
+    "loadError": "Could not load role permissions.",
+    "allowed": "Allowed",
+    "denied": "Not allowed",
+    "columns": {
+     "role": "Role",
+     "logsRead": "View messages",
+     "preferencesRead": "View consent",
+     "send": "Manual send",
+     "logsManage": "Retry / cancel"
+    }
+   }
   }
+ }
 }

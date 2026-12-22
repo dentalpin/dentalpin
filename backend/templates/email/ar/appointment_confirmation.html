@@ -31,4 +31,10 @@
 </div>
 
 <p>إذا كنت بحاجة إلى إعادة جدولة الموعد أو إلغائه، يرجى التواصل معنا في أقرب وقت ممكن.</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">إضافة إلى تقويمي</a>
+    <p>لاستخدام Apple Calendar أو Outlook، افتح ملف ‎.ics المرفق.</p>
+</div>
+{% endif %}
 {% endblock %}

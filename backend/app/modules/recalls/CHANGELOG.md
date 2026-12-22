@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1768): the `list_due_recalls` copilot tool takes `page` and answers `page` and `has_more`; it always read page 1, so recalls past `limit` (max 50) in a month were unreachable.
 - fix(#1551): `GET /export.csv` takes the same filters as `GET /` (adds `patient_id`, `include_archived_patients`, `include_do_not_contact`) and the call list sends it the list's own filters, so an export from `/recalls?patient_id=` holds that patient's recalls instead of the whole clinic's; the `professional` column holds the professional's name (from `users`) instead of the UUID.
 - fix(#1557): the patient-summary hero card (`SetRecallButton`) and feed (`RecallSummaryFeed`) refetch the patient's recalls each time they mount (`usePatientRecalls().revalidate()`, one request shared by both); `ensureLoaded()` fetched only once per app session, so recalls set from a treatment row, changed on /recalls or by the close-out prompt stayed hidden until a full reload.
 - fix(#1573): subscribes to `patient.restored` and gives the recalls the `patient.archived` cascade parked in `needs_review` their previous status back (new nullable `status_before_archive` column, `rec_0002`, with a backfill for archived patients); they stayed in `needs_review` after a restore, off the call list, the dashboard counts and the auto-link. Recalls already in `needs_review`, or closed while the patient was archived, keep their status. `appointment.completed` also closes a linked recall the archive parked.

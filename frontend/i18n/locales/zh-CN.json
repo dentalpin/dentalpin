@@ -2168,7 +2168,14 @@
         "description": "记录此次联系，不改变治疗计划状态。",
         "channelLabel": "渠道",
         "noteLabel": "备注（可选）",
-        "submit": "记录"
+        "submit": "记录",
+        "channels": {
+          "call": "电话",
+          "whatsapp": "WhatsApp",
+          "email": "电子邮件",
+          "in_person": "到诊所",
+          "other": "其他"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2644,8 @@
         "failed": "失败",
         "skipped": "已跳过",
         "delivered": "已送达",
-        "read": "已读"
+        "read": "已读",
+        "received": "已接收"
       },
       "error": "错误",
       "skipReason": "未发送的原因",
@@ -2751,6 +2759,10 @@
       "description": "配置 SMTP 服务器，以便从诊所发送邮件。每个诊所可拥有独立配置。",
       "configure": "配置",
       "provider": "服务商",
+      "providers": {
+        "console": "控制台（开发）",
+        "disabled": "已关闭"
+      },
       "host": "服务器",
       "port": "端口",
       "username": "用户名",
@@ -2760,6 +2772,7 @@
       "useSsl": "使用 SSL",
       "fromEmail": "发件人邮箱",
       "fromName": "发件人名称",
+      "fromNamePlaceholder": "我的牙科诊所",
       "security": "安全",
       "testConnection": "测试连接",
       "testConnectionTitle": "保存前测试配置",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "口内正面 — 02/05",
     "capturedAt": "日期",
     "exifHint": "自动取自 EXIF",
+    "kind": {
+      "document": "文档",
+      "photo": "照片",
+      "xray": "X 光片",
+      "scan": "扫描",
+      "video": "视频"
+    },
     "cat": {
       "all": "全部",
       "intraoral": "口内",

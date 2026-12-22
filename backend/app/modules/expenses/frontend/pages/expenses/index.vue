@@ -176,6 +176,9 @@ const columns = [
       :columns="columns"
       :loading="loading"
     >
+      <template #category-cell="{ row }">
+        {{ t(`expenses.categories.${row.original.category}`) }}
+      </template>
       <template #amount-cell="{ row }">
         <span class="tnum">{{ formatCurrency(row.original.amount) }}</span>
       </template>

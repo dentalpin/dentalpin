@@ -39,10 +39,26 @@ class EmailAdapter:
         return True
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
+        from ..appointment_calendar import prepare_calendar
+
+        attachments = []
+        context = dict(msg.context)
+        event = await prepare_calendar(
+            db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
+        )
+        if event:
+            attachments.append(
+                {
+                    "filename": event.filename,
+                    "content": event.content.encode("utf-8"),
+                    "mime_type": f"text/calendar; method={event.method}; charset=utf-8",
+                }
+            )
         result = await email_service.send_templated(
+            attachments=attachments,
             to_email=msg.to_address,
             template_key=msg.template_key,
-            context=msg.context,
+            context=context,
             # None: the service uses the file template's localized title (#1204).
             subject=msg.subject,
             locale=msg.locale,

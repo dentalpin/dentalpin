@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Időpont felvétele a naptárba e-mailből",
+    "appointmentCalendarHelp": "A visszaigazolások és emlékeztetők .ics fájlt és Google Naptár-linket, a lemondások törlési fájlt tartalmaznak.",
     "conversation": {
       "awaitingManual": "Kézi küldésre vár",
       "manuallySent": "A munkatárs elküldöttnek jelölte",

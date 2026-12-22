@@ -17,6 +17,12 @@ from .service import InventoryService
 class ListItemsArgs(BaseModel):
     category: ItemCategory | None = None
     low_stock_only: bool = False
+    # Same name filter as ``GET /inventory?search=`` — the only way to reach
+    # one item's id in a stock list longer than a page.
+    search: str | None = Field(
+        default=None, max_length=200, description="Filter by item name (contains, any case)."
+    )
+    page: int = Field(default=1, ge=1, description="1-based page; see has_more in the result.")
     limit: int = Field(default=20, ge=1, le=100)
 
 
@@ -59,10 +65,16 @@ async def _list_items(ctx: AgentContext, params: ListItemsArgs) -> dict:
         ctx.clinic_id,
         category=params.category,
         low_stock_only=params.low_stock_only,
-        page=1,
+        search=params.search,
+        page=params.page,
         page_size=params.limit,
     )
-    return {"total": total, "items": [_summary(i) for i in items]}
+    return {
+        "total": total,
+        "page": params.page,
+        "has_more": params.page * params.limit < total,
+        "items": [_summary(i) for i in items],
+    }
 
 
 async def _create_item(ctx: AgentContext, params: CreateItemArgs) -> dict:
@@ -75,9 +87,7 @@ async def _create_item(ctx: AgentContext, params: CreateItemArgs) -> dict:
         stock_quantity=params.stock_quantity,
         min_quantity=params.min_quantity,
     )
-    # AgentContext carries no user identity — agent-created items are
-    # attributed to no staff row; the actor trail lives in agent_audit_logs.
-    item = await InventoryService.create_item(ctx.db, ctx.clinic_id, payload, None)
+    item = await InventoryService.create_item(ctx.db, ctx.clinic_id, payload, ctx.supervisor_id)
     return _summary(item)
 
 
@@ -89,6 +99,7 @@ async def _adjust_stock(ctx: AgentContext, params: AdjustStockArgs) -> dict:
         params.delta,
         reason=params.reason,
         note=params.note,
+        created_by=ctx.supervisor_id,
     )
     return _summary(item)
 
@@ -122,7 +133,8 @@ def get_tools() -> list[Tool]:
             name="list_inventory_items",
             description=(
                 "List the clinic's stock items with quantities, optionally "
-                "filtered by category or limited to low-stock items."
+                "filtered by name (search), category or low stock. Paged: "
+                "when has_more is true, ask for the next page."
             ),
             parameters=ListItemsArgs,
             handler=_list_items,

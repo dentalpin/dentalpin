@@ -60,6 +60,10 @@ All four are marked `exposes_free_text=True`: item names/notes are
 user-entered prose that may name people, so they stay off the cloud LLM
 path under redaction. Tool ids return as native UUIDs for jsonify.
 
+`list_inventory_items` takes the REST list's `search` (name substring)
+and a `page`; the result carries `total`, `page` and `has_more`, so the
+model can reach an item past the first `limit` rows (#1768).
+
 ## Events emitted
 
 - `inventory.low_stock` (`EventType.INVENTORY_STOCK_LOW`) — once per

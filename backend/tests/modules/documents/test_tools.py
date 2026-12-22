@@ -138,3 +138,57 @@ async def test_unknown_patient_still_reports_not_found(db_session, test_clinic) 
 
     assert res.ok
     assert res.data == {"error": "patient_not_found"}
+
+
+async def _rendered_html(db, clinic, patient, monkeypatch, language) -> str:
+    """Run the tool for a clinic speaking ``language``; return the rendered HTML."""
+    from app.modules.documents.pdf import DocumentPDFService
+
+    rendered: list[str] = []
+
+    def _capture(html: str) -> bytes:
+        rendered.append(html)
+        return b"%PDF-1.4 stub"
+
+    monkeypatch.setattr(DocumentPDFService, "_html_to_pdf", staticmethod(_capture))
+    clinic.settings = {**(clinic.settings or {}), "communication_language": language}
+    await db.flush()
+    ctx = await _ctx(db, clinic.id)
+
+    res = await tool_registry.call(
+        ctx,
+        TOOL,
+        {
+            "patient_id": str(patient.id),
+            "document_type": "referral",
+            "title": "Referral to oral surgeon",
+            "content": {"referred_to": "Dr. Smith", "reason": "Impacted 38"},
+        },
+    )
+
+    assert res.ok, res.error
+    assert res.data["status"] == "generated"
+    assert len(rendered) == 1
+    return rendered[0]
+
+
+@pytest.mark.asyncio
+async def test_pdf_renders_in_the_clinic_communication_language(
+    db_session, test_clinic, test_patient, monkeypatch
+) -> None:
+    # The tool has no UI locale; it must not fall back to the service's "es".
+    html = await _rendered_html(db_session, test_clinic, test_patient, monkeypatch, "hu")
+
+    assert '<html lang="hu"' in html
+    assert "Kiállítás dátuma" in html
+    assert "Carta de derivación" not in html
+
+
+@pytest.mark.asyncio
+async def test_pdf_falls_back_to_english_for_a_language_without_pdf_labels(
+    db_session, test_clinic, test_patient, monkeypatch
+) -> None:
+    html = await _rendered_html(db_session, test_clinic, test_patient, monkeypatch, "xx")
+
+    assert '<html lang="en"' in html
+    assert "Referral letter" in html

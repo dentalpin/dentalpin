@@ -442,7 +442,7 @@ function pointStr(p: Point): string {
   return `${p.x},${p.y}`
 }
 
-/** Build 5-sector surface paths from outer/inner corner points (Q1 orientation). */
+/** Build 5-sector surface paths from outer/inner corner points (Q1 orientation: M right toward midline, D left). */
 function buildOcclusalSurfaces(outer: Quad, inner: Quad): Record<string, string> {
   const [otl, otr, obr, obl] = outer
   const [itl, itr, ibr, ibl] = inner
@@ -450,8 +450,8 @@ function buildOcclusalSurfaces(outer: Quad, inner: Quad): Record<string, string>
     O: `M ${pointStr(itr)} L ${pointStr(itl)} L ${pointStr(ibl)} L ${pointStr(ibr)} Z`,
     V: `M ${pointStr(itl)} L ${pointStr(itr)} L ${pointStr(otr)} L ${pointStr(otl)} Z`,
     L: `M ${pointStr(ibl)} L ${pointStr(obl)} L ${pointStr(obr)} L ${pointStr(ibr)} Z`,
-    M: `M ${pointStr(itl)} L ${pointStr(otl)} L ${pointStr(obl)} L ${pointStr(ibl)} Z`,
-    D: `M ${pointStr(itr)} L ${pointStr(otr)} L ${pointStr(obr)} L ${pointStr(ibr)} Z`
+    M: `M ${pointStr(itr)} L ${pointStr(otr)} L ${pointStr(obr)} L ${pointStr(ibr)} Z`,
+    D: `M ${pointStr(itl)} L ${pointStr(otl)} L ${pointStr(obl)} L ${pointStr(ibl)} Z`
   }
 }
 
@@ -497,7 +497,7 @@ const OCCLUSAL_INCISOR = buildOcclusalPaths(
     'M 14,33 Q 25,36 36,33',
     ...buildOcclusalDividers(INCISOR_OUTER, INCISOR_INNER)
   ],
-  { O: { x: 25, y: 25 }, M: { x: 12, y: 25 }, D: { x: 38, y: 25 }, V: { x: 25, y: 15 }, L: { x: 25, y: 35 } }
+  { O: { x: 25, y: 25 }, M: { x: 38, y: 25 }, D: { x: 12, y: 25 }, V: { x: 25, y: 15 }, L: { x: 25, y: 35 } }
 )
 
 // Canine — pointed buccal cusp (V), wider mid-crown, rounded lingual base
@@ -515,7 +515,7 @@ const OCCLUSAL_CANINE = buildOcclusalPaths(
     'M 25,12 L 25,26',
     ...buildOcclusalDividers(CANINE_OUTER, CANINE_INNER)
   ],
-  { O: { x: 25, y: 25 }, M: { x: 14, y: 25 }, D: { x: 36, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
+  { O: { x: 25, y: 25 }, M: { x: 36, y: 25 }, D: { x: 14, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
 )
 
 // Premolar — BL-elongated oval with buccal + lingual cusp lobes and a waist
@@ -535,7 +535,7 @@ const OCCLUSAL_PREMOLAR = buildOcclusalPaths(
     'M 25,18 L 25,32',
     ...buildOcclusalDividers(PREMOLAR_OUTER, PREMOLAR_INNER)
   ],
-  { O: { x: 25, y: 25 }, M: { x: 14, y: 25 }, D: { x: 36, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
+  { O: { x: 25, y: 25 }, M: { x: 36, y: 25 }, D: { x: 14, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
 )
 
 // Molar — rounded square with four cusp bulges; short central fissure only (not a missing-tooth X)
@@ -555,7 +555,7 @@ const OCCLUSAL_MOLAR = buildOcclusalPaths(
     'M 20,25 L 30,25',
     ...buildOcclusalDividers(MOLAR_OUTER, MOLAR_INNER)
   ],
-  { O: { x: 25, y: 25 }, M: { x: 12, y: 25 }, D: { x: 38, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
+  { O: { x: 25, y: 25 }, M: { x: 38, y: 25 }, D: { x: 12, y: 25 }, V: { x: 25, y: 12 }, L: { x: 25, y: 38 } }
 )
 
 // Quadrant symmetry is handled by CSS transform (napkin unfolding)

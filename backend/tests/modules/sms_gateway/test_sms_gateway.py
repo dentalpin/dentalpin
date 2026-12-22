@@ -253,3 +253,99 @@ async def test_update_clears_from_number_on_null_and_keeps_it_when_omitted(
     assert resp.json()["data"]["from_number"] is None
     got = await client.get(url, headers=auth_headers)
     assert got.json()["data"]["from_number"] is None
+
+
+@pytest.mark.asyncio
+async def test_empty_body_is_skipped_not_sent(db_session: AsyncSession, test_clinic: Clinic):
+    """An SMS with no text never reaches the provider and is never 'sent' (#1766)."""
+    from app.modules.notifications.channels import OutboundMessage
+    from app.modules.sms_gateway import providers
+
+    await _configure(db_session, test_clinic.id)
+    calls = []
+
+    class Spy:
+        name = "log"
+
+        async def send(self, db, clinic_id, msg):  # noqa: ARG002
+            calls.append(msg.body_text)
+            return True, None, None
+
+    original = providers.get_provider("log")
+    providers.register_provider(Spy())
+    try:
+        for body in (None, "", "   "):
+            result = await SmsGatewayAdapter().send(
+                db_session,
+                OutboundMessage(
+                    channel=Channel.SMS,
+                    to_address="+34666123456",
+                    clinic_id=test_clinic.id,
+                    template_key="appointment_confirmation",
+                    body_text=body,
+                ),
+            )
+            assert result.status.value == "skipped"
+    finally:
+        providers.register_provider(original)
+    assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_sms_in_german_sends_the_english_system_text(
+    db_session: AsyncSession, test_patient, monkeypatch
+):
+    """smg_0002 seeds es/en only; a German message gets the English body (#1766)."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import select, update
+
+    from app.modules.notifications.models import CommunicationMessage
+    from app.modules.sms_gateway import providers
+    from app.modules.sms_gateway.migrations.versions import smg_0002_seed_sms_templates as seed
+
+    for key, es_body, en_body in seed.ROWS:
+        for locale, body in (("es", es_body), ("en", en_body)):
+            await db_session.execute(
+                seed._INSERT, {"key": key, "locale": locale, "body": body, "marker": seed.MARKER}
+            )
+    clinic_id = test_patient.clinic_id
+    await _configure(db_session, clinic_id)
+    prefs = await NotificationService.get_or_create_patient_preferences(
+        db_session, clinic_id, test_patient.id
+    )
+    prefs.preferred_locale = "de"
+    await db_session.commit()
+
+    texts = []
+    original_send = providers.LogSmsProvider.send
+
+    async def spy(self, db, cid, msg):
+        texts.append(msg.body_text)
+        return await original_send(self, db, cid, msg)
+
+    monkeypatch.setattr(providers.LogSmsProvider, "send", spy)
+    channel_registry.register(SmsGatewayAdapter())
+    try:
+        msg = await NotificationGateway.enqueue(
+            db_session,
+            clinic_id,
+            "appointment_confirmation",
+            context={},
+            patient_id=test_patient.id,
+            channels=["sms"],
+        )
+        assert msg.status == "queued" and msg.context_data["locale"] == "de"
+        await db_session.execute(
+            update(CommunicationMessage).values(
+                next_attempt_at=datetime.now(UTC) - timedelta(seconds=1)
+            )
+        )
+        await db_session.commit()
+        await NotificationGateway.dispatch_outbox(db_session)
+    finally:
+        channel_registry.unregister("sms_gateway")
+    db_session.expire_all()
+    rows = (await db_session.execute(select(CommunicationMessage))).scalars().all()
+    assert [(r.channel, r.status) for r in rows] == [("sms", "sent")]
+    assert texts == ["Your appointment is confirmed. We look forward to seeing you."]

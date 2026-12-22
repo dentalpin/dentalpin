@@ -31,4 +31,10 @@
 </div>
 
 <p>సమయం మార్చాలన్నా లేదా రద్దు చేయాలన్నా, దయచేసి వీలైనంత త్వరగా మమ్మల్ని సంప్రదించండి.</p>
+{% if calendar_google_url %}
+<div class="button-container">
+    <a class="button" href="{{ calendar_google_url }}">నా క్యాలెండర్‌కు జోడించు</a>
+    <p>Apple Calendar మరియు Outlook కోసం జత చేసిన .ics ఫైల్‌ను తెరవండి.</p>
+</div>
+{% endif %}
 {% endblock %}

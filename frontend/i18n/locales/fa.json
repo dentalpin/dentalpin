@@ -2168,7 +2168,14 @@
         "description": "این تماس را بدون تغییر وضعیت طرح ثبت می‌کند.",
         "channelLabel": "کانال",
         "noteLabel": "یادداشت (اختیاری)",
-        "submit": "ثبت"
+        "submit": "ثبت",
+        "channels": {
+          "call": "تماس تلفنی",
+          "whatsapp": "واتس‌اپ",
+          "email": "ایمیل",
+          "in_person": "حضوری در کلینیک",
+          "other": "سایر"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2644,8 @@
         "failed": "ناموفق",
         "skipped": "رد شد",
         "delivered": "تحویل داده شد",
-        "read": "خوانده شد"
+        "read": "خوانده شد",
+        "received": "دریافت شد"
       },
       "error": "خطا",
       "skipReason": "دلیل ارسال نشدن",
@@ -2751,6 +2759,10 @@
       "description": "سرور SMTP را برای ارسال ایمیل از کلینیک خود تنظیم کنید. هر کلینیک می‌تواند تنظیمات خود را داشته باشد.",
       "configure": "تنظیم",
       "provider": "ارائه‌دهنده",
+      "providers": {
+        "console": "کنسول (توسعه)",
+        "disabled": "غیرفعال"
+      },
       "host": "سرور",
       "port": "پورت",
       "username": "نام کاربری",
@@ -2760,6 +2772,7 @@
       "useSsl": "استفاده از SSL",
       "fromEmail": "ایمیل فرستنده",
       "fromName": "نام فرستنده",
+      "fromNamePlaceholder": "کلینیک دندانپزشکی من",
       "security": "امنیت",
       "testConnection": "آزمایش اتصال",
       "testConnectionTitle": "پیش از ذخیره، تنظیمات را آزمایش کنید",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "داخل دهانی روبه‌رو — 02/05",
     "capturedAt": "تاریخ",
     "exifHint": "خودکار از EXIF",
+    "kind": {
+      "document": "سند",
+      "photo": "عکس",
+      "xray": "رادیوگرافی",
+      "scan": "اسکن",
+      "video": "ویدیو"
+    },
     "cat": {
       "all": "همه",
       "intraoral": "داخل دهانی",

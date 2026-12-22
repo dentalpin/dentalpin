@@ -8,10 +8,14 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/online_booking/settings/integration
+  - POST /api/v1/online_booking/settings/integration/secret
+  - DELETE /api/v1/online_booking/settings/integration/secret
   - GET /api/v1/patients
 related_permissions:
   - online_booking.read
   - online_booking.write
+  - online_booking.settings
   - agenda.appointments.write
   - patients.read
   - patients.write
@@ -19,7 +23,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: c2ec5383
 ---
 # Solicitudes online
 
@@ -52,3 +56,15 @@ Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **
 En **Ajustes de la página pública**, busca **Avisar de nuevas solicitudes a**. Pulsa **Añadir correo** por cada dirección del personal autorizado (hasta diez) y guarda los cambios. Las direcciones repetidas se guardan una sola vez. Para desactivar los avisos, elimina todas las direcciones con el icono de papelera y guarda.
 
 Cuando el paciente confirma la solicitud, cada destinatario recibe un correo independiente con fecha, hora, motivo, profesional y un enlace a la bandeja. Abre el enlace e inicia sesión en la clínica para aceptar o rechazar la solicitud. El correo omite los datos de contacto, el nombre y el comentario del paciente. Puedes editar **Solicitud online confirmada (personal)** en las plantillas de correo de Notificaciones.
+
+## Solicitudes tomadas por teléfono o chat
+
+Si la clínica usa un asistente telefónico, un chat o un centro de llamadas conectado a DentalPin, las solicitudes que recoge llegan a esta misma lista con la etiqueta **Teléfono**, **Chat** u **Otro canal** junto al estado. La persona ya eligió la hora con el asistente, así que la solicitud llega confirmada y reserva la franja. Acéptala o recházala como las demás.
+
+Estas solicitudes no suelen traer correo. Busca al paciente por el teléfono o créalo. Si rechazas una solicitud sin correo, el mensaje se guarda pero no se envía: llama a la persona para avisarla.
+
+Para conectar una integración, un administrador abre **Ajustes de la página pública**, guarda los ajustes si nunca se habían guardado y, en **Solicitudes de integraciones**, pulsa **Generar secreto**. Copia el secreto en ese momento: solo se muestra una vez. Entrega al proveedor de la integración el secreto y la **Dirección para la integración** por un canal seguro, nunca por correo o chat ordinarios. La integración sigue las mismas reglas que la página pública: reserva activada, motivos de visita, límites y horas libres.
+
+**Sustituir secreto** crea uno nuevo y el anterior deja de funcionar de inmediato; úsalo si el secreto ha podido filtrarse o al cambiar de proveedor. **Cerrar acceso** impide que la integración envíe solicitudes; las ya recibidas siguen en la lista. DentalPin no guarda quién cambia el secreto ni cuándo: anótalo aparte si lo necesitas.
+
+Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.

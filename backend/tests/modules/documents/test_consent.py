@@ -871,6 +871,46 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["hu", "de", "zh-CN"])
+async def test_signed_pdf_signature_time_follows_link_locale(
+    client, auth_headers, test_patient, db_session, locale
+):
+    """The signature line uses the locale's date order like the rest of the PDF."""
+    if not shutil.which("pdftotext"):
+        pytest.skip("pdftotext is required to verify rendered PDF text")
+    from zoneinfo import ZoneInfo
+
+    from app.core.pdf_locales import format_pdf_datetime
+
+    clinic = await db_session.get(Clinic, test_patient.clinic_id)
+    clinic.timezone = "America/New_York"
+    clinic.settings = {**(clinic.settings or {}), "communication_language": locale}
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    response = await client.post(
+        "/api/v1/documents/public/consents/current/sign",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "signer_name": "Synthetic patient",
+            "relationship_to_patient": "patient",
+            "signature": signature(),
+        },
+    )
+    assert response.status_code == 200, response.text
+    evidence = (await db_session.execute(select(ConsentEvidence))).scalar_one()
+    local = evidence.signed_at.astimezone(ZoneInfo("America/New_York"))
+    pdf = await client.get(
+        f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
+    )
+    text = subprocess.run(
+        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+    ).stdout.decode()
+    assert f"{format_pdf_datetime(local, locale)} {local.strftime('%Z')}" in text
+    assert local.strftime("%d/%m/%Y") not in text
+
+
+@pytest.mark.asyncio
 async def test_signing_link_validates_explicit_locale(
     client, auth_headers, test_patient, db_session
 ):

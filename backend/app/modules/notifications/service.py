@@ -209,6 +209,13 @@ class NotificationService:
                 template = result.scalar_one_or_none()
                 if template and (not require_text or template.body_text):
                     return template
+        # The push and SMS system rows ship in es/en only and have no file
+        # template behind them, so another language falls back to the English
+        # system row, as email falls back to its English file template.
+        if not exact_locale and channel in (Channel.PUSH, Channel.SMS) and "en" not in locales:
+            return await NotificationService.get_template(
+                db, None, template_key, "en", channel, exact_locale=True, require_text=require_text
+            )
         return None
 
     @staticmethod

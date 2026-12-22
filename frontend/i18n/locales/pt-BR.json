@@ -435,7 +435,14 @@
     "modals": {
       "contactLog": {
         "title": "Registrar contato",
-        "description": "Registra o contato sem alterar o estado do plano."
+        "description": "Registra o contato sem alterar o estado do plano.",
+        "channels": {
+          "call": "Ligação",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Na clínica",
+          "other": "Outro"
+        }
       },
       "reopen": {
         "description": "Isso cancelará o orçamento atual. O plano voltará para Rascunho para você editar os tratamentos."
@@ -585,7 +592,11 @@
       },
       "testConnection": "Testar conexão",
       "test_success": "Conexão SMTP bem-sucedida. E-mail de teste enviado.",
-      "test_failed": "Erro de conexão SMTP"
+      "test_failed": "Erro de conexão SMTP",
+      "providers": {
+        "console": "Console (desenvolvimento)"
+      },
+      "fromNamePlaceholder": "Minha clínica odontológica"
     },
     "channels": {
       "cardDescription": "Como a clínica contata os pacientes: o canal das mensagens automáticas e os botões de envio que a equipe vê.",
