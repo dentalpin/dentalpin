@@ -15,9 +15,11 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
 - **`whatsapp_evolution`** — new community module: WhatsApp from the clinic's own number through a self-hosted Evolution API server (QR pairing, sending, patient replies and delivery receipts in the conversation). Notification channel adapters may now declare `session_window_free` to allow free-form replies outside the 24h window.
+- **Agenda:** clinics can include a calendar attachment and Google Calendar link in patient appointment emails ([#1724](https://github.com/dentalpin/dentalpin/issues/1724)).
 
 ### Fixed
 
+- **Notifications:** appointment emails are sent even if calendar generation fails (#1797).
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
@@ -141,7 +143,6 @@ day instead of UTC. Thanks @ZoliQua, @ricksesp, @BuiltByJL, @Shreyashgol,
 
 ### Added
 
-- **Agenda:** clinics can include a calendar attachment and Google Calendar link in patient appointment emails ([#1724](https://github.com/dentalpin/dentalpin/issues/1724)). (#1797)
 - **Online booking:** a public booking page at `/p/booking/<clinic>` served by the app itself, embeddable in an iframe on the clinic's website (allowed origins in settings). Settings cover visit reasons with duration, buffers and quotas, booking window and notice, per-contact limits, optional questions, privacy-policy link, logo, colour and texts, in all 12 languages (#936, thanks @ricksesp).
 - **Notifications:** Settings → Notifications → Templates edits the email and manual WhatsApp copy per type and language, with a live preview in the clinic's layout, and restores the shipped text on request (#951, thanks @ricksesp).
 - **Persian (`fa`) interface, stage 1 of 3 (#1329):** the core app at exact key parity with English, right to left from the locale's `dir`, Nuxt UI's Persian labels, and Gregorian dates with Latin digits through `intlLocale()`. The invoice, quote, prescription, purchase-order and document PDFs print Persian labels right to left. Module layers stay in English until stage 2; Persian as a clinic communication language comes in stage 3.
