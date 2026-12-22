@@ -139,7 +139,6 @@ watch(currentMode, (newMode) => {
     <UnifiedOdontogramView
       v-else-if="currentMode === 'diagnosis' && unifiedEnabled"
       :patient-id="patientId"
-      :readonly="readonly"
     />
 
     <DiagnosisModeContainer

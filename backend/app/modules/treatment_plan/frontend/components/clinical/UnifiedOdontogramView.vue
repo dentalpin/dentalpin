@@ -8,9 +8,11 @@
 import { isSurfaceTreatment } from '~~/app/config/odontogramConstants'
 import type { Surface, ToothTreatmentView, Treatment } from '~~/app/types'
 
+// Writing is gated by odontogram.treatments.write + treatment_plan.plans.write
+// (useUnifiedOdontogram.canPlan). The patient page's `odontogram.write` gate is
+// about tooth conditions, which this view never edits, so it is not used here.
 const props = defineProps<{
   patientId: string
-  readonly?: boolean
 }>()
 
 const { t, locale } = useI18n()
@@ -149,7 +151,7 @@ onMounted(async () => {
   >
     <div class="space-y-3 min-w-0">
       <div
-        v-if="unified.canPlan.value && !readonly"
+        v-if="unified.canPlan.value"
         class="flex flex-wrap items-center gap-2"
       >
         <UButton
@@ -195,7 +197,7 @@ onMounted(async () => {
       <OdontogramChart
         ref="chart"
         :patient-id="patientId"
-        :mode="unified.canPlan.value && !readonly ? 'unified' : 'view-only'"
+        :mode="unified.canPlan.value ? 'unified' : 'view-only'"
         @unified-apply="handleApply"
         @unified-select="handleSelect"
       />
@@ -282,7 +284,7 @@ onMounted(async () => {
         </p>
 
         <div
-          v-else-if="unified.canPlan.value && !readonly"
+          v-else-if="unified.canPlan.value"
           class="space-y-3"
         >
           <div v-if="selectedIsSurface">
