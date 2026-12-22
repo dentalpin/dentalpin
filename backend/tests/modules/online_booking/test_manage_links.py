@@ -194,7 +194,8 @@ async def test_cancel_needs_the_button_runs_once_and_respects_the_notice(
 async def test_cancel_is_refused_inside_the_notice_window(
     client, db_session, test_clinic, test_patient
 ):
-    _, _, visit = await setup(db_session, test_clinic, test_patient, hours=72, days=3)
+    # Two calendar days ahead is within 72 hours even before the slot time.
+    _, _, visit = await setup(db_session, test_clinic, test_patient, hours=72, days=2)
     token = token_for(visit)
     meta = (await client.post(url(test_clinic, "meta"), json={"token": token})).json()["data"]
     assert meta["status"] == "late" and not meta["can_cancel"] and not meta["can_change"]
