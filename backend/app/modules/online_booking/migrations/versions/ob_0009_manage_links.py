@@ -5,10 +5,10 @@ from sqlalchemy.dialects.postgresql import UUID
 
 from alembic import op
 
-revision = "ob_0008"
-down_revision = "ob_0007"
+revision = "ob_0009"
+down_revision = "ob_0008"
 branch_labels = None
-depends_on = None
+depends_on = ("ag_0001",)
 
 
 def upgrade() -> None:

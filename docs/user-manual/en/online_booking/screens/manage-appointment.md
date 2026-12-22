@@ -10,7 +10,7 @@ related_permissions: []
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/manage/[clinicId].vue
   - backend/app/modules/online_booking/manage.py
-last_verified_commit: 5e9a6184
+last_verified_commit: 0000000
 ---
 # Manage your appointment (patient link)
 

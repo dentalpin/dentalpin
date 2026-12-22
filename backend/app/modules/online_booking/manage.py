@@ -36,6 +36,7 @@ def _secret() -> str | None:
         return key
     if settings.ENVIRONMENT == "production":
         return None
+    # Outside production, reuse SECRET_KEY; the session decoder rejects the manage-link aud.
     return settings.SECRET_KEY
 
 

@@ -1219,6 +1219,7 @@ class BookingService:
                 Appointment.patient_id == patient_id,
             )
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         if old is None or old.status not in manage.MANAGEABLE:
             # Already cancelled, moved on or attended: nothing left to replace.

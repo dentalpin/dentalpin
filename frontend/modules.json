@@ -236,7 +236,8 @@
       "path": "/module_layers/online_booking/frontend",
       "routes": [
         "/online-booking",
-        "/p/booking/:clinicId"
+        "/p/booking/:clinicId",
+        "/p/booking/manage/:clinicId"
       ]
     },
     {

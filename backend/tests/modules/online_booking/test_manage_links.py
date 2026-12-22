@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
 from booking_helpers import appointment, configure, professional, tomorrow_at
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.modules.agenda.models import Appointment, AppointmentStatusEvent
 from app.modules.notifications.manage_links import prepare_manage_links
@@ -244,6 +246,32 @@ async def test_change_keeps_the_old_visit_until_reception_accepts(
     )
     assert event.note == manage.NOTE_REPLACED
     assert patients_before is not None
+
+
+@pytest.mark.asyncio
+async def test_cancel_replaced_rereads_an_appointment_cached_before_a_status_change(
+    db_session, test_clinic, test_patient, monkeypatch
+):
+    _, _, visit = await setup(db_session, test_clinic, test_patient)
+    async with db_session.bind.begin() as writer:
+        await writer.execute(
+            update(Appointment).where(Appointment.id == visit.id).values(status="cancelled")
+        )
+    assert visit.status == "scheduled"
+
+    transition = AsyncMock()
+    monkeypatch.setattr(
+        "app.modules.online_booking.service.AppointmentService.transition", transition
+    )
+    await BookingService._cancel_replaced(
+        db_session,
+        SimpleNamespace(clinic_id=test_clinic.id),
+        BookingRequest(replaces_appointment_id=visit.id),
+        test_patient.id,
+    )
+
+    transition.assert_not_awaited()
+    assert visit.status == "cancelled"
 
 
 @pytest.mark.asyncio
