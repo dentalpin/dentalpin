@@ -17,6 +17,7 @@ Returned by `OdontogramModule.get_permissions()`
 | `odontogram.treatments.read` | _Describe what this allows._ | _List the endpoints._ |
 | `odontogram.treatments.write` | Create, edit, perform and remove a treatment. Preview pricing for a new treatment. | `POST /api/v1/odontogram/patients/{patient_id}/treatments`, `POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview`, `PUT /api/v1/odontogram/treatments/{id}`, `PATCH /api/v1/odontogram/treatments/{id}/perform`, `DELETE /api/v1/odontogram/treatments/{id}` |
 | `odontogram.treatments.price_override` | Override the catalog total when recording a new standalone treatment. Admin and dentist have this permission by default. | `POST /api/v1/odontogram/patients/{patient_id}/treatments` when `price` is supplied |
+| `clinical.performer.reassign` *(core permission)* | Reassign the professional on a performed treatment or a single plan session, list performed production rows, and execute atomic bulk reassignments. Lives in `CORE_PERMISSIONS` (outside `odontogram.*` wildcard); granted by default only to `admin`. | `PATCH /api/v1/odontogram/treatments/{id}/performer`, `GET /api/v1/odontogram/performed-treatments`, `POST /api/v1/odontogram/treatments/reassign-performer` |
 
 ## Role assignment
 

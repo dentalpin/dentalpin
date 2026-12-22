@@ -91,7 +91,21 @@ See `./CHANGELOG.md`.
   `InvalidPerformerError` -> 422); otherwise `performer_fallbacks` (passed by
   treatment_plan: assigned professional, appointment professional), then the
   current user if a professional, then the current user.
-- Re-marking a performed treatment is still refused (#891): the performer
-  cannot be changed afterwards.
+- Re-marking a performed treatment is still refused (#891). Reassigning the
+  performer afterwards uses `PATCH /treatments/{id}/performer` (single) or
+  `POST /treatments/reassign-performer` (bulk, max 200, atomic), gated by the
+  core permission `clinical.performer.reassign` (outside `odontogram.*`,
+  admin-only by default, #1818).
+- Reassignment operates on the production ledger unit `(treatment_id,
+  source_session_id)`: single-shot rows (`source_session_id IS NULL`) update
+  `Treatment.performed_by` and the NULL-session earned row; session rows update
+  only that session's earned row without touching `Treatment.performed_by`,
+  sibling sessions, `performed_recorded_by`, or `completed_by`.
+- Event `odontogram.treatment.performer_changed` (published transactionally
+  with `db=db`): payload `{clinic_id, treatment_id, source_session_id,
+  patient_id, old_performed_by, new_performed_by, old_performed_by_name,
+  new_performed_by_name, changed_by, changed_by_name, treatment_name,
+  session_description, batch_id, occurred_at}`. Consumed by `payments` and
+  `patient_timeline`.
 - No agent tool in this module marks treatments performed, so there is no tool
   parameter to add.

@@ -431,6 +431,67 @@ class TreatmentPerform(BaseModel):
     performed_by: UUID | None = None
 
 
+class TreatmentPerformerUpdate(BaseModel):
+    """Reassign the professional who performed a treatment or a single session."""
+
+    performed_by: UUID
+    source_session_id: UUID | None = None
+
+
+class ReassignPerformerItem(BaseModel):
+    """Target ledger row (treatment_id + optional source_session_id) for bulk reassignment."""
+
+    treatment_id: UUID
+    source_session_id: UUID | None = None
+
+
+class BulkReassignPerformerRequest(BaseModel):
+    """Atomic bulk reassignment request (max 200 items, no duplicates)."""
+
+    items: list[ReassignPerformerItem] = Field(..., min_length=1, max_length=200)
+    performed_by: UUID
+
+    @model_validator(mode="after")
+    def validate_unique_items(self) -> "BulkReassignPerformerRequest":
+        seen: set[tuple[UUID, UUID | None]] = set()
+        for item in self.items:
+            key = (item.treatment_id, item.source_session_id)
+            if key in seen:
+                raise ValueError(
+                    "Duplicate (treatment_id, source_session_id) pairs are not allowed"
+                )
+            seen.add(key)
+        return self
+
+
+class BulkReassignPerformerResponse(BaseModel):
+    """Result summary for an atomic bulk performer reassignment."""
+
+    batch_id: UUID
+    updated_count: int
+    skipped_count: int
+    total: int
+
+
+class PerformedTreatmentRow(BaseModel):
+    """One row from the earned production ledger for bulk performer review."""
+
+    earned_entry_id: UUID
+    treatment_id: UUID
+    source_session_id: UUID | None = None
+    patient_id: UUID
+    patient_name: str
+    treatment_name: str
+    clinical_type: str
+    session_description: str | None = None
+    performed_at: datetime
+    performed_by: UUID | None = None
+    performed_by_name: str | None = None
+    performed_by_is_professional: bool = False
+    suggested_professional_id: UUID | None = None
+    suggested_professional_name: str | None = None
+
+
 class TreatmentListFilter(BaseModel):
     """Filter parameters for listing treatments."""
 

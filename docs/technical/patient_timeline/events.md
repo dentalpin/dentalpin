@@ -52,6 +52,7 @@ must never be able to fail the event it is logging.
 | `media.pair_created` | _Handler module path._ | _What it does in response._ |
 | `media.photo_uploaded` | _Handler module path._ | _What it does in response._ |
 | `odontogram.treatment.performed` | `events.on_tooth_treatment_performed` | Writes the timeline entry within the clinical transaction, using the recording user as the actor. |
+| `odontogram.treatment.performer_changed` | `events.on_treatment_performer_changed` | Records "Profesional cambiado de X a Y por Z" within the clinical transaction savepoint, storing previous/new performer, actor, optional `source_session_id` and `batch_id` in `event_data`. |
 | `patient.medical_updated` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.closed` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.confirmed` | _Handler module path._ | _What it does in response._ |

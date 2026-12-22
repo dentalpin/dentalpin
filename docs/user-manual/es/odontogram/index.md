@@ -36,7 +36,11 @@ Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del
 
 ## Pantallas
 
-Este módulo no aporta páginas Nuxt propias.
+- [Reasignar profesional de tratamientos realizados](./screens/reassign-performer.md) (`/odontogram/reassign-performer`)
+
+## Cambiar el profesional de un tratamiento realizado
+
+En el modal de edición de un tratamiento ya realizado, los usuarios con el permiso `clinical.performer.reassign` ven el botón **Cambiar profesional** para reasignar el doctor activo sin modificar importes ni facturas. Para correcciones en bloque y por sesiones de un plan, utiliza la pantalla [Reasignar profesional](./screens/reassign-performer.md).
 
 ## Marcar un tratamiento como realizado
 

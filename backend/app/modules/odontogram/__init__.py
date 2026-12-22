@@ -35,6 +35,16 @@ class OdontogramModule(BaseModule):
         },
         "frontend": {
             "layer_path": "frontend",
+            "navigation": [
+                {
+                    "label": "odontogram.reassignPerformer.nav",
+                    "section": "clinical",
+                    "icon": "i-lucide-user-cog",
+                    "to": "/odontogram/reassign-performer",
+                    "permission": "clinical.performer.reassign",
+                    "order": 35,
+                },
+            ],
         },
     }
 

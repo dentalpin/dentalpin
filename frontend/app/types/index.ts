@@ -522,6 +522,35 @@ export interface Treatment {
   updated_at: string
 }
 
+export interface PerformedTreatmentRow {
+  earned_entry_id: string
+  treatment_id: string
+  source_session_id: string | null
+  patient_id: string
+  patient_name: string
+  treatment_name: string
+  clinical_type: string
+  session_description: string | null
+  performed_at: string
+  performed_by: string | null
+  performed_by_name: string | null
+  performed_by_is_professional: boolean
+  suggested_professional_id: string | null
+  suggested_professional_name: string | null
+}
+
+export interface ReassignPerformerItem {
+  treatment_id: string
+  source_session_id?: string | null
+}
+
+export interface BulkReassignPerformerResponse {
+  batch_id: string
+  updated_count: number
+  skipped_count: number
+  total: number
+}
+
 /** Scope of a Treatment (how it relates to teeth). Derived when omitted for
  *  tooth/multi_tooth; globals must be passed explicitly. */
 export type TreatmentScope = 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'

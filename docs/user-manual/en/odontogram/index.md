@@ -35,7 +35,11 @@ Click any chip to open a popover showing the treatment name, status badge (**Pla
 
 ## Screens
 
-This module ships no Nuxt pages of its own.
+- [Reassign professional on performed treatments](./screens/reassign-performer.md) (`/odontogram/reassign-performer`)
+
+## Changing the professional on a performed treatment
+
+In the edit modal of a performed treatment, users with the `clinical.performer.reassign` permission see a **Change professional** button to reassign an active clinician without modifying amounts or invoices. For bulk corrections and per-session plan entries, use the [Reassign professional](./screens/reassign-performer.md) screen.
 
 ## Marking a treatment performed
 

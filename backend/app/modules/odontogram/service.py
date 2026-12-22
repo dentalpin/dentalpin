@@ -1,18 +1,21 @@
 """Business logic service for odontogram module."""
 
+import logging
+from collections import defaultdict
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.auth.models import ClinicMembership, User
 from app.core.events import event_bus
 from app.core.events.types import EventType
-from app.core.utils.dates import clinic_zone_for
+from app.core.i18n_names import catalog_name
+from app.core.utils.dates import clinic_day_range, clinic_zone_for
 from app.modules.catalog.models import TreatmentCatalogItem, TreatmentOdontogramMapping
 from app.modules.catalog.pricing import (
     PricingTooth,
@@ -27,6 +30,8 @@ from .constants import (
     get_tooth_type,
 )
 from .models import OdontogramHistory, ToothRecord, Treatment, TreatmentTooth
+
+logger = logging.getLogger(__name__)
 
 
 def build_treatment_response(treatment: Treatment) -> dict:
@@ -496,6 +501,14 @@ class OdontogramService:
 
 class TreatmentAlreadyPerformedError(ValueError):
     """``perform`` on a treatment that is already performed."""
+
+
+class TreatmentNotPerformedError(ValueError):
+    """Performer reassignment on a treatment that is not performed (409)."""
+
+
+class EarnedEntryNotFoundError(ValueError):
+    """Requested session earned entry does not exist (404)."""
 
 
 class InvalidPerformerError(ValueError):
@@ -1099,3 +1112,449 @@ class TreatmentService:
             .values(deleted_at=None)
             .execution_options(synchronize_session="fetch")
         )
+
+    # ----- performer reassignment (single + bulk + ledger listing) -----
+
+    @staticmethod
+    async def _user_display_names(db: AsyncSession, user_ids: set[UUID]) -> dict[UUID, str]:
+        if not user_ids:
+            return {}
+        rows = await db.execute(
+            select(User.id, User.first_name, User.last_name).where(User.id.in_(user_ids))
+        )
+        return {row[0]: f"{row[1]} {row[2]}".strip() for row in rows.all()}
+
+    @staticmethod
+    async def _lock_earned_entry(
+        db: AsyncSession,
+        clinic_id: UUID,
+        treatment_id: UUID,
+        source_session_id: UUID | None,
+    ) -> dict | None:
+        """Read and lock the exact ``patient_earned_entries`` row via SQL.
+
+        Uses raw SQL ``text()`` so odontogram never imports payments models
+        (preserving module isolation outside ``manifest.depends``).
+        """
+        if source_session_id is not None:
+            result = await db.execute(
+                text(
+                    """
+                    SELECT id, professional_id, description
+                    FROM patient_earned_entries
+                    WHERE clinic_id = :clinic_id
+                      AND treatment_id = :treatment_id
+                      AND source_session_id = :source_session_id
+                    FOR UPDATE
+                    """
+                ),
+                {
+                    "clinic_id": str(clinic_id),
+                    "treatment_id": str(treatment_id),
+                    "source_session_id": str(source_session_id),
+                },
+            )
+        else:
+            result = await db.execute(
+                text(
+                    """
+                    SELECT id, professional_id, description
+                    FROM patient_earned_entries
+                    WHERE clinic_id = :clinic_id
+                      AND treatment_id = :treatment_id
+                      AND source_session_id IS NULL
+                    FOR UPDATE
+                    """
+                ),
+                {
+                    "clinic_id": str(clinic_id),
+                    "treatment_id": str(treatment_id),
+                },
+            )
+        row = result.mappings().first()
+        return dict(row) if row is not None else None
+
+    @staticmethod
+    async def reassign_performer(
+        db: AsyncSession,
+        clinic_id: UUID,
+        treatment_id: UUID,
+        new_performed_by: UUID,
+        changed_by: UUID,
+        *,
+        source_session_id: UUID | None = None,
+        batch_id: UUID | None = None,
+        _validated_performer: bool = False,
+        _names_cache: dict[UUID, str] | None = None,
+    ) -> tuple[Treatment | None, bool]:
+        """Reassign the professional on a performed treatment or a single session.
+
+        Returns ``(treatment, changed)``:
+        - ``treatment is None`` when the treatment does not exist in ``clinic_id``.
+        - ``changed is False`` when the target already has ``new_performed_by``
+          (idempotent: no write, no event, no timeline entry).
+
+        Rules:
+        - ``source_session_id is None``: treatment must be ``performed``; updates
+          ``Treatment.performed_by`` and publishes the event for the NULL-session
+          earned row only (never touches sibling session rows or ``performed_recorded_by``).
+        - ``source_session_id is not None``: updates ONLY that session's earned
+          entry via the event; never touches ``Treatment.performed_by``, sibling
+          sessions, ``performed_recorded_by``, or ``completed_by``.
+        """
+        if not _validated_performer:
+            await resolve_performer(db, clinic_id, changed_by, new_performed_by)
+
+        locked_status = (
+            await db.execute(
+                select(Treatment.status)
+                .where(
+                    Treatment.clinic_id == clinic_id,
+                    Treatment.id == treatment_id,
+                    Treatment.deleted_at.is_(None),
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if locked_status is None:
+            return None, False
+
+        treatment = await TreatmentService.get_treatment(db, clinic_id, treatment_id)
+        if treatment is None:
+            return None, False
+
+        entry = await TreatmentService._lock_earned_entry(
+            db, clinic_id, treatment_id, source_session_id
+        )
+
+        if source_session_id is not None:
+            if entry is None:
+                if locked_status != TreatmentStatus.PERFORMED.value:
+                    raise TreatmentNotPerformedError("Treatment is not performed")
+                raise EarnedEntryNotFoundError("Session earned entry not found")
+            old_performed_by: UUID | None = entry["professional_id"]
+            if old_performed_by == new_performed_by:
+                return treatment, False
+            session_description: str | None = entry.get("description")
+        else:
+            if locked_status != TreatmentStatus.PERFORMED.value:
+                raise TreatmentNotPerformedError("Treatment is not performed")
+            entry_prof: UUID | None = entry["professional_id"] if entry is not None else None
+            if treatment.performed_by == new_performed_by and (
+                entry is None or entry_prof == new_performed_by
+            ):
+                return treatment, False
+            old_performed_by = (
+                treatment.performed_by if treatment.performed_by != new_performed_by else entry_prof
+            )
+            treatment.performed_by = new_performed_by
+            await db.flush()
+            await db.refresh(treatment, ["performer", "recorder"])
+            session_description = None
+
+        needed_ids = {new_performed_by, changed_by}
+        if old_performed_by is not None:
+            needed_ids.add(old_performed_by)
+        if _names_cache is not None:
+            missing = needed_ids - _names_cache.keys()
+            if missing:
+                _names_cache.update(await TreatmentService._user_display_names(db, missing))
+            names = _names_cache
+        else:
+            names = await TreatmentService._user_display_names(db, needed_ids)
+
+        now = datetime.now(UTC)
+        treatment_name = (
+            catalog_name(treatment.catalog_item.names) if treatment.catalog_item else None
+        )
+        await event_bus.publish(
+            EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED,
+            {
+                "clinic_id": str(clinic_id),
+                "treatment_id": str(treatment.id),
+                "source_session_id": str(source_session_id)
+                if source_session_id is not None
+                else None,
+                "patient_id": str(treatment.patient_id),
+                "old_performed_by": str(old_performed_by) if old_performed_by is not None else None,
+                "new_performed_by": str(new_performed_by),
+                "old_performed_by_name": names.get(old_performed_by)
+                if old_performed_by is not None
+                else None,
+                "new_performed_by_name": names.get(new_performed_by),
+                "changed_by": str(changed_by),
+                "changed_by_name": names.get(changed_by),
+                "treatment_name": treatment_name,
+                "session_description": session_description,
+                "batch_id": str(batch_id) if batch_id is not None else None,
+                "occurred_at": now.isoformat(),
+            },
+            db=db,
+        )
+        return treatment, True
+
+    @staticmethod
+    async def bulk_reassign_performer(
+        db: AsyncSession,
+        clinic_id: UUID,
+        items: Sequence[tuple[UUID, UUID | None]],
+        new_performed_by: UUID,
+        changed_by: UUID,
+    ) -> tuple[UUID, int, int]:
+        """Atomically reassign the performer for up to 200 ledger rows.
+
+        Runs inside a savepoint (``db.begin_nested()``) so any invalid item
+        (missing treatment, wrong clinic, non-performed treatment, missing
+        session) rolls back every change and every event handler write.
+        Returns ``(batch_id, updated_count, skipped_count)``.
+        """
+        await resolve_performer(db, clinic_id, changed_by, new_performed_by)
+        batch_id = uuid4()
+        names_cache: dict[UUID, str] = {}
+        updated_count = 0
+        skipped_count = 0
+
+        async with db.begin_nested():
+            for treatment_id, source_session_id in items:
+                treatment, changed = await TreatmentService.reassign_performer(
+                    db=db,
+                    clinic_id=clinic_id,
+                    treatment_id=treatment_id,
+                    new_performed_by=new_performed_by,
+                    changed_by=changed_by,
+                    source_session_id=source_session_id,
+                    batch_id=batch_id,
+                    _validated_performer=True,
+                    _names_cache=names_cache,
+                )
+                if treatment is None:
+                    raise EarnedEntryNotFoundError(f"Treatment {treatment_id} not found")
+                if changed:
+                    updated_count += 1
+                else:
+                    skipped_count += 1
+
+        logger.info(
+            "odontogram.bulk_reassign_performer batch_id=%s clinic_id=%s "
+            "changed_by=%s performed_by=%s updated=%d skipped=%d total=%d",
+            batch_id,
+            clinic_id,
+            changed_by,
+            new_performed_by,
+            updated_count,
+            skipped_count,
+            len(items),
+        )
+        return batch_id, updated_count, skipped_count
+
+    @staticmethod
+    async def list_performed_treatments(
+        db: AsyncSession,
+        clinic_id: UUID,
+        *,
+        performed_by: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        patient_id: UUID | None = None,
+        page: int = 1,
+        page_size: int = 50,
+    ) -> tuple[list[dict], int]:
+        """List production ledger rows (one row per session) for bulk reassignment.
+
+        Reads ``patient_earned_entries`` and ``appointments`` via SQL ``text()``
+        to preserve module isolation outside ``odontogram.manifest.depends``.
+        """
+        zone = await clinic_zone_for(db, clinic_id)
+        where_clauses = [
+            "pe.clinic_id = :clinic_id",
+            "t.clinic_id = :clinic_id",
+            "t.deleted_at IS NULL",
+            "p.clinic_id = :clinic_id",
+        ]
+        params: dict[str, object] = {"clinic_id": str(clinic_id)}
+
+        if performed_by is not None:
+            if performed_by in ("non_professional", "non-professional"):
+                where_clauses.append(
+                    "(pe.professional_id IS NULL OR cm.id IS NULL "
+                    "OR cm.is_professional IS NOT TRUE OR u.is_active IS NOT TRUE)"
+                )
+            elif performed_by in ("unassigned", "none"):
+                where_clauses.append("pe.professional_id IS NULL")
+            else:
+                try:
+                    prof_uuid = UUID(performed_by)
+                except ValueError as exc:
+                    raise ValueError(f"Invalid performed_by filter: {performed_by}") from exc
+                where_clauses.append("pe.professional_id = :performed_by_uuid")
+                params["performed_by_uuid"] = str(prof_uuid)
+
+        if date_from is not None:
+            dt_from, _ = clinic_day_range(zone, date_from, date_from)
+            where_clauses.append("pe.performed_at >= :dt_from")
+            params["dt_from"] = dt_from
+
+        if date_to is not None:
+            _, dt_to = clinic_day_range(zone, date_to, date_to)
+            where_clauses.append("pe.performed_at < :dt_to")
+            params["dt_to"] = dt_to
+
+        if patient_id is not None:
+            where_clauses.append("pe.patient_id = :patient_id")
+            params["patient_id"] = str(patient_id)
+
+        where_sql = " AND ".join(where_clauses)
+        from_sql = """
+            FROM patient_earned_entries pe
+            JOIN treatments t ON t.id = pe.treatment_id
+            JOIN patients p ON p.id = pe.patient_id
+            LEFT JOIN treatment_catalog_items ci
+              ON ci.id = COALESCE(pe.catalog_item_id, t.catalog_item_id)
+            LEFT JOIN users u ON u.id = pe.professional_id
+            LEFT JOIN clinic_memberships cm
+              ON cm.user_id = pe.professional_id AND cm.clinic_id = pe.clinic_id
+        """
+
+        total = (
+            await db.execute(
+                text(f"SELECT COUNT(*) {from_sql} WHERE {where_sql}"),
+                params,
+            )
+        ).scalar() or 0
+
+        if total == 0:
+            return [], 0
+
+        offset = (page - 1) * page_size
+        page_params = {**params, "limit": page_size, "offset": offset}
+        rows = (
+            (
+                await db.execute(
+                    text(
+                        f"""
+                    SELECT
+                        pe.id AS earned_entry_id,
+                        pe.treatment_id,
+                        pe.source_session_id,
+                        pe.patient_id,
+                        p.first_name AS patient_first_name,
+                        p.last_name AS patient_last_name,
+                        ci.names AS catalog_names,
+                        t.clinical_type,
+                        pe.description AS session_description,
+                        pe.performed_at,
+                        pe.professional_id,
+                        u.first_name AS prof_first_name,
+                        u.last_name AS prof_last_name,
+                        (cm.is_professional IS TRUE AND u.is_active IS TRUE)
+                            AS prof_is_professional
+                    {from_sql}
+                    WHERE {where_sql}
+                    ORDER BY pe.performed_at DESC, pe.id DESC
+                    LIMIT :limit OFFSET :offset
+                    """
+                    ),
+                    page_params,
+                )
+            )
+            .mappings()
+            .all()
+        )
+
+        # Compute appointment-based suggestions for all (patient_id, clinic_day)
+        # pairs on this page in a single batched query.
+        row_days: list[date] = []
+        patient_ids_set: set[str] = set()
+        for r in rows:
+            local_day = r["performed_at"].astimezone(zone).date()
+            row_days.append(local_day)
+            patient_ids_set.add(str(r["patient_id"]))
+
+        suggestions: dict[tuple[UUID, date], tuple[UUID, str] | None] = {}
+        if rows:
+            min_day = min(row_days)
+            max_day = max(row_days)
+            appt_start, appt_end = clinic_day_range(zone, min_day, max_day)
+            appt_rows = (
+                (
+                    await db.execute(
+                        text(
+                            """
+                        SELECT
+                            a.patient_id,
+                            a.start_time,
+                            a.professional_id,
+                            au.first_name AS prof_first_name,
+                            au.last_name AS prof_last_name,
+                            (acm.is_professional IS TRUE AND au.is_active IS TRUE)
+                                AS is_valid_prof
+                        FROM appointments a
+                        JOIN users au ON au.id = a.professional_id
+                        LEFT JOIN clinic_memberships acm
+                          ON acm.user_id = a.professional_id AND acm.clinic_id = a.clinic_id
+                        WHERE a.clinic_id = :clinic_id
+                          AND a.patient_id = ANY(CAST(:patient_ids AS uuid[]))
+                          AND a.status != 'cancelled'
+                          AND a.start_time >= :appt_start
+                          AND a.start_time < :appt_end
+                        """
+                        ),
+                        {
+                            "clinic_id": str(clinic_id),
+                            "patient_ids": list(patient_ids_set),
+                            "appt_start": appt_start,
+                            "appt_end": appt_end,
+                        },
+                    )
+                )
+                .mappings()
+                .all()
+            )
+
+            grouped: dict[tuple[UUID, date], list[dict]] = defaultdict(list)
+            for a in appt_rows:
+                a_day = a["start_time"].astimezone(zone).date()
+                grouped[(a["patient_id"], a_day)].append(dict(a))
+
+            for key, appts in grouped.items():
+                if len(appts) == 1 and appts[0]["is_valid_prof"]:
+                    full_name = (
+                        f"{appts[0]['prof_first_name'] or ''} {appts[0]['prof_last_name'] or ''}"
+                    ).strip()
+                    suggestions[key] = (appts[0]["professional_id"], full_name)
+                else:
+                    suggestions[key] = None
+
+        items: list[dict] = []
+        for r, local_day in zip(rows, row_days, strict=True):
+            patient_name = (
+                f"{r['patient_first_name'] or ''} {r['patient_last_name'] or ''}"
+            ).strip()
+            cat_names = r["catalog_names"] if isinstance(r["catalog_names"], dict) else None
+            t_name = catalog_name(cat_names) or r["clinical_type"]
+            prof_name = (
+                f"{r['prof_first_name'] or ''} {r['prof_last_name'] or ''}".strip() or None
+                if r["professional_id"] is not None
+                else None
+            )
+            suggestion = suggestions.get((r["patient_id"], local_day))
+            items.append(
+                {
+                    "earned_entry_id": r["earned_entry_id"],
+                    "treatment_id": r["treatment_id"],
+                    "source_session_id": r["source_session_id"],
+                    "patient_id": r["patient_id"],
+                    "patient_name": patient_name,
+                    "treatment_name": t_name,
+                    "clinical_type": r["clinical_type"],
+                    "session_description": r["session_description"],
+                    "performed_at": r["performed_at"],
+                    "performed_by": r["professional_id"],
+                    "performed_by_name": prof_name,
+                    "performed_by_is_professional": bool(r["prof_is_professional"]),
+                    "suggested_professional_id": suggestion[0] if suggestion else None,
+                    "suggested_professional_name": suggestion[1] if suggestion else None,
+                }
+            )
+
+        return items, int(total)

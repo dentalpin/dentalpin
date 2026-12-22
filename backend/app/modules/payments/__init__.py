@@ -25,6 +25,7 @@ from .events import (
     on_session_completed,
     on_treatment_deleted,
     on_treatment_performed,
+    on_treatment_performer_changed,
     on_treatment_status_changed,
 )
 from .models import (
@@ -93,6 +94,7 @@ class PaymentsModule(BaseModule):
     def get_event_handlers(self) -> dict:
         return {
             EventType.ODONTOGRAM_TREATMENT_PERFORMED: on_treatment_performed,
+            EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED: on_treatment_performer_changed,
             # A deleted or un-performed treatment drops its NULL-session row (#896).
             EventType.ODONTOGRAM_TREATMENT_DELETED: on_treatment_deleted,
             EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED: on_treatment_status_changed,

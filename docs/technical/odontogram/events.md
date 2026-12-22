@@ -18,6 +18,7 @@ the legacy surface/tooth update path).
 | Event | When | Consumers |
 |-------|------|-----------|
 | `odontogram.treatment.performed` | A planned/charted treatment is marked performed | budget, patient_timeline, payments, periodontogram, treatment_plan |
+| `odontogram.treatment.performer_changed` | A performed treatment or a single plan session has its professional reassigned (published transactionally) | patient_timeline, payments |
 | `odontogram.treatment.added` | Treatment added to a tooth | — |
 | `odontogram.treatment.status_changed` | Treatment status transition (published transactionally) | payments |
 | `odontogram.treatment.deleted` | Treatment removed (published transactionally; payload carries `old_status`) | payments |

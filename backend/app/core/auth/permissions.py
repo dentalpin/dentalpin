@@ -45,6 +45,8 @@ CORE_PERMISSIONS: Final[list[str]] = [
     "agents.supervise",
     "agents.configure",
     "agents.manage",
+    # Clinical performer reassignment (outside odontogram.* wildcard)
+    "clinical.performer.reassign",
 ]
 
 # Role -> core-permission grants. Module-namespaced perms are NOT here;
