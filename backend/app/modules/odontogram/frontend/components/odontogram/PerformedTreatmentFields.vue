@@ -77,7 +77,8 @@ watch([draft, retries], async ([serialized], _, onCleanup) => {
   try {
     const { data } = await api.post<ApiResponse<PricePreview>>(
       `/api/v1/odontogram/patients/${props.patientId}/treatments/price-preview`,
-      props.treatment,
+      // Price preview does not depend on status; normalize the UI-only 'existing' value.
+      { ...props.treatment, status: 'planned' },
       { errorToast: false }
     )
     if (!current) return
