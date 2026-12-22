@@ -460,10 +460,11 @@
       "presentBudget": "Present quote",
       "presented": "Quote presented",
       "editAmounts": "Edit amounts",
-      "acceptInClinic": "Accepted in clinic",
+      "acceptInClinic": "Record acceptance",
       "goCollect": "Go to payment",
       "confirmedToast": "Plan confirmed",
-      "confirmedPlan": "Confirmed plan"
+      "confirmedPlan": "Confirmed plan",
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
     },
     "actions": {
       "logContact": "Registrar contato"

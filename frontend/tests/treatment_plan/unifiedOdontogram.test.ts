@@ -183,16 +183,16 @@ describe('useUnifiedOdontogram', () => {
   })
 
   describe('quote', () => {
-    function quoteApi(budgetStatus: string | null) {
-      let confirmed = false
+    function quoteApi(budgetStatus: string | null, withDraft = true) {
+      let confirmed = !withDraft
       let sent = false
       get.mockImplementation(async (url: string, config) => {
         if (url === settings) return { data: { unified_odontogram_enabled: true } }
-        if (url === treatments) return { data: [], total: 0 }
+        if (url === treatments) return { data: [treatment('t1')], total: 1 }
         if (url === plans) {
           const wanted = config?.query?.status
           if (wanted === 'draft') return { data: confirmed ? [] : [{ id: 'draft' }] }
-          return { data: confirmed || budgetStatus ? [{ id: 'quoted' }] : [] }
+          return { data: confirmed || budgetStatus ? [{ id: 'quoted' }, { id: 'older' }] : [] }
         }
         if (url === `${plans}/draft`) return { data: { id: 'draft', status: 'draft', items: [item('t1')] } }
         if (url === `${plans}/quoted`) {
@@ -201,9 +201,13 @@ describe('useUnifiedOdontogram', () => {
             budget: { id: 'b1', status: sent ? 'sent' : (budgetStatus ?? 'draft') }
           } }
         }
+        if (url === `${plans}/older`) {
+          return { data: { id: 'older', status: 'pending', items: [], budget_id: 'b0', budget: { id: 'b0', status: 'accepted' } } }
+        }
         throw new Error(`Unexpected GET ${url}`)
       })
       post.mockImplementation(async (url: string) => {
+        if (url === plans) return { data: { id: 'fresh', status: 'draft', created_at: '2026-02-01T00:00:00Z' } }
         if (url === `${plans}/draft/confirm`) confirmed = true
         if (url === '/api/v1/budget/budgets/b1/send') sent = true
         return { data: {} }
@@ -218,6 +222,40 @@ describe('useUnifiedOdontogram', () => {
       expect(post).toHaveBeenCalledWith(`${plans}/draft/confirm`, undefined, options)
       expect(model.activePlan.value).toBeNull()
       expect(model.quotedPlan.value?.budget?.status).toBe('draft')
+    })
+
+    it('keeps every confirmed plan in view and starts a new draft when noting more', async () => {
+      quoteApi('sent', false)
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect(model.activePlan.value).toBeNull()
+      expect(model.quotedPlans.value.map(row => row.id)).toEqual(['quoted', 'older'])
+      const result = await model.addLine('crown', 26)
+      expect(result.ok).toBe(true)
+      expect(post).toHaveBeenCalledWith(plans, { patient_id: 'p-demo' }, options)
+      expect(model.activePlan.value?.id).toBe('fresh')
+      expect(model.quotedPlans.value.map(row => row.id)).toEqual(['quoted', 'older'])
+    })
+
+    it('marks a line performed while the plan is confirmed and its quote sent or accepted', async () => {
+      quoteApi('sent', false)
+      patch.mockResolvedValue({ data: { ...treatment('t1'), status: 'performed' } })
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      const pendingBefore = get.mock.calls.filter(([url, config]) => url === plans && config.query.status === 'pending').length
+      expect((await model.markPerformed('t1', 'professional-demo')).ok).toBe(true)
+      expect(patch).toHaveBeenCalledWith(`${treatmentUrl}/t1/perform`, { performed_by: 'professional-demo' }, options)
+      const pendingAfter = get.mock.calls.filter(([url, config]) => url === plans && config.query.status === 'pending').length
+      expect(pendingAfter).toBe(pendingBefore + 1)
+      expect(model.quotedPlans.value).toHaveLength(2)
+    })
+
+    it('does not mark performed without a professional', async () => {
+      quoteApi('sent', false)
+      const model = useUnifiedOdontogram('clinic-demo', 'p-demo')
+      await model.load()
+      expect(await model.markPerformed('t1', '')).toMatchObject({ ok: false, error: { code: 'invalidLine' } })
+      expect(patch).not.toHaveBeenCalled()
     })
 
     it('refuses to confirm without the confirm permission and sends nothing', async () => {

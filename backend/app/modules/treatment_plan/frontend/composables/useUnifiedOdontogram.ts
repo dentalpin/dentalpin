@@ -64,6 +64,8 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
   const activePlan = ref<TreatmentPlanDetail | null>(null)
   /** Newest confirmed plan (pending): the one that has the quote. */
   const quotedPlan = ref<TreatmentPlanDetail | null>(null)
+  /** Every confirmed (pending) plan of the patient, newest first: each owns a quote. */
+  const quotedPlans = ref<TreatmentPlanDetail[]>([])
   const enabled = ref(false)
   const pending = ref(0)
   const busy = computed(() => pending.value > 0)
@@ -151,11 +153,13 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
 
   async function loadQuoted() {
     quotedPlan.value = null
+    quotedPlans.value = []
     const { data } = await api.get<PaginatedResponse<TreatmentPlan>>(plansPath, {
       ...options,
-      query: { ...options.query, patient_id: patientId, status: 'pending', page_size: 1 }
+      query: { ...options.query, patient_id: patientId, status: 'pending', page_size: 5 }
     })
-    if (data[0]) quotedPlan.value = await getPlan(data[0].id)
+    quotedPlans.value = await Promise.all(data.map(row => getPlan(row.id)))
+    quotedPlan.value = quotedPlans.value[0] ?? null
     return quotedPlan.value
   }
 
@@ -435,6 +439,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
         const treatment = normalize(data)
         treatments.value = treatments.value.map(row => row.id === treatmentId ? treatment : row)
         await loadDraft().catch(() => undefined)
+        await loadQuoted().catch(() => undefined)
         return { ok: true, data: treatment }
       } catch {
         return failure('perform')
@@ -460,14 +465,16 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
   }
 
   /** Reception hands the quote over (printed or by hand): mark it as sent, manual method. */
-  function presentBudget() {
+  function presentBudget(planId?: string) {
     return enqueue(async (): Promise<Result<void>> => {
       if (!enabled.value || !can(PERMISSIONS.budget.write)) return failure('readonly')
       try {
-        const plan = await loadQuoted()
+        await loadQuoted()
+        const plan = planId ? quotedPlans.value.find(row => row.id === planId) : quotedPlan.value
         if (!plan?.budget_id || plan.budget?.status !== 'draft') return failure('invalidLine')
+        const budgetId = plan.budget_id
         await api.post(
-          `/api/v1/budget/budgets/${plan.budget_id}/send`,
+          `/api/v1/budget/budgets/${budgetId}/send`,
           { send_email: false, send_method: 'manual' },
           options
         )
@@ -484,6 +491,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     treatments: computed(() => treatments.value),
     activePlan: computed(() => activePlan.value),
     quotedPlan: computed(() => quotedPlan.value),
+    quotedPlans: computed(() => quotedPlans.value),
     enabled: readonly(enabled),
     busy,
     canPlan,

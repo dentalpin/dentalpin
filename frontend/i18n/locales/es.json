@@ -1979,10 +1979,11 @@
       "presentBudget": "Presentar presupuesto",
       "presented": "Presupuesto presentado",
       "editAmounts": "Editar importes",
-      "acceptInClinic": "Aceptado en clínica",
+      "acceptInClinic": "Registrar aceptación",
       "goCollect": "Ir a cobrar",
       "confirmedToast": "Plan confirmado",
-      "confirmedPlan": "Plan confirmado"
+      "confirmedPlan": "Plan confirmado",
+      "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento."
     },
     "title": "Planes de tratamiento",
     "description": "Gestiona planes de tratamiento para pacientes",
