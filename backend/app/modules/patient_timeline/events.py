@@ -314,7 +314,7 @@ async def on_appointment_in_treatment(data: dict, *, db: AsyncSession) -> None:
 # ---------------------------------------------------------------------------
 
 
-async def on_tooth_treatment_performed(data: dict) -> None:
+async def on_tooth_treatment_performed(data: dict, *, db: AsyncSession) -> None:
     name = data.get("treatment_name") or data.get("clinical_type") or "tratamiento"
     teeth = data.get("tooth_numbers") or []
     teeth_label = ", ".join(str(t) for t in teeth) if teeth else None
@@ -333,6 +333,7 @@ async def on_tooth_treatment_performed(data: dict) -> None:
         },
         occurred_at_key="performed_at",
         created_by_key="recorded_by",
+        db=db,
     )
 
 

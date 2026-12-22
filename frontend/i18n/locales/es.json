@@ -684,6 +684,11 @@
       "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
+      "record": "Registrar",
+      "fromAppointment": "De la cita",
+      "totalPrice": "Importe total",
+      "invalidPrice": "Introduce un importe no negativo con hasta dos decimales.",
+      "retryPrice": "Reintentar cargar el importe",
       "toggle": "Registrar como realizado",
       "toggleHint": "Se guarda como realizado hoy y queda listo para cobrar. No hace falta un plan de tratamiento.",
       "recorded": "Registrado como realizado",

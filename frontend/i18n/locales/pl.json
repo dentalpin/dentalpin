@@ -684,6 +684,11 @@
       "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
+      "record": "Zapisz",
+      "fromAppointment": "Z wizyty",
+      "totalPrice": "Kwota łączna",
+      "invalidPrice": "Wprowadź nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.",
+      "retryPrice": "Wczytaj kwotę ponownie",
       "toggle": "Zapisz jako wykonane",
       "toggleHint": "Zapisane jako wykonane dzisiaj i gotowe do rozliczenia. Plan leczenia nie jest wymagany.",
       "recorded": "Zapisano jako wykonane",

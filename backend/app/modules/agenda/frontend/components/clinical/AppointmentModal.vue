@@ -698,8 +698,10 @@ function closeModal() {
 function openPatientFile() {
   if (!selectedPatient.value) return
   const id = selectedPatient.value.id
+  const visit = props.appointment
+  const appointmentId = visit?.patient_id === id ? visit.id : undefined
   closeModal()
-  navigateTo(`/patients/${id}`)
+  navigateTo({ path: `/patients/${id}`, query: { appointmentId } })
 }
 </script>
 

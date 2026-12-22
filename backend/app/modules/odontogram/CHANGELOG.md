@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1804): confirm the professional and total price after selecting a performed treatment’s teeth or scope. The catalog preview uses the same pricing as creation. The recording request is atomic and retries use the same treatment ID. Reception is never defaulted; today's active appointment is suggested when unambiguous; a manually chosen professional is remembered in memory for the same patient visit only; Enter confirms when valid and Esc cancels; amount override requires `odontogram.treatments.price_override`.
+
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,

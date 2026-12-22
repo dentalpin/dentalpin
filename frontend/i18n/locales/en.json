@@ -684,6 +684,11 @@
       "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
+      "record": "Record",
+      "fromAppointment": "From the appointment",
+      "totalPrice": "Total price",
+      "invalidPrice": "Enter a non-negative amount with up to two decimals.",
+      "retryPrice": "Retry loading price",
       "toggle": "Record as performed",
       "toggleHint": "Saved as performed today and ready to charge. No treatment plan needed.",
       "recorded": "Recorded as performed",

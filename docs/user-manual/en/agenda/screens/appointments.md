@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 50422abc
+last_verified_commit: 61af3af4
 ---
 
 # Appointments
@@ -42,6 +42,8 @@ The clinic's operational calendar. Browse the week or the day,
 create appointments by dragging on free slots, move them between
 professionals and rooms, and walk them through their workflow
 (scheduled → confirmed → in-room → completed → billed).
+
+When you open the patient file from an appointment, the performed-treatment confirmation can suggest the professional from that visit.
 
 ## At a glance
 

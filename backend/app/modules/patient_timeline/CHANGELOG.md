@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: write the performed-treatment entry in the treatment transaction so a failed registration leaves no history row.
 - fix(#1750): the timeline entries for `prescription.issued` / `prescription.cancelled` are created by the payload's `user_id` (was always empty).
 - fix(#1682): a retried email/WhatsApp gets one "failed" timeline entry instead of one per failed attempt (up to 5); a retry that goes through still adds its "sent" entry. The notification handlers skip an event already recorded for the same `(event_type, source_id)`.
 - feat(#1606): the timeline entry for `odontogram.treatment.performed` is created by `recorded_by` (the user who logged it) instead of `performed_by`.

@@ -33,7 +33,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 50422abc
+last_verified_commit: 61af3af4
 ---
 
 # Citas
@@ -42,6 +42,8 @@ Calendario operativo de la clínica. Desde aquí ves las citas de la
 semana o el día, las creas arrastrando sobre un hueco libre, las
 mueves a otro profesional o gabinete y las haces avanzar por su
 flujo (programada → confirmada → en sala → completada → cobrada).
+
+Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado puede sugerir al profesional de esa visita.
 
 ## De un vistazo
 

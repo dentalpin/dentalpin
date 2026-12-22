@@ -684,6 +684,11 @@
       "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
+      "record": "Enregistrer",
+      "fromAppointment": "Du rendez-vous",
+      "totalPrice": "Montant total",
+      "invalidPrice": "Saisissez un montant positif ou nul avec deux décimales au maximum.",
+      "retryPrice": "Recharger le montant",
       "toggle": "Enregistrer comme réalisé",
       "toggleHint": "Enregistré comme réalisé aujourd'hui et prêt à être encaissé. Aucun plan de traitement nécessaire.",
       "recorded": "Enregistré comme réalisé",

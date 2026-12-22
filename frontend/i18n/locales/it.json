@@ -684,6 +684,11 @@
       "deleteConfirmPerformed": "Eliminare {name}? L’addebito registrato quando il trattamento è stato contrassegnato come eseguito viene rimosso. Gli addebiti delle sedute del piano di trattamento restano invariati. Questa azione è irreversibile."
     },
     "performed": {
+      "record": "Registra",
+      "fromAppointment": "Dall’appuntamento",
+      "totalPrice": "Importo totale",
+      "invalidPrice": "Inserisci un importo non negativo con un massimo di due decimali.",
+      "retryPrice": "Riprova a caricare l’importo",
       "toggle": "Registra come eseguito",
       "toggleHint": "Salvato come eseguito oggi e pronto da incassare. Non serve un piano di cura.",
       "recorded": "Registrato come eseguito",
