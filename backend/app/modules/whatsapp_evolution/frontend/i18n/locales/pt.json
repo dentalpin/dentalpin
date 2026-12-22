@@ -1,0 +1,34 @@
+{
+  "whatsapp_evolution": {
+    "settings": {
+      "title": "WhatsApp da clínica",
+      "description": "Ligue o WhatsApp da clínica através de um código QR para enviar lembretes, orçamentos e mensagens aos utentes e receber aqui as respostas."
+    },
+    "connection": "Ligação",
+    "stateOpen": "Ligado",
+    "stateClosed": "Desligado",
+    "clinicNumber": "WhatsApp da clínica",
+    "connectedHelp": "Pronto! Os lembretes, orçamentos e mensagens saem deste número. As respostas dos utentes aparecem na conversa do utente.",
+    "step1": "Clique em «Ligar WhatsApp» para gerar o código QR.",
+    "step2": "No telemóvel da clínica, abra o WhatsApp > Definições > Dispositivos ligados > Ligar um dispositivo.",
+    "step3": "Aponte a câmara ao código QR. Este ecrã atualiza-se sozinho quando a ligação for estabelecida.",
+    "connect": "Ligar WhatsApp",
+    "newQr": "Novo código QR",
+    "qrAlt": "Código QR para ligar o WhatsApp",
+    "qrWaiting": "A aguardar a leitura do código QR…",
+    "connectedToast": "WhatsApp ligado",
+    "connectError": "Não foi possível contactar o servidor do WhatsApp",
+    "disconnect": "Desligar",
+    "disconnectConfirm": "Desligar o WhatsApp? As mensagens automáticas deixam de ser enviadas até voltar a ligar.",
+    "disconnectYes": "Sim, desligar",
+    "disconnectedToast": "WhatsApp desligado",
+    "notConfigured": "O servidor do WhatsApp ainda não está configurado neste sistema. Contacte o administrador.",
+    "riskTitle": "Usa o WhatsApp Web, não a API oficial",
+    "riskText": "Isto conecta o seu número pelo WhatsApp Web, não pela API oficial do WhatsApp Business. O WhatsApp pode restringir números usados desta forma, e as mensagens passam pelo servidor Evolution da sua instalação. Use um número que possa perder sem prejuízo.",
+    "test": "Mensagem de teste",
+    "testHelp": "Envie uma mensagem de teste para verificar que tudo funciona.",
+    "sendTest": "Enviar teste",
+    "testOk": "Mensagem de teste enviada",
+    "testFail": "Não foi possível enviar o teste"
+  }
+}

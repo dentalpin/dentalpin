@@ -5,6 +5,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- fix(#1766): an SMS with an empty body is skipped ("empty body — nothing to send") instead of being handed to the provider and marked sent.
 - fix(#1506): emptying the sender number on the settings page clears it; it used to report "saved" and keep the old number.
 - feat(i18n): Hindi (`hi`) locale for the module's frontend layer.
 ### Added

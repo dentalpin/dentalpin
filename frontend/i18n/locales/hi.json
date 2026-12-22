@@ -46,41 +46,41 @@
     "documents": "दस्तावेज़"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "दो-चरणीय प्रमाणीकरण",
+    "enroll": "दो-चरणीय प्रमाणीकरण सेट करें",
+    "verify": "अपने साइन-इन की पुष्टि करें",
+    "scan": "ऑथेंटिकेटर ऐप से QR कोड स्कैन करें या सेटअप कुंजी मैन्युअल रूप से दर्ज करें।",
+    "qrAlt": "ऑथेंटिकेटर ऐप के लिए QR कोड",
+    "manualKey": "सेटअप कुंजी",
+    "code": "छह अंकों का कोड",
+    "codeOrRecovery": "ऑथेंटिकेटर कोड या रिकवरी कोड",
+    "confirm": "पुष्टि करें",
+    "recoveryTitle": "अपने रिकवरी कोड सहेजें",
+    "saveRecovery": "इन कोड को किसी सुरक्षित जगह पर रखें। ये केवल एक बार दिखाए जाते हैं और हर कोड केवल एक बार काम करता है।",
+    "savedRecovery": "मैंने कोड सहेज लिए हैं",
+    "enabled": "आपके खाते के लिए दो-चरणीय प्रमाणीकरण सक्रिय है।",
+    "required": "आपके क्लिनिक में दो-चरणीय प्रमाणीकरण अनिवार्य है।",
+    "notEnabled": "दो-चरणीय प्रमाणीकरण निष्क्रिय है।",
+    "offByPolicy": "आपके क्लिनिक ने इसे सेट करना बंद कर दिया है।",
+    "disable": "दो-चरणीय प्रमाणीकरण बंद करें",
+    "expired": "यह सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
+    "invalidCode": "कोड अमान्य है या पहले ही इस्तेमाल हो चुका है।",
+    "locked": "बहुत अधिक प्रयास। बाद में फिर कोशिश करें।",
+    "unavailable": "दो-चरणीय प्रमाणीकरण उपलब्ध नहीं है। अपने व्यवस्थापक से संपर्क करें।",
+    "policy": "क्लिनिक का दो-चरणीय प्रमाणीकरण",
+    "policyDescription": "चुनें कि साइन इन से पहले किसे इसे सेट करना होगा। जिन स्टाफ़ सदस्यों का दो-चरणीय प्रमाणीकरण पहले से सक्रिय है, वे साइन इन करते समय सत्यापन करते रहेंगे।",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "बंद",
+      "optional": "वैकल्पिक",
+      "required_all": "सभी स्टाफ़ के लिए अनिवार्य",
+      "required_roles": "चुनी गई भूमिकाओं के लिए अनिवार्य"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "वे भूमिकाएँ जिनके लिए दो-चरणीय प्रमाणीकरण आवश्यक है",
+    "policySaved": "नीति सहेजी गई",
+    "reset": "दो-चरणीय प्रमाणीकरण रीसेट करें",
+    "resetConfirm": "{name} का दो-चरणीय प्रमाणीकरण रीसेट करें? उनके सत्र और रिकवरी कोड रद्द कर दिए जाएँगे और उन्हें इसे फिर से सेट करना होगा।",
+    "resetDone": "दो-चरणीय प्रमाणीकरण रीसेट हो गया",
+    "resetForbidden": "इस उपयोगकर्ता के सभी क्लिनिकों का व्यवस्थापक ही उनका दो-चरणीय प्रमाणीकरण रीसेट कर सकता है।"
   },
   "auth": {
     "login": "लॉग इन",
@@ -2168,7 +2168,14 @@
         "description": "योजना की स्थिति बदले बिना संपर्क दर्ज करता है।",
         "channelLabel": "माध्यम",
         "noteLabel": "टिप्पणी (वैकल्पिक)",
-        "submit": "दर्ज करें"
+        "submit": "दर्ज करें",
+        "channels": {
+          "call": "कॉल",
+          "whatsapp": "WhatsApp",
+          "email": "ईमेल",
+          "in_person": "क्लिनिक में",
+          "other": "अन्य"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2644,8 @@
         "failed": "विफल",
         "skipped": "छोड़ा गया",
         "delivered": "डिलीवर हुआ",
-        "read": "पढ़ा गया"
+        "read": "पढ़ा गया",
+        "received": "प्राप्त हुआ"
       },
       "error": "त्रुटि",
       "skipReason": "न भेजे जाने का कारण",
@@ -2751,6 +2759,10 @@
       "description": "अपने क्लिनिक से ईमेल भेजने के लिए SMTP सर्वर कॉन्फ़िगर करें। हर क्लिनिक का अपना कॉन्फ़िगरेशन हो सकता है।",
       "configure": "कॉन्फ़िगर करें",
       "provider": "प्रदाता",
+      "providers": {
+        "console": "कंसोल (डेवलपमेंट)",
+        "disabled": "अक्षम"
+      },
       "host": "सर्वर",
       "port": "पोर्ट",
       "username": "उपयोगकर्ता नाम",
@@ -2760,6 +2772,7 @@
       "useSsl": "SSL उपयोग करें",
       "fromEmail": "प्रेषक ईमेल",
       "fromName": "प्रेषक का नाम",
+      "fromNamePlaceholder": "मेरा डेंटल क्लिनिक",
       "security": "सुरक्षा",
       "testConnection": "कनेक्शन जाँचें",
       "testConnectionTitle": "सहेजने से पहले कॉन्फ़िगरेशन जाँचें",
@@ -3497,6 +3510,13 @@
     "titlePlaceholder": "सामने का इंट्राओरल — 02/05",
     "capturedAt": "तिथि",
     "exifHint": "EXIF से अपने-आप",
+    "kind": {
+      "document": "दस्तावेज़",
+      "photo": "फ़ोटो",
+      "xray": "एक्स-रे",
+      "scan": "स्कैन",
+      "video": "वीडियो"
+    },
     "cat": {
       "all": "सभी",
       "intraoral": "इंट्राओरल",

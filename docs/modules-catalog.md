@@ -69,6 +69,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 3 | yes |
 | `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media | auto | no | 5 | 13 | 7 | yes |
 | `verifactu` | 0.1.0 | official | billing, catalog | manual | yes | 5 | 1 | 2 | yes |
+| `whatsapp_evolution` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_kapso` | 0.1.0 | community | notifications, patients | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_manual` | 0.1.0 | community | notifications, patients, agenda | manual | yes | 3 | 0 | 0 | yes |
 | `whatsapp_webhook` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
@@ -1405,6 +1406,23 @@ Cumplimiento Veri*Factu (AEAT) para clínicas en España.
   - `invoice.paid`
   - `verifactu.record.rejected`
 - **Module CLAUDE.md:** [`backend/app/modules/verifactu/CLAUDE.md`](../backend/app/modules/verifactu/CLAUDE.md)
+
+### `whatsapp_evolution` — v0.1.0
+
+WhatsApp de la clínica vía Evolution API (código QR, envío y respuestas).
+
+- **Author:** DentalPin Core Team
+- **License:** BSL-1.1
+- **Category:** community
+- **Install policy:** installable=True · auto_install=False · removable=True
+- **Depends:** `notifications`
+- **Frontend layer:** `frontend`
+- **Permissions:**
+  - `whatsapp_evolution.settings.read`
+  - `whatsapp_evolution.settings.write`
+- **Events emitted:** —
+- **Events consumed:** —
+- **Module CLAUDE.md:** [`backend/app/modules/whatsapp_evolution/CLAUDE.md`](../backend/app/modules/whatsapp_evolution/CLAUDE.md)
 
 ### `whatsapp_kapso` — v0.1.0
 

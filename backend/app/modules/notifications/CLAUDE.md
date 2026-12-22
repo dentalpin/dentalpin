@@ -67,6 +67,9 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   regional locale falls back to its base (`pt-BR` -> `pt`), like the file
   loader in `core/email`. WhatsApp (provider templates are approved per
   language) and `exact_locale=True` (the create duplicate check) match exactly.
+  Push and SMS system rows ship in es/en only, so a push/SMS lookup that finds
+  nothing for the locale (or its base) ends with the English system row, as
+  email ends with the English file template (#1766).
 - Tables: `communication_messages` (outbox + audit), `notification_templates`,
   `notification_preferences`, `clinic_notification_settings`,
   `clinic_channel_settings`, `clinic_smtp_settings`.

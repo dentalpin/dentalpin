@@ -12,8 +12,15 @@ def pydantic_to_json_schema(model_cls: type[BaseModel]) -> dict:
 
     Both Anthropic's ``input_schema`` field and OpenAI's ``parameters``
     field accept this format verbatim.
+
+    ``additionalProperties: false`` tells the model the declared
+    arguments are the only ones; the registry rejects any other key
+    (unless the model opts into ``extra="allow"``).
     """
-    return model_cls.model_json_schema()
+    schema = model_cls.model_json_schema()
+    if model_cls.model_config.get("extra") != "allow":
+        schema.setdefault("additionalProperties", False)
+    return schema
 
 
 def tool_to_anthropic_schema(tool: Tool, qualified_name: str) -> dict:

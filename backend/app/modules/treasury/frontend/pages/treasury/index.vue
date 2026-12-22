@@ -75,11 +75,27 @@ function fail(e: unknown) {
   toast.add({ title: t('treasury.title'), description, color: 'error' })
 }
 
-// Spanish keyboards type 25,50 — the API only accepts 25.50.
-// With a comma present the input follows the Spanish convention
-// (dots are thousand separators): 1.234,50 → 1234.50.
+// Amounts are free text; the API only accepts a plain 1234.50 (#1731).
+// Same rule as the expenses CSV import: with both marks the last one is the
+// decimal point (1.234,50 and 1,234.50 → 1234.50). With one mark it is a
+// thousands separator when it only sits before groups of three digits,
+// since money never has three decimals (1.250 and 1,250 → 1250);
+// otherwise it is the decimal point (25,50 → 25.50). Anything else is
+// sent untouched so the API reports it.
+const GROUPED = /^[1-9]\d{0,2}(?:[.,]\d{3})+$/
+
 function normAmount(raw: string): string {
-  return raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw
+  const value = raw.replace(/\s/g, '')
+  if (value.includes(',') && value.includes('.')) {
+    const decimal = value.lastIndexOf(',') > value.lastIndexOf('.') ? ',' : '.'
+    const thousands = decimal === ',' ? '.' : ','
+    return value.split(thousands).join('').replace(decimal, '.')
+  }
+  const mark = value.includes(',') ? ',' : value.includes('.') ? '.' : null
+  if (!mark) return value
+  if (GROUPED.test(value.replace(/^[+-]/, ''))) return value.split(mark).join('')
+  if (value.split(mark).length === 2) return value.replace(mark, '.')
+  return value
 }
 
 function formatDate(iso: string): string {

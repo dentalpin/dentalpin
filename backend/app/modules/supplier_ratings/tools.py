@@ -78,14 +78,13 @@ async def _get_supplier_rating(ctx: AgentContext, params: GetSupplierRatingArgs)
 async def _create_supplier_review(ctx: AgentContext, params: CreateSupplierReviewArgs) -> dict:
     from .schemas import SupplierReviewCreate
 
-    # AgentContext carries no acting user (agent_id/session_id only).
     review = await SupplierRatingsService.create_review(
         ctx.db,
         ctx.clinic_id,
         SupplierReviewCreate(
             supplier_id=params.supplier_id, score=params.score, comment=params.comment
         ),
-        created_by=None,
+        created_by=ctx.supervisor_id,
     )
     return {
         "id": review.id,

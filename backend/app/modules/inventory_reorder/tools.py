@@ -52,9 +52,8 @@ async def _list_reorder_suggestions(ctx: AgentContext, params: ListReorderSugges
 async def _generate_reorder_orders(ctx: AgentContext, params: GenerateReorderOrdersArgs) -> dict:
     if not params.item_ids:
         return {"error": "item_ids must not be empty"}
-    # AgentContext carries no acting user (agent_id/session_id only).
     orders = await ReorderService.generate_orders(
-        ctx.db, ctx.clinic_id, params.item_ids, created_by=None
+        ctx.db, ctx.clinic_id, params.item_ids, created_by=ctx.supervisor_id
     )
     return {"total": len(orders), "purchase_orders": orders}
 

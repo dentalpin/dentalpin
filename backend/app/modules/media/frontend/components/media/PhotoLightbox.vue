@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Document } from '~~/app/types'
+import { mediaCategoryLabel, mediaKindLabel, mediaSubtypeLabel } from '../../utils/mediaLabels'
 
 interface Props {
   open: boolean
@@ -114,6 +115,12 @@ function onTouchEnd(e: TouchEvent) {
     if (dx > 0) prev()
     else next()
   }
+}
+
+function candidateLabel(doc: Document): string {
+  if (doc.media_subtype) return mediaSubtypeLabel(t, doc.media_subtype)
+  if (doc.media_category) return mediaCategoryLabel(t, doc.media_category)
+  return doc.title
 }
 
 const captureLabel = computed(() => {
@@ -328,7 +335,7 @@ function toggleCompare() {
                 class="!h-16 !w-16"
               />
               <span class="max-w-[80px] truncate text-[10px] text-white/80">
-                {{ cand.media_subtype || cand.media_category || cand.title }}
+                {{ candidateLabel(cand) }}
               </span>
             </button>
           </div>
@@ -342,21 +349,21 @@ function toggleCompare() {
               color="neutral"
               variant="solid"
             >
-              {{ current.media_kind }}
+              {{ mediaKindLabel(t, current.media_kind) }}
             </UBadge>
             <UBadge
               v-if="current?.media_category"
               color="primary"
               variant="soft"
             >
-              {{ current.media_category }}
+              {{ mediaCategoryLabel(t, current.media_category) }}
             </UBadge>
             <UBadge
               v-if="current?.media_subtype"
               color="primary"
               variant="outline"
             >
-              {{ current.media_subtype }}
+              {{ mediaSubtypeLabel(t, current.media_subtype) }}
             </UBadge>
             <UBadge
               v-for="tag in current?.tags ?? []"
