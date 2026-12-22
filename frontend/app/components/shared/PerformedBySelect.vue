@@ -10,10 +10,13 @@
  */
 const model = defineModel<string | null>({ default: null })
 const open = defineModel<boolean>('open', { default: false })
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   defaultId?: string | null
   fallbackDefaultId?: string | null
-}>()
+  defaultToCurrent?: boolean
+}>(), {
+  defaultToCurrent: true
+})
 const emit = defineEmits<{
   ready: []
 }>()
@@ -28,7 +31,10 @@ const items = computed(() =>
 onMounted(async () => {
   await fetchProfessionals()
   if (!model.value) {
-    const preferred = [props.defaultId, props.fallbackDefaultId, user.value?.id].find(
+    const candidates = props.defaultToCurrent
+      ? [props.defaultId, props.fallbackDefaultId, user.value?.id]
+      : [props.defaultId, props.fallbackDefaultId]
+    const preferred = candidates.find(
       id => id && professionals.value.some(p => p.id === id)
     )
     if (preferred) model.value = preferred
