@@ -260,10 +260,12 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
     assert coverage["leads"] == "erased"
     # A call log holds no email copy.
     assert coverage["telephony"] == "not_applicable"
+    # budget clears its send-history emails; with no signed quote it keeps
+    # no email copy (#1830).
+    assert coverage["budget"] == "erased"
     # Retention scopes: every one of these holds an email copy, so an
     # email run reports what each of them keeps (#657).
     assert coverage["patient_timeline"] == "retained"
-    assert coverage["budget"] == "retained"
     assert coverage["billing"] == "retained"
     assert coverage["clinical_notes"] == "retained"
     assert coverage["documents"] == "retained"
