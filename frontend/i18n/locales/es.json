@@ -2014,7 +2014,7 @@
         "selectAll": "Seleccionar todo",
         "clearAll": "Ninguno",
         "createWithCount": "Crear plan ({count})",
-        "addedToast": "{count} tratamiento(s) añadido(s) al plan"
+        "addedToast": "{count} tratamiento añadido al plan | {count} tratamientos añadidos al plan"
       }
     },
     "actions": {

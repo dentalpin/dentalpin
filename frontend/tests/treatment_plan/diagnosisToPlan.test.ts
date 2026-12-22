@@ -24,8 +24,9 @@ mockNuxtImport('usePermissions', () => () => ({
   canAny: (...ps: string[]) => ps.some(p => granted.value.has(p)),
   isAdmin: ref(false)
 }))
+const mockTranslate = vi.hoisted(() => vi.fn((key: string) => key))
 mockNuxtImport('useI18n', () => () => ({
-  t: (key: string) => key,
+  t: mockTranslate,
   locale: ref('en')
 }))
 mockNuxtImport('useToast', () => () => ({
@@ -216,6 +217,45 @@ describe('UncoveredDiagnosesStrip (#1777)', () => {
       status: 'planned'
     }))
   })
+
+  it('disables every row add button while one diagnosis is being added', async () => {
+    mockTreatments.value = [
+      makeTreatment({ id: 'diag-1', clinical_type: 'caries', teeth: [{ tooth_number: 16, surfaces: ['O'] }] }),
+      makeTreatment({ id: 'diag-2', clinical_type: 'caries', teeth: [{ tooth_number: 26, surfaces: ['M'] }] })
+    ]
+    let resolveCreate!: (value: { id: string }) => void
+    mockCreateTreatment.mockImplementation(() => new Promise((resolve) => {
+      resolveCreate = resolve
+    }))
+    mockAddItem.mockResolvedValue({ id: 'item-1', treatment_id: 'planned-1' })
+
+    const wrapper = await mountSuspended(UncoveredDiagnosesStrip, {
+      props: {
+        patientId: 'patient-1',
+        planId: 'plan-1',
+        planItems: []
+      }
+    })
+    await flushPromises()
+
+    const buttons = () => wrapper.findAll('[data-testid="uncovered-diagnosis-add-btn"]')
+    expect(buttons()).toHaveLength(2)
+    expect(buttons().every(b => b.attributes('disabled') === undefined)).toBe(true)
+
+    await buttons()[0]!.trigger('click')
+    await flushPromises()
+
+    // While the first row is in flight, every row button is disabled and ignores clicks.
+    expect(buttons()[0]!.attributes('disabled')).toBeDefined()
+    expect(buttons()[1]!.attributes('disabled')).toBeDefined()
+    await buttons()[1]!.trigger('click')
+    expect(mockCreateTreatment).toHaveBeenCalledTimes(1)
+
+    resolveCreate({ id: 'planned-1' })
+    await flushPromises()
+
+    expect(buttons().every(b => b.attributes('disabled') === undefined)).toBe(true)
+  })
 })
 
 describe('TreatmentPlanModal diagnosis checklist (#1777)', () => {
@@ -313,5 +353,35 @@ describe('TreatmentPlanModal diagnosis checklist (#1777)', () => {
     // With 0 rows pre-checked, the footer shows the plain create button instead of createWithCount
     expect(wrapper.text()).toContain('treatmentPlans.modal.createButton')
     expect(wrapper.text()).not.toContain('treatmentPlans.modal.fromDiagnosis.createWithCount')
+  })
+
+  it('passes the added count as the vue-i18n plural argument for addedToast', async () => {
+    granted.value = new Set(['treatment_plan.plans.write', 'odontogram.treatments.write'])
+    mockTreatments.value = [
+      makeTreatment({ id: 'diag-1', clinical_type: 'caries', teeth: [{ tooth_number: 16, surfaces: ['O'] }] })
+    ]
+    mockCreatePlan.mockResolvedValue({ id: 'plan-new', status: 'draft' })
+    mockCreateTreatment.mockResolvedValue({ id: 'planned-1' })
+    mockAddItem.mockResolvedValue({ id: 'item-1', treatment_id: 'planned-1' })
+
+    const wrapper = await mountSuspended(TreatmentPlanModal, {
+      props: {
+        modelValue: false,
+        patientId: 'patient-1'
+      },
+      global: { stubs: modalStubs }
+    })
+
+    await wrapper.setProps({ modelValue: true })
+    await flushPromises()
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(mockTranslate).toHaveBeenCalledWith(
+      'treatmentPlans.modal.fromDiagnosis.addedToast',
+      { count: 1 },
+      1
+    )
   })
 })

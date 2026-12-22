@@ -2014,7 +2014,7 @@
         "selectAll": "सभी चुनें",
         "clearAll": "साफ़ करें",
         "createWithCount": "योजना बनाएँ ({count})",
-        "addedToast": "योजना में {count} उपचार जोड़े गए"
+        "addedToast": "योजना में {count} उपचार जोड़ा गया | योजना में {count} उपचार जोड़े गए"
       }
     },
     "actions": {

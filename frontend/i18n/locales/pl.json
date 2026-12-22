@@ -2014,7 +2014,7 @@
         "selectAll": "Zaznacz wszystko",
         "clearAll": "Wyczyść",
         "createWithCount": "Utwórz plan ({count})",
-        "addedToast": "Dodano {count} zabieg(ów) do planu"
+        "addedToast": "Dodano {count} zabieg do planu | Dodano {count} zabiegi do planu | Dodano {count} zabiegów do planu"
       }
     },
     "actions": {

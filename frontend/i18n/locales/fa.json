@@ -2014,7 +2014,7 @@
         "selectAll": "انتخاب همه",
         "clearAll": "پاک کردن",
         "createWithCount": "ایجاد طرح ({count})",
-        "addedToast": "{count} درمان به طرح اضافه شد"
+        "addedToast": "{count} درمان به طرح اضافه شد | {count} درمان به طرح اضافه شد"
       }
     },
     "actions": {

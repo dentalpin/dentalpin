@@ -94,6 +94,7 @@ function getDiagnosisLabel(entry: DiagnosisEntry): string {
 }
 
 async function handlePlanEntry(entry: DiagnosisEntry): Promise<void> {
+  if (addingKey.value !== null) return
   const opts = optionsByKey.value[entry.key] ?? []
   const selectedVal = selectedOptionByKey.value[entry.key]
   const option = opts.find(o => o.value === selectedVal)
@@ -204,7 +205,7 @@ defineExpose({ refresh: loadData })
           variant="soft"
           icon="i-lucide-plus"
           :loading="addingKey === entry.key"
-          :disabled="!selectedOptionByKey[entry.key]"
+          :disabled="!selectedOptionByKey[entry.key] || addingKey !== null"
           data-testid="uncovered-diagnosis-add-btn"
           @click="handlePlanEntry(entry)"
         >

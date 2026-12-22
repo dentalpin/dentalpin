@@ -80,92 +80,160 @@ export function isDefaultCheckedDiagnosis(clinicalType: string): boolean {
   return DEFAULT_CHECKED_DIAGNOSES.has(normalizeTreatmentType(clinicalType))
 }
 
-function surfacesOverlap(a: readonly string[], b: readonly string[]): boolean {
-  if (a.length === 0 || b.length === 0) return true
-  return a.some(surface => b.includes(surface))
+interface ParsedTimestamp {
+  ms: number
+  subMs: number
 }
 
-function isDiagnosticCoveredByCandidate(
-  entry: DiagnosisEntry,
-  candidateType: string,
-  candidateTooth: number,
-  candidateSurfaces: readonly string[]
-): boolean {
-  if (candidateTooth !== entry.toothNumber) return false
-  if (isDiagnosticClinicalType(candidateType)) return false
-
-  // A whole-tooth therapeutic treatment (crown, root canal, extraction,
-  // implant...) covers any finding on that tooth.
-  if (!isSurfaceTreatment(candidateType)) return true
-
-  // Surface-to-surface: require at least one shared surface when both carry
-  // surface lists, so caries on M is not hidden by a filling on D.
-  return surfacesOverlap(entry.surfaces, candidateSurfaces)
+function parseTimestamp(value: string | null | undefined): ParsedTimestamp | null {
+  if (!value) return null
+  const ms = Date.parse(value)
+  if (!Number.isFinite(ms)) return null
+  const fracMatch = /\.(\d+)/.exec(value)
+  const subMsStr = fracMatch?.[1]?.slice(3, 9) ?? ''
+  const subMs = subMsStr ? Number(subMsStr.padEnd(6, '0')) : 0
+  return { ms, subMs }
 }
 
 /**
- * Return patient diagnostic findings (`status === 'existing'`, diagnostic
- * clinical_type, non-migrated) that are not yet covered by any planned
- * therapeutic treatment on the chart or any active/pending/completed item in
- * the provided plan items.
+ * Resolve a treatment's clinical timestamp using the same convention as the
+ * rest of the odontogram (`occlusalOverlayOrder.ts`, `TreatmentListSection`,
+ * `ChangeHistorySection`, `TreatmentPanel`): `performed_at || recorded_at`.
+ */
+function clinicalTimestampOf(
+  treatment: Pick<Treatment, 'performed_at' | 'recorded_at'>
+): ParsedTimestamp | null {
+  return parseTimestamp(treatment.performed_at || treatment.recorded_at)
+}
+
+function isAtOrAfter(
+  candidate: ParsedTimestamp | null,
+  diagnosis: ParsedTimestamp | null
+): boolean {
+  if (candidate === null || diagnosis === null) return false
+  if (candidate.ms !== diagnosis.ms) return candidate.ms > diagnosis.ms
+  return candidate.subMs >= diagnosis.subMs
+}
+
+function isPerformedStatus(status: string | null | undefined): boolean {
+  return status === 'existing' || status === 'performed'
+}
+
+interface CoveringCandidate {
+  clinicalType: string
+  toothNumber: number
+  surfaces: readonly string[]
+  /** Present for performed treatments; null for planned/live-plan candidates (always valid). */
+  performedTimestamp: ParsedTimestamp | null
+  requiresPosterior: boolean
+}
+
+function isDiagnosisCovered(
+  entry: DiagnosisEntry,
+  diagnosisTimestamp: ParsedTimestamp | null,
+  candidates: readonly CoveringCandidate[]
+): boolean {
+  const coveredSurfaces = new Set<string>()
+
+  for (const candidate of candidates) {
+    if (candidate.toothNumber !== entry.toothNumber) continue
+    if (isDiagnosticClinicalType(candidate.clinicalType)) continue
+    if (candidate.requiresPosterior && !isAtOrAfter(candidate.performedTimestamp, diagnosisTimestamp)) {
+      continue
+    }
+
+    // A whole-tooth therapeutic treatment (extraction, crown, root canal,
+    // implant...) or a surface-less therapeutic treatment covers the entire tooth.
+    if (!isSurfaceTreatment(candidate.clinicalType) || candidate.surfaces.length === 0) {
+      return true
+    }
+
+    for (const surface of candidate.surfaces) {
+      coveredSurfaces.add(surface)
+    }
+  }
+
+  if (entry.surfaces.length === 0) {
+    return coveredSurfaces.size > 0
+  }
+
+  // Partial surface coverage does not hide the finding: every diagnosed
+  // surface must be covered by the union of eligible therapeutic treatments.
+  return entry.surfaces.every(surface => coveredSurfaces.has(surface))
+}
+
+/**
+ * Return patient diagnostic findings (`status === 'existing'` / `'performed'`,
+ * diagnostic clinical_type, non-migrated) that are not yet fully covered by:
+ * - planned therapeutic treatments on the chart,
+ * - performed therapeutic treatments on the chart whose clinical timestamp
+ *   (`performed_at || recorded_at`) is at or after the diagnosis timestamp, or
+ * - active/pending/completed items in the provided plan items.
  */
 export function findUncoveredDiagnoses(
   treatments: readonly Treatment[],
   planItems: readonly PlannedTreatmentItem[] = []
 ): DiagnosisEntry[] {
-  const diagnosticEntries: DiagnosisEntry[] = []
+  const diagnosticItems: Array<{ entry: DiagnosisEntry, timestamp: ParsedTimestamp | null }> = []
 
   for (const treatment of treatments) {
-    if (treatment.status !== 'existing') continue
+    if (!isPerformedStatus(treatment.status)) continue
     if (treatment.source_module === 'migration_import') continue
     if (!isDiagnosticClinicalType(treatment.clinical_type)) continue
 
+    const timestamp = clinicalTimestampOf(treatment)
     for (const tooth of treatment.teeth ?? []) {
-      diagnosticEntries.push({
-        key: `${treatment.id}:${tooth.tooth_number}`,
-        treatmentId: treatment.id,
-        clinicalType: normalizeTreatmentType(treatment.clinical_type) as ClinicalType,
-        toothNumber: tooth.tooth_number,
-        surfaces: (tooth.surfaces ?? []) as Surface[],
-        catalogItem: treatment.catalog_item
+      diagnosticItems.push({
+        entry: {
+          key: `${treatment.id}:${tooth.tooth_number}`,
+          treatmentId: treatment.id,
+          clinicalType: normalizeTreatmentType(treatment.clinical_type) as ClinicalType,
+          toothNumber: tooth.tooth_number,
+          surfaces: (tooth.surfaces ?? []) as Surface[],
+          catalogItem: treatment.catalog_item
+        },
+        timestamp
       })
     }
   }
 
-  const plannedChartTreatments = treatments.filter(
-    t => t.status === 'planned' && !isDiagnosticClinicalType(t.clinical_type)
-  )
+  const candidates: CoveringCandidate[] = []
 
-  const livePlanItems = planItems.filter(
-    item => item.status !== 'cancelled' && item.treatment
-  )
+  for (const treatment of treatments) {
+    if (isDiagnosticClinicalType(treatment.clinical_type)) continue
+    const isPlanned = treatment.status === 'planned'
+    const isPerformed = isPerformedStatus(treatment.status)
+    if (!isPlanned && !isPerformed) continue
 
-  return diagnosticEntries
-    .filter((entry) => {
-      const coveredByChart = plannedChartTreatments.some(t =>
-        (t.teeth ?? []).some(tooth =>
-          isDiagnosticCoveredByCandidate(
-            entry,
-            t.clinical_type,
-            tooth.tooth_number,
-            tooth.surfaces ?? []
-          )
-        )
-      )
-      if (coveredByChart) return false
+    const performedTimestamp = isPerformed ? clinicalTimestampOf(treatment) : null
+    for (const tooth of treatment.teeth ?? []) {
+      candidates.push({
+        clinicalType: treatment.clinical_type,
+        toothNumber: tooth.tooth_number,
+        surfaces: tooth.surfaces ?? [],
+        performedTimestamp,
+        requiresPosterior: isPerformed
+      })
+    }
+  }
 
-      const coveredByPlan = livePlanItems.some(item =>
-        (item.treatment?.teeth ?? []).some(tooth =>
-          isDiagnosticCoveredByCandidate(
-            entry,
-            item.treatment!.clinical_type,
-            tooth.tooth_number,
-            tooth.surfaces ?? []
-          )
-        )
-      )
-      return !coveredByPlan
-    })
+  for (const item of planItems) {
+    if (item.status === 'cancelled' || !item.treatment) continue
+    if (isDiagnosticClinicalType(item.treatment.clinical_type)) continue
+    for (const tooth of item.treatment.teeth ?? []) {
+      candidates.push({
+        clinicalType: item.treatment.clinical_type,
+        toothNumber: tooth.tooth_number,
+        surfaces: tooth.surfaces ?? [],
+        performedTimestamp: null,
+        requiresPosterior: false
+      })
+    }
+  }
+
+  return diagnosticItems
+    .filter(({ entry, timestamp }) => !isDiagnosisCovered(entry, timestamp, candidates))
+    .map(({ entry }) => entry)
     .sort((a, b) => a.toothNumber - b.toothNumber || a.clinicalType.localeCompare(b.clinicalType))
 }
 

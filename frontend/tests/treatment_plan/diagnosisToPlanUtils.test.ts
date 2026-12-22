@@ -73,6 +73,104 @@ describe('diagnosisToPlan pure helpers (#1777)', () => {
     ])
   })
 
+  it('treats subsequent performed therapeutic treatments as covering, but not earlier restorations (secondary caries)', () => {
+    const treatments: Treatment[] = [
+      // Tooth 16: caries diagnosed on Dec 10, filling performed AFTER on Dec 15 -> covered
+      makeTreatment({
+        id: 'diag-16',
+        clinical_type: 'caries',
+        status: 'existing',
+        recorded_at: '2026-12-10T10:00:00Z',
+        performed_at: '2026-12-10T10:00:00Z',
+        teeth: [{ tooth_number: 16, surfaces: ['O'] }]
+      }),
+      makeTreatment({
+        id: 'tx-16-after',
+        clinical_type: 'filling_composite',
+        status: 'existing',
+        recorded_at: '2026-12-08T10:00:00Z',
+        performed_at: '2026-12-15T10:00:00Z',
+        teeth: [{ tooth_number: 16, surfaces: ['O'] }]
+      }),
+
+      // Tooth 26: old filling performed on Jan 10, secondary caries diagnosed AFTER on Dec 10 -> NOT covered
+      makeTreatment({
+        id: 'tx-26-old',
+        clinical_type: 'filling_composite',
+        status: 'existing',
+        recorded_at: '2026-01-10T09:00:00Z',
+        performed_at: '2026-01-10T09:00:00Z',
+        teeth: [{ tooth_number: 26, surfaces: ['O'] }]
+      }),
+      makeTreatment({
+        id: 'diag-26-secondary',
+        clinical_type: 'caries',
+        status: 'existing',
+        recorded_at: '2026-12-10T10:00:00Z',
+        performed_at: '2026-12-10T10:00:00Z',
+        teeth: [{ tooth_number: 26, surfaces: ['O'] }]
+      }),
+
+      // Tooth 36: caries on O diagnosed on Dec 10, extraction performed AFTER on Dec 12 -> covered (whole tooth)
+      makeTreatment({
+        id: 'diag-36',
+        clinical_type: 'caries',
+        status: 'existing',
+        recorded_at: '2026-12-10T10:00:00Z',
+        teeth: [{ tooth_number: 36, surfaces: ['O'] }]
+      }),
+      makeTreatment({
+        id: 'tx-36-extract',
+        clinical_type: 'extraction',
+        status: 'existing',
+        recorded_at: '2026-12-12T11:00:00Z',
+        performed_at: '2026-12-12T11:00:00Z',
+        teeth: [{ tooth_number: 36, surfaces: [] }]
+      })
+    ]
+
+    const uncovered = findUncoveredDiagnoses(treatments)
+    expect(uncovered.map(u => `${u.toothNumber}:${u.clinicalType}`)).toEqual([
+      '26:caries'
+    ])
+  })
+
+  it('requires every diagnosed surface to be covered and unions surfaces across multiple treatments', () => {
+    const cariesMO = makeTreatment({
+      id: 'diag-16-mo',
+      clinical_type: 'caries',
+      recorded_at: '2026-12-10T10:00:00Z',
+      teeth: [{ tooth_number: 16, surfaces: ['M', 'O'] }]
+    })
+    const plannedO = makeTreatment({
+      id: 'tx-16-o',
+      clinical_type: 'filling_composite',
+      status: 'planned',
+      teeth: [{ tooth_number: 16, surfaces: ['O'] }]
+    })
+    const plannedM = makeTreatment({
+      id: 'tx-16-m',
+      clinical_type: 'filling_composite',
+      status: 'planned',
+      teeth: [{ tooth_number: 16, surfaces: ['M'] }]
+    })
+    const oldPerformedM = makeTreatment({
+      id: 'tx-16-m-old',
+      clinical_type: 'filling_composite',
+      status: 'existing',
+      recorded_at: '2026-01-01T10:00:00Z',
+      performed_at: '2026-01-01T10:00:00Z',
+      teeth: [{ tooth_number: 16, surfaces: ['M'] }]
+    })
+
+    // Only O planned -> M still uncovered
+    expect(findUncoveredDiagnoses([cariesMO, plannedO]).map(u => u.toothNumber)).toEqual([16])
+    // Old performed M + planned O -> old M does not count, still uncovered
+    expect(findUncoveredDiagnoses([cariesMO, plannedO, oldPerformedM]).map(u => u.toothNumber)).toEqual([16])
+    // Planned O + planned M -> union covers both M and O
+    expect(findUncoveredDiagnoses([cariesMO, plannedO, plannedM])).toEqual([])
+  })
+
   it('orders suggested catalog treatments first and falls back to constants when catalog is empty', () => {
     const catalog: OdontogramTreatment[] = [
       {

@@ -2014,7 +2014,7 @@
         "selectAll": "تحديد الكل",
         "clearAll": "مسح",
         "createWithCount": "إنشاء خطة ({count})",
-        "addedToast": "تمت إضافة {count} علاج (علاجات) إلى الخطة"
+        "addedToast": "تمت إضافة {count} علاج إلى الخطة | تمت إضافة {count} علاجًا إلى الخطة"
       }
     },
     "actions": {

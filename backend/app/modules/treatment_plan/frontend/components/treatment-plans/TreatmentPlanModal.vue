@@ -245,7 +245,7 @@ async function handleSubmit() {
         )
         if (added > 0) {
           toast.add({
-            title: t('treatmentPlans.modal.fromDiagnosis.addedToast', { count: added }),
+            title: t('treatmentPlans.modal.fromDiagnosis.addedToast', { count: added }, added),
             color: failed > 0 ? 'warning' : 'success'
           })
         }

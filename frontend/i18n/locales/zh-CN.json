@@ -2014,7 +2014,7 @@
         "selectAll": "全选",
         "clearAll": "清空",
         "createWithCount": "创建方案 ({count})",
-        "addedToast": "已向方案添加 {count} 项治疗"
+        "addedToast": "已向方案添加 {count} 项治疗 | 已向方案添加 {count} 项治疗"
       }
     },
     "actions": {

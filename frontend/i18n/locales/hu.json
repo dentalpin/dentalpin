@@ -2014,7 +2014,7 @@
         "selectAll": "Összes kijelölése",
         "clearAll": "Törlés",
         "createWithCount": "Terv létrehozása ({count})",
-        "addedToast": "{count} kezelés hozzáadva a tervhez"
+        "addedToast": "{count} kezelés hozzáadva a tervhez | {count} kezelés hozzáadva a tervhez"
       }
     },
     "actions": {
