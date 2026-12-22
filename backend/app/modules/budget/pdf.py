@@ -4,12 +4,13 @@ import asyncio
 import hashlib
 from datetime import UTC, datetime
 from decimal import Decimal
-from io import BytesIO
+from html import escape
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
+from app.core.pdf_render import html_to_pdf
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -131,11 +132,11 @@ class BudgetPDFService:
             labels.get("signature_method_click_accept", method_key),
         )
         signature_visual = (
-            f'<img src="{png_data}" alt="" style="max-width: 100%; max-height: 80px;" />'
+            f'<img src="{escape(png_data)}" alt="" style="max-width: 100%; max-height: 80px;" />'
             if png_data
             else f'<div style="font-family: cursive; font-size: 14pt; '
             f'padding: 18px 0 4px; border-bottom: 1px solid #333;">'
-            f"{signature.signed_by_name}</div>"
+            f"{escape(signature.signed_by_name)}</div>"
         )
         # Document hash is set by accept_budget after rendering once.
         # Render placeholder when missing (first-pass render).
@@ -147,7 +148,7 @@ class BudgetPDFService:
                 <div class="signature-line">{signature_visual}</div>
                 <div class="signature-label">{labels["patient_signature"]}</div>
                 <div class="signature-meta">
-                    <div><strong>{labels["signed_by"]}:</strong> {signature.signed_by_name}</div>
+                    <div><strong>{labels["signed_by"]}:</strong> {escape(signature.signed_by_name)}</div>
                     <div><strong>{labels["signed_at"]}:</strong> {signed_at_str}</div>
                     <div><strong>{labels["signature_method"]}:</strong> {method_label}</div>
                     <div class="signature-hash">
@@ -651,11 +652,7 @@ class BudgetPDFService:
         Uses WeasyPrint if available, otherwise returns HTML as fallback.
         """
         try:
-            from weasyprint import HTML
-
-            pdf_buffer = BytesIO()
-            HTML(string=html_content).write_pdf(pdf_buffer)
-            return pdf_buffer.getvalue()
+            return html_to_pdf(html_content)
         except ImportError:
             # WeasyPrint not installed, return HTML content
             # In production, WeasyPrint should be installed

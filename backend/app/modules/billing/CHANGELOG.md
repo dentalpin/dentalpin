@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(security): item, recipient and note text is escaped in the invoice PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1344): the invoice PDF accepts `item_annotations` from a country compliance hook (`{str(item_id): [str, ...]}`), printed and escaped under each line's description; india_gst uses it for SAC codes.
 - feat(i18n): Chinese (zh-CN) invoice and credit-note PDF labels, with a CJK font fallback.
 

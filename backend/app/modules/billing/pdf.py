@@ -5,7 +5,6 @@ import hashlib
 from datetime import UTC, datetime
 from decimal import Decimal
 from html import escape
-from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
@@ -13,6 +12,7 @@ from babel.numbers import format_decimal as _babel_format_decimal
 
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
+from app.core.pdf_render import html_to_pdf
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
@@ -176,9 +176,9 @@ class InvoicePDFService:
             <tr>
                 <td class="number">{i}</td>
                 <td class="description">
-                    {item.description}
-                    {f'<br><small class="code">{item.internal_code}</small>' if item.internal_code else ""}
-                    {f'<br><small class="tooth">{tooth_info}</small>' if tooth_info else ""}
+                    {escape(item.description or "")}
+                    {f'<br><small class="code">{escape(item.internal_code)}</small>' if item.internal_code else ""}
+                    {f'<br><small class="tooth">{escape(tooth_info)}</small>' if tooth_info else ""}
                     {annotations_html}
                 </td>
                 <td class="quantity">{item.quantity}</td>
@@ -269,12 +269,12 @@ class InvoicePDFService:
 
         # Document title
         doc_title = labels["credit_note"] if is_credit_note else labels["invoice"]
-        doc_number = invoice.invoice_number or labels["draft"]
+        doc_number = escape(invoice.invoice_number or labels["draft"])
 
         # Credit note reference
         credit_note_ref_html = ""
         if is_credit_note and invoice.credit_note_for:
-            ref_number = invoice.credit_note_for.invoice_number or "-"
+            ref_number = escape(invoice.credit_note_for.invoice_number or "-")
             credit_note_ref_html = f"""
             <div class="credit-note-ref">
                 <strong>{labels["credit_note_for"]}:</strong> {ref_number}
@@ -689,9 +689,9 @@ class InvoicePDFService:
                 <div class="billing-info">
                     <div class="info-group">
                         <div class="info-label">{labels["billing_name"]}</div>
-                        <div class="info-value">{billing_name}</div>
+                        <div class="info-value">{escape(billing_name)}</div>
                         {
-            f'<div class="info-label" style="margin-top: 8px;">{labels["tax_id"]}</div><div class="info-value">{billing_tax_id}</div>'
+            f'<div class="info-label" style="margin-top: 8px;">{labels["tax_id"]}</div><div class="info-value">{escape(billing_tax_id)}</div>'
             if billing_tax_id
             else ""
         }
@@ -699,14 +699,14 @@ class InvoicePDFService:
                     <div class="info-group">
                         <div class="info-label">{labels["address"]}</div>
                         <div class="info-value">{
-            InvoicePDFService._format_address(billing_address)
+            escape(InvoicePDFService._format_address(billing_address))
         }</div>
                     </div>
                     {
             f'''
                     <div class="info-group">
                         <div class="info-label">{labels["patient"]}</div>
-                        <div class="info-value">{patient_name}</div>
+                        <div class="info-value">{escape(patient_name)}</div>
                     </div>
                     '''
             if patient_name and patient_name != billing_name
@@ -786,7 +786,7 @@ class InvoicePDFService:
             f'''
             <div class="notes-section">
                 <div class="section-title">{labels["notes"]}</div>
-                <div class="notes-content">{invoice.public_notes}</div>
+                <div class="notes-content">{escape(invoice.public_notes)}</div>
             </div>
             '''
             if invoice.public_notes
@@ -818,11 +818,7 @@ class InvoicePDFService:
         Uses WeasyPrint if available, otherwise returns HTML as fallback.
         """
         try:
-            from weasyprint import HTML
-
-            pdf_buffer = BytesIO()
-            HTML(string=html_content).write_pdf(pdf_buffer)
-            return pdf_buffer.getvalue()
+            return html_to_pdf(html_content)
         except ImportError:
             # WeasyPrint not installed, return HTML content
             # In production, WeasyPrint should be installed

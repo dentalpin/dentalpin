@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1462): the supplier edit dialog sends the Name field. The edit branch of `save()` left `name` out of the PATCH body, so a rename showed "updated" and kept the old name.
 - feat(i18n): Chinese (zh-CN) purchase-order PDF labels and statuses, with a CJK font fallback.
 

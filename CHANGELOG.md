@@ -11,6 +11,19 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+## [2.13.1] - 2026-12-22
+
+Security release. **Update as soon as you can:** 2.13.0 and earlier are
+affected. No database migrations.
+
+### Security
+
+- **PDFs:** quote, invoice, prescription, purchase-order and document PDFs load only the images embedded in them; they no longer open files or web addresses found in their content. Text typed by staff or patients is escaped in the quote signature block and in invoices.
+
+### Upgrade notes
+
+- A document logo saved as a web address no longer prints. Upload the image in Settings instead.
+
 ## [2.13.0] - 2026-12-06
 
 New: a public online booking page that clinics can embed on their own

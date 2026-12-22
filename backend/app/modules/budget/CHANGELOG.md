@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(security): the signer name and signature image are escaped in the quote PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - feat(i18n): Chinese (zh-CN) quote PDF labels and status text, with a CJK font fallback.
 
 - fix(#1372): the quote search splits the query into terms and every term must match the budget number or the patient's first or last name, so "Last First" finds the patient too, as in the patient list. It matched `first_name || ' ' || last_name` as one string, so only "First Last" worked.

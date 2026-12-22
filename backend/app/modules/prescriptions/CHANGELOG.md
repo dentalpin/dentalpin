@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - feat(#1329): Persian (`fa`) labels for the prescription PDF, printed right to left through the shared `RTL_LOCALES` list.
 - feat(i18n): Chinese (zh-CN) prescription PDF labels, with a CJK font fallback.
 
