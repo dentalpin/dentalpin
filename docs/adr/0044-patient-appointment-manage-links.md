@@ -16,9 +16,10 @@ emails are built in `notifications`, which must not depend on the optional
 ## Decision
 
 1. **Stateless signed token per appointment** (HS256, `APPOINTMENT_LINK_SECRET_KEY`,
-   audience `appointment-manage`): claims are clinic, appointment, a *version*
-   (hash of start time and status) and `exp` = start of the visit. No table. Moving or
-   cancelling the appointment changes the version, so older emails stop working.
+   audience `appointment-manage`, verified with `require_aud=True`): claims are clinic,
+   appointment, a *version* (hash of the start time) and `exp` = start of the visit. No
+   table. Moving the appointment changes the version; confirming it keeps the link valid,
+   while `MANAGEABLE` rejects cancelled, no-show and completed visits.
 2. **The token travels only in the URL fragment** and in request bodies, never in a
    path, query or log. Opening a link changes nothing (mail scanners open links);
    cancelling needs an explicit button, once.

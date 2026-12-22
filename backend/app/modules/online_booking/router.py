@@ -49,6 +49,7 @@ from .schemas import (
     RejectInput,
     RequestInput,
     SettingsInput,
+    SettingsOut,
     StatusOut,
 )
 from .service import PAGE_SIZE, BookingService, effective_status
@@ -74,20 +75,20 @@ def _client(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@router.get("/settings", response_model=ApiResponse[SettingsInput])
+@router.get("/settings", response_model=ApiResponse[SettingsOut])
 async def get_settings(
     ctx: CTX, db: DB, _: Annotated[None, Depends(require_permission("online_booking.settings"))]
-) -> ApiResponse[SettingsInput]:
+) -> ApiResponse[SettingsOut]:
     return ApiResponse(data=await BookingService.get_settings(db, ctx.clinic_id))
 
 
-@router.put("/settings", response_model=ApiResponse[SettingsInput])
+@router.put("/settings", response_model=ApiResponse[SettingsOut])
 async def update_settings(
     data: SettingsInput,
     ctx: CTX,
     db: DB,
     _: Annotated[None, Depends(require_permission("online_booking.settings"))],
-) -> ApiResponse[SettingsInput]:
+) -> ApiResponse[SettingsOut]:
     return ApiResponse(data=await BookingService.update_settings(db, ctx.clinic_id, data))
 
 

@@ -208,7 +208,9 @@
       "saveFirst": "Save the settings before generating a secret."
     },
     "manageLinks": "Let patients cancel or change from the appointment emails",
-    "manageLinksHelp": "Adds Cancel and Change buttons to confirmation and reminder emails. Off by default.",
+    "manageLinksHelp": "Adds Cancel and Change buttons to confirmation and reminder emails. Reminders only include the buttons when sent further in advance than this minimum notice (both default to 24 hours).",
+    "manageLinksSecretMissingTitle": "Signing secret not configured",
+    "manageLinksSecretMissing": "This server cannot sign appointment links yet. Set APPOINTMENT_LINK_SECRET_KEY in the server environment so confirmation and reminder emails include the Cancel and Change buttons.",
     "manageNoticeHours": "Minimum notice (hours)",
     "changeRequest": "Change of appointment",
     "replacesAt": "Replaces the appointment on {when}",

@@ -208,7 +208,9 @@
       "saveFirst": "Enregistrez les paramètres avant de générer un secret."
     },
     "manageLinks": "Permettre d'annuler ou de modifier depuis les e-mails de rendez-vous",
-    "manageLinksHelp": "Ajoute les boutons Annuler et Modifier aux e-mails de confirmation et de rappel. Désactivé par défaut.",
+    "manageLinksHelp": "Ajoute les boutons Annuler et Modifier aux e-mails de confirmation et de rappel. Les rappels n'incluent les boutons que s'ils sont envoyés plus longtemps à l'avance que ce préavis minimum (tous deux sont réglés par défaut sur 24 heures).",
+    "manageLinksSecretMissingTitle": "Secret de signature non configuré",
+    "manageLinksSecretMissing": "Ce serveur ne peut pas encore signer les liens de rendez-vous. Définissez APPOINTMENT_LINK_SECRET_KEY dans l'environnement du serveur pour que les e-mails de confirmation et de rappel incluent les boutons Annuler et Modifier.",
     "manageNoticeHours": "Préavis minimum (heures)",
     "changeRequest": "Changement de rendez-vous",
     "replacesAt": "Remplace le rendez-vous du {when}",

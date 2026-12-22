@@ -208,7 +208,9 @@
       "saveFirst": "Guarde as definições antes de gerar um segredo."
     },
     "manageLinks": "Permitir cancelar ou alterar a partir dos e-mails da consulta",
-    "manageLinksHelp": "Adiciona os botões Cancelar e Alterar aos e-mails de confirmação e lembrete. Desativado por predefinição.",
+    "manageLinksHelp": "Adiciona os botões Cancelar e Alterar aos e-mails de confirmação e lembrete. Os lembretes só incluem os botões se forem enviados com mais antecedência do que esta antecedência mínima (ambos têm 24 horas por predefinição).",
+    "manageLinksSecretMissingTitle": "Segredo de assinatura não configurado",
+    "manageLinksSecretMissing": "Este servidor ainda não consegue assinar ligações de consulta. Defina APPOINTMENT_LINK_SECRET_KEY no ambiente do servidor para que os e-mails de confirmação e lembrete incluam os botões Cancelar e Alterar.",
     "manageNoticeHours": "Antecedência mínima (horas)",
     "changeRequest": "Alteração de consulta",
     "replacesAt": "Substitui a consulta de {when}",

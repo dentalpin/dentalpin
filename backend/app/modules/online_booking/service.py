@@ -64,6 +64,7 @@ from .schemas import (
     RejectInput,
     RequestInput,
     SettingsInput,
+    SettingsOut,
     https_origin,
 )
 
@@ -579,11 +580,17 @@ class BookingService:
         return config
 
     @staticmethod
-    async def get_settings(db: AsyncSession, clinic_id: UUID) -> SettingsInput:
+    async def get_settings(db: AsyncSession, clinic_id: UUID) -> SettingsOut:
         config = await db.get(BookingSettings, clinic_id)
-        if config is None:
-            return SettingsInput()
-        return SettingsInput.model_validate(config, from_attributes=True)
+        base = (
+            SettingsInput()
+            if config is None
+            else SettingsInput.model_validate(config, from_attributes=True)
+        )
+        return SettingsOut(
+            **base.model_dump(),
+            manage_links_signing_configured=manage.can_sign(),
+        )
 
     @staticmethod
     async def update_settings(db: AsyncSession, clinic_id: UUID, data: SettingsInput):
@@ -620,7 +627,10 @@ class BookingService:
             if reason.id in {"first_visit", "checkup"}:
                 setattr(config, f"{reason.id}_minutes", reason.duration_minutes)
         await db.flush()
-        return data
+        return SettingsOut(
+            **data.model_dump(),
+            manage_links_signing_configured=manage.can_sign(),
+        )
 
     @staticmethod
     async def upload_logo(db: AsyncSession, clinic_id: UUID, data: LogoInput) -> None:
@@ -1262,7 +1272,7 @@ class BookingService:
         if (
             appointment is None
             or appointment.status not in manage.MANAGEABLE
-            or manage.appointment_version(appointment.start_time, appointment.status) != version
+            or manage.appointment_version(appointment.start_time) != version
             or appointment.start_time <= now
         ):
             raise BookingGoneError("This link is no longer valid")
@@ -1323,8 +1333,8 @@ class BookingService:
     @staticmethod
     async def manage_change(db: AsyncSession, clinic_id: UUID, data) -> dict:
         """Ask for another slot. The current appointment is left untouched."""
-        config, appointment, late = await BookingService._manage_target(db, clinic_id, data.token)
         await lock_clinic(db, clinic_id)
+        config, appointment, late = await BookingService._manage_target(db, clinic_id, data.token)
         reason = BookingService._manage_reason(config, appointment)
         patient = await db.get(Patient, appointment.patient_id) if appointment.patient_id else None
         if (
@@ -1391,9 +1401,7 @@ class BookingService:
             >= appointment.start_time - timedelta(hours=config.manage_min_notice_hours)
         ):
             return {}
-        token = manage.mint(
-            appointment.clinic_id, appointment.id, appointment.start_time, appointment.status
-        )
+        token = manage.mint(appointment.clinic_id, appointment.id, appointment.start_time)
         if token is None:
             return {}
         return {

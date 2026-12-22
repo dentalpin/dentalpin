@@ -208,7 +208,9 @@
       "saveFirst": "Speichern Sie die Einstellungen, bevor Sie ein Geheimnis erzeugen."
     },
     "manageLinks": "Absagen oder Ändern über die Termin-E-Mails erlauben",
-    "manageLinksHelp": "Fügt den Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern hinzu. Standardmäßig aus.",
+    "manageLinksHelp": "Fügt den Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern hinzu. Erinnerungen enthalten die Schaltflächen nur, wenn sie mit mehr Vorlauf als diesem Mindestvorlauf gesendet werden (beide stehen standardmäßig auf 24 Stunden).",
+    "manageLinksSecretMissingTitle": "Signaturschlüssel nicht konfiguriert",
+    "manageLinksSecretMissing": "Dieser Server kann noch keine Termin-Links signieren. Setze APPOINTMENT_LINK_SECRET_KEY in der Server-Umgebung, damit Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern enthalten.",
     "manageNoticeHours": "Mindestvorlauf (Stunden)",
     "changeRequest": "Terminänderung",
     "replacesAt": "Ersetzt den Termin am {when}",

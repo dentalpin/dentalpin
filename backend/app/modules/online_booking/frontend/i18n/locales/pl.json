@@ -208,7 +208,9 @@
       "saveFirst": "Zapisz ustawienia przed wygenerowaniem sekretu."
     },
     "manageLinks": "Zezwalaj na odwołanie lub zmianę z e-maili o wizycie",
-    "manageLinksHelp": "Dodaje przyciski Odwołaj i Zmień do e-maili z potwierdzeniem i przypomnieniem. Domyślnie wyłączone.",
+    "manageLinksHelp": "Dodaje przyciski Odwołaj i Zmień do e-maili z potwierdzeniem i przypomnieniem. Przypomnienia zawierają przyciski tylko wtedy, gdy są wysyłane z większym wyprzedzeniem niż to minimalne wyprzedzenie (oba mają domyślnie 24 godziny).",
+    "manageLinksSecretMissingTitle": "Klucz podpisu nie jest skonfigurowany",
+    "manageLinksSecretMissing": "Ten serwer nie może jeszcze podpisywać linków do wizyt. Ustaw APPOINTMENT_LINK_SECRET_KEY w środowisku serwera, aby e-maile z potwierdzeniem i przypomnieniem zawierały przyciski Odwołaj i Zmień.",
     "manageNoticeHours": "Minimalne wyprzedzenie (godziny)",
     "changeRequest": "Zmiana wizyty",
     "replacesAt": "Zastępuje wizytę z dnia {when}",

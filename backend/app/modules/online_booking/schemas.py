@@ -74,7 +74,7 @@ class ReasonInput(BaseModel):
     weekly_limit: int | None = Field(default=None, ge=1, le=10000)
 
 
-class SettingsInput(BaseModel):
+class _SettingsFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reasons: list[ReasonInput] = Field(
         default_factory=default_reasons, min_length=1, max_length=30, validate_default=True
@@ -161,6 +161,18 @@ class SettingsInput(BaseModel):
             ):
                 raise ValueError("Expected HTTPS URL without credentials, query or fragment")
         return value
+
+
+class SettingsInput(_SettingsFields):
+    # Read-only server status echoed by GET /settings; tolerated on PUT so
+    # GET -> PUT roundtrips stay valid, and excluded from model_dump().
+    manage_links_signing_configured: bool | None = Field(default=None, exclude=True)
+
+
+class SettingsOut(_SettingsFields):
+    """Settings returned to staff, plus server-only readiness booleans."""
+
+    manage_links_signing_configured: bool = False
 
 
 class LogoInput(BaseModel):

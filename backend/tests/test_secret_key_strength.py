@@ -169,3 +169,80 @@ def test_agenda_key_padded_in_production_raises(value: str):
             BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
             AGENDA_PUBLIC_SECRET_KEY=value,
         )
+
+
+def test_appointment_link_key_empty_in_production_boots_clean():
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        settings = _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="production",
+            BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
+            AGENDA_PUBLIC_SECRET_KEY=STRONG_KEY,
+            APPOINTMENT_LINK_SECRET_KEY="",
+        )
+    assert settings.APPOINTMENT_LINK_SECRET_KEY == ""
+
+
+def test_appointment_link_key_strong_in_production_boots_clean():
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        settings = _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="production",
+            BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
+            AGENDA_PUBLIC_SECRET_KEY=STRONG_KEY,
+            APPOINTMENT_LINK_SECRET_KEY=STRONG_KEY,
+        )
+    assert settings.APPOINTMENT_LINK_SECRET_KEY == STRONG_KEY
+
+
+def test_appointment_link_key_short_in_production_raises():
+    with pytest.raises(ValueError, match="APPOINTMENT_LINK_SECRET_KEY must be at least"):
+        _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="production",
+            BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
+            AGENDA_PUBLIC_SECRET_KEY=STRONG_KEY,
+            APPOINTMENT_LINK_SECRET_KEY=SHORT_KEY,
+        )
+
+
+def test_appointment_link_key_whitespace_in_production_raises():
+    with pytest.raises(ValueError, match="must not be blank or whitespace"):
+        _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="production",
+            BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
+            AGENDA_PUBLIC_SECRET_KEY=STRONG_KEY,
+            APPOINTMENT_LINK_SECRET_KEY=" " * MIN_SECRET_KEY_LENGTH,
+        )
+
+
+@pytest.mark.parametrize(
+    "value",
+    [" " + STRONG_KEY, STRONG_KEY + " ", STRONG_KEY + "\n"],
+)
+def test_appointment_link_key_padded_in_production_raises(value: str):
+    with pytest.raises(ValueError, match="leading or trailing whitespace"):
+        _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="production",
+            BUDGET_PUBLIC_SECRET_KEY=STRONG_KEY,
+            AGENDA_PUBLIC_SECRET_KEY=STRONG_KEY,
+            APPOINTMENT_LINK_SECRET_KEY=value,
+        )
+
+
+def test_appointment_link_key_short_outside_production_warns_but_boots():
+    with pytest.warns(UserWarning, match="APPOINTMENT_LINK_SECRET_KEY must be at least"):
+        settings = _make_settings(
+            SECRET_KEY=STRONG_KEY,
+            ENVIRONMENT="development",
+            APPOINTMENT_LINK_SECRET_KEY=SHORT_KEY,
+        )
+    assert settings.APPOINTMENT_LINK_SECRET_KEY == SHORT_KEY

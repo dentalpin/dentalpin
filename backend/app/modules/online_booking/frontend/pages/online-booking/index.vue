@@ -55,6 +55,7 @@ const settingsError = ref('')
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
 interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
 const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+const manageLinksSigningConfigured = ref(true)
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
   set: (value: string) => { settingsData.value.embed_origins = value.split('\n').map(line => line.trim()).filter(Boolean) }
@@ -168,7 +169,8 @@ async function openSettings() {
   settingsReady.value = false
   settingsError.value = ''
   try {
-    const received = (await api.get<{ data: SettingsForm }>('/api/v1/online_booking/settings')).data
+    const { manage_links_signing_configured: canSign = true, ...received } = (await api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings')).data
+    manageLinksSigningConfigured.value = canSign
     professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
@@ -682,6 +684,16 @@ onMounted(load)
               max="720"
             />
           </UFormField>
+          <UAlert
+            v-if="settingsData.manage_links_enabled && !manageLinksSigningConfigured"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            class="sm:col-span-2"
+            data-testid="manage-links-secret-warning"
+            :title="t('onlineBooking.manageLinksSecretMissingTitle')"
+            :description="t('onlineBooking.manageLinksSecretMissing')"
+          />
         </div>
         <p class="text-sm text-muted">
           {{ t('onlineBooking.scheduleExceptions') }}

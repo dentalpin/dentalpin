@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     # Independent secret used to sign the patient "manage my appointment"
     # links in appointment emails (online_booking). Unlike the keys above it
     # is only needed once a clinic enables those links: without it in
-    # production no link is generated and the public routes answer 404.
+    # production no link is generated and the public routes answer 410.
     APPOINTMENT_LINK_SECRET_KEY: str = ""
     # Independent secret used to sign QR check-in tokens (agenda). Falls
     # back to ``SECRET_KEY`` for local/dev convenience, but production
@@ -293,6 +293,43 @@ class Settings(BaseSettings):
                     f"{name} must be at least {MIN_SECRET_KEY_LENGTH} characters "
                     "(see .env.example: openssl rand -hex 32)."
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _validate_appointment_link_secret_key(self) -> "Settings":
+        """Enforce minimum strength on APPOINTMENT_LINK_SECRET_KEY when set.
+
+        Unlike BUDGET_PUBLIC_SECRET_KEY and AGENDA_PUBLIC_SECRET_KEY, this key
+        is optional at boot (empty disables link signing in production). Once
+        configured, apply the same hygiene and length rules as the other
+        signing secrets.
+        """
+        key = self.APPOINTMENT_LINK_SECRET_KEY or ""
+        if not key:
+            return self
+        stripped_key = key.strip()
+        if self.ENVIRONMENT == "production":
+            if not stripped_key:
+                raise ValueError(
+                    "APPOINTMENT_LINK_SECRET_KEY must not be blank or whitespace in "
+                    "production: refusing to start with a signing key that has no entropy."
+                )
+            if key != stripped_key:
+                raise ValueError(
+                    "APPOINTMENT_LINK_SECRET_KEY must not have leading or trailing "
+                    "whitespace in production: validation and signing must see the same value."
+                )
+            if len(stripped_key) < MIN_SECRET_KEY_LENGTH:
+                raise ValueError(
+                    f"APPOINTMENT_LINK_SECRET_KEY must be at least {MIN_SECRET_KEY_LENGTH} "
+                    "characters (see .env.example: openssl rand -hex 32)."
+                )
+        elif len(stripped_key) < MIN_SECRET_KEY_LENGTH:
+            warnings.warn(
+                f"APPOINTMENT_LINK_SECRET_KEY must be at least {MIN_SECRET_KEY_LENGTH} "
+                "characters (see .env.example: openssl rand -hex 32).",
+                stacklevel=2,
+            )
         return self
 
     #: Valid ENVIRONMENT values (#530). Anything else (a typo like

@@ -1,12 +1,12 @@
 """Signed links that let a patient cancel or change one appointment (#1727).
 
 The token is stateless: HS256 over the clinic, the appointment, a *version*
-derived from the appointment (start time and status) and an expiry equal to
-the start of the visit. The minimum-notice rule is checked on every use against
-the clinic's *current* setting. Moving or cancelling the appointment changes
-the version, so an older email can no longer act on it. It travels in
-the URL fragment, never in the path or the query string, and is only ever
-posted in a request body.
+derived from the appointment's start time and an expiry equal to the start of
+the visit. The minimum-notice rule is checked on every use against the clinic's
+*current* setting. Moving the appointment changes the version, and confirming it
+keeps the link valid while ``MANAGEABLE`` rejects cancelled, no-show and
+completed visits. It travels in the URL fragment, never in the path or the query
+string, and is only ever posted in a request body.
 """
 
 import hashlib
@@ -37,11 +37,16 @@ def _secret() -> str | None:
     if settings.ENVIRONMENT == "production":
         return None
     # Outside production, reuse SECRET_KEY; the session decoder rejects the manage-link aud.
-    return settings.SECRET_KEY
+    return settings.SECRET_KEY or None
 
 
-def appointment_version(start_time: datetime, status: str) -> str:
-    raw = f"{start_time.astimezone(UTC).isoformat()}|{status}"
+def can_sign() -> bool:
+    """Whether this server currently has a signing key for manage links."""
+    return _secret() is not None
+
+
+def appointment_version(start_time: datetime) -> str:
+    raw = start_time.astimezone(UTC).isoformat()
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
@@ -49,7 +54,6 @@ def mint(
     clinic_id: UUID,
     appointment_id: UUID,
     start_time: datetime,
-    status: str,
 ) -> str | None:
     """Return a token, or None when it cannot be signed or is already expired."""
     key = _secret()
@@ -60,7 +64,7 @@ def mint(
         "aud": AUDIENCE,
         "c": str(clinic_id),
         "a": str(appointment_id),
-        "v": appointment_version(start_time, status),
+        "v": appointment_version(start_time),
         "exp": int(expires.timestamp()),
     }
     return jwt.encode(claims, key, algorithm=ALGORITHM)
@@ -72,7 +76,13 @@ def verify(token: str, clinic_id: UUID) -> tuple[UUID, str]:
     if key is None:
         raise ManageLinkError("Link signing is not configured")
     try:
-        claims = jwt.decode(token, key, algorithms=[ALGORITHM], audience=AUDIENCE)
+        claims = jwt.decode(
+            token,
+            key,
+            algorithms=[ALGORITHM],
+            audience=AUDIENCE,
+            options={"require_aud": True},
+        )
         if UUID(claims["c"]) != clinic_id:
             raise ManageLinkError("Wrong clinic")
         return UUID(claims["a"]), str(claims["v"])

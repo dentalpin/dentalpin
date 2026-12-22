@@ -208,7 +208,9 @@
       "saveFirst": "Guarda los ajustes antes de generar un secreto."
     },
     "manageLinks": "Permitir cancelar o cambiar desde los emails de cita",
-    "manageLinksHelp": "Añade los botones Cancelar y Cambiar a los emails de confirmación y recordatorio. Desactivado de serie.",
+    "manageLinksHelp": "Añade los botones Cancelar y Cambiar a los emails de confirmación y recordatorio. El recordatorio solo lleva botones si se envía con más antelación que este aviso mínimo (ambos vienen en 24 horas por defecto).",
+    "manageLinksSecretMissingTitle": "Falta el secreto de firma en el servidor",
+    "manageLinksSecretMissing": "El servidor aún no puede firmar los enlaces de cita. Configura APPOINTMENT_LINK_SECRET_KEY en el entorno del servidor para que los emails de confirmación y recordatorio lleven los botones Cancelar y Cambiar.",
     "manageNoticeHours": "Aviso mínimo (horas)",
     "changeRequest": "Cambio de cita",
     "replacesAt": "Sustituye a la cita del {when}",
