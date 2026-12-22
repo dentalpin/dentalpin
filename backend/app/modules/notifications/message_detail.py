@@ -22,6 +22,7 @@ from app.core.email import email_service
 from app.core.email.branding import apply_branding
 
 from .channels import Channel
+from .gateway import METADATA_ONLY_KEYS
 from .models import CommunicationMessage
 from .schemas import MessageContent, MessageDetailResponse
 from .service import NotificationService
@@ -85,12 +86,14 @@ async def _render_text(
 
 
 # Metadata-only keys that can exist in ``context_data`` without template variables.
-_METADATA_ONLY_KEYS = frozenset({"skip_detail", "channel_reasons", "_manual_actions"})
+_METADATA_ONLY_KEYS = METADATA_ONLY_KEYS
 
 
 def _has_template_context(context_data: dict | None) -> bool:
-    if not context_data:
+    if context_data is None:
         return False
+    if not context_data:
+        return True
     return any(key not in _METADATA_ONLY_KEYS for key in context_data)
 
 
@@ -150,6 +153,7 @@ async def get_message_detail(
         max_attempts=msg.max_attempts,
         next_attempt_at=msg.next_attempt_at,
         provider=msg.provider,
+        provider_message_id=msg.provider_message_id,
         sent_manually=msg.sent_manually,
         created_at=msg.created_at,
         sent_at=msg.sent_at,

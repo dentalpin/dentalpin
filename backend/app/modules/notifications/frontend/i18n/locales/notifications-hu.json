@@ -204,7 +204,10 @@
         "retrySkipped": "Message skipped under current consent or delivery rules.",
         "retryError": "Could not retry the message.",
         "cancelSuccess": "Pending message cancelled.",
-        "cancelError": "Could not cancel the message."
+        "cancelError": "Could not cancel the message.",
+        "retryDuplicateTitle": "Ismétlés megerősítése lehetséges duplikációval",
+        "retryDuplicateDescription": "Ehhez az üzenethez már tartoznak korábbi kézbesítési adatok, vagy megszakadt a küldés közben. Az újrapróbálás duplikált üzenetet küldhet a páciensnek.",
+        "retryDuplicateConfirm": "Újrapróbálás mégis"
       },
       "pagination": {
         "summary": "{count} üzenet · {page}. oldal / {totalPages}",
@@ -233,7 +236,8 @@
         "no_viable_channel": "No viable channel available",
         "appointment_inactive": "Appointment was cancelled or marked no-show",
         "appointment_started": "Appointment already started or completed",
-        "cancelledBy": "Cancelled by {user}"
+        "cancelledBy": "Cancelled by {user}",
+        "cancelledByUser": "Személyzet által visszavonva"
       },
       "consent": {
         "title": "Patient communication consent",

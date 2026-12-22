@@ -204,7 +204,10 @@
         "retrySkipped": "Message skipped under current consent or delivery rules.",
         "retryError": "Could not retry the message.",
         "cancelSuccess": "Pending message cancelled.",
-        "cancelError": "Could not cancel the message."
+        "cancelError": "Could not cancel the message.",
+        "retryDuplicateTitle": "நகல் செய்தி அபாயத்துடன் மறுமுயற்சியை உறுதிப்படுத்தவும்",
+        "retryDuplicateDescription": "இந்தச் செய்தியில் முந்தைய அனுப்புதல் தரவு உள்ளது அல்லது அனுப்பும்போது தடைப்பட்டது. மீண்டும் முயற்சித்தால் நோயாளிக்கு இருமுறை செய்தி செல்லக்கூடும்.",
+        "retryDuplicateConfirm": "எப்படியும் மீண்டும் முயற்சி செய்"
       },
       "pagination": {
         "summary": "{count} messages · Page {page} of {totalPages}",
@@ -233,7 +236,8 @@
         "no_viable_channel": "No viable channel available",
         "appointment_inactive": "Appointment was cancelled or marked no-show",
         "appointment_started": "Appointment already started or completed",
-        "cancelledBy": "Cancelled by {user}"
+        "cancelledBy": "Cancelled by {user}",
+        "cancelledByUser": "பணியாளரால் ரத்து செய்யப்பட்டது"
       },
       "consent": {
         "title": "Patient communication consent",

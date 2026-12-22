@@ -30,6 +30,24 @@ from .schemas import (
 from .service import NotificationService
 
 PENDING_STATUSES: tuple[str, ...] = ("queued", "sending", "awaiting_manual")
+CANCELLED_BY_USER_CODE = "cancelled_by_user:"
+
+
+def _retryable_failed_clause():
+    """SQL predicate matching failed rows that the outbox will still retry."""
+    return (CommunicationMessage.status == "failed") & (
+        CommunicationMessage.attempts < CommunicationMessage.max_attempts
+    )
+
+
+def _pending_clause():
+    """SQL predicate matching queued/sending/awaiting_manual and retrying failed rows."""
+    return or_(
+        CommunicationMessage.status.in_(PENDING_STATUSES),
+        _retryable_failed_clause(),
+    )
+
+
 CONSENT_SKIP_EXACT: tuple[str, ...] = (
     "do_not_contact",
     "patient_opted_out",
@@ -226,7 +244,7 @@ async def list_message_logs(
 
     if status:
         if status == "pending":
-            conditions.append(CommunicationMessage.status.in_(PENDING_STATUSES))
+            conditions.append(_pending_clause())
         elif "," in status:
             parts = [part.strip() for part in status.split(",") if part.strip()]
             if parts:
@@ -320,9 +338,7 @@ async def get_logs_summary(
 
     pending = int(
         await db.scalar(
-            select(func.count())
-            .select_from(CommunicationMessage)
-            .where(*base, CommunicationMessage.status.in_(PENDING_STATUSES))
+            select(func.count()).select_from(CommunicationMessage).where(*base, _pending_clause())
         )
         or 0
     )
@@ -484,6 +500,10 @@ async def retry_failed_message(
         msg.max_attempts = 5
     msg.next_attempt_at = now
     msg.error_message = None
+    msg.provider_message_id = None
+    msg.sent_at = None
+    msg.delivered_at = None
+    msg.read_at = None
     msg.triggered_by_user_id = actor.id
     _record_manual_action(
         msg,
@@ -505,7 +525,7 @@ async def cancel_pending_message(
     message_id: UUID,
     actor: User,
 ) -> EmailLogResponse:
-    """Cancel a queued or awaiting_manual outbound message as skipped."""
+    """Cancel a queued, awaiting_manual, or retrying failed outbound message."""
     msg = await db.scalar(
         select(CommunicationMessage)
         .where(
@@ -517,16 +537,19 @@ async def cancel_pending_message(
     )
     if msg is None:
         raise MessageActionError(404, "Message not found")
-    if msg.direction != "outbound" or msg.status not in ("queued", "awaiting_manual"):
+    is_cancellable = msg.status in ("queued", "awaiting_manual") or (
+        msg.status == "failed" and msg.attempts < msg.max_attempts
+    )
+    if msg.direction != "outbound" or not is_cancellable:
         raise MessageActionError(
-            409, "Only queued or awaiting_manual outbound messages can be cancelled"
+            409,
+            "Only queued, awaiting_manual, or retrying failed outbound messages can be cancelled",
         )
 
     now = datetime.now(UTC)
-    actor_label = (actor.full_name or "").strip() or actor.email
     msg.status = "skipped"
     msg.next_attempt_at = None
-    msg.error_message = f"cancelado por {actor_label}"
+    msg.error_message = CANCELLED_BY_USER_CODE
     msg.triggered_by_user_id = actor.id
     _record_manual_action(
         msg,

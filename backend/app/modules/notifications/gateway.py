@@ -36,6 +36,9 @@ STALE_SENDING_AFTER = timedelta(minutes=30)
 # failed for good instead of retried: a reminder must not go out after its
 # appointment, nor a webhook be replayed a day late.
 RETRY_STUCK_SENDING_WITHIN = timedelta(hours=24)
+# Internal audit/diagnostic keys stored inside ``CommunicationMessage.context_data``
+# that must never be forwarded to channel adapters or treated as template variables.
+METADATA_ONLY_KEYS = frozenset({"skip_detail", "channel_reasons", "_manual_actions"})
 
 
 def _backoff_seconds(attempts: int) -> int:
@@ -459,15 +462,18 @@ class NotificationGateway:
         db: AsyncSession,
         msg: CommunicationMessage,
         adapter: ChannelAdapter | None,
+        *,
+        check_visit: bool = True,
     ) -> str | None:
         """Re-evaluate visit freshness and patient consent before dispatch or retry.
 
         Returns a concrete skip code when the message must be skipped, or
         ``None`` when delivery is allowed.
         """
-        visit_reason = await _visit_skip_reason(db, msg)
-        if visit_reason:
-            return visit_reason
+        if check_visit:
+            visit_reason = await _visit_skip_reason(db, msg)
+            if visit_reason:
+                return visit_reason
 
         if msg.patient_id is None:
             if msg.channel in ("email", "whatsapp", "sms") and not (msg.to_address or "").strip():
@@ -563,7 +569,9 @@ class NotificationGateway:
             await NotificationGateway._mark_failed(db, msg, f"no adapter for channel {msg.channel}")
             return
 
-        eligibility_skip = await NotificationGateway.check_dispatch_eligibility(db, msg, adapter)
+        eligibility_skip = await NotificationGateway.check_dispatch_eligibility(
+            db, msg, adapter, check_visit=False
+        )
         if eligibility_skip:
             msg.status = "skipped"
             msg.error_message = eligibility_skip
@@ -607,6 +615,8 @@ class NotificationGateway:
             not template_text or (msg.channel == Channel.WHATSAPP and not provider_template)
         )
         context = dict(msg.context_data or {})
+        for metadata_key in METADATA_ONLY_KEYS:
+            context.pop(metadata_key, None)
         if msg.channel != Channel.EMAIL:
             context = with_address_line(context)
         if provider_template:

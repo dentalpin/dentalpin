@@ -21,7 +21,7 @@ related_paths:
   - backend/app/modules/notifications/frontend/components/messages/PatientConsentStatusCard.vue
   - backend/app/modules/notifications/frontend/components/messages/MessagesRolePermissionsCard.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
-last_verified_commit: c2ec538
+last_verified_commit: f0bf8b93
 ---
 
 # Mensajes
@@ -31,7 +31,7 @@ La pantalla **Mensajes** (`/messages`) centraliza el historial de mensajes salie
 ## Cabecera e insignia de navegación
 
 - La barra lateral muestra una insignia numérica con los mensajes **fallidos** de los últimos 7 días.
-- La cabecera muestra tres contadores clicables: **Fallidos (últimos 30 días)**, **Pendientes ahora** (`queued`, `sending`, `awaiting_manual`) y **Omitidos por consentimiento (30 días)**.
+- La cabecera muestra tres contadores clicables: **Fallidos (últimos 30 días)**, **Pendientes ahora** (`queued`, `sending`, `awaiting_manual` y `failed` a los que aún les quedan reintentos automáticos) y **Omitidos por consentimiento (30 días)**.
 
 ## Filtros y tabla
 
@@ -48,8 +48,8 @@ Al pulsar una fila se abre el panel lateral compartido con la línea de tiempo d
 
 ## Reintentar y cancelar
 
-- **Reintentar** (en mensajes `failed`): vuelve a poner el mensaje en cola (`queued`) con reintento inmediato, reseteando el contador de intentos de forma auditable y respetando las reglas actuales de consentimiento y del gateway (si ahora debe omitirse, pasa a `skipped` con el motivo concreto).
-- **Cancelar** (en mensajes `queued` o `awaiting_manual`): marca el mensaje como `skipped` indicando el usuario que lo canceló.
+- **Reintentar** (en mensajes `failed`): vuelve a poner el mensaje en cola (`queued`) con reintento inmediato, reinicia el contador de intentos con registro auditable, limpia los campos `provider_message_id`, `sent_at` y `delivered_at` del intento anterior (evitando que un aviso tardío marque el nuevo envío como entregado) y reevalúa el consentimiento, las bajas, el canal y el estado de la cita (si ahora debe omitirse, pasa a `skipped` con el motivo concreto). Reintentar **no** vuelve a comprobar los ajustes `enabled` ni `auto_send` de la clínica para ese tipo de notificación, ya que es un reenvío manual explícito sobre un mensaje ya generado. Si la fila tenía `sent_at` o `provider_message_id`, o se cerró tras un envío interrumpido (`interrupted while sending; too old to retry`), la pantalla pide confirmación avisando de un posible duplicado.
+- **Cancelar** (en mensajes `queued`, `awaiting_manual` o `failed` con reintentos pendientes, `attempts < max_attempts`): marca el mensaje como `skipped` (`cancelled_by_user:`) y deja constancia del usuario en la auditoría.
 
 ## Quién puede qué
 

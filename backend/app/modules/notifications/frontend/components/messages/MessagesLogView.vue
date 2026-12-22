@@ -9,10 +9,12 @@ import {
   type MessageLogsSummary
 } from '../../composables/useMessageLogs'
 import {
+  canCancelMessage,
   channelIcon,
   formatOriginLabel,
   formatSkipReason,
   formatTemplateLabel,
+  needsRetryDuplicateConfirm,
   statusBadgeColor
 } from '../../utils/messageFormatting'
 import CommunicationMessageDetail from '../timeline/CommunicationMessageDetail.vue'
@@ -294,7 +296,25 @@ onUnmounted(() => {
   clearTimeout(searchDebounce)
 })
 
-async function handleRetry(item: MessageLogItem) {
+const pendingRetryConfirm = ref<MessageLogItem | null>(null)
+
+function handleRetry(item: MessageLogItem) {
+  if (!canManage.value || actingId.value) return
+  if (needsRetryDuplicateConfirm(item)) {
+    pendingRetryConfirm.value = item
+    return
+  }
+  void executeRetry(item)
+}
+
+async function confirmDuplicateRetry() {
+  const item = pendingRetryConfirm.value
+  pendingRetryConfirm.value = null
+  if (!item) return
+  await executeRetry(item)
+}
+
+async function executeRetry(item: MessageLogItem) {
   if (!canManage.value || actingId.value) return
   actingId.value = item.id
   try {
@@ -349,9 +369,7 @@ function canRetryRow(item: MessageLogItem): boolean {
 }
 
 function canCancelRow(item: MessageLogItem): boolean {
-  return canManage.value
-    && item.direction === 'outbound'
-    && (item.status === 'queued' || item.status === 'awaiting_manual')
+  return canManage.value && canCancelMessage(item)
 }
 </script>
 
@@ -777,6 +795,35 @@ function canCancelRow(item: MessageLogItem): boolean {
         </div>
       </div>
     </UCard>
+
+    <!-- Duplicate-delivery confirmation before retrying an ambiguous message -->
+    <UModal
+      :open="pendingRetryConfirm !== null"
+      :title="t('notifications.messages.actions.retryDuplicateTitle')"
+      :description="t('notifications.messages.actions.retryDuplicateDescription')"
+      data-testid="retry-duplicate-confirm-modal"
+      @update:open="(v: boolean) => { if (!v) pendingRetryConfirm = null }"
+    >
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton
+            color="neutral"
+            variant="outline"
+            :label="t('notifications.messages.actions.cancel')"
+            data-testid="retry-duplicate-cancel"
+            @click="pendingRetryConfirm = null"
+          />
+          <UButton
+            color="warning"
+            variant="solid"
+            icon="i-lucide-rotate-cw"
+            :label="t('notifications.messages.actions.retryDuplicateConfirm')"
+            data-testid="retry-duplicate-confirm"
+            @click="confirmDuplicateRetry"
+          />
+        </div>
+      </template>
+    </UModal>
 
     <!-- Shared detail slideover (#1611) -->
     <CommunicationMessageDetail

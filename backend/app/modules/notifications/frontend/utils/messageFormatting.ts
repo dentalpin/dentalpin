@@ -42,17 +42,50 @@ export function formatTemplateLabel(templateKey: string, t: TranslateFn, te: Has
 
 const CANCELLED_PREFIX_ES = 'cancelado por '
 const CANCELLED_PREFIX_CODE = 'cancelled_by_user:'
+const INTERRUPTED_TOO_OLD_FRAGMENT = 'interrupted while sending; too old to retry'
+
+export function canCancelMessage(item: {
+  direction: string
+  status: string
+  attempts: number
+  max_attempts: number
+}): boolean {
+  if (item.direction !== 'outbound') return false
+  if (item.status === 'queued' || item.status === 'awaiting_manual') return true
+  return item.status === 'failed' && item.attempts < item.max_attempts
+}
+
+export function needsRetryDuplicateConfirm(item: {
+  sent_at?: string | null
+  provider_message_id?: string | null
+  error_message?: string | null
+}): boolean {
+  if (item.sent_at) return true
+  if (item.provider_message_id && item.provider_message_id.trim() !== '') return true
+  if (item.error_message && item.error_message.toLowerCase().includes(INTERRUPTED_TOO_OLD_FRAGMENT)) {
+    return true
+  }
+  return false
+}
 
 export function formatSkipReason(reason: string | null, t: TranslateFn, te: HasKeyFn): string {
   if (!reason) return ''
 
   if (reason.startsWith(CANCELLED_PREFIX_ES)) {
     const user = reason.slice(CANCELLED_PREFIX_ES.length).trim()
+    if (!user) {
+      const genericKey = 'notifications.messages.skipReasons.cancelledByUser'
+      return te(genericKey) ? t(genericKey) : reason
+    }
     const key = 'notifications.messages.skipReasons.cancelledBy'
     return te(key) ? t(key, { user }) : reason
   }
   if (reason.startsWith(CANCELLED_PREFIX_CODE)) {
     const user = reason.slice(CANCELLED_PREFIX_CODE.length).trim()
+    if (!user) {
+      const genericKey = 'notifications.messages.skipReasons.cancelledByUser'
+      return te(genericKey) ? t(genericKey) : reason
+    }
     const key = 'notifications.messages.skipReasons.cancelledBy'
     return te(key) ? t(key, { user }) : reason
   }

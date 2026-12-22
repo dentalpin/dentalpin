@@ -39,6 +39,14 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   `appointment_started`; `on_appointment_scheduled` queues no confirmation
   for an appointment booked after its start (#1656).
   `appointment_cancelled` itself is not rechecked.
+  `check_dispatch_eligibility` runs before each send and on manual retry:
+  in addition to verified consent and WhatsApp opt-in, it now also skips
+  rows when the patient is marked `do_not_contact`, has opted out of that
+  notification type (`patient_opted_out_of_<type>`), or has disabled that
+  channel (`patient_opted_out_<channel>`, except window-bound WhatsApp
+  session replies). `_dispatch_one` strips internal `METADATA_ONLY_KEYS`
+  (`skip_detail`, `channel_reasons`, `_manual_actions`) from the context
+  copy passed to adapters without removing them from `msg.context_data`.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
   `STALE_SENDING_AFTER` (30 min since the row's `updated_at`) the row goes
@@ -194,6 +202,8 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   once under `skip:<reason>:<key>`, so the send still happens once unblocked.
 - **A reminder is per appointment and start time** (#1035): take the
   `dedup_key` from `tasks._reminder_key`, never from the appointment id alone.
+- **The sweep reminds `scheduled` and `confirmed` visits** (#1281); the Home
+  bulk action (#1587) only prepares `scheduled` ones.
 - **Every reminder carries the check-in link** (ADR 0037, #1156): the sweep
   and the manual `POST /send` both set `checkin_url` from
   `tasks._reminder_checkin_url`. A manual send is not deduplicated.

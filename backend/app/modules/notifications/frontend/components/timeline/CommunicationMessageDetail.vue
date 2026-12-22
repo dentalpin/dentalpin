@@ -3,7 +3,12 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorDetail } from '~~/app/utils/error'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { emailPreview } from '../../utils/emailPreview'
-import { formatSkipReason, formatTemplateLabel } from '../../utils/messageFormatting'
+import {
+  canCancelMessage,
+  formatSkipReason,
+  formatTemplateLabel,
+  needsRetryDuplicateConfirm
+} from '../../utils/messageFormatting'
 import { useMessageDetail } from '../../composables/useMessageDetail'
 import { useMessageLogs } from '../../composables/useMessageLogs'
 import PatientConsentStatusCard from '../messages/PatientConsentStatusCard.vue'
@@ -25,6 +30,7 @@ const { detail, loading, failed, load } = useMessageDetail()
 const { retryMessage, cancelMessage } = useMessageLogs()
 const open = ref(true)
 const acting = ref(false)
+const retryConfirmOpen = ref(false)
 
 watch(() => props.ctx.sourceId, id => load(id), { immediate: true })
 
@@ -33,9 +39,7 @@ const canRetry = computed(() =>
   canManage.value && detail.value?.direction === 'outbound' && detail.value?.status === 'failed'
 )
 const canCancel = computed(() =>
-  canManage.value
-  && detail.value?.direction === 'outbound'
-  && (detail.value?.status === 'queued' || detail.value?.status === 'awaiting_manual')
+  canManage.value && detail.value !== null && canCancelMessage(detail.value)
 )
 
 function onOpenChange(value: boolean) {
@@ -54,7 +58,21 @@ function translated(prefix: string, code: string | null): string | null {
   return te(key) ? t(key) : code
 }
 
-async function onRetry() {
+function onRetry() {
+  if (!detail.value || acting.value) return
+  if (needsRetryDuplicateConfirm(detail.value)) {
+    retryConfirmOpen.value = true
+    return
+  }
+  void executeRetry()
+}
+
+async function confirmDuplicateRetry() {
+  retryConfirmOpen.value = false
+  await executeRetry()
+}
+
+async function executeRetry() {
   if (!detail.value || acting.value) return
   acting.value = true
   try {
@@ -305,4 +323,30 @@ const frame = computed(() => {
       </div>
     </template>
   </USlideover>
+
+  <UModal
+    v-model:open="retryConfirmOpen"
+    :title="t('notifications.messages.actions.retryDuplicateTitle')"
+    :description="t('notifications.messages.actions.retryDuplicateDescription')"
+    data-testid="detail-retry-duplicate-confirm-modal"
+  >
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton
+          color="neutral"
+          variant="outline"
+          :label="t('notifications.messages.actions.cancel')"
+          @click="retryConfirmOpen = false"
+        />
+        <UButton
+          color="warning"
+          variant="solid"
+          icon="i-lucide-rotate-cw"
+          :label="t('notifications.messages.actions.retryDuplicateConfirm')"
+          data-testid="detail-retry-duplicate-confirm"
+          @click="confirmDuplicateRetry"
+        />
+      </div>
+    </template>
+  </UModal>
 </template>

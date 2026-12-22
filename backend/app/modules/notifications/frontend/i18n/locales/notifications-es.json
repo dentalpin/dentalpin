@@ -204,7 +204,10 @@
         "retrySkipped": "Mensaje omitido según el consentimiento o las reglas actuales.",
         "retryError": "No se pudo reintentar el mensaje.",
         "cancelSuccess": "Mensaje pendiente cancelado.",
-        "cancelError": "No se pudo cancelar el mensaje."
+        "cancelError": "No se pudo cancelar el mensaje.",
+        "retryDuplicateTitle": "Confirmar reintento con posible duplicado",
+        "retryDuplicateDescription": "Este mensaje ya tiene datos de un envío anterior o se interrumpió durante el envío. Si reintentas, el paciente podría recibirlo dos veces.",
+        "retryDuplicateConfirm": "Reintentar igualmente"
       },
       "pagination": {
         "summary": "{count} mensajes · Página {page} de {totalPages}",
@@ -233,7 +236,8 @@
         "no_viable_channel": "No hay ningún canal disponible",
         "appointment_inactive": "La cita se canceló o el paciente no acudió",
         "appointment_started": "La cita ya había empezado o se había realizado",
-        "cancelledBy": "Cancelado por {user}"
+        "cancelledBy": "Cancelado por {user}",
+        "cancelledByUser": "Cancelado por el personal"
       },
       "consent": {
         "title": "Estado de consentimientos del paciente",
