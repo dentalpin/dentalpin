@@ -25,8 +25,10 @@ export interface QuoteBilling {
 export function useQuoteBilling() {
   const api = useApi()
   const { can } = usePermissions()
-  const { fetchBudgetSummaries } = usePayments()
+  const { fetchBudgetSummaries, fetchPatientLedger } = usePayments()
   const byBudget = ref<Record<string, QuoteBilling>>({})
+  /** Patient's general on-account balance. Information only: it is never applied from here. */
+  const onAccount = ref(0)
 
   async function loadInvoice(budgetId: string): Promise<QuoteBilling['invoice']> {
     if (!can(PERMISSIONS.billing.read)) return null
@@ -52,8 +54,12 @@ export function useQuoteBilling() {
     }
   }
 
-  async function refresh(budgetIds: string[]) {
+  async function refresh(budgetIds: string[], patientId?: string) {
     if (!budgetIds.length) return
+    if (patientId && can(PERMISSIONS.payments.recordRead)) {
+      const ledger = await fetchPatientLedger(patientId)
+      onAccount.value = Number(ledger?.on_account_balance ?? 0)
+    }
     const summaries = can(PERMISSIONS.payments.recordRead)
       ? await fetchBudgetSummaries(budgetIds)
       : {}
@@ -69,5 +75,5 @@ export function useQuoteBilling() {
     byBudget.value = { ...byBudget.value, ...next }
   }
 
-  return { byBudget, refresh }
+  return { byBudget, onAccount, refresh }
 }

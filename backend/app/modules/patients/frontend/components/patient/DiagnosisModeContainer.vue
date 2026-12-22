@@ -18,6 +18,7 @@ const props = defineProps<{
   patientId: string
   readonly?: boolean
   hideSidebar?: boolean
+  findingsOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -85,6 +86,7 @@ watch(activeKey, (value) => {
     :patient-id="patientId"
     :readonly="readonly"
     :hide-sidebar="hideSidebar"
+    :findings-only="findingsOnly"
     @create-plan="emit('create-plan')"
     @continue-plan="(planId) => emit('continue-plan', planId)"
   />
@@ -105,6 +107,7 @@ watch(activeKey, (value) => {
         :patient-id="patientId"
         :readonly="readonly"
         :hide-sidebar="hideSidebar"
+        :findings-only="findingsOnly"
         @create-plan="emit('create-plan')"
         @continue-plan="(planId) => emit('continue-plan', planId)"
       />

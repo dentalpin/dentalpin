@@ -13,6 +13,8 @@ const props = defineProps<{
   readonly?: boolean
   /** The host shows the notes rail itself (single odontogram). */
   hideSidebar?: boolean
+  /** Single odontogram: findings only (no treatments in the bar or the list). */
+  findingsOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -54,9 +56,12 @@ const sidebarOpen = ref(false)
 // reflected in the odontogram via ``ToothRecord.general_condition``,
 // and the full historical record stays accessible from the History
 // tab and the treatment plans created by the importer.
+const { isFinding } = useTreatmentKind()
 const conditions = computed(() =>
   treatments.value.filter(
-    t => t.status === 'existing' && t.source_module !== 'migration_import'
+    t => t.status === 'existing'
+      && t.source_module !== 'migration_import'
+      && (!props.findingsOnly || isFinding(t))
   )
 )
 
@@ -167,6 +172,7 @@ async function handleTreatmentsChanged() {
           <OdontogramChart
             :patient-id="patientId"
             mode="diagnosis"
+            :findings-only="findingsOnly"
             :highlighted-teeth-prop="hoveredTeeth"
             @tooth-hover="handleToothHover"
             @treatments-changed="handleTreatmentsChanged"

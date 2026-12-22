@@ -23,6 +23,7 @@ import { calculateToothRange, getMultiToothConfig, isSameArch } from '~~/app/con
 import { viewsForTooth } from '~~/app/utils/treatmentView'
 import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
+import type { PerformedTreatmentOptions } from '../../composables/useTreatments'
 
 export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning' | 'unified'
 
@@ -40,6 +41,8 @@ const props = withDefaults(defineProps<{
   planTitle?: string
   /** Show the chart as it was on this date (YYYY-MM-DD). Null shows today. */
   atDate?: string | null
+  /** Diagnosis screen of the single odontogram: only findings in the bar. */
+  findingsOnly?: boolean
 }>(), {
   mode: 'full',
   highlightedTeethProp: () => [],
@@ -137,8 +140,16 @@ const selectedTreatmentStatus = ref<TreatmentStatus>('existing')
 // "Registrar como realizado" switch of the TreatmentBar (walk-in visits, #1612):
 // new treatments are created and performed in one go, without a plan.
 const recordPerformed = ref(false)
-// Professional attributed to walk-in performed treatments (#1629).
-const recordPerformedBy = ref<string | null>(null)
+const performedDraft = ref<TreatmentCreate | null>(null)
+const performedOptions = ref<PerformedTreatmentOptions | null>(null)
+const performedRequestId = ref<string | null>(null)
+const performedSelectOpen = ref(false)
+const recordingTreatment = ref(false)
+// In-memory only, tied to the active patient visit; cleared on patient change,
+// turning off "Record as performed", or leaving the chart.
+const rememberedPerformer = ref<{ patientId: string, professionalId: string } | null>(null)
+const surfacePopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(null)
+const multiToothPopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(null)
 // Optional recurring instalments count selected in the TreatmentBar (#1698).
 const selectedInstallments = ref<number | null>(null)
 
@@ -179,8 +190,26 @@ const treatmentBarMode = computed(() => {
 const isRecordingPerformed = computed(() =>
   recordPerformed.value && !isReadonly.value && !isPlanningMode.value && !isUnifiedMode.value
 )
+const confirmingPerformed = computed(() =>
+  !!performedDraft.value || (isRecordingPerformed.value && (showSurfaceSelector.value || showMultiToothConfirm.value))
+)
+const activeRememberedPerformer = computed(() =>
+  rememberedPerformer.value?.patientId === props.patientId
+    ? rememberedPerformer.value.professionalId
+    : null
+)
+watch(confirmingPerformed, (open) => {
+  if (!open) {
+    performedOptions.value = null
+    performedRequestId.value = null
+    performedSelectOpen.value = false
+  }
+})
 watch(isRecordingPerformed, (active) => {
-  if (!active) recordPerformedBy.value = null
+  if (!active) {
+    rememberedPerformer.value = null
+    performedDraft.value = null
+  }
 })
 const isClickToApplyMode = computed(() => selectedTreatmentType.value !== null)
 
@@ -231,10 +260,15 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  rememberedPerformer.value = null
   window.removeEventListener('keydown', handleKeydown)
 })
 
 watch(() => props.patientId, async (newId) => {
+  rememberedPerformer.value = null
+  performedDraft.value = null
+  performedOptions.value = null
+  performedSelectOpen.value = false
   if (newId) {
     returnToCurrentView()
     await Promise.all([
@@ -334,7 +368,57 @@ const lowerMidlineBridgeStatus = computed<'existing' | 'planned' | null>(() => {
 // Keyboard Shortcuts
 // ============================================================================
 
+function cancelPerformedConfirmation() {
+  if (recordingTreatment.value) return
+  if (performedDraft.value) {
+    performedDraft.value = null
+  } else if (showSurfaceSelector.value) {
+    surfacePopupRef.value?.cancel()
+    showSurfaceSelector.value = false
+    selectedTooth.value = null
+  } else if (showMultiToothConfirm.value) {
+    multiToothPopupRef.value?.cancel()
+    resetMultiToothSelection()
+  }
+}
+
+function confirmActivePerformedPopup() {
+  if (recordingTreatment.value || !performedOptions.value || performedSelectOpen.value) return
+  if (performedDraft.value) {
+    void recordConfirmedTreatment(performedDraft.value)
+  } else if (showSurfaceSelector.value) {
+    surfacePopupRef.value?.confirm()
+  } else if (showMultiToothConfirm.value) {
+    multiToothPopupRef.value?.confirm()
+  }
+}
+
+function handlePerformedConfirmKeydown(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.isComposing) return
+  if (e.key === 'Escape') {
+    if (performedSelectOpen.value || recordingTreatment.value) return
+    e.preventDefault()
+    cancelPerformedConfirmation()
+    return
+  }
+  if (e.key !== 'Enter') return
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  if (performedSelectOpen.value || recordingTreatment.value || !performedOptions.value) return
+  const target = e.target instanceof Element ? e.target : null
+  if (
+    target?.closest('button, a, textarea, [role="button"], [role="combobox"], [role="listbox"], [role="option"], [aria-expanded="true"]')
+  ) {
+    return
+  }
+  e.preventDefault()
+  confirmActivePerformedPopup()
+}
+
 function handleKeydown(e: KeyboardEvent) {
+  if (confirmingPerformed.value) {
+    handlePerformedConfirmKeydown(e)
+    return
+  }
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
 
   if (e.key === 'Escape') {
@@ -494,45 +578,44 @@ function requestMultiToothConfirm() {
   }
 }
 
-async function confirmMultiToothSelection(
-  teethRoles: Array<{ tooth_number: number, role: 'pillar' | 'pontic' }> | null = null
-) {
-  const cfg = multiToothConfig.value
-  if (!cfg) return
-  if (isUnifiedMode.value) {
-    // Bridges and splints are not part of the unified view yet.
-    toast.add({ title: t('treatmentPlans.unifiedOdontogram.multiToothUnavailable'), color: 'warning' })
-    cancelClickToApplyMode()
-    return
-  }
-  const sortedTeeth = [...multiToothSelection.value.teeth].sort((a, b) => a - b)
+type TeethRoles = Array<{ tooth_number: number, role: 'pillar' | 'pontic' }> | null
 
+function multiToothPayload(teethRoles: TeethRoles): TreatmentCreate | null {
+  const cfg = multiToothConfig.value
+  if (!cfg) return null
   let status: TreatmentStatus = selectedTreatmentStatus.value
   if (isDiagnosisMode.value) status = 'existing'
   else if (isPlanningMode.value) status = 'planned'
 
   const payload: TreatmentCreate = {
     scope: 'multi_tooth',
-    status
+    status,
+    clinical_type: cfg.mode === 'uniform' ? cfg.key as ClinicalType : 'bridge',
+    catalog_item_id: selectedCatalogItemId.value ?? undefined
   }
-  if (cfg.mode === 'bridge' && teethRoles && teethRoles.length > 0) {
+  if (cfg.mode === 'bridge' && teethRoles?.length) {
     payload.teeth = teethRoles
   } else {
-    payload.tooth_numbers = sortedTeeth
+    payload.tooth_numbers = [...multiToothSelection.value.teeth].sort((a, b) => a - b)
   }
-  if (cfg.mode === 'uniform') {
-    payload.clinical_type = cfg.key as ClinicalType
-  } else {
-    payload.clinical_type = 'bridge'
-  }
-  if (selectedCatalogItemId.value) {
-    payload.catalog_item_id = selectedCatalogItemId.value
-  }
+  return payload
+}
 
-  const performed = isRecordingPerformed.value
-  const created = performed
-    ? await createPerformedTreatment(props.patientId, payload, { performedBy: recordPerformedBy.value })
-    : await createTreatment(props.patientId, payload)
+async function confirmMultiToothSelection(teethRoles: TeethRoles = null) {
+  const cfg = multiToothConfig.value
+  if (isUnifiedMode.value) {
+    // Bridges and splints are not part of the unified view yet.
+    toast.add({ title: t('treatmentPlans.unifiedOdontogram.multiToothUnavailable'), color: 'warning' })
+    cancelClickToApplyMode()
+    return
+  }
+  const payload = multiToothPayload(teethRoles)
+  if (!cfg || !payload) return
+  if (isRecordingPerformed.value) {
+    await recordConfirmedTreatment(payload)
+    return
+  }
+  const created = await createTreatment(props.patientId, payload)
   if (!created) {
     showMultiToothConfirm.value = false
     return
@@ -552,13 +635,6 @@ async function confirmMultiToothSelection(
   }
 
   undoStack.value.push({ treatmentId: created.id, type: cfg.key })
-  if (performed && created.status === 'existing') {
-    performedToast.show({
-      title: t(`odontogram.treatments.types.${created.clinical_type}`, created.clinical_type),
-      patientId: props.patientId,
-      actions: [{ label: t('common.undo'), onClick: handleUndo }]
-    })
-  }
   resetMultiToothSelection()
   emit('treatmentAdd', created)
   emit('treatmentsChanged')
@@ -577,9 +653,24 @@ function handleToothContextMenu(toothNumber: number, event: MouseEvent) {
   // Context menu could be implemented here if needed
 }
 
-async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
-  if (!selectedTreatmentType.value && !selectedCatalogItemId.value) return
+function toothPayload(toothNumber: number, surfaces?: Surface[]): TreatmentCreate | null {
+  if (!selectedTreatmentType.value && !selectedCatalogItemId.value) return null
+  let status: TreatmentStatus = selectedTreatmentStatus.value
+  if (isDiagnosisMode.value) status = 'existing'
+  else if (isPlanningMode.value) status = 'planned'
+  return {
+    tooth_numbers: [toothNumber],
+    status,
+    scope: 'tooth',
+    catalog_item_id: selectedCatalogItemId.value ?? undefined,
+    clinical_type: (selectedTreatmentType.value as ClinicalType | null) ?? undefined,
+    surfaces: surfaces?.length ? [...surfaces] : undefined
+  }
+}
 
+async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
+  const payload = toothPayload(toothNumber, surfaces)
+  if (!payload) return
   if (isUnifiedMode.value) {
     emit('unifiedApply', {
       catalogItemId: selectedCatalogItemId.value,
@@ -591,30 +682,11 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
     selectedCatalogItemId.value = null
     return
   }
-
-  let status: TreatmentStatus = selectedTreatmentStatus.value
-  if (isDiagnosisMode.value) status = 'existing'
-  else if (isPlanningMode.value) status = 'planned'
-
-  // Walk-in: created `planned` and performed right away (see
-  // createPerformedTreatment), so the status below is irrelevant.
-  const payload: TreatmentCreate = {
-    tooth_numbers: [toothNumber],
-    status,
-    scope: 'tooth'
+  if (isRecordingPerformed.value) {
+    performedDraft.value = payload
+    return
   }
-  if (selectedCatalogItemId.value) {
-    payload.catalog_item_id = selectedCatalogItemId.value
-  }
-  if (selectedTreatmentType.value) {
-    payload.clinical_type = selectedTreatmentType.value as ClinicalType
-  }
-  if (surfaces?.length) payload.surfaces = surfaces
-
-  const performed = isRecordingPerformed.value
-  const treatment = performed
-    ? await createPerformedTreatment(props.patientId, payload, { performedBy: recordPerformedBy.value })
-    : await createTreatment(props.patientId, payload)
+  const treatment = await createTreatment(props.patientId, payload)
   if (!treatment) return
 
   // In planning mode linked to a specific plan, attach the new Treatment as a
@@ -635,20 +707,12 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
   undoStack.value.push({ treatmentId: treatment.id, type: treatment.clinical_type })
 
   const addedTitle = `${t(`odontogram.treatments.types.${treatment.clinical_type}`, treatment.clinical_type)} - ${t('odontogram.tooth')} ${toothNumber}`
-  if (performed && treatment.status === 'existing') {
-    performedToast.show({
-      title: addedTitle,
-      patientId: props.patientId,
-      actions: [{ label: t('common.undo'), onClick: handleUndo }]
-    })
-  } else {
-    toast.add({
-      title: addedTitle,
-      description: t('odontogram.treatments.treatmentAdded'),
-      color: 'success',
-      actions: [{ label: t('common.undo'), onClick: handleUndo }]
-    })
-  }
+  toast.add({
+    title: addedTitle,
+    description: t('odontogram.treatments.treatmentAdded'),
+    color: 'success',
+    actions: [{ label: t('common.undo'), onClick: handleUndo }]
+  })
 
   emit('treatmentAdd', treatment)
   emit('treatmentsChanged')
@@ -657,10 +721,48 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
 }
 
 function handleSurfaceConfirm(surfaces: Surface[]) {
-  if (selectedTooth.value && surfaces.length) {
-    applyTreatment(selectedTooth.value, surfaces)
+  if (selectedTooth.value == null || !surfaces.length) return
+  if (isRecordingPerformed.value) {
+    const payload = toothPayload(selectedTooth.value, surfaces)
+    if (payload) void recordConfirmedTreatment(payload)
+    return
   }
+  void applyTreatment(selectedTooth.value, surfaces)
   selectedTooth.value = null
+}
+
+async function recordConfirmedTreatment(payload: TreatmentCreate) {
+  if (recordingTreatment.value || !isRecordingPerformed.value || !performedOptions.value) return
+  const { manualProfessional, ...requestOptions } = performedOptions.value
+  recordingTreatment.value = true
+  try {
+    performedRequestId.value ??= crypto.randomUUID()
+    const treatment = await createPerformedTreatment(props.patientId, payload, {
+      ...requestOptions,
+      requestId: performedRequestId.value
+    })
+    if (!treatment) return
+    if (manualProfessional && requestOptions.performedBy) {
+      rememberedPerformer.value = {
+        patientId: props.patientId,
+        professionalId: requestOptions.performedBy
+      }
+    }
+    undoStack.value.push({ treatmentId: treatment.id, type: treatment.clinical_type })
+    performedToast.show({
+      title: t(`odontogram.treatments.types.${treatment.clinical_type}`, treatment.clinical_type),
+      patientId: props.patientId,
+      actions: [{ label: t('common.undo'), onClick: handleUndo }]
+    })
+    performedDraft.value = null
+    showSurfaceSelector.value = false
+    selectedTooth.value = null
+    cancelClickToApplyMode()
+    emit('treatmentAdd', treatment)
+    emit('treatmentsChanged')
+  } finally {
+    recordingTreatment.value = false
+  }
 }
 
 async function handleUndo() {
@@ -914,7 +1016,10 @@ defineExpose({
       v-else
       class="flex flex-col gap-4"
     >
-      <div class="odontogram-wrapper" dir="ltr">
+      <div
+        class="odontogram-wrapper"
+        dir="ltr"
+      >
         <div
           class="odontogram-grid bg-surface rounded-lg border border-default p-4"
           :class="{ 'cursor-crosshair': isClickToApplyMode }"
@@ -943,6 +1048,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
+                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -966,6 +1072,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
+                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1002,6 +1109,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
+                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1025,6 +1133,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
+                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1061,17 +1170,18 @@ defineExpose({
         v-model:selected-treatment="selectedTreatmentType"
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         v-model:record-performed="recordPerformed"
-        v-model:performed-by="recordPerformedBy"
         v-model:installments="selectedInstallments"
         :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"
         :patient-id="patientId"
         :mode="treatmentBarMode"
+        :findings-only="findingsOnly"
         :disabled="isReadonly"
         @update:selected-status="selectedTreatmentStatus = $event"
         @treatment-select="selectedTreatmentType = $event"
         @treatment-applied="handleGlobalTreatmentApplied"
+        @confirm-performed="performedDraft = $event"
         @cancel="cancelClickToApplyMode"
       />
 
@@ -1096,13 +1206,79 @@ defineExpose({
 
     <!-- Surface selector popup -->
     <SurfaceSelectorPopup
+      ref="surfacePopupRef"
       v-model:open="showSurfaceSelector"
       :tooth-number="selectedTooth || 0"
       :treatment-type="(selectedTreatmentType as ClinicalType) || 'filling_composite'"
       :status="selectedTreatmentStatus"
+      :performed="isRecordingPerformed"
+      :busy="recordingTreatment"
+      :confirm-disabled="isRecordingPerformed && !performedOptions"
       @confirm="handleSurfaceConfirm"
       @cancel="selectedTooth = null"
-    />
+    >
+      <template #performed="{ surfaces }">
+        <PerformedTreatmentFields
+          v-if="showSurfaceSelector && selectedTooth"
+          v-model="performedOptions"
+          v-model:select-open="performedSelectOpen"
+          :patient-id="patientId"
+          :treatment="surfaces.length ? toothPayload(selectedTooth, surfaces) : null"
+          :remembered-professional-id="activeRememberedPerformer"
+          :disabled="recordingTreatment"
+        />
+      </template>
+    </SurfaceSelectorPopup>
+
+    <UModal
+      :open="!!performedDraft"
+      :title="t('odontogram.performed.toggle')"
+      :dismissible="!recordingTreatment"
+      @update:open="!$event && !recordingTreatment && (performedDraft = null)"
+    >
+      <template #body>
+        <template v-if="performedDraft">
+          <p
+            v-if="performedDraft.tooth_numbers?.length"
+            class="mb-3 text-sm text-muted"
+          >
+            {{ t('odontogram.tooth') }} {{ performedDraft.tooth_numbers.join(', ') }}
+          </p>
+          <p
+            v-else-if="performedDraft.arch"
+            class="mb-3 text-sm text-muted"
+          >
+            {{ t(performedDraft.arch === 'upper' ? 'odontogram.globals.upperArch' : 'odontogram.globals.lowerArch') }}
+          </p>
+          <PerformedTreatmentFields
+            v-model="performedOptions"
+            v-model:select-open="performedSelectOpen"
+            :patient-id="patientId"
+            :treatment="performedDraft"
+            :remembered-professional-id="activeRememberedPerformer"
+            :disabled="recordingTreatment"
+          />
+        </template>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton
+            variant="ghost"
+            :disabled="recordingTreatment"
+            :label="t('common.cancel')"
+            @click="performedDraft = null"
+          />
+          <UButton
+            color="primary"
+            variant="solid"
+            :loading="recordingTreatment"
+            :disabled="!performedOptions"
+            :label="t('odontogram.performed.record')"
+            @click="performedDraft && recordConfirmedTreatment(performedDraft)"
+          />
+        </div>
+      </template>
+    </UModal>
 
     <!-- Treatment edit modal -->
     <TreatmentEditModal
@@ -1145,13 +1321,29 @@ defineExpose({
     <!-- Multi-tooth confirmation popup -->
     <MultiToothConfirmPopup
       v-if="multiToothConfig"
+      ref="multiToothPopupRef"
       v-model:open="showMultiToothConfirm"
       :config="multiToothConfig"
       :teeth="multiToothSelection.teeth"
       :status="isDiagnosisMode ? 'existing' : isPlanningMode ? 'planned' : selectedTreatmentStatus"
+      :performed="isRecordingPerformed"
+      :busy="recordingTreatment"
+      :confirm-disabled="isRecordingPerformed && !performedOptions"
       @confirm="confirmMultiToothSelection"
       @cancel="resetMultiToothSelection"
-    />
+    >
+      <template #performed="{ roles, valid }">
+        <PerformedTreatmentFields
+          v-if="showMultiToothConfirm"
+          v-model="performedOptions"
+          v-model:select-open="performedSelectOpen"
+          :patient-id="patientId"
+          :treatment="valid ? multiToothPayload(roles) : null"
+          :remembered-professional-id="activeRememberedPerformer"
+          :disabled="recordingTreatment"
+        />
+      </template>
+    </MultiToothConfirmPopup>
 
     <!-- Free-mode selection summary bar (prompts user to confirm) -->
     <div

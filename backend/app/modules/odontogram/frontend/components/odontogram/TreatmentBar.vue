@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Arch, OdontogramTreatment, Treatment, TreatmentStatus, TreatmentPlan } from '~~/app/types'
+import type { Arch, OdontogramTreatment, Treatment, TreatmentCreate, TreatmentStatus, TreatmentPlan } from '~~/app/types'
 import { TREATMENT_ICONS, isSurfaceTreatment, resolveTreatmentIconKey } from './TreatmentIcons'
 import {
   ATOMIC_MULTI_TOOTH_TYPES,
   MULTI_TOOTH_WRAPPER_BY_TYPE,
+  DIAGNOSTIC_CATEGORIES,
   TREATMENT_CATEGORIES,
   THERAPEUTIC_CATEGORIES,
   getAllowedStatusesForTreatment,
@@ -45,11 +46,12 @@ const props = withDefaults(defineProps<{
   /** "Registrar como realizado" switch (diagnosis / full modes): treatments are
    *  recorded as done today, ready to charge, with no plan (#1612). */
   recordPerformed?: boolean
+  /** Only diagnostic findings (caries, fracture...): no treatments, no "performed" switch. */
+  findingsOnly?: boolean
 }>(), {
   mode: 'full'
 })
 
-const performedBy = defineModel<string | null>('performedBy', { default: null })
 const installmentsModel = defineModel<number | null>('installments', { default: null })
 
 const emit = defineEmits<{
@@ -61,6 +63,7 @@ const emit = defineEmits<{
   'treatmentSelect': [treatment: string]
   /** Fired after a global treatment is created and (optionally) added to the plan. */
   'treatmentApplied': [treatment: Treatment]
+  'confirmPerformed': [draft: TreatmentCreate]
   'createPlan': []
   'cancel': []
 }>()
@@ -71,18 +74,19 @@ const { can } = usePermissions()
 // "Registrar como realizado": only for staff who may write treatments, and not
 // in planning mode (a plan context records planned work by definition).
 const canRecordPerformed = computed(() =>
-  props.mode !== 'planning' && can(PERMISSIONS.odontogram.treatmentsWrite)
+  props.mode !== 'planning' && !props.findingsOnly && can(PERMISSIONS.odontogram.treatmentsWrite)
 )
 const performedActive = computed(() => canRecordPerformed.value && !!props.recordPerformed)
 
 // Catalog integration - fetch treatments from catalog with fallback to constants
 const treatmentCatalog = useTreatmentCatalog()
 
-// Refetch on every mount (falls back to constants if the catalog is empty).
-// The list is session state: fetching only once kept items created, renamed
-// or deleted in Settings > Catalog out of the bar until a full reload. The
-// previous list stays on screen while the request runs.
-onMounted(() => treatmentCatalog.fetchTreatments())
+// Fetch treatments on mount (will use fallback if catalog is empty)
+onMounted(async () => {
+  if (!treatmentCatalog.initialized.value) {
+    await treatmentCatalog.fetchTreatments()
+  }
+})
 
 // Does the catalog have any global items? Drives visibility of the Globals tab.
 const hasGlobalItems = computed(() =>
@@ -113,6 +117,10 @@ const categories = computed(() => {
     return therapeutic
   }
 
+  if (props.findingsOnly) {
+    return allCategories.filter(cat => DIAGNOSTIC_CATEGORIES.includes(cat as TreatmentClinicalCategory))
+  }
+
   // 'full' and 'diagnosis' modes show all categories
   return allCategories
 })
@@ -132,10 +140,9 @@ function setRecordPerformed(value: boolean) {
 }
 
 // Switching the switch invalidates the current pick (a diagnostic condition
-// cannot be performed; a global item only exists while it is on). Turning it
-// off also resets the chosen performer so the next activation starts fresh.
-watch(performedActive, (active) => {
-  if (!active) performedBy.value = null
+// cannot be performed; a global item only exists while it is on).
+watch(performedActive, () => {
+  archPickerItem.value = null
   if (!categories.value.includes(activeCategory.value)) {
     activeCategory.value = categories.value[0] || 'diagnostico'
   }
@@ -397,6 +404,8 @@ const globalsFilterHasNoResults = computed(() =>
 // empty the tab on return.
 watch(activeCategory, () => {
   globalsFilter.value = ''
+  recurringPickerItem.value = null
+  archPickerItem.value = null
 })
 
 // ============================================================================
@@ -406,7 +415,6 @@ watch(activeCategory, () => {
 const toast = useToast()
 const { createGlobalTreatment } = useTreatments()
 const treatmentPlansApi = useTreatmentPlans()
-const performedToast = usePerformedToast()
 
 // Arch picker state: non-null while user must choose upper/lower for a global_arch.
 const archPickerItem = ref<OdontogramTreatment | null>(null)
@@ -415,19 +423,20 @@ const archPickerItem = ref<OdontogramTreatment | null>(null)
 const recurringPickerItem = ref<OdontogramTreatment | null>(null)
 const applyingGlobal = ref(false)
 
-// Instalments can be set only when adding to a plan (#1698)...
+// Only flagged catalog items can be split into instalments in a plan (#1698).
 const showInstallmentsField = computed(() =>
   Boolean(props.selectedPlanId) && !performedActive.value && props.mode !== 'diagnosis'
 )
-// ...and only for catalog items flagged "allows instalments" (is_recurring).
-// The banner field serves tooth-level items; global items use their own picker.
-const selectedCatalogIsRecurring = computed(() => {
-  const id = props.selectedCatalogItemId
-  if (!id) return false
-  return Boolean(treatmentCatalog.treatments.value.find(c => c.id === id)?.is_recurring)
+// The previous tooth selection can remain active while a global picker is open.
+const showBannerInstallmentsField = computed(() => {
+  if (!showInstallmentsField.value || activeCategory.value === GLOBALS_CATEGORY) return false
+  if (archPickerItem.value || recurringPickerItem.value) return false
+  if (!props.selectedCatalogItemId) return false
+  const item = treatmentCatalog.treatments.value.find(c => c.id === props.selectedCatalogItemId) ?? null
+  return Boolean(item?.is_recurring && (item.treatment_scope === 'tooth' || item.treatment_scope === 'multi_tooth'))
 })
-const showBannerInstallmentsField = computed(() =>
-  showInstallmentsField.value && selectedCatalogIsRecurring.value
+const showArchInstallmentsField = computed(() =>
+  showInstallmentsField.value && Boolean(archPickerItem.value?.is_recurring)
 )
 const installmentsRaw = ref<string>('')
 const pickerInstallmentsRaw = ref<string>('')
@@ -467,6 +476,10 @@ watch(showBannerInstallmentsField, (visible) => {
   if (!visible) installmentsRaw.value = ''
 })
 
+watch(showInstallmentsField, (enabled) => {
+  if (!enabled && recurringPickerItem.value) cancelRecurringPicker()
+})
+
 watch(installmentsModel, (val) => {
   if (val === null && installmentsValidation.value.value !== null) {
     installmentsRaw.value = ''
@@ -496,7 +509,6 @@ function resetInstallmentsInput() {
   autoPrefilledInstallments.value = false
   installmentsModel.value = null
 }
-
 function isGlobalItem(item: TreatmentBarItem): {
   catalog: OdontogramTreatment
   scope: 'global_mouth' | 'global_arch'
@@ -519,32 +531,23 @@ async function applyGlobalTreatment(
     console.error('TreatmentBar: patientId is required to apply a global treatment')
     return
   }
+  if (performedActive.value) {
+    emit('confirmPerformed', { catalog_item_id: catalogItemId, scope, arch, status: 'planned' })
+    return
+  }
   applyingGlobal.value = true
   try {
-    const performed = performedActive.value
     const created = await createGlobalTreatment(props.patientId, {
       catalogItemId,
       scope,
       arch,
-      status: 'planned',
-      performed,
-      performedBy: performed ? performedBy.value : undefined
+      status: 'planned'
     })
     if (!created) return
 
     const name = created.catalog_item?.names?.[locale.value]
       || created.catalog_item?.names?.es
       || created.clinical_type
-
-    if (performed) {
-      // Walk-in: no plan involved. A failed perform step already warned and
-      // left the treatment planned — only celebrate when it really is done.
-      if (created.status === 'existing') {
-        performedToast.show({ title: name, patientId: props.patientId })
-      }
-      emit('treatmentApplied', created)
-      return
-    }
 
     // Link to the currently selected plan (if any).
     if (props.selectedPlanId) {
@@ -581,10 +584,6 @@ async function selectGlobalArch(arch: Arch) {
   await applyGlobalTreatment(item.id, 'global_arch', arch, count)
 }
 
-const showArchInstallmentsField = computed(() =>
-  showInstallmentsField.value && Boolean(archPickerItem.value?.is_recurring)
-)
-
 function cancelArchPicker() {
   archPickerItem.value = null
   pickerInstallmentsRaw.value = ''
@@ -607,24 +606,24 @@ function selectTreatment(item: TreatmentBarItem) {
   // Globals shortcut: apply directly (mouth) or prompt for arch (arch).
   const global = isGlobalItem(item)
   if (global) {
-    // Instalments only for items flagged in the catalog; their picker
-    // carries the single instalments field (prefilled to 12).
     const recurring = showInstallmentsField.value && Boolean(global.catalog.is_recurring)
     pickerInstallmentsRaw.value = recurring ? String(DEFAULT_RECURRING_INSTALLMENTS) : ''
     if (global.scope === 'global_mouth') {
+      archPickerItem.value = null
       if (recurring) {
-        archPickerItem.value = null
         recurringPickerItem.value = global.catalog
-        return
+      } else {
+        recurringPickerItem.value = null
+        void applyGlobalTreatment(global.catalog.id, 'global_mouth')
       }
-      recurringPickerItem.value = null
-      void applyGlobalTreatment(global.catalog.id, 'global_mouth')
     } else {
       recurringPickerItem.value = null
       archPickerItem.value = global.catalog
     }
     return
   }
+  recurringPickerItem.value = null
+  archPickerItem.value = null
   return selectTreatmentRegular(item)
 }
 
@@ -642,7 +641,7 @@ function selectTreatmentRegular(item: TreatmentBarItem) {
     ? treatmentCatalog.treatments.value.find(c => c.id === item.catalogItemId)
     : undefined
   if (showInstallmentsField.value && catalogItem?.is_recurring) {
-    if (installmentsRaw.value.trim() === '') {
+    if (String(installmentsRaw.value).trim() === '') {
       installmentsRaw.value = String(DEFAULT_RECURRING_INSTALLMENTS)
       autoPrefilledInstallments.value = true
     }
@@ -689,6 +688,8 @@ function selectStatus(status: TreatmentStatus) {
 }
 
 function handleCancel() {
+  recurringPickerItem.value = null
+  archPickerItem.value = null
   if (autoPrefilledInstallments.value) {
     resetInstallmentsInput()
   }
@@ -703,6 +704,8 @@ function handleCancel() {
 function isSelected(item: TreatmentBarItem): boolean {
   if (item.catalogItemId !== null) {
     return props.selectedCatalogItemId === item.catalogItemId
+      || recurringPickerItem.value?.id === item.catalogItemId
+      || archPickerItem.value?.id === item.catalogItemId
   }
   return props.selectedTreatment === item.odontogramType
 }
@@ -817,8 +820,7 @@ const planMenuItems = computed(() => [
         <span class="plan-context-title">{{ planContextTitle }}</span>
       </template>
 
-      <!-- "Number of instalments" (2..120): only for a selected tooth-level item
-           that allows instalments; global items use their picker below. -->
+      <!-- Tooth-level instalments (2..120). Global items use their own picker. -->
       <div
         v-if="showBannerInstallmentsField"
         class="plan-installments-control"
@@ -906,20 +908,6 @@ const planMenuItems = computed(() => [
         />
         <span>{{ t('odontogram.performed.toggle') }}</span>
       </button>
-
-      <!-- Performer picker for walk-in treatments (#1629) -->
-      <div
-        v-if="performedActive"
-        class="performed-by-picker"
-        data-testid="record-performed-by"
-      >
-        <PerformedBySelect
-          v-model="performedBy"
-          size="sm"
-          :placeholder="t('odontogram.treatments.performedBy')"
-          :aria-label="t('odontogram.treatments.performedBy')"
-        />
-      </div>
 
       <!-- Plan Selector (only when status is"planned") -->
       <Transition
@@ -1521,6 +1509,85 @@ const planMenuItems = computed(() => [
 .performed-by-picker {
   min-width: 170px;
   max-width: 220px;
+}
+
+.performed-price-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 13px;
+  color: #166534;
+  background: #F0FDF4;
+  border: 1px solid #86EFAC;
+  border-radius: 8px;
+}
+
+:root.dark .performed-price-field {
+  color: #86EFAC;
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.45);
+}
+
+.performed-price-label {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.performed-price-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 6px;
+  background: white;
+  border: 1px solid #D4D4D8;
+  border-radius: 6px;
+}
+
+:root.dark .performed-price-input-wrap {
+  background: #18181B;
+  border-color: #3F3F46;
+}
+
+.performed-price-input {
+  width: 72px;
+  padding-block: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #18181B;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+:root.dark .performed-price-input {
+  color: #F4F4F5;
+}
+
+.performed-price-currency {
+  font-size: 12px;
+  color: #71717A;
+}
+
+:root.dark .performed-price-currency {
+  color: #A1A1AA;
+}
+
+.arch-btn-confirm {
+  color: #166534;
+  border-color: #86EFAC;
+}
+
+.arch-btn-confirm:hover:not(:disabled) {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+}
+
+:root.dark .arch-btn-confirm {
+  color: #86EFAC;
+  border-color: rgba(22, 163, 74, 0.5);
 }
 
 .status-dot {

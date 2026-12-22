@@ -46,41 +46,41 @@
     "documents": "Dokumentumok"
   },
   "mfa": {
-    "title": "Kétfaktoros hitelesítés",
-    "enroll": "Kétfaktoros hitelesítés beállítása",
-    "verify": "Bejelentkezés megerősítése",
-    "scan": "Olvassa be a QR-kódot egy hitelesítő alkalmazással, vagy adja meg kézzel a beállítási kulcsot.",
-    "qrAlt": "QR-kód a hitelesítő alkalmazáshoz",
-    "manualKey": "Beállítási kulcs",
-    "code": "Hatjegyű kód",
-    "codeOrRecovery": "Hitelesítő vagy helyreállítási kód",
-    "confirm": "Megerősítés",
-    "recoveryTitle": "Mentse el a helyreállítási kódokat",
-    "saveRecovery": "Tárolja ezeket a kódokat biztonságos helyen. Csak egyszer jelennek meg, és mindegyik kód csak egyszer használható.",
-    "savedRecovery": "Elmentettem a kódokat",
-    "enabled": "A kétfaktoros hitelesítés aktív a fiókjában.",
-    "required": "A rendelője kötelezővé teszi a kétfaktoros hitelesítést.",
-    "notEnabled": "A kétfaktoros hitelesítés nincs bekapcsolva.",
-    "offByPolicy": "A rendelője letiltotta a beállítást.",
-    "disable": "Kétfaktoros hitelesítés kikapcsolása",
-    "expired": "Ez az ellenőrzés lejárt. Kezdje újra.",
-    "invalidCode": "A kód érvénytelen vagy már felhasználták.",
-    "locked": "Túl sok próbálkozás. Próbálja újra később.",
-    "unavailable": "A kétfaktoros hitelesítés nem érhető el. Forduljon a rendszergazdához.",
-    "policy": "A rendelő kétfaktoros hitelesítése",
-    "policyDescription": "Válassza ki, kinek kell beállítania a bejelentkezés előtt. A személyzet azon tagjai, akiknél a kétfaktoros hitelesítés már aktív, továbbra is ellenőrzést végeznek bejelentkezéskor.",
+    "title": "Two-factor authentication",
+    "enroll": "Set up two-factor authentication",
+    "verify": "Verify your sign-in",
+    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
+    "qrAlt": "QR code for the authenticator app",
+    "manualKey": "Setup key",
+    "code": "Six-digit code",
+    "codeOrRecovery": "Authenticator or recovery code",
+    "confirm": "Confirm",
+    "recoveryTitle": "Save your recovery codes",
+    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
+    "savedRecovery": "I saved the codes",
+    "enabled": "Two-factor authentication is active for your account.",
+    "required": "Your clinic requires two-factor authentication.",
+    "notEnabled": "Two-factor authentication is inactive.",
+    "offByPolicy": "Your clinic has disabled enrollment.",
+    "disable": "Disable two-factor authentication",
+    "expired": "This verification has expired. Start again.",
+    "invalidCode": "The code is invalid or already used.",
+    "locked": "Too many attempts. Try again later.",
+    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
+    "policy": "Clinic two-factor authentication",
+    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
     "mode": {
-      "off": "Kikapcsolva",
-      "optional": "Opcionális",
-      "required_all": "A teljes személyzetnek kötelező",
-      "required_roles": "A kiválasztott szerepköröknek kötelező"
+      "off": "Off",
+      "optional": "Optional",
+      "required_all": "Required for all staff",
+      "required_roles": "Required for selected roles"
     },
-    "roles": "Kétfaktoros hitelesítést igénylő szerepkörök",
-    "policySaved": "Szabályzat mentve",
-    "reset": "Kétfaktoros hitelesítés visszaállítása",
-    "resetConfirm": "Visszaállítja {name} kétfaktoros hitelesítését? A munkamenetei és a helyreállítási kódjai visszavonásra kerülnek, és újra be kell állítania.",
-    "resetDone": "Kétfaktoros hitelesítés visszaállítva",
-    "resetForbidden": "Csak a felhasználó összes rendelőjének adminisztrátora állíthatja vissza a kétfaktoros hitelesítését."
+    "roles": "Roles that require two-factor authentication",
+    "policySaved": "Policy saved",
+    "reset": "Reset two-factor authentication",
+    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
+    "resetDone": "Two-factor authentication reset",
+    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
   },
   "auth": {
     "login": "Bejelentkezés",
@@ -246,11 +246,6 @@
     "name": "Név",
     "firstName": "Keresztnév",
     "lastName": "Vezetéknév",
-    "secondaryPhoneLabel": "Címke",
-    "secondaryPhoneNumber": "További telefonszám",
-    "removeSecondaryPhone": "Telefonszám eltávolítása",
-    "addSecondaryPhone": "Telefonszám hozzáadása",
-    "secondaryPhoneRequired": "Töltse ki minden további telefonszám címkéjét és számát",
     "phone": "Telefon",
     "email": "E-mail",
     "dateOfBirth": "Születési dátum",
@@ -277,8 +272,8 @@
     "billingEmail": "Számlázási e-mail",
     "billingAddress": "Számlázási cím",
     "billingComplete": "Teljes",
-    "billingIncomplete": "Hiányos",
-    "billingOverrideHelp": "Más személy vagy cég nevére szóló számlához töltse ki. Az üres mezők a páciens nevét, DNI/NIE azonosítóját és e-mail-címét veszik át. A páciens címe csak teljesen üres számlázási cím esetén kerül a számlára.",
+    "billingIncomplete": "No tax ID",
+    "billingOverrideHelp": "Only needed when invoicing someone else (a parent/guardian, company, insurer…). If left empty, invoices use the patient's own name, DNI/NIE, email and address.",
     "demographics": "Személyes adatok",
     "nationalId": "Személyazonosító okmány",
     "nationalIdType": "Okmány típusa",
@@ -414,7 +409,6 @@
       "emptyFiltered": "Nincs esemény ebben a kategóriában",
       "clearFilter": "Teljes aktivitás megjelenítése",
       "endOfTimeline": "Az idővonal vége",
-      "openDetails": "Az üzenet részleteinek megtekintése",
       "totalEntries": "{count} bejegyzés | {count} bejegyzés",
       "groups": {
         "today": "Ma",
@@ -516,16 +510,7 @@
     },
     "alerts": {
       "title": "{count} figyelmeztetés | {count} figyelmeztetés",
-      "label": "Klinikai figyelmeztetések",
-      "types": {
-        "allergy": "Allergia: {name}",
-        "pregnancy": "Várandós",
-        "pregnancyWeek": "Várandós ({week}. hét)",
-        "lactating": "Szoptat",
-        "anticoagulant": "Véralvadásgátlók",
-        "anticoagulantMedication": "Véralvadásgátlók: {medication}",
-        "anesthesiaReaction": "Érzéstelenítőre adott mellékhatás"
-      }
+      "label": "Klinikai figyelmeztetések"
     },
     "editDemographics": "Személyes adatok szerkesztése",
     "editEmergencyContact": "Vészhelyzeti kapcsolattartó szerkesztése",
@@ -627,7 +612,6 @@
     "createPlan": "Terv létrehozása",
     "nextAppointment": "Következő időpont",
     "noUpcomingAppointments": "Nincs közelgő időpont",
-    "openTreatments": "Open treatments",
     "openAppointment": "Időpont megnyitása",
     "lastVisit": "Utolsó vizit",
     "neverVisited": "Még nem járt itt",
@@ -679,16 +663,23 @@
       "upperArch": "Felső fogív",
       "lowerArch": "Alsó fogív",
       "searchPlaceholder": "Kezelés keresése…",
-      "statusPerformed": "Elvégezve",
-      "deleteConfirmPlanned": "Törli a következőt: {name}? Ez a művelet nem vonható vissza.",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
       "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
+      "record": "Rögzítés",
+      "fromAppointment": "Az időpontból",
+      "totalPrice": "Teljes összeg",
+      "invalidPrice": "Adjon meg nem negatív összeget, legfeljebb két tizedesjeggyel.",
+      "retryPrice": "Az összeg újratöltése",
       "toggle": "Rögzítés elvégzettként",
       "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
       "recorded": "Elvégzettként rögzítve",
       "collect": "Tovább a fizetéshez",
-      "notMarked": "A kezelés létrejött, de nem sikerült elvégzettnek jelölni. Jelölje meg kézzel elvégzettként."
+      "notMarked": "A kezelés létrejött, de nem sikerült elvégzettnek jelölni. Jelölje meg kézzel elvégzettként.",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "Válasszon állapotot",
     "readOnly": "Csak megtekintés",
@@ -874,7 +865,7 @@
       "clickToEdit": "Kattintson a szerkesztéshez"
     },
     "planning": "Tervezés",
-    "plannedInDiagnosis": "A Diagnózis módban tervezett kezelés még nem szerepel egyetlen kezelési tervben sem. Az árajánlat elkészítéséhez adja hozzá egy tervhez a Klinikai → Kezelési tervek menüpontban.",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "Diagnózis",
     "treatmentList": {
       "title": "Kezeléslista",
@@ -965,8 +956,6 @@
       "active": "Aktív tervek",
       "drafts": "Piszkozatok",
       "completed": "Befejezett",
-      "cancelled": "Ülés lemondva",
-      "cancelledItems": "Törölt elemek",
       "closed": "Lezárt",
       "other": "Egyéb",
       "noItems": "Nincs kezelés a tervben",
@@ -976,7 +965,6 @@
         "progress": "{done}/{total} ülés",
         "markDone": "Ülés elvégzettként jelölése",
         "cancel": "Ülés lemondása",
-        "confirmLastCancel": "Ez az utolsó függőben lévő alkalom. Lemondása törli a kezelési tételt. Folytatja?",
         "markedDone": "Ülés elvégzettként megjelölve",
         "cancelled": "Ülés lemondva",
         "untitled": "{n}. ülés"
@@ -1227,6 +1215,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Rendelési napok",
+      "modalTitle": "Szakorvosok rendelési napjai",
+      "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
+      "badgeLabel": "Rendel",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "allDay": "Egész nap",
+      "startTime": "Kezdés",
+      "endTime": "Befejezés",
+      "invalidTimeRange": "A befejezési időnek a kezdés után kell lennie.",
+      "note": "Megjegyzés (opcionális)",
+      "notePlaceholder": "Pl. Fogszabályozás, implantátumok…",
+      "pendingAdd": "+{count} nap hozzáadása | +{count} nap hozzáadása",
+      "pendingRemove": "-{count} nap eltávolítása | -{count} nap eltávolítása",
+      "saved": "Rendelési napok mentve",
+      "saveError": "Nem sikerült menteni a rendelési napokat"
     }
   },
   "dashboard": {
@@ -1605,6 +1610,8 @@
     "deleteFailed": "Nem sikerült törölni"
   },
   "common": {
+    "viewPdf": "PDF megtekintése",
+    "pdfLoadError": "A PDF betöltése nem sikerült. Próbálja újra.",
     "andMore": "+{count} további",
     "save": "Mentés",
     "add": "Hozzáadás",
@@ -1935,7 +1942,6 @@
     "noItems": "Nincs beállított áfakulcs",
     "namePlaceholder": "Pl.: Kedvezményes (10%)",
     "systemNote": "Rendszer-áfakulcsoknál csak az alapértelmezett állapot módosítható.",
-    "defaultLocked": "Az alapértelmezett áfakulcs aktív marad. A módosításához állítson be egy másik áfakulcsot alapértelmezettnek.",
     "deleteConfirm": "Biztosan törli ezt az áfakulcsot:",
     "deleteNote": "Az ezt az áfakulcsot használó kezeléseket ez nem érinti.",
     "created": "Áfakulcs létrehozva",
@@ -1954,6 +1960,20 @@
       "intentPlan": "Add to the plan",
       "intentExisting": "Already had it",
       "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "onAccountNotice": "Has {amount} on account",
+      "onAccountHint": "It is never applied to these invoices automatically.",
       "billTotal": "Total",
       "billDone": "Done",
       "billInvoice": "Invoice",
@@ -2074,7 +2094,7 @@
     "items": {
       "title": "Kezelések",
       "add": "Kezelés hozzáadása",
-      "addFromChart": "Tervezett kezelések hozzáadása a fogtérképről",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "{count} kezelés hozzáadása | {count} kezelés hozzáadása",
       "remove": "Kezelés eltávolítása",
       "empty": "Nincs kezelés ebben a tervben",
@@ -2224,14 +2244,7 @@
         "description": "Rögzíti a kapcsolatfelvételt a terv állapotának módosítása nélkül.",
         "channelLabel": "Csatorna",
         "noteLabel": "Megjegyzés (opcionális)",
-        "submit": "Rögzítés",
-        "channels": {
-          "call": "Telefonhívás",
-          "whatsapp": "WhatsApp",
-          "email": "E-mail",
-          "in_person": "Személyesen",
-          "other": "Egyéb"
-        }
+        "submit": "Rögzítés"
       }
     },
     "newBudgetHint": {
@@ -2344,6 +2357,7 @@
     "actions": {
       "send": "Küldés a páciensnek",
       "accept": "Árajánlat elfogadása",
+      "sendAgain": "Újraküldés",
       "acceptPartial": "Kijelöltek elfogadása",
       "reject": "Elutasítás",
       "cancel": "Árajánlat törlése",
@@ -2381,7 +2395,12 @@
       "surfaces": "Felszínek",
       "notes": "Megjegyzések",
       "notesPlaceholder": "Megjegyzések ehhez a kezeléshez...",
-      "managedByPlan": "Ennek az árajánlatnak a tételeit a(z) {plan} kezelési terv kezeli."
+      "managedByPlan": "Ennek az árajánlatnak a tételeit a(z) {plan} kezelési terv kezeli.",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "Digitális aláírás",
@@ -2658,90 +2677,6 @@
     }
   },
   "notifications": {
-    "messageDetail": {
-      "title": "Az üzenet részletei",
-      "description": "Az üzenet kézbesítési adatai és tartalma.",
-      "loadError": "Az üzenetet nem sikerült betölteni.",
-      "close": "Bezárás",
-      "fields": {
-        "channel": "Csatorna",
-        "direction": "Irány",
-        "recipient": "Címzett",
-        "template": "Sablon",
-        "subject": "Tárgy",
-        "status": "Állapot",
-        "attempts": "Kísérletek",
-        "nextAttempt": "Következő kísérlet",
-        "provider": "Szolgáltató",
-        "created": "Létrehozva",
-        "sent": "Elküldve",
-        "delivered": "Kézbesítve",
-        "read": "Elolvasva",
-        "triggeredBy": "Kiváltotta"
-      },
-      "attemptsValue": "{count} / {max}",
-      "triggeredByEvent": "Automatikus: {event}",
-      "manualSend": "A személyzet elküldöttnek jelölte",
-      "channels": {
-        "email": "E-mail",
-        "whatsapp": "WhatsApp",
-        "sms": "SMS",
-        "push": "Push-értesítés"
-      },
-      "directions": {
-        "outbound": "Elküldve a betegnek",
-        "inbound": "Beérkezett a betegtől"
-      },
-      "statuses": {
-        "queued": "Sorban áll",
-        "sending": "Küldés folyamatban",
-        "awaiting_manual": "Kézi küldésre vár",
-        "sent": "Elküldve",
-        "failed": "Sikertelen",
-        "skipped": "Kihagyva",
-        "delivered": "Kézbesítve",
-        "read": "Elolvasva",
-        "received": "Beérkezett"
-      },
-      "error": "Hiba",
-      "skipReason": "Miért nem lett elküldve",
-      "skipReasons": {
-        "appointment_inactive": "Az időpontot lemondták, vagy a beteg nem jelent meg",
-        "appointment_started": "Az időpont már elkezdődött vagy lezajlott",
-        "verified_consent_required": "A beteg nem adta meg a szükséges hozzájárulást",
-        "whatsapp_consent_required": "WhatsApp-hozzájárulás szükséges",
-        "sms_rate_limited": "Elérte a napi SMS-korlátot"
-      },
-      "content": {
-        "title": "Tartalom",
-        "rerendered": "A tartalom a sablonból újra előállítva",
-        "rerenderedHint": "Az üzenetről nem készült másolat. Eltérhet attól, amit a beteg kapott, ha a sablon vagy a rendelő arculata azóta megváltozott.",
-        "emailFrame": "E-mail tartalma",
-        "textVersion": "Egyszerű szöveges változat"
-      },
-      "reasons": {
-        "context_unavailable": "A tartalom már nem érhető el, mert az adatokat törölték vagy sosem mentették el.",
-        "template_not_found": "A tartalom nem jeleníthető meg, mert a sablon már nem létezik.",
-        "render_failed": "A tartalmat nem sikerült újra előállítani a sablonból."
-      }
-    },
-    "branding": {
-      "title": "E-mailek megjelenése",
-      "hint": "Válasszon logót vagy színt a rendelőnek. A foglalási oldal későbbi változásai nem szinkronizálódnak.",
-      "copy": "Másolás az online foglalásból",
-      "logo": "A rendelő logója",
-      "upload": "Logó feltöltése",
-      "remove": "Logó eltávolítása",
-      "color": "Kiemelőszín",
-      "removeColor": "Szín eltávolítása",
-      "invalidColor": "Adjon meg egy ilyen színt: #00695C.",
-      "invalidLogo": "Válasszon érvényes PNG vagy JPEG képet a megadott mérethatárokon belül.",
-      "reset": "Alapértékek visszaállítása",
-      "preview": "E-mail előnézete",
-      "saved": "Megjelenés mentve.",
-      "error": "A megjelenés betöltése, előnézete vagy mentése sikertelen.",
-      "retry": "Újra"
-    },
     "communications": {
       "language": {
         "cardTitle": "Kommunikáció nyelve",
@@ -2779,17 +2714,17 @@
     "infoDisabled": "Letiltva: az értesítés nem kerül elküldésre, és a küldés lehetősége sem jelenik meg.",
     "types": {
       "appointment_confirmation": "Időpont-visszaigazolás",
-      "appointment_confirmation_desc": "Visszaigazolás időpontfoglaláskor",
+      "appointment_confirmation_desc": "Visszaigazoló e-mail időpont foglalásakor",
       "appointment_cancelled": "Időpont lemondása",
-      "appointment_cancelled_desc": "Értesítés időpont lemondásakor",
+      "appointment_cancelled_desc": "Értesítő e-mail időpont lemondásakor",
       "appointment_reminder": "Időpont-emlékeztető",
-      "appointment_reminder_desc": "Emlékeztető az időpont előtt",
+      "appointment_reminder_desc": "Emlékeztető e-mail az időpont előtt",
       "budget_sent": "Árajánlat küldése",
-      "budget_sent_desc": "Az árajánlat részletei",
+      "budget_sent_desc": "E-mail az árajánlat részleteivel",
       "budget_accepted": "Árajánlat elfogadva",
-      "budget_accepted_desc": "Visszaigazolás az árajánlat elfogadásakor",
+      "budget_accepted_desc": "Visszaigazoló e-mail árajánlat elfogadásakor",
       "welcome": "Üdvözlés",
-      "welcome_desc": "Új páciensek üdvözlése",
+      "welcome_desc": "Üdvözlő e-mail új pácienseknek",
       "invoice_sent": "Számla küldése",
       "invoice_sent_desc": "Üzenet a számlával, amikor elküldik a páciensnek",
       "budget_reminder": "Árajánlat-emlékeztető",
@@ -2815,10 +2750,6 @@
       "description": "Állítsa be az SMTP-szervert a rendelő e-mailjeinek küldéséhez. Minden rendelőnek lehet saját beállítása.",
       "configure": "Beállítás",
       "provider": "Szolgáltató",
-      "providers": {
-        "console": "Konzol (fejlesztés)",
-        "disabled": "Letiltva"
-      },
       "host": "Szerver",
       "port": "Port",
       "username": "Felhasználónév",
@@ -2828,7 +2759,6 @@
       "useSsl": "SSL használata",
       "fromEmail": "Feladó e-mail-címe",
       "fromName": "Feladó neve",
-      "fromNamePlaceholder": "Fogorvosi rendelőm",
       "security": "Biztonság",
       "testConnection": "Kapcsolat tesztelése",
       "testConnectionTitle": "Beállítások tesztelése mentés előtt",
@@ -2890,6 +2820,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "A páciens számláján {available} felhasználható előleg van. Beszámítasz {amount} összeget ebbe a számlába?",
+      "apply": "{amount} beszámítása",
+      "skip": "Kiállítás beszámítás nélkül"
+    },
     "title": "Számlák",
     "description": "Számlák és számlázás kezelése",
     "new": "Új számla",
@@ -2915,10 +2850,8 @@
     "billingEmail": "Számlázási e-mail",
     "billingAddress": "Számlázási cím",
     "billingDataComplete": "Teljes",
-    "billingDataIncomplete": "Hiányos",
-    "billingDataIncompleteHint": "A páciens néhány számlázási adata hiányzik.",
-    "noTaxId": "Nincs adóazonosító",
-    "noTaxIdHint": "A címzett adóazonosítója hiányzik. A páciens számlázási adatainál adhatja meg.",
+    "billingDataIncomplete": "No tax ID",
+    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
     "editPatientBilling": "Páciens adatainak szerkesztése",
     "fromPatient": "A pácienstől",
     "editInPatient": "Szerkesztés a profilban",
@@ -2975,20 +2908,21 @@
       "noteExcessToOnAccount": "a páciens előlegszámlájára írva.",
       "noteInvoiceSettled": "Ez a számla már ki van fizetve.",
       "noteToOnAccount": "a páciens előlegszámlájára kerül.",
-      "onAccountWarningTitle": "A páciens előlegszámláján {amount} van",
-      "onAccountWarningHint": "A kettős könyvelés elkerülése érdekében új fizetés rögzítése helyett használjon fel egy meglévő előleget.",
-      "applyOnAccountInstead": "Inkább előleg felhasználása"
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
     },
     "onAccount": {
-      "patientBalanceHint": "A páciens előlegszámláján {amount} van",
-      "modalTitle": "Előlegek felhasználása",
-      "modalDescription": "Válassza ki a számlára felhasználandó meglévő előlegeket. A legrégebbiek előre ki vannak jelölve a fizetendő egyenleg erejéig.",
-      "available": "Elérhető",
-      "balanceDue": "Fizetendő egyenleg",
-      "willApply": "Felhasználásra kerül",
-      "remainingAfter": "Utána fennmaradó",
-      "confirm": "{amount} felhasználása",
-      "empty": "Ennek a páciensnek nincs elérhető előlege."
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "Fog",
     "vat": "Áfa",
@@ -3025,7 +2959,7 @@
       "downloadPdf": "PDF letöltése",
       "previewPdf": "PDF előnézet",
       "sendEmail": "Küldés e-mailben",
-      "applyOnAccount": "Előlegek felhasználása"
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "Befizetés rögzítése",
     "paymentAmount": "Összeg",
@@ -3161,7 +3095,7 @@
     "confirmations": {
       "issue": "Kiállítja a számlát?",
       "issueDescription": "A kiállítás után a számla nem szerkeszthető. Csak befizetés rögzíthető vagy jóváíró számla készíthető.",
-      "issueWithoutTaxId": "A számla kiállítását a címzett adóazonosítója nélkül kéri. A rendelő számlázási szabályai érvényesek.",
+      "issueWithoutTaxId": "The invoice will be issued without a recipient tax ID.",
       "void": "Érvényteleníti a számlát?",
       "voidDescription": "Ez a művelet nem vonható vissza.",
       "delete": "Törli a számlát?",
@@ -3180,7 +3114,7 @@
       "sentByWhatsapp": "Számla WhatsAppon elküldve",
       "creditNoteCreated": "Helyesbítő számla létrehozva",
       "paymentRecorded": "Befizetés rögzítve",
-      "onAccountApplied": "Előlegek felhasználva"
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "Számla küldése",
@@ -3216,7 +3150,7 @@
       "itemRequired": "A megnevezés és az ár kötelező",
       "selectCatalogItem": "Kérjük, válasszon kezelést a katalógusból",
       "cannotEdit": "Csak piszkozat állapotú számla szerkeszthető",
-      "applyOnAccount": "Hiba az előlegek felhasználásakor"
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "Új tételek mentésre várnak",
     "linkedPlan": "Kezelési terv"
@@ -3301,7 +3235,6 @@
       "missingNumbers": "Hiányzó sorszámok:",
       "noData": "Nincs adat a kiválasztott időszakra",
       "noOverdue": "Nincs lejárt számla",
-      "overdueShowing": "A {total} lejárt számlából a {shown} legrégebbi látható",
       "invoiceAging": "Számla korosítás",
       "invoiceAgingDescription": "Kintlévőség korosítás szerint. A még nem esedékes külön.",
       "notDue": "Nem esedékes",
@@ -3566,13 +3499,6 @@
     "titlePlaceholder": "Frontális intraorális — 02/05",
     "capturedAt": "Dátum",
     "exifHint": "Automatikusan az EXIF-ből",
-    "kind": {
-      "document": "Dokumentum",
-      "photo": "Fotó",
-      "xray": "Röntgen",
-      "scan": "Szken",
-      "video": "Videó"
-    },
     "cat": {
       "all": "Összes",
       "intraoral": "Intraorális",
@@ -3646,27 +3572,5 @@
     "donut": {
       "ariaLabel": "Fánkdiagram, {count} szegmens"
     }
-  },
-  "agendaReminders": {
-    "day": "Megerősítésre vár: {day}",
-    "empty": "Nincs megerősítendő időpont",
-    "all": "Összes kijelölése",
-    "select": "{name} kijelölése",
-    "action": "Művelet",
-    "whatsapp": "WhatsApp-emlékeztető",
-    "email": "E-mail-emlékeztető",
-    "auto": "Emlékeztető a páciens csatornáján",
-    "confirm": "Megjelölés megerősítettként",
-    "apply": "Alkalmaz ({count})",
-    "prepared": "Előkészítve {done}, kihagyva {skipped}",
-    "confirmed": "Megerősítve {done}, kihagyva {skipped}",
-    "channel": "Nincs csatorna",
-    "consent": "Nincs hozzájárulás",
-    "duplicate": "Már előkészítve vagy elküldve",
-    "unavailable": "Nem elérhető",
-    "error": "Nem sikerült feldolgozni",
-    "phone": "Telefon",
-    "mail": "E-mail",
-    "optedIn": "WhatsApp hozzájárulással"
   }
 }

@@ -246,11 +246,6 @@
     "name": "姓名",
     "firstName": "名字",
     "lastName": "姓氏",
-    "secondaryPhoneLabel": "标签",
-    "secondaryPhoneNumber": "其他电话",
-    "removeSecondaryPhone": "删除电话",
-    "addSecondaryPhone": "添加电话",
-    "secondaryPhoneRequired": "请填写每个其他电话的标签和号码",
     "phone": "电话",
     "email": "邮箱",
     "dateOfBirth": "出生日期",
@@ -277,8 +272,8 @@
     "billingEmail": "开票邮箱",
     "billingAddress": "账单地址",
     "billingComplete": "已完善",
-    "billingIncomplete": "未完善",
-    "billingOverrideHelp": "为第三方开票时请填写这些字段。留空时默认使用患者的姓名、DNI/NIE 和电子邮箱。只有开票地址全部留空时才使用患者的地址。",
+    "billingIncomplete": "No tax ID",
+    "billingOverrideHelp": "Only needed when invoicing someone else (a parent/guardian, company, insurer…). If left empty, invoices use the patient's own name, DNI/NIE, email and address.",
     "demographics": "人口统计信息",
     "nationalId": "身份证件",
     "nationalIdType": "证件类型",
@@ -414,7 +409,6 @@
       "emptyFiltered": "此分类暂无事件",
       "clearFilter": "显示全部活动",
       "endOfTimeline": "时间线结束",
-      "openDetails": "查看消息详情",
       "totalEntries": "{count} 条记录 | {count} 条记录",
       "groups": {
         "today": "今天",
@@ -516,16 +510,7 @@
     },
     "alerts": {
       "title": "{count} 条警示 | {count} 条警示",
-      "label": "临床警示",
-      "types": {
-        "allergy": "过敏：{name}",
-        "pregnancy": "妊娠",
-        "pregnancyWeek": "妊娠（孕 {week} 周）",
-        "lactating": "哺乳期",
-        "anticoagulant": "抗凝治疗",
-        "anticoagulantMedication": "抗凝治疗：{medication}",
-        "anesthesiaReaction": "麻醉不良反应"
-      }
+      "label": "临床警示"
     },
     "editDemographics": "编辑基本信息",
     "editEmergencyContact": "编辑紧急联系人",
@@ -627,7 +612,6 @@
     "createPlan": "创建计划",
     "nextAppointment": "下次预约",
     "noUpcomingAppointments": "暂无即将到来的预约",
-    "openTreatments": "Open treatments",
     "openAppointment": "打开预约",
     "lastVisit": "上次就诊",
     "neverVisited": "从未就诊",
@@ -679,16 +663,23 @@
       "upperArch": "上牙弓",
       "lowerArch": "下牙弓",
       "searchPlaceholder": "搜索治疗…",
-      "statusPerformed": "已完成",
-      "deleteConfirmPlanned": "删除{name}？此操作无法撤销。",
+      "statusPerformed": "Performed",
+      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
       "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
+      "record": "登记",
+      "fromAppointment": "来自预约",
+      "totalPrice": "总金额",
+      "invalidPrice": "请输入最多两位小数的非负金额。",
+      "retryPrice": "重试加载金额",
       "toggle": "记录为已完成",
       "toggleHint": "按今日已完成保存，可直接收费，无需治疗计划。",
       "recorded": "已记录为已完成",
       "collect": "前往收款",
-      "notMarked": "治疗已创建，但无法标记为已完成。请手动标记为已完成。"
+      "notMarked": "治疗已创建，但无法标记为已完成。请手动标记为已完成。",
+      "price": "Price",
+      "confirm": "Record"
     },
     "selectCondition": "选择状况",
     "readOnly": "仅查看",
@@ -874,7 +865,7 @@
       "clickToEdit": "点击编辑"
     },
     "planning": "规划",
-    "plannedInDiagnosis": "此治疗项目已在“诊断”模式下标记为“计划中”，但尚未纳入任何治疗计划。如需报价，请前往“临床 → 治疗计划”，将该项目添加到治疗计划中。",
+    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
     "diagnosisMode": "诊断",
     "treatmentList": {
       "title": "治疗列表",
@@ -976,8 +967,7 @@
         "cancel": "取消本次",
         "markedDone": "本次已标记完成",
         "cancelled": "本次已取消",
-        "untitled": "第 {n} 次",
-        "confirmLastCancel": "这是最后一个待处理疗程。取消它将取消整个治疗项目。是否继续？"
+        "untitled": "第 {n} 次"
       },
       "unknownTreatment": "治疗",
       "odontogram": "牙位图",
@@ -1010,8 +1000,6 @@
         "viewBudget": "查看报价单"
       },
       "removeItemConfirm": "要将 {name} 从此计划中移除吗？此操作无法撤销。",
-      "cancelled": "本次已取消",
-      "cancelledItems": "已取消的项目",
       "instalments": {
         "fieldLabel": "Number of instalments",
         "placeholder": "Optional (2-120)",
@@ -1227,6 +1215,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "出诊日",
+      "modalTitle": "专家出诊日",
+      "modalSubtitle": "标记该医生来诊所出诊的日期。仅作提示，不会锁定或开放预约时段。",
+      "badgeLabel": "出诊",
+      "hint": "点击日期以标记或取消标记。彩色圆点表示当天出诊的其他医生。",
+      "allDay": "全天",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "invalidTimeRange": "结束时间必须晚于开始时间。",
+      "note": "备注（可选）",
+      "notePlaceholder": "例如：正畸、种植…",
+      "pendingAdd": "+{count} 天待添加 | +{count} 天待添加",
+      "pendingRemove": "-{count} 天待移除 | -{count} 天待移除",
+      "saved": "出诊日已保存",
+      "saveError": "无法保存出诊日"
     }
   },
   "dashboard": {
@@ -1605,6 +1610,8 @@
     "deleteFailed": "删除失败"
   },
   "common": {
+    "viewPdf": "查看 PDF",
+    "pdfLoadError": "无法加载 PDF，请重试。",
     "andMore": "另有 {count} 个",
     "save": "保存",
     "add": "添加",
@@ -1935,7 +1942,6 @@
     "noItems": "尚未配置 VAT 类型",
     "namePlaceholder": "例如：低税率 (10%)",
     "systemNote": "系统 VAT 类型仅可更改默认状态。",
-    "defaultLocked": "默认 VAT 类型保持启用。如需更改，请将其他 VAT 类型设为默认。",
     "deleteConfirm": "确定要删除 VAT 类型",
     "deleteNote": "使用此 VAT 类型的治疗项目不受影响。",
     "created": "VAT 类型已创建",
@@ -1954,6 +1960,20 @@
       "intentPlan": "Add to the plan",
       "intentExisting": "Already had it",
       "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "onAccountNotice": "Has {amount} on account",
+      "onAccountHint": "It is never applied to these invoices automatically.",
       "billTotal": "Total",
       "billDone": "Done",
       "billInvoice": "Invoice",
@@ -2074,7 +2094,7 @@
     "items": {
       "title": "治疗项目",
       "add": "添加治疗项目",
-      "addFromChart": "从牙位图添加计划中的治疗项目",
+      "addFromChart": "Add planned treatments from the odontogram",
       "addSelected": "添加 {count} 项治疗 | 添加 {count} 项治疗",
       "remove": "移除治疗项目",
       "empty": "此计划暂无治疗项目",
@@ -2224,14 +2244,7 @@
         "description": "记录此次联系，不改变治疗计划状态。",
         "channelLabel": "渠道",
         "noteLabel": "备注（可选）",
-        "submit": "记录",
-        "channels": {
-          "call": "电话",
-          "whatsapp": "WhatsApp",
-          "email": "电子邮件",
-          "in_person": "到诊所",
-          "other": "其他"
-        }
+        "submit": "记录"
       }
     },
     "newBudgetHint": {
@@ -2344,6 +2357,7 @@
     "actions": {
       "send": "发送给患者",
       "accept": "接受报价单",
+      "sendAgain": "再次发送",
       "acceptPartial": "接受所选项目",
       "reject": "拒绝",
       "cancel": "取消报价单",
@@ -2381,7 +2395,12 @@
       "surfaces": "牙面",
       "notes": "备注",
       "notesPlaceholder": "关于此治疗的备注...",
-      "managedByPlan": "此报价单的项目由治疗计划 {plan} 管理。"
+      "managedByPlan": "此报价单的项目由治疗计划 {plan} 管理。",
+      "noDiscount": "No discount",
+      "unitPriceMin": "Unit price cannot be negative",
+      "discountNegative": "Discount cannot be negative",
+      "discountPercentageMax": "Percentage discount cannot exceed 100%",
+      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
     },
     "signature": {
       "title": "电子签名",
@@ -2658,90 +2677,6 @@
     }
   },
   "notifications": {
-    "messageDetail": {
-      "title": "消息详情",
-      "description": "此消息的投递详情和内容。",
-      "loadError": "无法加载该消息。",
-      "close": "关闭",
-      "fields": {
-        "channel": "渠道",
-        "direction": "方向",
-        "recipient": "收件人",
-        "template": "模板",
-        "subject": "主题",
-        "status": "状态",
-        "attempts": "尝试次数",
-        "nextAttempt": "下次尝试",
-        "provider": "服务提供方",
-        "created": "创建时间",
-        "sent": "发送时间",
-        "delivered": "送达时间",
-        "read": "阅读时间",
-        "triggeredBy": "触发方式"
-      },
-      "attemptsValue": "第 {count} 次，共 {max} 次",
-      "triggeredByEvent": "自动：{event}",
-      "manualSend": "已由工作人员标记为已发送",
-      "channels": {
-        "email": "电子邮件",
-        "whatsapp": "WhatsApp",
-        "sms": "短信",
-        "push": "推送通知"
-      },
-      "directions": {
-        "outbound": "已发送给患者",
-        "inbound": "来自患者"
-      },
-      "statuses": {
-        "queued": "排队中",
-        "sending": "发送中",
-        "awaiting_manual": "等待手动发送",
-        "sent": "已发送",
-        "failed": "失败",
-        "skipped": "已跳过",
-        "delivered": "已送达",
-        "read": "已读",
-        "received": "已接收"
-      },
-      "error": "错误",
-      "skipReason": "未发送的原因",
-      "skipReasons": {
-        "appointment_inactive": "预约已取消或患者未到诊",
-        "appointment_started": "预约已开始或已完成",
-        "verified_consent_required": "患者未提供所需的同意",
-        "whatsapp_consent_required": "需要 WhatsApp 同意",
-        "sms_rate_limited": "已达到每日短信上限"
-      },
-      "content": {
-        "title": "内容",
-        "rerendered": "根据模板重新生成的内容",
-        "rerenderedHint": "此消息未保留副本。如果模板或诊所设计在此之后有变动，内容可能与患者收到的不同。",
-        "emailFrame": "邮件内容",
-        "textVersion": "纯文本版本"
-      },
-      "reasons": {
-        "context_unavailable": "内容已不可用，因为数据已被删除或从未保存。",
-        "template_not_found": "无法显示内容，因为模板已不存在。",
-        "render_failed": "无法根据模板重新生成内容。"
-      }
-    },
-    "branding": {
-      "title": "邮件外观",
-      "hint": "为诊所选择徽标或颜色。复制后，预约页面的后续更改不会自动同步。",
-      "copy": "从在线预约复制",
-      "logo": "诊所徽标",
-      "upload": "上传徽标",
-      "remove": "移除徽标",
-      "color": "强调色",
-      "removeColor": "清除颜色",
-      "invalidColor": "请输入类似 #00695C 的颜色值。",
-      "invalidLogo": "请选择符合大小限制的有效 PNG 或 JPEG 图片。",
-      "reset": "恢复默认设置",
-      "preview": "邮件预览",
-      "saved": "设计已保存。",
-      "error": "无法加载、预览或保存设计。",
-      "retry": "重试"
-    },
     "communications": {
       "language": {
         "cardTitle": "沟通语言",
@@ -2779,17 +2714,17 @@
     "infoDisabled": "已禁用：不会发送通知，也不会显示发送选项。",
     "types": {
       "appointment_confirmation": "预约确认",
-      "appointment_confirmation_desc": "预约安排后发送确认通知",
+      "appointment_confirmation_desc": "预约安排后发送的确认邮件",
       "appointment_cancelled": "预约取消",
-      "appointment_cancelled_desc": "预约取消时发送通知",
+      "appointment_cancelled_desc": "预约取消时发送的通知邮件",
       "appointment_reminder": "预约提醒",
-      "appointment_reminder_desc": "预约前发送提醒",
+      "appointment_reminder_desc": "预约前发送的提醒邮件",
       "budget_sent": "报价单发送",
-      "budget_sent_desc": "发送报价单详情",
+      "budget_sent_desc": "包含报价单详情的邮件",
       "budget_accepted": "报价单已接受",
-      "budget_accepted_desc": "报价单被接受时发送确认通知",
+      "budget_accepted_desc": "报价单被接受时发送的确认邮件",
       "welcome": "欢迎",
-      "welcome_desc": "向新患者发送欢迎消息",
+      "welcome_desc": "发送给新患者的欢迎邮件",
       "invoice_sent": "发票发送",
       "invoice_sent_desc": "向患者发送发票时附带的消息",
       "budget_reminder": "报价单提醒",
@@ -2815,10 +2750,6 @@
       "description": "配置 SMTP 服务器，以便从诊所发送邮件。每个诊所可拥有独立配置。",
       "configure": "配置",
       "provider": "服务商",
-      "providers": {
-        "console": "控制台（开发）",
-        "disabled": "已关闭"
-      },
       "host": "服务器",
       "port": "端口",
       "username": "用户名",
@@ -2828,7 +2759,6 @@
       "useSsl": "使用 SSL",
       "fromEmail": "发件人邮箱",
       "fromName": "发件人名称",
-      "fromNamePlaceholder": "我的牙科诊所",
       "security": "安全",
       "testConnection": "测试连接",
       "testConnectionTitle": "保存前测试配置",
@@ -2890,6 +2820,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "患者账户有 {available} 可用余额。要将 {amount} 抵扣到此发票吗？",
+      "apply": "抵扣 {amount}",
+      "skip": "不抵扣并开具"
+    },
     "title": "发票",
     "description": "管理发票和账单",
     "new": "新建发票",
@@ -2915,10 +2850,8 @@
     "billingEmail": "开票邮箱",
     "billingAddress": "开票地址",
     "billingDataComplete": "完整",
-    "billingDataIncomplete": "不完整",
-    "billingDataIncompleteHint": "患者缺少部分开票信息。",
-    "noTaxId": "无税号",
-    "noTaxIdHint": "尚未记录收票方税号。可在患者的开票信息中添加。",
+    "billingDataIncomplete": "No tax ID",
+    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
     "editPatientBilling": "编辑患者信息",
     "fromPatient": "来自患者",
     "editInPatient": "在患者档案中编辑",
@@ -2975,20 +2908,21 @@
       "noteExcessToOnAccount": "已计入患者账户余额。",
       "noteInvoiceSettled": "该发票已付清。",
       "noteToOnAccount": "将计入患者账户余额。",
-      "onAccountWarningTitle": "该患者账户余额中有 {amount}",
-      "onAccountWarningHint": "请使用患者账户中的现有付款，而不是登记新的付款，以免重复收款。",
-      "applyOnAccountInstead": "改用账户余额"
+      "onAccountWarningTitle": "This patient has {amount} on account",
+      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
+      "applyOnAccountInstead": "Apply on account instead"
     },
     "onAccount": {
-      "patientBalanceHint": "该患者账户余额中有 {amount}",
-      "modalTitle": "使用账户余额付款",
-      "modalDescription": "选择要应用于此发票的账户余额付款。系统按时间从早到晚预选，直至覆盖应付余额。",
-      "available": "可用",
-      "balanceDue": "应付余额",
-      "willApply": "将应用",
-      "remainingAfter": "应用后剩余",
-      "confirm": "应用 {amount}",
-      "empty": "该患者没有可用的账户余额付款。"
+      "patientBalanceHint": "This patient has {amount} on account",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient."
     },
     "tooth": "牙位",
     "vat": "增值税",
@@ -3025,7 +2959,7 @@
       "downloadPdf": "下载 PDF",
       "previewPdf": "预览 PDF",
       "sendEmail": "通过电子邮件发送",
-      "applyOnAccount": "使用账户余额付款"
+      "applyOnAccount": "Apply payments on account"
     },
     "recordPayment": "记录付款",
     "paymentAmount": "金额",
@@ -3161,7 +3095,7 @@
     "confirmations": {
       "issue": "开具发票？",
       "issueDescription": "发票开具后，将无法编辑。仅可记录付款或创建贷项通知单。",
-      "issueWithoutTaxId": "您正在申请开具不含收票方税号的发票。仍须遵守诊所的开票规则。",
+      "issueWithoutTaxId": "The invoice will be issued without a recipient tax ID.",
       "void": "作废发票？",
       "voidDescription": "此操作无法撤销。",
       "delete": "删除发票？",
@@ -3180,7 +3114,7 @@
       "sentByWhatsapp": "发票已通过 WhatsApp 发送",
       "creditNoteCreated": "贷项通知单已创建",
       "paymentRecorded": "付款已记录",
-      "onAccountApplied": "已应用账户余额付款"
+      "onAccountApplied": "Payments on account applied"
     },
     "send": {
       "title": "发送发票",
@@ -3216,7 +3150,7 @@
       "itemRequired": "描述和价格为必填项",
       "selectCatalogItem": "请从目录中选择治疗项目",
       "cannotEdit": "仅可编辑草稿发票",
-      "applyOnAccount": "应用账户余额付款时出错"
+      "applyOnAccount": "Error applying payments on account"
     },
     "newItemsPending": "新项目待保存",
     "linkedPlan": "治疗计划"
@@ -3301,7 +3235,6 @@
       "missingNumbers": "缺失编号：",
       "noData": "所选期间无数据",
       "noOverdue": "无逾期发票",
-      "overdueShowing": "显示 {total} 张逾期发票中最早的 {shown} 张",
       "invoiceAging": "发票账龄",
       "invoiceAgingDescription": "各账龄区间的未结已开票金额。未到期发票单独列示。",
       "notDue": "未到期",
@@ -3566,13 +3499,6 @@
     "titlePlaceholder": "口内正面 — 02/05",
     "capturedAt": "日期",
     "exifHint": "自动取自 EXIF",
-    "kind": {
-      "document": "文档",
-      "photo": "照片",
-      "xray": "X 光片",
-      "scan": "扫描",
-      "video": "视频"
-    },
     "cat": {
       "all": "全部",
       "intraoral": "口内",
@@ -3646,27 +3572,5 @@
     "donut": {
       "ariaLabel": "环形图，{count} 个扇区"
     }
-  },
-  "agendaReminders": {
-    "day": "{day} 待确认",
-    "empty": "没有待确认的预约",
-    "all": "全选",
-    "select": "选择 {name}",
-    "action": "操作",
-    "whatsapp": "WhatsApp 提醒",
-    "email": "邮件提醒",
-    "auto": "按患者渠道提醒",
-    "confirm": "标记为已确认",
-    "apply": "应用（{count}）",
-    "prepared": "已准备 {done}，已跳过 {skipped}",
-    "confirmed": "已确认 {done}，已跳过 {skipped}",
-    "channel": "无渠道",
-    "consent": "无同意",
-    "duplicate": "已准备或已发送",
-    "unavailable": "不可用",
-    "error": "无法处理",
-    "phone": "电话",
-    "mail": "邮箱",
-    "optedIn": "已同意的 WhatsApp"
   }
 }

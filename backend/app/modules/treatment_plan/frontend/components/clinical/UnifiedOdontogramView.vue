@@ -66,7 +66,7 @@ function billingOf(plan: { budget?: { id: string } | null }) {
   return plan.budget ? quoteBilling.byBudget.value[plan.budget.id] : undefined
 }
 function refreshBilling() {
-  return quoteBilling.refresh(billableQuotes.value.map(plan => plan.budget!.id))
+  return quoteBilling.refresh(billableQuotes.value.map(plan => plan.budget!.id), props.patientId)
 }
 watch(billableQuotes, refreshBilling, { immediate: true })
 
@@ -122,6 +122,19 @@ const sections = computed(() => {
     }))
 })
 const lines = computed(() => sections.value.flatMap(sec => sec.lines))
+
+// Saved treatments that are in none of the plans on screen (recorded as «Ya lo tenía», or
+// planned but without a plan). Findings live in the diagnosis list; imported history is in
+// «Histórico». Nothing else may be left without a list.
+const { isFinding } = useTreatmentKind()
+const outsidePlans = computed(() => {
+  const inPlans = new Set(lines.value.map(line => line.treatment.id))
+  return unified.treatments.value.filter(row =>
+    !inPlans.has(row.id) && !isFinding(row) && row.source_module !== 'migration_import'
+  )
+})
+const outsideExisting = computed(() => outsidePlans.value.filter(row => row.status === 'existing'))
+const outsidePlanned = computed(() => outsidePlans.value.filter(row => row.status === 'planned'))
 const selectedEditable = computed(() =>
   sections.value.some(sec => sec.editable && sec.lines.some(line => line.treatment.id === selectedId.value))
 )
@@ -278,6 +291,7 @@ watch(intent, async (value, previous) => {
       />
     </div>
     <p
+      v-if="intent === 'diagnosis' || !unified.canPlan.value"
       class="text-sm text-muted"
       data-testid="intent-hint"
     >
@@ -309,12 +323,37 @@ watch(intent, async (value, previous) => {
         <DiagnosisModeContainer
           v-if="intent === 'diagnosis'"
           hide-sidebar
+          findings-only
           :patient-id="patientId"
           @create-plan="intent = 'plan'"
           @continue-plan="intent = 'plan'"
         />
+        <div
+          v-else-if="unified.canPlan.value"
+          class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border-l-4 px-3 py-2 text-sm"
+          :class="intent === 'plan' ? 'border-primary bg-primary/5' : 'border-amber-500 bg-amber-500/10'"
+          :data-testid="`mode-banner-${intent}`"
+        >
+          <span class="font-medium">
+            {{ t(`treatmentPlans.unifiedOdontogram.banner.${intent}`) }}
+          </span>
+          <span
+            class="flex flex-wrap items-center gap-x-3 text-xs text-muted"
+            data-testid="chart-legend"
+          >
+            <span class="inline-flex items-center gap-1">
+              <i class="inline-block h-3 w-3 rounded-full bg-slate-400" />
+              {{ t('treatmentPlans.unifiedOdontogram.legend.existing') }}
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <i class="inline-flex h-3 w-3 items-center justify-center rounded-full bg-slate-300 text-[8px] font-bold text-red-600">P</i>
+              {{ t('treatmentPlans.unifiedOdontogram.legend.planned') }}
+            </span>
+            <span>{{ t('treatmentPlans.unifiedOdontogram.legend.finding') }}</span>
+          </span>
+        </div>
         <OdontogramChart
-          v-else
+          v-if="intent !== 'diagnosis'"
           ref="chart"
           :patient-id="patientId"
           :mode="unified.canPlan.value ? 'unified' : 'view-only'"
@@ -388,6 +427,46 @@ watch(intent, async (value, previous) => {
           </div>
         </UCard>
 
+        <UCard
+          v-if="outsidePlans.length"
+          data-testid="unified-outside"
+        >
+          <template #header>
+            <h3 class="font-semibold">
+              {{ t('treatmentPlans.unifiedOdontogram.outsideTitle') }}
+            </h3>
+          </template>
+          <div
+            v-for="group in [
+              { key: 'existing', rows: outsideExisting, title: t('treatmentPlans.unifiedOdontogram.outsideExisting') },
+              { key: 'planned', rows: outsidePlanned, title: t('treatmentPlans.unifiedOdontogram.outsidePlanned') }
+            ].filter(entry => entry.rows.length)"
+            :key="group.key"
+            class="mb-2"
+            :data-testid="`unified-outside-${group.key}`"
+          >
+            <div class="text-xs text-muted mb-1">
+              {{ group.title }}
+            </div>
+            <ul class="divide-y divide-default">
+              <li
+                v-for="row in group.rows"
+                :key="row.id"
+                class="py-1"
+              >
+                <button
+                  type="button"
+                  class="text-left text-sm hover:underline"
+                  :class="{ 'font-semibold': row.id === selectedId }"
+                  @click="selectedId = row.id; faces = [...(row.teeth[0]?.surfaces ?? [])]; performer = null"
+                >
+                  {{ label(row) }}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </UCard>
+
         <UCard data-testid="unified-budget">
           <template #header>
             <h3 class="font-semibold">
@@ -417,6 +496,17 @@ watch(intent, async (value, previous) => {
                 {{ t('treatmentPlans.unifiedOdontogram.confirmWaiting') }}
               </p>
             </div>
+
+            <UAlert
+              v-if="billableQuotes.length && quoteBilling.onAccount.value > 0"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-wallet"
+              :title="t('treatmentPlans.unifiedOdontogram.onAccountNotice', { amount: formatCurrency(quoteBilling.onAccount.value) })"
+              :description="t('treatmentPlans.unifiedOdontogram.onAccountHint')"
+              data-testid="on-account-notice"
+              :actions="can(PERMISSIONS.payments.recordRead) ? [{ label: t('treatmentPlans.unifiedOdontogram.goCollect'), to: `/patients/${patientId}?tab=administration&adminMode=payments` }] : []"
+            />
 
             <div
               v-for="plan in unified.quotedPlans.value.filter(row => row.budget)"
