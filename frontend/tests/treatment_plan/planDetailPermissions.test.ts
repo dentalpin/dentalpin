@@ -16,7 +16,9 @@ mockNuxtImport('usePermissions', () => () => ({
   canAny: (...ps: string[]) => ps.some(p => granted.value.has(p)),
   isAdmin: ref(false)
 }))
-mockNuxtImport('useApi', () => () => ({ get: vi.fn(async () => ({ data: [] })), post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn(), raw: vi.fn() }))
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
+get.mockResolvedValue({ data: [] })
+mockNuxtImport('useApi', () => () => ({ get, post, put: vi.fn(), patch: vi.fn(), del: vi.fn(), raw: vi.fn() }))
 // Layer locales are not loaded in the test app: echo the key.
 mockNuxtImport('useI18n', () => () => ({
   t: (key: string) => key,
@@ -45,6 +47,8 @@ vi.stubGlobal('useTreatmentPlans', () => ({
 vi.stubGlobal('useClinicalNotes', () => ({ createNote: vi.fn() }))
 afterAll(() => vi.unstubAllGlobals())
 afterEach(() => {
+  get.mockReset().mockResolvedValue({ data: [] })
+  post.mockReset()
   granted.value = new Set()
 })
 
@@ -81,7 +85,10 @@ const stubs = {
   ReactivatePlanModal: true,
   ContactLogModal: true,
   ChangeInstallmentsModal: true,
-  UModal: true
+  UModal: defineComponent({
+    props: { open: Boolean },
+    template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>'
+  })
 }
 
 function plan(status: string, items = 1) {
@@ -198,5 +205,44 @@ describe('patient file does not derive plan read-only from odontogram.write (#12
     wrapper.findComponent({ name: 'ClinicalModeToggle' }).vm.$emit('update:modelValue', 'plans')
     await flushPromises()
     expect(wrapper.findComponent({ name: 'PlansMode' }).props('readonly')).toBeFalsy()
+  })
+})
+
+describe('planned treatments from the odontogram (#1658)', () => {
+  const action = 'treatmentPlans.items.addFromChart'
+  const rows = [
+    { id: 't1', catalog_names: { en: 'Crown' }, scope: 'tooth', tooth_numbers: [16], price_snapshot: '120.00' },
+    { id: 't2', catalog_names: { en: 'Splint' }, scope: 'global_arch', arch: 'upper', tooth_numbers: [], price_snapshot: '80.00' }
+  ]
+
+  it('hides the action for an empty list and skips the lookup on locked or read-only plans', async () => {
+    expect((await mountAs('dentist', 'draft')).text()).not.toContain(action)
+    get.mockClear().mockResolvedValue({ data: rows })
+    const locked = { ...plan('pending'), budget_id: 'b1', budget: { status: 'sent' } }
+    expect((await mountAs('dentist', 'pending', { plan: locked })).text()).not.toContain(action)
+    expect((await mountAs('dentist', 'closed')).text()).not.toContain(action)
+    expect((await mountAs('hygienist', 'draft')).text()).not.toContain(action)
+    expect(get).not.toHaveBeenCalledWith(expect.stringContaining('unplanned-treatments'), expect.anything())
+  })
+
+  it('preselects all, posts just the checked ids and refreshes the plan and count', async () => {
+    get.mockResolvedValue({ data: rows })
+    const w = await mountAs('assistant', 'draft')
+    expect(get).toHaveBeenCalledWith('/api/v1/treatment_plan/treatment-plans/patient/p-1/unplanned-treatments', expect.anything())
+    const button = () => w.findAll('button').find(b => b.text().includes(action))!
+    expect(button().text()).toContain('2')
+    await button().trigger('click')
+    const checks = w.findAll('[role="checkbox"]')
+    expect(checks.map(c => c.attributes('aria-checked'))).toEqual(['true', 'true'])
+    expect(w.text()).toContain('Crown')
+    expect(w.text()).toContain('16')
+    expect(w.text()).toContain('120')
+    expect(w.text()).toContain('odontogram.globals.upperArch')
+    await checks[0]!.trigger('click')
+    await w.findAll('button').find(b => b.text().includes('treatmentPlans.items.addSelected'))!.trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledWith('/api/v1/treatment_plan/treatment-plans/plan-1/items/bulk', { treatment_ids: ['t2'] }, expect.anything())
+    expect(w.emitted('updated')).toHaveLength(1)
+    expect(button().text()).toContain('1')
   })
 })

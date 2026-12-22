@@ -23,10 +23,12 @@ const { get, post, patch, granted, authUser } = vi.hoisted(() => ({
   authUser: { value: null as { id: string } | null }
 }))
 
+const { put, notify } = vi.hoisted(() => ({ put: vi.fn(), notify: vi.fn() }))
+mockNuxtImport('useToast', () => () => ({ add: notify }))
 mockNuxtImport('useApi', () => () => ({
   get,
   post,
-  put: vi.fn(),
+  put,
   patch,
   del: vi.fn()
 }))
@@ -242,4 +244,22 @@ describe('OdontogramChart performed-by on record switch (#1629)', () => {
     const pending = wrapper.findComponent(ToothQuadrantStub).props('pendingTreatment') as { type: string, status: string } | null
     expect(pending).toEqual({ type: 'crown', status: 'planned' })
   })
+})
+
+it('hints once after explicitly planning a treatment in Diagnosis (#1658)', async () => {
+  notify.mockClear()
+  put.mockResolvedValue({ data: { id: 't1', status: 'planned', teeth: [] } })
+  const wrapper = await mountChart('planning')
+  const edit = async (data: Record<string, string>) => {
+    wrapper.findComponent({ name: 'TreatmentEditModal' }).vm.$emit('update', 't1', data)
+    await flushPromises()
+  }
+  const hints = () => notify.mock.calls.filter(([toast]) => toast.color === 'info')
+  await edit({ status: 'planned' })
+  await wrapper.setProps({ mode: 'diagnosis' })
+  await edit({ notes: 'Updated' })
+  expect(hints()).toHaveLength(0)
+  await edit({ status: 'planned' })
+  await edit({ status: 'planned' })
+  expect(hints()).toHaveLength(1)
 })

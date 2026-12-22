@@ -3,6 +3,7 @@
 ## Unreleased
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 
+- fix(#1281): the automatic reminder also goes to `confirmed` appointments, not only `scheduled` ones. A visit confirmed by staff got no reminder and no check-in link. A visit already reminded by the job or the Home action is not reminded again once confirmed. A reminder sent by hand is still not counted.
 - fix(#1758): the patient's WhatsApp conversation card shows the translated message status (with a new `received` label for patient replies) and names a template message by its type ("Appointment reminder") instead of the raw status code and template key. A custom template key without a label is still shown as is.
 - fix(#1766): push and SMS messages in a language other than Spanish or English (clinic language or patient preference) use the English system template. The system push and SMS rows ship in es/en only, so `get_template` found none: push was skipped as "empty body" and SMS went to the provider with no text.
 - feat(#1724): let clinics opt into patient calendar files and Google Calendar links in appointment email, including cancellation files.

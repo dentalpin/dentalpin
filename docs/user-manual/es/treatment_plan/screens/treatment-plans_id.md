@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
   - GET /api/v1/treatment_plan/treatment-plans
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
+  - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
@@ -18,6 +19,7 @@ related_endpoints:
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/contact-log
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items
+  - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/link-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reactivate
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reopen
@@ -34,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 20834fea
+last_verified_commit: 0000000
 ---
 
 # Detalle del plan de tratamiento
@@ -108,6 +110,20 @@ pestaña **Boca completa**:
   final sin tocar las ya completadas, e impide bajar por debajo de las
   completadas. El presupuesto generado o sincronizado muestra la línea
   como `N × P` usando la cantidad `N`.
+
+### Si ya lo marcaste como planificado en Diagnóstico
+
+1. Abre el plan del paciente en **Clínica → Planes de tratamiento**.
+2. Pulsa **Añadir tratamientos planificados del odontograma**. El número
+   indica cuántos tratamientos siguen sin plan. El botón solo aparece
+   cuando hay alguno disponible y puedes editar el plan.
+3. Revisa el nombre, las piezas o la zona y el precio registrado.
+   Todos aparecen seleccionados. Desmarca los que quieras dejar para otro plan.
+4. Pulsa **Añadir**. Si ya hay un presupuesto en borrador, se actualiza
+   automáticamente. Si no, puedes presupuestar los tratamientos desde el plan.
+
+Si otra persona ya ha añadido uno de los tratamientos, se cancela todo
+el grupo. Revisa la lista actualizada y vuelve a elegir.
 
 ## Confirmar un plan
 

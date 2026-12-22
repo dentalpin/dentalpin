@@ -10,6 +10,8 @@
 - refactor(#1654): `_snapshot_sessions_from_catalog` is now public as `snapshot_sessions_from_catalog` so `migration_import` builds imported items' sessions with the same helper as `add_item`. No behaviour change.
 - feat(#1606): completing an item or session accepts `performed_by`; without it the performer defaults to the line's (or plan's) assigned professional, then the appointment's professional (appointment completion), then the current user if a professional, then the current user. Invalid performer returns 422. `item_session_completed` gains `performed_by` and `recorded_by`. The appointment follow-up prompt has a "Performed by" selector.
 
+- feat(#1658): Link selected planned odontogram treatments to an editable plan in one transaction. Reuse the original treatments and sync draft quote lines through the existing item events. Repeated treatment IDs in a single request return 422.
+
 - fix(#1559): the treatment plans list goes back to page 1 when the status filter changes; it kept the current page, so filtering from page 3 showed "no plans" with no pager to get back. A search change also asks for page 1 once instead of twice.
 - fix(#1565): `DELETE /treatment-plans/{id}` only deletes a draft plan whose quote is not accepted (409 otherwise) and cancels its linked draft/sent quote (no `budget.cancelled` echo), so the patient can no longer sign a quote for a deleted plan. The plan list reloads instead of showing a success toast when the delete fails.
 - fix(#1507): a cancelled item stays off every quote built from the plan: "Generate budget", the draft quote made when a reactivated plan is confirmed (and its estimated total), and "Sync budget".
