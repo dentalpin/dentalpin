@@ -258,6 +258,30 @@ class MessageLogsSummaryResponse(BaseModel):
     by_status: dict[str, int] = Field(default_factory=dict)
 
 
+class ChannelConsentStatus(BaseModel):
+    """Effective communication permission state for a single patient channel."""
+
+    channel: Literal["email", "whatsapp", "sms"]
+    status: Literal["allowed", "blocked_by_patient", "unverified_consent", "missing_contact"]
+    enabled: bool
+    has_contact: bool
+    opt_in_at: datetime | None = None
+    verified: bool | None = None
+    channel_configured: bool = False
+
+
+class PatientConsentStatusResponse(BaseModel):
+    """Read-only per-channel communication consent summary for a patient."""
+
+    patient_id: UUID
+    do_not_contact: bool
+    has_verified_consents: bool
+    channels: list[ChannelConsentStatus] = Field(default_factory=list)
+    blocked_types: list[str] = Field(default_factory=list)
+    preferences: dict[str, bool] = Field(default_factory=dict)
+    preferred_locale: str | None = None
+
+
 class MessageContent(BaseModel):
     """What a message said. ``rerendered`` marks content rebuilt from the template."""
 

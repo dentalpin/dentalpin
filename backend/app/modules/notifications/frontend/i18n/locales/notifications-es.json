@@ -122,6 +122,7 @@
     },
     "messages": {
       "nav": "Mensajes",
+      "tabTitle": "Mensajes",
       "title": "Mensajes",
       "description": "Registro de mensajes salientes por correo electrónico, WhatsApp, SMS y notificaciones push.",
       "loadError": "No se pudieron cargar los mensajes.",
@@ -233,6 +234,36 @@
         "appointment_inactive": "La cita se canceló o el paciente no acudió",
         "appointment_started": "La cita ya había empezado o se había realizado",
         "cancelledBy": "Cancelado por {user}"
+      },
+      "consent": {
+        "title": "Estado de consentimientos del paciente",
+        "editLink": "Editar preferencias",
+        "loadError": "No se pudo cargar el estado de consentimientos.",
+        "doNotContact": "El paciente tiene activado «No contactar».",
+        "optInAt": "Alta el {date}",
+        "notConfigured": "Canal sin configurar",
+        "blockedTypes": "Tipos de mensaje desactivados",
+        "states": {
+          "allowed": "Permitido",
+          "blockedByPatient": "Bloqueado por el paciente",
+          "unverifiedConsent": "Sin autorización verificada",
+          "missingContact": "Sin dato de contacto"
+        }
+      },
+      "permissions": {
+        "title": "Quién puede qué",
+        "description": "Permisos efectivos de mensajería por rol en esta clínica (solo lectura).",
+        "manageRolesLink": "Gestionar usuarios y roles",
+        "loadError": "No se pudieron cargar los permisos por rol.",
+        "allowed": "Permitido",
+        "denied": "Sin permiso",
+        "columns": {
+          "role": "Rol",
+          "logsRead": "Ver mensajes",
+          "preferencesRead": "Ver consentimientos",
+          "send": "Enviar manual",
+          "logsManage": "Reintentar / cancelar"
+        }
       }
     }
   }

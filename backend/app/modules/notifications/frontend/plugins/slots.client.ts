@@ -33,6 +33,13 @@ export default defineNuxtPlugin(() => {
     permission: PERMISSIONS.notifications.logsRead,
     condition: ctx => (ctx as { sourceTable?: string }).sourceTable === 'communication_messages'
   })
+  registerSlot('patient.detail.tabs', {
+    id: 'notifications.patient.messages',
+    labelKey: 'notifications.messages.tabTitle',
+    component: defineAsyncComponent(() => import('../components/messages/PatientMessagesTab.vue')),
+    permission: PERMISSIONS.notifications.logsRead,
+    order: 20
+  })
   registerSlot('app.overlays', {
     id: 'notifications.navigation-failed-count',
     component: defineAsyncComponent(() => import('../components/messages/MessagesNavigationBadge')),

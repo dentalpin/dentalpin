@@ -43,6 +43,32 @@ export interface MessageLogsSummary {
   by_status: Record<string, number>
 }
 
+export type ChannelConsentState
+  = | 'allowed'
+    | 'blocked_by_patient'
+    | 'unverified_consent'
+    | 'missing_contact'
+
+export interface ChannelConsentStatus {
+  channel: 'email' | 'whatsapp' | 'sms'
+  status: ChannelConsentState
+  enabled: boolean
+  has_contact: boolean
+  opt_in_at: string | null
+  verified: boolean | null
+  channel_configured: boolean
+}
+
+export interface PatientConsentStatus {
+  patient_id: string
+  do_not_contact: boolean
+  has_verified_consents: boolean
+  channels: ChannelConsentStatus[]
+  blocked_types: string[]
+  preferences: Record<string, boolean>
+  preferred_locale: string | null
+}
+
 export interface MessageLogsQuery {
   page?: number
   page_size?: number
@@ -137,12 +163,20 @@ export function useMessageLogs() {
     return res
   }
 
+  async function getPatientConsentStatus(patientId: string): Promise<ApiResponse<PatientConsentStatus>> {
+    return await api.get<ApiResponse<PatientConsentStatus>>(
+      `/api/v1/notifications/patients/${patientId}/consent-status`,
+      { errorToast: false }
+    )
+  }
+
   return {
     listLogs,
     getSummary,
     getFailedCount,
     refreshFailedBadge,
     retryMessage,
-    cancelMessage
+    cancelMessage,
+    getPatientConsentStatus
   }
 }
