@@ -87,7 +87,9 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
     tres de ellos con sus dientes y caras (p. ej. «Corona #16»).
     Click → odontograma en modo diagnóstico.
   - **Historial médico** *(patients_clinical)* — alergias,
-    enfermedades sistémicas, medicación. Click → editar historial.
+    enfermedades sistémicas, medicación. Click → editar historial. Si
+    otra persona lo cambia mientras lo editas, no se guarda: cierra el
+    formulario, ábrelo de nuevo y vuelve a introducir tus cambios.
   - **Acciones rápidas** *(patients)* — Cita, Presupuesto, Documento
     y el slot `patient.summary.actions` para módulos hermanos
     (recalls *Set recall*, notificaciones, etc.).

@@ -248,6 +248,7 @@
     "medicalHistory": {
       "save": "Salvar história",
       "saveSuccess": "História clínica salva",
+      "saveConflict": "Outra pessoa alterou esta história clínica enquanto você a editava. Suas alterações não foram salvas: feche o formulário, abra-o novamente e insira-as de novo.",
       "saveError": "Erro ao salvar a história clínica"
     },
     "import": {

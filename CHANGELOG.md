@@ -31,6 +31,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
 - **Odontogram:** whole-mouth and whole-arch conditions are listed in the Diagnosis tab instead of leaving the card empty ([#1712](https://github.com/dentalpin/dentalpin/issues/1712)).
 - **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).
+- **Patients:** saving a medical history that someone else changed meanwhile is refused with an explanation; it used to silently remove the allergies, medications or conditions they had added (#1780).
 - **Lab orders:** the order list shows the work type in the UI language ("Crown", "Corona"); it showed the internal code ("crown", "orthodontic") (#1729).
 - **Treasury:** an amount typed with a thousands separator and no cents (`1.250`, `1,250`) in a transfer, correction or opening balance is now 1250; it used to be stored as 1.25 (#1731).
 - **Orthodontics:** the copilot can read a patient's orthodontic cases and register a control on one whose next control is not overdue yet; it used to find a case only when the control was late (#1733).

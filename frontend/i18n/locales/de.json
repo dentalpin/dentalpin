@@ -351,6 +351,7 @@
       "save": "Anamnese speichern",
       "fetchError": "Fehler beim Laden der Anamnese",
       "saveSuccess": "Anamnese gespeichert",
+      "saveConflict": "Jemand anderes hat diese Anamnese während der Bearbeitung geändert. Ihre Änderungen wurden nicht gespeichert: Schließen Sie das Formular, öffnen Sie es erneut und geben Sie sie noch einmal ein.",
       "saveError": "Fehler beim Speichern der Anamnese",
       "allergies": "Allergien",
       "allergiesCount": "{n} Allergie | {n} Allergien",

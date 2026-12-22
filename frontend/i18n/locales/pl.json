@@ -351,6 +351,7 @@
       "save": "Zapisz wywiad",
       "fetchError": "Błąd podczas wczytywania wywiadu medycznego",
       "saveSuccess": "Wywiad medyczny zapisany",
+      "saveConflict": "Ktoś inny zmienił ten wywiad medyczny podczas edycji. Twoje zmiany nie zostały zapisane: zamknij formularz, otwórz go ponownie i wprowadź je jeszcze raz.",
       "saveError": "Błąd podczas zapisywania wywiadu medycznego",
       "allergies": "Alergie",
       "allergiesCount": "{n} alergia | {n} alergie | {n} alergii",

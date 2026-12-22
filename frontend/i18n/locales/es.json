@@ -377,6 +377,7 @@
       "save": "Guardar historial",
       "fetchError": "Error al cargar historial médico",
       "saveSuccess": "Historial médico guardado",
+      "saveConflict": "Otra persona ha modificado este historial médico mientras lo editabas. Tus cambios no se han guardado: cierra el formulario, ábrelo de nuevo y vuelve a introducirlos.",
       "saveError": "Error al guardar historial médico",
       "allergies": "Alergias",
       "allergiesCount": "{n} alergia | {n} alergias",

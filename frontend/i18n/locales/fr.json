@@ -351,6 +351,7 @@
       "save": "Enregistrer l'historique",
       "fetchError": "Erreur lors du chargement des antécédents médicaux",
       "saveSuccess": "Antécédents médicaux enregistrés",
+      "saveConflict": "Une autre personne a modifié ces antécédents médicaux pendant votre saisie. Vos modifications n'ont pas été enregistrées : fermez le formulaire, rouvrez-le et saisissez-les à nouveau.",
       "saveError": "Erreur lors de l'enregistrement des antécédents médicaux",
       "allergies": "Allergies",
       "allergiesCount": "{n} allergie | {n} allergies",
