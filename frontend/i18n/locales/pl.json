@@ -874,6 +874,7 @@
       "clickToEdit": "Kliknij, aby edytować"
     },
     "planning": "Planowanie",
+    "plannedInDiagnosis": "Zabieg zaplanowany w trybie Diagnoza nie należy jeszcze do żadnego planu leczenia. Aby uwzględnić go w kosztorysie, dodaj go do planu w sekcji Kliniczne → Plany leczenia.",
     "diagnosisMode": "Diagnoza",
     "treatmentList": {
       "title": "Lista zabiegów",
@@ -2032,6 +2033,7 @@
     "items": {
       "title": "Zabiegi",
       "add": "Dodaj zabieg",
+      "addFromChart": "Dodaj zaplanowane zabiegi z diagramu zębowego",
       "addSelected": "Dodaj {count} zabieg | Dodaj {count} zabiegi | Dodaj {count} zabiegów",
       "remove": "Usuń zabieg",
       "empty": "Brak zabiegów w tym planie",

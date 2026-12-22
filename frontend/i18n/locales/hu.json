@@ -874,6 +874,7 @@
       "clickToEdit": "Kattintson a szerkesztéshez"
     },
     "planning": "Tervezés",
+    "plannedInDiagnosis": "A Diagnózis módban tervezett kezelés még nem szerepel egyetlen kezelési tervben sem. Az árajánlat elkészítéséhez adja hozzá egy tervhez a Klinikai → Kezelési tervek menüpontban.",
     "diagnosisMode": "Diagnózis",
     "treatmentList": {
       "title": "Kezeléslista",
@@ -2032,6 +2033,7 @@
     "items": {
       "title": "Kezelések",
       "add": "Kezelés hozzáadása",
+      "addFromChart": "Tervezett kezelések hozzáadása a fogtérképről",
       "addSelected": "{count} kezelés hozzáadása | {count} kezelés hozzáadása",
       "remove": "Kezelés eltávolítása",
       "empty": "Nincs kezelés ebben a tervben",

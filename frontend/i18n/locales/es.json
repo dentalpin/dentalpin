@@ -874,6 +874,7 @@
       "clickToEdit": "Clic para editar"
     },
     "planning": "Planificando",
+    "plannedInDiagnosis": "Has marcado el tratamiento como planificado en Diagnóstico. No está en ningún plan de tratamiento. Para presupuestarlo, añádelo a un plan desde Clínica → Planes de tratamiento.",
     "diagnosisMode": "Diagnóstico",
     "treatmentList": {
       "title": "Listado de Tratamientos",
@@ -2032,6 +2033,7 @@
     "items": {
       "title": "Tratamientos",
       "add": "Añadir tratamiento",
+      "addFromChart": "Añadir tratamientos planificados del odontograma",
       "addSelected": "Añadir {count} tratamiento | Añadir {count} tratamientos",
       "remove": "Eliminar tratamiento",
       "empty": "No hay tratamientos en este plan",
