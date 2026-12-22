@@ -1947,6 +1947,10 @@
     "deleteError": "Error deleting VAT type"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Could not undo the change. Remove treatment {id} on tooth {tooth} manually.",
+      "removeUnverified": "Could not verify removal of the previous treatment. Reload the chart and check tooth {tooth} before removing the new treatment {id}."
+    },
     "title": "Treatment Plans",
     "description": "Manage treatment plans for patients",
     "new": "New plan",

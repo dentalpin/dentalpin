@@ -1947,6 +1947,10 @@
     "deleteError": "Errore nell'eliminazione dell'aliquota IVA"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Impossibile annullare la modifica. Rimuovi manualmente il trattamento {id} dal dente {tooth}.",
+      "removeUnverified": "Impossibile verificare la rimozione del trattamento precedente. Ricarica l’odontogramma e controlla il dente {tooth} prima di rimuovere il nuovo trattamento {id}."
+    },
     "title": "Piani di cura",
     "description": "Gestisci i piani di cura dei pazienti",
     "new": "Nuovo piano",

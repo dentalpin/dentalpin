@@ -1947,6 +1947,10 @@
     "deleteError": "Erreur lors de la suppression du type de TVA"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Impossible d’annuler la modification. Retirez manuellement le traitement {id} de la dent {tooth}.",
+      "removeUnverified": "Impossible de vérifier le retrait du traitement précédent. Rechargez l’odontogramme et vérifiez la dent {tooth} avant de retirer le nouveau traitement {id}."
+    },
     "title": "Plans de traitement",
     "description": "Gérer les plans de traitement des patients",
     "new": "Nouveau plan",

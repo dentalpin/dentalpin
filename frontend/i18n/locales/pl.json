@@ -1947,6 +1947,10 @@
     "deleteError": "Błąd podczas usuwania stawki VAT"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Nie udało się cofnąć zmiany. Usuń ręcznie zabieg {id} z zęba {tooth}.",
+      "removeUnverified": "Nie udało się potwierdzić usunięcia poprzedniego zabiegu. Odśwież odontogram i sprawdź ząb {tooth} przed usunięciem nowego zabiegu {id}."
+    },
     "title": "Plany leczenia",
     "description": "Zarządzaj planami leczenia pacjentów",
     "new": "Nowy plan",

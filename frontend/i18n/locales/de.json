@@ -1947,6 +1947,10 @@
     "deleteError": "Fehler beim Löschen des Steuersatzes"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Die Änderung konnte nicht rückgängig gemacht werden. Entfernen Sie Behandlung {id} an Zahn {tooth} manuell.",
+      "removeUnverified": "Das Entfernen der bisherigen Behandlung konnte nicht bestätigt werden. Laden Sie das Zahnschema neu und prüfen Sie Zahn {tooth}, bevor Sie die neue Behandlung {id} entfernen."
+    },
     "title": "Behandlungspläne",
     "description": "Behandlungspläne für Patienten verwalten",
     "new": "Neuer Plan",

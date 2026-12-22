@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1778): persist the clinic opt-in for the unified odontogram and serialize patient draft-line operations, including surface replacement and cleanup after failed writes.
 - fix(#1760): the "Log contact" modal labels its channel options through i18n (`treatmentPlans.modals.contactLog.channels.*`, all locales); they were hardcoded Spanish in every language. Stored values (`call`, `whatsapp`, `email`, `in_person`, `other`) are unchanged.
 - feat(#1698): recurring plan items with a number of instalments (2–120), only for catalog items flagged `is_recurring` (otherwise 400 on add, and on change to more than 1). `POST /treatment-plans/{id}/items` accepts optional `installments` and `installment_labels` to create one line priced `N × P` with `N` pending sessions of `P` labelled `"k/N"` (i18n). New `PUT /treatment-plans/{id}/items/{item_id}/installments` (`treatment_plan.plans.write`) adjusts `N` on pending items via the existing session/repricing services: adds trailing pending sessions, removes only trailing pending sessions, leaves completed sessions untouched, refuses going below completed sessions (400), and syncs any linked draft quote. Plan→budget generation and sync emit `quantity = N, unit_price = P` for recurring instalment lines while keeping regular and catalog-staged items at `quantity = 1`.
 - feat(#1688): set browser tab titles for `/treatment-plans` (`Treatment Plans · DentalPin`) and `/treatment-plans/[id]` (plan number, falling back to the section title while loading).

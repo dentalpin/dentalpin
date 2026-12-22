@@ -428,6 +428,10 @@
     "defaultsFailed": "Não foi possível carregar o catálogo padrão"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Não foi possível desfazer a alteração. Remova manualmente o tratamento {id} do dente {tooth}.",
+      "removeUnverified": "Não foi possível verificar se o tratamento anterior foi removido. Recarregue o odontograma e confira o dente {tooth} antes de remover o novo tratamento {id}."
+    },
     "actions": {
       "logContact": "Registrar contato"
     },

@@ -1947,6 +1947,10 @@
     "deleteError": "Erro ao eliminar o tipo de IVA"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "Não foi possível desfazer a alteração. Remova manualmente o tratamento {id} do dente {tooth}.",
+      "removeUnverified": "Não foi possível verificar se o tratamento anterior foi removido. Recarregue o odontograma e verifique o dente {tooth} antes de remover o novo tratamento {id}."
+    },
     "title": "Planos de tratamento",
     "description": "Faça a gestão dos planos de tratamento dos pacientes",
     "new": "Novo plano",

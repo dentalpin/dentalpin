@@ -4,6 +4,20 @@ Patient treatment plans with budget + odontogram sync. **Heaviest
 `depends` in the system** — this module is an integration hub. Read
 this file before changing any cross-module flow.
 
+## Unified odontogram
+
+`GET /settings` reads `clinic.settings.unified_odontogram_enabled` with
+`plans.read`. `PUT /settings` writes it with `admin.clinic.write`. An
+absent key disables the feature.
+
+`useUnifiedOdontogram` queues operations per clinic and patient. It loads
+the newest draft and creates one only when a planned line is added.
+Surface edits create a replacement treatment and plan item before removing
+the previous item. The plan API snapshots catalog prices and sessions and
+cleans up planned treatments when items are removed. A failed
+compensation returns the exact treatment for review. An uncertain
+removal is verified before rolling back its replacement.
+
 ## State machine
 
 ```

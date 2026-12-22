@@ -1947,6 +1947,10 @@
     "deleteError": "删除 VAT 类型时出错"
   },
   "treatmentPlans": {
+    "unifiedOdontogram": {
+      "rollbackFailed": "无法撤销更改。请手动移除牙位 {tooth} 的治疗 {id}。",
+      "removeUnverified": "无法确认原治疗是否已移除。请重新加载牙位图并检查牙位 {tooth}，再移除新治疗 {id}。"
+    },
     "title": "治疗计划",
     "description": "管理患者的治疗计划",
     "new": "新建计划",
