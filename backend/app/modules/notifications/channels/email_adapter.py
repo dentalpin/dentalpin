@@ -47,9 +47,12 @@ class EmailAdapter:
         attachments = []
         context = dict(msg.context)
         try:
-            event = await prepare_calendar(
-                db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
-            )
+            # Savepoint: a database error while preparing the calendar must not
+            # leave the delivery transaction aborted for the email send below.
+            async with db.begin_nested():
+                event = await prepare_calendar(
+                    db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
+                )
             if event:
                 attachments.append(
                     {
@@ -59,7 +62,13 @@ class EmailAdapter:
                     }
                 )
         except Exception:
-            logger.exception("Could not build the appointment calendar attachment")
+            logger.exception(
+                "Could not build the appointment calendar attachment (clinic=%s, template=%s)",
+                msg.clinic_id,
+                msg.template_key,
+            )
+            # Belt and braces: prepare_calendar already drops a caller-supplied link
+            # first, but a failure after it sets its own must not reach the email.
             context.pop("calendar_google_url", None)
         result = await email_service.send_templated(
             attachments=attachments,

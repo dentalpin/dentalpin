@@ -251,6 +251,42 @@ async def test_calendar_build_failure_still_sends_email(db_session, monkeypatch,
     )
 
 
+@pytest.mark.asyncio
+async def test_calendar_database_error_still_sends_email(db_session, monkeypatch):
+    """A failing statement while preparing the calendar must not abort the email."""
+    from sqlalchemy import text
+
+    from app.modules.notifications import appointment_calendar
+
+    db = db_session
+    world = await _mkworld(db)
+    clinic = await db.get(Clinic, world["clinic_id"])
+
+    async def failing_prepare(session, *args, **kwargs):
+        await session.execute(text("select * from table_that_does_not_exist"))
+
+    monkeypatch.setattr(appointment_calendar, "prepare_calendar", failing_prepare)
+    messages = []
+
+    async def capture(message, **kwargs):
+        messages.append(message)
+        return EmailResult(status=EmailStatus.SUCCESS, provider="test")
+
+    monkeypatch.setattr(email_service, "send", capture)
+    msg = OutboundMessage(
+        channel=Channel.EMAIL,
+        clinic_id=world["clinic_id"],
+        patient_id=world["patient_id"],
+        template_key=KEYS[0],
+        to_address="test@example.invalid",
+        context=example_context(KEYS[0], "es", clinic),
+    )
+
+    assert (await EmailAdapter().send(db, msg)).is_sent
+    (message,) = messages
+    assert not message.attachments
+
+
 def test_organizer_name_is_a_quoted_parameter():
     clinic = SimpleNamespace(
         id=uuid4(), name='Dental "Sur"; Norte:\nCentro', address={}, timezone="Europe/Madrid"
