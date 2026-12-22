@@ -44,6 +44,16 @@ selector, pre-filled with you when you are a professional. Choose another
 professional when someone else did the work; the history then shows
 "Performed by X (Recorded by Y)".
 
+## Single odontogram (trial)
+
+An administrator can switch on **Single odontogram (trial)** under Clinical › Diagnosis. With it on, the chart is used to note needs and record work done:
+
+1. Pick the treatment and click the tooth (with surfaces if needed). The line is added to the patient's draft plan; if there is none, it is created with the first line.
+2. **Already had it** records finished work without creating a plan.
+3. Under "What the patient needs", click a line to change its surfaces, remove it, or mark it performed and choose who did it.
+
+Bridges and splints are not in this view yet. The price comes from the catalogue and is edited in the budget.
+
 ## Permissions
 
 - `odontogram.read`

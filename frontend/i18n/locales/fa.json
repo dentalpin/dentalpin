@@ -1970,7 +1970,8 @@
       "pickProfessional": "Choose who performed it",
       "noRights": "Your role can only view the odontogram.",
       "selected": "Tooth {tooth}",
-      "enableSwitch": "Single odontogram (trial)"
+      "enableSwitch": "Single odontogram (trial)",
+      "done": "Done"
     },
     "title": "طرح‌های درمان",
     "description": "مدیریت طرح‌های درمان بیماران",

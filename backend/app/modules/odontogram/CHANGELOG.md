@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1778): `OdontogramChart` gets a `unified` mode. It creates nothing: it emits `unifiedApply` (catalog item or type, tooth, surfaces) and `unifiedSelect` (pill clicked) and lets the parent decide. `odontogram` knows nothing about `treatment_plan`.
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,

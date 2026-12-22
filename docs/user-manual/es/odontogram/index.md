@@ -45,6 +45,16 @@ un selector **Realizado por**, rellenado contigo si eres profesional. Elige
 a otro profesional cuando lo haya hecho otra persona; el historial mostrará
 "Realizado por X (Registrado por Y)".
 
+## Odontograma único (prueba)
+
+Un administrador puede activar **Odontograma único (prueba)** en Clínico › Diagnóstico. Con él activado, el odontograma sirve para apuntar y para registrar lo hecho:
+
+1. Elige el tratamiento y pulsa la pieza (con las caras si hace falta). La línea se apunta en el plan en borrador del paciente; si no hay ninguno, se crea con la primera línea.
+2. **Ya lo tenía** apunta un tratamiento ya hecho sin crear plan.
+3. En «Lo que necesita» pulsa una línea para cambiar las caras, quitarla o marcarla como realizada eligiendo quién la ha hecho.
+
+Los puentes y las férulas todavía no están en esta vista. El importe sale del catálogo y se edita en el presupuesto.
+
 ## Permisos
 
 - `odontogram.read`

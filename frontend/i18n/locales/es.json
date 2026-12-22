@@ -1970,7 +1970,8 @@
       "pickProfessional": "Elige quién lo ha realizado",
       "noRights": "Tu rol solo permite ver el odontograma.",
       "selected": "Pieza {tooth}",
-      "enableSwitch": "Odontograma único (prueba)"
+      "enableSwitch": "Odontograma único (prueba)",
+      "done": "Hecho"
     },
     "title": "Planes de tratamiento",
     "description": "Gestiona planes de tratamiento para pacientes",

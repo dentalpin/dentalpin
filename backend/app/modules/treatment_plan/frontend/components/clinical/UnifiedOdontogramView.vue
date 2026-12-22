@@ -46,7 +46,7 @@ const lines = computed(() => {
       const row = unified.treatments.value.find(r => r.id === item.treatment_id)
       return { item, treatment: row }
     })
-    .filter(line => !!line.treatment) as { item: { id: string }, treatment: Treatment }[]
+    .filter((line): line is { item: typeof line.item, treatment: Treatment } => !!line.treatment)
 })
 
 const total = computed(() =>
@@ -242,6 +242,14 @@ onMounted(async () => {
             >
               {{ label(line.treatment) }}
             </button>
+            <UBadge
+              v-if="line.treatment.status === 'existing'"
+              color="success"
+              variant="subtle"
+              size="sm"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.done') }}
+            </UBadge>
             <span class="text-sm tabular-nums">{{ formatCurrency(Number(line.treatment.price_snapshot ?? 0)) }}</span>
           </li>
         </ul>

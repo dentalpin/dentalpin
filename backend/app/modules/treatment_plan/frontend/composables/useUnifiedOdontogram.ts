@@ -428,8 +428,9 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
   }
 
   return {
-    treatments: readonly(treatments),
-    activePlan: readonly(activePlan),
+    // Computed refs keep callers from assigning, without deep-readonly array types.
+    treatments: computed(() => treatments.value),
+    activePlan: computed(() => activePlan.value),
     enabled: readonly(enabled),
     busy,
     canPlan,
