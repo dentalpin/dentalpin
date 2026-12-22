@@ -21,7 +21,6 @@ from .message_logs import (
     cancel_pending_message,
     count_recent_failed_messages,
     get_logs_summary,
-    get_patient_consent_status,
     retry_failed_message,
 )
 from .models import NotificationPreference
@@ -41,7 +40,6 @@ from .schemas import (
     MessageLogsSummaryResponse,
     NotificationPreferenceResponse,
     NotificationPreferenceUpdate,
-    PatientConsentStatusResponse,
     PushSubscribeTokenCreate,
     PushSubscribeTokenResponse,
     PushSubscriptionCreate,
@@ -514,23 +512,6 @@ async def cancel_message(
     except MessageActionError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return ApiResponse(data=updated)
-
-
-@router.get(
-    "/patients/{patient_id}/consent-status",
-    response_model=ApiResponse[PatientConsentStatusResponse],
-)
-async def get_patient_communication_consent_status(
-    patient_id: UUID,
-    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("notifications.preferences.read"))],
-    db: Annotated[AsyncSession, Depends(get_db)],
-) -> ApiResponse[PatientConsentStatusResponse]:
-    """Read-only per-channel communication consent status for a patient."""
-    consent = await get_patient_consent_status(db, ctx.clinic_id, patient_id)
-    if consent is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
-    return ApiResponse(data=consent)
 
 
 # ============================================================================

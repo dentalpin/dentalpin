@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { PERMISSIONS } from '~~/app/config/permissions'
 import MessagesLogView from '../components/messages/MessagesLogView.vue'
-import MessagesRolePermissionsCard from '../components/messages/MessagesRolePermissionsCard.vue'
 
 definePageMeta({ middleware: ['auth'] })
 
 const { t } = useI18n()
-const { can, isAdmin } = usePermissions()
+const { can } = usePermissions()
 
 if (!can(PERMISSIONS.notifications.logsRead)) {
   await navigateTo('/')
@@ -29,7 +28,5 @@ useHead({
     </div>
 
     <MessagesLogView sync-url />
-
-    <MessagesRolePermissionsCard v-if="isAdmin" />
   </div>
 </template>

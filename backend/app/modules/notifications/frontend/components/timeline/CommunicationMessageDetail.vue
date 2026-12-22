@@ -6,7 +6,6 @@ import { emailPreview } from '../../utils/emailPreview'
 import { formatSkipReason, formatTemplateLabel } from '../../utils/messageFormatting'
 import { useMessageDetail } from '../../composables/useMessageDetail'
 import { useMessageLogs } from '../../composables/useMessageLogs'
-import PatientConsentStatusCard from '../messages/PatientConsentStatusCard.vue'
 
 /**
  * Slideover with the details of one communication message, opened from the
@@ -240,12 +239,6 @@ const frame = computed(() => {
               @click="onCancel"
             />
           </div>
-
-          <PatientConsentStatusCard
-            v-if="detail.patient_id"
-            :patient-id="detail.patient_id"
-            compact
-          />
 
           <section class="space-y-2">
             <h3 class="text-sm font-semibold">
