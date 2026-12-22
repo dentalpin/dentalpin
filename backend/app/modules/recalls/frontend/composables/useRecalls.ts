@@ -246,12 +246,13 @@ export function useRecalls() {
     return await api.get<ApiOk<RecallDashboardStats>>('/api/v1/recalls/stats/dashboard')
   }
 
-  function exportCsvUrl(filters: RecallListFilters = {}): string {
+  function exportCsvUrl(filters: RecallListFilters = {}, locale?: string): string {
     const qs = new URLSearchParams()
     for (const [k, v] of Object.entries(filters)) {
       if (v === undefined || v === null || v === '') continue
       qs.append(k, String(v))
     }
+    if (locale) qs.append('locale', locale)
     const base = '/api/v1/recalls/export.csv'
     return qs.toString() ? `${base}?${qs.toString()}` : base
   }
