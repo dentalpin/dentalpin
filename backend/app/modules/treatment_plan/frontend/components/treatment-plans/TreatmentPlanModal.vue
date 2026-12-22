@@ -10,6 +10,7 @@ import { getTreatmentDisplayName } from '~~/app/utils/treatmentView'
 import {
   buildTherapeuticOptions,
   findUncoveredDiagnoses,
+  hasAmbiguousRootCanalTie,
   isDefaultCheckedDiagnosis,
   pickDefaultTherapeuticOption,
   type DiagnosisEntry,
@@ -89,12 +90,18 @@ function buildDiagnosisRows(): void {
       treatmentCatalog.treatments.value,
       entry.clinicalType,
       locale.value,
-      t
+      t,
+      entry.toothNumber
     )
     const defaultOpt = pickDefaultTherapeuticOption(options)
+    const ambiguous = hasAmbiguousRootCanalTie(
+      treatmentCatalog.treatments.value,
+      entry.clinicalType,
+      entry.toothNumber
+    )
     return {
       entry,
-      checked: isDefaultCheckedDiagnosis(entry.clinicalType) && defaultOpt !== null,
+      checked: isDefaultCheckedDiagnosis(entry.clinicalType) && defaultOpt !== null && !ambiguous,
       selectedOptionValue: defaultOpt?.value ?? '',
       options
     }

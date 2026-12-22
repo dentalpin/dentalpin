@@ -50,7 +50,8 @@ const optionsByKey = computed<Record<string, TherapeuticOption[]>>(() => {
       treatmentCatalog.treatments.value,
       entry.clinicalType,
       locale.value,
-      t
+      t,
+      entry.toothNumber
     )
   }
   return map

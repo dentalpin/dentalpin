@@ -5,6 +5,8 @@ import {
   buildPlannedTreatmentPayload,
   buildTherapeuticOptions,
   findUncoveredDiagnoses,
+  getPreferredRootCanalCode,
+  hasAmbiguousRootCanalTie,
   isDefaultCheckedDiagnosis,
   isDiagnosticClinicalType,
   pickDefaultTherapeuticOption
@@ -182,6 +184,107 @@ describe('diagnosisToPlan pure helpers (#1777)', () => {
       'Endodoncia birradicular',
       'Endodoncia unirradicular'
     ])
+  })
+
+  it('prefers endodontic catalog item matching FDI tooth type (36->molar, 14->birradicular, 35/13->unirradicular, 55->temporal) and flags ambiguous custom catalogs', () => {
+    const seedEndoCatalog = [
+      {
+        id: '11111111-1111-1111-1111-111111111101',
+        internal_code: 'ENDO-UNI',
+        names: { es: 'Endodoncia unirradicular' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 10
+      },
+      {
+        id: '11111111-1111-1111-1111-111111111102',
+        internal_code: 'ENDO-BI',
+        names: { es: 'Endodoncia birradicular' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 20
+      },
+      {
+        id: '11111111-1111-1111-1111-111111111103',
+        internal_code: 'ENDO-MULTI',
+        names: { es: 'Endodoncia molar' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 30
+      },
+      {
+        id: '11111111-1111-1111-1111-111111111104',
+        internal_code: 'ENDO-APICOFORM',
+        names: { es: 'Apicoformación' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 40
+      },
+      {
+        id: '11111111-1111-1111-1111-111111111105',
+        internal_code: 'ENDO-PED',
+        names: { es: 'Endodoncia en pieza temporal' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 50
+      }
+    ] as unknown as OdontogramTreatment[]
+
+    expect(getPreferredRootCanalCode(36)).toBe('ENDO-MULTI')
+    expect(getPreferredRootCanalCode(14)).toBe('ENDO-BI')
+    expect(getPreferredRootCanalCode(35)).toBe('ENDO-UNI')
+    expect(getPreferredRootCanalCode(13)).toBe('ENDO-UNI')
+    expect(getPreferredRootCanalCode(55)).toBe('ENDO-PED')
+
+    expect(pickDefaultTherapeuticOption(buildTherapeuticOptions(seedEndoCatalog, 'pulpitis', 'es', k => k, 36))?.label)
+      .toBe('Endodoncia molar')
+    expect(pickDefaultTherapeuticOption(buildTherapeuticOptions(seedEndoCatalog, 'pulpitis', 'es', k => k, 14))?.label)
+      .toBe('Endodoncia birradicular')
+    expect(pickDefaultTherapeuticOption(buildTherapeuticOptions(seedEndoCatalog, 'pulpitis', 'es', k => k, 35))?.label)
+      .toBe('Endodoncia unirradicular')
+    expect(pickDefaultTherapeuticOption(buildTherapeuticOptions(seedEndoCatalog, 'pulpitis', 'es', k => k, 13))?.label)
+      .toBe('Endodoncia unirradicular')
+    expect(pickDefaultTherapeuticOption(buildTherapeuticOptions(seedEndoCatalog, 'pulpitis', 'es', k => k, 55))?.label)
+      .toBe('Endodoncia en pieza temporal')
+
+    for (const tooth of [36, 14, 35, 13, 55]) {
+      expect(hasAmbiguousRootCanalTie(seedEndoCatalog, 'pulpitis', tooth)).toBe(false)
+    }
+
+    // Custom clinic catalog without seed ENDO-* codes: falls back to BO order
+    // (sort_order -> name) and flags ambiguity when multiple root_canal_full items exist.
+    const customEndoCatalog = [
+      {
+        id: '22222222-2222-2222-2222-222222222201',
+        internal_code: 'CLINIC-RC-B',
+        names: { es: 'Tratamiento conductos B' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 20
+      },
+      {
+        id: '22222222-2222-2222-2222-222222222202',
+        internal_code: 'CLINIC-RC-A',
+        names: { es: 'Tratamiento conductos A' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full',
+        sort_order: 10
+      }
+    ] as unknown as OdontogramTreatment[]
+
+    const fallback = buildTherapeuticOptions(customEndoCatalog, 'pulpitis', 'es', k => k, 36)
+    expect(fallback.map(o => o.label)).toEqual([
+      'Tratamiento conductos A',
+      'Tratamiento conductos B'
+    ])
+    expect(hasAmbiguousRootCanalTie(customEndoCatalog, 'pulpitis', 36)).toBe(true)
   })
 
   it('inherits surfaces only for surface-based therapeutic treatments', () => {

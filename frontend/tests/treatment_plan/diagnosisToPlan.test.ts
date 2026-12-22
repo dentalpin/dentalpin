@@ -171,6 +171,51 @@ describe('UncoveredDiagnosesStrip (#1777)', () => {
     expect(mockAddItem).toHaveBeenCalledWith('plan-1', { treatment_id: 'planned-1' })
     expect(wrapper.emitted('added')).toHaveLength(1)
   })
+
+  it('preselects molar endodontics for pulpitis on tooth 36 in the strip', async () => {
+    mockCatalog.value = [
+      {
+        id: '11111111-1111-1111-1111-111111111101',
+        internal_code: 'ENDO-UNI',
+        names: { en: 'Single-root endodontics' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full'
+      },
+      {
+        id: '11111111-1111-1111-1111-111111111103',
+        internal_code: 'ENDO-MULTI',
+        names: { en: 'Molar endodontics' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full'
+      }
+    ] as unknown as OdontogramTreatment[]
+    mockTreatments.value = [
+      makeTreatment({ id: 'diag-36', clinical_type: 'pulpitis', teeth: [{ tooth_number: 36, surfaces: [] }] })
+    ]
+    mockCreateTreatment.mockResolvedValue({ id: 'planned-36' })
+    mockAddItem.mockResolvedValue({ id: 'item-36', treatment_id: 'planned-36' })
+
+    const wrapper = await mountSuspended(UncoveredDiagnosesStrip, {
+      props: {
+        patientId: 'patient-1',
+        planId: 'plan-1',
+        planItems: []
+      }
+    })
+    await flushPromises()
+
+    await wrapper.find('[data-testid="uncovered-diagnosis-add-btn"]').trigger('click')
+    await flushPromises()
+
+    expect(mockCreateTreatment).toHaveBeenCalledWith('patient-1', expect.objectContaining({
+      clinical_type: 'root_canal_full',
+      catalog_item_id: '11111111-1111-1111-1111-111111111103',
+      tooth_numbers: [36],
+      status: 'planned'
+    }))
+  })
 })
 
 describe('TreatmentPlanModal diagnosis checklist (#1777)', () => {
@@ -226,5 +271,47 @@ describe('TreatmentPlanModal diagnosis checklist (#1777)', () => {
     const checklist = wrapper.find('[data-testid="modal-diagnosis-import"]')
     expect(checklist.exists()).toBe(true)
     expect(checklist.text()).toContain('36')
+  })
+
+  it('leaves pulpitis unchecked when custom catalog has multiple tied root_canal_full items without seed codes', async () => {
+    granted.value = new Set(['treatment_plan.plans.write', 'odontogram.treatments.write'])
+    mockCatalog.value = [
+      {
+        id: '22222222-2222-2222-2222-222222222201',
+        internal_code: 'CUSTOM-RC-1',
+        names: { en: 'Custom root canal A' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full'
+      },
+      {
+        id: '22222222-2222-2222-2222-222222222202',
+        internal_code: 'CUSTOM-RC-2',
+        names: { en: 'Custom root canal B' },
+        is_diagnostic: false,
+        treatment_scope: 'tooth',
+        odontogram_treatment_type: 'root_canal_full'
+      }
+    ] as unknown as OdontogramTreatment[]
+    mockTreatments.value = [
+      makeTreatment({ id: 'diag-36', clinical_type: 'pulpitis', teeth: [{ tooth_number: 36, surfaces: [] }] })
+    ]
+
+    const wrapper = await mountSuspended(TreatmentPlanModal, {
+      props: {
+        modelValue: false,
+        patientId: 'patient-1'
+      },
+      global: { stubs: modalStubs }
+    })
+
+    await wrapper.setProps({ modelValue: true })
+    await flushPromises()
+
+    const checklist = wrapper.find('[data-testid="modal-diagnosis-import"]')
+    expect(checklist.exists()).toBe(true)
+    // With 0 rows pre-checked, the footer shows the plain create button instead of createWithCount
+    expect(wrapper.text()).toContain('treatmentPlans.modal.createButton')
+    expect(wrapper.text()).not.toContain('treatmentPlans.modal.fromDiagnosis.createWithCount')
   })
 })

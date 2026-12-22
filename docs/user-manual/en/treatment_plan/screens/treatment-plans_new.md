@@ -36,8 +36,11 @@ you can add items, confirm, and generate a budget.
   conditions not yet covered by a planned treatment (and you have both
   `treatment_plan.plans.write` and `odontogram.treatments.write`), an
   **Include from diagnosis** checklist appears with editable
-  therapeutic suggestions inheriting tooth and surfaces. If the patient
-  has no uncovered diagnoses, the checklist is omitted.
+  therapeutic suggestions inheriting tooth and surfaces (endodontic
+  suggestions match the FDI tooth type — single-root, two-root, molar,
+  or primary — when present in the catalog, and remain unchecked if
+  multiple custom endodontic items tie). If the patient has no
+  uncovered diagnoses, the checklist is omitted.
 - **Budget.** Not created here. After creating the plan, on the
   detail click **Generate budget** or **Link to existing budget**.
 

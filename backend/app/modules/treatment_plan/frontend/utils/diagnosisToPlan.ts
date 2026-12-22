@@ -181,29 +181,95 @@ export type CatalogTherapeuticItem = OdontogramTreatment & {
 }
 
 /**
+ * Preferred seed-catalog `internal_code` for `root_canal_full` based on FDI
+ * tooth notation:
+ * - Deciduous teeth (`51–55`, `61–65`, `71–75`, `81–85`) -> `ENDO-PED`
+ * - Permanent incisors/canines (`x1–x3`) and lower premolars (`34, 35, 44, 45`) -> `ENDO-UNI`
+ * - Upper premolars (`14, 15, 24, 25`) -> `ENDO-BI`
+ * - Permanent molars (`x6–x8`) -> `ENDO-MULTI`
+ *
+ * Returns `null` when `toothNumber` is missing or outside standard FDI ranges.
+ */
+export function getPreferredRootCanalCode(toothNumber?: number | null): string | null {
+  if (typeof toothNumber !== 'number' || !Number.isInteger(toothNumber)) return null
+  const quadrant = Math.floor(toothNumber / 10)
+  const position = toothNumber % 10
+
+  if (quadrant >= 5 && quadrant <= 8 && position >= 1 && position <= 5) {
+    return 'ENDO-PED'
+  }
+
+  if (quadrant >= 1 && quadrant <= 4 && position >= 1 && position <= 8) {
+    if (position >= 1 && position <= 3) return 'ENDO-UNI'
+    if (position === 4 || position === 5) {
+      return quadrant <= 2 ? 'ENDO-BI' : 'ENDO-UNI'
+    }
+    if (position >= 6 && position <= 8) return 'ENDO-MULTI'
+  }
+
+  return null
+}
+
+/**
+ * Returns `true` when the top suggested treatment for `diagnosisType` is
+ * `root_canal_full`, the clinic catalog exposes multiple single-tooth
+ * `root_canal_full` items, and none matches the FDI tooth-preferred seed code.
+ * In that case the batch checklist keeps the row unchecked so the clinician
+ * selects the intended endodontic item explicitly.
+ */
+export function hasAmbiguousRootCanalTie(
+  catalogTreatments: readonly CatalogTherapeuticItem[],
+  diagnosisType: string,
+  toothNumber?: number | null
+): boolean {
+  const normalizedDiag = normalizeTreatmentType(diagnosisType)
+  const suggestedOrder = DIAGNOSIS_TREATMENT_SUGGESTIONS[normalizedDiag] ?? ['filling_composite']
+  if (suggestedOrder[0] !== 'root_canal_full') return false
+
+  const rootCanalItems = catalogTreatments.filter((item) => {
+    if (item.is_diagnostic) return false
+    if (item.treatment_scope && item.treatment_scope !== 'tooth') return false
+    if (!item.odontogram_treatment_type) return false
+    return normalizeTreatmentType(item.odontogram_treatment_type) === 'root_canal_full'
+  })
+
+  if (rootCanalItems.length <= 1) return false
+
+  const preferredCode = getPreferredRootCanalCode(toothNumber)?.toLowerCase() ?? null
+  if (!preferredCode) return true
+
+  return !rootCanalItems.some(item => (item.internal_code ?? '').toLowerCase() === preferredCode)
+}
+
+/**
  * Build selectable single-tooth therapeutic options for a given diagnostic
  * clinical_type, placing suggested clinical mappings first.
  *
  * Within the same suggestion rank, ties are broken by:
- * 1. Exact match on `internal_code` or raw `odontogram_treatment_type` against
+ * 1. FDI tooth-preferred endodontic seed code (`ENDO-UNI`/`ENDO-BI`/
+ *    `ENDO-MULTI`/`ENDO-PED`) for `root_canal_full` when present in catalog.
+ * 2. Exact match on `internal_code` or raw `odontogram_treatment_type` against
  *    the suggested clinical type.
- * 2. Catalog order (`sort_order` when present, otherwise catalog array order).
- * 3. Localized display name (`localeCompare`).
+ * 3. Catalog order (`sort_order` when present, otherwise catalog array order).
+ * 4. Localized display name (`localeCompare`).
  */
 export function buildTherapeuticOptions(
   catalogTreatments: readonly CatalogTherapeuticItem[],
   diagnosisType: string,
   locale: string,
-  translate: (key: string) => string
+  translate: (key: string) => string,
+  toothNumber?: number | null
 ): TherapeuticOption[] {
   const normalizedDiag = normalizeTreatmentType(diagnosisType)
   const suggestedOrder = DIAGNOSIS_TREATMENT_SUGGESTIONS[normalizedDiag] ?? ['filling_composite']
   const suggestedRank = new Map<string, number>(
     suggestedOrder.map((type, idx) => [type, idx])
   )
+  const preferredRootCanalCode = getPreferredRootCanalCode(toothNumber)?.toLowerCase() ?? null
 
   interface RankedOption {
     option: TherapeuticOption
+    toothCodeMatch: boolean
     exactCodeMatch: boolean
     exactTypeMatch: boolean
     sortOrder: number | null
@@ -239,6 +305,7 @@ export function buildTherapeuticOptions(
         catalogItemId: UUID_RE.test(item.id) ? item.id : null,
         suggested: suggestedRank.has(clinicalType)
       },
+      toothCodeMatch: clinicalType === 'root_canal_full' && preferredRootCanalCode !== null && code === preferredRootCanalCode,
       exactCodeMatch: code === target,
       exactTypeMatch: rawType.toLowerCase() === target,
       sortOrder: typeof item.sort_order === 'number' ? item.sort_order : null,
@@ -264,6 +331,7 @@ export function buildTherapeuticOptions(
             catalogItemId: null,
             suggested: suggestedRank.has(clinicalType)
           },
+          toothCodeMatch: false,
           exactCodeMatch: true,
           exactTypeMatch: true,
           sortOrder: null,
@@ -279,6 +347,7 @@ export function buildTherapeuticOptions(
       const rankB = suggestedRank.get(b.option.clinicalType) ?? Number.MAX_SAFE_INTEGER
       if (rankA !== rankB) return rankA - rankB
 
+      if (a.toothCodeMatch !== b.toothCodeMatch) return a.toothCodeMatch ? -1 : 1
       if (a.exactCodeMatch !== b.exactCodeMatch) return a.exactCodeMatch ? -1 : 1
       if (a.exactTypeMatch !== b.exactTypeMatch) return a.exactTypeMatch ? -1 : 1
 

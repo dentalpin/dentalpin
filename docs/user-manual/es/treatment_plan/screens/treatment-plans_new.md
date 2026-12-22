@@ -39,7 +39,10 @@ generar presupuesto.
   dispones de `treatment_plan.plans.write` y
   `odontogram.treatments.write`), aparece la lista **Incluir desde el
   diagnóstico** con sugerencias terapéuticas editables que heredan
-  diente y superficies. Si el paciente no tiene diagnósticos sin
+  diente y superficies (las endodoncias se adaptan al tipo de diente
+  FDI — unirradicular, birradicular, molar o temporal — cuando existen
+  esos códigos en el catálogo, y quedan sin premarcar si empatan varias
+  endodoncias personalizadas). Si el paciente no tiene diagnósticos sin
   planificar, la lista no se muestra.
 - **Presupuesto.** No se crea aquí. Tras crear el plan, en el
   detalle pulsas **Generar presupuesto** o **Enlazar con presupuesto
