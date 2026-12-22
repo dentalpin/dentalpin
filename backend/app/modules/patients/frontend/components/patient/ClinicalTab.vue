@@ -27,7 +27,9 @@ const { can, isAdmin } = usePermissions()
 const unifiedSetting = useUnifiedOdontogramSetting()
 const unifiedEnabled = unifiedSetting.enabled
 const { t } = useI18n()
-onMounted(() => { unifiedSetting.load() })
+onMounted(() => {
+  unifiedSetting.load()
+})
 async function toggleUnified(value: boolean) {
   await unifiedSetting.save(value)
 }
