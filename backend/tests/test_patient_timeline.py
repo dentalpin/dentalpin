@@ -248,6 +248,7 @@ async def test_on_invoice_issued_inserts_financial(
         "total": "500.00",
     }
     await timeline_events.on_invoice_issued(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert entries[0].event_category == "financial"
@@ -264,6 +265,7 @@ async def test_on_invoice_paid_inserts_financial(
         "total": "200.00",
     }
     await timeline_events.on_invoice_paid(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert "pagada" in entries[0].title.lower()
