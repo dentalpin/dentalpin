@@ -41,8 +41,15 @@ class ConsentOverrides(BaseModel):
     patient_birth_date: date | None = None
     patient_phone: str | None = Field(default=None, max_length=20)
     professional_license: str | None = Field(default=None, max_length=50)
+    treatment_teeth: str | None = Field(default=None, max_length=100)
 
-    @field_validator("patient_id_document", "patient_phone", "professional_license", mode="before")
+    @field_validator(
+        "patient_id_document",
+        "patient_phone",
+        "professional_license",
+        "treatment_teeth",
+        mode="before",
+    )
     @classmethod
     def _clean_text(cls, value: object) -> object:
         if value is None:

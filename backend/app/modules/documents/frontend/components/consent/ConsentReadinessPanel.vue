@@ -4,73 +4,97 @@ export interface ConsentOverridesPayload {
   patient_birth_date?: string | null
   patient_phone?: string | null
   professional_license?: string | null
+  treatment_teeth?: string | null
 }
+
+type FieldName = keyof ConsentOverridesPayload
 
 const props = defineProps<{
   missingVariables: string[]
+  // Rows to show, stable while the server list shrinks as data is completed.
+  // Defaults to ``missingVariables``.
+  allVariables?: string[]
   canWritePatient: boolean
   busy?: boolean
+  // The wizard saves each field when it loses focus and has its own buttons.
+  hideActions?: boolean
 }>()
 
 const emit = defineEmits<{
   complete: [payload: { overrides: ConsentOverridesPayload, saveToPatient: boolean }]
+  commit: [payload: { overrides: ConsentOverridesPayload, saveToPatient: boolean }]
   skip: []
   cancel: []
 }>()
 
 const { t } = useI18n()
 
-const PATIENT_FIELDS = new Set(['patient_id_document', 'patient_birth_date', 'patient_phone'])
+const FIELDS: { name: FieldName, type?: string, maxlength: number }[] = [
+  { name: 'patient_id_document', maxlength: 50 },
+  { name: 'patient_birth_date', type: 'date', maxlength: 10 },
+  { name: 'patient_phone', type: 'tel', maxlength: 20 },
+  { name: 'professional_license', maxlength: 50 },
+  { name: 'treatment_teeth', maxlength: 100 }
+]
+const PATIENT_FIELDS = new Set<string>(['patient_id_document', 'patient_birth_date', 'patient_phone'])
 
-const form = reactive({
+const form = reactive<Record<FieldName, string>>({
   patient_id_document: '',
   patient_birth_date: '',
   patient_phone: '',
-  professional_license: ''
+  professional_license: '',
+  treatment_teeth: ''
 })
 
 const saveToPatient = ref(true)
 
+const shown = computed(() => {
+  const rows = props.allVariables?.length ? props.allVariables : props.missingVariables
+  return FIELDS.filter(field => rows.includes(field.name))
+})
+
 watch(
-  () => props.missingVariables,
+  () => props.allVariables?.length ? props.allVariables : props.missingVariables,
   () => {
-    form.patient_id_document = ''
-    form.patient_birth_date = ''
-    form.patient_phone = ''
-    form.professional_license = ''
+    for (const field of FIELDS) form[field.name] = ''
     saveToPatient.value = true
   }
 )
+
+// A row is ready as soon as something is typed or the server no longer reports it
+// missing: the state follows the keyboard, nothing needs pressing.
+function isReady(name: FieldName): boolean {
+  return form[name].trim().length > 0 || !props.missingVariables.includes(name)
+}
+const readyCount = computed(() => shown.value.filter(field => isReady(field.name)).length)
 
 const hasMissingPatientField = computed(() =>
   props.missingVariables.some(name => PATIENT_FIELDS.has(name))
 )
 
 const hasAnyInput = computed(() =>
-  props.missingVariables.some((name) => {
-    const val = form[name as keyof typeof form]
-    return typeof val === 'string' && val.trim().length > 0
-  })
+  shown.value.some(field => props.missingVariables.includes(field.name) && form[field.name].trim().length > 0)
 )
 
-function submitComplete() {
+function payload() {
   const overrides: ConsentOverridesPayload = {}
-  if (props.missingVariables.includes('patient_id_document') && form.patient_id_document.trim()) {
-    overrides.patient_id_document = form.patient_id_document.trim()
+  for (const field of shown.value) {
+    if (props.missingVariables.includes(field.name) && form[field.name].trim()) {
+      overrides[field.name] = form[field.name].trim()
+    }
   }
-  if (props.missingVariables.includes('patient_birth_date') && form.patient_birth_date.trim()) {
-    overrides.patient_birth_date = form.patient_birth_date.trim()
-  }
-  if (props.missingVariables.includes('patient_phone') && form.patient_phone.trim()) {
-    overrides.patient_phone = form.patient_phone.trim()
-  }
-  if (props.missingVariables.includes('professional_license') && form.professional_license.trim()) {
-    overrides.professional_license = form.professional_license.trim()
-  }
-  emit('complete', {
+  return {
     overrides,
     saveToPatient: props.canWritePatient && hasMissingPatientField.value && saveToPatient.value
-  })
+  }
+}
+
+function submitComplete() {
+  emit('complete', payload())
+}
+
+function commitField() {
+  if (hasAnyInput.value) emit('commit', payload())
 }
 </script>
 
@@ -80,12 +104,20 @@ function submitComplete() {
     data-testid="consent-readiness-panel"
   >
     <div class="space-y-1">
-      <div class="flex items-center gap-2 font-semibold text-sm text-warning">
-        <UIcon
-          name="i-lucide-alert-triangle"
-          class="w-4 h-4 shrink-0"
-        />
-        <span>{{ t('documents.consent.beforeSigningTitle') }}</span>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-semibold text-sm text-warning">
+          <UIcon
+            name="i-lucide-alert-triangle"
+            class="w-4 h-4 shrink-0"
+          />
+          <span>{{ t('documents.consent.beforeSigningTitle') }}</span>
+        </div>
+        <span
+          class="text-xs font-medium"
+          data-testid="consent-ready-count"
+        >
+          {{ t('documents.consent.readyCount', { done: readyCount, total: shown.length }) }}
+        </span>
       </div>
       <p class="text-xs text-muted-foreground">
         {{ t('documents.consent.beforeSigningHelp') }}
@@ -94,66 +126,33 @@ function submitComplete() {
 
     <div class="space-y-2.5">
       <div
-        v-if="missingVariables.includes('patient_id_document')"
+        v-for="field in shown"
+        :key="field.name"
         class="space-y-1"
+        :data-testid="`missing-row-${field.name}`"
+        :data-ready="isReady(field.name)"
       >
-        <label class="block text-xs font-medium">
-          {{ t('documents.consent.missingField.patient_id_document') }}
+        <label class="flex items-center gap-1.5 text-xs font-medium">
+          <UIcon
+            :name="isReady(field.name) ? 'i-lucide-check-circle-2' : 'i-lucide-circle-alert'"
+            :class="isReady(field.name) ? 'text-success' : 'text-warning'"
+            class="w-4 h-4 shrink-0"
+          />
+          {{ t(`documents.consent.missingField.${field.name}`) }}
         </label>
         <UInput
-          v-model="form.patient_id_document"
-          maxlength="50"
+          v-model="form[field.name]"
+          :type="field.type"
+          :maxlength="field.maxlength"
           autocomplete="off"
           class="w-full"
-          data-testid="missing-input-patient_id_document"
+          :data-testid="`missing-input-${field.name}`"
+          @blur="commitField"
         />
-      </div>
-
-      <div
-        v-if="missingVariables.includes('patient_birth_date')"
-        class="space-y-1"
-      >
-        <label class="block text-xs font-medium">
-          {{ t('documents.consent.missingField.patient_birth_date') }}
-        </label>
-        <UInput
-          v-model="form.patient_birth_date"
-          type="date"
-          class="w-full"
-          data-testid="missing-input-patient_birth_date"
-        />
-      </div>
-
-      <div
-        v-if="missingVariables.includes('patient_phone')"
-        class="space-y-1"
-      >
-        <label class="block text-xs font-medium">
-          {{ t('documents.consent.missingField.patient_phone') }}
-        </label>
-        <UInput
-          v-model="form.patient_phone"
-          type="tel"
-          maxlength="20"
-          class="w-full"
-          data-testid="missing-input-patient_phone"
-        />
-      </div>
-
-      <div
-        v-if="missingVariables.includes('professional_license')"
-        class="space-y-1"
-      >
-        <label class="block text-xs font-medium">
-          {{ t('documents.consent.missingField.professional_license') }}
-        </label>
-        <UInput
-          v-model="form.professional_license"
-          maxlength="50"
-          class="w-full"
-          data-testid="missing-input-professional_license"
-        />
-        <p class="text-xs text-muted-foreground">
+        <p
+          v-if="field.name === 'professional_license'"
+          class="text-xs text-muted-foreground"
+        >
           {{ t('documents.consent.licenseSettingsHint') }}
         </p>
       </div>
@@ -166,7 +165,10 @@ function submitComplete() {
       data-testid="consent-save-to-patient"
     />
 
-    <div class="flex flex-wrap gap-2 pt-1">
+    <div
+      v-if="!hideActions"
+      class="flex flex-wrap gap-2 pt-1"
+    >
       <UButton
         size="sm"
         :disabled="busy || !hasAnyInput"

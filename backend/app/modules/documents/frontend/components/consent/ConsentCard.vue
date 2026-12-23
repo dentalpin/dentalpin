@@ -420,7 +420,7 @@ onMounted(() => refresh())
                 {{ t('documents.consent.archiveConsent') }}
               </UButton>
               <UButton
-                v-if="doc.status === 'draft' && !doc.revoked && doc.deletable"
+                v-if="doc.deletable"
                 size="xs"
                 color="error"
                 variant="outline"
@@ -470,6 +470,16 @@ onMounted(() => refresh())
               {{ t('documents.consent.downloadRevocation') }}
             </UButton>
           </template>
+          <UButton
+            v-else-if="doc.status === 'archived' && doc.deletable && can(PERMISSIONS.generatedDocuments.write)"
+            size="xs"
+            color="error"
+            variant="outline"
+            :disabled="busy"
+            @click="deleteConsent(doc)"
+          >
+            {{ t('documents.consent.deleteConsent') }}
+          </UButton>
           <p v-else-if="!doc.evidenceAvailable">
             {{ t('documents.consent.evidenceUnavailable') }}
           </p>

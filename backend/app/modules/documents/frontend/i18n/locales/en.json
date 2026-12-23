@@ -159,7 +159,7 @@
       "qrTitle": "Scan to sign",
       "signedToast": "Consent signed",
       "formatHelp": "Formatting: start a line with # (heading) or ## / ### (subheadings), wrap text in **double asterisks** for bold or *single asterisks* for italic, and start lines with - or 1. for lists. A blank line starts a new paragraph. Anything else, including HTML and links, is shown exactly as typed.",
-      "variablesHelp": "Variables: write {variables} in the text and they are filled in when a consent is created from this template (patient, clinic, professional and date the consent is prepared). A value that is not on file appears as ââââ so it can be typed before signing. Unknown names are left as written.",
+      "variablesHelp": "Variables: write {variables} in the text and they are filled in when a consent is created from this template (patient, clinic, professional and date the consent is prepared). A value that is not on file appears as ———— so it can be typed before signing. Unknown names are left as written.",
       "unknownVariables": "Some variables in the template were not recognised and were left as written: {names}",
       "practitioner": "Practitioner",
       "selectPractitioner": "Select a practitioner",
@@ -173,7 +173,8 @@
         "patient_id_document": "Patient ID document",
         "patient_birth_date": "Patient date of birth",
         "patient_phone": "Patient phone",
-        "professional_license": "Practitioner licence number"
+        "professional_license": "Practitioner licence number",
+        "treatment_teeth": "Tooth/teeth to treat"
       },
       "licenseSettingsHint": "Applied to this document only. To save it permanently, go to Settings › Users.",
       "saveToPatient": "Also save to the patient record",
@@ -183,7 +184,8 @@
       "kicker": "Informed consent",
       "licenseNumber": "Licence no.",
       "signSection": "Your signature",
-      "signerSection": "Signer details"
+      "signerSection": "Signer details",
+      "readyCount": "{done} of {total} items ready"
     }
   }
 }

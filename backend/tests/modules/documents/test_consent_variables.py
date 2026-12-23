@@ -36,6 +36,7 @@ FULL = {
     "clinic_name": "Synthetic Dental",
     "professional_name": "Dr. Test",
     "professional_license": "28/1234",
+    "treatment_teeth": "36, 37",
     "date": "26/11/2026",
 }
 

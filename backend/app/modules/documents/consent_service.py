@@ -181,11 +181,17 @@ async def _document(
     return doc
 
 
-def _deletable_draft(clinic_id, doc, has_evidence: bool) -> bool:
-    if doc.status != DocumentStatus.DRAFT or doc.file_path is not None or has_evidence:
-        return False
-    # Editing a preview resets status and file_path but leaves the rendered PDF on disk.
-    return not (_documents_root() / str(clinic_id) / f"{doc.id}.pdf").exists()
+def _deletable(doc, has_evidence: bool) -> bool:
+    """Any consent that was never signed or revoked: draft, preview or archived.
+
+    Evidence of either purpose makes it permanent. The unsigned preview PDF
+    (if any) is not evidence: it carries no signature and is removed with it.
+    """
+    return doc.status != DocumentStatus.DELETED and not has_evidence
+
+
+def _remove_preview_file(clinic_id, doc) -> None:
+    (_documents_root() / str(clinic_id) / f"{doc.id}.pdf").unlink(missing_ok=True)
 
 
 async def _evidence(
@@ -408,15 +414,13 @@ class ConsentService:
         if rows:
             await record_access(patient_id, "documents")
 
-        clinic_id = ctx.clinic_id
-
         def statuses():
             return [
                 {
                     "id": str(row.id),
                     "signed": row.signed,
                     "revoked": row.revoked,
-                    "deletable": _deletable_draft(clinic_id, row, row.signed or row.revoked),
+                    "deletable": _deletable(row, row.signed or row.revoked),
                 }
                 for row in rows
             ]
@@ -570,11 +574,13 @@ class ConsentService:
                 )
             )
         )
-        if not await asyncio.to_thread(_deletable_draft, doc.clinic_id, doc, has_evidence):
-            raise ConsentConflictError("Only unsigned drafts without a PDF can be deleted")
+        if not _deletable(doc, bool(has_evidence)):
+            raise ConsentConflictError("Signed or revoked consents cannot be deleted")
 
         await _invalidate_consent_links(db, doc)
         doc.status = DocumentStatus.DELETED
+        doc.file_path = None
+        await asyncio.to_thread(_remove_preview_file, doc.clinic_id, doc)
         # Keep the actor and time even when the optional journal is not installed.
         actor = str(ctx.user_id)
         now = datetime.now(UTC).isoformat()

@@ -159,7 +159,7 @@
       "qrTitle": "Scansiona per firmare",
       "signedToast": "Consenso firmato",
       "formatHelp": "Formattazione: inizi una riga con # (titolo) o ## / ### (sottotitoli), racchiuda il testo tra **doppi asterischi** per il grassetto o *asterisco singolo* per il corsivo, e inizi le righe con - o 1. per gli elenchi. Una riga vuota inizia un nuovo paragrafo. Tutto il resto, inclusi HTML e link, viene mostrato esattamente come scritto.",
-      "variablesHelp": "Variabili: scriva {variables} nel testo; vengono compilate quando si crea un consenso da questo modello (paziente, clinica, professionista e data). Un dato mancante appare come ââââ per essere inserito prima della firma. I nomi sconosciuti restano com'erano.",
+      "variablesHelp": "Variabili: scriva {variables} nel testo; vengono compilate quando si crea un consenso da questo modello (paziente, clinica, professionista e data). Un dato mancante appare come ———— per essere inserito prima della firma. I nomi sconosciuti restano com'erano.",
       "unknownVariables": "Alcune variabili del modello non sono state riconosciute e sono rimaste invariate: {names}",
       "practitioner": "Medico",
       "selectPractitioner": "Seleziona un medico",
@@ -173,7 +173,8 @@
         "patient_id_document": "Documento d'identità del paziente",
         "patient_birth_date": "Data di nascita del paziente",
         "patient_phone": "Telefono del paziente",
-        "professional_license": "Numero albo del medico"
+        "professional_license": "Numero albo del medico",
+        "treatment_teeth": "Dente/i da trattare"
       },
       "licenseSettingsHint": "Applicato solo a questo documento. Per salvarlo in modo permanente, vai in Impostazioni › Utenti.",
       "saveToPatient": "Salva anche nella scheda del paziente",
@@ -183,7 +184,8 @@
       "kicker": "Consenso informato",
       "licenseNumber": "N. iscrizione",
       "signSection": "La tua firma",
-      "signerSection": "Dati del firmatario"
+      "signerSection": "Dati del firmatario",
+      "readyCount": "{done} di {total} dati pronti"
     }
   }
 }

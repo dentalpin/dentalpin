@@ -159,7 +159,7 @@
       "qrTitle": "Zum Unterschreiben scannen",
       "signedToast": "Einwilligung unterschrieben",
       "formatHelp": "Formatierung: Beginnen Sie eine Zeile mit # (Überschrift) oder ## / ### (Unterüberschriften), setzen Sie Text in **doppelte Sternchen** für Fett oder *einfache Sternchen* für Kursiv und beginnen Sie Zeilen mit - oder 1. für Listen. Eine Leerzeile beginnt einen neuen Absatz. Alles andere, auch HTML und Links, wird genau so angezeigt, wie es eingegeben wurde.",
-      "variablesHelp": "Variablen: Schreiben Sie {variables} in den Text; sie werden beim Erstellen einer Einwilligung aus dieser Vorlage ausgefüllt (Patient, Praxis, Behandler und Datum). Fehlt ein Wert, erscheint ââââ, damit er vor der Unterschrift eingetragen werden kann. Unbekannte Namen bleiben unverändert.",
+      "variablesHelp": "Variablen: Schreiben Sie {variables} in den Text; sie werden beim Erstellen einer Einwilligung aus dieser Vorlage ausgefüllt (Patient, Praxis, Behandler und Datum). Fehlt ein Wert, erscheint ————, damit er vor der Unterschrift eingetragen werden kann. Unbekannte Namen bleiben unverändert.",
       "unknownVariables": "Einige Variablen der Vorlage wurden nicht erkannt und blieben unverändert: {names}",
       "practitioner": "Behandler",
       "selectPractitioner": "Behandler auswählen",
@@ -173,7 +173,8 @@
         "patient_id_document": "Ausweisdokument des Patienten",
         "patient_birth_date": "Geburtsdatum des Patienten",
         "patient_phone": "Telefonnummer des Patienten",
-        "professional_license": "Approbationsnummer des Behandlers"
+        "professional_license": "Approbationsnummer des Behandlers",
+        "treatment_teeth": "Zu behandelnde(r) Zahn/Zähne"
       },
       "licenseSettingsHint": "Gilt nur für dieses Dokument. Zum dauerhaften Speichern öffnen Sie Einstellungen › Benutzer.",
       "saveToPatient": "Auch in der Patientenakte speichern",
@@ -183,7 +184,8 @@
       "kicker": "Einwilligungserklärung",
       "licenseNumber": "Registriernr.",
       "signSection": "Ihre Unterschrift",
-      "signerSection": "Angaben zum Unterzeichner"
+      "signerSection": "Angaben zum Unterzeichner",
+      "readyCount": "{done} von {total} Angaben bereit"
     }
   }
 }

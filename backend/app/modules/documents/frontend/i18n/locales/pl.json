@@ -159,7 +159,7 @@
       "qrTitle": "Zeskanuj, aby podpisać",
       "signedToast": "Zgoda podpisana",
       "formatHelp": "Formatowanie: zacznij wiersz od # (nagłówek) lub ## / ### (podnagłówki), ujmij tekst w **podwójne gwiazdki**, aby uzyskać pogrubienie, lub w *pojedyncze gwiazdki*, aby uzyskać kursywę, i zaczynaj wiersze od - lub 1., aby utworzyć listy. Pusty wiersz rozpoczyna nowy akapit. Wszystko inne, w tym HTML i linki, jest wyświetlane dokładnie tak, jak zostało wpisane.",
-      "variablesHelp": "Zmienne: wpisz {variables} w tekście; zostaną wypełnione przy tworzeniu zgody z tego szablonu (pacjent, gabinet, lekarz i data). Brakująca wartość pojawi się jako ââââ, aby można ją było wpisać przed podpisaniem. Nieznane nazwy pozostają bez zmian.",
+      "variablesHelp": "Zmienne: wpisz {variables} w tekście; zostaną wypełnione przy tworzeniu zgody z tego szablonu (pacjent, gabinet, lekarz i data). Brakująca wartość pojawi się jako ————, aby można ją było wpisać przed podpisaniem. Nieznane nazwy pozostają bez zmian.",
       "unknownVariables": "Niektóre zmienne szablonu nie zostały rozpoznane i pozostawiono je bez zmian: {names}",
       "practitioner": "Lekarz prowadzący",
       "selectPractitioner": "Wybierz lekarza",
@@ -173,7 +173,8 @@
         "patient_id_document": "Dokument tożsamości pacjenta",
         "patient_birth_date": "Data urodzenia pacjenta",
         "patient_phone": "Telefon pacjenta",
-        "professional_license": "Numer PWZ lekarza"
+        "professional_license": "Numer PWZ lekarza",
+        "treatment_teeth": "Ząb(y) do leczenia"
       },
       "licenseSettingsHint": "Dotyczy tylko tego dokumentu. Aby zapisać na stałe, przejdź do Ustawienia › Użytkownicy.",
       "saveToPatient": "Zapisz również w karcie pacjenta",
@@ -183,7 +184,8 @@
       "kicker": "Świadoma zgoda",
       "licenseNumber": "Nr prawa wykonywania zawodu",
       "signSection": "Twój podpis",
-      "signerSection": "Dane podpisującego"
+      "signerSection": "Dane podpisującego",
+      "readyCount": "{done} z {total} danych gotowych"
     }
   }
 }

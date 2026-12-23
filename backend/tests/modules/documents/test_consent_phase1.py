@@ -1043,3 +1043,48 @@ async def test_public_payload_carries_strip_data_only_while_the_link_is_valid(
     again = await client.get("/api/v1/documents/public/consents/current", headers=headers)
     assert again.status_code == 404
     assert "12345678Z" not in again.text and "1990" not in again.text
+    assert "12345678Z" not in raw and "1990" not in raw
+
+
+def test_treatment_teeth_is_a_completable_variable_that_does_not_block():
+    body = "Pieza(s) a tratar: {{ treatment_teeth }}"
+    values = {"treatment_teeth": None}
+    assert consent_readiness(body, values) == ["treatment_teeth"]
+    assert consent_readiness(body, {"treatment_teeth": "36"}) == []
+    # A template that does not use it never reports it.
+    assert consent_readiness("Texto", values) == []
+
+
+async def test_treatment_teeth_override_fills_the_draft_without_touching_the_patient(
+    client, auth_headers, test_clinic, test_patient, db_session
+):
+    doctor, _ = await _make_user(
+        db_session,
+        test_clinic.id,
+        role="dentist",
+        is_professional=True,
+        first_name="Marian",
+        last_name="Ejemplo",
+        professional_id="28/12345",
+    )
+    tpl = await client.post(
+        "/api/v1/documents/consent-templates",
+        headers=auth_headers,
+        json={"title": "Endodoncia", "body": "Pieza(s) a tratar: {{ treatment_teeth }}"},
+    )
+    base = {
+        "patient_id": str(test_patient.id),
+        "template_id": tpl.json()["data"]["id"],
+        "professional_id": str(doctor.id),
+    }
+    created = await client.post("/api/v1/documents/consents", headers=auth_headers, json=base)
+    assert created.json()["data"]["missing_variables"] == ["treatment_teeth"]
+    doc_id = created.json()["data"]["id"]
+    done = await client.post(
+        f"/api/v1/documents/consents/{doc_id}/complete",
+        headers=auth_headers,
+        json={"overrides": {"treatment_teeth": "36, 37"}, "save_to_patient": True},
+    )
+    assert done.status_code == 200
+    assert done.json()["data"]["missing_variables"] == []
+    assert "Pieza(s) a tratar: 36, 37" in done.json()["data"]["text"]
