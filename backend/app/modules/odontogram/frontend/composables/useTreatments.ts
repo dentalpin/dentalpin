@@ -9,7 +9,10 @@
 import type {
   ApiResponse,
   Arch,
+  BulkReassignPerformerResponse,
   PaginatedResponse,
+  PerformedTreatmentRow,
+  ReassignPerformerItem,
   ToothRecordWithTreatments,
   Treatment,
   TreatmentCreate,
@@ -288,6 +291,77 @@ export function useTreatments() {
     }
   }
 
+  async function reassignPerformer(
+    treatmentId: string,
+    performedBy: string,
+    options?: { sourceSessionId?: string | null, silent?: boolean }
+  ): Promise<Treatment | null> {
+    try {
+      const response = await api.patch<ApiResponse<Treatment>>(
+        `/api/v1/odontogram/treatments/${treatmentId}/performer`,
+        {
+          performed_by: performedBy,
+          source_session_id: options?.sourceSessionId ?? undefined
+        } as Record<string, unknown>,
+        { errorToast: false }
+      )
+      const normalized = normalizeTreatment(response.data)
+      if (!options?.sourceSessionId) {
+        updateLocalTreatment(normalized)
+      }
+      if (!options?.silent) {
+        toast.add({
+          title: t('odontogram.reassignPerformer.updated'),
+          color: 'success'
+        })
+      }
+      return normalized
+    } catch (err) {
+      if (!options?.silent) {
+        toast.add({
+          title: t('common.error'),
+          description: t('odontogram.reassignPerformer.error'),
+          color: 'error'
+        })
+      }
+      console.error('Error reassigning performer:', err)
+      return null
+    }
+  }
+
+  async function fetchPerformedTreatments(filters?: {
+    performed_by?: string | null
+    date_from?: string | null
+    date_to?: string | null
+    patient_id?: string | null
+    page?: number
+    page_size?: number
+  }): Promise<PaginatedResponse<PerformedTreatmentRow>> {
+    const params = new URLSearchParams()
+    if (filters?.performed_by) params.set('performed_by', filters.performed_by)
+    if (filters?.date_from) params.set('date_from', filters.date_from)
+    if (filters?.date_to) params.set('date_to', filters.date_to)
+    if (filters?.patient_id) params.set('patient_id', filters.patient_id)
+    if (filters?.page) params.set('page', String(filters.page))
+    if (filters?.page_size) params.set('page_size', String(filters.page_size))
+    const query = params.toString()
+    return api.get<PaginatedResponse<PerformedTreatmentRow>>(
+      `/api/v1/odontogram/performed-treatments${query ? `?${query}` : ''}`
+    )
+  }
+
+  async function bulkReassignPerformer(
+    items: ReassignPerformerItem[],
+    performedBy: string
+  ): Promise<BulkReassignPerformerResponse> {
+    const response = await api.post<ApiResponse<BulkReassignPerformerResponse>>(
+      '/api/v1/odontogram/treatments/reassign-performer',
+      { items, performed_by: performedBy } as Record<string, unknown>,
+      { errorToast: false }
+    )
+    return response.data
+  }
+
   function reset(): void {
     treatments.value = []
   }
@@ -307,6 +381,9 @@ export function useTreatments() {
     updateTreatment,
     deleteTreatment,
     performTreatment,
+    reassignPerformer,
+    fetchPerformedTreatments,
+    bulkReassignPerformer,
     fetchToothWithTreatments,
     reset
   }

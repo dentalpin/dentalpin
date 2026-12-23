@@ -17,12 +17,15 @@ from app.modules.patients.models import Patient
 
 from .constants import CONDITION_COLORS, SURFACES, ToothCondition, is_valid_tooth_number
 from .schemas import (
+    BulkReassignPerformerRequest,
+    BulkReassignPerformerResponse,
     BulkUpdateRequest,
     HistoricalOdontogramResponse,
     HistoricalToothRecordResponse,
     HistoricalTreatmentResponse,
     HistoryEntryWithUser,
     OdontogramResponse,
+    PerformedTreatmentRow,
     TimelineDateEntry,
     TimelineResponse,
     ToothRecordResponse,
@@ -30,14 +33,17 @@ from .schemas import (
     ToothRecordWithTreatmentsResponse,
     TreatmentCreate,
     TreatmentPerform,
+    TreatmentPerformerUpdate,
     TreatmentPricePreview,
     TreatmentResponse,
     TreatmentUpdate,
 )
 from .service import (
+    EarnedEntryNotFoundError,
     InvalidPerformerError,
     OdontogramService,
     TreatmentAlreadyPerformedError,
+    TreatmentNotPerformedError,
     TreatmentService,
     build_treatment_response,
 )
@@ -562,6 +568,111 @@ async def perform_treatment(
     if not treatment:
         raise HTTPException(status_code=404, detail="Treatment not found")
     return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
+
+
+@router.patch(
+    "/treatments/{treatment_id}/performer",
+    response_model=ApiResponse[TreatmentResponse],
+)
+async def reassign_treatment_performer(
+    treatment_id: UUID,
+    data: TreatmentPerformerUpdate,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("clinical.performer.reassign"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[TreatmentResponse]:
+    """Reassign the professional on a performed treatment or a single session."""
+    try:
+        treatment, _changed = await TreatmentService.reassign_performer(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            treatment_id=treatment_id,
+            new_performed_by=data.performed_by,
+            changed_by=ctx.user_id,
+            source_session_id=data.source_session_id,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TreatmentNotPerformedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except EarnedEntryNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if not treatment:
+        raise HTTPException(status_code=404, detail="Treatment not found")
+    return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
+
+
+@router.get(
+    "/performed-treatments",
+    response_model=PaginatedApiResponse[PerformedTreatmentRow],
+)
+async def list_performed_treatments(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("clinical.performer.reassign"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    performed_by: str | None = Query(default=None),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
+    patient_id: UUID | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+) -> PaginatedApiResponse[PerformedTreatmentRow]:
+    """List performed production rows (one per session) with appointment suggestions."""
+    try:
+        items, total = await TreatmentService.list_performed_treatments(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            performed_by=performed_by,
+            date_from=date_from,
+            date_to=date_to,
+            patient_id=patient_id,
+            page=page,
+            page_size=page_size,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return PaginatedApiResponse(
+        data=[PerformedTreatmentRow.model_validate(item) for item in items],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.post(
+    "/treatments/reassign-performer",
+    response_model=ApiResponse[BulkReassignPerformerResponse],
+)
+async def bulk_reassign_treatment_performer(
+    data: BulkReassignPerformerRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("clinical.performer.reassign"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[BulkReassignPerformerResponse]:
+    """Atomically reassign the performer for a batch of performed rows (max 200)."""
+    pairs = [(item.treatment_id, item.source_session_id) for item in data.items]
+    try:
+        batch_id, updated_count, skipped_count = await TreatmentService.bulk_reassign_performer(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            items=pairs,
+            new_performed_by=data.performed_by,
+            changed_by=ctx.user_id,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TreatmentNotPerformedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except EarnedEntryNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return ApiResponse(
+        data=BulkReassignPerformerResponse(
+            batch_id=batch_id,
+            updated_count=updated_count,
+            skipped_count=skipped_count,
+            total=len(pairs),
+        )
+    )
 
 
 @router.get(

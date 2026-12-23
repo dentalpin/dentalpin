@@ -528,7 +528,9 @@
         "imagingStudy": "Estudio de imagen",
         "orthoCaseCreated": "Caso de ortodoncia abierto",
         "orthoStatusChanged": "Estado de ortodoncia actualizado",
-        "orthoControl": "Control de ortodoncia"
+        "orthoControl": "Control de ortodoncia",
+        "treatmentPerformerChanged": "Profesional cambiado de {from} a {to}",
+        "treatmentPerformerChangedBy": "Profesional cambiado de {from} a {to} por {by}"
       },
       "categories": {
         "all": "Todas",
@@ -928,6 +930,51 @@
         "sameArchRequired": "Los dientes deben estar en la misma arcada"
       },
       "sectionLabel": "Tratamientos multi-diente"
+    },
+    "reassignPerformer": {
+      "nav": "Reasignar profesional",
+      "pageTitle": "Reasignar profesional de tratamientos realizados",
+      "pageSubtitle": "Corrige el profesional asignado a cada tratamiento o sesión realizada. Nunca se asigna un profesional sin confirmación.",
+      "changeButton": "Cambiar profesional",
+      "newProfessional": "Nuevo profesional",
+      "confirmChange": "Guardar profesional",
+      "unassigned": "Sin profesional",
+      "nonProfessionalBadge": "No profesional",
+      "singleTreatment": "Único",
+      "updated": "Profesional actualizado",
+      "error": "No se pudo cambiar el profesional",
+      "loadError": "No se pudieron cargar los tratamientos realizados",
+      "noPermissionTitle": "Sin permiso",
+      "noPermissionDescription": "No tienes permiso para reasignar el profesional de tratamientos realizados.",
+      "selectedCount": "{count} seleccionados",
+      "applySuggestions": "Aplicar sugerencias ({count})",
+      "selectProfessional": "Elegir profesional",
+      "assignButton": "Asignar profesional",
+      "selectAll": "Seleccionar todos",
+      "empty": "No hay tratamientos realizados con los filtros seleccionados.",
+      "confirmTitle": "Confirmar reasignación de profesional",
+      "confirmManualBody": "Se asignará {professional} a {count} fila(s) seleccionada(s).",
+      "confirmSuggestionsBody": "Se aplicará el profesional sugerido de la cita del día a {count} fila(s) seleccionada(s).",
+      "confirmUntouchedNote": "{count} fila(s) seleccionada(s) no tienen sugerencia y quedarán sin cambios.",
+      "confirmAction": "Confirmar reasignación",
+      "bulkSuccess": "Se actualizó el profesional en {count} fila(s).",
+      "filters": {
+        "professionalLabel": "Profesional actual",
+        "nonProfessional": "No profesionales / Sin profesional",
+        "unassigned": "Sin profesional",
+        "all": "Todos",
+        "dateFrom": "Desde",
+        "dateTo": "Hasta",
+        "apply": "Filtrar"
+      },
+      "columns": {
+        "patient": "Paciente",
+        "treatment": "Tratamiento",
+        "session": "Sesión",
+        "date": "Fecha",
+        "currentProfessional": "Profesional actual",
+        "suggestion": "Sugerencia (cita del día)"
+      }
     }
   },
   "clinical": {

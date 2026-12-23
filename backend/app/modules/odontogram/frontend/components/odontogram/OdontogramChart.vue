@@ -79,6 +79,7 @@ const {
   createTreatment,
   createPerformedTreatment,
   performTreatment,
+  reassignPerformer,
   deleteTreatment,
   updateTreatment,
   getToothTreatments,
@@ -873,6 +874,19 @@ async function handleTreatmentPerform(treatmentId: string, performedBy?: string 
   editingTreatment.value = null
 }
 
+async function handleTreatmentReassignPerformer(treatmentId: string, performedBy: string) {
+  const updated = await reassignPerformer(treatmentId, performedBy)
+  if (!updated) return
+  if (editingTreatment.value && editingTreatment.value.treatment_id === treatmentId) {
+    editingTreatment.value = {
+      ...editingTreatment.value,
+      performed_by: updated.performed_by,
+      performed_by_name: updated.performed_by_name
+    }
+  }
+  emit('treatmentsChanged')
+}
+
 // ============================================================================
 // Timeline & History
 // ============================================================================
@@ -1250,6 +1264,7 @@ defineExpose({
       @update="handleTreatmentUpdate"
       @delete="handleTreatmentDelete"
       @perform="handleTreatmentPerform"
+      @reassign-performer="handleTreatmentReassignPerformer"
     />
 
     <!-- Delete-treatment confirmation (no undo endpoint exists) -->

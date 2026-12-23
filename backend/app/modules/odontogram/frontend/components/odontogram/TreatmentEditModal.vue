@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Surface, ToothTreatmentView, TreatmentStatus } from '~~/app/types'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import { getTreatmentColor, isSurfaceTreatment, getAllowedStatusesForTreatment } from '~~/app/config/odontogramConstants'
 import type { UiColor } from '~~/app/config/severity'
 import { getTreatmentDisplayName } from '~~/app/utils/treatmentView'
@@ -15,15 +16,36 @@ const emit = defineEmits<{
   'update': [treatmentId: string, data: { status?: TreatmentStatus, notes?: string, surfaces?: Surface[] }]
   'delete': [treatmentId: string]
   'perform': [treatmentId: string, performedBy: string | null]
+  'reassign-performer': [treatmentId: string, performedBy: string]
 }>()
 
 const { t, locale } = useI18n()
+const { can } = usePermissions()
 
 // Local state
 const status = ref<TreatmentStatus>('existing')
 const selectedSurfaces = ref<Surface[]>([])
 const notes = ref('')
 const performedBy = ref<string | null>(null)
+const editingPerformer = ref(false)
+const reassignPerformedBy = ref<string | null>(null)
+
+const { professionals, fetchProfessionals } = useProfessionals()
+
+// The recorded performer may not be a professional (e.g. reception staff who
+// clicked "Realizado"). Only pre-fill the picker when they are one; otherwise
+// leave it empty so a UUID is never shown and saving requires a choice.
+async function startReassign() {
+  editingPerformer.value = true
+  reassignPerformedBy.value = null
+  await fetchProfessionals()
+  const current = props.treatment?.performed_by
+  if (current && professionals.value.some(p => p.id === current)) {
+    reassignPerformedBy.value = current
+  }
+}
+
+const canReassignPerformer = computed(() => can(PERMISSIONS.clinical.performerReassign))
 
 // All surfaces
 const allSurfaces: Surface[] = ['M', 'D', 'O', 'V', 'L']
@@ -42,6 +64,8 @@ watch([() => props.open, () => props.treatment], ([open, treatment]) => {
     status.value = treatment.status
     selectedSurfaces.value = [...(treatment.surfaces || [])]
     notes.value = treatment.notes || ''
+    editingPerformer.value = false
+    reassignPerformedBy.value = null
   }
 }, { immediate: true })
 
@@ -123,6 +147,12 @@ function handleDelete() {
 function handleMarkPerformed() {
   if (!props.treatment) return
   emit('perform', props.treatment.treatment_id, performedBy.value)
+}
+
+function handleReassignPerformer() {
+  if (!props.treatment || !reassignPerformedBy.value) return
+  emit('reassign-performer', props.treatment.treatment_id, reassignPerformedBy.value)
+  editingPerformer.value = false
 }
 
 function handleClose() {
@@ -242,6 +272,64 @@ function handleClose() {
             >
               {{ t('odontogram.treatments.markPerformed') }}
             </UButton>
+          </div>
+
+          <!-- Performed treatment: current performer & optional reassignment -->
+          <div
+            v-else-if="treatment.status === 'existing'"
+            class="pt-4 border-t border-default space-y-3"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm">
+                <span class="text-muted">{{ t('odontogram.treatments.performedBy') }}:</span>
+                <span class="ml-1.5 font-medium text-default">
+                  {{ treatment.performed_by_name || t('odontogram.reassignPerformer.unassigned') }}
+                </span>
+              </div>
+              <UButton
+                v-if="canReassignPerformer && !editingPerformer"
+                size="xs"
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-user-cog"
+                data-testid="change-performer-btn"
+                @click="startReassign"
+              >
+                {{ t('odontogram.reassignPerformer.changeButton') }}
+              </UButton>
+            </div>
+            <div
+              v-if="canReassignPerformer && editingPerformer"
+              class="space-y-2 rounded-lg bg-surface-muted p-3"
+              data-testid="change-performer-panel"
+            >
+              <UFormField :label="t('odontogram.reassignPerformer.newProfessional')">
+                <PerformedBySelect
+                  v-model="reassignPerformedBy"
+                  :default-to-current="false"
+                  :placeholder="t('odontogram.reassignPerformer.selectProfessional')"
+                />
+              </UFormField>
+              <div class="flex justify-end gap-2">
+                <UButton
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="editingPerformer = false"
+                >
+                  {{ t('common.cancel') }}
+                </UButton>
+                <UButton
+                  size="xs"
+                  color="primary"
+                  :disabled="!reassignPerformedBy || reassignPerformedBy === treatment.performed_by"
+                  data-testid="confirm-reassign-performer-btn"
+                  @click="handleReassignPerformer"
+                >
+                  {{ t('odontogram.reassignPerformer.confirmChange') }}
+                </UButton>
+              </div>
+            </div>
           </div>
         </div>
 

@@ -337,6 +337,38 @@ async def on_tooth_treatment_performed(data: dict, *, db: AsyncSession) -> None:
     )
 
 
+async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> None:
+    old_name = data.get("old_performed_by_name") or "Sin profesional"
+    new_name = data.get("new_performed_by_name") or str(data.get("new_performed_by") or "")
+    changed_by_name = data.get("changed_by_name")
+    title = (
+        f"Profesional cambiado de {old_name} a {new_name} por {changed_by_name}"
+        if changed_by_name
+        else f"Profesional cambiado de {old_name} a {new_name}"
+    )
+    await _record(
+        event_type=EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED,
+        event_category="treatment",
+        source_table="treatments",
+        data=data,
+        source_id_key="treatment_id",
+        title=title,
+        event_data={
+            "treatment_id": data.get("treatment_id"),
+            "source_session_id": data.get("source_session_id"),
+            "old_performed_by": data.get("old_performed_by"),
+            "new_performed_by": data.get("new_performed_by"),
+            "old_performed_by_name": data.get("old_performed_by_name"),
+            "new_performed_by_name": data.get("new_performed_by_name"),
+            "changed_by_name": changed_by_name,
+            "batch_id": data.get("batch_id"),
+        },
+        occurred_at_key="occurred_at",
+        created_by_key="changed_by",
+        db=db,
+    )
+
+
 async def on_plan_created(data: dict) -> None:
     plan_name = data.get("plan_name") or f"Plan {data.get('plan_number', '')}".strip()
     await _record(
