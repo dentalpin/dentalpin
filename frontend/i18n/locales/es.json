@@ -1233,6 +1233,23 @@
       "call": "Llamar",
       "move": "Mover",
       "open": "Abrir"
+    },
+    "visitDays": {
+      "button": "Días de visita",
+      "modalTitle": "Días de visita de especialistas",
+      "modalSubtitle": "Marca los días que viene este profesional a la clínica. Solo informativo: no bloquea ni abre huecos.",
+      "badgeLabel": "Visita",
+      "hint": "Pulsa los días para marcarlos o quitarlos. Los puntos de color muestran otros profesionales que vienen ese día.",
+      "allDay": "Toda la jornada",
+      "startTime": "Hora de inicio",
+      "endTime": "Hora de fin",
+      "invalidTimeRange": "La hora de fin debe ser posterior a la de inicio.",
+      "note": "Nota (opcional)",
+      "notePlaceholder": "Ej. Ortodoncia, implantes…",
+      "pendingAdd": "+{count} día por añadir | +{count} días por añadir",
+      "pendingRemove": "-{count} día por quitar | -{count} días por quitar",
+      "saved": "Días de visita guardados",
+      "saveError": "No se pudieron guardar los días de visita"
     }
   },
   "dashboard": {

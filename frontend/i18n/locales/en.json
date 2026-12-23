@@ -1233,6 +1233,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Visit days",
+      "modalTitle": "Specialist visit days",
+      "modalSubtitle": "Mark the days this professional is coming to the clinic. Informative only — does not block or open booking slots.",
+      "badgeLabel": "Visit",
+      "hint": "Tap days to mark or unmark them. Colored dots show other professionals visiting that day.",
+      "allDay": "All day",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "invalidTimeRange": "End time must be after start time.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Orthodontics, implants…",
+      "pendingAdd": "+{count} day to add | +{count} days to add",
+      "pendingRemove": "-{count} day to remove | -{count} days to remove",
+      "saved": "Visit days updated",
+      "saveError": "Could not save visit days"
     }
   },
   "dashboard": {

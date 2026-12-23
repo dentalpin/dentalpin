@@ -1233,6 +1233,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Besuchstage",
+      "modalTitle": "Besuchstage der Spezialisten",
+      "modalSubtitle": "Markieren Sie die Tage, an denen diese Fachkraft in der Klinik ist. Nur informativ — sperrt oder öffnet keine Termine.",
+      "badgeLabel": "Besuch",
+      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen. Farbige Punkte zeigen andere Fachkräfte an diesem Tag.",
+      "allDay": "Ganztägig",
+      "startTime": "Startzeit",
+      "endTime": "Endzeit",
+      "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen.",
+      "note": "Notiz (optional)",
+      "notePlaceholder": "z. B. Kieferorthopädie, Implantate…",
+      "pendingAdd": "+{count} Tag hinzufügen | +{count} Tage hinzufügen",
+      "pendingRemove": "-{count} Tag entfernen | -{count} Tage entfernen",
+      "saved": "Besuchstage gespeichert",
+      "saveError": "Besuchstage konnten nicht gespeichert werden"
     }
   },
   "dashboard": {

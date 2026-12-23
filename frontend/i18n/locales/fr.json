@@ -1233,6 +1233,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Jours de visite",
+      "modalTitle": "Jours de visite des spécialistes",
+      "modalSubtitle": "Indiquez les jours de présence de ce praticien à la clinique. Informatif uniquement — ne bloque ni n'ouvre de créneaux.",
+      "badgeLabel": "Visite",
+      "hint": "Cliquez sur les jours pour les sélectionner ou les retirer. Les points colorés indiquent d'autres praticiens présents ce jour-là.",
+      "allDay": "Toute la journée",
+      "startTime": "Heure de début",
+      "endTime": "Heure de fin",
+      "invalidTimeRange": "L'heure de fin doit être postérieure à l'heure de début.",
+      "note": "Note (facultatif)",
+      "notePlaceholder": "Ex. Orthodontie, implants…",
+      "pendingAdd": "+{count} jour à ajouter | +{count} jours à ajouter",
+      "pendingRemove": "-{count} jour à retirer | -{count} jours à retirer",
+      "saved": "Jours de visite enregistrés",
+      "saveError": "Impossible d'enregistrer les jours de visite"
     }
   },
   "dashboard": {

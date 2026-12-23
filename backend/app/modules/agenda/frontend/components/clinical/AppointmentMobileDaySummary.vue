@@ -12,6 +12,7 @@
  */
 import type { Professional, Cabinet } from '~~/app/types'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
+import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import type { ResourceKind, DaySummary } from '../../composables/useFreeSlots'
 import { formatDuration } from '../../composables/useFreeSlots'
 import { formatCompactProfessionalLabel } from '../../utils/mobileAgenda'
@@ -27,6 +28,7 @@ const props = defineProps<{
   professionals: ProfessionalWithColor[]
   cabinets: Cabinet[]
   availabilityChips?: AvailabilityChip[]
+  visitBadges?: VisitBadge[]
   summary: DaySummary
   minDurationMin: number
   isLoading?: boolean
@@ -135,6 +137,34 @@ function minDurationLabel(value: number): string {
       >
         {{ t('appointments.mobile.findSlot') }}
       </UButton>
+    </div>
+
+    <!-- Specialist visit-day pills (informative, high-visibility) -->
+    <div
+      v-if="visitBadges?.length"
+      data-testid="mobile-visit-badges"
+      class="flex flex-wrap gap-1.5 px-3 pb-1.5"
+    >
+      <span
+        v-for="visit in visitBadges"
+        :key="visit.id"
+        data-testid="mobile-visit-badge"
+        class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-caption font-semibold shadow-xs max-w-full"
+        :style="{ backgroundColor: visit.color, color: visit.textColor }"
+        :title="visit.note || undefined"
+      >
+        <UIcon
+          name="i-lucide-calendar-check-2"
+          class="w-3 h-3 shrink-0"
+        />
+        <span class="truncate">{{ visit.name }}</span>
+        <span
+          v-if="visit.times"
+          class="opacity-90 font-normal shrink-0 tnum"
+        >
+          {{ visit.times }}
+        </span>
+      </span>
     </div>
 
     <!-- Availability chips (optional schedules module) -->

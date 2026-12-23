@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
+import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import type { OverlapLayoutResult } from '../../composables/calculateOverlapGroups'
 import { getOverlapItemStyle, layoutOverlapGroups } from '../../composables/calculateOverlapGroups'
 import { useAgendaZoom } from '../../composables/useAgendaZoom'
@@ -36,6 +37,7 @@ const props = defineProps<{
   appointments: Appointment[]
   professionals: ProfessionalWithColor[]
   visibleProfessionals?: ProfessionalWithColor[]
+  visitBadges?: Record<string, VisitBadge>
   currentDate: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
@@ -670,6 +672,28 @@ const appointmentsByProfIndex = computed(() => {
               </span>
               <span class="text-ui text-default">
                 {{ prof.first_name }} {{ prof.last_name }}
+              </span>
+            </div>
+            <div
+              v-if="visitBadges?.[prof.id]"
+              data-testid="daily-visit-badge"
+              class="mt-1.5 inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold shadow-xs max-w-full"
+              :style="{
+                backgroundColor: visitBadges[prof.id]!.color,
+                color: visitBadges[prof.id]!.textColor
+              }"
+              :title="visitBadges[prof.id]!.note || undefined"
+            >
+              <UIcon
+                name="i-lucide-calendar-check-2"
+                class="w-3.5 h-3.5 shrink-0"
+              />
+              <span class="truncate">{{ t('appointments.visitDays.badgeLabel') }}</span>
+              <span
+                v-if="visitBadges[prof.id]!.times"
+                class="opacity-90 font-normal shrink-0 tnum"
+              >
+                {{ visitBadges[prof.id]!.times }}
               </span>
             </div>
           </div>
