@@ -248,6 +248,7 @@ async def prescribe_warnings(
     patient_id: UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("prescriptions.read"))],
+    _medical: Annotated[None, Depends(require_permission("patients_clinical.medical.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[PrescribeWarnings]:
     warnings = await PrescriptionService.prescribe_warnings(db, ctx.clinic_id, patient_id)

@@ -26,6 +26,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
+- **Security, patients:** the allergy and interaction warnings in the patient header and on Prescriptions are shown only to roles that can read the medical history. Receptionists no longer get them.
 - **Treatment plans:** the "Log contact" channel options (Call, In person, Other) show in the user's language; they were in Spanish in every language (#1760).
 - **Photos:** the gallery card, the photo viewer's badges and the before/after pair picker show translated labels ("Left lateral", "Intraoral", "Photo") instead of the stored codes ("lateral_left", "intraoral", "photo") (#1762).
 - **Online booking:** a visitor who books in English at a Spanish-language clinic now also gets the appointment confirmation, and later messages, in English once reception accepts the request as a new patient; it used to arrive in the clinic's language (#1764).

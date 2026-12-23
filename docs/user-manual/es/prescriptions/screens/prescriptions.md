@@ -42,4 +42,4 @@ borrador desde la ficha del paciente (acción "Nueva receta").
 - La cabecera muestra el nombre del paciente con enlace a su ficha.
 - El editor exige al menos una línea, incluye campo de vía y limpia
   `&new=1` de la URL al abrir.
-- Atiende el aviso de alergias/interacciones — avisa, nunca bloquea.
+- Atiende el aviso de alergias/interacciones — avisa, nunca bloquea. Solo lo ven los roles con acceso al historial médico.

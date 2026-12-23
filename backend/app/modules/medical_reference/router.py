@@ -455,6 +455,7 @@ async def get_patient_flags(
     patient_id: UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("medical_reference.read"))],
+    _medical: Annotated[None, Depends(require_permission("patients_clinical.medical.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[list[PatientFlag]]:
     patient = await PatientService.get_patient(db, ctx.clinic_id, patient_id)
