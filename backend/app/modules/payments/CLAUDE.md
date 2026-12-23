@@ -43,6 +43,10 @@ patient's `first_name`, `last_name` or the `reference`, so "first last"
 and "last first" both work (ILIKE, LIKE wildcards escaped via
 `icontains(autoescape=True)`) (#1033, #1372).
 
+The detailed [production report](../../../../docs/technical/reports/production-by-professional.md)
+is served by `reports`, which can read strictly linked invoice status under
+its existing billing dependency.
+
 ## Dependencies
 
 `manifest.depends = ["patients", "budget"]`. **Never add billing** —
@@ -131,6 +135,7 @@ nothing. Country gating is the gateway's `condition` (same as
 
 | Slot | Where | `ctx` |
 |---|---|---|
+| `payments.reports.actions` | Payments reports header | `{ from: string \| null, to: string \| null }` |
 | `payments.collect.actions` | next to "New payment" (payments page), "Cobrar" (`PatientPaymentsPanel`, both buttons), "Collect" (`BudgetPaymentsCard`) | `{ patient?, budget?, prefer_invoice_id? }` — each host passes what it has |
 | `payments.create.methods` | inside `PaymentCreateModal`'s own "Collect now" group, below the manual method chips (the group and its heading render only when `resolve()` returns an entry for the modal's ctx, #506) — the module component renders its own `.method-chip` buttons (the style is unscoped for that) and calls `ctx.select({ id, label, panel, panelProps? })`; on submit the modal validates patient/amount/allocations as usual and swaps its body for `panel` (props `form = { patient_id, patient_name, amount, allocations }` + `panelProps`), which emits `created(payment)` or `back`. Waiting/expiry/retries belong to the panel, never to the modal | `{ clinic, selectedId, select }` |
 | `payments.list.row.meta` | payments list row, under the date · method line | `{ payment, clinic }` |
