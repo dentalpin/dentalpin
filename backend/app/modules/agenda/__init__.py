@@ -9,6 +9,7 @@ from .models import (
     AppointmentCabinetEvent,
     AppointmentStatusEvent,
     Cabinet,
+    ProfessionalVisit,
 )
 from .router import router
 
@@ -66,6 +67,7 @@ class AgendaModule(BaseModule):
             Appointment,
             AppointmentStatusEvent,
             AppointmentCabinetEvent,
+            ProfessionalVisit,
         ]
 
     def get_router(self) -> APIRouter:

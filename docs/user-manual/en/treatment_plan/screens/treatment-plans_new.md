@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/new.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 2fff8fb8
 ---
 
 # New treatment plan
@@ -31,7 +31,16 @@ you can add items, confirm, and generate a budget.
 - **Assigned professional.** Front desk can assign a professional;
   a non-admin professional can only assign themselves.
 - **Initial items.** The form lets you add treatments now or create
-  the plan empty and add items from the detail.
+  the plan empty and add items from the detail. When creating a plan
+  from the patient's clinical tab modal, if the patient has diagnosed
+  conditions not yet covered by a planned treatment (and you have both
+  `treatment_plan.plans.write` and `odontogram.treatments.write`), an
+  **Include from diagnosis** checklist appears with editable
+  therapeutic suggestions inheriting tooth and surfaces (endodontic
+  suggestions match the FDI tooth type — single-root, two-root, molar,
+  or primary — when present in the catalog, and remain unchecked if
+  multiple custom endodontic items tie). If the patient has no
+  uncovered diagnoses, the checklist is omitted.
 - **Budget.** Not created here. After creating the plan, on the
   detail click **Generate budget** or **Link to existing budget**.
 

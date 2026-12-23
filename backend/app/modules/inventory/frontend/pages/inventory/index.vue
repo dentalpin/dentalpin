@@ -164,14 +164,13 @@ function adjustReasonForDelta(delta: number): MovementReason {
   return delta > 0 ? 'restock' : 'consumption'
 }
 
-async function adjust(item: InventoryItem, delta: number, reason?: MovementReason, note?: string) {
+// The note is only ever the one typed for this adjustment: the quick +/-
+// buttons pass none, so they never pick up the popover's shared note.
+async function adjust(item: InventoryItem, delta: number, reason: MovementReason, note?: string) {
   if (!delta) return
   adjustingId.value = item.id
   try {
-    const res = await inventoryApi.adjust(item.id, delta, {
-      reason: reason ?? adjustReason.value,
-      note: note ?? (adjustNote.value || undefined)
-    })
+    const res = await inventoryApi.adjust(item.id, delta, { reason, note })
     items.value = items.value.map(i => (i.id === res.data.id ? res.data : i))
     await loadValuation()
   } catch (e) {
@@ -181,20 +180,25 @@ async function adjust(item: InventoryItem, delta: number, reason?: MovementReaso
   }
 }
 
+// Reset the popover's shared form so the next row starts clean.
+function resetDeltaForm() {
+  deltaValue.value = null
+  adjustReason.value = 'adjustment'
+  adjustNote.value = ''
+}
+
 async function applyDelta(item: InventoryItem) {
   await adjust(item, deltaValue.value ?? 0, adjustReason.value, adjustNote.value || undefined)
+  // Closing through `deltaRowId` skips onPopoverToggle, so reset here too.
   deltaRowId.value = null
-  deltaValue.value = null
+  resetDeltaForm()
 }
 
 function onPopoverToggle(open: boolean, rowId: string) {
   // Controlled popover: opening must point deltaRowId at the row, or
   // `:open` stays false forever and the popover never shows.
   deltaRowId.value = open ? rowId : null
-  // Reset shared state so every row starts clean.
-  deltaValue.value = null
-  adjustReason.value = 'adjustment'
-  adjustNote.value = ''
+  resetDeltaForm()
 }
 
 // --- Movements modal (audit trail) + valuation -------------------------------

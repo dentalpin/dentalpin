@@ -351,6 +351,7 @@
       "save": "حفظ التاريخ الطبي",
       "fetchError": "خطأ في تحميل التاريخ الطبي",
       "saveSuccess": "تم حفظ التاريخ الطبي",
+      "saveConflict": "قام شخص آخر بتعديل هذا التاريخ الطبي أثناء تحريرك له. لم يتم حفظ تغييراتك: أغلق النموذج وافتحه من جديد ثم أدخلها مرة أخرى.",
       "saveError": "خطأ في حفظ التاريخ الطبي",
       "allergies": "الحساسية",
       "allergiesCount": "{n} حساسية | {n} حساسية",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
+      "record": "تسجيل",
+      "fromAppointment": "من الموعد",
+      "totalPrice": "السعر الإجمالي",
+      "invalidPrice": "أدخل مبلغًا غير سالب بمنزلتين عشريتين كحد أقصى.",
+      "retryPrice": "إعادة محاولة تحميل السعر",
       "toggle": "تسجيل كمنفَّذ",
       "toggleHint": "يُحفظ كإجراء منفَّذ اليوم وجاهز للتحصيل. لا حاجة إلى خطة علاج.",
       "recorded": "تم التسجيل كمنفَّذ",
@@ -1031,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "تشخيصات غير مخطط لها",
+        "addButton": "تخطيط",
+        "addedToast": "تمت إضافة {treatment} إلى السن {tooth}"
       }
     },
     "tooth": "السن"
@@ -1227,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "أيام الزيارة",
+      "modalTitle": "أيام زيارة الأخصائيين",
+      "modalSubtitle": "حدد الأيام التي يحضر فيها هذا الطبيب إلى العيادة. للمعلومات فقط — لا يحجز ولا يفتح مواعيد.",
+      "badgeLabel": "زيارة",
+      "hint": "اضغط على الأيام لتحديدها أو إزالتها. النقاط الملونة تُظهر الأخصائيين الآخرين في ذلك اليوم.",
+      "allDay": "طوال اليوم",
+      "startTime": "وقت البدء",
+      "endTime": "وقت الانتهاء",
+      "invalidTimeRange": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+      "note": "ملاحظة (اختياري)",
+      "notePlaceholder": "مثال: تقويم أسنان، زراعة…",
+      "pendingAdd": "+{count} يوم للإضافة | +{count} أيام للإضافة",
+      "pendingRemove": "-{count} يوم للإزالة | -{count} أيام للإزالة",
+      "saved": "تم حفظ أيام الزيارة",
+      "saveError": "تعذر حفظ أيام الزيارة"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "اختياري — يساعد على تمييز الخطة",
       "additionalNotes": "ملاحظات إضافية",
       "quickTip": "بعد إنشاء الخطة يمكنك إضافة علاجات من مخطط الأسنان أو الكتالوج.",
-      "createButton": "إنشاء الخطة"
+      "createButton": "إنشاء الخطة",
+      "fromDiagnosis": {
+        "title": "تضمين من التشخيص ({count})",
+        "subtitle": "اقتراحات قابلة للتعديل ترث السن والأسطح.",
+        "selectAll": "تحديد الكل",
+        "clearAll": "مسح",
+        "createWithCount": "إنشاء خطة ({count})",
+        "addedToast": "تمت إضافة {count} علاج إلى الخطة | تمت إضافة {count} علاجًا إلى الخطة"
+      }
     },
     "actions": {
       "activate": "تفعيل الخطة",
@@ -2836,6 +2872,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "لدى المريض رصيد متاح على الحساب قدره {available}. هل تريد تطبيق {amount} على هذه الفاتورة؟",
+      "apply": "تطبيق {amount}",
+      "skip": "إصدار دون تطبيق"
+    },
     "title": "الفواتير",
     "description": "أدر الفواتير والفوترة",
     "new": "فاتورة جديدة",

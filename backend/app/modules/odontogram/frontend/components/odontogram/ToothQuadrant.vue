@@ -37,6 +37,8 @@ const props = withDefaults(defineProps<{
   getGroupStatus?: (toothNumber: number) => 'existing' | 'planned' | null
   /** Optional: return the clinical_type of the group (e.g. 'bridge', 'splint'). */
   getGroupType?: (toothNumber: number) => string | null
+  /** Keep tooth details from overlapping the performed treatment confirmation. */
+  suppressPopover?: boolean
   /** Teeth currently in an in-progress multi-tooth selection (range/free). */
   multiSelectedTeeth?: number[]
 }>(), {
@@ -53,6 +55,17 @@ const emit = defineEmits<{
   toothHover: [toothNumber: number | null]
   editTreatment: [treatment: ToothTreatmentView]
 }>()
+
+const popoverTooth = ref<number | null>(null)
+
+watch(() => props.suppressPopover, (suppress) => {
+  if (suppress) popoverTooth.value = null
+})
+
+function updatePopover(toothNumber: number, open: boolean) {
+  if (open && !props.suppressPopover) popoverTooth.value = toothNumber
+  else if (popoverTooth.value === toothNumber) popoverTooth.value = null
+}
 
 function isHighlighted(toothNumber: number): boolean {
   return props.highlightedTeeth.includes(toothNumber)
@@ -102,9 +115,11 @@ function isUpperTooth(toothNumber: number): boolean {
       :key="toothNum"
     >
       <UPopover
+        :open="!suppressPopover && popoverTooth === toothNum"
         :open-delay="300"
         :close-delay="100"
         :ui="{ content: 'min-w-48 max-w-72' }"
+        @update:open="updatePopover(toothNum, $event)"
       >
         <div
           class="tooth-cell"

@@ -22,6 +22,11 @@
       "converted": "Convertido",
       "discarded": "Descartado"
     },
+    "source": {
+      "phone": "Teléfono",
+      "chat": "Chat",
+      "other": "Otro canal"
+    },
     "fields": {
       "fullName": "Nombre completo",
       "phone": "Teléfono",

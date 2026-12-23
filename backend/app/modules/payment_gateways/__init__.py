@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter
 
+from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 
 from .constants import TERMINAL_REFUND_STATES, TERMINAL_REQUEST_STATES
@@ -58,6 +59,11 @@ class PaymentGatewaysModule(BaseModule):
 
     def get_permissions(self) -> list[str]:
         return []
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import PaymentGatewaysErasureContributor
+
+        return [PaymentGatewaysErasureContributor()]
 
     async def uninstall(self, ctx: ModuleContext) -> None:
         from sqlalchemy import func, select

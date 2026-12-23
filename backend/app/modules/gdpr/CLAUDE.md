@@ -166,7 +166,8 @@ ten-minute UTC windows; downloads and patient exports each get a row.
 GDPR provides `GET /access-log` and `GET /access-log/csv` scoped by exactly
 one `patient_id` or `user_id`, `GET /access-log/users` and `GET /access-log/retention`
 under `gdpr.access_log.read`, granted to admins by default. The date filter uses inclusive local dates and
-CSV requires both dates. `PUT /access-log/retention` also requires
+CSV requires both dates and writes `occurred_at` in clinic time with its offset
+(`2026-01-04 00:30:00+01:00`); `action`/`resource` stay raw codes. `PUT /access-log/retention` also requires
 `gdpr.retention.write`. The daily core job purges expired rows even
 when GDPR is uninstalled. Erasure leaves access rows and does not copy
 patient fields into them.

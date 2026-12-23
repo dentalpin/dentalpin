@@ -21,6 +21,12 @@ _Screen `/reports/india-gst` of the `india_gst` module. GST
 transaction/reconciliation report — not a validated statutory GSTR-1
 filing artifact._
 
+## What is included
+
+Issued, partially paid and paid invoices and credit notes. Drafts,
+cancelled invoices and invoices brought in by the data import are left
+out.
+
 ## Permissions
 
 - `india_gst.reports.read`

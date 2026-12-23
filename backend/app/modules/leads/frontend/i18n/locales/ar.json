@@ -22,6 +22,11 @@
       "converted": "تم التحويل",
       "discarded": "مرفوض"
     },
+    "source": {
+      "phone": "الهاتف",
+      "chat": "المحادثة",
+      "other": "قناة أخرى"
+    },
     "fields": {
       "fullName": "الاسم الكامل",
       "phone": "الهاتف",

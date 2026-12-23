@@ -2,6 +2,7 @@
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
+import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import type { OverlapLayoutResult } from '../../composables/calculateOverlapGroups'
 import { useWeekAvailability } from '../../composables/useWeekAvailability'
 import { getOverlapItemStyle, layoutOverlapGroups } from '../../composables/calculateOverlapGroups'
@@ -45,6 +46,7 @@ const props = defineProps<{
   professionals?: ProfessionalWithColor[]
   visibleProfessionals?: ProfessionalWithColor[]
   singleProfessionalFilter?: boolean
+  visitBadges?: Record<string, VisitBadge[]>
   currentWeekStart: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
@@ -727,6 +729,22 @@ function openDay(day: Date): void {
             >
               {{ formatDayHeader(day) }}
             </button>
+            <div
+              v-for="visit in visitBadges?.[formatLocalDate(day)] ?? []"
+              :key="visit.id"
+              data-testid="week-visit-badge"
+              class="mt-1 px-1.5 py-0.5 rounded-md text-xs font-semibold text-start shadow-xs flex items-center justify-between gap-1 leading-tight"
+              :style="{ backgroundColor: visit.color, color: visit.textColor }"
+              :title="visit.note || undefined"
+            >
+              <span class="truncate">{{ visit.name }}</span>
+              <span
+                v-if="visit.times"
+                class="opacity-90 font-normal shrink-0 tnum text-[11px]"
+              >
+                {{ visit.times }}
+              </span>
+            </div>
             <div
               v-for="chip in availabilityChips[formatLocalDate(day)] ?? []"
               :key="chip.id"

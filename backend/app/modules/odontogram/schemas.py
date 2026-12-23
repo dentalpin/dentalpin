@@ -309,6 +309,9 @@ class TreatmentCreate(BaseModel):
     notes: str | None = None
     budget_item_id: UUID | None = None
     source_module: str = Field(default="odontogram", max_length=30)
+    performed_request_id: UUID | None = None
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    quoted_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
 
     @field_validator("tooth_numbers")
     @classmethod
@@ -336,6 +339,13 @@ class TreatmentCreate(BaseModel):
     @model_validator(mode="after")
     def validate_shape(self) -> "TreatmentCreate":
         count = self._teeth_count()
+        if self.performed_request_id is not None:
+            if self.status != "planned" or self.budget_item_id is not None:
+                raise ValueError(
+                    "Recording a new performed treatment requires a standalone treatment"
+                )
+        elif self.price is not None or "quoted_price" in self.model_fields_set:
+            raise ValueError("price is only available when recording a new performed treatment")
 
         if self.teeth:
             nums = [t.tooth_number for t in self.teeth]
@@ -381,6 +391,11 @@ class TreatmentCreate(BaseModel):
             ):
                 raise ValueError(f"clinical_type={self.clinical_type} requires at least 2 teeth")
         return self
+
+
+class TreatmentPricePreview(BaseModel):
+    price: Decimal | None
+    catalog_names: dict[str, str] | None = None
 
 
 class TreatmentUpdate(BaseModel):

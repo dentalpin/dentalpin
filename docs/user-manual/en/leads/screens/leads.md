@@ -29,7 +29,9 @@ them into a patient or discard the card.
 ## The list
 
 Each card shows the initials of the enquirer tinted by status, the name with a
-status badge, the **motive** (what the call is about), the phone and the
+status badge — and, when the enquiry did not come from the website form, a
+label saying where it came from (**Phone**, **Chat**, **Other channel**; such
+an enquiry may have no email) — the **motive** (what the call is about), the phone and the
 description trimmed to one line, and — on wide screens — a **week strip with the
 days they can be called** plus how long ago the enquiry arrived. Long text is
 trimmed on the card; the drawer shows it in full.

@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 0000000
+last_verified_commit: f0bf8b93
 ---
 
 # Treatment plan detail
@@ -86,6 +86,16 @@ The treatment bar under the odontogram shows the therapeutic
 categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
 **Full mouth** tab:
 
+- **Unplanned diagnoses strip (draft plans).** In an unlocked `draft`
+  plan, users with `odontogram.treatments.write` see a collapsible
+  **Unplanned diagnoses** strip above the item list whenever the patient
+  still has diagnosed pathologies without a covering planned, active, or
+  subsequently performed therapeutic treatment. Hovering a row highlights
+  the tooth on the odontogram;
+  clicking **Plan** creates the suggested (editable) therapeutic
+  treatment inheriting tooth and surfaces and attaches it to the plan
+  in one step. If attaching the item fails, the newly created planned
+  treatment is rolled back automatically.
 - **Per-tooth treatments** — select the treatment, then click the
   tooth (or teeth) on the odontogram.
 - **Full mouth** — treatments with no tooth attached (first visit,
