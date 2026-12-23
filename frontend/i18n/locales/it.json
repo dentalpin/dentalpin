@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Produzione per professionista",
+    "sortBy": "Ordina per",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "sortedBy": "Ordinato per: {field} ({direction})",
     "allProfessionals": "Tutti i professionisti",
     "unassigned": "Non assegnato",
     "unknownProfessional": "Nome del professionista non disponibile",

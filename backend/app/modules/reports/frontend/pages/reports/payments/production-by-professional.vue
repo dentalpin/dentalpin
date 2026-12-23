@@ -32,8 +32,17 @@ interface ProductionReport {
   professionals: ProductionGroup[]
 }
 
+const sortFields = ['date', 'patient', 'amount'] as const
+type SortField = typeof sortFields[number]
+type SortOrder = 'asc' | 'desc'
+
+function defaultOrder(field: SortField): SortOrder {
+  return field === 'amount' ? 'desc' : 'asc'
+}
+
 const endpoint = '/api/v1/reports/payments/production-by-professional'
 const route = useRoute()
+const router = useRouter()
 const { t, locale } = useI18n()
 const { currentClinic } = useClinic()
 const { can, isAdmin } = usePermissions()
@@ -45,6 +54,24 @@ const validDate = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}
 const from = ref(validDate(route.query.from) ? String(route.query.from) : toISODate(monthStart))
 const to = ref(validDate(route.query.to) ? String(route.query.to) : toISODate(today))
 const professional = ref('all')
+const sort = ref(sortFields.find(field => field === route.query.sort) ?? 'date')
+const order = ref<SortOrder>(
+  route.query.order === 'asc' || route.query.order === 'desc' ? route.query.order : defaultOrder(sort.value)
+)
+const appliedSort = shallowRef({ sort: sort.value, order: order.value })
+const sortOptions = computed(() => sortFields.map(value => ({
+  value,
+  label: t(`productionReport.${value}`)
+})))
+
+function changeSort(field: SortField) {
+  sort.value = field
+  order.value = defaultOrder(field)
+}
+
+function directionLabel(direction: SortOrder) {
+  return t(direction === 'asc' ? 'productionReport.ascending' : 'productionReport.descending')
+}
 const professionalNames = shallowRef(new Map<string, string | null>())
 const report = shallowRef<ProductionReport>()
 const loading = ref(false)
@@ -75,14 +102,15 @@ function formatDay(value: string): string {
   return parseDateOnly(value).toLocaleDateString(intlLocale(locale.value), { dateStyle: 'medium' })
 }
 
-async function loadReport() {
+async function loadReport(updateUrl = false) {
   if (!permitted.value || invalidRange.value || loading.value) return
   loading.value = true
   loadFailed.value = false
   exportFailed.value = false
+  const sortQuery = { sort: sort.value, order: order.value }
   try {
     const { data } = await api.get<ApiResponse<ProductionReport>>(endpoint, {
-      query: { date_from: from.value, date_to: to.value, locale: locale.value },
+      query: { date_from: from.value, date_to: to.value, locale: locale.value, ...sortQuery },
       errorToast: false
     })
     const names = new Map(professionalNames.value)
@@ -91,6 +119,12 @@ async function loadReport() {
     }
     professionalNames.value = names
     report.value = data
+    appliedSort.value = sortQuery
+    if (updateUrl) {
+      await router.replace({
+        query: { ...route.query, from: data.date_from, to: data.date_to, ...sortQuery }
+      })
+    }
   } catch {
     report.value = undefined
     loadFailed.value = true
@@ -112,7 +146,8 @@ async function exportCsv() {
     format: 'csv',
     locale: locale.value,
     separator: decimal ? ';' : ',',
-    decimal_separator: decimal ? ',' : '.'
+    decimal_separator: decimal ? ',' : '.',
+    ...appliedSort.value
   })
   if (professional.value !== 'all') query.set('professional_id', professional.value)
   try {
@@ -135,7 +170,7 @@ function printReport() {
   window.print()
 }
 
-onMounted(loadReport)
+onMounted(() => loadReport())
 </script>
 
 <template>
@@ -192,11 +227,11 @@ onMounted(loadReport)
 
     <template v-else>
       <form
-        class="grid grid-cols-2 items-end gap-3 rounded-lg border border-default bg-surface p-4 sm:grid-cols-[minmax(12rem,1fr)_auto_auto_auto] print:hidden"
-        @submit.prevent="loadReport"
+        class="grid grid-cols-2 items-end gap-3 rounded-lg border border-default bg-surface p-4 lg:grid-cols-[minmax(9rem,1fr)_auto_auto_minmax(9rem,auto)_auto] print:hidden"
+        @submit.prevent="loadReport(true)"
       >
         <UFormField
-          class="col-span-2 sm:col-span-1"
+          class="col-span-2 lg:col-span-1"
           :label="t('productionReport.professional')"
         >
           <USelect
@@ -224,9 +259,32 @@ onMounted(loadReport)
             :disabled="loading"
           />
         </UFormField>
+        <UFormField
+          class="col-span-2 lg:col-span-1"
+          :label="t('productionReport.sortBy')"
+        >
+          <div class="flex gap-2">
+            <USelect
+              :model-value="sort"
+              :items="sortOptions"
+              class="min-w-0 flex-1"
+              :disabled="loading"
+              @update:model-value="changeSort"
+            />
+            <UButton
+              :icon="order === 'asc' ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'"
+              :aria-label="directionLabel(order)"
+              :title="directionLabel(order)"
+              color="neutral"
+              variant="outline"
+              :disabled="loading"
+              @click="order = order === 'asc' ? 'desc' : 'asc'"
+            />
+          </div>
+        </UFormField>
         <UButton
           type="submit"
-          class="col-span-2 justify-center sm:col-span-1"
+          class="col-span-2 justify-center lg:col-span-1"
           :disabled="invalidRange"
           :loading="loading"
         >
@@ -260,6 +318,12 @@ onMounted(loadReport)
       />
 
       <template v-if="report">
+        <p class="hidden text-sm print:block">
+          {{ t('productionReport.sortedBy', {
+            field: t(`productionReport.${appliedSort.sort}`),
+            direction: directionLabel(appliedSort.order)
+          }) }}
+        </p>
         <div class="production-period flex flex-wrap items-center justify-between gap-3 rounded-lg bg-elevated px-4 py-3">
           <p class="text-sm text-muted">
             <time :datetime="report.date_from">{{ formatDay(report.date_from) }}</time>

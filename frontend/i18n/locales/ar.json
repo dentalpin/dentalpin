@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "الإنتاج حسب اختصاصي الأسنان",
+    "sortBy": "الترتيب حسب",
+    "ascending": "تصاعدي",
+    "descending": "تنازلي",
+    "sortedBy": "الترتيب حسب: {field} ({direction})",
     "allProfessionals": "جميع الاختصاصيين",
     "unassigned": "دون اختصاصي",
     "unknownProfessional": "اسم الاختصاصي غير متاح",

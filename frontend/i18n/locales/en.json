@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Production by professional",
+    "sortBy": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "sortedBy": "Sorted by: {field} ({direction})",
     "allProfessionals": "All professionals",
     "unassigned": "Unassigned",
     "unknownProfessional": "Professional name unavailable",

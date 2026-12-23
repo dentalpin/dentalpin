@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Leistungen nach Fachkraft",
+    "sortBy": "Sortieren nach",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend",
+    "sortedBy": "Sortiert nach: {field} ({direction})",
     "allProfessionals": "Alle Fachkräfte",
     "unassigned": "Nicht zugeordnet",
     "unknownProfessional": "Name der Fachkraft nicht verfügbar",

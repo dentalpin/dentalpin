@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Production par praticien",
+    "sortBy": "Trier par",
+    "ascending": "Croissant",
+    "descending": "Décroissant",
+    "sortedBy": "Tri par : {field} ({direction})",
     "allProfessionals": "Tous les praticiens",
     "unassigned": "Sans praticien",
     "unknownProfessional": "Nom du praticien indisponible",

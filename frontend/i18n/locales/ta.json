@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "மருத்துவர் வாரியாகச் செய்த சிகிச்சைகள்",
+    "sortBy": "வரிசைப்படுத்தும் புலம்",
+    "ascending": "ஏறுவரிசை",
+    "descending": "இறங்குவரிசை",
+    "sortedBy": "வரிசை: {field} ({direction})",
     "allProfessionals": "அனைத்து மருத்துவர்களும்",
     "unassigned": "மருத்துவர் ஒதுக்கப்படவில்லை",
     "unknownProfessional": "மருத்துவரின் பெயர் கிடைக்கவில்லை",

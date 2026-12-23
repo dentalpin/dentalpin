@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "నిపుణుల వారీగా చేసిన చికిత్సలు",
+    "sortBy": "దీని ప్రకారం క్రమబద్ధీకరించు",
+    "ascending": "ఆరోహణ",
+    "descending": "అవరోహణ",
+    "sortedBy": "క్రమం: {field} ({direction})",
     "allProfessionals": "అందరు నిపుణులు",
     "unassigned": "నిపుణుడు కేటాయించలేదు",
     "unknownProfessional": "నిపుణుడి పేరు అందుబాటులో లేదు",

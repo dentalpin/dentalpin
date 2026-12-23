@@ -61,7 +61,7 @@ from .services import (
     PatientStatsService,
     SchedulingReportService,
 )
-from .services.production import ProductionReportService
+from .services.production import ProductionOrder, ProductionReportService, ProductionSort
 
 router = APIRouter(tags=["reports"])
 
@@ -221,6 +221,8 @@ async def get_production_by_professional(
     separator: Literal[",", ";"] = ",",
     decimal_separator: Literal[".", ","] = ".",
     locale: Annotated[str | None, Query(max_length=16)] = None,
+    sort: ProductionSort = "date",
+    order: ProductionOrder | None = None,
 ) -> ApiResponse[ProductionReport] | Response:
     """List earned ledger entries, in inclusive clinic-local calendar days."""
     if ctx.role != "admin":
@@ -229,7 +231,7 @@ async def get_production_by_professional(
         raise HTTPException(status_code=422, detail="Invalid report date range")
 
     report = await ProductionReportService.by_professional(
-        db, ctx.clinic_id, date_from, date_to, professional_id, locale
+        db, ctx.clinic_id, date_from, date_to, professional_id, locale, sort=sort, order=order
     )
     if response_format == "csv":
         csv_response = _csv_response(

@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Teljesítmény szakemberenként",
+    "sortBy": "Rendezés",
+    "ascending": "Növekvő",
+    "descending": "Csökkenő",
+    "sortedBy": "Rendezés alapja: {field} ({direction})",
     "allProfessionals": "Minden szakember",
     "unassigned": "Nincs hozzárendelve",
     "unknownProfessional": "A szakember neve nem áll rendelkezésre",

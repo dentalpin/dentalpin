@@ -1,13 +1,15 @@
 """Treatment-level reads of the earned ledger."""
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, literal_column, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.sql import ColumnElement
 
 from app.core.auth.models import ClinicMembership, User
 from app.core.i18n_names import catalog_name
@@ -26,6 +28,17 @@ from ..schemas import (
     ProfessionalProduction,
 )
 
+ProductionSort = Literal["date", "patient", "amount"]
+ProductionOrder = Literal["asc", "desc"]
+
+
+def _patient_sort_name(name: InstrumentedAttribute[str]) -> ColumnElement[str]:
+    # The patient search uses ILIKE. Strip decomposed accent marks without
+    # depending on the optional unaccent extension or changing stored names.
+    decomposed = func.normalize(name, literal_column("NFD")).collate("C")
+    unaccented = func.regexp_replace(decomposed, "[\u0300-\u036f]", "", "g")
+    return func.lower(unaccented.collate("default"))
+
 
 class ProductionReportService:
     @staticmethod
@@ -36,6 +49,9 @@ class ProductionReportService:
         date_to: date,
         professional_id: UUID | Literal["unassigned"] | None = None,
         locale: str | None = None,
+        *,
+        sort: ProductionSort = "date",
+        order: ProductionOrder | None = None,
     ) -> ProductionReport:
         entry = PatientEarnedEntry
         zone = await clinic_zone_for(db, clinic_id)
@@ -73,6 +89,23 @@ class ProductionReportService:
             .correlate(entry)
             .scalar_subquery()
         )
+        direction = order or ("desc" if sort == "amount" else "asc")
+        if sort == "patient":
+            last_name = _patient_sort_name(Patient.last_name)
+            first_name = _patient_sort_name(Patient.first_name)
+            names = (
+                (last_name.desc(), first_name.desc())
+                if direction == "desc"
+                else (last_name, first_name)
+            )
+            row_order = (Patient.id.is_(None), *names, entry.performed_at, entry.id)
+        elif sort == "amount":
+            amount = entry.amount.desc() if direction == "desc" else entry.amount
+            row_order = (amount, entry.performed_at, entry.id)
+        else:
+            performed_at = entry.performed_at.desc() if direction == "desc" else entry.performed_at
+            row_order = (performed_at, entry.id)
+
         query = (
             select(
                 entry,
@@ -112,8 +145,7 @@ class ProductionReportService:
                 User.last_name,
                 User.first_name,
                 entry.professional_id,
-                entry.performed_at,
-                entry.id,
+                *row_order,
             )
         )
         if professional_id == "unassigned":
@@ -123,7 +155,11 @@ class ProductionReportService:
 
         groups: dict[UUID | None, ProfessionalProduction] = {}
         subtotals: dict[
-            UUID | None, dict[tuple[UUID | None, str | None], ProductionTreatmentSubtotal]
+            UUID | None,
+            dict[
+                tuple[UUID | None, str | None],
+                tuple[tuple[datetime, UUID], ProductionTreatmentSubtotal],
+            ],
         ] = defaultdict(dict)
         for row in await db.execute(query):
             earned = row[0]
@@ -144,13 +180,14 @@ class ProductionReportService:
             # Group sessions under the parent catalog treatment when available.
             subtotal_name = treatment_name or earned.description
             subtotal_key = (earned.catalog_item_id, treatment_name or subtotal_name)
-            if subtotal_key not in subtotals[key]:
+            position = (earned.performed_at, earned.id)
+            first_position, subtotal = subtotals[key].get(subtotal_key, (position, None))
+            if subtotal is None:
                 subtotal = ProductionTreatmentSubtotal(
                     catalog_item_id=earned.catalog_item_id, treatment_name=subtotal_name
                 )
-                subtotals[key][subtotal_key] = subtotal
-                group.treatments.append(subtotal)
-            subtotals[key][subtotal_key].total += earned.amount
+            subtotal.total += earned.amount
+            subtotals[key][subtotal_key] = (min(first_position, position), subtotal)
             group.total += earned.amount
             invoice_status = None
             if row.invoices_paid is not None:
@@ -172,6 +209,11 @@ class ProductionReportService:
                     invoice_status=invoice_status,
                 )
             )
+        # Keep subtotal order based on the first chronological occurrence.
+        for key, group in groups.items():
+            ordered = sorted(subtotals[key].values(), key=lambda item: item[0])
+            group.treatments = [subtotal for _, subtotal in ordered]
+
         return ProductionReport(
             date_from=date_from,
             date_to=date_to,

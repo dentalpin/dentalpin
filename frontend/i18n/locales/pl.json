@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "Wykonane zabiegi według specjalisty",
+    "sortBy": "Sortuj według",
+    "ascending": "Rosnąco",
+    "descending": "Malejąco",
+    "sortedBy": "Sortowanie: {field} ({direction})",
     "allProfessionals": "Wszyscy specjaliści",
     "unassigned": "Bez przypisania",
     "unknownProfessional": "Brak nazwy specjalisty",

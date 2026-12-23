@@ -7,7 +7,8 @@ Cross-module reporting: billing, budgets, scheduling.
 Routes mounted at `/api/v1/reports/`.
 
 `GET /payments/production-by-professional` delivers signed earned entries,
-grouped by professional, with CSV export. Gated by `reports.budgets.read`
+grouped by professional, with CSV export. The database sorts entries within
+each group by date, patient or amount. Gated by `reports.budgets.read`
 and the clinic's admin role. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
 
 ## Dependencies

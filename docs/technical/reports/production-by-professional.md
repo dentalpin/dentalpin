@@ -1,6 +1,6 @@
 ---
 module: reports
-last_verified_commit: 0000000
+last_verified_commit: 871f2457
 ---
 
 # Production by professional API
@@ -13,6 +13,8 @@ route uses the clinic from the authenticated session.
 | --- | --- | --- |
 | `date_from`, `date_to` | Required | Inclusive ISO dates in the clinic's time zone. Invalid or reversed ranges return 422. |
 | `professional_id` | All | A professional UUID, or `unassigned` for ledger entries with a null professional. |
+| `sort` | `date` | Sort entries within each professional by `date`, `patient` or `amount`. |
+| `order` | `asc` for date and patient, `desc` for amount | Direction of the selected sort. Allowed values are `asc` and `desc`. |
 | `format` | `json` | Use `csv` for a detail export. |
 | `separator` | `,` | Use `;` to delimit CSV fields with semicolons. |
 | `decimal_separator` | `.` | Use `,` for decimal commas. |
@@ -20,11 +22,17 @@ route uses the clinic from the authenticated session.
 
 The JSON envelope contains `date_from`, `date_to`, `total` and
 `professionals`. Each group has a professional ID and name, a total,
-`treatments` with subtotals per catalog item, and `entries` in chronological
-order. Sessions with a catalog item contribute to its treatment subtotal.
+`treatments` with subtotals per catalog item, and `entries` in the requested order. Sessions with a catalog item contribute to its treatment subtotal.
 Amounts are serialized as decimal strings. The unassigned group has a
 null professional ID. A former professional with no current clinic membership
 keeps their own group, with no display name.
+
+Sorting runs in PostgreSQL for JSON and CSV. Dates use the full performance
+timestamp. Patients use surname and given name, ignoring case and decomposed
+accent marks. Entries without a same-clinic patient sort last in both
+directions of patient sorting. Amounts retain their sign. Ties use performance
+timestamp where applicable and then entry ID, both ascending. Treatment
+subtotals retain their order by first chronological occurrence.
 
 Every entry comes from `PatientEarnedEntry`, with the time and clinic filter
 used by `GET /api/v1/payments/reports/by-professional`. The amount includes

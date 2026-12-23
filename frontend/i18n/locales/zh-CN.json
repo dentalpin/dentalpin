@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "按医务人员统计诊疗产值",
+    "sortBy": "排序依据",
+    "ascending": "升序",
+    "descending": "降序",
+    "sortedBy": "排序依据：{field}（{direction}）",
     "allProfessionals": "所有医务人员",
     "unassigned": "未分配人员",
     "unknownProfessional": "医务人员姓名不可用",

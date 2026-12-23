@@ -2,7 +2,7 @@
 
 import csv
 import io
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -277,7 +277,13 @@ async def test_filters_and_safe_csv(
         )
         assert result.status_code == 200
         assert result.json()["data"]["total"] == expected
-    for params in ({"professional_id": "invalid"}, {"date_to": "2026-01-01"}, {"format": "pdf"}):
+    for params in (
+        {"professional_id": "invalid"},
+        {"date_to": "2026-01-01"},
+        {"format": "pdf"},
+        {"sort": "unknown"},
+        {"order": "unknown"},
+    ):
         result = await client.get(ENDPOINT, headers=auth_headers, params={**DATES, **params})
         assert result.status_code == 422
 
@@ -322,7 +328,7 @@ async def test_report_is_admin_only_and_clinic_scoped(
     production: tuple[User, User, Treatment, BudgetItem],
 ):
     first, _, treatment, line = production
-    for params in (DATES, {**DATES, "format": "csv"}):
+    for params in (DATES, {**DATES, "format": "csv", "sort": "patient", "order": "desc"}):
         response = await client.get(ENDPOINT, headers=_headers(first), params=params)
         assert response.status_code == 403
     other_clinic = Clinic(name="Otra clínica sintética", tax_id="SYNTH-B")
@@ -330,7 +336,9 @@ async def test_report_is_admin_only_and_clinic_scoped(
     await db_session.flush()
     admin = await _member(db_session, other_clinic.id, "Admin", "admin")
     await db_session.commit()
-    response = await client.get(ENDPOINT, headers=_headers(admin), params=DATES)
+    response = await client.get(
+        ENDPOINT, headers=_headers(admin), params={**DATES, "sort": "patient"}
+    )
     assert response.status_code == 200
     assert response.json()["data"]["professionals"] == []
 
@@ -350,7 +358,9 @@ async def test_report_is_admin_only_and_clinic_scoped(
         )
     )
     await db_session.commit()
-    response = await client.get(ENDPOINT, headers=_headers(admin), params=DATES)
+    response = await client.get(
+        ENDPOINT, headers=_headers(admin), params={**DATES, "sort": "patient"}
+    )
     [group] = response.json()["data"]["professionals"]
     assert group["professional_name"] is None
     [entry] = group["entries"]
@@ -359,3 +369,109 @@ async def test_report_is_admin_only_and_clinic_scoped(
     assert entry["treatment_name"] is None
     assert entry["invoice_status"] is None
     assert entry["teeth"] == []
+
+
+@pytest.mark.asyncio
+async def test_production_row_sorting(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+):
+    first = await _member(db_session, test_clinic.id, "Alba", "dentist")
+    second = await _member(db_session, test_clinic.id, "Bruno", "dentist")
+    foreign = Clinic(name="Demo externo", tax_id="SYNTH-EXT")
+    db_session.add(foreign)
+    await db_session.flush()
+    beatriz = Patient(clinic_id=test_clinic.id, first_name="Beatriz", last_name="avila")
+    missing = Patient(clinic_id=foreign.id, first_name="Demo", last_name="Externo")
+    early_alvaro = Patient(clinic_id=test_clinic.id, first_name="alvaro", last_name="avila")
+    late_alvaro = Patient(clinic_id=test_clinic.id, first_name="ÁLVARO", last_name="Ávila")
+    ana = Patient(clinic_id=test_clinic.id, first_name="Ana", last_name="BERNAL")
+    db_session.add_all([beatriz, missing, early_alvaro, late_alvaro, ana])
+    await db_session.flush()
+    for number, patient, professional, hour, amount, description in (
+        (1, beatriz, first, 0, "-8", "Demo B"),
+        (2, missing, first, 0, "64", "Demo B"),
+        (4, early_alvaro, first, 1, "25", "Demo C"),
+        (3, early_alvaro, first, 1, "25", "Demo A"),
+        (5, late_alvaro, first, 2, "25", "Demo A"),
+        (6, ana, first, 3, "100", "Demo C"),
+        (7, ana, second, 0, "200", "Demo A"),
+        (8, ana, None, 0, "300", "Demo A"),
+    ):
+        db_session.add(
+            PatientEarnedEntry(
+                id=UUID(int=number),
+                clinic_id=test_clinic.id,
+                patient_id=patient.id,
+                professional_id=professional.id if professional else None,
+                treatment_id=uuid4(),
+                source_session_id=uuid4(),
+                performed_at=START + timedelta(hours=hour),
+                amount=Decimal(amount),
+                description=description,
+                source_event="treatment_plan.item_session_completed",
+            )
+        )
+    await db_session.commit()
+
+    default = await client.get(ENDPOINT, headers=auth_headers, params=DATES)
+    assert default.status_code == 200
+    baseline = default.json()["data"]
+    assert baseline["total"] == "731.00"
+    assert [group["professional_id"] for group in baseline["professionals"]] == [
+        str(first.id),
+        str(second.id),
+        None,
+    ]
+    assert [item["treatment_name"] for item in baseline["professionals"][0]["treatments"]] == [
+        "Demo B",
+        "Demo A",
+        "Demo C",
+    ]
+
+    for query, numbers in (
+        ({}, [1, 2, 3, 4, 5, 6]),
+        ({"sort": "date"}, [1, 2, 3, 4, 5, 6]),
+        ({"sort": "date", "order": "desc"}, [6, 5, 3, 4, 1, 2]),
+        ({"sort": "patient"}, [3, 4, 5, 1, 6, 2]),
+        ({"sort": "patient", "order": "desc"}, [6, 1, 3, 4, 5, 2]),
+        ({"sort": "amount"}, [6, 2, 3, 4, 5, 1]),
+        ({"sort": "amount", "order": "asc"}, [1, 3, 4, 5, 2, 6]),
+        ({"sort": "amount", "order": "desc"}, [6, 2, 3, 4, 5, 1]),
+    ):
+        params = {**DATES, **query}
+        response = await client.get(ENDPOINT, headers=auth_headers, params=params)
+        assert response.status_code == 200
+        report = response.json()["data"]
+        groups = report["professionals"]
+        assert report["total"] == baseline["total"]
+        assert [group["professional_id"] for group in groups] == [
+            str(first.id),
+            str(second.id),
+            None,
+        ]
+        for group, original in zip(groups, baseline["professionals"], strict=True):
+            assert group["total"] == original["total"]
+            assert group["treatments"] == original["treatments"]
+        assert [e["id"] for e in groups[0]["entries"]] == [str(UUID(int=n)) for n in numbers]
+        if query == {"sort": "date"}:
+            assert report == baseline
+        response = await client.get(
+            ENDPOINT, headers=auth_headers, params={**params, "format": "csv"}
+        )
+        assert response.status_code == 200
+        rows = list(csv.DictReader(io.StringIO(response.text)))
+        assert [
+            (r["professional_id"], r["patient_reference"], r["amount"], r["session"]) for r in rows
+        ] == [
+            (
+                g["professional_id"] or "unassigned",
+                e["patient_reference"] or "",
+                e["amount"],
+                e["session_description"],
+            )
+            for g in groups
+            for e in g["entries"]
+        ]

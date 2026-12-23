@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "पेशेवर के अनुसार किया गया उपचार",
+    "sortBy": "क्रमबद्ध करें",
+    "ascending": "आरोही",
+    "descending": "अवरोही",
+    "sortedBy": "क्रमबद्ध: {field} ({direction})",
     "allProfessionals": "सभी पेशेवर",
     "unassigned": "कोई पेशेवर नहीं",
     "unknownProfessional": "पेशेवर का नाम उपलब्ध नहीं",

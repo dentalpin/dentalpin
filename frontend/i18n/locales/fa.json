@@ -3617,6 +3617,10 @@
   },
   "productionReport": {
     "title": "عملکرد به تفکیک متخصص",
+    "sortBy": "مرتب‌سازی بر اساس",
+    "ascending": "صعودی",
+    "descending": "نزولی",
+    "sortedBy": "مرتب‌شده بر اساس: {field} ({direction})",
     "allProfessionals": "همه متخصصان",
     "unassigned": "بدون متخصص",
     "unknownProfessional": "نام متخصص در دسترس نیست",

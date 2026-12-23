@@ -8,7 +8,7 @@ related_permissions:
   - reports.budgets.read
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
-last_verified_commit: 0000000
+last_verified_commit: 871f2457
 ---
 
 # Production by professional
@@ -21,11 +21,15 @@ available to clinic administrators.
 1. Pick **From** and **To**, then select **Run report**. Both dates are
    included in the clinic's time zone.
 2. Select a professional, **All professionals**, or **Unassigned**.
-3. Review the entries, the subtotal for each professional, the treatment
+3. Use **Sort by** to choose Date, Patient, or Amount, and the arrow to change
+   the direction. Select **Run report** to apply and save the choice in the URL.
+   CSV and print follow this order within each professional. The printout also
+   shows the sort field and direction.
+4. Review the entries, the subtotal for each professional, the treatment
    subtotals and the displayed period total. Each row represents a performed
    treatment or a completed session. Negative amounts are shown and included
    in the total.
-4. Select **Export CSV** to download the filtered entries with the internal
+5. Select **Export CSV** to download the filtered entries with the internal
    chart reference. The screen and print view display patient names.
    **Print** opens the browser dialog, which also lets you save a PDF.
 
