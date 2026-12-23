@@ -8,6 +8,7 @@ another channel" behind :class:`ChannelAdapter` with no behavioural change.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -18,6 +19,8 @@ from .base import AdapterResult, Channel, OutboundMessage, SendStatus
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 _STATUS_MAP = {
     EmailStatus.SUCCESS: SendStatus.SENT,
@@ -43,17 +46,30 @@ class EmailAdapter:
 
         attachments = []
         context = dict(msg.context)
-        event = await prepare_calendar(
-            db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
-        )
-        if event:
-            attachments.append(
-                {
-                    "filename": event.filename,
-                    "content": event.content.encode("utf-8"),
-                    "mime_type": f"text/calendar; method={event.method}; charset=utf-8",
-                }
+        try:
+            # Savepoint: a database error while preparing the calendar must not
+            # leave the delivery transaction aborted for the email send below.
+            async with db.begin_nested():
+                event = await prepare_calendar(
+                    db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
+                )
+            if event:
+                attachments.append(
+                    {
+                        "filename": event.filename,
+                        "content": event.content.encode("utf-8"),
+                        "mime_type": f"text/calendar; method={event.method}; charset=utf-8",
+                    }
+                )
+        except Exception:
+            logger.exception(
+                "Could not build the appointment calendar attachment (clinic=%s, template=%s)",
+                msg.clinic_id,
+                msg.template_key,
             )
+            # Belt and braces: prepare_calendar already drops a caller-supplied link
+            # first, but a failure after it sets its own must not reach the email.
+            context.pop("calendar_google_url", None)
         result = await email_service.send_templated(
             attachments=attachments,
             to_email=msg.to_address,

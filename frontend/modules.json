@@ -222,6 +222,7 @@
       "name": "notifications",
       "path": "/module_layers/notifications/frontend",
       "routes": [
+        "/messages",
         "/p/push/:token",
         "/settings/notifications"
       ]

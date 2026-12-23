@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: the staff appointment `.ics` export folds long lines at 75 UTF-8 bytes without splitting a character. (#1797)
+- feat: add informative specialist visit-day marks (`agenda_professional_visits`, `GET`/`PUT`/`DELETE /api/v1/agenda/professional-visits`) with a multi-select monthly modal from the agenda toolbar and high-contrast colored badges in week, day, and mobile views. Independent of `schedules`.
 - feat: keep the appointment reference when opening a patient file so the performed-treatment confirmation can suggest the clinician from the visit.
 
 - feat(#1724): share the RFC 5545 writer with a localized, patient-safe appointment calendar and matching Google Calendar URL.

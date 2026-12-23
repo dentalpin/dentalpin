@@ -85,6 +85,7 @@ const stubs = {
   ReactivatePlanModal: true,
   ContactLogModal: true,
   ChangeInstallmentsModal: true,
+  UncoveredDiagnosesStrip: true,
   UModal: defineComponent({
     props: { open: Boolean },
     template: '<div v-if="open"><slot name="body" /><slot name="footer" /></div>'
@@ -179,6 +180,40 @@ describe('PlanDetailView gates each action on its own permission (#1270)', () =>
     expect(menuLabels(w)).toEqual([])
     expect(listReadonly(w)).toBe(true)
     expect(w.findComponent({ name: 'OdontogramChart' }).props('mode')).toBe('view-only')
+  })
+
+  it('resets hoveredDiagnosisTooth when an uncovered diagnosis is added to a draft plan', async () => {
+    granted.value = new Set(ROLES.dentist)
+    const refetchTreatments = vi.fn(async () => {})
+    const w = await mountSuspended(PlanDetailView, {
+      props: { plan: plan('draft'), patientId: 'p-1', standalone: true } as never,
+      global: {
+        stubs: {
+          ...stubs,
+          OdontogramChart: defineComponent({
+            name: 'OdontogramChart',
+            props: ['mode', 'patientId', 'planId', 'planTitle', 'highlightedTeethProp', 'highlightedGlobalIds'],
+            setup: (_, { expose }) => {
+              expose({ refetchTreatments })
+              return () => h('div', { 'data-stub': 'OdontogramChart' })
+            }
+          }),
+          UncoveredDiagnosesStrip: Prop('UncoveredDiagnosesStrip', ['patientId', 'planId', 'planItems'])
+        }
+      }
+    })
+    await flushPromises()
+    const strip = w.findComponent({ name: 'UncoveredDiagnosesStrip' })
+    expect(strip.exists()).toBe(true)
+
+    strip.vm.$emit('tooth-hover', 16)
+    await flushPromises()
+    expect(w.findComponent({ name: 'OdontogramChart' }).props('highlightedTeethProp')).toEqual([16])
+
+    strip.vm.$emit('added')
+    await flushPromises()
+    expect(w.findComponent({ name: 'OdontogramChart' }).props('highlightedTeethProp')).toEqual([])
+    expect(refetchTreatments).toHaveBeenCalledTimes(1)
   })
 })
 

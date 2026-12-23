@@ -1661,6 +1661,7 @@ async def _load_on_account_candidates(
             PaymentModel.patient_id == patient_id,
         )
         .order_by(PaymentModel.payment_date.asc(), PaymentModel.created_at.asc(), PaymentModel.id)
+        .execution_options(populate_existing=True)
     )
     if payment_ids is not None:
         stmt = stmt.where(PaymentModel.id.in_(payment_ids))
@@ -1780,7 +1781,7 @@ class InvoicePaymentService:
         """List available on-account payments of the invoice's patient (FIFO).
 
         Returns an empty list for invoices that cannot receive on-account
-        payments (historical, credit note, budget-linked, or not issued/partial).
+        payments (historical, credit note, budget-linked, or not draft/issued/partial).
         """
         invoice = (
             await db.execute(
@@ -1798,7 +1799,7 @@ class InvoicePaymentService:
             invoice.is_historical
             or invoice.credit_note_for_id is not None
             or invoice.budget_id is not None
-            or invoice.status not in ("issued", "partial")
+            or invoice.status not in ("draft", "issued", "partial")
         ):
             return []
 
@@ -1859,46 +1860,28 @@ class InvoicePaymentService:
         else:
             selected_ids = None
 
-        # Lock candidate payments first (stable id order, matching refund_payment).
-        if selected_ids is not None:
-            if selected_ids:
-                locked = (
-                    (
-                        await db.execute(
-                            select(PaymentModel.id)
-                            .where(
-                                PaymentModel.clinic_id == clinic_id,
-                                PaymentModel.patient_id == invoice.patient_id,
-                                PaymentModel.id.in_(selected_ids),
-                            )
-                            .order_by(PaymentModel.id)
-                            .with_for_update()
-                        )
-                    )
-                    .scalars()
-                    .all()
-                )
-                if len(locked) != len(selected_ids):
-                    raise LookupError("Payment not found")
-        else:
-            on_account_ids = (
-                select(PaymentAllocationModel.payment_id)
-                .where(
-                    PaymentAllocationModel.clinic_id == clinic_id,
-                    PaymentAllocationModel.target_type == "on_account",
-                )
-                .distinct()
+        # Read candidates only from the rows we lock. A payment committed
+        # between the lock and the candidate read belongs to a later apply.
+        payment_ids_to_lock = selected_ids
+        if payment_ids_to_lock is None:
+            payment_ids_to_lock = select(PaymentAllocationModel.payment_id).where(
+                PaymentAllocationModel.clinic_id == clinic_id,
+                PaymentAllocationModel.target_type == "on_account",
             )
-            await db.execute(
+        locked_ids = set(
+            await db.scalars(
                 select(PaymentModel.id)
                 .where(
                     PaymentModel.clinic_id == clinic_id,
                     PaymentModel.patient_id == invoice.patient_id,
-                    PaymentModel.id.in_(on_account_ids),
+                    PaymentModel.id.in_(payment_ids_to_lock),
                 )
                 .order_by(PaymentModel.id)
                 .with_for_update()
             )
+        )
+        if selected_ids is not None and locked_ids != selected_ids:
+            raise LookupError("Payment not found")
 
         # Lock the invoice row and refresh its columns to see post-lock status.
         await db.execute(
@@ -1911,12 +1894,12 @@ class InvoicePaymentService:
         _validate_manual_invoice_for_on_account(invoice)
 
         total_paid_before, balance_due = await compute_paid_summary(db, clinic_id, invoice_id)
-        if balance_due <= _ZERO or (selected_ids is not None and not selected_ids):
+        if balance_due <= _ZERO or not locked_ids:
             return [], invoice.status, total_paid_before, balance_due, _ZERO
 
         remaining = min(balance_due, amount) if amount is not None else balance_due
         candidates = await _load_on_account_candidates(
-            db, clinic_id, invoice.patient_id, payment_ids=selected_ids
+            db, clinic_id, invoice.patient_id, payment_ids=locked_ids
         )
 
         created_links: list[InvoicePayment] = []

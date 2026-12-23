@@ -903,7 +903,7 @@ requires-dist = [
     { name = "pywebpush", specifier = ">=1.14.0" },
     { name = "qrcode", extras = ["pil"], specifier = ">=7.4.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.1.0" },
-    { name = "sentry-sdk", specifier = ">=2.0.0" },
+    { name = "sentry-sdk", specifier = ">=2.0.0,<3" },
     { name = "slowapi", specifier = ">=0.1.9" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.25" },
     { name = "tzdata", specifier = ">=2024.1" },

@@ -351,6 +351,7 @@
       "save": "इतिहास सहेजें",
       "fetchError": "चिकित्सा इतिहास लोड करने में त्रुटि",
       "saveSuccess": "चिकित्सा इतिहास सहेजा गया",
+      "saveConflict": "जब आप संपादन कर रहे थे, किसी और ने यह चिकित्सा इतिहास बदल दिया। आपके बदलाव सहेजे नहीं गए: फ़ॉर्म बंद करें, फिर से खोलें और उन्हें दोबारा दर्ज करें।",
       "saveError": "चिकित्सा इतिहास सहेजने में त्रुटि",
       "allergies": "एलर्जी",
       "allergiesCount": "{n} एलर्जी | {n} एलर्जी",
@@ -1083,6 +1084,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "अयोजित निदान",
+        "addButton": "योजना बनाएँ",
+        "addedToast": "दाँत {tooth} में {treatment} जोड़ा गया"
       }
     },
     "tooth": "दाँत"
@@ -1279,6 +1285,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "विज़िट के दिन",
+      "modalTitle": "विशेषज्ञ के विज़िट दिन",
+      "modalSubtitle": "वे दिन चुनें जब यह विशेषज्ञ क्लिनिक आएंगे। केवल जानकारी के लिए — स्लॉट ब्लॉक या ओपन नहीं करता।",
+      "badgeLabel": "विज़िट",
+      "hint": "दिन चुनने या हटाने के लिए टैप करें। रंगीन बिंदु उस दिन आने वाले अन्य विशेषज्ञों को दिखाते हैं।",
+      "allDay": "पूरा दिन",
+      "startTime": "शुरू का समय",
+      "endTime": "समाप्ति का समय",
+      "invalidTimeRange": "समाप्ति का समय शुरू के समय के बाद होना चाहिए।",
+      "note": "नोट (वैकल्पिक)",
+      "notePlaceholder": "जैसे ऑर्थोडॉन्टिक्स, इम्प्लांट…",
+      "pendingAdd": "+{count} दिन जोड़ना है | +{count} दिन जोड़ने हैं",
+      "pendingRemove": "-{count} दिन हटाना है | -{count} दिन हटाने हैं",
+      "saved": "विज़िट के दिन सहेजे गए",
+      "saveError": "विज़िट के दिन सहेजे नहीं जा सके"
     }
   },
   "dashboard": {
@@ -2054,7 +2077,15 @@
       "titleHint": "वैकल्पिक - योजना पहचानने में मदद करता है",
       "additionalNotes": "अतिरिक्त टिप्पणियाँ",
       "quickTip": "योजना बनाने के बाद आप ओडोंटोग्राम या कैटलॉग से उपचार जोड़ सकते हैं।",
-      "createButton": "योजना बनाएँ"
+      "createButton": "योजना बनाएँ",
+      "fromDiagnosis": {
+        "title": "निदान से शामिल करें ({count})",
+        "subtitle": "दाँत और सतहों को लेकर संपादन योग्य सुझाव।",
+        "selectAll": "सभी चुनें",
+        "clearAll": "साफ़ करें",
+        "createWithCount": "योजना बनाएँ ({count})",
+        "addedToast": "योजना में {count} उपचार जोड़ा गया | योजना में {count} उपचार जोड़े गए"
+      }
     },
     "actions": {
       "activate": "योजना सक्रिय करें",
@@ -2888,6 +2919,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "मरीज़ के खाते में {available} उपलब्ध हैं। क्या इस चालान में {amount} समायोजित करें?",
+      "apply": "{amount} समायोजित करें",
+      "skip": "बिना समायोजन जारी करें"
+    },
     "title": "चालान",
     "description": "चालान और बिलिंग प्रबंधित करें",
     "new": "नया चालान",

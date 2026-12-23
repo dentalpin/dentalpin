@@ -5,7 +5,9 @@ route: /appointments
 related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
+  - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-visits
   - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
@@ -22,6 +24,7 @@ related_endpoints:
   - POST /api/v1/agenda/public/check-in/{token}
   - PUT /api/v1/agenda/appointments/{appointment_id}
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
+  - PUT /api/v1/agenda/professional-visits
 related_permissions:
   - agenda.appointments.read
   - schedules.availability.read
@@ -33,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 61af3af4
+last_verified_commit: 2fff8fb8
 ---
 
 # Appointments
@@ -96,6 +99,14 @@ When you open the patient file from an appointment, the performed-treatment conf
   front desk can drag them onto the right room. In the daily view,
   deselecting a professional hides their column too; clearing every
   selection shows all columns again.
+- **Specialist visit days** — click **Visit days** in the agenda toolbar
+  (requires `agenda.appointments.write`, granted to reception and assistants)
+  to pick a professional and tap multiple days on the monthly mini-calendar
+  in one go, with optional hours and note. Colored dots on the calendar show
+  other professionals visiting that month. Marked days stand out as solid
+  colored pills in the weekly day headers, the daily column headers, and the
+  mobile week strip and day summary. Visit days are purely informative and
+  do not block or open booking slots.
 - **Professional availability** — week headers and the mobile day summary
   show the available professionals and their working intervals. When the week
   is filtered to one professional, unavailable times are shaded. This needs

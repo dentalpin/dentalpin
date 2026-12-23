@@ -351,6 +351,7 @@
       "save": "Anamnézis mentése",
       "fetchError": "Hiba az anamnézis betöltésekor",
       "saveSuccess": "Anamnézis elmentve",
+      "saveConflict": "Valaki más módosította ezt az anamnézist szerkesztés közben. A módosításai nem lettek mentve: zárja be az űrlapot, nyissa meg újra, és adja meg őket ismét.",
       "saveError": "Hiba az anamnézis mentésekor",
       "allergies": "Allergiák",
       "allergiesCount": "{n} allergia | {n} allergia",
@@ -1083,6 +1084,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Nem tervezett diagnózisok",
+        "addButton": "Tervezés",
+        "addedToast": "{treatment} hozzáadva a(z) {tooth} foghoz"
       }
     },
     "tooth": "Fog"
@@ -1279,6 +1285,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Rendelési napok",
+      "modalTitle": "Szakorvosok rendelési napjai",
+      "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
+      "badgeLabel": "Rendel",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "allDay": "Egész nap",
+      "startTime": "Kezdés",
+      "endTime": "Befejezés",
+      "invalidTimeRange": "A befejezési időnek a kezdés után kell lennie.",
+      "note": "Megjegyzés (opcionális)",
+      "notePlaceholder": "Pl. Fogszabályozás, implantátumok…",
+      "pendingAdd": "+{count} nap hozzáadása | +{count} nap hozzáadása",
+      "pendingRemove": "-{count} nap eltávolítása | -{count} nap eltávolítása",
+      "saved": "Rendelési napok mentve",
+      "saveError": "Nem sikerült menteni a rendelési napokat"
     }
   },
   "dashboard": {
@@ -2054,7 +2077,15 @@
       "titleHint": "Opcionális - segít azonosítani a tervet",
       "additionalNotes": "További jegyzetek",
       "quickTip": "A terv létrehozása után a fogtérképről vagy a katalógusból adhat hozzá kezeléseket.",
-      "createButton": "Terv létrehozása"
+      "createButton": "Terv létrehozása",
+      "fromDiagnosis": {
+        "title": "Átvétel diagnózisból ({count})",
+        "subtitle": "Szerkeszthető javaslatok a fog és a felszínek átvételével.",
+        "selectAll": "Összes kijelölése",
+        "clearAll": "Törlés",
+        "createWithCount": "Terv létrehozása ({count})",
+        "addedToast": "{count} kezelés hozzáadva a tervhez | {count} kezelés hozzáadva a tervhez"
+      }
     },
     "actions": {
       "activate": "Terv aktiválása",
@@ -2888,6 +2919,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "A páciens számláján {available} felhasználható előleg van. Beszámítasz {amount} összeget ebbe a számlába?",
+      "apply": "{amount} beszámítása",
+      "skip": "Kiállítás beszámítás nélkül"
+    },
     "title": "Számlák",
     "description": "Számlák és számlázás kezelése",
     "new": "Új számla",

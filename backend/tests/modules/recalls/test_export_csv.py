@@ -82,3 +82,60 @@ async def test_export_applies_patient_filter_and_names_the_professional(
     res = await client.get("/api/v1/recalls/export.csv", params=params, headers=auth_headers)
     rows = {r["patient"]: r["professional"] for r in csv.DictReader(io.StringIO(res.text))}
     assert rows == {"Ana0 Lopez": "Laura Gil", "Ana1 Lopez": "Laura Gil", "Ana2 Lopez": ""}
+
+
+@pytest.mark.asyncio
+async def test_export_opens_in_excel_and_speaks_the_users_language(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    db_session: AsyncSession,
+):
+    """#1828: without a UTF-8 BOM Excel reads the file as ANSI ("JosÃ©"),
+    and reason/priority/status came out as the stored codes the list
+    never shows."""
+    patient = Patient(id=uuid4(), clinic_id=test_clinic.id, first_name="José", last_name="Muñoz")
+    db_session.add(patient)
+    await db_session.commit()
+    res = await client.post(
+        "/api/v1/recalls/",
+        json={
+            "patient_id": str(patient.id),
+            "due_month": "2027-02-01",
+            "reason": "ortho_review",
+            "priority": "high",
+        },
+        headers=auth_headers,
+    )
+    assert res.status_code == 201, res.text
+
+    res = await client.get(
+        "/api/v1/recalls/export.csv", params={"locale": "es"}, headers=auth_headers
+    )
+    assert res.status_code == 200, res.text
+    assert res.content.startswith(b"\xef\xbb\xbf")
+    rows = list(csv.DictReader(io.StringIO(res.content.decode("utf-8-sig"))))
+    assert rows[0]["patient"] == "José Muñoz"
+    assert (rows[0]["reason"], rows[0]["priority"], rows[0]["status"]) == (
+        "Revisión ortodoncia",
+        "Alta",
+        "Pendiente",
+    )
+
+    # A language the module has no words for reads English; an unknown
+    # code (none exist today) would print as itself.
+    res = await client.get(
+        "/api/v1/recalls/export.csv", params={"locale": "zh-CN"}, headers=auth_headers
+    )
+    row = next(csv.DictReader(io.StringIO(res.content.decode("utf-8-sig"))))
+    assert (row["reason"], row["priority"], row["status"]) == ("Ortho review", "High", "Pending")
+
+
+def test_csv_labels_cover_every_code_in_every_recalls_locale():
+    from app.modules.recalls.csv_labels import recall_label
+    from app.modules.recalls.models import PRIORITIES, REASONS, STATUSES
+
+    for lang in ("ar", "de", "en", "es", "fr", "hi", "hu", "it", "pl", "pt", "ta", "te"):
+        for field, codes in (("reasons", REASONS), ("priority", PRIORITIES), ("status", STATUSES)):
+            for code in codes:
+                assert recall_label(field, code, lang) not in ("", code), (lang, field, code)

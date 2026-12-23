@@ -18,6 +18,7 @@ the scaffold could not infer.
 - `GET /api/v1/billing/invoices`
 - `GET /api/v1/billing/invoices/{invoice_id}`
 - `GET /api/v1/billing/invoices/{invoice_id}/history`
+- `GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates`
 - `GET /api/v1/billing/invoices/{invoice_id}/payments`
 - `GET /api/v1/billing/invoices/{invoice_id}/pdf`
 - `GET /api/v1/billing/invoices/{invoice_id}/pdf/preview`
@@ -28,6 +29,7 @@ the scaffold could not infer.
 - `PATCH /api/v1/billing/invoices/{invoice_id}/billing-party`
 - `POST /api/v1/billing/invoices`
 - `POST /api/v1/billing/invoices/from-budget/{budget_id}`
+- `POST /api/v1/billing/invoices/{invoice_id}/apply-on-account`
 - `POST /api/v1/billing/invoices/{invoice_id}/credit-note`
 - `POST /api/v1/billing/invoices/{invoice_id}/issue`
 - `POST /api/v1/billing/invoices/{invoice_id}/items`
@@ -72,3 +74,14 @@ module participates in the event bus).
 ## Draft billing data (#1627)
 
 Invoice detail and the issue requirements endpoint expose a read-only `recipient_tax_id_required` flag. It is true when the active clinic has no registered country hook. Otherwise the hook decides at issue time. A false flag does not guarantee acceptance. The creation pages read `GET /api/v1/billing/issue-requirements` and default to the required wording if unavailable. Draft detail reads the flag from `GET /api/v1/billing/invoices/{invoice_id}`.
+
+
+## On-account payments at issue (#1779)
+
+Use the clinic-scoped candidates endpoint to preview available payments on
+an eligible manual draft. Amounts are net of refunds. The issue request
+accepts `apply_on_account` (defaults to `false`) and an optional positive
+`on_account_amount` in the invoice currency that caps the net application.
+Only `true` enables the shared invoice payment allocator. On confirmation,
+the allocator uses the latest eligible balance, the invoice balance and
+the optional confirmed cap. Issuing succeeds even if no credit is left.

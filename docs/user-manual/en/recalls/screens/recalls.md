@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 0f9f9430
+last_verified_commit: 2fff8fb8
 ---
 
 # Call list
@@ -57,7 +57,9 @@ move the recall to its next state.
 - **CSV export** — header button. Exports the rows the list shows:
   the same filters, including the patient when the list was opened
   from a patient's file. The *professional* column holds the
-  assigned professional's name.
+  assigned professional's name; reason, priority and status are in
+  your interface language, as on screen. The file opens in Excel with
+  accents intact.
 - **Pages of 50** — under the list, *Showing X–Y of N* gives the
   month's total and a pager moves between pages. Changing a filter or
   the month goes back to page 1; acting on a row re-reads the page you

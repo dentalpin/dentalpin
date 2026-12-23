@@ -1836,6 +1836,8 @@ export interface InvoiceUpdate {
 // Workflow
 export interface InvoiceIssueRequest {
   issue_date?: string
+  apply_on_account?: boolean
+  on_account_amount?: string
 }
 
 export interface InvoiceSendRequest {
@@ -2033,6 +2035,7 @@ export interface MedicalHistory {
   anesthesia_reaction_details?: string
 
   // Metadata
+  version?: string
   last_updated_at?: string
   last_updated_by?: string
 }

@@ -5,8 +5,8 @@ Most handlers follow the own-session contract:
 - Signature ``async def on_*(data: dict) -> None`` — matches the event bus
   calling convention (``handler(data)``).
 - Except for the appointment lifecycle (scheduled, confirmed, checked-in,
-  in-treatment, completed, cancelled, no-show) and the orthodontic case
-  handlers, opens its own DB session via :func:`async_session_maker`, commits
+  in-treatment, completed, cancelled, no-show), billing issue/payment
+  transitions and the orthodontic case handlers, opens its own DB session via :func:`async_session_maker`, commits
   on success and rolls back on failure — deliberately own-session (ADR 0019,
   audited in issue #183): the timeline is a log and must never be able to
   fail the event it is logging.
@@ -16,8 +16,8 @@ Most handlers follow the own-session contract:
 - Skips events without a ``patient_id`` (administrative/clinic-scoped events
   have nowhere to land in the ficha del paciente).
 
-The appointment-lifecycle and orthodontic handlers instead declare a ``db``
-parameter and so run inside the publisher's transaction: the event bus offers
+The appointment-lifecycle, billing issue/payment and orthodontic handlers
+instead declare a ``db`` parameter and so run inside the publisher's transaction: the event bus offers
 the session via ``publish(..., db=db)``, and agenda and orthodontics already
 publish these events that way. Their timeline entries are written inside a
 savepoint of that transaction — the row is visible because it is the same
@@ -567,8 +567,11 @@ async def on_treatment_plan_reactivated(data: dict) -> None:
     )
 
 
-async def on_invoice_issued(data: dict) -> None:
+async def on_invoice_issued(data: dict, *, db: AsyncSession) -> None:
     number = data.get("invoice_number")
+    event_data = {"invoice_number": number, "total": data.get("total")}
+    if application := data.get("on_account_application"):
+        event_data["on_account_application"] = application
     await _record(
         event_type=EventType.INVOICE_ISSUED,
         event_category="financial",
@@ -576,11 +579,12 @@ async def on_invoice_issued(data: dict) -> None:
         data=data,
         source_id_key="invoice_id",
         title=f"Factura emitida: {number}" if number else "Factura emitida",
-        event_data={"invoice_number": number, "total": data.get("total")},
+        event_data=event_data,
+        db=db,
     )
 
 
-async def on_invoice_paid(data: dict) -> None:
+async def on_invoice_paid(data: dict, *, db: AsyncSession) -> None:
     number = data.get("invoice_number")
     await _record(
         event_type=EventType.INVOICE_PAID,
@@ -590,6 +594,7 @@ async def on_invoice_paid(data: dict) -> None:
         source_id_key="invoice_id",
         title=f"Factura pagada: {number}" if number else "Factura pagada",
         event_data={"invoice_number": number, "total": data.get("total")},
+        db=db,
     )
 
 

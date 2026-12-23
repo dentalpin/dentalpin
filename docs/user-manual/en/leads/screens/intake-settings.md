@@ -80,6 +80,47 @@ what makes the endpoint refuse everyone else.
 > fails until the site sends the new key — that is why rotation is an
 > administrator action and not something the front desk can do by accident.
 
+## Phone assistants, chats and other senders
+
+The key is not tied to the website. A phone assistant, a chat or a call centre
+you trust can use the same intake URL and the same key to leave an enquiry —
+typically a caller who wants to be called back. It follows the same rule as the
+form: somebody new becomes a card in **Leads**, an existing patient becomes a
+call-back in **Recalls**.
+
+Three optional fields exist for them:
+
+- `email` can be left out. A caller is not asked for one.
+- `source` says where the enquiry came from: `web`, `phone`, `chat` or `other`.
+  The card shows it as a label (**Phone**, **Chat**, **Other channel**) and the
+  call-back note opens with it instead of "Web form".
+- `external_ref` is the sender's own reference for the enquiry (up to 64
+  letters, digits and `. _ : -`). If the sender has to send the same enquiry
+  again, the same reference makes sure no second card is created. The answer is
+  the same either way. Use a different, non-guessable reference for each
+  enquiry, and never a name, a phone number or other personal data.
+
+Before you hand the key to a provider:
+
+- **It is the same key as the website's.** Rotating it stops both until each has
+  the new one. Give it only to providers you have a data-processing agreement
+  with, and over a secure channel. The provider must call the intake over HTTPS
+  only and keep the key as a secret, out of its logs. Rotate it if it leaks and
+  when you stop working with the provider.
+- The clinic remains responsible for telling the caller who collects their data
+  and why. The provider does it on your behalf before sending anything;
+  DentalPin shows no notice of its own on this path.
+- **Leads are never deleted on their own**, discarded ones included. Agree who
+  reviews them and how long they are kept.
+- Every enquiry counts towards the daily limit above, whoever sends it. The
+  server also accepts at most 5 enquiries per minute per key and 30 per hour
+  from one network address, which a provider serving several clinics on the
+  same installation shares.
+- If the clinic uses automatic recall reminders, a call from an existing
+  patient creates a call-back like any other, and that can send the patient the
+  automatic reminder message. Review or switch off those reminders before you
+  start; a phone number shared by a family can match several patients.
+
 ## Intake URL and example
 
 The page shows the full intake URL. It is built from **the API address of your
@@ -120,7 +161,7 @@ Notes for whoever builds the form:
 
 - The response never says whether the person was already a patient. It is the
   same answer for everyone, on purpose.
-- `description` is optional; the other fields are required.
+- `description` and `email` are optional; the other fields are required.
 - Availability is optional and **structured**: send the days you offer in
   `availability_days` using the codes `mon tue wed thu fri sat sun`, and
   optionally `availability_slot` as `morning`, `afternoon` or `evening`. The

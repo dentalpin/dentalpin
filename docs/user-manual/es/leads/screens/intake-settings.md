@@ -83,6 +83,51 @@ lo que hace que el formulario rechace a todos los demás.
 > falla hasta que la web envíe la clave nueva — por eso rotar es una acción de
 > administrador y no algo que recepción pueda hacer sin querer.
 
+## Asistentes telefónicos, chats y otros remitentes
+
+La clave no está ligada a la web. Un asistente telefónico, un chat o un centro
+de llamadas de tu confianza puede usar la misma URL y la misma clave para dejar
+una consulta — normalmente alguien que llama y quiere que le devuelvan la
+llamada. Sigue la misma regla que el formulario: una persona nueva es una
+tarjeta en **Solicitudes entrantes** y un paciente que ya existe es una llamada
+en **Recordatorios**.
+
+Para ellos hay tres campos opcionales:
+
+- `email` puede omitirse. A quien llama no se le pide.
+- `source` indica de dónde viene la consulta: `web`, `phone`, `chat` u `other`.
+  La tarjeta lo muestra como etiqueta (**Teléfono**, **Chat**, **Otro canal**) y
+  la nota de la llamada empieza por él en lugar de «Formulario web».
+- `external_ref` es la referencia propia del remitente para la consulta (hasta
+  64 letras, dígitos y `. _ : -`). Si el remitente tiene que enviar otra vez la
+  misma consulta, la misma referencia garantiza que no se crea una segunda
+  tarjeta. La respuesta es la misma en ambos casos. Usa una referencia distinta
+  y no predecible para cada consulta, y nunca un nombre, un teléfono ni otros
+  datos personales.
+
+Antes de entregar la clave a un proveedor:
+
+- **Es la misma clave que la de la web.** Rotarla detiene a los dos hasta que
+  cada uno tenga la nueva. Entrégala solo a proveedores con los que tengas un
+  contrato de encargo de tratamiento, y por un canal seguro. El proveedor debe
+  llamar a la entrada solo por HTTPS y guardar la clave como un secreto, fuera
+  de sus registros. Rótala si se filtra y cuando dejes de trabajar con el
+  proveedor.
+- La clínica sigue siendo responsable de informar a quien llama de quién recoge
+  sus datos y para qué. El proveedor lo hace en tu nombre antes de enviar nada;
+  DentalPin no muestra ningún aviso propio en esta vía.
+- **Las solicitudes no se borran solas**, tampoco las descartadas. Acuerda quién
+  las revisa y cuánto tiempo se conservan.
+- Todas las consultas cuentan para el límite diario de arriba, las envíe quien
+  las envíe. Además, el servidor acepta como máximo 5 consultas por minuto por
+  clave y 30 por hora desde una misma dirección de red, que un proveedor que
+  atienda a varias clínicas en la misma instalación comparte entre ellas.
+- Si la clínica usa recordatorios automáticos, la llamada de un paciente que ya
+  existe crea una llamada pendiente como cualquier otra, y eso puede enviarle
+  el mensaje automático de recordatorio. Revisa o desactiva esos recordatorios
+  antes de empezar; un teléfono compartido por una familia puede coincidir con
+  varios pacientes.
+
 ## URL del formulario y ejemplo
 
 La página muestra la URL de entrada completa. Se construye con **la dirección
@@ -124,7 +169,7 @@ Notas para quien construya el formulario:
 
 - La respuesta nunca dice si la persona ya era paciente. Es la misma respuesta
   para todos, a propósito.
-- `description` es opcional; el resto de campos son obligatorios.
+- `description` y `email` son opcionales; el resto de campos son obligatorios.
 - La disponibilidad es opcional y va **estructurada**: envía en
   `availability_days` los días que ofreces con los códigos
   `mon tue wed thu fri sat sun` y, si quieres, `availability_slot` con

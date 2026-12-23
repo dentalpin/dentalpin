@@ -110,6 +110,8 @@ El distintivo **Histórica** identifica una factura importada de solo lectura. P
    receptor con el PDF adjunto.
 2. Publica `invoice.sent`. El historial registra el envío.
 
+Al emitir una factura manual con saldo a cuenta disponible, verás el saldo y cuánto puedes aplicar a esa factura. Elige **Aplicar** para usar los cobros por antigüedad, **Emitir sin aplicar** para conservar el saldo a cuenta o **Cancelar** para volver al borrador. Si el saldo baja mientras confirmas, se aplicará lo que quede. Si sube, se respeta el importe confirmado. La factura muestra los cobros aplicados en **Pagos** y queda **Pagada** si se cubre el total o en **Pago parcial** si queda importe pendiente. Puedes usar **Aplicar cobros a cuenta** después de emitir.
+
 ## Anular o emitir abono
 
 > Requiere `billing.admin` para anular, `billing.write` para emitir

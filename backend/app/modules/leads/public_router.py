@@ -1,4 +1,5 @@
-"""Public intake endpoint — the clinic's website posts enquiries here.
+"""Public intake endpoint — the clinic's website posts enquiries here, and so
+can any other sender the clinic gives the key to (a phone assistant, a chat).
 
 No clinic context, no require_permission: the intake key *is* the auth
 (same shape as notifications/public_router.py). Do not add
@@ -90,11 +91,13 @@ async def intake_lead(
     x_lead_key: Annotated[str | None, Header(alias="X-Lead-Key")] = None,
     _body_limit: Annotated[None, Depends(_enforce_body_limit)] = None,
 ) -> ApiResponse[LeadIntakeAck]:
-    """Accept one enquiry from the clinic's website.
+    """Accept one enquiry from the clinic's website or another key holder.
 
     Cheapest rejection first: honeypot, body size, key, daily cap. The
     outcome is discarded — a matched enquiry must not be distinguishable
-    from a new one (D12).
+    from a new one (D12), and neither must a retry that carries an
+    ``external_ref`` already delivered: it writes nothing and gets this same
+    answer.
     """
     # 1. Honeypot: a bot must see success, and nothing is written — not
     #    even a recall.

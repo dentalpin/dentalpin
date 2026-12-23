@@ -14,7 +14,7 @@ e-invoice applicability tracking).
   - `PUT      /india_gst/invoices/{id}`              — draft-only GST fields (place of supply, SAC); `billing.write`
   - `GET      /india_gst/invoices/{id}/einvoice`      — e-invoice status; `india_gst.settings.read`
   - `POST     /india_gst/invoices/{id}/einvoice/retry` — always 409 in v1 (no provider); `india_gst.settings.configure`
-  - `GET      /india_gst/reports/{summary,transactions,export}` — reconciliation report; `india_gst.reports.read`
+  - `GET      /india_gst/reports/{summary,transactions,export}` — reconciliation report; `india_gst.reports.read`. Issued/partial/paid only; imported history (`is_historical`) is left out, as in the accountant export
 
 ## Dependencies
 

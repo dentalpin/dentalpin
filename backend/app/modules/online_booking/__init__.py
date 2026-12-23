@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
 
@@ -55,6 +56,11 @@ class OnlineBookingModule(BaseModule):
 
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import OnlineBookingErasureContributor
+
+        return [OnlineBookingErasureContributor()]
 
     def get_scheduled_jobs(self) -> list[ScheduledJob]:
         from .tasks import cleanup

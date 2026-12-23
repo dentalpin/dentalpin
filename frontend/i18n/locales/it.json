@@ -351,6 +351,7 @@
       "save": "Salva anamnesi",
       "fetchError": "Errore nel caricamento dell'anamnesi",
       "saveSuccess": "Anamnesi salvata",
+      "saveConflict": "Un'altra persona ha modificato questa anamnesi mentre la stavi modificando. Le tue modifiche non sono state salvate: chiudi il modulo, riaprilo e inseriscile di nuovo.",
       "saveError": "Errore nel salvataggio dell'anamnesi",
       "allergies": "Allergie",
       "allergiesCount": "{n} allergia | {n} allergie",
@@ -1083,6 +1084,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Diagnosi non pianificate",
+        "addButton": "Pianifica",
+        "addedToast": "{treatment} aggiunto al dente {tooth}"
       }
     },
     "tooth": "Dente"
@@ -1279,6 +1285,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Giorni di visita",
+      "modalTitle": "Giorni di visita degli specialisti",
+      "modalSubtitle": "Segna i giorni in cui questo professionista viene in clinica. Solo informativo: non blocca né apre fasce orarie.",
+      "badgeLabel": "Visita",
+      "hint": "Tocca i giorni per aggiungerli o rimuoverli. I pallini colorati mostrano altri professionisti presenti quel giorno.",
+      "allDay": "Tutta la giornata",
+      "startTime": "Ora di inizio",
+      "endTime": "Ora di fine",
+      "invalidTimeRange": "L'ora di fine deve essere successiva all'ora di inizio.",
+      "note": "Nota (opzionale)",
+      "notePlaceholder": "Es. Ortodonzia, impianti…",
+      "pendingAdd": "+{count} giorno da aggiungere | +{count} giorni da aggiungere",
+      "pendingRemove": "-{count} giorno da rimuovere | -{count} giorni da rimuovere",
+      "saved": "Giorni di visita salvati",
+      "saveError": "Impossibile salvare i giorni di visita"
     }
   },
   "dashboard": {
@@ -2054,7 +2077,15 @@
       "titleHint": "Facoltativo - aiuta a identificare il piano",
       "additionalNotes": "Note aggiuntive",
       "quickTip": "Dopo aver creato il piano potrai aggiungere trattamenti dall'odontogramma o dal listino.",
-      "createButton": "Crea piano"
+      "createButton": "Crea piano",
+      "fromDiagnosis": {
+        "title": "Includi dalla diagnosi ({count})",
+        "subtitle": "Suggerimenti modificabili con dente e superfici ereditati.",
+        "selectAll": "Seleziona tutto",
+        "clearAll": "Deseleziona",
+        "createWithCount": "Crea piano ({count})",
+        "addedToast": "{count} trattamento aggiunto al piano | {count} trattamenti aggiunti al piano"
+      }
     },
     "actions": {
       "activate": "Attiva piano",
@@ -2888,6 +2919,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Il paziente dispone di {available} come acconto. Vuoi applicare {amount} a questa fattura?",
+      "apply": "Applica {amount}",
+      "skip": "Emetti senza applicare"
+    },
     "title": "Fatture",
     "description": "Gestisci fatture e fatturazione",
     "new": "Nuova fattura",

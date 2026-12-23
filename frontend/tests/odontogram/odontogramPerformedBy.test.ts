@@ -3,11 +3,13 @@ import { flushPromises } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import OdontogramChart from '#module-layers/odontogram/frontend/components/odontogram/OdontogramChart.vue'
+import PerformedTreatmentFields from '#module-layers/odontogram/frontend/components/odontogram/PerformedTreatmentFields.vue'
 import TreatmentBar from '#module-layers/odontogram/frontend/components/odontogram/TreatmentBar.vue'
 import { useOdontogram } from '#module-layers/odontogram/frontend/composables/useOdontogram'
 import { useOdontogramData } from '#module-layers/odontogram/frontend/composables/useOdontogramData'
 import { useOdontogramTimeline } from '#module-layers/odontogram/frontend/composables/useOdontogramTimeline'
 import { useTreatments } from '#module-layers/odontogram/frontend/composables/useTreatments'
+import { useVisitProfessional } from '#module-layers/odontogram/frontend/composables/useVisitProfessional'
 import { useTreatmentCatalog } from '#module-layers/catalog/frontend/composables/useTreatmentCatalog'
 import { clinicToday } from '~~/app/utils/wallClock'
 
@@ -47,6 +49,7 @@ vi.stubGlobal('useOdontogram', useOdontogram)
 vi.stubGlobal('useOdontogramData', useOdontogramData)
 vi.stubGlobal('useOdontogramTimeline', useOdontogramTimeline)
 vi.stubGlobal('useTreatments', useTreatments)
+vi.stubGlobal('useVisitProfessional', useVisitProfessional)
 vi.stubGlobal('useTreatmentCatalog', useTreatmentCatalog)
 vi.stubGlobal('useTreatmentPlans', () => ({ addItem: vi.fn() }))
 vi.stubGlobal('usePerformedToast', () => ({ show: vi.fn() }))
@@ -175,7 +178,7 @@ async function mountChart(mode: 'diagnosis' | 'planning' | 'full' = 'diagnosis',
     attachTo: document.body,
     props: { patientId, mode },
     global: {
-      components: { TreatmentBar },
+      components: { PerformedTreatmentFields, TreatmentBar },
       stubs: {
         ToothQuadrant: ToothQuadrantStub,
         UModal: defineComponent({

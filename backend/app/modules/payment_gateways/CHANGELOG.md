@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1824): a GDPR erasure now blanks the patient's email and phone in the stored checkout payload of their payment requests (Razorpay `prefill`), and the erasure coverage lists a `payment_gateways` row. They used to stay and `GET /requests/{id}` returned them.
+
 - fix(#1005): a `payment_failed` webhook event flagged `attempt_retryable` (new `GatewayWebhookEvent` field) records the attempt's error and keeps the request open instead of marking it `failed`, so the capture of a successful retry on the same provider reference is booked.
 
 - fix(#1132): `GatewayRefundService.complete()` on a request already `failed` raises `GatewayError` and leaves it `failed` (with a warning log), instead of an uncaught `RefundTransitionError` that provider webhooks answered with 500.
