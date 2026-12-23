@@ -2282,6 +2282,9 @@
       "confirmedToast": "Plan bestätigt",
       "confirmedPlan": "Bestätigter Plan",
       "confirmedLineNote": "Dieser Plan ist bereits bestätigt: Hier kann die Leistung nur noch als durchgeführt markiert werden. Zum Ändern öffnen Sie ihn erneut unter Behandlungspläne.",
+      "looseNote": "Diese Behandlung gehört zu keinem Plan.",
+      "removeLooseTitle": "Behandlung aus dem Odontogramm entfernen",
+      "removeLooseDescription": "Diese Behandlung wird aus dem Odontogramm gelöscht. Möchten Sie fortfahren?",
       "settings": {
         "title": "Einheitliches Zahnschema",
         "description": "Vereint Befunde, geplante Behandlungen und durchgeführte Leistungen in einem einzigen Zahnschema in der Patientenakte.",

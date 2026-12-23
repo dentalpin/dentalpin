@@ -2282,6 +2282,9 @@
       "confirmedToast": "Plan confirmado",
       "confirmedPlan": "Plan confirmado",
       "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento.",
+      "looseNote": "Este tratamiento no está en ningún plan.",
+      "removeLooseTitle": "Quitar tratamiento del odontograma",
+      "removeLooseDescription": "Se eliminará este tratamiento del odontograma. ¿Quieres continuar?",
       "settings": {
         "title": "Odontograma único",
         "description": "Combina hallazgos, tratamientos planificados y trabajos realizados en un único odontograma en la ficha clínica.",

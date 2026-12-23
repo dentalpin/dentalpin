@@ -2282,6 +2282,9 @@
       "confirmedToast": "Terv jóváhagyva",
       "confirmedPlan": "Jóváhagyott terv",
       "confirmedLineNote": "Ez a terv már jóvá van hagyva: itt csak elvégzettként jelölhető meg. Módosításhoz nyissa meg újra a Kezelési tervek menüpontban.",
+      "looseNote": "Ez a kezelés egyetlen tervben sem szerepel.",
+      "removeLooseTitle": "Kezelés eltávolítása az odontogramból",
+      "removeLooseDescription": "Ez a kezelés törlődik az odontogramból. Szeretné folytatni?",
       "settings": {
         "title": "Egységes fogtérkép",
         "description": "Egyetlen fogtérképen egyesíti a leleteket, a tervezett kezeléseket és az elvégzett ellátásokat a páciens klinikai kartonján.",

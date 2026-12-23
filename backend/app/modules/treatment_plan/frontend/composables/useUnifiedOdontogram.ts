@@ -400,6 +400,25 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     })
   }
 
+  function removeLoose(treatmentId: string) {
+    return enqueue(async (): Promise<Result<void>> => {
+      if (!enabled.value || !canWriteTreatments.value) return failure('readonly')
+      const row = treatments.value.find(row => row.id === treatmentId)
+      const inPlan = [activePlan.value, ...quotedPlans.value].some(plan =>
+        plan?.items.some(item => item.treatment_id === treatmentId)
+      )
+      // The client also calls performed work "existing". Never delete it:
+      // that could reverse a payments entry, even without a budget line.
+      if (!row || row.status !== 'planned' || row.budget_item_id || inPlan) return failure('invalidLine')
+      try {
+        await deleteTreatment(treatmentId)
+        return { ok: true, data: undefined }
+      } catch {
+        return failure('removeItem')
+      }
+    })
+  }
+
   function markExisting(
     pick: ClinicalType | { clinicalType?: ClinicalType | null, catalogItemId?: string | null },
     tooth: number,
@@ -507,6 +526,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     addLine,
     changeSurfaces,
     removeLine,
+    removeLoose,
     markExisting,
     markPerformed,
     confirmPlan,

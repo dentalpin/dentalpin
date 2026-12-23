@@ -53,6 +53,8 @@ const intent = ref<'plan' | 'existing' | 'diagnosis'>('diagnosis')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
 const showPerformModal = ref(false)
+const removeLooseId = ref<string | null>(null)
+const removeLooseActions = ref<HTMLElement | null>(null)
 const performedOptions = ref<PerformedTreatmentOptions | null>(null)
 const performedSelectOpen = ref(false)
 // In-memory only, tied to the active patient visit; cleared on patient change or unmount.
@@ -108,6 +110,7 @@ watch(() => props.patientId, () => {
   showPerformModal.value = false
   performedOptions.value = null
   performedSelectOpen.value = false
+  removeLooseId.value = null
 })
 
 function linesOf(plan: { items: { id: string, status: string, treatment_id: string }[] } | null) {
@@ -150,6 +153,16 @@ const outsidePlanned = computed(() => outsidePlans.value.filter(row => row.statu
 const selectedEditable = computed(() =>
   sections.value.some(sec => sec.editable && sec.lines.some(line => line.treatment.id === selectedId.value))
 )
+const selectedIsLoose = computed(() => outsidePlans.value.some(row => row.id === selectedId.value))
+const selectedLooseRemovable = computed(() => {
+  const row = selected.value
+  return selectedIsLoose.value && row?.status === 'planned' && !row.budget_item_id
+})
+
+function focusCancelRemoveLoose(event: Event) {
+  event.preventDefault()
+  removeLooseActions.value?.querySelector('button')?.focus()
+}
 
 function label(row: Treatment) {
   const names = row.catalog_item?.names
@@ -217,6 +230,16 @@ async function removeSelected(id = selectedId.value) {
   report(await unified.removeLine(id))
   if (selectedId.value === id) selectedId.value = null
   await refreshChart()
+}
+
+async function confirmRemoveLoose() {
+  const id = removeLooseId.value
+  if (!id || unified.busy.value) return
+  if (report(await unified.removeLoose(id))) {
+    removeLooseId.value = null
+    if (selectedId.value === id) selectedId.value = null
+    await refreshChart()
+  }
 }
 
 async function perform() {
@@ -423,7 +446,7 @@ watch(intent, async (value, previous) => {
           </template>
 
           <p
-            v-if="!sections.length || !lines.length"
+            v-if="!lines.length && !outsidePlanned.length && !outsideExisting.length"
             class="text-sm text-muted"
             data-testid="unified-empty"
           >
@@ -628,17 +651,24 @@ watch(intent, async (value, previous) => {
           </template>
 
           <p
-            v-if="!selectedIsPlanned"
+            v-if="selectedIsLoose"
+            class="text-sm text-muted"
+            data-testid="loose-note"
+          >
+            {{ t('treatmentPlans.unifiedOdontogram.looseNote') }}
+          </p>
+          <p
+            v-else-if="!selectedIsPlanned"
             class="text-sm text-muted"
           >
             {{ t('treatmentPlans.unifiedOdontogram.existingNote') }}
           </p>
 
           <div
-            v-else-if="unified.canPlan.value"
+            v-if="selectedIsPlanned && unified.canWriteTreatments.value"
             class="space-y-3"
           >
-            <div v-if="selectedIsSurface && selectedEditable">
+            <div v-if="selectedIsSurface && selectedEditable && unified.canPlan.value">
               <div class="mb-1 text-sm font-medium">
                 {{ t('treatmentPlans.unifiedOdontogram.changeFaces') }}
               </div>
@@ -678,14 +708,14 @@ watch(intent, async (value, previous) => {
             </div>
 
             <p
-              v-if="!selectedEditable"
+              v-if="!selectedEditable && !selectedIsLoose"
               class="text-sm text-muted"
               data-testid="confirmed-line-note"
             >
               {{ t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
             </p>
             <UButton
-              v-if="selectedEditable"
+              v-if="selectedEditable && unified.canPlan.value"
               size="sm"
               color="error"
               variant="outline"
@@ -696,7 +726,54 @@ watch(intent, async (value, previous) => {
               {{ t('treatmentPlans.unifiedOdontogram.remove') }}
             </UButton>
           </div>
+          <UButton
+            v-if="selectedLooseRemovable && unified.enabled.value && unified.canWriteTreatments.value"
+            class="mt-3"
+            size="sm"
+            color="error"
+            variant="outline"
+            :disabled="unified.busy.value"
+            data-testid="remove-loose"
+            @click="removeLooseId = selected.id"
+          >
+            {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+          </UButton>
         </UCard>
+
+        <UModal
+          :open="!!removeLooseId"
+          :title="t('treatmentPlans.unifiedOdontogram.removeLooseTitle')"
+          :description="t('treatmentPlans.unifiedOdontogram.removeLooseDescription')"
+          :content="{ onOpenAutoFocus: focusCancelRemoveLoose }"
+          :dismissible="!unified.busy.value"
+          @update:open="!$event && !unified.busy.value && (removeLooseId = null)"
+        >
+          <template #footer>
+            <div
+              ref="removeLooseActions"
+              class="flex w-full justify-end gap-2"
+            >
+              <UButton
+                color="neutral"
+                variant="ghost"
+                :disabled="unified.busy.value"
+                data-testid="cancel-remove-loose"
+                @click="removeLooseId = null"
+              >
+                {{ t('common.cancel') }}
+              </UButton>
+              <UButton
+                color="error"
+                :loading="unified.busy.value"
+                :disabled="unified.busy.value"
+                data-testid="confirm-remove-loose"
+                @click="confirmRemoveLoose"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+              </UButton>
+            </div>
+          </template>
+        </UModal>
 
         <UModal
           :open="showPerformModal && !!selectedPerformDraft"

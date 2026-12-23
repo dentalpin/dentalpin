@@ -2282,6 +2282,9 @@
       "confirmedToast": "Plan confirmed",
       "confirmedPlan": "Confirmed plan",
       "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans.",
+      "looseNote": "This treatment is not in any plan.",
+      "removeLooseTitle": "Remove treatment from the odontogram",
+      "removeLooseDescription": "This treatment will be removed from the odontogram. Do you want to continue?",
       "settings": {
         "title": "Single odontogram",
         "description": "Combine findings, planned treatments, and performed work on one chart in the patient clinical record.",

@@ -2282,6 +2282,9 @@
       "confirmedToast": "Plan zatwierdzony",
       "confirmedPlan": "Zatwierdzony plan",
       "confirmedLineNote": "Ten plan jest już zatwierdzony: tutaj można jedynie oznaczyć zabieg jako wykonany. Aby go zmienić, otwórz go ponownie w zakładce Plany leczenia.",
+      "looseNote": "Ten zabieg nie należy do żadnego planu.",
+      "removeLooseTitle": "Usuń zabieg z odontogramu",
+      "removeLooseDescription": "Ten zabieg zostanie usunięty z odontogramu. Czy chcesz kontynuować?",
       "settings": {
         "title": "Ujednolicony diagram zębowy",
         "description": "Łączy rozpoznania, planowane zabiegi i wykonane prace na jednym diagramie zębowym w karcie klinicznej pacjenta.",

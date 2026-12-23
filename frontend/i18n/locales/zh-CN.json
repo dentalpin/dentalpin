@@ -2282,6 +2282,9 @@
       "confirmedToast": "计划已确认",
       "confirmedPlan": "已确认计划",
       "confirmedLineNote": "该计划已确认：此处仅可标记为已完成。如需修改，请在“治疗计划”中重新打开。",
+      "looseNote": "此治疗不属于任何计划。",
+      "removeLooseTitle": "从牙位图中移除治疗",
+      "removeLooseDescription": "此治疗将从牙位图中删除。是否继续？",
       "settings": {
         "title": "统一牙位图",
         "description": "在患者临床病历的同一张牙位图上集中记录诊断发现、计划治疗和已完成项目。",

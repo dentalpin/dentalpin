@@ -2282,6 +2282,9 @@
       "confirmedToast": "Plan confirmé",
       "confirmedPlan": "Plan confirmé",
       "confirmedLineNote": "Ce plan est déjà confirmé : ici vous pouvez uniquement marquer l’acte comme réalisé. Pour le modifier, rouvrez-le depuis Plans de traitement.",
+      "looseNote": "Ce traitement ne fait partie d’aucun plan.",
+      "removeLooseTitle": "Retirer le traitement de l’odontogramme",
+      "removeLooseDescription": "Ce traitement sera supprimé de l’odontogramme. Voulez-vous continuer ?",
       "settings": {
         "title": "Odontogramme unifié",
         "description": "Regroupe diagnostics, traitements planifiés et actes réalisés sur un seul odontogramme dans le dossier clinique du patient.",

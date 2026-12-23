@@ -2282,6 +2282,9 @@
       "confirmedToast": "Piano confermato",
       "confirmedPlan": "Piano confermato",
       "confirmedLineNote": "Questo piano è già confermato: qui è possibile solo segnarlo come eseguito. Per modificarlo, riaprirlo da Piani di cura.",
+      "looseNote": "Questo trattamento non fa parte di alcun piano.",
+      "removeLooseTitle": "Rimuovere il trattamento dall’odontogramma",
+      "removeLooseDescription": "Questo trattamento verrà eliminato dall’odontogramma. Vuoi continuare?",
       "settings": {
         "title": "Odontogramma unico",
         "description": "Riunisce rilievi diagnostici, trattamenti pianificati e prestazioni eseguite in un solo odontogramma nella cartella clinica.",
