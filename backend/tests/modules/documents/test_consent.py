@@ -40,7 +40,23 @@ def signature() -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+async def _ensure_professional_id(client, auth_headers) -> str:
+    pros = await client.get("/api/v1/auth/professionals", headers=auth_headers)
+    if pros.status_code == 200 and pros.json()["data"]:
+        return pros.json()["data"][0]["id"]
+    me = await client.get("/api/v1/auth/me", headers=auth_headers)
+    user_id = me.json()["data"]["user"]["id"]
+    updated = await client.put(
+        f"/api/v1/auth/users/{user_id}",
+        headers=auth_headers,
+        json={"is_professional": True},
+    )
+    assert updated.status_code == 200, updated.text
+    return user_id
+
+
 async def new_consent(client, auth_headers, patient):
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await client.post(
         "/api/v1/documents/consent-templates",
         headers=auth_headers,
@@ -50,7 +66,11 @@ async def new_consent(client, auth_headers, patient):
     created = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert created.status_code == 201, created.text
     return created.json()["data"]["id"]
@@ -348,16 +368,25 @@ async def test_expired_link_and_clinic_isolation(client, auth_headers, test_pati
         headers=auth_headers,
         json={"title": "Synthetic", "body": "Synthetic"},
     )
+    professional_id = await _ensure_professional_id(client, auth_headers)
     response = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert response.status_code == 404
     response = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": str(foreign_template.id), "patient_id": str(test_patient.id)},
+        json={
+            "template_id": str(foreign_template.id),
+            "patient_id": str(test_patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert response.status_code == 404
 
@@ -1022,9 +1051,14 @@ async def test_template_archive_unarchive_and_list_filter(client, auth_headers, 
 async def test_archived_template_is_refused_for_new_consents_but_can_be_restored(
     client, auth_headers, test_patient
 ):
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await make_template(client, auth_headers)
     base = f"/api/v1/documents/consent-templates/{template['id']}"
-    payload = {"template_id": template["id"], "patient_id": str(test_patient.id)}
+    payload = {
+        "template_id": template["id"],
+        "patient_id": str(test_patient.id),
+        "professional_id": professional_id,
+    }
     await client.post(f"{base}/archive", headers=auth_headers)
 
     refused = await client.post("/api/v1/documents/consents", headers=auth_headers, json=payload)
@@ -1261,7 +1295,9 @@ async def test_signed_pdf_prints_id_document(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = " ".join(
-        subprocess.run(["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True)
+        subprocess.run(
+            ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
+        )
         .stdout.decode()
         .split()
     )
@@ -1394,28 +1430,55 @@ async def test_delete_rejects_signed_and_revoked_consent(client, auth_headers, t
 
 
 @pytest.mark.asyncio
-async def test_delete_rejects_preview_even_after_edit_and_archive(
+async def test_delete_allows_preview_and_archived_unsigned_consents(
     client, auth_headers, test_patient
 ):
-    doc = await new_consent(client, auth_headers, test_patient)
+    """Any consent without signature or revocation evidence can be deleted."""
+    from app.modules.documents.service import _documents_root
+
     base = "/api/v1/documents"
-    url = f"{base}/consents/{doc}"
+    doc = await new_consent(client, auth_headers, test_patient)
     preview = await client.post(f"{base}/generate", headers=auth_headers, json={"document_id": doc})
     assert preview.status_code == 200
-    assert (await client.delete(url, headers=auth_headers)).status_code == 409
-    edited = await client.patch(
-        f"{base}/{doc}", headers=auth_headers, json={"title": "Changed draft"}
-    )
-    assert edited.json()["data"]["status"] == "draft"
-    status = await client.get(
+    states = await client.get(
         f"{base}/consents/signature-status",
         params={"patient_id": str(test_patient.id)},
         headers=auth_headers,
     )
-    assert status.json()["data"][0]["deletable"] is False
-    assert (await client.delete(url, headers=auth_headers)).status_code == 409
+    assert states.json()["data"][0]["deletable"] is True
+    assert (await client.delete(f"{base}/consents/{doc}", headers=auth_headers)).status_code == 204
+    assert not list(_documents_root().glob(f"*/{doc}.pdf"))
+    # Already deleted: gone for everyone.
+    assert (await client.delete(f"{base}/consents/{doc}", headers=auth_headers)).status_code == 404
+
     archived = await new_consent(client, auth_headers, test_patient)
     assert (await client.delete(f"{base}/{archived}", headers=auth_headers)).status_code == 204
+    states = await client.get(
+        f"{base}/consents/signature-status",
+        params={"patient_id": str(test_patient.id)},
+        headers=auth_headers,
+    )
+    assert next(i for i in states.json()["data"] if i["id"] == archived)["deletable"] is True
     assert (
         await client.delete(f"{base}/consents/{archived}", headers=auth_headers)
+    ).status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_delete_kills_the_pending_link_and_keeps_signed_ones(
+    client, auth_headers, test_patient
+):
+    base = "/api/v1/documents"
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc, "sign")
+    assert (await client.delete(f"{base}/consents/{doc}", headers=auth_headers)).status_code == 204
+    pub = await client.get(
+        f"{base}/public/consents/current", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert pub.status_code == 404
+    signed = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, signed, "sign")
+    assert (await sign(client, token, relationship_to_patient="patient")).status_code == 200
+    assert (
+        await client.delete(f"{base}/consents/{signed}", headers=auth_headers)
     ).status_code == 409

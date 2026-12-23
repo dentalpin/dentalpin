@@ -9,7 +9,7 @@ const token = ref('')
 const endpoint = `${config.public.apiBaseUrl}/api/v1/documents/public/consents/current`
 // ``body_html`` is the server-rendered, allowlisted HTML of the consent body (#1171).
 // ``text`` is the raw source and is never rendered on this page.
-interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string }
+interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string, professional?: string | null, professional_license?: string | null, clinic_logo?: string | null, patient_id_document?: string | null, patient_birth_date?: string | null, patient_national_id?: string | null }
 const item = ref<PublicConsent | null>(null)
 const signer = ref('')
 const relation = ref('patient')
@@ -19,6 +19,13 @@ const relationOptions = computed(() => [
   { label: t('documents.consent.representative'), value: 'representative' }
 ])
 const idDocument = ref('')
+// When the patient signs, the ID document on file is proposed (the server only
+// accepts letters, digits and - . /); a guardian or representative types their own.
+const ID_ALLOWED = /^[A-Za-z0-9 .\-/]+$/
+function patientIdProposal(): string {
+  const value = item.value?.patient_national_id?.trim() || ''
+  return value && ID_ALLOWED.test(value) ? value : ''
+}
 // Guardians and representatives must give an ID document; the server enforces it too.
 const idRequired = computed(() => relation.value !== 'patient')
 const idMissing = computed(() => idRequired.value && !idDocument.value.trim())
@@ -26,6 +33,7 @@ const signature = ref<string | null>(null)
 const canvas = ref<InstanceType<typeof SignatureCanvas> | null>(null)
 watch(relation, (value) => {
   signer.value = value === 'patient' ? item.value?.patient || '' : ''
+  idDocument.value = value === 'patient' ? patientIdProposal() : ''
 })
 const busy = ref(false)
 const error = ref(false)
@@ -65,6 +73,7 @@ async function loadConsent() {
     if (generation !== loadGeneration) return
     item.value = result.data
     signer.value = result.data?.patient || ''
+    idDocument.value = patientIdProposal()
   } catch {
     if (generation === loadGeneration) error.value = true
   }
@@ -107,109 +116,210 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-6 py-8 space-y-6">
+  <main class="consent-page mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
     <p
       v-if="done"
       role="status"
+      class="consent-notice"
     >
       {{ t('documents.consent.completed') }}
     </p>
     <p
       v-else-if="error"
       role="alert"
+      class="consent-notice"
     >
       {{ t('documents.consent.linkError') }}
     </p>
-    <template v-else-if="item">
+    <article
+      v-else-if="item"
+      class="space-y-6"
+    >
       <header>
-        <p>{{ item.clinic }}</p><h1 class="text-2xl font-semibold">
+        <img
+          v-if="item.clinic_logo"
+          :src="item.clinic_logo"
+          alt=""
+          class="consent-logo"
+        >
+        <p
+          v-else
+          class="consent-clinic"
+        >
+          {{ item.clinic }}
+        </p>
+        <p class="consent-kicker">
+          {{ t('documents.consent.kicker') }}
+        </p>
+        <h1 class="consent-title">
           {{ item.title }}
-        </h1><p>{{ item.patient }}</p>
+        </h1>
       </header>
+      <dl
+        class="consent-strip"
+        data-testid="consent-strip"
+      >
+        <div>
+          <dt>{{ t('documents.consent.patient') }}</dt>
+          <dd>
+            {{ item.patient }}
+            <span
+              v-if="item.patient_id_document"
+              class="consent-license"
+              data-testid="consent-patient-id"
+            >{{ item.patient_id_document }}</span>
+            <span
+              v-if="item.patient_birth_date"
+              class="consent-license"
+              data-testid="consent-patient-birth"
+            >{{ item.patient_birth_date }}</span>
+          </dd>
+        </div>
+        <div v-if="item.professional">
+          <dt>{{ t('documents.consent.practitioner') }}</dt>
+          <dd>
+            {{ item.professional }}
+            <span
+              v-if="item.professional_license"
+              class="consent-license"
+            >{{ t('documents.consent.licenseNumber') }} {{ item.professional_license }}</span>
+          </dd>
+        </div>
+      </dl>
       <p
         v-if="item.purpose === 'revoke'"
-        class="font-semibold"
+        class="consent-notice font-semibold"
       >
         {{ t('documents.consent.revocationNotice') }}
       </p>
       <!-- eslint-disable vue/no-v-html -- sanitised server-side by render_consent_body, never the raw text -->
       <div
-        class="consent-body rounded border p-5"
+        class="consent-body"
         data-testid="consent-body"
         v-html="item.body_html"
       />
       <!-- eslint-enable vue/no-v-html -->
-      <UFormField
-        :label="t('documents.consent.signer')"
-        name="signer"
-      >
-        <UInput
-          v-model="signer"
-          class="w-full"
-          size="lg"
-        />
-      </UFormField>
-      <UFormField
-        :label="t('documents.consent.relationship')"
-        name="relationship"
-      >
-        <USelect
-          v-model="relation"
-          :items="relationOptions"
-          class="w-full"
-          size="lg"
-        />
-      </UFormField>
-      <UFormField
-        :label="t('documents.consent.idDocument')"
-        :hint="t('documents.consent.idDocumentHint')"
-        :required="idRequired"
-        name="signerIdDocument"
-      >
-        <UInput
-          v-model="idDocument"
-          class="w-full"
-          size="lg"
-          maxlength="64"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          :required="idRequired"
-        />
-      </UFormField>
-      <div>
-        <p>{{ t('documents.consent.drawSignature') }}</p><SignatureCanvas
-          ref="canvas"
-          v-model="signature"
-        />
-        <UButton
-          variant="ghost"
-          @click="canvas?.clear()"
+      <section class="consent-sign space-y-4">
+        <h2 class="consent-section">
+          {{ t('documents.consent.signerSection') }}
+        </h2>
+        <UFormField
+          :label="t('documents.consent.signer')"
+          name="signer"
         >
-          {{ t('documents.consent.clear') }}
+          <UInput
+            v-model="signer"
+            class="w-full"
+            size="xl"
+          />
+        </UFormField>
+        <UFormField
+          :label="t('documents.consent.relationship')"
+          name="relationship"
+        >
+          <USelect
+            v-model="relation"
+            :items="relationOptions"
+            class="w-full"
+            size="xl"
+          />
+        </UFormField>
+        <UFormField
+          :label="t('documents.consent.idDocument')"
+          :description="t('documents.consent.idDocumentHint')"
+          :required="idRequired"
+          name="signerIdDocument"
+        >
+          <UInput
+            v-model="idDocument"
+            class="w-full"
+            size="xl"
+            maxlength="64"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            :required="idRequired"
+          />
+        </UFormField>
+        <h2 class="consent-section pt-2">
+          {{ t('documents.consent.signSection') }}
+        </h2>
+        <div>
+          <p class="consent-hint">
+            {{ t('documents.consent.drawSignature') }}
+          </p>
+          <SignatureCanvas
+            ref="canvas"
+            v-model="signature"
+          />
+          <UButton
+            variant="ghost"
+            @click="canvas?.clear()"
+          >
+            {{ t('documents.consent.clear') }}
+          </UButton>
+        </div>
+        <p
+          v-if="submitFailed"
+          role="alert"
+          class="consent-notice"
+        >
+          {{ t('documents.consent.submitFailed') }}
+        </p>
+        <UButton
+          :disabled="busy || !signature || !signer.trim() || idMissing"
+          size="xl"
+          block
+          class="consent-confirm"
+          @click="submit"
+        >
+          {{ t('documents.consent.confirm') }}
         </UButton>
-      </div>
-      <p
-        v-if="submitFailed"
-        role="alert"
-      >
-        {{ t('documents.consent.submitFailed') }}
-      </p>
-      <UButton
-        :disabled="busy || !signature || !signer.trim() || idMissing"
-        size="lg"
-        @click="submit"
-      >
-        {{ t('documents.consent.confirm') }}
-      </UButton>
-    </template>
-    <p v-else>
+      </section>
+    </article>
+    <p
+      v-else
+      class="consent-notice"
+    >
       {{ t('documents.consent.loading') }}
     </p>
   </main>
 </template>
 
 <style scoped>
+/* Palette shared with the signed PDF (consent_pdf.py). */
+.consent-page { color: #172332; }
+.consent-logo { max-height: 3.5rem; max-width: 70%; object-fit: contain; margin-bottom: 1rem; }
+.consent-clinic { font-size: 1rem; font-weight: 600; color: #126d77; margin-bottom: 1rem; }
+.consent-kicker { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: #516875; }
+.consent-title {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding-bottom: 0.4rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #126d77;
+  border-bottom: 3px solid #e8896a;
+}
+.consent-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem 1.5rem;
+  padding: 0.875rem 1rem;
+  background: #eaf8fa;
+  border: 1px solid #cfe2e5;
+  border-radius: 0.5rem;
+}
+@media (min-width: 640px) { .consent-strip { grid-template-columns: 1fr 1fr; } }
+.consent-strip dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #516875; }
+.consent-strip dd { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.consent-license { display: block; font-size: 0.875rem; font-weight: 400; color: #516875; }
+.consent-notice { padding: 0.75rem 1rem; border-radius: 0.5rem; background: #eaf8fa; border: 1px solid #cfe2e5; }
+.consent-section { font-size: 1.125rem; font-weight: 700; color: #126d77; }
+.consent-hint { font-size: 0.9375rem; color: #516875; margin-bottom: 0.5rem; }
+.consent-sign { padding-top: 1.25rem; border-top: 1px solid #cfe2e5; }
+.consent-confirm { background: #126d77; }
 /* Text stays comfortable to read on a tablet held at arm's length. */
 .consent-body {
   font-size: 1.125rem;
@@ -231,6 +341,9 @@ async function submit() {
 .consent-body :deep(h2) { font-size: 1.5rem; }
 .consent-body :deep(h3) { font-size: 1.25rem; }
 .consent-body :deep(h4) { font-size: 1.125rem; }
+.consent-body :deep(h2),
+.consent-body :deep(h3),
+.consent-body :deep(h4) { color: #126d77; }
 .consent-body :deep(ul) { list-style: disc; }
 .consent-body :deep(ol) { list-style: decimal; }
 .consent-body :deep(ul),

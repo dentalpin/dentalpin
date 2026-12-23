@@ -109,7 +109,7 @@
       "title": "الموافقات المستنيرة",
       "template": "نموذج العيادة",
       "selectTemplate": "اختر نموذجًا",
-      "create": "إنشاء والحصول على الرابط",
+      "create": "إنشاء موافقة",
       "editTemplate": "تعديل النموذج",
       "manageTemplate": "إنشاء نموذج أو تعديله",
       "templateTitle": "عنوان النموذج",
@@ -159,8 +159,134 @@
       "qrTitle": "امسح للتوقيع",
       "signedToast": "تم توقيع الموافقة",
       "formatHelp": "التنسيق: ابدأ السطر بـ # (عنوان) أو ## / ### (عناوين فرعية)، وضع النص بين **نجمتين مزدوجتين** للخط العريض أو *نجمة واحدة* للخط المائل، وابدأ الأسطر بـ - أو 1. للقوائم. السطر الفارغ يبدأ فقرة جديدة. كل ما عدا ذلك، بما في ذلك HTML والروابط، يُعرض كما كُتب تماماً.",
-      "variablesHelp": "المتغيرات: اكتب {variables} في النص وسيتم ملؤها عند إنشاء موافقة من هذا القالب (المريض والعيادة والطبيب والتاريخ). تظهر القيمة غير المتوفرة على شكل ââââ ليمكن كتابتها قبل التوقيع. تبقى الأسماء غير المعروفة كما هي.",
-      "unknownVariables": "لم يتم التعرف على بعض متغيرات القالب وتُركت كما هي: {names}"
+      "variablesHelp": "المتغيرات: اكتب {variables} في النص وسيتم ملؤها عند إنشاء موافقة من هذا القالب (المريض والعيادة والطبيب والتاريخ). تظهر القيمة غير المتوفرة على شكل ———— ليمكن كتابتها قبل التوقيع. تبقى الأسماء غير المعروفة كما هي.",
+      "unknownVariables": "لم يتم التعرف على بعض متغيرات القالب وتُركت كما هي: {names}",
+      "practitioner": "الطبيب المعالج",
+      "selectPractitioner": "اختر طبيباً",
+      "practitionerRequired": "مطلوب لإنشاء الموافقة",
+      "defaultFromTodayAppointment": "مأخوذ من موعد اليوم",
+      "defaultFromTreatmentPlan": "مأخوذ من خطة العلاج النشطة",
+      "defaultFromCurrentUser": "مأخوذ من حسابك المهني",
+      "beforeSigningTitle": "قبل التوقيع",
+      "beforeSigningHelp": "تنقص بعض البيانات المستخدمة في هذا القالب. أكملها الآن لملء الوثيقة أو تابع بدون إكمالها.",
+      "missingField": {
+        "patient_id_document": "وثيقة هوية المريض",
+        "patient_birth_date": "تاريخ ميلاد المريض",
+        "patient_phone": "هاتف المريض",
+        "professional_license": "رقم ترخيص الطبيب",
+        "treatment_teeth": "السن/الأسنان المراد علاجها"
+      },
+      "licenseSettingsHint": "يُطبّق على هذه الوثيقة فقط. لحفظه بشكل دائم، انتقل إلى الإعدادات › المستخدمون.",
+      "saveToPatient": "حفظ أيضاً في ملف المريض",
+      "continue": "متابعة",
+      "continueWithoutCompleting": "المتابعة بدون إكمال",
+      "continuedWithBlanks": "تنبيه: ستحتوي الوثيقة على فراغات (————) للبيانات غير المكتملة.",
+      "kicker": "الموافقة المستنيرة",
+      "licenseNumber": "رقم الترخيص",
+      "signSection": "توقيعك",
+      "signerSection": "بيانات الموقّع",
+      "readyCount": "{done} من {total} بيانات جاهزة"
+    },
+    "consents": {
+      "title": "Consents",
+      "subtitle": "What is missing, what is awaiting a signature and what is already signed.",
+      "new": "New consent",
+      "tiles": {
+        "missing": "Missing",
+        "pending": "Awaiting signature",
+        "signed": "Signed",
+        "revoked": "Revoked"
+      },
+      "tilesHint": {
+        "missing": "Upcoming appointments without a consent",
+        "pending": "Prepared, not signed",
+        "signed": "Last 30 days",
+        "revoked": "Last 30 days"
+      },
+      "search": "Search patient",
+      "professional": "Practitioner",
+      "allProfessionals": "All practitioners",
+      "from": "From",
+      "to": "To",
+      "resetFilters": "Clear filters",
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment and appointment",
+        "document": "Document",
+        "professional": "Practitioner",
+        "status": "Status",
+        "action": "Action"
+      },
+      "minorSigns": "Minor: the guardian signs",
+      "appointmentOn": "Appointment: {date}",
+      "linkState": {
+        "valid": "Link active",
+        "expired": "Link expired",
+        "none": "No link"
+      },
+      "actions": {
+        "prepare": "Prepare and sign",
+        "resend": "Resend",
+        "viewPdf": "View PDF",
+        "delete": "Delete"
+      },
+      "confirmDelete": "Delete “{title}”? It is not signed and its link or QR will stop working.",
+      "deleted": "Consent deleted.",
+      "empty": {
+        "missing": "No consent is missing in this period.",
+        "pending": "No consents are awaiting a signature.",
+        "signed": "No signed consents in this period yet.",
+        "revoked": "No revoked consents in this period."
+      },
+      "loadFailed": "The inbox could not be loaded. Try again.",
+      "professionalFromAppointment": "Taken from the appointment",
+      "templates": {
+        "purpose": "Purpose",
+        "purposes": {
+          "treatment": "None (treatment)",
+          "data_protection": "Data protection",
+          "whatsapp": "WhatsApp authorisation",
+          "commercial": "Commercial communications",
+          "review_reminders": "Check-up reminders"
+        },
+        "treatments": "Treatments that need it",
+        "treatmentsHelp": "The Consents section warns when an appointment has one of these treatments and this template is not signed.",
+        "treatmentsSearch": "Search catalog treatment",
+        "noTreatments": "No linked treatments",
+        "consentsCount": "{count} consents created",
+        "saveLinks": "Save treatments",
+        "linksSaved": "Treatments saved.",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "practitionerVarsWarning": "This kind of consent has no practitioner: the practitioner name and licence number will be blank. Remove those variables from the text."
+      },
+      "wizard": {
+        "step1": "Patient and treatment",
+        "step2": "Review the document",
+        "step3": "Signature",
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "treatmentHelp": "Optional: suggests the matching template.",
+        "template": "Template",
+        "suggested": "Suggested",
+        "next": "Next",
+        "back": "Back",
+        "createFailed": "The consent could not be prepared.",
+        "completeFailed": "The datum could not be saved.",
+        "minorNote": "Minor: the guardian or representative will sign.",
+        "allReady": "All data is ready.",
+        "blankLegend": "Yellow gaps are missing data; fill them in on the right.",
+        "onTablet": "On the tablet",
+        "onTabletHelp": "Opens the signing page on this screen, for the clinic tablet.",
+        "viaQr": "With QR or link",
+        "viaQrHelp": "The patient signs on their phone. The link lasts 30 minutes and the consent stays pending.",
+        "onPaper": "On paper",
+        "soon": "Coming soon",
+        "backToInbox": "Back to the inbox"
+      }
     }
+  },
+  "nav": {
+    "consents": "Consents"
   }
 }

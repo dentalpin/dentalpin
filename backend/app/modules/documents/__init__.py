@@ -7,7 +7,13 @@ from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule, ModuleContext
 
 from . import lifecycle
-from .models import ConsentEvidence, ConsentSigningLink, ConsentTemplate, GeneratedDocument
+from .models import (
+    ConsentEvidence,
+    ConsentSigningLink,
+    ConsentTemplate,
+    ConsentTemplateTreatment,
+    GeneratedDocument,
+)
 from .router import router
 from .tools import get_tools as _get_tools
 
@@ -24,10 +30,11 @@ class DocumentsModule(BaseModule):
         "author": "DentalPin Contributors",
         "license": "BSL-1.1",
         "category": "official",
-        # ``patients`` only — patient demographics feed the document
-        # letterhead body. The prescription form holds free-text
-        # medication lines; there is no catalog coupling.
-        "depends": ["patients"],
+        # ``patients`` feeds the document body. ``agenda`` and ``catalog`` are
+        # read only by the consents inbox (``consent_inbox.py``: appointments
+        # whose treatment calls for a consent) and by the template-to-treatment
+        # links (FK to the catalog). Prescriptions stay free text.
+        "depends": ["patients", "agenda", "catalog"],
         "installable": True,
         "auto_install": False,
         "removable": True,
@@ -40,24 +47,41 @@ class DocumentsModule(BaseModule):
             "layer_path": "frontend",
             "navigation": [
                 {
+                    "label": "nav.consents",
+                    "section": "clinical",
+                    "to": "/consents",
+                    "icon": "i-lucide-clipboard-signature",
+                    "permission": "documents.read",
+                    "order": 74,
+                },
+                {
                     "label": "nav.documents",
                     "section": "clinical",
                     "to": "/documents",
                     "icon": "i-lucide-file-text",
                     "permission": "documents.read",
                     "order": 75,
-                }
+                },
             ],
         },
     }
 
     def get_models(self) -> list:
-        return [GeneratedDocument, ConsentTemplate, ConsentSigningLink, ConsentEvidence]
+        return [
+            GeneratedDocument,
+            ConsentTemplate,
+            ConsentTemplateTreatment,
+            ConsentSigningLink,
+            ConsentEvidence,
+        ]
 
     def get_router(self) -> APIRouter:
         from .consent import router as consent_router
+        from .consent_inbox_router import router as consent_inbox_router
 
         combined = APIRouter()
+        # The inbox routes (``/consents/inbox``) go before the id routes.
+        combined.include_router(consent_inbox_router)
         combined.include_router(consent_router)
         # The existing router contains an empty root path, which cannot be
         # nested with include_router without a prefix. Preserve those routes.

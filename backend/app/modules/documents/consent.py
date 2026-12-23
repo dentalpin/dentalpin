@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
@@ -29,11 +30,75 @@ Purpose = Literal["sign", "revoke"]
 class TemplateBody(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=30000)
+    # What the template is for; omitted keeps the current value (``treatment`` on create).
+    purpose: (
+        Literal["treatment", "data_protection", "whatsapp", "commercial", "review_reminders"] | None
+    ) = None
+
+
+class TemplateTreatments(BaseModel):
+    """Whole list of catalog treatments linked to a template (replaces the old one)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    catalog_item_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+
+
+class TemplateOrder(BaseModel):
+    """Template ids in the order they should be listed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=500)
+
+
+class ConsentOverrides(BaseModel):
+    """Optional values supplied by staff to fill missing consent variables."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    patient_id_document: str | None = Field(default=None, max_length=50)
+    patient_birth_date: date | None = None
+    patient_phone: str | None = Field(default=None, max_length=20)
+    professional_license: str | None = Field(default=None, max_length=50)
+    treatment_teeth: str | None = Field(default=None, max_length=100)
+
+    @field_validator(
+        "patient_id_document",
+        "patient_phone",
+        "professional_license",
+        "treatment_teeth",
+        mode="before",
+    )
+    @classmethod
+    def _clean_text(cls, value: object) -> object:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            cleaned = " ".join(value.split())
+            return cleaned or None
+        return value
+
+    @field_validator("patient_birth_date", mode="before")
+    @classmethod
+    def _empty_date_is_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 class CreateConsent(BaseModel):
     patient_id: uuid.UUID
     template_id: uuid.UUID
+    # Required for treatment consents; communications/data-protection ones have none.
+    professional_id: uuid.UUID | None = None
+    overrides: ConsentOverrides | None = None
+    save_to_patient: bool = False
+
+
+class CompleteConsentDraft(BaseModel):
+    overrides: ConsentOverrides = Field(default_factory=ConsentOverrides)
+    save_to_patient: bool = False
 
 
 class SignConsent(BaseModel):
@@ -73,11 +138,28 @@ async def create_template(data: TemplateBody, ctx: Ctx, _: Write, db: Db) -> dic
     return await ConsentService.create_template(data, ctx, db)
 
 
+@router.put("/consent-templates/order")
+async def set_template_order(data: TemplateOrder, ctx: Ctx, _: Write, db: Db) -> dict:
+    return await ConsentService.set_template_order(data.ids, ctx, db)
+
+
 @router.put("/consent-templates/{template_id}")
 async def update_template(
     template_id: uuid.UUID, data: TemplateBody, ctx: Ctx, _: Write, db: Db
 ) -> dict:
     return await ConsentService.update_template(template_id, data, ctx, db)
+
+
+@router.get("/consent-templates/{template_id}/treatments")
+async def get_template_treatments(template_id: uuid.UUID, ctx: Ctx, _: Read, db: Db) -> dict:
+    return await ConsentService.get_template_treatments(template_id, ctx, db)
+
+
+@router.put("/consent-templates/{template_id}/treatments")
+async def set_template_treatments(
+    template_id: uuid.UUID, data: TemplateTreatments, ctx: Ctx, _: Write, db: Db
+) -> dict:
+    return await ConsentService.set_template_treatments(template_id, data.catalog_item_ids, ctx, db)
 
 
 @router.post("/consent-templates/{template_id}/archive")
@@ -100,6 +182,13 @@ async def consent_signature_status(
 @router.post("/consents", status_code=201)
 async def create_consent(data: CreateConsent, ctx: Ctx, _: Write, db: Db) -> dict:
     return await ConsentService.create_consent(data, ctx, db)
+
+
+@router.post("/consents/{document_id}/complete")
+async def complete_consent(
+    document_id: uuid.UUID, data: CompleteConsentDraft, ctx: Ctx, _: Write, db: Db
+) -> dict:
+    return await ConsentService.complete_consent(document_id, data, ctx, db)
 
 
 @router.delete("/consents/{document_id}", status_code=204)

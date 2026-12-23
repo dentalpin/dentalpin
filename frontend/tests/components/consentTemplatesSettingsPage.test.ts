@@ -75,7 +75,7 @@ describe('consent templates settings page', () => {
       await wrapper.get('textarea').setValue('  New text  ')
       await button(wrapper, /Save template|documents\.consent\.saveTemplate/).trigger('click')
       await flushPromises()
-      expect(post).toHaveBeenCalledWith('/api/v1/documents/consent-templates', { title: 'New template', body: 'New text' })
+      expect(post).toHaveBeenCalledWith('/api/v1/documents/consent-templates', { title: 'New template', body: 'New text', purpose: 'treatment' })
       expect(put).not.toHaveBeenCalled()
       expect(get).toHaveBeenCalledTimes(2)
     } finally { wrapper.unmount() }
@@ -86,14 +86,14 @@ describe('consent templates settings page', () => {
     await flushPromises()
     try {
       const row = wrapper.findAll('li').find(li => li.text().includes('Whitening'))!
-      await row.get('button').trigger('click')
+      await row.get('[data-testid="template-edit"]').trigger('click')
       expect((wrapper.get('input').element as HTMLInputElement).value).toBe('Whitening')
       expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('Synthetic whitening text')
       await wrapper.get('textarea').setValue('Updated whitening text')
       await button(wrapper, /Save template|documents\.consent\.saveTemplate/).trigger('click')
       await flushPromises()
       expect(put).toHaveBeenCalledWith('/api/v1/documents/consent-templates/tpl-2', {
-        title: 'Whitening', body: 'Updated whitening text'
+        title: 'Whitening', body: 'Updated whitening text', purpose: 'treatment'
       })
       expect(post).not.toHaveBeenCalled()
     } finally { wrapper.unmount() }
@@ -104,7 +104,7 @@ describe('consent templates settings page', () => {
     await flushPromises()
     try {
       const row = wrapper.findAll('li').find(li => li.text().includes('Extraction'))!
-      await row.get('button').trigger('click')
+      await row.get('[data-testid="template-edit"]').trigger('click')
       await flushPromises()
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
       expect(document.activeElement).toBe(wrapper.get('textarea').element)
@@ -161,5 +161,33 @@ describe('documents settings plugin', () => {
     expect(entry).toMatchObject({ category: 'clinical', permission: 'documents.write' })
     // The letterhead page stays registered.
     expect(registered.some(e => e.path === 'documents-letterhead')).toBe(true)
+  })
+
+  it('moves a template down and saves the whole order', async () => {
+    const wrapper = await mountSuspended(DocumentsConsentTemplatesPage)
+    await flushPromises()
+    try {
+      const down = wrapper.findAll('[data-testid="template-move-down"]')
+      await down[0]!.trigger('click')
+      await flushPromises()
+      expect(put).toHaveBeenCalledWith('/api/v1/documents/consent-templates/order', {
+        ids: ['tpl-2', 'tpl-1', 'tpl-3']
+      })
+      // The first one cannot go up, the last one cannot go down.
+      expect(wrapper.findAll('[data-testid="template-move-up"]')[0]!.attributes('disabled')).toBeDefined()
+      expect(down[2]!.attributes('disabled')).toBeDefined()
+    } finally { wrapper.unmount() }
+  })
+
+  it('warns when a non-treatment template uses practitioner variables', async () => {
+    const wrapper = await mountSuspended(DocumentsConsentTemplatesPage)
+    await flushPromises()
+    try {
+      expect(wrapper.find('[data-testid="template-practitioner-warning"]').exists()).toBe(false)
+      await wrapper.get('textarea').setValue('Lo atiende {{ professional_name }}')
+      wrapper.findComponent({ name: 'USelect' }).vm.$emit('update:modelValue', 'whatsapp')
+      await flushPromises()
+      expect(wrapper.find('[data-testid="template-practitioner-warning"]').exists()).toBe(true)
+    } finally { wrapper.unmount() }
   })
 })

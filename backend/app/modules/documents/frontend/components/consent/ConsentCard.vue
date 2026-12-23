@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { PERMISSIONS } from '~~/app/config/permissions'
+import ConsentProfessionalSelect from './ConsentProfessionalSelect.vue'
+import ConsentReadinessPanel, { type ConsentOverridesPayload } from './ConsentReadinessPanel.vue'
 
-interface ConsentTemplate { id: string, title: string, body: string, is_active?: boolean }
+interface ConsentTemplate { id: string, title: string, body: string, is_active?: boolean, purpose?: string }
 interface ConsentDocument {
   id: string
   title: string
   status: string
+  professional_id?: string | null
   content: { text?: string }
   signed: boolean
   revoked: boolean
@@ -13,6 +16,10 @@ interface ConsentDocument {
   deletable: boolean
 }
 interface ConsentSignatureStatus { id: string, signed: boolean, revoked: boolean, deletable?: boolean }
+interface PendingReadiness {
+  documentId: string
+  missingVariables: string[]
+}
 
 const props = defineProps<{ ctx: { patient: { id: string } } }>()
 const { t, locale } = useI18n()
@@ -21,13 +28,26 @@ const { can } = usePermissions()
 const templates = ref<ConsentTemplate[]>([])
 const documents = ref<ConsentDocument[]>([])
 const templateId = ref('')
+const professionalId = ref<string | null>(null)
+const pendingReadiness = ref<PendingReadiness | null>(null)
+const blanksWarning = ref(false)
 const editingConsent = ref('')
 const consentTitle = ref('')
 const consentText = ref('')
 const signingUrl = ref('')
 const qrImage = ref('')
 const qrOpen = ref(false)
-const templateOptions = computed(() => templates.value.filter(item => item.is_active !== false).map(item => ({ label: item.title, value: item.id })))
+const templateOptions = computed(() =>
+  templates.value
+    .filter(item => item.is_active !== false)
+    .map(item => ({ label: item.title, value: item.id }))
+)
+// Only treatment consents name a practitioner (the others are the clinic's, as data controller).
+const needsProfessional = computed(() => {
+  const tpl = templates.value.find(item => item.id === templateId.value)
+  return !tpl || !tpl.purpose || tpl.purpose === 'treatment'
+})
+const canWritePatient = computed(() => can(PERMISSIONS.patients.write))
 const message = ref('')
 const busy = ref(false)
 const toast = useToast()
@@ -49,6 +69,7 @@ watch(qrOpen, (open) => {
     if (pending.purpose === 'sign' ? doc.signed && doc.evidenceAvailable : doc.revoked) {
       qrOpen.value = false
       message.value = ''
+      blanksWarning.value = false
       toast.add({ title: t(pending.purpose === 'sign' ? 'documents.consent.signedToast' : 'documents.consent.revoked'), color: 'success' })
     }
   }, 3000)
@@ -81,19 +102,63 @@ async function refresh() {
 }
 
 async function create() {
+  if (!templateId.value || (needsProfessional.value && !professionalId.value)) return
   busy.value = true
+  blanksWarning.value = false
   try {
-    const result = await api.post<{ data: { id: string, unknown_variables?: string[] } }>('/api/v1/documents/consents', {
-      patient_id: props.ctx.patient.id, template_id: templateId.value
+    const result = await api.post<{
+      data: { id: string, missing_variables?: string[], unknown_variables?: string[] }
+    }>('/api/v1/documents/consents', {
+      patient_id: props.ctx.patient.id,
+      template_id: templateId.value,
+      professional_id: needsProfessional.value ? professionalId.value : undefined
     })
     const unknown = result.data.unknown_variables
     if (unknown?.length) {
       toast.add({ title: t('documents.consent.unknownVariables', { names: unknown.join(', ') }), color: 'warning' })
     }
-    await link(result.data.id, 'sign')
+    const missing = result.data.missing_variables ?? []
     await refresh()
+    if (missing.length > 0) {
+      pendingReadiness.value = { documentId: result.data.id, missingVariables: missing }
+    } else {
+      pendingReadiness.value = null
+      await link(result.data.id, 'sign')
+    }
   } finally { busy.value = false }
 }
+
+async function completeMissing(payload: { overrides: ConsentOverridesPayload, saveToPatient: boolean }) {
+  if (!pendingReadiness.value) return
+  const documentId = pendingReadiness.value.documentId
+  busy.value = true
+  try {
+    const res = await api.post<{ data: { id: string, missing_variables?: string[] } }>(
+      `/api/v1/documents/consents/${documentId}/complete`,
+      {
+        overrides: payload.overrides,
+        save_to_patient: payload.saveToPatient
+      }
+    )
+    const remaining = res.data.missing_variables ?? []
+    blanksWarning.value = remaining.length > 0
+    pendingReadiness.value = null
+    await refresh()
+    await link(documentId, 'sign')
+  } finally { busy.value = false }
+}
+
+async function skipMissing() {
+  if (!pendingReadiness.value) return
+  const documentId = pendingReadiness.value.documentId
+  busy.value = true
+  try {
+    pendingReadiness.value = null
+    blanksWarning.value = true
+    await link(documentId, 'sign')
+  } finally { busy.value = false }
+}
+
 async function link(id: string, purpose: 'sign' | 'revoke') {
   const result = await api.post<{ data: { url: string, qr_data_url: string } }>(`/api/v1/documents/consents/${id}/links?purpose=${purpose}`, {})
   signingUrl.value = result.data.url
@@ -125,6 +190,7 @@ async function archiveConsent(id: string) {
     await api.del(`/api/v1/documents/${id}`)
     signingUrl.value = ''
     editingConsent.value = ''
+    if (pendingReadiness.value?.documentId === id) pendingReadiness.value = null
     message.value = t('documents.consent.linksInvalidated')
     await refresh()
   } finally { busy.value = false }
@@ -137,6 +203,7 @@ async function deleteConsent(doc: ConsentDocument) {
     signingUrl.value = ''
     qrImage.value = ''
     if (editingConsent.value === doc.id) editingConsent.value = ''
+    if (pendingReadiness.value?.documentId === doc.id) pendingReadiness.value = null
     message.value = t('documents.consent.deleted')
   } catch {
     message.value = t('documents.consent.deleteFailed')
@@ -194,24 +261,51 @@ onMounted(() => refresh())
         {{ t('documents.consent.title') }}
       </h3>
     </template>
-    <label class="block text-sm">{{ t('documents.consent.template') }}</label>
-    <USelect
-      v-model="templateId"
-      :items="templateOptions"
-      :placeholder="t('documents.consent.selectTemplate')"
-      class="w-full"
+    <div class="space-y-1">
+      <label class="block text-sm font-medium">{{ t('documents.consent.template') }}</label>
+      <USelect
+        v-model="templateId"
+        :items="templateOptions"
+        :placeholder="t('documents.consent.selectTemplate')"
+        class="w-full"
+        data-testid="consent-template-select"
+      />
+    </div>
+    <ConsentProfessionalSelect
+      v-if="can(PERMISSIONS.generatedDocuments.write) && needsProfessional"
+      v-model="professionalId"
+      :patient-id="props.ctx.patient.id"
+      :disabled="busy"
     />
     <div
       v-if="can(PERMISSIONS.generatedDocuments.write)"
       class="flex flex-wrap gap-2"
     >
       <UButton
-        :disabled="!templateId || busy"
+        :disabled="!templateId || (needsProfessional && !professionalId) || busy"
+        data-testid="consent-create-button"
         @click="create"
       >
         {{ t('documents.consent.create') }}
       </UButton>
     </div>
+    <ConsentReadinessPanel
+      v-if="pendingReadiness"
+      :missing-variables="pendingReadiness.missingVariables"
+      :can-write-patient="canWritePatient"
+      :busy="busy"
+      @complete="completeMissing"
+      @skip="skipMissing"
+      @cancel="pendingReadiness = null"
+    />
+    <p
+      v-if="blanksWarning"
+      class="text-xs text-warning font-medium"
+      role="status"
+      data-testid="consent-blanks-notice"
+    >
+      {{ t('documents.consent.continuedWithBlanks') }}
+    </p>
     <NuxtLink
       v-if="can(PERMISSIONS.generatedDocuments.write)"
       to="/settings/clinical/consent-templates"
@@ -226,6 +320,13 @@ onMounted(() => refresh())
     >
       <template #body>
         <div class="flex flex-col items-center gap-3 p-4">
+          <p
+            v-if="blanksWarning"
+            class="text-xs text-warning font-medium text-center"
+            data-testid="consent-qr-blanks-notice"
+          >
+            {{ t('documents.consent.continuedWithBlanks') }}
+          </p>
           <img
             v-if="qrImage"
             :src="qrImage"
@@ -324,7 +425,7 @@ onMounted(() => refresh())
                 {{ t('documents.consent.archiveConsent') }}
               </UButton>
               <UButton
-                v-if="doc.status === 'draft' && !doc.revoked && doc.deletable"
+                v-if="doc.deletable"
                 size="xs"
                 color="error"
                 variant="outline"
@@ -374,6 +475,16 @@ onMounted(() => refresh())
               {{ t('documents.consent.downloadRevocation') }}
             </UButton>
           </template>
+          <UButton
+            v-else-if="doc.status === 'archived' && doc.deletable && can(PERMISSIONS.generatedDocuments.write)"
+            size="xs"
+            color="error"
+            variant="outline"
+            :disabled="busy"
+            @click="deleteConsent(doc)"
+          >
+            {{ t('documents.consent.deleteConsent') }}
+          </UButton>
           <p v-else-if="!doc.evidenceAvailable">
             {{ t('documents.consent.evidenceUnavailable') }}
           </p>

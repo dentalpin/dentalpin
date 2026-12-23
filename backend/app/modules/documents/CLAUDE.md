@@ -20,6 +20,8 @@ Routes mounted at `/api/v1/documents/`.
 
 ## Informed consents
 
+- `POST /documents/consents` — create an unsigned consent draft (`documents.write`). Requires an explicit active clinic practitioner (`professional_id`, membership `is_professional=true`; 422 otherwise, never accepting non-professionals even when they are the caller). Keeps the staff preparer in `created_by` and stores the practitioner in `generated_documents.professional_id` (migration `doc_0005`, nullable FK to `users.id`, indexed, reversible). Accepts optional `overrides` (`patient_id_document`, `patient_birth_date`, `patient_phone`, `professional_license`) and `save_to_patient` (requires `patients.write`; 403 otherwise; never writes `professional_license` to `User`). Returns `missing_variables` computed by the pure `consent_readiness(...)` helper only for variables the template actually references, plus `unknown_variables` when present.
+- `POST /documents/consents/{document_id}/complete` — re-render an unsigned consent draft from its source template with completed `overrides` (`documents.write`, optional `patients.write` when `save_to_patient=true`), applying the same `consent_variables` Markdown escaping, clearing any preview PDF and invalidating all pending signing links under the document lock (409 if signed or archived).
 - `DELETE /documents/consents/{document_id}` — soft-delete an unsigned draft,
   including one awaiting signature (`documents.write`, like creation). Returns
   204, 404 for missing/deleted/foreign or non-consent documents, 403 without
@@ -45,7 +47,7 @@ consents cannot receive new signing links. A signed consent cannot be edited,
 archived or regenerated; its persisted
 PDF is downloaded verbatim. Revocations have separate signatures, dates,
 PDFs and SHA-256 hashes, without rewriting the original. The public page
-uses no staff session. Evidence includes signer relationship, IP and user
+uses no staff session and mirrors the PDF design (logo, title, patient/practitioner strip with licence); its payload adds `professional_license`, `clinic_logo`, `patient_id_document`, `patient_birth_date` and `patient_national_id` (the clinic decided the strip may show them, as the PDF does) only while the link is valid and unused: an expired or used link is a 404 and reveals nothing. The page proposes `patient_national_id` as the signer's ID only when the signer is the patient. Evidence includes signer relationship, IP and user
 agent. The migration is on the documents branch and is reversible.
 
 The clinic-scoped `GET /consents/signature-status?patient_id=…` returns
@@ -91,8 +93,8 @@ inserted values are not re-scanned. Names, from existing model fields only:
 | `patient_birth_date` | `patient.date_of_birth`, `format_pdf_date` |
 | `patient_phone` | `patient.phone` (only inserted when explicitly present in the template) |
 | `clinic_name` | `DocumentPDFService._letterhead(clinic)["name"]` (same as the PDF header) |
-| `professional_name` | current user's first and last name |
-| `professional_license` | `user.professional_id` |
+| `professional_name` | selected practitioner's first and last name (`generated_documents.professional_id`) |
+| `professional_license` | selected practitioner's `user.professional_id` (or per-document override) |
 | `date` | The day the consent is prepared (created): `clinic_today(clinic.timezone)`, `format_pdf_date`; the signing time is printed separately in the signed PDF |
 
 The date locale is the clinic `communication_language` (as for signing
@@ -114,8 +116,10 @@ that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
 
 ## Dependencies
 
-`manifest.depends = ["patients"]` — reads patient demographics for the
-PDF body. The `doc_0001` migration FKs to `patients.id` (declared
+`manifest.depends = ["patients", "agenda", "catalog"]` — patient demographics
+for the PDF body; `agenda` and `catalog` for the consents inbox (`consent_inbox.py`,
+the only file that reads appointments; it also reads `appointment_treatments`, owned by
+`treatment_plan`, as a bare `sa.table(...)` with no import or FK). The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
 is no catalog coupling. A medication's optional `notes` prints on the PDF
@@ -131,10 +135,11 @@ calling clinic (`PatientService.get_patient`) and returns `None`
 otherwise — the router surfaces a 400, so a document can never
 reference an out-of-clinic patient.
 
-## PDF rendering (`pdf.py`)
+## PDF rendering (`pdf.py` and `consent_pdf.py`)
 
-- WeasyPrint via `asyncio.to_thread` (mirrors billing). Four templates
-  keyed by `document_type`, all content escaped.
+- WeasyPrint via `asyncio.to_thread` (mirrors billing). `pdf.py` renders prescriptions, medical certificates, referrals and radiology requests unchanged; for `informed_consent`, `DocumentPDFService._generate_html` delegates to `consent_pdf.render_consent_html` (dedicated layout with letterhead logo or clinic name, single coral-underlined title, patient/practitioner metadata strip without UUID, flowing Markdown body, unbroken patient+practitioner signature block, visible draft badge on unsigned previews, and `@page` footer with clinic details + localized page counter — no "Generated with DentalPin"). Legacy drafts without `professional_id` omit the practitioner cell and signature line. Signed consent PDFs are stored verbatim on disk and served with SHA-256 verification without ever regenerating them.
+- All 15 `PDF_LOCALES` are covered in both `pdf._LABELS` and `consent_pdf.CONSENT_PDF_LABELS` (guarded by `tests/test_pdf_label_coverage.py`).
+- `ConsentCard.vue` reuses `ConsentProfessionalSelect.vue` + `useConsentProfessionalDefault.ts` (resolving defaults in order: today's non-cancelled appointment → active treatment plan → current user if practitioner → empty, querying optional `agenda`/`treatment_plan` endpoints only when active without expanding `manifest.depends`) and `ConsentReadinessPanel.vue` ("Before signing" step before generating the signing link/QR).
 - Letterhead resolves `clinic.settings["documents"]["letterhead"]`
   first, falling back per-key to the clinic profile (name, address,
   phone, email, tax_id). `logo` is an inline data URL when set.
@@ -236,7 +241,35 @@ Nuxt layer at `frontend/` with:
   the `#body` slot.
 - Settings: letterhead editor card registered via
   `registerSettingsPage` (category `billing`).
-- Navigation: sidebar entry gated on `documents.read`, order 75.
+- Navigation: sidebar entry gated on `documents.read`, order 75, and
+  «Consentimientos» (`/consents`, order 74).
+- Pages `/consents` (inbox: Faltan / Pendientes / Firmados / Revocados, filters, resend,
+  delete unsigned, view signed PDF) and `/consents/new` (3-step wizard: patient+template+
+  practitioner, fill blanks with live ✓/! rows, sign on tablet / QR or link; «En papel»
+  is a disabled placeholder reserved for CK). The template editor sets `purpose` and the
+  linked treatments.
+
+### Consents inbox (CG2)
+- «Faltan» = non-cancelled appointments (default today..+7 d, clinic timezone) whose
+  treatment matches a catalog item linked to an active `treatment` template with no
+  consent signed for that appointment/template pair. Treatment comes from
+  `appointment_treatments.catalog_item_id` and, as fallback, from the legacy free-text
+  `Appointment.treatment_type` matched by normalised name/code.
+- Signed/revoked default to the last 30 days (evidence `signed_at`); pending = all.
+- Unsigned consents (drafts, previews, archived) can be deleted; signed or revoked ones
+  never (409). Deleting kills the pending link and removes the preview PDF.
+- `{{ treatment_teeth }}` («Pieza(s) a tratar») is completable and non-blocking, free text,
+  never saved to the patient.
+- Endpoints: `GET /consents/inbox`, `/consents/inbox/summary`, `GET /consents/{id}/preview`,
+  `GET|PUT /consent-templates/{id}/treatments` (`documents.read` / `documents.write`).
+- Practitioner: only `treatment` templates name one (`professional_id` required there; 422 without it).
+  WhatsApp, data-protection, commercial and review-reminder consents are the clinic's as data
+  controller: no practitioner in the wizard, strip, signing page or the PDF's final block (the clinic
+  is named there). The template editor warns when such a template uses `{{ professional_* }}`.
+- Template order: `consent_templates.sort_order` (migration `doc_0006`), moved with
+  `PUT /consent-templates/order` (full id list); new templates go last; lists and pickers keep it.
+- The signed PDF's final block shows the practitioner as name + licence only (no empty signature line).
+- No nav badge: the menu has no counter mechanism; counts live in the inbox tiles.
 
 ## Gotchas
 

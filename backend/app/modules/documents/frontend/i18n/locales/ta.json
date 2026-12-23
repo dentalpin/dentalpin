@@ -109,7 +109,7 @@
       "title": "தகவலறிந்த ஒப்புதல்கள்",
       "template": "மருத்துவமனையின் வார்ப்புரு",
       "selectTemplate": "வார்ப்புருவைத் தேர்ந்தெடுக்கவும்",
-      "create": "உருவாக்கி இணைப்பைப் பெறவும்",
+      "create": "ஒப்புதல் உருவாக்கு",
       "editTemplate": "வார்ப்புருவைத் திருத்தவும்",
       "manageTemplate": "வார்ப்புருவை உருவாக்கவும் அல்லது திருத்தவும்",
       "templateTitle": "வார்ப்புருவின் தலைப்பு",
@@ -159,8 +159,134 @@
       "qrTitle": "கையொப்பமிட ஸ்கேன் செய்யவும்",
       "signedToast": "ஒப்புதல் கையொப்பமிடப்பட்டது",
       "formatHelp": "வடிவமைப்பு: ஒரு வரியை # (தலைப்பு) அல்லது ## / ### (துணைத்தலைப்புகள்) உடன் தொடங்குங்கள், தடித்த எழுத்துக்கு உரையை **இரட்டை நட்சத்திரக்குறிகளுக்குள்ளும்**, சாய்வு எழுத்துக்கு *ஒற்றை நட்சத்திரக்குறிகளுக்குள்ளும்* வையுங்கள், பட்டியல்களுக்கு வரிகளை - அல்லது 1. உடன் தொடங்குங்கள். வெற்று வரி புதிய பத்தியைத் தொடங்கும். HTML மற்றும் இணைப்புகள் உட்பட மற்ற அனைத்தும் தட்டச்சு செய்தபடியே காட்டப்படும்.",
-      "variablesHelp": "மாறிகள்: உரையில் {variables} என எழுதுங்கள்; இந்த வார்ப்புருவிலிருந்து ஒப்புதல் உருவாக்கப்படும்போது அவை நிரப்பப்படும் (நோயாளி, மருத்துவமனை, மருத்துவர், தேதி). இல்லாத மதிப்பு ââââ என தோன்றும்; கையொப்பத்திற்கு முன் அதை உள்ளிடலாம். அறியப்படாத பெயர்கள் அப்படியே விடப்படும்.",
-      "unknownVariables": "வார்ப்புருவில் சில மாறிகள் அடையாளம் காணப்படவில்லை; அவை அப்படியே விடப்பட்டன: {names}"
+      "variablesHelp": "மாறிகள்: உரையில் {variables} என எழுதுங்கள்; இந்த வார்ப்புருவிலிருந்து ஒப்புதல் உருவாக்கப்படும்போது அவை நிரப்பப்படும் (நோயாளி, மருத்துவமனை, மருத்துவர், தேதி). இல்லாத மதிப்பு ———— என தோன்றும்; கையொப்பத்திற்கு முன் அதை உள்ளிடலாம். அறியப்படாத பெயர்கள் அப்படியே விடப்படும்.",
+      "unknownVariables": "வார்ப்புருவில் சில மாறிகள் அடையாளம் காணப்படவில்லை; அவை அப்படியே விடப்பட்டன: {names}",
+      "practitioner": "மருத்துவர்",
+      "selectPractitioner": "மருத்துவரைத் தேர்ந்தெடுக்கவும்",
+      "practitionerRequired": "ஒப்புதலை உருவாக்க அவசியம்",
+      "defaultFromTodayAppointment": "இன்றைய நியமனத்திலிருந்து எடுக்கப்பட்டது",
+      "defaultFromTreatmentPlan": "செயலில் உள்ள சிகிச்சைத் திட்டத்திலிருந்து எடுக்கப்பட்டது",
+      "defaultFromCurrentUser": "உங்கள் மருத்துவர் கணக்கிலிருந்து எடுக்கப்பட்டது",
+      "beforeSigningTitle": "கையொப்பமிடுவதற்கு முன்",
+      "beforeSigningHelp": "இந்த வார்ப்புரு பயன்படுத்தும் சில விவரங்கள் இல்லை. ஆவணத்தை நிரப்ப இப்போதே பூர்த்தி செய்யவும் அல்லது பூர்த்தி செய்யாமல் தொடரவும்.",
+      "missingField": {
+        "patient_id_document": "நோயாளியின் அடையாள ஆவணம்",
+        "patient_birth_date": "நோயாளியின் பிறந்த தேதி",
+        "patient_phone": "நோயாளியின் தொலைபேசி",
+        "professional_license": "மருத்துவரின் பதிவு எண்",
+        "treatment_teeth": "சிகிச்சை செய்ய வேண்டிய பல்/பற்கள்"
+      },
+      "licenseSettingsHint": "இந்த ஆவணத்திற்கு மட்டுமே பொருந்தும். நிரந்தரமாகச் சேமிக்க அமைப்புகள் › பயனர்கள் பகுதிக்குச் செல்லவும்.",
+      "saveToPatient": "நோயாளி பதிவிலும் சேமிக்கவும்",
+      "continue": "தொடரவும்",
+      "continueWithoutCompleting": "பூர்த்தி செய்யாமல் தொடரவும்",
+      "continuedWithBlanks": "அறிவிப்பு: விடுபட்ட விவரங்களுக்கு ஆவணத்தில் காலியிடங்கள் (————) இருக்கும்.",
+      "kicker": "தகவலறிந்த ஒப்புதல்",
+      "licenseNumber": "பதிவு எண்",
+      "signSection": "உங்கள் கையொப்பம்",
+      "signerSection": "கையொப்பமிடுபவர் விவரங்கள்",
+      "readyCount": "{total} இல் {done} தகவல்கள் தயார்"
+    },
+    "consents": {
+      "title": "Consents",
+      "subtitle": "What is missing, what is awaiting a signature and what is already signed.",
+      "new": "New consent",
+      "tiles": {
+        "missing": "Missing",
+        "pending": "Awaiting signature",
+        "signed": "Signed",
+        "revoked": "Revoked"
+      },
+      "tilesHint": {
+        "missing": "Upcoming appointments without a consent",
+        "pending": "Prepared, not signed",
+        "signed": "Last 30 days",
+        "revoked": "Last 30 days"
+      },
+      "search": "Search patient",
+      "professional": "Practitioner",
+      "allProfessionals": "All practitioners",
+      "from": "From",
+      "to": "To",
+      "resetFilters": "Clear filters",
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment and appointment",
+        "document": "Document",
+        "professional": "Practitioner",
+        "status": "Status",
+        "action": "Action"
+      },
+      "minorSigns": "Minor: the guardian signs",
+      "appointmentOn": "Appointment: {date}",
+      "linkState": {
+        "valid": "Link active",
+        "expired": "Link expired",
+        "none": "No link"
+      },
+      "actions": {
+        "prepare": "Prepare and sign",
+        "resend": "Resend",
+        "viewPdf": "View PDF",
+        "delete": "Delete"
+      },
+      "confirmDelete": "Delete “{title}”? It is not signed and its link or QR will stop working.",
+      "deleted": "Consent deleted.",
+      "empty": {
+        "missing": "No consent is missing in this period.",
+        "pending": "No consents are awaiting a signature.",
+        "signed": "No signed consents in this period yet.",
+        "revoked": "No revoked consents in this period."
+      },
+      "loadFailed": "The inbox could not be loaded. Try again.",
+      "professionalFromAppointment": "Taken from the appointment",
+      "templates": {
+        "purpose": "Purpose",
+        "purposes": {
+          "treatment": "None (treatment)",
+          "data_protection": "Data protection",
+          "whatsapp": "WhatsApp authorisation",
+          "commercial": "Commercial communications",
+          "review_reminders": "Check-up reminders"
+        },
+        "treatments": "Treatments that need it",
+        "treatmentsHelp": "The Consents section warns when an appointment has one of these treatments and this template is not signed.",
+        "treatmentsSearch": "Search catalog treatment",
+        "noTreatments": "No linked treatments",
+        "consentsCount": "{count} consents created",
+        "saveLinks": "Save treatments",
+        "linksSaved": "Treatments saved.",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "practitionerVarsWarning": "This kind of consent has no practitioner: the practitioner name and licence number will be blank. Remove those variables from the text."
+      },
+      "wizard": {
+        "step1": "Patient and treatment",
+        "step2": "Review the document",
+        "step3": "Signature",
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "treatmentHelp": "Optional: suggests the matching template.",
+        "template": "Template",
+        "suggested": "Suggested",
+        "next": "Next",
+        "back": "Back",
+        "createFailed": "The consent could not be prepared.",
+        "completeFailed": "The datum could not be saved.",
+        "minorNote": "Minor: the guardian or representative will sign.",
+        "allReady": "All data is ready.",
+        "blankLegend": "Yellow gaps are missing data; fill them in on the right.",
+        "onTablet": "On the tablet",
+        "onTabletHelp": "Opens the signing page on this screen, for the clinic tablet.",
+        "viaQr": "With QR or link",
+        "viaQrHelp": "The patient signs on their phone. The link lasts 30 minutes and the consent stays pending.",
+        "onPaper": "On paper",
+        "soon": "Coming soon",
+        "backToInbox": "Back to the inbox"
+      }
     }
+  },
+  "nav": {
+    "consents": "Consents"
   }
 }
