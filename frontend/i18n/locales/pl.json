@@ -1032,6 +1032,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Niezaplanowane diagnozy",
+        "addButton": "Zaplanuj",
+        "addedToast": "Dodano {treatment} do zęba {tooth}"
       }
     },
     "tooth": "Ząb"
@@ -2003,7 +2008,15 @@
       "titleHint": "Opcjonalny - pomaga zidentyfikować plan",
       "additionalNotes": "Dodatkowe notatki",
       "quickTip": "Po utworzeniu planu możesz dodawać zabiegi z diagramu zębowego lub katalogu.",
-      "createButton": "Utwórz plan"
+      "createButton": "Utwórz plan",
+      "fromDiagnosis": {
+        "title": "Uwzględnij z diagnozy ({count})",
+        "subtitle": "Edytowalne sugestie dziedziczące ząb i powierzchnie.",
+        "selectAll": "Zaznacz wszystko",
+        "clearAll": "Wyczyść",
+        "createWithCount": "Utwórz plan ({count})",
+        "addedToast": "Dodano {count} zabieg do planu | Dodano {count} zabiegi do planu | Dodano {count} zabiegów do planu"
+      }
     },
     "actions": {
       "activate": "Aktywuj plan",

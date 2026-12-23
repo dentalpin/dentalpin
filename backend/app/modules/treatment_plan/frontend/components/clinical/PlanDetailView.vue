@@ -20,6 +20,7 @@ import ClosePlanModal from './modals/ClosePlanModal.vue'
 import ReactivatePlanModal from './modals/ReactivatePlanModal.vue'
 import ContactLogModal from './modals/ContactLogModal.vue'
 import ChangeInstallmentsModal from './modals/ChangeInstallmentsModal.vue'
+import UncoveredDiagnosesStrip from './UncoveredDiagnosesStrip.vue'
 import { itemEffectivePrice } from '../../composables/useTreatmentPlans'
 
 const props = withDefaults(defineProps<{
@@ -249,6 +250,7 @@ watch(
 
 const hoveredToothNumber = ref<number | null>(null)
 const hoveredItemId = ref<string | null>(null)
+const hoveredDiagnosisTooth = ref<number | null>(null)
 /** Treatment id currently under hover in the globals strip (chart → list). */
 const hoveredGlobalTreatmentId = ref<string | null>(null)
 
@@ -279,8 +281,9 @@ const highlightedItems = computed(() => {
   return [...fromTooth, ...fromGlobal]
 })
 
-// Teeth of the hovered item (from Treatment.teeth[]).
+// Teeth of the hovered item (from Treatment.teeth[]) or uncovered diagnosis row.
 const highlightedTeeth = computed(() => {
+  if (hoveredDiagnosisTooth.value !== null) return [hoveredDiagnosisTooth.value]
   if (!hoveredItemId.value) return []
   const item = props.plan.items.find(i => i.id === hoveredItemId.value)
   return item ? itemTeeth(item) : []
@@ -375,6 +378,18 @@ const canConfirm = computed(() => isDraft.value && pendingCount.value > 0)
 
 const odontogramRef = ref<{ refetchTreatments: () => Promise<void> } | null>(null)
 const notesTimelineRef = ref<{ refresh: () => Promise<void> } | null>(null)
+const uncoveredDiagnosesRef = ref<{ refresh: () => Promise<void> } | null>(null)
+
+async function handleUncoveredDiagnosisAdded() {
+  hoveredDiagnosisTooth.value = null
+  await odontogramRef.value?.refetchTreatments()
+  emit('updated')
+}
+
+async function handleChartTreatmentsChanged() {
+  await uncoveredDiagnosesRef.value?.refresh()
+  emit('updated')
+}
 
 async function handleCompleteItem(
   itemId: string,
@@ -731,7 +746,7 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
           :highlighted-global-ids="highlightedGlobalIds"
           @tooth-hover="hoveredToothNumber = $event"
           @global-hover="hoveredGlobalTreatmentId = $event"
-          @treatments-changed="emit('updated')"
+          @treatments-changed="handleChartTreatmentsChanged"
         />
       </UCard>
 
@@ -759,6 +774,16 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
               </UBadge>
             </div>
           </template>
+
+          <UncoveredDiagnosesStrip
+            v-if="!effectiveReadonly && mayPlanOnChart && isDraft"
+            ref="uncoveredDiagnosesRef"
+            :patient-id="patientId"
+            :plan-id="plan.id"
+            :plan-items="plan.items"
+            @tooth-hover="hoveredDiagnosisTooth = $event"
+            @added="handleUncoveredDiagnosisAdded"
+          />
 
           <UnplannedTreatments
             v-if="!effectiveReadonly && ['draft', 'pending', 'active'].includes(plan.status)"

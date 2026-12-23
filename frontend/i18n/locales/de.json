@@ -1032,6 +1032,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Ungeplante Diagnosen",
+        "addButton": "Planen",
+        "addedToast": "{treatment} zu Zahn {tooth} hinzugefügt"
       }
     },
     "tooth": "Zahn"
@@ -2003,7 +2008,15 @@
       "titleHint": "Optional - hilft, den Plan zu identifizieren",
       "additionalNotes": "Zusätzliche Notizen",
       "quickTip": "Nach dem Erstellen des Plans können Sie Behandlungen aus dem Zahnschema oder dem Katalog hinzufügen.",
-      "createButton": "Plan erstellen"
+      "createButton": "Plan erstellen",
+      "fromDiagnosis": {
+        "title": "Aus Diagnose übernehmen ({count})",
+        "subtitle": "Bearbeitbare Vorschläge mit übernommenem Zahn und Flächen.",
+        "selectAll": "Alle auswählen",
+        "clearAll": "Keine",
+        "createWithCount": "Plan erstellen ({count})",
+        "addedToast": "{count} Behandlung zum Plan hinzugefügt | {count} Behandlungen zum Plan hinzugefügt"
+      }
     },
     "actions": {
       "activate": "Plan aktivieren",

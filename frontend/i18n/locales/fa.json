@@ -1032,6 +1032,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "تشخیص‌های برنامه‌ریزی‌نشده",
+        "addButton": "برنامه‌ریزی",
+        "addedToast": "{treatment} به دندان {tooth} اضافه شد"
       }
     },
     "tooth": "دندان"
@@ -2003,7 +2008,15 @@
       "titleHint": "اختیاری - به شناسایی طرح کمک می‌کند",
       "additionalNotes": "یادداشت‌های بیشتر",
       "quickTip": "پس از ایجاد طرح می‌توانید درمان‌ها را از چارت دندانی یا کاتالوگ اضافه کنید.",
-      "createButton": "ایجاد طرح"
+      "createButton": "ایجاد طرح",
+      "fromDiagnosis": {
+        "title": "افزودن از تشخیص ({count})",
+        "subtitle": "پیشنهادهای قابل ویرایش با حفظ دندان و سطوح.",
+        "selectAll": "انتخاب همه",
+        "clearAll": "پاک کردن",
+        "createWithCount": "ایجاد طرح ({count})",
+        "addedToast": "{count} درمان به طرح اضافه شد | {count} درمان به طرح اضافه شد"
+      }
     },
     "actions": {
       "activate": "فعال کردن طرح",
