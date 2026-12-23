@@ -214,7 +214,7 @@ async def test_signed_pdf_immutable_representative_and_revocation(
     assert signed_download.status_code == 200 and signed_download.content == pdf.content
     if shutil.which("pdftotext"):
         text = subprocess.run(
-            ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+            ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
         ).stdout.decode()
         assert "Synthetic treatment text" in text
         assert "Synthetic guardian" in text
@@ -872,7 +872,7 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert heading in text and guardian in text and local_time in text
     assert "· guardian ·" not in text
@@ -894,7 +894,7 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
         f"/api/v1/documents/consents/{doc}/evidence/revoke/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert revocation in " ".join(text.split())
 
@@ -933,7 +933,7 @@ async def test_signed_pdf_signature_time_follows_link_locale(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert f"{format_pdf_datetime(local, locale)} {local.strftime('%Z')}" in text
     assert local.strftime("%d/%m/%Y") not in text
@@ -1295,7 +1295,9 @@ async def test_signed_pdf_prints_id_document(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = " ".join(
-        subprocess.run(["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True)
+        subprocess.run(
+            ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
+        )
         .stdout.decode()
         .split()
     )
@@ -1317,7 +1319,7 @@ async def test_pdf_without_id_document_omits_the_label(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert "ID document" not in text and "Documento de identidad" not in text
 
