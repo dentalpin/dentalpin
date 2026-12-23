@@ -12,7 +12,7 @@ Synthetic data only. Verifies:
 - Atomic bulk reassignment (all-or-nothing, duplicates, 200-item cap)
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -319,7 +319,7 @@ async def test_single_shot_reassign_updates_treatment_ledger_report_and_timeline
     )
 
     tid = await _perform_treatment(client, auth_headers, setup, performed_by=dr_a)
-    today = date.today().isoformat()
+    today = datetime.now(UTC).date().isoformat()
 
     # Before reassignment: report attributes revenue to Dr A.
     rep_before = await client.get(
@@ -440,7 +440,7 @@ async def test_reassign_allowed_when_treatment_is_invoiced_without_changing_amou
         patient_id=UUID(setup["patient_id"]),
         invoice_number="F-2026-0001",
         status="issued",
-        issue_date=date.today(),
+        issue_date=datetime.now(UTC).date(),
         subtotal=Decimal("500.00"),
         total=Decimal("500.00"),
         created_by=UUID(setup["user_id"]),
@@ -626,7 +626,7 @@ async def test_multi_session_reassign_single_session_and_treatment_never_overwri
     assert s2_after.completed_by == orig_s2_completed_by
 
     # Report by-professional reflects dr_1, dr_4, dr_3 (not dr_2).
-    today = date.today().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     rep = await client.get(
         f"/api/v1/payments/reports/by-professional?date_from={today}&date_to={today}",
         headers=auth_headers,
