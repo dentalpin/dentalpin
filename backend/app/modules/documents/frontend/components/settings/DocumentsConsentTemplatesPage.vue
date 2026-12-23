@@ -296,7 +296,7 @@ onMounted(fetchTemplates)
             data-testid="template-practitioner-warning"
           />
           <UFormField
-            v-if="canLinkTreatments"
+            v-if="canLinkTreatments && purpose === 'treatment'"
             :label="t('documents.consents.templates.treatments')"
             :description="t('documents.consents.templates.treatmentsHelp')"
           >
