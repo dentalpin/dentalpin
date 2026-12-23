@@ -833,6 +833,55 @@ def test_long_consent_spans_more_than_three_pages_without_splitting_signatures()
     assert sig_pages[0] == len(pages) - 1
 
 
+@pytest.mark.parametrize("sections", range(3, 24))
+def test_signatures_never_sit_alone_on_the_last_page(sections: int):
+    """Whatever the text length, the last page keeps some of the text it certifies."""
+    body = "\n\n".join(
+        f"## Sección {i}\n\n"
+        + " ".join(
+            f"Cláusula {i}.{j}: explicación detallada del procedimiento odontológico, "
+            "riesgos previsibles, alternativas terapéuticas y cuidados posteriores."
+            for j in range(1, 4)
+        )
+        for i in range(1, sections)
+    )
+    doc = N(
+        document_type="informed_consent",
+        title="Consentimiento de prueba",
+        content={
+            "text": body + "\n\nEn Clínica Dental Ejemplo, a 23/12/2026.",
+            "signature": _png_data_url(),
+            "signer_name": "Paula Ejemplo García",
+            "relationship_to_patient": "patient",
+            "signed_at": "23/12/2026 12:37 CET",
+            "purpose": "sign",
+        },
+    )
+    html = DocumentPDFService._generate_html(
+        doc,
+        _sample_clinic(with_logo=False),
+        _sample_patient(),
+        "es",
+        "",
+        professional=_sample_doctor(),
+    )
+    pages = HTML(string=html).render().pages
+    last = pages[-1]
+    tags = [getattr(getattr(box, "element", None), "tag", None) for box in _boxes(last._page_box)]
+    assert "p" in tags, f"signatures alone on the last page ({len(pages)} pages)"
+
+
+def test_footer_phone_number_never_wraps():
+    clinic = _sample_clinic(with_logo=False)
+    clinic.phone = "910 000 123"
+    doc = N(document_type="informed_consent", title="T", content={"text": "Texto."})
+    html = DocumentPDFService._generate_html(
+        doc, clinic, _sample_patient(), "es", "", professional=_sample_doctor()
+    )
+    assert "910\u00a0000\u00a0123" in html
+    assert "910 000 123" not in html
+
+
 _PRE_CHANGE_HTML_SNAPSHOTS = {
     "prescription": "0c4b7309d78bef62c75a95e8d6a54b073c90a6536b22cfcb1b65765a128acde8",
     "medical_certificate": "540aaf643138a1db5f7cc899e2b03dd4ad223b90901e98059d9d018900e3c509",

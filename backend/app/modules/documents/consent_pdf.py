@@ -13,6 +13,7 @@ Safety invariants:
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from html import escape
 from typing import Any
@@ -341,9 +342,15 @@ _FONT_STACK = (
 )
 
 
+def _nowrap(value: str) -> str:
+    """Keep a phone number on one line: its spaces become non-breaking spaces."""
+    return " ".join(value.split()).replace(" ", "\u00a0")
+
+
 def _css_string(value: str) -> str:
     """Escape a plain string for use inside a CSS double-quoted ``content`` value."""
-    single_line = " ".join(value.split())
+    # ASCII whitespace only: ``str.split()`` would also eat non-breaking spaces.
+    single_line = re.sub(r"[ \t\r\n]+", " ", value).strip()
     return single_line.replace("\\", "\\\\").replace('"', '\\"')
 
 
@@ -483,7 +490,9 @@ def render_consent_html(
     )
 
     detail_line_1 = " · ".join(
-        escape(part) for part in (header["address"], header["phone"], header["email"]) if part
+        escape(part)
+        for part in (header["address"], _nowrap(header["phone"]), header["email"])
+        if part
     )
     detail_line_2 = (
         f"{escape(labels['registration_number'])}: {escape(header['registration_number'])}"
@@ -595,7 +604,9 @@ def render_consent_html(
 
     # Page footer (WeasyPrint @page margin boxes; no "Generated with DentalPin").
     footer_clinic = _css_string(
-        " · ".join(part for part in (header["name"], header["address"], header["phone"]) if part)
+        " · ".join(
+            part for part in (header["name"], header["address"], _nowrap(header["phone"])) if part
+        )
     )
     page_expr = (
         f'"{_css_page_token(labels["page_prefix"])}" counter(page) '
@@ -609,11 +620,13 @@ def render_consent_html(
         bottom_right_content = f'"{footer_clinic}"'
         bottom_left_align = "left"
         bottom_right_align = "right"
+        bottom_left_width, bottom_right_width = "24%", "76%"
     else:
         bottom_left_content = f'"{footer_clinic}"'
         bottom_right_content = page_expr
         bottom_left_align = "left"
         bottom_right_align = "right"
+        bottom_left_width, bottom_right_width = "76%", "24%"
 
     extra_list_style = f"<style>{value_css}</style>" if value_css else ""
 
@@ -636,9 +649,11 @@ def render_consent_html(
                 padding-top: 3mm;
                 vertical-align: top;
                 text-align: {bottom_left_align};
+                width: {bottom_left_width};
             }}
             @bottom-center {{
                 content: "\u00a0";
+                width: 0;
                 font-size: 7.5pt;
                 border-top: 0.75pt solid #cfe2e5;
                 padding-top: 3mm;
@@ -653,6 +668,7 @@ def render_consent_html(
                 vertical-align: top;
                 text-align: {bottom_right_align};
                 white-space: nowrap;
+                width: {bottom_right_width};
             }}
         }}
         body {{
@@ -805,6 +821,24 @@ def render_consent_html(
         }}
         .consent-body > :last-child {{
             margin-bottom: 0;
+        }}
+        /* The signature block never sits alone: the last blocks of the text it
+           certifies stay with it on the same page. */
+        .consent-body {{
+            break-after: avoid;
+            page-break-after: avoid;
+        }}
+        .consent-body > :nth-last-child(-n+3) {{
+            break-after: avoid;
+            page-break-after: avoid;
+        }}
+        .consent-body > p:nth-last-child(-n+2) {{
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }}
+        .consent-body > :last-child li:last-child {{
+            break-before: avoid;
+            page-break-before: avoid;
         }}
         .revocation-box {{
             margin-top: 16px;
