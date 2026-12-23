@@ -62,7 +62,7 @@ correo o WhatsApp manual por tipo de mensaje e idioma.
 
 En **Canales**, activa **Añadir la cita al calendario desde el correo** y guarda los cambios. La opción está desactivada por defecto para cada clínica.
 
-En confirmaciones y recordatorios, el paciente puede abrir el archivo `.ics` en Calendario de Apple u Outlook. Las plantillas de sistema también ofrecen un botón para Google Calendar. Al pulsarlo, se comparten con Google el título, la ubicación de la clínica y el horario de la cita. El archivo y el enlace omiten nombres de personas y datos clínicos.
+En confirmaciones y recordatorios, el paciente puede abrir el archivo adjunto `appointment.ics` en Calendario de Apple u Outlook. Las plantillas de sistema también ofrecen un botón para Google Calendar. Al pulsarlo, se comparten con Google el título, la ubicación de la clínica y el horario de la cita. El archivo y el enlace omiten nombres de personas y datos clínicos.
 
 Si usas una plantilla propia, añade el enlace en el cuerpo HTML y protege todo el bloque con la condición siguiente.
 

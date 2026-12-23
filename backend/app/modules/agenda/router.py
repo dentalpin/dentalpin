@@ -56,6 +56,8 @@ from .schemas import (
     CheckinResultResponse,
     CheckinTokenResponse,
     KanbanDaySnapshot,
+    ProfessionalVisitBatchUpdate,
+    ProfessionalVisitResponse,
 )
 from .service import (
     AlreadyInStateError,
@@ -66,6 +68,11 @@ from .service import (
     InvalidTransitionError,
 )
 from .tz import safe_zone
+from .visit_service import (
+    InvalidVisitRangeError,
+    ProfessionalNotFoundError,
+    ProfessionalVisitService,
+)
 
 router = APIRouter()
 
@@ -813,3 +820,86 @@ async def public_appointment_checkin(
     return ApiResponse(
         data=CheckinResultResponse(appointment_id=appointment.id, status=appointment.status)
     )
+
+
+# --- Professional visit days -------------------------------------------
+
+
+@router.get(
+    "/professional-visits",
+    response_model=ApiResponse[list[ProfessionalVisitResponse]],
+)
+async def list_professional_visits(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    start: date_type = Query(...),
+    end: date_type = Query(...),
+    professional_id: UUID | None = Query(default=None),
+) -> ApiResponse[list[ProfessionalVisitResponse]]:
+    """List informative professional visit-day marks in ``[start, end]``."""
+    try:
+        visits = await ProfessionalVisitService.list_visits(
+            db,
+            ctx.clinic_id,
+            start=start,
+            end=end,
+            professional_id=professional_id,
+        )
+    except InvalidVisitRangeError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        ) from e
+    return ApiResponse(data=[ProfessionalVisitResponse.model_validate(v) for v in visits])
+
+
+@router.put(
+    "/professional-visits",
+    response_model=ApiResponse[list[ProfessionalVisitResponse]],
+)
+async def batch_update_professional_visits(
+    data: ProfessionalVisitBatchUpdate,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[ProfessionalVisitResponse]]:
+    """Idempotently add/update and remove visit-day marks for one professional."""
+    try:
+        visits = await ProfessionalVisitService.batch_update(
+            db,
+            ctx.clinic_id,
+            user_id=data.user_id,
+            add_dates=data.add_dates,
+            remove_dates=data.remove_dates,
+            start_time=data.start_time,
+            end_time=data.end_time,
+            note=data.note,
+        )
+    except ProfessionalNotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+    await db.commit()
+    return ApiResponse(data=[ProfessionalVisitResponse.model_validate(v) for v in visits])
+
+
+@router.delete(
+    "/professional-visits/{visit_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_professional_visit(
+    visit_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """Remove a single professional visit-day mark."""
+    deleted = await ProfessionalVisitService.delete_visit(db, ctx.clinic_id, visit_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Professional visit not found",
+        )
+    await db.commit()

@@ -12,10 +12,16 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 
 | Event | When | Payload | Subscribers |
 |-------|------|---------|-------------|
-| `invoice.issued` | `InvoiceWorkflowService.issue_invoice` — draft → issued, after the number is allocated. | `clinic_id`, `invoice_id`, `patient_id`, `invoice_number`, `total`, `issued_by`, `occurred_at` | `patient_timeline` |
-| `invoice.paid` | `recalc_invoice_status` lands on `paid` (a payment or allocation covers the total). | `clinic_id`, `invoice_id`, `patient_id`, `invoice_number`, `total`, `total_paid`, `occurred_at` | `patient_timeline`, `verifactu` (updates `compliance_data['ES']`) |
+| `invoice.issued` | `InvoiceWorkflowService.issue_invoice` publishes in the issuing transaction. | `clinic_id`, `invoice_id`, `patient_id`, `invoice_number`, `total`, `issued_by`, `occurred_at`, optional `on_account_application` | `patient_timeline` (same transaction, savepoint) |
+| `invoice.paid` | `recalc_invoice_status` lands on `paid` and publishes in the balance update transaction. | `clinic_id`, `invoice_id`, `patient_id`, `invoice_number`, `total`, `total_paid`, `occurred_at` | `patient_timeline` (same transaction, savepoint), `verifactu` |
 | `invoice.sent` | `POST /invoices/{id}/send` — published **transactionally** (`db=db`, ADR 0019). | `clinic_id`, `invoice_id`, `patient_id`, `send_method`, `recipient_email`, `custom_message` | `activity_journal`, `notifications` |
 
+
+When the caller opts in at issue and money is applied, `on_account_application` records the net
+`applied_amount` and the FIFO list of `links`, each with `payment_id` and
+`gross_amount` before refunds. The same object is stored in the invoice's
+`issued` history entry and in the patient's `invoice.issued` timeline data.
+The event's occurrence time marks issuance, before any paid transition.
 
 ## Subscribed
 

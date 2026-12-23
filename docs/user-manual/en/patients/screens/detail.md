@@ -19,6 +19,8 @@ related_endpoints:
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
   - GET /api/v1/notifications/messages/{message_id}
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments
 related_permissions:
   - patients.read
   - patients.write
@@ -27,6 +29,8 @@ related_permissions:
   - periodontogram.write
   - patients_clinical.medical.read
   - notifications.logs.read
+  - odontogram.treatments.write
+  - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
@@ -36,9 +40,10 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: b43f0555
+last_verified_commit: 61af3af4
 screenshots:
   - patients/document-type-after.png
+  - odontogram/confirmar-tratamiento-realizado.png
 ---
 
 # Patient detail
@@ -53,6 +58,8 @@ one click reaches the detail.
 **Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
 
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
+
+In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
 
 ## Access log
 
@@ -87,7 +94,9 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
     to three of them with their teeth and surfaces (e.g. «Corona #16»).
     Click → dental chart in diagnosis mode.
   - **Medical history** *(patients_clinical)* — allergies, systemic
-    diseases, medication. Click → edit history.
+    diseases, medication. Click → edit history. If someone else
+    changes it while you edit, your save is refused: close the form,
+    open it again and re-enter your changes.
   - **Quick actions** *(patients)* — Appointment, Budget, Document
     and the `patient.summary.actions` slot for sibling modules
     (recalls *Set recall*, notifications, etc.).

@@ -351,6 +351,7 @@
       "save": "保存病史",
       "fetchError": "加载病史时出错",
       "saveSuccess": "病史已保存",
+      "saveConflict": "在您编辑期间，其他人修改了此病史。您的更改未保存：请关闭表单，重新打开后再次输入。",
       "saveError": "保存病史时出错",
       "allergies": "过敏",
       "allergiesCount": "{n} 项过敏 | {n} 项过敏",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
+      "record": "登记",
+      "fromAppointment": "来自预约",
+      "totalPrice": "总金额",
+      "invalidPrice": "请输入最多两位小数的非负金额。",
+      "retryPrice": "重试加载金额",
       "toggle": "记录为已完成",
       "toggleHint": "按今日已完成保存，可直接收费，无需治疗计划。",
       "recorded": "已记录为已完成",
@@ -1031,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "未规划的诊断",
+        "addButton": "规划",
+        "addedToast": "已将 {treatment} 添加到牙位 {tooth}"
       }
     },
     "tooth": "牙齿"
@@ -1227,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "出诊日",
+      "modalTitle": "专家出诊日",
+      "modalSubtitle": "标记该医生来诊所出诊的日期。仅作提示，不会锁定或开放预约时段。",
+      "badgeLabel": "出诊",
+      "hint": "点击日期以标记或取消标记。彩色圆点表示当天出诊的其他医生。",
+      "allDay": "全天",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "invalidTimeRange": "结束时间必须晚于开始时间。",
+      "note": "备注（可选）",
+      "notePlaceholder": "例如：正畸、种植…",
+      "pendingAdd": "+{count} 天待添加 | +{count} 天待添加",
+      "pendingRemove": "-{count} 天待移除 | -{count} 天待移除",
+      "saved": "出诊日已保存",
+      "saveError": "无法保存出诊日"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "可选 - 有助于识别计划",
       "additionalNotes": "附加备注",
       "quickTip": "创建计划后，可从牙位图或目录中添加治疗项目。",
-      "createButton": "创建计划"
+      "createButton": "创建计划",
+      "fromDiagnosis": {
+        "title": "从诊断导入 ({count})",
+        "subtitle": "可编辑建议，自动继承牙位与牙面。",
+        "selectAll": "全选",
+        "clearAll": "清空",
+        "createWithCount": "创建方案 ({count})",
+        "addedToast": "已向方案添加 {count} 项治疗 | 已向方案添加 {count} 项治疗"
+      }
     },
     "actions": {
       "activate": "启用计划",
@@ -2892,6 +2928,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "患者账户有 {available} 可用余额。要将 {amount} 抵扣到此发票吗？",
+      "apply": "抵扣 {amount}",
+      "skip": "不抵扣并开具"
+    },
     "title": "发票",
     "description": "管理发票和账单",
     "new": "新建发票",

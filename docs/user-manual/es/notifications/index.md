@@ -12,6 +12,7 @@ Página de aterrizaje del módulo `notifications` en el manual de usuario.
 ## Pantallas
 
 - `/settings/notifications` — _Pendiente de documentar._
+- [Mensajes](screens/messages.md)
 - [Plantillas de notificaciones](screens/notification_templates.md)
 
 ## Permisos
@@ -21,6 +22,7 @@ Página de aterrizaje del módulo `notifications` en el manual de usuario.
 - `notifications.preferences.read`
 - `notifications.preferences.write`
 - `notifications.logs.read`
+- `notifications.logs.manage`
 - `notifications.send`
 - `notifications.settings.read`
 - `notifications.settings.write`

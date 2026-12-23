@@ -41,4 +41,4 @@ draft from the patient summary ("New prescription" action).
 - The header shows the patient name with a link back to the record.
 - The editor requires at least one line, includes a route field, and
   clears `&new=1` from the URL on open.
-- Heed the allergy/interaction banner — it warns, never blocks.
+- Heed the allergy/interaction banner — it warns, never blocks. Only roles that can read the medical history see it.

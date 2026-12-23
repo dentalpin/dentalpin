@@ -22,6 +22,7 @@ from app.core.email import email_service
 from app.core.email.branding import apply_branding
 
 from .channels import Channel
+from .gateway import METADATA_ONLY_KEYS
 from .models import CommunicationMessage
 from .schemas import MessageContent, MessageDetailResponse
 from .service import NotificationService
@@ -84,6 +85,18 @@ async def _render_text(
     return MessageContent(kind="text", text=text, rerendered=True), None
 
 
+# Metadata-only keys that can exist in ``context_data`` without template variables.
+_METADATA_ONLY_KEYS = METADATA_ONLY_KEYS
+
+
+def _has_template_context(context_data: dict | None) -> bool:
+    if context_data is None:
+        return False
+    if not context_data:
+        return True
+    return any(key not in _METADATA_ONLY_KEYS for key in context_data)
+
+
 async def get_message_detail(
     db: AsyncSession, clinic_id: UUID, message_id: UUID
 ) -> MessageDetailResponse | None:
@@ -105,8 +118,9 @@ async def get_message_detail(
     if msg.body_text:
         # Literal copy: inbound, session, or a deferred draft's exact text.
         content = MessageContent(kind="text", text=msg.body_text, rerendered=False)
-    elif msg.context_data is None:
-        # Erasure clears the context (and the text); nothing left to render from.
+    elif not _has_template_context(msg.context_data):
+        # Erasure clears the context (and the text); skip rows only store
+        # diagnostic metadata, not template variables.
         reason = REASON_CONTEXT_UNAVAILABLE
     elif msg.message_kind != "template" or msg.direction != "outbound":
         reason = REASON_CONTEXT_UNAVAILABLE
@@ -121,6 +135,8 @@ async def get_message_detail(
         user = await db.get(User, msg.triggered_by_user_id)
         triggered_by_user_name = user.full_name if user else None
 
+    from .message_logs import effective_skip_reason
+
     return MessageDetailResponse(
         id=msg.id,
         channel=msg.channel,
@@ -131,12 +147,13 @@ async def get_message_detail(
         template_key=msg.template_key,
         subject=subject,
         status=msg.status,
-        status_reason=msg.error_message if msg.status == "skipped" else None,
+        status_reason=effective_skip_reason(msg),
         error_message=msg.error_message if msg.status != "skipped" else None,
         attempts=msg.attempts,
         max_attempts=msg.max_attempts,
         next_attempt_at=msg.next_attempt_at,
         provider=msg.provider,
+        provider_message_id=msg.provider_message_id,
         sent_manually=msg.sent_manually,
         created_at=msg.created_at,
         sent_at=msg.sent_at,

@@ -42,6 +42,6 @@ export default defineNuxtPlugin(() => {
       () => import('../components/PatientReferenceFlagsChips.vue')
     ),
     order: 20,
-    permission: PERMISSIONS.medicalReference.read
+    permission: PERMISSIONS.medicalHistory.read
   })
 })

@@ -14,7 +14,8 @@ Routes mounted at `/api/v1/odontogram/`.
 ## Permissions
 
 `odontogram.read`, `odontogram.write`,
-`odontogram.treatments.read`, `odontogram.treatments.write`.
+`odontogram.treatments.read`, `odontogram.treatments.write`,
+`odontogram.treatments.price_override` (admin and dentist by default).
 
 ## Events emitted
 
@@ -52,15 +53,8 @@ None.
   finalization passes `refuse_if_performed=False` (it publishes with no
   price): the edit modal can mark the treatment performed before the
   item's last session (#897).
-- **Walk-in "Registrar como realizado" = create `planned` + `perform`**
-  (#1612). `POST …/treatments` with `status: performed` is the UI's
-  "Existente" (charted history): it publishes only `treatment.added`, no
-  `treatment.performed`, so nothing is booked. Do not change that — it
-  would bill every historical charting. The frontend
-  (`useTreatments.createPerformedTreatment`) performs after creating so the
-  event carries the catalog price; no plan is involved, so the
-  treatment_plan active-plan rule is untouched. If the perform call fails
-  the treatment stays `planned` and the user is warned.
+- **Record as performed.** The odontogram asks for confirmation after the selection is complete. The patient treatments POST accepts a `performed_request_id` for direct, standalone recording. It creates `planned` and performs in the same transaction. The ID is the treatment UUID and is reused if the confirmation is retried. A client-supplied `price` requires `treatments.price_override`. Otherwise the catalog quote applies, and `quoted_price` can guard against a change between preview and recording.
+- **Charted history.** A POST with just `status: performed` remains the UI’s “Existing” action. It publishes only `treatment.added` and does not book revenue. The visit suggestion is loaded through Agenda’s public HTTP API. The odontogram still verifies that the selected performer is active in the clinic.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's
   NULL-session earned row when it is deleted or leaves `performed` (#896).

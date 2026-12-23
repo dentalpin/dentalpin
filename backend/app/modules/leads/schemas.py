@@ -26,6 +26,8 @@ LeadSubmitOutcome = Literal["lead_created", "recall_queued"]
 # mirror models.AVAILABILITY_DAYS / AVAILABILITY_SLOTS.
 DayOfWeek = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 AvailabilitySlot = Literal["morning", "afternoon", "evening"]
+# Mirrors models.LEAD_SOURCES.
+LeadSource = Literal["web", "phone", "chat", "other"]
 
 # The path the frontend prefixes with its own origin: the backend does not
 # guess hostnames.
@@ -104,6 +106,8 @@ class LeadResponse(BaseModel):
     availability_days: list[DayOfWeek] | None
     availability_slot: AvailabilitySlot | None
     status: LeadStatus
+    # Declared on intake; None for manual creations and older rows.
+    source: LeadSource | None
     patient_id: UUID | None
     converted_at: datetime | None
     created_at: datetime
@@ -111,7 +115,13 @@ class LeadResponse(BaseModel):
 
 
 class LeadIntakeCreate(BaseModel):
-    """The external form's payload.
+    """The payload of the external form, or of any other sender holding the key.
+
+    The clinic's website is one sender; a phone assistant, a chat or a call
+    centre is another. That is why `email` is optional (a caller is not asked
+    for one) and why the sender may say where the enquiry came from (`source`)
+    and give its own reference for it (`external_ref`), which makes a retry
+    safe: the same reference never creates a second lead.
 
     Every string carries a max_length — that, plus the request body cap,
     is the storage-abuse floor for an unauthenticated endpoint.
@@ -125,7 +135,8 @@ class LeadIntakeCreate(BaseModel):
 
     full_name: str = Field(min_length=1, max_length=200)
     phone: str = Field(min_length=1, max_length=32)
-    email: EmailStr
+    # Optional: the phone is the one contact detail every sender has.
+    email: EmailStr | None = None
     motive: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=4000)
     # Optional: the form may not ask, and a missing answer is not an error.
@@ -133,6 +144,13 @@ class LeadIntakeCreate(BaseModel):
     # now send day codes.)
     availability_days: list[DayOfWeek] | None = Field(default=None, max_length=7)
     availability_slot: AvailabilitySlot | None = None
+    # Where the enquiry came from. Omitted = not stated (stored as NULL).
+    source: LeadSource | None = None
+    # The sender's reference for this enquiry. Same reference again = the same
+    # enquiry: nothing new is written and the answer does not change.
+    external_ref: str | None = Field(
+        default=None, min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._:-]+$"
+    )
     # Honeypot: a real person leaves it empty. Never stored, never echoed.
     website: str = Field(default="", max_length=200)
 

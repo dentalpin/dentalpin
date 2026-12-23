@@ -14,29 +14,49 @@ frontend as a Nuxt layer under its own Python package.
 ### Added
 
 - **Treatment plans:** clinic opt-in and draft-line operations for the upcoming unified odontogram (#1778).
+- **Treatment plans:** convert diagnosed conditions directly into draft plan treatments inheriting tooth and surfaces — via an optional "Include from diagnosis" checklist when creating a plan (omitted when the patient has no uncovered diagnoses) and an "Unplanned diagnoses" strip inside unlocked draft plans ([#1777](https://github.com/dentalpin/dentalpin/issues/1777)).
+- **Agenda:** mark specialist visit days directly from the calendar toolbar using a multi-select monthly calendar, with high-contrast colored badges in the weekly, daily, and mobile views (informative only; does not block or open booking slots).
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
+- **Leads:** the same senders can leave an enquiry with no slot (a call-back request) through the leads intake key: the email is optional, the lead card and the recall note show where it came from, and a repeated delivery of the same enquiry creates no second lead (#1548).
 - **`whatsapp_evolution`** — new community module: WhatsApp from the clinic's own number through a self-hosted Evolution API server (QR pairing, sending, patient replies and delivery receipts in the conversation). Notification channel adapters may now declare `session_window_free` to allow free-form replies outside the 24h window.
+- **Agenda:** clinics can include a calendar attachment and Google Calendar link in patient appointment emails ([#1724](https://github.com/dentalpin/dentalpin/issues/1724)).
 
 ### Fixed
 
+- **Selects:** dropdowns grow to fit their options within the available space and truncate longer labels when needed. (#1796)
+- **Notifications:** appointment emails are sent even if calendar generation fails (#1797).
+- **Inventory:** a note typed in the stock adjustment field is saved only with that adjustment; it used to be added to every later +/- click on any item (#1808).
+- **Billing:** opening an invoice right after another one no longer shows the previous invoice (its number, patient, lines and buttons) while the new one loads, or under the new address when it fails to load; with Verifactu, a draft no longer shows the previous invoice's rejected banner and its retry button (#1810).
+- **India GST:** the GST report and its CSV export leave out invoices brought in by the data import; they were listed with zero taxable value and zero tax and counted in the invoice total (#1812).
+- **Accounting export:** in the Excel (`;`) file a fractional VAT rate is written with a decimal comma (`5,5`) like the amounts; it used to be `5.5`, which Spanish Excel reads as a date (#1820).
+- **GDPR:** the patient access log CSV gives each access time in the clinic's timezone with its UTC offset, as the screen shows it; it printed UTC, so an access just after midnight appeared on the previous day, outside the requested dates (#1822).
+- **GDPR / Payment gateways:** erasing a patient's email or phone now also clears them from the checkout details saved on their online payment requests (Razorpay), and the erasure report lists Payment gateways; the payment request kept and showed both (#1824).
+- **GDPR / Integrations:** erasing a patient's email now also removes it from their webhook deliveries, including ones not sent yet, which go out without the address; the erasure report lists Integrations. A queued `budget.sent` webhook used to deliver the erased address afterwards (#1826).
+- **Recalls:** Export CSV opens in Excel with accented patient names intact and writes reason, priority and status in the user's language, as the list shows them; they were stored codes such as `hygiene` or `pending` (#1828).
+- **Quotes:** erasing a patient's email under GDPR also removes it from the quote send history; it stayed visible in each emailed quote's history, and the erasure report claimed only signed quotes kept an email (#1830).
+- **GDPR / Online booking:** erasing a patient's email or phone now also clears them from the booking requests accepted for that patient and from the confirmation email sent for those requests, and the erasure report lists Online booking; both used to keep the data (#1832).
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
+- **Security, patients:** the allergy and interaction warnings in the patient header and on Prescriptions are shown only to roles that can read the medical history. Receptionists no longer get them.
 - **Treatment plans:** the "Log contact" channel options (Call, In person, Other) show in the user's language; they were in Spanish in every language (#1760).
 - **Photos:** the gallery card, the photo viewer's badges and the before/after pair picker show translated labels ("Left lateral", "Intraoral", "Photo") instead of the stored codes ("lateral_left", "intraoral", "photo") (#1762).
 - **Online booking:** a visitor who books in English at a Spanish-language clinic now also gets the appointment confirmation, and later messages, in English once reception accepts the request as a new patient; it used to arrive in the clinic's language (#1764).
 - **Notifications:** push and SMS messages for patients whose language is not Spanish or English are sent with the English text; they used to be dropped (push) or sent empty (SMS) (#1766).
 - **Copilot:** the assistant can find any stock item by name and page through the whole stock list and a month's recalls; it used to see only the first 100 items and the first 50 recalls (#1768).
+- **Security, error tracking:** with `SENTRY_DSN` set, reports no longer include request bodies, local variables or structured log data. If you had it on, review and delete the stored events.
 - **Reorder:** purchase orders created from reorder suggestions no longer print the English note "Reorder suggestions" on the supplier PDF (#1770).
 - **Copilot:** when the assistant passes a filter or option a tool does not have (a page number, a professional, a search term), the tool now refuses the call and names the options it has; it used to ignore it and answer as if it had applied it, e.g. page 1 again for "page 2" or the whole clinic's day for one professional (#1772).
 - **Odontogram:** a filling recorded over caries stays blue after reloading the page ([#1723](https://github.com/dentalpin/dentalpin/issues/1723)).
 - **Odontogram:** whole-mouth and whole-arch conditions are listed in the Diagnosis tab instead of leaving the card empty ([#1712](https://github.com/dentalpin/dentalpin/issues/1712)).
 - **Selects:** a dropdown opens wide enough to read its options; a select sized to a short value (e.g. the refund modal's Reason on "Other") used to cut every longer option to a few letters ("Dupl…", "Trea…"). The refund modal's Method and Reason selects also take the full field width (#1710).
+- **Patients:** saving a medical history that someone else changed meanwhile is refused with an explanation; it used to silently remove the allergies, medications or conditions they had added (#1780).
 - **Lab orders:** the order list shows the work type in the UI language ("Crown", "Corona"); it showed the internal code ("crown", "orthodontic") (#1729).
 - **Treasury:** an amount typed with a thousands separator and no cents (`1.250`, `1,250`) in a transfer, correction or opening balance is now 1250; it used to be stored as 1.25 (#1731).
 - **Orthodontics:** the copilot can read a patient's orthodontic cases and register a control on one whose next control is not overdue yet; it used to find a case only when the control was late (#1733).
 - **Two-factor authentication:** the sign-in code step, two-factor setup in the profile, the clinic two-factor policy page and the reset action on the users page are translated in German, French, Italian, Portuguese, Hungarian, Polish, Arabic, Hindi, Tamil and Telugu; they were shown in English (#1735).
 - **Copilot:** the copilot's free-slot search subtracts every booking of the professional; with more than 500 appointments in the searched days it used to offer the times of the later ones as free (#1737).
+- **Verifactu:** an invoice AEAT had registered but whose answer was lost is recognised on the resend; it was marked rejected and blocked issuing new invoices (#1789).
 - **Expenses:** the expense list shows each row's category in the UI language; it showed the stored code (`rent`, `utilities`) (#1739).
 - **Notifications:** the email server settings show the provider choices ("Console (development)", "Disabled") and the sender name example in the UI language; they were always in Spanish (#1741).
 - **Documents:** the signature time on a signed or revoked consent PDF uses the clinic language's date order, like the rest of the page, instead of always day/month/year; consents signed earlier keep their stored PDF (#1743).

@@ -59,7 +59,7 @@ dependencies = [
     "numpy>=1.26",
     # Error tracking: Sentry SDK (also speaks to self-hosted GlitchTip).
     # Only activated when SENTRY_DSN is set; see setup_error_tracking.
-    "sentry-sdk>=2.0.0",
+    "sentry-sdk>=2.0.0,<3",
     # WebPush channel (notifications): push delivery to patient browsers.
     "pywebpush>=1.14.0",
     # media module: S3-compatible object storage backend (AWS S3 or any

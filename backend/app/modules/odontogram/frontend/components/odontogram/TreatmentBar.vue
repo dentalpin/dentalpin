@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Arch, OdontogramTreatment, Treatment, TreatmentStatus, TreatmentPlan } from '~~/app/types'
+import type { Arch, OdontogramTreatment, Treatment, TreatmentCreate, TreatmentStatus, TreatmentPlan } from '~~/app/types'
 import { TREATMENT_ICONS, isSurfaceTreatment, resolveTreatmentIconKey } from './TreatmentIcons'
 import {
   ATOMIC_MULTI_TOOTH_TYPES,
@@ -52,7 +52,6 @@ const props = withDefaults(defineProps<{
   mode: 'full'
 })
 
-const performedBy = defineModel<string | null>('performedBy', { default: null })
 const installmentsModel = defineModel<number | null>('installments', { default: null })
 
 const emit = defineEmits<{
@@ -64,6 +63,7 @@ const emit = defineEmits<{
   'treatmentSelect': [treatment: string]
   /** Fired after a global treatment is created and (optionally) added to the plan. */
   'treatmentApplied': [treatment: Treatment]
+  'confirmPerformed': [draft: TreatmentCreate]
   'createPlan': []
   'cancel': []
 }>()
@@ -138,11 +138,8 @@ function setRecordPerformed(value: boolean) {
   emit('update:recordPerformed', value)
 }
 
-// Switching the switch invalidates the current pick (a diagnostic condition
-// cannot be performed; a global item only exists while it is on). Turning it
-// off also resets the chosen performer so the next activation starts fresh.
-watch(performedActive, (active) => {
-  if (!active) performedBy.value = null
+// Switching modes invalidates the current pick (some actions only exist in one mode).
+watch(performedActive, () => {
   if (!categories.value.includes(activeCategory.value)) {
     activeCategory.value = categories.value[0] || 'diagnostico'
   }
@@ -413,7 +410,6 @@ watch(activeCategory, () => {
 const toast = useToast()
 const { createGlobalTreatment } = useTreatments()
 const treatmentPlansApi = useTreatmentPlans()
-const performedToast = usePerformedToast()
 
 // Arch picker state: non-null while user must choose upper/lower for a global_arch.
 const archPickerItem = ref<OdontogramTreatment | null>(null)
@@ -526,32 +522,23 @@ async function applyGlobalTreatment(
     console.error('TreatmentBar: patientId is required to apply a global treatment')
     return
   }
+  if (performedActive.value) {
+    emit('confirmPerformed', { catalog_item_id: catalogItemId, scope, arch, status: 'planned' })
+    return
+  }
   applyingGlobal.value = true
   try {
-    const performed = performedActive.value
     const created = await createGlobalTreatment(props.patientId, {
       catalogItemId,
       scope,
       arch,
-      status: 'planned',
-      performed,
-      performedBy: performed ? performedBy.value : undefined
+      status: 'planned'
     })
     if (!created) return
 
     const name = created.catalog_item?.names?.[locale.value]
       || created.catalog_item?.names?.es
       || created.clinical_type
-
-    if (performed) {
-      // Walk-in: no plan involved. A failed perform step already warned and
-      // left the treatment planned — only celebrate when it really is done.
-      if (created.status === 'existing') {
-        performedToast.show({ title: name, patientId: props.patientId })
-      }
-      emit('treatmentApplied', created)
-      return
-    }
 
     // Link to the currently selected plan (if any).
     if (props.selectedPlanId) {
@@ -913,20 +900,6 @@ const planMenuItems = computed(() => [
         />
         <span>{{ t('odontogram.performed.toggle') }}</span>
       </button>
-
-      <!-- Performer picker for walk-in treatments (#1629) -->
-      <div
-        v-if="performedActive"
-        class="performed-by-picker"
-        data-testid="record-performed-by"
-      >
-        <PerformedBySelect
-          v-model="performedBy"
-          size="sm"
-          :placeholder="t('odontogram.treatments.performedBy')"
-          :aria-label="t('odontogram.treatments.performedBy')"
-        />
-      </div>
 
       <!-- Plan Selector (only when status is"planned") -->
       <Transition
@@ -1523,11 +1496,6 @@ const planMenuItems = computed(() => [
   color: #86EFAC;
   background: rgba(22, 163, 74, 0.2);
   border-color: #16A34A;
-}
-
-.performed-by-picker {
-  min-width: 170px;
-  max-width: 220px;
 }
 
 .status-dot {

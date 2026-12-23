@@ -351,6 +351,7 @@
       "save": "Save history",
       "fetchError": "Error loading medical history",
       "saveSuccess": "Medical history saved",
+      "saveConflict": "Someone else changed this medical history while you were editing. Your changes were not saved: close the form, open it again and re-enter them.",
       "saveError": "Error saving medical history",
       "allergies": "Allergies",
       "allergiesCount": "{n} allergy | {n} allergies",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
+      "record": "Record",
+      "fromAppointment": "From the appointment",
+      "totalPrice": "Total price",
+      "invalidPrice": "Enter a non-negative amount with up to two decimals.",
+      "retryPrice": "Retry loading price",
       "toggle": "Record as performed",
       "toggleHint": "Saved as performed today and ready to charge. No treatment plan needed.",
       "recorded": "Recorded as performed",
@@ -1006,6 +1012,11 @@
       "addedToPlan": "Added to plan",
       "addingToPlan": "Adding to this plan",
       "cancelPlan": "Cancel plan",
+      "uncoveredDiagnoses": {
+        "title": "Unplanned diagnoses",
+        "addButton": "Plan",
+        "addedToast": "{treatment} added to tooth {tooth}"
+      },
       "locked": {
         "title": "Plan locked",
         "subtitle": "Quote {number} has been issued. To edit treatments, use Reopen (if pending) or Renegotiate the quote.",
@@ -1227,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Visit days",
+      "modalTitle": "Specialist visit days",
+      "modalSubtitle": "Mark the days this professional is coming to the clinic. Informative only — does not block or open booking slots.",
+      "badgeLabel": "Visit",
+      "hint": "Tap days to mark or unmark them. Colored dots show other professionals visiting that day.",
+      "allDay": "All day",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "invalidTimeRange": "End time must be after start time.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Orthodontics, implants…",
+      "pendingAdd": "+{count} day to add | +{count} days to add",
+      "pendingRemove": "-{count} day to remove | -{count} days to remove",
+      "saved": "Visit days updated",
+      "saveError": "Could not save visit days"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "Optional - helps identify the plan",
       "additionalNotes": "Additional notes",
       "quickTip": "After creating the plan you can add treatments from the odontogram or catalog.",
-      "createButton": "Create plan"
+      "createButton": "Create plan",
+      "fromDiagnosis": {
+        "title": "Include from diagnosis ({count})",
+        "subtitle": "Editable suggestions inheriting tooth and surfaces.",
+        "selectAll": "Select all",
+        "clearAll": "Clear",
+        "createWithCount": "Create plan ({count})",
+        "addedToast": "{count} treatment added to the plan | {count} treatments added to the plan"
+      }
     },
     "actions": {
       "activate": "Activate plan",
@@ -2892,6 +2928,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "The patient has {available} available on account. Apply {amount} to this invoice?",
+      "apply": "Apply {amount}",
+      "skip": "Issue without applying"
+    },
     "title": "Invoices",
     "description": "Manage invoices and billing",
     "new": "New invoice",

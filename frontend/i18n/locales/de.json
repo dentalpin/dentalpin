@@ -351,6 +351,7 @@
       "save": "Anamnese speichern",
       "fetchError": "Fehler beim Laden der Anamnese",
       "saveSuccess": "Anamnese gespeichert",
+      "saveConflict": "Jemand anderes hat diese Anamnese während der Bearbeitung geändert. Ihre Änderungen wurden nicht gespeichert: Schließen Sie das Formular, öffnen Sie es erneut und geben Sie sie noch einmal ein.",
       "saveError": "Fehler beim Speichern der Anamnese",
       "allergies": "Allergien",
       "allergiesCount": "{n} Allergie | {n} Allergien",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "{name} löschen? Eine beim Markieren als durchgeführt gebuchte Gebühr wird entfernt. Gebühren für Sitzungen eines Behandlungsplans bleiben bestehen. Dies kann nicht rückgängig gemacht werden."
     },
     "performed": {
+      "record": "Erfassen",
+      "fromAppointment": "Aus dem Termin",
+      "totalPrice": "Gesamtpreis",
+      "invalidPrice": "Gib einen nicht negativen Betrag mit bis zu zwei Dezimalstellen ein.",
+      "retryPrice": "Preis erneut laden",
       "toggle": "Als durchgeführt erfassen",
       "toggleHint": "Wird als heute durchgeführt gespeichert und ist abrechenbar. Kein Behandlungsplan nötig.",
       "recorded": "Als durchgeführt erfasst",
@@ -1031,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Ungeplante Diagnosen",
+        "addButton": "Planen",
+        "addedToast": "{treatment} zu Zahn {tooth} hinzugefügt"
       }
     },
     "tooth": "Zahn"
@@ -1227,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Besuchstage",
+      "modalTitle": "Besuchstage der Spezialisten",
+      "modalSubtitle": "Markieren Sie die Tage, an denen diese Fachkraft in der Klinik ist. Nur informativ — sperrt oder öffnet keine Termine.",
+      "badgeLabel": "Besuch",
+      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen. Farbige Punkte zeigen andere Fachkräfte an diesem Tag.",
+      "allDay": "Ganztägig",
+      "startTime": "Startzeit",
+      "endTime": "Endzeit",
+      "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen.",
+      "note": "Notiz (optional)",
+      "notePlaceholder": "z. B. Kieferorthopädie, Implantate…",
+      "pendingAdd": "+{count} Tag hinzufügen | +{count} Tage hinzufügen",
+      "pendingRemove": "-{count} Tag entfernen | -{count} Tage entfernen",
+      "saved": "Besuchstage gespeichert",
+      "saveError": "Besuchstage konnten nicht gespeichert werden"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "Optional - hilft, den Plan zu identifizieren",
       "additionalNotes": "Zusätzliche Notizen",
       "quickTip": "Nach dem Erstellen des Plans können Sie Behandlungen aus dem Zahnschema oder dem Katalog hinzufügen.",
-      "createButton": "Plan erstellen"
+      "createButton": "Plan erstellen",
+      "fromDiagnosis": {
+        "title": "Aus Diagnose übernehmen ({count})",
+        "subtitle": "Bearbeitbare Vorschläge mit übernommenem Zahn und Flächen.",
+        "selectAll": "Alle auswählen",
+        "clearAll": "Keine",
+        "createWithCount": "Plan erstellen ({count})",
+        "addedToast": "{count} Behandlung zum Plan hinzugefügt | {count} Behandlungen zum Plan hinzugefügt"
+      }
     },
     "actions": {
       "activate": "Plan aktivieren",
@@ -2892,6 +2928,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Für den Patienten sind {available} als Guthaben verfügbar. {amount} auf diese Rechnung anrechnen?",
+      "apply": "{amount} anrechnen",
+      "skip": "Ohne Anrechnung ausstellen"
+    },
     "title": "Rechnungen",
     "description": "Rechnungen und Abrechnung verwalten",
     "new": "Neue Rechnung",

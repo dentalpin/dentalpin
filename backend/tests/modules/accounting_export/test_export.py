@@ -246,6 +246,38 @@ async def test_mixed_vat_rate_is_varios(
 
 
 @pytest.mark.asyncio
+async def test_fractional_vat_rate_follows_the_decimal_separator(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+):
+    user_id = await _me(client, auth_headers)
+    await _invoice(
+        db_session, test_clinic.id, test_patient.id, user_id, number="FAC-55", rates=[5.5]
+    )
+    await _invoice(db_session, test_clinic.id, test_patient.id, user_id, number="FAC-21")
+    await db_session.commit()
+
+    async def rates(separator: str) -> dict[str, str]:
+        res = await client.get(
+            f"/api/v1/accounting_export/run?separator={separator}", headers=auth_headers
+        )
+        assert res.status_code == 200, res.text
+        with zipfile.ZipFile(io.BytesIO(res.content)) as zf:
+            lines = zf.read("facturas.csv").decode("utf-8-sig").splitlines()
+        header = lines[0].split(separator)
+        cols = [line.split(separator) for line in lines[1:]]
+        return {c[header.index("numero")]: c[header.index("tipo_iva")] for c in cols}
+
+    # ";" is the Excel-ES file: the rate takes the decimal comma like amounts.
+    assert await rates(";") == {"FAC-55": "5,5", "FAC-21": "21"}
+    # "," keeps the decimal point.
+    assert await rates(",") == {"FAC-55": "5.5", "FAC-21": "21"}
+
+
+@pytest.mark.asyncio
 async def test_clinic_isolation(
     db_session: AsyncSession,
     client: AsyncClient,
