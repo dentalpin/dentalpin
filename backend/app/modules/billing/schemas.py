@@ -531,6 +531,8 @@ class InvoiceResponse(BaseModel):
     total: Decimal
     total_paid: Decimal = Decimal("0")
     balance_due: Decimal = Decimal("0")
+    credited_total: Decimal = Decimal("0.00")
+    is_fully_credited: bool = False
 
     # Notes
     internal_notes: str | None
@@ -593,6 +595,8 @@ class InvoiceListResponse(BaseModel):
     total: Decimal
     total_paid: Decimal = Decimal("0")
     balance_due: Decimal = Decimal("0")
+    credited_total: Decimal = Decimal("0.00")
+    is_fully_credited: bool = False
     created_at: datetime
 
     # Generic compliance summary — shape is country-keyed
