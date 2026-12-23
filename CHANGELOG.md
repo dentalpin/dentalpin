@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Added
+
+- **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
+
 ### Changed
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
@@ -52,7 +56,6 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Added
 
-- **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Treatment plans:** convert diagnosed conditions directly into draft plan treatments inheriting tooth and surfaces — via an optional "Include from diagnosis" checklist when creating a plan (omitted when the patient has no uncovered diagnoses) and an "Unplanned diagnoses" strip inside unlocked draft plans ([#1777](https://github.com/dentalpin/dentalpin/issues/1777)).
 - **Agenda:** mark specialist visit days directly from the calendar toolbar using a multi-select monthly calendar, with high-contrast colored badges in the weekly, daily, and mobile views (informative only; does not block or open booking slots).
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
