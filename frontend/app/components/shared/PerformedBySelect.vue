@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   defaultId?: string | null
   fallbackDefaultId?: string | null
   defaultToCurrent?: boolean
+  placeholder?: string
 }>(), {
   defaultToCurrent: true
 })
@@ -52,6 +53,7 @@ onMounted(async () => {
     value-key="value"
     label-key="label"
     icon="i-lucide-user"
+    :placeholder="placeholder"
     class="w-full"
     @update:model-value="(v: string | undefined) => model = v ?? null"
   />

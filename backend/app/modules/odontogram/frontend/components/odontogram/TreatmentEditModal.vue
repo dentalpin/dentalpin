@@ -30,6 +30,21 @@ const performedBy = ref<string | null>(null)
 const editingPerformer = ref(false)
 const reassignPerformedBy = ref<string | null>(null)
 
+const { professionals, fetchProfessionals } = useProfessionals()
+
+// The recorded performer may not be a professional (e.g. reception staff who
+// clicked "Realizado"). Only pre-fill the picker when they are one; otherwise
+// leave it empty so a UUID is never shown and saving requires a choice.
+async function startReassign() {
+  editingPerformer.value = true
+  reassignPerformedBy.value = null
+  await fetchProfessionals()
+  const current = props.treatment?.performed_by
+  if (current && professionals.value.some(p => p.id === current)) {
+    reassignPerformedBy.value = current
+  }
+}
+
 const canReassignPerformer = computed(() => can(PERMISSIONS.clinical.performerReassign))
 
 // All surfaces
@@ -50,7 +65,7 @@ watch([() => props.open, () => props.treatment], ([open, treatment]) => {
     selectedSurfaces.value = [...(treatment.surfaces || [])]
     notes.value = treatment.notes || ''
     editingPerformer.value = false
-    reassignPerformedBy.value = treatment.performed_by || null
+    reassignPerformedBy.value = null
   }
 }, { immediate: true })
 
@@ -278,7 +293,7 @@ function handleClose() {
                 variant="outline"
                 icon="i-lucide-user-cog"
                 data-testid="change-performer-btn"
-                @click="editingPerformer = true"
+                @click="startReassign"
               >
                 {{ t('odontogram.reassignPerformer.changeButton') }}
               </UButton>
@@ -292,6 +307,7 @@ function handleClose() {
                 <PerformedBySelect
                   v-model="reassignPerformedBy"
                   :default-to-current="false"
+                  :placeholder="t('odontogram.reassignPerformer.selectProfessional')"
                 />
               </UFormField>
               <div class="flex justify-end gap-2">
