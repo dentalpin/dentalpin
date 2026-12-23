@@ -472,6 +472,8 @@ class ConsentService:
             content=content,
             created_by=ctx.user_id,
             professional_id=professional.id,
+            template_id=template.id,
+            purpose=template.purpose,
         )
         db.add(doc)
         await db.flush()

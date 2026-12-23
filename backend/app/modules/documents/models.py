@@ -4,7 +4,18 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -64,6 +75,15 @@ class GeneratedDocument(Base):
         nullable=True,
         index=True,
     )
+    # Template the consent was created from, and a copy of its purpose at that
+    # time: editing a template never changes what was already issued or signed.
+    template_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("consent_templates.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    purpose: Mapped[str | None] = mapped_column(String(20), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -78,6 +98,15 @@ class GeneratedDocument(Base):
             "document_type",
         ),
     )
+
+
+CONSENT_TEMPLATE_PURPOSES = (
+    "treatment",
+    "data_protection",
+    "whatsapp",
+    "commercial",
+    "review_reminders",
+)
 
 
 class ConsentTemplate(Base):
@@ -96,9 +125,46 @@ class ConsentTemplate(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=text("true")
     )
+    # What the template is for; ``treatment`` is the default and changes nothing.
+    purpose: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="treatment", server_default="treatment"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "purpose IN ('treatment', 'data_protection', 'whatsapp', 'commercial', "
+            "'review_reminders')",
+            name="ck_consent_templates_purpose",
+        ),
+    )
+
+
+class ConsentTemplateTreatment(Base):
+    """Catalog treatments that call for a consent template (many to many)."""
+
+    __tablename__ = "consent_template_treatments"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    clinic_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("clinics.id"), nullable=False
+    )
+    template_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("consent_templates.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    catalog_item_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("treatment_catalog_items.id"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("template_id", "catalog_item_id", name="uq_consent_template_treatment"),
+        Index("ix_consent_template_treatments_clinic_item", "clinic_id", "catalog_item_id"),
     )
 
 

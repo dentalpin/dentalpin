@@ -7,7 +7,13 @@ from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule, ModuleContext
 
 from . import lifecycle
-from .models import ConsentEvidence, ConsentSigningLink, ConsentTemplate, GeneratedDocument
+from .models import (
+    ConsentEvidence,
+    ConsentSigningLink,
+    ConsentTemplate,
+    ConsentTemplateTreatment,
+    GeneratedDocument,
+)
 from .router import router
 from .tools import get_tools as _get_tools
 
@@ -24,10 +30,11 @@ class DocumentsModule(BaseModule):
         "author": "DentalPin Contributors",
         "license": "BSL-1.1",
         "category": "official",
-        # ``patients`` only — patient demographics feed the document
-        # letterhead body. The prescription form holds free-text
-        # medication lines; there is no catalog coupling.
-        "depends": ["patients"],
+        # ``patients`` feeds the document body. ``agenda`` and ``catalog`` are
+        # read only by the consents inbox (``consent_inbox.py``: appointments
+        # whose treatment calls for a consent) and by the template-to-treatment
+        # links (FK to the catalog). Prescriptions stay free text.
+        "depends": ["patients", "agenda", "catalog"],
         "installable": True,
         "auto_install": False,
         "removable": True,
@@ -52,7 +59,13 @@ class DocumentsModule(BaseModule):
     }
 
     def get_models(self) -> list:
-        return [GeneratedDocument, ConsentTemplate, ConsentSigningLink, ConsentEvidence]
+        return [
+            GeneratedDocument,
+            ConsentTemplate,
+            ConsentTemplateTreatment,
+            ConsentSigningLink,
+            ConsentEvidence,
+        ]
 
     def get_router(self) -> APIRouter:
         from .consent import router as consent_router
