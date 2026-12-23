@@ -298,6 +298,7 @@ def test_every_shipped_contributor_registers_without_conflict():
         "budget",
         "clinical_notes",
         "documents",
+        "integrations",
         "leads",
         "media",
         "notifications",

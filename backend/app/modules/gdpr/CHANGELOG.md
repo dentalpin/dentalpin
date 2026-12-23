@@ -4,6 +4,7 @@
 
 - fix(#1822): the access-log CSV writes `occurred_at` in the clinic's timezone with its UTC offset (`2026-01-04 00:30:00+01:00`) instead of UTC, matching the screen and the clinic-day date filter.
 - fix(#1824): the erasure coverage list gains a `payment_gateways` row when that module is installed (its own contributor; no change in this module's code).
+- fix(#1826): the erasure coverage list gains an `integrations` row when that module is installed (its own contributor; no change in this module's code).
 - fix(#1571): the erasure coverage list gains `leads` and `telephony` rows when those modules are installed (their own contributors; no change in this module's code).
 - A `phone` erasure also clears the patient's `secondary_phones` (added by `patients` migration `pat_0004`), and the access export includes them in its `identity` block.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
