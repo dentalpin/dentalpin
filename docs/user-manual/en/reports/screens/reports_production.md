@@ -33,7 +33,6 @@ available to users with the production read permission, granted to administrator
    chart reference. The screen and print view display patient names.
    **Print** opens the browser dialog, which also lets you save a PDF.
 
-The **Invoice** column shows the status of invoices linked to the treatment.
-A dash indicates that no invoice link could be confirmed. Production uses the
-amount booked for the work, including any discounts already applied. Refunds
-and credit notes leave the production total unchanged.
+Production uses the amount booked for the work, including any discounts
+already applied. The report does not depend on invoices: refunds and credit
+notes leave the production total unchanged.
