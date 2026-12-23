@@ -3634,19 +3634,14 @@
     "treatment": "Tratamento",
     "tooth": "Dente",
     "amount": "Valor",
-    "invoice": "Fatura",
-    "invoiced": "Faturada",
-    "paid": "Paga",
     "subtotal": "Subtotal",
     "treatmentSubtotals": "Subtotais por tratamento",
     "periodTotal": "Total do período",
     "export": "Exportar CSV",
     "print": "Imprimir",
-    "forbidden": "Este relatório requer acesso de administrador.",
     "invalidRange": "Selecione um período válido.",
     "loadError": "Não foi possível carregar o relatório.",
     "exportError": "Não foi possível exportar o CSV.",
-    "empty": "Não há produção para estes filtros.",
-    "invoiceHint": "A coluna Fatura apresenta o estado das faturas associadas ao tratamento. Um traço indica que não foi possível confirmar uma associação."
+    "empty": "Não há produção para estes filtros."
   }
 }

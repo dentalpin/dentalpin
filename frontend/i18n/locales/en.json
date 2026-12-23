@@ -3634,19 +3634,14 @@
     "treatment": "Treatment",
     "tooth": "Tooth",
     "amount": "Amount",
-    "invoice": "Invoice",
-    "invoiced": "Invoiced",
-    "paid": "Paid",
     "subtotal": "Subtotal",
     "treatmentSubtotals": "Treatment subtotals",
     "periodTotal": "Period total",
     "export": "Export CSV",
     "print": "Print",
-    "forbidden": "This report requires administrator access.",
     "invalidRange": "Select a valid date range.",
     "loadError": "The report could not be loaded.",
     "exportError": "The CSV could not be exported.",
-    "empty": "No production matches these filters.",
-    "invoiceHint": "Invoice shows the status of invoices linked to the treatment. A dash means no link could be confirmed."
+    "empty": "No production matches these filters."
   }
 }

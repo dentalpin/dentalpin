@@ -2,7 +2,6 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -406,7 +405,6 @@ class ProductionEntry(BaseModel):
     session_description: str | None
     teeth: list[int]
     amount: Decimal
-    invoice_status: Literal["invoiced", "paid"] | None
 
 
 class ProductionTreatmentSubtotal(BaseModel):

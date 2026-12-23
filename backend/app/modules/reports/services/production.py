@@ -14,8 +14,6 @@ from sqlalchemy.sql import ColumnElement
 from app.core.auth.models import ClinicMembership, User
 from app.core.i18n_names import catalog_name
 from app.core.utils.dates import clinic_day_range, clinic_zone_for
-from app.modules.billing.models import Invoice, InvoiceItem
-from app.modules.budget.models import BudgetItem
 from app.modules.catalog.models import TreatmentCatalogItem
 from app.modules.odontogram.models import Treatment, TreatmentTooth
 from app.modules.patients.models import Patient
@@ -70,25 +68,6 @@ class ProductionReportService:
             .correlate(entry)
             .scalar_subquery()
         )
-        # Status belongs to the linked invoices as a whole. A session has no
-        # direct invoice/payment allocation and cannot be marked individually paid.
-        invoices_paid = (
-            select(func.bool_and(Invoice.status == "paid"))
-            .select_from(BudgetItem)
-            .join(InvoiceItem, InvoiceItem.budget_item_id == BudgetItem.id)
-            .join(Invoice, Invoice.id == InvoiceItem.invoice_id)
-            .where(
-                BudgetItem.treatment_id == entry.treatment_id,
-                BudgetItem.clinic_id == clinic_id,
-                InvoiceItem.clinic_id == clinic_id,
-                Invoice.clinic_id == clinic_id,
-                Invoice.patient_id == entry.patient_id,
-                Invoice.status.in_(("issued", "partial", "paid")),
-                Invoice.credit_note_for_id.is_(None),
-            )
-            .correlate(entry)
-            .scalar_subquery()
-        )
         direction = order or ("desc" if sort == "amount" else "asc")
         if sort == "patient":
             last_name = _patient_sort_name(Patient.last_name)
@@ -117,7 +96,6 @@ class ProductionReportService:
                 User.first_name.label("professional_first_name"),
                 User.last_name.label("professional_last_name"),
                 teeth.label("teeth"),
-                invoices_paid.label("invoices_paid"),
             )
             .outerjoin(
                 Patient, and_(Patient.id == entry.patient_id, Patient.clinic_id == clinic_id)
@@ -189,9 +167,6 @@ class ProductionReportService:
             subtotal.total += earned.amount
             subtotals[key][subtotal_key] = (min(first_position, position), subtotal)
             group.total += earned.amount
-            invoice_status = None
-            if row.invoices_paid is not None:
-                invoice_status = "paid" if row.invoices_paid else "invoiced"
             group.entries.append(
                 ProductionEntry(
                     id=earned.id,
@@ -206,7 +181,6 @@ class ProductionReportService:
                     session_description=earned.description,
                     teeth=sorted(row.teeth or []),
                     amount=earned.amount,
-                    invoice_status=invoice_status,
                 )
             )
         # Keep subtotal order based on the first chronological occurrence.

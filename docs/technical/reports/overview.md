@@ -29,8 +29,7 @@ published or consumed; no mutations.
   under `reports.operational.read`, plus the `operational_report`
   copilot tool. Reads agenda + treatment_plan.
 - **production** — [earned ledger detail by professional](./production-by-professional.md),
-  with CSV export and linked invoice status. Uses the existing
-  `reports.budgets.read` permission and requires the clinic administrator role.
+  with CSV export. Uses `reports.production.read`, granted to administrators by default.
 
 ## API surface
 
@@ -63,7 +62,7 @@ published or consumed; no mutations.
 - `backend/app/modules/reports/frontend/pages/reports/billing.vue` → `/reports/billing`
 - `backend/app/modules/reports/frontend/pages/reports/budgets.vue` → `/reports/budgets`
 - `backend/app/modules/reports/frontend/pages/reports/scheduling.vue` → `/reports/scheduling`
-- `/reports/payments/production-by-professional` → production detail for clinic administrators.
+- `/reports/payments/production-by-professional` → production detail for users with the production permission.
 
 ## Permissions
 

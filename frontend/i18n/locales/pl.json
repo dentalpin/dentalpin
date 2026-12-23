@@ -3634,19 +3634,14 @@
     "treatment": "Zabieg",
     "tooth": "Ząb",
     "amount": "Kwota",
-    "invoice": "Faktura",
-    "invoiced": "Zafakturowana",
-    "paid": "Opłacona",
     "subtotal": "Suma częściowa",
     "treatmentSubtotals": "Sumy dla poszczególnych zabiegów",
     "periodTotal": "Suma za okres",
     "export": "Eksportuj CSV",
     "print": "Drukuj",
-    "forbidden": "Ten raport wymaga uprawnień administratora.",
     "invalidRange": "Wybierz prawidłowy zakres dat.",
     "loadError": "Nie udało się wczytać raportu.",
     "exportError": "Nie udało się wyeksportować CSV.",
-    "empty": "Brak zabiegów spełniających te kryteria.",
-    "invoiceHint": "Kolumna Faktura pokazuje stan faktur powiązanych z zabiegiem. Kreska oznacza, że nie udało się potwierdzić powiązania."
+    "empty": "Brak zabiegów spełniających te kryteria."
   }
 }

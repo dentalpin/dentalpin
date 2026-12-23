@@ -3634,19 +3634,14 @@
     "treatment": "Trattamento",
     "tooth": "Dente",
     "amount": "Importo",
-    "invoice": "Fattura",
-    "invoiced": "Fatturata",
-    "paid": "Pagata",
     "subtotal": "Subtotale",
     "treatmentSubtotals": "Subtotali per trattamento",
     "periodTotal": "Totale del periodo",
     "export": "Esporta CSV",
     "print": "Stampa",
-    "forbidden": "Questo report richiede l’accesso come amministratore.",
     "invalidRange": "Seleziona un intervallo valido.",
     "loadError": "Impossibile caricare il report.",
     "exportError": "Impossibile esportare il CSV.",
-    "empty": "Nessuna produzione corrisponde a questi filtri.",
-    "invoiceHint": "La colonna Fattura mostra lo stato delle fatture collegate al trattamento. Un trattino indica che non è stato possibile confermare un collegamento."
+    "empty": "Nessuna produzione corrisponde a questi filtri."
   }
 }

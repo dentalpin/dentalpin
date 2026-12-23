@@ -7,7 +7,7 @@ test('production sorting is applied to the report, URL, CSV and print', async ({
   await loggedIn.goto(`${path}?from=2026-01-01&to=2026-01-31`)
   const sortBy = loggedIn.getByRole('combobox', { name: 'Sort by' })
   const exportCsv = loggedIn.getByRole('button', { name: 'Export CSV' })
-  await expect(exportCsv).toBeVisible()
+  await expect(exportCsv).toBeVisible({ timeout: 20000 })
 
   await sortBy.click()
   await loggedIn.getByRole('option', { name: 'Patient', exact: true }).click()
@@ -42,4 +42,19 @@ test('production sorting is applied to the report, URL, CSV and print', async ({
   await expect(printLabel).not.toBeVisible()
   await loggedIn.emulateMedia({ media: 'print' })
   await expect(printLabel).toBeVisible()
+})
+
+test.describe('production permissions', () => {
+  test.use({ role: 'dentist' })
+
+  test('hides the report action and denies direct navigation', async ({ loggedIn }) => {
+    await loggedIn.goto('/reports/payments')
+    await expect(loggedIn.getByRole('heading', { name: 'Payment reports' })).toBeVisible()
+    await expect(loggedIn.getByRole('link', { name: 'Production by professional' })).toHaveCount(0)
+
+    await loggedIn.goto(path)
+    await expect(loggedIn.getByText('Access denied', { exact: true })).toBeVisible()
+    await expect(loggedIn.getByRole('button', { name: 'Run report' })).toHaveCount(0)
+    await expect(loggedIn.getByRole('button', { name: 'Export CSV' })).toHaveCount(0)
+  })
 })

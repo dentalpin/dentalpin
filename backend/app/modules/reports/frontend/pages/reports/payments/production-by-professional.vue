@@ -14,7 +14,6 @@ interface ProductionEntry {
   session_description: string | null
   teeth: number[]
   amount: string
-  invoice_status: 'invoiced' | 'paid' | null
 }
 
 interface ProductionGroup {
@@ -45,9 +44,9 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { currentClinic } = useClinic()
-const { can, isAdmin } = usePermissions()
+const { can } = usePermissions()
 const api = useApi()
-const permitted = computed(() => isAdmin.value && can(PERMISSIONS.reports.budgetsRead))
+const permitted = computed(() => can(PERMISSIONS.reports.productionRead))
 const today = clinicNow(currentClinic.value?.timezone)
 const monthStart = new Date(today.getFullYear(), today.getMonth(), 1)
 const validDate = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -222,7 +221,7 @@ onMounted(() => loadReport())
       v-if="!permitted"
       color="warning"
       variant="subtle"
-      :title="t('productionReport.forbidden')"
+      :title="t('common.forbidden')"
     />
 
     <template v-else>
@@ -345,12 +344,6 @@ onMounted(() => loadReport())
           icon="i-lucide-list-checks"
           :title="t('productionReport.empty')"
         />
-        <p
-          v-else
-          class="text-sm text-muted"
-        >
-          {{ t('productionReport.invoiceHint') }}
-        </p>
 
         <section
           v-for="group in groups"
@@ -400,12 +393,6 @@ onMounted(() => loadReport())
                 >
                   {{ t('productionReport.amount') }}
                 </th>
-                <th
-                  scope="col"
-                  class="w-[15%]"
-                >
-                  {{ t('productionReport.invoice') }}
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -442,10 +429,6 @@ onMounted(() => loadReport())
                     :value="entry.amount"
                     signed
                   />
-                </td>
-                <td>
-                  <span class="production-cell-label">{{ t('productionReport.invoice') }}</span>
-                  {{ entry.invoice_status ? t(`productionReport.${entry.invoice_status}`) : '—' }}
                 </td>
               </tr>
             </tbody>

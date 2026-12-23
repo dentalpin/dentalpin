@@ -5,16 +5,16 @@ route: /reports/payments/production-by-professional
 related_endpoints:
   - GET /api/v1/reports/payments/production-by-professional
 related_permissions:
-  - reports.budgets.read
+  - reports.production.read
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
-last_verified_commit: 871f2457
+last_verified_commit: eb40d31b
 ---
 
 # Production by professional
 
 Open **Reports → Payments → Production by professional**. The report is
-available to clinic administrators.
+available to users with the production read permission, granted to administrators by default.
 
 ![Production report with synthetic data](../../../../screenshots/reports/production-by-professional-en.png)
 

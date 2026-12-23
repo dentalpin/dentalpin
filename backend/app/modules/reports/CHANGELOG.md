@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
 - feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.
 - fix(#1756): the Budgets report "By status" card labels `sent` quotes through `budget.status.sent`; it showed the raw value `sent` in every language. `getBudgetStatusLabel` is typed over `BudgetStatus`, so a missing status fails typecheck.

@@ -11,9 +11,10 @@ import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.core.auth.models import Clinic, ClinicMembership, User
+from app.core.auth.seed_rbac import seed_rbac
 from app.core.auth.service import create_access_token
-from app.modules.billing.models import Invoice, InvoiceItem
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
 from app.modules.odontogram.models import ToothRecord, Treatment, TreatmentTooth
@@ -162,15 +163,6 @@ async def production(
                 source_event="odontogram.treatment.performed",
             )
         )
-    paid = Invoice(
-        clinic_id=test_clinic.id, patient_id=test_patient.id, status="paid", created_by=first.id
-    )
-    other_paid = Invoice(
-        clinic_id=test_clinic.id, patient_id=test_patient.id, status="paid", created_by=first.id
-    )
-    draft = Invoice(
-        clinic_id=test_clinic.id, patient_id=test_patient.id, status="draft", created_by=first.id
-    )
     payment = Payment(
         clinic_id=test_clinic.id,
         patient_id=test_patient.id,
@@ -180,28 +172,8 @@ async def production(
         method="cash",
         recorded_by=first.id,
     )
-    db.add_all([paid, other_paid, draft, payment])
+    db.add(payment)
     await db.flush()
-    credit = Invoice(
-        clinic_id=test_clinic.id,
-        patient_id=test_patient.id,
-        status="issued",
-        created_by=first.id,
-        credit_note_for_id=paid.id,
-        total=Decimal("-5"),
-    )
-    db.add(credit)
-    await db.flush()
-    for invoice in (paid, other_paid, draft, credit):
-        db.add(
-            InvoiceItem(
-                clinic_id=test_clinic.id,
-                invoice_id=invoice.id,
-                budget_item_id=line.id,
-                description="Restauración",
-                unit_price=Decimal("10"),
-            )
-        )
     db.add(
         Refund(
             clinic_id=test_clinic.id,
@@ -237,11 +209,9 @@ async def test_production_totals_and_details(
     assert [item["total"] for item in dentist["treatments"]] == ["59.25"]
     discounted = next(e for e in dentist["entries"] if e["amount"] == "72.00")
     assert discounted["teeth"] == [25, 26]
-    assert discounted["invoice_status"] == "paid"
     assert discounted["patient_name"] == "Paciente Sintético"
     assert discounted["patient_reference"] == str(test_patient.id)
-    negative = next(e for e in dentist["entries"] if e["amount"] == "-12.75")
-    assert negative["invoice_status"] is None
+    assert any(e["amount"] == "-12.75" for e in dentist["entries"])
     other = groups[str(second.id)]
     assert [
         (e["performed_date"], e["session_description"], e["amount"]) for e in other["entries"]
@@ -297,6 +267,16 @@ async def test_filters_and_safe_csv(
     assert response.headers["cache-control"] == "no-store"
     rows = list(csv.DictReader(io.StringIO(response.text), delimiter=";"))
     assert len(rows) == 5
+    assert list(rows[0]) == [
+        "professional_id",
+        "professional",
+        "date",
+        "patient_reference",
+        "treatment",
+        "session",
+        "teeth",
+        "amount",
+    ]
     assert {r["patient_reference"] for r in rows} == {str(test_patient.id)}
     assert "'=Primera Demo" in {r["professional"] for r in rows}
     assert "'@Restauración" in {r["treatment"] for r in rows}
@@ -321,16 +301,45 @@ async def test_filters_and_safe_csv(
 
 
 @pytest.mark.asyncio
-async def test_report_is_admin_only_and_clinic_scoped(
+async def test_production_read_permission(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(settings, "RBAC_FROM_DB", True)
+    await seed_rbac(db_session)
+    role = await client.post(
+        "/api/v1/roles",
+        headers=auth_headers,
+        json={"name": "production-reader", "permissions": ["reports.production.read"]},
+    )
+    assert role.status_code == 201, role.text
+    reader = await _member(db_session, test_clinic.id, "Reader", "production-reader")
+    denied = [
+        await _member(db_session, test_clinic.id, name, name)
+        for name in ("dentist", "assistant", "receptionist")
+    ]
+    await db_session.commit()
+    for export_format in ("json", "csv"):
+        params = {**DATES, "format": export_format}
+        for headers in (auth_headers, _headers(reader)):
+            assert (await client.get(ENDPOINT, headers=headers, params=params)).status_code == 200
+        for member in denied:
+            assert (
+                await client.get(ENDPOINT, headers=_headers(member), params=params)
+            ).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_report_is_clinic_scoped(
     db_session: AsyncSession,
     client: AsyncClient,
     test_patient: Patient,
     production: tuple[User, User, Treatment, BudgetItem],
 ):
     first, _, treatment, line = production
-    for params in (DATES, {**DATES, "format": "csv", "sort": "patient", "order": "desc"}):
-        response = await client.get(ENDPOINT, headers=_headers(first), params=params)
-        assert response.status_code == 403
     other_clinic = Clinic(name="Otra clínica sintética", tax_id="SYNTH-B")
     db_session.add(other_clinic)
     await db_session.flush()
@@ -367,7 +376,6 @@ async def test_report_is_admin_only_and_clinic_scoped(
     assert entry["patient_name"] is None
     assert entry["patient_reference"] is None
     assert entry["treatment_name"] is None
-    assert entry["invoice_status"] is None
     assert entry["teeth"] == []
 
 

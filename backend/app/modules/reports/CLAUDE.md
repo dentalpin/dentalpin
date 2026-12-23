@@ -8,15 +8,14 @@ Routes mounted at `/api/v1/reports/`.
 
 `GET /payments/production-by-professional` delivers signed earned entries,
 grouped by professional, with CSV export. The database sorts entries within
-each group by date, patient or amount. Gated by `reports.budgets.read`
-and the clinic's admin role. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
+each group by date, patient or amount. Uses `reports.production.read`,
+granted to administrators by default. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
 
 ## Dependencies
 
 `manifest.depends = ["patients", "agenda", "catalog", "odontogram", "budget",
 "billing", "payments", "treatment_plan"]`.
-Production reads tooth numbers through the declared `odontogram` dependency
-and invoice status through `billing`.
+Production reads tooth numbers through the declared `odontogram` dependency.
 
 ## Permissions
 

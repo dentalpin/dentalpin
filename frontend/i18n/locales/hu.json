@@ -3634,19 +3634,14 @@
     "treatment": "Kezelés",
     "tooth": "Fog",
     "amount": "Összeg",
-    "invoice": "Számla",
-    "invoiced": "Számlázva",
-    "paid": "Kifizetve",
     "subtotal": "Részösszeg",
     "treatmentSubtotals": "Kezelésenkénti részösszegek",
     "periodTotal": "Időszaki összesen",
     "export": "CSV exportálása",
     "print": "Nyomtatás",
-    "forbidden": "A jelentéshez rendszergazdai hozzáférés szükséges.",
     "invalidRange": "Válasszon érvényes dátumtartományt.",
     "loadError": "A jelentés betöltése nem sikerült.",
     "exportError": "A CSV exportálása nem sikerült.",
-    "empty": "A szűrőknek megfelelő teljesítmény nem található.",
-    "invoiceHint": "A Számla oszlop a kezeléshez kapcsolódó számlák állapotát mutatja. A gondolatjel azt jelenti, hogy a kapcsolat nem igazolható."
+    "empty": "A szűrőknek megfelelő teljesítmény nem található."
   }
 }

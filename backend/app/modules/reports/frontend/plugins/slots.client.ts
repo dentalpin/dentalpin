@@ -7,7 +7,7 @@ export default defineNuxtPlugin(() => {
     id: 'reports.productionByProfessional',
     component: defineAsyncComponent(() => import('../components/ProductionReportLink.vue')),
     order: 10,
-    permission: PERMISSIONS.reports.budgetsRead
+    permission: PERMISSIONS.reports.productionRead
   })
 
   registerSlot('dashboard.hero', {

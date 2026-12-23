@@ -3634,19 +3634,14 @@
     "treatment": "Behandlung",
     "tooth": "Zahn",
     "amount": "Betrag",
-    "invoice": "Rechnung",
-    "invoiced": "Berechnet",
-    "paid": "Bezahlt",
     "subtotal": "Zwischensumme",
     "treatmentSubtotals": "Zwischensummen je Behandlung",
     "periodTotal": "Summe im Zeitraum",
     "export": "CSV exportieren",
     "print": "Drucken",
-    "forbidden": "Dieser Bericht erfordert Administratorrechte.",
     "invalidRange": "Wählen Sie einen gültigen Zeitraum.",
     "loadError": "Der Bericht konnte nicht geladen werden.",
     "exportError": "Die CSV-Datei konnte nicht exportiert werden.",
-    "empty": "Für diese Filter liegen keine Leistungen vor.",
-    "invoiceHint": "Rechnung zeigt den Status der mit der Behandlung verknüpften Rechnungen. Ein Strich bedeutet, dass keine Verknüpfung bestätigt werden konnte."
+    "empty": "Für diese Filter liegen keine Leistungen vor."
   }
 }

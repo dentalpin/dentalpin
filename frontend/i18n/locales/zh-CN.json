@@ -3634,19 +3634,14 @@
     "treatment": "治疗",
     "tooth": "牙位",
     "amount": "金额",
-    "invoice": "发票",
-    "invoiced": "已开票",
-    "paid": "已付款",
     "subtotal": "小计",
     "treatmentSubtotals": "按治疗项目小计",
     "periodTotal": "期间合计",
     "export": "导出 CSV",
     "print": "打印",
-    "forbidden": "此报告需要管理员权限。",
     "invalidRange": "请选择有效的日期范围。",
     "loadError": "无法加载报告。",
     "exportError": "无法导出 CSV。",
-    "empty": "没有符合筛选条件的诊疗记录。",
-    "invoiceHint": "发票列显示与治疗关联的发票状态。短横线表示无法确认关联。"
+    "empty": "没有符合筛选条件的诊疗记录。"
   }
 }

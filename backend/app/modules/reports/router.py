@@ -211,7 +211,7 @@ def _csv_response(
 )
 async def get_production_by_professional(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("reports.budgets.read"))],
+    _: Annotated[None, Depends(require_permission("reports.production.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     response: Response,
     date_from: date,
@@ -225,8 +225,6 @@ async def get_production_by_professional(
     order: ProductionOrder | None = None,
 ) -> ApiResponse[ProductionReport] | Response:
     """List earned ledger entries, in inclusive clinic-local calendar days."""
-    if ctx.role != "admin":
-        raise HTTPException(status_code=403, detail="Clinic administrator required")
     if date_from > date_to or date_from == date.min or date_to == date.max:
         raise HTTPException(status_code=422, detail="Invalid report date range")
 
@@ -245,7 +243,6 @@ async def get_production_by_professional(
                 "session",
                 "teeth",
                 "amount",
-                "invoice_status",
             ],
             (
                 [
@@ -257,7 +254,6 @@ async def get_production_by_professional(
                     entry.session_description,
                     ", ".join(map(str, entry.teeth)),
                     entry.amount,
-                    entry.invoice_status,
                 ]
                 for group in report.professionals
                 for entry in group.entries

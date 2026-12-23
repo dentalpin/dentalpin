@@ -5,8 +5,8 @@ last_verified_commit: 871f2457
 
 # Production by professional API
 
-`GET /api/v1/reports/payments/production-by-professional` requires the clinic
-administrator role and the existing `reports.budgets.read` permission. The
+`GET /api/v1/reports/payments/production-by-professional` requires
+`reports.production.read`, granted to administrators by default. The
 route uses the clinic from the authenticated session.
 
 | Query parameter | Default | Meaning |
@@ -40,23 +40,14 @@ any discount already booked in the ledger. Negative entries contribute their
 signed amount. Refunds and credit notes have no effect on the production totals.
 
 Teeth come from the linked odontogram treatment in the same clinic and chart.
-Invoice status follows explicit treatment-to-budget-line-to-invoice-line
-links to regular issued, partially paid or paid invoices for the same patient.
-`paid` means every qualifying linked invoice has paid status. `invoiced`
-means at least one is issued or partially paid. A null status means no
-qualifying link could be confirmed, for example on a manually created or
-historical invoice with no line link. Status applies to the linked invoices as
-a whole and does not allocate collections to individual sessions.
 
 The CSV has one row per entry, with professional identification, clinic date,
-patient chart reference, treatment, session, teeth, amount and invoice status.
+patient chart reference, treatment, session, teeth and amount.
 The chart reference is the internal patient UUID, the identifier available
 on both supported schemas. It is empty if the chart cannot be resolved
 within the clinic. Patient names, national IDs and contact details are excluded.
 The filename is `production-by-professional-<date_from>_<date_to>.csv`.
 Text cells use `csv_row`, while signed amount cells remain numeric.
 
-The route lives in `reports` because `billing` depends on `payments`.
-Reading invoice lines from `payments` would create a circular dependency.
 `reports` declares the already transitively required `odontogram` module
 directly to read the treatment's tooth numbers.

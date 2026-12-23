@@ -5,16 +5,16 @@ route: /reports/payments/production-by-professional
 related_endpoints:
   - GET /api/v1/reports/payments/production-by-professional
 related_permissions:
-  - reports.budgets.read
+  - reports.production.read
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/payments/production-by-professional.vue
-last_verified_commit: 871f2457
+last_verified_commit: eb40d31b
 ---
 
 # Producción por profesional
 
 En **Informes → Cobros**, abre **Producción por profesional**. El informe está
-disponible para administradores de la clínica.
+disponible para quienes tienen permiso de lectura de producción. Los administradores lo tienen por defecto.
 
 ![Informe de producción con datos sintéticos](../../../../screenshots/reports/production-by-professional-es.png)
 
@@ -34,8 +34,6 @@ disponible para administradores de la clínica.
    paciente. **Imprimir** abre el diálogo del navegador, donde también puedes
    guardar un PDF.
 
-La columna **Factura** muestra el estado de las facturas vinculadas al
-tratamiento. Un guion indica que el sistema no encontró un vínculo confirmado.
 La producción se toma del importe registrado al realizar el trabajo, incluidos
 los descuentos ya aplicados. Las devoluciones y rectificativas no cambian
 el total del informe.
