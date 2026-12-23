@@ -188,6 +188,7 @@ class DocumentResponse(BaseModel):
     content: dict
     file_path: str | None = None
     created_by: UUID | None = None
+    professional_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 

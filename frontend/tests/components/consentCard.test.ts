@@ -3,7 +3,38 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ConsentCard from '../../module_layers/documents/frontend/components/consent/ConsentCard.vue'
 
+const PRO_APPT = { id: 'pro-appt', email: 'appt@clinic.test', first_name: 'Ana', last_name: 'Cita', role: 'dentist' }
+const PRO_PLAN = { id: 'pro-plan', email: 'plan@clinic.test', first_name: 'Luis', last_name: 'Plan', role: 'dentist' }
+const PRO_ME = { id: 'pro-me', email: 'me@clinic.test', first_name: 'Elena', last_name: 'Actual', role: 'dentist' }
+
+const mockState = vi.hoisted(() => ({
+  canWriteDoc: true,
+  canWritePatient: true,
+  canReadAgenda: true,
+  canReadPlans: true,
+  currentUserId: 'recep-1',
+  activeModules: [{ name: 'agenda' }, { name: 'treatment_plan' }, { name: 'documents' }] as Array<{ name: string }>,
+  appointments: [] as Array<{ id: string, status: string, professional_id?: string | null }>,
+  plans: [] as Array<{ id: string, status: string, assigned_professional_id?: string | null }>,
+  missingVariables: [] as string[],
+  unknownVariables: ['mystery_field'] as string[],
+  professionals: [
+    { id: 'pro-appt', email: 'appt@clinic.test', first_name: 'Ana', last_name: 'Cita', role: 'dentist' },
+    { id: 'pro-plan', email: 'plan@clinic.test', first_name: 'Luis', last_name: 'Plan', role: 'dentist' },
+    { id: 'pro-me', email: 'me@clinic.test', first_name: 'Elena', last_name: 'Actual', role: 'dentist' }
+  ]
+}))
+
 const get = vi.fn(async (path: string) => {
+  if (path.endsWith('/auth/professionals')) {
+    return { data: mockState.professionals }
+  }
+  if (path.endsWith('/agenda/appointments')) {
+    return { data: mockState.appointments }
+  }
+  if (path.includes('/treatment_plan/treatment-plans/patient/')) {
+    return { data: mockState.plans }
+  }
   if (path.endsWith('/consent-templates')) {
     return { data: [
       { id: 'tpl-active', title: 'Active template', body: 'Synthetic text', is_active: true },
@@ -33,17 +64,50 @@ const get = vi.fn(async (path: string) => {
 })
 const patch = vi.fn(async () => ({}))
 const del = vi.fn(async () => ({}))
-const post = vi.fn(async (path: string) => path === '/api/v1/documents/consents'
-  ? { data: { id: 'created', unknown_variables: ['mystery_field'] } }
-  : { data: { url: 'https://clinic.example/p/consent#synthetic-token', qr_data_url: 'data:image/png;base64,c3ludGhldGlj' } })
+const post = vi.fn(async (path: string) => {
+  if (path === '/api/v1/documents/consents') {
+    return {
+      data: {
+        id: 'created',
+        missing_variables: [...mockState.missingVariables],
+        ...(mockState.unknownVariables.length ? { unknown_variables: [...mockState.unknownVariables] } : {})
+      }
+    }
+  }
+  if (path.endsWith('/complete')) {
+    return { data: { id: 'created', text: 'Completed text', missing_variables: [] } }
+  }
+  return { data: { url: 'https://clinic.example/p/consent#synthetic-token', qr_data_url: 'data:image/png;base64,c3ludGhldGlj' } }
+})
 const toastAdd = vi.hoisted(() => vi.fn())
 mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 mockNuxtImport('useApi', () => () => ({ get, patch, del, post, raw: vi.fn() }))
-const canWrite = vi.hoisted(() => ({ value: true }))
-mockNuxtImport('usePermissions', () => () => ({ can: () => canWrite.value }))
+mockNuxtImport('useAuth', () => () => ({ user: computed(() => ({ id: mockState.currentUserId })) }))
+mockNuxtImport('useClinic', () => () => ({ currentClinic: computed(() => ({ timezone: 'Europe/Madrid' })) }))
+mockNuxtImport('useActiveModulesState', () => () => computed(() => mockState.activeModules))
+mockNuxtImport('useModules', () => () => ({ ensureLoaded: vi.fn(async () => {}) }))
+mockNuxtImport('usePermissions', () => () => ({
+  can: (perm: string) => {
+    if (perm === 'documents.write') return mockState.canWriteDoc
+    if (perm === 'patients.write') return mockState.canWritePatient
+    if (perm === 'agenda.appointments.read') return mockState.canReadAgenda
+    if (perm === 'treatment_plan.plans.read') return mockState.canReadPlans
+    return true
+  }
+}))
 
 afterEach(() => {
-  canWrite.value = true
+  mockState.canWriteDoc = true
+  mockState.canWritePatient = true
+  mockState.canReadAgenda = true
+  mockState.canReadPlans = true
+  mockState.currentUserId = 'recep-1'
+  mockState.activeModules = [{ name: 'agenda' }, { name: 'treatment_plan' }, { name: 'documents' }]
+  mockState.appointments = []
+  mockState.plans = []
+  mockState.missingVariables = []
+  mockState.unknownVariables = ['mystery_field']
+  mockState.professionals = [PRO_APPT, PRO_PLAN, PRO_ME]
   get.mockClear()
   patch.mockClear()
   del.mockClear()
@@ -130,35 +194,131 @@ describe('consent patient card', () => {
     const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
     await flushPromises()
     try {
-      // The select (needed to sign) stays; the inline create/edit form is gone.
       expect(wrapper.text()).toMatch(/Clinic template|documents\.consent\.template/)
       expect(wrapper.find('details').exists()).toBe(false)
       expect(wrapper.text()).not.toMatch(/Save template|documents\.consent\.saveTemplate/)
       expect(wrapper.text()).not.toMatch(/Edit template|documents\.consent\.editTemplate/)
       const link = wrapper.find('a[href="/settings/clinical/consent-templates"]')
       expect(link.exists()).toBe(true)
-      // The card no longer writes templates.
       expect(post).not.toHaveBeenCalledWith('/api/v1/documents/consent-templates', expect.anything())
     } finally { wrapper.unmount() }
   })
 
-  it('warns about unknown template variables returned when a consent is created', async () => {
-    const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+  it('requires a practitioner and defaults in order: today appointment -> active plan -> current user -> empty', async () => {
+    // (d) Receptionist, no today appointment, no active plan -> empty & create stays disabled.
+    const wEmpty = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
     await flushPromises()
     try {
-      wrapper.findComponent({ name: 'USelect' }).vm.$emit('update:modelValue', 'tpl-active')
+      const selects = wEmpty.findAllComponents({ name: 'USelect' })
+      selects[0]!.vm.$emit('update:modelValue', 'tpl-active')
       await flushPromises()
-      const create = wrapper.findAll('button').find(button => /^(Create and get link|Crear y obtener enlace|documents\.consent\.create)$/.test(button.text()))!
-      await create.trigger('click')
+      expect(wEmpty.get('[data-testid="consent-create-button"]').attributes('disabled')).toBeDefined()
+      expect(wEmpty.find('[data-testid="consent-professional-source"]').exists()).toBe(false)
+    } finally { wEmpty.unmount() }
+
+    // (c) Current user is a practitioner, no appointment/plan -> picks current user.
+    mockState.currentUserId = PRO_ME.id
+    const wUser = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    await flushPromises()
+    try {
+      expect(wUser.find('[data-testid="consent-professional-source"]').text()).toMatch(/practitioner account|usuario profesional|defaultFromCurrentUser/)
+    } finally { wUser.unmount() }
+
+    // (b) Active treatment plan wins over current user.
+    mockState.plans = [{ id: 'plan-1', status: 'active', assigned_professional_id: PRO_PLAN.id }]
+    const wPlan = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    await flushPromises()
+    try {
+      expect(wPlan.find('[data-testid="consent-professional-source"]').text()).toMatch(/treatment plan|plan de tratamiento|defaultFromTreatmentPlan/)
+    } finally { wPlan.unmount() }
+
+    // (a) Today's non-cancelled appointment wins over plan (cancelled appointment is skipped).
+    mockState.appointments = [
+      { id: 'apt-cancelled', status: 'cancelled', professional_id: PRO_ME.id },
+      { id: 'apt-today', status: 'confirmed', professional_id: PRO_APPT.id }
+    ]
+    const wAppt = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    await flushPromises()
+    try {
+      expect(wAppt.find('[data-testid="consent-professional-source"]').text()).toMatch(/today's appointment|cita de hoy|defaultFromTodayAppointment/)
+      wAppt.findAllComponents({ name: 'USelect' })[0]!.vm.$emit('update:modelValue', 'tpl-active')
       await flushPromises()
-      expect(post).toHaveBeenCalledWith('/api/v1/documents/consents', { patient_id: 'patient', template_id: 'tpl-active' })
-      // Like the other assertions in this file, accept the raw i18n key: in CI the
-      // module messages may not be loaded, and then t() returns the key without
-      // interpolating the names.
+      await wAppt.get('[data-testid="consent-create-button"]').trigger('click')
+      await flushPromises()
+      expect(post).toHaveBeenCalledWith('/api/v1/documents/consents', {
+        patient_id: 'patient',
+        template_id: 'tpl-active',
+        professional_id: PRO_APPT.id
+      })
       expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({
         color: 'warning',
         title: expect.stringMatching(/mystery_field|^documents\.consent\.unknownVariables$/)
       }))
+    } finally { wAppt.unmount() }
+  })
+
+  it('shows Before signing panel when variables are missing and generates QR only after continuing', async () => {
+    mockState.appointments = [{ id: 'apt-1', status: 'scheduled', professional_id: PRO_APPT.id }]
+    mockState.missingVariables = ['patient_id_document', 'professional_license']
+    mockState.unknownVariables = []
+
+    const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    await flushPromises()
+    try {
+      wrapper.findAllComponents({ name: 'USelect' })[0]!.vm.$emit('update:modelValue', 'tpl-active')
+      await flushPromises()
+      await wrapper.get('[data-testid="consent-create-button"]').trigger('click')
+      await flushPromises()
+
+      // Draft was created, but NO signing link yet!
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(post).toHaveBeenCalledWith('/api/v1/documents/consents', {
+        patient_id: 'patient',
+        template_id: 'tpl-active',
+        professional_id: PRO_APPT.id
+      })
+      expect(wrapper.find('[data-testid="consent-readiness-panel"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="missing-input-patient_id_document"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="missing-input-professional_license"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="missing-input-patient_phone"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="consent-save-to-patient"]').exists()).toBe(true)
+
+      // Fill missing fields and continue -> calls /complete and ONLY THEN /links.
+      await wrapper.get('[data-testid="missing-input-patient_id_document"]').setValue('12345678Z')
+      await wrapper.get('[data-testid="missing-input-professional_license"]').setValue('28/00001')
+      await flushPromises()
+      await wrapper.get('[data-testid="consent-complete-continue"]').trigger('click')
+      await flushPromises()
+
+      expect(post).toHaveBeenNthCalledWith(2, '/api/v1/documents/consents/created/complete', {
+        overrides: { patient_id_document: '12345678Z', professional_license: '28/00001' },
+        save_to_patient: true
+      })
+      expect(post).toHaveBeenNthCalledWith(3, '/api/v1/documents/consents/created/links?purpose=sign', {})
+      expect(wrapper.find('[data-testid="consent-readiness-panel"]').exists()).toBe(false)
+    } finally { wrapper.unmount() }
+  })
+
+  it('allows Continue without completing and displays blanks notice before generating QR', async () => {
+    mockState.appointments = [{ id: 'apt-1', status: 'scheduled', professional_id: PRO_APPT.id }]
+    mockState.missingVariables = ['patient_id_document']
+    mockState.unknownVariables = []
+
+    const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
+    await flushPromises()
+    try {
+      wrapper.findAllComponents({ name: 'USelect' })[0]!.vm.$emit('update:modelValue', 'tpl-active')
+      await flushPromises()
+      await wrapper.get('[data-testid="consent-create-button"]').trigger('click')
+      await flushPromises()
+
+      expect(post).toHaveBeenCalledTimes(1)
+      await wrapper.get('[data-testid="consent-skip-missing"]').trigger('click')
+      await flushPromises()
+
+      expect(post).toHaveBeenCalledTimes(2)
+      expect(post).toHaveBeenLastCalledWith('/api/v1/documents/consents/created/links?purpose=sign', {})
+      expect(wrapper.find('[data-testid="consent-blanks-notice"]').exists()).toBe(true)
     } finally { wrapper.unmount() }
   })
 
@@ -166,15 +326,14 @@ describe('consent patient card', () => {
     const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
     await flushPromises()
     try {
-      const items = wrapper.findComponent({ name: 'USelect' }).props('items') as Array<{ label: string }>
+      const items = wrapper.findAllComponents({ name: 'USelect' })[0]!.props('items') as Array<{ label: string }>
       expect(items.map(item => item.label)).toEqual(['Active template', 'Legacy payload template'])
-      // The card asks for the default (active-only) list, never for archived ones.
       expect(get).toHaveBeenCalledWith('/api/v1/documents/consent-templates')
     } finally { wrapper.unmount() }
   })
 
   it('hides the Settings link from users without documents.write', async () => {
-    canWrite.value = false
+    mockState.canWriteDoc = false
     const wrapper = await mountSuspended(ConsentCard, { props: { ctx: { patient: { id: 'patient' } } } })
     await flushPromises()
     try {

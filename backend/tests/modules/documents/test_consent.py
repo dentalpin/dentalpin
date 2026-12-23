@@ -40,7 +40,23 @@ def signature() -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+async def _ensure_professional_id(client, auth_headers) -> str:
+    pros = await client.get("/api/v1/auth/professionals", headers=auth_headers)
+    if pros.status_code == 200 and pros.json()["data"]:
+        return pros.json()["data"][0]["id"]
+    me = await client.get("/api/v1/auth/me", headers=auth_headers)
+    user_id = me.json()["data"]["user"]["id"]
+    updated = await client.put(
+        f"/api/v1/auth/users/{user_id}",
+        headers=auth_headers,
+        json={"is_professional": True},
+    )
+    assert updated.status_code == 200, updated.text
+    return user_id
+
+
 async def new_consent(client, auth_headers, patient):
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await client.post(
         "/api/v1/documents/consent-templates",
         headers=auth_headers,
@@ -50,7 +66,11 @@ async def new_consent(client, auth_headers, patient):
     created = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert created.status_code == 201, created.text
     return created.json()["data"]["id"]
@@ -348,16 +368,25 @@ async def test_expired_link_and_clinic_isolation(client, auth_headers, test_pati
         headers=auth_headers,
         json={"title": "Synthetic", "body": "Synthetic"},
     )
+    professional_id = await _ensure_professional_id(client, auth_headers)
     response = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert response.status_code == 404
     response = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": str(foreign_template.id), "patient_id": str(test_patient.id)},
+        json={
+            "template_id": str(foreign_template.id),
+            "patient_id": str(test_patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert response.status_code == 404
 
@@ -1022,9 +1051,14 @@ async def test_template_archive_unarchive_and_list_filter(client, auth_headers, 
 async def test_archived_template_is_refused_for_new_consents_but_can_be_restored(
     client, auth_headers, test_patient
 ):
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await make_template(client, auth_headers)
     base = f"/api/v1/documents/consent-templates/{template['id']}"
-    payload = {"template_id": template["id"], "patient_id": str(test_patient.id)}
+    payload = {
+        "template_id": template["id"],
+        "patient_id": str(test_patient.id),
+        "professional_id": professional_id,
+    }
     await client.post(f"{base}/archive", headers=auth_headers)
 
     refused = await client.post("/api/v1/documents/consents", headers=auth_headers, json=payload)

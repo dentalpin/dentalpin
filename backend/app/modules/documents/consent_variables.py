@@ -43,6 +43,15 @@ VARIABLE_NAMES: tuple[str, ...] = (
     "date",
 )
 
+# Variables staff are warned about (and can fill in) before handing the tablet
+# to the patient when the template actually references them.
+COMPLETABLE_VARIABLES: tuple[str, ...] = (
+    "patient_id_document",
+    "patient_birth_date",
+    "patient_phone",
+    "professional_license",
+)
+
 _INLINE_SPECIAL = re.compile(r"([\\*_`])")
 # A value that starts like a block marker would turn into a heading or list.
 _BLOCK_START = re.compile(r"^(#|[-+]|\d{1,9}(?=[.)]))")
@@ -84,19 +93,78 @@ def build_values(
     user,
     today: date,
     locale: str,
+    overrides: Mapping[str, str | date | None] | None = None,
 ) -> dict[str, str | None]:
     """Raw (unescaped) values; ``None`` or empty means "missing"."""
-    dob = getattr(patient, "date_of_birth", None)
+    ov = overrides or {}
+
+    def _override_str(key: str, fallback: str | None) -> str | None:
+        raw = ov.get(key)
+        if isinstance(raw, str) and raw.strip():
+            return raw.strip()
+        return fallback
+
+    override_dob = ov.get("patient_birth_date")
+    dob: date | None = None
+    if isinstance(override_dob, date):
+        dob = override_dob
+    elif isinstance(override_dob, str) and override_dob.strip():
+        try:
+            dob = date.fromisoformat(override_dob.strip())
+        except ValueError:
+            dob = None
+    if dob is None:
+        dob = getattr(patient, "date_of_birth", None)
+
+    professional_name = f"{user.first_name} {user.last_name}" if user is not None else None
+    professional_license = _override_str(
+        "professional_license",
+        getattr(user, "professional_id", None) if user is not None else None,
+    )
     return {
         "patient_name": f"{patient.first_name} {patient.last_name}",
-        "patient_id_document": getattr(patient, "national_id", None),
+        "patient_id_document": _override_str(
+            "patient_id_document", getattr(patient, "national_id", None)
+        ),
         "patient_birth_date": format_pdf_date(dob, locale) if dob else None,
-        "patient_phone": getattr(patient, "phone", None),
+        "patient_phone": _override_str("patient_phone", getattr(patient, "phone", None)),
         "clinic_name": clinic_name,
-        "professional_name": f"{user.first_name} {user.last_name}",
-        "professional_license": getattr(user, "professional_id", None),
+        "professional_name": professional_name,
+        "professional_license": professional_license,
         "date": format_pdf_date(today, locale),
     }
+
+
+def template_variables_used(text: str) -> list[str]:
+    """Allowlisted variable names referenced in ``text``, once each in order."""
+    used: list[str] = []
+    for match in VARIABLE_PATTERN.finditer(text):
+        name = match.group(1)
+        if name in VARIABLE_NAMES and name not in used:
+            used.append(name)
+    return used
+
+
+def consent_readiness(
+    template_body: str,
+    values: Mapping[str, str | None],
+    *,
+    checked_variables: tuple[str, ...] = COMPLETABLE_VARIABLES,
+) -> list[str]:
+    """Return missing completable variables among those ``template_body`` uses.
+
+    Pure and reusable (shared by consent creation, draft completion and future
+    inbox readiness checks). A variable the template does not reference is
+    never reported.
+    """
+    missing: list[str] = []
+    for name in template_variables_used(template_body):
+        if name not in checked_variables:
+            continue
+        value = values.get(name)
+        if value is None or not str(value).strip():
+            missing.append(name)
+    return missing
 
 
 def fill_template_variables(text: str, values: Mapping[str, str | None]) -> tuple[str, list[str]]:

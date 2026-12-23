@@ -109,7 +109,7 @@
       "title": "Tájékozott beleegyezések",
       "template": "A rendelő sablonja",
       "selectTemplate": "Válasszon sablont",
-      "create": "Létrehozás és hivatkozás kérése",
+      "create": "Beleegyezés létrehozása",
       "editTemplate": "Sablon szerkesztése",
       "manageTemplate": "Sablon létrehozása vagy szerkesztése",
       "templateTitle": "A sablon címe",
@@ -160,7 +160,26 @@
       "signedToast": "Beleegyezés aláírva",
       "formatHelp": "Formázás: kezdjen egy sort #-tel (cím) vagy ## / ###-mal (alcímek), tegye a szöveget **dupla csillagok** közé a félkövérhez vagy *egyetlen csillagok* közé a dőlthöz, és kezdje a sorokat - vagy 1. jellel a listákhoz. Egy üres sor új bekezdést kezd. Minden más, beleértve a HTML-t és a hivatkozásokat is, pontosan úgy jelenik meg, ahogy be lett írva.",
       "variablesHelp": "Változók: írja a szövegbe a következőket: {variables}; ezeket a rendszer kitölti, amikor ebből a sablonból beleegyező nyilatkozat készül (beteg, rendelő, kezelő és dátum). A hiányzó adat helyén ââââ jelenik meg, hogy az aláírás előtt beírható legyen. Az ismeretlen nevek változatlanok maradnak.",
-      "unknownVariables": "A sablon néhány változóját nem ismerte fel a rendszer, ezek változatlanok maradtak: {names}"
+      "unknownVariables": "A sablon néhány változóját nem ismerte fel a rendszer, ezek változatlanok maradtak: {names}",
+      "practitioner": "Kezelőorvos",
+      "selectPractitioner": "Válasszon kezelőorvost",
+      "practitionerRequired": "Kötelező a beleegyezés létrehozásához",
+      "defaultFromTodayAppointment": "A mai időpontból átvéve",
+      "defaultFromTreatmentPlan": "Az aktív kezelési tervből átvéve",
+      "defaultFromCurrentUser": "A saját orvosi fiókjából átvéve",
+      "beforeSigningTitle": "Aláírás előtt",
+      "beforeSigningHelp": "Hiányoznak a sablonban használt adatok. Töltse ki őket most, vagy folytassa kitöltés nélkül.",
+      "missingField": {
+        "patient_id_document": "Páciens személyazonosító okmánya",
+        "patient_birth_date": "Páciens születési dátuma",
+        "patient_phone": "Páciens telefonszáma",
+        "professional_license": "Orvos pecsétszáma"
+      },
+      "licenseSettingsHint": "Csak erre a dokumentumra vonatkozik. A végleges mentéshez nyissa meg: Beállítások › Felhasználók.",
+      "saveToPatient": "Mentés a páciens adatlapjára is",
+      "continue": "Folytatás",
+      "continueWithoutCompleting": "Folytatás kitöltés nélkül",
+      "continuedWithBlanks": "Figyelem: a dokumentum üres helyeket (————) tartalmaz a hiányzó adatoknál."
     }
   }
 }

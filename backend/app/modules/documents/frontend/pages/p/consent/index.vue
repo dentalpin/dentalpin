@@ -9,7 +9,7 @@ const token = ref('')
 const endpoint = `${config.public.apiBaseUrl}/api/v1/documents/public/consents/current`
 // ``body_html`` is the server-rendered, allowlisted HTML of the consent body (#1171).
 // ``text`` is the raw source and is never rendered on this page.
-interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string }
+interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string, professional?: string | null }
 const item = ref<PublicConsent | null>(null)
 const signer = ref('')
 const relation = ref('patient')
@@ -124,7 +124,12 @@ async function submit() {
       <header>
         <p>{{ item.clinic }}</p><h1 class="text-2xl font-semibold">
           {{ item.title }}
-        </h1><p>{{ item.patient }}</p>
+        </h1><p>{{ item.patient }}</p><p
+          v-if="item.professional"
+          class="text-sm text-muted-foreground"
+        >
+          {{ t('documents.consent.practitioner') }}: {{ item.professional }}
+        </p>
       </header>
       <p
         v-if="item.purpose === 'revoke'"
