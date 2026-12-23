@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Added
+
+- **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
+
 ### Changed
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).

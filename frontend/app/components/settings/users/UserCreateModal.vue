@@ -29,7 +29,7 @@ const translatedRoles = computed(() =>
 const PROFESSIONAL_ROLES: UserRole[] = ['dentist', 'hygienist']
 
 const isCreating = ref(false)
-const form = ref({ email: '', password: '', first_name: '', last_name: '' })
+const form = ref({ email: '', password: '', first_name: '', last_name: '', professional_id: '' })
 const role = ref<UserRole>('dentist')
 const isProfessional = ref(true)
 
@@ -42,7 +42,7 @@ const copied = ref(false)
 
 watch(() => props.open, (open) => {
   if (!open) return
-  form.value = { email: '', password: '', first_name: '', last_name: '' }
+  form.value = { email: '', password: '', first_name: '', last_name: '', professional_id: '' }
   role.value = 'dentist'
   isProfessional.value = true
   invite.value = null
@@ -59,6 +59,9 @@ async function submit() {
     is_professional: isProfessional.value
   }
   if (form.value.password) data.password = form.value.password
+  if (isProfessional.value && form.value.professional_id.trim()) {
+    data.professional_id = form.value.professional_id.trim()
+  }
   const user = await createUser(data)
   isCreating.value = false
   if (!user) return
@@ -205,6 +208,18 @@ const expiresLabel = computed(() =>
               <USwitch v-model="isProfessional" />
               <span class="text-sm text-muted">{{ t('settings.isProfessional') }}</span>
             </div>
+          </UFormField>
+
+          <UFormField
+            v-if="isProfessional"
+            :label="t('settings.professionalId')"
+            :help="t('settings.professionalIdHelp')"
+          >
+            <UInput
+              v-model="form.professional_id"
+              maxlength="50"
+              class="w-full"
+            />
           </UFormField>
 
           <UFormField
