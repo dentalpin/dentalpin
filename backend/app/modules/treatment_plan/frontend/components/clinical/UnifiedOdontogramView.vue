@@ -162,6 +162,43 @@ const selectedEditable = computed(() =>
   sections.value.some(sec => sec.editable && sec.lines.some(line => line.treatment.id === selectedId.value))
 )
 
+// «Quitar» for what is in no plan and no budget line. A planned pill is always safe. A
+// treatment already done is only offered when the patient's ledger shows no earned entry for
+// it (a charge may hang from it); if that cannot be read, it is not offered. Manual invoice
+// lines carry no treatment id, so that case cannot be checked from here.
+const { fetchPatientLedger } = usePayments()
+const looseState = ref<'no' | 'checking' | 'yes'>('no')
+const showRemoveLoose = ref(false)
+const selectedLoose = computed(() => {
+  const row = selected.value
+  return !!row && !row.budget_item_id && ['planned', 'existing'].includes(row.status)
+    && outsidePlans.value.some(item => item.id === row.id)
+})
+const selectedInPlan = computed(() =>
+  sections.value.some(sec => sec.lines.some(line => line.treatment.id === selectedId.value))
+)
+watch([selectedId, selectedLoose], async () => {
+  looseState.value = 'no'
+  const row = selected.value
+  if (!row || !selectedLoose.value || !unified.canWriteTreatments.value) return
+  if (row.status === 'planned') {
+    looseState.value = 'yes'
+    return
+  }
+  if (!can(PERMISSIONS.payments.recordRead)) return
+  looseState.value = 'checking'
+  const ledger = await fetchPatientLedger(props.patientId)
+  if (selectedId.value !== row.id) return
+  looseState.value = ledger && !ledger.timeline.some(entry => entry.treatment_id === row.id) ? 'yes' : 'no'
+})
+async function removeLooseSelected() {
+  const id = selectedId.value
+  showRemoveLoose.value = false
+  if (!id) return
+  if (report(await unified.removeLoose(id))) selectedId.value = null
+  await refreshChart()
+}
+
 function label(row: Treatment) {
   const names = row.catalog_item?.names
   const name = names?.[locale.value] || names?.es || names?.en
@@ -743,6 +780,33 @@ watch(intent, async (value, previous) => {
           @cancel="showConfirmModal = false"
         />
 
+        <UModal
+          v-model:open="showRemoveLoose"
+          :title="t('treatmentPlans.unifiedOdontogram.removeLooseTitle')"
+          :description="selected ? t('treatmentPlans.unifiedOdontogram.removeLooseConfirm', { name: label(selected) }) : ''"
+        >
+          <template #footer>
+            <div class="flex justify-end gap-2">
+              <UButton
+                color="neutral"
+                variant="outline"
+                data-testid="remove-loose-cancel"
+                @click="showRemoveLoose = false"
+              >
+                {{ t('common.cancel') }}
+              </UButton>
+              <UButton
+                color="error"
+                :disabled="unified.busy.value"
+                data-testid="remove-loose-confirm"
+                @click="removeLooseSelected"
+              >
+                {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+              </UButton>
+            </div>
+          </template>
+        </UModal>
+
         <UCard
           v-if="selected"
           data-testid="unified-selected"
@@ -753,12 +817,32 @@ watch(intent, async (value, previous) => {
             </h3>
           </template>
 
-          <p
+          <div
             v-if="!selectedIsPlanned"
-            class="text-sm text-muted"
+            class="space-y-2"
           >
-            {{ t('treatmentPlans.unifiedOdontogram.existingNote') }}
-          </p>
+            <p
+              class="text-sm text-muted"
+              data-testid="existing-note"
+            >
+              {{ selectedInPlan
+                ? t('treatmentPlans.unifiedOdontogram.performedInPlanNote')
+                : looseState === 'yes'
+                  ? t('treatmentPlans.unifiedOdontogram.existingNote')
+                  : t('treatmentPlans.unifiedOdontogram.performedNoRemoveNote') }}
+            </p>
+            <UButton
+              v-if="looseState === 'yes'"
+              size="sm"
+              color="error"
+              variant="outline"
+              :disabled="unified.busy.value"
+              data-testid="remove-loose"
+              @click="showRemoveLoose = true"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+            </UButton>
+          </div>
 
           <div
             v-else-if="unified.canPlan.value"
@@ -813,8 +897,21 @@ watch(intent, async (value, previous) => {
               class="text-sm text-muted"
               data-testid="confirmed-line-note"
             >
-              {{ t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
+              {{ selectedLoose
+                ? t('treatmentPlans.unifiedOdontogram.looseNote')
+                : t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
             </p>
+            <UButton
+              v-if="!selectedEditable && looseState === 'yes'"
+              size="sm"
+              color="error"
+              variant="outline"
+              :disabled="unified.busy.value"
+              data-testid="remove-loose"
+              @click="showRemoveLoose = true"
+            >
+              {{ t('treatmentPlans.unifiedOdontogram.remove') }}
+            </UButton>
             <UButton
               v-if="selectedEditable"
               size="sm"

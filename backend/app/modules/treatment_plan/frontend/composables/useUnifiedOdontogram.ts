@@ -399,6 +399,27 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     })
   }
 
+  /**
+   * Deletes a treatment that is in no plan and no budget line: a «planned» pill left loose or
+   * a «Ya lo tenía» entered by mistake. The caller decides whether it is safe; the status
+   * and budget link are checked again here. Same service as the classic odontogram's delete.
+   */
+  function removeLoose(treatmentId: string) {
+    return enqueue(async (): Promise<Result<void>> => {
+      if (!enabled.value || !canWriteTreatments.value) return failure('readonly')
+      const row = treatments.value.find(item => item.id === treatmentId)
+      if (!row || row.budget_item_id || !['planned', 'existing'].includes(row.status)) {
+        return failure('invalidLine')
+      }
+      try {
+        await deleteTreatment(treatmentId)
+        return { ok: true, data: undefined }
+      } catch {
+        return failure('removeItem')
+      }
+    })
+  }
+
   function markExisting(
     pick: ClinicalType | { clinicalType?: ClinicalType | null, catalogItemId?: string | null },
     tooth: number,
@@ -500,6 +521,7 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     addLine,
     changeSurfaces,
     removeLine,
+    removeLoose,
     markExisting,
     markPerformed,
     confirmPlan,

@@ -1985,6 +1985,11 @@
       "billUnknown": "No se pudieron comprobar las facturas de este presupuesto. Reintenta antes de facturar o cobrar.",
       "billUnknownDenied": "No puedes ver las facturas de este presupuesto, así que no se ofrece facturar ni cobrar desde aquí.",
       "billRetry": "Reintentar",
+      "looseNote": "Este tratamiento no está en ningún plan.",
+      "performedInPlanNote": "Ya está realizado y forma parte de un plan: no se puede quitar desde aquí.",
+      "performedNoRemoveNote": "Ya está realizado y puede tener un cobro o una factura: no se quita desde aquí.",
+      "removeLooseTitle": "Quitar tratamiento",
+      "removeLooseConfirm": "¿Quitar {name} del odontograma? Esta acción no se puede deshacer.",
       "invoice": "Facturar…",
       "collectBudget": "Cobrar…",
       "hint": {

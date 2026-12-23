@@ -1985,6 +1985,11 @@
       "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
       "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
       "billRetry": "Retry",
+      "looseNote": "This treatment is not in any plan.",
+      "performedInPlanNote": "It is already performed and part of a plan: it cannot be removed from here.",
+      "performedNoRemoveNote": "It is already performed and may have a charge or an invoice: it is not removed from here.",
+      "removeLooseTitle": "Remove treatment",
+      "removeLooseConfirm": "Remove {name} from the odontogram? This cannot be undone.",
       "invoice": "Invoice…",
       "collectBudget": "Collect…",
       "hint": {
