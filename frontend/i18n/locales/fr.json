@@ -2281,7 +2281,20 @@
       "goCollect": "Go to payment",
       "confirmedToast": "Plan confirmed",
       "confirmedPlan": "Confirmed plan",
-      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans.",
+      "settings": {
+        "title": "Single odontogram",
+        "description": "Combine findings, planned treatments, and performed work on one chart in the patient clinical record.",
+        "intro": "When enabled, Patient › Clinical › Diagnosis opens the single odontogram instead of the classic Diagnosis screen.",
+        "changesHeading": "What changes",
+        "changePlan": "Treatments marked as needed are added directly to the patient’s draft plan and confirmed to generate the quote.",
+        "changeExisting": "Existing work and diagnostic findings stay separate from the plan and quote.",
+        "changeReversible": "Turning it off immediately restores the classic Diagnosis view without losing any data.",
+        "limitations": "Bridges and splints are not available in this view yet.",
+        "toggleLabel": "Enable single odontogram for this clinic",
+        "toggleDescription": "Applies to all users of this clinic who can read treatment plans.",
+        "saved": "Single odontogram setting updated"
+      }
     }
   },
   "pipeline": {

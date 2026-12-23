@@ -2281,7 +2281,20 @@
       "goCollect": "Ir a cobrar",
       "confirmedToast": "Plan confirmado",
       "confirmedPlan": "Plan confirmado",
-      "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento."
+      "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento.",
+      "settings": {
+        "title": "Odontograma único",
+        "description": "Combina hallazgos, tratamientos planificados y trabajos realizados en un único odontograma en la ficha clínica.",
+        "intro": "Al activarlo, Paciente › Clínico › Diagnóstico abre el odontograma único en lugar de la pantalla clásica de Diagnóstico.",
+        "changesHeading": "Qué cambia",
+        "changePlan": "Los tratamientos anotados como necesarios se añaden directamente al plan en borrador del paciente y se confirman para generar el presupuesto.",
+        "changeExisting": "Los trabajos previos y los hallazgos diagnósticos quedan separados del plan y del presupuesto.",
+        "changeReversible": "Desactivarlo devuelve de inmediato la vista clásica de Diagnóstico sin perder ningún dato.",
+        "limitations": "Los puentes y las férulas todavía no están disponibles en esta vista.",
+        "toggleLabel": "Activar el odontograma único en esta clínica",
+        "toggleDescription": "Se aplica a todos los usuarios de esta clínica con permiso para ver planes de tratamiento.",
+        "saved": "Ajuste del odontograma único actualizado"
+      }
     }
   },
   "pipeline": {
