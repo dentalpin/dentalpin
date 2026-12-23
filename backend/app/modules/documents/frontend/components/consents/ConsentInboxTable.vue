@@ -40,7 +40,7 @@ const hasRows = computed(() => props.rows.length > 0)
           <th class="px-3 py-2">
             {{ t('documents.consents.columns.document') }}
           </th>
-          <th class="px-3 py-2">
+          <th class="hidden px-3 py-2 xl:table-cell">
             {{ t('documents.consents.columns.professional') }}
           </th>
           <th class="px-3 py-2">
@@ -87,8 +87,14 @@ const hasRows = computed(() => props.rows.length > 0)
           </td>
           <td class="px-3 py-2">
             {{ row.template?.title || row.document?.title }}
+            <p
+              v-if="row.professional"
+              class="text-xs text-muted-foreground xl:hidden"
+            >
+              {{ row.professional.name }}
+            </p>
           </td>
-          <td class="px-3 py-2">
+          <td class="hidden px-3 py-2 xl:table-cell">
             {{ row.professional?.name }}
           </td>
           <td class="px-3 py-2">
