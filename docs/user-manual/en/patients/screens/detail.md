@@ -21,6 +21,7 @@ related_endpoints:
   - GET /api/v1/notifications/messages/{message_id}
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
+  - DELETE /api/v1/odontogram/treatments/{treatment_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -40,9 +41,14 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 61af3af4
+  - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
+  - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
+last_verified_commit: 0f557909
 screenshots:
   - patients/document-type-after.png
+  - treatment_plan/06-suelto-planned.png
+  - treatment_plan/07-confirmacion-quitar.png
+  - treatment_plan/08-lista-sueltos.png
   - odontogram/confirmar-tratamiento-realizado.png
 ---
 
@@ -60,6 +66,25 @@ one click reaches the detail.
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
 In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
+
+## Loose treatments in the single odontogram
+
+In **Clinical › Diagnosis**, selecting a treatment under **Noted without a plan**
+or **Already had it** shows “This treatment is not in any plan.” Planned treatments
+without a budget item offer **Mark as performed** and **Remove**. Remove asks for
+confirmation to delete the treatment from the odontogram, with **Cancel** focused
+by default. Confirming refreshes the chart and clears the selection.
+Existing or performed treatments do not offer Remove. Confirmed plan lines keep
+their current note and only allow marking the treatment as performed.
+
+The empty message stays hidden while loose planned or existing treatments are listed,
+even when there are no plan lines.
+
+![Loose planned treatment](../../../../screenshots/treatment_plan/06-suelto-planned.png)
+
+![Confirmation to remove from the odontogram](../../../../screenshots/treatment_plan/07-confirmacion-quitar.png)
+
+![Loose treatments without an empty message](../../../../screenshots/treatment_plan/08-lista-sueltos.png)
 
 ## Access log
 

@@ -245,7 +245,9 @@ describe('useUnifiedOdontogram.removeLoose', () => {
     setupApi()
     const unified = await model()
     let release!: () => void
-    del.mockImplementationOnce(() => new Promise<void>((resolve) => { release = resolve }))
+    del.mockImplementationOnce(() => new Promise<void>((resolve) => {
+      release = resolve
+    }))
     const first = unified.removeLoose('loose-1')
     const second = unified.removeLoose('loose-1')
     await vi.waitFor(() => expect(del).toHaveBeenCalledTimes(1))
