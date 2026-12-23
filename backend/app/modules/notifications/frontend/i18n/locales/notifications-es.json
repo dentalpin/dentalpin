@@ -120,6 +120,125 @@
         "reason": "Motivo de la revisión",
         "due_month": "Mes de la revisión"
       }
+    },
+    "messages": {
+      "nav": "Mensajes",
+      "title": "Mensajes",
+      "description": "Registro de mensajes salientes por correo electrónico, WhatsApp, SMS y notificaciones push.",
+      "loadError": "No se pudieron cargar los mensajes.",
+      "empty": "No hay mensajes que coincidan con los filtros actuales.",
+      "channels": {
+        "email": "Correo electrónico",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push web"
+      },
+      "directions": {
+        "all": "Todas las direcciones",
+        "outbound": "Salientes",
+        "inbound": "Entrantes"
+      },
+      "statuses": {
+        "received": "Recibido"
+      },
+      "templates": {
+        "reply": "Respuesta de conversación",
+        "inbound": "Mensaje entrante",
+        "booking_staff_alert": "Solicitud online confirmada (personal)"
+      },
+      "origin": {
+        "manual": "Manual",
+        "inbound": "Respuesta del paciente"
+      },
+      "events": {
+        "appointment_scheduled": "Cita programada",
+        "appointment_cancelled": "Cita cancelada",
+        "scheduler_appointment_reminder": "Recordatorio automático",
+        "patient_created": "Alta de paciente",
+        "budget_sent": "Presupuesto enviado",
+        "budget_accepted": "Presupuesto aceptado",
+        "budget_reminder_sent": "Recordatorio de presupuesto",
+        "invoice_sent": "Factura enviada"
+      },
+      "counters": {
+        "failed30d": "Fallidos (últimos 30 días)",
+        "pendingNow": "Pendientes ahora",
+        "skippedConsent30d": "Omitidos por consentimiento (30 días)"
+      },
+      "shortcuts": {
+        "all": "Todos",
+        "failed": "Fallidos",
+        "pending": "Pendientes",
+        "skippedConsent": "Omitidos por consentimiento"
+      },
+      "filters": {
+        "allChannels": "Todos los canales",
+        "allStatuses": "Todos los estados",
+        "allTemplates": "Todos los tipos",
+        "channel": "Canal",
+        "status": "Estado",
+        "template": "Tipo de mensaje",
+        "direction": "Dirección",
+        "dateFrom": "Desde",
+        "dateTo": "Hasta",
+        "searchPatient": "Buscar paciente o destinatario…",
+        "clear": "Limpiar filtros"
+      },
+      "columns": {
+        "date": "Fecha",
+        "channel": "Canal",
+        "patient": "Paciente",
+        "recipient": "Destinatario",
+        "template": "Tipo de mensaje",
+        "status": "Estado",
+        "attempts": "Intentos",
+        "origin": "Origen",
+        "actions": "Acciones"
+      },
+      "actions": {
+        "retry": "Reintentar",
+        "cancel": "Cancelar",
+        "viewDetail": "Ver detalle",
+        "reload": "Recargar",
+        "retrySuccess": "Mensaje puesto en cola para reintento.",
+        "retrySkipped": "Mensaje omitido según el consentimiento o las reglas actuales.",
+        "retryError": "No se pudo reintentar el mensaje.",
+        "cancelSuccess": "Mensaje pendiente cancelado.",
+        "cancelError": "No se pudo cancelar el mensaje.",
+        "retryDuplicateTitle": "Confirmar reintento con posible duplicado",
+        "retryDuplicateDescription": "Este mensaje ya tiene datos de un envío anterior o se interrumpió durante el envío. Si reintentas, el paciente podría recibirlo dos veces.",
+        "retryDuplicateConfirm": "Reintentar igualmente"
+      },
+      "pagination": {
+        "summary": "{count} mensajes · Página {page} de {totalPages}",
+        "previous": "Anterior",
+        "next": "Siguiente"
+      },
+      "skipReasons": {
+        "do_not_contact": "Paciente marcado como no contactar",
+        "patient_opted_out": "Bloqueado por las preferencias del paciente",
+        "patient_opted_out_email": "El paciente desactivó el correo electrónico",
+        "patient_opted_out_whatsapp": "El paciente desactivó WhatsApp",
+        "patient_opted_out_sms": "El paciente desactivó los SMS",
+        "patient_opted_out_push": "El paciente desactivó las notificaciones push",
+        "patientOptedOutOfType": "El paciente rechazó el tipo {type}",
+        "verified_consent_required": "Sin autorización verificada para este canal o destino",
+        "whatsapp_consent_required": "Requiere consentimiento registrado de WhatsApp",
+        "no_contact_address": "Sin dato de contacto para este canal",
+        "invalid_contact_address": "El dato de contacto no es válido para este canal",
+        "channel_not_configured": "Canal sin configurar en la clínica",
+        "disabled_at_clinic_level": "Tipo de mensaje desactivado en la clínica",
+        "manual_send_required": "Este tipo requiere envío manual",
+        "whatsapp_template_not_approved": "Sin plantilla aprobada de WhatsApp para este idioma",
+        "whatsapp_session_closed": "Ventana de sesión de WhatsApp de 24h cerrada",
+        "sms_rate_limited": "Se alcanzó el límite diario de SMS",
+        "adapter_uninstalled": "El adaptador del canal fue desinstalado",
+        "no_viable_channel": "No hay ningún canal disponible",
+        "appointment_inactive": "La cita se canceló o el paciente no acudió",
+        "appointment_started": "La cita ya había empezado o se había realizado",
+        "cancelledBy": "Cancelado por {user}",
+        "cancelledByUser": "Cancelado por el personal"
+      }
     }
   }
 }

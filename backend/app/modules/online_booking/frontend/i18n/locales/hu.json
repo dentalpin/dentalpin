@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Egyezés e-mail alapján", "phone": "Egyezés telefonszám alapján", "name": "Egyezés név alapján (kevésbé megbízható)" },
+    "matchReason": {
+      "email": "Egyezés e-mail alapján",
+      "phone": "Egyezés telefonszám alapján",
+      "name": "Egyezés név alapján (kevésbé megbízható)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -210,6 +214,37 @@
       "rotateConfirm": "A jelenlegi titkos kulcs azonnal érvényét veszti. Folytatja?",
       "revokeConfirm": "Az integráció többé nem tud kéréseket küldeni. Folytatja?",
       "saveFirst": "Mentse a beállításokat, mielőtt titkos kulcsot hoz létre."
+    },
+    "manageLinks": "Lemondás és módosítás engedélyezése az időpont-e-mailekből",
+    "manageLinksHelp": "A visszaigazoló és emlékeztető e-mailekhez hozzáadja a Lemondás és Módosítás gombokat. Az emlékeztető csak akkor tartalmazza a gombokat, ha ennél a minimális előzetes értesítésnél korábban megy ki (mindkettő alapértelmezett értéke 24 óra).",
+    "manageLinksSecretMissingTitle": "Az aláíró kulcs nincs beállítva",
+    "manageLinksSecretMissing": "Ez a szerver még nem tud időpont-hivatkozásokat aláírni. Állítsd be az APPOINTMENT_LINK_SECRET_KEY változót a szerver környezetében, hogy a visszaigazoló és emlékeztető e-mailek tartalmazzák a Lemondás és Módosítás gombokat.",
+    "manageNoticeHours": "Minimális előzetes értesítés (óra)",
+    "changeRequest": "Időpontmódosítás",
+    "replacesAt": "A(z) {when} időpontot váltja ki",
+    "replacesGone": "Egy már nem létező időpontot vált ki",
+    "manage": {
+      "title": "Időpont kezelése",
+      "current": "Az Ön időpontja",
+      "invalidTitle": "Ez a hivatkozás már nem érvényes",
+      "invalid": "Kérjük, hívja a rendelőt az időpont kezeléséhez.",
+      "cancelledTitle": "Időpont lemondva",
+      "cancelled": "Az időpontját lemondtuk.",
+      "requestedTitle": "Kérés megérkezett",
+      "requested": "Megkaptuk a kérését. A jelenlegi időpontja érvényben marad, amíg a rendelő nem erősíti meg az újat. E-mailt fog kapni.",
+      "late": "Ez az időpont túl közel van ahhoz, hogy online módosítható legyen. Kérjük, hívja a rendelőt.",
+      "callClinic": "Hívja a rendelőt",
+      "optionCancel": "Időpont lemondása",
+      "optionChange": "Másik időpont választása",
+      "cancelQuestion": "Le szeretné mondani ezt az időpontot?",
+      "cancelButton": "Igen, lemondom az időpontomat",
+      "changeByPhone": "Az időpont módosításához hívja a rendelőt:",
+      "changeIntro": "Válasszon új időpontot. A jelenlegi időpontja érvényben marad, amíg a rendelő meg nem erősíti az újat.",
+      "noSlots": "A következő két hétben nincs szabad időpont. Kérjük, hívja a rendelőt.",
+      "changeButton": "Időpont kérése",
+      "conflict": "Ez az időpont már nem elérhető. Válasszon másikat.",
+      "rateLimited": "Túl sok próbálkozás. Próbálja később.",
+      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt."
     }
   }
 }

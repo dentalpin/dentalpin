@@ -4,13 +4,13 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision = "ob_0009"
-down_revision = "ob_0008"
+revision = "ob_0010"
+down_revision = "ob_0009"
 branch_labels = None
 depends_on = None
 
 _TABLE = "online_booking_settings"
-_MARKER = "Seeded by online_booking ob_0009"
+_MARKER = "Seeded by online_booking ob_0010"
 _INSERT = sa.text("""
     INSERT INTO notification_templates
         (id, clinic_id, channel, template_key, locale, subject, body_html,

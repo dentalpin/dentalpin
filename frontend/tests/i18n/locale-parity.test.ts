@@ -135,6 +135,15 @@ describe('locale key parity', () => {
   const hostEn = resolve(HOST_LOCALES, 'en.json')
   const hostLocales = readdirSync(HOST_LOCALES).filter(f => f.endsWith('.json') && f !== 'en.json')
 
+  it('invoice issue choice is translated in each shipped locale, including the regional overlay', () => {
+    for (const file of ['en.json', ...hostLocales]) {
+      const messages = flatten(loadJson(resolve(HOST_LOCALES, file)))
+      for (const key of ['prompt', 'apply', 'skip']) {
+        expect(messages.get(`invoice.issueOnAccount.${key}`), `${file}: ${key}`).toBeTruthy()
+      }
+    }
+  })
+
   it('host app: every full locale matches en.json exactly', () => {
     const full = hostLocales.filter(f => !OVERLAY_LOCALES.has(f))
     expect(full.length).toBeGreaterThan(0)

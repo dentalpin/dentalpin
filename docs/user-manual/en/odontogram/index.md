@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 698c75eb
+last_verified_commit: f0bf8b93
 ---
 
 # Odontogram
@@ -9,16 +9,23 @@ last_verified_commit: 698c75eb
 
 Landing page for the `odontogram` module in the end-user manual.
 
-## Recording a treatment done today (walk-in visit)
+## Quoting a planned treatment
 
-For a patient who walks in and is treated the same day, without a treatment plan:
+The first time you edit a treatment in **Diagnosis** and save it as **Planned**,
+a hint explains how to quote it. Open **Clinical → Treatment plans**, choose
+an editable plan and select [**Add planned treatments from the odontogram**](../treatment_plan/screens/treatment-plans_id.md).
+This keeps the original chart record.
 
-1. Open the patient's odontogram (Clinical tab) and switch on **Record as performed** in the treatment bar. It is only shown to users with `odontogram.treatments.write`.
-2. Choose who did the work in the **Performed by** selector that appears next to the switch. It is pre-filled with you when you are a clinical professional and left empty otherwise; the choice stays active while the switch is on and resets when you turn it off.
-3. Pick the treatment. With the switch on, the bar lists the treatments that can be performed, plus **Whole mouth** (check-up, cleaning, whole-arch items). Click a tooth, select several teeth, or click a whole-mouth item.
-4. The treatment is saved as performed today with its catalog price and attributed to the chosen professional. A message confirms it. Users who can see payments also get **Go to collect**, which opens the patient's Administration > Payments tab, where the pending amount appears under "Pending to collect".
+## Record a performed treatment
 
-No plan is needed, and the treatment plan rule (a plan must be active to complete its treatments) is unchanged. **Existing** still means work charted for the record only: it is never charged. If the treatment is created but cannot be marked as performed, a warning says so and it stays as planned; mark it as performed from its tooth.
+1. Open **Clinical** in the patient file and switch on **Record as performed** in the odontogram.
+2. Choose the treatment and select the tooth, surfaces or bridge teeth. For whole-mouth and arch treatments, choose the treatment and its scope.
+3. Check **Performed by** and **Total price** in the confirmation. DentalPin suggests today's appointment professional when it can identify the visit (or the logged-in user when they are a clinical professional; reception is never defaulted). If you manually pick another active professional and confirm, it is remembered in memory for the same patient visit and cleared when switching patients, turning off **Record as performed**, or leaving the patient chart. You can change the catalog amount if you have `odontogram.treatments.price_override`.
+4. Click **Record** (or press **Enter** when ready and the professional dropdown is closed; **Esc** cancels). If you have access to Payments, **Go to collect** opens the patient’s pending charges.
+
+You can cancel before saving. Work recorded as **Existing** is charted history.
+
+![Confirmation for a performed treatment on one tooth](../../../screenshots/odontogram/confirmar-tratamiento-realizado.png)
 
 ## Whole-mouth and arch chips
 
@@ -43,6 +50,7 @@ professional when someone else did the work; the history then shows
 - `odontogram.write`
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
+- `odontogram.treatments.price_override`
 
 ## Technical references
 

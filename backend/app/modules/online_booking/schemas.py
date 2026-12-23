@@ -74,7 +74,7 @@ class ReasonInput(BaseModel):
     weekly_limit: int | None = Field(default=None, ge=1, le=10000)
 
 
-class SettingsInput(BaseModel):
+class _SettingsFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reasons: list[ReasonInput] = Field(
         default_factory=default_reasons, min_length=1, max_length=30, validate_default=True
@@ -102,6 +102,8 @@ class SettingsInput(BaseModel):
     embed_origins: list[str] = Field(default_factory=list, max_length=10)
     ask_existing_patient: bool = False
     allow_comment: bool = False
+    manage_links_enabled: bool = False
+    manage_min_notice_hours: int = Field(default=24, ge=0, le=720)
 
     staff_emails: list[EmailStr] = Field(default_factory=list, max_length=10)
 
@@ -161,6 +163,18 @@ class SettingsInput(BaseModel):
             ):
                 raise ValueError("Expected HTTPS URL without credentials, query or fragment")
         return value
+
+
+class SettingsInput(_SettingsFields):
+    # Read-only server status echoed by GET /settings; tolerated on PUT so
+    # GET -> PUT roundtrips stay valid, and excluded from model_dump().
+    manage_links_signing_configured: bool | None = Field(default=None, exclude=True)
+
+
+class SettingsOut(_SettingsFields):
+    """Settings returned to staff, plus server-only readiness booleans."""
+
+    manage_links_signing_configured: bool = False
 
 
 class LogoInput(BaseModel):
@@ -251,6 +265,33 @@ class IntegrationState(BaseModel):
 class ConfirmInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     token: str = Field(min_length=30, max_length=200)
+
+
+class ManageTokenInput(BaseModel):
+    """Signed per-appointment link token (#1727); sent in the body, never in the URL."""
+
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=30, max_length=1000)
+
+
+class ManageChangeInput(ManageTokenInput):
+    start_time: datetime
+    language: str | None = Field(default=None, max_length=10)
+
+
+class ManageMeta(BaseModel):
+    """Only what the patient already knows: when, and which clinic. Nothing clinical."""
+
+    clinic_name: str
+    clinic_phone: str | None
+    start_time: datetime
+    end_time: datetime
+    timezone: str
+    status: str  # "open" | "late"
+    can_cancel: bool
+    can_change: bool
+    reason: str | None = None
+    slot_minutes: int | None = None
 
 
 class AcceptInput(BaseModel):
@@ -346,6 +387,10 @@ class BookingRequestOut(BaseModel):
     rejection_message: str | None = None
     appointment_id: UUID | None = None
     appointment_start_time: datetime | None = None
+    # Change-of-appointment request (#1727): the visit it will replace.
+    replaces_appointment_id: UUID | None = None
+    replaces_start_time: datetime | None = None
+    patient_id: UUID | None = None
 
 
 class PatientSuggestion(BaseModel):

@@ -21,7 +21,9 @@ accedió, cuándo y qué recurso consultó. En **Ajustes → Personas →
 Registro de accesos a pacientes** puedes consultar los accesos de un usuario.
 
 Indica las fechas inicial y final para descargar el CSV. El filtro incluye
-ambos días y usa la zona horaria de la clínica. Las consultas repetidas de
+ambos días y usa la zona horaria de la clínica. El CSV da la hora de cada
+acceso en la zona horaria de la clínica con su desfase respecto a UTC, por
+ejemplo `2026-01-04 00:30:00+01:00`. Las consultas repetidas de
 un mismo tipo de recurso se agrupan en tramos fijos de diez minutos.
 Las descargas y las exportaciones de portabilidad se registran por separado.
 

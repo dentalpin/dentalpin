@@ -14,7 +14,7 @@ from app.modules.notifications.channels import Channel
 from app.modules.notifications.models import CommunicationMessage
 from app.modules.notifications.template_editor import TemplateEditor, TemplatePreviewRequest
 from app.modules.online_booking import service
-from app.modules.online_booking.migrations.versions import ob_0009_email_confirmation as migration
+from app.modules.online_booking.migrations.versions import ob_0010_email_confirmation as migration
 from app.modules.online_booking.models import BookingRequest
 from app.modules.online_booking.schemas import SettingsInput
 from tests.modules._roundtrip_depends import _script_directory
@@ -196,14 +196,14 @@ def test_settings_defaults_and_bounds():
             SettingsInput(confirmation_minutes=minutes)
 
 
-def test_confirmation_migration_follows_integration_on_one_booking_branch():
+def test_confirmation_migration_follows_manage_links_on_one_booking_branch():
     scripts = _script_directory()
     # @head must resolve unambiguously, including after later migrations land.
     head = scripts.get_revision("online_booking@head")
     assert head is not None
-    assert migration.down_revision == "ob_0008"
+    assert migration.down_revision == "ob_0009"
     assert migration.revision in {
-        rev.revision for rev in scripts.iterate_revisions(head.revision, "ob_0008")
+        rev.revision for rev in scripts.iterate_revisions(head.revision, "ob_0009")
     }
 
 

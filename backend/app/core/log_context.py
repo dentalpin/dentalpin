@@ -144,16 +144,24 @@ _OPAQUE_SEGMENT = re.compile(
 
 def scrub_event(event: dict, hint: dict | None = None) -> dict:
     """``before_send`` / ``before_send_transaction``: strip identifiers from
-    the request URL. ``send_default_pii=False`` already drops body, cookies
-    and client IP, but not the URL — and that is where our ids live
+    the request URL and any body or cookies. ``send_default_pii=False`` drops
+    the client IP but keeps a JSON body and the URL, where our ids live
     (``/patients/{uuid}``, ``/public/budgets/{token}``, ``?t=...``)."""
     request = event.get("request")
     if isinstance(request, dict):
-        request.pop("query_string", None)
+        for key in ("query_string", "data", "cookies"):
+            request.pop(key, None)
         url = request.get("url")
         if isinstance(url, str):
             request["url"] = _OPAQUE_SEGMENT.sub("/[id]", url)
     return event
+
+
+def scrub_breadcrumb(crumb: dict, hint: dict | None = None) -> dict:
+    """``before_breadcrumb``: keep the message, drop the structured data. Log
+    ``extra`` lands there, and the event bus logs whole payloads that way."""
+    crumb.pop("data", None)
+    return crumb
 
 
 def setup_error_tracking(
@@ -167,9 +175,9 @@ def setup_error_tracking(
 
     No-op (False) without a DSN or without ``sentry_sdk`` installed, and
     never raises — error reporting must not break boot. PII is never
-    attached (``send_default_pii=False``) and URLs are scrubbed
-    (:func:`scrub_event`): clinic data stays out of error payloads by
-    construction. Tracing is a second data flow (span descriptions carry
+    attached (``send_default_pii=False``), request bodies and local variables
+    are never collected, and URLs and breadcrumbs are scrubbed
+    (:func:`scrub_event`, :func:`scrub_breadcrumb`). Tracing is a second data flow (span descriptions carry
     SQL text) and stays off unless the operator raises the sample rate.
     """
     if not dsn:
@@ -185,6 +193,9 @@ def setup_error_tracking(
         sentry_sdk.init(
             dsn=dsn,
             send_default_pii=False,
+            max_request_body_size="never",
+            include_local_variables=False,
+            before_breadcrumb=scrub_breadcrumb,
             traces_sample_rate=traces_sample_rate,
             environment=environment or None,
             release=release or None,

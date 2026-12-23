@@ -35,6 +35,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -56,6 +57,12 @@ AVAILABILITY_DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 #: Optional preference inside the chosen days. Absent means "any time".
 AVAILABILITY_SLOTS = ("morning", "afternoon", "evening")
+
+#: Where an enquiry came from, as the sender declares it on intake. Documented
+#: here and validated by the schema, not enforced at the DB level (same
+#: convention as the status). NULL means "not stated": rows written before the
+#: column existed, the front desk's manual creations and senders that omit it.
+LEAD_SOURCES = ("web", "phone", "chat", "other")
 
 
 def canonical_days(days: list[str] | None) -> list[str] | None:
@@ -98,6 +105,13 @@ class Lead(Base, TimestampMixin):
 
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="new")
 
+    # Declared by the sender on intake (see LEAD_SOURCES); NULL = not stated.
+    source: Mapped[str | None] = mapped_column(String(16))
+    # The sender's own reference for this enquiry (a call id, a chat id). A
+    # retry carrying the same reference must not create a second lead: unique
+    # per clinic when present, see the partial index below.
+    external_ref: Mapped[str | None] = mapped_column(String(64))
+
     # Set on conversion. SET NULL (not CASCADE): deleting a patient chart
     # must not delete the marketing history of the enquiry.
     patient_id: Mapped[UUID | None] = mapped_column(
@@ -109,6 +123,14 @@ class Lead(Base, TimestampMixin):
         # The list page's default query shape: filter by status, sort by
         # created_at, always scoped to one clinic.
         Index("ix_leads_clinic_status_created", "clinic_id", "status", "created_at"),
+        # Idempotent intake: one lead per (clinic, sender reference).
+        Index(
+            "uq_leads_external_ref",
+            "clinic_id",
+            "external_ref",
+            unique=True,
+            postgresql_where=text("external_ref IS NOT NULL"),
+        ),
     )
 
 

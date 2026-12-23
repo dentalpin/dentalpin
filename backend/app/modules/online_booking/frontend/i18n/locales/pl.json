@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Dopasowanie po e-mailu", "phone": "Dopasowanie po telefonie", "name": "Dopasowanie po nazwisku (mniej pewne)" },
+    "matchReason": {
+      "email": "Dopasowanie po e-mailu",
+      "phone": "Dopasowanie po telefonie",
+      "name": "Dopasowanie po nazwisku (mniej pewne)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -210,6 +214,37 @@
       "rotateConfirm": "Obecny sekret natychmiast przestanie działać. Kontynuować?",
       "revokeConfirm": "Integracja nie będzie już mogła wysyłać zgłoszeń. Kontynuować?",
       "saveFirst": "Zapisz ustawienia przed wygenerowaniem sekretu."
+    },
+    "manageLinks": "Zezwalaj na odwołanie lub zmianę z e-maili o wizycie",
+    "manageLinksHelp": "Dodaje przyciski Odwołaj i Zmień do e-maili z potwierdzeniem i przypomnieniem. Przypomnienia zawierają przyciski tylko wtedy, gdy są wysyłane z większym wyprzedzeniem niż to minimalne wyprzedzenie (oba mają domyślnie 24 godziny).",
+    "manageLinksSecretMissingTitle": "Klucz podpisu nie jest skonfigurowany",
+    "manageLinksSecretMissing": "Ten serwer nie może jeszcze podpisywać linków do wizyt. Ustaw APPOINTMENT_LINK_SECRET_KEY w środowisku serwera, aby e-maile z potwierdzeniem i przypomnieniem zawierały przyciski Odwołaj i Zmień.",
+    "manageNoticeHours": "Minimalne wyprzedzenie (godziny)",
+    "changeRequest": "Zmiana wizyty",
+    "replacesAt": "Zastępuje wizytę z dnia {when}",
+    "replacesGone": "Zastępuje wizytę, która już nie istnieje",
+    "manage": {
+      "title": "Zarządzaj wizytą",
+      "current": "Twoja wizyta",
+      "invalidTitle": "Ten link jest już nieważny",
+      "invalid": "Zadzwoń do gabinetu, aby zarządzać wizytą.",
+      "cancelledTitle": "Wizyta odwołana",
+      "cancelled": "Twoja wizyta została odwołana.",
+      "requestedTitle": "Prośba otrzymana",
+      "requested": "Otrzymaliśmy Twoją prośbę. Obecna wizyta pozostaje w mocy, dopóki gabinet nie potwierdzi nowego terminu. Otrzymasz e-mail.",
+      "late": "Ta wizyta jest zbyt blisko, aby zmienić ją online. Zadzwoń do gabinetu.",
+      "callClinic": "Zadzwoń do gabinetu",
+      "optionCancel": "Odwołaj wizytę",
+      "optionChange": "Wybierz inny termin",
+      "cancelQuestion": "Czy chcesz odwołać tę wizytę?",
+      "cancelButton": "Tak, odwołaj moją wizytę",
+      "changeByPhone": "Aby zmienić tę wizytę, zadzwoń do gabinetu:",
+      "changeIntro": "Wybierz nowy termin. Obecna wizyta pozostaje w mocy, dopóki gabinet nie potwierdzi nowej.",
+      "noSlots": "Brak wolnych terminów w ciągu najbliższych dwóch tygodni. Zadzwoń do gabinetu.",
+      "changeButton": "Poproś o ten termin",
+      "conflict": "Ten termin jest już niedostępny. Wybierz inny.",
+      "rateLimited": "Zbyt wiele prób. Spróbuj później.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń do gabinetu."
     }
   }
 }

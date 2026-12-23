@@ -23,6 +23,7 @@ export interface MessageDetail {
   max_attempts: number
   next_attempt_at: string | null
   provider: string | null
+  provider_message_id: string | null
   sent_manually: boolean
   created_at: string
   sent_at: string | null

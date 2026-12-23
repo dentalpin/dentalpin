@@ -10,6 +10,7 @@ PRs.
 
 from fastapi import APIRouter
 
+from app.core.erasure.types import ErasureContributor
 from app.core.events.types import EventType
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
@@ -92,6 +93,11 @@ class IntegrationsModule(BaseModule):
             "tokens.read",
             "tokens.write",
         ]
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import IntegrationsErasureContributor
+
+        return [IntegrationsErasureContributor()]
 
     def get_event_handlers(self) -> dict:
         from .handlers import IntegrationsHandlers

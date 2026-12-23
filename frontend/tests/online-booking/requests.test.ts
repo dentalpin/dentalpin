@@ -395,4 +395,74 @@ describe('online booking reception', () => {
       { errorToast: false }
     )
   })
+
+  it('warns in settings when manage links are enabled but the server cannot sign them', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/v1/online_booking/settings') {
+        return {
+          data: {
+            enabled: true,
+            slot_minutes: 30,
+            window_days: 30,
+            min_notice_minutes: 60,
+            public_url: 'https://clinic.example/p/booking/1',
+            professional_id: 'professional-1',
+            manage_links_enabled: true,
+            manage_min_notice_hours: 24,
+            manage_links_signing_configured: false,
+            reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }],
+            accent_color: null,
+            title_es: null,
+            intro_es: null,
+            title_en: null,
+            intro_en: null
+          }
+        }
+      }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      return { data: [] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-links-secret-warning"]').text()).toContain('onlineBooking.manageLinksSecretMissing')
+    expect(wrapper.text()).toContain('onlineBooking.manageLinksHelp')
+
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalled())
+    const sentPayload = put.mock.calls[0]![1] as Record<string, unknown>
+    expect(sentPayload).not.toHaveProperty('manage_links_signing_configured')
+  })
+
+  it('hides the manage-links signing warning when the server can sign', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/v1/online_booking/settings') {
+        return {
+          data: {
+            enabled: true,
+            slot_minutes: 30,
+            window_days: 30,
+            min_notice_minutes: 60,
+            public_url: 'https://clinic.example/p/booking/1',
+            professional_id: 'professional-1',
+            manage_links_enabled: true,
+            manage_min_notice_hours: 24,
+            manage_links_signing_configured: true,
+            reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }],
+            accent_color: null,
+            title_es: null,
+            intro_es: null,
+            title_en: null,
+            intro_en: null
+          }
+        }
+      }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      return { data: [] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.manageLinksHelp'))
+    expect(wrapper.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(false)
+  })
 })

@@ -954,3 +954,159 @@ async def test_performing_a_multi_tooth_treatment_books_its_price_once(
         )
     )
     assert booked == Decimal(total)
+
+
+@pytest.mark.asyncio
+async def test_performed_confirmation_previews_selected_bridge_and_retries_once(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    from tests.test_performed_by import _member
+
+    endpoint = f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments"
+    geometry = {
+        "catalog_item_id": setup["bridge_id"],
+        "scope": "multi_tooth",
+        "teeth": [
+            {"tooth_number": 13, "role": "pillar"},
+            {"tooth_number": 14, "role": "pontic"},
+            {"tooth_number": 15, "role": "pontic"},
+        ],
+    }
+    preview = await client.post(f"{endpoint}/price-preview", headers=auth_headers, json=geometry)
+    assert preview.status_code == 200, preview.text
+    assert Decimal(preview.json()["data"]["price"]) == Decimal("1100")
+    listed = await client.get(endpoint, headers=auth_headers)
+    assert listed.json()["total"] == 0
+
+    professional = await _member(db_session, setup["clinic_id"], "visit-professional@example.test")
+    request_id = str(uuid4())
+    payload = {
+        **geometry,
+        "performed_request_id": request_id,
+        "performed_by": professional,
+        "price": "0.00",
+    }
+    for _ in range(2):
+        result = await client.post(endpoint, headers=auth_headers, json=payload)
+        assert result.status_code == 201, result.text
+        row = result.json()["data"]
+        assert row["id"] == request_id
+        assert row["status"] == "performed"
+        assert row["performed_by"] == professional
+        assert row["recorded_by"] == setup["user_id"]
+        assert Decimal(row["price_snapshot"]) == 0
+
+    rows = await _earned_rows(db_session, UUID(request_id))
+    assert len(rows) == 1
+    assert rows[0].amount == 0
+    assert rows[0].professional_id == UUID(professional)
+
+
+@pytest.mark.asyncio
+async def test_performed_confirmation_rolls_back_invalid_professional(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    from app.database import get_db
+    from app.main import app
+
+    await db_session.commit()
+    app.dependency_overrides[get_db] = _own_session_per_request
+    request_id = uuid4()
+    endpoint = f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments"
+    payload = {
+        "catalog_item_id": setup["crown_id"],
+        "tooth_numbers": [16],
+        "performed_request_id": str(request_id),
+        "performed_by": str(uuid4()),
+    }
+    rejected = await client.post(endpoint, headers=auth_headers, json=payload)
+    assert rejected.status_code == 422, rejected.text
+    assert (await client.get(endpoint, headers=auth_headers)).json()["total"] == 0
+    assert await _earned_rows(db_session, request_id) == []
+
+    payload.pop("performed_by")
+    stale = await client.post(
+        endpoint, headers=auth_headers, json={**payload, "quoted_price": "499.00"}
+    )
+    assert stale.status_code == 409, stale.text
+    assert (await client.get(endpoint, headers=auth_headers)).json()["total"] == 0
+    confirmed = await client.post(
+        endpoint, headers=auth_headers, json={**payload, "quoted_price": "500.00"}
+    )
+    assert confirmed.status_code == 201, confirmed.text
+    assert (await _earned_rows(db_session, request_id))[0].amount == Decimal("500")
+
+
+@pytest.mark.asyncio
+async def test_performed_confirmation_authorizes_override_and_preserves_history_flow(
+    client: AsyncClient,
+    auth_headers: dict,
+    setup: dict,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    async def cannot_override(*_args) -> bool:
+        return False
+
+    monkeypatch.setattr(
+        import_module("app.modules.odontogram.router"), "has_permission_for", cannot_override
+    )
+    endpoint = f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments"
+    payload = {"catalog_item_id": setup["crown_id"], "tooth_numbers": [16], "price": "0.00"}
+    assert (await client.post(endpoint, headers=auth_headers, json=payload)).status_code == 422
+
+    payload["performed_request_id"] = str(uuid4())
+    assert (await client.post(endpoint, headers=auth_headers, json=payload)).status_code == 403
+    assert (await client.get(endpoint, headers=auth_headers)).json()["total"] == 0
+
+    history = await client.post(
+        endpoint,
+        headers=auth_headers,
+        json={"catalog_item_id": setup["crown_id"], "tooth_numbers": [16], "status": "performed"},
+    )
+    assert history.status_code == 201, history.text
+    assert await _earned_rows(db_session, UUID(history.json()["data"]["id"])) == []
+
+
+@pytest.mark.asyncio
+async def test_performed_confirmation_rolls_back_treatment_ledger_and_timeline(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    from sqlalchemy import func, select
+
+    from app.core.events import event_bus
+    from app.database import get_db
+    from app.main import app
+    from app.modules.patient_timeline.models import PatientTimeline
+
+    await db_session.commit()
+    app.dependency_overrides[get_db] = _own_session_per_request
+    request_id = uuid4()
+
+    async def fail_after_recording(_data: dict, *, db: AsyncSession) -> None:
+        raise ValueError("Synthetic event failure")
+
+    event_bus.subscribe("odontogram.treatment.performed", fail_after_recording)
+    endpoint = f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments"
+    try:
+        response = await client.post(
+            endpoint,
+            headers=auth_headers,
+            json={
+                "catalog_item_id": setup["crown_id"],
+                "tooth_numbers": [16],
+                "performed_request_id": str(request_id),
+            },
+        )
+    finally:
+        event_bus.unsubscribe("odontogram.treatment.performed", fail_after_recording)
+
+    assert response.status_code == 400
+    assert (await client.get(endpoint, headers=auth_headers)).json()["total"] == 0
+    assert await _earned_rows(db_session, request_id) == []
+    assert (
+        await db_session.scalar(select(func.count()).where(PatientTimeline.source_id == request_id))
+        == 0
+    )

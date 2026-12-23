@@ -24,7 +24,7 @@ mockNuxtImport('useRoute', () => () => ({
   fullPath: '/invoices/inv-1'
 }))
 mockNuxtImport('useRouter', () => () => ({ push, replace: vi.fn() }))
-mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key, locale: ref('en') }))
+mockNuxtImport('useI18n', () => () => ({ t: (key: string, values?: Record<string, string>) => values ? [key, ...Object.values(values)].join(' ') : key, locale: ref('en') }))
 mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 mockNuxtImport('usePermissions', () => () => ({
   can: (p: string) => ['billing.read', 'billing.write'].includes(p)
@@ -138,9 +138,21 @@ function makeDraftInvoice(hasCompleteBillingInfo: boolean) {
   }
 }
 
-async function mountInvoicePage(hasCompleteBillingInfo: boolean, required = false) {
-  get.mockResolvedValue({
-    data: { ...makeDraftInvoice(hasCompleteBillingInfo), recipient_tax_id_required: required }
+async function mountInvoicePage(
+  hasCompleteBillingInfo: boolean,
+  required = false,
+  candidates: { available: string }[] = [],
+  invoiceOverrides: { budget_id?: string, credit_note_for_id?: string, is_historical?: boolean } = {}
+) {
+  get.mockImplementation(async (path: string) => {
+    if (path.endsWith('/on-account-candidates')) return { data: candidates }
+    return {
+      data: {
+        ...makeDraftInvoice(hasCompleteBillingInfo),
+        recipient_tax_id_required: required,
+        ...invoiceOverrides
+      }
+    }
   })
   const wrapper = await mountSuspended(InvoiceDetailPage, {
     global: { stubs }
@@ -242,6 +254,95 @@ describe('Invoice detail issue without tax id (#1627)', () => {
         description: 'Recipient tax ID required for this amount',
         color: 'error'
       }))
+    } finally {
+      wrapper.unmount()
+    }
+  })
+})
+
+describe('Invoice issue with payments on account (#1779)', () => {
+  beforeEach(() => {
+    get.mockReset()
+    post.mockReset()
+    toastAdd.mockClear()
+    post.mockResolvedValue({ data: { id: 'inv-1', status: 'issued' } })
+  })
+
+  async function openIssue(
+    candidates: { available: string }[] = [],
+    invoice: Parameters<typeof mountInvoicePage>[3] = {}
+  ) {
+    const wrapper = await mountInvoicePage(true, true, candidates, invoice)
+    await wrapper.get('[data-action-key="issue"]').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it.each([
+    { label: 'invoice.issueOnAccount.apply 120', choice: { apply_on_account: true, on_account_amount: '120.00' } },
+    { label: 'invoice.issueOnAccount.skip', choice: { apply_on_account: false } }
+  ])('issues with the choice from $label', async ({ label, choice }) => {
+    const wrapper = await openIssue([{ available: '80.01' }, { available: '69.99' }])
+    try {
+      const dialog = wrapper.get('[data-test="modal"]')
+      expect(dialog.text()).toContain('invoice.issueOnAccount.prompt 150 120')
+      expect(dialog.text()).toContain('invoice.issueOnAccount.apply 120')
+      expect(dialog.text()).toContain('invoice.issueOnAccount.skip')
+      expect(post).not.toHaveBeenCalled()
+
+      await dialog.findAll('button').find(button => button.text() === label)!.trigger('click')
+      await flushPromises()
+      expect(post).toHaveBeenCalledExactlyOnceWith(
+        '/api/v1/billing/invoices/inv-1/issue', choice, expect.anything()
+      )
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('cancels the question and leaves the invoice in draft', async () => {
+    const wrapper = await openIssue([{ available: '9.72' }])
+    try {
+      const dialog = wrapper.get('[data-test="modal"]')
+      expect(dialog.text()).toContain('invoice.issueOnAccount.prompt 9.72 9.72')
+      await dialog.findAll('button').find(button => button.text() === 'common.cancel')!.trigger('click')
+      expect(wrapper.find('[data-test="modal"]').exists()).toBe(false)
+      expect(post).not.toHaveBeenCalled()
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it.each([
+    { invoice: {}, readsBalance: true },
+    { invoice: { budget_id: 'quote' }, readsBalance: false },
+    { invoice: { credit_note_for_id: 'corrected' }, readsBalance: false }
+  ])('uses the ordinary confirmation for $invoice', async ({ invoice, readsBalance }) => {
+    const wrapper = await openIssue(readsBalance ? [] : [{ available: '100.00' }], invoice)
+    try {
+      const dialog = wrapper.get('[data-test="modal"]')
+      expect(dialog.text()).not.toContain('invoice.issueOnAccount.')
+      expect(get.mock.calls.some(([path]) => path.endsWith('/on-account-candidates'))).toBe(readsBalance)
+      await dialog.findAll('button').find(button => button.text() === 'invoice.actions.issue')!.trigger('click')
+      await flushPromises()
+      expect(post).toHaveBeenCalledExactlyOnceWith(
+        '/api/v1/billing/invoices/inv-1/issue', {}, expect.anything()
+      )
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('does not silently skip the question if the balance lookup fails', async () => {
+    const wrapper = await mountInvoicePage(true, true)
+    try {
+      get.mockRejectedValueOnce(new Error('Balance lookup failed'))
+      await wrapper.get('[data-action-key="issue"]').trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('[data-test="modal"]').exists()).toBe(false)
+      expect(post).not.toHaveBeenCalled()
+      expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ color: 'error' }))
     } finally {
       wrapper.unmount()
     }

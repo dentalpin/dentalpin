@@ -22,6 +22,11 @@
       "converted": "मरीज़ बनी",
       "discarded": "खारिज"
     },
+    "source": {
+      "phone": "फ़ोन",
+      "chat": "चैट",
+      "other": "अन्य चैनल"
+    },
     "fields": {
       "fullName": "पूरा नाम",
       "phone": "फ़ोन",

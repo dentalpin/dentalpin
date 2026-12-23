@@ -175,7 +175,13 @@ class AccountingExportService:
         separator: str = ",",
         zone: tzinfo = UTC,
     ) -> bytes:
-        inv_csv = to_csv(AccountingExportService.invoice_rows(invoices), INVOICE_HEADERS, separator)
+        inv_rows = AccountingExportService.invoice_rows(invoices)
+        if separator == ";":
+            # The rate is text, so ``_fmt`` leaves it alone: give a fractional
+            # rate (5.5) the same decimal comma as the amounts.
+            for row in inv_rows:
+                row["tipo_iva"] = row["tipo_iva"].replace(".", ",")
+        inv_csv = to_csv(inv_rows, INVOICE_HEADERS, separator)
         pay_csv = to_csv(
             AccountingExportService.payment_rows(invoices, refund_shares, zone),
             PAYMENT_HEADERS,

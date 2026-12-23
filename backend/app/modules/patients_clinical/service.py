@@ -11,12 +11,15 @@ Wraps CRUD for the seven tables plus two derived helpers:
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.patients.models import Patient
 
 from .models import (
     Allergy,
@@ -27,6 +30,10 @@ from .models import (
     SurgicalHistory,
     SystemicDisease,
 )
+
+
+class StaleMedicalHistoryError(Exception):
+    """The history changed after the caller loaded it."""
 
 
 class PatientsClinicalService:
@@ -348,6 +355,28 @@ class PatientsClinicalService:
     # --- Aggregated views ----------------------------------------------
 
     @staticmethod
+    async def _medical_history_version(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> str:
+        """Changes whenever any active row or the context changes, whoever
+        writes it, so no endpoint has to remember to bump a counter."""
+        parts: list[str] = []
+        for model in (Allergy, Medication, SystemicDisease, SurgicalHistory):
+            rows = await db.execute(
+                select(model.id, model.updated_at).where(
+                    model.clinic_id == clinic_id,
+                    model.patient_id == patient_id,
+                    model.status == "active",
+                )
+            )
+            parts += [f"{row.id}{row.updated_at.timestamp()}" for row in rows]
+        context = await db.scalar(
+            select(MedicalContext.updated_at).where(
+                MedicalContext.clinic_id == clinic_id, MedicalContext.patient_id == patient_id
+            )
+        )
+        parts.append(str(context.timestamp()) if context else "-")
+        return hashlib.sha256("|".join(sorted(parts)).encode()).hexdigest()[:32]
+
+    @staticmethod
     async def build_medical_history(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> dict:
         """Return the legacy JSONB-shaped medical history payload."""
         context = await PatientsClinicalService.get_medical_context(db, clinic_id, patient_id)
@@ -380,6 +409,9 @@ class PatientsClinicalService:
             "medications": medications,
             "systemic_diseases": diseases,
             "surgical_history": surgeries,
+            "version": await PatientsClinicalService._medical_history_version(
+                db, clinic_id, patient_id
+            ),
             **ctx,
         }
 
@@ -490,7 +522,24 @@ class PatientsClinicalService:
         JSONB shape. Superseded rows are archived (never hard-deleted, so
         the clinical history survives every save) and the submitted set is
         inserted fresh, so the result stays deterministic.
+
+        ``payload["version"]`` is the version the caller edited: when the
+        stored history has moved on, the save would archive rows the caller
+        never saw, so it raises :class:`StaleMedicalHistoryError`. Callers
+        that send no version keep the old last-write-wins behaviour.
         """
+        # One bulk save at a time per patient, so the check below holds.
+        await db.execute(
+            select(Patient.id)
+            .where(Patient.id == patient_id, Patient.clinic_id == clinic_id)
+            .with_for_update()
+        )
+        version = payload.get("version")
+        if version is not None and version != (
+            await PatientsClinicalService._medical_history_version(db, clinic_id, patient_id)
+        ):
+            raise StaleMedicalHistoryError
+
         for table_cls, key in (
             (Allergy, "allergies"),
             (Medication, "medications"),

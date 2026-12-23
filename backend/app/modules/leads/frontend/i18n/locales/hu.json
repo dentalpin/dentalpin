@@ -22,6 +22,11 @@
       "converted": "Átalakítva",
       "discarded": "Elvetve"
     },
+    "source": {
+      "phone": "Telefon",
+      "chat": "Chat",
+      "other": "Egyéb csatorna"
+    },
     "fields": {
       "fullName": "Teljes név",
       "phone": "Telefon",

@@ -12,6 +12,7 @@ Landing page for the `notifications` module in the end-user manual.
 ## Screens
 
 - `/settings/notifications` — _Documentation pending._
+- [Messages](screens/messages.md)
 - [Notification templates](screens/notification_templates.md)
 
 ## Permissions
@@ -21,6 +22,7 @@ Landing page for the `notifications` module in the end-user manual.
 - `notifications.preferences.read`
 - `notifications.preferences.write`
 - `notifications.logs.read`
+- `notifications.logs.manage`
 - `notifications.send`
 - `notifications.settings.read`
 - `notifications.settings.write`
