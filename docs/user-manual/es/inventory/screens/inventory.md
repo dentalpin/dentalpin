@@ -29,12 +29,12 @@ last_verified_commit: 76e5f4df
 - **Añadir artículo**: modal con nombre, categoría, unidad, stock
   inicial, mínimo, coste unitario y notas opcionales.
 - **Ajustes rápidos +/-** por fila: cada pulsación es un cambio atómico
-  en el servidor; un ajuste que llevaría el stock por debajo de cero se
-  rechaza con `409`.
+  en el servidor, registrado como reposición (+) o consumo (−) sin nota;
+  un ajuste que llevaría el stock por debajo de cero se rechaza con `409`.
 - **Ajuste en cantidad arbitraria**: pulsar la cifra de stock abre un
   campo para aplicar un delta (+/-) de cualquier tamaño, con motivo
   (reposición / consumo / ajuste / corrección) y nota opcional, por la
-  misma vía atómica.
+  misma vía atómica. La nota se guarda solo con ese ajuste.
 - **Editar artículo**: abre el mismo modal precargado, incluido el
   coste unitario usado por la valoración (la asignación absoluta de
   cantidad, p. ej. tras un recuento manual, se registra como corrección
