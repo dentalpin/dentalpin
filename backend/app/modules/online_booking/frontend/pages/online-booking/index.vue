@@ -53,8 +53,8 @@ const settingsLoading = ref(false)
 const settingsReady = ref(false)
 const settingsError = ref('')
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
-interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
-const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+interface SettingsForm { require_email_confirmation: boolean, confirmation_minutes: number, enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
+const settingsData = ref<SettingsForm>({ require_email_confirmation: true, confirmation_minutes: 10, enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
 const manageLinksSigningConfigured = ref(true)
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
@@ -187,6 +187,7 @@ function settingsValidationError(error: unknown): string {
     enabled: 'enabled', professional_id: 'assignedProfessional', public_url: 'publicUrl',
     accent_color: 'accentColor', title_es: 'titleEs', title_en: 'titleEn', intro_es: 'introEs', intro_en: 'introEn',
     slot_minutes: 'slotInterval', first_visit_minutes: 'reasonDuration', checkup_minutes: 'reasonDuration',
+    require_email_confirmation: 'requireEmailConfirmation', confirmation_minutes: 'confirmationMinutes',
     window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
     weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
     staff_emails: 'staffEmails', embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
@@ -611,6 +612,27 @@ onMounted(load)
               :min="5"
               :max="480"
               class="w-full"
+            />
+          </UFormField>
+          <label class="flex items-center gap-2">
+            <input
+              v-model="settingsData.require_email_confirmation"
+              type="checkbox"
+              data-testid="booking-require-email"
+            >
+            {{ t('onlineBooking.requireEmailConfirmation') }}
+          </label>
+          <UFormField
+            v-if="settingsData.require_email_confirmation"
+            :label="t('onlineBooking.confirmationMinutes')"
+          >
+            <UInput
+              v-model.number="settingsData.confirmation_minutes"
+              type="number"
+              :min="10"
+              :max="1440"
+              class="w-full"
+              data-testid="booking-confirmation-minutes"
             />
           </UFormField>
           <UFormField :label="t('onlineBooking.windowDays')">

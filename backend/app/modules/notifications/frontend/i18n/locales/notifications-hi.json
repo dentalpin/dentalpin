@@ -26,6 +26,7 @@
   },
   "templateEditor": {
    "bookingStaffAlert": "Confirmed online request (staff)",
+   "bookingReceived": "Online request received",
    "title": "टेम्पलेट",
    "description": "अपने क्लिनिक के सूचना संदेश संपादित करें।",
    "type": "संदेश का प्रकार",

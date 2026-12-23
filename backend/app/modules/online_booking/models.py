@@ -52,6 +52,12 @@ class BookingSettings(Base, TimestampMixin):
     )
     enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     staff_emails: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
+    require_email_confirmation: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default="true", nullable=False
+    )
+    confirmation_minutes: Mapped[int] = mapped_column(
+        Integer, default=10, server_default="10", nullable=False
+    )
     public_url: Mapped[str | None] = mapped_column(String(500))
     professional_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id")
@@ -101,6 +107,9 @@ class BookingSettings(Base, TimestampMixin):
         CheckConstraint(
             "checkup_minutes IS NULL OR checkup_minutes BETWEEN 5 AND 480",
             name="ck_ob_checkup_minutes",
+        ),
+        CheckConstraint(
+            "confirmation_minutes BETWEEN 10 AND 1440", name="ck_ob_confirmation_minutes"
         ),
         CheckConstraint("window_days BETWEEN 1 AND 365", name="ck_ob_window_days"),
         CheckConstraint("min_notice_minutes BETWEEN 0 AND 525600", name="ck_ob_notice"),

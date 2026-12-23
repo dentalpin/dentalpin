@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "Modèles",
       "description": "Modifiez les messages de notification du cabinet.",
       "type": "Type de message",

@@ -1,7 +1,10 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
+import ar from '#module-layers/online_booking/frontend/i18n/locales/ar.json'
 import en from '#module-layers/online_booking/frontend/i18n/locales/en.json'
+import es from '#module-layers/online_booking/frontend/i18n/locales/es.json'
+import hi from '#module-layers/online_booking/frontend/i18n/locales/hi.json'
 import BookingPage from '#module-layers/online_booking/frontend/pages/p/booking/[clinicId].vue'
 import { PublicBookingError } from '#module-layers/online_booking/frontend/utils/publicBookingError'
 
@@ -13,6 +16,8 @@ vi.mock('#module-layers/online_booking/frontend/composables/usePublicBooking', a
   ...(await importOriginal<typeof import('#module-layers/online_booking/frontend/composables/usePublicBooking')>()),
   usePublicBooking: () => api
 }))
+
+const messages = { en, es, ar, hi }
 
 const CLINIC = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d'
 
@@ -28,9 +33,10 @@ const locale = vi.hoisted(() => ({ value: 'en' }))
 const loadLocaleMessages = vi.hoisted(() => vi.fn(async () => {}))
 
 mockNuxtImport('useRoute', () => () => ({ params: { clinicId: CLINIC }, meta: {} }))
-// Real English copy, so a missing key fails the test instead of printing the key.
+// Use a real composer for translations and the named time slot in <i18n-t>.
 mockNuxtImport('useI18n', () => () => ({
   locale: ref(locale.value),
+  t: (key: string, values = {}) => useNuxtApp().$i18n.t(key, values, { locale: locale.value in messages ? locale.value : 'en' }),
   locales: ref([
     { code: 'en', name: 'English' },
     { code: 'es', name: 'Español' },
@@ -38,12 +44,7 @@ mockNuxtImport('useI18n', () => () => ({
     { code: 'ar', name: 'العربية', dir: 'rtl' },
     { code: 'fa', name: 'فارسی', dir: 'rtl' }
   ]),
-  loadLocaleMessages,
-  t: (key: string, values: Record<string, string> = {}) => {
-    const text = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], en)
-    if (typeof text !== 'string') throw new Error(`missing i18n key ${key}`)
-    return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '')
-  }
+  loadLocaleMessages
 }))
 
 function config(overrides: Record<string, unknown> = {}) {
@@ -106,6 +107,11 @@ function proofInput(wrapper: VueWrapper, value = 'solved-proof') {
 
 describe('public booking page', () => {
   let wrapper: VueWrapper | undefined
+  beforeAll(() => {
+    for (const [code, copy] of Object.entries(messages)) {
+      useNuxtApp().$i18n.mergeLocaleMessage(code, copy)
+    }
+  })
   beforeEach(() => {
     locale.value = 'en'
     for (const fn of [api.config, api.availability, api.createRequest, api.confirm]) fn.mockReset()
@@ -116,7 +122,7 @@ describe('public booking page', () => {
         return { date, starts: [`${date}T09:00:00Z`, `${date}T15:00:00Z`] }
       })
     }))
-    api.createRequest.mockResolvedValue({ message: 'ok' })
+    api.createRequest.mockResolvedValue({ message: 'ok', status: 'pending_confirmation', confirmation_minutes: 30 })
     window.history.replaceState(null, '', `/p/booking/${CLINIC}`)
   })
   afterEach(() => {
@@ -193,6 +199,85 @@ describe('public booking page', () => {
     })
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
     expect(wrapper.text()).toContain('Check your email')
+    expect(wrapper.text()).toContain('30 minutes')
+  })
+
+  it.each([
+    ['es', 1440, 24, '24 horas'],
+    ['en', 60, 1, '1 hour'],
+    ['en', 90, null, '90 minutes'],
+    ['ar', 10, null, 'دقائق'],
+    ['ar', 11, null, 'دقيقة'],
+    ['ar', 30, null, 'دقيقة'],
+    ['ar', 120, 2, 'ساعتان']
+  ] as const)('shows the %s email window for %i minutes', async (language, minutes, hours, duration) => {
+    locale.value = language
+    api.createRequest.mockResolvedValue({
+      status: 'pending_confirmation', confirmation_minutes: minutes, confirmation_hours: hours
+    })
+    wrapper = await mount()
+    await ready(wrapper)
+    await wrapper.get('[data-testid="booking-slot"]').trigger('click')
+    await fill(wrapper)
+    proofInput(wrapper)
+    await wrapper.get('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.get('[data-testid="booking-result"]').text()).toContain(duration))
+    if (hours) expect(wrapper.text()).not.toContain(String(minutes))
+  })
+
+  it('allows the translated sentence to continue after the bold time', async () => {
+    locale.value = 'hi'
+    api.createRequest.mockResolvedValue({ status: 'confirmed' })
+    wrapper = await mount()
+    await ready(wrapper)
+    await wrapper.get('[data-testid="booking-slot"]').trigger('click')
+    await fill(wrapper)
+    proofInput(wrapper)
+    await wrapper.get('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"] strong').exists()).toBe(true))
+    const sentence = wrapper.get('[data-testid="booking-result"] p')
+    expect(sentence.text()).toBe(hi.onlineBooking.public.directIntro.replace('{time}', sentence.get('strong').text()))
+  })
+
+  it.each([
+    ['es', '+1 202 555 0100'],
+    ['es', null],
+    ['en', '+1 202 555 0100'],
+    ['en', '   ']
+  ] as const)('explains direct receipt in %s with clinic phone %s', async (language, phone) => {
+    locale.value = language
+    const spanish = language === 'es'
+    api.createRequest.mockResolvedValue({ status: 'confirmed', message: 'Request received.', clinic_phone: phone })
+    wrapper = await mount()
+    await ready(wrapper)
+    const slot = wrapper.findAll('[data-testid="booking-slot"]')[0]!
+    const time = slot.text()
+    await slot.trigger('click')
+    await fill(wrapper)
+    proofInput(wrapper)
+    await wrapper.find('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
+    const result = wrapper.get('[data-testid="booking-result"]')
+    expect(result.get('h1').text()).toBe(spanish ? 'Solicitud recibida' : 'Request received')
+    expect(result.get('strong').text()).toContain(time)
+    expect(result.text()).toContain(spanish ? 'Hemos recibido tu solicitud para el' : 'We received your request for')
+    const sentence = result.get('p').element.textContent!.replace(/\s+/g, ' ').trim()
+    expect(sentence).toMatch(/\S\.$/)
+    expect(sentence).not.toMatch(/\s\.$/)
+    expect(sentence).toBe(`${spanish ? 'Hemos recibido tu solicitud para el' : 'We received your request for'} ${result.get('strong').element.textContent}.`)
+    expect(result.findAll('strong')[1]!.text()).toBe(spanish ? 'Aún no es una cita confirmada.' : 'Your appointment is not yet confirmed.')
+    expect(result.text()).toContain(spanish
+      ? 'La clínica revisará la agenda y te escribirá por correo electrónico para confirmarla o proponerte otra hora.'
+      : 'The clinic will check the schedule and email you to confirm your appointment or suggest another time.')
+    expect(result.text()).toContain(spanish
+      ? 'Si no ves el correo con el resumen, revisa la carpeta de correo no deseado.'
+      : 'If you don’t see a summary email, check your spam folder.')
+    const contact = spanish ? 'Si tienes cualquier duda, llámanos al' : 'If you have any questions, call us at'
+    if (phone?.trim()) expect(result.text()).toContain(`${contact} ${phone}.`)
+    else expect(result.text()).not.toContain(contact)
+    expect(result.get('a').text()).toBe(spanish ? 'Hacer otra solicitud' : 'Make another request')
+    expect(wrapper.text()).not.toContain('Check your email')
+    expect(api.confirm).not.toHaveBeenCalled()
   })
 
   it('sends the honeypot value untouched so the server can reject bots', async () => {
@@ -281,7 +366,10 @@ describe('public booking page', () => {
     await wrapper.find('[data-testid="booking-confirm"]').trigger('click')
     await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledWith('t'.repeat(40)))
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-result"]').exists()).toBe(true))
-    expect(wrapper.text()).toContain('Received!')
+    expect(wrapper.text()).toContain('Request received')
+    expect(wrapper.text()).toContain('We will contact you to confirm your appointment')
+    expect(wrapper.text()).toContain('Start again')
+    expect(wrapper.text()).not.toContain('Make another request')
     expect(wrapper.text()).toContain('Monday, January 7')
     expect(wrapper.text()).toContain('09:00 AM')
   })

@@ -29,7 +29,10 @@ def open_hours(monkeypatch):
 async def email_templates(db_session):
     """Seed the system templates the way the module migration does."""
     from app.modules.online_booking.migrations.versions import ob_0003_seed_email_templates as seed
+    from app.modules.online_booking.migrations.versions import ob_0010_email_confirmation as opt_in
 
+    for row in opt_in._receipts():
+        await db_session.execute(opt_in._INSERT, row)
     for row in seed._rows():
         await db_session.execute(seed._INSERT, row)
     await db_session.commit()

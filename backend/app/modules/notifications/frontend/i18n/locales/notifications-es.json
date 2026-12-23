@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Solicitud online confirmada (personal)",
+      "bookingReceived": "Solicitud online recibida",
       "title": "Plantillas",
       "description": "Edita los mensajes de notificación de tu clínica.",
       "type": "Tipo de mensaje",

@@ -26,6 +26,7 @@
   },
   "templateEditor": {
    "bookingStaffAlert": "Confirmed online request (staff)",
+   "bookingReceived": "Online request received",
    "title": "Templates",
    "description": "Manage the messages your clinic uses for notifications.",
    "type": "Message type",

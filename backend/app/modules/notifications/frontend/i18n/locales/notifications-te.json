@@ -26,6 +26,7 @@
   },
   "templateEditor": {
    "bookingStaffAlert": "Confirmed online request (staff)",
+   "bookingReceived": "Online request received",
    "title": "టెంప్లేట్‌లు",
    "description": "మీ క్లినిక్ నోటిఫికేషన్ సందేశాలను సవరించండి.",
    "type": "సందేశం రకం",

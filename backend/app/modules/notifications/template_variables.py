@@ -10,8 +10,8 @@ from .models import NotificationType
 from .service import appointment_when_context
 from .template_rendering import with_address_line
 
-# Staff-only templates must never become patient preferences or manual sends.
-TemplateKey = NotificationType | Literal["booking_staff_alert"]
+# Email-only booking templates are not patient preferences or manual sends.
+TemplateKey = NotificationType | Literal["booking_staff_alert", "booking_received"]
 
 _APPOINTMENT = (
     "appointment_date",
@@ -141,6 +141,12 @@ def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
             if channel == Channel.EMAIL
             else ()
         )
+    if key == "booking_received":
+        return (
+            ("clinic_name", "clinic_phone", "patient_name", "appointment_date", "appointment_time")
+            if channel == Channel.EMAIL
+            else ()
+        )
     if channel not in (Channel.EMAIL, Channel.WHATSAPP):
         return ()
     fields = ("patient_name", "clinic_name", "locale", *_EVENT_FIELDS[key])
@@ -214,4 +220,6 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
 def optional_fields(key: TemplateKey) -> set[str]:
     if key == "booking_staff_alert":
         return set()
+    if key == "booking_received":
+        return {"clinic_phone"}
     return _OPTIONAL | _PATH_OPTIONAL.get(key, set())

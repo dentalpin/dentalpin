@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "القوالب",
       "description": "حرّر رسائل الإشعارات لعيادتك.",
       "type": "نوع الرسالة",

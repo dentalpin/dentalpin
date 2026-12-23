@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "Modelli",
       "description": "Modifica i messaggi di notifica del tuo studio.",
       "type": "Tipo di messaggio",

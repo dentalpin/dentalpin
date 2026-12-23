@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "வார்ப்புருக்கள்",
       "description": "உங்கள் மருத்துவமனையின் அறிவிப்புச் செய்திகளைத் திருத்துங்கள்.",
       "type": "செய்தி வகை",

@@ -26,6 +26,7 @@
     },
     "templateEditor": {
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "Sablonok",
       "description": "Szerkessze a rendelő értesítéseinek szövegét.",
       "type": "Üzenettípus",
