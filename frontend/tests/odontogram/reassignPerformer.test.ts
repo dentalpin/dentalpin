@@ -22,7 +22,9 @@ mockNuxtImport('usePermissions', () => () => ({
   canAny: (ps: string[]) => ps.some(p => granted.value.has(p)),
   isAdmin: ref(false)
 }))
-mockNuxtImport('useTreatments', () => () => ({
+// `useTreatments` lives in a module layer, which CI does not auto-import
+// (no /module_layers mount), so register it as a global like the other tests.
+vi.stubGlobal('useTreatments', () => ({
   fetchPerformedTreatments,
   bulkReassignPerformer
 }))
