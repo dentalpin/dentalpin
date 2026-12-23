@@ -46,41 +46,41 @@
     "documents": "दस्तावेज़"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "दो-चरणीय प्रमाणीकरण",
+    "enroll": "दो-चरणीय प्रमाणीकरण सेट करें",
+    "verify": "अपने साइन-इन की पुष्टि करें",
+    "scan": "ऑथेंटिकेटर ऐप से QR कोड स्कैन करें या सेटअप कुंजी मैन्युअल रूप से दर्ज करें।",
+    "qrAlt": "ऑथेंटिकेटर ऐप के लिए QR कोड",
+    "manualKey": "सेटअप कुंजी",
+    "code": "छह अंकों का कोड",
+    "codeOrRecovery": "ऑथेंटिकेटर कोड या रिकवरी कोड",
+    "confirm": "पुष्टि करें",
+    "recoveryTitle": "अपने रिकवरी कोड सहेजें",
+    "saveRecovery": "इन कोड को किसी सुरक्षित जगह पर रखें। ये केवल एक बार दिखाए जाते हैं और हर कोड केवल एक बार काम करता है।",
+    "savedRecovery": "मैंने कोड सहेज लिए हैं",
+    "enabled": "आपके खाते के लिए दो-चरणीय प्रमाणीकरण सक्रिय है।",
+    "required": "आपके क्लिनिक में दो-चरणीय प्रमाणीकरण अनिवार्य है।",
+    "notEnabled": "दो-चरणीय प्रमाणीकरण निष्क्रिय है।",
+    "offByPolicy": "आपके क्लिनिक ने इसे सेट करना बंद कर दिया है।",
+    "disable": "दो-चरणीय प्रमाणीकरण बंद करें",
+    "expired": "यह सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
+    "invalidCode": "कोड अमान्य है या पहले ही इस्तेमाल हो चुका है।",
+    "locked": "बहुत अधिक प्रयास। बाद में फिर कोशिश करें।",
+    "unavailable": "दो-चरणीय प्रमाणीकरण उपलब्ध नहीं है। अपने व्यवस्थापक से संपर्क करें।",
+    "policy": "क्लिनिक का दो-चरणीय प्रमाणीकरण",
+    "policyDescription": "चुनें कि साइन इन से पहले किसे इसे सेट करना होगा। जिन स्टाफ़ सदस्यों का दो-चरणीय प्रमाणीकरण पहले से सक्रिय है, वे साइन इन करते समय सत्यापन करते रहेंगे।",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "बंद",
+      "optional": "वैकल्पिक",
+      "required_all": "सभी स्टाफ़ के लिए अनिवार्य",
+      "required_roles": "चुनी गई भूमिकाओं के लिए अनिवार्य"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "वे भूमिकाएँ जिनके लिए दो-चरणीय प्रमाणीकरण आवश्यक है",
+    "policySaved": "नीति सहेजी गई",
+    "reset": "दो-चरणीय प्रमाणीकरण रीसेट करें",
+    "resetConfirm": "{name} का दो-चरणीय प्रमाणीकरण रीसेट करें? उनके सत्र और रिकवरी कोड रद्द कर दिए जाएँगे और उन्हें इसे फिर से सेट करना होगा।",
+    "resetDone": "दो-चरणीय प्रमाणीकरण रीसेट हो गया",
+    "resetForbidden": "इस उपयोगकर्ता के सभी क्लिनिकों का व्यवस्थापक ही उनका दो-चरणीय प्रमाणीकरण रीसेट कर सकता है।"
   },
   "auth": {
     "login": "लॉग इन",
@@ -246,6 +246,11 @@
     "name": "नाम",
     "firstName": "पहला नाम",
     "lastName": "उपनाम",
+    "secondaryPhoneLabel": "लेबल",
+    "secondaryPhoneNumber": "अतिरिक्त फ़ोन",
+    "removeSecondaryPhone": "फ़ोन हटाएँ",
+    "addSecondaryPhone": "फ़ोन जोड़ें",
+    "secondaryPhoneRequired": "प्रत्येक अतिरिक्त फ़ोन के लिए लेबल और नंबर भरें",
     "phone": "फ़ोन",
     "email": "ईमेल",
     "dateOfBirth": "जन्म तिथि",
@@ -272,8 +277,8 @@
     "billingEmail": "बिलिंग ईमेल",
     "billingAddress": "बिलिंग पता",
     "billingComplete": "पूर्ण",
-    "billingIncomplete": "No tax ID",
-    "billingOverrideHelp": "Only needed when invoicing someone else (a parent/guardian, company, insurer…). If left empty, invoices use the patient's own name, DNI/NIE, email and address.",
+    "billingIncomplete": "अपूर्ण",
+    "billingOverrideHelp": "किसी और के नाम पर बिल बनाने के लिए ये फ़ील्ड भरें। खाली फ़ील्ड में रोगी का नाम, DNI/NIE और ईमेल इस्तेमाल होते हैं। रोगी का पता तभी इस्तेमाल होता है जब बिलिंग पता पूरी तरह खाली हो।",
     "demographics": "व्यक्तिगत विवरण",
     "nationalId": "पहचान दस्तावेज़",
     "nationalIdType": "दस्तावेज़ का प्रकार",
@@ -409,6 +414,7 @@
       "emptyFiltered": "इस श्रेणी में कोई घटना नहीं",
       "clearFilter": "सभी गतिविधि दिखाएँ",
       "endOfTimeline": "टाइमलाइन का अंत",
+      "openDetails": "संदेश का विवरण देखें",
       "totalEntries": "{count} प्रविष्टि | {count} प्रविष्टियाँ",
       "groups": {
         "today": "आज",
@@ -510,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} चेतावनी | {count} चेतावनियाँ",
-      "label": "नैदानिक चेतावनियाँ"
+      "label": "नैदानिक चेतावनियाँ",
+      "types": {
+        "allergy": "एलर्जी: {name}",
+        "pregnancy": "गर्भवती",
+        "pregnancyWeek": "गर्भवती (सप्ताह {week})",
+        "lactating": "स्तनपान करा रही हैं",
+        "anticoagulant": "एंटीकोएगुलेंट",
+        "anticoagulantMedication": "एंटीकोएगुलेंट: {medication}",
+        "anesthesiaReaction": "एनेस्थीसिया से प्रतिकूल प्रतिक्रिया"
+      }
     },
     "editDemographics": "व्यक्तिगत विवरण संपादित करें",
     "editEmergencyContact": "आपातकालीन संपर्क संपादित करें",
@@ -612,6 +627,7 @@
     "createPlan": "योजना बनाएँ",
     "nextAppointment": "अगला अपॉइंटमेंट",
     "noUpcomingAppointments": "कोई आगामी अपॉइंटमेंट नहीं",
+    "openTreatments": "Open treatments",
     "openAppointment": "अपॉइंटमेंट खोलें",
     "lastVisit": "अंतिम विज़िट",
     "neverVisited": "कभी विज़िट नहीं किया",
@@ -663,23 +679,16 @@
       "upperArch": "ऊपरी जबड़ा",
       "lowerArch": "निचला जबड़ा",
       "searchPlaceholder": "उपचार खोजें…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "किया गया",
+      "deleteConfirmPlanned": "{name} हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
       "deleteConfirmPerformed": "क्या {name} हटाएँ? उपचार को पूरा हुआ दर्ज करते समय जोड़ा गया शुल्क हट जाएगा। उपचार योजना के सत्रों के शुल्क बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।"
     },
     "performed": {
-      "record": "दर्ज करें",
-      "fromAppointment": "अपॉइंटमेंट से",
-      "totalPrice": "कुल राशि",
-      "invalidPrice": "अधिकतम दो दशमलव अंकों वाली गैर-ऋणात्मक राशि दर्ज करें।",
-      "retryPrice": "राशि फिर लोड करें",
       "toggle": "किया गया के रूप में दर्ज करें",
       "toggleHint": "आज किए गए उपचार के रूप में सहेजा जाता है और भुगतान लेने के लिए तैयार रहता है। उपचार योजना की आवश्यकता नहीं।",
       "recorded": "किया गया के रूप में दर्ज",
       "collect": "भुगतान लेने जाएँ",
-      "notMarked": "उपचार बन गया लेकिन उसे किया गया चिह्नित नहीं किया जा सका। कृपया उसे स्वयं किया गया चिह्नित करें।",
-      "price": "Price",
-      "confirm": "Record"
+      "notMarked": "उपचार बन गया लेकिन उसे किया गया चिह्नित नहीं किया जा सका। कृपया उसे स्वयं किया गया चिह्नित करें।"
     },
     "selectCondition": "स्थिति चुनें",
     "readOnly": "केवल देखने के लिए",
@@ -865,7 +874,7 @@
       "clickToEdit": "संपादित करने के लिए क्लिक करें"
     },
     "planning": "योजना",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "निदान मोड में इस उपचार को “नियोजित” के रूप में दर्ज किया गया है। यह अभी किसी उपचार योजना का हिस्सा नहीं है। खर्च के अनुमान में इसे शामिल करने के लिए नैदानिक → उपचार योजनाएँ खोलें और इसे किसी योजना में जोड़ें।",
     "diagnosisMode": "निदान",
     "treatmentList": {
       "title": "उपचार सूची",
@@ -956,6 +965,8 @@
       "active": "सक्रिय योजनाएँ",
       "drafts": "मसौदे",
       "completed": "पूर्ण",
+      "cancelled": "सत्र रद्द हुआ",
+      "cancelledItems": "रद्द किए गए आइटम",
       "closed": "बंद",
       "other": "अन्य",
       "noItems": "योजना में कोई उपचार नहीं",
@@ -965,6 +976,7 @@
         "progress": "{done}/{total} सत्र",
         "markDone": "सत्र पूर्ण चिह्नित करें",
         "cancel": "सत्र रद्द करें",
+        "confirmLastCancel": "यह अंतिम लंबित सत्र है। इसे रद्द करने से उपचार आइटम रद्द हो जाएगा। क्या आप जारी रखना चाहते हैं?",
         "markedDone": "सत्र पूर्ण चिह्नित हुआ",
         "cancelled": "सत्र रद्द हुआ",
         "untitled": "सत्र {n}"
@@ -1215,23 +1227,6 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
-    },
-    "visitDays": {
-      "button": "विज़िट के दिन",
-      "modalTitle": "विशेषज्ञ के विज़िट दिन",
-      "modalSubtitle": "वे दिन चुनें जब यह विशेषज्ञ क्लिनिक आएंगे। केवल जानकारी के लिए — स्लॉट ब्लॉक या ओपन नहीं करता।",
-      "badgeLabel": "विज़िट",
-      "hint": "दिन चुनने या हटाने के लिए टैप करें। रंगीन बिंदु उस दिन आने वाले अन्य विशेषज्ञों को दिखाते हैं।",
-      "allDay": "पूरा दिन",
-      "startTime": "शुरू का समय",
-      "endTime": "समाप्ति का समय",
-      "invalidTimeRange": "समाप्ति का समय शुरू के समय के बाद होना चाहिए।",
-      "note": "नोट (वैकल्पिक)",
-      "notePlaceholder": "जैसे ऑर्थोडॉन्टिक्स, इम्प्लांट…",
-      "pendingAdd": "+{count} दिन जोड़ना है | +{count} दिन जोड़ने हैं",
-      "pendingRemove": "-{count} दिन हटाना है | -{count} दिन हटाने हैं",
-      "saved": "विज़िट के दिन सहेजे गए",
-      "saveError": "विज़िट के दिन सहेजे नहीं जा सके"
     }
   },
   "dashboard": {
@@ -1610,8 +1605,6 @@
     "deleteFailed": "हटाने में विफल"
   },
   "common": {
-    "viewPdf": "PDF देखें",
-    "pdfLoadError": "PDF लोड नहीं हो सका। फिर से कोशिश करें।",
     "andMore": "+{count} और",
     "save": "सहेजें",
     "add": "जोड़ें",
@@ -1942,6 +1935,7 @@
     "noItems": "कोई VAT प्रकार कॉन्फ़िगर नहीं",
     "namePlaceholder": "उदा.: घटी हुई दर (10%)",
     "systemNote": "सिस्टम VAT प्रकारों में केवल डिफ़ॉल्ट स्थिति बदली जा सकती है।",
+    "defaultLocked": "डिफ़ॉल्ट VAT प्रकार सक्रिय रहता है। इसे बदलने के लिए किसी अन्य VAT प्रकार को डिफ़ॉल्ट बनाएं।",
     "deleteConfirm": "क्या आप वाकई यह VAT प्रकार हटाना चाहते हैं",
     "deleteNote": "इस VAT प्रकार का उपयोग करने वाले उपचार प्रभावित नहीं होंगे।",
     "created": "VAT प्रकार बनाया गया",
@@ -1953,82 +1947,6 @@
     "deleteError": "VAT प्रकार हटाने में त्रुटि"
   },
   "treatmentPlans": {
-    "unifiedOdontogram": {
-      "rollbackFailed": "बदलाव वापस नहीं लिया जा सका। दाँत {tooth} से उपचार {id} मैन्युअल रूप से हटाएँ।",
-      "removeUnverified": "पिछला उपचार हटाया गया या नहीं, इसकी पुष्टि नहीं हुई। नया उपचार {id} हटाने से पहले चार्ट दोबारा लोड करें और दाँत {tooth} की जाँच करें।",
-      "title": "Single odontogram",
-      "intentPlan": "Add to the plan",
-      "intentExisting": "Already had it",
-      "intentDiagnosis": "Diagnosis",
-      "outsideTitle": "No plan",
-      "outsideExisting": "Already there (not in the plan)",
-      "outsidePlanned": "Noted without a plan",
-      "banner": {
-        "existing": "Noting work already done: it does not go in the plan",
-        "plan": "Noting what we are going to do: the quote comes from here"
-      },
-      "legend": {
-        "existing": "Already there or done",
-        "planned": "Pending (marked «P»)",
-        "finding": "Findings (caries, fractures…): in Diagnosis"
-      },
-      "onAccountNotice": "Has {amount} on account",
-      "onAccountHint": "It is never applied to these invoices automatically.",
-      "billTotal": "Total",
-      "billDone": "Done",
-      "billInvoice": "Invoice",
-      "billDraftInvoice": "Draft",
-      "billCollected": "Collected",
-      "issueInvoice": "Issue invoice",
-      "collectInvoice": "Collect invoice",
-      "billPaid": "Collected and invoiced",
-      "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
-      "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
-      "billRetry": "Retry",
-      "looseNote": "This treatment is not in any plan.",
-      "performedInPlanNote": "It is already performed and part of a plan: it cannot be removed from here.",
-      "performedNoRemoveNote": "It is already performed and may have a charge or an invoice: it is not removed from here.",
-      "removeLooseTitle": "Remove treatment",
-      "removeLooseConfirm": "Remove {name} from the odontogram? This cannot be undone.",
-      "invoice": "Invoice…",
-      "collectBudget": "Collect…",
-      "hint": {
-        "diagnosis": "What the patient has: caries, lesions",
-        "existing": "Work already done before; it does not go in the plan",
-        "plan": "What we are going to do; the quote comes from here"
-      },
-      "planLines": "What the patient needs",
-      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
-      "total": "Total",
-      "draftPlan": "Draft plan",
-      "changeFaces": "Change surfaces",
-      "saveFaces": "Save surfaces",
-      "remove": "Remove",
-      "markPerformed": "Mark as performed",
-      "performedBy": "Performed by",
-      "existingNote": "This treatment was already done and is not part of the plan.",
-      "reload": "Reload",
-      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
-      "added": "Added",
-      "performed": "Marked as performed",
-      "pickProfessional": "Choose who performed it",
-      "noRights": "Your role can only view the odontogram.",
-      "selected": "Tooth {tooth}",
-      "enableSwitch": "Single odontogram (trial)",
-      "done": "Done",
-      "budgetTitle": "Quote",
-      "confirmPlan": "Confirm plan",
-      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
-      "confirmHint": "Only the dentist confirms the plan.",
-      "presentBudget": "Present quote",
-      "presented": "Quote presented",
-      "editAmounts": "Edit amounts",
-      "acceptInClinic": "Record acceptance",
-      "goCollect": "Go to payment",
-      "confirmedToast": "Plan confirmed",
-      "confirmedPlan": "Confirmed plan",
-      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
-    },
     "title": "उपचार योजनाएँ",
     "description": "मरीज़ों की उपचार योजनाएँ प्रबंधित करें",
     "new": "नई योजना",
@@ -2102,7 +2020,7 @@
     "items": {
       "title": "उपचार",
       "add": "उपचार जोड़ें",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "दंत चार्ट से नियोजित उपचार जोड़ें",
       "addSelected": "{count} उपचार जोड़ें | {count} उपचार जोड़ें",
       "remove": "उपचार हटाएँ",
       "empty": "इस योजना में कोई उपचार नहीं",
@@ -2252,7 +2170,14 @@
         "description": "योजना की स्थिति बदले बिना संपर्क दर्ज करता है।",
         "channelLabel": "माध्यम",
         "noteLabel": "टिप्पणी (वैकल्पिक)",
-        "submit": "दर्ज करें"
+        "submit": "दर्ज करें",
+        "channels": {
+          "call": "कॉल",
+          "whatsapp": "WhatsApp",
+          "email": "ईमेल",
+          "in_person": "क्लिनिक में",
+          "other": "अन्य"
+        }
       }
     },
     "newBudgetHint": {
@@ -2265,6 +2190,62 @@
       "markPerformed": "किया गया चिह्नित करें",
       "performedBy": "किसने किया",
       "marked": "किया गया चिह्नित: {count}।"
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "बदलाव वापस नहीं लिया जा सका। दाँत {tooth} से उपचार {id} मैन्युअल रूप से हटाएँ।",
+      "removeUnverified": "पिछला उपचार हटाया गया या नहीं, इसकी पुष्टि नहीं हुई। नया उपचार {id} हटाने से पहले चार्ट दोबारा लोड करें और दाँत {tooth} की जाँच करें।",
+      "title": "Single odontogram",
+      "intentPlan": "Add to the plan",
+      "intentExisting": "Already had it",
+      "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "hint": {
+        "diagnosis": "What the patient has: caries, lesions",
+        "existing": "Work already done before; it does not go in the plan",
+        "plan": "What we are going to do; the quote comes from here"
+      },
+      "planLines": "What the patient needs",
+      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
+      "total": "Total",
+      "draftPlan": "Draft plan",
+      "changeFaces": "Change surfaces",
+      "saveFaces": "Save surfaces",
+      "remove": "Remove",
+      "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
+      "existingNote": "This treatment was already done and is not part of the plan.",
+      "reload": "Reload",
+      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
+      "added": "Added",
+      "performed": "Marked as performed",
+      "pickProfessional": "Choose who performed it",
+      "noRights": "Your role can only view the odontogram.",
+      "selected": "Tooth {tooth}",
+      "enableSwitch": "Single odontogram (trial)",
+      "done": "Done",
+      "budgetTitle": "Quote",
+      "confirmPlan": "Confirm plan",
+      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
+      "confirmHint": "Only the dentist confirms the plan.",
+      "presentBudget": "Present quote",
+      "presented": "Quote presented",
+      "editAmounts": "Edit amounts",
+      "acceptInClinic": "Record acceptance",
+      "goCollect": "Go to payment",
+      "confirmedToast": "Plan confirmed",
+      "confirmedPlan": "Confirmed plan",
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
     }
   },
   "pipeline": {
@@ -2365,7 +2346,6 @@
     "actions": {
       "send": "मरीज़ को भेजें",
       "accept": "उपचार अनुमान स्वीकार करें",
-      "sendAgain": "फिर से भेजें",
       "acceptPartial": "चुने हुए स्वीकार करें",
       "reject": "अस्वीकार करें",
       "cancel": "उपचार अनुमान रद्द करें",
@@ -2403,12 +2383,7 @@
       "surfaces": "सतहें",
       "notes": "टिप्पणियाँ",
       "notesPlaceholder": "इस उपचार के बारे में टिप्पणियाँ...",
-      "managedByPlan": "इस उपचार अनुमान की पंक्तियाँ उपचार योजना {plan} से प्रबंधित होती हैं।",
-      "noDiscount": "No discount",
-      "unitPriceMin": "Unit price cannot be negative",
-      "discountNegative": "Discount cannot be negative",
-      "discountPercentageMax": "Percentage discount cannot exceed 100%",
-      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
+      "managedByPlan": "इस उपचार अनुमान की पंक्तियाँ उपचार योजना {plan} से प्रबंधित होती हैं।"
     },
     "signature": {
       "title": "डिजिटल हस्ताक्षर",
@@ -2685,6 +2660,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "संदेश का विवरण",
+      "description": "इस संदेश का डिलीवरी विवरण और सामग्री।",
+      "loadError": "संदेश लोड नहीं हो सका।",
+      "close": "बंद करें",
+      "fields": {
+        "channel": "चैनल",
+        "direction": "दिशा",
+        "recipient": "प्राप्तकर्ता",
+        "template": "टेम्पलेट",
+        "subject": "विषय",
+        "status": "स्थिति",
+        "attempts": "प्रयास",
+        "nextAttempt": "अगला प्रयास",
+        "provider": "प्रदाता",
+        "created": "बनाया गया",
+        "sent": "भेजा गया",
+        "delivered": "डिलीवर हुआ",
+        "read": "पढ़ा गया",
+        "triggeredBy": "किसके द्वारा शुरू किया गया"
+      },
+      "attemptsValue": "{max} में से {count}",
+      "triggeredByEvent": "स्वचालित: {event}",
+      "manualSend": "स्टाफ द्वारा भेजा हुआ चिह्नित",
+      "channels": {
+        "email": "ईमेल",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "पुश सूचना"
+      },
+      "directions": {
+        "outbound": "मरीज़ को भेजा गया",
+        "inbound": "मरीज़ से प्राप्त"
+      },
+      "statuses": {
+        "queued": "कतार में",
+        "sending": "भेजा जा रहा है",
+        "awaiting_manual": "मैन्युअल भेजने की प्रतीक्षा में",
+        "sent": "भेजा गया",
+        "failed": "विफल",
+        "skipped": "छोड़ा गया",
+        "delivered": "डिलीवर हुआ",
+        "read": "पढ़ा गया",
+        "received": "प्राप्त हुआ"
+      },
+      "error": "त्रुटि",
+      "skipReason": "न भेजे जाने का कारण",
+      "skipReasons": {
+        "appointment_inactive": "अपॉइंटमेंट रद्द हुई या मरीज़ नहीं आया",
+        "appointment_started": "अपॉइंटमेंट पहले ही शुरू हो चुकी थी या हो चुकी थी",
+        "verified_consent_required": "मरीज़ ने आवश्यक सहमति नहीं दी है",
+        "whatsapp_consent_required": "WhatsApp की सहमति आवश्यक है",
+        "sms_rate_limited": "दैनिक SMS सीमा पूरी हो गई"
+      },
+      "content": {
+        "title": "सामग्री",
+        "rerendered": "सामग्री टेम्पलेट से दोबारा बनाई गई",
+        "rerenderedHint": "इस संदेश की कोई प्रति नहीं रखी गई थी। यदि तब से टेम्पलेट या क्लिनिक का डिज़ाइन बदला है, तो यह मरीज़ को मिले संदेश से अलग हो सकता है।",
+        "emailFrame": "ईमेल की सामग्री",
+        "textVersion": "सादा टेक्स्ट संस्करण"
+      },
+      "reasons": {
+        "context_unavailable": "सामग्री अब उपलब्ध नहीं है क्योंकि डेटा मिटा दिया गया या कभी सहेजा नहीं गया।",
+        "template_not_found": "सामग्री नहीं दिखाई जा सकती क्योंकि टेम्पलेट अब मौजूद नहीं है।",
+        "render_failed": "सामग्री टेम्पलेट से दोबारा नहीं बनाई जा सकी।"
+      }
+    },
+    "branding": {
+      "title": "ईमेल डिज़ाइन",
+      "hint": "क्लिनिक का लोगो या रंग चुनें। बुकिंग पेज के बाद के बदलाव अपने आप लागू नहीं होंगे।",
+      "copy": "ऑनलाइन बुकिंग से कॉपी करें",
+      "logo": "क्लिनिक का लोगो",
+      "upload": "लोगो अपलोड करें",
+      "remove": "लोगो हटाएँ",
+      "color": "मुख्य रंग",
+      "removeColor": "रंग हटाएँ",
+      "invalidColor": "#00695C जैसा रंग डालें।",
+      "invalidLogo": "दिखाई गई सीमा के भीतर मान्य PNG या JPEG चुनें।",
+      "reset": "डिफ़ॉल्ट बहाल करें",
+      "preview": "ईमेल पूर्वावलोकन",
+      "saved": "डिज़ाइन सहेजा गया।",
+      "error": "डिज़ाइन लोड करने, दिखाने या सहेजने में समस्या हुई।",
+      "retry": "फिर कोशिश करें"
+    },
     "communications": {
       "language": {
         "cardTitle": "संचार की भाषा",
@@ -2722,17 +2781,17 @@
     "infoDisabled": "अक्षम: सूचना नहीं भेजी जाएगी और भेजने का विकल्प नहीं दिखेगा।",
     "types": {
       "appointment_confirmation": "अपॉइंटमेंट की पुष्टि",
-      "appointment_confirmation_desc": "अपॉइंटमेंट तय होने पर पुष्टि ईमेल",
+      "appointment_confirmation_desc": "अपॉइंटमेंट तय होने पर पुष्टि",
       "appointment_cancelled": "अपॉइंटमेंट रद्दीकरण",
-      "appointment_cancelled_desc": "अपॉइंटमेंट रद्द होने पर सूचना ईमेल",
+      "appointment_cancelled_desc": "अपॉइंटमेंट रद्द होने पर सूचना",
       "appointment_reminder": "अपॉइंटमेंट अनुस्मारक",
-      "appointment_reminder_desc": "अपॉइंटमेंट से पहले अनुस्मारक ईमेल",
+      "appointment_reminder_desc": "अपॉइंटमेंट से पहले रिमाइंडर",
       "budget_sent": "उपचार अनुमान भेजना",
-      "budget_sent_desc": "उपचार अनुमान के विवरण वाला ईमेल",
+      "budget_sent_desc": "उपचार के अनुमानित खर्च का विवरण",
       "budget_accepted": "उपचार अनुमान स्वीकृत",
-      "budget_accepted_desc": "उपचार अनुमान स्वीकार होने पर पुष्टि ईमेल",
+      "budget_accepted_desc": "उपचार का अनुमान स्वीकार होने पर पुष्टि",
       "welcome": "स्वागत",
-      "welcome_desc": "नए मरीज़ों के लिए स्वागत ईमेल",
+      "welcome_desc": "नए मरीज़ों के लिए स्वागत संदेश",
       "invoice_sent": "चालान भेजना",
       "invoice_sent_desc": "मरीज़ को चालान भेजते समय चालान वाला संदेश",
       "budget_reminder": "उपचार अनुमान अनुस्मारक",
@@ -2758,6 +2817,10 @@
       "description": "अपने क्लिनिक से ईमेल भेजने के लिए SMTP सर्वर कॉन्फ़िगर करें। हर क्लिनिक का अपना कॉन्फ़िगरेशन हो सकता है।",
       "configure": "कॉन्फ़िगर करें",
       "provider": "प्रदाता",
+      "providers": {
+        "console": "कंसोल (डेवलपमेंट)",
+        "disabled": "अक्षम"
+      },
       "host": "सर्वर",
       "port": "पोर्ट",
       "username": "उपयोगकर्ता नाम",
@@ -2767,6 +2830,7 @@
       "useSsl": "SSL उपयोग करें",
       "fromEmail": "प्रेषक ईमेल",
       "fromName": "प्रेषक का नाम",
+      "fromNamePlaceholder": "मेरा डेंटल क्लिनिक",
       "security": "सुरक्षा",
       "testConnection": "कनेक्शन जाँचें",
       "testConnectionTitle": "सहेजने से पहले कॉन्फ़िगरेशन जाँचें",
@@ -2828,11 +2892,6 @@
     }
   },
   "invoice": {
-    "issueOnAccount": {
-      "prompt": "मरीज़ के खाते में {available} उपलब्ध हैं। क्या इस चालान में {amount} समायोजित करें?",
-      "apply": "{amount} समायोजित करें",
-      "skip": "बिना समायोजन जारी करें"
-    },
     "title": "चालान",
     "description": "चालान और बिलिंग प्रबंधित करें",
     "new": "नया चालान",
@@ -2858,8 +2917,10 @@
     "billingEmail": "बिलिंग ईमेल",
     "billingAddress": "बिलिंग पता",
     "billingDataComplete": "पूर्ण",
-    "billingDataIncomplete": "No tax ID",
-    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
+    "billingDataIncomplete": "अपूर्ण",
+    "billingDataIncompleteHint": "मरीज़ की कुछ बिलिंग जानकारी अनुपलब्ध है।",
+    "noTaxId": "कर आईडी नहीं है",
+    "noTaxIdHint": "प्राप्तकर्ता की कर आईडी दर्ज नहीं है। आप इसे रोगी के बिलिंग विवरण में जोड़ सकते हैं।",
     "editPatientBilling": "मरीज़ का डेटा संपादित करें",
     "fromPatient": "मरीज़ से",
     "editInPatient": "प्रोफ़ाइल में संपादित करें",
@@ -2916,21 +2977,20 @@
       "noteExcessToOnAccount": "मरीज़ के अग्रिम खाते में जमा।",
       "noteInvoiceSettled": "इस चालान का भुगतान पहले ही हो चुका है।",
       "noteToOnAccount": "मरीज़ के अग्रिम खाते में जमा किया जाएगा।",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "onAccountWarningHint": "दोहरी वसूली से बचने के लिए नया भुगतान दर्ज करने के बजाय मौजूदा अग्रिम भुगतान लागू करें।",
+      "applyOnAccountInstead": "इसके बजाय अग्रिम लागू करें"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "इस मरीज़ के अग्रिम खाते में {amount} है",
+      "modalTitle": "अग्रिम भुगतान लागू करें",
+      "modalDescription": "इस चालान पर लागू करने के लिए मौजूदा अग्रिम भुगतान चुनें। शेष देय राशि पूरी होने तक सबसे पुराने भुगतान पहले से चुने गए हैं।",
+      "available": "उपलब्ध",
+      "balanceDue": "शेष देय राशि",
+      "willApply": "लागू होगा",
+      "remainingAfter": "लागू करने के बाद शेष",
+      "confirm": "{amount} लागू करें",
+      "empty": "इस मरीज़ के लिए कोई अग्रिम भुगतान उपलब्ध नहीं है।"
     },
     "tooth": "दाँत",
     "vat": "VAT",
@@ -2967,7 +3027,7 @@
       "downloadPdf": "PDF डाउनलोड करें",
       "previewPdf": "PDF पूर्वावलोकन",
       "sendEmail": "ईमेल से भेजें",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "अग्रिम भुगतान लागू करें"
     },
     "recordPayment": "भुगतान दर्ज करें",
     "paymentAmount": "राशि",
@@ -3103,7 +3163,7 @@
     "confirmations": {
       "issue": "चालान जारी करें?",
       "issueDescription": "जारी होने के बाद चालान संपादित नहीं किया जा सकता। केवल भुगतान दर्ज किए जा सकते हैं या क्रेडिट नोट बनाए जा सकते हैं।",
-      "issueWithoutTaxId": "The invoice will be issued without a recipient tax ID.",
+      "issueWithoutTaxId": "आप प्राप्तकर्ता की कर आईडी के बिना बिल जारी करने का अनुरोध कर रहे हैं। क्लिनिक के बिलिंग नियम लागू होंगे।",
       "void": "चालान अमान्य करें?",
       "voidDescription": "इस कार्रवाई को पूर्ववत नहीं किया जा सकता।",
       "delete": "चालान हटाएँ?",
@@ -3122,7 +3182,7 @@
       "sentByWhatsapp": "चालान WhatsApp से भेजा गया",
       "creditNoteCreated": "क्रेडिट नोट बनाया गया",
       "paymentRecorded": "भुगतान दर्ज किया गया",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "अग्रिम भुगतान लागू किए गए"
     },
     "send": {
       "title": "चालान भेजें",
@@ -3158,7 +3218,7 @@
       "itemRequired": "विवरण और मूल्य आवश्यक हैं",
       "selectCatalogItem": "कृपया कैटलॉग से उपचार चुनें",
       "cannotEdit": "केवल मसौदा चालान संपादित किए जा सकते हैं",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "अग्रिम भुगतान लागू करने में त्रुटि"
     },
     "newItemsPending": "नई मदें सहेजना बाकी",
     "linkedPlan": "उपचार योजना"
@@ -3243,6 +3303,7 @@
       "missingNumbers": "अनुपलब्ध संख्याएँ:",
       "noData": "चुनी गई अवधि के लिए कोई डेटा नहीं",
       "noOverdue": "कोई बकाया चालान नहीं",
+      "overdueShowing": "{total} बकाया चालानों में से सबसे पुराने {shown} दिखाए जा रहे हैं",
       "invoiceAging": "चालान बकाया अवधि",
       "invoiceAgingDescription": "प्रत्येक अवधि-समूह में जारी बकाया राशि। जिनकी देय तिथि अभी नहीं आई, वे अलग दिखते हैं।",
       "notDue": "अभी देय नहीं",
@@ -3507,6 +3568,13 @@
     "titlePlaceholder": "सामने का इंट्राओरल — 02/05",
     "capturedAt": "तिथि",
     "exifHint": "EXIF से अपने-आप",
+    "kind": {
+      "document": "दस्तावेज़",
+      "photo": "फ़ोटो",
+      "xray": "एक्स-रे",
+      "scan": "स्कैन",
+      "video": "वीडियो"
+    },
     "cat": {
       "all": "सभी",
       "intraoral": "इंट्राओरल",
@@ -3580,5 +3648,27 @@
     "donut": {
       "ariaLabel": "डोनट चार्ट, {count} खंड"
     }
+  },
+  "agendaReminders": {
+    "day": "{day} के लिए अपुष्ट",
+    "empty": "पुष्टि के लिए कोई अपॉइंटमेंट नहीं",
+    "all": "सभी चुनें",
+    "select": "{name} चुनें",
+    "action": "कार्रवाई",
+    "whatsapp": "WhatsApp रिमाइंडर",
+    "email": "ईमेल रिमाइंडर",
+    "auto": "मरीज़ के चैनल से रिमाइंडर",
+    "confirm": "पुष्ट के रूप में चिह्नित करें",
+    "apply": "लागू करें ({count})",
+    "prepared": "तैयार {done}, छोड़े गए {skipped}",
+    "confirmed": "पुष्ट {done}, छोड़े गए {skipped}",
+    "channel": "कोई चैनल नहीं",
+    "consent": "कोई सहमति नहीं",
+    "duplicate": "पहले से तैयार या भेजा गया",
+    "unavailable": "उपलब्ध नहीं",
+    "error": "संसाधित नहीं किया जा सका",
+    "phone": "फ़ोन",
+    "mail": "ईमेल",
+    "optedIn": "सहमति सहित WhatsApp"
   }
 }

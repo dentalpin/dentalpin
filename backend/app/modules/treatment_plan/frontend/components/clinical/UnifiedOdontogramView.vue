@@ -8,7 +8,6 @@
 import { isSurfaceTreatment } from '~~/app/config/odontogramConstants'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type { Surface, ToothTreatmentView, Treatment } from '~~/app/types'
-import type { QuoteInvoice } from '../../composables/useQuoteBilling'
 import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 
 // Writing is gated by odontogram.treatments.write + treatment_plan.plans.write
@@ -46,64 +45,6 @@ const notesCtx = computed(() => ({
   treatmentsToothById: treatmentsToothById.value,
   onTeethHover: () => {}
 }))
-
-const quoteBilling = useQuoteBilling()
-const collectTarget = ref<{ budgetId: string, number: string, pending: number } | null>(null)
-const invoiceCollect = ref<QuoteInvoice | null>(null)
-const showBudgetCollect = ref(false)
-const showInvoiceCollect = ref(false)
-
-const BILLABLE = ['accepted', 'completed']
-const billableQuotes = computed(() =>
-  unified.quotedPlans.value.filter(plan => plan.budget && BILLABLE.includes(plan.budget.status))
-)
-/** What is already done in this quote, to decide what to bill. */
-function doneAmount(plan: Parameters<typeof linesOf>[0]) {
-  return linesOf(plan)
-    .filter(line => line.treatment.status === 'existing')
-    .reduce((sum, line) => sum + Number(line.treatment.price_snapshot ?? 0), 0)
-}
-function billingOf(plan: { budget?: { id: string } | null }) {
-  return plan.budget ? quoteBilling.byBudget.value[plan.budget.id] : undefined
-}
-function refreshBilling() {
-  return quoteBilling.refresh(billableQuotes.value.map(plan => plan.budget!.id), props.patientId)
-}
-watch(billableQuotes, refreshBilling, { immediate: true })
-
-function openBudgetCollect(plan: { budget?: { id: string, budget_number: string } | null }) {
-  if (!plan.budget) return
-  const billing = billingOf(plan)
-  collectTarget.value = { budgetId: plan.budget.id, number: plan.budget.budget_number, pending: billing?.pending ?? 0 }
-  showBudgetCollect.value = true
-}
-function openInvoiceCollect(invoice: QuoteInvoice | undefined) {
-  if (!invoice) return
-  invoiceCollect.value = invoice
-  showInvoiceCollect.value = true
-}
-/** Invoices of the quote: all the live ones, never just the first. */
-function invoicesOf(plan: { budget?: { id: string } | null }) {
-  return billingOf(plan)?.invoices ?? []
-}
-function draftOf(plan: { budget?: { id: string } | null }) {
-  return invoicesOf(plan).find(row => row.status === 'draft')
-}
-function collectableOf(plan: { budget?: { id: string } | null }) {
-  return invoicesOf(plan).filter(row => row.status !== 'draft' && row.balanceDue > 0.005)
-}
-function owedOnInvoices(plan: { budget?: { id: string } | null }) {
-  return collectableOf(plan).reduce((sum, row) => sum + row.balanceDue, 0)
-}
-/** Done work with budget lines not (fully) on a live invoice yet. By quantity, not by amount. */
-function uninvoicedOf(plan: NonNullable<Parameters<typeof linesOf>[0]> & { budget?: { id: string } | null }) {
-  const lines = billingOf(plan)?.lines ?? []
-  const done = new Set(linesOf(plan).filter(line => line.treatment.status === 'existing').map(line => line.treatment.id))
-  return lines.filter(row => row.treatmentId && done.has(row.treatmentId) && row.invoiced < row.quantity).length
-}
-function fullySettled(plan: NonNullable<Parameters<typeof linesOf>[0]> & { budget?: { id: string } | null }) {
-  return invoicesOf(plan).length > 0 && !draftOf(plan) && !collectableOf(plan).length && uninvoicedOf(plan) === 0
-}
 
 const intent = ref<'plan' | 'existing' | 'diagnosis'>('diagnosis')
 const selectedId = ref<string | null>(null)
@@ -161,43 +102,6 @@ const outsidePlanned = computed(() => outsidePlans.value.filter(row => row.statu
 const selectedEditable = computed(() =>
   sections.value.some(sec => sec.editable && sec.lines.some(line => line.treatment.id === selectedId.value))
 )
-
-// «Quitar» for what is in no plan and no budget line. A planned pill is always safe. A
-// treatment already done is only offered when the patient's ledger shows no earned entry for
-// it (a charge may hang from it); if that cannot be read, it is not offered. Manual invoice
-// lines carry no treatment id, so that case cannot be checked from here.
-const { fetchPatientLedger } = usePayments()
-const looseState = ref<'no' | 'checking' | 'yes'>('no')
-const showRemoveLoose = ref(false)
-const selectedLoose = computed(() => {
-  const row = selected.value
-  return !!row && !row.budget_item_id && ['planned', 'existing'].includes(row.status)
-    && outsidePlans.value.some(item => item.id === row.id)
-})
-const selectedInPlan = computed(() =>
-  sections.value.some(sec => sec.lines.some(line => line.treatment.id === selectedId.value))
-)
-watch([selectedId, selectedLoose], async () => {
-  looseState.value = 'no'
-  const row = selected.value
-  if (!row || !selectedLoose.value || !unified.canWriteTreatments.value) return
-  if (row.status === 'planned') {
-    looseState.value = 'yes'
-    return
-  }
-  if (!can(PERMISSIONS.payments.recordRead)) return
-  looseState.value = 'checking'
-  const ledger = await fetchPatientLedger(props.patientId)
-  if (selectedId.value !== row.id) return
-  looseState.value = ledger && !ledger.timeline.some(entry => entry.treatment_id === row.id) ? 'yes' : 'no'
-})
-async function removeLooseSelected() {
-  const id = selectedId.value
-  showRemoveLoose.value = false
-  if (!id) return
-  if (report(await unified.removeLoose(id))) selectedId.value = null
-  await refreshChart()
-}
 
 function label(row: Treatment) {
   const names = row.catalog_item?.names
@@ -557,17 +461,6 @@ watch(intent, async (value, previous) => {
               </p>
             </div>
 
-            <UAlert
-              v-if="billableQuotes.length && quoteBilling.onAccount.value > 0"
-              color="info"
-              variant="subtle"
-              icon="i-lucide-wallet"
-              :title="t('treatmentPlans.unifiedOdontogram.onAccountNotice', { amount: formatCurrency(quoteBilling.onAccount.value) })"
-              :description="t('treatmentPlans.unifiedOdontogram.onAccountHint')"
-              data-testid="on-account-notice"
-              :actions="can(PERMISSIONS.payments.recordRead) ? [{ label: t('treatmentPlans.unifiedOdontogram.goCollect'), to: `/patients/${patientId}?tab=administration&adminMode=payments` }] : []"
-            />
-
             <div
               v-for="plan in unified.quotedPlans.value.filter(row => row.budget)"
               :key="plan.id"
@@ -611,135 +504,10 @@ watch(intent, async (value, previous) => {
               >
                 {{ t('treatmentPlans.unifiedOdontogram.acceptInClinic') }}
               </UButton>
-
-              <div
-                v-if="BILLABLE.includes(plan.budget!.status)"
-                class="space-y-2 border-t border-default pt-2"
-                :data-testid="`billing-${plan.id}`"
-              >
-                <dl class="text-sm space-y-1">
-                  <div class="flex justify-between">
-                    <dt class="text-muted">
-                      {{ t('treatmentPlans.unifiedOdontogram.billTotal') }}
-                    </dt>
-                    <dd class="tabular-nums">
-                      {{ formatCurrency(plan.budget!.total) }}
-                    </dd>
-                  </div>
-                  <div class="flex justify-between">
-                    <dt class="text-muted">
-                      {{ t('treatmentPlans.unifiedOdontogram.billDone') }}
-                    </dt>
-                    <dd
-                      class="tabular-nums"
-                      data-testid="bill-done"
-                    >
-                      {{ formatCurrency(doneAmount(plan)) }}
-                    </dd>
-                  </div>
-                  <div
-                    v-if="invoicesOf(plan).length"
-                    class="flex justify-between"
-                  >
-                    <dt class="text-muted">
-                      {{ t('treatmentPlans.unifiedOdontogram.billInvoice') }}
-                    </dt>
-                    <dd data-testid="bill-invoice">
-                      {{ invoicesOf(plan).map(row => row.number ?? t('treatmentPlans.unifiedOdontogram.billDraftInvoice')).join(', ') }}
-                      · {{ formatCurrency(owedOnInvoices(plan)) }}
-                    </dd>
-                  </div>
-                  <div
-                    v-else-if="billingOf(plan)?.invoices"
-                    class="flex justify-between"
-                  >
-                    <dt class="text-muted">
-                      {{ t('treatmentPlans.unifiedOdontogram.billCollected') }}
-                    </dt>
-                    <dd
-                      class="tabular-nums"
-                      data-testid="bill-collected"
-                    >
-                      {{ formatCurrency(billingOf(plan)?.collected ?? 0) }}
-                    </dd>
-                  </div>
-                </dl>
-
-                <!-- Done -> invoice -> collect on the invoice. Collecting on the budget is only for
-                     money taken before there is an invoice. -->
-                <UAlert
-                  v-if="billingOf(plan) && !billingOf(plan)!.invoices"
-                  color="warning"
-                  variant="subtle"
-                  :title="t(billingOf(plan)!.unknownReason === 'denied' ? 'treatmentPlans.unifiedOdontogram.billUnknownDenied' : 'treatmentPlans.unifiedOdontogram.billUnknown')"
-                  data-testid="bill-unknown"
-                >
-                  <template
-                    v-if="billingOf(plan)!.unknownReason === 'error'"
-                    #actions
-                  >
-                    <UButton
-                      size="xs"
-                      color="neutral"
-                      variant="outline"
-                      data-testid="bill-retry"
-                      @click="refreshBilling"
-                    >
-                      {{ t('treatmentPlans.unifiedOdontogram.billRetry') }}
-                    </UButton>
-                  </template>
-                </UAlert>
-                <template v-else-if="billingOf(plan)">
-                  <UButton
-                    v-if="draftOf(plan) && can(PERMISSIONS.billing.write)"
-                    block
-                    :to="`/invoices/${draftOf(plan)!.id}`"
-                    data-testid="issue-invoice"
-                  >
-                    {{ t('treatmentPlans.unifiedOdontogram.issueInvoice') }}
-                  </UButton>
-                  <UButton
-                    v-if="collectableOf(plan).length && can(PERMISSIONS.payments.recordWrite)"
-                    block
-                    data-testid="collect-invoice"
-                    @click="openInvoiceCollect(collectableOf(plan)[0])"
-                  >
-                    {{ t('treatmentPlans.unifiedOdontogram.collectInvoice') }}
-                  </UButton>
-                  <UButton
-                    v-if="!draftOf(plan) && uninvoicedOf(plan) > 0 && can(PERMISSIONS.billing.write)"
-                    block
-                    color="neutral"
-                    :variant="collectableOf(plan).length ? 'outline' : 'solid'"
-                    :to="`/invoices/from-budget/${plan.budget!.id}`"
-                    data-testid="bill-invoice-btn"
-                  >
-                    {{ t('treatmentPlans.unifiedOdontogram.invoice') }}
-                  </UButton>
-                  <UButton
-                    v-if="!invoicesOf(plan).length && billingOf(plan)!.pending > 0 && can(PERMISSIONS.payments.recordWrite)"
-                    block
-                    color="neutral"
-                    :variant="doneAmount(plan) > 0 && can(PERMISSIONS.billing.write) ? 'outline' : 'solid'"
-                    data-testid="collect-budget"
-                    @click="openBudgetCollect(plan)"
-                  >
-                    {{ t('treatmentPlans.unifiedOdontogram.collectBudget') }}
-                  </UButton>
-                  <UBadge
-                    v-if="fullySettled(plan)"
-                    color="success"
-                    variant="subtle"
-                    data-testid="bill-paid"
-                  >
-                    {{ t('treatmentPlans.unifiedOdontogram.billPaid') }}
-                  </UBadge>
-                </template>
-              </div>
             </div>
 
             <UButton
-              v-if="unified.quotedPlans.value.length && !billableQuotes.length && can(PERMISSIONS.payments.recordWrite)"
+              v-if="unified.quotedPlans.value.length && can(PERMISSIONS.payments.recordWrite)"
               block
               color="neutral"
               variant="outline"
@@ -751,25 +519,6 @@ watch(intent, async (value, previous) => {
           </div>
         </UCard>
 
-        <BudgetCollectModal
-          v-if="collectTarget"
-          v-model:open="showBudgetCollect"
-          :budget-id="collectTarget.budgetId"
-          :budget-number="collectTarget.number"
-          :patient-id="patientId"
-          :pending-amount="collectTarget.pending"
-          @created="refreshBilling"
-        />
-        <InvoiceCollectModal
-          v-if="invoiceCollect"
-          v-model:open="showInvoiceCollect"
-          :invoice-id="invoiceCollect.id"
-          :invoice-number="invoiceCollect.number"
-          :balance-due="invoiceCollect.balanceDue"
-          :total="invoiceCollect.total"
-          @recorded="refreshBilling"
-        />
-
         <ConfirmPlanModal
           v-model:open="showConfirmModal"
           :plan-number="unified.activePlan.value?.plan_number"
@@ -779,33 +528,6 @@ watch(intent, async (value, previous) => {
           @confirm="confirmPlan"
           @cancel="showConfirmModal = false"
         />
-
-        <UModal
-          v-model:open="showRemoveLoose"
-          :title="t('treatmentPlans.unifiedOdontogram.removeLooseTitle')"
-          :description="selected ? t('treatmentPlans.unifiedOdontogram.removeLooseConfirm', { name: label(selected) }) : ''"
-        >
-          <template #footer>
-            <div class="flex justify-end gap-2">
-              <UButton
-                color="neutral"
-                variant="outline"
-                data-testid="remove-loose-cancel"
-                @click="showRemoveLoose = false"
-              >
-                {{ t('common.cancel') }}
-              </UButton>
-              <UButton
-                color="error"
-                :disabled="unified.busy.value"
-                data-testid="remove-loose-confirm"
-                @click="removeLooseSelected"
-              >
-                {{ t('treatmentPlans.unifiedOdontogram.remove') }}
-              </UButton>
-            </div>
-          </template>
-        </UModal>
 
         <UCard
           v-if="selected"
@@ -817,32 +539,12 @@ watch(intent, async (value, previous) => {
             </h3>
           </template>
 
-          <div
+          <p
             v-if="!selectedIsPlanned"
-            class="space-y-2"
+            class="text-sm text-muted"
           >
-            <p
-              class="text-sm text-muted"
-              data-testid="existing-note"
-            >
-              {{ selectedInPlan
-                ? t('treatmentPlans.unifiedOdontogram.performedInPlanNote')
-                : looseState === 'yes'
-                  ? t('treatmentPlans.unifiedOdontogram.existingNote')
-                  : t('treatmentPlans.unifiedOdontogram.performedNoRemoveNote') }}
-            </p>
-            <UButton
-              v-if="looseState === 'yes'"
-              size="sm"
-              color="error"
-              variant="outline"
-              :disabled="unified.busy.value"
-              data-testid="remove-loose"
-              @click="showRemoveLoose = true"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.remove') }}
-            </UButton>
-          </div>
+            {{ t('treatmentPlans.unifiedOdontogram.existingNote') }}
+          </p>
 
           <div
             v-else-if="unified.canPlan.value"
@@ -897,21 +599,8 @@ watch(intent, async (value, previous) => {
               class="text-sm text-muted"
               data-testid="confirmed-line-note"
             >
-              {{ selectedLoose
-                ? t('treatmentPlans.unifiedOdontogram.looseNote')
-                : t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
+              {{ t('treatmentPlans.unifiedOdontogram.confirmedLineNote') }}
             </p>
-            <UButton
-              v-if="!selectedEditable && looseState === 'yes'"
-              size="sm"
-              color="error"
-              variant="outline"
-              :disabled="unified.busy.value"
-              data-testid="remove-loose"
-              @click="showRemoveLoose = true"
-            >
-              {{ t('treatmentPlans.unifiedOdontogram.remove') }}
-            </UButton>
             <UButton
               v-if="selectedEditable"
               size="sm"

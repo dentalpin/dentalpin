@@ -246,6 +246,11 @@
     "name": "نام",
     "firstName": "نام",
     "lastName": "نام خانوادگی",
+    "secondaryPhoneLabel": "برچسب",
+    "secondaryPhoneNumber": "تلفن اضافی",
+    "removeSecondaryPhone": "حذف تلفن",
+    "addSecondaryPhone": "افزودن تلفن",
+    "secondaryPhoneRequired": "برچسب و شماره هر تلفن اضافی را کامل کنید",
     "phone": "تلفن",
     "email": "ایمیل",
     "dateOfBirth": "تاریخ تولد",
@@ -272,8 +277,8 @@
     "billingEmail": "ایمیل صورت‌حساب",
     "billingAddress": "نشانی صورت‌حساب",
     "billingComplete": "کامل",
-    "billingIncomplete": "No tax ID",
-    "billingOverrideHelp": "Only needed when invoicing someone else (a parent/guardian, company, insurer…). If left empty, invoices use the patient's own name, DNI/NIE, email and address.",
+    "billingIncomplete": "ناقص",
+    "billingOverrideHelp": "برای صدور صورتحساب به نام شخص دیگری این قسمت‌ها را پر کنید. برای قسمت‌های خالی از نام، DNI/NIE و ایمیل بیمار استفاده می‌شود. نشانی بیمار فقط وقتی استفاده می‌شود که تمام نشانی صورتحساب خالی باشد.",
     "demographics": "مشخصات فردی",
     "nationalId": "مدرک شناسایی",
     "nationalIdType": "نوع مدرک",
@@ -409,6 +414,7 @@
       "emptyFiltered": "رویدادی در این دسته وجود ندارد",
       "clearFilter": "نمایش همه فعالیت‌ها",
       "endOfTimeline": "پایان خط زمانی",
+      "openDetails": "مشاهده جزئیات پیام",
       "totalEntries": "{count} مورد | {count} مورد",
       "groups": {
         "today": "امروز",
@@ -510,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} هشدار | {count} هشدار",
-      "label": "هشدارهای بالینی"
+      "label": "هشدارهای بالینی",
+      "types": {
+        "allergy": "حساسیت: {name}",
+        "pregnancy": "باردار",
+        "pregnancyWeek": "باردار (هفته {week})",
+        "lactating": "شیرده",
+        "anticoagulant": "داروهای ضدانعقاد",
+        "anticoagulantMedication": "داروهای ضدانعقاد: {medication}",
+        "anesthesiaReaction": "واکنش نامطلوب به بی‌حسی"
+      }
     },
     "editDemographics": "ویرایش مشخصات فردی",
     "editEmergencyContact": "ویرایش تماس اضطراری",
@@ -612,6 +627,7 @@
     "createPlan": "ایجاد طرح",
     "nextAppointment": "نوبت بعدی",
     "noUpcomingAppointments": "نوبت آینده‌ای وجود ندارد",
+    "openTreatments": "Open treatments",
     "openAppointment": "باز کردن نوبت",
     "lastVisit": "آخرین مراجعه",
     "neverVisited": "تاکنون مراجعه نکرده است",
@@ -663,23 +679,16 @@
       "upperArch": "فک بالا",
       "lowerArch": "فک پایین",
       "searchPlaceholder": "جستجوی درمان…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "انجام‌شده",
+      "deleteConfirmPlanned": "{name} حذف شود؟ این کار برگشت‌پذیر نیست.",
       "deleteConfirmPerformed": "آیا {name} حذف شود؟ هزینه‌ای که هنگام ثبت درمان به‌عنوان انجام‌شده منظور شده است حذف می‌شود. هزینه‌های جلسات طرح درمان باقی می‌مانند. این اقدام قابل بازگشت نیست."
     },
     "performed": {
-      "record": "ثبت",
-      "fromAppointment": "از نوبت",
-      "totalPrice": "مبلغ کل",
-      "invalidPrice": "مبلغی نامنفی با حداکثر دو رقم اعشار وارد کنید.",
-      "retryPrice": "تلاش دوباره برای بارگیری مبلغ",
       "toggle": "ثبت به‌عنوان انجام‌شده",
       "toggleHint": "امروز به‌عنوان انجام‌شده ذخیره می‌شود و آماده دریافت وجه است. به طرح درمان نیازی نیست.",
       "recorded": "به‌عنوان انجام‌شده ثبت شد",
       "collect": "رفتن به دریافت وجه",
-      "notMarked": "درمان ایجاد شد اما نتوانست به‌عنوان انجام‌شده علامت‌گذاری شود. آن را دستی به‌عنوان انجام‌شده علامت بزنید.",
-      "price": "Price",
-      "confirm": "Record"
+      "notMarked": "درمان ایجاد شد اما نتوانست به‌عنوان انجام‌شده علامت‌گذاری شود. آن را دستی به‌عنوان انجام‌شده علامت بزنید."
     },
     "selectCondition": "انتخاب وضعیت دندان",
     "readOnly": "فقط مشاهده",
@@ -865,7 +874,7 @@
       "clickToEdit": "برای ویرایش کلیک کنید"
     },
     "planning": "برنامه‌ریزی",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "این درمان در حالت «تشخیص» برنامه‌ریزی شده اما هنوز در هیچ طرح درمانی قرار ندارد. برای درج آن در برآورد هزینه، از بخش «بالینی ← طرح‌های درمان» آن را به یک طرح اضافه کنید.",
     "diagnosisMode": "تشخیص",
     "treatmentList": {
       "title": "فهرست درمان‌ها",
@@ -967,7 +976,8 @@
         "cancel": "لغو جلسه",
         "markedDone": "جلسه انجام‌شده ثبت شد",
         "cancelled": "جلسه لغو شد",
-        "untitled": "جلسه {n}"
+        "untitled": "جلسه {n}",
+        "confirmLastCancel": "این آخرین جلسهٔ در انتظار است. لغو آن کل این درمان را لغو می‌کند. ادامه می‌دهید؟"
       },
       "unknownTreatment": "درمان",
       "odontogram": "چارت دندانی",
@@ -1000,6 +1010,8 @@
         "viewBudget": "مشاهده برآورد هزینه"
       },
       "removeItemConfirm": "{name} از این طرح حذف شود؟ این کار برگشت‌پذیر نیست.",
+      "cancelled": "جلسه لغو شد",
+      "cancelledItems": "موارد لغوشده",
       "instalments": {
         "fieldLabel": "Number of instalments",
         "placeholder": "Optional (2-120)",
@@ -1215,23 +1227,6 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
-    },
-    "visitDays": {
-      "button": "روزهای حضور",
-      "modalTitle": "روزهای حضور متخصصان",
-      "modalSubtitle": "روزهایی را که این متخصص به کلینیک می‌آید مشخص کنید. فقط جهت اطلاع — نوبتی را مسدود یا باز نمی‌کند.",
-      "badgeLabel": "حضور",
-      "hint": "برای انتخاب یا حذف روزها روی آن‌ها بزنید. نقاط رنگی سایر متخصصان حاضر در آن روز را نشان می‌دهند.",
-      "allDay": "تمام روز",
-      "startTime": "ساعت شروع",
-      "endTime": "ساعت پایان",
-      "invalidTimeRange": "ساعت پایان باید بعد از ساعت شروع باشد.",
-      "note": "یادداشت (اختیاری)",
-      "notePlaceholder": "مثلاً ارتودنسی، ایمپلنت…",
-      "pendingAdd": "+{count} روز برای افزودن | +{count} روز برای افزودن",
-      "pendingRemove": "-{count} روز برای حذف | -{count} روز برای حذف",
-      "saved": "روزهای حضور ذخیره شد",
-      "saveError": "ذخیره روزهای حضور انجام نشد"
     }
   },
   "dashboard": {
@@ -1610,8 +1605,6 @@
     "deleteFailed": "حذف ناموفق بود"
   },
   "common": {
-    "viewPdf": "نمایش PDF",
-    "pdfLoadError": "بارگذاری PDF ممکن نبود. دوباره تلاش کنید.",
     "andMore": "+{count} مورد دیگر",
     "save": "ذخیره",
     "add": "افزودن",
@@ -1942,6 +1935,7 @@
     "noItems": "هیچ نوع مالیات بر ارزش افزوده‌ای تنظیم نشده است",
     "namePlaceholder": "مثلاً: نرخ کاهشی (10%)",
     "systemNote": "در انواع سیستمی مالیات بر ارزش افزوده فقط می‌توان وضعیت پیش‌فرض را تغییر داد.",
+    "defaultLocked": "نوع مالیات پیش‌فرض فعال می‌ماند. برای تغییر آن، نوع دیگری را پیش‌فرض کنید.",
     "deleteConfirm": "آیا مطمئن هستید که می‌خواهید این نوع مالیات بر ارزش افزوده را حذف کنید:",
     "deleteNote": "درمان‌هایی که از این نوع استفاده می‌کنند تغییری نمی‌کنند.",
     "created": "نوع مالیات بر ارزش افزوده ایجاد شد",
@@ -1953,82 +1947,6 @@
     "deleteError": "خطا در حذف نوع مالیات بر ارزش افزوده"
   },
   "treatmentPlans": {
-    "unifiedOdontogram": {
-      "rollbackFailed": "تغییر بازگردانده نشد. درمان {id} را روی دندان {tooth} به‌صورت دستی حذف کنید.",
-      "removeUnverified": "حذف درمان قبلی تأیید نشد. پیش از حذف درمان جدید {id}، نمودار را دوباره بارگیری و دندان {tooth} را بررسی کنید.",
-      "title": "Single odontogram",
-      "intentPlan": "Add to the plan",
-      "intentExisting": "Already had it",
-      "intentDiagnosis": "Diagnosis",
-      "outsideTitle": "No plan",
-      "outsideExisting": "Already there (not in the plan)",
-      "outsidePlanned": "Noted without a plan",
-      "banner": {
-        "existing": "Noting work already done: it does not go in the plan",
-        "plan": "Noting what we are going to do: the quote comes from here"
-      },
-      "legend": {
-        "existing": "Already there or done",
-        "planned": "Pending (marked «P»)",
-        "finding": "Findings (caries, fractures…): in Diagnosis"
-      },
-      "onAccountNotice": "Has {amount} on account",
-      "onAccountHint": "It is never applied to these invoices automatically.",
-      "billTotal": "Total",
-      "billDone": "Done",
-      "billInvoice": "Invoice",
-      "billDraftInvoice": "Draft",
-      "billCollected": "Collected",
-      "issueInvoice": "Issue invoice",
-      "collectInvoice": "Collect invoice",
-      "billPaid": "Collected and invoiced",
-      "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
-      "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
-      "billRetry": "Retry",
-      "looseNote": "This treatment is not in any plan.",
-      "performedInPlanNote": "It is already performed and part of a plan: it cannot be removed from here.",
-      "performedNoRemoveNote": "It is already performed and may have a charge or an invoice: it is not removed from here.",
-      "removeLooseTitle": "Remove treatment",
-      "removeLooseConfirm": "Remove {name} from the odontogram? This cannot be undone.",
-      "invoice": "Invoice…",
-      "collectBudget": "Collect…",
-      "hint": {
-        "diagnosis": "What the patient has: caries, lesions",
-        "existing": "Work already done before; it does not go in the plan",
-        "plan": "What we are going to do; the quote comes from here"
-      },
-      "planLines": "What the patient needs",
-      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
-      "total": "Total",
-      "draftPlan": "Draft plan",
-      "changeFaces": "Change surfaces",
-      "saveFaces": "Save surfaces",
-      "remove": "Remove",
-      "markPerformed": "Mark as performed",
-      "performedBy": "Performed by",
-      "existingNote": "This treatment was already done and is not part of the plan.",
-      "reload": "Reload",
-      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
-      "added": "Added",
-      "performed": "Marked as performed",
-      "pickProfessional": "Choose who performed it",
-      "noRights": "Your role can only view the odontogram.",
-      "selected": "Tooth {tooth}",
-      "enableSwitch": "Single odontogram (trial)",
-      "done": "Done",
-      "budgetTitle": "Quote",
-      "confirmPlan": "Confirm plan",
-      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
-      "confirmHint": "Only the dentist confirms the plan.",
-      "presentBudget": "Present quote",
-      "presented": "Quote presented",
-      "editAmounts": "Edit amounts",
-      "acceptInClinic": "Record acceptance",
-      "goCollect": "Go to payment",
-      "confirmedToast": "Plan confirmed",
-      "confirmedPlan": "Confirmed plan",
-      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
-    },
     "title": "طرح‌های درمان",
     "description": "مدیریت طرح‌های درمان بیماران",
     "new": "طرح جدید",
@@ -2102,7 +2020,7 @@
     "items": {
       "title": "درمان‌ها",
       "add": "افزودن درمان",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "افزودن درمان‌های برنامه‌ریزی‌شده از چارت دندانی",
       "addSelected": "افزودن {count} درمان | افزودن {count} درمان",
       "remove": "حذف درمان",
       "empty": "درمانی در این طرح وجود ندارد",
@@ -2252,7 +2170,14 @@
         "description": "این تماس را بدون تغییر وضعیت طرح ثبت می‌کند.",
         "channelLabel": "کانال",
         "noteLabel": "یادداشت (اختیاری)",
-        "submit": "ثبت"
+        "submit": "ثبت",
+        "channels": {
+          "call": "تماس تلفنی",
+          "whatsapp": "واتس‌اپ",
+          "email": "ایمیل",
+          "in_person": "حضوری در کلینیک",
+          "other": "سایر"
+        }
       }
     },
     "newBudgetHint": {
@@ -2265,6 +2190,62 @@
       "markPerformed": "ثبت به‌عنوان انجام‌شده",
       "performedBy": "انجام‌دهنده",
       "marked": "{count} مورد به‌عنوان انجام‌شده ثبت شد."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "تغییر بازگردانده نشد. درمان {id} را روی دندان {tooth} به‌صورت دستی حذف کنید.",
+      "removeUnverified": "حذف درمان قبلی تأیید نشد. پیش از حذف درمان جدید {id}، نمودار را دوباره بارگیری و دندان {tooth} را بررسی کنید.",
+      "title": "Single odontogram",
+      "intentPlan": "Add to the plan",
+      "intentExisting": "Already had it",
+      "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "hint": {
+        "diagnosis": "What the patient has: caries, lesions",
+        "existing": "Work already done before; it does not go in the plan",
+        "plan": "What we are going to do; the quote comes from here"
+      },
+      "planLines": "What the patient needs",
+      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
+      "total": "Total",
+      "draftPlan": "Draft plan",
+      "changeFaces": "Change surfaces",
+      "saveFaces": "Save surfaces",
+      "remove": "Remove",
+      "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
+      "existingNote": "This treatment was already done and is not part of the plan.",
+      "reload": "Reload",
+      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
+      "added": "Added",
+      "performed": "Marked as performed",
+      "pickProfessional": "Choose who performed it",
+      "noRights": "Your role can only view the odontogram.",
+      "selected": "Tooth {tooth}",
+      "enableSwitch": "Single odontogram (trial)",
+      "done": "Done",
+      "budgetTitle": "Quote",
+      "confirmPlan": "Confirm plan",
+      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
+      "confirmHint": "Only the dentist confirms the plan.",
+      "presentBudget": "Present quote",
+      "presented": "Quote presented",
+      "editAmounts": "Edit amounts",
+      "acceptInClinic": "Record acceptance",
+      "goCollect": "Go to payment",
+      "confirmedToast": "Plan confirmed",
+      "confirmedPlan": "Confirmed plan",
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
     }
   },
   "pipeline": {
@@ -2365,7 +2346,6 @@
     "actions": {
       "send": "ارسال برای بیمار",
       "accept": "پذیرش برآورد هزینه",
-      "sendAgain": "ارسال دوباره",
       "acceptPartial": "پذیرش موارد انتخاب‌شده",
       "reject": "رد کردن",
       "cancel": "لغو برآورد هزینه",
@@ -2403,12 +2383,7 @@
       "surfaces": "سطوح",
       "notes": "یادداشت‌ها",
       "notesPlaceholder": "یادداشت‌هایی درباره این درمان...",
-      "managedByPlan": "ردیف‌های این برآورد هزینه از طرح درمان {plan} مدیریت می‌شوند.",
-      "noDiscount": "No discount",
-      "unitPriceMin": "Unit price cannot be negative",
-      "discountNegative": "Discount cannot be negative",
-      "discountPercentageMax": "Percentage discount cannot exceed 100%",
-      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
+      "managedByPlan": "ردیف‌های این برآورد هزینه از طرح درمان {plan} مدیریت می‌شوند."
     },
     "signature": {
       "title": "امضای دیجیتال",
@@ -2685,6 +2660,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "جزئیات پیام",
+      "description": "جزئیات تحویل و محتوای این پیام.",
+      "loadError": "بارگذاری پیام ممکن نشد.",
+      "close": "بستن",
+      "fields": {
+        "channel": "کانال",
+        "direction": "جهت",
+        "recipient": "گیرنده",
+        "template": "قالب",
+        "subject": "موضوع",
+        "status": "وضعیت",
+        "attempts": "تلاش‌ها",
+        "nextAttempt": "تلاش بعدی",
+        "provider": "ارائه‌دهنده",
+        "created": "ایجاد شده",
+        "sent": "ارسال شده",
+        "delivered": "تحویل داده شده",
+        "read": "خوانده شده",
+        "triggeredBy": "آغازکننده"
+      },
+      "attemptsValue": "{count} از {max}",
+      "triggeredByEvent": "خودکار: {event}",
+      "manualSend": "توسط کارکنان ارسال‌شده علامت خورده",
+      "channels": {
+        "email": "ایمیل",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "اعلان فوری"
+      },
+      "directions": {
+        "outbound": "به بیمار ارسال شد",
+        "inbound": "از بیمار دریافت شد"
+      },
+      "statuses": {
+        "queued": "در صف",
+        "sending": "در حال ارسال",
+        "awaiting_manual": "در انتظار ارسال دستی",
+        "sent": "ارسال شد",
+        "failed": "ناموفق",
+        "skipped": "رد شد",
+        "delivered": "تحویل داده شد",
+        "read": "خوانده شد",
+        "received": "دریافت شد"
+      },
+      "error": "خطا",
+      "skipReason": "دلیل ارسال نشدن",
+      "skipReasons": {
+        "appointment_inactive": "نوبت لغو شد یا بیمار حاضر نشد",
+        "appointment_started": "نوبت قبلاً شروع شده یا انجام شده بود",
+        "verified_consent_required": "بیمار رضایت لازم را نداده است",
+        "whatsapp_consent_required": "رضایت WhatsApp لازم است",
+        "sms_rate_limited": "سقف روزانه SMS پر شده است"
+      },
+      "content": {
+        "title": "محتوا",
+        "rerendered": "محتوا از قالب دوباره ساخته شد",
+        "rerenderedHint": "نسخه‌ای از این پیام نگهداری نشده است. اگر از آن زمان قالب یا طراحی مطب تغییر کرده باشد، ممکن است با آنچه بیمار دریافت کرده متفاوت باشد.",
+        "emailFrame": "محتوای ایمیل",
+        "textVersion": "نسخه متن ساده"
+      },
+      "reasons": {
+        "context_unavailable": "محتوا دیگر در دسترس نیست، زیرا داده‌ها پاک شده یا هرگز ذخیره نشده‌اند.",
+        "template_not_found": "محتوا قابل نمایش نیست، زیرا قالب دیگر وجود ندارد.",
+        "render_failed": "بازسازی محتوا از قالب ممکن نشد."
+      }
+    },
+    "branding": {
+      "title": "طراحی ایمیل",
+      "hint": "برای درمانگاه لوگو یا رنگ انتخاب کنید. تغییرات بعدی صفحه رزرو همگام نمی‌شوند.",
+      "copy": "کپی از رزرو آنلاین",
+      "logo": "لوگوی درمانگاه",
+      "upload": "بارگذاری لوگو",
+      "remove": "حذف لوگو",
+      "color": "رنگ تأکیدی",
+      "removeColor": "حذف رنگ",
+      "invalidColor": "رنگی مانند ‎#00695C وارد کنید.",
+      "invalidLogo": "تصویر PNG یا JPEG معتبری در محدوده مشخص‌شده انتخاب کنید.",
+      "reset": "بازگردانی پیش‌فرض‌ها",
+      "preview": "پیش‌نمایش ایمیل",
+      "saved": "طراحی ذخیره شد.",
+      "error": "بارگیری، پیش‌نمایش یا ذخیره طراحی ممکن نشد.",
+      "retry": "تلاش دوباره"
+    },
     "communications": {
       "language": {
         "cardTitle": "زبان ارتباطات",
@@ -2722,17 +2781,17 @@
     "infoDisabled": "غیرفعال: اعلان ارسال نمی‌شود و گزینه ارسال هم نمایش داده نمی‌شود.",
     "types": {
       "appointment_confirmation": "تأیید نوبت",
-      "appointment_confirmation_desc": "ایمیل تأیید هنگام ثبت نوبت",
+      "appointment_confirmation_desc": "تأیید هنگام ثبت نوبت",
       "appointment_cancelled": "لغو نوبت",
-      "appointment_cancelled_desc": "ایمیل اطلاع‌رسانی هنگام لغو نوبت",
+      "appointment_cancelled_desc": "اطلاع‌رسانی هنگام لغو نوبت",
       "appointment_reminder": "یادآوری نوبت",
-      "appointment_reminder_desc": "ایمیل یادآوری پیش از نوبت",
+      "appointment_reminder_desc": "یادآوری پیش از نوبت",
       "budget_sent": "ارسال برآورد هزینه",
-      "budget_sent_desc": "ایمیل حاوی جزئیات برآورد هزینه",
+      "budget_sent_desc": "جزئیات برآورد هزینه",
       "budget_accepted": "پذیرش برآورد هزینه",
-      "budget_accepted_desc": "ایمیل تأیید هنگام پذیرش برآورد هزینه",
+      "budget_accepted_desc": "تأیید پذیرش برآورد هزینه",
       "welcome": "خوش‌آمدگویی",
-      "welcome_desc": "ایمیل خوش‌آمدگویی برای بیماران جدید",
+      "welcome_desc": "خوش‌آمدگویی به بیماران جدید",
       "invoice_sent": "ارسال فاکتور",
       "invoice_sent_desc": "پیام حاوی فاکتور هنگام ارسال آن برای بیمار",
       "budget_reminder": "یادآوری برآورد هزینه",
@@ -2758,6 +2817,10 @@
       "description": "سرور SMTP را برای ارسال ایمیل از کلینیک خود تنظیم کنید. هر کلینیک می‌تواند تنظیمات خود را داشته باشد.",
       "configure": "تنظیم",
       "provider": "ارائه‌دهنده",
+      "providers": {
+        "console": "کنسول (توسعه)",
+        "disabled": "غیرفعال"
+      },
       "host": "سرور",
       "port": "پورت",
       "username": "نام کاربری",
@@ -2767,6 +2830,7 @@
       "useSsl": "استفاده از SSL",
       "fromEmail": "ایمیل فرستنده",
       "fromName": "نام فرستنده",
+      "fromNamePlaceholder": "کلینیک دندانپزشکی من",
       "security": "امنیت",
       "testConnection": "آزمایش اتصال",
       "testConnectionTitle": "پیش از ذخیره، تنظیمات را آزمایش کنید",
@@ -2828,11 +2892,6 @@
     }
   },
   "invoice": {
-    "issueOnAccount": {
-      "prompt": "مبلغ {available} در حساب بیمار موجود است. آیا {amount} به این صورتحساب اختصاص یابد؟",
-      "apply": "اعمال {amount}",
-      "skip": "صدور بدون اعمال"
-    },
     "title": "فاکتورها",
     "description": "مدیریت فاکتورها و صورت‌حساب",
     "new": "فاکتور جدید",
@@ -2858,8 +2917,10 @@
     "billingEmail": "ایمیل صورت‌حساب",
     "billingAddress": "نشانی صورت‌حساب",
     "billingDataComplete": "کامل",
-    "billingDataIncomplete": "No tax ID",
-    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
+    "billingDataIncomplete": "ناقص",
+    "billingDataIncompleteHint": "بخشی از اطلاعات صورت‌حساب بیمار وارد نشده است.",
+    "noTaxId": "بدون شناسه مالیاتی",
+    "noTaxIdHint": "شناسه مالیاتی گیرنده ثبت نشده است. می‌توانید آن را در اطلاعات صورتحساب بیمار اضافه کنید.",
     "editPatientBilling": "ویرایش اطلاعات بیمار",
     "fromPatient": "از بیمار",
     "editInPatient": "ویرایش در پرونده بیمار",
@@ -2916,21 +2977,20 @@
       "noteExcessToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
       "noteInvoiceSettled": "این فاکتور قبلاً پرداخت شده است.",
       "noteToOnAccount": "به حساب علی‌الحساب بیمار منظور می‌شود.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "این بیمار {amount} علی‌الحساب دارد",
+      "onAccountWarningHint": "برای جلوگیری از ثبت تکراری، به‌جای ثبت پرداخت جدید، یک پرداخت علی‌الحساب موجود را اعمال کنید.",
+      "applyOnAccountInstead": "در عوض از علی‌الحساب اعمال شود"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "این بیمار {amount} علی‌الحساب دارد",
+      "modalTitle": "اعمال پرداخت‌های علی‌الحساب",
+      "modalDescription": "پرداخت‌های علی‌الحساب موجود را برای اعمال به این فاکتور انتخاب کنید. قدیمی‌ترین‌ها تا پوشش مانده قابل پرداخت از پیش انتخاب شده‌اند.",
+      "available": "موجود",
+      "balanceDue": "مانده قابل پرداخت",
+      "willApply": "اعمال می‌شود",
+      "remainingAfter": "مانده پس از اعمال",
+      "confirm": "اعمال {amount}",
+      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -2967,7 +3027,7 @@
       "downloadPdf": "دانلود PDF",
       "previewPdf": "پیش‌نمایش PDF",
       "sendEmail": "ارسال با ایمیل",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "اعمال پرداخت‌های علی‌الحساب"
     },
     "recordPayment": "ثبت پرداخت",
     "paymentAmount": "مبلغ",
@@ -3103,7 +3163,7 @@
     "confirmations": {
       "issue": "فاکتور صادر شود؟",
       "issueDescription": "پس از صدور، فاکتور قابل ویرایش نیست. فقط می‌توان پرداخت ثبت کرد یا فاکتور برگشتی ایجاد کرد.",
-      "issueWithoutTaxId": "The invoice will be issued without a recipient tax ID.",
+      "issueWithoutTaxId": "درخواست صدور صورتحساب بدون شناسه مالیاتی گیرنده را دارید. قوانین صدور صورتحساب کلینیک اعمال می‌شود.",
       "void": "فاکتور ابطال شود؟",
       "voidDescription": "این کار برگشت‌پذیر نیست.",
       "delete": "فاکتور حذف شود؟",
@@ -3122,7 +3182,7 @@
       "sentByWhatsapp": "فاکتور با WhatsApp ارسال شد",
       "creditNoteCreated": "فاکتور برگشتی ایجاد شد",
       "paymentRecorded": "پرداخت ثبت شد",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "پرداخت‌های علی‌الحساب اعمال شد"
     },
     "send": {
       "title": "ارسال فاکتور",
@@ -3158,7 +3218,7 @@
       "itemRequired": "شرح و قیمت الزامی است",
       "selectCatalogItem": "لطفاً یک درمان از کاتالوگ انتخاب کنید",
       "cannotEdit": "فقط فاکتورهای پیش‌نویس قابل ویرایش‌اند",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "خطا در اعمال پرداخت‌های علی‌الحساب"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
     "linkedPlan": "طرح درمان"
@@ -3243,6 +3303,7 @@
       "missingNumbers": "شماره‌های جاافتاده:",
       "noData": "داده‌ای برای دوره انتخاب‌شده وجود ندارد",
       "noOverdue": "فاکتور معوقی وجود ندارد",
+      "overdueShowing": "نمایش {shown} فاکتور قدیمی‌تر از مجموع {total} فاکتور معوق",
       "invoiceAging": "تحلیل سنی فاکتورها",
       "invoiceAgingDescription": "جمع مبالغ صادرشده و پرداخت‌نشده در هر بازه. فاکتورهایی که هنوز سررسید نشده‌اند جداگانه نمایش داده می‌شوند.",
       "notDue": "سررسیدنشده",
@@ -3507,6 +3568,13 @@
     "titlePlaceholder": "داخل دهانی روبه‌رو — 02/05",
     "capturedAt": "تاریخ",
     "exifHint": "خودکار از EXIF",
+    "kind": {
+      "document": "سند",
+      "photo": "عکس",
+      "xray": "رادیوگرافی",
+      "scan": "اسکن",
+      "video": "ویدیو"
+    },
     "cat": {
       "all": "همه",
       "intraoral": "داخل دهانی",
@@ -3580,5 +3648,27 @@
     "donut": {
       "ariaLabel": "نمودار دونات، {count} بخش"
     }
+  },
+  "agendaReminders": {
+    "day": "تأییدنشده برای {day}",
+    "empty": "نوبتی برای تأیید وجود ندارد",
+    "all": "انتخاب همه",
+    "select": "انتخاب {name}",
+    "action": "اقدام",
+    "whatsapp": "یادآوری واتس‌اپ",
+    "email": "یادآوری ایمیلی",
+    "auto": "یادآوری از طریق کانال بیمار",
+    "confirm": "علامت‌گذاری به‌عنوان تأییدشده",
+    "apply": "اعمال ({count})",
+    "prepared": "آماده‌شده {done}، ردشده {skipped}",
+    "confirmed": "تأییدشده {done}، ردشده {skipped}",
+    "channel": "بدون کانال",
+    "consent": "بدون رضایت",
+    "duplicate": "قبلاً آماده یا ارسال شده",
+    "unavailable": "در دسترس نیست",
+    "error": "پردازش ممکن نشد",
+    "phone": "تلفن",
+    "mail": "ایمیل",
+    "optedIn": "واتس‌اپ با رضایت"
   }
 }

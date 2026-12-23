@@ -46,41 +46,41 @@
     "documents": "المستندات"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "المصادقة الثنائية",
+    "enroll": "إعداد المصادقة الثنائية",
+    "verify": "تحقّق من تسجيل الدخول",
+    "scan": "امسح رمز QR بتطبيق مصادقة أو أدخل مفتاح الإعداد يدويًا.",
+    "qrAlt": "رمز QR لتطبيق المصادقة",
+    "manualKey": "مفتاح الإعداد",
+    "code": "رمز من ستة أرقام",
+    "codeOrRecovery": "رمز المصادقة أو رمز الاسترداد",
+    "confirm": "تأكيد",
+    "recoveryTitle": "احفظ رموز الاسترداد",
+    "saveRecovery": "احتفظ بهذه الرموز في مكان آمن. تُعرض مرة واحدة فقط، ويعمل كل رمز مرة واحدة.",
+    "savedRecovery": "حفظتُ الرموز",
+    "enabled": "المصادقة الثنائية مفعّلة لحسابك.",
+    "required": "تشترط عيادتك المصادقة الثنائية.",
+    "notEnabled": "المصادقة الثنائية غير مفعّلة.",
+    "offByPolicy": "عطّلت عيادتك إعداد المصادقة الثنائية.",
+    "disable": "تعطيل المصادقة الثنائية",
+    "expired": "انتهت صلاحية هذا التحقق. ابدأ من جديد.",
+    "invalidCode": "الرمز غير صالح أو سبق استخدامه.",
+    "locked": "محاولات كثيرة جدًا. أعد المحاولة لاحقًا.",
+    "unavailable": "المصادقة الثنائية غير متاحة. تواصل مع مسؤول النظام.",
+    "policy": "المصادقة الثنائية في العيادة",
+    "policyDescription": "اختر من يجب عليه إعدادها قبل تسجيل الدخول. سيواصل الموظفون الذين فعّلوا المصادقة الثنائية بالفعل التحقق عند تسجيل الدخول.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "معطّلة",
+      "optional": "اختيارية",
+      "required_all": "إلزامية لجميع الموظفين",
+      "required_roles": "إلزامية للأدوار المحددة"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "الأدوار التي تتطلب المصادقة الثنائية",
+    "policySaved": "تم حفظ السياسة",
+    "reset": "إعادة تعيين المصادقة الثنائية",
+    "resetConfirm": "هل تريد إعادة تعيين المصادقة الثنائية لـ {name}؟ سيتم إلغاء الجلسات ورموز الاسترداد، ويجب إعدادها من جديد.",
+    "resetDone": "تمت إعادة تعيين المصادقة الثنائية",
+    "resetForbidden": "لا يمكن إعادة تعيين المصادقة الثنائية لهذا المستخدم إلا لمسؤول في جميع عياداته."
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -246,6 +246,11 @@
     "name": "الاسم",
     "firstName": "الاسم الأول",
     "lastName": "اسم العائلة",
+    "secondaryPhoneLabel": "التسمية",
+    "secondaryPhoneNumber": "هاتف إضافي",
+    "removeSecondaryPhone": "إزالة الهاتف",
+    "addSecondaryPhone": "إضافة هاتف",
+    "secondaryPhoneRequired": "أكمل التسمية والرقم لكل هاتف إضافي",
     "phone": "الهاتف",
     "email": "البريد الإلكتروني",
     "dateOfBirth": "تاريخ الميلاد",
@@ -272,8 +277,8 @@
     "billingEmail": "بريد الفوترة الإلكتروني",
     "billingAddress": "عنوان الفوترة",
     "billingComplete": "مكتملة",
-    "billingIncomplete": "No tax ID",
-    "billingOverrideHelp": "Only needed when invoicing someone else (a parent/guardian, company, insurer…). If left empty, invoices use the patient's own name, DNI/NIE, email and address.",
+    "billingIncomplete": "غير مكتملة",
+    "billingOverrideHelp": "استخدم هذه الحقول لإصدار فاتورة لطرف آخر. تستخدم الحقول الفارغة اسم المريض ورقم DNI/NIE وبريده الإلكتروني. لا يُستخدم عنوان المريض إلا إذا كان عنوان الفوترة فارغًا بالكامل.",
     "demographics": "البيانات الديموغرافية",
     "nationalId": "وثيقة الهوية",
     "nationalIdType": "نوع الوثيقة",
@@ -409,6 +414,7 @@
       "emptyFiltered": "لا توجد أحداث في هذه الفئة",
       "clearFilter": "إظهار كل النشاط",
       "endOfTimeline": "نهاية الخط الزمني",
+      "openDetails": "عرض تفاصيل الرسالة",
       "totalEntries": "{count} حدث | {count} حدثًا",
       "groups": {
         "today": "اليوم",
@@ -510,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} تنبيه | {count} تنبيهات",
-      "label": "التنبيهات السريرية"
+      "label": "التنبيهات السريرية",
+      "types": {
+        "allergy": "حساسية: {name}",
+        "pregnancy": "حامل",
+        "pregnancyWeek": "حامل (الأسبوع {week})",
+        "lactating": "مرضعة",
+        "anticoagulant": "مضادات التخثر",
+        "anticoagulantMedication": "مضادات التخثر: {medication}",
+        "anesthesiaReaction": "رد فعل سلبي تجاه التخدير"
+      }
     },
     "editDemographics": "تعديل البيانات الديموغرافية",
     "editEmergencyContact": "تعديل جهة اتصال الطوارئ",
@@ -612,6 +627,7 @@
     "createPlan": "إنشاء خطة",
     "nextAppointment": "الموعد القادم",
     "noUpcomingAppointments": "لا توجد مواعيد قادمة",
+    "openTreatments": "Open treatments",
     "openAppointment": "فتح الموعد",
     "lastVisit": "آخر زيارة",
     "neverVisited": "لم يزر العيادة من قبل",
@@ -663,23 +679,16 @@
       "upperArch": "الفك العلوي",
       "lowerArch": "الفك السفلي",
       "searchPlaceholder": "ابحث عن علاج…",
-      "statusPerformed": "Performed",
-      "deleteConfirmPlanned": "Delete {name}? This cannot be undone.",
+      "statusPerformed": "منفَّذ",
+      "deleteConfirmPlanned": "حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
       "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
-      "record": "تسجيل",
-      "fromAppointment": "من الموعد",
-      "totalPrice": "السعر الإجمالي",
-      "invalidPrice": "أدخل مبلغًا غير سالب بمنزلتين عشريتين كحد أقصى.",
-      "retryPrice": "إعادة محاولة تحميل السعر",
       "toggle": "تسجيل كمنفَّذ",
       "toggleHint": "يُحفظ كإجراء منفَّذ اليوم وجاهز للتحصيل. لا حاجة إلى خطة علاج.",
       "recorded": "تم التسجيل كمنفَّذ",
       "collect": "الانتقال إلى التحصيل",
-      "notMarked": "تم إنشاء العلاج لكن تعذّر تعليمه كمنفَّذ. علِّمه كمنفَّذ يدويًا.",
-      "price": "Price",
-      "confirm": "Record"
+      "notMarked": "تم إنشاء العلاج لكن تعذّر تعليمه كمنفَّذ. علِّمه كمنفَّذ يدويًا."
     },
     "selectCondition": "اختر الحالة",
     "readOnly": "عرض فقط",
@@ -865,7 +874,7 @@
       "clickToEdit": "انقر للتعديل"
     },
     "planning": "التخطيط",
-    "plannedInDiagnosis": "Planned in Diagnosis mode: it is not in any treatment plan. To budget it, add it to a plan from Clinical → Treatment plans.",
+    "plannedInDiagnosis": "تم التخطيط لهذا العلاج في وضع التشخيص، لكنه لم يُضف بعد إلى أي خطة علاج. لإدراجه في عرض السعر، أضِفه إلى خطة من «سريري ← خطط العلاج».",
     "diagnosisMode": "التشخيص",
     "treatmentList": {
       "title": "قائمة العلاجات",
@@ -956,6 +965,8 @@
       "active": "الخطط النشطة",
       "drafts": "المسودات",
       "completed": "منجزة",
+      "cancelled": "أُلغيت الجلسة",
+      "cancelledItems": "العناصر الملغاة",
       "closed": "مغلقة",
       "other": "أخرى",
       "noItems": "لا علاجات في الخطة",
@@ -965,6 +976,7 @@
         "progress": "{done}/{total} جلسات",
         "markDone": "تحديد الجلسة منجزة",
         "cancel": "إلغاء الجلسة",
+        "confirmLastCancel": "هذه آخر جلسة معلقة. سيؤدي إلغاؤها إلى إلغاء بند العلاج. هل تريد المتابعة؟",
         "markedDone": "عُلّمت الجلسة منجزة",
         "cancelled": "أُلغيت الجلسة",
         "untitled": "الجلسة {n}"
@@ -1215,23 +1227,6 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
-    },
-    "visitDays": {
-      "button": "أيام الزيارة",
-      "modalTitle": "أيام زيارة الأخصائيين",
-      "modalSubtitle": "حدد الأيام التي يحضر فيها هذا الطبيب إلى العيادة. للمعلومات فقط — لا يحجز ولا يفتح مواعيد.",
-      "badgeLabel": "زيارة",
-      "hint": "اضغط على الأيام لتحديدها أو إزالتها. النقاط الملونة تُظهر الأخصائيين الآخرين في ذلك اليوم.",
-      "allDay": "طوال اليوم",
-      "startTime": "وقت البدء",
-      "endTime": "وقت الانتهاء",
-      "invalidTimeRange": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
-      "note": "ملاحظة (اختياري)",
-      "notePlaceholder": "مثال: تقويم أسنان، زراعة…",
-      "pendingAdd": "+{count} يوم للإضافة | +{count} أيام للإضافة",
-      "pendingRemove": "-{count} يوم للإزالة | -{count} أيام للإزالة",
-      "saved": "تم حفظ أيام الزيارة",
-      "saveError": "تعذر حفظ أيام الزيارة"
     }
   },
   "dashboard": {
@@ -1610,8 +1605,6 @@
     "deleteFailed": "فشل الحذف"
   },
   "common": {
-    "viewPdf": "عرض PDF",
-    "pdfLoadError": "تعذر تحميل ملف PDF. حاول مرة أخرى.",
     "andMore": "+{count} أخرى",
     "save": "حفظ",
     "add": "إضافة",
@@ -1942,6 +1935,7 @@
     "noItems": "لا أنواع ضريبة مُهيأة",
     "namePlaceholder": "مثال: مخفض (١٠٪)",
     "systemNote": "يمكن تغيير حالة النظام الافتراضية فقط لأنواع ضريبة النظام.",
+    "defaultLocked": "يبقى نوع الضريبة الافتراضي نشطًا. لتغييره، عيّن نوع ضريبة آخر كافتراضي.",
     "deleteConfirm": "هل أنت متأكد من حذف نوع الضريبة",
     "deleteNote": "لن تتأثر العلاجات التي تستخدم نوع الضريبة هذا.",
     "created": "أُنشئ نوع الضريبة",
@@ -1953,82 +1947,6 @@
     "deleteError": "خطأ في حذف نوع الضريبة"
   },
   "treatmentPlans": {
-    "unifiedOdontogram": {
-      "rollbackFailed": "تعذر التراجع عن التغيير. أزل العلاج {id} من السن {tooth} يدويًا.",
-      "removeUnverified": "تعذر التحقق من إزالة العلاج السابق. أعد تحميل المخطط وراجع السن {tooth} قبل إزالة العلاج الجديد {id}.",
-      "title": "Single odontogram",
-      "intentPlan": "Add to the plan",
-      "intentExisting": "Already had it",
-      "intentDiagnosis": "Diagnosis",
-      "outsideTitle": "No plan",
-      "outsideExisting": "Already there (not in the plan)",
-      "outsidePlanned": "Noted without a plan",
-      "banner": {
-        "existing": "Noting work already done: it does not go in the plan",
-        "plan": "Noting what we are going to do: the quote comes from here"
-      },
-      "legend": {
-        "existing": "Already there or done",
-        "planned": "Pending (marked «P»)",
-        "finding": "Findings (caries, fractures…): in Diagnosis"
-      },
-      "onAccountNotice": "Has {amount} on account",
-      "onAccountHint": "It is never applied to these invoices automatically.",
-      "billTotal": "Total",
-      "billDone": "Done",
-      "billInvoice": "Invoice",
-      "billDraftInvoice": "Draft",
-      "billCollected": "Collected",
-      "issueInvoice": "Issue invoice",
-      "collectInvoice": "Collect invoice",
-      "billPaid": "Collected and invoiced",
-      "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
-      "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
-      "billRetry": "Retry",
-      "looseNote": "This treatment is not in any plan.",
-      "performedInPlanNote": "It is already performed and part of a plan: it cannot be removed from here.",
-      "performedNoRemoveNote": "It is already performed and may have a charge or an invoice: it is not removed from here.",
-      "removeLooseTitle": "Remove treatment",
-      "removeLooseConfirm": "Remove {name} from the odontogram? This cannot be undone.",
-      "invoice": "Invoice…",
-      "collectBudget": "Collect…",
-      "hint": {
-        "diagnosis": "What the patient has: caries, lesions",
-        "existing": "Work already done before; it does not go in the plan",
-        "plan": "What we are going to do; the quote comes from here"
-      },
-      "planLines": "What the patient needs",
-      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
-      "total": "Total",
-      "draftPlan": "Draft plan",
-      "changeFaces": "Change surfaces",
-      "saveFaces": "Save surfaces",
-      "remove": "Remove",
-      "markPerformed": "Mark as performed",
-      "performedBy": "Performed by",
-      "existingNote": "This treatment was already done and is not part of the plan.",
-      "reload": "Reload",
-      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
-      "added": "Added",
-      "performed": "Marked as performed",
-      "pickProfessional": "Choose who performed it",
-      "noRights": "Your role can only view the odontogram.",
-      "selected": "Tooth {tooth}",
-      "enableSwitch": "Single odontogram (trial)",
-      "done": "Done",
-      "budgetTitle": "Quote",
-      "confirmPlan": "Confirm plan",
-      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
-      "confirmHint": "Only the dentist confirms the plan.",
-      "presentBudget": "Present quote",
-      "presented": "Quote presented",
-      "editAmounts": "Edit amounts",
-      "acceptInClinic": "Record acceptance",
-      "goCollect": "Go to payment",
-      "confirmedToast": "Plan confirmed",
-      "confirmedPlan": "Confirmed plan",
-      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
-    },
     "title": "خطط العلاج",
     "description": "أدر خطط علاج المرضى",
     "new": "خطة جديدة",
@@ -2102,7 +2020,7 @@
     "items": {
       "title": "العلاجات",
       "add": "إضافة علاج",
-      "addFromChart": "Add planned treatments from the odontogram",
+      "addFromChart": "إضافة العلاجات المخطط لها من مخطط الأسنان",
       "addSelected": "إضافة {count} علاج | إضافة {count} علاجًا",
       "remove": "إزالة العلاج",
       "empty": "لا توجد علاجات في هذه الخطة",
@@ -2252,7 +2170,14 @@
         "description": "يسجل نقطة التواصل دون تغيير حالة الخطة.",
         "channelLabel": "القناة",
         "noteLabel": "ملاحظة (اختياري)",
-        "submit": "تسجيل"
+        "submit": "تسجيل",
+        "channels": {
+          "call": "مكالمة",
+          "whatsapp": "واتساب",
+          "email": "البريد الإلكتروني",
+          "in_person": "في العيادة",
+          "other": "أخرى"
+        }
       }
     },
     "newBudgetHint": {
@@ -2265,6 +2190,62 @@
       "markPerformed": "وضع علامة منفّذ",
       "performedBy": "نُفذ بواسطة",
       "marked": "عُلّمت كمنفّذة: {count}."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "تعذر التراجع عن التغيير. أزل العلاج {id} من السن {tooth} يدويًا.",
+      "removeUnverified": "تعذر التحقق من إزالة العلاج السابق. أعد تحميل المخطط وراجع السن {tooth} قبل إزالة العلاج الجديد {id}.",
+      "title": "Single odontogram",
+      "intentPlan": "Add to the plan",
+      "intentExisting": "Already had it",
+      "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "hint": {
+        "diagnosis": "What the patient has: caries, lesions",
+        "existing": "Work already done before; it does not go in the plan",
+        "plan": "What we are going to do; the quote comes from here"
+      },
+      "planLines": "What the patient needs",
+      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
+      "total": "Total",
+      "draftPlan": "Draft plan",
+      "changeFaces": "Change surfaces",
+      "saveFaces": "Save surfaces",
+      "remove": "Remove",
+      "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
+      "existingNote": "This treatment was already done and is not part of the plan.",
+      "reload": "Reload",
+      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
+      "added": "Added",
+      "performed": "Marked as performed",
+      "pickProfessional": "Choose who performed it",
+      "noRights": "Your role can only view the odontogram.",
+      "selected": "Tooth {tooth}",
+      "enableSwitch": "Single odontogram (trial)",
+      "done": "Done",
+      "budgetTitle": "Quote",
+      "confirmPlan": "Confirm plan",
+      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
+      "confirmHint": "Only the dentist confirms the plan.",
+      "presentBudget": "Present quote",
+      "presented": "Quote presented",
+      "editAmounts": "Edit amounts",
+      "acceptInClinic": "Record acceptance",
+      "goCollect": "Go to payment",
+      "confirmedToast": "Plan confirmed",
+      "confirmedPlan": "Confirmed plan",
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
     }
   },
   "pipeline": {
@@ -2365,7 +2346,6 @@
     "actions": {
       "send": "إرسال إلى المريض",
       "accept": "قبول عرض السعر",
-      "sendAgain": "إرسال مرة أخرى",
       "acceptPartial": "قبول المحدد",
       "reject": "رفض",
       "cancel": "إلغاء عرض السعر",
@@ -2403,12 +2383,7 @@
       "surfaces": "الأسطح",
       "notes": "ملاحظات",
       "notesPlaceholder": "ملاحظات حول هذا العلاج...",
-      "managedByPlan": "تُدار بنود هذا العرض من خطة العلاج {plan}.",
-      "noDiscount": "No discount",
-      "unitPriceMin": "Unit price cannot be negative",
-      "discountNegative": "Discount cannot be negative",
-      "discountPercentageMax": "Percentage discount cannot exceed 100%",
-      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
+      "managedByPlan": "تُدار بنود هذا العرض من خطة العلاج {plan}."
     },
     "signature": {
       "title": "التوقيع الرقمي",
@@ -2685,6 +2660,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "تفاصيل الرسالة",
+      "description": "تفاصيل تسليم هذه الرسالة ومحتواها.",
+      "loadError": "تعذّر تحميل الرسالة.",
+      "close": "إغلاق",
+      "fields": {
+        "channel": "القناة",
+        "direction": "الاتجاه",
+        "recipient": "المستلم",
+        "template": "القالب",
+        "subject": "الموضوع",
+        "status": "الحالة",
+        "attempts": "المحاولات",
+        "nextAttempt": "المحاولة التالية",
+        "provider": "المزوّد",
+        "created": "تاريخ الإنشاء",
+        "sent": "تاريخ الإرسال",
+        "delivered": "تاريخ التسليم",
+        "read": "تاريخ القراءة",
+        "triggeredBy": "أُطلقت بواسطة"
+      },
+      "attemptsValue": "{count} من {max}",
+      "triggeredByEvent": "تلقائي: {event}",
+      "manualSend": "وسمها الموظفون كمُرسلة",
+      "channels": {
+        "email": "البريد الإلكتروني",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "إشعار فوري"
+      },
+      "directions": {
+        "outbound": "أُرسلت إلى المريض",
+        "inbound": "وردت من المريض"
+      },
+      "statuses": {
+        "queued": "في قائمة الانتظار",
+        "sending": "قيد الإرسال",
+        "awaiting_manual": "بانتظار الإرسال اليدوي",
+        "sent": "تم الإرسال",
+        "failed": "فشلت",
+        "skipped": "تم تخطيها",
+        "delivered": "تم التسليم",
+        "read": "تمت القراءة",
+        "received": "تم الاستلام"
+      },
+      "error": "خطأ",
+      "skipReason": "سبب عدم الإرسال",
+      "skipReasons": {
+        "appointment_inactive": "أُلغي الموعد أو لم يحضر المريض",
+        "appointment_started": "كان الموعد قد بدأ أو انتهى بالفعل",
+        "verified_consent_required": "لم يمنح المريض الموافقة المطلوبة",
+        "whatsapp_consent_required": "موافقة WhatsApp مطلوبة",
+        "sms_rate_limited": "تم بلوغ الحد اليومي للرسائل القصيرة"
+      },
+      "content": {
+        "title": "المحتوى",
+        "rerendered": "محتوى أُعيد إنشاؤه من القالب",
+        "rerenderedHint": "لم تُحفظ نسخة من هذه الرسالة. قد تختلف عمّا تلقّاه المريض إذا تغيّر القالب أو تصميم العيادة منذ ذلك الحين.",
+        "emailFrame": "محتوى البريد الإلكتروني",
+        "textVersion": "نسخة النص العادي"
+      },
+      "reasons": {
+        "context_unavailable": "المحتوى لم يعد متاحًا لأن البيانات حُذفت أو لم تُحفظ أبدًا.",
+        "template_not_found": "لا يمكن عرض المحتوى لأن القالب لم يعد موجودًا.",
+        "render_failed": "تعذّر إعادة إنشاء المحتوى من القالب."
+      }
+    },
+    "branding": {
+      "title": "تصميم البريد الإلكتروني",
+      "hint": "اختر شعارًا أو لونًا للعيادة. لن تتم مزامنة التغييرات اللاحقة في صفحة الحجز.",
+      "copy": "نسخ من الحجز عبر الإنترنت",
+      "logo": "شعار العيادة",
+      "upload": "رفع الشعار",
+      "remove": "إزالة الشعار",
+      "color": "لون التمييز",
+      "removeColor": "إزالة اللون",
+      "invalidColor": "استخدم لونًا مثل ‎#00695C.",
+      "invalidLogo": "اختر صورة PNG أو JPEG صالحة ضمن الحدود الموضحة.",
+      "reset": "استعادة الإعدادات الافتراضية",
+      "preview": "معاينة البريد الإلكتروني",
+      "saved": "تم حفظ التصميم.",
+      "error": "تعذر تحميل التصميم أو معاينته أو حفظه.",
+      "retry": "إعادة المحاولة"
+    },
     "communications": {
       "language": {
         "cardTitle": "لغة التواصل",
@@ -2722,17 +2781,17 @@
     "infoDisabled": "معطل: لن يُرسل الإشعار ولن يظهر خيار الإرسال.",
     "types": {
       "appointment_confirmation": "تأكيد الموعد",
-      "appointment_confirmation_desc": "بريد تأكيد عند جدولة موعد",
+      "appointment_confirmation_desc": "تأكيد عند حجز موعد",
       "appointment_cancelled": "إلغاء الموعد",
-      "appointment_cancelled_desc": "بريد إشعار عند إلغاء موعد",
+      "appointment_cancelled_desc": "إشعار عند إلغاء موعد",
       "appointment_reminder": "تذكير بالموعد",
-      "appointment_reminder_desc": "بريد تذكير قبل الموعد",
+      "appointment_reminder_desc": "تذكير قبل الموعد",
       "budget_sent": "إرسال عرض السعر",
-      "budget_sent_desc": "بريد بتفاصيل عرض السعر",
+      "budget_sent_desc": "تفاصيل عرض السعر",
       "budget_accepted": "قبول عرض السعر",
-      "budget_accepted_desc": "بريد تأكيد عند قبول عرض السعر",
+      "budget_accepted_desc": "تأكيد عند قبول عرض السعر",
       "welcome": "ترحيب",
-      "welcome_desc": "بريد ترحيبي للمرضى الجدد",
+      "welcome_desc": "رسالة ترحيب بالمرضى الجدد",
       "invoice_sent": "إرسال الفاتورة",
       "invoice_sent_desc": "رسالة بالفاتورة عند إرسالها إلى المريض",
       "budget_reminder": "تذكير عرض السعر",
@@ -2758,6 +2817,10 @@
       "description": "هيّئ خادم SMTP لإرسال البريد من عيادتك. لكل عيادة إعدادها الخاص.",
       "configure": "تهيئة",
       "provider": "المزود",
+      "providers": {
+        "console": "الطرفية (تطوير)",
+        "disabled": "معطل"
+      },
       "host": "الخادم",
       "port": "المنفذ",
       "username": "اسم المستخدم",
@@ -2767,6 +2830,7 @@
       "useSsl": "استخدام SSL",
       "fromEmail": "بريد المُرسل",
       "fromName": "اسم المُرسل",
+      "fromNamePlaceholder": "عيادة الأسنان الخاصة بي",
       "security": "الأمان",
       "testConnection": "اختبار الاتصال",
       "testConnectionTitle": "اختبر الإعداد قبل الحفظ",
@@ -2828,11 +2892,6 @@
     }
   },
   "invoice": {
-    "issueOnAccount": {
-      "prompt": "لدى المريض رصيد متاح على الحساب قدره {available}. هل تريد تطبيق {amount} على هذه الفاتورة؟",
-      "apply": "تطبيق {amount}",
-      "skip": "إصدار دون تطبيق"
-    },
     "title": "الفواتير",
     "description": "أدر الفواتير والفوترة",
     "new": "فاتورة جديدة",
@@ -2858,8 +2917,10 @@
     "billingEmail": "بريد الفوترة",
     "billingAddress": "عنوان الفوترة",
     "billingDataComplete": "مكتملة",
-    "billingDataIncomplete": "No tax ID",
-    "billingDataIncompleteHint": "The invoice will be issued without the recipient's tax ID. You can add it from the patient's billing data.",
+    "billingDataIncomplete": "غير مكتملة",
+    "billingDataIncompleteHint": "تنقص بعض بيانات الفوترة لدى المريض.",
+    "noTaxId": "بدون رقم ضريبي",
+    "noTaxIdHint": "الرقم الضريبي للمستلم غير مسجل. يمكنك إضافته في بيانات فوترة المريض.",
     "editPatientBilling": "تعديل بيانات المريض",
     "fromPatient": "من ملف المريض",
     "editInPatient": "التعديل في الملف",
@@ -2916,21 +2977,20 @@
       "noteExcessToOnAccount": "قُيّد الفائض كرصيد دائن للمريض.",
       "noteInvoiceSettled": "هذه الفاتورة مدفوعة بالكامل.",
       "noteToOnAccount": "سيُقيّدها كرصيد دائن للمريض.",
-      "onAccountWarningTitle": "This patient has {amount} on account",
-      "onAccountWarningHint": "Apply an existing on-account payment instead of recording a new one to avoid duplicating money.",
-      "applyOnAccountInstead": "Apply on account instead"
+      "onAccountWarningTitle": "لدى هذا المريض {amount} كرصيد دائن",
+      "onAccountWarningHint": "طبّق دفعة موجودة في رصيد المريض بدلًا من تسجيل دفعة جديدة لتجنب تكرار التحصيل.",
+      "applyOnAccountInstead": "تطبيق من الرصيد بدلًا من ذلك"
     },
     "onAccount": {
-      "patientBalanceHint": "This patient has {amount} on account",
-      "modalTitle": "Apply payments on account",
-      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
-      "available": "Available",
-      "balanceDue": "Balance due",
-      "willApply": "Will apply",
-      "remainingAfter": "Remaining after",
-      "confirm": "Apply {amount}",
-      "empty": "No available on-account payments for this patient."
+      "patientBalanceHint": "لدى هذا المريض {amount} كرصيد دائن",
+      "modalTitle": "تطبيق دفعات من الرصيد",
+      "modalDescription": "اختر الدفعات الموجودة في رصيد المريض لتطبيقها على هذه الفاتورة. تُحدَّد الأقدم أولًا حتى تغطية الرصيد المستحق.",
+      "available": "المتاح",
+      "balanceDue": "الرصيد المستحق",
+      "willApply": "سيُطبَّق",
+      "remainingAfter": "المتبقي بعد التطبيق",
+      "confirm": "تطبيق {amount}",
+      "empty": "لا توجد دفعات متاحة في رصيد هذا المريض."
     },
     "tooth": "السن",
     "vat": "ضريبة القيمة المضافة",
@@ -2967,7 +3027,7 @@
       "downloadPdf": "تنزيل PDF",
       "previewPdf": "معاينة PDF",
       "sendEmail": "إرسال بالبريد الإلكتروني",
-      "applyOnAccount": "Apply payments on account"
+      "applyOnAccount": "تطبيق دفعات من الرصيد"
     },
     "recordPayment": "تسجيل دفعة",
     "paymentAmount": "المبلغ",
@@ -3103,7 +3163,7 @@
     "confirmations": {
       "issue": "إصدار الفاتورة؟",
       "issueDescription": "بعد الإصدار لا يمكن تعديل الفاتورة. يمكن فقط تسجيل دفعات أو إنشاء إشعارات دائنة.",
-      "issueWithoutTaxId": "The invoice will be issued without a recipient tax ID.",
+      "issueWithoutTaxId": "تطلب إصدار فاتورة دون رقم ضريبي للمستلم. تسري قواعد الفوترة في العيادة.",
       "void": "إبطال الفاتورة؟",
       "voidDescription": "لا يمكن التراجع عن هذا الإجراء.",
       "delete": "حذف الفاتورة؟",
@@ -3122,7 +3182,7 @@
       "paymentRecorded": "تم تسجيل الدفع",
       "creditNoteCreated": "تم إنشاء إشعار الدائن",
       "sentByWhatsapp": "أُرسلت الفاتورة عبر واتساب",
-      "onAccountApplied": "Payments on account applied"
+      "onAccountApplied": "تم تطبيق الدفعات من الرصيد"
     },
     "send": {
       "title": "إرسال الفاتورة",
@@ -3158,7 +3218,7 @@
       "itemRequired": "الوصف والسعر مطلوبان",
       "selectCatalogItem": "يُرجى اختيار علاج من الكتالوج",
       "cannotEdit": "لا يمكن تعديل إلا الفواتير في وضع المسودة",
-      "applyOnAccount": "Error applying payments on account"
+      "applyOnAccount": "خطأ في تطبيق الدفعات من الرصيد"
     },
     "newItemsPending": "بنود جديدة بانتظار الحفظ",
     "linkedPlan": "خطة العلاج"
@@ -3243,6 +3303,7 @@
       "missingNumbers": "الأرقام المفقودة:",
       "noData": "لا بيانات للفترة المحددة",
       "noOverdue": "لا فواتير متأخرة",
+      "overdueShowing": "عرض أقدم {shown} من أصل {total} فاتورة متأخرة",
       "invoiceAging": "أعمار الفواتير",
       "invoiceAgingDescription": "إجماليات المستحقة حسب الفئة. غير المستحقة منفصلة.",
       "notDue": "غير مستحقة",
@@ -3507,6 +3568,13 @@
     "titlePlaceholder": "داخلية أمامية — ٠٢/٠٥",
     "capturedAt": "التاريخ",
     "exifHint": "تلقائيًا من EXIF",
+    "kind": {
+      "document": "مستند",
+      "photo": "صورة",
+      "xray": "أشعة سينية",
+      "scan": "مسح ضوئي",
+      "video": "فيديو"
+    },
     "cat": {
       "all": "الكل",
       "intraoral": "داخل الفم",
@@ -3580,5 +3648,27 @@
     "donut": {
       "ariaLabel": "رسم دائري، {count} قطاعًا"
     }
+  },
+  "agendaReminders": {
+    "day": "غير مؤكدة ليوم {day}",
+    "empty": "لا توجد مواعيد لتأكيدها",
+    "all": "تحديد الكل",
+    "select": "تحديد {name}",
+    "action": "إجراء",
+    "whatsapp": "تذكير عبر واتساب",
+    "email": "تذكير بالبريد الإلكتروني",
+    "auto": "تذكير عبر قناة المريض",
+    "confirm": "وضع علامة كمؤكدة",
+    "apply": "تطبيق ({count})",
+    "prepared": "تم التحضير {done}، تم التخطي {skipped}",
+    "confirmed": "تم التأكيد {done}، تم التخطي {skipped}",
+    "channel": "لا توجد قناة",
+    "consent": "لا توجد موافقة",
+    "duplicate": "تم التحضير أو الإرسال مسبقًا",
+    "unavailable": "غير متاح",
+    "error": "تعذّرت المعالجة",
+    "phone": "الهاتف",
+    "mail": "البريد الإلكتروني",
+    "optedIn": "واتساب بموافقة"
   }
 }

@@ -247,6 +247,11 @@
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone",
+    "secondaryPhoneLabel": "Label",
+    "secondaryPhoneNumber": "Additional phone",
+    "removeSecondaryPhone": "Remove phone",
+    "addSecondaryPhone": "Add phone",
+    "secondaryPhoneRequired": "Complete the label and number for each additional phone",
     "email": "Email",
     "dateOfBirth": "Date of birth",
     "notes": "Notes",
@@ -409,6 +414,7 @@
       "emptyFiltered": "No events in this category",
       "clearFilter": "Show all activity",
       "endOfTimeline": "End of timeline",
+      "openDetails": "View message details",
       "totalEntries": "{count} entry | {count} entries",
       "groups": {
         "today": "Today",
@@ -510,7 +516,16 @@
     },
     "alerts": {
       "title": "{count} alert | {count} alerts",
-      "label": "Clinical alerts"
+      "label": "Clinical alerts",
+      "types": {
+        "allergy": "Allergy: {name}",
+        "pregnancy": "Pregnant",
+        "pregnancyWeek": "Pregnant (week {week})",
+        "lactating": "Breastfeeding",
+        "anticoagulant": "Anticoagulants",
+        "anticoagulantMedication": "Anticoagulants: {medication}",
+        "anesthesiaReaction": "Adverse reaction to anesthesia"
+      }
     },
     "editDemographics": "Edit demographics",
     "editEmergencyContact": "Edit emergency contact",
@@ -612,6 +627,7 @@
     "createPlan": "Create plan",
     "nextAppointment": "Next appointment",
     "noUpcomingAppointments": "No upcoming appointments",
+    "openTreatments": "Open treatments",
     "openAppointment": "Open appointment",
     "lastVisit": "Last visit",
     "neverVisited": "Never visited",
@@ -668,18 +684,11 @@
       "deleteConfirmPerformed": "Delete {name}? A charge booked when it was recorded as performed is removed; charges from treatment plan sessions stay. This cannot be undone."
     },
     "performed": {
-      "record": "Record",
-      "fromAppointment": "From the appointment",
-      "totalPrice": "Total price",
-      "invalidPrice": "Enter a non-negative amount with up to two decimals.",
-      "retryPrice": "Retry loading price",
       "toggle": "Record as performed",
       "toggleHint": "Saved as performed today and ready to charge. No treatment plan needed.",
       "recorded": "Recorded as performed",
       "collect": "Go to collect",
-      "notMarked": "The treatment was created but could not be marked as performed. Please mark it as performed manually.",
-      "price": "Price",
-      "confirm": "Record"
+      "notMarked": "The treatment was created but could not be marked as performed. Please mark it as performed manually."
     },
     "selectCondition": "Select Condition",
     "readOnly": "View only",
@@ -956,6 +965,8 @@
       "active": "Active Plans",
       "drafts": "Drafts",
       "completed": "Completed",
+      "cancelled": "Session cancelled",
+      "cancelledItems": "Cancelled items",
       "closed": "Closed",
       "other": "Other",
       "noItems": "No treatments in the plan",
@@ -965,6 +976,7 @@
         "progress": "{done}/{total} sessions",
         "markDone": "Mark session done",
         "cancel": "Cancel session",
+        "confirmLastCancel": "This is the last pending session. Cancelling it will cancel the treatment item. Continue?",
         "markedDone": "Session marked done",
         "cancelled": "Session cancelled",
         "untitled": "Session {n}"
@@ -1215,23 +1227,6 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
-    },
-    "visitDays": {
-      "button": "Visit days",
-      "modalTitle": "Specialist visit days",
-      "modalSubtitle": "Mark the days this professional is coming to the clinic. Informative only — does not block or open booking slots.",
-      "badgeLabel": "Visit",
-      "hint": "Tap days to mark or unmark them. Colored dots show other professionals visiting that day.",
-      "allDay": "All day",
-      "startTime": "Start time",
-      "endTime": "End time",
-      "invalidTimeRange": "End time must be after start time.",
-      "note": "Note (optional)",
-      "notePlaceholder": "e.g. Orthodontics, implants…",
-      "pendingAdd": "+{count} day to add | +{count} days to add",
-      "pendingRemove": "-{count} day to remove | -{count} days to remove",
-      "saved": "Visit days updated",
-      "saveError": "Could not save visit days"
     }
   },
   "dashboard": {
@@ -1610,8 +1605,6 @@
     "deleteFailed": "Failed to delete"
   },
   "common": {
-    "viewPdf": "View PDF",
-    "pdfLoadError": "Could not load the PDF. Try again.",
     "andMore": "+{count} more",
     "save": "Save",
     "add": "Add",
@@ -1942,6 +1935,7 @@
     "noItems": "No VAT types configured",
     "namePlaceholder": "E.g.: Reduced (10%)",
     "systemNote": "System VAT types can only have their default status changed.",
+    "defaultLocked": "The default VAT type stays active. To change it, set another VAT type as default.",
     "deleteConfirm": "Are you sure you want to delete the VAT type",
     "deleteNote": "Treatments using this VAT type will not be affected.",
     "created": "VAT type created",
@@ -1953,82 +1947,6 @@
     "deleteError": "Error deleting VAT type"
   },
   "treatmentPlans": {
-    "unifiedOdontogram": {
-      "rollbackFailed": "Could not undo the change. Remove treatment {id} on tooth {tooth} manually.",
-      "removeUnverified": "Could not verify removal of the previous treatment. Reload the chart and check tooth {tooth} before removing the new treatment {id}.",
-      "title": "Single odontogram",
-      "intentPlan": "Add to the plan",
-      "intentExisting": "Already had it",
-      "intentDiagnosis": "Diagnosis",
-      "outsideTitle": "No plan",
-      "outsideExisting": "Already there (not in the plan)",
-      "outsidePlanned": "Noted without a plan",
-      "banner": {
-        "existing": "Noting work already done: it does not go in the plan",
-        "plan": "Noting what we are going to do: the quote comes from here"
-      },
-      "legend": {
-        "existing": "Already there or done",
-        "planned": "Pending (marked «P»)",
-        "finding": "Findings (caries, fractures…): in Diagnosis"
-      },
-      "onAccountNotice": "Has {amount} on account",
-      "onAccountHint": "It is never applied to these invoices automatically.",
-      "billTotal": "Total",
-      "billDone": "Done",
-      "billInvoice": "Invoice",
-      "billDraftInvoice": "Draft",
-      "billCollected": "Collected",
-      "issueInvoice": "Issue invoice",
-      "collectInvoice": "Collect invoice",
-      "billPaid": "Collected and invoiced",
-      "billUnknown": "Could not check this quote's invoices. Retry before invoicing or collecting.",
-      "billUnknownDenied": "You cannot see this quote's invoices, so invoicing and collecting are not offered here.",
-      "billRetry": "Retry",
-      "looseNote": "This treatment is not in any plan.",
-      "performedInPlanNote": "It is already performed and part of a plan: it cannot be removed from here.",
-      "performedNoRemoveNote": "It is already performed and may have a charge or an invoice: it is not removed from here.",
-      "removeLooseTitle": "Remove treatment",
-      "removeLooseConfirm": "Remove {name} from the odontogram? This cannot be undone.",
-      "invoice": "Invoice…",
-      "collectBudget": "Collect…",
-      "hint": {
-        "diagnosis": "What the patient has: caries, lesions",
-        "existing": "Work already done before; it does not go in the plan",
-        "plan": "What we are going to do; the quote comes from here"
-      },
-      "planLines": "What the patient needs",
-      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
-      "total": "Total",
-      "draftPlan": "Draft plan",
-      "changeFaces": "Change surfaces",
-      "saveFaces": "Save surfaces",
-      "remove": "Remove",
-      "markPerformed": "Mark as performed",
-      "performedBy": "Performed by",
-      "existingNote": "This treatment was already done and is not part of the plan.",
-      "reload": "Reload",
-      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
-      "added": "Added",
-      "performed": "Marked as performed",
-      "pickProfessional": "Choose who performed it",
-      "noRights": "Your role can only view the odontogram.",
-      "selected": "Tooth {tooth}",
-      "enableSwitch": "Single odontogram (trial)",
-      "done": "Done",
-      "budgetTitle": "Quote",
-      "confirmPlan": "Confirm plan",
-      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
-      "confirmHint": "Only the dentist confirms the plan.",
-      "presentBudget": "Present quote",
-      "presented": "Quote presented",
-      "editAmounts": "Edit amounts",
-      "acceptInClinic": "Record acceptance",
-      "goCollect": "Go to payment",
-      "confirmedToast": "Plan confirmed",
-      "confirmedPlan": "Confirmed plan",
-      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
-    },
     "title": "Treatment Plans",
     "description": "Manage treatment plans for patients",
     "new": "New plan",
@@ -2252,7 +2170,14 @@
         "description": "Records the touchpoint without changing the plan status.",
         "channelLabel": "Channel",
         "noteLabel": "Note (optional)",
-        "submit": "Log"
+        "submit": "Log",
+        "channels": {
+          "call": "Call",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In person",
+          "other": "Other"
+        }
       }
     },
     "newBudgetHint": {
@@ -2265,6 +2190,62 @@
       "markPerformed": "Mark as performed",
       "performedBy": "Performed by",
       "marked": "Marked as performed: {count}."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "Could not undo the change. Remove treatment {id} on tooth {tooth} manually.",
+      "removeUnverified": "Could not verify removal of the previous treatment. Reload the chart and check tooth {tooth} before removing the new treatment {id}.",
+      "title": "Single odontogram",
+      "intentPlan": "Add to the plan",
+      "intentExisting": "Already had it",
+      "intentDiagnosis": "Diagnosis",
+      "outsideTitle": "No plan",
+      "outsideExisting": "Already there (not in the plan)",
+      "outsidePlanned": "Noted without a plan",
+      "banner": {
+        "existing": "Noting work already done: it does not go in the plan",
+        "plan": "Noting what we are going to do: the quote comes from here"
+      },
+      "legend": {
+        "existing": "Already there or done",
+        "planned": "Pending (marked «P»)",
+        "finding": "Findings (caries, fractures…): in Diagnosis"
+      },
+      "hint": {
+        "diagnosis": "What the patient has: caries, lesions",
+        "existing": "Work already done before; it does not go in the plan",
+        "plan": "What we are going to do; the quote comes from here"
+      },
+      "planLines": "What the patient needs",
+      "emptyPlan": "Nothing noted yet. Pick a treatment and click the tooth.",
+      "total": "Total",
+      "draftPlan": "Draft plan",
+      "changeFaces": "Change surfaces",
+      "saveFaces": "Save surfaces",
+      "remove": "Remove",
+      "markPerformed": "Mark as performed",
+      "performedBy": "Performed by",
+      "existingNote": "This treatment was already done and is not part of the plan.",
+      "reload": "Reload",
+      "multiToothUnavailable": "Bridges and splints are not in the single odontogram yet.",
+      "added": "Added",
+      "performed": "Marked as performed",
+      "pickProfessional": "Choose who performed it",
+      "noRights": "Your role can only view the odontogram.",
+      "selected": "Tooth {tooth}",
+      "enableSwitch": "Single odontogram (trial)",
+      "done": "Done",
+      "budgetTitle": "Quote",
+      "confirmPlan": "Confirm plan",
+      "confirmWaiting": "The quote is created once the dentist confirms the plan.",
+      "confirmHint": "Only the dentist confirms the plan.",
+      "presentBudget": "Present quote",
+      "presented": "Quote presented",
+      "editAmounts": "Edit amounts",
+      "acceptInClinic": "Record acceptance",
+      "goCollect": "Go to payment",
+      "confirmedToast": "Plan confirmed",
+      "confirmedPlan": "Confirmed plan",
+      "confirmedLineNote": "This plan is already confirmed: here you can only mark it performed. To change it, reopen it from Treatment plans."
     }
   },
   "pipeline": {
@@ -2365,7 +2346,6 @@
     "actions": {
       "send": "Send to patient",
       "accept": "Accept quote",
-      "sendAgain": "Send again",
       "acceptPartial": "Accept selected",
       "reject": "Reject",
       "cancel": "Cancel quote",
@@ -2403,12 +2383,7 @@
       "surfaces": "Surfaces",
       "notes": "Notes",
       "notesPlaceholder": "Notes about this treatment...",
-      "managedByPlan": "The lines of this quote are managed from treatment plan {plan}.",
-      "noDiscount": "No discount",
-      "unitPriceMin": "Unit price cannot be negative",
-      "discountNegative": "Discount cannot be negative",
-      "discountPercentageMax": "Percentage discount cannot exceed 100%",
-      "discountAmountMax": "Discount cannot exceed the line amount ({max})"
+      "managedByPlan": "The lines of this quote are managed from treatment plan {plan}."
     },
     "signature": {
       "title": "Digital signature",
@@ -2685,6 +2660,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Message details",
+      "description": "Delivery details and content of this message.",
+      "loadError": "The message could not be loaded.",
+      "close": "Close",
+      "fields": {
+        "channel": "Channel",
+        "direction": "Direction",
+        "recipient": "Recipient",
+        "template": "Template",
+        "subject": "Subject",
+        "status": "Status",
+        "attempts": "Attempts",
+        "nextAttempt": "Next attempt",
+        "provider": "Provider",
+        "created": "Created",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "read": "Read",
+        "triggeredBy": "Triggered by"
+      },
+      "attemptsValue": "{count} of {max}",
+      "triggeredByEvent": "Automatic: {event}",
+      "manualSend": "Marked as sent by staff",
+      "channels": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Push notification"
+      },
+      "directions": {
+        "outbound": "Sent to the patient",
+        "inbound": "Received from the patient"
+      },
+      "statuses": {
+        "queued": "Queued",
+        "sending": "Sending",
+        "awaiting_manual": "Waiting for manual send",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "delivered": "Delivered",
+        "read": "Read",
+        "received": "Received"
+      },
+      "error": "Error",
+      "skipReason": "Reason it was not sent",
+      "skipReasons": {
+        "appointment_inactive": "The appointment was cancelled or the patient did not attend",
+        "appointment_started": "The appointment had already started or taken place",
+        "verified_consent_required": "The patient has not given the required consent",
+        "whatsapp_consent_required": "WhatsApp consent is required",
+        "sms_rate_limited": "The daily SMS limit was reached"
+      },
+      "content": {
+        "title": "Content",
+        "rerendered": "Content regenerated from the template",
+        "rerenderedHint": "No copy of this message was kept. It may differ from what the patient received if the template or the clinic design changed since.",
+        "emailFrame": "Email content",
+        "textVersion": "Plain-text version"
+      },
+      "reasons": {
+        "context_unavailable": "The content is no longer available because the data was erased or never stored.",
+        "template_not_found": "The content cannot be shown because the template no longer exists.",
+        "render_failed": "The content could not be regenerated from the template."
+      }
+    },
+    "branding": {
+      "title": "Email design",
+      "hint": "Use a logo or colour for this clinic. Copying from booking does not sync later changes.",
+      "copy": "Copy from online booking",
+      "logo": "Clinic logo",
+      "upload": "Upload logo",
+      "remove": "Remove logo",
+      "color": "Accent colour",
+      "removeColor": "Clear colour",
+      "invalidColor": "Use a colour like #00695C.",
+      "invalidLogo": "Choose a valid PNG or JPEG within the limits shown.",
+      "reset": "Restore defaults",
+      "preview": "Email preview",
+      "saved": "Design saved.",
+      "error": "Could not load, preview or save the design.",
+      "retry": "Retry"
+    },
     "communications": {
       "language": {
         "cardTitle": "Communications language",
@@ -2722,17 +2781,17 @@
     "infoDisabled": "Disabled: The notification will not be sent and the send option will not appear.",
     "types": {
       "appointment_confirmation": "Appointment confirmation",
-      "appointment_confirmation_desc": "Confirmation email when an appointment is scheduled",
+      "appointment_confirmation_desc": "Confirms a scheduled appointment",
       "appointment_cancelled": "Appointment cancellation",
-      "appointment_cancelled_desc": "Notification email when an appointment is cancelled",
+      "appointment_cancelled_desc": "Lets the patient know an appointment was cancelled",
       "appointment_reminder": "Appointment reminder",
-      "appointment_reminder_desc": "Reminder email before the appointment",
+      "appointment_reminder_desc": "Reminds the patient of an upcoming appointment",
       "budget_sent": "Quote sending",
-      "budget_sent_desc": "Email with quote details",
+      "budget_sent_desc": "Shares the quote details",
       "budget_accepted": "Quote accepted",
-      "budget_accepted_desc": "Confirmation email when a quote is accepted",
+      "budget_accepted_desc": "Confirms acceptance of a quote",
       "welcome": "Welcome",
-      "welcome_desc": "Welcome email for new patients",
+      "welcome_desc": "Welcomes new patients",
       "invoice_sent": "Invoice sending",
       "invoice_sent_desc": "Message with the invoice when it is sent to the patient",
       "budget_reminder": "Quote reminder",
@@ -2758,6 +2817,10 @@
       "description": "Configure the SMTP server to send emails from your clinic. Each clinic can have its own configuration.",
       "configure": "Configure",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (development)",
+        "disabled": "Disabled"
+      },
       "host": "Server",
       "port": "Port",
       "username": "Username",
@@ -2767,6 +2830,7 @@
       "useSsl": "Use SSL",
       "fromEmail": "From email",
       "fromName": "From name",
+      "fromNamePlaceholder": "My Dental Clinic",
       "security": "Security",
       "testConnection": "Test connection",
       "testConnectionTitle": "Test configuration before saving",
@@ -2828,11 +2892,6 @@
     }
   },
   "invoice": {
-    "issueOnAccount": {
-      "prompt": "The patient has {available} available on account. Apply {amount} to this invoice?",
-      "apply": "Apply {amount}",
-      "skip": "Issue without applying"
-    },
     "title": "Invoices",
     "description": "Manage invoices and billing",
     "new": "New invoice",
@@ -2926,7 +2985,6 @@
       "patientBalanceHint": "This patient has {amount} on account",
       "modalTitle": "Apply payments on account",
       "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
-      "totalPayment": "Total",
       "available": "Available",
       "balanceDue": "Balance due",
       "willApply": "Will apply",
@@ -3245,6 +3303,7 @@
       "missingNumbers": "Missing numbers:",
       "noData": "No data for selected period",
       "noOverdue": "No overdue invoices",
+      "overdueShowing": "Showing the {shown} oldest of {total} overdue invoices",
       "invoiceAging": "Invoice aging",
       "invoiceAgingDescription": "Outstanding issued totals per bucket. Not-yet-due invoices sit apart.",
       "notDue": "Not due",
@@ -3509,6 +3568,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Date",
     "exifHint": "Auto from EXIF",
+    "kind": {
+      "document": "Document",
+      "photo": "Photo",
+      "xray": "X-ray",
+      "scan": "Scan",
+      "video": "Video"
+    },
     "cat": {
       "all": "All",
       "intraoral": "Intraoral",
@@ -3582,5 +3648,27 @@
     "donut": {
       "ariaLabel": "Donut chart, {count} segments"
     }
+  },
+  "agendaReminders": {
+    "day": "Unconfirmed for {day}",
+    "empty": "No appointments to confirm",
+    "all": "Select all",
+    "select": "Select {name}",
+    "action": "Action",
+    "whatsapp": "WhatsApp reminder",
+    "email": "Email reminder",
+    "auto": "Patient channel reminder",
+    "confirm": "Mark as confirmed",
+    "apply": "Apply ({count})",
+    "prepared": "Prepared {done}, skipped {skipped}",
+    "confirmed": "Confirmed {done}, skipped {skipped}",
+    "channel": "No channel",
+    "consent": "No consent",
+    "duplicate": "Already prepared or sent",
+    "unavailable": "Unavailable",
+    "error": "Could not process",
+    "phone": "Phone",
+    "mail": "Email",
+    "optedIn": "WhatsApp with consent"
   }
 }

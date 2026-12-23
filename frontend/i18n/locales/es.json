@@ -247,6 +247,11 @@
     "firstName": "Nombre",
     "lastName": "Apellidos",
     "phone": "Teléfono",
+    "secondaryPhoneLabel": "Etiqueta",
+    "secondaryPhoneNumber": "Teléfono adicional",
+    "removeSecondaryPhone": "Quitar teléfono",
+    "addSecondaryPhone": "Añadir teléfono",
+    "secondaryPhoneRequired": "Completa la etiqueta y el número de cada teléfono adicional",
     "email": "Email",
     "dateOfBirth": "Fecha de nacimiento",
     "notes": "Notas",
@@ -435,6 +440,7 @@
       "emptyFiltered": "Sin eventos en esta categoría",
       "clearFilter": "Ver toda la actividad",
       "endOfTimeline": "Fin del historial",
+      "openDetails": "Ver detalles del mensaje",
       "totalEntries": "{count} entrada | {count} entradas",
       "groups": {
         "today": "Hoy",
@@ -536,7 +542,16 @@
     },
     "alerts": {
       "title": "{count} alerta | {count} alertas",
-      "label": "Alertas clínicas"
+      "label": "Alertas clínicas",
+      "types": {
+        "allergy": "Alergia: {name}",
+        "pregnancy": "Embarazada",
+        "pregnancyWeek": "Embarazada (semana {week})",
+        "lactating": "En período de lactancia",
+        "anticoagulant": "Anticoagulantes",
+        "anticoagulantMedication": "Anticoagulantes: {medication}",
+        "anesthesiaReaction": "Reacción adversa a anestesia"
+      }
     },
     "editDemographics": "Editar datos demográficos",
     "editEmergencyContact": "Editar contacto de emergencia",
@@ -612,6 +627,7 @@
     "createPlan": "Crear plan",
     "nextAppointment": "Próxima cita",
     "noUpcomingAppointments": "Sin citas programadas",
+    "openTreatments": "Abrir tratamientos",
     "openAppointment": "Abrir cita",
     "lastVisit": "Última visita",
     "neverVisited": "Sin visitas previas",
@@ -668,18 +684,11 @@
       "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
-      "record": "Registrar",
-      "fromAppointment": "De la cita",
-      "totalPrice": "Importe total",
-      "invalidPrice": "Introduce un importe no negativo con hasta dos decimales.",
-      "retryPrice": "Reintentar cargar el importe",
       "toggle": "Registrar como realizado",
       "toggleHint": "Se guarda como realizado hoy y queda listo para cobrar. No hace falta un plan de tratamiento.",
       "recorded": "Registrado como realizado",
       "collect": "Ir a cobrar",
-      "notMarked": "El tratamiento se creó pero no se pudo marcar como realizado. Márcalo como realizado manualmente.",
-      "price": "Precio",
-      "confirm": "Registrar"
+      "notMarked": "El tratamiento se creó pero no se pudo marcar como realizado. Márcalo como realizado manualmente."
     },
     "selectCondition": "Seleccionar Condición",
     "readOnly": "Solo lectura",
@@ -956,6 +965,8 @@
       "active": "Planes Activos",
       "drafts": "Borradores",
       "completed": "Completados",
+      "cancelled": "Sesión cancelada",
+      "cancelledItems": "Elementos cancelados",
       "closed": "Cerrados",
       "other": "Otros",
       "noItems": "Sin tratamientos en el plan",
@@ -965,6 +976,7 @@
         "progress": "{done}/{total} sesiones",
         "markDone": "Marcar sesión realizada",
         "cancel": "Cancelar sesión",
+        "confirmLastCancel": "Esta es la última sesión pendiente. Cancelarla anulará el tratamiento. ¿Desea continuar?",
         "markedDone": "Sesión realizada",
         "cancelled": "Sesión cancelada",
         "untitled": "Sesión {n}"
@@ -1215,23 +1227,6 @@
       "call": "Llamar",
       "move": "Mover",
       "open": "Abrir"
-    },
-    "visitDays": {
-      "button": "Días de visita",
-      "modalTitle": "Días de visita de especialistas",
-      "modalSubtitle": "Marca los días que viene este profesional a la clínica. Solo informativo: no bloquea ni abre huecos.",
-      "badgeLabel": "Visita",
-      "hint": "Pulsa los días para marcarlos o quitarlos. Los puntos de color muestran otros profesionales que vienen ese día.",
-      "allDay": "Toda la jornada",
-      "startTime": "Hora de inicio",
-      "endTime": "Hora de fin",
-      "invalidTimeRange": "La hora de fin debe ser posterior a la de inicio.",
-      "note": "Nota (opcional)",
-      "notePlaceholder": "Ej. Ortodoncia, implantes…",
-      "pendingAdd": "+{count} día por añadir | +{count} días por añadir",
-      "pendingRemove": "-{count} día por quitar | -{count} días por quitar",
-      "saved": "Días de visita guardados",
-      "saveError": "No se pudieron guardar los días de visita"
     }
   },
   "dashboard": {
@@ -1610,8 +1605,6 @@
     "deleteFailed": "Error al eliminar"
   },
   "common": {
-    "viewPdf": "Ver PDF",
-    "pdfLoadError": "No se pudo cargar el PDF. Inténtalo de nuevo.",
     "andMore": "+{count} más",
     "default": "Predeterminado",
     "save": "Guardar",
@@ -1942,6 +1935,7 @@
     "noItems": "No hay tipos de IVA configurados",
     "namePlaceholder": "Ej: Reducido (10%)",
     "systemNote": "Los tipos de IVA del sistema solo permiten cambiar el estado predeterminado.",
+    "defaultLocked": "El tipo de IVA predeterminado permanece activo. Para cambiarlo, marca otro tipo de IVA como predeterminado.",
     "deleteConfirm": "¿Estás seguro de que deseas eliminar el tipo de IVA",
     "deleteNote": "Los tratamientos que usen este tipo de IVA no serán afectados.",
     "created": "Tipo de IVA creado",
@@ -1953,82 +1947,6 @@
     "deleteError": "Error al eliminar tipo de IVA"
   },
   "treatmentPlans": {
-    "unifiedOdontogram": {
-      "rollbackFailed": "No se pudo deshacer el cambio. Quita a mano el tratamiento {id} de la pieza {tooth}.",
-      "removeUnverified": "No se pudo comprobar si se quitó el tratamiento anterior. Recarga el odontograma y revisa la pieza {tooth} antes de quitar el nuevo tratamiento {id}.",
-      "title": "Odontograma único",
-      "intentPlan": "Apuntar para el plan",
-      "intentExisting": "Ya lo tenía",
-      "intentDiagnosis": "Diagnóstico",
-      "outsideTitle": "Sin plan",
-      "outsideExisting": "Lo que ya tiene (no entra en el plan)",
-      "outsidePlanned": "Apuntado sin plan",
-      "banner": {
-        "existing": "Anotando lo que ya tiene hecho: no entra en el plan",
-        "plan": "Anotando lo que le vamos a hacer: de aquí sale el presupuesto"
-      },
-      "legend": {
-        "existing": "Ya tenía o hecho",
-        "planned": "Pendiente (con «P»)",
-        "finding": "Hallazgos (caries, fracturas…): en Diagnóstico"
-      },
-      "onAccountNotice": "Tiene {amount} a cuenta",
-      "onAccountHint": "No se aplica solo a estas facturas.",
-      "billTotal": "Total",
-      "billDone": "Realizado",
-      "billInvoice": "Factura",
-      "billDraftInvoice": "Borrador",
-      "billCollected": "Cobrado",
-      "issueInvoice": "Emitir factura",
-      "collectInvoice": "Cobrar factura",
-      "billPaid": "Cobrado y facturado",
-      "billUnknown": "No se pudieron comprobar las facturas de este presupuesto. Reintenta antes de facturar o cobrar.",
-      "billUnknownDenied": "No puedes ver las facturas de este presupuesto, así que no se ofrece facturar ni cobrar desde aquí.",
-      "billRetry": "Reintentar",
-      "looseNote": "Este tratamiento no está en ningún plan.",
-      "performedInPlanNote": "Ya está realizado y forma parte de un plan: no se puede quitar desde aquí.",
-      "performedNoRemoveNote": "Ya está realizado y puede tener un cobro o una factura: no se quita desde aquí.",
-      "removeLooseTitle": "Quitar tratamiento",
-      "removeLooseConfirm": "¿Quitar {name} del odontograma? Esta acción no se puede deshacer.",
-      "invoice": "Facturar…",
-      "collectBudget": "Cobrar…",
-      "hint": {
-        "diagnosis": "Lo que tiene: caries, lesiones",
-        "existing": "Lo que trae hecho de antes; no entra en el plan",
-        "plan": "Lo que le vamos a hacer; de aquí sale el presupuesto"
-      },
-      "planLines": "Lo que necesita",
-      "emptyPlan": "Todavía no hay nada apuntado. Elige un tratamiento y pulsa la pieza.",
-      "total": "Total",
-      "draftPlan": "Plan en borrador",
-      "changeFaces": "Cambiar caras",
-      "saveFaces": "Guardar caras",
-      "remove": "Quitar",
-      "markPerformed": "Marcar como realizado",
-      "performedBy": "Realizado por",
-      "existingNote": "Este tratamiento ya estaba hecho y no forma parte del plan.",
-      "reload": "Recargar",
-      "multiToothUnavailable": "Los puentes y las férulas todavía no están en el odontograma único.",
-      "added": "Apuntado",
-      "performed": "Marcado como realizado",
-      "pickProfessional": "Elige quién lo ha realizado",
-      "noRights": "Tu rol solo permite ver el odontograma.",
-      "selected": "Pieza {tooth}",
-      "enableSwitch": "Odontograma único (prueba)",
-      "done": "Hecho",
-      "budgetTitle": "Presupuesto",
-      "confirmPlan": "Confirmar plan",
-      "confirmWaiting": "Cuando la doctora confirme el plan se crea el presupuesto.",
-      "confirmHint": "Solo la doctora confirma el plan.",
-      "presentBudget": "Presentar presupuesto",
-      "presented": "Presupuesto presentado",
-      "editAmounts": "Editar importes",
-      "acceptInClinic": "Registrar aceptación",
-      "goCollect": "Ir a cobrar",
-      "confirmedToast": "Plan confirmado",
-      "confirmedPlan": "Plan confirmado",
-      "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento."
-    },
     "title": "Planes de tratamiento",
     "description": "Gestiona planes de tratamiento para pacientes",
     "new": "Nuevo plan",
@@ -2252,7 +2170,14 @@
         "description": "Registra el seguimiento sin cambiar el estado del plan.",
         "channelLabel": "Canal",
         "noteLabel": "Nota (opcional)",
-        "submit": "Registrar"
+        "submit": "Registrar",
+        "channels": {
+          "call": "Llamada",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "En clínica",
+          "other": "Otro"
+        }
       }
     },
     "newBudgetHint": {
@@ -2265,6 +2190,62 @@
       "markPerformed": "Marcar como realizados",
       "performedBy": "Realizado por",
       "marked": "Marcados como realizados: {count}."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "No se pudo deshacer el cambio. Quita a mano el tratamiento {id} de la pieza {tooth}.",
+      "removeUnverified": "No se pudo comprobar si se quitó el tratamiento anterior. Recarga el odontograma y revisa la pieza {tooth} antes de quitar el nuevo tratamiento {id}.",
+      "title": "Odontograma único",
+      "intentPlan": "Apuntar para el plan",
+      "intentExisting": "Ya lo tenía",
+      "intentDiagnosis": "Diagnóstico",
+      "outsideTitle": "Sin plan",
+      "outsideExisting": "Lo que ya tiene (no entra en el plan)",
+      "outsidePlanned": "Apuntado sin plan",
+      "banner": {
+        "existing": "Anotando lo que ya tiene hecho: no entra en el plan",
+        "plan": "Anotando lo que le vamos a hacer: de aquí sale el presupuesto"
+      },
+      "legend": {
+        "existing": "Ya tenía o hecho",
+        "planned": "Pendiente (con «P»)",
+        "finding": "Hallazgos (caries, fracturas…): en Diagnóstico"
+      },
+      "hint": {
+        "diagnosis": "Lo que tiene: caries, lesiones",
+        "existing": "Lo que trae hecho de antes; no entra en el plan",
+        "plan": "Lo que le vamos a hacer; de aquí sale el presupuesto"
+      },
+      "planLines": "Lo que necesita",
+      "emptyPlan": "Todavía no hay nada apuntado. Elige un tratamiento y pulsa la pieza.",
+      "total": "Total",
+      "draftPlan": "Plan en borrador",
+      "changeFaces": "Cambiar caras",
+      "saveFaces": "Guardar caras",
+      "remove": "Quitar",
+      "markPerformed": "Marcar como realizado",
+      "performedBy": "Realizado por",
+      "existingNote": "Este tratamiento ya estaba hecho y no forma parte del plan.",
+      "reload": "Recargar",
+      "multiToothUnavailable": "Los puentes y las férulas todavía no están en el odontograma único.",
+      "added": "Apuntado",
+      "performed": "Marcado como realizado",
+      "pickProfessional": "Elige quién lo ha realizado",
+      "noRights": "Tu rol solo permite ver el odontograma.",
+      "selected": "Pieza {tooth}",
+      "enableSwitch": "Odontograma único (prueba)",
+      "done": "Hecho",
+      "budgetTitle": "Presupuesto",
+      "confirmPlan": "Confirmar plan",
+      "confirmWaiting": "Cuando la doctora confirme el plan se crea el presupuesto.",
+      "confirmHint": "Solo la doctora confirma el plan.",
+      "presentBudget": "Presentar presupuesto",
+      "presented": "Presupuesto presentado",
+      "editAmounts": "Editar importes",
+      "acceptInClinic": "Registrar aceptación",
+      "goCollect": "Ir a cobrar",
+      "confirmedToast": "Plan confirmado",
+      "confirmedPlan": "Plan confirmado",
+      "confirmedLineNote": "Este plan ya está confirmado: aquí solo se puede marcar como realizado. Para cambiarlo, reábrelo desde Planes de tratamiento."
     }
   },
   "pipeline": {
@@ -2365,7 +2346,6 @@
     "actions": {
       "send": "Enviar al paciente",
       "accept": "Aceptar presupuesto",
-      "sendAgain": "Enviar de nuevo",
       "acceptPartial": "Aceptar seleccionados",
       "reject": "Rechazar",
       "cancel": "Cancelar presupuesto",
@@ -2403,12 +2383,7 @@
       "surfaces": "Superficies",
       "notes": "Notas",
       "notesPlaceholder": "Observaciones sobre este tratamiento...",
-      "managedByPlan": "Las líneas de este presupuesto se gestionan desde el plan de tratamiento {plan}.",
-      "noDiscount": "Sin descuento",
-      "unitPriceMin": "El precio unitario no puede ser negativo",
-      "discountNegative": "El descuento no puede ser negativo",
-      "discountPercentageMax": "El porcentaje de descuento no puede superar el 100 %",
-      "discountAmountMax": "El descuento no puede superar el importe de la línea ({max})"
+      "managedByPlan": "Las líneas de este presupuesto se gestionan desde el plan de tratamiento {plan}."
     },
     "signature": {
       "title": "Firma digital",
@@ -2685,11 +2660,6 @@
     }
   },
   "invoice": {
-    "issueOnAccount": {
-      "prompt": "El paciente tiene {available} disponibles a cuenta. ¿Quieres aplicar {amount} a esta factura?",
-      "apply": "Aplicar {amount}",
-      "skip": "Emitir sin aplicar"
-    },
     "title": "Facturas",
     "description": "Gestiona facturas y pagos de pacientes",
     "createFromBudget": "Crear factura desde presupuesto",
@@ -2784,7 +2754,6 @@
       "patientBalanceHint": "Este paciente tiene {amount} a cuenta",
       "modalTitle": "Aplicar cobros a cuenta",
       "modalDescription": "Selecciona los cobros a cuenta existentes que quieres aplicar a esta factura. Se preseleccionan por orden de antigüedad hasta cubrir el saldo pendiente.",
-      "totalPayment": "Importe",
       "available": "Disponible",
       "balanceDue": "Saldo pendiente",
       "willApply": "Se aplicará",
@@ -3102,6 +3071,7 @@
       "missingNumbers": "Números faltantes:",
       "noData": "Sin datos para el período seleccionado",
       "noOverdue": "No hay facturas vencidas",
+      "overdueShowing": "Se muestran las {shown} más antiguas de {total} facturas vencidas",
       "invoiceAging": "Antigüedad de facturas",
       "invoiceAgingDescription": "Totales emitidos pendientes por tramo. Lo no vencido va aparte.",
       "notDue": "No vencidas",
@@ -3228,6 +3198,90 @@
     "loadError": "No se pudieron cargar los datos del informe"
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Detalles del mensaje",
+      "description": "Detalles de entrega y contenido de este mensaje.",
+      "loadError": "No se pudo cargar el mensaje.",
+      "close": "Cerrar",
+      "fields": {
+        "channel": "Canal",
+        "direction": "Dirección",
+        "recipient": "Destinatario",
+        "template": "Plantilla",
+        "subject": "Asunto",
+        "status": "Estado",
+        "attempts": "Intentos",
+        "nextAttempt": "Próximo intento",
+        "provider": "Proveedor",
+        "created": "Creado",
+        "sent": "Enviado",
+        "delivered": "Entregado",
+        "read": "Leído",
+        "triggeredBy": "Origen"
+      },
+      "attemptsValue": "{count} de {max}",
+      "triggeredByEvent": "Automático: {event}",
+      "manualSend": "Marcado como enviado por el personal",
+      "channels": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Notificación push"
+      },
+      "directions": {
+        "outbound": "Enviado al paciente",
+        "inbound": "Recibido del paciente"
+      },
+      "statuses": {
+        "queued": "En cola",
+        "sending": "Enviando",
+        "awaiting_manual": "A la espera de envío manual",
+        "sent": "Enviado",
+        "failed": "Fallido",
+        "skipped": "Omitido",
+        "delivered": "Entregado",
+        "read": "Leído",
+        "received": "Recibido"
+      },
+      "error": "Error",
+      "skipReason": "Motivo por el que no se envió",
+      "skipReasons": {
+        "appointment_inactive": "La cita se canceló o el paciente no acudió",
+        "appointment_started": "La cita ya había empezado o se había realizado",
+        "verified_consent_required": "El paciente no ha dado el consentimiento necesario",
+        "whatsapp_consent_required": "Se requiere el consentimiento de WhatsApp",
+        "sms_rate_limited": "Se alcanzó el límite diario de SMS"
+      },
+      "content": {
+        "title": "Contenido",
+        "rerendered": "Contenido regenerado a partir de la plantilla",
+        "rerenderedHint": "No se guardó una copia de este mensaje. Puede diferir de lo que recibió el paciente si la plantilla o el diseño de la clínica han cambiado desde entonces.",
+        "emailFrame": "Contenido del email",
+        "textVersion": "Versión en texto plano"
+      },
+      "reasons": {
+        "context_unavailable": "El contenido ya no está disponible porque los datos se eliminaron o nunca se guardaron.",
+        "template_not_found": "No se puede mostrar el contenido porque la plantilla ya no existe.",
+        "render_failed": "No se pudo regenerar el contenido a partir de la plantilla."
+      }
+    },
+    "branding": {
+      "title": "Diseño de los correos",
+      "hint": "Elige un logo o un color para esta clínica. Si copias el diseño de reservas, los cambios posteriores no se sincronizan.",
+      "copy": "Copiar de la reserva online",
+      "logo": "Logo de la clínica",
+      "upload": "Subir logo",
+      "remove": "Quitar logo",
+      "color": "Color de acento",
+      "removeColor": "Quitar color",
+      "invalidColor": "Usa un color como #00695C.",
+      "invalidLogo": "Elige un PNG o JPEG válido dentro de los límites indicados.",
+      "reset": "Restaurar diseño original",
+      "preview": "Vista previa del correo",
+      "saved": "Diseño guardado.",
+      "error": "No se ha podido cargar, previsualizar o guardar el diseño.",
+      "retry": "Reintentar"
+    },
     "communications": {
       "language": {
         "cardTitle": "Idioma de comunicaciones",
@@ -3265,17 +3319,17 @@
     "infoDisabled": "Desactivada: La notificación no se enviará ni aparecerá la opción de envío.",
     "types": {
       "appointment_confirmation": "Confirmación de cita",
-      "appointment_confirmation_desc": "Email de confirmación cuando se agenda una cita",
+      "appointment_confirmation_desc": "Confirma la cita al agendarla",
       "appointment_cancelled": "Cancelación de cita",
-      "appointment_cancelled_desc": "Email de aviso cuando se cancela una cita",
+      "appointment_cancelled_desc": "Avisa al paciente cuando se cancela una cita",
       "appointment_reminder": "Recordatorio de cita",
-      "appointment_reminder_desc": "Email de recordatorio antes de la cita",
+      "appointment_reminder_desc": "Recuerda al paciente su próxima cita",
       "budget_sent": "Envío de presupuesto",
-      "budget_sent_desc": "Email con el detalle del presupuesto",
+      "budget_sent_desc": "Incluye los detalles del presupuesto",
       "budget_accepted": "Presupuesto aceptado",
-      "budget_accepted_desc": "Email de confirmación cuando se acepta un presupuesto",
+      "budget_accepted_desc": "Confirma la aceptación del presupuesto",
       "welcome": "Bienvenida",
-      "welcome_desc": "Email de bienvenida para nuevos pacientes",
+      "welcome_desc": "Da la bienvenida a nuevos pacientes",
       "invoice_sent": "Envío de factura",
       "invoice_sent_desc": "Mensaje con la factura cuando se envía al paciente",
       "budget_reminder": "Recordatorio de presupuesto",
@@ -3301,6 +3355,10 @@
       "description": "Configura el servidor SMTP para enviar emails desde tu clínica. Cada clínica puede tener su propia configuración.",
       "configure": "Configurar",
       "provider": "Proveedor",
+      "providers": {
+        "console": "Consola (desarrollo)",
+        "disabled": "Deshabilitado"
+      },
       "host": "Servidor",
       "port": "Puerto",
       "username": "Usuario",
@@ -3310,6 +3368,7 @@
       "useSsl": "Usar SSL",
       "fromEmail": "Email remitente",
       "fromName": "Nombre remitente",
+      "fromNamePlaceholder": "Mi Clínica Dental",
       "security": "Seguridad",
       "testConnection": "Probar conexión",
       "testConnectionTitle": "Probar configuración antes de guardar",
@@ -3509,6 +3568,13 @@
     "titlePlaceholder": "Frontal intraoral — 02/05",
     "capturedAt": "Fecha",
     "exifHint": "Auto desde EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografía",
+      "scan": "Escaneo",
+      "video": "Vídeo"
+    },
     "cat": {
       "all": "Todas",
       "intraoral": "Intraoral",
@@ -3582,5 +3648,27 @@
     "donut": {
       "ariaLabel": "Gráfico circular, {count} segmentos"
     }
+  },
+  "agendaReminders": {
+    "day": "Por confirmar el {day}",
+    "empty": "Sin citas por confirmar",
+    "all": "Seleccionar todas",
+    "select": "Seleccionar a {name}",
+    "action": "Acción",
+    "whatsapp": "Recordatorio por WhatsApp",
+    "email": "Recordatorio por email",
+    "auto": "Recordatorio por el canal de cada paciente",
+    "confirm": "Marcar como confirmadas",
+    "apply": "Aplicar ({count})",
+    "prepared": "Preparadas {done}, omitidas {skipped}",
+    "confirmed": "Confirmadas {done}, omitidas {skipped}",
+    "channel": "Sin canal",
+    "consent": "Sin consentimiento",
+    "duplicate": "Ya preparado o enviado",
+    "unavailable": "No disponible",
+    "error": "Error al procesar",
+    "phone": "Teléfono",
+    "mail": "Email",
+    "optedIn": "WhatsApp con consentimiento"
   }
 }

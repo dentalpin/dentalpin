@@ -72,7 +72,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 
 ## Dependencies
 
-`manifest.depends = ["patients", "agenda", "odontogram", "catalog", "budget", "media", "payments", "billing"]`.
+`manifest.depends = ["patients", "agenda", "odontogram", "catalog", "budget", "media"]`.
 Six dependencies. Anything not on this list is off-limits — no imports,
 no FKs.
 

@@ -42,7 +42,7 @@ class TreatmentPlanModule(BaseModule):
         "author": "DentalPin Core Team",
         "license": "BSL-1.1",
         "category": "official",
-        "depends": ["patients", "agenda", "odontogram", "catalog", "budget", "media", "payments", "billing"],
+        "depends": ["patients", "agenda", "odontogram", "catalog", "budget", "media"],
         "installable": True,
         "auto_install": True,
         "removable": False,
