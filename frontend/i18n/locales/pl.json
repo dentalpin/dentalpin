@@ -351,6 +351,7 @@
       "save": "Zapisz wywiad",
       "fetchError": "Błąd podczas wczytywania wywiadu medycznego",
       "saveSuccess": "Wywiad medyczny zapisany",
+      "saveConflict": "Ktoś inny zmienił ten wywiad medyczny podczas edycji. Twoje zmiany nie zostały zapisane: zamknij formularz, otwórz go ponownie i wprowadź je jeszcze raz.",
       "saveError": "Błąd podczas zapisywania wywiadu medycznego",
       "allergies": "Alergie",
       "allergiesCount": "{n} alergia | {n} alergie | {n} alergii",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
+      "record": "Zapisz",
+      "fromAppointment": "Z wizyty",
+      "totalPrice": "Kwota łączna",
+      "invalidPrice": "Wprowadź nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.",
+      "retryPrice": "Wczytaj kwotę ponownie",
       "toggle": "Zapisz jako wykonane",
       "toggleHint": "Zapisane jako wykonane dzisiaj i gotowe do rozliczenia. Plan leczenia nie jest wymagany.",
       "recorded": "Zapisano jako wykonane",
@@ -1031,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Niezaplanowane diagnozy",
+        "addButton": "Zaplanuj",
+        "addedToast": "Dodano {treatment} do zęba {tooth}"
       }
     },
     "tooth": "Ząb"
@@ -1227,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Dni wizyt",
+      "modalTitle": "Dni wizyt specjalistów",
+      "modalSubtitle": "Zaznacz dni, w których specjalista przyjmuje w klinice. Tylko informacyjnie — nie blokuje ani nie otwiera terminów.",
+      "badgeLabel": "Wizyta",
+      "hint": "Kliknij dni, aby je zaznaczyć lub odznaczyć. Kolorowe kropki pokazują innych specjalistów obecnych tego dnia.",
+      "allDay": "Cały dzień",
+      "startTime": "Godzina rozpoczęcia",
+      "endTime": "Godzina zakończenia",
+      "invalidTimeRange": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "Np. Ortodoncja, implanty…",
+      "pendingAdd": "+{count} dzień do dodania | +{count} dni do dodania | +{count} dni do dodania",
+      "pendingRemove": "-{count} dzień do usunięcia | -{count} dni do usunięcia | -{count} dni do usunięcia",
+      "saved": "Zapisano dni wizyt",
+      "saveError": "Nie udało się zapisać dni wizyt"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "Opcjonalny - pomaga zidentyfikować plan",
       "additionalNotes": "Dodatkowe notatki",
       "quickTip": "Po utworzeniu planu możesz dodawać zabiegi z diagramu zębowego lub katalogu.",
-      "createButton": "Utwórz plan"
+      "createButton": "Utwórz plan",
+      "fromDiagnosis": {
+        "title": "Uwzględnij z diagnozy ({count})",
+        "subtitle": "Edytowalne sugestie dziedziczące ząb i powierzchnie.",
+        "selectAll": "Zaznacz wszystko",
+        "clearAll": "Wyczyść",
+        "createWithCount": "Utwórz plan ({count})",
+        "addedToast": "Dodano {count} zabieg do planu | Dodano {count} zabiegi do planu | Dodano {count} zabiegów do planu"
+      }
     },
     "actions": {
       "activate": "Aktywuj plan",
@@ -2836,6 +2872,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Pacjent ma {available} dostępnej przedpłaty. Czy zaliczyć {amount} na poczet tej faktury?",
+      "apply": "Zalicz {amount}",
+      "skip": "Wystaw bez zaliczania"
+    },
     "title": "Faktury",
     "description": "Zarządzaj fakturami i rozliczeniami",
     "new": "Nowa faktura",

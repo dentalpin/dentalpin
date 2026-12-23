@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
 
@@ -53,8 +54,19 @@ class OnlineBookingModule(BaseModule):
         settings = await db.get(BookingSettings, clinic_id)
         return (settings.accent_color, settings.logo_data) if settings else (None, None)
 
+    async def get_appointment_links(self, db: AsyncSession, appointment) -> dict[str, str]:
+        """Signed cancel / change URLs for a patient email (#1727); ``{}`` when off."""
+        from .service import BookingService
+
+        return await BookingService.appointment_links(db, appointment)
+
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]
+
+    def get_erasure_contributors(self) -> list[ErasureContributor]:
+        from .erasure import OnlineBookingErasureContributor
+
+        return [OnlineBookingErasureContributor()]
 
     def get_scheduled_jobs(self) -> list[ScheduledJob]:
         from .tasks import cleanup

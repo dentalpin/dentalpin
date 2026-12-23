@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1812): the GST report (summary, transactions, CSV) listed invoices brought in by the migration importer (`is_historical`) with zero taxable value and zero tax and counted them in `invoice_count`. `_invoice_conditions` now excludes them, as `accounting_export` does.
+
 - fix(#1684): an invoice could not be issued for a patient with a national ID (e.g. Aadhaar) and no billing tax ID: since #1627 that ID reached the hook as the recipient GSTIN and was refused as invalid. `IndiaGstHook.national_id_is_tax_id` is now `False`, so only an explicit billing tax ID is the recipient GSTIN; the invoice issues as B2C and the ID is not printed or reported as a GSTIN.
 
 - fix(#1344): "Show SAC codes on invoice" had no effect and the PDF never printed SAC codes. Issue now snapshots each line's SAC into `compliance_data['IN']['line_sac_codes']`, and `enhance_pdf_data` hands them to billing as `item_annotations` ("SAC 999312") when the snapshotted switch is on. Invoices issued before this fix have no per-line snapshot and print no SAC.

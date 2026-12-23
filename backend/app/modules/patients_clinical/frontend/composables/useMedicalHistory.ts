@@ -94,10 +94,14 @@ export function useMedicalHistory(patientId: Ref<string | undefined>) {
       })
       return true
     } catch (e) {
-      error.value = t('patients.medicalHistory.saveError')
+      const isStale = (e as { statusCode?: number }).statusCode === 409
+      error.value = t(isStale ? 'patients.medicalHistory.saveConflict' : 'patients.medicalHistory.saveError')
+      // Someone else saved meanwhile: load their version so reopening the
+      // editor starts from it (#1780).
+      if (isStale) await fetchMedicalHistory()
       toast.add({
         title: t('common.error'),
-        description: t('patients.medicalHistory.saveError'),
+        description: t(isStale ? 'patients.medicalHistory.saveConflict' : 'patients.medicalHistory.saveError'),
         color: 'error'
       })
       console.error('Failed to save medical history:', e)

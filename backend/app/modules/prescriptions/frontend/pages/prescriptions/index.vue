@@ -58,9 +58,12 @@ async function refresh() {
   isLoading.value = true
   try {
     items.value = await listForPatient(patientId.value)
-    const w = await warnings(patientId.value)
-    allergyWarnings.value = w.allergies
-    flagWarnings.value = w.interaction_flags
+    // Allergies and interactions are medical history: only for roles that can read it.
+    if (can(PERMISSIONS.medicalHistory.read)) {
+      const w = await warnings(patientId.value)
+      allergyWarnings.value = w.allergies
+      flagWarnings.value = w.interaction_flags
+    }
     templates.value = await listTemplates()
     patientName.value = await getPatientName(patientId.value)
   } finally {

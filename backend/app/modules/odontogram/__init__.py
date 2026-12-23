@@ -50,6 +50,7 @@ class OdontogramModule(BaseModule):
             "write",
             "treatments.read",
             "treatments.write",
+            "treatments.price_override",
         ]
 
     def get_event_handlers(self) -> dict:

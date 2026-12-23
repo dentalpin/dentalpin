@@ -168,6 +168,12 @@ the call-list roles can't read `/auth/users`, which needs
   explicit link via the "Agendar cita" row action (which passes
   `recall_id`) or `POST /recalls/{id}/link-appointment`. Better one
   miss than one wrong link — recall history is patient-trust-critical.
+- **CSV export labels come from the module's UI messages** (#1828).
+  `csv_labels.recall_label` reads `frontend/i18n/locales/<lang>.json`
+  (`recalls.reasons` / `priority` / `status`) for the `locale` query
+  param, falling back to the base language, then English, then the
+  code. A new code needs its UI label, or the CSV prints the code. The
+  file starts with a UTF-8 BOM for Excel.
 - **Reason intervals are 0..60 months.** `PUT /settings` answers 422
   for anything else (the panel's `min`/`max`); `0` means "no
   suggestion for this reason". `suggest_next_for_treatment` also skips

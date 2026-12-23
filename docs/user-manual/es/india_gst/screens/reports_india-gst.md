@@ -21,6 +21,12 @@ _Pantalla `/reports/india-gst` del módulo `india_gst`. Informe de
 transacciones/conciliación GST — no es un artefacto de presentación
 GSTR-1 estatutario validado._
 
+## Qué incluye
+
+Facturas emitidas, parcialmente pagadas y pagadas, y facturas
+rectificativas. Los borradores, las facturas anuladas y las facturas
+traídas con la importación de datos quedan fuera.
+
 ## Permisos
 
 - `india_gst.reports.read`
