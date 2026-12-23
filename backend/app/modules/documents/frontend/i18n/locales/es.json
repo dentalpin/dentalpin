@@ -255,7 +255,10 @@
         "noTreatments": "Sin tratamientos enlazados",
         "consentsCount": "{count} consentimientos creados",
         "saveLinks": "Guardar tratamientos",
-        "linksSaved": "Tratamientos guardados."
+        "linksSaved": "Tratamientos guardados.",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "practitionerVarsWarning": "Este tipo de consentimiento no lleva facultativo: «Facultativo» y «N.º de colegiado» saldrán en blanco. Quita esas variables del texto."
       },
       "wizard": {
         "step1": "Paciente y tratamiento",

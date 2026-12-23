@@ -20,7 +20,7 @@ import qrcode
 from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
 from qrcode.constants import ERROR_CORRECT_M
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -151,6 +151,7 @@ def _template(
         "body": t.body,
         "is_active": t.is_active,
         "purpose": t.purpose,
+        "sort_order": t.sort_order,
         "treatments": treatments or [],
         "consents_count": consents_count,
     }
@@ -354,7 +355,13 @@ class ConsentService:
         if not include_archived:
             stmt = stmt.where(ConsentTemplate.is_active.is_(True))
         rows = list(
-            (await db.execute(stmt.order_by(ConsentTemplate.title, ConsentTemplate.id))).scalars()
+            (
+                await db.execute(
+                    stmt.order_by(
+                        ConsentTemplate.sort_order, ConsentTemplate.title, ConsentTemplate.id
+                    )
+                )
+            ).scalars()
         )
         ids = [t.id for t in rows]
         links = await treatments_by_template(db, ctx.clinic_id, ids)
@@ -373,6 +380,32 @@ class ConsentService:
         return {"data": await replace_template_treatments(db, ctx.clinic_id, t, catalog_item_ids)}
 
     @staticmethod
+    async def set_template_order(ids, ctx, db):
+        """Positions follow ``ids``; templates not listed keep their place after them."""
+        if len(set(ids)) != len(ids):
+            raise ConsentValidationError("Duplicate template ids")
+        rows = {
+            t.id: t
+            for t in (
+                await db.execute(
+                    select(ConsentTemplate).where(ConsentTemplate.clinic_id == ctx.clinic_id)
+                )
+            ).scalars()
+        }
+        if any(i not in rows for i in ids):
+            raise ConsentValidationError("Unknown template in the order")
+        for position, template_id in enumerate(ids, start=1):
+            rows[template_id].sort_order = position * 10
+        rest = sorted(
+            (t for t in rows.values() if t.id not in set(ids)),
+            key=lambda t: (t.sort_order, t.title),
+        )
+        for offset, template in enumerate(rest, start=len(ids) + 1):
+            template.sort_order = offset * 10
+        await db.flush()
+        return {"data": [str(i) for i in ids]}
+
+    @staticmethod
     async def create_template(data, ctx, db):
         title, body = data.title.strip(), data.body.strip()
         if not title or not body:
@@ -383,6 +416,14 @@ class ConsentService:
             title=title,
             body=body,
             purpose=getattr(data, "purpose", None) or "treatment",
+            sort_order=(
+                await db.scalar(
+                    select(func.coalesce(func.max(ConsentTemplate.sort_order), 0)).where(
+                        ConsentTemplate.clinic_id == ctx.clinic_id
+                    )
+                )
+            )
+            + 10,
         )
         db.add(t)
         await db.flush()
@@ -485,7 +526,15 @@ class ConsentService:
             raise ConsentNotFoundError("Patient or template not found")
         if not template.is_active:
             raise ConsentConflictError("Archived templates cannot be used for new consents")
-        professional = await _resolve_active_professional(db, ctx.clinic_id, data.professional_id)
+        # Only treatment consents have a practitioner; the others are collected by the
+        # clinic as data controller and never carry one.
+        professional = None
+        if template.purpose == "treatment":
+            if data.professional_id is None:
+                raise ConsentValidationError("A practitioner is required for treatment consents")
+            professional = await _resolve_active_professional(
+                db, ctx.clinic_id, data.professional_id
+            )
         overrides = _extract_overrides(getattr(data, "overrides", None))
         await _apply_patient_overrides(
             db, ctx, patient, overrides, bool(getattr(data, "save_to_patient", False))
@@ -518,7 +567,7 @@ class ConsentService:
             status="draft",
             content=content,
             created_by=ctx.user_id,
-            professional_id=professional.id,
+            professional_id=professional.id if professional else None,
             template_id=template.id,
             purpose=template.purpose,
         )
@@ -526,7 +575,7 @@ class ConsentService:
         await db.flush()
         result: dict[str, object] = {
             "id": str(doc.id),
-            "professional_id": str(professional.id),
+            "professional_id": str(professional.id) if professional else None,
             "missing_variables": missing,
         }
         if unknown:

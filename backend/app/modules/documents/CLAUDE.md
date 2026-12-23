@@ -262,6 +262,13 @@ Nuxt layer at `frontend/` with:
   never saved to the patient.
 - Endpoints: `GET /consents/inbox`, `/consents/inbox/summary`, `GET /consents/{id}/preview`,
   `GET|PUT /consent-templates/{id}/treatments` (`documents.read` / `documents.write`).
+- Practitioner: only `treatment` templates name one (`professional_id` required there; 422 without it).
+  WhatsApp, data-protection, commercial and review-reminder consents are the clinic's as data
+  controller: no practitioner in the wizard, strip, signing page or the PDF's final block (the clinic
+  is named there). The template editor warns when such a template uses `{{ professional_* }}`.
+- Template order: `consent_templates.sort_order` (migration `doc_0006`), moved with
+  `PUT /consent-templates/order` (full id list); new templates go last; lists and pickers keep it.
+- The signed PDF's final block shows the practitioner as name + licence only (no empty signature line).
 - No nav badge: the menu has no counter mechanism; counts live in the inbox tiles.
 
 ## Gotchas

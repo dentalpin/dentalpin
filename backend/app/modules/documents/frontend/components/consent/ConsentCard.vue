@@ -3,7 +3,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 import ConsentProfessionalSelect from './ConsentProfessionalSelect.vue'
 import ConsentReadinessPanel, { type ConsentOverridesPayload } from './ConsentReadinessPanel.vue'
 
-interface ConsentTemplate { id: string, title: string, body: string, is_active?: boolean }
+interface ConsentTemplate { id: string, title: string, body: string, is_active?: boolean, purpose?: string }
 interface ConsentDocument {
   id: string
   title: string
@@ -42,6 +42,11 @@ const templateOptions = computed(() =>
     .filter(item => item.is_active !== false)
     .map(item => ({ label: item.title, value: item.id }))
 )
+// Only treatment consents name a practitioner (the others are the clinic's, as data controller).
+const needsProfessional = computed(() => {
+  const tpl = templates.value.find(item => item.id === templateId.value)
+  return !tpl || !tpl.purpose || tpl.purpose === 'treatment'
+})
 const canWritePatient = computed(() => can(PERMISSIONS.patients.write))
 const message = ref('')
 const busy = ref(false)
@@ -97,7 +102,7 @@ async function refresh() {
 }
 
 async function create() {
-  if (!templateId.value || !professionalId.value) return
+  if (!templateId.value || (needsProfessional.value && !professionalId.value)) return
   busy.value = true
   blanksWarning.value = false
   try {
@@ -106,7 +111,7 @@ async function create() {
     }>('/api/v1/documents/consents', {
       patient_id: props.ctx.patient.id,
       template_id: templateId.value,
-      professional_id: professionalId.value
+      professional_id: needsProfessional.value ? professionalId.value : undefined
     })
     const unknown = result.data.unknown_variables
     if (unknown?.length) {
@@ -267,7 +272,7 @@ onMounted(() => refresh())
       />
     </div>
     <ConsentProfessionalSelect
-      v-if="can(PERMISSIONS.generatedDocuments.write)"
+      v-if="can(PERMISSIONS.generatedDocuments.write) && needsProfessional"
       v-model="professionalId"
       :patient-id="props.ctx.patient.id"
       :disabled="busy"
@@ -277,7 +282,7 @@ onMounted(() => refresh())
       class="flex flex-wrap gap-2"
     >
       <UButton
-        :disabled="!templateId || !professionalId || busy"
+        :disabled="!templateId || (needsProfessional && !professionalId) || busy"
         data-testid="consent-create-button"
         @click="create"
       >

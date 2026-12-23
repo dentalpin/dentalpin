@@ -27,6 +27,22 @@ def upgrade() -> None:
         "consent_templates",
         sa.Column("purpose", sa.String(20), nullable=False, server_default="treatment"),
     )
+    # Order chosen in Settings; existing templates keep today's alphabetical order.
+    op.add_column(
+        "consent_templates",
+        sa.Column("sort_order", sa.Integer(), nullable=False, server_default="0"),
+    )
+    op.execute(
+        """
+        UPDATE consent_templates t
+        SET sort_order = r.n * 10
+        FROM (
+            SELECT id, row_number() OVER (PARTITION BY clinic_id ORDER BY title, id) AS n
+            FROM consent_templates
+        ) r
+        WHERE r.id = t.id
+        """
+    )
     values = ", ".join(f"'{value}'" for value in PURPOSES)
     op.create_check_constraint(
         "ck_consent_templates_purpose", "consent_templates", f"purpose IN ({values})"
@@ -100,3 +116,4 @@ def downgrade() -> None:
     op.drop_column("generated_documents", "template_id")
     op.drop_constraint("ck_consent_templates_purpose", "consent_templates", type_="check")
     op.drop_column("consent_templates", "purpose")
+    op.drop_column("consent_templates", "sort_order")

@@ -480,3 +480,70 @@ async def test_period_edges_follow_the_clinic_timezone(
         last_inside.astimezone(UTC).strftime("%Y-%m-%dT%H:%M")
     )
     assert (await _summary(client, auth_headers))["missing"] == 1
+
+
+async def test_templates_can_be_ordered_and_new_ones_go_last(client, auth_headers, test_clinic):
+    ids = []
+    for title in ("Zeta", "Alfa", "Beta"):
+        r = await client.post(
+            f"{BASE}/consent-templates", headers=auth_headers, json={"title": title, "body": "x"}
+        )
+        assert r.status_code == 201, r.text
+        ids.append(r.json()["data"]["id"])
+
+    async def titles():
+        data = (await client.get(f"{BASE}/consent-templates", headers=auth_headers)).json()["data"]
+        return [t["title"] for t in data]
+
+    # Created in this order, listed in this order (not alphabetical).
+    assert await titles() == ["Zeta", "Alfa", "Beta"]
+    moved = await client.put(
+        f"{BASE}/consent-templates/order",
+        headers=auth_headers,
+        json={"ids": [ids[2], ids[0]]},
+    )
+    assert moved.status_code == 200
+    assert await titles() == ["Beta", "Zeta", "Alfa"]
+    bad = await client.put(
+        f"{BASE}/consent-templates/order",
+        headers=auth_headers,
+        json={"ids": [ids[0], "00000000-0000-0000-0000-000000000000"]},
+    )
+    assert bad.status_code == 422
+
+
+async def test_only_treatment_consents_need_and_carry_a_practitioner(
+    client, auth_headers, test_clinic, test_patient
+):
+    treatment = await client.post(
+        f"{BASE}/consent-templates",
+        headers=auth_headers,
+        json={"title": "Endodoncia", "body": "x", "purpose": "treatment"},
+    )
+    whatsapp = await client.post(
+        f"{BASE}/consent-templates",
+        headers=auth_headers,
+        json={"title": "WhatsApp", "body": "Texto", "purpose": "whatsapp"},
+    )
+    body = {"patient_id": str(test_patient.id)}
+    refused = await client.post(
+        f"{BASE}/consents",
+        headers=auth_headers,
+        json={**body, "template_id": treatment.json()["data"]["id"]},
+    )
+    assert refused.status_code == 422
+    made = await client.post(
+        f"{BASE}/consents",
+        headers=auth_headers,
+        json={**body, "template_id": whatsapp.json()["data"]["id"]},
+    )
+    assert made.status_code == 201, made.text
+    assert made.json()["data"]["professional_id"] is None
+    link = await client.post(
+        f"{BASE}/consents/{made.json()['data']['id']}/links?purpose=sign", headers=auth_headers
+    )
+    token = link.json()["data"]["token"]
+    pub = await client.get(
+        f"{BASE}/public/consents/current", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert "professional" not in pub.json()["data"]

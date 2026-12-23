@@ -1295,7 +1295,9 @@ async def test_signed_pdf_prints_id_document(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = " ".join(
-        subprocess.run(["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True)
+        subprocess.run(
+            ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
+        )
         .stdout.decode()
         .split()
     )

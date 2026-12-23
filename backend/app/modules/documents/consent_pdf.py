@@ -576,12 +576,18 @@ def render_consent_html(
         "</div>"
     )
 
+    # Consents the clinic collects as data controller (WhatsApp, RGPD…) have no
+    # practitioner: the clinic is named there instead.
     prof_sig_col = ""
+    prof_sig_caption = ""
     if prof_name:
         prof_sig_parts = [prof_name]
         if prof_license:
             prof_sig_parts.append(f"{labels['license_no']} {prof_license}")
         prof_sig_caption = " · ".join(prof_sig_parts)
+    elif header.get("name"):
+        prof_sig_caption = header["name"]
+    if prof_sig_caption:
         prof_sig_col = (
             # Name and licence only: the practitioner does not sign on the tablet, so no
             # empty signature line (decision of the clinic, 23/12).

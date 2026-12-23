@@ -118,3 +118,7 @@ texto aparece una lista breve de las variables.
 Quien tenga `documents.write` (administradores y dentistas por defecto).
 Los auxiliares pueden elegir una plantilla en la ficha del paciente,
 pero no ven esta pantalla.
+
+## Orden, propósito y facultativo
+
+Cada plantilla tiene flechas ↑ ↓ para ordenar la lista; ese orden es el que se ve al crear un consentimiento. El **propósito** distingue los consentimientos de tratamiento de los de protección de datos, WhatsApp, comunicaciones comerciales y recordatorios de revisión. Solo los de tratamiento llevan facultativo (y obligan a elegirlo); en los demás figura la clínica como responsable y, si el texto usa las variables de facultativo, el editor avisa. Un texto nuevo usa el formato nuevo en los consentimientos que se creen a partir de entonces; los títulos llevan `## ` delante y los consentimientos ya firmados no cambian.

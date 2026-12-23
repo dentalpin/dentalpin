@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -128,6 +129,10 @@ class ConsentTemplate(Base):
     # What the template is for; ``treatment`` is the default and changes nothing.
     purpose: Mapped[str] = mapped_column(
         String(20), nullable=False, default="treatment", server_default="treatment"
+    )
+    # Position in the template lists, set by moving templates up and down in Settings.
+    sort_order: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

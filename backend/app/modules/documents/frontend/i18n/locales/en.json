@@ -255,7 +255,10 @@
         "noTreatments": "No linked treatments",
         "consentsCount": "{count} consents created",
         "saveLinks": "Save treatments",
-        "linksSaved": "Treatments saved."
+        "linksSaved": "Treatments saved.",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "practitionerVarsWarning": "This kind of consent has no practitioner: the practitioner name and licence number will be blank. Remove those variables from the text."
       },
       "wizard": {
         "step1": "Patient and treatment",

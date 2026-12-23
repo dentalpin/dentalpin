@@ -110,9 +110,15 @@ const suggestedTemplateIds = computed(() => {
   if (!id) return new Set<string>()
   return new Set(templates.value.filter(tpl => tpl.treatments.some(x => x.id === id)).map(tpl => tpl.id))
 })
+// Consents about a treatment name a practitioner; the ones the clinic collects as
+// data controller (WhatsApp, data protection…) do not.
+const needsProfessional = computed(() => {
+  const tpl = templates.value.find(item => item.id === templateId.value)
+  return !tpl || tpl.purpose === 'treatment'
+})
 const templateItems = computed(() =>
   [...templates.value]
-    .sort((a, b) => Number(suggestedTemplateIds.value.has(b.id)) - Number(suggestedTemplateIds.value.has(a.id)) || a.title.localeCompare(b.title))
+    .sort((a, b) => Number(suggestedTemplateIds.value.has(b.id)) - Number(suggestedTemplateIds.value.has(a.id)))
     .map(tpl => ({
       label: suggestedTemplateIds.value.has(tpl.id) ? `${tpl.title} · ${t('documents.consents.wizard.suggested')}` : tpl.title,
       value: tpl.id
@@ -125,7 +131,8 @@ watch(treatmentOption, () => {
 })
 
 const step1Valid = computed(() =>
-  canWrite.value && !!selectedPatient.value?.id && !!templateId.value && !!professionalId.value
+  canWrite.value && !!selectedPatient.value?.id && !!templateId.value
+  && (!needsProfessional.value || !!professionalId.value)
 )
 
 // --- step 2 -------------------------------------------------------------
@@ -134,7 +141,7 @@ const preview = ref<PreviewData | null>(null)
 const initialMissing = ref<string[]>([])
 
 function draftKey(): string {
-  return `${selectedPatient.value?.id}|${templateId.value}|${professionalId.value}`
+  return `${selectedPatient.value?.id}|${templateId.value}|${needsProfessional.value ? professionalId.value : ''}`
 }
 
 async function loadPreview() {
@@ -166,7 +173,7 @@ async function toReview() {
         {
           patient_id: selectedPatient.value!.id,
           template_id: templateId.value,
-          professional_id: professionalId.value
+          professional_id: needsProfessional.value ? professionalId.value : undefined
         },
         { errorToast: false }
       )
@@ -348,7 +355,7 @@ onMounted(async () => {
         />
       </UFormField>
       <ConsentProfessionalSelect
-        v-if="selectedPatient"
+        v-if="selectedPatient && needsProfessional"
         v-model="professionalId"
         :patient-id="selectedPatient.id"
         :preset-id="presetProfessionalId"

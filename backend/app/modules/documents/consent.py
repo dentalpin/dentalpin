@@ -44,6 +44,14 @@ class TemplateTreatments(BaseModel):
     catalog_item_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
 
 
+class TemplateOrder(BaseModel):
+    """Template ids in the order they should be listed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=500)
+
+
 class ConsentOverrides(BaseModel):
     """Optional values supplied by staff to fill missing consent variables."""
 
@@ -82,7 +90,8 @@ class ConsentOverrides(BaseModel):
 class CreateConsent(BaseModel):
     patient_id: uuid.UUID
     template_id: uuid.UUID
-    professional_id: uuid.UUID
+    # Required for treatment consents; communications/data-protection ones have none.
+    professional_id: uuid.UUID | None = None
     overrides: ConsentOverrides | None = None
     save_to_patient: bool = False
 
@@ -127,6 +136,11 @@ async def list_templates(
 @router.post("/consent-templates", status_code=201)
 async def create_template(data: TemplateBody, ctx: Ctx, _: Write, db: Db) -> dict:
     return await ConsentService.create_template(data, ctx, db)
+
+
+@router.put("/consent-templates/order")
+async def set_template_order(data: TemplateOrder, ctx: Ctx, _: Write, db: Db) -> dict:
+    return await ConsentService.set_template_order(data.ids, ctx, db)
 
 
 @router.put("/consent-templates/{template_id}")

@@ -64,6 +64,27 @@ function onTreatmentsChange(value: TreatmentOption[]) {
 const TEMPLATE_VARIABLES = ['patient_name', 'patient_id_document', 'patient_birth_date', 'patient_phone', 'clinic_name', 'professional_name', 'professional_license', 'treatment_teeth', 'date']
 const variableList = TEMPLATE_VARIABLES.map(name => `{{ ${name} }}`).join(', ')
 
+// A consent the clinic collects as data controller has no practitioner, so these stay blank.
+const practitionerVarsWarning = computed(() =>
+  purpose.value !== 'treatment' && /\{\{\s*professional_(name|license)\s*\}\}/.test(body.value)
+)
+
+async function move(index: number, delta: -1 | 1): Promise<void> {
+  const target = index + delta
+  if (target < 0 || target >= templates.value.length) return
+  const ids = templates.value.map(item => item.id)
+  ;[ids[index], ids[target]] = [ids[target]!, ids[index]!]
+  saving.value = true
+  try {
+    await api.put('/api/v1/documents/consent-templates/order', { ids })
+    await fetchTemplates()
+  } catch (error: unknown) {
+    toast.add({ title: errorMessage(error, t('common.error')), color: 'error' })
+  } finally {
+    saving.value = false
+  }
+}
+
 const canSave = computed(() => !!title.value.trim() && !!body.value.trim() && !saving.value)
 
 async function fetchTemplates(): Promise<void> {
@@ -160,7 +181,7 @@ onMounted(fetchTemplates)
         class="divide-y divide-[var(--color-border-subtle)]"
       >
         <li
-          v-for="template in templates"
+          v-for="(template, index) in templates"
           :key="template.id"
           class="flex items-start justify-between gap-3 py-3"
         >
@@ -199,8 +220,29 @@ onMounted(fetchTemplates)
           <div class="flex shrink-0 gap-2">
             <UButton
               size="xs"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-arrow-up"
+              :aria-label="t('documents.consents.templates.moveUp')"
+              :disabled="saving || index === 0"
+              data-testid="template-move-up"
+              @click="move(index, -1)"
+            />
+            <UButton
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-arrow-down"
+              :aria-label="t('documents.consents.templates.moveDown')"
+              :disabled="saving || index === templates.length - 1"
+              data-testid="template-move-down"
+              @click="move(index, 1)"
+            />
+            <UButton
+              size="xs"
               variant="outline"
               icon="i-lucide-pencil"
+              data-testid="template-edit"
               :disabled="saving"
               @click="edit(template)"
             >
@@ -245,6 +287,14 @@ onMounted(fetchTemplates)
               data-testid="template-purpose"
             />
           </UFormField>
+          <UAlert
+            v-if="practitionerVarsWarning"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            :description="t('documents.consents.templates.practitionerVarsWarning')"
+            data-testid="template-practitioner-warning"
+          />
           <UFormField
             v-if="canLinkTreatments"
             :label="t('documents.consents.templates.treatments')"
