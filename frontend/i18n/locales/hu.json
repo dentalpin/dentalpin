@@ -351,6 +351,7 @@
       "save": "Anamnézis mentése",
       "fetchError": "Hiba az anamnézis betöltésekor",
       "saveSuccess": "Anamnézis elmentve",
+      "saveConflict": "Valaki más módosította ezt az anamnézist szerkesztés közben. A módosításai nem lettek mentve: zárja be az űrlapot, nyissa meg újra, és adja meg őket ismét.",
       "saveError": "Hiba az anamnézis mentésekor",
       "allergies": "Allergiák",
       "allergiesCount": "{n} allergia | {n} allergia",

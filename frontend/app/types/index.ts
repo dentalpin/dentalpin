@@ -2000,6 +2000,7 @@ export interface MedicalHistory {
   anesthesia_reaction_details?: string
 
   // Metadata
+  version?: string
   last_updated_at?: string
   last_updated_by?: string
 }

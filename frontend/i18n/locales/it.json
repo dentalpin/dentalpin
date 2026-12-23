@@ -351,6 +351,7 @@
       "save": "Salva anamnesi",
       "fetchError": "Errore nel caricamento dell'anamnesi",
       "saveSuccess": "Anamnesi salvata",
+      "saveConflict": "Un'altra persona ha modificato questa anamnesi mentre la stavi modificando. Le tue modifiche non sono state salvate: chiudi il modulo, riaprilo e inseriscile di nuovo.",
       "saveError": "Errore nel salvataggio dell'anamnesi",
       "allergies": "Allergie",
       "allergiesCount": "{n} allergia | {n} allergie",

@@ -351,6 +351,7 @@
       "save": "保存病史",
       "fetchError": "加载病史时出错",
       "saveSuccess": "病史已保存",
+      "saveConflict": "在您编辑期间，其他人修改了此病史。您的更改未保存：请关闭表单，重新打开后再次输入。",
       "saveError": "保存病史时出错",
       "allergies": "过敏",
       "allergiesCount": "{n} 项过敏 | {n} 项过敏",

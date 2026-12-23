@@ -351,6 +351,7 @@
       "save": "Save history",
       "fetchError": "Error loading medical history",
       "saveSuccess": "Medical history saved",
+      "saveConflict": "Someone else changed this medical history while you were editing. Your changes were not saved: close the form, open it again and re-enter them.",
       "saveError": "Error saving medical history",
       "allergies": "Allergies",
       "allergiesCount": "{n} allergy | {n} allergies",

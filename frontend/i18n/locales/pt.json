@@ -351,6 +351,7 @@
       "save": "Guardar história",
       "fetchError": "Erro ao carregar a história clínica",
       "saveSuccess": "História clínica guardada",
+      "saveConflict": "Outra pessoa alterou esta história clínica enquanto a editava. As suas alterações não foram guardadas: feche o formulário, abra-o de novo e volte a introduzi-las.",
       "saveError": "Erro ao guardar a história clínica",
       "allergies": "Alergias",
       "allergiesCount": "{n} alergia | {n} alergias",

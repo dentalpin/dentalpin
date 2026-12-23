@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1780): `GET /medical-history` returns a `version` and `PUT` answers 409 when the history changed after that version was loaded. Saving from an outdated page used to archive allergies, medications and diseases someone else had just added. The editor explains it and loads the current history; API clients that send no `version` keep the previous behaviour.
 - fix(#1754): the medical-history editor's allergy rows and the summary card's allergy list label severity and type with `patients.medicalHistory.severity.*` / `allergyTypes.*` instead of printing the stored code; a value outside those keys is shown as stored.
 - fix(#1676): patient alerts return `params` (name, week, medication, INR) next to the Spanish `title`, and the header chips and alerts banner label them in the UI language instead of printing the Spanish title.
 - fix(#1268): `useMedicalHistory` and `usePatientAlerts` skip their request without `patients_clinical.medical.read`, so a role without it no longer gets a 403 toast.

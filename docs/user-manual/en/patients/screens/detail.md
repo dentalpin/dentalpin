@@ -87,7 +87,9 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
     to three of them with their teeth and surfaces (e.g. «Corona #16»).
     Click → dental chart in diagnosis mode.
   - **Medical history** *(patients_clinical)* — allergies, systemic
-    diseases, medication. Click → edit history.
+    diseases, medication. Click → edit history. If someone else
+    changes it while you edit, your save is refused: close the form,
+    open it again and re-enter your changes.
   - **Quick actions** *(patients)* — Appointment, Budget, Document
     and the `patient.summary.actions` slot for sibling modules
     (recalls *Set recall*, notifications, etc.).
