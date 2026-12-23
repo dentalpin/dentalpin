@@ -2850,6 +2850,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "The patient has {available} available on account. Apply {amount} to this invoice?",
+      "apply": "Apply {amount}",
+      "skip": "Issue without applying"
+    },
     "title": "Invoices",
     "description": "Manage invoices and billing",
     "new": "New invoice",

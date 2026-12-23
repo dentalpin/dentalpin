@@ -413,16 +413,11 @@ export function useInvoices() {
   }
 
   async function fetchOnAccountCandidates(invoiceId: string): Promise<OnAccountPaymentCandidate[]> {
-    try {
-      const response = await api.get<ApiResponse<OnAccountPaymentCandidate[]>>(
-        `/api/v1/billing/invoices/${invoiceId}/on-account-candidates`,
-        { errorToast: false }
-      )
-      return response.data
-    } catch (e) {
-      console.error('Failed to fetch on-account candidates:', e)
-      return []
-    }
+    const response = await api.get<ApiResponse<OnAccountPaymentCandidate[]>>(
+      `/api/v1/billing/invoices/${invoiceId}/on-account-candidates`,
+      { errorToast: false }
+    )
+    return response.data
   }
 
   async function applyOnAccount(

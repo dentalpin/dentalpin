@@ -2850,6 +2850,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Le patient dispose de {available} d’acompte. Imputer {amount} à cette facture ?",
+      "apply": "Imputer {amount}",
+      "skip": "Émettre sans imputer"
+    },
     "title": "Factures",
     "description": "Gérer les factures et la facturation",
     "new": "Nouvelle facture",

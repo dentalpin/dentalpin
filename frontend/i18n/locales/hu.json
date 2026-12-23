@@ -2850,6 +2850,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "A páciens számláján {available} felhasználható előleg van. Beszámítasz {amount} összeget ebbe a számlába?",
+      "apply": "{amount} beszámítása",
+      "skip": "Kiállítás beszámítás nélkül"
+    },
     "title": "Számlák",
     "description": "Számlák és számlázás kezelése",
     "new": "Új számla",

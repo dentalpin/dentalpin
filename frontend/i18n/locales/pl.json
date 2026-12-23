@@ -2850,6 +2850,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Pacjent ma {available} dostępnej przedpłaty. Czy zaliczyć {amount} na poczet tej faktury?",
+      "apply": "Zalicz {amount}",
+      "skip": "Wystaw bez zaliczania"
+    },
     "title": "Faktury",
     "description": "Zarządzaj fakturami i rozliczeniami",
     "new": "Nowa faktura",

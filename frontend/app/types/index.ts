@@ -1803,6 +1803,8 @@ export interface InvoiceUpdate {
 // Workflow
 export interface InvoiceIssueRequest {
   issue_date?: string
+  apply_on_account?: boolean
+  on_account_amount?: string
 }
 
 export interface InvoiceSendRequest {

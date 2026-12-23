@@ -2850,6 +2850,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Il paziente dispone di {available} come acconto. Vuoi applicare {amount} a questa fattura?",
+      "apply": "Applica {amount}",
+      "skip": "Emetti senza applicare"
+    },
     "title": "Fatture",
     "description": "Gestisci fatture e fatturazione",
     "new": "Nuova fattura",

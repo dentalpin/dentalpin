@@ -725,6 +725,8 @@ async def issue_invoice(
             issue_date=data.issue_date,
             hook_callback=hook_callback,
             today=clinic_today(ctx.clinic.timezone),
+            apply_on_account=data.apply_on_account,
+            on_account_amount=data.on_account_amount,
         )
 
         # For credit notes, execute the credit note hook after issue
