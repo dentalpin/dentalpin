@@ -78,7 +78,8 @@ or the file is missing; documents the download doesn't re-render).
 
 - `generated_documents` — `id`, `clinic_id`, `patient_id`,
   `document_type`, `title`, `status`, `content` (JSONB), `file_path`
-  (nullable), `created_by` (nullable FK to `users.id`), timestamps.
+  (nullable), `created_by` (nullable FK to `users.id`),
+  `professional_id` (nullable FK to `users.id`, indexed, migration `doc_0005` — required for new informed consents), timestamps.
 
 ## Lifecycle
 
@@ -102,7 +103,9 @@ refused with `409`. Consents already created from a template are unaffected
 (they hold their own text snapshot) and stay readable, signable and revocable.
 The signer also supplies an ID document (`consent_evidence.signer_id_document`, migration `doc_0004`): required when the relationship is `guardian` or `representative`, optional for the patient, normalised by NFKC folding, removing whitespace and format (Cf) characters, mapping dashes (Pd) to `-` and decimal digits of any script to `0-9`, and uppercasing, and limited to ASCII letters, digits and `-./` (max 32 after normalisation; the request schema allows 64 raw characters); a violation is a `422` before the link is consumed. Revocation signatures follow the same rule. It is printed in the signed PDF and returned by the staff evidence list.
 
-Templates may contain `{{ variable }}` placeholders (`patient_name`, `patient_id_document`, `patient_birth_date`, `patient_phone`, `clinic_name`, `professional_name`, `professional_license`, `date`). `POST /consents` fills them once into the snapshot (allowlist regex, values escaped for Markdown, missing value → `————` (em dashes, not Markdown syntax), unknown names left verbatim and returned as `unknown_variables`); see the module `CLAUDE.md`.
+Templates may contain `{{ variable }}` placeholders (`patient_name`, `patient_id_document`, `patient_birth_date`, `patient_phone`, `clinic_name`, `professional_name`, `professional_license`, `date`). `POST /consents` requires an active clinic practitioner (`professional_id`, `is_professional=true`; 422 otherwise) so `professional_name` / `professional_license` always reflect the chosen practitioner while `created_by` records the staff preparer. It fills placeholders once into the snapshot (allowlist regex, values escaped for Markdown, missing value → `————`), computes `missing_variables` via the pure `consent_readiness(...)` helper only for variables referenced in the template, and returns unknown names in `unknown_variables`. Staff can complete missing fields before generating a signing link via `POST /consents/{document_id}/complete` (with `overrides`, optional `patients.write`-gated `save_to_patient`, and automatic invalidation of pending links); see the module `CLAUDE.md`.
+
+Informed consent PDFs use a dedicated renderer (`consent_pdf.py`, delegated from `DocumentPDFService._generate_html` only for `informed_consent`), featuring the clinic letterhead logo (or clinic name), a single title, patient/practitioner metadata strip, flowing Markdown body, unbroken patient+practitioner signature block, draft badge on unsigned previews, and `@page` footer with page numbers across all `PDF_LOCALES`. Prescriptions, certificates, referrals, radiology requests and already-signed consent PDFs are unchanged.
 
 Each link stores its selected locale (default: clinic language); signed PDFs
 localize the relationship and show signing time in the clinic timezone, in

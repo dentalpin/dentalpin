@@ -109,7 +109,7 @@
       "title": "Consensi informati",
       "template": "Modello della clinica",
       "selectTemplate": "Selezionare un modello",
-      "create": "Crea e ottieni il link",
+      "create": "Crea consenso",
       "editTemplate": "Modifica modello",
       "manageTemplate": "Crea o modifica modello",
       "templateTitle": "Titolo del modello",
@@ -160,7 +160,26 @@
       "signedToast": "Consenso firmato",
       "formatHelp": "Formattazione: inizi una riga con # (titolo) o ## / ### (sottotitoli), racchiuda il testo tra **doppi asterischi** per il grassetto o *asterisco singolo* per il corsivo, e inizi le righe con - o 1. per gli elenchi. Una riga vuota inizia un nuovo paragrafo. Tutto il resto, inclusi HTML e link, viene mostrato esattamente come scritto.",
       "variablesHelp": "Variabili: scriva {variables} nel testo; vengono compilate quando si crea un consenso da questo modello (paziente, clinica, professionista e data). Un dato mancante appare come ââââ per essere inserito prima della firma. I nomi sconosciuti restano com'erano.",
-      "unknownVariables": "Alcune variabili del modello non sono state riconosciute e sono rimaste invariate: {names}"
+      "unknownVariables": "Alcune variabili del modello non sono state riconosciute e sono rimaste invariate: {names}",
+      "practitioner": "Medico",
+      "selectPractitioner": "Seleziona un medico",
+      "practitionerRequired": "Obbligatorio per creare il consenso",
+      "defaultFromTodayAppointment": "Preso dall'appuntamento di oggi",
+      "defaultFromTreatmentPlan": "Preso dal piano di trattamento attivo",
+      "defaultFromCurrentUser": "Preso dal tuo account medico",
+      "beforeSigningTitle": "Prima di firmare",
+      "beforeSigningHelp": "Mancano alcuni dati usati da questo modello. Completali ora oppure continua senza completarli.",
+      "missingField": {
+        "patient_id_document": "Documento d'identità del paziente",
+        "patient_birth_date": "Data di nascita del paziente",
+        "patient_phone": "Telefono del paziente",
+        "professional_license": "Numero albo del medico"
+      },
+      "licenseSettingsHint": "Applicato solo a questo documento. Per salvarlo in modo permanente, vai in Impostazioni › Utenti.",
+      "saveToPatient": "Salva anche nella scheda del paziente",
+      "continue": "Continua",
+      "continueWithoutCompleting": "Continua senza completare",
+      "continuedWithBlanks": "Avviso: il documento conterrà spazi vuoti (————) per i dati mancanti."
     }
   }
 }

@@ -22,6 +22,7 @@ from app.modules.billing.pdf import InvoicePDFService
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.budget.pdf import BudgetPDFService
 from app.modules.catalog.models import TreatmentCatalogItem
+from app.modules.documents.consent_pdf import CONSENT_PDF_LABELS
 from app.modules.documents.models import GeneratedDocument
 from app.modules.documents.pdf import _LABELS as DOC_LABELS
 from app.modules.documents.pdf import DocumentPDFService
@@ -197,6 +198,13 @@ def test_document_labels_exist_for_every_accepted_locale() -> None:
     for locale in PDF_LOCALES:
         assert locale in DOC_LABELS, locale
         assert set(DOC_LABELS[locale]) == set(english), locale
+
+
+def test_consent_pdf_labels_exist_for_every_accepted_locale() -> None:
+    english = CONSENT_PDF_LABELS["en"]
+    for locale in PDF_LOCALES:
+        assert locale in CONSENT_PDF_LABELS, locale
+        assert set(CONSENT_PDF_LABELS[locale]) == set(english), locale
 
 
 @pytest.mark.parametrize("locale", PDF_LOCALES)

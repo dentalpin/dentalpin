@@ -242,7 +242,21 @@ def test_literal_text_survives_exactly():
 # --- API ---------------------------------------------------------------------
 
 
+async def _ensure_professional_id(client, headers) -> str:
+    pros = await client.get("/api/v1/auth/professionals", headers=headers)
+    if pros.status_code == 200 and pros.json()["data"]:
+        return pros.json()["data"][0]["id"]
+    me = await client.get("/api/v1/auth/me", headers=headers)
+    user_id = me.json()["data"]["user"]["id"]
+    updated = await client.put(
+        f"/api/v1/auth/users/{user_id}", headers=headers, json={"is_professional": True}
+    )
+    assert updated.status_code == 200, updated.text
+    return user_id
+
+
 async def create_consent(client, headers, patient, body, title="Synthetic consent"):
+    professional_id = await _ensure_professional_id(client, headers)
     template = await client.post(
         "/api/v1/documents/consent-templates", headers=headers, json={"title": title, "body": body}
     )
@@ -250,7 +264,11 @@ async def create_consent(client, headers, patient, body, title="Synthetic consen
     created = await client.post(
         "/api/v1/documents/consents",
         headers=headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert created.status_code == 201, created.text
     return template.json()["data"]["id"], created.json()["data"]
@@ -376,6 +394,7 @@ async def test_other_clinic_data_is_never_used(client, auth_headers, test_patien
     )
     db_session.add(stranger)
     await db_session.commit()
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await client.post(
         "/api/v1/documents/consent-templates",
         headers=auth_headers,
@@ -384,7 +403,11 @@ async def test_other_clinic_data_is_never_used(client, auth_headers, test_patien
     response = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(stranger.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(stranger.id),
+            "professional_id": professional_id,
+        },
     )
     assert response.status_code == 404
     assert "Foreign" not in response.text
