@@ -10,7 +10,13 @@
  */
 
 import type { ClinicalMode, TreatmentPlan } from '~~/app/types'
+import { useModuleSlots } from '~~/app/composables/useModuleSlots'
 import { PERMISSIONS } from '~~/app/config/permissions'
+
+interface DiagnosisViewCtx {
+  patientId: string
+  readonly?: boolean
+}
 
 const props = defineProps<{
   patientId: string
@@ -21,20 +27,17 @@ const emit = defineEmits<{
   'plan-view-change': [view: 'list' | 'detail']
 }>()
 
-const { can, isAdmin } = usePermissions()
-
-// Single odontogram: per-clinic option, off by default (treatment_plan module).
-const unifiedSetting = useUnifiedOdontogramSetting()
-const unifiedEnabled = unifiedSetting.enabled
-const { t } = useI18n()
-onMounted(() => {
-  unifiedSetting.load()
-})
-async function toggleUnified(value: boolean) {
-  await unifiedSetting.save(value)
-}
+const { can } = usePermissions()
+const { resolve } = useModuleSlots()
 const router = useRouter()
 const route = useRoute()
+
+const diagnosisView = computed(() =>
+  resolve<DiagnosisViewCtx>('patient.diagnosis.view', {
+    patientId: props.patientId,
+    readonly: props.readonly
+  })[0] ?? null
+)
 
 // ============================================================================
 // State
@@ -122,23 +125,17 @@ watch(currentMode, (newMode) => {
     <!-- Mode Toggle -->
     <ClinicalModeToggle v-model="currentMode" />
 
-    <USwitch
-      v-if="isAdmin && currentMode === 'diagnosis'"
-      :model-value="unifiedEnabled"
-      :label="t('treatmentPlans.unifiedOdontogram.enableSwitch')"
-      data-testid="unified-switch"
-      @update:model-value="toggleUnified"
-    />
-
     <!-- Mode Content -->
     <HistoryMode
       v-if="currentMode === 'history'"
       :patient-id="patientId"
     />
 
-    <UnifiedOdontogramView
-      v-else-if="currentMode === 'diagnosis' && unifiedEnabled"
+    <component
+      :is="diagnosisView.component"
+      v-else-if="currentMode === 'diagnosis' && diagnosisView"
       :patient-id="patientId"
+      :readonly="readonly"
     />
 
     <DiagnosisModeContainer

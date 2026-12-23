@@ -12,9 +12,11 @@ import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 
 // Writing is gated by odontogram.treatments.write + treatment_plan.plans.write
 // (useUnifiedOdontogram.canPlan). The patient page's `odontogram.write` gate is
-// about tooth conditions, which this view never edits, so it is not used here.
+// about tooth conditions, which this view never edits, so `readonly` from the
+// `patient.diagnosis.view` slot is intentionally unused here.
 const props = defineProps<{
   patientId: string
+  readonly?: boolean
 }>()
 
 const { t, locale } = useI18n()

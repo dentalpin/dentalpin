@@ -7,12 +7,35 @@ export function useUnifiedOdontogramSetting() {
   const { can } = usePermissions()
   const { currentClinic } = useClinicState()
   const enabled = useState<boolean>('treatmentPlan:unifiedOdontogramEnabled', () => false)
-  const loaded = useState<boolean>('treatmentPlan:unifiedOdontogramLoaded', () => false)
+  const loadedClinicId = useState<string | null>('treatmentPlan:unifiedOdontogramLoadedClinic', () => null)
+  const saving = useState<boolean>('treatmentPlan:unifiedOdontogramSaving', () => false)
 
-  async function load() {
-    if (loaded.value) return enabled.value
+  const loaded = computed(() => {
     const clinicId = currentClinic.value?.id
-    if (!clinicId || !can(PERMISSIONS.treatmentPlans.read)) return false
+    return !!clinicId && loadedClinicId.value === clinicId
+  })
+
+  /** Seed the flag synchronously from the loaded clinic payload so there is no flicker before GET /settings resolves. */
+  function syncFromClinic() {
+    const clinic = currentClinic.value
+    if (!clinic?.id || !can(PERMISSIONS.treatmentPlans.read)) {
+      enabled.value = false
+      loadedClinicId.value = null
+      return
+    }
+    if (loadedClinicId.value !== clinic.id) {
+      enabled.value = clinic.settings?.unified_odontogram_enabled === true
+    }
+  }
+
+  async function load(force = false) {
+    const clinicId = currentClinic.value?.id
+    if (!clinicId || !can(PERMISSIONS.treatmentPlans.read)) {
+      enabled.value = false
+      loadedClinicId.value = null
+      return false
+    }
+    if (!force && loadedClinicId.value === clinicId) return enabled.value
     try {
       const { data } = await api.get<ApiResponse<{ unified_odontogram_enabled: boolean }>>(
         '/api/v1/treatment_plan/settings',
@@ -22,19 +45,33 @@ export function useUnifiedOdontogramSetting() {
     } catch {
       enabled.value = false
     }
-    loaded.value = true
+    loadedClinicId.value = clinicId
     return enabled.value
   }
 
   async function save(value: boolean) {
     const clinicId = currentClinic.value?.id
     if (!clinicId) return
-    await api.put('/api/v1/treatment_plan/settings', { unified_odontogram_enabled: value }, {
-      query: { clinic_id: clinicId }
-    })
-    enabled.value = value
-    loaded.value = true
+    saving.value = true
+    try {
+      await api.put('/api/v1/treatment_plan/settings', { unified_odontogram_enabled: value }, {
+        query: { clinic_id: clinicId }
+      })
+      enabled.value = value
+      loadedClinicId.value = clinicId
+      if (currentClinic.value?.id === clinicId) {
+        currentClinic.value = {
+          ...currentClinic.value,
+          settings: {
+            ...(currentClinic.value.settings ?? {}),
+            unified_odontogram_enabled: value
+          }
+        }
+      }
+    } finally {
+      saving.value = false
+    }
   }
 
-  return { enabled, load, save }
+  return { enabled, loaded, saving, syncFromClinic, load, save }
 }

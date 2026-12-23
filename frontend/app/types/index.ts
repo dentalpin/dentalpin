@@ -82,6 +82,7 @@ export interface Clinic {
     country?: string
     communication_language?: string
     onboarding?: OnboardingState
+    unified_odontogram_enabled?: boolean
     billing?: {
       default_payment_term_days?: number
       invoice_footer_text?: string | null
