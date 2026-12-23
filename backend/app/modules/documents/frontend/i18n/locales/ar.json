@@ -179,7 +179,11 @@
       "saveToPatient": "حفظ أيضاً في ملف المريض",
       "continue": "متابعة",
       "continueWithoutCompleting": "المتابعة بدون إكمال",
-      "continuedWithBlanks": "تنبيه: ستحتوي الوثيقة على فراغات (————) للبيانات غير المكتملة."
+      "continuedWithBlanks": "تنبيه: ستحتوي الوثيقة على فراغات (————) للبيانات غير المكتملة.",
+      "kicker": "الموافقة المستنيرة",
+      "licenseNumber": "رقم الترخيص",
+      "signSection": "توقيعك",
+      "signerSection": "بيانات الموقّع"
     }
   }
 }

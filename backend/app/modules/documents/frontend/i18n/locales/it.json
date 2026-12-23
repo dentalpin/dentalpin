@@ -179,7 +179,11 @@
       "saveToPatient": "Salva anche nella scheda del paziente",
       "continue": "Continua",
       "continueWithoutCompleting": "Continua senza completare",
-      "continuedWithBlanks": "Avviso: il documento conterrà spazi vuoti (————) per i dati mancanti."
+      "continuedWithBlanks": "Avviso: il documento conterrà spazi vuoti (————) per i dati mancanti.",
+      "kicker": "Consenso informato",
+      "licenseNumber": "N. iscrizione",
+      "signSection": "La tua firma",
+      "signerSection": "Dati del firmatario"
     }
   }
 }

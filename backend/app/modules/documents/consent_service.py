@@ -34,6 +34,7 @@ from app.modules.patients.schemas import PatientExtendedUpdate
 from app.modules.patients.service import PatientService
 
 from .consent_markdown import render_consent_body
+from .consent_pdf import professional_info, resolve_letterhead
 from .consent_variables import (
     COMPLETABLE_VARIABLES,
     build_values,
@@ -661,6 +662,17 @@ class ConsentService:
         }
         if professional is not None:
             payload["professional"] = f"{professional.first_name} {professional.last_name}"
+            overrides = doc.content.get("overrides")
+            _, license_no = professional_info(
+                professional, overrides if isinstance(overrides, dict) else {}
+            )
+            if license_no:
+                payload["professional_license"] = license_no
+        # Same letterhead logo as the PDF (inline ``data:image/`` only). The page shows
+        # no ID document or birth date: the link is a bearer credential.
+        logo = resolve_letterhead(clinic).get("logo") or ""
+        if logo.startswith("data:image/"):
+            payload["clinic_logo"] = logo
         return {"data": payload}
 
     @staticmethod

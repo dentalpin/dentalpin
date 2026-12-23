@@ -179,7 +179,11 @@
       "saveToPatient": "Auch in der Patientenakte speichern",
       "continue": "Weiter",
       "continueWithoutCompleting": "Ohne Ergänzung fortfahren",
-      "continuedWithBlanks": "Hinweis: Das Dokument enthält Leerstellen (————) für fehlende Angaben."
+      "continuedWithBlanks": "Hinweis: Das Dokument enthält Leerstellen (————) für fehlende Angaben.",
+      "kicker": "Einwilligungserklärung",
+      "licenseNumber": "Registriernr.",
+      "signSection": "Ihre Unterschrift",
+      "signerSection": "Angaben zum Unterzeichner"
     }
   }
 }

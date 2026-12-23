@@ -179,7 +179,11 @@
       "saveToPatient": "Mentés a páciens adatlapjára is",
       "continue": "Folytatás",
       "continueWithoutCompleting": "Folytatás kitöltés nélkül",
-      "continuedWithBlanks": "Figyelem: a dokumentum üres helyeket (————) tartalmaz a hiányzó adatoknál."
+      "continuedWithBlanks": "Figyelem: a dokumentum üres helyeket (————) tartalmaz a hiányzó adatoknál.",
+      "kicker": "Tájékozott beleegyezés",
+      "licenseNumber": "Működési nyilvántartási szám",
+      "signSection": "Az Ön aláírása",
+      "signerSection": "Az aláíró adatai"
     }
   }
 }

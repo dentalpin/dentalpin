@@ -179,7 +179,11 @@
       "saveToPatient": "రోగి రికార్డులో కూడా సేవ్ చేయండి",
       "continue": "కొనసాగండి",
       "continueWithoutCompleting": "పూర్తి చేయకుండా కొనసాగండి",
-      "continuedWithBlanks": "గమనిక: లేని వివరాల స్థానంలో పత్రంలో ఖాళీలు (————) ఉంటాయి."
+      "continuedWithBlanks": "గమనిక: లేని వివరాల స్థానంలో పత్రంలో ఖాళీలు (————) ఉంటాయి.",
+      "kicker": "సమాచారంతో కూడిన సమ్మతి",
+      "licenseNumber": "నమోదు సంఖ్య",
+      "signSection": "మీ సంతకం",
+      "signerSection": "సంతకం చేసేవారి వివరాలు"
     }
   }
 }

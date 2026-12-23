@@ -179,7 +179,11 @@
       "saveToPatient": "Guardar também na ficha do paciente",
       "continue": "Continuar",
       "continueWithoutCompleting": "Continuar sem completar",
-      "continuedWithBlanks": "Aviso: o documento ficará com espaços em branco (————) nos dados em falta."
+      "continuedWithBlanks": "Aviso: o documento ficará com espaços em branco (————) nos dados em falta.",
+      "kicker": "Consentimento informado",
+      "licenseNumber": "N.º de cédula",
+      "signSection": "A sua assinatura",
+      "signerSection": "Dados de quem assina"
     }
   }
 }

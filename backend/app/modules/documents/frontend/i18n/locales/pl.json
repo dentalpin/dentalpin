@@ -179,7 +179,11 @@
       "saveToPatient": "Zapisz również w karcie pacjenta",
       "continue": "Dalej",
       "continueWithoutCompleting": "Kontynuuj bez uzupełniania",
-      "continuedWithBlanks": "Uwaga: dokument będzie zawierał puste miejsca (————) w brakujących danych."
+      "continuedWithBlanks": "Uwaga: dokument będzie zawierał puste miejsca (————) w brakujących danych.",
+      "kicker": "Świadoma zgoda",
+      "licenseNumber": "Nr prawa wykonywania zawodu",
+      "signSection": "Twój podpis",
+      "signerSection": "Dane podpisującego"
     }
   }
 }

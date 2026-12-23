@@ -179,7 +179,11 @@
       "saveToPatient": "Also save to the patient record",
       "continue": "Continue",
       "continueWithoutCompleting": "Continue without completing",
-      "continuedWithBlanks": "Notice: the document will contain blanks (————) for the missing data."
+      "continuedWithBlanks": "Notice: the document will contain blanks (————) for the missing data.",
+      "kicker": "Informed consent",
+      "licenseNumber": "Licence no.",
+      "signSection": "Your signature",
+      "signerSection": "Signer details"
     }
   }
 }

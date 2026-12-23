@@ -979,3 +979,52 @@ def test_non_consent_documents_keep_generic_layout_unchanged(doc_type: str, cont
         hashlib.sha256(html_without_pro.encode("utf-8")).hexdigest()
         == _PRE_CHANGE_HTML_SNAPSHOTS[doc_type]
     )
+
+
+async def test_public_payload_carries_license_and_logo_but_no_identity_data(
+    client, auth_headers, test_clinic, test_patient, db_session
+):
+    """The signing page shows the practitioner's licence and the letterhead logo."""
+    doctor, _ = await _make_user(
+        db_session,
+        test_clinic.id,
+        role="dentist",
+        is_professional=True,
+        first_name="Marian",
+        last_name="Ejemplo",
+        professional_id="28/12345",
+    )
+    test_patient.national_id = "12345678Z"
+    test_patient.date_of_birth = date(1990, 1, 1)
+    clinic = await db_session.get(Clinic, test_clinic.id)
+    clinic.settings = {"documents": {"letterhead": {"logo": _png_data_url()}}}
+    await db_session.commit()
+
+    tpl = await client.post(
+        "/api/v1/documents/consent-templates",
+        headers=auth_headers,
+        json={"title": "Sintético", "body": "Texto de prueba."},
+    )
+    created = await client.post(
+        "/api/v1/documents/consents",
+        headers=auth_headers,
+        json={
+            "patient_id": str(test_patient.id),
+            "template_id": tpl.json()["data"]["id"],
+            "professional_id": str(doctor.id),
+        },
+    )
+    link = await client.post(
+        f"/api/v1/documents/consents/{created.json()['data']['id']}/links?purpose=sign",
+        headers=auth_headers,
+    )
+    pub = await client.get(
+        "/api/v1/documents/public/consents/current",
+        headers={"Authorization": f"Bearer {link.json()['data']['token']}"},
+    )
+    data = pub.json()["data"]
+    assert data["professional_license"] == "28/12345"
+    assert data["clinic_logo"].startswith("data:image/png;base64,")
+    # The link is a bearer credential: no ID document or birth date travels with it.
+    raw = pub.text
+    assert "12345678Z" not in raw and "1990" not in raw

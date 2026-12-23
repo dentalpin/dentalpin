@@ -179,7 +179,11 @@
       "saveToPatient": "Enregistrer aussi dans la fiche patient",
       "continue": "Continuer",
       "continueWithoutCompleting": "Continuer sans compléter",
-      "continuedWithBlanks": "Attention : le document comportera des champs vides (————) pour les données manquantes."
+      "continuedWithBlanks": "Attention : le document comportera des champs vides (————) pour les données manquantes.",
+      "kicker": "Consentement éclairé",
+      "licenseNumber": "N° d’ordre",
+      "signSection": "Votre signature",
+      "signerSection": "Données du signataire"
     }
   }
 }

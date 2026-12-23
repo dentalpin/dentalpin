@@ -386,7 +386,7 @@ def _format_address(address: dict | None) -> str:
     return ", ".join(parts)
 
 
-def _resolve_letterhead(clinic: Any) -> dict[str, str]:
+def resolve_letterhead(clinic: Any) -> dict[str, str]:
     raw: dict[str, Any] = {}
     if clinic is not None and isinstance(getattr(clinic, "settings", None), dict):
         doc_block = clinic.settings.get("documents") or {}
@@ -444,7 +444,7 @@ def _patient_birth(patient: Any, overrides: dict[str, Any], locale: str) -> str:
     return format_pdf_date(dob, locale) if dob is not None else ""
 
 
-def _professional_info(professional: Any, overrides: dict[str, Any]) -> tuple[str, str]:
+def professional_info(professional: Any, overrides: dict[str, Any]) -> tuple[str, str]:
     """Return ``(full_name, license_number)``; both empty for legacy drafts without a practitioner."""
     if professional is None:
         return "", ""
@@ -469,7 +469,7 @@ def render_consent_html(
 ) -> str:
     """Build the self-contained HTML for an informed consent or revocation PDF."""
     labels = CONSENT_PDF_LABELS.get(locale, CONSENT_PDF_LABELS["en"])
-    header = _resolve_letterhead(clinic)
+    header = resolve_letterhead(clinic)
     content = getattr(document, "content", None) or {}
     overrides = content.get("overrides") if isinstance(content.get("overrides"), dict) else {}
 
@@ -514,7 +514,7 @@ def render_consent_html(
         )
     id_document = _patient_id_document(patient, overrides)
     birth_date = _patient_birth(patient, overrides, locale)
-    prof_name, prof_license = _professional_info(professional, overrides)
+    prof_name, prof_license = professional_info(professional, overrides)
 
     meta_items: list[tuple[str, str, str]] = [
         (labels["patient"], patient_name or "—", ""),

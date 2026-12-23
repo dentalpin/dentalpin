@@ -179,7 +179,11 @@
       "saveToPatient": "Guardar también en la ficha del paciente",
       "continue": "Continuar",
       "continueWithoutCompleting": "Continuar sin completar",
-      "continuedWithBlanks": "Aviso: el documento llevará huecos (————) en los datos sin completar."
+      "continuedWithBlanks": "Aviso: el documento llevará huecos (————) en los datos sin completar.",
+      "kicker": "Consentimiento informado",
+      "licenseNumber": "N.º de colegiado",
+      "signSection": "Tu firma",
+      "signerSection": "Datos de quien firma"
     }
   }
 }

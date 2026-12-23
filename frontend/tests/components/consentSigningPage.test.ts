@@ -64,6 +64,49 @@ describe('public consent signing', () => {
     } finally { wrapper.unmount() }
   })
 
+  it('shows the logo, patient and practitioner strip with the licence number', async () => {
+    vi.stubGlobal('$fetch', vi.fn(async () => ({
+      data: {
+        title: 'Synthetic consent',
+        text: 'Synthetic text',
+        body_html: '<p>Synthetic text</p>',
+        patient: 'Patient Example',
+        clinic: 'Example clinic',
+        purpose: 'sign',
+        professional: 'Doctor Example',
+        professional_license: '28/12345',
+        clinic_logo: 'data:image/png;base64,AAAA'
+      }
+    })))
+    window.history.replaceState(null, '', '/#synthetic-token')
+    const wrapper = await mountSuspended(ConsentPage)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await flushPromises()
+    try {
+      const strip = wrapper.get('[data-testid="consent-strip"]')
+      expect(strip.text()).toContain('Patient Example')
+      expect(strip.text()).toContain('Doctor Example')
+      expect(strip.text()).toContain('28/12345')
+      expect(wrapper.get('img').attributes('src')).toBe('data:image/png;base64,AAAA')
+      expect(wrapper.get('h1').text()).toBe('Synthetic consent')
+    } finally { wrapper.unmount() }
+  })
+
+  it('falls back to the clinic name when there is no logo or licence', async () => {
+    vi.stubGlobal('$fetch', vi.fn(async () => ({
+      data: { title: 'Synthetic consent', text: 'x', body_html: '<p>x</p>', patient: 'Patient Example', clinic: 'Example clinic', purpose: 'sign', professional: 'Doctor Example' }
+    })))
+    window.history.replaceState(null, '', '/#synthetic-token')
+    const wrapper = await mountSuspended(ConsentPage)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await flushPromises()
+    try {
+      expect(wrapper.find('img').exists()).toBe(false)
+      expect(wrapper.text()).toContain('Example clinic')
+      expect(wrapper.get('[data-testid="consent-strip"]').text()).not.toContain('colegiado')
+    } finally { wrapper.unmount() }
+  })
+
   it('requires a drawn signature and a representative name', async () => {
     const fetch = vi.fn(async (_url: string, options: { method?: string }) => {
       if (options?.method === 'POST') return { data: { signed: true } }
