@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: f0bf8b93
+last_verified_commit: 9d65f70c
 ---
 
 # Odontogram
@@ -46,15 +46,15 @@ professional when someone else did the work; the history then shows
 
 ## Single odontogram (trial)
 
-An administrator can switch on **Single odontogram (trial)** under Clinical › Diagnosis. With it on, the chart is used to note needs and record work done:
+An administrator can switch on **Single odontogram** under **Settings › Clinical › [Single odontogram](../treatment_plan/screens/settings_unified-odontogram.md)** (`admin.clinic.write`). With it on, **Patient › Clinical › Diagnosis** opens one chart to note findings, existing work, and planned treatments:
 
 1. Pick the treatment and click the tooth (with surfaces if needed). The line is added to the patient's draft plan; if there is none, it is created with the first line.
 2. **Already had it** records finished work without creating a plan.
-3. Under "What the patient needs", click a line to change its surfaces, remove it, or mark it performed and choose who did it.
+3. Under "What the patient needs", click a line to change its surfaces, remove it, or click **Mark as performed** to open the same confirmation used by the classic odontogram (suggesting today's appointment professional and allowing an amount override with `odontogram.treatments.price_override`; **Enter** confirms and **Esc** cancels).
 
 When the plan is ready, the dentist presses **Confirm plan** (the quote is created) and reception presses **Present quote**. **Edit amounts** and **Accepted in clinic** open the quote, where each line's price is changed and the signature is taken. **Go to payment** opens the patient's payments.
 
-Bridges and splints are not in this view yet. The price comes from the catalogue and is edited in the budget.
+Bridges and splints are not in this view yet. Turning the option off immediately restores the classic Diagnosis screen without losing data.
 
 ## Permissions
 

@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: f0bf8b93
+last_verified_commit: 9d65f70c
 ---
 
 # Treatment Plan — permissions
@@ -18,7 +18,9 @@ Returned by `TreatmentPlanModule.get_permissions()` (relative names
 
 ## Unified odontogram setting
 
-The clinic toggle is available at `/api/v1/treatment_plan/settings`.
+The clinic toggle is available at `/api/v1/treatment_plan/settings` and managed
+in the UI under **Settings › Clinical › Single odontogram**
+(`/settings/clinical/unified-odontogram`, gated on `admin.clinic.write`).
 The GET response and PUT body contain `unified_odontogram_enabled` as a
 boolean. A missing setting reads as disabled. PUT uses the core
 `admin.clinic.write` permission, as other clinic settings do.
