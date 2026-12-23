@@ -15,10 +15,12 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
 - **`whatsapp_evolution`** — new community module: WhatsApp from the clinic's own number through a self-hosted Evolution API server (QR pairing, sending, patient replies and delivery receipts in the conversation). Notification channel adapters may now declare `session_window_free` to allow free-form replies outside the 24h window.
+- **Agenda:** clinics can include a calendar attachment and Google Calendar link in patient appointment emails ([#1724](https://github.com/dentalpin/dentalpin/issues/1724)).
 
 ### Fixed
 
 - **Selects:** dropdowns grow to fit their options within the available space and truncate longer labels when needed. (#1796)
+- **Notifications:** appointment emails are sent even if calendar generation fails (#1797).
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).

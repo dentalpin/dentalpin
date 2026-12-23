@@ -94,4 +94,4 @@ availability on 403 or 404 without displaying an error.
 
 `ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
 
-PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no invitees or description. The revision is derived from the time between creation and the last update, in milliseconds for the first day and seconds thereafter, plus one for cancellation. Two edits within the same tick can share a revision. The staff endpoint retains its existing fields.
+PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no invitees. Its `DESCRIPTION` contains only the clinic name, address and phone number. The revision is derived from the time between creation and the last update, in milliseconds for the first day and seconds thereafter, plus one for cancellation. Two edits within the same tick can share a revision. The staff endpoint retains its existing fields.
