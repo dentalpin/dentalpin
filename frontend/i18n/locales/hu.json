@@ -1461,6 +1461,8 @@
     "userActive": "Aktív felhasználó",
     "isProfessional": "Kezelőorvosként dolgozik",
     "isProfessionalHelp": "Megjelenik a naptárban, van munkarendje, és kezelések rendelhetők hozzá. Az adminisztrátor is dolgozhat kezelőként.",
+    "professionalId": "Kamarai nyilvántartási szám (colegiado)",
+    "professionalIdHelp": "Opcionális. Megjelenik a beleegyező nyilatkozatokon.",
     "userInactiveNote": "(Nem tud bejelentkezni)",
     "saveChanges": "Módosítások mentése",
     "noCabinets": "Nincs beállított kezelő",
