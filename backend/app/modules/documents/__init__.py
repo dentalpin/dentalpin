@@ -69,8 +69,11 @@ class DocumentsModule(BaseModule):
 
     def get_router(self) -> APIRouter:
         from .consent import router as consent_router
+        from .consent_inbox_router import router as consent_inbox_router
 
         combined = APIRouter()
+        # The inbox routes (``/consents/inbox``) go before the id routes.
+        combined.include_router(consent_inbox_router)
         combined.include_router(consent_router)
         # The existing router contains an empty root path, which cannot be
         # nested with include_router without a prefix. Preserve those routes.

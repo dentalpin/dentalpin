@@ -139,6 +139,13 @@ def build_values(
     }
 
 
+def age_and_minor(birth: date | None, today: date) -> tuple[int | None, bool]:
+    if birth is None:
+        return None, False
+    age = today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
+    return age, age < 18
+
+
 def template_variables_used(text: str) -> list[str]:
     """Allowlisted variable names referenced in ``text``, once each in order."""
     used: list[str] = []

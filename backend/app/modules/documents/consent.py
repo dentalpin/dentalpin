@@ -30,6 +30,18 @@ Purpose = Literal["sign", "revoke"]
 class TemplateBody(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=30000)
+    # What the template is for; omitted keeps the current value (``treatment`` on create).
+    purpose: (
+        Literal["treatment", "data_protection", "whatsapp", "commercial", "review_reminders"] | None
+    ) = None
+
+
+class TemplateTreatments(BaseModel):
+    """Whole list of catalog treatments linked to a template (replaces the old one)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    catalog_item_ids: list[uuid.UUID] = Field(default_factory=list, max_length=500)
 
 
 class ConsentOverrides(BaseModel):
@@ -122,6 +134,18 @@ async def update_template(
     template_id: uuid.UUID, data: TemplateBody, ctx: Ctx, _: Write, db: Db
 ) -> dict:
     return await ConsentService.update_template(template_id, data, ctx, db)
+
+
+@router.get("/consent-templates/{template_id}/treatments")
+async def get_template_treatments(template_id: uuid.UUID, ctx: Ctx, _: Read, db: Db) -> dict:
+    return await ConsentService.get_template_treatments(template_id, ctx, db)
+
+
+@router.put("/consent-templates/{template_id}/treatments")
+async def set_template_treatments(
+    template_id: uuid.UUID, data: TemplateTreatments, ctx: Ctx, _: Write, db: Db
+) -> dict:
+    return await ConsentService.set_template_treatments(template_id, data.catalog_item_ids, ctx, db)
 
 
 @router.post("/consent-templates/{template_id}/archive")
