@@ -7,6 +7,8 @@
  *   GET  /api/v1/online_booking/public/{clinic}/logo        (<img src>)
  *   POST /api/v1/online_booking/public/{clinic}/requests
  *   POST /api/v1/online_booking/public/{clinic}/confirm
+ *   POST /api/v1/online_booking/public/{clinic}/appointment/{meta,cancel,change}
+ *       (signed per-appointment link token, always in the body)
  */
 import { PublicBookingError } from '../utils/publicBookingError'
 
@@ -55,6 +57,19 @@ export interface PublicRequestBody {
   altcha: string
 }
 
+export interface ManageMeta {
+  clinic_name: string
+  clinic_phone: string | null
+  start_time: string
+  end_time: string
+  timezone: string
+  status: 'open' | 'late'
+  can_cancel: boolean
+  can_change: boolean
+  reason: string | null
+  slot_minutes: number | null
+}
+
 export function usePublicBooking(clinicId: string) {
   const path = `/api/v1/online_booking/public/${encodeURIComponent(clinicId)}`
 
@@ -83,6 +98,14 @@ export function usePublicBooking(clinicId: string) {
       }),
     createRequest: (body: PublicRequestBody) =>
       call<{ message: string }>('/requests', { method: 'POST', body }),
+    manageMeta: (token: string) =>
+      call<ManageMeta>('/appointment/meta', { method: 'POST', body: { token } }),
+    manageCancel: (token: string) =>
+      call<{ status: string }>('/appointment/cancel', { method: 'POST', body: { token } }),
+    manageChange: (token: string, startTime: string, language: 'es' | 'en') =>
+      call<{ status: string, start_time: string }>('/appointment/change', {
+        method: 'POST', body: { token, start_time: startTime, language }
+      }),
     confirm: (token: string) =>
       call<{ status: string, start_time: string, timezone?: string }>('/confirm', {
         method: 'POST', body: { token }
