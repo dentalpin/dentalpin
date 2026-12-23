@@ -31,6 +31,7 @@ from .schemas import (
     TreatmentPlanResponse,
     TreatmentPlanStatusUpdate,
     TreatmentPlanUpdate,
+    UnifiedOdontogramSettings,
     UnplannedTreatmentResponse,
     UpdateItemInstallmentsRequest,
     UpdateSessionRequest,
@@ -46,6 +47,29 @@ from .service import (
 )
 
 router = APIRouter()
+
+
+@router.get("/settings", response_model=ApiResponse[UnifiedOdontogramSettings])
+async def get_treatment_plan_settings(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.read"))],
+) -> ApiResponse[UnifiedOdontogramSettings]:
+    enabled = (ctx.clinic.settings or {}).get("unified_odontogram_enabled") is True
+    return ApiResponse(data=UnifiedOdontogramSettings(unified_odontogram_enabled=enabled))
+
+
+@router.put("/settings", response_model=ApiResponse[UnifiedOdontogramSettings])
+async def put_treatment_plan_settings(
+    data: UnifiedOdontogramSettings,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("admin.clinic.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[UnifiedOdontogramSettings]:
+    clinic = ctx.clinic
+    await db.refresh(clinic, attribute_names=["settings"], with_for_update=True)
+    clinic.settings = {**(clinic.settings or {}), **data.model_dump()}
+    await db.commit()
+    return ApiResponse(data=data)
 
 
 # -----------------------------------------------------------------------------

@@ -99,6 +99,12 @@ None.
     drives the Cobros sub-mode in the Administración tab.
   - `patient.detail.sidebar` — deprecated, kept registered for
     community modules. Renders as a section at the bottom of Resumen.
+  - `patient.diagnosis.view` — optional replacement view for the
+    *Diagnosis* mode of `ClinicalTab`. Ctx `{ patientId, readonly? }`.
+    When an entry resolves, `ClinicalTab` renders it instead of
+    `DiagnosisModeContainer` and passes `:patient-id` and `:readonly`.
+    With zero matching entries `ClinicalTab` renders the classic
+    `DiagnosisModeContainer` unchanged.
   - `patient.diagnosis.subtabs` — optional sub-tabs rendered inside
     the *Diagnosis* mode of `ClinicalTab`, alongside the implicit
     "Odontograma" tab. Ctx `{ patientId, readonly? }`. Order

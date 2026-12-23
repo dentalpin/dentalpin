@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: b1b82f5
+last_verified_commit: 9d65f70c
 ---
 
 # Treatment plans
@@ -26,6 +26,8 @@ events for recalls, timeline, and other modules.
   and record contacts.
 - [New plan](./screens/treatment-plans_new.md) — create a plan for
   a patient.
+- [Single odontogram (settings)](./screens/settings_unified-odontogram.md) —
+  enable or disable the unified odontogram per clinic.
 
 ## Quick reference
 

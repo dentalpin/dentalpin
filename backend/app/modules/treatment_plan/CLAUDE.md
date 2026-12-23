@@ -4,6 +4,34 @@ Patient treatment plans with budget + odontogram sync. **Heaviest
 `depends` in the system** — this module is an integration hub. Read
 this file before changing any cross-module flow.
 
+## Unified odontogram
+
+`GET /settings` reads `clinic.settings.unified_odontogram_enabled` with
+`plans.read`. `PUT /settings` writes it with `admin.clinic.write`. An
+absent key disables the feature. Administrators toggle it from
+**Settings › Clinical › Single odontogram**
+(`plugins/settings.client.ts` + `UnifiedOdontogramSettingsPage.vue`,
+gated on `admin.clinic.write`).
+
+`plugins/slots.client.ts` preloads `useUnifiedOdontogramSetting` for the
+active clinic when `plans.read` is granted (seeding synchronously from
+`currentClinic.settings` to avoid flicker) and registers
+`UnifiedOdontogramView` on `patients`' `patient.diagnosis.view` slot
+(`id: 'treatment_plan.patient.diagnosis.view'`). `patients` never
+imports `treatment_plan` or knows about this setting.
+
+`useUnifiedOdontogram` queues operations per clinic and patient. It loads
+the newest draft and creates one only when a planned line is added.
+Surface edits create a replacement treatment and plan item before removing
+the previous item. The plan API snapshots catalog prices and sessions and
+cleans up planned treatments when items are removed. A failed
+compensation returns the exact treatment for review. An uncertain
+removal is verified before rolling back its replacement. Marking a line
+performed opens the same #1813 confirmation (`PerformedTreatmentFields` +
+`useVisitProfessional`, optional `price` override with
+`odontogram.treatments.price_override`) and calls
+`PATCH /api/v1/odontogram/treatments/{id}/perform` once.
+
 ## State machine
 
 ```
@@ -134,6 +162,7 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
 
 | Slot (host) | Component | Purpose |
 |---|---|---|
+| `patient.diagnosis.view` (patients) | `clinical/UnifiedOdontogramView.vue` | optional replacement for Diagnosis mode when `unified_odontogram_enabled` is on (`id: treatment_plan.patient.diagnosis.view`) |
 | `patient.summary.cards` (patients) | `summary/PlanCard.vue` | active-plan smart card |
 | `budget.new.form` (budget) | `budget/NewBudgetPlanHint.vue` | "this patient has plan X without a quote — generate it from the plan" (issue #177) |
 

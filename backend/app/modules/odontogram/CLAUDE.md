@@ -53,7 +53,7 @@ None.
   finalization passes `refuse_if_performed=False` (it publishes with no
   price): the edit modal can mark the treatment performed before the
   item's last session (#897).
-- **Record as performed.** The odontogram asks for confirmation after the selection is complete. The patient treatments POST accepts a `performed_request_id` for direct, standalone recording. It creates `planned` and performs in the same transaction. The ID is the treatment UUID and is reused if the confirmation is retried. A client-supplied `price` requires `treatments.price_override`. Otherwise the catalog quote applies, and `quoted_price` can guard against a change between preview and recording.
+- **Record as performed.** The odontogram asks for confirmation after the selection is complete. The patient treatments POST accepts a `performed_request_id` for direct, standalone recording. It creates `planned` and performs in the same transaction. The ID is the treatment UUID and is reused if the confirmation is retried. A client-supplied `price` (on `POST /patients/{id}/treatments` or `PATCH /treatments/{id}/perform`) requires `treatments.price_override`. Otherwise the catalog quote applies, and `quoted_price` can guard against a change between preview and recording.
 - **Charted history.** A POST with just `status: performed` remains the UI’s “Existing” action. It publishes only `treatment.added` and does not book revenue. The visit suggestion is loaded through Agenda’s public HTTP API. The odontogram still verifies that the selected performer is active in the clinic.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's

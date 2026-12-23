@@ -429,6 +429,7 @@ class TreatmentPerform(BaseModel):
     notes: str | None = None
     # Active professional of the clinic; defaults to the current user.
     performed_by: UUID | None = None
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
 
 
 class TreatmentListFilter(BaseModel):

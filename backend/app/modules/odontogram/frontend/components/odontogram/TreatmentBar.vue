@@ -4,6 +4,7 @@ import { TREATMENT_ICONS, isSurfaceTreatment, resolveTreatmentIconKey } from './
 import {
   ATOMIC_MULTI_TOOTH_TYPES,
   MULTI_TOOTH_WRAPPER_BY_TYPE,
+  DIAGNOSTIC_CATEGORIES,
   TREATMENT_CATEGORIES,
   THERAPEUTIC_CATEGORIES,
   getAllowedStatusesForTreatment,
@@ -45,6 +46,8 @@ const props = withDefaults(defineProps<{
   /** "Registrar como realizado" switch (diagnosis / full modes): treatments are
    *  recorded as done today, ready to charge, with no plan (#1612). */
   recordPerformed?: boolean
+  /** Only diagnostic findings (caries, fracture...): no treatments, no "performed" switch. */
+  findingsOnly?: boolean
 }>(), {
   mode: 'full'
 })
@@ -71,7 +74,7 @@ const { can } = usePermissions()
 // "Registrar como realizado": only for staff who may write treatments, and not
 // in planning mode (a plan context records planned work by definition).
 const canRecordPerformed = computed(() =>
-  props.mode !== 'planning' && can(PERMISSIONS.odontogram.treatmentsWrite)
+  props.mode !== 'planning' && !props.findingsOnly && can(PERMISSIONS.odontogram.treatmentsWrite)
 )
 const performedActive = computed(() => canRecordPerformed.value && !!props.recordPerformed)
 
@@ -111,6 +114,10 @@ const categories = computed(() => {
     )
     if (hasGlobalItems.value) therapeutic.push(GLOBALS_CATEGORY)
     return therapeutic
+  }
+
+  if (props.findingsOnly) {
+    return allCategories.filter(cat => DIAGNOSTIC_CATEGORIES.includes(cat as TreatmentClinicalCategory))
   }
 
   // 'full' and 'diagnosis' modes show all categories

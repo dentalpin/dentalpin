@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: f0bf8b93
+last_verified_commit: 9d65f70c
 ---
 
 # Odontogram
@@ -44,6 +44,18 @@ En el modal de edición del tratamiento, **Marcar como realizado** incluye
 un selector **Realizado por**, rellenado contigo si eres profesional. Elige
 a otro profesional cuando lo haya hecho otra persona; el historial mostrará
 "Realizado por X (Registrado por Y)".
+
+## Odontograma único (prueba)
+
+Un administrador puede activar **Odontograma único** en **Ajustes › Clínica › [Odontograma único](../treatment_plan/screens/settings_unified-odontogram.md)** (`admin.clinic.write`). Con él activado, **Paciente › Clínico › Diagnóstico** abre un único odontograma para anotar hallazgos, trabajos previos y tratamientos planificados:
+
+1. Elige el tratamiento y pulsa la pieza (con las caras si hace falta). La línea se apunta en el plan en borrador del paciente; si no hay ninguno, se crea con la primera línea.
+2. **Ya lo tenía** apunta un tratamiento ya hecho sin crear plan.
+3. En «Lo que necesita» pulsa una línea para cambiar las caras, quitarla o pulsar **Marcar como realizado** para abrir la misma confirmación del odontograma clásico (sugiere el profesional de la cita de hoy y permite ajustar el importe con `odontogram.treatments.price_override`; **Intro** confirma y **Esc** cancela).
+
+Cuando el plan está listo, la doctora pulsa **Confirmar plan** (se crea el presupuesto) y recepción pulsa **Presentar presupuesto**. **Editar importes** y **Aceptado en clínica** abren el presupuesto, donde se cambia el precio de cada línea y se recoge la firma. **Ir a cobrar** abre los cobros del paciente.
+
+Los puentes y las férulas todavía no están en esta vista. Desactivar el ajuste devuelve de inmediato la pantalla clásica de Diagnóstico sin perder datos.
 
 ## Permisos
 

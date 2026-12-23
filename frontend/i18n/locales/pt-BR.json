@@ -478,6 +478,78 @@
     },
     "newBudgetHint": {
       "text": "Este paciente tem o plano {plan} sem orçamento. Gere o orçamento a partir do plano para mantê-los vinculados."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "Não foi possível desfazer a alteração. Remova manualmente o tratamento {id} no dente {tooth}.",
+      "removeUnverified": "Não foi possível verificar a remoção do tratamento anterior. Recarregue o odontograma e confira o dente {tooth} antes de remover o novo tratamento {id}.",
+      "title": "Odontograma único",
+      "intentPlan": "Adicionar ao plano",
+      "intentExisting": "Já realizado",
+      "intentDiagnosis": "Diagnóstico",
+      "outsideTitle": "Sem plano",
+      "outsideExisting": "Já existente (fora do plano)",
+      "outsidePlanned": "Anotado sem plano",
+      "banner": {
+        "existing": "Registrando procedimentos já realizados: não entram no plano",
+        "plan": "Registrando o que será feito: o orçamento é gerado a partir daqui"
+      },
+      "legend": {
+        "existing": "Já existente ou realizado",
+        "planned": "Pendente (com «P»)",
+        "finding": "Achados (cáries, fraturas…): em Diagnóstico"
+      },
+      "hint": {
+        "diagnosis": "O que o paciente apresenta: cáries, lesões",
+        "existing": "Procedimentos feitos anteriormente; não entram no plano",
+        "plan": "Procedimentos planejados; o orçamento é gerado a partir daqui"
+      },
+      "planLines": "O que o paciente precisa",
+      "emptyPlan": "Nada anotado ainda. Selecione um tratamento e clique no dente.",
+      "total": "Total",
+      "draftPlan": "Plano em rascunho",
+      "changeFaces": "Alterar faces",
+      "saveFaces": "Salvar faces",
+      "remove": "Remover",
+      "markPerformed": "Marcar como realizado",
+      "performedBy": "Realizado por",
+      "existingNote": "Este tratamento já foi realizado e não faz parte do plano.",
+      "reload": "Recarregar",
+      "multiToothUnavailable": "Pontes e contenções ainda não estão disponíveis no odontograma único.",
+      "added": "Adicionado",
+      "performed": "Marcado como realizado",
+      "pickProfessional": "Selecione quem realizou o procedimento",
+      "noRights": "Seu perfil permite apenas visualizar o odontograma.",
+      "selected": "Dente {tooth}",
+      "enableSwitch": "Odontograma único (experimental)",
+      "done": "Realizado",
+      "budgetTitle": "Orçamento",
+      "confirmPlan": "Confirmar plano",
+      "confirmWaiting": "O orçamento é criado assim que o dentista confirmar o plano.",
+      "confirmHint": "Somente o dentista pode confirmar o plano.",
+      "presentBudget": "Apresentar orçamento",
+      "presented": "Orçamento apresentado",
+      "editAmounts": "Editar valores",
+      "acceptInClinic": "Registrar aprovação",
+      "goCollect": "Ir para cobrança",
+      "confirmedToast": "Plano confirmado",
+      "confirmedPlan": "Plano confirmado",
+      "confirmedLineNote": "Este plano já está confirmado: aqui é possível apenas marcá-lo como realizado. Para alterá-lo, reabra em Planos de tratamento.",
+      "looseNote": "Este tratamento não está em nenhum plano.",
+      "removeLooseTitle": "Remover tratamento do odontograma",
+      "removeLooseDescription": "Este tratamento será excluído do odontograma. Deseja continuar?",
+      "settings": {
+        "title": "Odontograma único",
+        "description": "Reúne achados, tratamentos planejados e procedimentos realizados em um único odontograma no prontuário clínico do paciente.",
+        "intro": "Quando ativado, Paciente › Clínico › Diagnóstico abre o odontograma único em vez da tela clássica de Diagnóstico.",
+        "changesHeading": "O que muda",
+        "changePlan": "Os tratamentos anotados como necessários são adicionados diretamente ao plano em rascunho do paciente e confirmados para gerar o orçamento.",
+        "changeExisting": "Procedimentos prévios e achados diagnósticos permanecem separados do plano e do orçamento.",
+        "changeReversible": "Desativar restaura imediatamente a visualização clássica de Diagnóstico sem perder nenhum dado.",
+        "limitations": "Pontes e contenções ainda não estão disponíveis nesta visualização.",
+        "toggleLabel": "Ativar o odontograma único para esta clínica",
+        "toggleDescription": "Aplica-se a todos os usuários desta clínica com permissão para visualizar planos de tratamento.",
+        "saved": "Configuração do odontograma único atualizada"
+      }
     }
   },
   "budget": {

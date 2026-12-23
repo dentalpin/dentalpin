@@ -7,8 +7,23 @@
 import { defineAsyncComponent } from 'vue'
 import { registerSlot } from '~~/app/composables/useModuleSlots'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { useUnifiedOdontogramState } from '../composables/useUnifiedOdontogramSetting'
 
 export default defineNuxtPlugin(() => {
+  // Patient Clinical › Diagnosis — optional replacement view when the clinic
+  // enables the single odontogram. Patients exposes `patient.diagnosis.view`
+  // and knows nothing about treatment_plan or this setting.
+  // `effectiveEnabled` reads `useState` / `currentClinic.settings` synchronously
+  // (no `useApi`/`useI18n` at plugin boot and no flicker before paint).
+  registerSlot('patient.diagnosis.view', {
+    id: 'treatment_plan.patient.diagnosis.view',
+    component: defineAsyncComponent(
+      () => import('../components/clinical/UnifiedOdontogramView.vue')
+    ),
+    order: 10,
+    permission: PERMISSIONS.treatmentPlans.read,
+    condition: () => useUnifiedOdontogramState().effectiveEnabled.value
+  })
   // Patient Resumen — active-plan smart card. The patients module
   // exposes the ``patient.summary.cards`` slot and never imports
   // anything from treatment_plan; this registration is the contract.
