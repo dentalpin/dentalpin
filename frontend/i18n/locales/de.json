@@ -685,6 +685,11 @@
       "deleteConfirmPerformed": "{name} löschen? Eine beim Markieren als durchgeführt gebuchte Gebühr wird entfernt. Gebühren für Sitzungen eines Behandlungsplans bleiben bestehen. Dies kann nicht rückgängig gemacht werden."
     },
     "performed": {
+      "record": "Erfassen",
+      "fromAppointment": "Aus dem Termin",
+      "totalPrice": "Gesamtpreis",
+      "invalidPrice": "Gib einen nicht negativen Betrag mit bis zu zwei Dezimalstellen ein.",
+      "retryPrice": "Preis erneut laden",
       "toggle": "Als durchgeführt erfassen",
       "toggleHint": "Wird als heute durchgeführt gespeichert und ist abrechenbar. Kein Behandlungsplan nötig.",
       "recorded": "Als durchgeführt erfasst",

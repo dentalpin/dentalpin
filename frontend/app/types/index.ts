@@ -547,6 +547,10 @@ export interface TreatmentCreate {
   notes?: string
   budget_item_id?: string
   source_module?: string
+  performed_by?: string
+  performed_request_id?: string
+  price?: string
+  quoted_price?: string | null
 }
 
 /** PUT /treatments/{id} — header-level edits. `surfaces` replaces the

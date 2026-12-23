@@ -685,6 +685,11 @@
       "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
+      "record": "Rögzítés",
+      "fromAppointment": "Az időpontból",
+      "totalPrice": "Teljes összeg",
+      "invalidPrice": "Adjon meg nem negatív összeget, legfeljebb két tizedesjeggyel.",
+      "retryPrice": "Az összeg újratöltése",
       "toggle": "Rögzítés elvégzettként",
       "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
       "recorded": "Elvégzettként rögzítve",

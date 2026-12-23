@@ -685,6 +685,11 @@
       "deleteConfirmPerformed": "删除{name}？将治疗标记为已完成时记入的费用会被移除，治疗计划中各次治疗的费用会保留。此操作无法撤销。"
     },
     "performed": {
+      "record": "登记",
+      "fromAppointment": "来自预约",
+      "totalPrice": "总金额",
+      "invalidPrice": "请输入最多两位小数的非负金额。",
+      "retryPrice": "重试加载金额",
       "toggle": "记录为已完成",
       "toggleHint": "按今日已完成保存，可直接收费，无需治疗计划。",
       "recorded": "已记录为已完成",

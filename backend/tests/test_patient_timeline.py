@@ -165,11 +165,13 @@ async def test_on_tooth_treatment_performed_inserts_treatment(
         "tooth_numbers": ["16", "17"],
         "performed_at": datetime.now(UTC).isoformat(),
     }
-    await timeline_events.on_tooth_treatment_performed(payload)
+    await timeline_events.on_tooth_treatment_performed(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert entries[0].event_category == "treatment"
     assert "Obturación" in entries[0].title
+    assert entries[0].event_data["treatment_name"] == "Obturación"
     assert "16" in (entries[0].description or "")
 
 
@@ -499,12 +501,6 @@ async def test_appointment_entries_carry_treatment_type_in_event_data(
 @pytest.mark.parametrize(
     ("handler", "payload_extra", "key", "expected"),
     [
-        (
-            "on_tooth_treatment_performed",
-            {"treatment_id": str(uuid4()), "treatment_name": "Obturación"},
-            "treatment_name",
-            "Obturación",
-        ),
         (
             "on_plan_created",
             {"plan_id": str(uuid4()), "plan_name": "Ortodoncia completa"},
