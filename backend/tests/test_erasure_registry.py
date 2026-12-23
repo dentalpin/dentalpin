@@ -302,6 +302,7 @@ def test_every_shipped_contributor_registers_without_conflict():
         "media",
         "notifications",
         "patient_timeline",
+        "payment_gateways",
         "recalls",
         "telephony",
     }

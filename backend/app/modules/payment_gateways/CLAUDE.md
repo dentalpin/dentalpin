@@ -148,6 +148,18 @@ None.
   server-pulled status through `confirm()`) ever flips a request to
   `succeeded`.
 
+## GDPR erasure
+
+`erasure.py` registers the `payment_gateways` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). On an erasure it blanks
+(`""`) the erased email/phone in `checkout_payload_snapshot.checkout_payload`
+of every request of the patient, under the keys in `CONTACT_KEYS`
+(`email`; `contact`, `phone`). An adapter that copies `GatewayCustomerInfo`
+contacts into `checkout_payload` must use those keys, or the erasure misses
+them (`tests/modules/razorpay/test_gdpr_erasure_keys.py` pins Razorpay's).
+Only that payload changes; the payment trail (amounts, state, references,
+allocations, `payment_id`) is never touched.
+
 ## Related ADRs
 
 - `docs/adr/0001-modular-plugin-architecture.md`

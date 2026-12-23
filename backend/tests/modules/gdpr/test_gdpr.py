@@ -49,6 +49,7 @@ def erasure_contributors():
     from app.modules.media import MediaModule
     from app.modules.notifications import NotificationsModule
     from app.modules.patient_timeline import PatientTimelineModule
+    from app.modules.payment_gateways import PaymentGatewaysModule
     from app.modules.recalls import RecallsModule
     from app.modules.telephony import TelephonyModule
 
@@ -62,6 +63,7 @@ def erasure_contributors():
         MediaModule(),
         NotificationsModule(),
         PatientTimelineModule(),
+        PaymentGatewaysModule(),
         RecallsModule(),
         TelephonyModule(),
     ):
@@ -258,6 +260,7 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
     assert coverage["notifications"] == "erased"
     assert coverage["recalls"] == "erased"
     assert coverage["leads"] == "erased"
+    assert coverage["payment_gateways"] == "erased"
     # A call log holds no email copy.
     assert coverage["telephony"] == "not_applicable"
     # Retention scopes: every one of these holds an email copy, so an
@@ -273,6 +276,7 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
         "notifications",
         "recalls",
         "leads",
+        "payment_gateways",
         "telephony",
         "patient_timeline",
         "budget",

@@ -56,6 +56,17 @@ render alongside existing content.
   (denormalized from the request), `state`, `provider_refund_reference`,
   `refund_id` (FK, set once at completion).
 
+A GDPR erasure (`gdpr` module) reaches `checkout_payload_snapshot` through
+the `payment_gateways` erasure contributor (`erasure.py`, registered by
+`get_erasure_contributors`): on every request of the erased patient, an
+erased `email` / `phone` is set to `""` wherever the adapter put it in
+`checkout_payload` (keys in `erasure.CONTACT_KEYS`: `email`; `contact`,
+`phone` — Razorpay's `prefill.email` / `prefill.contact`). Nothing else on
+the row changes (amount, state, provider references, allocations,
+`payment_id`), and an open checkout reopens with an empty prefill. Copies
+the provider already holds (the Razorpay order or payment link's customer)
+are not reached; the coverage row says so.
+
 Neither table duplicates anything on `payments.Payment`/`Refund` — no
 provider name, status, or fees live in the core ledger. See
 `docs/adr/0029-payment-gateway-adapter-architecture.md`.
