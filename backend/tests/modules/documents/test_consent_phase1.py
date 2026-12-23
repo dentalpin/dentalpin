@@ -979,3 +979,32 @@ def test_non_consent_documents_keep_generic_layout_unchanged(doc_type: str, cont
         hashlib.sha256(html_without_pro.encode("utf-8")).hexdigest()
         == _PRE_CHANGE_HTML_SNAPSHOTS[doc_type]
     )
+
+
+def test_consent_pdf_practitioner_has_name_and_licence_but_no_empty_signature_line():
+    clinic = _sample_clinic(with_logo=False)
+    doc = N(
+        document_type="informed_consent",
+        title="Endodoncia",
+        content={
+            "text": "Texto.",
+            "signature": _png_data_url(),
+            "signer_name": "Paciente Sintético",
+            "relationship_to_patient": "patient",
+            "signed_at": "23/12/2026 13:00 CET",
+        },
+    )
+    professional = N(
+        first_name="Marian",
+        last_name="Ejemplo",
+        professional_id="28/12345",
+        email="m@example.test",
+    )
+    html = DocumentPDFService._generate_html(
+        doc, clinic, _sample_patient(), "es", "", professional=professional
+    )
+    assert 'class="sig-col sig-col-prof"' in html
+    assert "Marian Ejemplo" in html and "28/12345" in html
+    # The patient keeps their signature area and line; only one blank area exists (drafts).
+    assert html.count('class="sig-area sig-area-blank"') == 0
+    assert html.count('class="sig-line"') == 1
