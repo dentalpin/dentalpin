@@ -189,11 +189,14 @@ export function useInvoices() {
       invoice_number: inv.invoice_number,
       status: inv.status,
       is_historical: inv.is_historical,
+      credit_note_for_id: inv.credit_note_for_id ?? null,
       issue_date: inv.issue_date,
       due_date: inv.due_date,
       total: inv.total,
       total_paid: inv.total_paid,
       balance_due: inv.balance_due,
+      credited_total: inv.credited_total,
+      is_fully_credited: inv.is_fully_credited,
       created_at: inv.created_at,
       patient: inv.patient,
       creator: inv.creator
@@ -529,7 +532,10 @@ export function useInvoices() {
   }
 
   function canRecordPayment(invoice: Invoice | InvoiceDetail | InvoiceListItem): boolean {
-    return !invoice.is_historical && ['issued', 'partial'].includes(invoice.status)
+    const isCreditNote = 'credit_note_for_id' in invoice && invoice.credit_note_for_id != null
+    if (invoice.is_historical || isCreditNote || invoice.is_fully_credited) return false
+    if (!['issued', 'partial'].includes(invoice.status)) return false
+    return Number(invoice.balance_due) > 0
   }
 
   function canApplyOnAccount(invoice: Invoice | InvoiceDetail): boolean {
@@ -537,7 +543,9 @@ export function useInvoices() {
       !invoice.is_historical
       && invoice.credit_note_for_id == null
       && invoice.budget_id == null
+      && !invoice.is_fully_credited
       && ['issued', 'partial'].includes(invoice.status)
+      && Number(invoice.balance_due) > 0
     )
   }
 

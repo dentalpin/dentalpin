@@ -106,6 +106,10 @@ function getInvoiceStatusColor(status: string): BadgeColor {
   }
 }
 
+function creditedAmount(inv: InvoiceListItem): number {
+  return Number(inv.credited_total ?? 0)
+}
+
 // Load data on mount
 onMounted(loadData)
 
@@ -320,6 +324,24 @@ watch(() => props.patientId, () => {
                       {{ t(`invoice.status.${invoice.status}`) }}
                     </UBadge>
                     <UBadge
+                      v-if="invoice.is_fully_credited"
+                      color="warning"
+                      variant="subtle"
+                      size="xs"
+                      class="ms-1"
+                    >
+                      {{ t('invoice.credited') }}
+                    </UBadge>
+                    <UBadge
+                      v-else-if="creditedAmount(invoice) > 0"
+                      color="warning"
+                      variant="subtle"
+                      size="xs"
+                      class="ms-1"
+                    >
+                      {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                    </UBadge>
+                    <UBadge
                       v-if="invoice.is_historical"
                       color="neutral"
                       variant="subtle"
@@ -334,7 +356,7 @@ watch(() => props.patientId, () => {
                   </td>
                   <td class="px-3 py-3 text-end">
                     <span
-                      :class="invoice.balance_due > 0 ? 'text-warning font-medium' : 'text-muted'"
+                      :class="Number(invoice.balance_due) > 0 ? 'text-warning font-medium' : 'text-muted'"
                     >
                       {{ formatCurrency(invoice.balance_due) }}
                     </span>

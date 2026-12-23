@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -59,9 +60,11 @@ from .service import (
     InvoiceSeriesService,
     InvoiceService,
     OnAccountApplyConflictError,
+    compute_credited_totals,
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
     imputed_link_amounts,
+    is_invoice_fully_credited,
     vat_legal_notes_for_invoice,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
@@ -70,11 +73,19 @@ from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 def _attach_paid_summary(
     response: InvoiceResponse | InvoiceListResponse | InvoiceDetailResponse,
     paid: tuple,
+    credited_total: Decimal = Decimal("0.00"),
 ) -> None:
-    """In-place set ``total_paid`` / ``balance_due`` on a response."""
+    """In-place set ``total_paid`` / ``balance_due`` and credit-note fields on a response."""
     total_paid, balance_due = paid
     response.total_paid = total_paid
     response.balance_due = balance_due
+    response.credited_total = credited_total
+    response.is_fully_credited = is_invoice_fully_credited(
+        total=response.total,
+        credited_total=credited_total,
+        is_historical=response.is_historical,
+        credit_note_for_id=response.credit_note_for_id,
+    )
 
 
 async def _attach_imputed_amounts(
@@ -284,11 +295,15 @@ async def list_invoices(
         sort=sort,
     )
     items = [InvoiceListResponse.model_validate(i) for i in invoices]
-    summaries = await compute_paid_summaries_for_invoices(
-        db, ctx.clinic_id, [i.id for i in invoices]
-    )
+    invoice_ids = [i.id for i in invoices]
+    summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, invoice_ids)
+    credited_totals = await compute_credited_totals(db, ctx.clinic_id, invoice_ids)
     for inv, resp in zip(invoices, items):
-        _attach_paid_summary(resp, summaries.get(inv.id, (0, inv.total)))
+        _attach_paid_summary(
+            resp,
+            summaries.get(inv.id, (Decimal("0.00"), inv.total)),
+            credited_totals.get(inv.id, Decimal("0.00")),
+        )
     return PaginatedApiResponse(
         data=items,
         total=total,
@@ -332,7 +347,12 @@ async def get_invoice(
     if invoice.budget_id:
         response.treatment_plan = await lookup_linked_plan(db, ctx.clinic_id, invoice.budget_id)
     summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, [invoice.id])
-    _attach_paid_summary(response, summaries.get(invoice.id, (0, invoice.total)))
+    credited_totals = await compute_credited_totals(db, ctx.clinic_id, [invoice.id])
+    _attach_paid_summary(
+        response,
+        summaries.get(invoice.id, (Decimal("0.00"), invoice.total)),
+        credited_totals.get(invoice.id, Decimal("0.00")),
+    )
     await _attach_imputed_amounts(db, ctx.clinic_id, response.invoice_payments)
     return ApiResponse(data=response)
 
@@ -984,6 +1004,8 @@ async def apply_payment_to_invoice(
         raise HTTPException(status_code=404, detail="Invoice not found")
     if invoice.is_historical:
         raise HTTPException(status_code=400, detail="Historical invoices cannot receive payments")
+    if invoice.credit_note_for_id is not None:
+        raise HTTPException(status_code=400, detail="Credit notes cannot receive payments")
     if not InvoiceWorkflowService.can_record_payment(invoice):
         raise HTTPException(
             status_code=400,
@@ -1001,6 +1023,26 @@ async def apply_payment_to_invoice(
         .where(Invoice.id == invoice_id, Invoice.clinic_id == ctx.clinic_id)
         .with_for_update()
     )
+    await db.refresh(invoice, attribute_names=["status", "total"])
+    if not InvoiceWorkflowService.can_record_payment(invoice):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot record payment for invoice with status '{invoice.status}'",
+        )
+
+    credited_total = (await compute_credited_totals(db, ctx.clinic_id, [invoice_id])).get(
+        invoice_id, Decimal("0.00")
+    )
+    if is_invoice_fully_credited(
+        total=invoice.total,
+        credited_total=credited_total,
+        is_historical=invoice.is_historical,
+        credit_note_for_id=invoice.credit_note_for_id,
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Esta factura está rectificada en su totalidad y no admite cobros.",
+        )
 
     total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice_id)
     if payload.amount > balance_due:

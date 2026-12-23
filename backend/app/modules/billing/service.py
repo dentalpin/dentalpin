@@ -6,9 +6,9 @@ from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import case, desc, func, inspect, or_, select
+from sqlalchemy import Subquery, case, desc, exists, func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import aliased, joinedload, selectinload
 
 from app.core.i18n_names import catalog_name
 from app.core.list_query import parse_sort
@@ -40,23 +40,84 @@ _INVOICE_SORT_ALLOW = {
 }
 _INVOICE_SORT_DEFAULT = "created_at:desc"
 
+_ZERO = Decimal("0.00")
+_CENT = Decimal("0.01")
+_LIVE_CREDIT_NOTE_EXCLUDED_STATUSES = ("draft", "cancelled", "voided")
+
+
+def credited_totals_subquery(clinic_id: UUID | None = None) -> Subquery:
+    """Subquery with ``(clinic_id, invoice_id, credited_total)`` for live credit notes.
+
+    ``credited_total`` is a positive ``Decimal`` (``-SUM(credit_note.total)``)
+    covering every credit note targeting an original invoice whose status is
+    outside ``("draft", "cancelled", "voided")`` and ``deleted_at IS NULL``.
+    Shared by ``compute_credited_totals``, ``open_receivables``,
+    ``open_receivable_conditions``, and ``overdue_invoice_conditions`` so every
+    billing and report surface uses one definition (#1312, #1844).
+    """
+    credit_note = aliased(Invoice)
+    conditions = [
+        credit_note.credit_note_for_id.is_not(None),
+        credit_note.status.notin_(_LIVE_CREDIT_NOTE_EXCLUDED_STATUSES),
+        credit_note.deleted_at.is_(None),
+    ]
+    if clinic_id is not None:
+        conditions.append(credit_note.clinic_id == clinic_id)
+    return (
+        select(
+            credit_note.clinic_id.label("clinic_id"),
+            credit_note.credit_note_for_id.label("invoice_id"),
+            (-func.sum(credit_note.total)).label("credited_total"),
+        )
+        .where(*conditions)
+        .group_by(credit_note.clinic_id, credit_note.credit_note_for_id)
+        .subquery()
+    )
+
+
+def not_fully_credited_condition():
+    """SQL condition excluding invoices fully covered by live credit notes (#1844)."""
+    credited = credited_totals_subquery()
+    return ~exists(
+        select(1).where(
+            credited.c.clinic_id == Invoice.clinic_id,
+            credited.c.invoice_id == Invoice.id,
+            Invoice.total > Decimal("0"),
+            credited.c.credited_total >= Invoice.total,
+        )
+    )
+
+
+def is_invoice_fully_credited(
+    *,
+    total: Decimal,
+    credited_total: Decimal,
+    is_historical: bool = False,
+    credit_note_for_id: UUID | None = None,
+) -> bool:
+    """True when live credit notes cover the full positive total of an operational invoice."""
+    if is_historical or credit_note_for_id is not None:
+        return False
+    return total > _ZERO and credited_total >= total
+
 
 def open_receivable_conditions() -> tuple:
     """SQL conditions for an open receivable, the base of every overdue surface.
 
     Open receivable = still chasing payment (``issued``/``partial``), not
-    imported history, and not a credit note. A credit note is issued with a
-    0-day term and stays ``issued`` with a negative total (it is a credit in
-    the patient's favour, never a debt), so without the last condition it
-    reads as money owed forever (#1090, #1201). The reports' aging buckets
-    use this directly (they include not-yet-due invoices);
-    ``overdue_invoice_conditions`` adds the due-date cut. Callers add
-    ``clinic_id`` / ``deleted_at`` themselves.
+    imported history, not a credit note, and not fully credited by live credit
+    notes. A credit note is issued with a 0-day term and stays ``issued`` with
+    a negative total (it is a credit in the patient's favour, never a debt),
+    and a rectified original stays ``issued`` in the DB for fiscal fidelity
+    (#1090, #1201, #1844). The reports' aging buckets use this directly (they
+    include not-yet-due invoices); ``overdue_invoice_conditions`` adds the
+    due-date cut. Callers add ``clinic_id`` / ``deleted_at`` themselves.
     """
     return (
         Invoice.status.in_(["issued", "partial"]),
         Invoice.is_historical.is_(False),
         Invoice.credit_note_for_id.is_(None),
+        not_fully_credited_condition(),
     )
 
 
@@ -64,13 +125,69 @@ def overdue_invoice_conditions(today: date) -> tuple:
     """SQL conditions for an overdue invoice, shared by every overdue surface.
 
     Overdue = an open receivable (``open_receivable_conditions``: chasing
-    payment, not history, not a credit note, #1090) past its due date.
-    Callers add ``clinic_id`` / ``deleted_at`` themselves.
+    payment, not history, not a credit note, not fully credited, #1090, #1844)
+    past its due date. Callers add ``clinic_id`` / ``deleted_at`` themselves.
     """
     return (
         *open_receivable_conditions(),
         Invoice.due_date < today,
     )
+
+
+def open_receivables(clinic_id: UUID) -> Subquery:
+    """The clinic's open receivables, each netted with its live credit notes.
+
+    One row per invoice: ``id``, ``patient_id``, ``due_date`` and ``net``
+    (invoice total less its live credit notes). Open = ``open_receivable_conditions``
+    (issued or partial, not imported history, never a credit note, not fully
+    credited, #1201, #1844); soft-deleted rows never count, and an invoice
+    credited down to zero or below drops out. The aging buckets and the billing
+    summary's ``total_pending`` both read this, so the two never disagree (#1312).
+    Invoice axis only: the netting uses no payment data.
+    """
+    credited = credited_totals_subquery(clinic_id)
+    net = Invoice.total - func.coalesce(credited.c.credited_total, Decimal("0"))
+    return (
+        select(
+            Invoice.id,
+            Invoice.patient_id,
+            Invoice.due_date,
+            net.label("net"),
+        )
+        .outerjoin(credited, credited.c.invoice_id == Invoice.id)
+        .where(
+            Invoice.clinic_id == clinic_id,
+            *open_receivable_conditions(),
+            Invoice.deleted_at.is_(None),
+            net > 0,
+        )
+        .subquery()
+    )
+
+
+async def compute_credited_totals(
+    db: AsyncSession, clinic_id: UUID, invoice_ids: Sequence[UUID]
+) -> dict[UUID, Decimal]:
+    """Batch helper returning ``{invoice_id: positive Decimal}`` of live credit notes.
+
+    Sums ``-total`` of credit notes targeting each invoice whose status is
+    outside ``("draft", "cancelled", "voided")`` and ``deleted_at IS NULL``,
+    scoped to ``clinic_id`` via ``credited_totals_subquery``.
+    """
+    if not invoice_ids:
+        return {}
+    unique_ids = list(dict.fromkeys(invoice_ids))
+    totals: dict[UUID, Decimal] = dict.fromkeys(unique_ids, _ZERO)
+    credited = credited_totals_subquery(clinic_id)
+    rows = await db.execute(
+        select(credited.c.invoice_id, credited.c.credited_total).where(
+            credited.c.invoice_id.in_(unique_ids)
+        )
+    )
+    for invoice_id, credited_total in rows.all():
+        amount = (credited_total or _ZERO).quantize(_CENT, rounding=ROUND_HALF_UP)
+        totals[invoice_id] = max(_ZERO, amount)
+    return totals
 
 
 # --- VAT legal notes for the invoice PDF -----------------------------------
@@ -113,9 +230,6 @@ async def compute_paid_summary(
     """Return the operational payment summary for one invoice."""
     summaries = await compute_paid_summaries_for_invoices(db, clinic_id, [invoice_id])
     return summaries[invoice_id]
-
-
-_CENT = Decimal("0.01")
 
 
 def split_refund(
@@ -1508,26 +1622,32 @@ async def compute_paid_summaries_for_invoices(
     """Batch version of ``compute_paid_summary`` for list views.
 
     Returns ``{invoice_id: (total_paid, balance_due)}``. Operational invoices
-    without payments have the full balance due. Historical invoices have
-    zero paid and zero due. Refunds reduce paid amounts in proportion to
-    each link's share of the original payment, split in cents by
-    ``split_refund`` so the shares of one refund add up to it.
+    without payments have the full balance due less live credit notes
+    (``max(total - credited_total - net_paid, 0)``); credit notes keep their
+    negative balance unchanged (#1841, #1844). Historical invoices have zero
+    paid and zero due. Refunds reduce paid amounts in proportion to each link's
+    share of the original payment, split in cents by ``split_refund`` so the
+    shares of one refund add up to it.
     """
     if not invoice_ids:
         return {}
 
-    zero = Decimal("0")
+    zero = Decimal("0.00")
     summaries = dict.fromkeys(invoice_ids, (zero, zero))
-    invoice_totals = await db.execute(
-        select(Invoice.id, Invoice.total).where(
+    invoice_rows = await db.execute(
+        select(Invoice.id, Invoice.total, Invoice.credit_note_for_id).where(
             Invoice.id.in_(invoice_ids),
             Invoice.clinic_id == clinic_id,
             Invoice.is_historical.is_(False),
         )
     )
-    totals = dict(invoice_totals.all())
-    if not totals:
+    rows = invoice_rows.all()
+    if not rows:
         return summaries
+
+    totals = {invoice_id: total for invoice_id, total, _ in rows}
+    regular_ids = [invoice_id for invoice_id, _, cn_for_id in rows if cn_for_id is None]
+    credited_by_invoice = await compute_credited_totals(db, clinic_id, regular_ids)
 
     # Imputed amounts per link, netted by each link's share of the
     # payment's refunds (#1315: one split, shared with the export).
@@ -1550,15 +1670,19 @@ async def compute_paid_summaries_for_invoices(
         refunded = sum(shares.get(link_id, {}).values(), Decimal("0"))
         net_by_invoice[invoice_id] = net_by_invoice.get(invoice_id, zero) + amount - refunded
 
-    for invoice_id, total in totals.items():
+    for invoice_id, total, credit_note_for_id in rows:
         # Already in cents (link amounts and refund shares are); the balance
         # is what the collect endpoint (cents only, #989) is offered.
         net_paid = net_by_invoice.get(invoice_id, zero).quantize(_CENT, rounding=ROUND_HALF_UP)
-        summaries[invoice_id] = (net_paid, total - net_paid)
+        if credit_note_for_id is None:
+            credited = credited_by_invoice.get(invoice_id, zero)
+            balance_due = max(
+                zero, (total - credited - net_paid).quantize(_CENT, rounding=ROUND_HALF_UP)
+            )
+        else:
+            balance_due = (total - net_paid).quantize(_CENT, rounding=ROUND_HALF_UP)
+        summaries[invoice_id] = (net_paid, balance_due)
     return summaries
-
-
-_ZERO = Decimal("0.00")
 
 
 class OnAccountApplyConflictError(ValueError):
@@ -1587,6 +1711,24 @@ def _validate_manual_invoice_for_on_account(invoice: Invoice) -> None:
     if invoice.status not in ("issued", "partial"):
         raise OnAccountApplyConflictError(
             f"Cannot apply on-account payments to an invoice with status '{invoice.status}'"
+        )
+
+
+async def _assert_not_fully_credited_for_on_account(
+    db: AsyncSession, clinic_id: UUID, invoice: Invoice
+) -> None:
+    """Reject applying on-account payments to an invoice fully covered by credit notes."""
+    credited_total = (await compute_credited_totals(db, clinic_id, [invoice.id])).get(
+        invoice.id, _ZERO
+    )
+    if is_invoice_fully_credited(
+        total=invoice.total,
+        credited_total=credited_total,
+        is_historical=invoice.is_historical,
+        credit_note_for_id=invoice.credit_note_for_id,
+    ):
+        raise OnAccountApplyConflictError(
+            "Esta factura está rectificada en su totalidad y no admite cobros a cuenta."
         )
 
 
@@ -1803,6 +1945,21 @@ class InvoicePaymentService:
         ):
             return []
 
+        credited_total = (await compute_credited_totals(db, clinic_id, [invoice.id])).get(
+            invoice.id, _ZERO
+        )
+        if is_invoice_fully_credited(
+            total=invoice.total,
+            credited_total=credited_total,
+            is_historical=invoice.is_historical,
+            credit_note_for_id=invoice.credit_note_for_id,
+        ):
+            return []
+
+        _, balance_due = await compute_paid_summary(db, clinic_id, invoice.id)
+        if balance_due <= _ZERO:
+            return []
+
         candidates = await _load_on_account_candidates(db, clinic_id, invoice.patient_id)
         return [
             {
@@ -1851,6 +2008,7 @@ class InvoicePaymentService:
             raise LookupError("Invoice not found")
 
         _validate_manual_invoice_for_on_account(invoice)
+        await _assert_not_fully_credited_for_on_account(db, clinic_id, invoice)
 
         selected_ids: set[UUID] | None
         if payment_id is not None:
@@ -1892,6 +2050,7 @@ class InvoicePaymentService:
         columns = [attr.key for attr in inspect(Invoice).column_attrs]
         await db.refresh(invoice, attribute_names=columns)
         _validate_manual_invoice_for_on_account(invoice)
+        await _assert_not_fully_credited_for_on_account(db, clinic_id, invoice)
 
         total_paid_before, balance_due = await compute_paid_summary(db, clinic_id, invoice_id)
         if balance_due <= _ZERO or not locked_ids:

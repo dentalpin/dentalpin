@@ -1,6 +1,6 @@
 ---
 module: billing
-last_verified_commit: 0000000
+last_verified_commit: acdbe92
 ---
 
 # Billing — technical overview
@@ -74,6 +74,15 @@ module participates in the event bus).
 ## Draft billing data (#1627)
 
 Invoice detail and the issue requirements endpoint expose a read-only `recipient_tax_id_required` flag. It is true when the active clinic has no registered country hook. Otherwise the hook decides at issue time. A false flag does not guarantee acceptance. The creation pages read `GET /api/v1/billing/issue-requirements` and default to the required wording if unavailable. Draft detail reads the flag from `GET /api/v1/billing/invoices/{invoice_id}`.
+
+## Credited invoices and net balance (#1841, #1844)
+
+`InvoiceResponse`, `InvoiceDetailResponse` and `InvoiceListResponse` expose two derived (non-persisted) fields computed from live credit notes (`status NOT IN ('draft', 'cancelled', 'voided')` and `deleted_at IS NULL`):
+
+- `credited_total`: positive `Decimal` sum of `-credit_note.total` targeting this invoice.
+- `is_fully_credited`: `True` when the operational invoice has a positive total and `credited_total >= total`.
+
+For non-credit-note operational invoices, `balance_due` is computed as `max(total - credited_total - net_paid, 0)`. Fiscal `status` in the database stays unchanged by credit notes (`recalc_invoice_status` uses `total - net_paid` only). `open_receivable_conditions` and `overdue_invoice_conditions` exclude fully credited originals, and `POST /invoices/{invoice_id}/payments`, `POST /invoices/{invoice_id}/apply-on-account`, `GET /invoices/{invoice_id}/on-account-candidates`, and `payment_bridge` enforce the net cap and reject collections on fully credited originals (HTTP `409`).
 
 
 ## On-account payments at issue (#1779)

@@ -221,7 +221,7 @@ class BillingReportService:
         from app.modules.billing.service import compute_paid_summaries_for_invoices
 
         invoice_rows = await db.execute(
-            select(Invoice.id, Invoice.total).where(
+            select(Invoice.id, Invoice.total, Invoice.is_historical).where(
                 Invoice.clinic_id == clinic_id,
                 Invoice.patient_id == patient_id,
                 Invoice.status.in_(["issued", "partial", "paid"]),
@@ -230,11 +230,17 @@ class BillingReportService:
         )
         invoices = invoice_rows.all()
         total_invoiced = sum((row.total for row in invoices), Decimal("0"))
+        operational_invoiced = sum(
+            (row.total for row in invoices if not row.is_historical), Decimal("0")
+        )
         paid_by_invoice = await compute_paid_summaries_for_invoices(
             db, clinic_id, [row.id for row in invoices]
         )
         total_paid = sum((paid for paid, _ in paid_by_invoice.values()), Decimal("0"))
-        balance_pending = sum((due for _, due in paid_by_invoice.values()), Decimal("0"))
+        # Net across all operational documents (originals + negative credit notes)
+        # minus net collections: avoids double-counting a credit note once on the
+        # original's netted balance_due and again on the credit note's own row.
+        balance_pending = operational_invoiced - total_paid
 
         return {
             "patient_id": patient_id,

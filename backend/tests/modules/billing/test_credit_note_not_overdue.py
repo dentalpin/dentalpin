@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.utils.dates import clinic_today_for
 from app.modules.billing.models import Invoice
 from app.modules.reports.services.billing import BillingReportService
-from tests.modules.billing.test_credit_note_cap import _issued_invoice
+from tests.modules.billing.test_credit_note_cap import _issued_invoice, _one_unit
 
 B = "/api/v1/billing/invoices"
 
@@ -33,7 +33,9 @@ async def test_issued_credit_note_is_not_overdue(
 ) -> None:
     h = auth_headers
     inv = await _issued_invoice(client, h, budget_clinic_setup)
-    r = await client.post(f"{B}/{inv['id']}/credit-note", json={"reason": "error"}, headers=h)
+    # Partial credit note: the original still owes the remaining unit, so it
+    # remains overdue while the credit note itself is never overdue (#1090, #1844).
+    r = await client.post(f"{B}/{inv['id']}/credit-note", json=_one_unit(inv), headers=h)
     assert r.status_code == 201, r.text
     note_id = r.json()["data"]["id"]
     r = await client.post(f"{B}/{note_id}/issue", json={}, headers=h)

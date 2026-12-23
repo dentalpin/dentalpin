@@ -11,12 +11,12 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import Subquery, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from app.core.utils.dates import clinic_today_for
 from app.modules.billing.models import Invoice
+from app.modules.billing.service import open_receivables
 
 BUCKETS: tuple[tuple[str, int | None, int | None], ...] = (
     ("not_due", None, -1),
@@ -27,53 +27,7 @@ BUCKETS: tuple[tuple[str, int | None, int | None], ...] = (
 )
 
 
-def open_receivables(clinic_id: UUID) -> Subquery:
-    """The clinic's open receivables, each netted with its live credit notes.
-
-    One row per invoice: ``id``, ``patient_id``, ``due_date`` and ``net``
-    (invoice total plus its issued/partial/paid, not-deleted credit notes,
-    which are negative). Open = billing's ``open_receivable_conditions``
-    (issued or partial, not imported history, never a credit note, #1201);
-    soft-deleted rows never count, and an invoice credited down to zero or
-    below drops out. The aging buckets and the billing summary's
-    ``total_pending`` both read this, so the two never disagree (#1312).
-    Invoice axis only: the netting uses no payment data.
-    """
-    from app.modules.billing.service import open_receivable_conditions
-
-    credit_note = aliased(Invoice)
-    credited = (
-        select(
-            credit_note.credit_note_for_id.label("invoice_id"),
-            func.sum(credit_note.total).label("credited"),
-        )
-        .where(
-            credit_note.clinic_id == clinic_id,
-            credit_note.credit_note_for_id.is_not(None),
-            credit_note.status.notin_(("draft", "cancelled", "voided")),
-            credit_note.deleted_at.is_(None),
-        )
-        .group_by(credit_note.credit_note_for_id)
-        .subquery()
-    )
-    # Credit note totals are negative, so adding them nets the invoice.
-    net = Invoice.total + func.coalesce(credited.c.credited, 0)
-    return (
-        select(
-            Invoice.id,
-            Invoice.patient_id,
-            Invoice.due_date,
-            net.label("net"),
-        )
-        .outerjoin(credited, credited.c.invoice_id == Invoice.id)
-        .where(
-            Invoice.clinic_id == clinic_id,
-            *open_receivable_conditions(),
-            Invoice.deleted_at.is_(None),
-            net > 0,
-        )
-        .subquery()
-    )
+__all__ = ["BUCKETS", "FinancialReportService", "open_receivables"]
 
 
 class FinancialReportService:

@@ -1718,6 +1718,8 @@ export interface Invoice {
   total: number
   total_paid: number
   balance_due: number
+  credited_total?: number
+  is_fully_credited?: boolean
   // Notes
   internal_notes?: string
   public_notes?: string
@@ -1758,6 +1760,8 @@ export interface InvoiceListItem {
   total: number
   total_paid: number
   balance_due: number
+  credited_total?: number
+  is_fully_credited?: boolean
   created_at: string
   // Generic compliance summary keyed by ISO country (e.g.
   // {"ES": {state, severity, error_message, ...}}). Owned by the

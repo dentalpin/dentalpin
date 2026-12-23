@@ -729,7 +729,10 @@
     "errors": {
       "void": "Erro ao cancelar a fatura",
       "voidPayment": "Erro ao cancelar o pagamento"
-    }
+    },
+    "credited": "Estornada",
+    "partiallyCredited": "Parcialmente estornada ({amount})",
+    "creditedAmount": "Estornado"
   },
   "reports": {
     "billing": {
