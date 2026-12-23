@@ -75,7 +75,7 @@ describe('consent templates settings page', () => {
       await wrapper.get('textarea').setValue('  New text  ')
       await button(wrapper, /Save template|documents\.consent\.saveTemplate/).trigger('click')
       await flushPromises()
-      expect(post).toHaveBeenCalledWith('/api/v1/documents/consent-templates', { title: 'New template', body: 'New text' })
+      expect(post).toHaveBeenCalledWith('/api/v1/documents/consent-templates', { title: 'New template', body: 'New text', purpose: 'treatment' })
       expect(put).not.toHaveBeenCalled()
       expect(get).toHaveBeenCalledTimes(2)
     } finally { wrapper.unmount() }
@@ -93,7 +93,7 @@ describe('consent templates settings page', () => {
       await button(wrapper, /Save template|documents\.consent\.saveTemplate/).trigger('click')
       await flushPromises()
       expect(put).toHaveBeenCalledWith('/api/v1/documents/consent-templates/tpl-2', {
-        title: 'Whitening', body: 'Updated whitening text'
+        title: 'Whitening', body: 'Updated whitening text', purpose: 'treatment'
       })
       expect(post).not.toHaveBeenCalled()
     } finally { wrapper.unmount() }

@@ -186,6 +186,104 @@
       "signSection": "Tu firma",
       "signerSection": "Datos de quien firma",
       "readyCount": "{done} de {total} datos listos"
+    },
+    "consents": {
+      "title": "Consentimientos",
+      "subtitle": "Qué falta por firmar, qué está pendiente y qué ya está firmado.",
+      "new": "Nuevo consentimiento",
+      "tiles": {
+        "missing": "Faltan",
+        "pending": "Pendientes de firma",
+        "signed": "Firmados",
+        "revoked": "Revocados"
+      },
+      "tilesHint": {
+        "missing": "Citas próximas sin consentimiento",
+        "pending": "Preparados, sin firmar",
+        "signed": "Últimos 30 días",
+        "revoked": "Últimos 30 días"
+      },
+      "search": "Buscar paciente",
+      "professional": "Facultativo",
+      "allProfessionals": "Todos los facultativos",
+      "from": "Desde",
+      "to": "Hasta",
+      "resetFilters": "Quitar filtros",
+      "columns": {
+        "patient": "Paciente",
+        "treatment": "Tratamiento y cita",
+        "document": "Documento",
+        "professional": "Facultativo",
+        "status": "Estado",
+        "action": "Acción"
+      },
+      "minorSigns": "Menor: firma el tutor",
+      "appointmentOn": "Cita: {date}",
+      "linkState": {
+        "valid": "Enlace vigente",
+        "expired": "Enlace caducado",
+        "none": "Sin enlace"
+      },
+      "actions": {
+        "prepare": "Preparar y firmar",
+        "resend": "Reenviar",
+        "viewPdf": "Ver PDF",
+        "delete": "Eliminar"
+      },
+      "confirmDelete": "¿Eliminar «{title}»? No está firmado y su enlace o QR dejará de funcionar.",
+      "deleted": "Consentimiento eliminado.",
+      "empty": {
+        "missing": "No falta ningún consentimiento en este periodo.",
+        "pending": "No hay consentimientos pendientes de firma.",
+        "signed": "Aún no hay consentimientos firmados en este periodo.",
+        "revoked": "No hay consentimientos revocados en este periodo."
+      },
+      "loadFailed": "No se pudo cargar la bandeja. Inténtalo de nuevo.",
+      "professionalFromAppointment": "Tomado de la cita",
+      "templates": {
+        "purpose": "Propósito",
+        "purposes": {
+          "treatment": "Ninguno (tratamiento)",
+          "data_protection": "Protección de datos",
+          "whatsapp": "Autorización de WhatsApp",
+          "commercial": "Comunicaciones comerciales",
+          "review_reminders": "Recordatorios de revisión"
+        },
+        "treatments": "Tratamientos que lo necesitan",
+        "treatmentsHelp": "El apartado Consentimientos avisa cuando una cita tiene uno de estos tratamientos y falta firmar esta plantilla.",
+        "treatmentsSearch": "Buscar tratamiento del catálogo",
+        "noTreatments": "Sin tratamientos enlazados",
+        "consentsCount": "{count} consentimientos creados",
+        "saveLinks": "Guardar tratamientos",
+        "linksSaved": "Tratamientos guardados."
+      },
+      "wizard": {
+        "step1": "Paciente y tratamiento",
+        "step2": "Revisar el documento",
+        "step3": "Firma",
+        "patient": "Paciente",
+        "treatment": "Tratamiento",
+        "treatmentHelp": "Opcional: sugiere la plantilla que corresponde.",
+        "template": "Plantilla",
+        "suggested": "Sugerida",
+        "next": "Siguiente",
+        "back": "Atrás",
+        "createFailed": "No se pudo preparar el consentimiento.",
+        "completeFailed": "No se pudo guardar el dato.",
+        "minorNote": "Es menor: firmará su tutor o representante.",
+        "allReady": "Todos los datos están listos.",
+        "blankLegend": "Los huecos amarillos son datos que faltan; se pueden completar a la derecha.",
+        "onTablet": "En la tablet",
+        "onTabletHelp": "Abre la página de firma en esta pantalla, para la tablet de la clínica.",
+        "viaQr": "Con QR o enlace",
+        "viaQrHelp": "El paciente firma en su móvil. El enlace dura 30 minutos y el consentimiento queda pendiente.",
+        "onPaper": "En papel",
+        "soon": "Próximamente",
+        "backToInbox": "Volver a la bandeja"
+      }
     }
+  },
+  "nav": {
+    "consents": "Consentimientos"
   }
 }

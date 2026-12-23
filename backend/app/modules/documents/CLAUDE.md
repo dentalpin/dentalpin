@@ -116,8 +116,10 @@ that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
 
 ## Dependencies
 
-`manifest.depends = ["patients"]` — reads patient demographics for the
-PDF body. The `doc_0001` migration FKs to `patients.id` (declared
+`manifest.depends = ["patients", "agenda", "catalog"]` — patient demographics
+for the PDF body; `agenda` and `catalog` for the consents inbox (`consent_inbox.py`,
+the only file that reads appointments; it also reads `appointment_treatments`, owned by
+`treatment_plan`, as a bare `sa.table(...)` with no import or FK). The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
 is no catalog coupling. A medication's optional `notes` prints on the PDF
@@ -239,7 +241,28 @@ Nuxt layer at `frontend/` with:
   the `#body` slot.
 - Settings: letterhead editor card registered via
   `registerSettingsPage` (category `billing`).
-- Navigation: sidebar entry gated on `documents.read`, order 75.
+- Navigation: sidebar entry gated on `documents.read`, order 75, and
+  «Consentimientos» (`/consents`, order 74).
+- Pages `/consents` (inbox: Faltan / Pendientes / Firmados / Revocados, filters, resend,
+  delete unsigned, view signed PDF) and `/consents/new` (3-step wizard: patient+template+
+  practitioner, fill blanks with live ✓/! rows, sign on tablet / QR or link; «En papel»
+  is a disabled placeholder reserved for CK). The template editor sets `purpose` and the
+  linked treatments.
+
+### Consents inbox (CG2)
+- «Faltan» = non-cancelled appointments (default today..+7 d, clinic timezone) whose
+  treatment matches a catalog item linked to an active `treatment` template with no
+  consent signed for that appointment/template pair. Treatment comes from
+  `appointment_treatments.catalog_item_id` and, as fallback, from the legacy free-text
+  `Appointment.treatment_type` matched by normalised name/code.
+- Signed/revoked default to the last 30 days (evidence `signed_at`); pending = all.
+- Unsigned consents (drafts, previews, archived) can be deleted; signed or revoked ones
+  never (409). Deleting kills the pending link and removes the preview PDF.
+- `{{ treatment_teeth }}` («Pieza(s) a tratar») is completable and non-blocking, free text,
+  never saved to the patient.
+- Endpoints: `GET /consents/inbox`, `/consents/inbox/summary`, `GET /consents/{id}/preview`,
+  `GET|PUT /consent-templates/{id}/treatments` (`documents.read` / `documents.write`).
+- No nav badge: the menu has no counter mechanism; counts live in the inbox tiles.
 
 ## Gotchas
 

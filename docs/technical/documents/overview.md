@@ -94,6 +94,8 @@ patients chain first.
 
 ## Informed consents
 
+Migration `doc_0006` adds `consent_templates.purpose`, the `consent_template_treatments` link table (template ↔ catalog item) and `generated_documents.template_id`/`purpose` (`depends_on = ("cat_0001",)`). The «Consentimientos» inbox (`consent_inbox.py`) derives the four lists from appointments, links and evidence; see the module `CLAUDE.md`.
+
 Consent templates are scoped to the clinic and copied into each consent.
 Templates carry `is_active` (migration `doc_0003`): `POST
 /consent-templates/{id}/archive` and `/unarchive` (idempotent, `documents.write`)

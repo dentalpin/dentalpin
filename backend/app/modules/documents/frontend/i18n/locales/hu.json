@@ -186,6 +186,104 @@
       "signSection": "Az Ön aláírása",
       "signerSection": "Az aláíró adatai",
       "readyCount": "{done}/{total} adat kész"
+    },
+    "consents": {
+      "title": "Consents",
+      "subtitle": "What is missing, what is awaiting a signature and what is already signed.",
+      "new": "New consent",
+      "tiles": {
+        "missing": "Missing",
+        "pending": "Awaiting signature",
+        "signed": "Signed",
+        "revoked": "Revoked"
+      },
+      "tilesHint": {
+        "missing": "Upcoming appointments without a consent",
+        "pending": "Prepared, not signed",
+        "signed": "Last 30 days",
+        "revoked": "Last 30 days"
+      },
+      "search": "Search patient",
+      "professional": "Practitioner",
+      "allProfessionals": "All practitioners",
+      "from": "From",
+      "to": "To",
+      "resetFilters": "Clear filters",
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment and appointment",
+        "document": "Document",
+        "professional": "Practitioner",
+        "status": "Status",
+        "action": "Action"
+      },
+      "minorSigns": "Minor: the guardian signs",
+      "appointmentOn": "Appointment: {date}",
+      "linkState": {
+        "valid": "Link active",
+        "expired": "Link expired",
+        "none": "No link"
+      },
+      "actions": {
+        "prepare": "Prepare and sign",
+        "resend": "Resend",
+        "viewPdf": "View PDF",
+        "delete": "Delete"
+      },
+      "confirmDelete": "Delete “{title}”? It is not signed and its link or QR will stop working.",
+      "deleted": "Consent deleted.",
+      "empty": {
+        "missing": "No consent is missing in this period.",
+        "pending": "No consents are awaiting a signature.",
+        "signed": "No signed consents in this period yet.",
+        "revoked": "No revoked consents in this period."
+      },
+      "loadFailed": "The inbox could not be loaded. Try again.",
+      "professionalFromAppointment": "Taken from the appointment",
+      "templates": {
+        "purpose": "Purpose",
+        "purposes": {
+          "treatment": "None (treatment)",
+          "data_protection": "Data protection",
+          "whatsapp": "WhatsApp authorisation",
+          "commercial": "Commercial communications",
+          "review_reminders": "Check-up reminders"
+        },
+        "treatments": "Treatments that need it",
+        "treatmentsHelp": "The Consents section warns when an appointment has one of these treatments and this template is not signed.",
+        "treatmentsSearch": "Search catalog treatment",
+        "noTreatments": "No linked treatments",
+        "consentsCount": "{count} consents created",
+        "saveLinks": "Save treatments",
+        "linksSaved": "Treatments saved."
+      },
+      "wizard": {
+        "step1": "Patient and treatment",
+        "step2": "Review the document",
+        "step3": "Signature",
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "treatmentHelp": "Optional: suggests the matching template.",
+        "template": "Template",
+        "suggested": "Suggested",
+        "next": "Next",
+        "back": "Back",
+        "createFailed": "The consent could not be prepared.",
+        "completeFailed": "The datum could not be saved.",
+        "minorNote": "Minor: the guardian or representative will sign.",
+        "allReady": "All data is ready.",
+        "blankLegend": "Yellow gaps are missing data; fill them in on the right.",
+        "onTablet": "On the tablet",
+        "onTabletHelp": "Opens the signing page on this screen, for the clinic tablet.",
+        "viaQr": "With QR or link",
+        "viaQrHelp": "The patient signs on their phone. The link lasts 30 minutes and the consent stays pending.",
+        "onPaper": "On paper",
+        "soon": "Coming soon",
+        "backToInbox": "Back to the inbox"
+      }
     }
+  },
+  "nav": {
+    "consents": "Consents"
   }
 }

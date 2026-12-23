@@ -2,7 +2,17 @@
 import type { ApiResponse } from '~~/app/types'
 import { errorMessage } from '~~/app/utils/error'
 
-interface ConsentTemplate { id: string, title: string, body: string, is_active?: boolean }
+interface TreatmentOption { id: string, label: string }
+interface ConsentTemplate {
+  id: string
+  title: string
+  body: string
+  is_active?: boolean
+  purpose?: string
+  treatments?: { id: string, name: string }[]
+  consents_count?: number
+}
+interface CatalogBrief { id: string, internal_code: string, names: Record<string, string> }
 
 const { t } = useI18n()
 const api = useApi()
@@ -16,6 +26,39 @@ const editing = ref('')
 const title = ref('')
 const body = ref('')
 const editorCard = ref<HTMLElement | null>(null)
+const purpose = ref('treatment')
+const PURPOSES = ['treatment', 'data_protection', 'whatsapp', 'commercial', 'review_reminders']
+const purposeItems = computed(() => PURPOSES.map(value => ({ value, label: t(`documents.consents.templates.purposes.${value}`) })))
+// Treatments that call for this template. Sent only when the list was touched.
+const linkedTreatments = ref<TreatmentOption[]>([])
+const treatmentsTouched = ref(false)
+const treatmentSearch = ref('')
+const treatmentOptions = ref<TreatmentOption[]>([])
+const { can } = usePermissions()
+const canLinkTreatments = computed(() => can('catalog.read'))
+let treatmentTimer: ReturnType<typeof setTimeout> | null = null
+
+function catalogLabel(item: CatalogBrief): string {
+  return item.names?.es || Object.values(item.names || {})[0] || item.internal_code
+}
+
+watch(treatmentSearch, (value) => {
+  if (treatmentTimer) clearTimeout(treatmentTimer)
+  if (!canLinkTreatments.value || value.length < 2) return
+  treatmentTimer = setTimeout(async () => {
+    try {
+      const res = await api.get<{ data: CatalogBrief[] }>(`/api/v1/catalog/items/search?q=${encodeURIComponent(value)}&limit=15`)
+      treatmentOptions.value = res.data.map(item => ({ id: item.id, label: catalogLabel(item) }))
+    } catch {
+      treatmentOptions.value = []
+    }
+  }, 300)
+})
+
+function onTreatmentsChange(value: TreatmentOption[]) {
+  linkedTreatments.value = value
+  treatmentsTouched.value = true
+}
 
 // Keep in sync with VARIABLE_NAMES in backend consent_variables.py.
 const TEMPLATE_VARIABLES = ['patient_name', 'patient_id_document', 'patient_birth_date', 'patient_phone', 'clinic_name', 'professional_name', 'professional_license', 'treatment_teeth', 'date']
@@ -39,12 +82,19 @@ function reset(): void {
   editing.value = ''
   title.value = ''
   body.value = ''
+  purpose.value = 'treatment'
+  linkedTreatments.value = []
+  treatmentsTouched.value = false
+  treatmentSearch.value = ''
 }
 
 async function edit(template: ConsentTemplate): Promise<void> {
   editing.value = template.id
   title.value = template.title
   body.value = template.body
+  purpose.value = template.purpose || 'treatment'
+  linkedTreatments.value = (template.treatments || []).map(x => ({ id: x.id, label: x.name }))
+  treatmentsTouched.value = false
   // The editor sits below the list: bring it into view so the click visibly does something.
   await nextTick()
   editorCard.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -54,9 +104,15 @@ async function edit(template: ConsentTemplate): Promise<void> {
 async function save(): Promise<void> {
   saving.value = true
   try {
-    const payload = { title: title.value.trim(), body: body.value.trim() }
-    if (editing.value) await api.put(`/api/v1/documents/consent-templates/${editing.value}`, payload)
-    else await api.post('/api/v1/documents/consent-templates', payload)
+    const payload = { title: title.value.trim(), body: body.value.trim(), purpose: purpose.value }
+    let id = editing.value
+    if (id) await api.put(`/api/v1/documents/consent-templates/${id}`, payload)
+    else id = (await api.post<ApiResponse<{ id: string }>>('/api/v1/documents/consent-templates', payload)).data.id
+    if (treatmentsTouched.value && canLinkTreatments.value) {
+      await api.put(`/api/v1/documents/consent-templates/${id}/treatments`, {
+        catalog_item_ids: linkedTreatments.value.map(x => x.id)
+      })
+    }
     toast.add({ title: t('documents.settings.consentTemplates.saved'), color: 'success' })
     reset()
     await fetchTemplates()
@@ -126,6 +182,19 @@ onMounted(fetchTemplates)
             <p class="line-clamp-2 text-sm text-muted-foreground">
               {{ template.body }}
             </p>
+            <p
+              class="text-xs text-muted-foreground"
+              data-testid="template-links-summary"
+            >
+              <template v-if="template.treatments?.length">
+                {{ template.treatments.map(x => x.name).join(', ') }}
+              </template>
+              <template v-else>
+                {{ t('documents.consents.templates.noTreatments') }}
+              </template>
+              · {{ t(`documents.consents.templates.purposes.${template.purpose || 'treatment'}`) }}
+              · {{ t('documents.consents.templates.consentsCount', { count: template.consents_count || 0 }) }}
+            </p>
           </div>
           <div class="flex shrink-0 gap-2">
             <UButton
@@ -166,6 +235,32 @@ onMounted(fetchTemplates)
               v-model="title"
               class="w-full"
               :maxlength="200"
+            />
+          </UFormField>
+          <UFormField :label="t('documents.consents.templates.purpose')">
+            <USelect
+              v-model="purpose"
+              :items="purposeItems"
+              class="w-full sm:w-72"
+              data-testid="template-purpose"
+            />
+          </UFormField>
+          <UFormField
+            v-if="canLinkTreatments"
+            :label="t('documents.consents.templates.treatments')"
+            :description="t('documents.consents.templates.treatmentsHelp')"
+          >
+            <UInputMenu
+              v-model:search-term="treatmentSearch"
+              :model-value="linkedTreatments"
+              :items="treatmentOptions"
+              multiple
+              ignore-filter
+              icon="i-lucide-search"
+              class="w-full"
+              :placeholder="t('documents.consents.templates.treatmentsSearch')"
+              data-testid="template-treatments"
+              @update:model-value="onTreatmentsChange"
             />
           </UFormField>
           <UFormField :label="t('documents.consent.templateText')">

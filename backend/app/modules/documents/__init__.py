@@ -47,13 +47,21 @@ class DocumentsModule(BaseModule):
             "layer_path": "frontend",
             "navigation": [
                 {
+                    "label": "nav.consents",
+                    "section": "clinical",
+                    "to": "/consents",
+                    "icon": "i-lucide-clipboard-signature",
+                    "permission": "documents.read",
+                    "order": 74,
+                },
+                {
                     "label": "nav.documents",
                     "section": "clinical",
                     "to": "/documents",
                     "icon": "i-lucide-file-text",
                     "permission": "documents.read",
                     "order": 75,
-                }
+                },
             ],
         },
     }

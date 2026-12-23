@@ -10,6 +10,8 @@ const model = defineModel<string | null>({ default: null })
 const props = defineProps<{
   patientId: string
   disabled?: boolean
+  // The professional of the appointment the consent is prepared for (inbox "Missing" rows).
+  presetId?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +23,7 @@ const { professionals, fetchProfessionals, getProfessionalFullName, isLoading } 
 const { resolveDefault } = useConsentProfessionalDefault()
 
 const suggestedId = ref<string | null>(null)
-const suggestedSource = ref<ConsentProfessionalSource>(null)
+const suggestedSource = ref<ConsentProfessionalSource | 'appointment'>(null)
 const userTouched = ref(false)
 
 const items = computed(() =>
@@ -33,6 +35,7 @@ const items = computed(() =>
 
 const sourceHintKey = computed(() => {
   if (!suggestedSource.value || !model.value || model.value !== suggestedId.value) return ''
+  if (suggestedSource.value === 'appointment') return 'documents.consents.professionalFromAppointment'
   if (suggestedSource.value === 'today_appointment') return 'documents.consent.defaultFromTodayAppointment'
   if (suggestedSource.value === 'treatment_plan') return 'documents.consent.defaultFromTreatmentPlan'
   if (suggestedSource.value === 'current_user') return 'documents.consent.defaultFromCurrentUser'
@@ -47,6 +50,13 @@ function onSelect(value: string | undefined) {
 async function init() {
   if (professionals.value.length === 0) {
     await fetchProfessionals()
+  }
+  if (props.presetId && professionals.value.some(p => p.id === props.presetId)) {
+    suggestedId.value = props.presetId
+    suggestedSource.value = 'appointment'
+    if (!userTouched.value && !model.value) model.value = props.presetId
+    emit('resolved', { professionalId: props.presetId, source: null })
+    return
   }
   const suggestion = await resolveDefault(props.patientId, professionals.value)
   suggestedId.value = suggestion.professionalId
