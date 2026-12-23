@@ -30,9 +30,10 @@ def test_friendly_error_for_1237_lines() -> None:
     assert err["suggested_cta"] == "edit_lines"
 
 
-def test_friendly_error_for_chain_break_3000() -> None:
+def test_friendly_error_for_duplicate_3000() -> None:
     err = friendly_error(3000)
-    assert err["field"] == "cadena"
+    assert "ya tiene registrada" in err["message"]
+    assert err["field"] is None
     assert err["suggested_cta"] == "contact_support"
 
 

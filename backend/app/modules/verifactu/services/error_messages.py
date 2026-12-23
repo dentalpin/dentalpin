@@ -166,10 +166,10 @@ _ENTRIES: dict[int, tuple[str, ErrorField | None, ErrorCTA | None]] = {
     ),
     # ---------- Cadena / huella ---------------------------------------
     3000: (
-        "La AEAT detectó un salto en la cadena de huellas. Suele ocurrir "
-        "tras importar registros manualmente o tras un fallo de envío "
-        "previo no resuelto. Contacta soporte antes de reintentar.",
-        "cadena",
+        "La AEAT ya tiene registrada una factura con este número y fecha. "
+        "Comprueba en la sede electrónica qué registro consta antes de "
+        "regenerar, y contacta con soporte si no lo reconoces.",
+        None,
         "contact_support",
     ),
 }

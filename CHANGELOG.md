@@ -43,6 +43,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Orthodontics:** the copilot can read a patient's orthodontic cases and register a control on one whose next control is not overdue yet; it used to find a case only when the control was late (#1733).
 - **Two-factor authentication:** the sign-in code step, two-factor setup in the profile, the clinic two-factor policy page and the reset action on the users page are translated in German, French, Italian, Portuguese, Hungarian, Polish, Arabic, Hindi, Tamil and Telugu; they were shown in English (#1735).
 - **Copilot:** the copilot's free-slot search subtracts every booking of the professional; with more than 500 appointments in the searched days it used to offer the times of the later ones as free (#1737).
+- **Verifactu:** an invoice AEAT had registered but whose answer was lost is recognised on the resend; it was marked rejected and blocked issuing new invoices (#1789).
 - **Expenses:** the expense list shows each row's category in the UI language; it showed the stored code (`rent`, `utilities`) (#1739).
 - **Notifications:** the email server settings show the provider choices ("Console (development)", "Disabled") and the sender name example in the UI language; they were always in Spanish (#1741).
 - **Documents:** the signature time on a signed or revoked consent PDF uses the clinic language's date order, like the rest of the page, instead of always day/month/year; consents signed earlier keep their stored PDF (#1743).
