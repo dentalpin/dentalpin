@@ -9,7 +9,7 @@ const token = ref('')
 const endpoint = `${config.public.apiBaseUrl}/api/v1/documents/public/consents/current`
 // ``body_html`` is the server-rendered, allowlisted HTML of the consent body (#1171).
 // ``text`` is the raw source and is never rendered on this page.
-interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string, professional?: string | null, professional_license?: string | null, clinic_logo?: string | null }
+interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string, professional?: string | null, professional_license?: string | null, clinic_logo?: string | null, patient_id_document?: string | null, patient_birth_date?: string | null, patient_national_id?: string | null }
 const item = ref<PublicConsent | null>(null)
 const signer = ref('')
 const relation = ref('patient')
@@ -19,6 +19,13 @@ const relationOptions = computed(() => [
   { label: t('documents.consent.representative'), value: 'representative' }
 ])
 const idDocument = ref('')
+// When the patient signs, the ID document on file is proposed (the server only
+// accepts letters, digits and - . /); a guardian or representative types their own.
+const ID_ALLOWED = /^[A-Za-z0-9 .\-/]+$/
+function patientIdProposal(): string {
+  const value = item.value?.patient_national_id?.trim() || ''
+  return value && ID_ALLOWED.test(value) ? value : ''
+}
 // Guardians and representatives must give an ID document; the server enforces it too.
 const idRequired = computed(() => relation.value !== 'patient')
 const idMissing = computed(() => idRequired.value && !idDocument.value.trim())
@@ -26,6 +33,7 @@ const signature = ref<string | null>(null)
 const canvas = ref<InstanceType<typeof SignatureCanvas> | null>(null)
 watch(relation, (value) => {
   signer.value = value === 'patient' ? item.value?.patient || '' : ''
+  idDocument.value = value === 'patient' ? patientIdProposal() : ''
 })
 const busy = ref(false)
 const error = ref(false)
@@ -65,6 +73,7 @@ async function loadConsent() {
     if (generation !== loadGeneration) return
     item.value = result.data
     signer.value = result.data?.patient || ''
+    idDocument.value = patientIdProposal()
   } catch {
     if (generation === loadGeneration) error.value = true
   }
@@ -152,7 +161,19 @@ async function submit() {
       >
         <div>
           <dt>{{ t('documents.consent.patient') }}</dt>
-          <dd>{{ item.patient }}</dd>
+          <dd>
+            {{ item.patient }}
+            <span
+              v-if="item.patient_id_document"
+              class="consent-license"
+              data-testid="consent-patient-id"
+            >{{ item.patient_id_document }}</span>
+            <span
+              v-if="item.patient_birth_date"
+              class="consent-license"
+              data-testid="consent-patient-birth"
+            >{{ item.patient_birth_date }}</span>
+          </dd>
         </div>
         <div v-if="item.professional">
           <dt>{{ t('documents.consent.practitioner') }}</dt>

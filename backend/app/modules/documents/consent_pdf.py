@@ -419,7 +419,7 @@ def resolve_letterhead(clinic: Any) -> dict[str, str]:
     }
 
 
-def _patient_id_document(patient: Any, overrides: dict[str, Any]) -> str:
+def patient_id_document(patient: Any, overrides: dict[str, Any]) -> str:
     number = (getattr(patient, "national_id", None) or "").strip()
     if number:
         kind = (getattr(patient, "national_id_type", None) or "").strip().upper()
@@ -430,7 +430,7 @@ def _patient_id_document(patient: Any, overrides: dict[str, Any]) -> str:
     return ""
 
 
-def _patient_birth(patient: Any, overrides: dict[str, Any], locale: str) -> str:
+def patient_birth(patient: Any, overrides: dict[str, Any], locale: str) -> str:
     dob = getattr(patient, "date_of_birth", None)
     if dob is None:
         raw = overrides.get("patient_birth_date")
@@ -512,8 +512,8 @@ def render_consent_html(
             )
             if part
         )
-    id_document = _patient_id_document(patient, overrides)
-    birth_date = _patient_birth(patient, overrides, locale)
+    id_document = patient_id_document(patient, overrides)
+    birth_date = patient_birth(patient, overrides, locale)
     prof_name, prof_license = professional_info(professional, overrides)
 
     meta_items: list[tuple[str, str, str]] = [

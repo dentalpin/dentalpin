@@ -981,10 +981,10 @@ def test_non_consent_documents_keep_generic_layout_unchanged(doc_type: str, cont
     )
 
 
-async def test_public_payload_carries_license_and_logo_but_no_identity_data(
+async def test_public_payload_carries_strip_data_only_while_the_link_is_valid(
     client, auth_headers, test_clinic, test_patient, db_session
 ):
-    """The signing page shows the practitioner's licence and the letterhead logo."""
+    """The signing page shows what the PDF shows; an expired or used link reveals nothing."""
     doctor, _ = await _make_user(
         db_session,
         test_clinic.id,
@@ -995,7 +995,8 @@ async def test_public_payload_carries_license_and_logo_but_no_identity_data(
         professional_id="28/12345",
     )
     test_patient.national_id = "12345678Z"
-    test_patient.date_of_birth = date(1990, 1, 1)
+    test_patient.national_id_type = "dni"
+    test_patient.date_of_birth = date(1990, 1, 2)
     clinic = await db_session.get(Clinic, test_clinic.id)
     clinic.settings = {"documents": {"letterhead": {"logo": _png_data_url()}}}
     await db_session.commit()
@@ -1014,17 +1015,31 @@ async def test_public_payload_carries_license_and_logo_but_no_identity_data(
             "professional_id": str(doctor.id),
         },
     )
+    doc_id = created.json()["data"]["id"]
     link = await client.post(
-        f"/api/v1/documents/consents/{created.json()['data']['id']}/links?purpose=sign",
-        headers=auth_headers,
+        f"/api/v1/documents/consents/{doc_id}/links?purpose=sign", headers=auth_headers
     )
-    pub = await client.get(
-        "/api/v1/documents/public/consents/current",
-        headers={"Authorization": f"Bearer {link.json()['data']['token']}"},
-    )
+    token = link.json()["data"]["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    pub = await client.get("/api/v1/documents/public/consents/current", headers=headers)
     data = pub.json()["data"]
     assert data["professional_license"] == "28/12345"
     assert data["clinic_logo"].startswith("data:image/png;base64,")
-    # The link is a bearer credential: no ID document or birth date travels with it.
-    raw = pub.text
-    assert "12345678Z" not in raw and "1990" not in raw
+    assert data["patient_id_document"] == "DNI 12345678Z"
+    assert data["patient_national_id"] == "12345678Z"
+    assert "1990" in data["patient_birth_date"]
+
+    # Once used, the same link is a 404 with no data at all.
+    signed = await client.post(
+        "/api/v1/documents/public/consents/current/sign",
+        headers=headers,
+        json={
+            "signer_name": "Synthetic signer",
+            "relationship_to_patient": "patient",
+            "signature": _png_data_url(),
+        },
+    )
+    assert signed.status_code == 200, signed.text
+    again = await client.get("/api/v1/documents/public/consents/current", headers=headers)
+    assert again.status_code == 404
+    assert "12345678Z" not in again.text and "1990" not in again.text

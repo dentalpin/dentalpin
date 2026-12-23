@@ -47,7 +47,7 @@ consents cannot receive new signing links. A signed consent cannot be edited,
 archived or regenerated; its persisted
 PDF is downloaded verbatim. Revocations have separate signatures, dates,
 PDFs and SHA-256 hashes, without rewriting the original. The public page
-uses no staff session and mirrors the PDF design (logo, title, patient/practitioner strip with licence); its payload adds `professional_license` and `clinic_logo` but never the ID document or birth date, because the link is a bearer credential. Evidence includes signer relationship, IP and user
+uses no staff session and mirrors the PDF design (logo, title, patient/practitioner strip with licence); its payload adds `professional_license`, `clinic_logo`, `patient_id_document`, `patient_birth_date` and `patient_national_id` (the clinic decided the strip may show them, as the PDF does) only while the link is valid and unused: an expired or used link is a 404 and reveals nothing. The page proposes `patient_national_id` as the signer's ID only when the signer is the patient. Evidence includes signer relationship, IP and user
 agent. The migration is on the documents branch and is reversible.
 
 The clinic-scoped `GET /consents/signature-status?patient_id=…` returns

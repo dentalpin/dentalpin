@@ -107,6 +107,39 @@ describe('public consent signing', () => {
     } finally { wrapper.unmount() }
   })
 
+  it('shows the patient ID and birth date and proposes the ID only when the patient signs', async () => {
+    vi.stubGlobal('$fetch', vi.fn(async () => ({
+      data: {
+        title: 'Synthetic consent',
+        text: 'x',
+        body_html: '<p>x</p>',
+        patient: 'Patient Example',
+        clinic: 'Example clinic',
+        purpose: 'sign',
+        patient_id_document: 'DNI 12345678Z',
+        patient_birth_date: '02/01/1990',
+        patient_national_id: '12345678Z'
+      }
+    })))
+    window.history.replaceState(null, '', '/#synthetic-token')
+    const wrapper = await mountSuspended(ConsentPage)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await flushPromises()
+    try {
+      expect(wrapper.get('[data-testid="consent-patient-id"]').text()).toBe('DNI 12345678Z')
+      expect(wrapper.get('[data-testid="consent-patient-birth"]').text()).toBe('02/01/1990')
+      const idInput = () => wrapper.findAll('input').find(i => i.attributes('maxlength') === '64')!
+      expect((idInput().element as HTMLInputElement).value).toBe('12345678Z')
+      const select = wrapper.findComponent({ name: 'USelect' })
+      select.vm.$emit('update:modelValue', 'guardian')
+      await flushPromises()
+      expect((idInput().element as HTMLInputElement).value).toBe('')
+      select.vm.$emit('update:modelValue', 'patient')
+      await flushPromises()
+      expect((idInput().element as HTMLInputElement).value).toBe('12345678Z')
+    } finally { wrapper.unmount() }
+  })
+
   it('requires a drawn signature and a representative name', async () => {
     const fetch = vi.fn(async (_url: string, options: { method?: string }) => {
       if (options?.method === 'POST') return { data: { signed: true } }

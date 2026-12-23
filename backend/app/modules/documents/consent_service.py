@@ -34,7 +34,12 @@ from app.modules.patients.schemas import PatientExtendedUpdate
 from app.modules.patients.service import PatientService
 
 from .consent_markdown import render_consent_body
-from .consent_pdf import professional_info, resolve_letterhead
+from .consent_pdf import (
+    patient_birth,
+    patient_id_document,
+    professional_info,
+    resolve_letterhead,
+)
 from .consent_variables import (
     COMPLETABLE_VARIABLES,
     build_values,
@@ -650,6 +655,9 @@ class ConsentService:
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
         professional = await db.get(User, doc.professional_id) if doc.professional_id else None
+        stored = doc.content.get("overrides")
+        stored = stored if isinstance(stored, dict) else {}
+        pdf_locale = link.locale if link.locale in PDF_LOCALES else "en"
         payload = {
             "title": doc.title,
             "text": doc.content["text"],
@@ -659,6 +667,15 @@ class ConsentService:
             "clinic": clinic.name,
             "purpose": link.purpose,
             "locale": link.locale,
+            # Same data as the signed PDF's strip. Only a valid, unused link gets here:
+            # an expired or used one is a 404 above and reveals nothing.
+            "patient_id_document": patient_id_document(patient, stored) or None,
+            "patient_birth_date": patient_birth(patient, stored, pdf_locale) or None,
+            "patient_national_id": (
+                (patient.national_id or "").strip()
+                or str(stored.get("patient_id_document") or "").strip()
+                or None
+            ),
         }
         if professional is not None:
             payload["professional"] = f"{professional.first_name} {professional.last_name}"
