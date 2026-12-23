@@ -7,12 +7,11 @@ related_endpoints:
   - PUT /api/v1/treatment_plan/settings
 related_permissions:
   - treatment_plan.plans.read
-  - admin.clinic.write
 related_paths:
   - backend/app/modules/treatment_plan/frontend/components/settings/UnifiedOdontogramSettingsPage.vue
   - backend/app/modules/treatment_plan/frontend/plugins/settings.client.ts
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 9d65f70c
+last_verified_commit: 2f317693
 ---
 
 # Odontograma único (ajustes)
