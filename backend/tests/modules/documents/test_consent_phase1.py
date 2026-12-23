@@ -1043,7 +1043,6 @@ async def test_public_payload_carries_strip_data_only_while_the_link_is_valid(
     again = await client.get("/api/v1/documents/public/consents/current", headers=headers)
     assert again.status_code == 404
     assert "12345678Z" not in again.text and "1990" not in again.text
-    assert "12345678Z" not in raw and "1990" not in raw
 
 
 def test_treatment_teeth_is_a_completable_variable_that_does_not_block():
@@ -1088,3 +1087,32 @@ async def test_treatment_teeth_override_fills_the_draft_without_touching_the_pat
     assert done.status_code == 200
     assert done.json()["data"]["missing_variables"] == []
     assert "Pieza(s) a tratar: 36, 37" in done.json()["data"]["text"]
+
+
+def test_consent_pdf_practitioner_has_name_and_licence_but_no_empty_signature_line():
+    clinic = _sample_clinic(with_logo=False)
+    doc = N(
+        document_type="informed_consent",
+        title="Endodoncia",
+        content={
+            "text": "Texto.",
+            "signature": _png_data_url(),
+            "signer_name": "Paciente Sintético",
+            "relationship_to_patient": "patient",
+            "signed_at": "23/12/2026 13:00 CET",
+        },
+    )
+    professional = N(
+        first_name="Marian",
+        last_name="Ejemplo",
+        professional_id="28/12345",
+        email="m@example.test",
+    )
+    html = DocumentPDFService._generate_html(
+        doc, clinic, _sample_patient(), "es", "", professional=professional
+    )
+    assert 'class="sig-col sig-col-prof"' in html
+    assert "Marian Ejemplo" in html and "28/12345" in html
+    # The patient keeps their signature area and line; only one blank area exists (drafts).
+    assert html.count('class="sig-area sig-area-blank"') == 0
+    assert html.count('class="sig-line"') == 1

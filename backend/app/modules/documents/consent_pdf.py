@@ -583,9 +583,10 @@ def render_consent_html(
             prof_sig_parts.append(f"{labels['license_no']} {prof_license}")
         prof_sig_caption = " · ".join(prof_sig_parts)
         prof_sig_col = (
-            '<div class="sig-col">'
-            '<div class="sig-area sig-area-blank"></div>'
-            f'<div class="sig-line">{escape(prof_sig_caption)}</div>'
+            # Name and licence only: the practitioner does not sign on the tablet, so no
+            # empty signature line (decision of the clinic, 23/12).
+            '<div class="sig-col sig-col-prof">'
+            f'<div class="sig-line sig-line-plain">{escape(prof_sig_caption)}</div>'
             "</div>"
         )
 
@@ -891,6 +892,14 @@ def render_consent_html(
             font-size: 8pt;
             color: #172332;
             overflow-wrap: anywhere;
+        }}
+        .sig-line-plain {{
+            border-top: none;
+            padding-top: 0;
+        }}
+        .sig-col-prof {{
+            align-self: flex-end;
+            text-align: right;
         }}
         .sig-meta {{
             margin-top: 8px;
