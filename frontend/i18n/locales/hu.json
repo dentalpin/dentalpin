@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Megjelölt rendelési nap",
+      "legendAppointments": "Foglalt időpontok",
+      "appointmentDaysError": "Az időpontok száma nem tölthető be. A rendelési napok továbbra is szerkeszthetők.",
+      "appointmentCount": "{name}: {count} időpont",
+      "visitMark": "{name}: megjelölt rendelési nap",
       "button": "Rendelési napok",
       "modalTitle": "Szakorvosok rendelési napjai",
       "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
       "badgeLabel": "Rendel",
-      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez.",
       "allDay": "Egész nap",
       "startTime": "Kezdés",
       "endTime": "Befejezés",

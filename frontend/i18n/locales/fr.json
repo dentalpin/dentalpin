@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Visite marquée",
+      "legendAppointments": "Rendez-vous prévus",
+      "appointmentDaysError": "Impossible de charger le nombre de rendez-vous. Vous pouvez toujours modifier les jours de visite.",
+      "appointmentCount": "{name} : {count} rendez-vous",
+      "visitMark": "{name} : visite marquée",
       "button": "Jours de visite",
       "modalTitle": "Jours de visite des spécialistes",
       "modalSubtitle": "Indiquez les jours de présence de ce praticien à la clinique. Informatif uniquement — ne bloque ni n'ouvre de créneaux.",
       "badgeLabel": "Visite",
-      "hint": "Cliquez sur les jours pour les sélectionner ou les retirer. Les points colorés indiquent d'autres praticiens présents ce jour-là.",
+      "hint": "Cliquez sur les jours pour les sélectionner ou les retirer.",
       "allDay": "Toute la journée",
       "startTime": "Heure de début",
       "endTime": "Heure de fin",

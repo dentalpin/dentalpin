@@ -102,8 +102,11 @@ When you open the patient file from an appointment, the performed-treatment conf
 - **Specialist visit days** — click **Visit days** in the agenda toolbar
   (requires `agenda.appointments.write`, granted to reception and assistants)
   to pick a professional and tap multiple days on the monthly mini-calendar
-  in one go, with optional hours and note. Colored dots on the calendar show
-  other professionals visiting that month. Marked days stand out as solid
+  in one go, with optional hours and note. A filled dot shows a marked visit.
+  A short bar under the date shows that a professional has appointments that
+  day. Both use the professional's color, including for the selected
+  professional. A `+N` means more marks are available. Hover over the date to
+  see the professionals and their appointment counts. Marked days stand out as solid
   colored pills in the weekly day headers, the daily column headers, and the
   mobile week strip and day summary. Visit days are purely informative and
   do not block or open booking slots.

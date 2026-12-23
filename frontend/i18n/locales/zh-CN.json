@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "已标记的来诊日",
+      "legendAppointments": "已安排的预约",
+      "appointmentDaysError": "无法加载预约数量。您仍可编辑来诊日。",
+      "appointmentCount": "{name}：{count} 个预约",
+      "visitMark": "{name}：已标记的来诊日",
       "button": "出诊日",
       "modalTitle": "专家出诊日",
       "modalSubtitle": "标记该医生来诊所出诊的日期。仅作提示，不会锁定或开放预约时段。",
       "badgeLabel": "出诊",
-      "hint": "点击日期以标记或取消标记。彩色圆点表示当天出诊的其他医生。",
+      "hint": "点击日期以标记或取消标记。",
       "allDay": "全天",
       "startTime": "开始时间",
       "endTime": "结束时间",

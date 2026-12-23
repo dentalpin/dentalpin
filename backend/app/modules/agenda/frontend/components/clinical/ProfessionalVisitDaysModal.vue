@@ -3,9 +3,10 @@ import type { Professional } from '~~/app/types'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { formatLocalDate } from '../../utils/date'
 import {
-  formatVisitTimeRange,
   getContrastTextColor,
+  groupVisitsByDate,
   useProfessionalVisits,
+  type ProfessionalAppointmentDay,
   type ProfessionalVisit
 } from '../../composables/useProfessionalVisits'
 
@@ -33,16 +34,19 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const toast = useToast()
-const { fetchVisits, batchUpdateVisits } = useProfessionalVisits()
+const { fetchVisits, fetchAppointmentDays, batchUpdateVisits } = useProfessionalVisits()
 
 const selectedProfessionalId = ref<string>('')
 const viewYear = ref<number>(new Date().getFullYear())
 const viewMonth = ref<number>(new Date().getMonth()) // 0-indexed
 const isLoadingMonth = ref(false)
 const isSaving = ref(false)
+const appointmentDaysFailed = ref(false)
+let monthRequest = 0
 
 // All visits loaded for the currently visible month (across ALL professionals)
 const monthVisits = ref<ProfessionalVisit[]>([])
+const monthAppointmentDays = ref<ProfessionalAppointmentDay[]>([])
 
 // Pending additions/removals for the selected professional (can span months)
 const initialDatesForProf = ref<Set<string>>(new Set())
@@ -133,21 +137,68 @@ const calendarCells = computed<CalendarCell[]>(() => {
   return cells
 })
 
-// Other professionals' visits grouped by date for the visible month
-const otherVisitsByDate = computed(() => {
-  const map: Record<string, Array<{ id: string, name: string, color: string, times: string | null }>> = {}
-  for (const visit of monthVisits.value) {
-    if (visit.user_id === selectedProfessionalId.value) continue
-    const prof = professionalById.value.get(visit.user_id)
+interface CalendarMark {
+  key: string
+  color: string
+  kind: 'visit' | 'appointment'
+  label: string
+}
+
+const marksByDate = computed(() => {
+  const visitsByDate = groupVisitsByDate(monthVisits.value, props.professionals)
+  const appointmentsByDate: Record<string, CalendarMark[]> = {}
+  for (const row of monthAppointmentDays.value) {
+    const prof = professionalById.value.get(row.professional_id)
     if (!prof) continue
-    ;(map[visit.visit_date] ??= []).push({
-      id: visit.id,
-      name: `${prof.first_name ?? ''} ${prof.last_name ?? ''}`.trim(),
+    const name = `${prof.first_name ?? ''} ${prof.last_name ?? ''}`.trim()
+    const mark: CalendarMark = {
+      key: row.professional_id,
       color: prof.color,
-      times: formatVisitTimeRange(visit.start_time, visit.end_time)
-    })
+      kind: 'appointment',
+      label: t('appointments.visitDays.appointmentCount', { name, count: row.count })
+    }
+    const marks = appointmentsByDate[row.date] ??= []
+    if (prof.id === selectedProfessionalId.value) marks.unshift(mark)
+    else marks.push(mark)
   }
-  return map
+
+  return Object.fromEntries(calendarCells.value.filter(cell => cell.inMonth).map(({ dateKey }) => {
+    const selected = selectedProfessional.value
+    const savedVisits = visitsByDate[dateKey] ?? []
+    const visitMarks: CalendarMark[] = savedVisits
+      .filter(visit => visit.userId !== selected?.id || draftDatesForProf.value.has(dateKey))
+      .map(visit => ({
+        key: visit.userId,
+        color: visit.color,
+        kind: 'visit',
+        label: t('appointments.visitDays.visitMark', {
+          name: visit.times ? `${visit.name} (${visit.times})` : visit.name
+        })
+      }))
+    if (selected && draftDatesForProf.value.has(dateKey)
+      && !savedVisits.some(visit => visit.userId === selected.id)) {
+      visitMarks.unshift({
+        key: selected.id,
+        color: selected.color,
+        kind: 'visit',
+        label: t('appointments.visitDays.visitMark', {
+          name: `${selected.first_name ?? ''} ${selected.last_name ?? ''}`.trim()
+        })
+      })
+    }
+
+    const appointmentMarks = appointmentsByDate[dateKey] ?? []
+    // Keep room for both shapes when the day contains visits and appointments.
+    const appointmentLimit = visitMarks.length ? 3 : 4
+    const visibleAppointments = appointmentMarks.slice(0, appointmentLimit)
+    const visible = [...visitMarks.slice(0, 4 - visibleAppointments.length), ...visibleAppointments]
+    const all = [...visitMarks, ...appointmentMarks]
+    return [dateKey, {
+      visible,
+      hidden: all.length - visible.length,
+      tooltip: all.length ? all.map(mark => mark.label).join(' · ') : undefined
+    }]
+  }))
 })
 
 const datesToAdd = computed(() =>
@@ -188,42 +239,50 @@ function resetDraft() {
   note.value = ''
 }
 
-async function loadMonthVisits() {
-  if (!open.value) return
-  isLoadingMonth.value = true
-  try {
-    const start = formatLocalDate(new Date(viewYear.value, viewMonth.value, 1))
-    const end = formatLocalDate(new Date(viewYear.value, viewMonth.value + 1, 0))
-    const visits = await fetchVisits({ start, end })
-    monthVisits.value = visits
+function loadSelectedVisitsIntoDraft() {
+  if (!selectedProfessionalId.value || loadedMonthsForProf.value.has(monthKey.value)) return
+  const visitDates = monthVisits.value
+    .filter(visit => visit.user_id === selectedProfessionalId.value)
+    .map(visit => visit.visit_date)
+  initialDatesForProf.value = new Set([...initialDatesForProf.value, ...visitDates])
+  draftDatesForProf.value = new Set([...draftDatesForProf.value, ...visitDates])
+  loadedMonthsForProf.value.add(monthKey.value)
+}
 
-    if (selectedProfessionalId.value && !loadedMonthsForProf.value.has(monthKey.value)) {
-      const nextInitial = new Set(initialDatesForProf.value)
-      const nextDraft = new Set(draftDatesForProf.value)
-      for (const v of visits) {
-        if (v.user_id === selectedProfessionalId.value) {
-          nextInitial.add(v.visit_date)
-          nextDraft.add(v.visit_date)
-        }
-      }
-      initialDatesForProf.value = nextInitial
-      draftDatesForProf.value = nextDraft
-      loadedMonthsForProf.value = new Set([...loadedMonthsForProf.value, monthKey.value])
-    }
-  } finally {
+function loadMonth() {
+  const request = ++monthRequest
+  const isCurrent = () => open.value && request === monthRequest
+  const start = formatLocalDate(new Date(viewYear.value, viewMonth.value, 1))
+  const end = formatLocalDate(new Date(viewYear.value, viewMonth.value + 1, 0))
+
+  monthVisits.value = []
+  monthAppointmentDays.value = []
+  appointmentDaysFailed.value = false
+  isLoadingMonth.value = true
+
+  // Keep the visit editor responsive even if the appointment lookup stalls.
+  void fetchVisits({ start, end }).then((visits) => {
+    if (!isCurrent()) return
+    monthVisits.value = visits
+    loadSelectedVisitsIntoDraft()
     isLoadingMonth.value = false
-  }
+  })
+  void fetchAppointmentDays({ start, end }).then((days) => {
+    if (isCurrent()) monthAppointmentDays.value = days
+  }).catch(() => {
+    if (isCurrent()) appointmentDaysFailed.value = true
+  })
 }
 
 function selectProfessional(profId: string) {
   if (profId === selectedProfessionalId.value) return
   selectedProfessionalId.value = profId
   resetDraft()
-  void loadMonthVisits()
+  if (!isLoadingMonth.value) loadSelectedVisitsIntoDraft()
 }
 
 function toggleDate(cell: CalendarCell) {
-  if (!cell.inMonth || !selectedProfessionalId.value) return
+  if (!cell.inMonth || !selectedProfessionalId.value || isLoadingMonth.value) return
   const next = new Set(draftDatesForProf.value)
   if (next.has(cell.dateKey)) {
     next.delete(cell.dateKey)
@@ -240,7 +299,6 @@ function prevMonth() {
   } else {
     viewMonth.value -= 1
   }
-  void loadMonthVisits()
 }
 
 function nextMonth() {
@@ -250,14 +308,12 @@ function nextMonth() {
   } else {
     viewMonth.value += 1
   }
-  void loadMonthVisits()
 }
 
 function goToCurrentMonth() {
   const now = new Date()
   viewYear.value = now.getFullYear()
   viewMonth.value = now.getMonth()
-  void loadMonthVisits()
 }
 
 function cellButtonStyle(cell: CalendarCell) {
@@ -269,14 +325,6 @@ function cellButtonStyle(cell: CalendarCell) {
     backgroundColor: bg,
     color: getContrastTextColor(bg)
   }
-}
-
-function otherDotsTooltip(dateKey: string): string | undefined {
-  const others = otherVisitsByDate.value[dateKey]
-  if (!others?.length) return undefined
-  return others
-    .map(o => (o.times ? `${o.name} (${o.times})` : o.name))
-    .join(' · ')
 }
 
 async function handleSave() {
@@ -318,8 +366,11 @@ watch(open, (isOpen) => {
     selectedProfessionalId.value = props.professionals[0]!.id
   }
   resetDraft()
-  void loadMonthVisits()
-})
+}, { immediate: true })
+
+watch([open, monthKey], ([isOpen]) => {
+  if (isOpen) loadMonth()
+}, { immediate: true })
 </script>
 
 <template>
@@ -363,11 +414,8 @@ watch(open, (isOpen) => {
             >
               <span
                 class="w-2.5 h-2.5 rounded-full shrink-0"
-                :style="{
-                  backgroundColor: selectedProfessionalId === prof.id
-                    ? getContrastTextColor(prof.color)
-                    : prof.color
-                }"
+                :class="{ 'ring-2 ring-white': selectedProfessionalId === prof.id }"
+                :style="{ backgroundColor: prof.color }"
               />
               <span>{{ prof.first_name }} {{ prof.last_name }}</span>
             </button>
@@ -441,11 +489,12 @@ watch(open, (isOpen) => {
               v-for="cell in calendarCells"
               :key="cell.dateKey"
               type="button"
-              :disabled="!cell.inMonth || !selectedProfessionalId"
+              :disabled="!cell.inMonth || !selectedProfessionalId || isLoadingMonth"
               :data-testid="cell.inMonth ? `visit-day-${cell.dateKey}` : undefined"
               :aria-pressed="cell.inMonth && draftDatesForProf.has(cell.dateKey)"
-              :title="cell.inMonth ? otherDotsTooltip(cell.dateKey) : undefined"
-              class="relative flex flex-col items-center justify-center h-11 rounded-token-md text-ui tnum transition-colors"
+              :title="marksByDate[cell.dateKey]?.tooltip"
+              :aria-description="marksByDate[cell.dateKey]?.tooltip"
+              class="relative flex flex-col items-center justify-center min-h-11 py-1 rounded-token-md text-ui tnum transition-colors"
               :class="[
                 !cell.inMonth
                   ? 'opacity-30 cursor-default text-muted'
@@ -460,21 +509,52 @@ watch(open, (isOpen) => {
               @click="toggleDate(cell)"
             >
               <span class="leading-none">{{ cell.dayNumber }}</span>
-              <!-- Other professionals visiting this day -->
               <span
-                v-if="cell.inMonth && (otherVisitsByDate[cell.dateKey]?.length ?? 0) > 0"
-                class="flex items-center justify-center gap-0.5 mt-1"
+                v-if="marksByDate[cell.dateKey]?.visible.length"
+                aria-hidden="true"
+                class="flex flex-wrap items-center justify-center gap-0.5 mt-1"
               >
                 <span
-                  v-for="other in otherVisitsByDate[cell.dateKey]"
-                  :key="other.id"
-                  class="w-1.5 h-1.5 rounded-full ring-1 ring-white/70 dark:ring-slate-900/70"
-                  :style="{ backgroundColor: other.color }"
+                  v-for="mark in marksByDate[cell.dateKey]?.visible"
+                  :key="`${mark.kind}-${mark.key}`"
+                  :data-mark="mark.kind"
+                  class="h-2 shrink-0 border border-slate-950/75 dark:border-white/80"
+                  :class="mark.kind === 'visit' ? 'w-2 rounded-full' : 'w-3 rounded-[1px]'"
+                  :style="{ backgroundColor: mark.color }"
                 />
+                <span
+                  v-if="marksByDate[cell.dateKey]?.hidden"
+                  class="px-0.5 text-[10px] font-semibold leading-none"
+                >
+                  +{{ marksByDate[cell.dateKey]?.hidden }}
+                </span>
               </span>
             </button>
           </div>
 
+          <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
+            <li class="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                class="size-2 rounded-full border border-current bg-current"
+              />
+              {{ t('appointments.visitDays.legendVisit') }}
+            </li>
+            <li class="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                class="h-2 w-3 rounded-[1px] border border-current bg-current"
+              />
+              {{ t('appointments.visitDays.legendAppointments') }}
+            </li>
+          </ul>
+          <p
+            v-if="appointmentDaysFailed"
+            role="status"
+            class="mt-2 text-caption text-warning"
+          >
+            {{ t('appointments.visitDays.appointmentDaysError') }}
+          </p>
           <div
             v-if="isLoadingMonth"
             class="mt-2 flex items-center justify-center text-caption text-muted gap-1.5"

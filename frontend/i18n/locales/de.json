@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Markierter Besuch",
+      "legendAppointments": "Gebuchte Termine",
+      "appointmentDaysError": "Terminzahlen konnten nicht geladen werden. Besuchstage können weiterhin bearbeitet werden.",
+      "appointmentCount": "Termine für {name}: {count}",
+      "visitMark": "{name}: markierter Besuch",
       "button": "Besuchstage",
       "modalTitle": "Besuchstage der Spezialisten",
       "modalSubtitle": "Markieren Sie die Tage, an denen diese Fachkraft in der Klinik ist. Nur informativ — sperrt oder öffnet keine Termine.",
       "badgeLabel": "Besuch",
-      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen. Farbige Punkte zeigen andere Fachkräfte an diesem Tag.",
+      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen.",
       "allDay": "Ganztägig",
       "startTime": "Startzeit",
       "endTime": "Endzeit",

@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Oznaczony dzień wizyt",
+      "legendAppointments": "Umówione wizyty",
+      "appointmentDaysError": "Nie udało się wczytać liczby wizyt. Nadal możesz edytować dni wizyt.",
+      "appointmentCount": "{name}, liczba wizyt: {count}",
+      "visitMark": "{name}: oznaczony dzień wizyt",
       "button": "Dni wizyt",
       "modalTitle": "Dni wizyt specjalistów",
       "modalSubtitle": "Zaznacz dni, w których specjalista przyjmuje w klinice. Tylko informacyjnie — nie blokuje ani nie otwiera terminów.",
       "badgeLabel": "Wizyta",
-      "hint": "Kliknij dni, aby je zaznaczyć lub odznaczyć. Kolorowe kropki pokazują innych specjalistów obecnych tego dnia.",
+      "hint": "Kliknij dni, aby je zaznaczyć lub odznaczyć.",
       "allDay": "Cały dzień",
       "startTime": "Godzina rozpoczęcia",
       "endTime": "Godzina zakończenia",

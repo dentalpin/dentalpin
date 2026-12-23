@@ -10,7 +10,7 @@ Returned by `AgendaModule.get_permissions()`
 
 | Permission | Allows | Required by |
 |------------|--------|-------------|
-| `agenda.appointments.read` | View appointments, export them, and list specialist visit-day marks. | `GET /agenda/appointments`, `GET /agenda/patients/{patient_id}/last-visit`, `GET /agenda/appointments/{appointment_id}`, `GET /agenda/appointments/{appointment_id}.ics` (RFC 5545 export, #129), `GET /agenda/professional-visits` |
+| `agenda.appointments.read` | View appointments, export them, and view specialist visit-day marks and daily appointment counts. | `GET /agenda/appointments`, `GET /agenda/patients/{patient_id}/last-visit`, `GET /agenda/appointments/{appointment_id}`, `GET /agenda/appointments/{appointment_id}.ics` (RFC 5545 export, #129), `GET /agenda/professional-visits`, `GET /agenda/professional-appointment-days` |
 | `agenda.appointments.write` | Create and edit appointments, manage specialist visit-day marks, mint QR check-in tokens and render QR images. | Appointment CRUD and transitions, `PUT /agenda/professional-visits`, `DELETE /agenda/professional-visits/{visit_id}`, `POST /agenda/appointments/{appointment_id}/check-in-token`, `GET /agenda/appointments/{appointment_id}/check-in-qr` |
 | `agenda.cabinets.read` | List the clinic's cabinets and read an appointment's cabinet history (the filter chips and the kanban columns). | `GET /agenda/cabinets`, `GET /agenda/appointments/{appointment_id}/cabinet-history` |
 | `agenda.cabinets.write` | Create, rename and remove cabinets, and (re)assign an appointment to one. | `POST /agenda/cabinets`, `PUT /agenda/cabinets/{cabinet_id}`, `DELETE /agenda/cabinets/{cabinet_id}`, `PATCH /agenda/appointments/{appointment_id}/cabinet` |

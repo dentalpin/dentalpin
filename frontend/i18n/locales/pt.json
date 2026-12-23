@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Visita marcada",
+      "legendAppointments": "Consultas agendadas",
+      "appointmentDaysError": "Não foi possível carregar o número de consultas. Pode continuar a editar os dias de visita.",
+      "appointmentCount": "Consultas de {name}: {count}",
+      "visitMark": "{name}: visita marcada",
       "button": "Dias de visita",
       "modalTitle": "Dias de visita de especialistas",
       "modalSubtitle": "Marque os dias em que este profissional vem à clínica. Apenas informativo — não bloqueia nem abre horários.",
       "badgeLabel": "Visita",
-      "hint": "Toque nos dias para marcar ou remover. Os pontos coloridos mostram outros profissionais presentes nesse dia.",
+      "hint": "Toque nos dias para marcar ou remover.",
       "allDay": "Todo o dia",
       "startTime": "Hora de início",
       "endTime": "Hora de fim",

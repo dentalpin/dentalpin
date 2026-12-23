@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Visita contrassegnata",
+      "legendAppointments": "Appuntamenti in agenda",
+      "appointmentDaysError": "Impossibile caricare il numero di appuntamenti. Puoi ancora modificare i giorni di visita.",
+      "appointmentCount": "Appuntamenti di {name}: {count}",
+      "visitMark": "{name}: visita contrassegnata",
       "button": "Giorni di visita",
       "modalTitle": "Giorni di visita degli specialisti",
       "modalSubtitle": "Segna i giorni in cui questo professionista viene in clinica. Solo informativo: non blocca né apre fasce orarie.",
       "badgeLabel": "Visita",
-      "hint": "Tocca i giorni per aggiungerli o rimuoverli. I pallini colorati mostrano altri professionisti presenti quel giorno.",
+      "hint": "Tocca i giorni per aggiungerli o rimuoverli.",
       "allDay": "Tutta la giornata",
       "startTime": "Ora di inizio",
       "endTime": "Ora di fine",

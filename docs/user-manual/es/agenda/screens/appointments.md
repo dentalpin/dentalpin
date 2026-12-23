@@ -105,8 +105,11 @@ Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado p
 - **Días de visita de especialistas** — pulsa **Días de visita** en la barra
   de la agenda (requiere `agenda.appointments.write`, incluido para recepción
   y auxiliares) para elegir un profesional y marcar varios días del mes de una
-  vez en el mini calendario, con horario y nota opcionales. Los puntos de color
-  muestran qué otros profesionales vienen ese mes. Los días marcados destacan
+  vez en el mini calendario, con horario y nota opcionales. Un punto relleno
+  indica una visita marcada y una barra bajo el número indica que ese
+  profesional tiene citas ese día. Ambas marcas usan el color del profesional,
+  incluido el seleccionado. `+N` indica que hay más marcas. Pasa el puntero
+  por el día para ver los nombres y los recuentos de citas. Los días marcados destacan
   con píldoras sólidas en el color del profesional en las cabeceras de la vista
   semanal, en la columna del profesional en la vista diaria y en la tira de
   días y resumen móvil. Son solo informativos y no bloquean ni abren huecos.

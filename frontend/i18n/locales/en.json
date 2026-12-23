@@ -1240,11 +1240,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Marked visit",
+      "legendAppointments": "Scheduled appointments",
+      "appointmentDaysError": "Could not load appointment counts. You can still edit visit days.",
+      "appointmentCount": "Appointments for {name}: {count}",
+      "visitMark": "{name}: marked visit",
       "button": "Visit days",
       "modalTitle": "Specialist visit days",
       "modalSubtitle": "Mark the days this professional is coming to the clinic. Informative only — does not block or open booking slots.",
       "badgeLabel": "Visit",
-      "hint": "Tap days to mark or unmark them. Colored dots show other professionals visiting that day.",
+      "hint": "Tap days to mark or unmark them.",
       "allDay": "All day",
       "startTime": "Start time",
       "endTime": "End time",
