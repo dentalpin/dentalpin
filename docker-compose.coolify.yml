@@ -30,6 +30,9 @@ services:
       # Coolify alongside SECRET_KEY.
       BUDGET_PUBLIC_SECRET_KEY: ${BUDGET_PUBLIC_SECRET_KEY:?Set BUDGET_PUBLIC_SECRET_KEY in Coolify}
       AGENDA_PUBLIC_SECRET_KEY: ${AGENDA_PUBLIC_SECRET_KEY:?Set AGENDA_PUBLIC_SECRET_KEY in Coolify}
+      # Optional at boot (online_booking patient manage links): empty disables
+      # link signing in Coolify/production; when set, generate with `openssl rand -hex 32`.
+      APPOINTMENT_LINK_SECRET_KEY: ${APPOINTMENT_LINK_SECRET_KEY:-}
       # Trusted-proxy set for uvicorn's --proxy-headers (#623). NOT "*":
       # with "*" uvicorn takes the leftmost X-Forwarded-For entry, which
       # the client controls, so any peer that can reach this port picks
