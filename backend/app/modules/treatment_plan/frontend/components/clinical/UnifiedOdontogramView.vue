@@ -7,7 +7,7 @@
  */
 import { isSurfaceTreatment } from '~~/app/config/odontogramConstants'
 import { PERMISSIONS } from '~~/app/config/permissions'
-import type { Surface, ToothTreatmentView, Treatment } from '~~/app/types'
+import type { PerformedTreatmentOptions, Surface, ToothTreatmentView, Treatment, TreatmentCreate } from '~~/app/types'
 import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 
 // Writing is gated by odontogram.treatments.write + treatment_plan.plans.write
@@ -26,6 +26,7 @@ const { currentClinic } = useClinicState()
 const { format: formatCurrency } = useCurrency()
 
 const unified = useUnifiedOdontogram(currentClinic.value?.id ?? '', props.patientId)
+const performedToast = usePerformedToast()
 const chart = ref<{ refetchTreatments: () => Promise<unknown> } | null>(null)
 
 // Context the notes panel expects (see DiagnosisMode): a note can attach to the
@@ -51,9 +52,19 @@ const notesCtx = computed(() => ({
 const intent = ref<'plan' | 'existing' | 'diagnosis'>('diagnosis')
 const selectedId = ref<string | null>(null)
 const faces = ref<Surface[]>([])
-const performer = ref<string | null>(null)
+const showPerformModal = ref(false)
+const performedOptions = ref<PerformedTreatmentOptions | null>(null)
+const performedSelectOpen = ref(false)
+// In-memory only, tied to the active patient visit; cleared on patient change or unmount.
+const rememberedPerformer = ref<{ patientId: string, professionalId: string } | null>(null)
 const errorMessage = ref<string | null>(null)
 const ALL_FACES: Surface[] = ['M', 'D', 'O', 'V', 'L']
+
+const activeRememberedPerformer = computed(() =>
+  rememberedPerformer.value?.patientId === props.patientId
+    ? rememberedPerformer.value.professionalId
+    : null
+)
 
 const selected = computed<Treatment | null>(() =>
   unified.treatments.value.find(row => row.id === selectedId.value) ?? null
@@ -62,6 +73,33 @@ const selectedIsPlanned = computed(() => selected.value?.status === 'planned')
 const selectedIsSurface = computed(() => {
   const row = selected.value
   return !!row && row.scope === 'tooth' && isSurfaceTreatment(row.clinical_type)
+})
+const selectedPerformDraft = computed<TreatmentCreate | null>(() => {
+  const row = selected.value
+  if (!row || row.status !== 'planned' || !row.catalog_item_id) return null
+  return {
+    catalog_item_id: row.catalog_item_id,
+    clinical_type: row.clinical_type,
+    scope: row.scope,
+    arch: row.arch ?? undefined,
+    tooth_numbers: row.teeth.map(entry => entry.tooth_number),
+    surfaces: row.teeth[0]?.surfaces?.length ? [...row.teeth[0].surfaces] : undefined,
+    status: 'planned'
+  }
+})
+
+watch(showPerformModal, (open) => {
+  if (!open) {
+    performedOptions.value = null
+    performedSelectOpen.value = false
+  }
+})
+
+watch(() => props.patientId, () => {
+  rememberedPerformer.value = null
+  showPerformModal.value = false
+  performedOptions.value = null
+  performedSelectOpen.value = false
 })
 
 function linesOf(plan: { items: { id: string, status: string, treatment_id: string }[] } | null) {
@@ -150,7 +188,7 @@ async function handleApply(pick: {
 function handleSelect(view: ToothTreatmentView) {
   selectedId.value = view.treatment_id
   faces.value = [...(view.surfaces ?? [])]
-  performer.value = null
+  showPerformModal.value = false
 }
 
 function toggleFace(face: Surface) {
@@ -174,13 +212,47 @@ async function removeSelected(id = selectedId.value) {
 }
 
 async function perform() {
-  if (!selectedId.value || !performer.value) return
-  const ok = report(await unified.markPerformed(selectedId.value, performer.value))
-  if (ok) {
-    toast.add({ title: t('treatmentPlans.unifiedOdontogram.performed'), color: 'success' })
+  if (!selected.value || !performedOptions.value?.performedBy || unified.busy.value) return
+  const { performedBy, price, manualProfessional } = performedOptions.value
+  const current = selected.value
+  const result = await unified.markPerformed(current.id, performedBy, { price })
+  if (report(result) && result.ok) {
+    if (manualProfessional) {
+      rememberedPerformer.value = {
+        patientId: props.patientId,
+        professionalId: performedBy
+      }
+    }
+    performedToast.show({
+      title: label(current),
+      patientId: props.patientId
+    })
+    showPerformModal.value = false
     selectedId.value = null
   }
   await refreshChart()
+}
+
+function handlePerformConfirmKeydown(e: KeyboardEvent) {
+  if (!showPerformModal.value || !selectedPerformDraft.value) return
+  if (e.defaultPrevented || e.isComposing) return
+  if (e.key === 'Escape') {
+    if (performedSelectOpen.value || unified.busy.value) return
+    e.preventDefault()
+    showPerformModal.value = false
+    return
+  }
+  if (e.key !== 'Enter') return
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  if (performedSelectOpen.value || unified.busy.value || !performedOptions.value) return
+  const target = e.target instanceof Element ? e.target : null
+  if (
+    target?.closest('button, a, textarea, [role="button"], [role="combobox"], [role="listbox"], [role="option"], [aria-expanded="true"]')
+  ) {
+    return
+  }
+  e.preventDefault()
+  void perform()
 }
 
 async function reload() {
@@ -207,7 +279,13 @@ async function presentBudget(planId: string) {
 }
 
 onMounted(async () => {
+  window.addEventListener('keydown', handlePerformConfirmKeydown)
   report(await unified.load())
+})
+
+onUnmounted(() => {
+  rememberedPerformer.value = null
+  window.removeEventListener('keydown', handlePerformConfirmKeydown)
 })
 
 // Back from the diagnosis screen: conditions saved there are patient treatments too.
@@ -375,7 +453,7 @@ watch(intent, async (value, previous) => {
                   type="button"
                   class="text-left text-sm flex-1 hover:underline"
                   :class="{ 'font-semibold': line.treatment.id === selectedId }"
-                  @click="selectedId = line.treatment.id; faces = [...(line.treatment.teeth[0]?.surfaces ?? [])]; performer = null"
+                  @click="selectedId = line.treatment.id; faces = [...(line.treatment.teeth[0]?.surfaces ?? [])]; showPerformModal = false"
                 >
                   {{ label(line.treatment) }}
                 </button>
@@ -424,7 +502,7 @@ watch(intent, async (value, previous) => {
                   type="button"
                   class="text-left text-sm hover:underline"
                   :class="{ 'font-semibold': row.id === selectedId }"
-                  @click="selectedId = row.id; faces = [...(row.teeth[0]?.surfaces ?? [])]; performer = null"
+                  @click="selectedId = row.id; faces = [...(row.teeth[0]?.surfaces ?? [])]; showPerformModal = false"
                 >
                   {{ label(row) }}
                 </button>
@@ -579,18 +657,13 @@ watch(intent, async (value, previous) => {
               </div>
             </div>
 
-            <div>
-              <div class="mb-1 text-sm font-medium">
-                {{ t('treatmentPlans.unifiedOdontogram.performedBy') }}
-              </div>
-              <PerformedBySelect v-model="performer" />
+            <div v-if="selectedPerformDraft">
               <UButton
-                class="mt-2"
                 size="sm"
                 color="success"
-                :disabled="!performer || unified.busy.value"
+                :disabled="unified.busy.value"
                 data-testid="mark-performed"
-                @click="perform"
+                @click="showPerformModal = true"
               >
                 {{ t('treatmentPlans.unifiedOdontogram.markPerformed') }}
               </UButton>
@@ -616,6 +689,57 @@ watch(intent, async (value, previous) => {
             </UButton>
           </div>
         </UCard>
+
+        <UModal
+          :open="showPerformModal && !!selectedPerformDraft"
+          :title="t('treatmentPlans.unifiedOdontogram.markPerformed')"
+          :dismissible="!unified.busy.value"
+          @update:open="!$event && !unified.busy.value && (showPerformModal = false)"
+        >
+          <template #body>
+            <template v-if="selected && selectedPerformDraft">
+              <p
+                v-if="selectedPerformDraft.tooth_numbers?.length"
+                class="mb-3 text-sm text-muted"
+              >
+                {{ t('odontogram.tooth') }} {{ selectedPerformDraft.tooth_numbers.join(', ') }}
+              </p>
+              <p
+                v-else-if="selectedPerformDraft.arch"
+                class="mb-3 text-sm text-muted"
+              >
+                {{ t(selectedPerformDraft.arch === 'upper' ? 'odontogram.globals.upperArch' : 'odontogram.globals.lowerArch') }}
+              </p>
+              <PerformedTreatmentFields
+                v-model="performedOptions"
+                v-model:select-open="performedSelectOpen"
+                :patient-id="patientId"
+                :treatment="selectedPerformDraft"
+                :remembered-professional-id="activeRememberedPerformer"
+                :disabled="unified.busy.value"
+              />
+            </template>
+          </template>
+          <template #footer>
+            <div class="flex w-full justify-end gap-2">
+              <UButton
+                variant="ghost"
+                :disabled="unified.busy.value"
+                :label="t('common.cancel')"
+                @click="showPerformModal = false"
+              />
+              <UButton
+                color="primary"
+                variant="solid"
+                :loading="unified.busy.value"
+                :disabled="!performedOptions"
+                :label="t('odontogram.performed.record')"
+                data-testid="confirm-mark-performed"
+                @click="perform"
+              />
+            </div>
+          </template>
+        </UModal>
 
         <!-- Clinical notes: same slot the classic diagnosis screen renders on its right rail. -->
         <div data-testid="unified-notes">

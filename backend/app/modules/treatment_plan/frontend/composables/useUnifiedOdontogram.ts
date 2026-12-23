@@ -4,6 +4,7 @@ import type {
   ApiResponse,
   ClinicalType,
   PaginatedResponse,
+  PerformedTreatmentOptions,
   PlannedTreatmentItem,
   PlannedTreatmentItemCreate,
   Surface,
@@ -423,7 +424,11 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
     })
   }
 
-  function markPerformed(treatmentId: string, professionalId: string) {
+  function markPerformed(
+    treatmentId: string,
+    professionalId: string,
+    performOptions?: Pick<PerformedTreatmentOptions, 'price'>
+  ) {
     return enqueue(async (): Promise<Result<Treatment>> => {
       if (!enabled.value || !canWriteTreatments.value) return failure('readonly')
       if (!professionalId || !treatments.value.some(row =>
@@ -432,9 +437,11 @@ export function useUnifiedOdontogram(clinicId: string, patientId: string) {
 
       try {
         // Use the existing perform action and its plan/ledger event handlers.
+        const body: Record<string, unknown> = { performed_by: professionalId }
+        if (performOptions?.price !== undefined) body.price = performOptions.price
         const { data } = await api.patch<ApiResponse<TreatmentResponse>>(
           `${odontogramPath}/treatments/${treatmentId}/perform`,
-          { performed_by: professionalId }, options
+          body, options
         )
         const treatment = normalize(data)
         treatments.value = treatments.value.map(row => row.id === treatmentId ? treatment : row)

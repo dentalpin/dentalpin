@@ -442,6 +442,21 @@ describe('useUnifiedOdontogram', () => {
     )
   })
 
+  it('forwards an overridden price (including zero) when marking performed', async () => {
+    const { model } = await setup(true)
+    patch.mockResolvedValueOnce({ data: {
+      ...treatment('old'), status: 'performed', performed_by: 'professional-demo', price_snapshot: '0.00'
+    } })
+    expect(await model.markPerformed('old', 'professional-demo', { price: '0.00' })).toMatchObject({
+      ok: true, data: { price_snapshot: '0.00' }
+    })
+    expect(patch).toHaveBeenCalledWith(
+      `${treatmentUrl}/old/perform`,
+      { performed_by: 'professional-demo', price: '0.00' },
+      options
+    )
+  })
+
   it('loads the chart for read-only staff and blocks mutations', async () => {
     can.mockImplementation((permission: string) => !permission.startsWith('odontogram.treatments.'))
     const { model } = await setup(true)

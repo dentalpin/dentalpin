@@ -557,6 +557,14 @@ export interface TreatmentCreate {
 /** PUT /treatments/{id} — header-level edits. `surfaces` replaces the
  *  surfaces on every tooth of the treatment (single-tooth surface
  *  treatments like fillings) and triggers a price/duration recompute. */
+export interface PerformedTreatmentOptions {
+  performedBy?: string | null
+  price?: string
+  quotedPrice?: string | null
+  requestId?: string
+  manualProfessional?: boolean
+}
+
 export interface TreatmentUpdate {
   status?: TreatmentStatus
   notes?: string
