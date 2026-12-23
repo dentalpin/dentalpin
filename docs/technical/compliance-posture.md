@@ -36,10 +36,11 @@
 > backend ships unhandled exceptions and error-level log lines to that
 > sink (`setup_error_tracking` in `app/core/log_context.py`). By
 > construction the payload carries no request body, cookies or client
-> IP (`send_default_pii=False`), the query string is dropped and UUID /
+> IP, no local variables and no structured log data; the query string is
+> dropped and UUID /
 > token path segments are replaced by `[id]` before send. What can still
-> travel: stack traces with local variable names, log message text, and
-> breadcrumbs (SQL statement shapes, outbound HTTP hosts). Performance
+> travel: stack traces (file, line and source code), exception and log
+> message text, and breadcrumb messages (SQL statement shapes). Performance
 > tracing (`SENTRY_TRACES_SAMPLE_RATE`, default `0.0`) is a second
 > opt-in because spans carry SQL text. A cloud Sentry backend is a
 > processor: sign its DPA first, or point the DSN at a self-hosted

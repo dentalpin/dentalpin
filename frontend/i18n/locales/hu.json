@@ -351,6 +351,7 @@
       "save": "Anamnézis mentése",
       "fetchError": "Hiba az anamnézis betöltésekor",
       "saveSuccess": "Anamnézis elmentve",
+      "saveConflict": "Valaki más módosította ezt az anamnézist szerkesztés közben. A módosításai nem lettek mentve: zárja be az űrlapot, nyissa meg újra, és adja meg őket ismét.",
       "saveError": "Hiba az anamnézis mentésekor",
       "allergies": "Allergiák",
       "allergiesCount": "{n} allergia | {n} allergia",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
+      "record": "Rögzítés",
+      "fromAppointment": "Az időpontból",
+      "totalPrice": "Teljes összeg",
+      "invalidPrice": "Adjon meg nem negatív összeget, legfeljebb két tizedesjeggyel.",
+      "retryPrice": "Az összeg újratöltése",
       "toggle": "Rögzítés elvégzettként",
       "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
       "recorded": "Elvégzettként rögzítve",
@@ -874,6 +880,7 @@
       "clickToEdit": "Kattintson a szerkesztéshez"
     },
     "planning": "Tervezés",
+    "plannedInDiagnosis": "A Diagnózis módban tervezett kezelés még nem szerepel egyetlen kezelési tervben sem. Az árajánlat elkészítéséhez adja hozzá egy tervhez a Klinikai → Kezelési tervek menüpontban.",
     "diagnosisMode": "Diagnózis",
     "treatmentList": {
       "title": "Kezeléslista",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Nem tervezett diagnózisok",
+        "addButton": "Tervezés",
+        "addedToast": "{treatment} hozzáadva a(z) {tooth} foghoz"
       }
     },
     "tooth": "Fog"
@@ -2023,7 +2035,15 @@
       "titleHint": "Opcionális - segít azonosítani a tervet",
       "additionalNotes": "További jegyzetek",
       "quickTip": "A terv létrehozása után a fogtérképről vagy a katalógusból adhat hozzá kezeléseket.",
-      "createButton": "Terv létrehozása"
+      "createButton": "Terv létrehozása",
+      "fromDiagnosis": {
+        "title": "Átvétel diagnózisból ({count})",
+        "subtitle": "Szerkeszthető javaslatok a fog és a felszínek átvételével.",
+        "selectAll": "Összes kijelölése",
+        "clearAll": "Törlés",
+        "createWithCount": "Terv létrehozása ({count})",
+        "addedToast": "{count} kezelés hozzáadva a tervhez | {count} kezelés hozzáadva a tervhez"
+      }
     },
     "actions": {
       "activate": "Terv aktiválása",
@@ -2041,6 +2061,7 @@
     "items": {
       "title": "Kezelések",
       "add": "Kezelés hozzáadása",
+      "addFromChart": "Tervezett kezelések hozzáadása a fogtérképről",
       "addSelected": "{count} kezelés hozzáadása | {count} kezelés hozzáadása",
       "remove": "Kezelés eltávolítása",
       "empty": "Nincs kezelés ebben a tervben",
@@ -2856,6 +2877,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "A páciens számláján {available} felhasználható előleg van. Beszámítasz {amount} összeget ebbe a számlába?",
+      "apply": "{amount} beszámítása",
+      "skip": "Kiállítás beszámítás nélkül"
+    },
     "title": "Számlák",
     "description": "Számlák és számlázás kezelése",
     "new": "Új számla",

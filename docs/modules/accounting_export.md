@@ -39,7 +39,8 @@ whitelisted to non-draft), and on `/run` a `separator` of `,` or `;`
 
 `facturas.csv`: numero, serie, fecha_emision, cliente, nif, base,
 tipo_iva, cuota_iva, total, estado. `base` is `subtotal - total_discount`;
-`tipo_iva` is the single item rate or `varios` when mixed.
+`tipo_iva` is the single item rate or `varios` when mixed; in the `;` file
+a fractional rate uses the decimal comma too (`5,5`).
 
 `cobros.csv`: fecha_pago, factura, importe, metodo, referencia (one row
 per invoice↔payment allocation, then one **negative** row per refund of

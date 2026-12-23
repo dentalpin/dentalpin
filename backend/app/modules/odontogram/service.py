@@ -2,7 +2,8 @@
 
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
-from uuid import UUID
+from decimal import Decimal
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -705,6 +706,66 @@ class TreatmentService:
             raise ValueError("bridge requires at least one pillar tooth")
         return sorted_teeth
 
+    @staticmethod
+    async def _resolve_treatment_inputs(
+        db: AsyncSession,
+        clinic_id: UUID,
+        catalog_item_id: UUID | None,
+        clinical_type: str | None,
+        scope: str,
+        tooth_numbers: list[int],
+        teeth: list | None,
+        common_surfaces: list[str] | None,
+    ) -> tuple[TreatmentCatalogItem | None, str, list[dict]]:
+        catalog_item = (
+            await TreatmentService._load_catalog_item(db, clinic_id, catalog_item_id)
+            if catalog_item_id is not None
+            else None
+        )
+        resolved_type = TreatmentService._resolve_clinical_type(clinical_type, catalog_item, scope)
+        inputs = TreatmentService._assign_roles(
+            TreatmentService._build_teeth_inputs(tooth_numbers, teeth, common_surfaces),
+            resolved_type,
+        )
+        if (
+            scope in ("tooth", "multi_tooth")
+            and resolved_type in ATOMIC_MULTI_TOOTH_TYPES
+            and len(inputs) < 2
+        ):
+            raise ValueError(f"clinical_type={resolved_type} requires at least 2 teeth")
+        return catalog_item, resolved_type, inputs
+
+    @staticmethod
+    def _catalog_price(catalog_item: TreatmentCatalogItem, inputs: list[dict]) -> Decimal | None:
+        return compute_price_snapshot(
+            catalog_item, [PricingTooth(role=t["role"], surfaces=t["surfaces"]) for t in inputs]
+        )
+
+    @staticmethod
+    async def preview_price(
+        db: AsyncSession,
+        clinic_id: UUID,
+        catalog_item_id: UUID | None,
+        clinical_type: str | None,
+        scope: str,
+        tooth_numbers: list[int],
+        teeth: list | None,
+        common_surfaces: list[str] | None,
+    ) -> tuple[Decimal | None, dict[str, str] | None]:
+        catalog_item, _, inputs = await TreatmentService._resolve_treatment_inputs(
+            db,
+            clinic_id,
+            catalog_item_id,
+            clinical_type,
+            scope,
+            tooth_numbers,
+            teeth,
+            common_surfaces,
+        )
+        if catalog_item is None:
+            return None, None
+        return TreatmentService._catalog_price(catalog_item, inputs), catalog_item.names
+
     # ----- write operations -----
 
     @staticmethod
@@ -725,6 +786,7 @@ class TreatmentService:
         scope: str,
         arch: str | None = None,
         performed_by: UUID | None = None,
+        treatment_id: UUID | None = None,
     ) -> Treatment:
         """Create a Treatment with its TreatmentTooth children.
 
@@ -733,33 +795,27 @@ class TreatmentService:
         """
         now = datetime.now(UTC)
 
-        # 1. Resolve catalog + clinical type.
-        catalog_item = None
-        if catalog_item_id is not None:
-            catalog_item = await TreatmentService._load_catalog_item(db, clinic_id, catalog_item_id)
-        resolved_clinical_type = TreatmentService._resolve_clinical_type(
-            clinical_type, catalog_item, scope
+        (
+            catalog_item,
+            resolved_clinical_type,
+            teeth_inputs,
+        ) = await TreatmentService._resolve_treatment_inputs(
+            db,
+            clinic_id,
+            catalog_item_id,
+            clinical_type,
+            scope,
+            tooth_numbers,
+            teeth,
+            common_surfaces,
         )
-
-        # 2. Normalize teeth input + assign roles for bridges.
-        teeth_inputs = TreatmentService._build_teeth_inputs(tooth_numbers, teeth, common_surfaces)
-        teeth_inputs = TreatmentService._assign_roles(teeth_inputs, resolved_clinical_type)
-
-        # 3. Validate atomic multi-tooth minimums (only for tooth-level scopes).
-        if scope in ("tooth", "multi_tooth") and (
-            resolved_clinical_type in ATOMIC_MULTI_TOOTH_TYPES and len(teeth_inputs) < 2
-        ):
-            raise ValueError(f"clinical_type={resolved_clinical_type} requires at least 2 teeth")
 
         # 4. Compute snapshots.
         price_snapshot = None
         duration_snapshot = None
         vat_rate_snapshot = None
         if catalog_item is not None:
-            pricing_teeth = [
-                PricingTooth(role=t["role"], surfaces=t["surfaces"]) for t in teeth_inputs
-            ]
-            price_snapshot = compute_price_snapshot(catalog_item, pricing_teeth)
+            price_snapshot = TreatmentService._catalog_price(catalog_item, teeth_inputs)
             duration_snapshot = compute_duration_snapshot(catalog_item, len(teeth_inputs))
             if catalog_item.vat_type_rel is not None:
                 vat_rate_snapshot = catalog_item.vat_type_rel.rate
@@ -770,6 +826,7 @@ class TreatmentService:
             await resolve_performer(db, clinic_id, user_id, performed_by) if is_performed else None
         )
         treatment = Treatment(
+            id=treatment_id or uuid4(),
             clinic_id=clinic_id,
             patient_id=patient_id,
             clinical_type=resolved_clinical_type,
@@ -905,6 +962,7 @@ class TreatmentService:
         refuse_if_performed: bool = True,
         performed_by: UUID | None = None,
         performer_fallbacks: Sequence[UUID | None] = (),
+        price: Decimal | None = None,
     ) -> Treatment | None:
         """Mark a treatment performed.
 
@@ -944,6 +1002,8 @@ class TreatmentService:
         treatment.performed_at = now
         treatment.performed_by = performer_id
         treatment.performed_recorded_by = user_id
+        if price is not None:
+            treatment.price_snapshot = price
         if notes:
             treatment.notes = notes
         await db.flush()

@@ -5,6 +5,17 @@ import type {
   TreatmentPlanCreate,
   TreatmentPlanUpdate
 } from '~~/app/types'
+import { PERMISSIONS } from '~~/app/config/permissions'
+import { getTreatmentDisplayName } from '~~/app/utils/treatmentView'
+import {
+  buildTherapeuticOptions,
+  findUncoveredDiagnoses,
+  hasAmbiguousRootCanalTie,
+  isDefaultCheckedDiagnosis,
+  pickDefaultTherapeuticOption,
+  type DiagnosisEntry,
+  type TherapeuticOption
+} from '../../utils/diagnosisToPlan'
 
 const props = defineProps<{
   modelValue: boolean
@@ -17,9 +28,14 @@ const emit = defineEmits<{
   (e: 'saved', plan: TreatmentPlan): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const toast = useToast()
 const auth = useAuth()
+const { can } = usePermissions()
 const { createPlan, updatePlan, loading } = useTreatmentPlans()
+const { treatments: patientTreatments, fetchTreatments: fetchPatientTreatments } = useTreatments()
+const treatmentCatalog = useTreatmentCatalog()
+const { planDiagnosisBatch } = useDiagnosisToPlan()
 const { professionals, fetchProfessionals, getProfessionalFullName, getProfessionalById } = useProfessionals()
 
 const isOpen = computed({
@@ -49,12 +65,77 @@ const cascadeModalOpen = ref(false)
 const cascadeCount = ref(0)
 const cascadePreviousName = ref('')
 
+// Diagnosis-to-plan batch selection state (only on new plan creation).
+interface DiagnosisDraftRow {
+  entry: DiagnosisEntry
+  checked: boolean
+  selectedOptionValue: string
+  options: TherapeuticOption[]
+}
+const diagnosisRows = ref<DiagnosisDraftRow[]>([])
+const convertingDiagnoses = ref(false)
+const canImportDiagnoses = computed(() =>
+  !isEditing.value
+  && can(PERMISSIONS.treatmentPlans.write)
+  && can(PERMISSIONS.odontogram.treatmentsWrite)
+)
+const selectedDiagnosisCount = computed(() =>
+  diagnosisRows.value.filter(row => row.checked && row.selectedOptionValue).length
+)
+
+function buildDiagnosisRows(): void {
+  const uncovered = findUncoveredDiagnoses(patientTreatments.value)
+  diagnosisRows.value = uncovered.map((entry) => {
+    const options = buildTherapeuticOptions(
+      treatmentCatalog.treatments.value,
+      entry.clinicalType,
+      locale.value,
+      t,
+      entry.toothNumber
+    )
+    const defaultOpt = pickDefaultTherapeuticOption(options)
+    const ambiguous = hasAmbiguousRootCanalTie(
+      treatmentCatalog.treatments.value,
+      entry.clinicalType,
+      entry.toothNumber
+    )
+    return {
+      entry,
+      checked: isDefaultCheckedDiagnosis(entry.clinicalType) && defaultOpt !== null && !ambiguous,
+      selectedOptionValue: defaultOpt?.value ?? '',
+      options
+    }
+  })
+}
+
+function getDiagnosisRowLabel(entry: DiagnosisEntry): string {
+  return getTreatmentDisplayName(
+    { treatment_type: entry.clinicalType, catalog_item: entry.catalogItem },
+    locale.value,
+    t
+  )
+}
+
+function toggleAllDiagnoses(checked: boolean): void {
+  for (const row of diagnosisRows.value) {
+    row.checked = checked && row.options.length > 0
+  }
+}
+
 // Reset form when modal opens
 watch(
   () => props.modelValue,
   async (open) => {
+    diagnosisRows.value = []
     if (open) {
-      await fetchProfessionals()
+      const loaders: Promise<unknown>[] = [fetchProfessionals()]
+      if (!props.plan && canImportDiagnoses.value) {
+        loaders.push(
+          fetchPatientTreatments(props.patientId),
+          treatmentCatalog.fetchTreatments()
+        )
+      }
+      await Promise.all(loaders)
 
       if (props.plan) {
         const planDetail = props.plan as TreatmentPlan & { diagnosis_notes?: string, internal_notes?: string }
@@ -67,6 +148,7 @@ watch(
         originalProfessionalId.value = props.plan.assigned_professional_id ?? null
         // Show notes section if there are existing notes
         showNotes.value = !!(planDetail.diagnosis_notes || planDetail.internal_notes)
+        diagnosisRows.value = []
       } else {
         // Auto-select current user if they're a professional
         const currentUserId = auth.user.value?.id
@@ -81,6 +163,11 @@ watch(
         }
         originalProfessionalId.value = null
         showNotes.value = false
+        if (canImportDiagnoses.value) {
+          buildDiagnosisRows()
+        } else {
+          diagnosisRows.value = []
+        }
       }
     }
   }
@@ -140,6 +227,33 @@ async function handleSubmit() {
 
   const result = await createPlan(form.value as TreatmentPlanCreate)
   if (result) {
+    const selections = diagnosisRows.value
+      .filter(row => row.checked && row.selectedOptionValue)
+      .map((row) => {
+        const option = row.options.find(o => o.value === row.selectedOptionValue)
+        return option ? { entry: row.entry, option } : null
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null)
+
+    if (selections.length > 0) {
+      convertingDiagnoses.value = true
+      try {
+        const { added, failed } = await planDiagnosisBatch(
+          props.patientId,
+          result.id,
+          selections
+        )
+        if (added > 0) {
+          toast.add({
+            title: t('treatmentPlans.modal.fromDiagnosis.addedToast', { count: added }, added),
+            color: failed > 0 ? 'warning' : 'success'
+          })
+        }
+      } finally {
+        convertingDiagnoses.value = false
+      }
+    }
+
     emit('saved', result)
     isOpen.value = false
   }
@@ -222,6 +336,79 @@ function closeModal() {
               </UFormField>
             </div>
 
+            <!-- Convert uncovered diagnoses into initial plan items -->
+            <div
+              v-if="canImportDiagnoses && diagnosisRows.length > 0"
+              class="border-t border-default pt-4 space-y-3"
+              data-testid="modal-diagnosis-import"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <UIcon
+                    name="i-lucide-stethoscope"
+                    class="h-4 w-4 text-primary-accent"
+                  />
+                  <span class="text-sm font-medium text-default">
+                    {{ t('treatmentPlans.modal.fromDiagnosis.title', { count: diagnosisRows.length }) }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <button
+                    type="button"
+                    class="text-primary-accent hover:underline"
+                    @click="toggleAllDiagnoses(selectedDiagnosisCount < diagnosisRows.length)"
+                  >
+                    {{
+                      selectedDiagnosisCount < diagnosisRows.length
+                        ? t('treatmentPlans.modal.fromDiagnosis.selectAll')
+                        : t('treatmentPlans.modal.fromDiagnosis.clearAll')
+                    }}
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-muted">
+                {{ t('treatmentPlans.modal.fromDiagnosis.subtitle') }}
+              </p>
+
+              <ul class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <li
+                  v-for="row in diagnosisRows"
+                  :key="row.entry.key"
+                  class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-token-md border border-default px-2.5 py-2"
+                >
+                  <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <UCheckbox
+                      v-model="row.checked"
+                      :aria-label="getDiagnosisRowLabel(row.entry)"
+                    />
+                    <span
+                      class="inline-flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-token-sm text-caption font-semibold tnum bg-surface-muted text-default"
+                    >
+                      {{ row.entry.toothNumber }}
+                    </span>
+                    <div class="min-w-0 truncate text-sm text-default">
+                      <span>{{ getDiagnosisRowLabel(row.entry) }}</span>
+                      <span
+                        v-if="row.entry.surfaces.length > 0"
+                        class="ml-1 text-caption text-muted tnum"
+                      >
+                        ({{ row.entry.surfaces.join(', ') }})
+                      </span>
+                    </div>
+                  </div>
+                  <USelect
+                    v-model="row.selectedOptionValue"
+                    :items="row.options"
+                    value-key="value"
+                    label-key="label"
+                    size="sm"
+                    class="w-full sm:w-48 shrink-0"
+                    :disabled="!row.checked"
+                  />
+                </li>
+              </ul>
+            </div>
+
             <!-- Notes section (collapsible) -->
             <div class="border-t border-default pt-4">
               <button
@@ -299,11 +486,17 @@ function closeModal() {
               {{ t('actions.cancel') }}
             </UButton>
             <UButton
-              :loading="loading"
+              :loading="loading || convertingDiagnoses"
               icon="i-lucide-plus"
               @click="handleSubmit"
             >
-              {{ isEditing ? t('actions.save') : t('treatmentPlans.modal.createButton') }}
+              {{
+                isEditing
+                  ? t('actions.save')
+                  : selectedDiagnosisCount > 0
+                    ? t('treatmentPlans.modal.fromDiagnosis.createWithCount', { count: selectedDiagnosisCount })
+                    : t('treatmentPlans.modal.createButton')
+              }}
             </UButton>
           </div>
         </template>

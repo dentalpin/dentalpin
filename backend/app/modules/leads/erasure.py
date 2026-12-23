@@ -71,6 +71,10 @@ class LeadsErasureContributor(ErasureContributor):
                     lead.phone = ERASED_PLACEHOLDER
                 if "email" in erased_set:
                     lead.email = None
+                # The sender's reference points at a record of this person
+                # outside DentalPin (a call, a chat). Retries are long over
+                # by the time a lead is converted, so nothing needs it.
+                lead.external_ref = None
 
         status: Literal["erased", "retained", "not_applicable"]
         if erased_set:
@@ -82,5 +86,5 @@ class LeadsErasureContributor(ErasureContributor):
         return ErasureCoverage(
             scope=self.scope,
             status=status,
-            detail="Phone and email on the leads converted into this patient.",
+            detail="Phone, email and the sender's reference on the leads converted into this patient.",
         )

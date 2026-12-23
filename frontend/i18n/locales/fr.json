@@ -351,6 +351,7 @@
       "save": "Enregistrer l'historique",
       "fetchError": "Erreur lors du chargement des antécédents médicaux",
       "saveSuccess": "Antécédents médicaux enregistrés",
+      "saveConflict": "Une autre personne a modifié ces antécédents médicaux pendant votre saisie. Vos modifications n'ont pas été enregistrées : fermez le formulaire, rouvrez-le et saisissez-les à nouveau.",
       "saveError": "Erreur lors de l'enregistrement des antécédents médicaux",
       "allergies": "Allergies",
       "allergiesCount": "{n} allergie | {n} allergies",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Supprimer {name} ? Les frais enregistrés lorsque le soin a été marqué comme réalisé seront supprimés. Les frais liés aux séances du plan de traitement seront conservés. Cette action est irréversible."
     },
     "performed": {
+      "record": "Enregistrer",
+      "fromAppointment": "Du rendez-vous",
+      "totalPrice": "Montant total",
+      "invalidPrice": "Saisissez un montant positif ou nul avec deux décimales au maximum.",
+      "retryPrice": "Recharger le montant",
       "toggle": "Enregistrer comme réalisé",
       "toggleHint": "Enregistré comme réalisé aujourd'hui et prêt à être encaissé. Aucun plan de traitement nécessaire.",
       "recorded": "Enregistré comme réalisé",
@@ -874,6 +880,7 @@
       "clickToEdit": "Cliquer pour modifier"
     },
     "planning": "Planification",
+    "plannedInDiagnosis": "Ce traitement a été planifié en mode Diagnostic et ne fait encore partie d’aucun plan de traitement. Pour l’inclure dans un devis, ajoutez-le à un plan dans Clinique → Plans de traitement.",
     "diagnosisMode": "Diagnostic",
     "treatmentList": {
       "title": "Liste des traitements",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Diagnostics non planifiés",
+        "addButton": "Planifier",
+        "addedToast": "{treatment} ajouté à la dent {tooth}"
       }
     },
     "tooth": "Dent"
@@ -2023,7 +2035,15 @@
       "titleHint": "Facultatif — aide à identifier le plan",
       "additionalNotes": "Notes supplémentaires",
       "quickTip": "Après la création du plan, vous pouvez ajouter des traitements depuis l'odontogramme ou le catalogue.",
-      "createButton": "Créer le plan"
+      "createButton": "Créer le plan",
+      "fromDiagnosis": {
+        "title": "Inclure depuis le diagnostic ({count})",
+        "subtitle": "Suggestions modifiables héritant de la dent et des faces.",
+        "selectAll": "Tout sélectionner",
+        "clearAll": "Aucun",
+        "createWithCount": "Créer le plan ({count})",
+        "addedToast": "{count} traitement ajouté au plan | {count} traitements ajoutés au plan"
+      }
     },
     "actions": {
       "activate": "Activer le plan",
@@ -2041,6 +2061,7 @@
     "items": {
       "title": "Traitements",
       "add": "Ajouter un traitement",
+      "addFromChart": "Ajouter les traitements planifiés depuis l’odontogramme",
       "addSelected": "Ajouter {count} traitement | Ajouter {count} traitements",
       "remove": "Retirer le traitement",
       "empty": "Aucun traitement dans ce plan",
@@ -2856,6 +2877,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Le patient dispose de {available} d’acompte. Imputer {amount} à cette facture ?",
+      "apply": "Imputer {amount}",
+      "skip": "Émettre sans imputer"
+    },
     "title": "Factures",
     "description": "Gérer les factures et la facturation",
     "new": "Nouvelle facture",

@@ -46,6 +46,8 @@ create appointments by dragging on free slots, move them between
 professionals and rooms, and walk them through their workflow
 (scheduled → confirmed → in-room → completed → billed).
 
+When you open the patient file from an appointment, the performed-treatment confirmation can suggest the professional from that visit.
+
 ## At a glance
 
 - **Four views** — weekly, daily, and kanban on desktop; a simplified

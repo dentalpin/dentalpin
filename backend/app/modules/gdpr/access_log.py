@@ -169,8 +169,9 @@ async def list_access_users(response: Response, ctx: Context, _: CanRead, db: Db
 
 @router.get("/csv", response_class=StreamingResponse)
 async def export_access_log(
-    _: CanRead, db: Db, filters: Filters, start: date, end: date
+    ctx: Context, _: CanRead, db: Db, filters: Filters, start: date, end: date
 ) -> StreamingResponse:
+    tz = ZoneInfo(ctx.clinic.timezone)
     result = await db.stream(
         access_rows(filters)
         .order_by(PatientAccessLog.occurred_at.desc(), PatientAccessLog.id.desc())
@@ -188,12 +189,17 @@ async def export_access_log(
             writer.writerow(csv_row(values))
             return buffer.getvalue()
 
+        def row_values(row) -> list:
+            data = _response(row).model_dump(mode="json")
+            # Clinic wall time with its offset, the same day and hour the
+            # screen and the date filter use; the offset keeps it unambiguous.
+            data["occurred_at"] = row[0].occurred_at.astimezone(tz).isoformat(" ", "seconds")
+            return list(data.values())
+
         try:
             yield "\ufeff" + line(fields)
             async for partition in result.partitions(500):
-                yield "".join(
-                    line(list(_response(row).model_dump(mode="json").values())) for row in partition
-                )
+                yield "".join(line(row_values(row)) for row in partition)
         finally:
             await result.close()
 
