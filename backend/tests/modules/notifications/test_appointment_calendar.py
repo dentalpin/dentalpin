@@ -252,11 +252,12 @@ async def test_calendar_build_failure_still_sends_email(db_session, monkeypatch,
 
 
 @pytest.mark.asyncio
-async def test_calendar_database_error_still_sends_email(db_session, monkeypatch):
-    """A failing statement while preparing the calendar must not abort the email."""
+@pytest.mark.parametrize("step", ["prepare_calendar", "prepare_manage_links"])
+async def test_calendar_or_links_database_error_still_sends_email(db_session, monkeypatch, step):
+    """A failing statement while preparing the calendar or links must not abort the email."""
     from sqlalchemy import text
 
-    from app.modules.notifications import appointment_calendar
+    from app.modules.notifications import appointment_calendar, manage_links
 
     db = db_session
     world = await _mkworld(db)
@@ -265,7 +266,8 @@ async def test_calendar_database_error_still_sends_email(db_session, monkeypatch
     async def failing_prepare(session, *args, **kwargs):
         await session.execute(text("select * from table_that_does_not_exist"))
 
-    monkeypatch.setattr(appointment_calendar, "prepare_calendar", failing_prepare)
+    owner = appointment_calendar if step == "prepare_calendar" else manage_links
+    monkeypatch.setattr(owner, step, failing_prepare)
     messages = []
 
     async def capture(message, **kwargs):
