@@ -19,7 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
-    "matchReason": { "email": "Übereinstimmung per E-Mail", "phone": "Übereinstimmung per Telefon", "name": "Übereinstimmung per Name (weniger sicher)" },
+    "matchReason": {
+      "email": "Übereinstimmung per E-Mail",
+      "phone": "Übereinstimmung per Telefon",
+      "name": "Übereinstimmung per Name (weniger sicher)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -202,6 +206,37 @@
       "rotateConfirm": "Das aktuelle Geheimnis funktioniert sofort nicht mehr. Fortfahren?",
       "revokeConfirm": "Die Integration kann keine Anfragen mehr senden. Fortfahren?",
       "saveFirst": "Speichern Sie die Einstellungen, bevor Sie ein Geheimnis erzeugen."
+    },
+    "manageLinks": "Absagen oder Ändern über die Termin-E-Mails erlauben",
+    "manageLinksHelp": "Fügt den Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern hinzu. Erinnerungen enthalten die Schaltflächen nur, wenn sie mit mehr Vorlauf als diesem Mindestvorlauf gesendet werden (beide stehen standardmäßig auf 24 Stunden).",
+    "manageLinksSecretMissingTitle": "Signaturschlüssel nicht konfiguriert",
+    "manageLinksSecretMissing": "Dieser Server kann noch keine Termin-Links signieren. Setze APPOINTMENT_LINK_SECRET_KEY in der Server-Umgebung, damit Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern enthalten.",
+    "manageNoticeHours": "Mindestvorlauf (Stunden)",
+    "changeRequest": "Terminänderung",
+    "replacesAt": "Ersetzt den Termin am {when}",
+    "replacesGone": "Ersetzt einen Termin, der nicht mehr existiert",
+    "manage": {
+      "title": "Termin verwalten",
+      "current": "Ihr Termin",
+      "invalidTitle": "Dieser Link ist nicht mehr gültig",
+      "invalid": "Bitte rufen Sie die Praxis an, um Ihren Termin zu verwalten.",
+      "cancelledTitle": "Termin abgesagt",
+      "cancelled": "Ihr Termin wurde abgesagt.",
+      "requestedTitle": "Anfrage erhalten",
+      "requested": "Wir haben Ihre Anfrage erhalten. Ihr bisheriger Termin bleibt bestehen, bis die Praxis die neue Zeit bestätigt. Sie erhalten eine E-Mail.",
+      "late": "Dieser Termin ist zu nah, um ihn online zu ändern. Bitte rufen Sie die Praxis an.",
+      "callClinic": "Praxis anrufen",
+      "optionCancel": "Termin absagen",
+      "optionChange": "Andere Zeit wählen",
+      "cancelQuestion": "Möchten Sie diesen Termin absagen?",
+      "cancelButton": "Ja, meinen Termin absagen",
+      "changeByPhone": "Um diesen Termin zu ändern, rufen Sie bitte die Praxis an:",
+      "changeIntro": "Wählen Sie eine neue Zeit. Ihr bisheriger Termin bleibt bestehen, bis die Praxis den neuen bestätigt.",
+      "noSlots": "In den nächsten zwei Wochen sind keine Zeiten frei. Bitte rufen Sie die Praxis an.",
+      "changeButton": "Diese Zeit anfragen",
+      "conflict": "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere.",
+      "rateLimited": "Zu viele Versuche. Bitte später erneut versuchen.",
+      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen."
     }
   }
 }
