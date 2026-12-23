@@ -61,6 +61,9 @@ services:
       # without them): generate each with `openssl rand -hex 32`.
       BUDGET_PUBLIC_SECRET_KEY: ${BUDGET_PUBLIC_SECRET_KEY:?Set BUDGET_PUBLIC_SECRET_KEY in your .env}
       AGENDA_PUBLIC_SECRET_KEY: ${AGENDA_PUBLIC_SECRET_KEY:?Set AGENDA_PUBLIC_SECRET_KEY in your .env}
+      # Optional at boot (online_booking patient manage links): empty disables
+      # link signing in production; when set, generate with `openssl rand -hex 32`.
+      APPOINTMENT_LINK_SECRET_KEY: ${APPOINTMENT_LINK_SECRET_KEY:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
       ENVIRONMENT: production
       ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost}

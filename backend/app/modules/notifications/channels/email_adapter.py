@@ -43,6 +43,7 @@ class EmailAdapter:
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
         from ..appointment_calendar import prepare_calendar
+        from ..manage_links import prepare_manage_links
 
         attachments = []
         context = dict(msg.context)
@@ -70,6 +71,18 @@ class EmailAdapter:
             # Belt and braces: prepare_calendar already drops a caller-supplied link
             # first, but a failure after it sets its own must not reach the email.
             context.pop("calendar_google_url", None)
+        try:
+            # Own savepoint, same reason: the email matters more than its links.
+            async with db.begin_nested():
+                await prepare_manage_links(
+                    db, msg.clinic_id, msg.patient_id, msg.template_key, context
+                )
+        except Exception:
+            logger.exception(
+                "Could not build the appointment manage links (clinic=%s, template=%s)",
+                msg.clinic_id,
+                msg.template_key,
+            )
         result = await email_service.send_templated(
             attachments=attachments,
             to_email=msg.to_address,
