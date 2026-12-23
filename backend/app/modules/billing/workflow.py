@@ -184,12 +184,14 @@ class InvoiceWorkflowService:
         issue_date: date | None = None,
         hook_callback=None,
         today: date | None = None,
+        *,
+        apply_on_account: bool = False,
+        on_account_amount: Decimal | None = None,
     ) -> Invoice:
         """Issue an invoice or credit note (transition from draft to issued).
 
         For regular invoices:
-            - Status changes to "issued"
-            - balance_due is set to the total amount
+            - Status becomes "issued", "partial" or "paid" depending on the payments applied.
 
         For credit notes (rectificativas):
             - Status changes to "issued"
@@ -207,9 +209,11 @@ class InvoiceWorkflowService:
             today: The clinic's calendar date (``clinic_today``). Used for the
                 default issue date and the year in the number, so the two
                 always agree. Defaults to the server's date.
+            apply_on_account: Whether the caller opted into applying payments on account.
+            on_account_amount: Optional maximum net amount approved by the caller.
 
         Returns:
-            Updated invoice with "issued" status
+            Updated invoice with its post-issue status
 
         Raises:
             InvoiceWorkflowError: If transition is not valid
@@ -304,20 +308,21 @@ class InvoiceWorkflowService:
                 invoice.compliance_data.update(compliance_data)
 
         # Add history
-        from .service import InvoiceHistoryService
+        from .service import InvoiceHistoryService, InvoicePaymentService
 
-        await InvoiceHistoryService.add_entry(
+        issued_state = {
+            "status": "issued",
+            "issue_date": invoice.issue_date.isoformat(),
+            "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
+        }
+        issue_history = await InvoiceHistoryService.add_entry(
             db,
             clinic_id=invoice.clinic_id,
             invoice_id=invoice.id,
             action="issued",
             changed_by=issued_by,
             previous_state={"status": previous_status},
-            new_state={
-                "status": "issued",
-                "issue_date": invoice.issue_date.isoformat(),
-                "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
-            },
+            new_state=issued_state,
         )
 
         # =======================================================================
@@ -378,22 +383,40 @@ class InvoiceWorkflowService:
 
         await db.flush()
 
-        await event_bus.publish(
-            EventType.INVOICE_ISSUED,
-            {
-                "clinic_id": str(invoice.clinic_id),
-                "invoice_id": str(invoice.id),
-                "patient_id": str(invoice.patient_id),
-                "invoice_number": invoice.invoice_number,
-                "total": str(invoice.total) if invoice.total is not None else None,
-                "issued_by": str(issued_by),
-                "occurred_at": datetime.now(UTC).isoformat(),
-            },
-        )
+        issued_event: dict = {
+            "clinic_id": str(invoice.clinic_id),
+            "invoice_id": str(invoice.id),
+            "patient_id": str(invoice.patient_id),
+            "invoice_number": invoice.invoice_number,
+            "total": str(invoice.total) if invoice.total is not None else None,
+            "issued_by": str(issued_by),
+            "occurred_at": issue_history.changed_at.isoformat(),
+        }
+        if apply_on_account and invoice.budget_id is None and invoice.credit_note_for_id is None:
+            # This transaction already owns the draft. Other transactions
+            # cannot apply payments to it until issue commits.
+            links, _, _, _, applied_amount = await InvoicePaymentService.apply_on_account(
+                db, invoice.clinic_id, invoice.id, issued_by, amount=on_account_amount
+            )
+            if applied_amount > 0:
+                application = {
+                    "applied_amount": str(applied_amount),
+                    "links": [
+                        {"payment_id": str(link.payment_id), "gross_amount": str(link.amount)}
+                        for link in links
+                    ],
+                }
+                issue_history.new_state = {
+                    **issued_state,
+                    "on_account_application": application,
+                }
+                issued_event["on_account_application"] = application
+
+        await event_bus.publish(EventType.INVOICE_ISSUED, issued_event, db=db)
 
         # Anticipos already collected on the quote land on this invoice
         # now (issue #178). May flip it straight to ``paid``.
-        if invoice.credit_note_for_id is None:
+        if invoice.budget_id is not None and invoice.credit_note_for_id is None:
             from .payment_bridge import sweep_budget_into_invoice
 
             await sweep_budget_into_invoice(db, invoice=invoice, actor_id=issued_by)
@@ -588,6 +611,7 @@ class InvoiceWorkflowService:
                         "total_paid": str(total_paid),
                         "occurred_at": datetime.now(UTC).isoformat(),
                     },
+                    db=db,
                 )
 
         return invoice.status

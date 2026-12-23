@@ -455,3 +455,38 @@ async def test_budget_collection_skips_historical_invoice(
     assert links == [(current.id, Decimal("100.00"))]
     await db_session.refresh(historical)
     assert historical.status == "issued"
+
+
+@pytest.mark.asyncio
+async def test_anticipo_partial_then_issue_returns_200(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+) -> None:
+    """Issuing from a quote with a partial anticipo must serialise fine (#BZ).
+
+    The sweep recomputes the status to ``partial`` and leaves the invoice
+    relations unloaded; the issue endpoint used to answer 500 (MissingGreenlet)
+    even though the invoice had been issued.
+    """
+    budget = await _budget(db_session, test_clinic, test_patient, "300.00")
+    await _pay(
+        client,
+        auth_headers,
+        test_patient.id,
+        [{"target_type": "budget", "target_id": str(budget.id), "amount": "100.00"}],
+    )
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "300.00", budget)
+    invoice_id = inv.id
+    # Production gives every request a fresh session; the test shares one, so
+    # drop the identity map to avoid hiding unloaded relations.
+    db_session.expunge_all()
+    r = await client.post(
+        f"/api/v1/billing/invoices/{invoice_id}/issue", json={}, headers=auth_headers
+    )
+    assert r.status_code == 200, r.text
+    data = r.json()["data"]
+    assert data["status"] == "partial"
+    assert Decimal(str(data["total_paid"])) == Decimal("100.00")

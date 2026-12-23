@@ -5,8 +5,9 @@ filing artifact. Reads through billing's ``InvoiceService`` only — no
 new billing model imports, mirrors the ``accounting_export`` module's
 CSV pattern (stdlib ``csv``, no new dependency).
 
-Scope: issued/partial/paid invoices and credit notes. Drafts and
-cancelled invoices are excluded from totals.
+Scope: issued/partial/paid invoices and credit notes. Drafts, cancelled
+invoices and imported history (``is_historical``, no GST split rows) are
+excluded, as in the accountant export.
 """
 
 from __future__ import annotations
@@ -50,6 +51,7 @@ def _invoice_conditions(clinic_id: UUID, date_from: date | None, date_to: date |
         Invoice.clinic_id == clinic_id,
         Invoice.deleted_at.is_(None),
         Invoice.status.in_(REPORTABLE_STATUSES),
+        Invoice.is_historical.is_(False),
     ]
     if date_from:
         conditions.append(Invoice.issue_date >= date_from)

@@ -5,7 +5,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 
 definePageMeta({ middleware: ['auth'] })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const recallsApi = useRecalls()
@@ -154,7 +154,9 @@ async function downloadCsv() {
   if (isExporting.value) return
   isExporting.value = true
   try {
-    const path = recallsApi.exportCsvUrl(filterParams())
+    // The file writes reason / priority / status in the viewer's language,
+    // as the list shows them.
+    const path = recallsApi.exportCsvUrl(filterParams(), locale.value)
     const res = await api.raw(path)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const blob = await res.blob()

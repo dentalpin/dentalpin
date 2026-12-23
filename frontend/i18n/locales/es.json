@@ -377,6 +377,7 @@
       "save": "Guardar historial",
       "fetchError": "Error al cargar historial médico",
       "saveSuccess": "Historial médico guardado",
+      "saveConflict": "Otra persona ha modificado este historial médico mientras lo editabas. Tus cambios no se han guardado: cierra el formulario, ábrelo de nuevo y vuelve a introducirlos.",
       "saveError": "Error al guardar historial médico",
       "allergies": "Alergias",
       "allergiesCount": "{n} alergia | {n} alergias",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "¿Eliminar {name}? Si se registró como realizado y generó un cargo, el cargo se retira; los cargos de sesiones de un plan de tratamiento se mantienen. Esta acción no se puede deshacer."
     },
     "performed": {
+      "record": "Registrar",
+      "fromAppointment": "De la cita",
+      "totalPrice": "Importe total",
+      "invalidPrice": "Introduce un importe no negativo con hasta dos decimales.",
+      "retryPrice": "Reintentar cargar el importe",
       "toggle": "Registrar como realizado",
       "toggleHint": "Se guarda como realizado hoy y queda listo para cobrar. No hace falta un plan de tratamiento.",
       "recorded": "Registrado como realizado",
@@ -1006,6 +1012,11 @@
       "addedToPlan": "Añadido al plan",
       "addingToPlan": "Añadiendo a este plan",
       "cancelPlan": "Cancelar plan",
+      "uncoveredDiagnoses": {
+        "title": "Diagnósticos sin planificar",
+        "addButton": "Planificar",
+        "addedToast": "{treatment} añadido al diente {tooth}"
+      },
       "locked": {
         "title": "Plan bloqueado",
         "subtitle": "Presupuesto {number} emitido. Para editar tratamientos, usa Reabrir (si está pendiente) o Renegociar el presupuesto.",
@@ -1227,6 +1238,23 @@
       "call": "Llamar",
       "move": "Mover",
       "open": "Abrir"
+    },
+    "visitDays": {
+      "button": "Días de visita",
+      "modalTitle": "Días de visita de especialistas",
+      "modalSubtitle": "Marca los días que viene este profesional a la clínica. Solo informativo: no bloquea ni abre huecos.",
+      "badgeLabel": "Visita",
+      "hint": "Pulsa los días para marcarlos o quitarlos. Los puntos de color muestran otros profesionales que vienen ese día.",
+      "allDay": "Toda la jornada",
+      "startTime": "Hora de inicio",
+      "endTime": "Hora de fin",
+      "invalidTimeRange": "La hora de fin debe ser posterior a la de inicio.",
+      "note": "Nota (opcional)",
+      "notePlaceholder": "Ej. Ortodoncia, implantes…",
+      "pendingAdd": "+{count} día por añadir | +{count} días por añadir",
+      "pendingRemove": "-{count} día por quitar | -{count} días por quitar",
+      "saved": "Días de visita guardados",
+      "saveError": "No se pudieron guardar los días de visita"
     }
   },
   "dashboard": {
@@ -2002,7 +2030,15 @@
       "titleHint": "Opcional - ayuda a identificar el plan",
       "additionalNotes": "Notas adicionales",
       "quickTip": "Después de crear el plan podrás añadir tratamientos desde el odontograma o el catálogo.",
-      "createButton": "Crear plan"
+      "createButton": "Crear plan",
+      "fromDiagnosis": {
+        "title": "Incluir desde el diagnóstico ({count})",
+        "subtitle": "Sugerencias editables heredando diente y superficies.",
+        "selectAll": "Seleccionar todo",
+        "clearAll": "Ninguno",
+        "createWithCount": "Crear plan ({count})",
+        "addedToast": "{count} tratamiento añadido al plan | {count} tratamientos añadidos al plan"
+      }
     },
     "actions": {
       "activate": "Activar plan",
@@ -2604,6 +2640,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "El paciente tiene {available} disponibles a cuenta. ¿Quieres aplicar {amount} a esta factura?",
+      "apply": "Aplicar {amount}",
+      "skip": "Emitir sin aplicar"
+    },
     "title": "Facturas",
     "description": "Gestiona facturas y pagos de pacientes",
     "createFromBudget": "Crear factura desde presupuesto",

@@ -18,6 +18,7 @@ the scaffold could not infer.
 - `GET /api/v1/billing/invoices`
 - `GET /api/v1/billing/invoices/{invoice_id}`
 - `GET /api/v1/billing/invoices/{invoice_id}/history`
+- `GET /api/v1/billing/invoices/{invoice_id}/on-account-candidates`
 - `GET /api/v1/billing/invoices/{invoice_id}/payments`
 - `GET /api/v1/billing/invoices/{invoice_id}/pdf`
 - `GET /api/v1/billing/invoices/{invoice_id}/pdf/preview`
@@ -28,6 +29,7 @@ the scaffold could not infer.
 - `PATCH /api/v1/billing/invoices/{invoice_id}/billing-party`
 - `POST /api/v1/billing/invoices`
 - `POST /api/v1/billing/invoices/from-budget/{budget_id}`
+- `POST /api/v1/billing/invoices/{invoice_id}/apply-on-account`
 - `POST /api/v1/billing/invoices/{invoice_id}/credit-note`
 - `POST /api/v1/billing/invoices/{invoice_id}/issue`
 - `POST /api/v1/billing/invoices/{invoice_id}/items`
@@ -81,3 +83,14 @@ Invoice detail and the issue requirements endpoint expose a read-only `recipient
 - `is_fully_credited`: `True` when the operational invoice has a positive total and `credited_total >= total`.
 
 For non-credit-note operational invoices, `balance_due` is computed as `max(total - credited_total - net_paid, 0)`. Fiscal `status` in the database stays unchanged by credit notes (`recalc_invoice_status` uses `total - net_paid` only). `open_receivable_conditions` and `overdue_invoice_conditions` exclude fully credited originals, and `POST /invoices/{invoice_id}/payments`, `POST /invoices/{invoice_id}/apply-on-account`, `GET /invoices/{invoice_id}/on-account-candidates`, and `payment_bridge` enforce the net cap and reject collections on fully credited originals (HTTP `409`).
+
+
+## On-account payments at issue (#1779)
+
+Use the clinic-scoped candidates endpoint to preview available payments on
+an eligible manual draft. Amounts are net of refunds. The issue request
+accepts `apply_on_account` (defaults to `false`) and an optional positive
+`on_account_amount` in the invoice currency that caps the net application.
+Only `true` enables the shared invoice payment allocator. On confirmation,
+the allocator uses the latest eligible balance, the invoice balance and
+the optional confirmed cap. Issuing succeeds even if no credit is left.

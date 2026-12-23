@@ -72,14 +72,75 @@ _IDENTITY_LABELS: dict[str, str] = {
 }
 _FALLBACK_LOCALE = "es"
 
+# The same header for an enquiry whose sender declared another source
+# (`LEAD_SOURCES`): the note must not say "web form" about a phone call. Only
+# the channel changes; the "submitted as" half is each language's own wording
+# from `_IDENTITY_LABELS`, kept word for word. An enquiry with no source, or
+# with `web`, keeps the label above. Same guard: every map carries every host
+# locale.
+_SOURCE_IDENTITY_LABELS: dict[str, dict[str, str]] = {
+    "phone": {
+        "es": "Teléfono — enviado como",
+        "en": "Phone — submitted as",
+        "zh-CN": "电话 — 提交身份：",
+        "fr": "Téléphone — envoyé en tant que",
+        "pt": "Telefone — enviado como",
+        "pt-BR": "Telefone — enviado como",
+        "it": "Telefono — inviato come",
+        "de": "Telefon — gesendet als",
+        "pl": "Telefon — wysłano jako",
+        "hu": "Telefon — beküldve mint",
+        "ta": "தொலைபேசி — சமர்ப்பிக்கப்பட்டது",
+        "te": "ఫోన్ — ఈ పేరుతో సమర్పించబడింది",
+        "hi": "फ़ोन — इस नाम से भेजा गया",
+        "ar": "الهاتف — أُرسل باسم",
+        "fa": "تلفن — ارسال‌شده با نام",
+    },
+    "chat": {
+        "es": "Chat — enviado como",
+        "en": "Chat — submitted as",
+        "zh-CN": "聊天 — 提交身份：",
+        "fr": "Chat — envoyé en tant que",
+        "pt": "Chat — enviado como",
+        "pt-BR": "Chat — enviado como",
+        "it": "Chat — inviato come",
+        "de": "Chat — gesendet als",
+        "pl": "Czat — wysłano jako",
+        "hu": "Chat — beküldve mint",
+        "ta": "அரட்டை — சமர்ப்பிக்கப்பட்டது",
+        "te": "చాట్ — ఈ పేరుతో సమర్పించబడింది",
+        "hi": "चैट — इस नाम से भेजा गया",
+        "ar": "المحادثة — أُرسل باسم",
+        "fa": "چت — ارسال‌شده با نام",
+    },
+    "other": {
+        "es": "Otro canal — enviado como",
+        "en": "Other channel — submitted as",
+        "zh-CN": "其他渠道 — 提交身份：",
+        "fr": "Autre canal — envoyé en tant que",
+        "pt": "Outro canal — enviado como",
+        "pt-BR": "Outro canal — enviado como",
+        "it": "Altro canale — inviato come",
+        "de": "Anderer Kanal — gesendet als",
+        "pl": "Inny kanał — wysłano jako",
+        "hu": "Egyéb csatorna — beküldve mint",
+        "ta": "பிற வழி — சமர்ப்பிக்கப்பட்டது",
+        "te": "ఇతర మార్గం — ఈ పేరుతో సమర్పించబడింది",
+        "hi": "अन्य चैनल — इस नाम से भेजा गया",
+        "ar": "قناة أخرى — أُرسل باسم",
+        "fa": "کانال دیگر — ارسال‌شده با نام",
+    },
+}
 
-def _identity_label(locale: str | None) -> str:
+
+def _identity_label(locale: str | None, source: str | None = None) -> str:
     """The header label for a clinic language; never misses, never raises."""
-    return _IDENTITY_LABELS.get(locale or "") or _IDENTITY_LABELS[_FALLBACK_LOCALE]
+    labels = _SOURCE_IDENTITY_LABELS.get(source or "", _IDENTITY_LABELS)
+    return labels.get(locale or "") or labels[_FALLBACK_LOCALE]
 
 
 def _identity_header(data: dict, locale: str) -> str | None:
-    """Who the form *said* it was, verbatim.
+    """Who the enquiry *said* it was, verbatim, and the channel it came by.
 
     The matched-patient path drops the submitted name/phone/email: the recall
     hangs off the patient the enquiry matched, so this note is all that is
@@ -90,7 +151,8 @@ def _identity_header(data: dict, locale: str) -> str | None:
     """
     parts = [str(data.get(field) or "").strip() for field in ("full_name", "phone", "email")]
     submitted = " · ".join(part for part in parts if part)
-    return f"{_identity_label(locale)}: {submitted}" if submitted else None
+    label = _identity_label(locale, data.get("source"))
+    return f"{label}: {submitted}" if submitted else None
 
 
 def _compose_enquiry_note(data: dict, *, locale: str) -> str:

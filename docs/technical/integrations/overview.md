@@ -84,6 +84,18 @@ retried by the `integrations_stuck_reaper` job (#1280); one stuck over 24 h is
 failed for good instead of replayed. Every dispatched
 envelope carries `event`, `event_id`, `delivery_id`, and `data`.
 
+## GDPR erasure
+
+An `email` erasure (`gdpr` module) reaches the deliveries through the
+`integrations` erasure contributor (`erasure.py`, registered by
+`get_erasure_contributors`). In every `webhook_deliveries` row whose payload
+`patient_id` is the erased patient, `recipient_email` (only `budget.sent`
+carries it) becomes `null`, the value a manual send already has. The payload
+is also the body the outbox sends, so a delivery not sent yet goes out later
+without the address; it is not cancelled, since only the contact value is
+erased, not the event. A `phone`- or `identity`-only run reports
+`not_applicable`.
+
 ## Signing
 
 Stripe's exact scheme (`signing.py`): header

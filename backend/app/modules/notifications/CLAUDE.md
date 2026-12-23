@@ -8,7 +8,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Appointment calendars (#1724)
 
-`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
 
 ## Home reminders (#1587)
 
@@ -39,6 +39,14 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   `appointment_started`; `on_appointment_scheduled` queues no confirmation
   for an appointment booked after its start (#1656).
   `appointment_cancelled` itself is not rechecked.
+  `check_dispatch_eligibility` runs before each send and on manual retry:
+  in addition to verified consent and WhatsApp opt-in, it now also skips
+  rows when the patient is marked `do_not_contact`, has opted out of that
+  notification type (`patient_opted_out_of_<type>`), or has disabled that
+  channel (`patient_opted_out_<channel>`, except window-bound WhatsApp
+  session replies). `_dispatch_one` strips internal `METADATA_ONLY_KEYS`
+  (`skip_detail`, `channel_reasons`, `_manual_actions`) from the context
+  copy passed to adapters without removing them from `msg.context_data`.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
   `STALE_SENDING_AFTER` (30 min since the row's `updated_at`) the row goes
@@ -139,7 +147,8 @@ The email editor includes `booking_staff_alert` when online booking is active. K
 `notifications.preferences.{read,write}`,
 `notifications.push.{read,write}`,
 `notifications.settings.{read,write}`,
-`notifications.logs.read`.
+`notifications.logs.read`,
+`notifications.logs.manage` (retry failed / cancel pending; admin only by default).
 
 ## Tools exposed
 

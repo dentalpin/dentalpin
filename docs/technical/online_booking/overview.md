@@ -34,6 +34,10 @@ Settings validation errors (HTTP 422) are displayed inline using their field pat
 Patient creation during acceptance suppresses the generic patient welcome notification while retaining normal appointment notifications.
 
 Patient suggestions are scoped to active clinic patients, prioritize email over normalized phone and use a case-insensitive trimmed first name and whole-word surname prefix only when no contact matches exist. The additive `match_reason` field identifies the basis. Phone suffix comparisons require at least nine digits. Results are limited to ten and require staff verification.
+## GDPR erasure
+
+A GDPR erasure (`gdpr` module) reaches booking requests through the `online_booking` erasure contributor (`erasure.py`, registered by `get_erasure_contributors`). On every request whose `patient_id` is the erased patient (set when reception accepts it), an erased `email` sets `contact_email` to `NULL` and an erased `phone` sets `contact_phone` to `NULL`, as the 90-day retention does. Slot, reason, name and status stay. Requests not linked to the patient are left alone, even with the same address: nothing ties them to that patient. An `email` erasure also redacts the `booking_confirmation` message of those requests in the communication log (recipient `[erased]`, subject, body, context and error cleared; an unsent one is skipped). That message was queued before the patient existed and has no `patient_id`, so the `notifications` contributor does not see it; it is found by its `dedup_key` (`online_booking:booking_confirmation:<request id>`). The erasure report lists an `online_booking` row.
+
 ## Staff email on confirmation
 
 Migration `ob_0006` adds `staff_emails` to the private clinic settings. Send an array of up to ten valid addresses. The API lowercases addresses and keeps the first occurrence of each. An empty list disables alerts and is the default for existing clinics.

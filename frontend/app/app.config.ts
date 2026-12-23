@@ -31,16 +31,17 @@ export default defineAppConfig({
     },
     // Select menus open exactly as wide as their trigger by default, so a
     // select sized to its current value ("Otro", "Tarjeta") truncated the
-    // longer options to "Pago…". Let the menu grow to fit its options; a
-    // full-width trigger still gets a menu at least as wide as itself.
+    // longer options to "Pago…". Size to the options and clamp both the
+    // trigger-width minimum and the menu maximum to the available space.
+    // An intrinsic minimum (min-w-fit) can override max-width.
     select: {
       slots: {
-        content: 'min-w-fit'
+        content: 'w-max min-w-[min(var(--reka-select-trigger-width),var(--reka-select-content-available-width))] max-w-(--reka-select-content-available-width)'
       }
     },
     selectMenu: {
       slots: {
-        content: 'min-w-fit'
+        content: 'w-max min-w-[min(var(--reka-combobox-trigger-width),var(--reka-combobox-content-available-width))] max-w-(--reka-combobox-content-available-width)'
       }
     },
     modal: {

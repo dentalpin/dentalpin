@@ -120,18 +120,18 @@ class PatientCalendar:
 
 
 _LABELS = {
-    "es": ("Cita", "cita.ics"),
-    "en": ("Appointment", "appointment.ics"),
-    "ar": ("موعد", "موعد.ics"),
-    "de": ("Termin", "termin.ics"),
-    "fr": ("Rendez-vous", "rendez-vous.ics"),
-    "hi": ("अपॉइंटमेंट", "अपॉइंटमेंट.ics"),
-    "hu": ("Időpont", "idopont.ics"),
-    "it": ("Appuntamento", "appuntamento.ics"),
-    "pl": ("Wizyta", "wizyta.ics"),
-    "pt": ("Consulta", "consulta.ics"),
-    "ta": ("சந்திப்பு", "சந்திப்பு.ics"),
-    "te": ("అపాయింట్‌మెంట్", "అపాయింట్‌మెంట్.ics"),
+    "es": "Cita",
+    "en": "Appointment",
+    "ar": "موعد",
+    "de": "Termin",
+    "fr": "Rendez-vous",
+    "hi": "अपॉइंटमेंट",
+    "hu": "Időpont",
+    "it": "Appuntamento",
+    "pl": "Wizyta",
+    "pt": "Consulta",
+    "ta": "சந்திப்பு",
+    "te": "అపాయింట్‌మెంట్",
 }
 
 
@@ -160,7 +160,7 @@ def build_patient_calendar(
     appointment: Appointment, clinic: Clinic, locale: str, *, now: datetime | None = None
 ) -> PatientCalendar:
     """Build both patient artifacts from the same allowlist, without reading relationships."""
-    label, filename = _LABELS.get(locale.split("-")[0], _LABELS["en"])
+    label = _LABELS.get(locale.split("-")[0], _LABELS["en"])
     summary = f"{label} · {clinic.name}"
     cancelled = appointment.status in _CANCELLED_STATUSES
     method = "CANCEL" if cancelled else "PUBLISH"
@@ -189,7 +189,7 @@ def build_patient_calendar(
             safe="/",
         )
         url = f"https://calendar.google.com/calendar/render?{params}"
-    return PatientCalendar(filename, method, content, url)
+    return PatientCalendar("appointment.ics", method, content, url)
 
 
 def _serialize(

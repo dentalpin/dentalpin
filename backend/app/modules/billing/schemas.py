@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 from app.core.schemas import NotNull
 from app.modules.budget.pricing import check_percentage_cap
@@ -623,6 +623,9 @@ class InvoiceIssueRequest(BaseModel):
 
     # None = the clinic's today, resolved by the route (``clinic_today``).
     issue_date: date | None = None
+    apply_on_account: StrictBool = False
+    # Maximum net amount shown when the user confirmed the application.
+    on_account_amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
 
 
 class CreditNoteItemSelect(BaseModel):

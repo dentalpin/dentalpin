@@ -2,15 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { useTreatments } from '#module-layers/odontogram/frontend/composables/useTreatments'
 
-// #1612: a treatment created straight as `performed` is charted history and
-// books nothing; recording work done today must go through `perform`.
-
 const { post, patch, toastAdd } = vi.hoisted(() => ({ post: vi.fn(), patch: vi.fn(), toastAdd: vi.fn() }))
 mockNuxtImport('useApi', () => () => ({ post, patch }))
 mockNuxtImport('useToast', () => () => ({ add: toastAdd }))
 mockNuxtImport('useI18n', () => () => ({ t: (k: string) => k }))
 
 const row = (status: string) => ({ id: 't1', status, scope: 'global_mouth', teeth: [] })
+const path = '/api/v1/odontogram/patients/p1/treatments'
+const requestId = '48000000-0000-4000-8000-000000000001'
 
 describe('useTreatments.createPerformedTreatment', () => {
   beforeEach(() => {
@@ -19,97 +18,56 @@ describe('useTreatments.createPerformedTreatment', () => {
     toastAdd.mockReset()
   })
 
-  it('creates planned (never performed) then performs, for a global_mouth item', async () => {
-    post.mockResolvedValue({ data: row('planned') })
-    patch.mockResolvedValue({ data: row('performed') })
+  it('records a whole-mouth treatment in one request', async () => {
+    post.mockResolvedValue({ data: row('performed') })
     const { createGlobalTreatment, treatments } = useTreatments()
-
     const result = await createGlobalTreatment('p1', {
       catalogItemId: 'c1',
       scope: 'global_mouth',
-      performed: true
+      performed: true,
+      performedBy: 'synthetic-professional'
     })
 
-    expect(post).toHaveBeenCalledWith(
-      '/api/v1/odontogram/patients/p1/treatments',
-      expect.objectContaining({ scope: 'global_mouth', catalog_item_id: 'c1', status: 'planned' }),
-      expect.anything()
-    )
-    expect(patch).toHaveBeenCalledWith(
-      '/api/v1/odontogram/treatments/t1/perform',
-      expect.anything(),
-      expect.anything()
-    )
+    expect(post).toHaveBeenCalledExactlyOnceWith(path, expect.objectContaining({
+      scope: 'global_mouth',
+      catalog_item_id: 'c1',
+      status: 'planned',
+      performed_by: 'synthetic-professional',
+      performed_request_id: expect.any(String)
+    }), expect.anything())
+    expect(patch).not.toHaveBeenCalled()
     expect(result?.status).toBe('existing')
     expect(treatments.value).toHaveLength(1)
-    expect(treatments.value[0]!.status).toBe('existing')
-    // No generic "performed" toast: the caller shows the walk-in one.
     expect(toastAdd).not.toHaveBeenCalled()
   })
 
-  it('keeps the planned treatment and warns when the perform call fails', async () => {
-    post.mockResolvedValue({ data: row('planned') })
-    patch.mockRejectedValue(new Error('boom'))
-    const { createPerformedTreatment } = useTreatments()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('forwards the performer, a zero price and the same request ID when retrying', async () => {
+    post.mockRejectedValueOnce(new Error('synthetic timeout')).mockResolvedValue({ data: row('performed') })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { createPerformedTreatment, treatments } = useTreatments()
+    const draft = { scope: 'tooth' as const, tooth_numbers: [16], status: 'planned' as const }
+    const options = { performedBy: 'synthetic-professional', price: '0.00', requestId }
 
-    const result = await createPerformedTreatment('p1', { scope: 'global_mouth', catalog_item_id: 'c1', status: 'existing' })
+    try {
+      expect(await createPerformedTreatment('p1', draft, options)).toBeNull()
+      expect(treatments.value).toHaveLength(0)
+      await createPerformedTreatment('p1', draft, options)
+    } finally {
+      log.mockRestore()
+    }
 
-    expect(result?.status).toBe('planned')
-    expect(toastAdd).toHaveBeenCalledTimes(1)
-    expect(toastAdd.mock.calls[0]![0]).toMatchObject({ description: 'odontogram.performed.notMarked', color: 'warning' })
+    expect(post.mock.calls.map(([, body]) => body)).toEqual([
+      expect.objectContaining({ price: '0.00', performed_by: options.performedBy, performed_request_id: requestId }),
+      expect.objectContaining({ price: '0.00', performed_by: options.performedBy, performed_request_id: requestId })
+    ])
   })
 
-  it('returns null without performing when the create fails', async () => {
-    post.mockRejectedValue(new Error('boom'))
-    const { createPerformedTreatment } = useTreatments()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    expect(await createPerformedTreatment('p1', { scope: 'tooth', tooth_numbers: [16], status: 'planned' })).toBeNull()
-    expect(patch).not.toHaveBeenCalled()
-  })
-
-  it('a plain create keeps status as sent (no perform)', async () => {
-    post.mockResolvedValue({ data: row('planned') })
+  it('keeps charted historical treatment separate from recording performed work', async () => {
+    post.mockResolvedValue({ data: row('performed') })
     const { createGlobalTreatment } = useTreatments()
-    await createGlobalTreatment('p1', { catalogItemId: 'c1', scope: 'global_mouth' })
+    await createGlobalTreatment('p1', { catalogItemId: 'c1', scope: 'global_mouth', status: 'existing' })
+    expect(post.mock.calls[0]?.[1]).toMatchObject({ status: 'performed' })
+    expect(post.mock.calls[0]?.[1]).not.toHaveProperty('performed_request_id')
     expect(patch).not.toHaveBeenCalled()
-  })
-
-  it('forwards performedBy to PATCH .../perform for a tooth treatment (#1629)', async () => {
-    post.mockResolvedValue({ data: { id: 't-tooth', status: 'planned', scope: 'tooth', teeth: [{ tooth_number: 16 }] } })
-    patch.mockResolvedValue({ data: { id: 't-tooth', status: 'performed', scope: 'tooth', teeth: [{ tooth_number: 16 }] } })
-    const { createPerformedTreatment } = useTreatments()
-
-    await createPerformedTreatment(
-      'p1',
-      { scope: 'tooth', tooth_numbers: [16], clinical_type: 'filling_composite', status: 'planned' },
-      { performedBy: 'prof-synthetic-1' }
-    )
-
-    expect(patch).toHaveBeenCalledWith(
-      '/api/v1/odontogram/treatments/t-tooth/perform',
-      { notes: undefined, performed_by: 'prof-synthetic-1' },
-      expect.anything()
-    )
-  })
-
-  it('forwards performedBy to PATCH .../perform for a global_mouth treatment (#1629)', async () => {
-    post.mockResolvedValue({ data: row('planned') })
-    patch.mockResolvedValue({ data: row('performed') })
-    const { createGlobalTreatment } = useTreatments()
-
-    await createGlobalTreatment('p1', {
-      catalogItemId: 'c1',
-      scope: 'global_mouth',
-      performed: true,
-      performedBy: 'prof-synthetic-2'
-    })
-
-    expect(patch).toHaveBeenCalledWith(
-      '/api/v1/odontogram/treatments/t1/perform',
-      { notes: undefined, performed_by: 'prof-synthetic-2' },
-      expect.anything()
-    )
   })
 })

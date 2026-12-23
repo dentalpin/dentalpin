@@ -547,6 +547,10 @@ export interface TreatmentCreate {
   notes?: string
   budget_item_id?: string
   source_module?: string
+  performed_by?: string
+  performed_request_id?: string
+  price?: string
+  quoted_price?: string | null
 }
 
 /** PUT /treatments/{id} — header-level edits. `surfaces` replaces the
@@ -1807,6 +1811,8 @@ export interface InvoiceUpdate {
 // Workflow
 export interface InvoiceIssueRequest {
   issue_date?: string
+  apply_on_account?: boolean
+  on_account_amount?: string
 }
 
 export interface InvoiceSendRequest {
@@ -2004,6 +2010,7 @@ export interface MedicalHistory {
   anesthesia_reaction_details?: string
 
   // Metadata
+  version?: string
   last_updated_at?: string
   last_updated_by?: string
 }

@@ -174,7 +174,6 @@ async def test_raising_contributor_rolls_back_erasure(
 #: the data, so uninstalling one of them removes only its own row.
 RETAINED_SCOPE_OWNERS = {
     "app.modules.patient_timeline:PatientTimelineModule": "patient_timeline",
-    "app.modules.budget:BudgetModule": "budget",
     "app.modules.billing:BillingModule": "billing",
     "app.modules.clinical_notes:ClinicalNotesModule": "clinical_notes",
     "app.modules.documents:DocumentsModule": "documents",
@@ -217,9 +216,10 @@ async def test_retained_scopes_report_without_touching_the_session():
 
 @pytest.mark.asyncio
 async def test_retained_scope_is_not_applicable_without_a_held_category():
-    # budget holds only ``signed_by_email`` and billing only
-    # ``billing_email``/``billing_tax_id``; neither keeps a phone number, so
-    # a phone-only run must not claim to retain one. The free-text and file
+    # budget holds only email copies (send history, ``signed_by_email``)
+    # and billing only ``billing_email``/``billing_tax_id``; neither keeps a
+    # phone number, so a phone-only run must not claim to retain one (and
+    # budget answers it without touching the session). The free-text and file
     # scopes declare all three categories and stay "retained".
     (budget,) = _load("app.modules.budget:BudgetModule").get_erasure_contributors()
     (billing,) = _load("app.modules.billing:BillingModule").get_erasure_contributors()
@@ -298,10 +298,13 @@ def test_every_shipped_contributor_registers_without_conflict():
         "budget",
         "clinical_notes",
         "documents",
+        "integrations",
         "leads",
         "media",
         "notifications",
+        "online_booking",
         "patient_timeline",
+        "payment_gateways",
         "recalls",
         "telephony",
     }
