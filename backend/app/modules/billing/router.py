@@ -736,7 +736,17 @@ async def issue_invoice(
                 await db.flush()
 
         await db.commit()
-        return ApiResponse(data=InvoiceResponse.model_validate(invoice))
+        # The anticipo sweep (and the status recompute it triggers) can leave
+        # ``patient`` / ``budget`` / ``items`` unloaded; serialising that
+        # instance raises MissingGreenlet → 500 although the invoice IS
+        # issued. Reload with relations (and the freshly linked payments, so
+        # ``total_paid`` is right) before building the response.
+        invoice = await InvoiceService.get_invoice(
+            db, ctx.clinic_id, invoice_id, include_items=True, include_payments=True
+        )
+        response = InvoiceResponse.model_validate(invoice)
+        _attach_paid_summary(response, await compute_paid_summary(db, ctx.clinic_id, invoice_id))
+        return ApiResponse(data=response)
     except InvoiceWorkflowError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

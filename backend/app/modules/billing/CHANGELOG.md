@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1836): issuing an invoice created from a quote that already had a payment (`POST /invoices/{id}/issue`) answered 500 (`MissingGreenlet` serialising `patient`/`budget`) although the invoice was issued and the payment linked. The anticipo sweep leaves the invoice's relations unloaded; the endpoint now reloads the invoice after the commit and returns its real `total_paid` / `balance_due` (it returned 0 before).
 - feat(#1703): the invoice PDF header takes the display name, phone, email and logo from the document letterhead when set; legal name (now printed), tax ID and registered address always come from the clinic profile. Noto Sans first in the font stack.
 - fix(#1684): `BillingComplianceHook.national_id_is_tax_id` (default `True`) lets a country hook say a patient's national ID is not a tax ID; the issue snapshot and the draft PDF then copy only the explicit billing tax ID.
 
