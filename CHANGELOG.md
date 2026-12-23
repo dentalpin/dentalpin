@@ -22,6 +22,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Selects:** dropdowns grow to fit their options within the available space and truncate longer labels when needed. (#1796)
 - **Notifications:** appointment emails are sent even if calendar generation fails (#1797).
 - **Inventory:** a note typed in the stock adjustment field is saved only with that adjustment; it used to be added to every later +/- click on any item (#1808).
+- **Billing:** opening an invoice right after another one no longer shows the previous invoice (its number, patient, lines and buttons) while the new one loads, or under the new address when it fails to load; with Verifactu, a draft no longer shows the previous invoice's rejected banner and its retry button (#1810).
 - **Patients:** the medical-history editor and the patient summary's Medical history card show allergy severity and type in the UI language ("Critical", "Drug"); they printed the stored codes ("critical", "drug", "(high)") (#1754).
 - **Reports:** the Budgets report "By status" card shows sent quotes as "Sent" (translated) instead of the raw `sent` (#1756).
 - **Notifications:** the patient's WhatsApp conversation shows each message's status in the interface language ("Delivered", "Received") and names reminders and confirmations by their type instead of internal codes such as `delivered` or `appointment_reminder` (#1758).
