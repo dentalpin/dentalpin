@@ -6,8 +6,6 @@ related_endpoints:
   - GET /api/v1/odontogram/performed-treatments
   - PATCH /api/v1/odontogram/treatments/{treatment_id}/performer
   - POST /api/v1/odontogram/treatments/reassign-performer
-related_permissions:
-  - clinical.performer.reassign
 related_paths:
   - backend/app/modules/odontogram/frontend/pages/odontogram/reassign-performer.vue
   - backend/app/modules/odontogram/frontend/components/odontogram/TreatmentEditModal.vue
