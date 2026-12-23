@@ -19,6 +19,7 @@ DOCUMENTS_TABLES = {
     "consent_templates",
     "consent_signing_links",
     "consent_evidence",
+    "consent_template_treatments",
 }
 # No other module depends on the ``documents`` branch, so a downgrade
 # tears down only this branch's tables.
