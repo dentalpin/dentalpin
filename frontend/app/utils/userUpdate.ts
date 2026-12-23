@@ -14,6 +14,8 @@ export function changedUserFields(user: ClinicUser, form: Required<UserUpdate>):
     changed.is_professional = form.is_professional
   }
   if (form.is_active !== user.is_active) changed.is_active = form.is_active
+  // '' clears the number; an unchanged value is not sent
+  if ((form.professional_id ?? '') !== (user.professional_id ?? '')) changed.professional_id = form.professional_id ?? ''
   return changed
 }
 

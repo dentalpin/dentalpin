@@ -1430,6 +1430,8 @@
     "userActive": "Usuario activo",
     "isProfessional": "Ejerce como profesional",
     "isProfessionalHelp": "Aparece en la agenda, tiene horario y se le pueden asignar tratamientos. Un administrador también puede ejercer.",
+    "professionalId": "Nº de colegiado",
+    "professionalIdHelp": "Opcional. Se imprime en los consentimientos informados.",
     "userInactiveNote": "(No podrá iniciar sesión)",
     "saveChanges": "Guardar Cambios",
     "noCabinets": "No hay gabinetes configurados",

@@ -10,6 +10,7 @@ export interface ClinicUser {
   is_active: boolean
   role: UserRole
   is_professional: boolean
+  professional_id?: string | null
   mfa_enabled?: boolean
   created_at: string
 }

@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Added
 
+- **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
 - **`whatsapp_evolution`** — new community module: WhatsApp from the clinic's own number through a self-hosted Evolution API server (QR pairing, sending, patient replies and delivery receipts in the conversation). Notification channel adapters may now declare `session_window_free` to allow free-form replies outside the 24h window.
 

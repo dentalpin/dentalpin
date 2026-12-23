@@ -162,6 +162,14 @@ class AuthResponse(BaseModel):
     clinics: list[ClinicResponse]
 
 
+def _clean_professional_id(value: str | None) -> str | None:
+    """Trim the colegiado number; blank means "none" (clears the value)."""
+    if value is None:
+        return None
+    value = value.strip()
+    return value or None
+
+
 class UserCreate(BaseModel):
     """Schema for admin creating a new user."""
 
@@ -180,6 +188,16 @@ class UserCreate(BaseModel):
         description="Appears in the agenda / can be assigned treatments. "
         "Defaults to true for dentist/hygienist, false otherwise.",
     )
+    professional_id: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Professional licence (colegiado) number. Optional.",
+    )
+
+    @field_validator("professional_id")
+    @classmethod
+    def _strip_professional_id(cls, v: str | None) -> str | None:
+        return _clean_professional_id(v)
 
 
 class InviteLinkResponse(BaseModel):
@@ -206,6 +224,7 @@ class UserWithRoleResponse(BaseModel):
     is_active: bool
     role: str
     is_professional: bool = False
+    professional_id: str | None = None
     mfa_enabled: bool = False
     created_at: str
 
@@ -227,6 +246,17 @@ class UserUpdate(BaseModel):
         description="Appears in the agenda / can be assigned treatments. "
         "When only `role` changes, the flag is re-derived from the new role.",
     )
+    professional_id: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Professional licence (colegiado) number. Send null or an "
+        "empty string to clear it; omit the field to leave it unchanged.",
+    )
+
+    @field_validator("professional_id")
+    @classmethod
+    def _strip_professional_id(cls, v: str | None) -> str | None:
+        return _clean_professional_id(v)
 
 
 class ProfessionalResponse(BaseModel):

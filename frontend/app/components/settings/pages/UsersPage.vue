@@ -89,7 +89,7 @@ async function copyInvite() {
 const showEdit = ref(false)
 const isUpdating = ref(false)
 const editing = ref<ClinicUser | null>(null)
-const editData = ref({ email: '', first_name: '', last_name: '', is_active: true })
+const editData = ref({ email: '', first_name: '', last_name: '', is_active: true, professional_id: '' })
 const editSelectedRole = ref<UserRole>('receptionist')
 const editIsProfessional = ref(false)
 
@@ -165,7 +165,8 @@ function openEdit(user: ClinicUser) {
     email: user.email,
     first_name: user.first_name,
     last_name: user.last_name,
-    is_active: user.is_active
+    is_active: user.is_active,
+    professional_id: user.professional_id ?? ''
   }
   editSelectedRole.value = user.role
   editIsProfessional.value = user.is_professional
@@ -180,7 +181,8 @@ async function handleUpdate() {
     email: editData.value.email,
     role: editSelectedRole.value,
     is_active: editData.value.is_active,
-    is_professional: editIsProfessional.value
+    is_professional: editIsProfessional.value,
+    professional_id: editData.value.professional_id.trim()
   })
   if (Object.keys(data).length === 0) {
     showEdit.value = false
@@ -486,6 +488,18 @@ async function handleDelete() {
                 <USwitch v-model="editIsProfessional" />
                 <span class="text-sm text-muted">{{ t('settings.isProfessional') }}</span>
               </div>
+            </UFormField>
+
+            <UFormField
+              v-if="editIsProfessional"
+              :label="t('settings.professionalId')"
+              :help="t('settings.professionalIdHelp')"
+            >
+              <UInput
+                v-model="editData.professional_id"
+                maxlength="50"
+                class="w-full"
+              />
             </UFormField>
 
             <div
