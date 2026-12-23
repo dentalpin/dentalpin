@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix(#1804): `PerformedTreatmentFields` now sends `status: 'planned'` to `/treatments/price-preview` instead of forwarding the UI-only `'existing'` status, preventing 422 errors when loading the price preview.
+- feat(#1804): confirm the professional and total price after selecting a performed treatment’s teeth or scope. The catalog preview uses the same pricing as creation. The recording request is atomic and retries use the same treatment ID. Reception is never defaulted; today's active appointment is suggested when unambiguous; a manually chosen professional is remembered in memory for the same patient visit only; Enter confirms when valid and Esc cancels; amount override requires `odontogram.treatments.price_override`.
+
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,
@@ -18,6 +21,8 @@
 - feat(#1626): whole-mouth / arch chips (`GlobalTreatmentsStrip`) are interactive buttons that open a popover showing the treatment name, status badge (Planned / Performed), date (`performed_at || recorded_at`), `performed_by_name` when present, and a destructive Delete button when the user has `odontogram.treatments.write` outside read-only, history and planning modes. Deleting reuses `OdontogramChart`'s confirmation modal and `deleteTreatment` flow, naming the treatment and distinguishing charges removed on deletion from retained plan session charges. Performed global chips now render a check icon and solid green style (light & dark mode) to distinguish them clearly from striped planned chips. Frontend only: no backend change.
 
 - feat(#1629): show a compact **Performed by** selector (`PerformedBySelect`) next to the **Record as performed** switch in `TreatmentBar` while the switch is on, defaulting to the logged-in user when they are a clinical professional (otherwise empty) and resetting when switched off. `OdontogramChart` keeps the choice (`v-model:performed-by`) and forwards it through `createPerformedTreatment` and `createGlobalTreatment` to `PATCH …/perform`. Also fixes `OdontogramChart`'s hover preview reading `recordPerformed` instead of `isRecordingPerformed` in planning mode. Frontend only.
+
+- feat(#1658): Show a one-time hint about quoting a treatment after changing its status to Planned in Diagnosis.
 
 - feat(#1606): choose who performed a treatment ("Performed by"). `performed_by` (optional UUID) on `PATCH /treatments/{id}/perform`, `POST /patients/{id}/treatments` and `PUT /treatments/{id}`; it must be an active professional of the clinic, otherwise 422. Default: the current user. New nullable `treatments.performed_recorded_by` (migration `odo_0003`) keeps the recorder; responses add `recorded_by` / `recorded_by_name` (name only when different). `odontogram.treatment.performed` keeps `performed_by` as the chosen performer and adds `recorded_by`.
 

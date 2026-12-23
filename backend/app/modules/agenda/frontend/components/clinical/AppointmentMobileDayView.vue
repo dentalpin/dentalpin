@@ -24,6 +24,7 @@ import type { AvailabilityPayload } from '../../composables/useScheduleAvailabil
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
 import { useWeekAvailability } from '../../composables/useWeekAvailability'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
+import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { formatMobileHeaderDate } from '../../utils/date'
@@ -38,6 +39,8 @@ const props = defineProps<{
   professionals: ProfessionalWithColor[]
   visibleProfessionals?: ProfessionalWithColor[]
   cabinets: Cabinet[]
+  visitBadgesByDate?: Record<string, VisitBadge[]>
+  canManageVisitDays?: boolean
   currentDate: Date
   isLoading?: boolean
   highlightedAppointmentId?: string | null
@@ -50,6 +53,7 @@ const emit = defineEmits<{
   'create-at': [date: Date]
   'free-slot-tap': [payload: { slot: FreeSlotEntry, resource: ResourceRef }]
   'highlight-cleared': []
+  'open-visit-days': []
 }>()
 
 const { t, locale } = useI18n()
@@ -458,16 +462,29 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
             @click="shiftDay(1)"
           />
         </div>
-        <UButton
-          data-testid="mobile-today-btn"
-          :variant="isViewingToday ? 'outline' : 'soft'"
-          :color="isViewingToday ? 'neutral' : 'primary'"
-          size="sm"
-          class="min-h-11 px-3 shrink-0"
-          @click="jumpToToday"
-        >
-          {{ t('appointments.today') }}
-        </UButton>
+        <div class="flex items-center gap-1 shrink-0">
+          <UButton
+            v-if="canManageVisitDays"
+            data-testid="mobile-visit-days-btn"
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            icon="i-lucide-calendar-check-2"
+            class="min-h-11 min-w-11 justify-center shrink-0"
+            :aria-label="t('appointments.visitDays.button')"
+            @click="emit('open-visit-days')"
+          />
+          <UButton
+            data-testid="mobile-today-btn"
+            :variant="isViewingToday ? 'outline' : 'soft'"
+            :color="isViewingToday ? 'neutral' : 'primary'"
+            size="sm"
+            class="min-h-11 px-3 shrink-0"
+            @click="jumpToToday"
+          >
+            {{ t('appointments.today') }}
+          </UButton>
+        </div>
       </div>
 
       <!-- Row 2: full-width 7-day strip -->
@@ -507,16 +524,22 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
             {{ d.getDate() }}
           </span>
           <span
-            v-if="countForDay(d) > 0"
-            data-testid="mobile-day-dot"
+            class="flex items-center justify-center gap-0.5 h-2"
             aria-hidden="true"
-            class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary-soft-text)]"
-          />
-          <span
-            v-else
-            aria-hidden="true"
-            class="w-1.5 h-1.5"
-          />
+          >
+            <span
+              v-for="visit in (visitBadgesByDate?.[isoLocalDate(d)] ?? []).slice(0, 3)"
+              :key="visit.id"
+              data-testid="mobile-visit-dot"
+              class="w-2 h-2 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+              :style="{ backgroundColor: visit.color }"
+            />
+            <span
+              v-if="countForDay(d) > 0 && !(visitBadgesByDate?.[isoLocalDate(d)]?.length)"
+              data-testid="mobile-day-dot"
+              class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary-soft-text)]"
+            />
+          </span>
         </button>
       </div>
 
@@ -527,6 +550,7 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
         :professionals="professionals"
         :cabinets="cabinets"
         :availability-chips="visibleDayChips"
+        :visit-badges="visitBadgesByDate?.[isoLocalDate(currentDate)] ?? []"
         :summary="summary"
         :min-duration-min="minDurationMin"
         :is-loading="isLoading"

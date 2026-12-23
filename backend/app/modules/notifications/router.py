@@ -1,6 +1,7 @@
 """Notifications module API router."""
 
-from typing import Annotated
+from datetime import date, datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
@@ -15,6 +16,13 @@ from . import bulk_reminders
 from .channels import Channel
 from .gateway import NotificationGateway
 from .message_detail import get_message_detail
+from .message_logs import (
+    MessageActionError,
+    cancel_pending_message,
+    count_recent_failed_messages,
+    get_logs_summary,
+    retry_failed_message,
+)
 from .models import NotificationPreference
 from .schemas import (
     ChannelAvailabilityResponse,
@@ -29,6 +37,7 @@ from .schemas import (
     ManualSendRequest,
     ManualSendResponse,
     MessageDetailResponse,
+    MessageLogsSummaryResponse,
     NotificationPreferenceResponse,
     NotificationPreferenceUpdate,
     PushSubscribeTokenCreate,
@@ -391,13 +400,16 @@ async def list_email_logs(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     patient_id: UUID | None = Query(default=None),
-    status: str | None = Query(default=None, max_length=20),
+    status: str | None = Query(default=None, max_length=100),
     template_key: str | None = Query(default=None, max_length=100),
+    channel: str | None = Query(default=None, max_length=20),
+    direction: Literal["outbound", "inbound", "all"] = Query(default="outbound"),
+    date_from: datetime | date | None = Query(default=None),
+    date_to: datetime | date | None = Query(default=None),
+    patient_search: str | None = Query(default=None, max_length=100),
+    skip_category: Literal["consent"] | None = Query(default=None),
 ) -> PaginatedApiResponse[EmailLogResponse]:
-    """List email logs for the clinic.
-
-    Can be filtered by patient, status, or template.
-    """
+    """List communication message logs for the clinic."""
     logs, total = await NotificationService.list_logs(
         db,
         ctx.clinic_id,
@@ -406,13 +418,51 @@ async def list_email_logs(
         patient_id=patient_id,
         status=status,
         template_key=template_key,
+        channel=channel,
+        direction=direction,
+        date_from=date_from,
+        date_to=date_to,
+        patient_search=patient_search,
+        skip_category=skip_category,
     )
     return PaginatedApiResponse(
-        data=[EmailLogResponse.model_validate(log) for log in logs],
+        data=logs,
         total=total,
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/logs/summary", response_model=ApiResponse[MessageLogsSummaryResponse])
+async def get_email_logs_summary(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.logs.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    days: int = Query(default=30, ge=1, le=365),
+    patient_id: UUID | None = Query(default=None),
+    direction: Literal["outbound", "inbound", "all"] = Query(default="outbound"),
+) -> ApiResponse[MessageLogsSummaryResponse]:
+    """Return status counters for the messages header."""
+    summary = await get_logs_summary(
+        db,
+        ctx.clinic_id,
+        days=days,
+        patient_id=patient_id,
+        direction=direction,
+    )
+    return ApiResponse(data=summary)
+
+
+@router.get("/logs/failed-count", response_model=ApiResponse[int])
+async def get_recent_failed_count(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.logs.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    days: int = Query(default=7, ge=1, le=90),
+) -> ApiResponse[int]:
+    """Lightweight count of recent failed outbound messages for the nav badge."""
+    count = await count_recent_failed_messages(db, ctx.clinic_id, days=days)
+    return ApiResponse(data=count)
 
 
 @router.get("/messages/{message_id}", response_model=ApiResponse[MessageDetailResponse])
@@ -432,6 +482,36 @@ async def get_message(
     if detail is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
     return ApiResponse(data=detail)
+
+
+@router.post("/messages/{message_id}/retry", response_model=ApiResponse[EmailLogResponse])
+async def retry_message(
+    message_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.logs.manage"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[EmailLogResponse]:
+    """Re-queue a failed outbound message respecting current consent and gateway rules."""
+    try:
+        updated = await retry_failed_message(db, ctx.clinic_id, message_id, ctx.user)
+    except MessageActionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    return ApiResponse(data=updated)
+
+
+@router.post("/messages/{message_id}/cancel", response_model=ApiResponse[EmailLogResponse])
+async def cancel_message(
+    message_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.logs.manage"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[EmailLogResponse]:
+    """Cancel a queued or awaiting_manual outbound message."""
+    try:
+        updated = await cancel_pending_message(db, ctx.clinic_id, message_id, ctx.user)
+    except MessageActionError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    return ApiResponse(data=updated)
 
 
 # ============================================================================

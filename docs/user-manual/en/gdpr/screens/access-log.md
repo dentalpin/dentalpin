@@ -21,7 +21,9 @@ when, and what they opened. Open **Settings → People → Patient access
 log** to review accesses by staff member.
 
 Choose start and end dates to download a CSV. Both dates are inclusive
-and follow the clinic's timezone. Repeated views of the same type of
+and follow the clinic's timezone. The CSV gives each access time in the
+clinic's timezone with its UTC offset, for example
+`2026-01-04 00:30:00+01:00`. Repeated views of the same type of
 resource are grouped into fixed ten-minute periods. Downloads and
 portability exports are recorded individually.
 

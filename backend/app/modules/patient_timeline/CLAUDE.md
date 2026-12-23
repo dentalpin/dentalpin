@@ -88,6 +88,10 @@ updates. See `docs/events-catalog.md` for the full list.
 - `docs/adr/0003-event-bus-over-direct-imports.md` — the canonical
   example of the event bus paying off.
 
+## Performed treatments
+
+The performed-treatment entry uses the publisher’s session. The timeline savepoint keeps timeline errors isolated while a clinical rollback also removes the entry.
+
 ## CHANGELOG
 
 See `./CHANGELOG.md`.

@@ -8,6 +8,9 @@ const props = defineProps<{
   toothNumber: number
   treatmentType: TreatmentType
   status: TreatmentStatus
+  performed?: boolean
+  busy?: boolean
+  confirmDisabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -130,6 +133,7 @@ const treatmentColor = computed(() => TREATMENT_COLORS[props.treatmentType] || '
 
 // Toggle surface selection
 function toggleSurface(surface: Surface) {
+  if (props.busy) return
   const index = selectedSurfaces.value.indexOf(surface)
   if (index >= 0) {
     selectedSurfaces.value.splice(index, 1)
@@ -161,15 +165,14 @@ function getSurfaceOpacity(surface: Surface): number {
 
 // Confirm selection
 function handleConfirm() {
-  if (selectedSurfaces.value.length > 0) {
-    emit('confirm', [...selectedSurfaces.value])
-  }
-  selectedSurfaces.value = []
-  emit('update:open', false)
+  if (props.busy || props.confirmDisabled || !selectedSurfaces.value.length) return
+  emit('confirm', [...selectedSurfaces.value])
+  if (!props.performed) emit('update:open', false)
 }
 
 // Cancel selection
 function handleCancel() {
+  if (props.busy) return
   selectedSurfaces.value = []
   emit('cancel')
   emit('update:open', false)
@@ -181,12 +184,18 @@ watch(() => props.open, (isOpen) => {
     selectedSurfaces.value = []
   }
 })
+
+defineExpose({
+  confirm: handleConfirm,
+  cancel: handleCancel
+})
 </script>
 
 <template>
   <UModal
     :open="open"
-    @update:open="handleCancel"
+    :dismissible="!busy"
+    @update:open="!$event && handleCancel()"
   >
     <template #header>
       <div class="flex items-center gap-3">
@@ -423,6 +432,11 @@ watch(() => props.open, (isOpen) => {
           <span>{{ toothName }}</span>
         </div>
       </div>
+      <slot
+        v-if="performed"
+        name="performed"
+        :surfaces="selectedSurfaces"
+      />
     </template>
 
     <template #footer>
@@ -434,16 +448,18 @@ watch(() => props.open, (isOpen) => {
           <UButton
             color="neutral"
             variant="ghost"
+            :disabled="busy"
             @click="handleCancel"
           >
             {{ t('common.cancel') }}
           </UButton>
           <UButton
             color="primary"
-            :disabled="selectedSurfaces.length === 0"
+            :loading="busy"
+            :disabled="confirmDisabled || selectedSurfaces.length === 0"
             @click="handleConfirm"
           >
-            {{ t('common.confirm') }}
+            {{ performed ? t('odontogram.performed.record') : t('common.confirm') }}
           </UButton>
         </div>
       </div>

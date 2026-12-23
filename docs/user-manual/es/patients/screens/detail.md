@@ -19,6 +19,8 @@ related_endpoints:
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
   - GET /api/v1/notifications/messages/{message_id}
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments
 related_permissions:
   - patients.read
   - patients.write
@@ -27,6 +29,8 @@ related_permissions:
   - periodontogram.write
   - patients_clinical.medical.read
   - notifications.logs.read
+  - odontogram.treatments.write
+  - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
@@ -36,9 +40,10 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: b43f0555
+last_verified_commit: 61af3af4
 screenshots:
   - patients/document-type-after.png
+  - odontogram/confirmar-tratamiento-realizado.png
 ---
 
 # Ficha del paciente
@@ -53,6 +58,8 @@ también deep-links — un click llega al detalle.
 En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
 
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
+
+En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
 
 ## Accesos
 
@@ -87,7 +94,9 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
     tres de ellos con sus dientes y caras (p. ej. «Corona #16»).
     Click → odontograma en modo diagnóstico.
   - **Historial médico** *(patients_clinical)* — alergias,
-    enfermedades sistémicas, medicación. Click → editar historial.
+    enfermedades sistémicas, medicación. Click → editar historial. Si
+    otra persona lo cambia mientras lo editas, no se guarda: cierra el
+    formulario, ábrelo de nuevo y vuelve a introducir tus cambios.
   - **Acciones rápidas** *(patients)* — Cita, Presupuesto, Documento
     y el slot `patient.summary.actions` para módulos hermanos
     (recalls *Set recall*, notificaciones, etc.).

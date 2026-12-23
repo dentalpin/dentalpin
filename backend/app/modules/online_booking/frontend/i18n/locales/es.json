@@ -19,7 +19,11 @@
     "newPatient": "Crear paciente",
     "selected": "Paciente seleccionado",
     "change": "Cambiar",
-    "matchReason": { "email": "Coincidencia por correo", "phone": "Coincidencia por teléfono", "name": "Coincidencia por nombre (menos fiable)" },
+    "matchReason": {
+      "email": "Coincidencia por correo",
+      "phone": "Coincidencia por teléfono",
+      "name": "Coincidencia por nombre (menos fiable)"
+    },
     "searchPatient": "Buscar paciente",
     "searchHint": "Escribe al menos dos caracteres",
     "search": "Buscar",
@@ -202,6 +206,37 @@
       "rotateConfirm": "El secreto actual dejará de funcionar de inmediato. ¿Continuar?",
       "revokeConfirm": "La integración ya no podrá enviar solicitudes. ¿Continuar?",
       "saveFirst": "Guarda los ajustes antes de generar un secreto."
+    },
+    "manageLinks": "Permitir cancelar o cambiar desde los emails de cita",
+    "manageLinksHelp": "Añade los botones Cancelar y Cambiar a los emails de confirmación y recordatorio. El recordatorio solo lleva botones si se envía con más antelación que este aviso mínimo (ambos vienen en 24 horas por defecto).",
+    "manageLinksSecretMissingTitle": "Falta el secreto de firma en el servidor",
+    "manageLinksSecretMissing": "El servidor aún no puede firmar los enlaces de cita. Configura APPOINTMENT_LINK_SECRET_KEY en el entorno del servidor para que los emails de confirmación y recordatorio lleven los botones Cancelar y Cambiar.",
+    "manageNoticeHours": "Aviso mínimo (horas)",
+    "changeRequest": "Cambio de cita",
+    "replacesAt": "Sustituye a la cita del {when}",
+    "replacesGone": "Sustituye a una cita que ya no existe",
+    "manage": {
+      "title": "Gestiona tu cita",
+      "current": "Tu cita",
+      "invalidTitle": "Este enlace ya no es válido",
+      "invalid": "Llama a la clínica para gestionar tu cita.",
+      "cancelledTitle": "Cita cancelada",
+      "cancelled": "Tu cita ha sido cancelada.",
+      "requestedTitle": "Solicitud recibida",
+      "requested": "Hemos recibido tu solicitud. Tu cita actual sigue vigente hasta que la clínica confirme la nueva hora. Recibirás un email.",
+      "late": "Esta cita está demasiado cerca para cambiarla por internet. Por favor, llama a la clínica.",
+      "callClinic": "Llamar a la clínica",
+      "optionCancel": "Cancelar la cita",
+      "optionChange": "Elegir otra hora",
+      "cancelQuestion": "¿Quieres cancelar esta cita?",
+      "cancelButton": "Sí, cancelar mi cita",
+      "changeByPhone": "Para cambiar esta cita, llama a la clínica:",
+      "changeIntro": "Elige una nueva hora. Tu cita actual sigue vigente hasta que la clínica confirme la nueva.",
+      "noSlots": "No hay horas libres en las próximas dos semanas. Por favor, llama a la clínica.",
+      "changeButton": "Solicitar esta hora",
+      "conflict": "Esa hora ya no está disponible. Elige otra.",
+      "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
+      "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica."
     }
   }
 }

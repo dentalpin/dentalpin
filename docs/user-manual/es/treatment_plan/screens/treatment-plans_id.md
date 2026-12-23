@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
   - GET /api/v1/treatment_plan/treatment-plans
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
+  - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
@@ -18,6 +19,7 @@ related_endpoints:
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/contact-log
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items
+  - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/link-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reactivate
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reopen
@@ -34,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 20834fea
+last_verified_commit: f0bf8b93
 ---
 
 # Detalle del plan de tratamiento
@@ -85,6 +87,17 @@ La barra de tratamientos bajo el odontograma muestra las categorías
 terapéuticas (Restauradora, Cirugía, Endodoncia, Ortodoncia) y la
 pestaña **Boca completa**:
 
+- **Franja de diagnósticos sin planificar (planes borrador).** En un
+  plan `draft` desbloqueado, los usuarios con
+  `odontogram.treatments.write` ven la franja desplegable **Diagnósticos
+  sin planificar** sobre la lista de ítems siempre que el paciente
+  conserve patologías diagnosticadas sin un tratamiento terapéutico
+  planificado, activo o realizado con posterioridad que cubra todas sus
+  caras. Pasar el ratón por una fila resalta el diente en
+  el odontograma; pulsar **Planificar** crea el tratamiento terapéutico
+  sugerido (editable) heredando diente y superficies y lo añade al plan
+  en un solo paso. Si falla la vinculación al plan, el tratamiento
+  planificado recién creado se revierte automáticamente.
 - **Tratamientos por diente** — selecciona el tratamiento y pulsa el
   diente (o dientes) en el odontograma.
 - **Boca completa** — tratamientos sin diente asociado (primera
@@ -108,6 +121,20 @@ pestaña **Boca completa**:
   final sin tocar las ya completadas, e impide bajar por debajo de las
   completadas. El presupuesto generado o sincronizado muestra la línea
   como `N × P` usando la cantidad `N`.
+
+### Si ya lo marcaste como planificado en Diagnóstico
+
+1. Abre el plan del paciente en **Clínica → Planes de tratamiento**.
+2. Pulsa **Añadir tratamientos planificados del odontograma**. El número
+   indica cuántos tratamientos siguen sin plan. El botón solo aparece
+   cuando hay alguno disponible y puedes editar el plan.
+3. Revisa el nombre, las piezas o la zona y el precio registrado.
+   Todos aparecen seleccionados. Desmarca los que quieras dejar para otro plan.
+4. Pulsa **Añadir**. Si ya hay un presupuesto en borrador, se actualiza
+   automáticamente. Si no, puedes presupuestar los tratamientos desde el plan.
+
+Si otra persona ya ha añadido uno de los tratamientos, se cancela todo
+el grupo. Revisa la lista actualizada y vuelve a elegir.
 
 ## Confirmar un plan
 

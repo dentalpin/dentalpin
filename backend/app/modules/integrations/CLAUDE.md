@@ -61,6 +61,20 @@ A subscription auto-disables after
 `CommunicationMessage` has no equivalent, since it tracks per-message
 terminal state, not a per-subscriber circuit breaker.
 
+## GDPR erasure
+
+`erasure.py` registers the `integrations` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). An `email` erasure sets
+`recipient_email` to `null` (the value a manual `budget.sent` already
+carries) in every delivery whose payload `patient_id` is the erased
+patient, whatever its status. `payload` is also the body the outbox
+sends, so a delivery still `queued`/`failed` goes out later without the
+address: it is scrubbed, not cancelled, because the event itself is
+clinic activity the receiver may rely on. No other trigger payload
+carries a patient contact field; `phone`/`identity`-only runs report
+`not_applicable`. A delivery already serialized by an in-flight
+dispatch tick is not reachable.
+
 ## Signing
 
 `signing.py` — Stripe's exact scheme. Header

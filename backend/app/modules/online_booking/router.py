@@ -40,12 +40,16 @@ from .schemas import (
     IntegrationState,
     LogoInput,
     LogoState,
+    ManageChangeInput,
+    ManageMeta,
+    ManageTokenInput,
     MessageOut,
     PatientSuggestion,
     PublicConfig,
     RejectInput,
     RequestInput,
     SettingsInput,
+    SettingsOut,
     StatusOut,
 )
 from .service import PAGE_SIZE, BookingService, effective_status
@@ -71,20 +75,20 @@ def _client(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@router.get("/settings", response_model=ApiResponse[SettingsInput])
+@router.get("/settings", response_model=ApiResponse[SettingsOut])
 async def get_settings(
     ctx: CTX, db: DB, _: Annotated[None, Depends(require_permission("online_booking.settings"))]
-) -> ApiResponse[SettingsInput]:
+) -> ApiResponse[SettingsOut]:
     return ApiResponse(data=await BookingService.get_settings(db, ctx.clinic_id))
 
 
-@router.put("/settings", response_model=ApiResponse[SettingsInput])
+@router.put("/settings", response_model=ApiResponse[SettingsOut])
 async def update_settings(
     data: SettingsInput,
     ctx: CTX,
     db: DB,
     _: Annotated[None, Depends(require_permission("online_booking.settings"))],
-) -> ApiResponse[SettingsInput]:
+) -> ApiResponse[SettingsOut]:
     return ApiResponse(data=await BookingService.update_settings(db, ctx.clinic_id, data))
 
 
@@ -274,6 +278,39 @@ async def create_integration_request(request: Request, clinic_id: UUID, db: DB):
     if created:
         return body
     return JSONResponse(body.model_dump(mode="json"), status_code=200)
+
+
+@router.post("/public/{clinic_id}/appointment/meta", response_model=ApiResponse[ManageMeta])
+@limiter.limit("30/minute")
+async def manage_meta(
+    request: Request, clinic_id: UUID, data: ManageTokenInput, db: DB
+) -> ApiResponse[ManageMeta]:
+    await consume_rate("manage-ip", _client(request), 120)
+    return ApiResponse(
+        data=ManageMeta(**await BookingService.manage_meta(db, clinic_id, data.token))
+    )
+
+
+@router.post("/public/{clinic_id}/appointment/cancel", response_model=ApiResponse[StatusOut])
+@limiter.limit("10/minute")
+async def manage_cancel(
+    request: Request, clinic_id: UUID, data: ManageTokenInput, db: DB
+) -> ApiResponse[StatusOut]:
+    await consume_rate("manage-ip", _client(request), 120)
+    await consume_rate("manage-token", f"{clinic_id}:{data.token[-24:]}", 5)
+    return ApiResponse(
+        data=StatusOut(**await BookingService.manage_cancel(db, clinic_id, data.token))
+    )
+
+
+@router.post("/public/{clinic_id}/appointment/change", response_model=ApiResponse[ConfirmOut])
+@limiter.limit("10/minute")
+async def manage_change(
+    request: Request, clinic_id: UUID, data: ManageChangeInput, db: DB
+) -> ApiResponse[ConfirmOut]:
+    await consume_rate("manage-ip", _client(request), 120)
+    await consume_rate("manage-token", f"{clinic_id}:{data.token[-24:]}", 5)
+    return ApiResponse(data=ConfirmOut(**await BookingService.manage_change(db, clinic_id, data)))
 
 
 @router.get("/requests/count", response_model=ApiResponse[int])

@@ -68,6 +68,13 @@ class BookingSettings(Base, TimestampMixin):
     checkup_minutes: Mapped[int | None] = mapped_column(Integer)
     window_days: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
     min_notice_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+    # Patient "cancel / change" links in appointment emails (#1727). Off by default.
+    manage_links_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
+    manage_min_notice_hours: Mapped[int] = mapped_column(
+        Integer, default=24, server_default="24", nullable=False
+    )
     daily_limit: Mapped[int | None] = mapped_column(Integer)
     weekly_limit: Mapped[int | None] = mapped_column(Integer)
     active_patient_limit: Mapped[int | None] = mapped_column(Integer)
@@ -97,6 +104,7 @@ class BookingSettings(Base, TimestampMixin):
         ),
         CheckConstraint("window_days BETWEEN 1 AND 365", name="ck_ob_window_days"),
         CheckConstraint("min_notice_minutes BETWEEN 0 AND 525600", name="ck_ob_notice"),
+        CheckConstraint("manage_min_notice_hours BETWEEN 0 AND 720", name="ck_ob_manage_notice"),
     )
 
 
@@ -139,6 +147,11 @@ class BookingRequest(Base, TimestampMixin):
     )
     patient_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("patients.id", ondelete="SET NULL")
+    )
+    # Appointment this request replaces (#1727): it stays untouched until
+    # reception accepts the request, and is then cancelled in that transaction.
+    replaces_appointment_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("appointments.id", ondelete="SET NULL")
     )
     rejection_message: Mapped[str | None] = mapped_column(String(500))
     # Staff member who accepted or rejected it (history, #1615). NULL for

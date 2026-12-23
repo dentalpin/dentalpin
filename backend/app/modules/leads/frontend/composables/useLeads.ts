@@ -8,6 +8,9 @@ import type { AvailabilitySlot, DayOfWeek } from '../utils/leadAvailability'
 
 export type LeadStatus = 'new' | 'contacted' | 'converted' | 'discarded'
 export type LeadSubmitOutcome = 'lead_created' | 'recall_queued'
+// Declared by whoever sent the enquiry (website form, phone assistant, chat).
+// null = not stated: older rows and the ones the front desk types in.
+export type LeadSource = 'web' | 'phone' | 'chat' | 'other'
 
 export interface Lead {
   id: string
@@ -20,6 +23,7 @@ export interface Lead {
   availability_days: DayOfWeek[] | null
   availability_slot: AvailabilitySlot | null
   status: LeadStatus
+  source: LeadSource | null
   patient_id: string | null
   converted_at: string | null
   created_at: string
