@@ -131,20 +131,21 @@ watch(currentMode, (newMode) => {
       :patient-id="patientId"
     />
 
-    <component
-      :is="diagnosisView.component"
-      v-else-if="currentMode === 'diagnosis' && diagnosisView"
-      :patient-id="patientId"
-      :readonly="readonly"
-    />
-
-    <DiagnosisModeContainer
-      v-else-if="currentMode === 'diagnosis'"
-      :patient-id="patientId"
-      :readonly="readonly"
-      @create-plan="handleCreatePlan"
-      @continue-plan="handleContinuePlan"
-    />
+    <ClientOnly v-else-if="currentMode === 'diagnosis'">
+      <component
+        :is="diagnosisView.component"
+        v-if="diagnosisView"
+        :patient-id="patientId"
+        :readonly="readonly"
+      />
+      <DiagnosisModeContainer
+        v-else
+        :patient-id="patientId"
+        :readonly="readonly"
+        @create-plan="handleCreatePlan"
+        @continue-plan="handleContinuePlan"
+      />
+    </ClientOnly>
 
     <!-- No readonly here: `readonly` is the odontogram gate. The plan
          view gates each action on its own treatment_plan permission (#1270). -->

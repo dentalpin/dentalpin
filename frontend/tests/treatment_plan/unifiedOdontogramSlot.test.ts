@@ -3,7 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import ClinicalTab from '../../module_layers/patients/frontend/components/patient/ClinicalTab.vue'
-import { useUnifiedOdontogramSetting } from '#module-layers/treatment_plan/frontend/composables/useUnifiedOdontogramSetting'
+import { useUnifiedOdontogramSetting, useUnifiedOdontogramState } from '#module-layers/treatment_plan/frontend/composables/useUnifiedOdontogramSetting'
 import { clearSlots, registerSlot } from '~/composables/useModuleSlots'
 import { PERMISSIONS } from '~/config/permissions'
 
@@ -141,24 +141,22 @@ describe('patient.diagnosis.view slot and useUnifiedOdontogramSetting', () => {
     granted.value = new Set()
 
     const setting = useUnifiedOdontogramSetting()
-    setting.syncFromClinic()
-    expect(setting.enabled.value).toBe(false)
     expect(await setting.load()).toBe(false)
     expect(get).not.toHaveBeenCalled()
     expect(setting.enabled.value).toBe(false)
   })
 
-  it('seeds synchronously from clinic settings before load completes and persists via save', async () => {
+  it('reads effectiveEnabled synchronously from clinic settings before load completes and persists via save', async () => {
     clinicRef.value = { id: 'clinic-1', settings: { unified_odontogram_enabled: true } }
     granted.value = new Set([PERMISSIONS.treatmentPlans.read])
     get.mockResolvedValue({ data: { unified_odontogram_enabled: true } })
     put.mockResolvedValue({ data: { unified_odontogram_enabled: false } })
 
-    const setting = useUnifiedOdontogramSetting()
-    setting.syncFromClinic()
-    expect(setting.enabled.value).toBe(true)
+    const state = useUnifiedOdontogramState()
+    expect(state.effectiveEnabled.value).toBe(true)
     expect(get).not.toHaveBeenCalled()
 
+    const setting = useUnifiedOdontogramSetting()
     expect(await setting.load()).toBe(true)
     expect(get).toHaveBeenCalledExactlyOnceWith(
       '/api/v1/treatment_plan/settings',
@@ -176,5 +174,6 @@ describe('patient.diagnosis.view slot and useUnifiedOdontogramSetting', () => {
       { query: { clinic_id: 'clinic-1' } }
     )
     expect(setting.enabled.value).toBe(false)
+    expect(state.effectiveEnabled.value).toBe(false)
   })
 })

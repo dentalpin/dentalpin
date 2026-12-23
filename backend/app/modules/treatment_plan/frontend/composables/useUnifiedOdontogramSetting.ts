@@ -1,32 +1,38 @@
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type { ApiResponse } from '~~/app/types'
 
-/** Whether this clinic uses the single odontogram. Off by default; a failed read keeps it off. */
-export function useUnifiedOdontogramSetting() {
-  const api = useApi()
-  const { can } = usePermissions()
+/**
+ * Context-free state accessor (only ``useState`` / ``useClinicState``).
+ * Safe to evaluate inside slot ``condition`` predicates without calling
+ * setup-only composables like ``useApi`` / ``useI18n``.
+ */
+export function useUnifiedOdontogramState() {
   const { currentClinic } = useClinicState()
   const enabled = useState<boolean>('treatmentPlan:unifiedOdontogramEnabled', () => false)
   const loadedClinicId = useState<string | null>('treatmentPlan:unifiedOdontogramLoadedClinic', () => null)
   const saving = useState<boolean>('treatmentPlan:unifiedOdontogramSaving', () => false)
 
+  const effectiveEnabled = computed(() => {
+    const clinic = currentClinic.value
+    if (!clinic?.id) return false
+    if (loadedClinicId.value === clinic.id) return enabled.value
+    return clinic.settings?.unified_odontogram_enabled === true
+  })
+
+  return { enabled, loadedClinicId, saving, effectiveEnabled }
+}
+
+/** Whether this clinic uses the single odontogram. Off by default; a failed read keeps it off. */
+export function useUnifiedOdontogramSetting() {
+  const api = useApi()
+  const { can } = usePermissions()
+  const { currentClinic } = useClinicState()
+  const { enabled, loadedClinicId, saving, effectiveEnabled } = useUnifiedOdontogramState()
+
   const loaded = computed(() => {
     const clinicId = currentClinic.value?.id
     return !!clinicId && loadedClinicId.value === clinicId
   })
-
-  /** Seed the flag synchronously from the loaded clinic payload so there is no flicker before GET /settings resolves. */
-  function syncFromClinic() {
-    const clinic = currentClinic.value
-    if (!clinic?.id || !can(PERMISSIONS.treatmentPlans.read)) {
-      enabled.value = false
-      loadedClinicId.value = null
-      return
-    }
-    if (loadedClinicId.value !== clinic.id) {
-      enabled.value = clinic.settings?.unified_odontogram_enabled === true
-    }
-  }
 
   async function load(force = false) {
     const clinicId = currentClinic.value?.id
@@ -73,5 +79,5 @@ export function useUnifiedOdontogramSetting() {
     }
   }
 
-  return { enabled, loaded, saving, syncFromClinic, load, save }
+  return { enabled, effectiveEnabled, loaded, saving, load, save }
 }
