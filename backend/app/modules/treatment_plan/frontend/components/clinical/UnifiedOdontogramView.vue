@@ -87,6 +87,14 @@ const selectedPerformDraft = computed<TreatmentCreate | null>(() => {
     status: 'planned'
   }
 })
+const selectedPerformQuote = computed(() => {
+  const row = selected.value
+  if (!row || row.status !== 'planned' || !row.catalog_item_id) return null
+  return {
+    price: row.price_snapshot != null ? String(row.price_snapshot) : null,
+    catalog_names: row.catalog_item?.names ?? null
+  }
+})
 
 watch(showPerformModal, (open) => {
   if (!open) {
@@ -715,6 +723,7 @@ watch(intent, async (value, previous) => {
                 v-model:select-open="performedSelectOpen"
                 :patient-id="patientId"
                 :treatment="selectedPerformDraft"
+                :initial-quote="selectedPerformQuote"
                 :remembered-professional-id="activeRememberedPerformer"
                 :disabled="unified.busy.value"
               />

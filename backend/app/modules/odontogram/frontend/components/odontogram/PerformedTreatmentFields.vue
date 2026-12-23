@@ -6,6 +6,8 @@ import type { PerformedTreatmentOptions } from '../../composables/useTreatments'
 const props = defineProps<{
   patientId: string
   treatment: TreatmentCreate | null
+  /** Pre-resolved quote for an existing treatment (avoids re-running price-preview). */
+  initialQuote?: { price: string | null, catalog_names: Record<string, string> | null } | null
   rememberedProfessionalId?: string | null
   disabled?: boolean
 }>()
@@ -63,10 +65,17 @@ onMounted(async () => {
   loadingProfessional.value = false
 })
 
-watch([draft, retries], async ([serialized], _, onCleanup) => {
+watch([draft, () => props.initialQuote, retries], async ([serialized, initialQuote], _, onCleanup) => {
   quote.value = null
   amount.value = ''
   priceError.value = false
+  if (initialQuote !== undefined) {
+    loadingPrice.value = false
+    if (!initialQuote) return
+    quote.value = initialQuote
+    amount.value = initialQuote.price ?? ''
+    return
+  }
   loadingPrice.value = !!serialized
   if (!serialized || !props.treatment) return
 

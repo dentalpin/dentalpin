@@ -180,10 +180,11 @@ describe('UnifiedOdontogramView mark-performed confirmation (#1813 alignment)', 
     await priceInput.setValue('70.00')
     await flushPromises()
 
-    // Confirm and verify single PATCH with performed_by + overridden price.
+    // Confirm and verify single PATCH with performed_by + overridden price (no price-preview POST needed).
     await wrapper.find('[data-testid="confirm-mark-performed"]').trigger('click')
     await flushPromises()
 
+    expect(post).not.toHaveBeenCalled()
     expect(patch).toHaveBeenCalledExactlyOnceWith(
       '/api/v1/odontogram/treatments/t-1/perform',
       { performed_by: PROF_A.id, price: '70.00' },
