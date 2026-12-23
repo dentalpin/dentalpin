@@ -122,6 +122,7 @@
     },
     "messages": {
       "nav": "Nachrichten",
+      "tabTitle": "Nachrichten",
       "title": "Nachrichten",
       "description": "Protokoll ausgehender Nachrichten per E-Mail, WhatsApp, SMS und Push.",
       "loadError": "Nachrichten konnten nicht geladen werden.",
@@ -237,6 +238,36 @@
         "appointment_started": "Appointment already started or completed",
         "cancelledBy": "Cancelled by {user}",
         "cancelledByUser": "Vom Personal abgebrochen"
+      },
+      "consent": {
+        "title": "Kommunikationseinwilligung des Patienten",
+        "editLink": "Einstellungen bearbeiten",
+        "loadError": "Could not load consent status.",
+        "doNotContact": "Do not contact is active for this patient.",
+        "optInAt": "Opted in on {date}",
+        "notConfigured": "Channel not configured",
+        "blockedTypes": "Opted-out message types",
+        "states": {
+          "allowed": "Erlaubt",
+          "blockedByPatient": "Vom Patienten blockiert",
+          "unverifiedConsent": "Nicht verifizierte Einwilligung",
+          "missingContact": "Keine Kontaktdaten"
+        }
+      },
+      "permissions": {
+        "title": "Wer darf was",
+        "description": "Effective messaging permissions per role in this clinic (read-only).",
+        "manageRolesLink": "Benutzer und Rollen verwalten",
+        "loadError": "Could not load role permissions.",
+        "allowed": "Allowed",
+        "denied": "Not allowed",
+        "columns": {
+          "role": "Rolle",
+          "logsRead": "Nachrichten anzeigen",
+          "preferencesRead": "Einwilligungen anzeigen",
+          "send": "Manuell senden",
+          "logsManage": "Erneut senden / abbrechen"
+        }
       }
     }
   }

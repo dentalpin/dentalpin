@@ -470,6 +470,56 @@ async def test_retry_and_cancel_require_logs_manage_and_tenant_scope(
     ).status_code == 404
 
 
+async def test_patient_consent_status_channels_and_permissions(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    opt_in = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
+    patient = await _create_patient(db_session, test_clinic.id, email=None, phone="+34600000333")
+    prefs = NotificationPreference(
+        clinic_id=test_clinic.id,
+        patient_id=patient.id,
+        email_enabled=True,
+        whatsapp_enabled=True,
+        whatsapp_opt_in_at=opt_in,
+        sms_enabled=False,
+        verified_consents={
+            "whatsapp": NotificationService.contact_binding(patient, "+34600000333"),
+            "appointment_reminder": False,
+        },
+        preferences={"welcome": False},
+    )
+    db_session.add(prefs)
+    await db_session.commit()
+
+    res = await client.get(f"{BASE}/patients/{patient.id}/consent-status", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["do_not_contact"] is False
+    assert data["has_verified_consents"] is True
+    by_ch = {c["channel"]: c for c in data["channels"]}
+    assert by_ch["email"]["status"] == "missing_contact"
+    assert by_ch["whatsapp"]["status"] == "allowed"
+    assert by_ch["whatsapp"]["opt_in_at"] is not None
+    assert by_ch["sms"]["status"] == "blocked_by_patient"
+    assert "welcome" in data["blocked_types"]
+    assert "appointment_reminder" in data["blocked_types"]
+
+    # Hygienist lacks notifications.preferences.read -> 403
+    _, hyg_headers = await _create_staff_headers(db_session, test_clinic.id, "hygienist")
+    assert (
+        await client.get(f"{BASE}/patients/{patient.id}/consent-status", headers=hyg_headers)
+    ).status_code == 403
+
+    # Foreign patient -> 404
+    other_clinic = Clinic(id=uuid4(), name="Foreign 2", tax_id="B66666666", settings={})
+    db_session.add(other_clinic)
+    await db_session.commit()
+    foreign_p = await _create_patient(db_session, other_clinic.id)
+    assert (
+        await client.get(f"{BASE}/patients/{foreign_p.id}/consent-status", headers=auth_headers)
+    ).status_code == 404
+
+
 async def test_gateway_records_concrete_skip_detail_for_no_viable_channel(
     client: AsyncClient, auth_headers, db_session, test_clinic
 ):

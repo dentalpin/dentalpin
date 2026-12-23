@@ -1,7 +1,8 @@
-"""Message logs query, summary, and retry/cancel actions.
+"""Message logs query, summary, retry/cancel actions, and patient consent status.
 
-Keeps multi-tenant isolation (every query scoped to ``clinic_id``) and reuses
-the gateway's consent and dispatch rules on manual retry.
+Keeps multi-tenant isolation (every query scoped to ``clinic_id``), reuses the
+gateway's consent and dispatch rules on manual retry, and reads patient
+communication status without mutating preferences on read.
 """
 
 from __future__ import annotations
@@ -17,12 +18,16 @@ from app.core.auth.models import Clinic, User
 from app.core.events import EventType
 from app.core.utils.dates import clinic_zone
 
+from .channels import Channel
 from .gateway import NotificationGateway
-from .models import CommunicationMessage
+from .models import NOTIFICATION_TYPES, CommunicationMessage, NotificationPreference
 from .schemas import (
+    ChannelConsentStatus,
     EmailLogResponse,
     MessageLogsSummaryResponse,
+    PatientConsentStatusResponse,
 )
+from .service import NotificationService
 
 PENDING_STATUSES: tuple[str, ...] = ("queued", "sending", "awaiting_manual")
 CANCELLED_BY_USER_CODE = "cancelled_by_user:"
@@ -556,3 +561,104 @@ async def cancel_pending_message(
     await db.refresh(msg)
     patient_name = await _patient_name_for(db, clinic_id, msg.patient_id)
     return _serialize_log_row(msg, patient_name=patient_name)
+
+
+async def get_patient_consent_status(
+    db: AsyncSession,
+    clinic_id: UUID,
+    patient_id: UUID,
+) -> PatientConsentStatusResponse | None:
+    """Read-only per-channel communication consent status for a clinic patient."""
+    from app.modules.patients.models import Patient
+
+    patient = await db.scalar(
+        select(Patient).where(
+            Patient.clinic_id == clinic_id,
+            Patient.id == patient_id,
+        )
+    )
+    if patient is None:
+        return None
+
+    prefs: NotificationPreference | None = await NotificationService.get_patient_preferences(
+        db, clinic_id, patient_id
+    )
+    has_verified = prefs is not None and prefs.verified_consents is not None
+    projection = prefs.verified_consents if has_verified and prefs else {}
+
+    whatsapp_adapter = await NotificationGateway._supporting_adapter(
+        db, clinic_id, Channel.WHATSAPP
+    )
+    whatsapp_opt_in_required = getattr(whatsapp_adapter, "requires_whatsapp_opt_in", False)
+
+    channel_items: list[ChannelConsentStatus] = []
+    for ch in (Channel.EMAIL, Channel.WHATSAPP, Channel.SMS):
+        ch_name = ch.value
+        address = patient.email if ch == Channel.EMAIL else patient.phone
+        has_contact = bool(address and address.strip())
+        enabled = getattr(prefs, f"{ch_name}_enabled", True) if prefs is not None else True
+        opt_in_at = (
+            prefs.whatsapp_opt_in_at
+            if (prefs is not None and ch == Channel.WHATSAPP)
+            else (prefs.sms_opt_in_at if (prefs is not None and ch == Channel.SMS) else None)
+        )
+        adapter = (
+            whatsapp_adapter
+            if ch == Channel.WHATSAPP
+            else await NotificationGateway._supporting_adapter(db, clinic_id, ch)
+        )
+        channel_configured = adapter is not None
+
+        verified_ok: bool | None = None
+        if has_verified:
+            verified_ok = bool(
+                has_contact
+                and patient.status == "active"
+                and projection.get(ch_name) == NotificationService.contact_binding(patient, address)
+            )
+
+        if not has_contact:
+            ch_status: Literal[
+                "allowed", "blocked_by_patient", "unverified_consent", "missing_contact"
+            ] = "missing_contact"
+        elif patient.do_not_contact or not enabled:
+            ch_status = "blocked_by_patient"
+        elif has_verified and not verified_ok:
+            ch_status = "unverified_consent"
+        elif ch == Channel.WHATSAPP and whatsapp_opt_in_required and not opt_in_at:
+            ch_status = "unverified_consent"
+        else:
+            ch_status = "allowed"
+
+        channel_items.append(
+            ChannelConsentStatus(
+                channel=ch_name,
+                status=ch_status,
+                enabled=enabled,
+                has_contact=has_contact,
+                opt_in_at=opt_in_at,
+                verified=verified_ok,
+                channel_configured=channel_configured,
+            )
+        )
+
+    stored_prefs = (prefs.preferences or {}) if prefs is not None else {}
+    effective_prefs: dict[str, bool] = {}
+    blocked_types: list[str] = []
+    for ntype in NOTIFICATION_TYPES:
+        allowed_type = stored_prefs.get(ntype, True) is not False
+        if has_verified and ntype == "appointment_reminder" and not projection.get(ntype):
+            allowed_type = False
+        effective_prefs[ntype] = allowed_type
+        if not allowed_type:
+            blocked_types.append(ntype)
+
+    return PatientConsentStatusResponse(
+        patient_id=patient.id,
+        do_not_contact=bool(patient.do_not_contact),
+        has_verified_consents=has_verified,
+        channels=channel_items,
+        blocked_types=blocked_types,
+        preferences=effective_prefs,
+        preferred_locale=prefs.preferred_locale if prefs is not None else None,
+    )

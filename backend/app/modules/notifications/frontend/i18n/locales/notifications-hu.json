@@ -122,6 +122,7 @@
     },
     "messages": {
       "nav": "Üzenetek",
+      "tabTitle": "Üzenetek",
       "title": "Üzenetek",
       "description": "Kimenő üzenetek naplója e-mail, WhatsApp, SMS és push csatornákon.",
       "loadError": "Could not load messages.",
@@ -237,6 +238,36 @@
         "appointment_started": "Appointment already started or completed",
         "cancelledBy": "Cancelled by {user}",
         "cancelledByUser": "Személyzet által visszavonva"
+      },
+      "consent": {
+        "title": "Patient communication consent",
+        "editLink": "Edit preferences",
+        "loadError": "Could not load consent status.",
+        "doNotContact": "Do not contact is active for this patient.",
+        "optInAt": "Opted in on {date}",
+        "notConfigured": "Channel not configured",
+        "blockedTypes": "Opted-out message types",
+        "states": {
+          "allowed": "Allowed",
+          "blockedByPatient": "Blocked by patient",
+          "unverifiedConsent": "Unverified consent",
+          "missingContact": "No contact details"
+        }
+      },
+      "permissions": {
+        "title": "Ki mit tehet",
+        "description": "Effective messaging permissions per role in this clinic (read-only).",
+        "manageRolesLink": "Felhasználók és szerepkörök kezelése",
+        "loadError": "Could not load role permissions.",
+        "allowed": "Allowed",
+        "denied": "Not allowed",
+        "columns": {
+          "role": "Role",
+          "logsRead": "View messages",
+          "preferencesRead": "View consent",
+          "send": "Manual send",
+          "logsManage": "Retry / cancel"
+        }
       }
     }
   }
