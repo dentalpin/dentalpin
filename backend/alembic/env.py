@@ -137,6 +137,9 @@ from app.modules.treatment_plan.models import (  # noqa: F401
     PlannedTreatmentItem,
     TreatmentPlan,
 )
+from app.modules.whatsapp_evolution.models import (  # noqa: F401
+    WhatsappEvolutionSettings,
+)
 from app.modules.whatsapp_kapso.models import (  # noqa: F401
     WhatsappKapsoSettings,
     WhatsappKapsoTemplate,

@@ -245,7 +245,9 @@ class ReorderService:
         for supplier_id, entries in by_supplier.items():
             payload = PurchaseOrderCreate(
                 supplier_id=supplier_id,
-                notes="Reorder suggestions",
+                # No notes (#1770): they print on the supplier PDF as the
+                # clinic's own remark, and a fixed English line read as
+                # "Observaciones: Reorder suggestions".
                 lines=[
                     PurchaseOrderLineCreate(
                         inventory_item_id=entry["inventory_item_id"],

@@ -148,13 +148,15 @@ async def _remind_clinic(db: AsyncSession, clinic_id: UUID, hours_before: float)
     now = datetime.now(UTC)
     window_end = now + timedelta(hours=hours_before)
 
-    # Find appointments in the window that are still scheduled
+    # Find appointments in the window that are still to come. Confirming a
+    # visit doesn't turn its reminder off: the check-in link accepts
+    # ``scheduled`` and ``confirmed`` alike (ADR 0037, #1281).
     result = await db.execute(
         select(Appointment)
         .where(
             and_(
                 Appointment.clinic_id == clinic_id,
-                Appointment.status == "scheduled",
+                Appointment.status.in_(("scheduled", "confirmed")),
                 Appointment.start_time > now,
                 Appointment.start_time <= window_end,
             )

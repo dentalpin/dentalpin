@@ -40,7 +40,7 @@ The dispatch boundary normalizes structured clinic addresses on a copy of the me
   (`GET`/`POST /public/push/subscribe/<token>`, no auth — the token
   is the auth). 410/404 endpoints prune on send; logs show
   `push:<n>` recipients. System push templates (title + body, es/en)
-  are seeded by `notif_0008`; clinic rows per key/locale override them. A regional locale with no row of its own uses its base language's row (`pt-BR` -> `pt`; clinic rows first, then system rows; not for WhatsApp provider templates). Service worker:
+  are seeded by `notif_0008`; clinic rows per key/locale override them. A regional locale with no row of its own uses its base language's row (`pt-BR` -> `pt`; clinic rows first, then system rows; not for WhatsApp provider templates). Push and SMS rows exist in es/en only: any other language uses the English system row. Service worker:
   `backend/app/modules/notifications/frontend/public/push-sw.js`
   (served at `/push-sw.js`; uninstalling the module drops it).
 
@@ -147,4 +147,4 @@ module participates in the event bus).
 
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
 
-With the switch enabled, confirmation and reminder templates receive `calendar_google_url` and SMTP sends a `text/calendar` PUBLISH attachment alongside the alternative body. Cancellation uses CANCEL and the same UID without a link. No new public endpoint, subscription or automatic email on edit. The link opens a separate copy on Google Calendar.
+With the switch enabled, confirmation and reminder templates receive `calendar_google_url` and SMTP sends a `text/calendar` PUBLISH attachment alongside the alternative body. Cancellation uses CANCEL and the same UID without a link. The filename is `appointment.ics` in every language. If calendar preparation fails, the email adapter logs the exception and sends the message without the attachment or link. No new public endpoint, subscription or automatic email on edit. The link opens a separate copy on Google Calendar.

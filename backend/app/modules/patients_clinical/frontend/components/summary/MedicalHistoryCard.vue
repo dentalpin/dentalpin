@@ -16,7 +16,14 @@ interface Ctx {
 
 const props = defineProps<{ ctx: Ctx }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
+
+// Old rows may hold a severity outside the four codes: show it as stored.
+// te() ignores the fallback chain (pt-BR -> pt -> en), so check en too.
+function severityLabel(value: string): string {
+  const key = `patients.medicalHistory.severity.${value}`
+  return te(key) || te(key, 'en') ? t(key) : value
+}
 
 const patientId = computed(() => props.ctx.patient.id)
 const { medicalHistory, isLoading } = useMedicalHistory(patientId)
@@ -96,7 +103,7 @@ const isEmpty = computed(() =>
             <span
               v-if="a.severity"
               class="text-subtle"
-            >({{ a.severity }})</span>
+            >({{ severityLabel(a.severity) }})</span>
           </li>
         </ul>
       </div>

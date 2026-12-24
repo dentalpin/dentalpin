@@ -322,6 +322,47 @@ async def test_stale_arguments_are_revalidated_at_approval(db_session, test_clin
 
 
 @pytest.mark.asyncio
+async def test_undeclared_argument_is_not_queued(db_session, test_clinic):
+    """A call with an argument the tool lacks fails before it reaches the queue."""
+    agent, session = await _setup(db_session, test_clinic)
+    ctx = AgentContext(
+        agent_id=agent.id,
+        session_id=session.id,
+        clinic_id=test_clinic.id,
+        mode=AgentMode.SUPERVISED,
+        permissions=["*"],
+        tools=tool_registry,
+        db=db_session,
+    )
+    result = await tool_registry.call(
+        ctx, "approvals_fixture.write_thing", {"target": "room", "floor": 2}
+    )
+
+    assert result.ok is False
+    assert result.error.startswith("validation error: unknown argument(s): floor;")
+    assert await ApprovalService.list_pending(db_session, test_clinic.id) == []
+
+
+@pytest.mark.asyncio
+async def test_stored_undeclared_argument_fails_at_approval(db_session, test_clinic):
+    """A row queued with an undeclared key (before such calls were refused) fails
+    instead of running without it: the reviewer approved the arguments as shown."""
+    request_id = await _queue(db_session, test_clinic)
+    row = await db_session.get(AgentApprovalQueue, request_id)
+    row.arguments = {"target": "room", "floor": 2}
+    await db_session.flush()
+
+    reviewer_id = await _clinic_admin_id(db_session, test_clinic)
+    result = await ApprovalService.approve(
+        db_session, test_clinic.id, request_id, reviewer_id=reviewer_id, reviewer_role="admin"
+    )
+
+    assert result.request.status == "failed"
+    assert result.error.startswith("validation error: unknown argument(s): floor;")
+    assert _WRITES == []
+
+
+@pytest.mark.asyncio
 async def test_execution_uses_the_reviewers_permissions(db_session, test_clinic):
     # The agent session had "*"; what counts is what the reviewer holds.
     request_id = await _queue(db_session, test_clinic, tool="admin_thing")

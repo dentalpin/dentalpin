@@ -9,7 +9,14 @@
  * pre-fill someone else (e.g. the appointment's professional).
  */
 const model = defineModel<string | null>({ default: null })
-const props = defineProps<{ defaultId?: string | null }>()
+const open = defineModel<boolean>('open', { default: false })
+const props = defineProps<{
+  defaultId?: string | null
+  fallbackDefaultId?: string | null
+}>()
+const emit = defineEmits<{
+  ready: []
+}>()
 
 const { user } = useAuth()
 const { professionals, fetchProfessionals, getProfessionalFullName } = useProfessionals()
@@ -20,16 +27,20 @@ const items = computed(() =>
 
 onMounted(async () => {
   await fetchProfessionals()
-  if (model.value) return
-  const preferred = [props.defaultId, user.value?.id].find(
-    id => id && professionals.value.some(p => p.id === id)
-  )
-  if (preferred) model.value = preferred
+  if (!model.value) {
+    const preferred = [props.defaultId, props.fallbackDefaultId, user.value?.id].find(
+      id => id && professionals.value.some(p => p.id === id)
+    )
+    if (preferred) model.value = preferred
+  }
+  await nextTick()
+  emit('ready')
 })
 </script>
 
 <template>
   <USelect
+    v-model:open="open"
     :model-value="model ?? undefined"
     :items="items"
     value-key="value"

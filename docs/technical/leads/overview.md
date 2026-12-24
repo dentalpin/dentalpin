@@ -35,6 +35,7 @@ POST /api/v1/leads/public/intake          POST /api/v1/leads/
   key missing/unknown/inactive ...► 401 (one generic message; public path only)
   daily cap reached ..............► 429 + Retry-After: 3600 (counted anyway)
   ──────────────────────────────────────────────────────────────────────────
+  external_ref already delivered .► nothing written: it is a retry
   match patients by phone OR email (this clinic, status != archived, LIMIT 3)
         │
         ├── no match ──────────────► INSERT lead, status "new"
@@ -110,6 +111,9 @@ The public path returns neither.
   any existing note (skipped if already present, skipped if it would exceed the
   4000-character cap), because `create` overwrites `reason_note` on its dedupe
   path and a staff member may have written their own `other` recall there.
+  When the sender declares another `source`, only the channel in the label
+  changes (`Phone — submitted as`, `Chat — …`, `Other channel — …`, from
+  `_SOURCE_IDENTITY_LABELS`); no source, or `web`, keeps the web-form label.
   The header leads because the matched path drops the submitted name, phone and
   email — the recall hangs off the patient — so without it a stranger's words
   (a relative's, a one-digit typo, a shared family phone) read as the patient's
@@ -130,11 +134,62 @@ The public path returns neither.
   `RecallService.create` to suppress it — that trades an odd automated message
   for a missing `recall.created`.
 
+## Senders other than the website
+
+The intake key is the clinic's, not the website's: a phone assistant, a chat
+or a call centre the clinic trusts with it posts to the same endpoint and goes
+through the same routing rule. Three optional things exist for them (#1548);
+a website that sends what it always sent is unaffected.
+
+- **`email` is optional.** A caller is not asked for one. The phone stays
+  required: it is the detail the patient match and the call-back depend on.
+- **`source`** — `web`, `phone`, `chat` or `other`, as the sender declares it.
+  It is stored on the lead, shown as a badge on the card when it is not `web`,
+  and it names the channel in the recall note. Omitted means "not stated"
+  (`NULL`), which is also what the front desk's manual leads and the rows
+  written before `leads_0003` carry — nothing is backfilled as `web`.
+- **`external_ref`** — the sender's own reference for the enquiry, up to 64
+  characters of `A-Z a-z 0-9 . _ : -`, unique per clinic. One reference per
+  enquiry (two enquiries left in one call need two), not guessable, and never
+  built from a name, a phone number or other personal data. It makes a retry
+  safe: a second delivery with a reference that already produced a lead writes
+  nothing and gets the same `201 {received:true}`, even if its other fields
+  differ (the first delivery stands). Unlike the online booking entry there is
+  no 409 for "same reference, different data": the response of this endpoint
+  never varies (D12).
+
+What `external_ref` does and does not guarantee:
+
+- The reference is looked up **before** the patient match. A late retry of an
+  enquiry whose lead has since been converted would otherwise match the new
+  patient and queue a call-back for someone already registered.
+- Two deliveries racing on one reference are settled by the unique index
+  (`uq_leads_external_ref`); the loser answers like any retry. The insert runs
+  in a savepoint so the daily counter of that attempt survives.
+- A retry still counts against the daily cap: the gauge measures what reached
+  the endpoint.
+- **An enquiry that matched a patient writes no lead, so there is no row to
+  hold its reference.** Its retries are absorbed by the recall dedupe instead:
+  same active recall, and the identical note block is not appended twice. Two
+  edges follow, both pre-existing: once that recall is completed a retry opens a
+  new one, and an opted-out patient's recall (`needs_review`) is not deduped at
+  all (see the known gap in the module `CLAUDE.md`). A sender should retry
+  within minutes, not days.
+- A reference is only compared inside one clinic.
+
+Things a clinic connecting a phone assistant should know, also in the user
+manual: the per-IP `30/hour` limit is shared by every clinic an integration
+serves from one address; with `recall_reminders` installed, a call from an
+existing patient queues the patient-facing reminder like any other recall (the
+accepted side effect above); leads are never deleted on their own; and the
+clinic remains responsible for telling the caller who collects their data and
+why — the sender does it on the clinic's behalf, before it sends anything.
+
 ## Data model
 
 | Table | One row per | Holds |
 |---|---|---|
-| `leads` | enquiry that matched nobody | `full_name`, `phone`, `email`, `motive`, `description`, `availability_days` (JSONB, mon..sun), `availability_slot` (`morning`/`afternoon`/`evening`), `status`, `patient_id`, `converted_at` |
+| `leads` | enquiry that matched nobody | `full_name`, `phone`, `email`, `motive`, `description`, `availability_days` (JSONB, mon..sun), `availability_slot` (`morning`/`afternoon`/`evening`), `status`, `source` (`web`/`phone`/`chat`/`other`, nullable), `external_ref` (nullable, unique per clinic: `uq_leads_external_ref`), `patient_id`, `converted_at` |
 | `leads_intake_keys` | clinic (`uq_leads_intake_keys_clinic`) | SHA-256 `key_hash`, `key_prefix`, `is_active` (kill switch), `last_used_at` — never the plaintext |
 | `leads_settings` | clinic (`clinic_id` is the **primary key**) | `daily_cap` (default 200, `0` = unlimited), `day_count`, `day_count_date` |
 
@@ -149,8 +204,10 @@ A GDPR erasure (`gdpr` module) reaches the converted lead through the
 `leads` erasure contributor (`erasure.py`, registered by
 `get_erasure_contributors`): an erased `phone` becomes `[erased]` (the column
 is NOT NULL) and an erased `email` becomes `NULL` on every lead whose
-`patient_id` is the erased patient. Name, motive, description, availability
-and status stay, as the patient's own name does. An unconverted lead that
+`patient_id` is the erased patient, and the sender's `external_ref` is cleared
+with them (it points at a record of that person outside DentalPin). Name,
+motive, description, availability, status and `source` stay, as the patient's
+own name does. An unconverted lead that
 shares the number is left alone: nothing ties it to that patient.
 
 The intake key row and the settings row are both **one per clinic** and the

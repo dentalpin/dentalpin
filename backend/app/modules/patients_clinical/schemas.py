@@ -250,6 +250,9 @@ class MedicalHistoryUpdate(BaseModel):
     systemic_diseases: list[SystemicDiseaseCreate] = []
     surgical_history: list[SurgicalHistoryCreate] = []
 
+    # As returned by GET. A save based on an outdated one is a 409.
+    version: str | None = Field(default=None, max_length=64)
+
     is_pregnant: bool = False
     pregnancy_week: int | None = Field(default=None, ge=1, le=42)
     is_lactating: bool = False
@@ -278,6 +281,9 @@ class MedicalHistoryResponse(BaseModel):
     medications: list[MedicationResponse] = []
     systemic_diseases: list[SystemicDiseaseResponse] = []
     surgical_history: list[SurgicalHistoryResponse] = []
+
+    # Opaque: send it back on PUT.
+    version: str
 
     is_pregnant: bool = False
     pregnancy_week: int | None = None

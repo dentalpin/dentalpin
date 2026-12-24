@@ -3,7 +3,7 @@
 Thin wrappers over the case/control services — no business logic
 here. Every tool filters by ``ctx.clinic_id`` and declares the same
 RBAC string as the HTTP routes. ``register_ortho_control`` is
-WRITE (it also drives the recall upsert); the two readers omit
+WRITE (it also drives the recall upsert); the readers omit
 free-text notes so they stay cloud-eligible under redaction.
 """
 
@@ -21,6 +21,10 @@ from .service import OrthoCaseService, OrthoControlService
 
 class GetOrthoCaseStatusArgs(BaseModel):
     case_id: UUID
+
+
+class ListPatientOrthoCasesArgs(BaseModel):
+    patient_id: UUID
 
 
 class ListOverdueOrthoControlsArgs(BaseModel):
@@ -60,6 +64,11 @@ async def _get_ortho_case_status(ctx: AgentContext, params: GetOrthoCaseStatusAr
         return {"error": "not_found"}
     case, annotation = found
     return _case_summary(case, annotation)
+
+
+async def _list_patient_ortho_cases(ctx: AgentContext, params: ListPatientOrthoCasesArgs) -> dict:
+    rows = await OrthoCaseService.list_for_patient(ctx.db, ctx.clinic_id, params.patient_id)
+    return {"cases": [_case_summary(case, annotation) for case, annotation in rows]}
 
 
 async def _list_overdue_ortho_controls(
@@ -102,10 +111,24 @@ def get_tools() -> list[Tool]:
             name="get_ortho_case_status",
             description=(
                 "Estado de un caso de ortodoncia: aparato, arcos en boca, "
-                "progreso de controles y próximo control."
+                "progreso de controles y próximo control. El case_id sale de "
+                "list_patient_ortho_cases o list_overdue_ortho_controls."
             ),
             parameters=GetOrthoCaseStatusArgs,
             handler=_get_ortho_case_status,
+            permissions=["orthodontics.cases.read"],
+            category=ToolCategory.READ,
+        ),
+        Tool(
+            name="list_patient_ortho_cases",
+            description=(
+                "Casos de ortodoncia de un paciente (todos los estados, el más "
+                "reciente primero) con su id, aparato, estado y próximo control. "
+                "Úsalo para obtener el case_id de get_ortho_case_status y "
+                "register_ortho_control."
+            ),
+            parameters=ListPatientOrthoCasesArgs,
+            handler=_list_patient_ortho_cases,
             permissions=["orthodontics.cases.read"],
             category=ToolCategory.READ,
         ),
@@ -122,7 +145,8 @@ def get_tools() -> list[Tool]:
             description=(
                 "Registrar un control de ortodoncia (arcos, procedimientos, "
                 "higiene, próximo control). También programa el recordatorio. "
-                "Requiere confirmación del usuario."
+                "Requiere confirmación del usuario. El case_id sale de "
+                "list_patient_ortho_cases."
             ),
             parameters=RegisterOrthoControlArgs,
             handler=_register_ortho_control,

@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 0000000
+last_verified_commit: 61af3af4
 ---
 
 # Odontogram — permissions
@@ -15,7 +15,8 @@ Returned by `OdontogramModule.get_permissions()`
 | `odontogram.read` | _Describe what this allows._ | _List the endpoints._ |
 | `odontogram.write` | _Describe what this allows._ | _List the endpoints._ |
 | `odontogram.treatments.read` | _Describe what this allows._ | _List the endpoints._ |
-| `odontogram.treatments.write` | _Describe what this allows._ | _List the endpoints._ |
+| `odontogram.treatments.write` | Create, edit, perform and remove a treatment. Preview pricing for a new treatment. | `POST /api/v1/odontogram/patients/{patient_id}/treatments`, `POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview`, `PUT /api/v1/odontogram/treatments/{id}`, `PATCH /api/v1/odontogram/treatments/{id}/perform`, `DELETE /api/v1/odontogram/treatments/{id}` |
+| `odontogram.treatments.price_override` | Override the catalog total when recording a new standalone treatment. Admin and dentist have this permission by default. | `POST /api/v1/odontogram/patients/{patient_id}/treatments` when `price` is supplied |
 
 ## Role assignment
 

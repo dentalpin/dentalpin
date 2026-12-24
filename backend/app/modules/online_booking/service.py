@@ -21,15 +21,22 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import and_, case, func, literal, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
+from app.core.email.encryption import decrypt_password, encrypt_password
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
-from app.modules.agenda.service import AppointmentService, CabinetService
+from app.modules.agenda.service import (
+    AppointmentService,
+    CabinetService,
+    InvalidTransitionError,
+)
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.service import (
+    NotificationService,
     appointment_when_context,
     resolve_clinic_communication_locale,
 )
@@ -38,6 +45,7 @@ from app.modules.patients.service import PatientService
 from app.modules.schedules.services.availability import AvailabilityService
 from app.modules.schedules.services.clinic_hours import ClinicHoursService
 
+from . import manage
 from .exceptions import (
     BookingConflictError,
     BookingForbiddenError,
@@ -49,7 +57,16 @@ from .exceptions import (
 )
 from .logo import sanitize_logo
 from .models import BookingRequest, BookingSettings
-from .schemas import AcceptInput, LogoInput, RejectInput, RequestInput, SettingsInput, https_origin
+from .schemas import (
+    AcceptInput,
+    IntegrationRequestInput,
+    LogoInput,
+    RejectInput,
+    RequestInput,
+    SettingsInput,
+    SettingsOut,
+    https_origin,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +78,8 @@ SLOT_TAKEN = "Time slot is no longer available"
 SLOT_OCCUPIED = "Time slot is occupied; choose another time"
 LIMIT_REACHED = "Booking limit reached"
 PATIENT_LIMIT_REACHED = "Active request limit reached"
+# obk_ prefix for secret scanning, mirroring tel_ / dp_ / whsec_.
+INTEGRATION_SECRET_PREFIX = "obk_"
 
 
 def find_reason(config: BookingSettings, reason_id: str | None, *, active: bool = True):
@@ -138,6 +157,14 @@ def decision_time():
             else_=confirmed_deadline(),
         ),
     )
+
+
+def effective_status(row: BookingRequest, now: datetime) -> str:
+    """Stored status, or ``expired`` for a confirmed request past its grace
+    window that the periodic cleanup has not marked yet."""
+    if row.status == "confirmed" and row.start_time + CONFIRMED_GRACE <= now:
+        return "expired"
+    return row.status
 
 
 def minutes(value):
@@ -401,6 +428,10 @@ async def reserve(
         raise BookingConflictError(LIMIT_REACHED)
     if config.active_patient_limit:
         # Pending holds the same contact already has with this professional.
+        # A request from an integration may carry no email: match the phone only.
+        contact = [BookingRequest.contact_phone == item.contact_phone]
+        if item.contact_email:
+            contact.append(func.lower(BookingRequest.contact_email) == item.contact_email.lower())
         active = await db.scalar(
             select(func.count())
             .select_from(BookingRequest)
@@ -408,10 +439,7 @@ async def reserve(
                 BookingRequest.clinic_id == clinic_id,
                 BookingRequest.professional_id == config.professional_id,
                 live_hold(now),
-                or_(
-                    func.lower(BookingRequest.contact_email) == item.contact_email.lower(),
-                    BookingRequest.contact_phone == item.contact_phone,
-                ),
+                or_(*contact),
             )
         )
         if active >= config.active_patient_limit:
@@ -532,6 +560,9 @@ async def _queue_staff_alerts(
             logger.error("Could not queue booking staff alert for clinic %s", clinic_id)
 
 
+Replaced = aliased(Appointment)
+
+
 class BookingService:
     """Clinic-scoped booking operations; HTTP transport is handled by the router."""
 
@@ -549,11 +580,17 @@ class BookingService:
         return config
 
     @staticmethod
-    async def get_settings(db: AsyncSession, clinic_id: UUID) -> SettingsInput:
+    async def get_settings(db: AsyncSession, clinic_id: UUID) -> SettingsOut:
         config = await db.get(BookingSettings, clinic_id)
-        if config is None:
-            return SettingsInput()
-        return SettingsInput.model_validate(config, from_attributes=True)
+        base = (
+            SettingsInput()
+            if config is None
+            else SettingsInput.model_validate(config, from_attributes=True)
+        )
+        return SettingsOut(
+            **base.model_dump(),
+            manage_links_signing_configured=manage.can_sign(),
+        )
 
     @staticmethod
     async def update_settings(db: AsyncSession, clinic_id: UUID, data: SettingsInput):
@@ -590,7 +627,10 @@ class BookingService:
             if reason.id in {"first_visit", "checkup"}:
                 setattr(config, f"{reason.id}_minutes", reason.duration_minutes)
         await db.flush()
-        return data
+        return SettingsOut(
+            **data.model_dump(),
+            manage_links_signing_configured=manage.can_sign(),
+        )
 
     @staticmethod
     async def upload_logo(db: AsyncSession, clinic_id: UUID, data: LogoInput) -> None:
@@ -742,6 +782,106 @@ class BookingService:
         return "Your confirmation email has been queued."
 
     @staticmethod
+    async def integration_secret(db: AsyncSession, clinic_id: UUID) -> str | None:
+        """The clinic's signing secret in clear, or None while the entry is closed."""
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None or not config.integration_secret_encrypted:
+            return None
+        return decrypt_password(config.integration_secret_encrypted)
+
+    @staticmethod
+    async def has_integration_secret(db: AsyncSession, clinic_id: UUID) -> bool:
+        config = await db.get(BookingSettings, clinic_id)
+        return bool(config and config.integration_secret_encrypted)
+
+    @staticmethod
+    async def rotate_integration_secret(db: AsyncSession, clinic_id: UUID) -> str:
+        """Generate (or replace) the signing secret; the clear value is returned once."""
+        await lock_clinic(db, clinic_id)
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None:
+            raise BookingConflictError("Save booking settings first")
+        plaintext = INTEGRATION_SECRET_PREFIX + secrets.token_urlsafe(32)
+        config.integration_secret_encrypted = encrypt_password(plaintext)
+        await db.flush()
+        return plaintext
+
+    @staticmethod
+    async def revoke_integration_secret(db: AsyncSession, clinic_id: UUID) -> None:
+        """Close the integration entry; requests already received are kept."""
+        await lock_clinic(db, clinic_id)
+        config = await db.get(BookingSettings, clinic_id)
+        if config:
+            config.integration_secret_encrypted = None
+            await db.flush()
+
+    @staticmethod
+    async def create_integration_request(
+        db: AsyncSession, clinic_id: UUID, data: IntegrationRequestInput
+    ) -> tuple[BookingRequest, bool]:
+        """Store a request an authenticated integration took on the clinic's behalf.
+
+        Same rules as the public form (``reserve``), but the integration already
+        confirmed with the person: no captcha, no confirmation email, and the
+        request is ``confirmed`` at once so it reaches the inbox. Returns the
+        request and whether this call created it: a retry with the same
+        ``external_ref`` returns the stored request and creates nothing.
+        """
+        config = await db.get(BookingSettings, clinic_id)
+        if config is None:
+            raise BookingNotFoundError("Integration not configured")
+        # The clinic lock makes the reference lookup and the reservation atomic.
+        await lock_clinic(db, clinic_id)
+        now = datetime.now(UTC)
+        start = data.start_time.astimezone(UTC)
+        existing = await db.scalar(
+            select(BookingRequest).where(
+                BookingRequest.clinic_id == clinic_id,
+                BookingRequest.external_ref == data.external_ref,
+            )
+        )
+        email = str(data.contact_email).strip().lower() if data.contact_email else None
+        if existing is not None:
+            # Retention erases the contact data of an old accepted request; name and
+            # phone are required here, so both empty means erased, not different.
+            erased = existing.contact_name is None and existing.contact_phone is None
+            if (
+                existing.start_time != start
+                or existing.reason != data.reason
+                or existing.source != data.source
+                or (
+                    not erased
+                    and (
+                        existing.contact_name != data.contact_name
+                        or existing.contact_phone != data.contact_phone
+                        or existing.contact_email != email
+                        or existing.language != data.language
+                    )
+                )
+            ):
+                raise BookingConflictError("external_ref was already used with different data")
+            return existing, False
+        item = BookingRequest(
+            clinic_id=clinic_id,
+            professional_id=config.professional_id,
+            start_time=start,
+            end_time=start + timedelta(minutes=config.slot_minutes),
+            status="confirmed",
+            contact_name=data.contact_name,
+            contact_email=email,
+            contact_phone=data.contact_phone,
+            reason=data.reason,
+            language=data.language,
+            # Never pending: the column is NOT NULL, so it records the arrival.
+            confirmation_deadline=now,
+            source=data.source,
+            external_ref=data.external_ref,
+        )
+        await reserve(db, clinic_id, config, item, now)
+        await _queue_staff_alerts(db, clinic_id, config, item)
+        return item, True
+
+    @staticmethod
     async def confirm(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
         config = await BookingService.public_settings(db, clinic_id)
         await lock_clinic(db, clinic_id)
@@ -810,8 +950,16 @@ class BookingService:
                 User.first_name,
                 User.last_name,
                 Appointment.start_time,
+                Replaced.start_time,
             )
             .outerjoin(User, User.id == BookingRequest.decided_by)
+            .outerjoin(
+                Replaced,
+                and_(
+                    Replaced.id == BookingRequest.replaces_appointment_id,
+                    Replaced.clinic_id == clinic_id,
+                ),
+            )
             # An accepted request may have been booked at another time (#1619):
             # the history shows and links the appointment's time.
             .outerjoin(
@@ -828,7 +976,7 @@ class BookingService:
         )
         config = await db.get(BookingSettings, clinic_id)
         items = []
-        for row, decided_at, first_name, last_name, booked_at in result.all():
+        for row, decided_at, first_name, last_name, booked_at, replaced_at in result.all():
             reason = find_reason(config, row.reason, active=False) if config else None
             minutes = int((row.end_time - row.start_time).total_seconds() / 60)
             handled = status != "pending"
@@ -851,11 +999,15 @@ class BookingService:
                     "reason_name_es": reason["name_es"] if reason else row.reason,
                     "reason_name_en": reason["name_en"] if reason else row.reason,
                     "default_duration_minutes": reason["duration_minutes"] if reason else minutes,
+                    "source": row.source,
                     "decided_at": decided_at if handled else None,
                     "decided_by_name": (decider or None) if handled else None,
                     "rejection_message": row.rejection_message if handled else None,
                     "appointment_id": row.appointment_id if handled else None,
                     "appointment_start_time": booked_at if handled else None,
+                    "replaces_appointment_id": row.replaces_appointment_id,
+                    "replaces_start_time": replaced_at,
+                    "patient_id": row.patient_id,
                 }
             )
         return items, total or 0
@@ -975,6 +1127,9 @@ class BookingService:
             ):
                 raise BookingNotFoundError("Patient not found")
             patient_id = data.patient_id
+        elif row.replaces_appointment_id and row.patient_id:
+            # A change request already knows the patient (signed link, #1727).
+            patient_id = row.patient_id
         else:
             # Same rule as PatientCreate/PatientUpdate: a patient created here
             # without a surname could not be edited afterwards (#1044).
@@ -990,10 +1145,19 @@ class BookingService:
                     if "email" in data.model_fields_set
                     else row.contact_email,
                     "phone": data.phone if "phone" in data.model_fields_set else row.contact_phone,
+                    **({"preferred_language": row.language} if row.language else {}),
                 },
                 send_welcome=False,
             )
             patient_id = patient.id
+            if row.language:
+                # The new patient keeps the language they booked in: the
+                # appointment confirmation queued below reads this (#1764).
+                prefs = await NotificationService.get_or_create_patient_preferences(
+                    db, ctx.clinic_id, patient_id, commit=False
+                )
+                prefs.preferred_locale = row.language
+                await db.flush()
         try:
             appt = await AppointmentService.create_appointment(
                 db,
@@ -1009,6 +1173,9 @@ class BookingService:
             )
         except IntegrityError as exc:
             raise BookingConflictError(SLOT_OCCUPIED) from exc
+        if row.replaces_appointment_id:
+            # Same transaction as the new appointment: either both happen or neither.
+            await BookingService._cancel_replaced(db, ctx, row, patient_id)
         row.status = "accepted"
         row.end_time = row.start_time + timedelta(minutes=data.duration_minutes)
         row.decided_at = now
@@ -1049,3 +1216,199 @@ class BookingService:
         row.rejection_message = data.message
         await db.flush()
         return "rejected"
+
+    @staticmethod
+    async def _cancel_replaced(
+        db: AsyncSession, ctx, row: BookingRequest, patient_id: UUID
+    ) -> None:
+        old = await db.scalar(
+            select(Appointment)
+            .where(
+                Appointment.id == row.replaces_appointment_id,
+                Appointment.clinic_id == ctx.clinic_id,
+                Appointment.patient_id == patient_id,
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if old is None or old.status not in manage.MANAGEABLE:
+            # Already cancelled, moved on or attended: nothing left to replace.
+            return
+        try:
+            await AppointmentService.transition(
+                db, old, "cancelled", changed_by=ctx.user_id, note=manage.NOTE_REPLACED
+            )
+        except InvalidTransitionError:
+            return
+
+    # -- patient "manage my appointment" links (#1727) -----------------------
+
+    @staticmethod
+    async def _manage_target(
+        db: AsyncSession, clinic_id: UUID, token: str
+    ) -> tuple[BookingSettings, Appointment, bool]:
+        """Resolve a link token to its appointment; ``late`` when inside the notice window.
+
+        Every failure answers alike (404 or 410) so a link reveals nothing.
+        """
+        config = await db.get(BookingSettings, clinic_id)
+        if (
+            config is None
+            or not config.enabled
+            or not config.manage_links_enabled
+            or not config.public_url
+        ):
+            raise BookingNotFoundError("Not available")
+        try:
+            appointment_id, version = manage.verify(token, clinic_id)
+        except manage.ManageLinkError as exc:
+            raise BookingGoneError("This link is no longer valid") from exc
+        appointment = await db.scalar(
+            select(Appointment).where(
+                Appointment.id == appointment_id, Appointment.clinic_id == clinic_id
+            )
+        )
+        now = datetime.now(UTC)
+        if (
+            appointment is None
+            or appointment.status not in manage.MANAGEABLE
+            or manage.appointment_version(appointment.start_time) != version
+            or appointment.start_time <= now
+        ):
+            raise BookingGoneError("This link is no longer valid")
+        late = now >= appointment.start_time - timedelta(hours=config.manage_min_notice_hours)
+        return config, appointment, late
+
+    @staticmethod
+    def _manage_reason(config: BookingSettings, appointment: Appointment) -> dict | None:
+        """The active visit reason whose length fits the existing appointment."""
+        minutes = int((appointment.end_time - appointment.start_time).total_seconds() / 60)
+        fitting = [
+            reason
+            for reason in config.reasons
+            if reason.get("active", True) and reason["duration_minutes"] >= minutes
+        ]
+        return min(fitting, key=lambda reason: reason["duration_minutes"]) if fitting else None
+
+    @staticmethod
+    async def manage_meta(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
+        config, appointment, late = await BookingService._manage_target(db, clinic_id, token)
+        clinic = await db.get(Clinic, clinic_id)
+        reason = BookingService._manage_reason(config, appointment)
+        # v1 books for one configured professional: another professional's
+        # visit can only be changed by phone.
+        can_change = (
+            not late
+            and reason is not None
+            and appointment.professional_id == config.professional_id
+            and await bookable_professional(db, clinic_id, config.professional_id)
+        )
+        return {
+            "clinic_name": clinic.name if clinic else "",
+            "clinic_phone": clinic.phone if clinic else None,
+            "start_time": appointment.start_time,
+            "end_time": appointment.end_time,
+            "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
+            "status": "late" if late else "open",
+            "can_cancel": not late,
+            "can_change": can_change,
+            "reason": reason["id"] if can_change else None,
+            "slot_minutes": config.slot_minutes if can_change else None,
+        }
+
+    @staticmethod
+    async def manage_cancel(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
+        await lock_clinic(db, clinic_id)
+        _, appointment, late = await BookingService._manage_target(db, clinic_id, token)
+        if late:
+            raise BookingConflictError("Too close to the appointment")
+        try:
+            await AppointmentService.transition(
+                db, appointment, "cancelled", note=manage.NOTE_PATIENT_CANCEL
+            )
+        except InvalidTransitionError as exc:
+            raise BookingGoneError("This link is no longer valid") from exc
+        return {"status": "cancelled"}
+
+    @staticmethod
+    async def manage_change(db: AsyncSession, clinic_id: UUID, data) -> dict:
+        """Ask for another slot. The current appointment is left untouched."""
+        await lock_clinic(db, clinic_id)
+        config, appointment, late = await BookingService._manage_target(db, clinic_id, data.token)
+        reason = BookingService._manage_reason(config, appointment)
+        patient = await db.get(Patient, appointment.patient_id) if appointment.patient_id else None
+        if (
+            late
+            or reason is None
+            or appointment.professional_id != config.professional_id
+            or patient is None
+            or patient.clinic_id != clinic_id
+            or not patient.email
+        ):
+            raise BookingConflictError("This appointment cannot be changed online")
+        now = datetime.now(UTC)
+        # A newer request supersedes an earlier one for the same appointment.
+        previous = (
+            await db.scalars(
+                select(BookingRequest).where(
+                    BookingRequest.clinic_id == clinic_id,
+                    BookingRequest.replaces_appointment_id == appointment.id,
+                    BookingRequest.status == "confirmed",
+                )
+            )
+        ).all()
+        for old in previous:
+            old.status = "expired"
+            old.decided_at = now
+        start = data.start_time.astimezone(UTC)
+        item = BookingRequest(
+            clinic_id=clinic_id,
+            professional_id=config.professional_id,
+            start_time=start,
+            end_time=start + timedelta(minutes=reason["duration_minutes"]),
+            # The signed link already proves the patient controls this mailbox.
+            status="confirmed",
+            contact_name=f"{patient.first_name} {patient.last_name}".strip(),
+            contact_first_name=patient.first_name,
+            contact_last_name=patient.last_name,
+            contact_email=patient.email.strip().lower(),
+            contact_phone=patient.phone,
+            reason=reason["id"],
+            confirmation_deadline=now,
+            patient_id=patient.id,
+            replaces_appointment_id=appointment.id,
+            language=data.language,
+        )
+        await reserve(db, clinic_id, config, item, now)
+        await _queue_staff_alerts(db, clinic_id, config, item)
+        return {
+            "status": "requested",
+            "start_time": item.start_time.isoformat(),
+            "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
+        }
+
+    @staticmethod
+    async def appointment_links(db: AsyncSession, appointment: Appointment) -> dict[str, str]:
+        """URLs for the patient emails, or ``{}`` when links are off or no longer useful."""
+        config = await db.get(BookingSettings, appointment.clinic_id)
+        if (
+            config is None
+            or not config.enabled
+            or not config.manage_links_enabled
+            or not config.public_url
+            or appointment.status not in manage.MANAGEABLE
+            or datetime.now(UTC)
+            >= appointment.start_time - timedelta(hours=config.manage_min_notice_hours)
+        ):
+            return {}
+        token = manage.mint(appointment.clinic_id, appointment.id, appointment.start_time)
+        if token is None:
+            return {}
+        return {
+            "appointment_cancel_url": manage.build_url(
+                config.public_url, appointment.clinic_id, token, "cancel"
+            ),
+            "appointment_change_url": manage.build_url(
+                config.public_url, appointment.clinic_id, token, "change"
+            ),
+        }

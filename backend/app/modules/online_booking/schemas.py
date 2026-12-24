@@ -48,6 +48,19 @@ def https_origin(value: str, *, allow_local: bool = False) -> str | None:
     return f"{parsed.scheme}://{hostname.lower()}" + (f":{port}" if port else "")
 
 
+def e164_phone(value: str) -> str:
+    """Validate a phone number (Spanish when no country code) and return it as E.164."""
+    import phonenumbers
+
+    try:
+        number = phonenumbers.parse(value, "ES")
+    except phonenumbers.NumberParseException as exc:
+        raise ValueError("Invalid phone number") from exc
+    if not phonenumbers.is_valid_number(number) or number.extension:
+        raise ValueError("Invalid phone number")
+    return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+
+
 class ReasonInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     id: str = Field(min_length=1, max_length=30, pattern=r"^[a-z0-9_]+$")
@@ -61,7 +74,7 @@ class ReasonInput(BaseModel):
     weekly_limit: int | None = Field(default=None, ge=1, le=10000)
 
 
-class SettingsInput(BaseModel):
+class _SettingsFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reasons: list[ReasonInput] = Field(
         default_factory=default_reasons, min_length=1, max_length=30, validate_default=True
@@ -87,6 +100,8 @@ class SettingsInput(BaseModel):
     embed_origins: list[str] = Field(default_factory=list, max_length=10)
     ask_existing_patient: bool = False
     allow_comment: bool = False
+    manage_links_enabled: bool = False
+    manage_min_notice_hours: int = Field(default=24, ge=0, le=720)
 
     staff_emails: list[EmailStr] = Field(default_factory=list, max_length=10)
 
@@ -148,6 +163,18 @@ class SettingsInput(BaseModel):
         return value
 
 
+class SettingsInput(_SettingsFields):
+    # Read-only server status echoed by GET /settings; tolerated on PUT so
+    # GET -> PUT roundtrips stay valid, and excluded from model_dump().
+    manage_links_signing_configured: bool | None = Field(default=None, exclude=True)
+
+
+class SettingsOut(_SettingsFields):
+    """Settings returned to staff, plus server-only readiness booleans."""
+
+    manage_links_signing_configured: bool = False
+
+
 class LogoInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     filename: str = Field(min_length=1, max_length=255)
@@ -184,15 +211,7 @@ class RequestInput(BaseModel):
     @field_validator("contact_phone")
     @classmethod
     def valid_phone(cls, value: str) -> str:
-        import phonenumbers
-
-        try:
-            number = phonenumbers.parse(value, "ES")
-        except phonenumbers.NumberParseException as exc:
-            raise ValueError("Invalid phone number") from exc
-        if not phonenumbers.is_valid_number(number) or number.extension:
-            raise ValueError("Invalid phone number")
-        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+        return e164_phone(value)
 
     @field_validator("start_time")
     @classmethod
@@ -202,9 +221,75 @@ class RequestInput(BaseModel):
         return value
 
 
+class IntegrationRequestInput(BaseModel):
+    """A request sent by a trusted integration (phone assistant, chat, call centre).
+
+    Contact and scheduling data only: unknown fields are rejected, and there is
+    no comment or other free text. The email is optional because it is rarely
+    collected on the phone.
+    """
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    start_time: AwareDatetime
+    reason: str = Field(min_length=1, max_length=30, pattern=r"^[a-z0-9_]+$")
+    contact_name: str = Field(min_length=1, max_length=120)
+    contact_phone: str = Field(min_length=1, max_length=30, pattern=r"^\+?[0-9 ()-]+$")
+    contact_email: EmailStr | None = None
+    language: Literal["es", "en"] | None = None
+    # ``web`` is reserved for the public form.
+    source: Literal["phone", "chat", "other"]
+    external_ref: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._:-]+$")
+
+    @field_validator("contact_phone")
+    @classmethod
+    def valid_phone(cls, value: str) -> str:
+        return e164_phone(value)
+
+
+class IntegrationRequestOut(BaseModel):
+    id: UUID
+    status: str
+
+
+class IntegrationState(BaseModel):
+    """Integration entry of the clinic. ``secret`` is present only in the
+    response to the call that generated it."""
+
+    has_secret: bool
+    endpoint_path: str
+    secret: str | None = None
+
+
 class ConfirmInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     token: str = Field(min_length=30, max_length=200)
+
+
+class ManageTokenInput(BaseModel):
+    """Signed per-appointment link token (#1727); sent in the body, never in the URL."""
+
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=30, max_length=1000)
+
+
+class ManageChangeInput(ManageTokenInput):
+    start_time: datetime
+    language: str | None = Field(default=None, max_length=10)
+
+
+class ManageMeta(BaseModel):
+    """Only what the patient already knows: when, and which clinic. Nothing clinical."""
+
+    clinic_name: str
+    clinic_phone: str | None
+    start_time: datetime
+    end_time: datetime
+    timezone: str
+    status: str  # "open" | "late"
+    can_cancel: bool
+    can_change: bool
+    reason: str | None = None
+    slot_minutes: int | None = None
 
 
 class AcceptInput(BaseModel):
@@ -289,12 +374,17 @@ class BookingRequestOut(BaseModel):
     reason_name_es: str
     reason_name_en: str
     default_duration_minutes: int
+    source: Literal["web", "phone", "chat", "other"] = "web"
     # Decision data, filled only by the handled-history filters (#1615).
     decided_at: datetime | None = None
     decided_by_name: str | None = None
     rejection_message: str | None = None
     appointment_id: UUID | None = None
     appointment_start_time: datetime | None = None
+    # Change-of-appointment request (#1727): the visit it will replace.
+    replaces_appointment_id: UUID | None = None
+    replaces_start_time: datetime | None = None
+    patient_id: UUID | None = None
 
 
 class PatientSuggestion(BaseModel):

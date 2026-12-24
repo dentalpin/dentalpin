@@ -101,11 +101,11 @@ const smtpForm = ref<SmtpSettingsUpdate>({
 const smtpTestEmail = ref('')
 
 // Provider options
-const providerOptions = [
+const providerOptions = computed(() => [
   { value: 'smtp', label: 'SMTP' },
-  { value: 'console', label: 'Console (desarrollo)' },
-  { value: 'disabled', label: 'Deshabilitado' }
-]
+  { value: 'console', label: t('notifications.smtp.providers.console') },
+  { value: 'disabled', label: t('notifications.smtp.providers.disabled') }
+])
 
 // Initialize local settings from fetched settings
 watch(settings, (newSettings) => {
@@ -938,7 +938,7 @@ if (!isAdmin.value) {
                 <UFormField :label="t('notifications.smtp.fromName')">
                   <UInput
                     v-model="smtpForm.from_name"
-                    placeholder="Mi Clinica Dental"
+                    :placeholder="t('notifications.smtp.fromNamePlaceholder')"
                   />
                 </UFormField>
               </div>

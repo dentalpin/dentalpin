@@ -6,6 +6,8 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any
 
+from pydantic import BaseModel
+
 from app.core.agents.tools.schema import tool_to_anthropic_schema, tool_to_openai_schema
 from app.core.agents.tools.tool import Tool, ToolResult
 
@@ -18,6 +20,23 @@ logger = logging.getLogger(__name__)
 
 class ToolRegistryError(Exception):
     """Raised for registration conflicts or invocation failures."""
+
+
+def undeclared_arguments(model: type[BaseModel], arguments: Any) -> list[str]:
+    """Keys of ``arguments`` that ``model`` does not declare, sorted.
+
+    A field's alias counts as declared. A model that opts into
+    ``extra="allow"`` accepts any key, so nothing is undeclared.
+    """
+    if not isinstance(arguments, dict) or model.model_config.get("extra") == "allow":
+        return []
+    declared: set[str] = set()
+    for name, info in model.model_fields.items():
+        declared.add(name)
+        for alias in (info.alias, info.validation_alias):
+            if isinstance(alias, str):
+                declared.add(alias)
+    return sorted(str(key) for key in arguments if key not in declared)
 
 
 class ToolRegistry:
@@ -97,11 +116,13 @@ class ToolRegistry:
 
         1. Tool exists
         2. ``ctx.allowed_tools`` subset check, when the context declares one
-        3. Guardrails check (rate limit, blocked, require-approval)
-        4. RBAC permission check against ``ctx.permissions``
-        5. Pydantic validation of ``arguments``
-        6. Handler execution
-        7. Audit-log write (regardless of success/failure)
+        3. Undeclared-argument check: a key the parameter model does not
+           declare fails the call, naming the key and the accepted ones
+        4. Guardrails check (rate limit, blocked, require-approval)
+        5. RBAC permission check against ``ctx.permissions``
+        6. Pydantic validation of ``arguments``
+        7. Handler execution
+        8. Audit-log write (regardless of success/failure)
 
         The subset check runs before guardrails on purpose: a call the
         agent was never allowed to make should not consume its rate
@@ -130,6 +151,14 @@ class ToolRegistry:
                 execution_time_ms=0,
             )
             return ToolResult(ok=False, error=f"not in allowed_tools: {qualified_name}")
+
+        # Undeclared arguments fail before the guardrails, so a malformed
+        # call neither uses up the rate limit nor opens an approval request
+        # that could only fail once approved. ``_invoke`` checks again for
+        # replays of stored arguments (``execute_approved``).
+        rejected = await self._reject_undeclared(ctx, tool, qualified_name, arguments)
+        if rejected is not None:
+            return rejected
 
         decision = guardrails_check(ctx, tool, qualified_name, ctx.guardrail_config)
         if decision is GuardrailDecision.BLOCK:
@@ -201,6 +230,40 @@ class ToolRegistry:
         )
         return ToolResult(ok=False, error=error)
 
+    async def _reject_undeclared(
+        self,
+        ctx: AgentContext,
+        tool: Tool,
+        qualified_name: str,
+        arguments: dict[str, Any],
+    ) -> ToolResult | None:
+        """Fail a call that passes an argument the tool does not declare.
+
+        Pydantic drops keys a model does not declare, so without this the
+        call would answer as if the argument had not been passed ("page 2"
+        returning page 1). The error names the keys and the accepted ones
+        so the model can retry. ``None`` when every key is declared.
+        """
+        from app.core.agents.service import AuditService
+
+        unknown = undeclared_arguments(tool.parameters, arguments)
+        if not unknown:
+            return None
+        accepted = ", ".join(tool.parameters.model_fields) or "(none)"
+        error = (
+            f"validation error: unknown argument(s): {', '.join(unknown)}; "
+            f"this tool accepts: {accepted}"
+        )
+        await AuditService.record(
+            ctx,
+            qualified_name,
+            arguments,
+            error=error,
+            status="FAILED",
+            execution_time_ms=0,
+        )
+        return ToolResult(ok=False, error=error)
+
     async def _invoke(
         self,
         ctx: AgentContext,
@@ -210,7 +273,7 @@ class ToolRegistry:
         *,
         rollback_on_error: bool = False,
     ) -> ToolResult:
-        """RBAC check, validation, handler and audit row (steps 4-7).
+        """RBAC check, validation, handler and audit row (steps 5-8).
 
         Shared by :meth:`call` and :meth:`execute_approved`.
         ``rollback_on_error`` rolls the session back when the handler
@@ -233,6 +296,10 @@ class ToolRegistry:
                     execution_time_ms=0,
                 )
                 return ToolResult(ok=False, error=f"permission denied: {required}")
+
+        rejected = await self._reject_undeclared(ctx, tool, qualified_name, arguments)
+        if rejected is not None:
+            return rejected
 
         try:
             validated = tool.parameters.model_validate(arguments)

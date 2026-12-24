@@ -71,7 +71,7 @@ consent rules.
 
 Under **Channels**, turn on **Add appointments to calendars from email** and save. This setting defaults to off for each clinic.
 
-Patients can open the `.ics` file attached to confirmations and reminders in Apple Calendar or Outlook. The bundled templates also offer a Google Calendar button. Clicking it shares the appointment title, clinic location and times with Google. The file and link omit people's names and clinical details.
+Patients can open the `appointment.ics` file attached to confirmations and reminders in Apple Calendar or Outlook. The bundled templates also offer a Google Calendar button. Clicking it shares the appointment title, clinic location and times with Google. The file and link omit people's names and clinical details.
 
 For a custom HTML email, wrap the whole link and attachment hint in a condition.
 

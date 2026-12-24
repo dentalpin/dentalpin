@@ -222,21 +222,42 @@ class EmailLogResponse(BaseModel):
     id: UUID
     clinic_id: UUID
     channel: str
+    direction: str = "outbound"
     to_address: str
     patient_id: UUID | None
+    patient_name: str | None = None
     template_key: str
     subject: str | None
     status: str
+    status_reason: str | None = None
+    skip_category: str | None = None
     attempts: int
+    max_attempts: int = 5
+    next_attempt_at: datetime | None = None
     provider: str | None
     provider_message_id: str | None
     error_message: str | None
+    sent_manually: bool = False
     created_at: datetime
     sent_at: datetime | None
     delivered_at: datetime | None
+    read_at: datetime | None = None
     triggered_by_event: str | None
+    triggered_by_user_id: UUID | None = None
 
     model_config = {"from_attributes": True}
+
+
+class MessageLogsSummaryResponse(BaseModel):
+    """Summary counters for outbound/inbound communication messages."""
+
+    days: int
+    failed: int
+    failed_last_7_days: int
+    pending: int
+    skipped_consent: int
+    total: int
+    by_status: dict[str, int] = Field(default_factory=dict)
 
 
 class MessageContent(BaseModel):
@@ -267,6 +288,7 @@ class MessageDetailResponse(BaseModel):
     max_attempts: int
     next_attempt_at: datetime | None
     provider: str | None
+    provider_message_id: str | None = None
     sent_manually: bool
     created_at: datetime
     sent_at: datetime | None

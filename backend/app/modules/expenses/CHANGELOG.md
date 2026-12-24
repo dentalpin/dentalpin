@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix(#1739): the list table's category column renders `expenses.categories.<code>`; it had no cell template and showed the raw code (`rent`, `utilities`) while the badges and the filter on the same page were translated.
+
+- fix(#1745): `create_expense` (agent tool) passes `ctx.supervisor_id` as `created_by`; an expense created through the copilot had no author.
 - fix(#1672): the list page's category filter has an "All categories" item (`'all'` sentinel, sent as no `category` param); once a category was picked the list could not go back to every category without a reload.
 
 - fix(#1114): CSV import no longer answers 500 on a row with more cells than the header (extra cells are ignored), and reads a column whose header has surrounding spaces.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1756): the Budgets report "By status" card labels `sent` quotes through `budget.status.sent`; it showed the raw value `sent` in every language. `getBudgetStatusLabel` is typed over `BudgetStatus`, so a missing status fails typecheck.
 - fix(#1638): "Top treatments" (`/reports/budgets/by-treatment`) sums each line at `budget.pricing.net_line_total` (after the line discount and its share of the quote's global discount), so the column adds up to `Budget.total` like the summary and by-status cards. It summed `line_total`, the line before the global discount.
 - fix(#1640): the patient billing summary's `total_budgeted` and `total_discount` count each quote number once, at its latest live (not deleted) version. A quote rejected as v1 and accepted as v2 after a resend, or duplicated into a new version, was summed once per version. `work_in_progress` / `work_completed` are unchanged (per accepted version); the budget report still counts every version.
 - fix(#1561): the home Overdue tile and panel refetch on every mount instead of only while the shared `useHomeReports` state is empty (the `onActivated` refresh never ran: no `<KeepAlive>`), so a payment recorded elsewhere shows when you come back to Home. Cached rows stay on screen while it loads; both widgets share one request.
