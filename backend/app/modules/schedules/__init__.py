@@ -32,6 +32,7 @@ from .models import (
     ScheduleShift,
 )
 from .router import router
+from .services.availability import get_clinic_calendar
 
 
 class SchedulesModule(BaseModule):
@@ -81,6 +82,9 @@ class SchedulesModule(BaseModule):
             "navigation": [],
         },
     }
+
+    # Optional read-only provider, accessed via the active module registry.
+    get_clinic_calendar = staticmethod(get_clinic_calendar)
 
     def get_models(self) -> list:
         return [

@@ -111,6 +111,12 @@ watch(settings, (newSettings) => {
     localSettings.value = JSON.parse(JSON.stringify(newSettings.settings))
     hoursBeforeDraft.value = {}
     hasChanges.value = false
+    const reminder = localSettings.value.appointment_reminder
+    if (newSettings.open_days_status !== 'available' && reminder?.reminder_mode === 'open_days') {
+      // Display the effective fallback. Only an explicit save persists it.
+      reminder.reminder_mode = 'hours'
+      hasChanges.value = true
+    }
   }
   if (newSettings) {
     // A channel stored while it was connected stays stored after WhatsApp
@@ -168,7 +174,7 @@ function onSettingChange() {
 }
 
 // Per-type settings edited on this page (channels are not, yet).
-type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before'
+type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before' | 'reminder_mode' | 'open_days_before' | 'send_at'
 type ScalarSettings = Required<Pick<NotificationTypeSettings, ScalarSetting>>
 
 // Settings for a notification type, with defaults for anything unset
@@ -177,7 +183,10 @@ function settingsFor(key: string): ScalarSettings {
   return {
     enabled: setting?.enabled ?? true,
     auto_send: setting?.auto_send ?? true,
-    hours_before: setting?.hours_before ?? 24
+    hours_before: setting?.hours_before ?? 24,
+    reminder_mode: setting?.reminder_mode ?? 'hours',
+    open_days_before: setting?.open_days_before ?? 1,
+    send_at: setting?.send_at ?? '10:00'
   }
 }
 
@@ -218,10 +227,49 @@ function onHoursBeforeInput(key: string, value: string | number) {
   }
 }
 
+// Half-hour steps; a stored time that is not on the grid stays selectable.
+const SEND_AT_STEPS = Array.from({ length: 48 }, (_, i) =>
+  `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
+
+function sendAtItems(current: string): string[] {
+  return SEND_AT_STEPS.includes(current) ? SEND_AT_STEPS : [...SEND_AT_STEPS, current].sort()
+}
+
+const isOpenDays = (key: string) => settingsFor(key).reminder_mode === 'open_days'
+
+// The number in the sentence: days in open-days mode, hours otherwise.
+function leadValue(key: string) {
+  return isOpenDays(key) ? settingsFor(key).open_days_before : hoursBeforeInput(key)
+}
+
+function leadCount(key: string): number {
+  const n = Number(leadValue(key))
+  return Number.isFinite(n) ? n : 1
+}
+
+function onLeadInput(key: string, value: string | number) {
+  if (isOpenDays(key)) updateLocalSetting(key, 'open_days_before', Number(value))
+  else onHoursBeforeInput(key, value)
+}
+
+function leadInvalid(key: string): boolean {
+  return isOpenDays(key) ? calendarInvalid(key) : hoursBeforeInvalid(key)
+}
+
+// The fallback hours are tucked away in open-days mode. They show again if
+// the stored value cannot be saved, so nobody is stuck behind a hidden field.
+const fallbackOpen = ref<Record<string, boolean>>({})
+const fallbackShown = (key: string) => fallbackOpen.value[key] === true || hoursBeforeInvalid(key)
+
+function calendarInvalid(key: string) {
+  const { open_days_before: days, send_at: at } = settingsFor(key)
+  return !Number.isInteger(days) || days < 1 || days > 30 || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(at)
+}
+
 const hoursBeforeValid = computed(() =>
   notificationTypes.value
     .filter(type => type.supportsHoursBefore)
-    .every(type => !hoursBeforeInvalid(type.key))
+    .every(type => !hoursBeforeInvalid(type.key) && !calendarInvalid(type.key))
 )
 
 // Save all settings
@@ -617,23 +665,98 @@ if (!isAdmin.value) {
                     v-if="type.supportsHoursBefore"
                     class="flex flex-col items-center gap-1"
                   >
-                    <div class="flex items-center justify-center gap-2">
+                    <p
+                      v-if="settings?.open_days_status && settings.open_days_status !== 'available'"
+                      role="status"
+                      class="text-caption text-warning"
+                    >
+                      {{ t(settings.open_days_status === 'no_weekly_hours' ? 'notifications.missingHours' : 'notifications.missingSchedules') }}
+                    </p>
+                    <!-- One sentence: "Send [1] [open day before] at [10:00]". -->
+                    <div class="flex items-center justify-center gap-2 whitespace-nowrap">
+                      <span class="text-caption text-subtle">{{ t('notifications.sendPrefix') }}</span>
                       <!-- Left editable while invalid even if the type is off: the API rejects the value either way. -->
                       <UInput
-                        :model-value="hoursBeforeInput(type.key)"
+                        :model-value="leadValue(type.key)"
                         type="number"
-                        :min="HOURS_BEFORE_MIN"
-                        :max="HOURS_BEFORE_MAX"
+                        :min="isOpenDays(type.key) ? 1 : HOURS_BEFORE_MIN"
+                        :max="isOpenDays(type.key) ? 30 : HOURS_BEFORE_MAX"
                         step="1"
                         class="w-16"
-                        :color="hoursBeforeInvalid(type.key) ? 'error' : undefined"
-                        :highlight="hoursBeforeInvalid(type.key)"
-                        :aria-invalid="hoursBeforeInvalid(type.key)"
-                        :disabled="!settingsFor(type.key).enabled && !hoursBeforeInvalid(type.key)"
-                        @update:model-value="(v: string | number) => onHoursBeforeInput(type.key, v)"
+                        :aria-label="t('notifications.reminderMode')"
+                        :color="leadInvalid(type.key) ? 'error' : undefined"
+                        :highlight="leadInvalid(type.key)"
+                        :aria-invalid="leadInvalid(type.key)"
+                        :disabled="!settingsFor(type.key).enabled && !leadInvalid(type.key)"
+                        @update:model-value="(v: string | number) => onLeadInput(type.key, v)"
                       />
-                      <span class="text-caption text-subtle">{{ t('notifications.hoursBefore') }}</span>
+                      <USelect
+                        v-if="settings?.open_days_status === 'available'"
+                        :aria-label="t('notifications.reminderMode')"
+                        :items="[
+                          { label: t('notifications.byHours', leadCount(type.key)), value: 'hours' },
+                          { label: t('notifications.byOpenDays', leadCount(type.key)), value: 'open_days' }
+                        ]"
+                        :model-value="settingsFor(type.key).reminder_mode"
+                        :disabled="hoursBeforeInvalid(type.key) || calendarInvalid(type.key)"
+                        class="min-w-44"
+                        @update:model-value="v => updateLocalSetting(type.key, 'reminder_mode', v === 'open_days' ? v : 'hours')"
+                      />
+                      <span
+                        v-else
+                        class="text-caption text-subtle"
+                      >{{ t('notifications.byHours', leadCount(type.key)) }}</span>
+                      <template v-if="isOpenDays(type.key)">
+                        <span class="text-caption text-subtle">{{ t('notifications.atClinicTime') }}</span>
+                        <!-- A list, not a native time field: always 24 h, whatever the browser language. -->
+                        <USelect
+                          :items="sendAtItems(settingsFor(type.key).send_at)"
+                          class="w-24"
+                          :aria-label="t('notifications.atClinicTimeLabel')"
+                          :model-value="settingsFor(type.key).send_at"
+                          @update:model-value="v => updateLocalSetting(type.key, 'send_at', String(v))"
+                        />
+                      </template>
                     </div>
+                    <p
+                      v-if="isOpenDays(type.key) && calendarInvalid(type.key)"
+                      class="text-caption text-danger-accent"
+                    >
+                      {{ t('notifications.calendarRange') }}
+                    </p>
+                    <!-- Hours stay the fallback when the calendar goes away: tucked
+                         away, but opened by itself if a stored value needs fixing. -->
+                    <template v-if="isOpenDays(type.key)">
+                      <UButton
+                        v-if="!fallbackShown(type.key)"
+                        size="xs"
+                        variant="link"
+                        color="neutral"
+                        @click="fallbackOpen = { ...fallbackOpen, [type.key]: true }"
+                      >
+                        {{ t('notifications.fallbackToggle', { hours: settingsFor(type.key).hours_before }) }}
+                      </UButton>
+                      <div
+                        v-else
+                        class="flex items-center justify-center gap-2 whitespace-nowrap"
+                      >
+                        <span class="text-caption text-subtle">{{ t('notifications.fallbackIntro') }}</span>
+                        <UInput
+                          :model-value="hoursBeforeInput(type.key)"
+                          type="number"
+                          :min="HOURS_BEFORE_MIN"
+                          :max="HOURS_BEFORE_MAX"
+                          step="1"
+                          class="w-16"
+                          :aria-label="t('notifications.fallbackIntro')"
+                          :color="hoursBeforeInvalid(type.key) ? 'error' : undefined"
+                          :highlight="hoursBeforeInvalid(type.key)"
+                          :aria-invalid="hoursBeforeInvalid(type.key)"
+                          @update:model-value="(v: string | number) => onHoursBeforeInput(type.key, v)"
+                        />
+                        <span class="text-caption text-subtle">{{ t('notifications.hoursBefore') }}</span>
+                      </div>
+                    </template>
                     <p
                       v-if="hoursBeforeInvalid(type.key)"
                       class="text-caption text-danger-accent"

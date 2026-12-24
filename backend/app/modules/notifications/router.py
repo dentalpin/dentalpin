@@ -24,6 +24,7 @@ from .message_logs import (
     retry_failed_message,
 )
 from .models import NotificationPreference
+from .open_days import CalendarStatus, clinic_calendar
 from .schemas import (
     ChannelAvailabilityResponse,
     ClinicNotificationSettingsResponse,
@@ -299,7 +300,7 @@ async def update_patient_preferences(
 
 
 def _settings_response(
-    settings, available_channels: list[str]
+    settings, available_channels: list[str], open_days_status: CalendarStatus
 ) -> ClinicNotificationSettingsResponse:
     """Serialize clinic settings + the computed available_channels list."""
     return ClinicNotificationSettingsResponse(
@@ -311,6 +312,7 @@ def _settings_response(
         manual_channels=list(settings.manual_channels or []),
         settings=settings.settings,
         available_channels=available_channels,
+        open_days_status=open_days_status,
         created_at=settings.created_at,
         updated_at=settings.updated_at,
     )
@@ -331,7 +333,8 @@ async def get_clinic_settings(
     """
     settings = await NotificationService.get_or_create_clinic_settings(db, ctx.clinic_id)
     available = await NotificationService.available_channels(db, ctx.clinic_id)
-    return ApiResponse(data=_settings_response(settings, available))
+    calendar_status, _ = await clinic_calendar(db, ctx.clinic_id)
+    return ApiResponse(data=_settings_response(settings, available, calendar_status))
 
 
 @router.put("/settings", response_model=ApiResponse[ClinicNotificationSettingsResponse])
@@ -349,6 +352,17 @@ async def update_clinic_settings(
     be available to this clinic (422 otherwise).
     """
     payload = data.model_dump(exclude_unset=True)
+    calendar_status, _ = await clinic_calendar(db, ctx.clinic_id)
+    reminder = (payload.get("settings") or {}).get("appointment_reminder", {})
+    if reminder.get("reminder_mode") == "open_days" and calendar_status != "available":
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Open-day reminders require the Schedules module to be installed and active."
+                if calendar_status == "schedules_unavailable"
+                else "Set weekly clinic opening hours before enabling open-day reminders."
+            ),
+        )
     current = await NotificationService.get_or_create_clinic_settings(db, ctx.clinic_id)
     available = await NotificationService.available_channels(db, ctx.clinic_id)
 
@@ -384,7 +398,7 @@ async def update_clinic_settings(
         payload["manual_channels"] = [preferred, *effective_manual]
 
     settings = await NotificationService.update_clinic_settings(db, ctx.clinic_id, payload)
-    return ApiResponse(data=_settings_response(settings, available))
+    return ApiResponse(data=_settings_response(settings, available, calendar_status))
 
 
 # ============================================================================

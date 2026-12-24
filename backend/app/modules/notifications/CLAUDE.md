@@ -285,3 +285,11 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Calendar reminders (#1588)
+
+Read the optional calendar through the active module registry as described in `docs/technical/creating-modules.md` and ADR 0020. The notifications module never queries schedules tables or imports the optional module.
+
+The settings API reports `open_days_status` as `available`, `schedules_unavailable` or `no_weekly_hours`. A PUT requesting `reminder_mode=open_days` without a usable calendar returns 422. If the calendar becomes unavailable later, the sweep logs a warning and uses the saved `hours_before` without overwriting the selected mode.
+
+The local cutoff starts eligibility. A future scheduled appointment booked after that cutoff is picked up on the next sweep, even at night. The existing per-appointment and start-time deduplication key still applies.

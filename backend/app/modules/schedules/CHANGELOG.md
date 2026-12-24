@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1588): Expose a read-only clinic calendar through the active module registry.
 - fix(#1737): `find_free_slots` reads every page of the professional's bookings. It made one `list_appointments` call, which caps at 500 rows, so the bookings past the 500th were offered as free.
 
 - change(#1395): a professional whose weekly template has no shifts on any day follows the clinic's hours instead of being off every day, which also repairs the empty rows left by the old GET. The settings page shows the clinic's hours and says so. To mark a professional off, add an absence.

@@ -1,6 +1,6 @@
 ---
 module: notifications
-last_verified_commit: 0000000
+last_verified_commit: 8887633
 ---
 
 # Notifications — technical overview
@@ -129,6 +129,13 @@ module participates in the event bus).
 - Module CLAUDE notes: `backend/app/modules/notifications/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
 
+## Clinic calendar provider
+
+Read the optional calendar through the active module registry as described in [What is live at runtime](../creating-modules.md#what-is-live-at-runtime) and ADR 0020. The notifications module never queries schedules tables or imports the optional module.
+
+The settings API reports `open_days_status` as `available`, `schedules_unavailable` or `no_weekly_hours`. A PUT requesting `reminder_mode=open_days` without a usable calendar returns 422. If the calendar becomes unavailable later, the sweep logs a warning and uses the saved `hours_before` without overwriting the selected mode.
+
+The local cutoff starts eligibility. A future scheduled appointment booked after that cutoff is picked up on the next sweep, even at night. The existing per-appointment and start-time deduplication key still applies.
 ## Appointment calendars (#1724)
 
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.

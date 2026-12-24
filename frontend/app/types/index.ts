@@ -1190,6 +1190,9 @@ export interface NotificationTypeSettings {
   auto_send: boolean
   enabled: boolean
   hours_before?: number
+  reminder_mode?: 'hours' | 'open_days'
+  open_days_before?: number
+  send_at?: string
   channels?: string[]
 }
 
@@ -1208,6 +1211,7 @@ export interface ClinicNotificationSettings {
   sms_daily_limit: number
   /** Computed server-side: channels whose adapter supports this clinic. */
   available_channels: string[]
+  open_days_status?: 'available' | 'schedules_unavailable' | 'no_weekly_hours'
   settings: Record<string, NotificationTypeSettings>
   created_at: string
   updated_at: string
