@@ -2752,6 +2752,7 @@
     "atClinicTime": "um (Praxiszeit)",
     "calendarRange": "1 bis 30 Tage und eine gültige Uhrzeit eingeben.",
     "hoursBefore": "Std. vorher",
+    "hoursBeforeFallback": "Std. vorher (Ersatzwert)",
     "hoursBeforeRange": "Geben Sie eine ganze Stundenzahl von 1 bis 168 ein.",
     "testConnection": "Verbindung testen",
     "testEmailTitle": "Test-E-Mail senden",

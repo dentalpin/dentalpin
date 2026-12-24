@@ -152,9 +152,9 @@ async def _remind_clinic(
         window_end = now + timedelta(hours=hours_before)
     else:
         from .open_days import reminder_window_end
-        from .schemas import NotificationTypeSettingsUpdate
+        from .schemas import OpenDaysReminderConfig
 
-        config = NotificationTypeSettingsUpdate.model_validate(open_days)
+        config = OpenDaysReminderConfig.model_validate(open_days)
         window_end = await reminder_window_end(
             db, clinic_id, now, config.open_days_before, config.send_at
         )

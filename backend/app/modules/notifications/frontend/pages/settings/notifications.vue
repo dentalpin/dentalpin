@@ -676,10 +676,8 @@ if (!isAdmin.value) {
                         {{ t('notifications.calendarRange') }}
                       </p>
                     </template>
-                    <div
-                      v-else
-                      class="flex items-center justify-center gap-2"
-                    >
+                    <div class="flex items-center justify-center gap-2">
+                      <!-- Visible in both modes: in open-days mode it is the fallback used when the calendar goes away. -->
                       <!-- Left editable while invalid even if the type is off: the API rejects the value either way. -->
                       <UInput
                         :model-value="hoursBeforeInput(type.key)"
@@ -694,7 +692,7 @@ if (!isAdmin.value) {
                         :disabled="!settingsFor(type.key).enabled && !hoursBeforeInvalid(type.key)"
                         @update:model-value="(v: string | number) => onHoursBeforeInput(type.key, v)"
                       />
-                      <span class="text-caption text-subtle">{{ t('notifications.hoursBefore') }}</span>
+                      <span class="text-caption text-subtle">{{ t(settingsFor(type.key).reminder_mode === 'open_days' ? 'notifications.hoursBeforeFallback' : 'notifications.hoursBefore') }}</span>
                     </div>
                     <p
                       v-if="hoursBeforeInvalid(type.key)"

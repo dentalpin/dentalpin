@@ -2752,6 +2752,7 @@
     "atClinicTime": "诊所当地时间",
     "calendarRange": "请输入 1 至 30 天和有效时间。",
     "hoursBefore": "小时前",
+    "hoursBeforeFallback": "小时前（备用）",
     "hoursBeforeRange": "请输入 1 到 168 之间的整数小时数。",
     "testConnection": "测试连接",
     "testEmailTitle": "发送测试邮件",

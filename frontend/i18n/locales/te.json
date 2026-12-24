@@ -2752,6 +2752,7 @@
     "atClinicTime": "క్లినిక్ సమయం",
     "calendarRange": "1 నుండి 30 రోజులు మరియు సరైన సమయం నమోదు చేయండి.",
     "hoursBefore": "గం. ముందు",
+    "hoursBeforeFallback": "గం. ముందు (ప్రత్యామ్నాయం)",
     "hoursBeforeRange": "1 నుండి 168 మధ్య పూర్ణ సంఖ్యలో గంటలను నమోదు చేయండి.",
     "testConnection": "కనెక్షన్ పరీక్షించండి",
     "testEmailTitle": "పరీక్ష ఈమెయిల్ పంపండి",

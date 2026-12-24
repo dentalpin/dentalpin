@@ -2752,6 +2752,7 @@
     "atClinicTime": "à (heure du cabinet)",
     "calendarRange": "Indiquez 1 à 30 jours et une heure valide.",
     "hoursBefore": "h avant",
+    "hoursBeforeFallback": "h avant (repli)",
     "hoursBeforeRange": "Saisissez un nombre entier d'heures entre 1 et 168.",
     "testConnection": "Tester la connexion",
     "testEmailTitle": "Envoyer un email de test",

@@ -2752,6 +2752,7 @@
     "atClinicTime": "o (czas kliniki)",
     "calendarRange": "Podaj od 1 do 30 dni i poprawną godzinę.",
     "hoursBefore": "godz. wcześniej",
+    "hoursBeforeFallback": "godz. wcześniej (zapasowo)",
     "hoursBeforeRange": "Wpisz liczbę całkowitą godzin od 1 do 168.",
     "testConnection": "Testuj połączenie",
     "testEmailTitle": "Wyślij testowy e-mail",

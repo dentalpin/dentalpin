@@ -2752,6 +2752,7 @@
     "atClinicTime": "बजे (क्लिनिक का समय)",
     "calendarRange": "1 से 30 दिन और मान्य समय दर्ज करें।",
     "hoursBefore": "घंटे पहले",
+    "hoursBeforeFallback": "घंटे पहले (वैकल्पिक)",
     "hoursBeforeRange": "1 से 168 के बीच घंटों की पूर्ण संख्या दर्ज करें।",
     "testConnection": "कनेक्शन जाँचें",
     "testEmailTitle": "परीक्षण ईमेल भेजें",

@@ -2752,6 +2752,7 @@
     "atClinicTime": "ساعت به وقت مطب",
     "calendarRange": "۱ تا ۳۰ روز و زمان معتبر وارد کنید.",
     "hoursBefore": "ساعت قبل",
+    "hoursBeforeFallback": "ساعت قبل (پشتیبان)",
     "hoursBeforeRange": "یک عدد صحیح بین 1 تا 168 ساعت وارد کنید.",
     "testConnection": "آزمایش اتصال",
     "testEmailTitle": "ارسال ایمیل آزمایشی",

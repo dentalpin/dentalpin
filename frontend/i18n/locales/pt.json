@@ -2752,6 +2752,7 @@
     "atClinicTime": "às (hora da clínica)",
     "calendarRange": "Indique de 1 a 30 dias e uma hora válida.",
     "hoursBefore": "h antes",
+    "hoursBeforeFallback": "h antes (reserva)",
     "hoursBeforeRange": "Introduza um número inteiro de horas entre 1 e 168.",
     "testConnection": "Testar ligação",
     "testEmailTitle": "Enviar email de teste",

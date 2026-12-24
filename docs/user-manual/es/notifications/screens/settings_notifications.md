@@ -140,7 +140,7 @@ guardar.
 ## Antelación del recordatorio
 
 En **Recordatorio de cita**, el modo predeterminado sigue siendo **Horas antes**.
-Para contar solo aperturas, elige **Días de consulta antes**, indica de 1 a 30 días y una hora local de la clínica y guarda los cambios.
+Para contar solo aperturas, elige **Días de consulta antes**, indica de 1 a 30 días y una hora local de la clínica y guarda los cambios. El campo **h antes (de reserva)** sigue visible en este modo: es la antelación que se usa si el calendario deja de estar disponible.
 Con un día de antelación, si el fin de semana está cerrado, el recordatorio del lunes se prepara el viernes. Se respetan los cierres y horarios especiales.
 
 Si la cita se reserva después de la hora de corte, el recordatorio se prepara en la siguiente pasada del planificador, **aunque sea de noche**, siempre que la cita siga pendiente y aún no haya empezado. Por ejemplo, una cita del lunes reservada el sábado por la noche se procesa esa misma noche. En WhatsApp manual se crea un borrador que el personal debe enviar.

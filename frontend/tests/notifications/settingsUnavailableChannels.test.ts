@@ -190,4 +190,30 @@ describe('open-day reminder availability', () => {
     expect(wrapper.find('[aria-label="notifications.reminderMode"]').exists()).toBe(true)
     wrapper.unmount()
   })
+
+  it('keeps the hours input reachable in open-days mode, so a legacy value can be fixed', async () => {
+    respond({
+      open_days_status: 'available',
+      settings: { appointment_reminder: { reminder_mode: 'open_days', hours_before: 12.5 } }
+    })
+    const wrapper = await mountPage()
+    const hours = () => wrapper.findAllComponents({ name: 'UInput' }).find(input => input.attributes('aria-invalid') !== undefined)
+    // The fallback lead time is shown while open days is selected.
+    expect(hours()).toBeDefined()
+    expect(wrapper.text()).toContain('notifications.hoursBeforeFallback')
+    // Editing the day count makes the form dirty; Save stays off while the legacy hours are invalid.
+    const days = wrapper.findAllComponents({ name: 'UInput' }).find(input => input.attributes('aria-label') === 'notifications.byOpenDays')!
+    days.vm.$emit('update:modelValue', '2')
+    await flushPromises()
+    expect(saveButton(wrapper)!.props('disabled')).toBe(true)
+    hours()!.vm.$emit('update:modelValue', 12)
+    await flushPromises()
+    expect(saveButton(wrapper)!.props('disabled')).toBe(false)
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[0]![1]).toMatchObject({
+      settings: { appointment_reminder: { reminder_mode: 'open_days', hours_before: 12 } }
+    })
+    wrapper.unmount()
+  })
 })

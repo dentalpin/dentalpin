@@ -136,7 +136,7 @@ field shows an error and the settings can't be saved.
 ## Reminder timing
 
 For **Appointment reminder**, **Hours before** remains the default.
-To count openings, select **Open days before**, enter 1 to 30 days and a clinic-local time, then save.
+To count openings, select **Open days before**, enter 1 to 30 days and a clinic-local time, then save. The **h before (fallback)** field stays visible in this mode: it is the lead time used if the calendar becomes unavailable.
 With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count.
 
 If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.

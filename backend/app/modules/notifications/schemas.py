@@ -146,11 +146,25 @@ class NotificationTypeSettingsUpdate(BaseModel):
 
     enabled: bool = Field(default=True, strict=True)
     auto_send: bool = Field(default=True, strict=True)
-    # Not ``Optional``: an explicit ``null`` is rejected, like a string or 0.
     reminder_mode: Literal["hours", "open_days"] = "hours"
     open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
     send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    # Not ``Optional``: an explicit ``null`` is rejected, like a string or 0.
     hours_before: int = Field(default=24, strict=True, ge=REMINDER_HOURS_MIN, le=REMINDER_HOURS_MAX)
+
+
+class OpenDaysReminderConfig(BaseModel):
+    """The three calendar keys the reminder sweep reads, and nothing else.
+
+    The sweep must not validate the whole stored reminder dict: rows saved
+    before #1243 can hold a legacy ``hours_before`` (``12.5``, ``"24"``,
+    ``200``) that ``_reminder_hours_before`` deliberately keeps working.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
+    send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 
 def _validate_manual_channels(value: list[str] | None) -> list[str] | None:

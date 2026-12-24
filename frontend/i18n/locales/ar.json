@@ -2752,6 +2752,7 @@
     "atClinicTime": "الساعة بتوقيت العيادة",
     "calendarRange": "أدخل من 1 إلى 30 يومًا ووقتًا صالحًا.",
     "hoursBefore": "ساعة قبل",
+    "hoursBeforeFallback": "ساعة قبل (احتياطي)",
     "hoursBeforeRange": "أدخل عددًا صحيحًا من الساعات من 1 إلى 168.",
     "testConnection": "اختبار الاتصال",
     "testEmailTitle": "إرسال بريد تجريبي",

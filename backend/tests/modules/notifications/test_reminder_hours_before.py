@@ -418,3 +418,54 @@ async def test_late_booking_is_picked_up_at_night(
     assert await _reminders(db_session, cid) == 1
     await _run_job(db_session, monkeypatch)
     assert await _reminders(db_session, cid) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy", [12.5, "24", 200])
+async def test_open_days_sweep_survives_a_legacy_hours_before(
+    client, auth_headers, db_session, test_clinic, monkeypatch, legacy
+):
+    """A legacy ``hours_before`` must not stop an open-days clinic's reminders.
+
+    A partial PUT that only switches the mode returns 200 and keeps the old
+    ``hours_before``; the sweep must parse just the calendar keys.
+    """
+    from datetime import time
+
+    from app.modules.agenda.models import Appointment
+    from app.modules.schedules.models import ClinicWeeklySchedule, ScheduleShift
+
+    cid = test_clinic.id
+    test_clinic.timezone = "Europe/Madrid"
+    db_session.add(
+        ClinicWeeklySchedule(
+            clinic_id=cid,
+            shifts=[
+                ScheduleShift(weekday=d, start_time=time(9), end_time=time(17)) for d in range(5)
+            ],
+        )
+    )
+    await _clinic_with_due_visit(db_session, test_clinic, _reminder(hours_before=legacy))
+    visit = await db_session.scalar(select(Appointment).where(Appointment.clinic_id == cid))
+    visit.start_time = datetime(2026, 3, 30, 9, tzinfo=UTC)
+    visit.end_time = visit.start_time + timedelta(minutes=30)
+    await db_session.commit()
+
+    response = await client.put(
+        URL,
+        json={"settings": {"appointment_reminder": {"reminder_mode": "open_days"}}},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200, response.text
+
+    class Clock(datetime):
+        # Friday 10:30 in Madrid: Monday's visit is due.
+        instant = datetime(2026, 3, 27, 9, 30, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.instant.astimezone(tz)
+
+    monkeypatch.setattr(tasks, "datetime", Clock)
+    await _run_job(db_session, monkeypatch)
+    assert await _reminders(db_session, cid) == 1

@@ -2752,6 +2752,7 @@
     "atClinicTime": "at (clinic time)",
     "calendarRange": "Enter 1 to 30 days and a valid time.",
     "hoursBefore": "h before",
+    "hoursBeforeFallback": "h before (fallback)",
     "hoursBeforeRange": "Enter a whole number of hours from 1 to 168.",
     "testConnection": "Test connection",
     "testEmailTitle": "Send test email",
