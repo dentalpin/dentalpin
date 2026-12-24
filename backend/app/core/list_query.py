@@ -21,6 +21,8 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_, func, or_
 from sqlalchemy.sql.elements import ColumnElement, UnaryExpression
 
+from app.core.text_search import fold_contains
+
 ASC = "asc"
 DESC = "desc"
 _DIRECTIONS = {ASC, DESC}
@@ -155,12 +157,10 @@ def search_condition(
     """
     if not search or not search.strip():
         return None
-    # ``autoescape`` keeps a typed ``%`` / ``_`` literal (#1245).
+    # Case- and accent-insensitive (#1377); a typed ``%`` / ``_`` stays
+    # literal (#1245).
     term_match = and_(
-        *(
-            or_(*(field.icontains(term, autoescape=True) for field in fields))
-            for term in search.split()
-        )
+        *(or_(*(fold_contains(field, term) for field in fields)) for term in search.split())
     )
     if phone_column is None:
         return term_match
