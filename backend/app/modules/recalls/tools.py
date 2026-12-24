@@ -33,6 +33,7 @@ class ListDueRecallsArgs(BaseModel):
     status: Status | None = None
     priority: Priority | None = None
     patient_id: UUID | None = None
+    page: int = Field(default=1, ge=1, description="Página (desde 1); ver has_more.")
     limit: int = Field(default=30, ge=1, le=50)
 
 
@@ -96,9 +97,14 @@ async def _list_due_recalls(ctx: AgentContext, params: ListDueRecallsArgs) -> di
         patient_id=params.patient_id,
     )
     items, total = await RecallService.list(
-        ctx.db, ctx.clinic_id, filters, page=1, page_size=params.limit
+        ctx.db, ctx.clinic_id, filters, page=params.page, page_size=params.limit
     )
-    return {"total": total, "recalls": [_recall_summary(r) for r in items]}
+    return {
+        "total": total,
+        "page": params.page,
+        "has_more": params.page * params.limit < total,
+        "recalls": [_recall_summary(r) for r in items],
+    }
 
 
 async def _get_recall(ctx: AgentContext, params: GetRecallArgs) -> dict:
@@ -201,7 +207,8 @@ def get_tools() -> list[Tool]:
             description=(
                 "Listar recalls (rellamadas a pacientes) pendientes: por mes, "
                 "vencidos, por estado/prioridad o por paciente. Excluye "
-                "pacientes archivados y con do_not_contact."
+                "pacientes archivados y con do_not_contact. Paginado: si "
+                "has_more es true, pide la página siguiente."
             ),
             parameters=ListDueRecallsArgs,
             handler=_list_due_recalls,

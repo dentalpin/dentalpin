@@ -107,6 +107,13 @@ async def test_query_and_csv_filter_clinic_subject_and_clinic_calendar(
             entry(test_clinic.id, user.id, test_patient.id, first, user_agent="=2+2"),
             entry(test_clinic.id, user.id, test_patient.id, first.replace(hour=22)),
             entry(other_clinic.id, user.id, other_patient.id, first),
+            # 23:59:59 on 01 Jul in Madrid (summer time).
+            entry(
+                test_clinic.id,
+                user.id,
+                test_patient.id,
+                datetime(2026, 7, 1, 21, 59, 59, tzinfo=UTC),
+            ),
         ]
     )
     await db_session.commit()
@@ -131,6 +138,15 @@ async def test_query_and_csv_filter_clinic_subject_and_clinic_calendar(
     assert len(rows) == 1
     assert rows[0]["patient_id"] == str(test_patient.id)
     assert rows[0]["user_agent"] == "'=2+2"
+    # Clinic wall time with its offset, on the day that was asked for.
+    assert rows[0]["occurred_at"] == "2026-01-04 00:30:00+01:00"
+    summer = await client.get(
+        API + "/csv",
+        params={**params, "start": "2026-07-01", "end": "2026-07-01"},
+        headers=auth_headers,
+    )
+    summer_rows = list(csv.DictReader(StringIO(summer.text.lstrip("\ufeff"))))
+    assert [row["occurred_at"] for row in summer_rows] == ["2026-07-01 23:59:59+02:00"]
 
     limited = User(
         email="limited@example.test",

@@ -66,15 +66,18 @@ async def _create(ctx: AgentContext, params: CreateLabOrderArgs) -> dict:
         expected_date=params.expected_date,
         notes=params.notes,
     )
-    # AgentContext carries no user identity — agent-initiated orders are
-    # attributed to no staff row (created_by stays null); the actor trail
-    # lives in agent_audit_logs instead.
-    return _summary(await LabOrderService.create_order(ctx.db, ctx.clinic_id, payload, None))
+    return _summary(
+        await LabOrderService.create_order(ctx.db, ctx.clinic_id, payload, ctx.supervisor_id)
+    )
 
 
 async def _update_status(ctx: AgentContext, params: UpdateLabOrderStatusArgs) -> dict:
     order = await LabOrderService.update_order(
-        ctx.db, ctx.clinic_id, params.order_id, LabOrderUpdate(status=params.status)
+        ctx.db,
+        ctx.clinic_id,
+        params.order_id,
+        LabOrderUpdate(status=params.status),
+        changed_by=ctx.supervisor_id,
     )
     return _summary(order)
 

@@ -54,27 +54,35 @@ const liveRecord = ref<{
 } | null>(null)
 
 async function fetchLiveRecord() {
-  if (!invoice.value?.id) return
+  const invoiceId = invoice.value?.id
+  if (!invoiceId) return
   // /verifactu/records needs verifactu.records.read. Roles that can open
   // invoices without it fall back to compliance_data (#1269).
   if (!can(PERMISSIONS.verifactu.recordsRead)) return
   try {
-    const r = await getLatestRecordForInvoice(invoice.value.id)
-    if (r) {
-      liveRecord.value = {
-        state: r.state,
-        aeat_codigo_error: r.aeat_codigo_error,
-        aeat_descripcion_error: r.aeat_descripcion_error,
-        id: r.id
-      }
-    }
+    const r = await getLatestRecordForInvoice(invoiceId)
+    // The invoice changed while this was in flight: its own fetch wins.
+    if (invoice.value?.id !== invoiceId) return
+    liveRecord.value = r
+      ? {
+          state: r.state,
+          aeat_codigo_error: r.aeat_codigo_error,
+          aeat_descripcion_error: r.aeat_descripcion_error,
+          id: r.id
+        }
+      : null
   } catch {
-    liveRecord.value = null
+    if (invoice.value?.id === invoiceId) liveRecord.value = null
   }
 }
 
 onMounted(fetchLiveRecord)
-watch(() => invoice.value?.id, fetchLiveRecord)
+// Another invoice: drop the previous one's record first, so its banner and
+// record id (used by Regenerate and retry) never show on this invoice.
+watch(() => invoice.value?.id, () => {
+  liveRecord.value = null
+  fetchLiveRecord()
+})
 
 const state = computed(
   () => liveRecord.value?.state ?? (es.value?.state as string | undefined) ?? null

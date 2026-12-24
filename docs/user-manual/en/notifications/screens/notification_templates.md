@@ -24,7 +24,7 @@ uses clinic text or a system default, or has no system text.
 - **Email** supports a subject, an HTML body, and optional plain text. When Online Booking is enabled, the message type list also includes **Online request: confirm by email**, **Online request: declined**, and **Confirmed online request (staff)** (email only).
 - **WhatsApp** supports plain text when the clinic has selected manual WhatsApp.
   Use the provider settings for approved WhatsApp templates.
-- **SMS and Web Push** show the configured copy in read-only mode.
+- **SMS and Web Push** show the configured copy in read-only mode. Their standard text exists in Spanish and English; in any other language patients get the English text.
 
 The clinic address appears on one line. Missing address parts are skipped.
 

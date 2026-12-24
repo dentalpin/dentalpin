@@ -49,11 +49,15 @@ Consumed by `patient_timeline` (payload-only rows).
 | Tool | Category | Wraps | Permission |
 |---|---|---|---|
 | `get_ortho_case_status` | READ | `OrthoCaseService.get` | `orthodontics.cases.read` |
+| `list_patient_ortho_cases` | READ | `OrthoCaseService.list_for_patient` | `orthodontics.cases.read` |
 | `list_overdue_ortho_controls` | READ | `OrthoCaseService.list_overdue` | `orthodontics.cases.read` |
 | `register_ortho_control` | WRITE | `OrthoControlService.register` | `orthodontics.controls.write` |
 
 Readers omit free-text notes (cloud-eligible); registration also
-drives the recall upsert.
+drives the recall upsert. `list_patient_ortho_cases` is where the
+agent gets the `case_id` that `get_ortho_case_status` and
+`register_ortho_control` take; the overdue list only covers late
+cases (#1733).
 
 ## Later (v2, separate issues)
 

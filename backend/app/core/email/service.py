@@ -291,6 +291,7 @@ class EmailService:
         db: AsyncSession | None = None,
         clinic_id: UUID | None = None,
         wrap_custom_html: bool = False,
+        attachments: list[dict] | None = None,
     ) -> EmailResult:
         """Send an email using a template.
 
@@ -362,6 +363,7 @@ class EmailService:
             reply_to=reply_to,
             cc=cc or [],
             bcc=bcc or [],
+            attachments=attachments or [],
         )
 
         return await self.send(message, db=db, clinic_id=clinic_id)

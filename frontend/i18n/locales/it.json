@@ -46,41 +46,41 @@
     "documents": "Documenti"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Autenticazione a due fattori",
+    "enroll": "Configura l'autenticazione a due fattori",
+    "verify": "Verifica il tuo accesso",
+    "scan": "Scansiona il codice QR con un'app di autenticazione o inserisci manualmente la chiave di configurazione.",
+    "qrAlt": "Codice QR per l'app di autenticazione",
+    "manualKey": "Chiave di configurazione",
+    "code": "Codice a sei cifre",
+    "codeOrRecovery": "Codice di autenticazione o di recupero",
+    "confirm": "Conferma",
+    "recoveryTitle": "Salva i tuoi codici di recupero",
+    "saveRecovery": "Conserva questi codici in un luogo sicuro. Vengono mostrati una sola volta e ogni codice si può usare una sola volta.",
+    "savedRecovery": "Ho salvato i codici",
+    "enabled": "L'autenticazione a due fattori è attiva per il tuo account.",
+    "required": "Il tuo studio richiede l'autenticazione a due fattori.",
+    "notEnabled": "L'autenticazione a due fattori non è attiva.",
+    "offByPolicy": "Il tuo studio ha disattivato la configurazione.",
+    "disable": "Disattiva l'autenticazione a due fattori",
+    "expired": "Questa verifica è scaduta. Ricomincia.",
+    "invalidCode": "Il codice non è valido o è già stato usato.",
+    "locked": "Troppi tentativi. Riprova più tardi.",
+    "unavailable": "L'autenticazione a due fattori non è disponibile. Contatta l'amministratore.",
+    "policy": "Autenticazione a due fattori dello studio",
+    "policyDescription": "Scegli chi deve configurarla prima di accedere. Il personale con l'autenticazione a due fattori già attiva continuerà a verificarsi all'accesso.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Disattivata",
+      "optional": "Facoltativa",
+      "required_all": "Obbligatoria per tutto il personale",
+      "required_roles": "Obbligatoria per i ruoli selezionati"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Ruoli che richiedono l'autenticazione a due fattori",
+    "policySaved": "Criterio salvato",
+    "reset": "Reimposta l'autenticazione a due fattori",
+    "resetConfirm": "Reimpostare l'autenticazione a due fattori di {name}? Le sessioni e i codici di recupero verranno revocati e sarà necessario configurarla di nuovo.",
+    "resetDone": "Autenticazione a due fattori reimpostata",
+    "resetForbidden": "Solo un amministratore di tutti gli studi di questo utente può reimpostarne l'autenticazione a due fattori."
   },
   "auth": {
     "login": "Accedi",
@@ -351,6 +351,7 @@
       "save": "Salva anamnesi",
       "fetchError": "Errore nel caricamento dell'anamnesi",
       "saveSuccess": "Anamnesi salvata",
+      "saveConflict": "Un'altra persona ha modificato questa anamnesi mentre la stavi modificando. Le tue modifiche non sono state salvate: chiudi il modulo, riaprilo e inseriscile di nuovo.",
       "saveError": "Errore nel salvataggio dell'anamnesi",
       "allergies": "Allergie",
       "allergiesCount": "{n} allergia | {n} allergie",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Eliminare {name}? L’addebito registrato quando il trattamento è stato contrassegnato come eseguito viene rimosso. Gli addebiti delle sedute del piano di trattamento restano invariati. Questa azione è irreversibile."
     },
     "performed": {
+      "record": "Registra",
+      "fromAppointment": "Dall’appuntamento",
+      "totalPrice": "Importo totale",
+      "invalidPrice": "Inserisci un importo non negativo con un massimo di due decimali.",
+      "retryPrice": "Riprova a caricare l’importo",
       "toggle": "Registra come eseguito",
       "toggleHint": "Salvato come eseguito oggi e pronto da incassare. Non serve un piano di cura.",
       "recorded": "Registrato come eseguito",
@@ -874,6 +880,7 @@
       "clickToEdit": "Fai clic per modificare"
     },
     "planning": "Pianificazione",
+    "plannedInDiagnosis": "Il trattamento pianificato in modalità Diagnosi non fa ancora parte di alcun piano di cura. Per includerlo in un preventivo, aggiungilo a un piano in Clinica → Piani di cura.",
     "diagnosisMode": "Diagnosi",
     "treatmentList": {
       "title": "Elenco trattamenti",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Diagnosi non pianificate",
+        "addButton": "Pianifica",
+        "addedToast": "{treatment} aggiunto al dente {tooth}"
       }
     },
     "tooth": "Dente"
@@ -1226,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Giorni di visita",
+      "modalTitle": "Giorni di visita degli specialisti",
+      "modalSubtitle": "Segna i giorni in cui questo professionista viene in clinica. Solo informativo: non blocca né apre fasce orarie.",
+      "badgeLabel": "Visita",
+      "hint": "Tocca i giorni per aggiungerli o rimuoverli. I pallini colorati mostrano altri professionisti presenti quel giorno.",
+      "allDay": "Tutta la giornata",
+      "startTime": "Ora di inizio",
+      "endTime": "Ora di fine",
+      "invalidTimeRange": "L'ora di fine deve essere successiva all'ora di inizio.",
+      "note": "Nota (opzionale)",
+      "notePlaceholder": "Es. Ortodonzia, impianti…",
+      "pendingAdd": "+{count} giorno da aggiungere | +{count} giorni da aggiungere",
+      "pendingRemove": "-{count} giorno da rimuovere | -{count} giorni da rimuovere",
+      "saved": "Giorni di visita salvati",
+      "saveError": "Impossibile salvare i giorni di visita"
     }
   },
   "dashboard": {
@@ -2001,7 +2030,15 @@
       "titleHint": "Facoltativo - aiuta a identificare il piano",
       "additionalNotes": "Note aggiuntive",
       "quickTip": "Dopo aver creato il piano potrai aggiungere trattamenti dall'odontogramma o dal listino.",
-      "createButton": "Crea piano"
+      "createButton": "Crea piano",
+      "fromDiagnosis": {
+        "title": "Includi dalla diagnosi ({count})",
+        "subtitle": "Suggerimenti modificabili con dente e superfici ereditati.",
+        "selectAll": "Seleziona tutto",
+        "clearAll": "Deseleziona",
+        "createWithCount": "Crea piano ({count})",
+        "addedToast": "{count} trattamento aggiunto al piano | {count} trattamenti aggiunti al piano"
+      }
     },
     "actions": {
       "activate": "Attiva piano",
@@ -2019,6 +2056,7 @@
     "items": {
       "title": "Trattamenti",
       "add": "Aggiungi trattamento",
+      "addFromChart": "Aggiungi i trattamenti pianificati dall’odontogramma",
       "addSelected": "Aggiungi {count} trattamento | Aggiungi {count} trattamenti",
       "remove": "Rimuovi trattamento",
       "empty": "Nessun trattamento in questo piano",
@@ -2168,7 +2206,14 @@
         "description": "Registra il contatto senza cambiare lo stato del piano.",
         "channelLabel": "Canale",
         "noteLabel": "Nota (facoltativa)",
-        "submit": "Registra"
+        "submit": "Registra",
+        "channels": {
+          "call": "Chiamata",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In studio",
+          "other": "Altro"
+        }
       }
     },
     "newBudgetHint": {
@@ -2637,7 +2682,8 @@
         "failed": "Non riuscito",
         "skipped": "Saltato",
         "delivered": "Consegnato",
-        "read": "Letto"
+        "read": "Letto",
+        "received": "Ricevuto"
       },
       "error": "Errore",
       "skipReason": "Motivo del mancato invio",
@@ -2751,6 +2797,10 @@
       "description": "Configura il server SMTP per inviare e-mail dal tuo studio. Ogni studio può avere la propria configurazione.",
       "configure": "Configura",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (sviluppo)",
+        "disabled": "Disattivato"
+      },
       "host": "Server",
       "port": "Porta",
       "username": "Nome utente",
@@ -2760,6 +2810,7 @@
       "useSsl": "Usa SSL",
       "fromEmail": "E-mail mittente",
       "fromName": "Nome mittente",
+      "fromNamePlaceholder": "Il mio studio dentistico",
       "security": "Sicurezza",
       "testConnection": "Prova connessione",
       "testConnectionTitle": "Prova la configurazione prima di salvare",
@@ -2821,6 +2872,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Il paziente dispone di {available} come acconto. Vuoi applicare {amount} a questa fattura?",
+      "apply": "Applica {amount}",
+      "skip": "Emetti senza applicare"
+    },
     "title": "Fatture",
     "description": "Gestisci fatture e fatturazione",
     "new": "Nuova fattura",
@@ -3497,6 +3553,13 @@
     "titlePlaceholder": "Frontale intraorale — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automatico da EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografia",
+      "scan": "Scansione",
+      "video": "Video"
+    },
     "cat": {
       "all": "Tutte",
       "intraoral": "Intraorali",

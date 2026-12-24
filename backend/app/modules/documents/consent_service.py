@@ -26,7 +26,7 @@ from app.config import settings
 from app.core.auth.models import Clinic
 from app.core.events import event_bus
 from app.core.events.types import EventType
-from app.core.pdf_locales import PDF_LOCALES
+from app.core.pdf_locales import PDF_LOCALES, format_pdf_datetime
 from app.core.utils.dates import clinic_today, clinic_zone
 from app.modules.patients.service import PatientService
 
@@ -483,13 +483,18 @@ class ConsentService:
         clinic = await db.get(Clinic, link.clinic_id)
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
+        # A transient render snapshot: ``doc.content`` never stores it, and the
+        # signed PDF is kept as bytes, so only new signatures use this format.
+        signed_local = now.astimezone(clinic_zone(clinic.timezone))
         content = {
             **doc.content,
             "signature": signature,
             "signer_name": name,
             "relationship_to_patient": data.relationship_to_patient,
             "signer_id_document": id_document,
-            "signed_at": now.astimezone(clinic_zone(clinic.timezone)).strftime("%d/%m/%Y %H:%M %Z"),
+            "signed_at": (
+                f"{format_pdf_datetime(signed_local, link.locale)} {signed_local.strftime('%Z')}"
+            ),
             "purpose": link.purpose,
         }
         snapshot = SimpleNamespace(

@@ -319,6 +319,15 @@ function onLeadConverted(lead: Lead) {
                   :label="t(`leads.status.${lead.status}`)"
                   size="xs"
                 />
+                <!-- Only when it did not come from the website form: the
+                     front desk needs to know a caller left no email. -->
+                <StatusBadge
+                  v-if="lead.source && lead.source !== 'web'"
+                  role="info"
+                  :label="t(`leads.source.${lead.source}`)"
+                  size="xs"
+                  data-testid="lead-source-badge"
+                />
               </template>
               <!-- Motive first (it is what the call is about), then the
                    description — both trimmed; the full text is in the
@@ -382,6 +391,14 @@ function onLeadConverted(lead: Lead) {
                     {{ lead.phone }}
                   </div>
                 </div>
+                <StatusBadge
+                  v-if="lead.source && lead.source !== 'web'"
+                  role="info"
+                  :label="t(`leads.source.${lead.source}`)"
+                  size="xs"
+                  class="shrink-0"
+                  data-testid="lead-source-badge"
+                />
                 <StatusBadge
                   :role="statusRole(lead.status)"
                   :label="t(`leads.status.${lead.status}`)"

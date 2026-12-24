@@ -70,6 +70,19 @@ export function takeFragmentToken(): string | null {
   return token
 }
 
+/**
+ * Read the signed manage-link token (`#t=...&i=cancel|change`) from the URL
+ * fragment and strip it from the address bar, like {@link takeFragmentToken}.
+ */
+export function takeManageFragment(): { token: string, intent: 'cancel' | 'change' } | null {
+  if (typeof window === 'undefined' || !window.location.hash) return null
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const token = params.get('t')
+  window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  if (!token) return null
+  return { token, intent: params.get('i') === 'change' ? 'change' : 'cancel' }
+}
+
 /** Black or white text with the greater WCAG contrast against a six-digit accent. */
 export function accentForeground(hex: string): string {
   const rgb = hex.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)

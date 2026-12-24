@@ -14,7 +14,10 @@ const post = vi.fn(async () => ({ data: {} }))
 const put = vi.fn(async () => ({ data: {} }))
 mockNuxtImport('useApi', () => () => ({ get, post, put }))
 
+const scrollIntoView = vi.fn()
+const originalScrollIntoView = Element.prototype.scrollIntoView
 beforeEach(() => {
+  Element.prototype.scrollIntoView = scrollIntoView
   templates = [
     { id: 'tpl-1', title: 'Extraction', body: 'Synthetic extraction text' },
     { id: 'tpl-2', title: 'Whitening', body: 'Synthetic whitening text' },
@@ -22,6 +25,8 @@ beforeEach(() => {
   ]
 })
 afterEach(() => {
+  Element.prototype.scrollIntoView = originalScrollIntoView
+  scrollIntoView.mockClear()
   get.mockClear()
   post.mockClear()
   put.mockClear()
@@ -91,6 +96,18 @@ describe('consent templates settings page', () => {
         title: 'Whitening', body: 'Updated whitening text'
       })
       expect(post).not.toHaveBeenCalled()
+    } finally { wrapper.unmount() }
+  })
+
+  it('brings the editor into view and focuses the text when Edit is clicked', async () => {
+    const wrapper = await mountSuspended(DocumentsConsentTemplatesPage, { attachTo: document.body })
+    await flushPromises()
+    try {
+      const row = wrapper.findAll('li').find(li => li.text().includes('Extraction'))!
+      await row.get('button').trigger('click')
+      await flushPromises()
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+      expect(document.activeElement).toBe(wrapper.get('textarea').element)
     } finally { wrapper.unmount() }
   })
 })

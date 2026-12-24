@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/new.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: 2fff8fb8
 ---
 
 # Nuevo plan de tratamiento
@@ -33,7 +33,17 @@ generar presupuesto.
   un profesional sin permiso de admin solo puede asignarse a sí
   mismo.
 - **Ítems iniciales.** El formulario permite añadir tratamientos
-  ahora o crear el plan vacío y añadirlos desde el detalle.
+  ahora o crear el plan vacío y añadirlos desde el detalle. Al crear un
+  plan desde el modal de la pestaña clínica del paciente, si el paciente
+  tiene diagnósticos sin cubrir por ningún tratamiento planificado (y
+  dispones de `treatment_plan.plans.write` y
+  `odontogram.treatments.write`), aparece la lista **Incluir desde el
+  diagnóstico** con sugerencias terapéuticas editables que heredan
+  diente y superficies (las endodoncias se adaptan al tipo de diente
+  FDI — unirradicular, birradicular, molar o temporal — cuando existen
+  esos códigos en el catálogo, y quedan sin premarcar si empatan varias
+  endodoncias personalizadas). Si el paciente no tiene diagnósticos sin
+  planificar, la lista no se muestra.
 - **Presupuesto.** No se crea aquí. Tras crear el plan, en el
   detalle pulsas **Generar presupuesto** o **Enlazar con presupuesto
   existente**.

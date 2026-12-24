@@ -182,8 +182,16 @@ class LabOrderService:
 
     @staticmethod
     async def update_order(
-        db: AsyncSession, clinic_id: UUID, order_id: UUID, payload: LabOrderUpdate
+        db: AsyncSession,
+        clinic_id: UUID,
+        order_id: UUID,
+        payload: LabOrderUpdate,
+        *,
+        changed_by: UUID | None,
     ) -> LabOrder:
+        """``changed_by`` is the acting user (``None`` for a copilot run
+        without a supervisor), published as ``user_id`` on
+        ``lab_order.status_changed`` so activity_journal names them."""
         order = await LabOrderService.get_order(db, clinic_id, order_id)
         if payload.lab_contact_id is not None:
             await LabOrderService._assert_contact(db, clinic_id, payload.lab_contact_id)
@@ -231,6 +239,7 @@ class LabOrderService:
                     "status": order.status,
                     "work_type": order.work_type,
                     "tooth_reference": order.tooth_reference,
+                    "user_id": str(changed_by) if changed_by else None,
                 },
                 db=db,
             )

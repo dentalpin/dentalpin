@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
     Integer,
     String,
     Text,
+    Time,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -218,5 +221,48 @@ class AppointmentCabinetEvent(Base):
             "ix_appointment_cabinet_events_appointment_changed_at",
             "appointment_id",
             "changed_at",
+        ),
+    )
+
+
+class ProfessionalVisit(Base, TimestampMixin):
+    """Informative visit-day mark for a professional in the agenda.
+
+    Independent of ``schedules``: never blocks or opens booking slots.
+    Used to highlight days a visiting specialist is coming to the clinic.
+    """
+
+    __tablename__ = "agenda_professional_visits"
+
+    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    clinic_id: Mapped[UUID] = mapped_column(
+        ForeignKey("clinics.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    visit_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    start_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    end_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+
+    __table_args__ = (
+        UniqueConstraint(
+            "clinic_id",
+            "user_id",
+            "visit_date",
+            name="uq_agenda_professional_visits_clinic_user_date",
+        ),
+        CheckConstraint(
+            "(start_time IS NULL AND end_time IS NULL) OR "
+            "(start_time IS NOT NULL AND end_time IS NOT NULL AND end_time > start_time)",
+            name="ck_agenda_professional_visits_time_range",
+        ),
+        Index(
+            "ix_agenda_professional_visits_clinic_date",
+            "clinic_id",
+            "visit_date",
         ),
     )

@@ -8,6 +8,9 @@ const props = defineProps<{
   config: MultiToothTreatmentConfig
   teeth: number[]
   status: TreatmentStatus
+  performed?: boolean
+  busy?: boolean
+  confirmDisabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -54,6 +57,7 @@ watch(
 )
 
 function toggleRole(tooth: number) {
+  if (props.busy) return
   if (!isBridge.value) return
   const current = roles.value[tooth] ?? 'pontic'
   roles.value = { ...roles.value, [tooth]: current === 'pillar' ? 'pontic' : 'pillar' }
@@ -69,31 +73,39 @@ const pillarCount = computed(() =>
 )
 
 function handleCancel() {
+  if (props.busy) return
   emit('cancel')
   emit('update:open', false)
 }
 
-function handleConfirm() {
-  if (isBridge.value) {
-    if (pillarCount.value < 1) {
-      toast.add({ title: t('odontogram.multiTooth.needPillar'), color: 'warning' })
-      return
-    }
-    const payload = sortedTeeth.value.map(tooth_number => ({
+const teethRoles = computed(() => isBridge.value
+  ? sortedTeeth.value.map(tooth_number => ({
       tooth_number,
-      role: roles.value[tooth_number] ?? 'pontic'
+      role: roles.value[tooth_number] ?? 'pontic' as BridgeRole
     }))
-    emit('confirm', payload)
-  } else {
-    emit('confirm', null)
+  : null
+)
+
+function handleConfirm() {
+  if (props.busy || props.confirmDisabled) return
+  if (isBridge.value && pillarCount.value < 1) {
+    toast.add({ title: t('odontogram.multiTooth.needPillar'), color: 'warning' })
+    return
   }
+  emit('confirm', teethRoles.value)
 }
+
+defineExpose({
+  confirm: handleConfirm,
+  cancel: handleCancel
+})
 </script>
 
 <template>
   <UModal
     :open="open"
-    @update:open="emit('update:open', $event)"
+    :dismissible="!busy"
+    @update:open="!$event && handleCancel()"
   >
     <template #content>
       <div class="p-6 space-y-4 max-w-md">
@@ -133,30 +145,39 @@ function handleConfirm() {
         </div>
 
         <div
-          v-if="status === 'planned'"
+          v-if="!performed && status === 'planned'"
           class="text-xs text-[var(--ui-text-muted)]"
         >
           {{ t('odontogram.multiTooth.willBePlanned') }}
         </div>
         <div
-          v-else
+          v-else-if="!performed"
           class="text-xs text-[var(--ui-text-muted)]"
         >
           {{ t('odontogram.multiTooth.willBeExisting') }}
         </div>
 
+        <slot
+          v-if="performed"
+          name="performed"
+          :roles="teethRoles"
+          :valid="!isBridge || pillarCount > 0"
+        />
         <div class="flex justify-end gap-2 pt-2">
           <UButton
             variant="ghost"
+            :disabled="busy"
             @click="handleCancel"
           >
             {{ t('common.cancel') }}
           </UButton>
           <UButton
             color="primary"
+            :loading="busy"
+            :disabled="confirmDisabled"
             @click="handleConfirm"
           >
-            {{ t('common.confirm') }}
+            {{ performed ? t('odontogram.performed.record') : t('common.confirm') }}
           </UButton>
         </div>
       </div>

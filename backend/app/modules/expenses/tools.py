@@ -62,7 +62,7 @@ async def _create_expense(ctx: AgentContext, params: CreateExpenseArgs) -> dict:
         expense_date=params.expense_date,
         description=params.description,
     )
-    expense = await ExpenseService.create_expense(ctx.db, ctx.clinic_id, payload, None)
+    expense = await ExpenseService.create_expense(ctx.db, ctx.clinic_id, payload, ctx.supervisor_id)
     return _expense_summary(expense)
 
 

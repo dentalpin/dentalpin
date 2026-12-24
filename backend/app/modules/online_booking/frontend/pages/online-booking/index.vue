@@ -31,7 +31,12 @@ interface BookingRequest {
   rejection_message?: string | null
   appointment_id?: string | null
   appointment_start_time?: string | null
+  source?: 'web' | 'phone' | 'chat' | 'other'
+  replaces_appointment_id?: string | null
+  replaces_start_time?: string | null
+  patient_id?: string | null
 }
+interface IntegrationState { has_secret: boolean, endpoint_path: string, secret: string | null }
 interface Resource { id: string, first_name?: string, last_name?: string, name?: string, is_active?: boolean }
 interface PatientChoice { id: string, first_name: string, last_name: string, phone?: string | null, email?: string | null, date_of_birth?: string | null, match_reason?: 'email' | 'phone' | 'name' }
 
@@ -48,8 +53,9 @@ const settingsLoading = ref(false)
 const settingsReady = ref(false)
 const settingsError = ref('')
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
-interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
-const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
+const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+const manageLinksSigningConfigured = ref(true)
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
   set: (value: string) => { settingsData.value.embed_origins = value.split('\n').map(line => line.trim()).filter(Boolean) }
@@ -65,6 +71,51 @@ const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
 const runtimeConfig = useRuntimeConfig()
+// Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
+const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
+const integration = ref<IntegrationState | null>(null)
+const integrationSecret = ref('')
+const integrationBusy = ref(false)
+const integrationAddress = computed(() => integration.value ? `${runtimeConfig.public.apiBaseUrl || useRequestURL().origin}${integration.value.endpoint_path}` : '')
+async function loadIntegration() {
+  integrationSecret.value = ''
+  try {
+    integration.value = (await api.get<ApiResponse<IntegrationState>>(INTEGRATION_URL, { errorToast: false })).data
+  } catch {
+    integration.value = null
+  }
+}
+async function generateIntegrationSecret() {
+  if (integration.value?.has_secret && !window.confirm(t('onlineBooking.integration.rotateConfirm'))) return
+  integrationBusy.value = true
+  settingsError.value = ''
+  try {
+    const state = (await api.post<ApiResponse<IntegrationState>>(`${INTEGRATION_URL}/secret`, {}, { errorToast: false })).data
+    integrationSecret.value = state.secret || ''
+    integration.value = { ...state, secret: null }
+  } catch (error) {
+    settingsError.value = errorStatus(error) === 409 ? t('onlineBooking.integration.saveFirst') : t('onlineBooking.settingsError')
+  } finally {
+    integrationBusy.value = false
+  }
+}
+async function revokeIntegrationSecret() {
+  if (!window.confirm(t('onlineBooking.integration.revokeConfirm'))) return
+  integrationBusy.value = true
+  settingsError.value = ''
+  try {
+    integration.value = (await api.del<ApiResponse<IntegrationState>>(`${INTEGRATION_URL}/secret`)).data
+    integrationSecret.value = ''
+  } catch {
+    settingsError.value = t('onlineBooking.settingsError')
+  } finally {
+    integrationBusy.value = false
+  }
+}
+function copyText(value: string) {
+  void navigator.clipboard?.writeText(value)
+  success.value = t('onlineBooking.integration.copied')
+}
 async function loadSavedLogo() {
   if (savedLogoUrl.value) URL.revokeObjectURL(savedLogoUrl.value)
   savedLogoUrl.value = ''
@@ -118,10 +169,12 @@ async function openSettings() {
   settingsReady.value = false
   settingsError.value = ''
   try {
-    const received = (await api.get<{ data: SettingsForm }>('/api/v1/online_booking/settings')).data
+    const { manage_links_signing_configured: canSign = true, ...received } = (await api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings')).data
+    manageLinksSigningConfigured.value = canSign
     professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
+    void loadIntegration()
     settingsData.value = { ...received, staff_emails: received.staff_emails || [], redirect_url: received.redirect_url || '', privacy_url: received.privacy_url || '', embed_origins: received.embed_origins || [], public_url: received.public_url || '', professional_id: received.professional_id || '', accent_color: received.accent_color || '', title_es: received.title_es || '', intro_es: received.intro_es || '', title_en: received.title_en || '', intro_en: received.intro_en || '' }
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
@@ -137,6 +190,7 @@ function settingsValidationError(error: unknown): string {
     window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
     weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
     staff_emails: 'staffEmails', embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
+    manage_links_enabled: 'manageLinks', manage_min_notice_hours: 'manageNoticeHours',
     reasons: 'visitReasons', id: 'visitReasons', name_es: 'nameEs', name_en: 'nameEn',
     duration_minutes: 'reasonDuration', active: 'reasonActive', buffer_before: 'bufferBefore', buffer_after: 'bufferAfter'
   }
@@ -260,7 +314,10 @@ function open(row: BookingRequest, mode: 'accept' | 'reject') {
   selected.value = row
   action.value = mode
   patientMode.value = 'existing'
-  patient.value = null
+  // A change request already carries the patient (signed link): no search needed.
+  patient.value = row.replaces_appointment_id && row.patient_id
+    ? { id: row.patient_id, first_name: row.contact_first_name || '', last_name: row.contact_last_name || '', email: row.contact_email, phone: row.contact_phone }
+    : null
   patientQuery.value = (row.contact_name || '').trim()
   patientResults.value = []
   patientError.value = ''
@@ -611,6 +668,32 @@ onMounted(load)
             v-model="settingsData.allow_comment"
             type="checkbox"
           > {{ t('onlineBooking.allowComment') }}</label>
+          <label><input
+            v-model="settingsData.manage_links_enabled"
+            type="checkbox"
+          > {{ t('onlineBooking.manageLinks') }}</label>
+          <UFormField
+            v-if="settingsData.manage_links_enabled"
+            :label="t('onlineBooking.manageNoticeHours')"
+            :help="t('onlineBooking.manageLinksHelp')"
+          >
+            <UInput
+              v-model.number="settingsData.manage_min_notice_hours"
+              type="number"
+              min="0"
+              max="720"
+            />
+          </UFormField>
+          <UAlert
+            v-if="settingsData.manage_links_enabled && !manageLinksSigningConfigured"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            class="sm:col-span-2"
+            data-testid="manage-links-secret-warning"
+            :title="t('onlineBooking.manageLinksSecretMissingTitle')"
+            :description="t('onlineBooking.manageLinksSecretMissing')"
+          />
         </div>
         <p class="text-sm text-muted">
           {{ t('onlineBooking.scheduleExceptions') }}
@@ -690,6 +773,73 @@ onMounted(load)
           rel="noopener noreferrer"
           class="text-primary underline"
         >{{ t('onlineBooking.previewPage') }}</a>
+        <fieldset
+          v-if="integration"
+          class="space-y-2"
+          data-testid="integration-settings"
+        >
+          <legend class="font-semibold">
+            {{ t('onlineBooking.integration.title') }}
+          </legend>
+          <p class="text-sm text-muted">
+            {{ t('onlineBooking.integration.help') }}
+          </p>
+          <p class="text-sm">
+            <UBadge
+              :color="integration.has_secret ? 'success' : 'neutral'"
+              variant="subtle"
+            >
+              {{ t(integration.has_secret ? 'onlineBooking.integration.active' : 'onlineBooking.integration.inactive') }}
+            </UBadge>
+          </p>
+          <p class="break-all text-sm text-muted">
+            {{ t('onlineBooking.integration.endpoint') }}: <code data-testid="integration-address">{{ integrationAddress }}</code>
+          </p>
+          <div
+            v-if="integrationSecret"
+            class="space-y-2 rounded-md bg-elevated p-3"
+          >
+            <p class="text-sm">
+              {{ t('onlineBooking.integration.secretShownOnce') }}
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <UInput
+                :model-value="integrationSecret"
+                readonly
+                :aria-label="t('onlineBooking.integration.secret')"
+                data-testid="integration-secret"
+                class="min-w-0 flex-1 font-mono"
+              />
+              <UButton
+                icon="i-lucide-copy"
+                variant="outline"
+                @click="copyText(integrationSecret)"
+              >
+                {{ t('onlineBooking.integration.copy') }}
+              </UButton>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              variant="outline"
+              icon="i-lucide-key-round"
+              :loading="integrationBusy"
+              data-testid="integration-generate"
+              @click="generateIntegrationSecret"
+            >
+              {{ t(integration.has_secret ? 'onlineBooking.integration.rotate' : 'onlineBooking.integration.generate') }}
+            </UButton>
+            <UButton
+              v-if="integration.has_secret"
+              variant="outline"
+              color="neutral"
+              :disabled="integrationBusy"
+              @click="revokeIntegrationSecret"
+            >
+              {{ t('onlineBooking.integration.revoke') }}
+            </UButton>
+          </div>
+        </fieldset>
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
         <h3 class="font-semibold sm:col-span-2">
@@ -882,6 +1032,21 @@ onMounted(load)
                 {{ t(`onlineBooking.status.${row.status}`) }}
               </UBadge>
               <UBadge
+                v-if="row.source && row.source !== 'web'"
+                color="info"
+                variant="subtle"
+                data-testid="source-badge"
+              >
+                {{ t(`onlineBooking.source.${row.source}`) }}
+              </UBadge>
+              <UBadge
+                v-if="row.replaces_appointment_id"
+                color="info"
+                variant="subtle"
+              >
+                {{ t('onlineBooking.changeRequest') }}
+              </UBadge>
+              <UBadge
                 v-if="!isHistory && isPastRequestedSlot(row)"
                 color="warning"
                 variant="subtle"
@@ -898,6 +1063,12 @@ onMounted(load)
               class="text-sm"
             >
               {{ t('onlineBooking.askExisting') }}: {{ row.existing_patient ? (locale === 'es' ? 'Sí' : 'Yes') : 'No' }}
+            </p>
+            <p
+              v-if="row.replaces_appointment_id"
+              class="text-sm text-muted"
+            >
+              {{ row.replaces_start_time ? t('onlineBooking.replacesAt', { when: formatDate(row.replaces_start_time) }) : t('onlineBooking.replacesGone') }}
             </p>
             <p
               v-if="row.comment"
@@ -1169,18 +1340,26 @@ onMounted(load)
               </UFormField>
             </div>
           </template>
-          <UFormField
-            v-else
-            :label="t('onlineBooking.rejectionMessage')"
-            required
-          >
-            <UTextarea
-              v-model="message"
-              class="w-full"
-              :maxlength="500"
-              :rows="3"
-            />
-          </UFormField>
+          <template v-else>
+            <UFormField
+              :label="t('onlineBooking.rejectionMessage')"
+              required
+            >
+              <UTextarea
+                v-model="message"
+                class="w-full"
+                :maxlength="500"
+                :rows="3"
+              />
+            </UFormField>
+            <p
+              v-if="!row.contact_email"
+              class="text-sm text-muted"
+              data-testid="reject-no-email"
+            >
+              {{ t('onlineBooking.rejectNoEmail') }}
+            </p>
+          </template>
           <p
             v-if="formError"
             role="alert"
