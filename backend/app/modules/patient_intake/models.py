@@ -37,6 +37,12 @@ class Intake(Base, TimestampMixin):
     administrative_review: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     clinical_review: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     discarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Tablet link: only the SHA-256 of the bearer token is stored.
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    # "full" (first visit) or "update" (patient already has a record).
+    mode: Mapped[str] = mapped_column(String(10), default="full", server_default="full")
+    # Who signed, when, from where and the PNG signature (data URL).
+    evidence: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class ConsentProvenance(Base):

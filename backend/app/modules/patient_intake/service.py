@@ -1,6 +1,7 @@
 """Intake operations run in the caller's transaction."""
 
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -82,6 +83,9 @@ async def issue(
     form_id: UUID,
     issued_by: UUID,
     representative: Representative | None,
+    *,
+    token_hash: str | None = None,
+    mode: str = "full",
 ) -> Intake:
     patient = await locked_patient(db, clinic.id, patient_id)
     form = await get_form(db, clinic.id, form_id)
@@ -112,6 +116,8 @@ async def issue(
         issued_by=issued_by,
         representative=representative.model_dump() if representative else None,
         expires_at=now + timedelta(minutes=30),
+        token_hash=token_hash,
+        mode=mode,
     )
     db.add(intake)
     await db.flush()
@@ -147,7 +153,7 @@ async def record_signed_submission(
     form = await get_form(db, clinic_id, intake.form_id)
     definition = FormDefinition.model_validate(form.definition)
     if any(
-        answers.choices[channel] and channel not in definition.enabled_channels
+        answers.choices.get(channel) and channel not in definition.enabled_channels
         for channel in ("whatsapp", "sms", "email")
     ):
         raise HTTPException(422, "A disabled channel cannot be authorized")
@@ -203,6 +209,8 @@ async def _apply_choices(
     user_id: UUID,
 ) -> None:
     assert intake.signed_at is not None
+    if not answers.choices:
+        raise HTTPException(422, "This submission has no communication choices")
     form = await get_form(db, patient.clinic_id, intake.form_id)
     definition = FormDefinition.model_validate(form.definition)
     projection: dict[str, str | bool] = {}
@@ -353,6 +361,8 @@ async def review_clinical(
             if index >= len(proposals):
                 raise HTTPException(422, "Selected entry was not submitted")
             payload = proposals[index].model_dump(exclude_none=True)
+            if proposals is health.diseases and "treatment" in payload:
+                payload["medications"] = payload.pop("treatment")
             identifier = payload[label].strip().casefold()
             if identifier in seen:
                 raise HTTPException(409, f"An active {label} already matches a selected entry")
@@ -375,12 +385,44 @@ async def review_clinical(
     return patient.id if changed else None
 
 
-async def discard(db: AsyncSession, clinic_id: UUID, intake_id: UUID) -> None:
+async def discard(
+    db: AsyncSession,
+    clinic_id: UUID,
+    intake_id: UUID,
+    user_id: UUID | None = None,
+    scope: Literal["administrative", "clinical"] = "administrative",
+) -> None:
+    """Drop what is still pending without touching what another person accepted.
+
+    A submission nobody has reviewed is dropped whole when reception discards it.
+    Otherwise only the caller's own section is closed as discarded; the other
+    half, reviewed or still waiting, is left exactly as it is.
+    """
     intake = await get_intake(db, clinic_id, intake_id, lock=True)
-    if intake.administrative_review is not None or intake.clinical_review is not None:
-        raise HTTPException(409, "A section has already been reviewed")
-    if intake.discarded_at is None:
-        intake.discarded_at = datetime.now(UTC)
+    if intake.discarded_at is not None:
+        return
+    own, other = (
+        ("administrative_review", "clinical_review")
+        if scope == "administrative"
+        else ("clinical_review", "administrative_review")
+    )
+    if getattr(intake, own) is not None:
+        raise HTTPException(409, "This part has already been reviewed")
+    now = datetime.now(UTC)
+    if scope == "administrative" and getattr(intake, other) is None:
+        intake.discarded_at = now
+        return
+    setattr(
+        intake,
+        own,
+        {
+            "user_id": str(user_id) if user_id else None,
+            "at": now.isoformat(),
+            "discarded": True,
+            "fields": [],
+        },
+    )
+    await db.flush()
 
 
 async def purge_expired_intakes() -> None:

@@ -17,6 +17,17 @@ destinations. A clinician applies selected context fields and adds reviewed
 list entries. Unknown or unanswered fields preserve existing data. Duplicate
 active entries and conflicting changes require staff resolution.
 
+## Tablet link
+
+`POST /intakes/request` issues a 30-minute, single-use link (URL and QR) for a
+patient who already has a record. Only the SHA-256 of the token is stored. The
+public page calls `GET /public/intakes/current` and
+`POST /public/intakes/current/submit` with the token in the Authorization header.
+Under 18 the link needs a representative verified by reception. The answers
+(contact, health, signature) are staged in the submission and reach the record
+only through the staff reviews below. This flow does not collect communication
+choices.
+
 ## Consent
 
 The intake workflow writes `patient_intake:` purposes to the GDPR ledger as
