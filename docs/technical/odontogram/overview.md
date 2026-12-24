@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 0000000
+last_verified_commit: f0bf8b93
 ---
 
 # Odontogram — technical overview
@@ -10,6 +10,13 @@ last_verified_commit: 0000000
 Auto-discovered facts about the `odontogram` module. See the module's
 own notes at `backend/app/modules/odontogram/CLAUDE.md` for context
 the scaffold could not infer.
+
+## Diagnosis and treatment plans
+
+The edit modal sends a status only when it changes. After an explicit
+change to `planned` succeeds in Diagnosis, the chart shows a translated
+hint once per Nuxt app session. It makes no plan lookup. Recording a
+walk-in visit and editing notes alone do not trigger this hint.
 
 ## API surface
 
@@ -27,8 +34,13 @@ the scaffold could not infer.
 - `PATCH /api/v1/odontogram/patients/{patient_id}/teeth/{tooth_number}`
 - `PATCH /api/v1/odontogram/treatments/{treatment_id}/perform`
 - `POST /api/v1/odontogram/patients/{patient_id}/treatments`
+- `POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview`
 - `PUT /api/v1/odontogram/patients/{patient_id}/teeth/{tooth_number}`
 - `PUT /api/v1/odontogram/treatments/{treatment_id}`
+
+## Recording a completed treatment
+
+The price preview validates the clinical shape and applies catalog pricing without writing data. The create endpoint can accept a `performed_request_id` for a standalone treatment recorded as performed. In that case creation, realization, the earned ledger and the timeline run in one transaction. Repeating the same request ID returns the existing completed treatment. A plain create with `status: performed` still charts history without posting a charge.
 
 ## Frontend
 
@@ -36,7 +48,7 @@ _This module ships no Nuxt pages._
 
 ## Permissions
 
-`read`, `write`, `treatments.read`, `treatments.write`
+`read`, `write`, `treatments.read`, `treatments.write`, `treatments.price_override`
 
 See [`./permissions.md`](./permissions.md) for the full role mapping.
 

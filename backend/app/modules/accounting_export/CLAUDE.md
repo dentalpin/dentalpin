@@ -72,7 +72,9 @@ payment not tied to any invoice does not appear. Drafts are excluded
   #1030: the bridge sizes a link over the refunds its payment already
   had) is taken off that cobro row and gets no negative row.
 - **VAT rate** column shows the single item rate, or `varios` when the
-  invoice mixes rates.
+  invoice mixes rates. It is text, so `_fmt` does not convert it:
+  `build_zip` gives a fractional rate the decimal comma in the `;` file
+  (`5,5`, #1820).
 
 ## Related ADRs
 

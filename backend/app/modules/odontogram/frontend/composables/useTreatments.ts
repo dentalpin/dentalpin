@@ -22,6 +22,14 @@ import type {
 // Backend: 'planned' | 'performed'. Frontend: 'planned' | 'existing' (clinical UI).
 // ---------------------------------------------------------------------------
 
+export interface PerformedTreatmentOptions {
+  performedBy?: string | null
+  price?: string
+  quotedPrice?: string | null
+  requestId?: string
+  manualProfessional?: boolean
+}
+
 function toBackendStatus(v: TreatmentStatus | undefined): 'planned' | 'performed' | undefined {
   if (v === 'existing') return 'performed'
   return v
@@ -215,36 +223,20 @@ export function useTreatments() {
     }
   }
 
-  /**
-   * Record a treatment that was done today (walk-in visit, no plan): create
-   * it `planned`, then `PATCH .../perform`. A treatment created directly as
-   * `performed` is just charted history (the UI's "Existente") and fires no
-   * `odontogram.treatment.performed`; `perform` is the one path that books the
-   * catalog price into payments' earned ledger (#1612).
-   *
-   * Returns the performed treatment (status `existing` in UI terms). When the
-   * second call fails the treatment stays `planned`: it is returned as is, with
-   * a warning toast, so the caller can refresh without losing it. `null` only
-   * when the create itself failed (it already toasted).
-   */
+  /** Record an actual performance. A charted historical treatment still uses createTreatment. */
   async function createPerformedTreatment(
     patientId: string,
     payload: TreatmentCreate,
-    options?: { performedBy?: string | null }
+    options?: PerformedTreatmentOptions
   ): Promise<Treatment | null> {
-    const created = await createTreatment(patientId, { ...payload, status: 'planned' })
-    if (!created) return null
-    const performed = await performTreatment(created.id, undefined, {
-      silent: true,
-      performedBy: options?.performedBy
+    return createTreatment(patientId, {
+      ...payload,
+      status: 'planned',
+      performed_by: options?.performedBy ?? undefined,
+      price: options?.price,
+      quoted_price: options?.quotedPrice,
+      performed_request_id: options?.requestId ?? crypto.randomUUID()
     })
-    if (performed) return performed
-    toast.add({
-      title: t('common.error'),
-      description: t('odontogram.performed.notMarked'),
-      color: 'warning'
-    })
-    return created
   }
 
   /** Create a global treatment (no teeth). `arch` required only for global_arch. */

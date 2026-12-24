@@ -3,6 +3,10 @@
 Appointments, scheduling, cabinets. Owns the `Appointment` entity and
 its state machine.
 
+## Patient calendar export (#1724)
+
+`ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
+
 ## Home reminders (#1587)
 
 Home queries seven local dates through useScheduleAvailability and falls back to tomorrow. The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
@@ -180,3 +184,7 @@ silently treats unavailable and forbidden responses as absent.
 ## Last visit
 
 The latest completed appointment or non-deleted performed treatment with a non-null, non-future performed timestamp counts as a visit. Planned treatments, other appointment statuses, and clinical or administrative notes do not count. The patients service owns the shared event query; agenda uses it for the summary endpoint. Both sources are clinic-scoped.
+
+## Professional visit days
+
+Informative specialist visit-day marks live in `agenda_professional_visits` (`ag_0007`), managed by `ProfessionalVisitService` (`visit_service.py`) and exposed at `/api/v1/agenda/professional-visits` (`GET ?start&end[&professional_id]`, idempotent batch `PUT`, `DELETE /{id}`). Reuses `agenda.appointments.read` and `agenda.appointments.write` so reception/assistants can maintain them without touching `schedules`. Completely independent of `schedules` and availability; the frontend composable (`useProfessionalVisits.ts`) fails silent on `GET` errors so the calendar remains usable.

@@ -1,5 +1,7 @@
 {
   "notifications": {
+    "appointmentCalendar": "Termine per E-Mail zum Kalender hinzufügen",
+    "appointmentCalendarHelp": "Bestätigungen und Erinnerungen enthalten eine .ics-Datei und einen Google-Kalender-Link. Absagen enthalten eine Stornierungsdatei.",
     "conversation": {
       "awaitingManual": "Manueller Versand ausstehend",
       "manuallySent": "Versand vom Personal bestätigt",
@@ -116,6 +118,125 @@
         "billing_name": "Rechnungsname",
         "reason": "Grund der Nachkontrolle",
         "due_month": "Monat der Nachkontrolle"
+      }
+    },
+    "messages": {
+      "nav": "Nachrichten",
+      "title": "Nachrichten",
+      "description": "Protokoll ausgehender Nachrichten per E-Mail, WhatsApp, SMS und Push.",
+      "loadError": "Nachrichten konnten nicht geladen werden.",
+      "empty": "Keine Nachrichten entsprechen den aktuellen Filtern.",
+      "channels": {
+        "email": "E-Mail",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Web-Push"
+      },
+      "directions": {
+        "all": "Alle Richtungen",
+        "outbound": "Ausgehend",
+        "inbound": "Eingehend"
+      },
+      "statuses": {
+        "received": "Empfangen"
+      },
+      "templates": {
+        "reply": "Conversation reply",
+        "inbound": "Inbound message",
+        "booking_staff_alert": "Confirmed online request (staff)"
+      },
+      "origin": {
+        "manual": "Manuell",
+        "inbound": "Antwort des Patienten"
+      },
+      "events": {
+        "appointment_scheduled": "Appointment scheduled",
+        "appointment_cancelled": "Appointment cancelled",
+        "scheduler_appointment_reminder": "Automatic reminder",
+        "patient_created": "New patient",
+        "budget_sent": "Estimate sent",
+        "budget_accepted": "Estimate accepted",
+        "budget_reminder_sent": "Estimate reminder",
+        "invoice_sent": "Invoice sent"
+      },
+      "counters": {
+        "failed30d": "Fehlgeschlagen (30 Tage)",
+        "pendingNow": "Ausstehend",
+        "skippedConsent30d": "Ohne Einwilligung übersprungen (30 Tage)"
+      },
+      "shortcuts": {
+        "all": "Alle",
+        "failed": "Fehlgeschlagen",
+        "pending": "Ausstehend",
+        "skippedConsent": "Ohne Einwilligung übersprungen"
+      },
+      "filters": {
+        "allChannels": "All channels",
+        "allStatuses": "All statuses",
+        "allTemplates": "All message types",
+        "channel": "Channel",
+        "status": "Status",
+        "template": "Message type",
+        "direction": "Direction",
+        "dateFrom": "From date",
+        "dateTo": "To date",
+        "searchPatient": "Search patient or address…",
+        "clear": "Clear filters"
+      },
+      "columns": {
+        "date": "Date",
+        "channel": "Channel",
+        "patient": "Patient",
+        "recipient": "Recipient",
+        "template": "Message type",
+        "status": "Status",
+        "attempts": "Attempts",
+        "origin": "Origin",
+        "actions": "Actions"
+      },
+      "actions": {
+        "retry": "Erneut senden",
+        "cancel": "Abbrechen",
+        "viewDetail": "Details anzeigen",
+        "reload": "Neu laden",
+        "retrySuccess": "Message queued for retry.",
+        "retrySkipped": "Message skipped under current consent or delivery rules.",
+        "retryError": "Could not retry the message.",
+        "cancelSuccess": "Pending message cancelled.",
+        "cancelError": "Could not cancel the message.",
+        "retryDuplicateTitle": "Wiederholung trotz möglichem Duplikat bestätigen",
+        "retryDuplicateDescription": "Diese Nachricht enthält bereits Versanddaten oder wurde während des Versands unterbrochen. Ein erneuter Versuch kann zu einer doppelten Zustellung führen.",
+        "retryDuplicateConfirm": "Trotzdem wiederholen"
+      },
+      "pagination": {
+        "summary": "{count} Nachrichten · Seite {page} von {totalPages}",
+        "previous": "Zurück",
+        "next": "Weiter"
+      },
+      "skipReasons": {
+        "do_not_contact": "Patient marked as do not contact",
+        "patient_opted_out": "Blocked by patient communication preferences",
+        "patient_opted_out_email": "Patient disabled email notifications",
+        "patient_opted_out_whatsapp": "Patient disabled WhatsApp notifications",
+        "patient_opted_out_sms": "Patient disabled SMS notifications",
+        "patient_opted_out_push": "Patient disabled push notifications",
+        "patientOptedOutOfType": "Patient opted out of {type}",
+        "verified_consent_required": "No verified consent for this channel or destination",
+        "whatsapp_consent_required": "Recorded WhatsApp consent is required",
+        "no_contact_address": "Patient has no contact address for this channel",
+        "invalid_contact_address": "Patient contact address is not valid for this channel",
+        "channel_not_configured": "Channel is not configured for this clinic",
+        "disabled_at_clinic_level": "Message type disabled in clinic settings",
+        "manual_send_required": "Clinic requires manual sending for this type",
+        "whatsapp_template_not_approved": "No approved WhatsApp template for this language",
+        "whatsapp_session_closed": "WhatsApp 24-hour session window is closed",
+        "sms_rate_limited": "Daily SMS limit reached",
+        "adapter_uninstalled": "Channel adapter was uninstalled",
+        "no_viable_channel": "No viable channel available",
+        "appointment_inactive": "Appointment was cancelled or marked no-show",
+        "appointment_started": "Appointment already started or completed",
+        "cancelledBy": "Cancelled by {user}",
+        "cancelledByUser": "Vom Personal abgebrochen"
       }
     }
   }

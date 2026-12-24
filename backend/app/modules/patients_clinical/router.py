@@ -44,7 +44,7 @@ from .schemas import (
     SystemicDiseaseResponse,
     SystemicDiseaseUpdate,
 )
-from .service import PatientsClinicalService
+from .service import PatientsClinicalService, StaleMedicalHistoryError
 
 router = APIRouter()
 
@@ -601,13 +601,19 @@ async def replace_medical_history(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[MedicalHistoryResponse]:
     await _ensure_patient(db, ctx.clinic_id, patient_id)
-    await PatientsClinicalService.replace_medical_history(
-        db,
-        ctx.clinic_id,
-        patient_id,
-        data.model_dump(),
-        ctx.user_id,
-    )
+    try:
+        await PatientsClinicalService.replace_medical_history(
+            db,
+            ctx.clinic_id,
+            patient_id,
+            data.model_dump(),
+            ctx.user_id,
+        )
+    except StaleMedicalHistoryError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The medical history changed after it was loaded",
+        ) from exc
     await db.commit()
     await event_bus.publish(
         EventType.PATIENT_MEDICAL_UPDATED,

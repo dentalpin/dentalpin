@@ -46,41 +46,41 @@
     "documents": "المستندات"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "المصادقة الثنائية",
+    "enroll": "إعداد المصادقة الثنائية",
+    "verify": "تحقّق من تسجيل الدخول",
+    "scan": "امسح رمز QR بتطبيق مصادقة أو أدخل مفتاح الإعداد يدويًا.",
+    "qrAlt": "رمز QR لتطبيق المصادقة",
+    "manualKey": "مفتاح الإعداد",
+    "code": "رمز من ستة أرقام",
+    "codeOrRecovery": "رمز المصادقة أو رمز الاسترداد",
+    "confirm": "تأكيد",
+    "recoveryTitle": "احفظ رموز الاسترداد",
+    "saveRecovery": "احتفظ بهذه الرموز في مكان آمن. تُعرض مرة واحدة فقط، ويعمل كل رمز مرة واحدة.",
+    "savedRecovery": "حفظتُ الرموز",
+    "enabled": "المصادقة الثنائية مفعّلة لحسابك.",
+    "required": "تشترط عيادتك المصادقة الثنائية.",
+    "notEnabled": "المصادقة الثنائية غير مفعّلة.",
+    "offByPolicy": "عطّلت عيادتك إعداد المصادقة الثنائية.",
+    "disable": "تعطيل المصادقة الثنائية",
+    "expired": "انتهت صلاحية هذا التحقق. ابدأ من جديد.",
+    "invalidCode": "الرمز غير صالح أو سبق استخدامه.",
+    "locked": "محاولات كثيرة جدًا. أعد المحاولة لاحقًا.",
+    "unavailable": "المصادقة الثنائية غير متاحة. تواصل مع مسؤول النظام.",
+    "policy": "المصادقة الثنائية في العيادة",
+    "policyDescription": "اختر من يجب عليه إعدادها قبل تسجيل الدخول. سيواصل الموظفون الذين فعّلوا المصادقة الثنائية بالفعل التحقق عند تسجيل الدخول.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "معطّلة",
+      "optional": "اختيارية",
+      "required_all": "إلزامية لجميع الموظفين",
+      "required_roles": "إلزامية للأدوار المحددة"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "الأدوار التي تتطلب المصادقة الثنائية",
+    "policySaved": "تم حفظ السياسة",
+    "reset": "إعادة تعيين المصادقة الثنائية",
+    "resetConfirm": "هل تريد إعادة تعيين المصادقة الثنائية لـ {name}؟ سيتم إلغاء الجلسات ورموز الاسترداد، ويجب إعدادها من جديد.",
+    "resetDone": "تمت إعادة تعيين المصادقة الثنائية",
+    "resetForbidden": "لا يمكن إعادة تعيين المصادقة الثنائية لهذا المستخدم إلا لمسؤول في جميع عياداته."
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -351,6 +351,7 @@
       "save": "حفظ التاريخ الطبي",
       "fetchError": "خطأ في تحميل التاريخ الطبي",
       "saveSuccess": "تم حفظ التاريخ الطبي",
+      "saveConflict": "قام شخص آخر بتعديل هذا التاريخ الطبي أثناء تحريرك له. لم يتم حفظ تغييراتك: أغلق النموذج وافتحه من جديد ثم أدخلها مرة أخرى.",
       "saveError": "خطأ في حفظ التاريخ الطبي",
       "allergies": "الحساسية",
       "allergiesCount": "{n} حساسية | {n} حساسية",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "هل تريد حذف {name}؟ تُحذف الرسوم التي أُضيفت عند تسجيل العلاج على أنه مُنجز. تبقى رسوم جلسات خطة العلاج. لا يمكن التراجع عن هذا الإجراء."
     },
     "performed": {
+      "record": "تسجيل",
+      "fromAppointment": "من الموعد",
+      "totalPrice": "السعر الإجمالي",
+      "invalidPrice": "أدخل مبلغًا غير سالب بمنزلتين عشريتين كحد أقصى.",
+      "retryPrice": "إعادة محاولة تحميل السعر",
       "toggle": "تسجيل كمنفَّذ",
       "toggleHint": "يُحفظ كإجراء منفَّذ اليوم وجاهز للتحصيل. لا حاجة إلى خطة علاج.",
       "recorded": "تم التسجيل كمنفَّذ",
@@ -874,6 +880,7 @@
       "clickToEdit": "انقر للتعديل"
     },
     "planning": "التخطيط",
+    "plannedInDiagnosis": "تم التخطيط لهذا العلاج في وضع التشخيص، لكنه لم يُضف بعد إلى أي خطة علاج. لإدراجه في عرض السعر، أضِفه إلى خطة من «سريري ← خطط العلاج».",
     "diagnosisMode": "التشخيص",
     "treatmentList": {
       "title": "قائمة العلاجات",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "تشخيصات غير مخطط لها",
+        "addButton": "تخطيط",
+        "addedToast": "تمت إضافة {treatment} إلى السن {tooth}"
       }
     },
     "tooth": "السن"
@@ -1226,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "أيام الزيارة",
+      "modalTitle": "أيام زيارة الأخصائيين",
+      "modalSubtitle": "حدد الأيام التي يحضر فيها هذا الطبيب إلى العيادة. للمعلومات فقط — لا يحجز ولا يفتح مواعيد.",
+      "badgeLabel": "زيارة",
+      "hint": "اضغط على الأيام لتحديدها أو إزالتها. النقاط الملونة تُظهر الأخصائيين الآخرين في ذلك اليوم.",
+      "allDay": "طوال اليوم",
+      "startTime": "وقت البدء",
+      "endTime": "وقت الانتهاء",
+      "invalidTimeRange": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+      "note": "ملاحظة (اختياري)",
+      "notePlaceholder": "مثال: تقويم أسنان، زراعة…",
+      "pendingAdd": "+{count} يوم للإضافة | +{count} أيام للإضافة",
+      "pendingRemove": "-{count} يوم للإزالة | -{count} أيام للإزالة",
+      "saved": "تم حفظ أيام الزيارة",
+      "saveError": "تعذر حفظ أيام الزيارة"
     }
   },
   "dashboard": {
@@ -2003,7 +2032,15 @@
       "titleHint": "اختياري — يساعد على تمييز الخطة",
       "additionalNotes": "ملاحظات إضافية",
       "quickTip": "بعد إنشاء الخطة يمكنك إضافة علاجات من مخطط الأسنان أو الكتالوج.",
-      "createButton": "إنشاء الخطة"
+      "createButton": "إنشاء الخطة",
+      "fromDiagnosis": {
+        "title": "تضمين من التشخيص ({count})",
+        "subtitle": "اقتراحات قابلة للتعديل ترث السن والأسطح.",
+        "selectAll": "تحديد الكل",
+        "clearAll": "مسح",
+        "createWithCount": "إنشاء خطة ({count})",
+        "addedToast": "تمت إضافة {count} علاج إلى الخطة | تمت إضافة {count} علاجًا إلى الخطة"
+      }
     },
     "actions": {
       "activate": "تفعيل الخطة",
@@ -2021,6 +2058,7 @@
     "items": {
       "title": "العلاجات",
       "add": "إضافة علاج",
+      "addFromChart": "إضافة العلاجات المخطط لها من مخطط الأسنان",
       "addSelected": "إضافة {count} علاج | إضافة {count} علاجًا",
       "remove": "إزالة العلاج",
       "empty": "لا توجد علاجات في هذه الخطة",
@@ -2170,7 +2208,14 @@
         "description": "يسجل نقطة التواصل دون تغيير حالة الخطة.",
         "channelLabel": "القناة",
         "noteLabel": "ملاحظة (اختياري)",
-        "submit": "تسجيل"
+        "submit": "تسجيل",
+        "channels": {
+          "call": "مكالمة",
+          "whatsapp": "واتساب",
+          "email": "البريد الإلكتروني",
+          "in_person": "في العيادة",
+          "other": "أخرى"
+        }
       }
     },
     "newBudgetHint": {
@@ -2640,7 +2685,8 @@
         "failed": "فشلت",
         "skipped": "تم تخطيها",
         "delivered": "تم التسليم",
-        "read": "تمت القراءة"
+        "read": "تمت القراءة",
+        "received": "تم الاستلام"
       },
       "error": "خطأ",
       "skipReason": "سبب عدم الإرسال",
@@ -2754,6 +2800,10 @@
       "description": "هيّئ خادم SMTP لإرسال البريد من عيادتك. لكل عيادة إعدادها الخاص.",
       "configure": "تهيئة",
       "provider": "المزود",
+      "providers": {
+        "console": "الطرفية (تطوير)",
+        "disabled": "معطل"
+      },
       "host": "الخادم",
       "port": "المنفذ",
       "username": "اسم المستخدم",
@@ -2763,6 +2813,7 @@
       "useSsl": "استخدام SSL",
       "fromEmail": "بريد المُرسل",
       "fromName": "اسم المُرسل",
+      "fromNamePlaceholder": "عيادة الأسنان الخاصة بي",
       "security": "الأمان",
       "testConnection": "اختبار الاتصال",
       "testConnectionTitle": "اختبر الإعداد قبل الحفظ",
@@ -2824,6 +2875,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "لدى المريض رصيد متاح على الحساب قدره {available}. هل تريد تطبيق {amount} على هذه الفاتورة؟",
+      "apply": "تطبيق {amount}",
+      "skip": "إصدار دون تطبيق"
+    },
     "title": "الفواتير",
     "description": "أدر الفواتير والفوترة",
     "new": "فاتورة جديدة",
@@ -3500,6 +3556,13 @@
     "titlePlaceholder": "داخلية أمامية — ٠٢/٠٥",
     "capturedAt": "التاريخ",
     "exifHint": "تلقائيًا من EXIF",
+    "kind": {
+      "document": "مستند",
+      "photo": "صورة",
+      "xray": "أشعة سينية",
+      "scan": "مسح ضوئي",
+      "video": "فيديو"
+    },
     "cat": {
       "all": "الكل",
       "intraoral": "داخل الفم",

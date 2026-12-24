@@ -22,7 +22,7 @@ dependencies = [
     "python-multipart>=0.0.6",
     "alembic>=1.13.0",
     "slowapi>=0.1.9",
-    "weasyprint>=62.0",
+    "weasyprint>=68.0",
     "jinja2>=3.1.0",
     "apscheduler>=3.10.0",
     "aiofiles>=23.0.0",
@@ -59,7 +59,7 @@ dependencies = [
     "numpy>=1.26",
     # Error tracking: Sentry SDK (also speaks to self-hosted GlitchTip).
     # Only activated when SENTRY_DSN is set; see setup_error_tracking.
-    "sentry-sdk>=2.0.0",
+    "sentry-sdk>=2.0.0,<3",
     # WebPush channel (notifications): push delivery to patient browsers.
     "pywebpush>=1.14.0",
     # media module: S3-compatible object storage backend (AWS S3 or any
@@ -123,6 +123,7 @@ whatsapp_kapso = "app.modules.whatsapp_kapso:WhatsappKapsoModule"
 whatsapp_manual = "app.modules.whatsapp_manual:WhatsappManualModule"
 documents = "app.modules.documents:DocumentsModule"
 whatsapp_webhook = "app.modules.whatsapp_webhook:WhatsappWebhookModule"
+whatsapp_evolution = "app.modules.whatsapp_evolution:WhatsappEvolutionModule"
 telephony = "app.modules.telephony:TelephonyModule"
 nav_online = "app.modules.nav_online:NavOnlineModule"
 sdi_it = "app.modules.sdi_it:SdiItModule"

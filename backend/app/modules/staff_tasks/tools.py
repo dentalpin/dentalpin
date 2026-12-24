@@ -60,9 +60,9 @@ async def _create(ctx: AgentContext, params: CreateTaskArgs) -> dict:
         priority=params.priority,
         due_date=params.due_date,
     )
-    # AgentContext carries no user identity — agent-created tasks are
-    # attributed to no staff row; the actor trail lives in agent_audit_logs.
-    return _summary(await StaffTaskService.create_task(ctx.db, ctx.clinic_id, payload, None))
+    return _summary(
+        await StaffTaskService.create_task(ctx.db, ctx.clinic_id, payload, ctx.supervisor_id)
+    )
 
 
 async def _update_status(ctx: AgentContext, params: UpdateTaskStatusArgs) -> dict:
@@ -71,7 +71,7 @@ async def _update_status(ctx: AgentContext, params: UpdateTaskStatusArgs) -> dic
         ctx.clinic_id,
         params.task_id,
         StaffTaskUpdate(status=params.status),
-        None,
+        ctx.supervisor_id,
     )
     return _summary(task)
 

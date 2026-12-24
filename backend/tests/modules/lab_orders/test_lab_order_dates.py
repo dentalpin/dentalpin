@@ -131,3 +131,66 @@ async def test_patch_dates_before_stored_sent_date_are_rejected(
     )
     assert ok.status_code == 200, ok.text
     assert ok.json()["data"]["received_date"] == "2026-11-20"
+
+
+async def _status_journal(db_session, clinic_id):
+    from sqlalchemy import select
+
+    from app.modules.activity_journal.models import ActivityJournalEntry
+
+    return (
+        (
+            await db_session.execute(
+                select(ActivityJournalEntry)
+                .where(
+                    ActivityJournalEntry.clinic_id == clinic_id,
+                    ActivityJournalEntry.event_type == "lab_order.status_changed",
+                )
+                .order_by(ActivityJournalEntry.occurred_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+
+@pytest.mark.asyncio
+async def test_status_change_is_journaled_as_the_user(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    """The journal row for a status change names who changed it (#1750)."""
+    headers, order_id, _ = await _setup(client, db_session, auth_headers, test_clinic, test_patient)
+    me = await client.get("/api/v1/auth/me", headers=headers)
+    user_id = UUID(me.json()["data"]["user"]["id"])
+
+    response = await client.patch(f"{P}/{order_id}", json={"status": "received"}, headers=headers)
+    assert response.status_code == 200, response.text
+
+    (entry,) = await _status_journal(db_session, test_clinic.id)
+    assert entry.actor_id == user_id
+    assert str(entry.source_entity_id) == order_id
+
+
+@pytest.mark.asyncio
+async def test_status_tool_journals_the_supervisor(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    """A copilot status change is the supervising user's action (#1750)."""
+    headers, order_id, _ = await _setup(client, db_session, auth_headers, test_clinic, test_patient)
+    me = await client.get("/api/v1/auth/me", headers=headers)
+    user_id = UUID(me.json()["data"]["user"]["id"])
+    tool = next(t for t in get_tools() if t.name == "update_lab_order_status")
+    ctx = AgentContext(
+        agent_id=uuid4(),
+        session_id=uuid4(),
+        clinic_id=test_clinic.id,
+        mode=AgentMode.SUPERVISED,
+        permissions=["lab_orders.read", "lab_orders.write"],
+        tools=tool_registry,
+        db=db_session,
+        supervisor_id=user_id,
+    )
+    await tool.handler(ctx, UpdateLabOrderStatusArgs(order_id=UUID(order_id), status="received"))
+
+    (entry,) = await _status_journal(db_session, test_clinic.id)
+    assert entry.actor_id == user_id

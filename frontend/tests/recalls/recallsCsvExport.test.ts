@@ -12,7 +12,7 @@ import RecallsPage from '../../module_layers/recalls/frontend/pages/recalls/inde
 const { get, raw } = vi.hoisted(() => ({ get: vi.fn(), raw: vi.fn() }))
 
 mockNuxtImport('useApi', () => () => ({ get, raw, post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }))
-mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
+mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key, locale: { value: 'es' } }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 // Opened from the patient summary's "See recalls" link.
 mockNuxtImport('useRoute', () => () => ({
@@ -32,7 +32,8 @@ function withQuery(base: string, filters: Record<string, unknown>) {
 vi.stubGlobal('useRecalls', () => ({
   list: (filters: Record<string, unknown>) => get(withQuery('/api/v1/recalls/', filters)),
   dashboardStats: () => get('/api/v1/recalls/stats/dashboard'),
-  exportCsvUrl: (filters: Record<string, unknown>) => withQuery('/api/v1/recalls/export.csv', filters)
+  exportCsvUrl: (filters: Record<string, unknown>, locale?: string) =>
+    withQuery('/api/v1/recalls/export.csv', { ...filters, locale })
 }))
 afterAll(() => vi.unstubAllGlobals())
 
@@ -79,6 +80,9 @@ describe('Recalls CSV export (#1551)', () => {
     const exported = new URL(raw.mock.calls[0]![0] as string, 'http://x')
     expect(exported.pathname).toBe('/api/v1/recalls/export.csv')
     expect(exported.searchParams.get('patient_id')).toBe('p-1')
+    // #1828: the file writes reason / priority / status in the UI language.
+    expect(exported.searchParams.get('locale')).toBe('es')
+    exported.searchParams.delete('locale')
     listed.delete('page')
     listed.delete('page_size')
     expect(Object.fromEntries(exported.searchParams)).toEqual(Object.fromEntries(listed))

@@ -3,6 +3,10 @@
 ## Unreleased
 
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
+- fix(#1810): opening an invoice right after another one shows the skeleton, then the invoice or "not found", instead of the previous invoice (`fetchInvoice` drops a different invoice from the shared `invoices:current` state; the detail and edit pages render only the invoice whose id is the route's).
+- fix(security): item, recipient and note text is escaped in the invoice PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
+- fix(#1836): issuing an invoice created from a quote that already had a payment (`POST /invoices/{id}/issue`) answered 500 (`MissingGreenlet` serialising `patient`/`budget`) although the invoice was issued and the payment linked. The anticipo sweep leaves the invoice's relations unloaded; the endpoint now reloads the invoice after the commit and returns its real `total_paid` / `balance_due` (it returned 0 before).
+- feat(#1779): issuing a manual invoice with available on-account payments offers a choice to apply a specific amount or issue without applying. The issue API requires explicit opt-in and rechecks the available balance, capped at the confirmed amount. Applied payment IDs and amounts are recorded in the issue history and patient timeline.
 
 - feat(#1703): the invoice PDF header takes the display name, phone, email and logo from the document letterhead when set; legal name (now printed), tax ID and registered address always come from the clinic profile. Noto Sans first in the font stack.
 - fix(#1684): `BillingComplianceHook.national_id_is_tax_id` (default `True`) lets a country hook say a patient's national ID is not a tax ID; the issue snapshot and the draft PDF then copy only the explicit billing tax ID.

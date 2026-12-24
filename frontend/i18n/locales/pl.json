@@ -46,41 +46,41 @@
     "documents": "Dokumenty"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Uwierzytelnianie dwuskładnikowe",
+    "enroll": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
+    "verify": "Potwierdź logowanie",
+    "scan": "Zeskanuj kod QR aplikacją uwierzytelniającą lub wpisz ręcznie klucz konfiguracyjny.",
+    "qrAlt": "Kod QR dla aplikacji uwierzytelniającej",
+    "manualKey": "Klucz konfiguracyjny",
+    "code": "Sześciocyfrowy kod",
+    "codeOrRecovery": "Kod z aplikacji uwierzytelniającej lub kod odzyskiwania",
+    "confirm": "Potwierdź",
+    "recoveryTitle": "Zapisz kody odzyskiwania",
+    "saveRecovery": "Przechowuj te kody w bezpiecznym miejscu. Są wyświetlane tylko raz, a każdy kod działa tylko raz.",
+    "savedRecovery": "Kody zostały zapisane",
+    "enabled": "Uwierzytelnianie dwuskładnikowe jest aktywne na Twoim koncie.",
+    "required": "Twój gabinet wymaga uwierzytelniania dwuskładnikowego.",
+    "notEnabled": "Uwierzytelnianie dwuskładnikowe jest nieaktywne.",
+    "offByPolicy": "Twój gabinet wyłączył konfigurację.",
+    "disable": "Wyłącz uwierzytelnianie dwuskładnikowe",
+    "expired": "Ta weryfikacja wygasła. Zacznij od nowa.",
+    "invalidCode": "Kod jest nieprawidłowy lub został już użyty.",
+    "locked": "Zbyt wiele prób. Spróbuj ponownie później.",
+    "unavailable": "Uwierzytelnianie dwuskładnikowe jest niedostępne. Skontaktuj się z administratorem.",
+    "policy": "Uwierzytelnianie dwuskładnikowe w gabinecie",
+    "policyDescription": "Wybierz, kto musi je skonfigurować przed zalogowaniem. Członkowie personelu, którzy mają już aktywne uwierzytelnianie dwuskładnikowe, nadal będą je potwierdzać przy logowaniu.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Wyłączone",
+      "optional": "Opcjonalne",
+      "required_all": "Wymagane dla całego personelu",
+      "required_roles": "Wymagane dla wybranych ról"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Role wymagające uwierzytelniania dwuskładnikowego",
+    "policySaved": "Zasady zapisane",
+    "reset": "Resetuj uwierzytelnianie dwuskładnikowe",
+    "resetConfirm": "Zresetować uwierzytelnianie dwuskładnikowe użytkownika {name}? Sesje i kody odzyskiwania zostaną unieważnione, a konfigurację trzeba będzie wykonać ponownie.",
+    "resetDone": "Uwierzytelnianie dwuskładnikowe zresetowane",
+    "resetForbidden": "Tylko administrator wszystkich gabinetów tego użytkownika może zresetować jego uwierzytelnianie dwuskładnikowe."
   },
   "auth": {
     "login": "Zaloguj się",
@@ -351,6 +351,7 @@
       "save": "Zapisz wywiad",
       "fetchError": "Błąd podczas wczytywania wywiadu medycznego",
       "saveSuccess": "Wywiad medyczny zapisany",
+      "saveConflict": "Ktoś inny zmienił ten wywiad medyczny podczas edycji. Twoje zmiany nie zostały zapisane: zamknij formularz, otwórz go ponownie i wprowadź je jeszcze raz.",
       "saveError": "Błąd podczas zapisywania wywiadu medycznego",
       "allergies": "Alergie",
       "allergiesCount": "{n} alergia | {n} alergie | {n} alergii",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Usunąć {name}? Opłata naliczona przy oznaczeniu zabiegu jako wykonanego zostanie usunięta. Opłaty za wizyty w ramach planu leczenia pozostaną bez zmian. Tej operacji nie można cofnąć."
     },
     "performed": {
+      "record": "Zapisz",
+      "fromAppointment": "Z wizyty",
+      "totalPrice": "Kwota łączna",
+      "invalidPrice": "Wprowadź nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.",
+      "retryPrice": "Wczytaj kwotę ponownie",
       "toggle": "Zapisz jako wykonane",
       "toggleHint": "Zapisane jako wykonane dzisiaj i gotowe do rozliczenia. Plan leczenia nie jest wymagany.",
       "recorded": "Zapisano jako wykonane",
@@ -874,6 +880,7 @@
       "clickToEdit": "Kliknij, aby edytować"
     },
     "planning": "Planowanie",
+    "plannedInDiagnosis": "Zabieg zaplanowany w trybie Diagnoza nie należy jeszcze do żadnego planu leczenia. Aby uwzględnić go w kosztorysie, dodaj go do planu w sekcji Kliniczne → Plany leczenia.",
     "diagnosisMode": "Diagnoza",
     "treatmentList": {
       "title": "Lista zabiegów",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Niezaplanowane diagnozy",
+        "addButton": "Zaplanuj",
+        "addedToast": "Dodano {treatment} do zęba {tooth}"
       }
     },
     "tooth": "Ząb"
@@ -1226,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Dni wizyt",
+      "modalTitle": "Dni wizyt specjalistów",
+      "modalSubtitle": "Zaznacz dni, w których specjalista przyjmuje w klinice. Tylko informacyjnie — nie blokuje ani nie otwiera terminów.",
+      "badgeLabel": "Wizyta",
+      "hint": "Kliknij dni, aby je zaznaczyć lub odznaczyć. Kolorowe kropki pokazują innych specjalistów obecnych tego dnia.",
+      "allDay": "Cały dzień",
+      "startTime": "Godzina rozpoczęcia",
+      "endTime": "Godzina zakończenia",
+      "invalidTimeRange": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "Np. Ortodoncja, implanty…",
+      "pendingAdd": "+{count} dzień do dodania | +{count} dni do dodania | +{count} dni do dodania",
+      "pendingRemove": "-{count} dzień do usunięcia | -{count} dni do usunięcia | -{count} dni do usunięcia",
+      "saved": "Zapisano dni wizyt",
+      "saveError": "Nie udało się zapisać dni wizyt"
     }
   },
   "dashboard": {
@@ -2003,7 +2032,15 @@
       "titleHint": "Opcjonalny - pomaga zidentyfikować plan",
       "additionalNotes": "Dodatkowe notatki",
       "quickTip": "Po utworzeniu planu możesz dodawać zabiegi z diagramu zębowego lub katalogu.",
-      "createButton": "Utwórz plan"
+      "createButton": "Utwórz plan",
+      "fromDiagnosis": {
+        "title": "Uwzględnij z diagnozy ({count})",
+        "subtitle": "Edytowalne sugestie dziedziczące ząb i powierzchnie.",
+        "selectAll": "Zaznacz wszystko",
+        "clearAll": "Wyczyść",
+        "createWithCount": "Utwórz plan ({count})",
+        "addedToast": "Dodano {count} zabieg do planu | Dodano {count} zabiegi do planu | Dodano {count} zabiegów do planu"
+      }
     },
     "actions": {
       "activate": "Aktywuj plan",
@@ -2021,6 +2058,7 @@
     "items": {
       "title": "Zabiegi",
       "add": "Dodaj zabieg",
+      "addFromChart": "Dodaj zaplanowane zabiegi z diagramu zębowego",
       "addSelected": "Dodaj {count} zabieg | Dodaj {count} zabiegi | Dodaj {count} zabiegów",
       "remove": "Usuń zabieg",
       "empty": "Brak zabiegów w tym planie",
@@ -2170,7 +2208,14 @@
         "description": "Zapisuje kontakt bez zmiany statusu planu.",
         "channelLabel": "Kanał",
         "noteLabel": "Notatka (opcjonalnie)",
-        "submit": "Zarejestruj"
+        "submit": "Zarejestruj",
+        "channels": {
+          "call": "Telefon",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "W gabinecie",
+          "other": "Inne"
+        }
       }
     },
     "newBudgetHint": {
@@ -2640,7 +2685,8 @@
         "failed": "Nie powiodło się",
         "skipped": "Pominięto",
         "delivered": "Dostarczono",
-        "read": "Przeczytano"
+        "read": "Przeczytano",
+        "received": "Odebrano"
       },
       "error": "Błąd",
       "skipReason": "Powód niewysłania",
@@ -2754,6 +2800,10 @@
       "description": "Skonfiguruj serwer SMTP do wysyłania e-maili z Twojego gabinetu. Każdy gabinet może mieć własną konfigurację.",
       "configure": "Skonfiguruj",
       "provider": "Dostawca",
+      "providers": {
+        "console": "Konsola (tryb deweloperski)",
+        "disabled": "Wyłączony"
+      },
       "host": "Serwer",
       "port": "Port",
       "username": "Nazwa użytkownika",
@@ -2763,6 +2813,7 @@
       "useSsl": "Użyj SSL",
       "fromEmail": "E-mail nadawcy",
       "fromName": "Nazwa nadawcy",
+      "fromNamePlaceholder": "Mój gabinet stomatologiczny",
       "security": "Bezpieczeństwo",
       "testConnection": "Testuj połączenie",
       "testConnectionTitle": "Przetestuj konfigurację przed zapisaniem",
@@ -2824,6 +2875,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Pacjent ma {available} dostępnej przedpłaty. Czy zaliczyć {amount} na poczet tej faktury?",
+      "apply": "Zalicz {amount}",
+      "skip": "Wystaw bez zaliczania"
+    },
     "title": "Faktury",
     "description": "Zarządzaj fakturami i rozliczeniami",
     "new": "Nowa faktura",
@@ -3500,6 +3556,13 @@
     "titlePlaceholder": "Wewnątrzustne frontalne — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automatycznie z EXIF",
+    "kind": {
+      "document": "Dokument",
+      "photo": "Zdjęcie",
+      "xray": "RTG",
+      "scan": "Skan",
+      "video": "Wideo"
+    },
     "cat": {
       "all": "Wszystkie",
       "intraoral": "Wewnątrzustne",

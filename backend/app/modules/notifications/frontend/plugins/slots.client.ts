@@ -33,4 +33,9 @@ export default defineNuxtPlugin(() => {
     permission: PERMISSIONS.notifications.logsRead,
     condition: ctx => (ctx as { sourceTable?: string }).sourceTable === 'communication_messages'
   })
+  registerSlot('app.overlays', {
+    id: 'notifications.navigation-failed-count',
+    component: defineAsyncComponent(() => import('../components/messages/MessagesNavigationBadge')),
+    permission: PERMISSIONS.notifications.logsRead
+  })
 })

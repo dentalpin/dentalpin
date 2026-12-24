@@ -8,6 +8,7 @@ another channel" behind :class:`ChannelAdapter` with no behavioural change.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -18,6 +19,8 @@ from .base import AdapterResult, Channel, OutboundMessage, SendStatus
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 _STATUS_MAP = {
     EmailStatus.SUCCESS: SendStatus.SENT,
@@ -39,7 +42,9 @@ class EmailAdapter:
         return True
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
+        from ..appointment_calendar import prepare_calendar
         from ..documents import pdf_attachment
+        from ..manage_links import prepare_manage_links
 
         attachments = []
         if pdf_id := msg.metadata.get("pdf_id"):
@@ -57,11 +62,49 @@ class EmailAdapter:
                     SendStatus.SKIPPED, self.adapter_name, error_message="document_unavailable"
                 )
             attachments.append(attachment)
+
+        context = dict(msg.context)
+        try:
+            # Savepoint: a database error while preparing the calendar must not
+            # leave the delivery transaction aborted for the email send below.
+            async with db.begin_nested():
+                event = await prepare_calendar(
+                    db, msg.clinic_id, msg.patient_id, msg.template_key, msg.locale, context
+                )
+            if event:
+                attachments.append(
+                    {
+                        "filename": event.filename,
+                        "content": event.content.encode("utf-8"),
+                        "mime_type": f"text/calendar; method={event.method}; charset=utf-8",
+                    }
+                )
+        except Exception:
+            logger.exception(
+                "Could not build the appointment calendar attachment (clinic=%s, template=%s)",
+                msg.clinic_id,
+                msg.template_key,
+            )
+            # Belt and braces: prepare_calendar already drops a caller-supplied link
+            # first, but a failure after it sets its own must not reach the email.
+            context.pop("calendar_google_url", None)
+        try:
+            # Own savepoint, same reason: the email matters more than its links.
+            async with db.begin_nested():
+                await prepare_manage_links(
+                    db, msg.clinic_id, msg.patient_id, msg.template_key, context
+                )
+        except Exception:
+            logger.exception(
+                "Could not build the appointment manage links (clinic=%s, template=%s)",
+                msg.clinic_id,
+                msg.template_key,
+            )
         result = await email_service.send_templated(
             attachments=attachments,
             to_email=msg.to_address,
             template_key=msg.template_key,
-            context=msg.context,
+            context=context,
             # None: the service uses the file template's localized title (#1204).
             subject=msg.subject,
             locale=msg.locale,

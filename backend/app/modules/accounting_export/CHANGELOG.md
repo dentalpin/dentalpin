@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1820): in the `;` file `facturas.csv` writes a fractional VAT rate with the decimal comma (`5,5`), like the amounts. It used to read `5.5`, which Excel-ES takes as a date or text.
 - fix(#1674): changing the period clears the preview and disables Download until the new range is previewed; Download sends exactly the previewed range. It used to export the new period while the old preview stayed on screen.
 - fix(#1030): in `cobros.csv`, a refund recorded before the invoice link was made is taken off that cobro row and gets no negative row (`billing.service.refund_predates_link`). The bridge now sizes such a link over the refund, so the row used to show 1000 collected on a 500 invoice.
 - fix(#1315): `cobros.csv` refund rows use billing's split, so the rows of one refund add up to it and match each invoice's paid amount.

@@ -36,9 +36,9 @@ by tests in `tests/test_module_tools.py`.
 
 ## Events emitted
 
-- `invoice.issued`
+- `invoice.issued` — published with the issuing session. When a manual invoice applies on-account payments, the payload and issue history carry `on_account_application`.
 - `invoice.sent`
-- `invoice.paid`
+- `invoice.paid` — published with the session that recalculates the balance.
 
 ## Events consumed
 
@@ -57,6 +57,16 @@ that event was never published.
   module for AEAT specifics).
 
 ## Gotchas
+
+- **Applying on-account payments at issue requires explicit opt-in.**
+  `GET /invoices/{id}/on-account-candidates` also serves eligible manual drafts
+  with `billing.read`. `POST /invoices/{id}/issue` uses the existing allocator
+  only with `apply_on_account: true`. `on_account_amount` optionally caps the
+  net amount at what the user confirmed. Availability is recalculated from
+  locked payment rows, net of refunds and oldest first, inside the issuing
+  transaction. If the balance falls, the invoice still issues with the
+  applicable amount. Budget invoices use the existing sweep and credit notes
+  retain their regular issue path.
 
 - **A series prefix is unique per clinic, not per series type.**
   `uq_invoice_series_clinic_prefix` covers `(clinic_id, prefix)`, so a

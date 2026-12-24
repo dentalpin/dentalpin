@@ -46,41 +46,41 @@
     "documents": "Dokumentumok"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Kétfaktoros hitelesítés",
+    "enroll": "Kétfaktoros hitelesítés beállítása",
+    "verify": "Bejelentkezés megerősítése",
+    "scan": "Olvassa be a QR-kódot egy hitelesítő alkalmazással, vagy adja meg kézzel a beállítási kulcsot.",
+    "qrAlt": "QR-kód a hitelesítő alkalmazáshoz",
+    "manualKey": "Beállítási kulcs",
+    "code": "Hatjegyű kód",
+    "codeOrRecovery": "Hitelesítő vagy helyreállítási kód",
+    "confirm": "Megerősítés",
+    "recoveryTitle": "Mentse el a helyreállítási kódokat",
+    "saveRecovery": "Tárolja ezeket a kódokat biztonságos helyen. Csak egyszer jelennek meg, és mindegyik kód csak egyszer használható.",
+    "savedRecovery": "Elmentettem a kódokat",
+    "enabled": "A kétfaktoros hitelesítés aktív a fiókjában.",
+    "required": "A rendelője kötelezővé teszi a kétfaktoros hitelesítést.",
+    "notEnabled": "A kétfaktoros hitelesítés nincs bekapcsolva.",
+    "offByPolicy": "A rendelője letiltotta a beállítást.",
+    "disable": "Kétfaktoros hitelesítés kikapcsolása",
+    "expired": "Ez az ellenőrzés lejárt. Kezdje újra.",
+    "invalidCode": "A kód érvénytelen vagy már felhasználták.",
+    "locked": "Túl sok próbálkozás. Próbálja újra később.",
+    "unavailable": "A kétfaktoros hitelesítés nem érhető el. Forduljon a rendszergazdához.",
+    "policy": "A rendelő kétfaktoros hitelesítése",
+    "policyDescription": "Válassza ki, kinek kell beállítania a bejelentkezés előtt. A személyzet azon tagjai, akiknél a kétfaktoros hitelesítés már aktív, továbbra is ellenőrzést végeznek bejelentkezéskor.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Kikapcsolva",
+      "optional": "Opcionális",
+      "required_all": "A teljes személyzetnek kötelező",
+      "required_roles": "A kiválasztott szerepköröknek kötelező"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Kétfaktoros hitelesítést igénylő szerepkörök",
+    "policySaved": "Szabályzat mentve",
+    "reset": "Kétfaktoros hitelesítés visszaállítása",
+    "resetConfirm": "Visszaállítja {name} kétfaktoros hitelesítését? A munkamenetei és a helyreállítási kódjai visszavonásra kerülnek, és újra be kell állítania.",
+    "resetDone": "Kétfaktoros hitelesítés visszaállítva",
+    "resetForbidden": "Csak a felhasználó összes rendelőjének adminisztrátora állíthatja vissza a kétfaktoros hitelesítését."
   },
   "auth": {
     "login": "Bejelentkezés",
@@ -351,6 +351,7 @@
       "save": "Anamnézis mentése",
       "fetchError": "Hiba az anamnézis betöltésekor",
       "saveSuccess": "Anamnézis elmentve",
+      "saveConflict": "Valaki más módosította ezt az anamnézist szerkesztés közben. A módosításai nem lettek mentve: zárja be az űrlapot, nyissa meg újra, és adja meg őket ismét.",
       "saveError": "Hiba az anamnézis mentésekor",
       "allergies": "Allergiák",
       "allergiesCount": "{n} allergia | {n} allergia",
@@ -684,6 +685,11 @@
       "deleteConfirmPerformed": "Törli a következőt: {name}? A kezelés elvégzésekor rögzített díj törlődik. A kezelési terv egyes alkalmainak díjai megmaradnak. Ez a művelet nem vonható vissza."
     },
     "performed": {
+      "record": "Rögzítés",
+      "fromAppointment": "Az időpontból",
+      "totalPrice": "Teljes összeg",
+      "invalidPrice": "Adjon meg nem negatív összeget, legfeljebb két tizedesjeggyel.",
+      "retryPrice": "Az összeg újratöltése",
       "toggle": "Rögzítés elvégzettként",
       "toggleHint": "Ma elvégzettként mentve, és fizettethető. Kezelési terv nem szükséges.",
       "recorded": "Elvégzettként rögzítve",
@@ -874,6 +880,7 @@
       "clickToEdit": "Kattintson a szerkesztéshez"
     },
     "planning": "Tervezés",
+    "plannedInDiagnosis": "A Diagnózis módban tervezett kezelés még nem szerepel egyetlen kezelési tervben sem. Az árajánlat elkészítéséhez adja hozzá egy tervhez a Klinikai → Kezelési tervek menüpontban.",
     "diagnosisMode": "Diagnózis",
     "treatmentList": {
       "title": "Kezeléslista",
@@ -1030,6 +1037,11 @@
           "changeRange": "Enter a number between {min} and {max}.",
           "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
         }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Nem tervezett diagnózisok",
+        "addButton": "Tervezés",
+        "addedToast": "{treatment} hozzáadva a(z) {tooth} foghoz"
       }
     },
     "tooth": "Fog"
@@ -1226,6 +1238,23 @@
       "call": "Call",
       "move": "Move",
       "open": "Open"
+    },
+    "visitDays": {
+      "button": "Rendelési napok",
+      "modalTitle": "Szakorvosok rendelési napjai",
+      "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
+      "badgeLabel": "Rendel",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "allDay": "Egész nap",
+      "startTime": "Kezdés",
+      "endTime": "Befejezés",
+      "invalidTimeRange": "A befejezési időnek a kezdés után kell lennie.",
+      "note": "Megjegyzés (opcionális)",
+      "notePlaceholder": "Pl. Fogszabályozás, implantátumok…",
+      "pendingAdd": "+{count} nap hozzáadása | +{count} nap hozzáadása",
+      "pendingRemove": "-{count} nap eltávolítása | -{count} nap eltávolítása",
+      "saved": "Rendelési napok mentve",
+      "saveError": "Nem sikerült menteni a rendelési napokat"
     }
   },
   "dashboard": {
@@ -2003,7 +2032,15 @@
       "titleHint": "Opcionális - segít azonosítani a tervet",
       "additionalNotes": "További jegyzetek",
       "quickTip": "A terv létrehozása után a fogtérképről vagy a katalógusból adhat hozzá kezeléseket.",
-      "createButton": "Terv létrehozása"
+      "createButton": "Terv létrehozása",
+      "fromDiagnosis": {
+        "title": "Átvétel diagnózisból ({count})",
+        "subtitle": "Szerkeszthető javaslatok a fog és a felszínek átvételével.",
+        "selectAll": "Összes kijelölése",
+        "clearAll": "Törlés",
+        "createWithCount": "Terv létrehozása ({count})",
+        "addedToast": "{count} kezelés hozzáadva a tervhez | {count} kezelés hozzáadva a tervhez"
+      }
     },
     "actions": {
       "activate": "Terv aktiválása",
@@ -2021,6 +2058,7 @@
     "items": {
       "title": "Kezelések",
       "add": "Kezelés hozzáadása",
+      "addFromChart": "Tervezett kezelések hozzáadása a fogtérképről",
       "addSelected": "{count} kezelés hozzáadása | {count} kezelés hozzáadása",
       "remove": "Kezelés eltávolítása",
       "empty": "Nincs kezelés ebben a tervben",
@@ -2170,7 +2208,14 @@
         "description": "Rögzíti a kapcsolatfelvételt a terv állapotának módosítása nélkül.",
         "channelLabel": "Csatorna",
         "noteLabel": "Megjegyzés (opcionális)",
-        "submit": "Rögzítés"
+        "submit": "Rögzítés",
+        "channels": {
+          "call": "Telefonhívás",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Személyesen",
+          "other": "Egyéb"
+        }
       }
     },
     "newBudgetHint": {
@@ -2640,7 +2685,8 @@
         "failed": "Sikertelen",
         "skipped": "Kihagyva",
         "delivered": "Kézbesítve",
-        "read": "Elolvasva"
+        "read": "Elolvasva",
+        "received": "Beérkezett"
       },
       "error": "Hiba",
       "skipReason": "Miért nem lett elküldve",
@@ -2754,6 +2800,10 @@
       "description": "Állítsa be az SMTP-szervert a rendelő e-mailjeinek küldéséhez. Minden rendelőnek lehet saját beállítása.",
       "configure": "Beállítás",
       "provider": "Szolgáltató",
+      "providers": {
+        "console": "Konzol (fejlesztés)",
+        "disabled": "Letiltva"
+      },
       "host": "Szerver",
       "port": "Port",
       "username": "Felhasználónév",
@@ -2763,6 +2813,7 @@
       "useSsl": "SSL használata",
       "fromEmail": "Feladó e-mail-címe",
       "fromName": "Feladó neve",
+      "fromNamePlaceholder": "Fogorvosi rendelőm",
       "security": "Biztonság",
       "testConnection": "Kapcsolat tesztelése",
       "testConnectionTitle": "Beállítások tesztelése mentés előtt",
@@ -2824,6 +2875,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "A páciens számláján {available} felhasználható előleg van. Beszámítasz {amount} összeget ebbe a számlába?",
+      "apply": "{amount} beszámítása",
+      "skip": "Kiállítás beszámítás nélkül"
+    },
     "title": "Számlák",
     "description": "Számlák és számlázás kezelése",
     "new": "Új számla",
@@ -3500,6 +3556,13 @@
     "titlePlaceholder": "Frontális intraorális — 02/05",
     "capturedAt": "Dátum",
     "exifHint": "Automatikusan az EXIF-ből",
+    "kind": {
+      "document": "Dokumentum",
+      "photo": "Fotó",
+      "xray": "Röntgen",
+      "scan": "Szken",
+      "video": "Videó"
+    },
     "cat": {
       "all": "Összes",
       "intraoral": "Intraorális",

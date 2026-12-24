@@ -57,3 +57,42 @@ def test_scrub_event_drops_identifiers_from_url() -> None:
         "url"
     ].endswith("/patients")
     assert scrub_event({"message": "x"}) == {"message": "x"}
+
+
+def test_a_real_event_carries_no_patient_data() -> None:
+    """The real SDK, not a mock: its defaults are what leaked (body, frame
+    variables, log ``extra``)."""
+    import logging
+
+    import pytest
+    import sentry_sdk
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from sentry_sdk.transport import Transport
+
+    sent: list = []
+
+    class Capture(Transport):
+        def capture_envelope(self, envelope) -> None:
+            sent.extend(item.payload.json for item in envelope.items)
+
+    app = FastAPI()
+
+    @app.post("/patients")
+    async def create(data: dict) -> None:
+        note = data["name"]
+        logging.getLogger("app.events").info("event published", extra={"event_data": data})
+        raise RuntimeError("boom" if note else "")
+
+    try:
+        assert setup_error_tracking(dsn="https://key@example.invalid/1") is True
+        sentry_sdk.get_client().transport = Capture()
+        with pytest.raises(RuntimeError):
+            TestClient(app).post("/patients", json={"name": "CANARY"}, cookies={"s": "CANARY"})
+        sentry_sdk.flush()
+    finally:
+        sentry_sdk.init()  # off again for the rest of the suite
+
+    assert any("exception" in event for event in sent)
+    assert "event published" in str(sent)
+    assert "CANARY" not in str(sent)

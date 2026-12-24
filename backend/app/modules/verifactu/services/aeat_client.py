@@ -38,6 +38,9 @@ class LineResponse:
     codigo_error: int | None
     descripcion_error: str | None
     csv: str | None
+    # Only on error 3000: what AEAT already holds for this invoice
+    # (Correcta | AceptadaConErrores | Anulada).
+    estado_duplicado: str | None = None
 
 
 @dataclass
@@ -158,6 +161,7 @@ def parse_response(xml_text: str) -> AeatResponse:
                 codigo_error=_int_or_none(_text(line_node, "CodigoErrorRegistro")),
                 descripcion_error=_text(line_node, "DescripcionErrorRegistro"),
                 csv=_text(line_node, "CSV"),
+                estado_duplicado=_text(line_node, "EstadoRegistroDuplicado"),
             )
         )
 

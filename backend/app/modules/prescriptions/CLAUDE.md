@@ -15,7 +15,7 @@ Routes mounted at `/api/v1/prescriptions/`.
 - `POST   /prescriptions/{id}/issue` — validate hook, freeze, emit; `prescriptions.issue`
 - `POST   /prescriptions/{id}/cancel` — cancel (409 if already); `prescriptions.issue`
 - `GET    /prescriptions/{id}/pdf` — PDF download (WeasyPrint, HTML fallback); `prescriptions.read`
-- `GET    /patients/{id}/prescribe-warnings` — allergy/interaction banner (never blocking); `prescriptions.read`
+- `GET    /patients/{id}/prescribe-warnings` — allergy/interaction banner (never blocking); `prescriptions.read` + `patients_clinical.medical.read`
 - Templates CRUD under `/templates`; prescriber profile GET/PUT. No DELETE
   on prescriptions themselves (templates are config, not clinical
   records — their delete is allowed).
@@ -46,7 +46,8 @@ locale, so the draft's `locale` is the clinic's
 ## Events emitted / consumed
 
 - Emits `prescription.issued` / `prescription.cancelled`
-  (prescription_id, clinic_id, patient_id). Consumed by
+  (prescription_id, clinic_id, patient_id, user_id = the acting user,
+  #1750). Consumed by
   patient_timeline (added to its handler map).
 - Consumes none.
 

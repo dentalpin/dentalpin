@@ -47,7 +47,8 @@ export const PERMISSIONS = {
     read: 'odontogram.read',
     write: 'odontogram.write',
     treatmentsRead: 'odontogram.treatments.read',
-    treatmentsWrite: 'odontogram.treatments.write'
+    treatmentsWrite: 'odontogram.treatments.write',
+    treatmentsPriceOverride: 'odontogram.treatments.price_override'
   },
   catalog: {
     read: 'catalog.read',
@@ -78,6 +79,7 @@ export const PERMISSIONS = {
     preferencesRead: 'notifications.preferences.read',
     preferencesWrite: 'notifications.preferences.write',
     logsRead: 'notifications.logs.read',
+    logsManage: 'notifications.logs.manage',
     send: 'notifications.send',
     settingsRead: 'notifications.settings.read',
     settingsWrite: 'notifications.settings.write'
@@ -165,6 +167,10 @@ export const PERMISSIONS = {
   whatsappWebhook: {
     settingsRead: 'whatsapp_webhook.settings.read',
     settingsWrite: 'whatsapp_webhook.settings.write'
+  },
+  whatsappEvolution: {
+    settingsRead: 'whatsapp_evolution.settings.read',
+    settingsWrite: 'whatsapp_evolution.settings.write'
   },
   navOnline: {
     settingsRead: 'nav_online.settings.read',

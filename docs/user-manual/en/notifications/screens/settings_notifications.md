@@ -58,6 +58,23 @@ Clinic-wide notification configuration.
 Open [Templates](notification_templates.md) to edit email or manual
 WhatsApp text by message type and language.
 
+### Add appointments to calendars
+
+Under **Channels**, turn on **Add appointments to calendars from email** and save. This setting defaults to off for each clinic.
+
+Patients can open the `appointment.ics` file attached to confirmations and reminders in Apple Calendar or Outlook. The bundled templates also offer a Google Calendar button. Clicking it shares the appointment title, clinic location and times with Google. The file and link omit people's names and clinical details.
+
+For a custom HTML email, wrap the whole link and attachment hint in a condition.
+
+```html
+{% if calendar_google_url %}
+<a href="{{ calendar_google_url }}">Add to my calendar</a>
+<p>For Apple Calendar and Outlook, open the attached .ics file.</p>
+{% endif %}
+```
+
+Send another confirmation after moving an appointment. Cancellation emails include a cancellation file. Patients may need to edit or delete imported copies and Google events manually.
+
 ### Email design
 
 Open **Settings → Notifications** and look for **Email design** above

@@ -18,6 +18,8 @@ Routes mounted at `/api/v1/inventory_reorder/` (the loader uses
   `inventory_reorder.write`. 400 when an item_id has no current
   suggestion. A repeated item_id counts once (#992) — each supplier's PO
   is committed by `create_order`, so a 400 halfway left orders behind.
+  The drafts carry no `notes` (#1770): notes print on the supplier PDF
+  as the clinic's own remark, so a fixed English line went out as it was.
 
 ### Suggestion formula
 

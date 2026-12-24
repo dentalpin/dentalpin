@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 0f9f9430
+last_verified_commit: 2fff8fb8
 ---
 
 # Lista de llamadas
@@ -60,7 +60,9 @@ registrar el intento, mover el recall al siguiente estado.
 - **Exportar a CSV** — botón en la cabecera. Exporta las filas que
   muestra la lista: los mismos filtros, también el paciente cuando la
   lista se abrió desde la ficha de un paciente. La columna
-  *professional* lleva el nombre del profesional asignado.
+  *professional* lleva el nombre del profesional asignado; motivo,
+  prioridad y estado salen en el idioma de la interfaz, como en
+  pantalla. El archivo se abre en Excel con las tildes correctas.
 - **Páginas de 50** — bajo la lista, *Mostrando X–Y de N* da el total
   del mes y un paginador cambia de página. Al cambiar un filtro o el
   mes se vuelve a la página 1; una acción sobre una fila vuelve a leer

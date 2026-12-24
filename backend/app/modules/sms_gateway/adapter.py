@@ -66,6 +66,13 @@ class SmsGatewayAdapter:
                     "(log placeholder only)"
                 ),
             )
+        if not (msg.body_text or "").strip():
+            # Never report an empty SMS as sent (like the push adapter).
+            return AdapterResult(
+                status=SendStatus.SKIPPED,
+                provider=self.adapter_name,
+                error_message="empty body — nothing to send",
+            )
         ok, provider_message_id, error_message = await backend.send(db, msg.clinic_id, msg)
         if not ok:
             return AdapterResult(

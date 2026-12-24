@@ -1,6 +1,6 @@
 ---
 module: patient_timeline
-last_verified_commit: 0000000
+last_verified_commit: 61af3af4
 ---
 
 # Patient Timeline — events
@@ -51,7 +51,7 @@ must never be able to fail the event it is logging.
 | `invoice.paid` | _Handler module path._ | _What it does in response._ |
 | `media.pair_created` | _Handler module path._ | _What it does in response._ |
 | `media.photo_uploaded` | _Handler module path._ | _What it does in response._ |
-| `odontogram.treatment.performed` | _Handler module path._ | _What it does in response._ |
+| `odontogram.treatment.performed` | `events.on_tooth_treatment_performed` | Writes the timeline entry within the clinical transaction, using the recording user as the actor. |
 | `patient.medical_updated` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.closed` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.confirmed` | _Handler module path._ | _What it does in response._ |

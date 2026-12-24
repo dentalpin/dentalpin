@@ -35,8 +35,8 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `medication_catalog` | 0.1.0 | community | — | manual | yes | 2 | 0 | 1 | yes |
 | `migration_import` | 0.1.0 | official | patients, patients_clinical, clinical_notes, agenda, schedules, recalls, catalog, budget, odontogram, treatment_plan, billing, payments, media | manual | yes | 4 | 5 | 0 | yes |
 | `nav_online` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
-| `notifications` | 0.1.0 | official | patients, agenda, budget, billing, catalog | auto | no | 10 | 7 | 8 | yes |
-| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 4 | 7 | 0 | yes |
+| `notifications` | 0.1.0 | official | patients, agenda, budget, billing, catalog | auto | no | 11 | 7 | 8 | yes |
+| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 5 | 7 | 0 | yes |
 | `online_booking` | 0.1.0 | official | agenda, schedules, patients, notifications | manual | yes | 3 | 0 | 0 | yes |
 | `orthodontics` | 0.1.0 | official | patients, agenda, media, recalls, treatment_plan | manual | yes | 4 | 3 | 0 | yes |
 | `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
@@ -69,6 +69,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 3 | yes |
 | `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media | auto | no | 5 | 13 | 7 | yes |
 | `verifactu` | 0.1.0 | official | billing, catalog | manual | yes | 5 | 1 | 2 | yes |
+| `whatsapp_evolution` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_kapso` | 0.1.0 | community | notifications, patients | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_manual` | 0.1.0 | community | notifications, patients, agenda | manual | yes | 3 | 0 | 0 | yes |
 | `whatsapp_webhook` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
@@ -655,6 +656,7 @@ Email templates, preferences, SMTP, event-driven sending.
 - **Depends:** `patients`, `agenda`, `budget`, `billing`, `catalog`
 - **Frontend layer:** `frontend`
 - **Permissions:**
+  - `notifications.logs.manage`
   - `notifications.logs.read`
   - `notifications.preferences.read`
   - `notifications.preferences.write`
@@ -696,6 +698,7 @@ Dental charting, tooth state, clinical treatments.
 - **Frontend layer:** `frontend`
 - **Permissions:**
   - `odontogram.read`
+  - `odontogram.treatments.price_override`
   - `odontogram.treatments.read`
   - `odontogram.treatments.write`
   - `odontogram.write`
@@ -1405,6 +1408,23 @@ Cumplimiento Veri*Factu (AEAT) para clínicas en España.
   - `invoice.paid`
   - `verifactu.record.rejected`
 - **Module CLAUDE.md:** [`backend/app/modules/verifactu/CLAUDE.md`](../backend/app/modules/verifactu/CLAUDE.md)
+
+### `whatsapp_evolution` — v0.1.0
+
+WhatsApp de la clínica vía Evolution API (código QR, envío y respuestas).
+
+- **Author:** DentalPin Core Team
+- **License:** BSL-1.1
+- **Category:** community
+- **Install policy:** installable=True · auto_install=False · removable=True
+- **Depends:** `notifications`
+- **Frontend layer:** `frontend`
+- **Permissions:**
+  - `whatsapp_evolution.settings.read`
+  - `whatsapp_evolution.settings.write`
+- **Events emitted:** —
+- **Events consumed:** —
+- **Module CLAUDE.md:** [`backend/app/modules/whatsapp_evolution/CLAUDE.md`](../backend/app/modules/whatsapp_evolution/CLAUDE.md)
 
 ### `whatsapp_kapso` — v0.1.0
 
