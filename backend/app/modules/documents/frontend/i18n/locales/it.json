@@ -130,6 +130,7 @@
       "relationship": "Rapporto con il paziente",
       "idDocument": "Documento d'identità",
       "idDocumentHint": "Obbligatorio se firmi come tutore o rappresentante; facoltativo se sei il paziente. Solo lettere A–Z, cifre e - . /.",
+      "patientBirth": "Data di nascita: {date}",
       "patient": "Paziente",
       "guardian": "Tutore legale",
       "representative": "Rappresentante",

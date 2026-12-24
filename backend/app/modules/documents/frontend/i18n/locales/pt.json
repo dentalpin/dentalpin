@@ -130,6 +130,7 @@
       "relationship": "Relação com o paciente",
       "idDocument": "Documento de identificação",
       "idDocumentHint": "Obrigatório se assinar como tutor ou representante; opcional se for o paciente. Apenas letras A–Z, algarismos e - . /.",
+      "patientBirth": "Data de nascimento: {date}",
       "patient": "Paciente",
       "guardian": "Tutor legal",
       "representative": "Representante",

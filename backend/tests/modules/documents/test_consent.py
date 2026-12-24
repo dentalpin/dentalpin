@@ -1419,3 +1419,57 @@ async def test_delete_rejects_preview_even_after_edit_and_archive(
     assert (
         await client.delete(f"{base}/consents/{archived}", headers=auth_headers)
     ).status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_public_consent_shows_patient_id_birth_and_signer_proposal(
+    client, auth_headers, test_patient, db_session
+):
+    from datetime import date
+
+    test_patient.national_id = "1234 5678 z"
+    test_patient.national_id_type = "dni"
+    test_patient.date_of_birth = date(1980, 3, 5)
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    data = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).json()["data"]
+    assert data["patient_id_document"] == "DNI 1234 5678 z"
+    assert data["patient_birth"]
+    assert data["signer_id_proposal"] == "12345678Z"
+
+
+@pytest.mark.asyncio
+async def test_public_consent_without_id_or_birth_and_invalid_id_has_no_proposal(
+    client, auth_headers, test_patient, db_session
+):
+    test_patient.national_id = None
+    test_patient.date_of_birth = None
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    data = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).json()["data"]
+    assert data["patient_id_document"] == ""
+    assert data["patient_birth"] == ""
+    assert data["signer_id_proposal"] is None
+    test_patient.national_id = "bad id ß!"
+    await db_session.commit()
+    doc2 = await new_consent(client, auth_headers, test_patient)
+    token2 = await make_link(client, auth_headers, doc2)
+    data2 = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token2}"},
+        )
+    ).json()["data"]
+    assert data2["signer_id_proposal"] is None
