@@ -26,7 +26,7 @@ from app.config import settings
 from app.core.auth.models import Clinic
 from app.core.events import event_bus
 from app.core.events.types import EventType
-from app.core.pdf_locales import PDF_LOCALES, format_pdf_datetime
+from app.core.pdf_locales import PDF_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.utils.dates import clinic_today, clinic_zone
 from app.modules.patients.service import PatientService
 
@@ -89,6 +89,20 @@ def _normalize_id_document(value: str | None, relationship: str) -> str | None:
         raise ConsentValidationError("Signer ID document is invalid")
     normalized = compact.upper()
     return normalized
+
+
+def _signer_id_proposal(patient) -> str | None:
+    """The patient's recorded ID number, to prefill the field when they sign themselves.
+
+    ``None`` when there is none or it would not pass the signer check.
+    """
+    number = (getattr(patient, "national_id", None) or "").strip()
+    if not number:
+        return None
+    try:
+        return _normalize_id_document(number, "patient")
+    except ConsentValidationError:
+        return None
 
 
 def _signing_url(token: str) -> str:
@@ -446,6 +460,14 @@ class ConsentService:
                 # The page renders this, never ``text`` (#1171). Same renderer as the PDF.
                 "body_html": render_consent_body(doc.content["text"]),
                 "patient": f"{patient.first_name} {patient.last_name}",
+                # Same values the signed PDF prints, so the page and the PDF agree (#1871).
+                "patient_id_document": DocumentPDFService._patient_id_document(patient),
+                "patient_birth": (
+                    format_pdf_date(patient.date_of_birth, link.locale)
+                    if getattr(patient, "date_of_birth", None)
+                    else ""
+                ),
+                "signer_id_proposal": _signer_id_proposal(patient),
                 "clinic": clinic.name,
                 "purpose": link.purpose,
                 "locale": link.locale,
