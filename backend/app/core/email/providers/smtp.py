@@ -208,7 +208,13 @@ class SMTPProvider(EmailProvider):
                 )
 
             finally:
-                server.quit()
+                # The outcome is already decided here. A server that drops the
+                # connection instead of answering QUIT must not turn an
+                # accepted message into a failure, or the outbox resends it.
+                try:
+                    server.quit()
+                except (smtplib.SMTPException, OSError) as e:
+                    logger.debug(f"SMTP connection closed before QUIT finished: {e}")
 
         except smtplib.SMTPAuthenticationError as e:
             logger.error(f"SMTP authentication failed: {e}")
