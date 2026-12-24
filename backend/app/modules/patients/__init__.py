@@ -62,3 +62,8 @@ class PatientsModule(BaseModule):
         from . import tools
 
         return tools.get_tools()
+
+    def get_search_providers(self) -> list:
+        from . import search
+
+        return search.get_search_providers()

@@ -1317,6 +1317,24 @@
       "empty": "Aucune donnée cette semaine"
     }
   },
+  "search": {
+    "placeholder": "Rechercher patients, rendez-vous, devis, factures, paiements…",
+    "label": "Rechercher",
+    "hint": "Saisissez au moins 2 lettres : un nom, un téléphone, une pièce d'identité ou un numéro de document.",
+    "button": "Rechercher",
+    "open": "Ouvrir la recherche",
+    "clear": "Effacer la recherche",
+    "empty": "Aucun résultat. Essayez avec le nom, le téléphone ou le numéro de document.",
+    "error": "La recherche a échoué. Réessayez.",
+    "more": "Il y a d'autres résultats. Précisez votre recherche.",
+    "groups": {
+      "patients": "Patients",
+      "appointments": "Rendez-vous",
+      "budgets": "Devis",
+      "invoices": "Factures",
+      "payments": "Paiements"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Enregistrer",

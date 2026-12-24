@@ -1317,6 +1317,24 @@
       "empty": "Nincs adat ezen a héten"
     }
   },
+  "search": {
+    "placeholder": "Betegek, időpontok, árajánlatok, számlák, befizetések keresése…",
+    "label": "Keresés",
+    "hint": "Írjon be legalább 2 betűt: nevet, telefonszámot, azonosítót vagy bizonylatszámot.",
+    "button": "Keresés",
+    "open": "Keresés megnyitása",
+    "clear": "Keresés törlése",
+    "empty": "Nincs találat. Próbálkozzon a vezetéknévvel, a telefonszámmal vagy a bizonylatszámmal.",
+    "error": "A keresés nem sikerült. Próbálja újra.",
+    "more": "További találatok vannak. Szűkítse a keresést.",
+    "groups": {
+      "patients": "Betegek",
+      "appointments": "Időpontok",
+      "budgets": "Árajánlatok",
+      "invoices": "Számlák",
+      "payments": "Befizetések"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Save",

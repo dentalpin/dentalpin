@@ -86,6 +86,11 @@ class AgendaModule(BaseModule):
 
         return tools.get_tools()
 
+    def get_search_providers(self) -> list:
+        from . import search
+
+        return search.get_search_providers()
+
     def get_event_handlers(self) -> dict:
         from app.core.events import EventType
 

@@ -79,6 +79,11 @@ class BudgetModule(BaseModule):
 
         return tools.get_tools()
 
+    def get_search_providers(self) -> list:
+        from . import search
+
+        return search.get_search_providers()
+
     def get_router(self) -> APIRouter:
         # Compose authenticated + public sub-routers under one mount.
         # Public endpoints sit under ``/public/budgets/...`` and are

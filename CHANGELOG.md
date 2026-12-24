@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Added
+
+- Global record search (#1875): one box on the home screen, plus a header button and the `/` shortcut, finds patients, appointments, quotes, invoices and payments. Each module contributes through `BaseModule.get_search_providers()`, gated by the permission of its own list; no clinical content; the typed text travels in the request body, not the URL. See `docs/technical/global-search.md`.
+
 ### Changed
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).

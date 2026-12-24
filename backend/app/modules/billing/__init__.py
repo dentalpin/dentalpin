@@ -64,6 +64,11 @@ class BillingModule(BaseModule):
 
         return tools.get_tools()
 
+    def get_search_providers(self) -> list:
+        from . import search
+
+        return search.get_search_providers()
+
     def get_router(self) -> APIRouter:
         return router
 

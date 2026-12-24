@@ -1317,6 +1317,24 @@
       "empty": "Brak danych w tym tygodniu"
     }
   },
+  "search": {
+    "placeholder": "Szukaj pacjentów, wizyt, kosztorysów, faktur, płatności…",
+    "label": "Szukaj",
+    "hint": "Wpisz co najmniej 2 litery: nazwisko, telefon, numer dokumentu tożsamości lub numer dokumentu.",
+    "button": "Szukaj",
+    "open": "Otwórz wyszukiwanie",
+    "clear": "Wyczyść wyszukiwanie",
+    "empty": "Nic nie znaleziono. Spróbuj wpisać nazwisko, telefon lub numer dokumentu.",
+    "error": "Wyszukiwanie nie powiodło się. Spróbuj ponownie.",
+    "more": "Są kolejne wyniki. Zawęź wyszukiwanie.",
+    "groups": {
+      "patients": "Pacjenci",
+      "appointments": "Wizyty",
+      "budgets": "Kosztorysy",
+      "invoices": "Faktury",
+      "payments": "Płatności"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Save",

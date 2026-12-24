@@ -1317,6 +1317,24 @@
       "empty": "No data this week"
     }
   },
+  "search": {
+    "placeholder": "Search patients, appointments, quotes, invoices, payments…",
+    "label": "Search",
+    "hint": "Type at least 2 letters: a name, phone, ID or document number.",
+    "button": "Search",
+    "open": "Open search",
+    "clear": "Clear search",
+    "empty": "Nothing found. Try the surname, phone or document number.",
+    "error": "The search failed. Try again.",
+    "more": "There are more results. Refine your search.",
+    "groups": {
+      "patients": "Patients",
+      "appointments": "Appointments",
+      "budgets": "Quotes",
+      "invoices": "Invoices",
+      "payments": "Payments"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Save",

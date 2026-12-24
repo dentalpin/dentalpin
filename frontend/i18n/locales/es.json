@@ -1317,6 +1317,24 @@
       "empty": "Sin datos esta semana"
     }
   },
+  "search": {
+    "placeholder": "Buscar pacientes, citas, presupuestos, facturas, cobros…",
+    "label": "Buscar",
+    "hint": "Escribe al menos 2 letras: un nombre, teléfono, DNI o número de documento.",
+    "button": "Buscar",
+    "open": "Abrir la búsqueda",
+    "clear": "Borrar la búsqueda",
+    "empty": "No se ha encontrado nada. Prueba con el apellido, el teléfono o el número de documento.",
+    "error": "La búsqueda ha fallado. Inténtalo de nuevo.",
+    "more": "Hay más resultados. Afina la búsqueda.",
+    "groups": {
+      "patients": "Pacientes",
+      "appointments": "Citas",
+      "budgets": "Presupuestos",
+      "invoices": "Facturas",
+      "payments": "Cobros"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Guardar",
