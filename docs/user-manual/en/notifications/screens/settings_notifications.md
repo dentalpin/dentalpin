@@ -58,6 +58,15 @@ Clinic-wide notification configuration.
 Open [Templates](notification_templates.md) to edit email or manual
 WhatsApp text by message type and language.
 
+### Send appointment notices without signed consent
+
+A clinic administrator can enable this switch under **Channels** and save.
+It is off by default. It applies to appointment confirmations, reminders
+and cancellations, including drafts prepared for manual WhatsApp delivery.
+The patient's contact and notification opt-outs still apply. The system
+templates omit treatment and notes. Other message types keep their usual
+consent rules.
+
 ### Add appointments to calendars
 
 Under **Channels**, turn on **Add appointments to calendars from email** and save. This setting defaults to off for each clinic.

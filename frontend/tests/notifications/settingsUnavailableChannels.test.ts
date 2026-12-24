@@ -121,6 +121,27 @@ describe('notification settings with a disconnected channel (#1532)', () => {
     expect(toggle?.props('modelValue')).toBe(true)
   })
 
+  it('saves the appointment consent switch alongside the existing channel settings', async () => {
+    respond({
+      available_channels: ['email'],
+      preferred_channel: 'email',
+      manual_channels: ['email']
+    })
+    wrapper = await mountPage()
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })
+      .find(c => c.props('label') === 'notifications.careWithoutConsent.label')
+    expect(toggle?.props('modelValue')).toBe(false)
+    toggle!.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[0]![1]).toMatchObject({
+      care_without_consent: true,
+      manual_channels: ['email']
+    })
+    expect(toggle?.props('modelValue')).toBe(true)
+  })
+
   it('unticks an unavailable manual channel, falls back to email and saves only available channels', async () => {
     respond({
       available_channels: ['email'],

@@ -45,11 +45,13 @@ const channelForm = reactive<{
   fallback_enabled: boolean
   manual_channels: string[]
   sms_daily_limit: number
+  care_without_consent: boolean
 }>({
   preferred_channel: 'email',
   fallback_enabled: true,
   manual_channels: ['email'],
-  sms_daily_limit: 100
+  sms_daily_limit: 100,
+  care_without_consent: false
 })
 
 const availableChannels = computed<readonly string[]>(() => settings.value?.available_channels ?? ['email'])
@@ -128,6 +130,7 @@ watch(settings, (newSettings) => {
     channelForm.fallback_enabled = newSettings.fallback_enabled ?? true
     channelForm.manual_channels = manual.length ? manual : [preferred]
     channelForm.sms_daily_limit = newSettings.sms_daily_limit ?? 100
+    channelForm.care_without_consent = newSettings.care_without_consent ?? false
     if (preferred !== storedPreferred || manual.length !== storedManual.length) {
       hasChanges.value = true
     }
@@ -241,6 +244,7 @@ async function saveSettings() {
     fallback_enabled: channelForm.fallback_enabled,
     manual_channels: channelForm.manual_channels,
     sms_daily_limit: channelForm.sms_daily_limit,
+    care_without_consent: channelForm.care_without_consent,
     settings: payload
   })
   if (success) {
@@ -504,6 +508,15 @@ if (!isAdmin.value) {
               {{ t('notifications.channels.manualAtLeastOne') }}
             </p>
           </div>
+
+          <USwitch
+            v-model="channelForm.care_without_consent"
+            :label="t('notifications.careWithoutConsent.label')"
+            :description="t('notifications.careWithoutConsent.help')"
+            class="pt-4 border-t border-subtle"
+            data-testid="care-without-consent-switch"
+            @update:model-value="onSettingChange"
+          />
 
           <!-- WhatsApp not connected hint -->
           <div

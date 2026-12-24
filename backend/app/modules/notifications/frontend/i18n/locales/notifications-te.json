@@ -120,6 +120,10 @@
     "due_month": "తదుపరి పరీక్ష నెల"
    }
   },
+  "careWithoutConsent": {
+   "label": "Send appointment notices without signed consent",
+   "help": "Allows sending appointment confirmation, reminder, and cancellation notices (date, time, and how to cancel only) to patients without signed consent. Commercial messages still require consent. Always respects Do Not Contact and patient opt-outs. Confirm with your DPO before enabling."
+  },
   "messages": {
    "nav": "Messages",
    "title": "Messages",

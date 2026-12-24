@@ -68,6 +68,7 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   per-clinic `sms_daily_limit` (default 100/day, skips log
   `sms_rate_limited`).
 - Verified intake choices are applied through `set_verified_consents` during administrative review; issuing an intake must not enroll a patient.
+- Organizational appointment care notices (`CARE_NOTIFICATION_TYPES`: `appointment_confirmation`, `appointment_reminder`, `appointment_cancelled`) can bypass signed verified-consent and WhatsApp opt-in gates when the clinic enables `care_without_consent` (off by default); explicit patient opt-outs (`do_not_contact`, per-type, per-channel), inactive patients, missing contacts and recipient address matching always remain enforced, and commercial types are unaffected.
 - The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
 - `service.py` — CRUD for templates/preferences/settings/SMTP + the
   `should_send_notification` consent check. No send path here anymore.

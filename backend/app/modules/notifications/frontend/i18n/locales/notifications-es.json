@@ -120,6 +120,10 @@
         "due_month": "Mes de la revisión"
       }
     },
+    "careWithoutConsent": {
+      "label": "Enviar avisos de cita sin consentimiento firmado",
+      "help": "Permite enviar confirmación, recordatorio y cancelación de cita (solo fecha, hora y cómo cancelar) a pacientes sin consentimiento firmado. Los avisos comerciales siguen exigiéndolo. Respeta siempre “No contactar” y las bajas del paciente. Confirma con tu DPD antes de activarlo."
+    },
     "messages": {
       "nav": "Mensajes",
       "title": "Mensajes",

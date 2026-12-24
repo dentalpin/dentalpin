@@ -68,6 +68,20 @@ The insert button consumes the optional flag from the same per-type and per-chan
 - `PUT /api/v1/notifications/smtp-settings`
 - `PUT /api/v1/notifications/templates/{template_id}`
 
+## Appointment notices without signed consent
+
+`notif_0010` adds `clinic_notification_settings.care_without_consent` with a
+database default of `false`. Its downgrade removes the column. The existing
+settings API reads the flag and requires `notifications.settings.write` to change it.
+
+The setting waives the signed purpose and verified contact binding for appointment
+confirmation, reminder, and cancellation notices. Manual WhatsApp also waives
+the affirmative WhatsApp opt-in for those notices. Recipient checks still
+enforce do-not-contact, per-notice opt-outs, channel opt-outs, active patient
+status, a current contact address and a matching queued recipient. The Home
+reminder preview uses the same setting as queue preparation. System email
+templates omit treatment and notes.
+
 ## Email design
 
 Core migration `0013` creates `clinic_branding`, keyed by clinic. Downgrade
