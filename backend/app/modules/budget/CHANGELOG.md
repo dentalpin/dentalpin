@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1782): sending a quote resolves the public link's verification method (ADR 0006), so a quote created or duplicated by hand follows the clinic's "no verification" setting and asks a patient without a phone for the birth date. A manual code already set by staff is kept.
 - fix(#1830): a GDPR erasure of the patient's email clears `recipient_email` from the quote send history (`budget_history`), which `GET /budgets/{id}/history` returned after the erasure, quotes never signed included. The signer's email on signed quotes is still retained; the `budget` coverage row reports `erased` when nothing signed keeps an email and names both copies when one does.
 - fix(security): the signer name and signature image are escaped in the quote PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - feat(#1703): cleaner quote PDF. Noto Sans first in the font stack (the image has no Helvetica/Arial, so Latin text fell back to the CJK face with no real bold); header with legal name and tax ID; patient/professional/date/valid-until band; tooth and discount columns only when used; totals no longer collide with the validity box; side-by-side signatures; page counter in the footer; user text escaped. Name, address, phone, email and logo follow the document letterhead when set (`app.core.pdf_letterhead`).
