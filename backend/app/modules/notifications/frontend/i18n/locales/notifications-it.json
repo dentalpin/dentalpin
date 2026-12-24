@@ -25,6 +25,8 @@
       "error": "Impossibile attivare le notifiche. Riprova."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Modelli",
       "description": "Modifica i messaggi di notifica del tuo studio.",
@@ -117,7 +119,10 @@
         "balance_due": "Saldo dovuto",
         "billing_name": "Nome di fatturazione",
         "reason": "Motivo del controllo",
-        "due_month": "Mese del controllo"
+        "due_month": "Mese del controllo",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {

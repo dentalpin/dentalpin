@@ -91,6 +91,47 @@ async def copy_is_editable(db: AsyncSession, clinic_id: UUID, channel: Channel) 
     return False
 
 
+_CONTENT_BLOCK = re.compile(
+    r"\{%\s*block\s+content\s*%\}(.*?)\{%\s*endblock(?:\s+content)?\s*%\}",
+    re.S,
+)
+_AUTOESCAPE_OFF = re.compile(
+    r"^\s*\{%\s*autoescape\s+false\s*%\}(.*?)\{%\s*endautoescape\s*%\}\s*$",
+    re.S,
+)
+
+
+def _with_optional_defaults(source: str, key: TemplateKey) -> str:
+    # Match Jinja's normal empty output when optional event fields are absent.
+    for field in optional_fields(key):
+        source = re.sub(
+            r"{{\s*" + re.escape(field) + r"\s*}}",
+            "{{ " + field + " | default('') }}",
+            source,
+        )
+    return source
+
+
+def _editable_system_email(copy: TemplateCopy, key: TemplateKey) -> TemplateCopy:
+    """Expose DB-seeded full-document system emails as editor-compatible fragments."""
+    body_html = copy.body_html
+    if body_html and re.search(r"\{%\s*extends\b", body_html):
+        match = _CONTENT_BLOCK.search(body_html)
+        if match:
+            body_html = match.group(1).strip()
+    if body_html:
+        body_html = _with_optional_defaults(body_html, key)
+
+    body_text = copy.body_text
+    if body_text:
+        match = _AUTOESCAPE_OFF.match(body_text)
+        if match:
+            body_text = match.group(1)
+        body_text = _with_optional_defaults(body_text, key)
+
+    return TemplateCopy(subject=copy.subject, body_html=body_html, body_text=body_text)
+
+
 def _copy(row: NotificationTemplate | None, channel: Channel) -> TemplateCopy | None:
     if row is None:
         return None
@@ -157,18 +198,14 @@ class TemplateEditor:
             bundled_source = email_service.bundled_template_source(self.key, self.locale)
             if bundled_source:
                 title, body, _ = bundled_source
-                # Match Jinja's normal empty output when optional event fields are absent.
-                for field in optional_fields(self.key):
-                    body = re.sub(
-                        r"{{\s*" + re.escape(field) + r"\s*}}",
-                        "{{ " + field + " | default('') }}",
-                        body,
-                    )
+                body = _with_optional_defaults(body, self.key)
                 copy = TemplateCopy(
                     subject=copy.subject if copy and copy.subject else title,
                     body_html=copy.body_html if copy and copy.body_html else body,
                     body_text=copy.body_text if copy else None,
                 )
+            elif copy:
+                copy = _editable_system_email(copy, self.key)
         return TemplateSelection(
             editable=editable,
             current=copy,
@@ -202,7 +239,9 @@ class TemplateEditor:
             elif field == "subject":
                 rendered = email_service.render_subject(source, context, strict=validate)
             else:
-                rendered = email_service.render_custom_template(source, context, strict=validate)
+                rendered = email_service.render_custom_template(
+                    source, context, strict=validate, plain_text=True
+                )
             if field == "subject" and (len(rendered) > 255 or "\r" in rendered or "\n" in rendered):
                 raise TemplateValidationError("invalid_subject")
             return rendered

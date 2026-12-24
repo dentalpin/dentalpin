@@ -25,6 +25,8 @@
       "error": "Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Vorlagen",
       "description": "Bearbeiten Sie die Benachrichtigungstexte Ihrer Praxis.",
@@ -117,7 +119,10 @@
         "balance_due": "Offener Betrag",
         "billing_name": "Rechnungsname",
         "reason": "Grund der Nachkontrolle",
-        "due_month": "Monat der Nachkontrolle"
+        "due_month": "Monat der Nachkontrolle",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {

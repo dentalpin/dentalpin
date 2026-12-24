@@ -25,6 +25,8 @@
    "error": "सूचनाएँ सक्षम नहीं हो सकीं। फिर कोशिश करें।"
   },
   "templateEditor": {
+   "bookingConfirmation": "Online request: confirm by email",
+   "bookingRejection": "Online request: declined",
    "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "टेम्पलेट",
    "description": "अपने क्लिनिक के सूचना संदेश संपादित करें।",
@@ -117,7 +119,10 @@
     "balance_due": "बकाया राशि",
     "billing_name": "बिल पर नाम",
     "reason": "फ़ॉलो-अप का कारण",
-    "due_month": "फ़ॉलो-अप का महीना"
+    "due_month": "फ़ॉलो-अप का महीना",
+    "confirm_url": "Confirmation link",
+    "expires_minutes": "Minutes to confirm",
+    "rejection_message": "Message from the clinic"
    }
   },
   "messages": {

@@ -25,6 +25,8 @@
       "error": "تعذر تفعيل الإشعارات. حاول مجددًا."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "القوالب",
       "description": "حرّر رسائل الإشعارات لعيادتك.",
@@ -117,7 +119,10 @@
         "balance_due": "الرصيد المستحق",
         "billing_name": "اسم الفوترة",
         "reason": "سبب المتابعة",
-        "due_month": "شهر المتابعة"
+        "due_month": "شهر المتابعة",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {

@@ -440,12 +440,15 @@ class EmailService:
         env = self._text_env.overlay(undefined=StrictUndefined) if strict else self._text_env
         return env.from_string(subject).render(context)
 
-    def render_custom_template(self, source: str, context: dict, *, strict: bool = False) -> str:
+    def render_custom_template(
+        self, source: str, context: dict, *, strict: bool = False, plain_text: bool = False
+    ) -> str:
         """Render clinic-authored email content in the send-time sandbox."""
         self._initialize()
-        if self._jinja_env is None:
+        base_env = self._text_env if plain_text else self._jinja_env
+        if base_env is None:
             raise RuntimeError("Email templates are unavailable")
-        env = self._jinja_env.overlay(undefined=StrictUndefined) if strict else self._jinja_env
+        env = base_env.overlay(undefined=StrictUndefined) if strict else base_env
         return env.from_string(source).render(context)
 
     def render_notification_html(
@@ -529,9 +532,8 @@ class EmailService:
                     return self.render_notification_html(custom_template, context, locale)
                 # A custom template extending base.html needs ``locale`` too
                 # (lang/dir and the footer sentence, #1153).
-                return self._jinja_env.from_string(custom_template).render(
-                    {"locale": locale, **context}
-                )
+                env = self._text_env if extension == "txt" and self._text_env else self._jinja_env
+                return env.from_string(custom_template).render({"locale": locale, **context})
             except Exception as e:
                 logger.error(f"Failed to render custom template: {e}")
                 return None

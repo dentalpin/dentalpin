@@ -25,6 +25,8 @@
       "error": "Nem sikerült bekapcsolni az értesítéseket. Próbálja újra."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
       "title": "Sablonok",
       "description": "Szerkessze a rendelő értesítéseinek szövegét.",
@@ -117,7 +119,10 @@
         "balance_due": "Fizetendő egyenleg",
         "billing_name": "Számlázási név",
         "reason": "Kontroll oka",
-        "due_month": "Kontroll hónapja"
+        "due_month": "Kontroll hónapja",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "rejection_message": "Message from the clinic"
       }
     },
     "messages": {

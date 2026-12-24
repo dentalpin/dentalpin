@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 61af3af
+last_verified_commit: c2ec538
 screenshots:
   - notifications/notification-templates-email.png
   - notifications/notification-templates-whatsapp.png
@@ -26,7 +26,7 @@ variante usa un texto de la clínica, un texto por defecto o si carece de
 texto de sistema.
 
 - **Correo electrónico** permite editar el asunto, el cuerpo HTML y un
-  texto sin formato opcional.
+  texto sin formato opcional. Cuando la reserva online está activa, la lista de tipos incluye también **Solicitud online: confirmar por email**, **Solicitud online: rechazada** y **Solicitud online confirmada (personal)** (solo correo electrónico).
 - **WhatsApp** permite editar texto sin formato cuando la clínica usa el
   adaptador manual. Las plantillas aprobadas se gestionan en los ajustes
   del proveedor.
