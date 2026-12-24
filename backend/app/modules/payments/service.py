@@ -420,6 +420,7 @@ class PaymentReadService:
                 total_paid=net_paid,
                 debt=debt,
                 on_account_balance=on_account_per_patient.get(pid, Decimal("0")),
+                credit=max(Decimal("0"), net_paid - earned),
             )
         return out
 
