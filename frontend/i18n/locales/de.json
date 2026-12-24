@@ -1327,6 +1327,9 @@
     "empty": "Nichts gefunden. Versuchen Sie es mit Nachname, Telefonnummer oder Belegnummer.",
     "error": "Die Suche ist fehlgeschlagen. Bitte erneut versuchen.",
     "more": "Es gibt weitere Treffer. Verfeinern Sie die Suche.",
+    "all": "Alle",
+    "filterLabel": "Nach Typ filtern",
+    "showMore": "Mehr {type} anzeigen",
     "groups": {
       "patients": "Patienten",
       "appointments": "Termine",

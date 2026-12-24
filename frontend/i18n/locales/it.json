@@ -1327,6 +1327,9 @@
     "empty": "Nessun risultato. Prova con il cognome, il telefono o il numero del documento.",
     "error": "La ricerca non è riuscita. Riprova.",
     "more": "Ci sono altri risultati. Affina la ricerca.",
+    "all": "Tutto",
+    "filterLabel": "Filtra per tipo",
+    "showMore": "Mostra altri {type}",
     "groups": {
       "patients": "Pazienti",
       "appointments": "Appuntamenti",

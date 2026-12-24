@@ -1327,6 +1327,9 @@
     "empty": "Nincs találat. Próbálkozzon a vezetéknévvel, a telefonszámmal vagy a bizonylatszámmal.",
     "error": "A keresés nem sikerült. Próbálja újra.",
     "more": "További találatok vannak. Szűkítse a keresést.",
+    "all": "Mind",
+    "filterLabel": "Szűrés típus szerint",
+    "showMore": "További {type} megjelenítése",
     "groups": {
       "patients": "Betegek",
       "appointments": "Időpontok",

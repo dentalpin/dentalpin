@@ -1327,6 +1327,9 @@
     "empty": "Nothing found. Try the surname, phone or document number.",
     "error": "The search failed. Try again.",
     "more": "There are more results. Refine your search.",
+    "all": "All",
+    "filterLabel": "Filter by type",
+    "showMore": "Show more {type}",
     "groups": {
       "patients": "Patients",
       "appointments": "Appointments",

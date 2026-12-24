@@ -20,7 +20,63 @@ const emit = defineEmits<{ navigate: [] }>()
 
 const { t, te, locale } = useI18n()
 const currency = useCurrency()
-const { query, groups, loading, failed, searched, reset } = useGlobalSearch()
+const { query, groups, loading, failed, searched, available, filter, reset } = useGlobalSearch()
+
+// One colour AND one icon per type, so the type never depends on colour
+// alone. Full class names (no string building) so Tailwind keeps them.
+interface TypeStyle { icon: string, chip: string, chipActive: string, strip: string, dot: string }
+const TYPE_STYLES: Record<string, TypeStyle> = {
+  patients: {
+    icon: 'i-lucide-users',
+    chip: 'text-blue-700 border-blue-200 dark:text-blue-300 dark:border-blue-800',
+    chipActive: 'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:border-blue-500',
+    strip: 'bg-blue-50 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200',
+    dot: 'text-blue-600 dark:text-blue-300'
+  },
+  appointments: {
+    icon: 'i-lucide-calendar',
+    chip: 'text-violet-700 border-violet-200 dark:text-violet-300 dark:border-violet-800',
+    chipActive: 'bg-violet-600 text-white border-violet-600 dark:bg-violet-500 dark:border-violet-500',
+    strip: 'bg-violet-50 text-violet-800 dark:bg-violet-950/50 dark:text-violet-200',
+    dot: 'text-violet-600 dark:text-violet-300'
+  },
+  budgets: {
+    icon: 'i-lucide-file-text',
+    chip: 'text-amber-700 border-amber-200 dark:text-amber-300 dark:border-amber-800',
+    chipActive: 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:border-amber-500',
+    strip: 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
+    dot: 'text-amber-600 dark:text-amber-300'
+  },
+  invoices: {
+    icon: 'i-lucide-receipt',
+    chip: 'text-rose-700 border-rose-200 dark:text-rose-300 dark:border-rose-800',
+    chipActive: 'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:border-rose-500',
+    strip: 'bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200',
+    dot: 'text-rose-600 dark:text-rose-300'
+  },
+  payments: {
+    icon: 'i-lucide-wallet',
+    chip: 'text-emerald-700 border-emerald-200 dark:text-emerald-300 dark:border-emerald-800',
+    chipActive: 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:border-emerald-500',
+    strip: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
+    dot: 'text-emerald-600 dark:text-emerald-300'
+  }
+}
+const FALLBACK_STYLE: TypeStyle = {
+  icon: 'i-lucide-search',
+  chip: 'text-muted border-[var(--color-border)]',
+  chipActive: 'bg-(--color-primary) text-white border-transparent',
+  strip: 'bg-(--color-surface-muted) text-default',
+  dot: 'text-muted'
+}
+function styleOf(key: string): TypeStyle {
+  return TYPE_STYLES[key] ?? FALLBACK_STYLE
+}
+
+function typeLabel(item: { key: string, label: string }): string {
+  const key = `search.groups.${item.key}`
+  return te(key) ? t(key) : item.label
+}
 
 const activeIndex = ref(0)
 
@@ -35,8 +91,7 @@ watch(groups, () => {
 })
 
 function groupLabel(group: GlobalSearchGroup): string {
-  const key = `search.groups.${group.key}`
-  return te(key) ? t(key) : group.label
+  return typeLabel(group)
 }
 
 function indexOf(group: GlobalSearchGroup, hit: GlobalSearchHit): number {
@@ -142,6 +197,38 @@ onBeforeUnmount(reset)
       class="mt-2"
       aria-live="polite"
     >
+      <div
+        v-if="hasText && available.length > 1"
+        role="group"
+        :aria-label="t('search.filterLabel')"
+        class="flex flex-wrap gap-2 mb-2"
+      >
+        <button
+          type="button"
+          class="px-3 py-1 rounded-full border text-caption font-medium transition"
+          :class="filter === null ? FALLBACK_STYLE.chipActive : 'border-[var(--color-border)] text-default hover:bg-(--color-surface-muted)'"
+          :aria-pressed="filter === null"
+          @click="filter = null"
+        >
+          {{ t('search.all') }}
+        </button>
+        <button
+          v-for="item in available"
+          :key="item.key"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-caption font-medium transition"
+          :class="filter === item.key ? styleOf(item.key).chipActive : `${styleOf(item.key).chip} hover:bg-(--color-surface-muted)`"
+          :aria-pressed="filter === item.key"
+          @click="filter = item.key"
+        >
+          <UIcon
+            :name="styleOf(item.key).icon"
+            class="w-3.5 h-3.5"
+          />
+          {{ typeLabel(item) }}
+        </button>
+      </div>
+
       <p
         v-if="!hasText"
         class="px-1 text-caption text-muted"
@@ -169,7 +256,14 @@ onBeforeUnmount(reset)
           v-for="group in groups"
           :key="group.key"
         >
-          <h3 class="px-4 pt-3 pb-1 text-caption font-medium uppercase tracking-wide text-muted">
+          <h3
+            class="flex items-center gap-2 px-4 py-1.5 text-caption font-semibold uppercase tracking-wide"
+            :class="styleOf(group.key).strip"
+          >
+            <UIcon
+              :name="styleOf(group.key).icon"
+              class="w-4 h-4"
+            />
             {{ groupLabel(group) }}
           </h3>
           <ul>
@@ -186,6 +280,12 @@ onBeforeUnmount(reset)
                 @mouseenter="activeIndex = indexOf(group, hit)"
                 @click="go(hit)"
               >
+                <UIcon
+                  :name="styleOf(group.key).icon"
+                  class="w-4 h-4 shrink-0"
+                  :class="styleOf(group.key).dot"
+                  aria-hidden="true"
+                />
                 <span class="flex-1 min-w-0">
                   <span class="block text-body text-default truncate">{{ hit.title }}</span>
                   <span
@@ -209,12 +309,26 @@ onBeforeUnmount(reset)
               </button>
             </li>
           </ul>
-          <p
+          <div
             v-if="group.has_more"
-            class="px-4 pb-2 text-caption text-muted"
+            class="px-4 py-2"
           >
-            {{ t('search.more') }}
-          </p>
+            <button
+              v-if="filter === null"
+              type="button"
+              class="text-caption font-medium hover:underline"
+              :class="styleOf(group.key).dot"
+              @click="filter = group.key"
+            >
+              {{ t('search.showMore', { type: groupLabel(group).toLowerCase() }) }}
+            </button>
+            <p
+              v-else
+              class="text-caption text-muted"
+            >
+              {{ t('search.more') }}
+            </p>
+          </div>
         </section>
       </div>
     </div>

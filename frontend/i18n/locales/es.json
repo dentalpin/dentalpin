@@ -1327,6 +1327,9 @@
     "empty": "No se ha encontrado nada. Prueba con el apellido, el teléfono o el número de documento.",
     "error": "La búsqueda ha fallado. Inténtalo de nuevo.",
     "more": "Hay más resultados. Afina la búsqueda.",
+    "all": "Todo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver más {type}",
     "groups": {
       "patients": "Pacientes",
       "appointments": "Citas",

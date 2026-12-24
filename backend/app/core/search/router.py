@@ -28,11 +28,16 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 MIN_QUERY_LENGTH = 2
 MAX_TERMS = 6
-HITS_PER_GROUP = 5
+HITS_PER_GROUP = 3
+# "Show more" asks for one group only and gets up to this many hits.
+MAX_GROUP_HITS = 20
 
 
 class SearchRequest(BaseModel):
     q: str = Field(max_length=100)
+    # Only this group, with up to MAX_GROUP_HITS hits ("show more" and the
+    # type filter). Unknown or not permitted keys simply return nothing.
+    group: str | None = Field(default=None, max_length=40)
 
 
 class SearchGroup(BaseModel):
@@ -42,8 +47,16 @@ class SearchGroup(BaseModel):
     has_more: bool = False
 
 
+class SearchAvailable(BaseModel):
+    key: str
+    label: str
+
+
 class SearchResponse(BaseModel):
     groups: list[SearchGroup]
+    # The types this person may search, with or without hits, so the screen
+    # offers a filter button only for what they can open.
+    available: list[SearchAvailable] = []
 
 
 @router.post("", response_model=ApiResponse[SearchResponse])
@@ -56,18 +69,24 @@ async def global_search(
     response.headers["Cache-Control"] = "no-store"
     terms = body.q.split()[:MAX_TERMS]
     query = " ".join(terms)
-    if len(query) < MIN_QUERY_LENGTH:
-        return ApiResponse(data=SearchResponse(groups=[]))
-
-    groups: list[SearchGroup] = []
+    allowed = []
     for provider in search_registry.providers():
-        if not await has_permission_for(db, ctx.clinic_id, ctx.role, provider.permission):
+        if await has_permission_for(db, ctx.clinic_id, ctx.role, provider.permission):
+            allowed.append(provider)
+    available = [SearchAvailable(key=p.key, label=p.label) for p in allowed]
+    if len(query) < MIN_QUERY_LENGTH:
+        return ApiResponse(data=SearchResponse(groups=[], available=available))
+
+    limit = MAX_GROUP_HITS if body.group else HITS_PER_GROUP
+    groups: list[SearchGroup] = []
+    for provider in allowed:
+        if body.group and provider.key != body.group:
             continue
         try:
             # A savepoint keeps one failing provider from aborting the
             # transaction the next one needs.
             async with db.begin_nested():
-                hits = await provider.handler(db, ctx.clinic_id, query, HITS_PER_GROUP + 1)
+                hits = await provider.handler(db, ctx.clinic_id, query, limit + 1)
         except Exception as exc:
             # Only the provider and the error class: the message of a
             # database error can echo the statement and the typed text.
@@ -78,8 +97,8 @@ async def global_search(
                 SearchGroup(
                     key=provider.key,
                     label=provider.label,
-                    hits=hits[:HITS_PER_GROUP],
-                    has_more=len(hits) > HITS_PER_GROUP,
+                    hits=hits[:limit],
+                    has_more=len(hits) > limit,
                 )
             )
-    return ApiResponse(data=SearchResponse(groups=groups))
+    return ApiResponse(data=SearchResponse(groups=groups, available=available))

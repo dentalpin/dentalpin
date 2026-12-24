@@ -16,8 +16,14 @@ export interface GlobalSearchGroup {
   has_more: boolean
 }
 
+export interface GlobalSearchAvailable {
+  key: string
+  label: string
+}
+
 interface GlobalSearchResponse {
   groups: GlobalSearchGroup[]
+  available?: GlobalSearchAvailable[]
 }
 
 export const GLOBAL_SEARCH_MIN_LENGTH = 2
@@ -39,6 +45,10 @@ export function useGlobalSearch() {
   // True once a request for the current text finished, so the "nothing
   // found" message does not flash while the first one is in flight.
   const searched = ref(false)
+  // The types this person may search (filter buttons) and the one chosen
+  // (null = all). Choosing one, or "show more", asks for that group alone.
+  const available = ref<GlobalSearchAvailable[]>([])
+  const filter = ref<string | null>(null)
 
   let timer: ReturnType<typeof setTimeout> | null = null
   let controller: AbortController | null = null
@@ -53,6 +63,7 @@ export function useGlobalSearch() {
   function reset() {
     cancel()
     query.value = ''
+    filter.value = null
     groups.value = []
     loading.value = false
     failed.value = false
@@ -68,11 +79,12 @@ export function useGlobalSearch() {
     try {
       const res = await api.post<ApiResponse<GlobalSearchResponse>>(
         '/api/v1/search',
-        { q: text },
+        { q: text, ...(filter.value ? { group: filter.value } : {}) },
         { signal: current.signal, errorToast: false }
       )
       if (current.signal.aborted) return
       groups.value = res.data.groups
+      if (res.data.available) available.value = res.data.available
       searched.value = true
     } catch {
       if (current.signal.aborted) return
@@ -98,7 +110,15 @@ export function useGlobalSearch() {
     timer = setTimeout(() => run(text), DEBOUNCE_MS)
   })
 
+  // Picking a type (or "show more") searches again at once, for that type.
+  watch(filter, () => {
+    const text = query.value.trim()
+    if (text.length < GLOBAL_SEARCH_MIN_LENGTH) return
+    cancel()
+    run(text)
+  })
+
   onBeforeUnmount(cancel)
 
-  return { query, groups, loading, failed, searched, reset }
+  return { query, groups, loading, failed, searched, available, filter, reset }
 }

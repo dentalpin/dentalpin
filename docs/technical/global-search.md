@@ -36,17 +36,17 @@ Dependencies stay as declared: a provider may import the modules in its `manifes
 
 ## Endpoint
 
-`POST /api/v1/search` with `{"q": "..."}` (2 to 100 characters, at most 6 terms).
+`POST /api/v1/search` with `{"q": "...", "group": "invoices"}` (`q`: 2 to 100 characters, at most 6 terms; `group` optional). Without `group` each type answers with 3 hits; with it only that type answers, with up to 20 ("show more" and the type filter).
 
 - The text travels in the body, never in a URL, and is not logged. A failing provider is logged by key and error class only, because a database error message can echo the statement and the typed text. Responses carry `Cache-Control: no-store`.
 - A provider runs only if the caller holds its `permission` (`has_permission_for`, clinic-scoped). Others are skipped silently, so people only find what they could already open.
 - Each provider runs in a savepoint: one failure does not break the rest.
 - Searching does not write to the patient access log (as with the lists); opening the record does, as usual.
-- Result: `groups: [{key, label, hits[], has_more}]`, only groups with hits, at most 5 hits each.
+- Result: `groups: [{key, label, hits[], has_more}]`, only groups with hits, at most 3 hits each (20 when `group` is given). `available` lists every type the caller may search, with or without hits, so the screen only offers filter buttons for what they can open.
 
 ## Frontend
 
-`GlobalSearchBox` (`components/search/`) holds the input and the grouped results; `GlobalSearchModal` is the header button, the modal and the `/` shortcut (on the home page the shortcut focuses the inline box). Debounce 250 ms, the previous request is aborted, up/down/Enter/Esc work, and nothing typed is kept in a URL or storage.
+`GlobalSearchBox` (`components/search/`) holds the input and the grouped results; `GlobalSearchModal` is the header button, the modal and the `/` shortcut (on the home page the shortcut focuses the inline box). One filter button per permitted type, a coloured strip with the type's icon (the same icons as the sidebar, so type never depends on colour alone; dark mode supported), and "Show more" that filters to that type. Debounce 250 ms, the previous request is aborted, up/down/Enter/Esc work, and nothing typed is kept in a URL or storage.
 
 ## Phase 1 and later
 

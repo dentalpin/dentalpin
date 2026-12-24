@@ -1413,6 +1413,9 @@
     "empty": "Nada encontrado. Tente o sobrenome, o telefone ou o número do documento.",
     "error": "A busca falhou. Tente novamente.",
     "more": "Há mais resultados. Refine a busca.",
+    "all": "Tudo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver mais {type}",
     "groups": {
       "patients": "Pacientes",
       "appointments": "Consultas",

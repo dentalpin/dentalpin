@@ -177,6 +177,11 @@ async def test_only_providers_the_user_can_open_run(
     monkeypatch.setattr(search_router, "has_permission_for", fake_has_permission)
     groups = await _search(client, auth_headers, test_clinic, "rodriguez")
     assert set(groups) == {"patients", "appointments", "budgets"}
+    response = await client.post(
+        URL, json={"q": "rodriguez"}, headers=_headers(auth_headers, test_clinic)
+    )
+    available = {a["key"] for a in response.json()["data"]["available"]}
+    assert available == {"patients", "appointments", "budgets"}
 
 
 @pytest.mark.asyncio
@@ -215,8 +220,34 @@ async def test_groups_are_capped_and_flag_more(
     await db_session.commit()
 
     groups = await _search(client, auth_headers, test_clinic, "mora")
-    assert len(groups["patients"]["hits"]) == 5
+    assert len(groups["patients"]["hits"]) == 3
     assert groups["patients"]["has_more"] is True
+
+
+@pytest.mark.asyncio
+async def test_show_more_returns_one_group_with_more_hits(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    for i in range(8):
+        db_session.add(
+            Patient(id=uuid4(), clinic_id=test_clinic.id, first_name=f"P{i}", last_name="Mora")
+        )
+    await db_session.commit()
+
+    response = await client.post(
+        URL, json={"q": "mora", "group": "patients"}, headers=_headers(auth_headers, test_clinic)
+    )
+    data = response.json()["data"]
+    assert [g["key"] for g in data["groups"]] == ["patients"]
+    assert len(data["groups"][0]["hits"]) == 8
+    assert data["groups"][0]["has_more"] is False
+    keys = {a["key"] for a in data["available"]}
+    assert {"patients", "appointments", "budgets", "invoices", "payments"} <= keys
+
+    other = await client.post(
+        URL, json={"q": "mora", "group": "nope"}, headers=_headers(auth_headers, test_clinic)
+    )
+    assert other.json()["data"]["groups"] == []
 
 
 @pytest.mark.asyncio

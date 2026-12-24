@@ -20,6 +20,10 @@ mockNuxtImport('useI18n', () => () => ({
 
 const RESPONSE = {
   data: {
+    available: [
+      { key: 'patients', label: 'Patients' },
+      { key: 'invoices', label: 'Invoices (server)' }
+    ],
     groups: [
       {
         key: 'patients',
@@ -69,7 +73,33 @@ describe('GlobalSearchBox', () => {
     expect(text).toContain('Invoices (server)')
     expect(text).toContain('FAC-2026-0123')
     expect(text).toContain('€85.00')
-    expect(text).toContain('search.more')
+    expect(text).toContain('search.showMore')
+  })
+
+  it('offers one filter button per type the person can search', async () => {
+    post.mockResolvedValue(RESPONSE)
+    const wrapper = await mountSuspended(GlobalSearchBox)
+    await type(wrapper, 'rodriguez')
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1), { timeout: 2000 })
+    await flushPromises()
+    const chips = wrapper.findAll('[aria-pressed]')
+    // "All" plus the two permitted types, nothing else.
+    expect(chips).toHaveLength(3)
+    expect(wrapper.text()).not.toContain('search.groups.payments')
+  })
+
+  it('"show more" asks the server for that type only, text still in the body', async () => {
+    post.mockResolvedValue(RESPONSE)
+    const wrapper = await mountSuspended(GlobalSearchBox)
+    await type(wrapper, 'rodriguez')
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1), { timeout: 2000 })
+    await flushPromises()
+    const more = wrapper.findAll('button').find(b => b.text().includes('search.showMore'))!
+    await more.trigger('click')
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2), { timeout: 2000 })
+    const [path, body] = post.mock.calls[1]!
+    expect(path).toBe('/api/v1/search')
+    expect(body).toEqual({ q: 'rodriguez', group: 'invoices' })
   })
 
   it('does not search for fewer than two characters', async () => {
