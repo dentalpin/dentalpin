@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1783): when a confirmed write raises halfway, what its handler had flushed is rolled back before the error is stored. `resume_turn` committed it, so a purchase order receipt that failed on the second line still added the first one to stock.
 - fix(#1772): a tool argument the tool does not declare is refused at `tool_registry.call` (core agent layer) with `validation error: unknown argument(s): …; this tool accepts: …` instead of being dropped, which answered `page: 2` with page 1 and a `professional_id` filter with the whole clinic. The check runs before guardrails, so such a call opens no approval request; a stored approval carrying one ends `failed`. Tool schemas now say `additionalProperties: false`. Logged here because this module's architecture doc owns the agent layer.
 - fix(#1549): the morning digest no longer stops silently at 30 overdue recalls / 20 sent budgets: both are fetched with `limit=DIGEST_SECTION_LIMIT` (50), the headings show the tools' real `total` and a "+N more" line follows a longer list. "Today's appointments" leaves out cancelled and no-show appointments.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
