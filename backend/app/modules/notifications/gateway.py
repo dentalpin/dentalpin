@@ -566,6 +566,9 @@ class NotificationGateway:
             return
         adapter = await NotificationGateway._supporting_adapter(db, msg.clinic_id, msg.channel)
         if adapter is None:
+            # Spend an attempt, or the message is retried for ever and goes
+            # out, outdated, when the channel is reconnected.
+            msg.attempts += 1
             await NotificationGateway._mark_failed(db, msg, f"no adapter for channel {msg.channel}")
             return
 
