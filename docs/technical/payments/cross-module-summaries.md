@@ -104,7 +104,8 @@ Cap 100; same clinic-scoping as above.
       [patient_id: string]: {
         total_paid: string,           // net of refunds
         debt: string,                 // clinic_receivable = max(0, earned - net_paid)
-        on_account_balance: string    // Σ allocations target_type='on_account', net of refunds (#1030)
+        on_account_balance: string,   // Σ allocations target_type='on_account', net of refunds (#1030); gross of work done / invoices
+        credit: string                // max(0, net_paid - earned): the patient card's advance; what the patients list shows
       }
     }
   }
@@ -187,6 +188,7 @@ class PatientSummaryByIds(BaseModel):
     total_paid: Decimal
     debt: Decimal
     on_account_balance: Decimal
+    credit: Decimal = Decimal("0")
 
 
 class PatientSummariesByIds(BaseModel):
@@ -394,6 +396,7 @@ export interface PatientPaymentSummary {
   total_paid: string
   debt: string
   on_account_balance: string
+  credit: string
 }
 ```
 

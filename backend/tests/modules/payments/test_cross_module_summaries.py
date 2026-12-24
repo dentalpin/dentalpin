@@ -224,6 +224,7 @@ async def test_off_books_invariant_debt_from_earned_not_invoiced(
     assert Decimal(summary["debt"]) == Decimal("250.00")
     assert Decimal(summary["total_paid"]) == Decimal("0")
     assert Decimal(summary["on_account_balance"]) == Decimal("0")
+    assert Decimal(summary["credit"]) == Decimal("0")
 
     # Billing-side: no invoice for this patient. The invoice list is
     # intentionally empty — proves the two axes are independent.
@@ -297,6 +298,81 @@ async def test_summary_patients_with_payment_only_has_credit_not_debt(
     assert Decimal(s["debt"]) == Decimal("0")
     assert Decimal(s["total_paid"]) == Decimal("100.00")
     assert Decimal(s["on_account_balance"]) == Decimal("100.00")
+    assert Decimal(s["credit"]) == Decimal("100.00")
+
+
+@pytest.mark.asyncio
+async def test_patient_summary_credit_is_paid_minus_performed(
+    client: AsyncClient,
+    auth_headers: dict,
+    db_session: AsyncSession,
+):
+    """``credit`` is the patient card's advance (net paid − performed work).
+
+    ``on_account_balance`` is the gross sum of on-account allocations: it keeps
+    counting money that performed work (or an invoice) has already used, so the
+    patients list must not read it as credit.
+    """
+    setup = await _setup_clinic(db_session, auth_headers, client)
+    clinic_id = setup["clinic_id"]
+    patient_id = setup["patient_id"]
+
+    resp = await client.post(
+        f"/api/v1/payments?clinic_id={clinic_id}",
+        headers=auth_headers,
+        json={
+            "patient_id": patient_id,
+            "amount": "160.00",
+            "method": "cash",
+            "payment_date": date.today().isoformat(),
+            "allocations": [{"target_type": "on_account", "amount": "160.00"}],
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    db_session.add(
+        PatientEarnedEntry(
+            id=uuid4(),
+            clinic_id=UUID(clinic_id),
+            patient_id=UUID(patient_id),
+            treatment_id=uuid4(),
+            description="Filling",
+            amount=Decimal("160.00"),
+            performed_at=datetime.now(UTC),
+            source_event="odontogram.treatment.performed",
+        )
+    )
+    await db_session.commit()
+
+    async def summary() -> dict:
+        r = await client.post(
+            f"/api/v1/payments/summary/by-patients?clinic_id={clinic_id}",
+            headers=auth_headers,
+            json={"patient_ids": [patient_id]},
+        )
+        assert r.status_code == 200, r.text
+        return r.json()["data"]["summaries"][patient_id]
+
+    # Everything paid has been performed: settled, no credit to show.
+    settled = await summary()
+    assert Decimal(settled["on_account_balance"]) == Decimal("160.00")
+    assert Decimal(settled["credit"]) == Decimal("0")
+    assert Decimal(settled["debt"]) == Decimal("0")
+
+    # Paying 80 more without performing anything leaves exactly 80 of credit.
+    resp = await client.post(
+        f"/api/v1/payments?clinic_id={clinic_id}",
+        headers=auth_headers,
+        json={
+            "patient_id": patient_id,
+            "amount": "80.00",
+            "method": "cash",
+            "payment_date": date.today().isoformat(),
+            "allocations": [{"target_type": "on_account", "amount": "80.00"}],
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    ahead = await summary()
+    assert Decimal(ahead["credit"]) == Decimal("80.00")
 
 
 @pytest.mark.asyncio
