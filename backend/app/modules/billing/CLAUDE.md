@@ -32,9 +32,9 @@ by tests in `tests/test_module_tools.py`.
 
 ## Events emitted
 
-- `invoice.issued`
+- `invoice.issued` — published with the issuing session. When a manual invoice applies on-account payments, the payload and issue history carry `on_account_application`.
 - `invoice.sent`
-- `invoice.paid`
+- `invoice.paid` — published with the session that recalculates the balance.
 
 ## Events consumed
 
@@ -53,6 +53,16 @@ that event was never published.
   module for AEAT specifics).
 
 ## Gotchas
+
+- **Applying on-account payments at issue requires explicit opt-in.**
+  `GET /invoices/{id}/on-account-candidates` also serves eligible manual drafts
+  with `billing.read`. `POST /invoices/{id}/issue` uses the existing allocator
+  only with `apply_on_account: true`. `on_account_amount` optionally caps the
+  net amount at what the user confirmed. Availability is recalculated from
+  locked payment rows, net of refunds and oldest first, inside the issuing
+  transaction. If the balance falls, the invoice still issues with the
+  applicable amount. Budget invoices use the existing sweep and credit notes
+  retain their regular issue path.
 
 - **A series prefix is unique per clinic, not per series type.**
   `uq_invoice_series_clinic_prefix` covers `(clinic_id, prefix)`, so a
@@ -112,7 +122,12 @@ that event was never published.
   from `line_subtotal - line_discount` and `ImporteTotal` from
   `invoice.total`; a header discount would desync the AEAT record
   (issue #167). The from-budget wizard mirrors this via
-  `items[].global_discount_share` from the budget API.
+  `items[].global_discount_share` from the budget API. A part's share
+  is rounded to the cent, so the part that invoices a line's last
+  remaining units takes the rest of the line's discount
+  (`_invoiced_discounts`: live documents only, credit notes netted)
+  and the parts add up to the quote (#1563). The wizard preview still
+  prorates, so that last part can preview a cent off.
 - **A credit note's discount is negative like its line** (#1013).
   `discount_value` stays positive; `calculate_item_totals` gives
   `line_discount` the line's sign, and a partial note takes its share of an
@@ -207,4 +222,8 @@ See `./CHANGELOG.md`.
 
 ## Billing party on drafts
 
-Drafts store no billing data. `InvoiceWorkflowService.issue` snapshots `Patient.effective_billing_name` / `effective_billing_tax_id` (explicit billing fields, else patient name and DNI/NIE — never a passport). The columns come from `workflow.patient_billing_snapshot(patient)`; the draft PDF renders that same dict instead of the empty columns, so the copy a patient checks matches what issuing freezes (#1103). Issued documents always print their stored snapshot. `has_complete_billing_info` is the same rule, so the UI warning and the issue gate agree (modulo the country hook waiver). The from-budget wizard reads `POST /api/v1/payments/summary/by-budgets` to hide payment terms on fully collected budgets (`payments` is in `depends`).
+Drafts store no billing data. `InvoiceWorkflowService.issue` snapshots `Patient.effective_billing_name` / `effective_billing_tax_id` (explicit billing fields, else patient name and DNI/NIE — never a passport). The columns come from `workflow.patient_billing_snapshot(patient)`; the draft PDF renders that same dict instead of the empty columns, so the copy a patient checks matches what issuing freezes (#1103). A country hook whose personal ID is not a tax ID sets `BillingComplianceHook.national_id_is_tax_id = False` (india_gst: an Aadhaar is not a GSTIN); then both the snapshot and the draft PDF take only the explicit `billing_tax_id` (#1684). Issued documents always print their stored snapshot. `has_complete_billing_info` is the same rule, so the UI warning and the issue gate agree when the default rule applies. The from-budget wizard reads `POST /api/v1/payments/summary/by-budgets` to hide payment terms on fully collected budgets (`payments` is in `depends`).
+
+## Draft billing data (#1627)
+
+Invoice detail and the issue requirements endpoint expose a read-only `recipient_tax_id_required` flag. It is true when the active clinic has no registered country hook. Otherwise the hook decides at issue time. A false flag does not guarantee acceptance. The creation pages read `GET /api/v1/billing/issue-requirements` and default to the required wording if unavailable. Draft detail reads the flag from `GET /api/v1/billing/invoices/{invoice_id}`.

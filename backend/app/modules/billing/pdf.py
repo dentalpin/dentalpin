@@ -5,21 +5,22 @@ import hashlib
 from datetime import UTC, datetime
 from decimal import Decimal
 from html import escape
-from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from babel.numbers import format_decimal as _babel_format_decimal
 
+from app.core.pdf_letterhead import letterhead_logo_html, letterhead_overrides
 from app.core.pdf_locales import LOCALE_BY_LANG as _LOCALE_BY_LANG
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
+from app.core.pdf_render import html_to_pdf
 from app.core.utils.currency import format_currency as _fmt_currency
 
 if TYPE_CHECKING:
     from app.core.auth.models import Clinic
 
 from .models import Invoice
-from .workflow import patient_billing_snapshot
+from .workflow import clinic_national_id_is_tax_id, patient_billing_snapshot
 
 
 class InvoicePDFService:
@@ -42,6 +43,49 @@ class InvoicePDFService:
         if address.get("country"):
             parts.append(address["country"])
         return ", ".join(parts)
+
+    @staticmethod
+    def _issuer_header(clinic: "Clinic", labels: dict) -> dict:
+        """Header block for the issuing clinic.
+
+        The letterhead (``app.core.pdf_letterhead``) may change the display
+        name, phone, email and logo. The fiscal identity an invoice must carry
+        (legal name, tax id and registered address) always comes from the
+        clinic profile, never from the letterhead.
+        """
+        letterhead = letterhead_overrides(clinic)
+        native_name = getattr(clinic, "name", None) or "Dental Clinic"
+        display_name = letterhead.get("name") or native_name
+        # The issuer's legal name must appear on the invoice: printed apart
+        # whenever the header shows a different (e.g. letterhead brand) name.
+        legal_name = getattr(clinic, "legal_name", None) or native_name
+        tax_id = getattr(clinic, "tax_id", None)
+        fiscal = " · ".join(
+            filter(
+                None,
+                [
+                    escape(legal_name) if legal_name != display_name else "",
+                    f"{labels['tax_id']}: {escape(tax_id)}" if tax_id else "",
+                ],
+            )
+        )
+        address = escape(InvoicePDFService._format_address(getattr(clinic, "address", None)))
+        contact = escape(
+            " | ".join(
+                filter(
+                    None,
+                    [
+                        letterhead.get("phone") or getattr(clinic, "phone", None),
+                        letterhead.get("email") or getattr(clinic, "email", None),
+                    ],
+                )
+            )
+        )
+        return {
+            "name": escape(display_name),
+            "details": "<br>".join(line for line in (address, contact, fiscal) if line),
+            "logo_html": letterhead_logo_html(letterhead),
+        }
 
     @staticmethod
     def _settings_text(namespace: dict, key: str) -> str | None:
@@ -176,9 +220,9 @@ class InvoicePDFService:
             <tr>
                 <td class="number">{i}</td>
                 <td class="description">
-                    {item.description}
-                    {f'<br><small class="code">{item.internal_code}</small>' if item.internal_code else ""}
-                    {f'<br><small class="tooth">{tooth_info}</small>' if tooth_info else ""}
+                    {escape(item.description or "")}
+                    {f'<br><small class="code">{escape(item.internal_code)}</small>' if item.internal_code else ""}
+                    {f'<br><small class="tooth">{escape(tooth_info)}</small>' if tooth_info else ""}
                     {annotations_html}
                 </td>
                 <td class="quantity">{item.quantity}</td>
@@ -231,7 +275,9 @@ class InvoicePDFService:
         billing_tax_id = invoice.billing_tax_id
         billing_address = invoice.billing_address
         if invoice.status == "draft" and billing_name is None and invoice.patient:
-            snapshot = patient_billing_snapshot(invoice.patient)
+            snapshot = patient_billing_snapshot(
+                invoice.patient, national_id_is_tax_id=clinic_national_id_is_tax_id(clinic)
+            )
             billing_name = snapshot["billing_name"]
             billing_tax_id = snapshot["billing_tax_id"]
             billing_address = snapshot["billing_address"]
@@ -269,12 +315,12 @@ class InvoicePDFService:
 
         # Document title
         doc_title = labels["credit_note"] if is_credit_note else labels["invoice"]
-        doc_number = invoice.invoice_number or labels["draft"]
+        doc_number = escape(invoice.invoice_number or labels["draft"])
 
         # Credit note reference
         credit_note_ref_html = ""
         if is_credit_note and invoice.credit_note_for:
-            ref_number = invoice.credit_note_for.invoice_number or "-"
+            ref_number = escape(invoice.credit_note_for.invoice_number or "-")
             credit_note_ref_html = f"""
             <div class="credit-note-ref">
                 <strong>{labels["credit_note_for"]}:</strong> {ref_number}
@@ -288,6 +334,7 @@ class InvoicePDFService:
         # of ``.invoice-info`` so it does not push the layout.
         qr_b64 = extra.get("compliance_qr_png_b64") or extra.get("verifactu_qr_png_b64")
         qr_label = extra.get("compliance_qr_label") or "VERI*FACTU"
+        issuer = InvoicePDFService._issuer_header(clinic, labels)
         qr_block_html = ""
         if qr_b64:
             qr_block_html = f"""
@@ -356,7 +403,7 @@ class InvoicePDFService:
                     box-sizing: border-box;
                 }}
                 body {{
-                    font-family: 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
                     font-size: 11pt;
                     line-height: 1.4;
                     color: #333;
@@ -372,6 +419,12 @@ class InvoicePDFService:
                 }}
                 .clinic-info {{
                     max-width: 60%;
+                }}
+                .clinic-logo {{
+                    display: block;
+                    max-height: 20mm;
+                    max-width: 55mm;
+                    margin-bottom: 6px;
                 }}
                 .clinic-name {{
                     font-size: 18pt;
@@ -657,21 +710,9 @@ class InvoicePDFService:
 
             <div class="header">
                 <div class="clinic-info">
-                    <div class="clinic-name">{clinic.name if clinic else "Dental Clinic"}</div>
-                    <div class="clinic-details">
-                        {
-            InvoicePDFService._format_address(clinic.address)
-            if hasattr(clinic, "address") and clinic.address
-            else ""
-        }<br>
-                        {clinic.phone if hasattr(clinic, "phone") and clinic.phone else ""}
-                        {f" | {clinic.email}" if hasattr(clinic, "email") and clinic.email else ""}
-                        {
-            f"<br>{labels['tax_id']}: {clinic.tax_id}"
-            if hasattr(clinic, "tax_id") and clinic.tax_id
-            else ""
-        }
-                    </div>
+                    {issuer["logo_html"]}
+                    <div class="clinic-name">{issuer["name"]}</div>
+                    <div class="clinic-details">{issuer["details"]}</div>
                 </div>
                 <div class="invoice-info">
                     <div class="invoice-number">{doc_title} {doc_number}</div>
@@ -689,9 +730,9 @@ class InvoicePDFService:
                 <div class="billing-info">
                     <div class="info-group">
                         <div class="info-label">{labels["billing_name"]}</div>
-                        <div class="info-value">{billing_name}</div>
+                        <div class="info-value">{escape(billing_name)}</div>
                         {
-            f'<div class="info-label" style="margin-top: 8px;">{labels["tax_id"]}</div><div class="info-value">{billing_tax_id}</div>'
+            f'<div class="info-label" style="margin-top: 8px;">{labels["tax_id"]}</div><div class="info-value">{escape(billing_tax_id)}</div>'
             if billing_tax_id
             else ""
         }
@@ -699,14 +740,14 @@ class InvoicePDFService:
                     <div class="info-group">
                         <div class="info-label">{labels["address"]}</div>
                         <div class="info-value">{
-            InvoicePDFService._format_address(billing_address)
+            escape(InvoicePDFService._format_address(billing_address))
         }</div>
                     </div>
                     {
             f'''
                     <div class="info-group">
                         <div class="info-label">{labels["patient"]}</div>
-                        <div class="info-value">{patient_name}</div>
+                        <div class="info-value">{escape(patient_name)}</div>
                     </div>
                     '''
             if patient_name and patient_name != billing_name
@@ -786,7 +827,7 @@ class InvoicePDFService:
             f'''
             <div class="notes-section">
                 <div class="section-title">{labels["notes"]}</div>
-                <div class="notes-content">{invoice.public_notes}</div>
+                <div class="notes-content">{escape(invoice.public_notes)}</div>
             </div>
             '''
             if invoice.public_notes
@@ -818,11 +859,7 @@ class InvoicePDFService:
         Uses WeasyPrint if available, otherwise returns HTML as fallback.
         """
         try:
-            from weasyprint import HTML
-
-            pdf_buffer = BytesIO()
-            HTML(string=html_content).write_pdf(pdf_buffer)
-            return pdf_buffer.getvalue()
+            return html_to_pdf(html_content)
         except ImportError:
             # WeasyPrint not installed, return HTML content
             # In production, WeasyPrint should be installed

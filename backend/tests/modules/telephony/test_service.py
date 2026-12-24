@@ -85,6 +85,51 @@ async def test_archived_patient_is_never_matched(db_session: AsyncSession, test_
     assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34611223344") is None
 
 
+def _extra(*numbers: str) -> list[dict]:
+    return [{"number": n, "label": "Casa"} for n in numbers]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "files, expected",
+    [
+        # One patient lists it, next to another number.
+        ([("600000001", ["93 000 00 00", "91 555 66 77"])], 0),
+        # The main-phone owner wins over a file listing it as secondary.
+        ([("600000001", ["915556677"]), ("915556677", [])], 1),
+        # Two main phones stay ambiguous: no fall back to the secondary one.
+        ([("915556677", []), ("+34915556677", []), ("600000001", ["915556677"])], None),
+        # Two patients share the landline.
+        ([("600000001", ["915556677"]), ("600000002", ["915556677"])], None),
+        # Same tail, another country.
+        ([("600000001", ["+351915556677"])], None),
+    ],
+)
+async def test_secondary_phone_fallback(
+    db_session: AsyncSession, test_clinic, files: list, expected: int | None
+):
+    made = []
+    for phone, extra in files:
+        p = await _patient(db_session, test_clinic.id, phone=phone)
+        p.secondary_phones = _extra(*extra) or None
+        made.append(p.id)
+    await db_session.commit()
+
+    match = await TelephonyService.match_patient(db_session, test_clinic.id, "+34915556677")
+
+    assert (match and match.id) == (None if expected is None else made[expected])
+
+
+@pytest.mark.asyncio
+async def test_secondary_phone_of_an_archived_patient_links_nobody(
+    db_session: AsyncSession, test_clinic
+):
+    p = await _patient(db_session, test_clinic.id, phone="600000001", status="archived")
+    p.secondary_phones = _extra("915556677")
+    await db_session.commit()
+    assert await TelephonyService.match_patient(db_session, test_clinic.id, "+34915556677") is None
+
+
 # --- ingest lifecycle ----------------------------------------------------
 
 
@@ -169,8 +214,8 @@ async def test_ended_without_answer_publishes_call_missed(db_session: AsyncSessi
         assert [d["event"] for d in missed] == ["call.missed"]
         assert ended == []
 
-        # A PBX that sends both (missed, then ended) still yields one
-        # call.missed: the trailing ended stays an ended event.
+        # A PBX that sends both (missed, then ended) yields one call.missed
+        # and nothing else: the trailing ended finds a finished call.
         await TelephonyService.ingest_event(
             db_session, settings, _event("call.missed", call_id="c-b")
         )
@@ -178,7 +223,7 @@ async def test_ended_without_answer_publishes_call_missed(db_session: AsyncSessi
             db_session, settings, _event("call.ended", call_id="c-b")
         )
         assert [d["call_id"] for d in missed] == ["c-m", "c-b"]
-        assert [d["call_id"] for d in ended] == ["c-b"]
+        assert ended == []
 
         # An answered call that ends is a plain call.ended.
         await TelephonyService.ingest_event(
@@ -187,11 +232,112 @@ async def test_ended_without_answer_publishes_call_missed(db_session: AsyncSessi
         await TelephonyService.ingest_event(
             db_session, settings, _event("call.ended", call_id="c-a")
         )
-        assert [d["call_id"] for d in ended] == ["c-b", "c-a"]
+        assert [d["call_id"] for d in ended] == ["c-a"]
         assert len(missed) == 2
     finally:
         event_bus.unsubscribe(EventType.CALL_MISSED, on_missed)
         event_bus.unsubscribe(EventType.CALL_ENDED, on_ended)
+
+
+def _capture_bus():
+    from app.core.events import EventType, event_bus
+
+    seen: list[str] = []
+    handlers = {}
+    for et in (
+        EventType.CALL_RINGING,
+        EventType.CALL_ANSWERED,
+        EventType.CALL_ENDED,
+        EventType.CALL_MISSED,
+        EventType.CALL_UNKNOWN_CALLER,
+    ):
+
+        async def h(data, *, db, _et=et):
+            seen.append(str(_et))
+
+        handlers[et] = h
+        event_bus.subscribe(et, h)
+
+    def stop():
+        for et, h in handlers.items():
+            event_bus.unsubscribe(et, h)
+
+    return seen, stop
+
+
+@pytest.mark.asyncio
+async def test_stale_events_never_move_a_call_back(db_session: AsyncSession, test_clinic):
+    """Re-delivered / out-of-order CTI events are no-ops on a later state.
+
+    A ``call.ringing`` retried after the call ended used to set it back to
+    ringing (it reappeared in the live view and the pop); a repeated event
+    was published again.
+    """
+    settings = await _settings(db_session, test_clinic.id)
+    for ev in ("call.ringing", "call.answered", "call.ended"):
+        await TelephonyService.ingest_event(
+            db_session, settings, _event(ev, call_id="c-r", duration_seconds=40)
+        )
+    seen, stop = _capture_bus()
+    try:
+        for ev in ("call.ringing", "call.answered", "call.ended", "call.missed"):
+            row = await TelephonyService.ingest_event(
+                db_session, settings, _event(ev, call_id="c-r", duration_seconds=99)
+            )
+            assert row.status == "ended", ev
+        assert row.duration_seconds == 40
+        active = await TelephonyService.active_calls(db_session, test_clinic.id)
+        assert "c-r" not in [c.call_id for c in active]
+
+        # An answered call does not go back to ringing; a repeated event
+        # on the current state is not published again.
+        for ev in ("call.ringing", "call.answered"):
+            await TelephonyService.ingest_event(db_session, settings, _event(ev, call_id="c-s"))
+        before = list(seen)
+        for ev in ("call.ringing", "call.answered"):
+            row = await TelephonyService.ingest_event(
+                db_session, settings, _event(ev, call_id="c-s")
+            )
+            assert row.status == "answered", ev
+        assert seen == before
+    finally:
+        stop()
+    assert seen.count("call.ringing") == 1  # c-s only, never c-r again
+    assert "call.ended" not in seen and "call.missed" not in seen
+
+
+@pytest.mark.asyncio
+async def test_late_answered_turns_a_missed_call_into_an_answered_ended_one(
+    db_session: AsyncSession, test_clinic
+):
+    """``ended`` delivered before ``answered``: the late answer is recorded
+    on the finished call (missed -> ended) instead of reopening it."""
+    settings = await _settings(db_session, test_clinic.id)
+    await TelephonyService.ingest_event(db_session, settings, _event("call.ringing", call_id="c-l"))
+    row = await TelephonyService.ingest_event(
+        db_session, settings, _event("call.ended", call_id="c-l", duration_seconds=40)
+    )
+    assert row.status == "missed"
+    ended_at = row.ended_at
+
+    seen, stop = _capture_bus()
+    try:
+        row = await TelephonyService.ingest_event(
+            db_session, settings, _event("call.answered", call_id="c-l")
+        )
+        assert row.status == "ended"
+        assert row.answered_at is not None
+        assert row.ended_at == ended_at
+        assert row.duration_seconds == 40
+        # A second copy of the late answer changes nothing.
+        await TelephonyService.ingest_event(
+            db_session, settings, _event("call.answered", call_id="c-l")
+        )
+    finally:
+        stop()
+    assert seen == ["call.answered"]
+    active = await TelephonyService.active_calls(db_session, test_clinic.id)
+    assert "c-l" not in [c.call_id for c in active]
 
 
 @pytest.mark.asyncio

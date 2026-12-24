@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDraftSequence } from '../composables/useDraftSequence'
 import { errorDetail } from '~~/app/utils/error'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import {
@@ -20,7 +21,11 @@ const tray = ref<ManualWhatsAppTray | null>(null)
 const page = ref(1)
 const selected = ref<string[]>([])
 const loading = ref(true)
-const busy = ref(false)
+const working = ref(false)
+const { active, asking, position, total, advance, stop } = useDraftSequence(
+  api, () => load(false), key => toast.add({ title: t('whatsapp_manual.' + key), color: 'error' })
+)
+const busy = computed(() => working.value || active.value)
 const failed = ref(false)
 const configureOpen = ref(false)
 const canWrite = computed(() => can(PERMISSIONS.whatsappManual.write))
@@ -78,7 +83,7 @@ async function openDraft(id: string) {
   if (busy.value) return
   const popup = window.open('about:blank', '_blank')
   if (popup) popup.opener = null
-  busy.value = true
+  working.value = true
   try {
     const { data: url } = await api.open(id)
     if (popup) popup.location.replace(url)
@@ -92,13 +97,13 @@ async function openDraft(id: string) {
     toast.add({ title: t(key), color: 'error' })
     await load()
   } finally {
-    busy.value = false
+    working.value = false
   }
 }
 
 async function apply(action: 'mark_sent' | 'dismiss', ids: string[]) {
   if (busy.value || !ids.length) return
-  busy.value = true
+  working.value = true
   try {
     await api.action(action, ids)
     toast.add({
@@ -109,12 +114,12 @@ async function apply(action: 'mark_sent' | 'dismiss', ids: string[]) {
     toast.add({ title: t('whatsapp_manual.actionError'), color: 'error' })
   } finally {
     await load()
-    busy.value = false
+    working.value = false
   }
 }
 
 async function configure(enabled: boolean) {
-  busy.value = true
+  working.value = true
   try {
     await api.configure(enabled)
     configureOpen.value = false
@@ -122,7 +127,7 @@ async function configure(enabled: boolean) {
   } catch {
     toast.add({ title: t('whatsapp_manual.configError'), color: 'error' })
   } finally {
-    busy.value = false
+    working.value = false
   }
 }
 </script>
@@ -139,6 +144,13 @@ async function configure(enabled: boolean) {
         </p>
       </div>
       <UButton
+        v-if="canWrite && tray?.enabled && tray.total"
+        icon="i-lucide-message-circle"
+        :label="t('whatsapp_manual.openNext')"
+        :disabled="loading || busy"
+        @click="advance(false)"
+      />
+      <UButton
         color="neutral"
         variant="outline"
         icon="i-lucide-refresh-cw"
@@ -148,6 +160,25 @@ async function configure(enabled: boolean) {
       />
     </header>
 
+    <UModal
+      :open="asking"
+      :title="t('whatsapp_manual.sentQuestion')"
+      :description="t('whatsapp_manual.progress', { position, total })"
+      @update:open="v => { if (!v) stop() }"
+    >
+      <template #footer>
+        <UButton
+          color="neutral"
+          variant="outline"
+          :label="t('whatsapp_manual.no')"
+          @click="stop"
+        />
+        <UButton
+          :label="t('whatsapp_manual.yesNext')"
+          @click="advance(true)"
+        />
+      </template>
+    </UModal>
     <UAlert
       v-if="tray && !tray.enabled"
       color="warning"

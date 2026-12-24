@@ -77,6 +77,11 @@ They change only when a new value is sent. The optional, non-secret
 
 - **Proactive WhatsApp ⇒ approved template (HSM).** Free-form only inside the
   patient's 24h session window (enforced by the gateway via `last_inbound_at`).
+- **Template language ≠ DentalPin locale.** Meta templates carry codes like
+  `en_US` / `pt_BR`; the gateway matches the patient locale (`en`, `pt-BR`)
+  exactly. `map_template` stores the mapping under
+  `locale_for_language(template.language)` and never a caller-chosen locale;
+  the adapter sends the synced code via `provider_language` (#1680).
 - **Templates use NAMED variables** matching the notification context keys
   (`{{patient_name}}`). Positional `{{1}}` templates need order mapping (v2).
 - **Kapso is a data processor** ⇒ DPA + per-clinic WABA with Meta billing.

@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # Nested brief schemas
@@ -52,6 +52,7 @@ class CatalogItemBrief(BaseModel):
     names: dict
     default_price: float | None = None
     default_duration_minutes: int | None = None
+    is_recurring: bool = False
 
 
 class TreatmentBrief(BaseModel):
@@ -151,9 +152,11 @@ class PipelineNextAppointment(BaseModel):
 
 class PipelinePatientBrief(PatientBrief):
     """The pipeline row's patient: its Call / WhatsApp actions need the
-    phone (#1161). The plan detail keeps the lean ``PatientBrief``."""
+    phone (#1161) and drop out on ``do_not_contact``. The plan detail keeps
+    the lean ``PatientBrief``."""
 
     phone: str | None = None
+    do_not_contact: bool = False
 
 
 class PipelineRow(BaseModel):
@@ -214,6 +217,47 @@ class TreatmentPlanDetailResponse(TreatmentPlanResponse):
 # ---------------------------------------------------------------------------
 
 
+class UnplannedTreatmentResponse(BaseModel):
+    id: UUID
+    clinical_type: str
+    catalog_names: dict[str, str] | None
+    scope: str
+    arch: str | None
+    tooth_numbers: list[int]
+    price_snapshot: Decimal | None
+    recorded_at: datetime
+
+
+class BulkAddItemsRequest(BaseModel):
+    treatment_ids: list[UUID] = Field(min_length=1)
+
+    @field_validator("treatment_ids")
+    @classmethod
+    def validate_unique_treatment_ids(cls, ids: list[UUID]) -> list[UUID]:
+        if len(set(ids)) != len(ids):
+            raise ValueError("Treatment IDs must be unique")
+        return ids
+
+
+def _validate_installment_labels(
+    installments: int | None,
+    labels: list[str] | None,
+) -> list[str] | None:
+    if labels is None:
+        return None
+    if installments is None:
+        raise ValueError("installment_labels requires installments")
+    if len(labels) != installments:
+        raise ValueError("installment_labels must hold exactly one label per installment")
+    cleaned: list[str] = []
+    for raw in labels:
+        label = raw.strip()
+        if not label or len(label) > 120:
+            raise ValueError("Each installment label must be 1..120 characters")
+        cleaned.append(label)
+    return cleaned
+
+
 class PlannedTreatmentItemCreate(BaseModel):
     """Add a treatment to a plan by Treatment id."""
 
@@ -223,6 +267,31 @@ class PlannedTreatmentItemCreate(BaseModel):
     # When omitted, the service inherits the plan's ``assigned_professional_id``.
     # Pass an explicit value to override at creation time.
     assigned_professional_id: UUID | None = None
+    # Optional recurring instalment count (2..120): creates N equal pending
+    # sessions of the unit price and sets the item total to N * unit_price.
+    installments: int | None = Field(default=None, ge=2, le=120)
+    installment_labels: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_labels(self) -> "PlannedTreatmentItemCreate":
+        self.installment_labels = _validate_installment_labels(
+            self.installments, self.installment_labels
+        )
+        return self
+
+
+class UpdateItemInstallmentsRequest(BaseModel):
+    """Change the number of instalments on an existing plan item."""
+
+    installments: int = Field(..., ge=1, le=120)
+    installment_labels: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _check_labels(self) -> "UpdateItemInstallmentsRequest":
+        self.installment_labels = _validate_installment_labels(
+            self.installments, self.installment_labels
+        )
+        return self
 
 
 class PlannedTreatmentItemUpdate(BaseModel):
@@ -292,6 +361,9 @@ class CompleteSessionRequest(BaseModel):
 
     completed_without_appointment: bool = False
     notes: str | None = None
+    # Active professional who did the work; defaults per the assigned
+    # professional / appointment / current user order.
+    performed_by: UUID | None = None
 
 
 class UpdateSessionRequest(BaseModel):
@@ -313,6 +385,7 @@ class CompleteItemRequest(BaseModel):
 
     completed_without_appointment: bool = True
     notes: str | None = None
+    performed_by: UUID | None = None
 
 
 class ReorderItemsRequest(BaseModel):

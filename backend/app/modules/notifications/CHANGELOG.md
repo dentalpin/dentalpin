@@ -1,28 +1,51 @@
 # Changelog — notifications module
 
 ## Unreleased
+- feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 
 - feat(#1588): Schedule appointment reminders by local opening days with an hours fallback for missing calendars.
 
+- feat(#1715): add the outbound **Messages** log screen (`/messages`), reusing the #1611 detail slideover (`CommunicationMessageDetail`), with URL-synced filters (`channel`, `status`, `pending`, `skip_category=consent`, `date_from`, `date_to`, `template_key`, `patient_search`, `direction`), `patient_name` join, `/logs/summary` header counters, `/logs/failed-count` 7-day sidebar badge (`useNavigationBadges`), concrete gateway skip diagnostics in `context_data.skip_detail` / `channel_reasons`, `check_dispatch_eligibility` (pre-dispatch checks now also skip `do_not_contact`, per-type opt-outs, and disabled channels), and `notifications.logs.manage` (admin only by default) gating `POST /messages/{id}/retry` (respects consent/gateway rules, clears prior `provider_message_id`/`sent_at`/`delivered_at`, strips internal metadata keys before adapter delivery, auditable attempt reset, preserves `dedup_key`) and `POST /messages/{id}/cancel` (supports `queued`, `awaiting_manual`, and retrying `failed` rows with `attempts < max_attempts`, storing stable `cancelled_by_user:` code). No database migration required.
+- fix(#1281): the automatic reminder also goes to `confirmed` appointments, not only `scheduled` ones. A visit confirmed by staff got no reminder and no check-in link. A visit already reminded by the job or the Home action is not reminded again once confirmed. A reminder sent by hand is still not counted.
+- fix: send the appointment email even if calendar generation fails. Calendar attachments use the ASCII filename `appointment.ics` in every language. (#1797)
+- fix(#1758): the patient's WhatsApp conversation card shows the translated message status (with a new `received` label for patient replies) and names a template message by its type ("Appointment reminder") instead of the raw status code and template key. A custom template key without a label is still shown as is.
+- fix(#1766): push and SMS messages in a language other than Spanish or English (clinic language or patient preference) use the English system template. The system push and SMS rows ship in es/en only, so `get_template` found none: push was skipped as "empty body" and SMS went to the provider with no text.
+- feat(#1724): let clinics opt into patient calendar files and Google Calendar links in appointment email, including cancellation files.
+- fix(#1741): the SMTP settings modal takes the `console` and `disabled` provider labels (`notifications.smtp.providers.*`) and the from-name placeholder (`notifications.smtp.fromNamePlaceholder`) from i18n in every locale; they were hard-coded Spanish.
+- fix(#1209): the `budget_sent` email names each treatment in the language it is sent in (patient preference, else clinic language), as the quote PDF does, instead of always in Spanish. `budget_treatments_context` takes the message `locale` and `core.i18n_names.catalog_name` an optional `locale` that wins over the shared order (then its base language); without one the order is unchanged.
+- fix(#1656): no appointment confirmation is queued for an appointment booked after its start (a visit entered afterwards), and the outbox skips (`appointment_started`) a queued or retrying confirmation or reminder once its appointment has started or is checked in, in treatment or completed.
+- feat(#1611): `GET /notifications/messages/{id}` (`notifications.logs.read`, clinic-scoped, 404 for another clinic) returns one message's channel, direction, recipient, template, subject, status (skip reason or error, attempts, next attempt), timestamps, trigger and content. Literal text (session, inbound, deferred drafts) is returned as is; a template send is rendered again from the stored context with the dispatch renderer and flagged `rerendered`. When that is not possible (template deleted, context erased) `content` is null with `content_unavailable_reason`. No snapshot column and no migration. `EmailService.render_templated` is the render step `send_templated` now shares with it. A new `patient.timeline.entryDetail` slot entry opens these details as a slideover from a patient timeline entry; HTML email goes only into a sandboxed iframe.
+
+- fix: a message whose send raises (e.g. SMTP down) is marked failed and backs off again; the outbox loop read it after the rollback had expired it (MissingGreenlet), so it was retried on every tick.
+
+- fix: the template editor's email preview can be scrolled (it was a fixed-height, non-interactive box that cut off long templates such as the budget email's treatments table) and has an **Expand** button that opens it full screen.
 - fix(#1525): `NotificationGateway.resolve_patient_by_phone` (inbound WhatsApp replies) skips archived patients. An archived duplicate sharing the live patient's number used to leave the reply with no patient (no 24h window, nothing in the timeline), and a number held only by an archived patient attached the reply to the archived file.
 - fix(#1532): the settings page loads only channels in `available_channels`: a WhatsApp/SMS manual channel or preferred channel stored before the channel was disconnected is dropped (preferred falls back to email), so saving the page no longer fails with 422.
+- feat(#1587): Preview and prepare clinic-scoped appointment reminders from Home.
 - fix(#1529): the outbox skips (`appointment_inactive`) a queued or retrying appointment confirmation or reminder whose appointment is cancelled or no-show, instead of sending it after the cancellation notice.
 - Remove the unused `NotificationService.require_verified_consent` helper after intake enrollment moved to administrative review (#1524).
 
 - fix(#1445): Honor the appointment scheduled event’s patient-notification opt-out.
+- fix(#1580): Insert optional fields with a condition that keeps zero values and renders missing or null values as empty text. Identify a missing variable in validation feedback.
 
 - fix(#1243): validate the per-type settings on PUT (`hours_before` an int 1..168, strict bools, 422 otherwise); the reminder sweep skips a clinic with an unusable stored value and isolates each clinic in a savepoint, so one clinic can no longer stop reminders for the others; the settings page no longer saves a cleared hours-before field as 0.
 - fix(#1280): a message left in `sending` by a restart mid-send is put back to `failed` after 30 min by the new `notifications_stuck_reaper` job and retried (attempt kept, `max_attempts` respected). A row stuck over 24 h is failed for good instead of retried.
+- feat(#1589): expose the online booking staff alert in the email editor with a separate variable list.
 - Prepopulate editable email defaults and compose custom email fragments inside the shared clinic layout in both preview and delivery (#951). Legacy full HTML documents keep their original layout.
 - Honor the patient creation event’s optional welcome notification flag.
+- fix(#1583): Reuse the email address formatter for dispatch, manual WhatsApp text and sample data. Keep the original outbox context and email footer unchanged.
+
+- feat(#1597): Preview and save an optional clinic logo and accent for shared email layouts. Copy online booking branding when available. Informational callouts match the accent contrast. Mail embeds an optimised PNG of at most 64 KiB without a public URL.
 
 - fix(#1231): the patient conversation reply box ignores Enter while a reply is still sending, so a double Enter no longer sends the WhatsApp message twice.
 - fix(#1211): dates in patient emails and WhatsApp texts (appointment, budget, invoice, reminder) follow the message's locale through `message_date` / `core/pdf_locales` (`14.01.2026` in German, `2026. 01. 14.` in Hungarian) instead of a fixed `dd/mm/yyyy`. Spanish output is unchanged.
 - fix(#1205, #1206): every locale's `budget_sent` email shows the Send dialog's custom message (8 locales, Spanish included, dropped it) and a button to the public quote page (`public_url`), so the patient can open, accept and sign the quote from the email.
+- fix(#1599): Describe each event without promising email delivery. Update every base locale and cover regional inheritance without changing channel routing.
 - fix(#1207): appointment reminder email now shows the check-in button in pt-BR, and labels it in Arabic, Hindi, Tamil and Telugu instead of English.
 - fix(#1204): emails with no template subject use the file template's localized title instead of "Notificación: <template_key>".
 - fix(#1181): the copilot's `send_notification` builds the same template context as `POST /send` (shared `build_manual_send_context`): clinic details always, and appointment/quote types require an `appointment_id` / `budget_id` of the clinic and patient instead of going out with blank dates and amounts.
 - fix(#1156): a reminder sent by hand (`POST /notifications/send`) now carries the day-valid `checkin_url`, like the sweep; removed the unused `tasks.send_single_reminder`.
+- fix(#1579): Restore manual WhatsApp templates without losing their text, even after an invalid edit. Keep provider mappings and prepared drafts intact.
 - fix(#1154): the appointment_cancelled, budget_sent, budget_accepted and budget_reminder contexts carry `clinic_address` for the email footer.
 - fix(#1153): the email footer ("This email was sent by <clinic>") is written in the email's language for every locale instead of always in Spanish (`base.html` keys it on `locale`; `footer_sent_by` still overrides it, and custom DB templates now receive `locale` too). The welcome email shows the opening-hours box only when `clinic_hours` is given, instead of an invented "Monday to Friday, 9:00 - 20:00".
 
@@ -219,7 +242,6 @@
 - feat(i18n): Arabic (ar) locale for the module's frontend layer.
 - feat(i18n): the frontend layer's directional spacing, borders, text alignment and inset positioning now resolve against the document direction (physical→logical CSS utilities, Arabic RTL support).
 
-
 - fix(#101): the module's frontend adopts the useApi error contract — 400/409/422 failures the UI used to swallow now toast the backend's message; calls whose surrounding code already presents the error pass `errorToast: false` (single toast), and hand-built error reads use the shared `errorMessage`/`errorDetail` helpers.
 
 - feat(#287): clinic-wide channel configuration — `preferred_channel`, `fallback_enabled`, `manual_channels` on clinic_notification_settings (migration notif_0004) with `available_channels` computed from the adapter registry; the gateway resolves auto-sends as preferred→fallback instead of per-type channel lists; missing preference rows no longer block WhatsApp (opt-out, bug 11); manual `POST /send` accepts `channels` and no longer 400s phone-only WhatsApp sends; every contact guard is email-OR-phone; the broken 7/14-day budget reminder actually sends (new `budget_reminder` handler + templates); skip rows carry the real channel; Settings page grew a Channels card; the type table gained invoice_sent/budget_reminder/recall_reminder.
@@ -227,7 +249,6 @@
 - fix(#287): an explicit `whatsapp_enabled=False` opt-out blocks WhatsApp even under `force_send` — same contract as `email_enabled` (the reminder cron and staff Send buttons pass `force_send` and must not override a recorded opt-out); missing rows still don't block.
 
 - feat(#287): `settings.read` granted to dentist/assistant/receptionist so every manual-send surface can read the clinic channel config and render its channel buttons (write stays admin-only).
-
 
 - feat(#207): `GET /notifications/channels` reports which channels are configured for the clinic (each adapter's `supports`); the patient-summary WhatsApp conversation card hides until the channel is actually available instead of offering a reply box that can only 409.
 

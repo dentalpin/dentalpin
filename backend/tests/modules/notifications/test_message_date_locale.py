@@ -37,6 +37,8 @@ from app.modules.patients.models import Patient
 # 2026-01-15 01:00 UTC is 2026-01-14 19:00 in Mexico City (UTC-6).
 START_UTC = datetime(2026, 1, 15, 1, 0, tzinfo=UTC)
 ZONE = "America/Mexico_City"
+# A confirmation is only queued for a visit that has not started yet (#1656).
+UPCOMING_UTC = datetime(2099, 1, 15, 1, 0, tzinfo=UTC)
 
 # 2026-01-14 in each locale's own order.
 EXPECTED = {
@@ -114,7 +116,7 @@ async def test_appointment_handlers_date_in_patient_locale(
     db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient, locale, expected
 ):
     await _prefer(db_session, test_clinic, test_patient, locale)
-    scheduled = await _appointment(db_session, test_clinic, test_patient, "scheduled")
+    scheduled = await _appointment(db_session, test_clinic, test_patient, "scheduled", UPCOMING_UTC)
     cancelled = await _appointment(db_session, test_clinic, test_patient, "cancelled")
     clinic_id = str(test_clinic.id)
 
@@ -124,10 +126,13 @@ async def test_appointment_handlers_date_in_patient_locale(
     await NotificationHandlers.on_appointment_cancelled(
         {"clinic_id": clinic_id, "appointment_id": str(cancelled.id)}, db=db_session
     )
-    for key in ("appointment_confirmation", "appointment_cancelled"):
+    for key, date_text in (
+        ("appointment_confirmation", expected.replace("2026", "2099")),
+        ("appointment_cancelled", expected),
+    ):
         context = await _context(db_session, test_clinic.id, key)
         assert context["locale"] == locale
-        assert (context["appointment_date"], context["appointment_time"]) == (expected, "19:00")
+        assert (context["appointment_date"], context["appointment_time"]) == (date_text, "19:00")
 
 
 @pytest.mark.asyncio

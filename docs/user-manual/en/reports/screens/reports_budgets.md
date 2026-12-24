@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: 698c75eb
 ---
 
 # Budget reports
@@ -35,7 +35,9 @@ understand which treatments convert best.
   card) and monetary volume per professional. Useful for internal benchmarking and
   coaching.
 - **By treatment** — which catalog items appear most often and
-  which have the worst conversion.
+  which have the worst conversion. The total of each treatment is what
+  the quotes charge for it, after the line discount and its share of
+  the quote's global discount, so it adds up to the quotes' totals.
 
 ## Drill-downs
 

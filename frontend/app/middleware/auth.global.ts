@@ -1,3 +1,5 @@
+import { isPublicPatientRoute } from '../utils/publicPatientRoute'
+
 const SETUP_PATH = '/setup'
 
 // Module-level cache. The system can only flip from uninitialized → initialized
@@ -23,17 +25,10 @@ async function isSystemInitialized(): Promise<boolean> {
 }
 
 export default defineNuxtRouteMiddleware(async (to) => {
-  const auth = useAuth()
+  if (isPublicPatientRoute(to.path)) return
 
-  // ``/p/budget/<token>`` is the patient-facing budget view (ADR 0006),
-  // authorized server-side via a token-scoped 2FA cookie; let it render.
-  // ``/p/push/<token>`` is the patient push-subscribe view (notifications
-  // T6), authorized server-side via the single-use token itself.
-  // ``/p/check-in/<token>`` is the QR check-in landing (agenda layer,
-  // signed 15-minute token, no account needed).
-  // ``/p/booking/<clinicId>`` is the public online booking page
-  // (online_booking layer): no account, cookie-free public endpoints.
-  const publicRoutes = ['/login', SETUP_PATH, '/set-password', '/p/budget', '/p/consent', '/p/push', '/p/check-in', '/p/booking']
+  const auth = useAuth()
+  const publicRoutes = ['/login', SETUP_PATH, '/set-password']
   const isPublicRoute = publicRoutes.some(route => to.path === route || to.path.startsWith(route + '/'))
 
   // Initialize auth state (fetch user if token exists) - works on server and client

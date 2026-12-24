@@ -8,6 +8,9 @@ const props = defineProps<{
   toothNumber: number
   treatmentType: TreatmentType
   status: TreatmentStatus
+  performed?: boolean
+  busy?: boolean
+  confirmDisabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -66,8 +69,9 @@ const occlusalGroupTransform = computed(() => {
   return transforms.join(' ')
 })
 
-// Get correct X position for M label based on quadrant
-// M (mesial) is always toward midline: left side of view for right teeth, right side for left teeth
+// M (mesial) always faces the midline: right side of view for right-quadrant teeth
+// (Q1/Q4/Q5/Q8, rendered on the left half of the chart) and left side for left-quadrant
+// teeth (Q2/Q3/Q6/Q7, rendered on the right half).
 // M/D/V/L/O labels sit at their surface centers, which stay inside the anatomical
 // outline. The labels render outside the mirror group, so apply the same quadrant
 // mirror the group transform applies.
@@ -80,8 +84,8 @@ const labelAnchors = computed(() => {
   const anchor = (surface: string, fallback: { x: number, y: number }) =>
     mirror(centers[surface] ?? fallback)
   return {
-    M: anchor('M', { x: 12, y: 25 }),
-    D: anchor('D', { x: 38, y: 25 }),
+    M: anchor('M', { x: 38, y: 25 }),
+    D: anchor('D', { x: 12, y: 25 }),
     V: anchor('V', { x: 25, y: 12 }),
     L: anchor('L', { x: 25, y: 38 }),
     O: anchor('O', { x: 25, y: 25 })
@@ -129,6 +133,7 @@ const treatmentColor = computed(() => TREATMENT_COLORS[props.treatmentType] || '
 
 // Toggle surface selection
 function toggleSurface(surface: Surface) {
+  if (props.busy) return
   const index = selectedSurfaces.value.indexOf(surface)
   if (index >= 0) {
     selectedSurfaces.value.splice(index, 1)
@@ -160,15 +165,14 @@ function getSurfaceOpacity(surface: Surface): number {
 
 // Confirm selection
 function handleConfirm() {
-  if (selectedSurfaces.value.length > 0) {
-    emit('confirm', [...selectedSurfaces.value])
-  }
-  selectedSurfaces.value = []
-  emit('update:open', false)
+  if (props.busy || props.confirmDisabled || !selectedSurfaces.value.length) return
+  emit('confirm', [...selectedSurfaces.value])
+  if (!props.performed) emit('update:open', false)
 }
 
 // Cancel selection
 function handleCancel() {
+  if (props.busy) return
   selectedSurfaces.value = []
   emit('cancel')
   emit('update:open', false)
@@ -180,12 +184,18 @@ watch(() => props.open, (isOpen) => {
     selectedSurfaces.value = []
   }
 })
+
+defineExpose({
+  confirm: handleConfirm,
+  cancel: handleCancel
+})
 </script>
 
 <template>
   <UModal
     :open="open"
-    @update:open="handleCancel"
+    :dismissible="!busy"
+    @update:open="!$event && handleCancel()"
   >
     <template #header>
       <div class="flex items-center gap-3">
@@ -422,6 +432,11 @@ watch(() => props.open, (isOpen) => {
           <span>{{ toothName }}</span>
         </div>
       </div>
+      <slot
+        v-if="performed"
+        name="performed"
+        :surfaces="selectedSurfaces"
+      />
     </template>
 
     <template #footer>
@@ -433,16 +448,18 @@ watch(() => props.open, (isOpen) => {
           <UButton
             color="neutral"
             variant="ghost"
+            :disabled="busy"
             @click="handleCancel"
           >
             {{ t('common.cancel') }}
           </UButton>
           <UButton
             color="primary"
-            :disabled="selectedSurfaces.length === 0"
+            :loading="busy"
+            :disabled="confirmDisabled || selectedSurfaces.length === 0"
             @click="handleConfirm"
           >
-            {{ t('common.confirm') }}
+            {{ performed ? t('odontogram.performed.record') : t('common.confirm') }}
           </UButton>
         </div>
       </div>

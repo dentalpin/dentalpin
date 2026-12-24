@@ -66,6 +66,26 @@ describe('online booking reception', () => {
     expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45 }, { errorToast: false })
   })
 
+  it('prefills the requested slot and sends another agreed time as an offset-aware instant', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Person'))
+    await clickByText(wrapper, 'onlineBooking.accept')
+    // 09:00Z on 2030-01-07 is 10:00 in Madrid.
+    expect((wrapper.find('input[type=date]').element as HTMLInputElement).value).toBe('2030-01-07')
+    expect((wrapper.find('input[type=time]').element as HTMLInputElement).value).toBe('10:00')
+    expect(wrapper.text()).not.toContain('onlineBooking.requestedSlot')
+    await wrapper.find('#patient-search').setValue('Synthetic')
+    await wrapper.find('form').trigger('submit')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Patient'))
+    await clickByText(wrapper, 'Synthetic Patient')
+    ;(wrapper.vm as unknown as { professionalId: string }).professionalId = 'professional-1'
+    await wrapper.find('input[type=date]').setValue('2030-01-08')
+    await wrapper.find('input[type=time]').setValue('16:30')
+    expect(wrapper.text()).toContain('onlineBooking.requestedSlot')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45, start_time: '2030-01-08T15:30:00.000Z' }, { errorToast: false })
+  })
+
   it('creates a new patient only after explicit entry and confirmation', async () => {
     wrapper = await mountSuspended(RequestsPage)
     await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Person'))
@@ -84,7 +104,7 @@ describe('online booking reception', () => {
 
   it('suggests contact matches and splits a long name on its last space, editable', async () => {
     get.mockImplementation(async (url: string) => {
-      if (url.includes('/patient-suggestions')) return { data: [{ id: 'match', first_name: 'Match', last_name: 'Patient', phone: '+34 600 000 000' }] }
+      if (url.includes('/patient-suggestions')) return { data: [{ id: 'match', first_name: 'Match', last_name: 'Patient', match_reason: 'name' }, { id: 'email', first_name: 'Email', last_name: 'Patient', match_reason: 'email' }, { id: 'phone', first_name: 'Phone', last_name: 'Patient', match_reason: 'phone' }] }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [{ ...row, contact_name: 'María de la Prueba' }] }
@@ -93,6 +113,8 @@ describe('online booking reception', () => {
     await vi.waitFor(() => expect(wrapper!.text()).toContain('María de la Prueba'))
     await clickByText(wrapper, 'onlineBooking.accept')
     await vi.waitFor(() => expect(wrapper!.text()).toContain('Match Patient'))
+    expect((wrapper.find('#patient-search').element as HTMLInputElement).value).toBe('María de la Prueba')
+    for (const reason of ['name', 'email', 'phone']) expect(wrapper.text()).toContain(`onlineBooking.matchReason.${reason}`)
     await wrapper.find('input[value="new"]').setValue()
     const fields = wrapper.findAll('input[maxlength="100"]')
     expect((fields[0]!.element as HTMLInputElement).value).toBe('María de la')
@@ -219,6 +241,20 @@ describe('online booking reception', () => {
     expect(alert).not.toContain('Value error, ')
   })
 
+  it('adds, removes and deduplicates staff recipients', async () => {
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.addEmail'))
+    for (const address of ['one@example.org', 'two@example.org', 'TWO@example.org']) {
+      await clickByText(wrapper, 'onlineBooking.addEmail')
+      await wrapper.findAll('input[type="email"]').at(-1)!.setValue(address)
+    }
+    await wrapper.get('button[aria-label="onlineBooking.removeEmail 1"]').trigger('click')
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalledWith('/api/v1/online_booking/settings',
+      expect.objectContaining({ staff_emails: ['two@example.org'] }), { errorToast: false }))
+  })
+
   it('saves public branding without losing other settings', async () => {
     wrapper = await mountSuspended(RequestsPage)
     await clickByText(wrapper, 'onlineBooking.settingsTitle')
@@ -287,5 +323,133 @@ describe('online booking reception', () => {
     await fields[1]!.setValue('Synthetic')
     await clickByText(wrapper, 'onlineBooking.confirmAccept')
     expect(post).toHaveBeenCalledWith('/api/v1/online_booking/requests/request-1/accept', expect.objectContaining({ first_name: 'Cher', last_name: 'Synthetic' }), { errorToast: false })
+  })
+
+  it('badges a past-slot confirmed request and requires a new future date/time on accept (#1630)', async () => {
+    const pastRow = {
+      ...row,
+      id: 'request-past',
+      start_time: '2020-01-07T09:00:00Z',
+      end_time: '2020-01-07T09:30:00Z'
+    }
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      if (url === '/api/v1/agenda/cabinets') return { data: [] }
+      return { data: [pastRow, row] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await vi.waitFor(() => expect(wrapper!.findAll('article')).toHaveLength(2))
+
+    // Only the past-slot row carries the "Requested time has passed" badge.
+    const articles = wrapper.findAll('article')
+    expect(articles[0]!.find('[data-testid="past-slot-badge"]').text()).toContain('onlineBooking.requestedTimePassed')
+    expect(articles[1]!.find('[data-testid="past-slot-badge"]').exists()).toBe(false)
+
+    // Opening Accept leaves date and time empty (required) and shows the original requested slot.
+    const acceptBtn = articles[0]!.findAll('button').find(b => b.text() === 'onlineBooking.accept')
+    await acceptBtn!.trigger('click')
+    const dateInput = wrapper.find('input[type=date]')
+    const timeInput = wrapper.find('input[type=time]')
+    expect((dateInput.element as HTMLInputElement).value).toBe('')
+    expect((timeInput.element as HTMLInputElement).value).toBe('')
+    expect(dateInput.attributes('required')).toBeDefined()
+    expect(timeInput.attributes('required')).toBeDefined()
+    expect(wrapper.text()).toContain('onlineBooking.requestedSlot')
+
+    // Link patient and professional, then try submitting empty → blocked.
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('Synthetic Patient'))
+    await clickByText(wrapper, 'Synthetic Patient')
+    ;(wrapper.vm as unknown as { professionalId: string }).professionalId = 'professional-1'
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('onlineBooking.newTimeRequired')
+
+    // Past date/time → blocked.
+    await dateInput.setValue('2020-01-08')
+    await timeInput.setValue('10:00')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('onlineBooking.startInPast')
+
+    // Future date/time → accepted with start_time in body.
+    await dateInput.setValue('2030-01-08')
+    await timeInput.setValue('16:30')
+    await clickByText(wrapper, 'onlineBooking.confirmAccept')
+    expect(post).toHaveBeenCalledWith(
+      '/api/v1/online_booking/requests/request-past/accept',
+      { patient_id: 'patient-1', professional_id: 'professional-1', cabinet_id: null, duration_minutes: 45, start_time: '2030-01-08T15:30:00.000Z' },
+      { errorToast: false }
+    )
+  })
+
+  it('warns in settings when manage links are enabled but the server cannot sign them', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/v1/online_booking/settings') {
+        return {
+          data: {
+            enabled: true,
+            slot_minutes: 30,
+            window_days: 30,
+            min_notice_minutes: 60,
+            public_url: 'https://clinic.example/p/booking/1',
+            professional_id: 'professional-1',
+            manage_links_enabled: true,
+            manage_min_notice_hours: 24,
+            manage_links_signing_configured: false,
+            reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }],
+            accent_color: null,
+            title_es: null,
+            intro_es: null,
+            title_en: null,
+            intro_en: null
+          }
+        }
+      }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      return { data: [] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-links-secret-warning"]').text()).toContain('onlineBooking.manageLinksSecretMissing')
+    expect(wrapper.text()).toContain('onlineBooking.manageLinksHelp')
+
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalled())
+    const sentPayload = put.mock.calls[0]![1] as Record<string, unknown>
+    expect(sentPayload).not.toHaveProperty('manage_links_signing_configured')
+  })
+
+  it('hides the manage-links signing warning when the server can sign', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/v1/online_booking/settings') {
+        return {
+          data: {
+            enabled: true,
+            slot_minutes: 30,
+            window_days: 30,
+            min_notice_minutes: 60,
+            public_url: 'https://clinic.example/p/booking/1',
+            professional_id: 'professional-1',
+            manage_links_enabled: true,
+            manage_min_notice_hours: 24,
+            manage_links_signing_configured: true,
+            reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }],
+            accent_color: null,
+            title_es: null,
+            intro_es: null,
+            title_en: null,
+            intro_en: null
+          }
+        }
+      }
+      if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+      return { data: [] }
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.manageLinksHelp'))
+    expect(wrapper.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(false)
   })
 })

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- feat(#1606): the actor of `odontogram.treatment.performed` is `recorded_by` (who logged it) when present, before `performed_by` (who did the work).
+
+- feat(#1595): Record unsigned consent deletions with the acting user, document and time.
+
 - fix(#1409): `generated_by` is an actor key (`document.generated`), so a generated document is attributed to whoever generated it, not to its author; a public consent signature is unattributed.
 - fix(#1412): the journal page's event-type filter is served by `GET /activity_journal/event-types` from the subscription list, so it offers every recorded type. The hand-kept frontend copy lacked `document.generated`, `prescription.issued`/`cancelled`, `staff_attendance.clocked` and `treasury.transferred`/`corrected`.
 - fix(#1420): a quote the patient accepted on the public link is unattributed instead of credited to the staff member who created it (the publisher now sends `accepted_by: null`).

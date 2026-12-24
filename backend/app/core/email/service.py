@@ -7,6 +7,7 @@ selection.
 
 import logging
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
@@ -21,6 +22,8 @@ from jinja2 import (
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.auth.models import ClinicBranding
+from app.core.email.branding import apply_branding
 from app.core.email.providers.base import (
     EmailMessage,
     EmailProvider,
@@ -52,6 +55,15 @@ def format_address_line(address: dict) -> str | None:
     if address.get("country"):
         parts.append(address["country"])
     return ", ".join(parts) or None
+
+
+@dataclass(frozen=True)
+class RenderedEmailContent:
+    """A rendered template email before branding and delivery."""
+
+    subject: str
+    html: str
+    text: str | None
 
 
 class EmailService:
@@ -279,6 +291,7 @@ class EmailService:
         db: AsyncSession | None = None,
         clinic_id: UUID | None = None,
         wrap_custom_html: bool = False,
+        attachments: list[dict] | None = None,
     ) -> EmailResult:
         """Send an email using a template.
 
@@ -315,10 +328,67 @@ class EmailService:
             # fail on) a template it is never going to deliver.
             return self._disabled_result()
 
+        content = self.render_templated(
+            template_key=template_key,
+            context=context,
+            subject=subject,
+            locale=locale,
+            template_html=template_html,
+            template_text=template_text,
+            wrap_custom_html=wrap_custom_html,
+        )
+        if content is None:
+            logger.error(f"Failed to render HTML template: {template_key}")
+            return EmailResult(
+                status=EmailStatus.FAILED,
+                provider=self.provider.name,
+                error_message=f"Template not found: {template_key}",
+            )
+        body_html = content.html
+        body_text = content.text
+        rendered_subject = content.subject
+
+        brand = await db.get(ClinicBranding, clinic_id) if db is not None and clinic_id else None
+        rendered = apply_branding(body_html, brand)
+        message = EmailMessage(
+            to_email=to_email,
+            to_name=to_name,
+            subject=rendered_subject,
+            body_html=rendered.html,
+            inline_logo=rendered.logo,
+            logo_cid=rendered.content_id,
+            body_text=body_text,
+            from_email=from_email,
+            from_name=from_name,
+            reply_to=reply_to,
+            cc=cc or [],
+            bcc=bcc or [],
+            attachments=attachments or [],
+        )
+
+        return await self.send(message, db=db, clinic_id=clinic_id)
+
+    def render_templated(
+        self,
+        template_key: str,
+        context: dict,
+        subject: str | None,
+        locale: str = "es",
+        template_html: str | None = None,
+        template_text: str | None = None,
+        wrap_custom_html: bool = False,
+    ) -> RenderedEmailContent | None:
+        """Render subject, HTML and text exactly as :meth:`send_templated` does.
+
+        No provider, branding or settings gate: the shared render step, also
+        used to show staff what a past template send looked like. ``None``
+        when no HTML template resolves.
+        """
+        self._initialize()
+
         if isinstance(context.get("clinic_address"), dict):
             context = {**context, "clinic_address": format_address_line(context["clinic_address"])}
 
-        # Render HTML template
         body_html = self._render_template(
             template_key=template_key,
             locale=locale,
@@ -327,16 +397,9 @@ class EmailService:
             custom_template=template_html,
             wrap_custom_html=wrap_custom_html,
         )
-
         if not body_html:
-            logger.error(f"Failed to render HTML template: {template_key}")
-            return EmailResult(
-                status=EmailStatus.FAILED,
-                provider=self.provider.name,
-                error_message=f"Template not found: {template_key}",
-            )
+            return None
 
-        # Render text template (optional)
         body_text = self._render_template(
             template_key=template_key,
             locale=locale,
@@ -365,20 +428,7 @@ class EmailService:
         else:
             rendered_subject = subject
 
-        message = EmailMessage(
-            to_email=to_email,
-            to_name=to_name,
-            subject=rendered_subject,
-            body_html=body_html,
-            body_text=body_text,
-            from_email=from_email,
-            from_name=from_name,
-            reply_to=reply_to,
-            cc=cc or [],
-            bcc=bcc or [],
-        )
-
-        return await self.send(message, db=db, clinic_id=clinic_id)
+        return RenderedEmailContent(subject=rendered_subject, html=body_html, text=body_text)
 
     def render_subject(self, subject: str, context: dict, *, strict: bool = False) -> str:
         """Render a plain-text subject without invoking a delivery provider."""

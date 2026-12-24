@@ -5,7 +5,7 @@ import { PERMISSIONS } from '~~/app/config/permissions'
 
 definePageMeta({ middleware: ['auth'] })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const recallsApi = useRecalls()
@@ -74,18 +74,26 @@ const priorityOptions = computed(() => [
   }))
 ])
 
+// One source for the list and the CSV export, so the file always holds
+// the rows on screen (#1551: the export dropped ``patient_id``).
+function filterParams(): Record<string, unknown> {
+  return {
+    month: month.value || undefined,
+    reason: reason.value === ANY ? undefined : reason.value || undefined,
+    status: status.value === ANY ? undefined : status.value || undefined,
+    priority: priority.value === ANY ? undefined : priority.value || undefined,
+    overdue: overdue.value || undefined,
+    patient_id: patientId.value
+  }
+}
+
 // ``quiet`` keeps the rows mounted (no skeleton) so a row action does
 // not collapse the other rows' open attempt lists or popovers.
 async function load({ quiet = false }: { quiet?: boolean } = {}) {
   if (!quiet) isLoading.value = true
   try {
     const filters: Record<string, unknown> = {
-      month: month.value || undefined,
-      reason: reason.value === ANY ? undefined : reason.value || undefined,
-      status: status.value === ANY ? undefined : status.value || undefined,
-      priority: priority.value === ANY ? undefined : priority.value || undefined,
-      overdue: overdue.value || undefined,
-      patient_id: patientId.value,
+      ...filterParams(),
       page: page.value,
       page_size: pageSize.value
     }
@@ -146,13 +154,9 @@ async function downloadCsv() {
   if (isExporting.value) return
   isExporting.value = true
   try {
-    const path = recallsApi.exportCsvUrl({
-      month: month.value || undefined,
-      reason: reason.value === ANY ? undefined : reason.value || undefined,
-      status: status.value === ANY ? undefined : status.value || undefined,
-      priority: priority.value === ANY ? undefined : priority.value || undefined,
-      overdue: overdue.value || undefined
-    })
+    // The file writes reason / priority / status in the viewer's language,
+    // as the list shows them.
+    const path = recallsApi.exportCsvUrl(filterParams(), locale.value)
     const res = await api.raw(path)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const blob = await res.blob()

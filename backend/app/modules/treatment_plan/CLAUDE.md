@@ -35,13 +35,17 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans`              — create; `treatment_plan.plans.write`
 - `GET   /treatment-plans/{id}`         — detail
 - `PUT   /treatment-plans/{id}`         — update; status transitions
-- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `GET   /treatment-plans/patient/{patient_id}/unplanned-treatments` — `plans.read`. Planned, non-deleted treatments without a plan item, including checks against closed and deleted plans.
+- `POST  /treatment-plans/{id}/items/bulk` — `plans.write`. Reject repeated treatment IDs in the request schema (422). Lock the selected treatments in ID order, check planned status, then call `add_item` in selection order inside one savepoint. This includes session snapshots and draft quote sync (#1658).
+- `POST  /treatment-plans/{id}/items`   — add item from catalog or odontogram tooth treatment. Accepts optional `installments` (2–120) and `installment_labels` to create one line priced `N × P` with `N` equal pending sessions of `P` (#1698); only for catalog items with `is_recurring` ("Allows instalments"), otherwise 400. A Treatment already on any plan item (`uq_planned_item_treatment`, closed and deleted plans included) answers 409 `treatment_already_planned:<plan_number>` (#1073); the composable turns it into `treatmentPlans.errors.treatmentAlreadyPlanned`.
+- `PUT   /treatment-plans/{id}/items/{item_id}/installments` — `plans.write`; adjust instalment count (1–120) on an unlocked pending item via the session services, keeping completed sessions untouched, refusing `< completed_count` (400) and `N > 1` on items whose catalog item is not `is_recurring` (400), repricing to `N × P`, relabelling pending sessions `k/N`, and syncing any linked draft budget (#1698).
 - `PUT   /treatment-plans/{id}/items/reorder`
 - `POST  /treatment-plans/{id}/items/{item_id}/complete`
 - `POST  /treatment-plans/{id}/confirm`     — `plans.confirm`; draft → pending
 - `POST  /treatment-plans/{id}/reopen`      — pending → draft, cancels linked budget
 - `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed; cancels a linked draft/sent budget (not an accepted one, #1333)
 - `POST  /treatment-plans/{id}/reactivate`  — `plans.reactivate`; closed → draft
+- `DELETE /treatment-plans/{id}`            — `plans.write`; draft plans only, and not one whose linked quote is accepted (409 otherwise); cancels a linked draft/sent quote like `close()` (#1565)
 - `POST  /treatment-plans/{id}/contact-log` — record reception touchpoint
 - `GET   /treatment-plans/pipeline`         — bandeja (5 tabs)
 - `POST  /treatment-plans/{id}/link-budget` — attach an existing quote; refuses terminal quotes, a plan that already has a live quote, and a quote linked to another plan (400). No UI caller — the product path is confirm → generated quote (issue #177).
@@ -89,7 +93,7 @@ The draft card in the patient file's plans list
 | `treatment_plan.treatment_added` | item added | snapshot payload (catalog_item_id, tooth, surfaces, unit_price, budget_id). Subscriber: `budget`. |
 | `treatment_plan.treatment_removed` | item removed | payload includes `budget_id`. Subscriber: `budget`. |
 | `treatment_plan.treatment_completed` | item marked done | consumed by `patient_timeline`, `recalls`. Payload includes `treatment_category_key` (snapshot, may be null) so subscribers can map a completed treatment to a follow-up policy without importing catalog or treatment_plan models (issue #62). Earned-ledger generation **moved out** of this event since the multi-session feature — see `item_session_completed` below. |
-| `treatment_plan.item_session_completed` | one session of a multi-session item marked done | payload: `{plan_id, item_id, session_id, sequence, label, amount, treatment_id, patient_id, completed_by, occurred_at}`. Consumed by `payments` (earned entry, idempotent on `(treatment_id, session_id)`). Fires for every completed session — single-session items publish it once on completion. |
+| `treatment_plan.item_session_completed` | one session of a multi-session item marked done | payload: `{plan_id, item_id, session_id, sequence, label, amount, treatment_id, patient_id, completed_by, recorded_by, performed_by, occurred_at}` (`performed_by` = chosen/default performer, #1606). Consumed by `payments` (earned entry, idempotent on `(treatment_id, session_id)`). Fires for every completed session — single-session items publish it once on completion. |
 | `treatment_plan.budget_sync_requested` | manual resync | snapshot payload includes full `items[]`. Subscriber: `budget`. |
 | `treatment_plan.item_completed_without_note` | completion check | consumed by `patient_timeline` |
 
@@ -142,6 +146,11 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
 
 - **Both searches match term by term** (#1038) on number, title and
   patient name, so "Juan Pérez" works. Keep `list` and `list_pipeline` alike.
+- **The pipeline skips archived patients** (#1646): it is reception's call
+  list, so `list_pipeline` filters `pat.status <> 'archived'` in the shared
+  WHERE (rows and total). `list` (the plan search) still shows them.
+  `do_not_contact` patients stay listed (the tabs are also an internal work
+  list) with a badge and without the Call / WhatsApp actions.
 - **Reactivation undoes closing on the chart** (#1034): closing soft-deletes
   the plan's planned treatments in the transaction that stamps `closed_at`,
   and both revive paths restore those. Any new way into `closed` must stamp
@@ -178,7 +187,12 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
   lock avoidance; sharing the publisher's session removed that half.)
   `close()` does the same for a quote still in `draft`/`sent` (#1333),
   so a withdrawn plan's quote cannot be signed; it never cancels an
-  `accepted` quote.
+  `accepted` quote. `delete()` does the same for a draft plan that got
+  a quote through `generate-budget` / `link-budget`, and refuses any
+  non-draft plan with `PlanNotDeletableError` → 409 (#1565). Unlike
+  `close()` it also refuses a draft whose quote is `accepted` (a
+  reactivated plan): the plan disappears, so the signed quote would be
+  orphaned.
 - **The plan owns the lines of its linked quote (issue #176).** The
   budget module answers 409 to manual add/remove on a plan-linked quote;
   the only way a line reaches that quote is through this module's

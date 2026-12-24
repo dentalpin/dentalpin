@@ -219,6 +219,9 @@ class TreatmentResponse(BaseModel):
     performed_at: datetime | None = None
     performed_by: UUID | None = None
     performed_by_name: str | None = None
+    # Who recorded the performance, set only when it differs from the performer.
+    recorded_by: UUID | None = None
+    recorded_by_name: str | None = None
 
     price_snapshot: Decimal | None = None
     duration_snapshot: int | None = None
@@ -247,6 +250,9 @@ class HistoricalTreatmentResponse(BaseModel):
     performed_at: datetime | None = None
     performed_by: UUID | None = None
     performed_by_name: str | None = None
+    # Who recorded the performance, set only when it differs from the performer.
+    recorded_by: UUID | None = None
+    recorded_by_name: str | None = None
     notes: str | None = None
     created_at: datetime
     updated_at: datetime
@@ -298,9 +304,14 @@ class TreatmentCreate(BaseModel):
     surfaces: list[str] | None = None
     """Applied to every tooth without an explicit `surfaces` entry."""
     status: Literal["planned", "performed"] = "planned"
+    # Only meaningful with status="performed"; defaults to the current user.
+    performed_by: UUID | None = None
     notes: str | None = None
     budget_item_id: UUID | None = None
     source_module: str = Field(default="odontogram", max_length=30)
+    performed_request_id: UUID | None = None
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    quoted_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
 
     @field_validator("tooth_numbers")
     @classmethod
@@ -328,6 +339,13 @@ class TreatmentCreate(BaseModel):
     @model_validator(mode="after")
     def validate_shape(self) -> "TreatmentCreate":
         count = self._teeth_count()
+        if self.performed_request_id is not None:
+            if self.status != "planned" or self.budget_item_id is not None:
+                raise ValueError(
+                    "Recording a new performed treatment requires a standalone treatment"
+                )
+        elif self.price is not None or "quoted_price" in self.model_fields_set:
+            raise ValueError("price is only available when recording a new performed treatment")
 
         if self.teeth:
             nums = [t.tooth_number for t in self.teeth]
@@ -375,6 +393,11 @@ class TreatmentCreate(BaseModel):
         return self
 
 
+class TreatmentPricePreview(BaseModel):
+    price: Decimal | None
+    catalog_names: dict[str, str] | None = None
+
+
 class TreatmentUpdate(BaseModel):
     """Update a Treatment header.
 
@@ -386,6 +409,8 @@ class TreatmentUpdate(BaseModel):
     status: Literal["planned", "performed"] | None = None
     notes: str | None = None
     surfaces: list[str] | None = None
+    # Only used when this update flips the status to "performed".
+    performed_by: UUID | None = None
 
     @field_validator("surfaces")
     @classmethod
@@ -402,6 +427,8 @@ class TreatmentPerform(BaseModel):
     """Mark a Treatment as performed."""
 
     notes: str | None = None
+    # Active professional of the clinic; defaults to the current user.
+    performed_by: UUID | None = None
 
 
 class TreatmentListFilter(BaseModel):

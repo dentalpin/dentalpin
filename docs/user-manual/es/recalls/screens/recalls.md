@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 2fff8fb8
 ---
 
 # Lista de llamadas
@@ -57,8 +57,12 @@ registrar el intento, mover el recall al siguiente estado.
 - **Exclusiones automáticas:** pacientes archivados o con
   `do_not_contact = true` no salen en la cola activa; sus recalls
   pasan a la cola **Necesita revisión**.
-- **Exportar a CSV** — botón en la cabecera. Aplica los filtros
-  activos.
+- **Exportar a CSV** — botón en la cabecera. Exporta las filas que
+  muestra la lista: los mismos filtros, también el paciente cuando la
+  lista se abrió desde la ficha de un paciente. La columna
+  *professional* lleva el nombre del profesional asignado; motivo,
+  prioridad y estado salen en el idioma de la interfaz, como en
+  pantalla. El archivo se abre en Excel con las tildes correctas.
 - **Páginas de 50** — bajo la lista, *Mostrando X–Y de N* da el total
   del mes y un paginador cambia de página. Al cambiar un filtro o el
   mes se vuelve a la página 1; una acción sobre una fila vuelve a leer
@@ -121,5 +125,6 @@ nuevo desde la fila, el registro abierto se actualiza.
 - **Un paciente no aparece y debería.** Comprueba que no esté
   archivado o marcado con *No contactar* en su ficha — en ese caso su
   recall se ha movido a **Necesita revisión** (filtro de estado).
+  Al restaurar un paciente archivado, esos recalls vuelven a la cola.
 - **La conversión sale en cero.** El mes elegido aún no tiene recalls
   vencidos, o todos están aún pendientes.

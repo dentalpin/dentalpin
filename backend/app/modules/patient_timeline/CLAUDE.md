@@ -61,12 +61,23 @@ updates. See `docs/events-catalog.md` for the full list.
   than deleting the original.
 - **Event handlers must be cheap and idempotent.** The same event can
   arrive twice; deduplicate by `(event_type, source_id)`.
+  `_record(..., once_per_source=True)` does that check; the notification
+  handlers use it (#1682). `notification.failed` is published on every failed
+  attempt, so a retried message keeps one "failed" entry, and a retry that
+  goes through adds its "sent" entry after it. The failed entry is not
+  removed (append-only); the newer "sent" entry shows the outcome.
 - **Titles are stored in Spanish, shown in the viewer's language (#1174).**
   The UI rebuilds each heading from `event_type` + `event_data`
   (`frontend/utils/timelineTitle.ts`, keys `patients.timeline.titles.*` in
   every host locale) and falls back to the stored `title`. When a handler
   puts a dynamic value in its title (a name, number or subject), put the same
   value in `event_data` too, and add a case plus keys for any new event type.
+- **Entries without a page open through a slot (#1611).** The timeline links
+  budgets and invoices itself; any other `source_table` is opened by a module
+  that registers a component in the `patient.timeline.entryDetail` slot (ctx
+  `{sourceTable, sourceId, close}`, its own permission and condition). The
+  notifications module does it for `communication_messages`. Do not import
+  the producing module here.
 - **No upstream coupling.** Don't import any of the producing modules'
   services. The whole point of this module is that it's loosely
   coupled to everyone.
@@ -76,6 +87,10 @@ updates. See `docs/events-catalog.md` for the full list.
 - `docs/adr/0001-modular-plugin-architecture.md`
 - `docs/adr/0003-event-bus-over-direct-imports.md` — the canonical
   example of the event bus paying off.
+
+## Performed treatments
+
+The performed-treatment entry uses the publisher’s session. The timeline savepoint keeps timeline errors isolated while a clinical rollback also removes the entry.
 
 ## CHANGELOG
 

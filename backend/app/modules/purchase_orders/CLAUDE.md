@@ -92,6 +92,13 @@ All five are marked `exposes_free_text=True`: item/supplier names and
 notes are user-entered prose kept off the cloud LLM path under redaction.
 Tool ids/prices return as native UUID/Decimal for jsonify.
 
+Every order-returning tool gives each line its `id`,
+`inventory_item_id`, `item_name`, `quantity_ordered`,
+`quantity_received`, `quantity_remaining` (ordered minus received; the
+most one receipt line may book) and `unit_price`. The line `id` is what
+`receive_purchase_order` takes as `line_ids` — not the inventory item id,
+which the service rejects with 400 (#1664).
+
 ## Events emitted
 
 - `purchase_order.created` — payload `(clinic_id, order_id, supplier_id, status)`.

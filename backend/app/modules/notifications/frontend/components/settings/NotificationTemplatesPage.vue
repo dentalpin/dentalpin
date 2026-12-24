@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DOMPurify from 'isomorphic-dompurify'
+import { emailPreview } from '../../utils/emailPreview'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type { ApiResponse } from '~~/app/types'
 import { useNotificationSettings } from '../../composables/useNotificationSettings'
@@ -21,7 +21,14 @@ const label = (key: string, values: Record<string, string | number> = {}) => t(`
 const channels = computed(() => (['email', 'whatsapp', 'sms', 'push'] as const).map(value => (
   { label: label(`channel.${value}`), value }
 )))
-const types = computed(() => notificationTypes.value.map(type => ({ label: type.label, value: type.key })))
+const { modules } = useModules()
+const types = computed(() => {
+  const options = notificationTypes.value.map(type => ({ label: type.label, value: String(type.key) }))
+  if (channel.value === 'email' && modules.value.some(module => module.name === 'online_booking')) {
+    options.push({ label: label('bookingStaffAlert'), value: 'booking_staff_alert' })
+  }
+  return options
+})
 const channel = ref<Channel>('email')
 const type = ref('appointment_confirmation')
 const language = ref(communicationLanguages.find(item => item.value === uiLocale.value)?.value ?? 'es')
@@ -38,6 +45,7 @@ const validation = ref<ValidationError>()
 const notice = ref('')
 const showRestore = ref(false)
 const minimal = ref(false)
+const showFullPreview = ref(false)
 const pending = ref<'load' | 'preview' | 'save' | 'restore'>()
 const dirty = computed(() => JSON.stringify(form.value) !== JSON.stringify(selection.value?.current ?? emptyCopy()))
 const canEdit = computed(() => selection.value?.editable && can(PERMISSIONS.notifications.templatesWrite))
@@ -45,19 +53,7 @@ const fields = computed<Field[]>(() => channel.value === 'email' ? ['subject', '
 const required = computed<Field>(() => channel.value === 'email' ? 'body_html' : 'body_text')
 let focusedField: { field: Field, element: HTMLInputElement | HTMLTextAreaElement } | undefined
 
-// The preview is never inserted into the app DOM. Remove navigational and
-// resource-bearing attributes, then isolate the rendered document.
-const previewDocument = computed(() => {
-  if (!preview.value?.body_html) return ''
-  const sanitized = DOMPurify.sanitize(preview.value.body_html, {
-    WHOLE_DOCUMENT: true,
-    ADD_TAGS: ['style'],
-    FORBID_TAGS: ['meta', 'base', 'link', 'iframe', 'object', 'embed', 'form'],
-    FORBID_ATTR: ['href', 'src', 'srcset', 'poster', 'action', 'formaction']
-  })
-  const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">'
-  return sanitized.replace(/<head[^>]*>/i, head => head + policy)
-})
+const previewDocument = computed(() => preview.value?.body_html ? emailPreview(preview.value.body_html) : '')
 
 function choose(set: () => void) {
   if (!dirty.value || window.confirm(label('discard'))) set()
@@ -75,7 +71,8 @@ function showError(problem: unknown) {
 function fieldError(field: Field) {
   const issue = validation.value
   if (!issue || issue.field !== field) return undefined
-  return label(`errors.${issue.code}`, { line: issue.line, variable: issue.variable ?? '' })
+  const message = label(`errors.${issue.code}`, { line: issue.line, variable: issue.variable ?? '' })
+  return issue.code === 'missing_value' && issue.variable ? `${issue.variable} — ${message}` : message
 }
 
 async function render(draft = false, useDefault = false) {
@@ -140,7 +137,7 @@ async function write(restore: boolean) {
       await api.put(path.value, form.value, { query: query.value, errorToast: false })
     }
     await load()
-    if (!loadError.value) notice.value = label(restore ? 'restored' : 'saved')
+    if (!loadError.value) notice.value = label(restore && channel.value !== 'whatsapp' ? 'restored' : 'saved')
   } catch (problem) {
     showError(problem)
   } finally {
@@ -155,8 +152,12 @@ function focusField(field: Field, event: FocusEvent) {
   }
 }
 
-function insertVariable(key: string) {
-  const marker = `{{ ${key} }}`
+function insertVariable({ key, optional }: Variable) {
+  // The server supplies optionality for this exact message type and channel.
+  // Keep zero and false intact while suppressing absent and null values.
+  const marker = optional
+    ? `{{ ${key} if ${key} is defined and ${key} is not none else '' }}`
+    : `{{ ${key} }}`
   const field = focusedField?.field ?? required.value
   const element = focusedField?.element
   const text = form.value[field] ?? ''
@@ -197,7 +198,7 @@ onMounted(load)
           :items="channels"
           :disabled="!!pending"
           class="w-full"
-          @update:model-value="value => choose(() => { channel = value })"
+          @update:model-value="value => choose(() => { channel = value; if (type === 'booking_staff_alert') type = 'appointment_confirmation' })"
         />
       </UFormField>
       <UFormField :label="label('language')">
@@ -332,7 +333,7 @@ onMounted(load)
               @click="write(false)"
             />
             <UButton
-              v-if="selection.has_override && !showRestore"
+              v-if="!showRestore && (channel === 'whatsapp' ? selection.default_locale : selection.has_override)"
               color="neutral"
               variant="ghost"
               :label="label('restore')"
@@ -406,15 +407,28 @@ onMounted(load)
             >
               {{ preview.subject }}
             </p>
-            <iframe
+            <div
               v-if="previewDocument"
-              :title="label('preview')"
-              :srcdoc="previewDocument"
-              sandbox=""
-              referrerpolicy="no-referrer"
-              tabindex="-1"
-              class="pointer-events-none h-72 w-full rounded-md border border-default bg-white"
-            />
+              class="space-y-2"
+            >
+              <iframe
+                :title="label('preview')"
+                :srcdoc="previewDocument"
+                sandbox=""
+                referrerpolicy="no-referrer"
+                class="h-[32rem] max-h-[70vh] w-full rounded-md border border-default bg-white"
+              />
+              <div class="flex justify-end">
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  icon="i-lucide-maximize-2"
+                  :label="label('expandPreview')"
+                  @click="showFullPreview = true"
+                />
+              </div>
+            </div>
             <p
               v-if="preview.body_text"
               class="whitespace-pre-wrap break-words rounded-md bg-elevated p-3 text-sm"
@@ -488,7 +502,7 @@ onMounted(load)
                 :aria-label="label('insert', { variable: variable.key })"
                 :disabled="!!pending"
                 class="font-mono"
-                @click="insertVariable(variable.key)"
+                @click="insertVariable(variable)"
               />
               <code
                 v-else
@@ -499,5 +513,23 @@ onMounted(load)
         </UCard>
       </div>
     </div>
+
+    <UModal
+      v-model:open="showFullPreview"
+      :title="preview?.subject || label('preview')"
+      :description="label('sampleOnly')"
+      fullscreen
+    >
+      <template #body>
+        <iframe
+          v-if="showFullPreview && previewDocument"
+          :title="label('preview')"
+          :srcdoc="previewDocument"
+          sandbox=""
+          referrerpolicy="no-referrer"
+          class="h-full min-h-[70vh] w-full rounded-md border border-default bg-white"
+        />
+      </template>
+    </UModal>
   </div>
 </template>

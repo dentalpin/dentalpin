@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if recalls is not none %}
-<h3>लंबित रिकॉल ({{ recalls | length }})</h3>
+<h3>लंबित रिकॉल ({{ recalls_total }})</h3>
 {% if recalls %}
 <div class="info-box">
     {% for r in recalls %}
@@ -44,13 +44,16 @@
     </div>
     {% endfor %}
 </div>
+{% if recalls_total > recalls | length %}
+<p style="color: #71717a;">+{{ recalls_total - recalls | length }} और</p>
+{% endif %}
 {% else %}
 <p>कोई लंबित रिकॉल नहीं।</p>
 {% endif %}
 {% endif %}
 
 {% if budgets is not none %}
-<h3>उत्तर की प्रतीक्षा में उपचार अनुमान ({{ budgets | length }})</h3>
+<h3>उत्तर की प्रतीक्षा में उपचार अनुमान ({{ budgets_total }})</h3>
 {% if budgets %}
 <div class="info-box">
     {% for b in budgets %}
@@ -66,6 +69,9 @@
     </div>
     {% endfor %}
 </div>
+{% if budgets_total > budgets | length %}
+<p style="color: #71717a;">+{{ budgets_total - budgets | length }} और</p>
+{% endif %}
 {% else %}
 <p>कोई उपचार अनुमान उत्तर की प्रतीक्षा में नहीं है।</p>
 {% endif %}

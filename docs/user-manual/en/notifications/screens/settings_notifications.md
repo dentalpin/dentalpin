@@ -3,6 +3,9 @@ module: notifications
 screen: notifications
 route: /settings/notifications
 related_endpoints:
+  - GET /api/v1/notifications/email-branding
+  - POST /api/v1/notifications/email-branding/preview
+  - PUT /api/v1/notifications/email-branding
   - DELETE /api/v1/notifications/templates/{template_id}
   - GET /api/v1/notifications/logs
   - GET /api/v1/notifications/preferences/patient/{patient_id}
@@ -27,16 +30,15 @@ related_permissions:
   - notifications.send
   - notifications.settings.read
   - notifications.settings.write
+screenshots:
+  - notifications/email-branding-en.png
 related_paths:
+  - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
 last_verified_commit: 0f9f943
 ---
 
-# /settings/notifications
-
-> _Scaffolded stub — replace with proper documentation when this module is next touched._
-
-_Screen `/settings/notifications` of the `notifications` module._
+# Notification settings
 
 ## Permissions
 
@@ -55,6 +57,47 @@ Clinic-wide notification configuration.
 
 Open [Templates](notification_templates.md) to edit email or manual
 WhatsApp text by message type and language.
+
+### Add appointments to calendars
+
+Under **Channels**, turn on **Add appointments to calendars from email** and save. This setting defaults to off for each clinic.
+
+Patients can open the `appointment.ics` file attached to confirmations and reminders in Apple Calendar or Outlook. The bundled templates also offer a Google Calendar button. Clicking it shares the appointment title, clinic location and times with Google. The file and link omit people's names and clinical details.
+
+For a custom HTML email, wrap the whole link and attachment hint in a condition.
+
+```html
+{% if calendar_google_url %}
+<a href="{{ calendar_google_url }}">Add to my calendar</a>
+<p>For Apple Calendar and Outlook, open the attached .ics file.</p>
+{% endif %}
+```
+
+Send another confirmation after moving an appointment. Cancellation emails include a cancellation file. Patients may need to edit or delete imported copies and Google events manually.
+
+### Email design
+
+Open **Settings → Notifications** and look for **Email design** above
+the mail server settings. This option is available to administrators.
+
+1. Select **Upload logo** and choose a PNG (.png) or JPEG (.jpg or .jpeg) up to
+   512 KiB and 1024 × 1024 pixels. Saving automatically reduces the logo
+   if needed to keep the email small. Leave it blank to show the clinic name.
+2. Use the **Accent colour** picker or enter a code such as `#00695C`.
+   The header, buttons and informational callouts use that colour with
+   black or white text for contrast.
+3. Review the fictional example. Check that the logo stands out against
+   the background, then select **Save** in this card.
+
+If you have access to online booking settings and a design is available,
+select **Copy from online booking**. This makes a one-time copy. To pick
+up later changes, copy and save again.
+
+Previewing sends no mail. The logo travels inside the email. Recipients
+who block images can see the clinic name as alternative text. To return
+to the blue design, select **Restore defaults** and **Save**.
+
+![Email preview in dark mode with a light accent and dark text](../../../../screenshots/notifications/email-branding-en.png)
 
 ### Channels (#287)
 
@@ -80,6 +123,8 @@ with Email as preferred channel. **Save** then shows, so you can store
 the change; saving keeps working.
 
 ### Message types
+
+The descriptions explain when each message applies. Check **Channels** for the preferred delivery method and fallback. The actual channel can vary by recipient.
 
 The per-type table controls which events notify at all
 (enabled / auto-send / hours-before). It includes invoice sent, quote

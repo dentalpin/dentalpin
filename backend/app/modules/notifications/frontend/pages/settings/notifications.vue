@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmailBranding from '../../components/settings/EmailBranding.vue'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import type {
   NotificationChannel,
@@ -8,6 +9,7 @@ import type {
 } from '~~/app/types'
 
 const { t } = useI18n()
+const { currentClinic } = useClinicState()
 const { can, isAdmin } = usePermissions()
 const auth = useAuth()
 const {
@@ -97,11 +99,11 @@ const smtpForm = ref<SmtpSettingsUpdate>({
 const smtpTestEmail = ref('')
 
 // Provider options
-const providerOptions = [
+const providerOptions = computed(() => [
   { value: 'smtp', label: 'SMTP' },
-  { value: 'console', label: 'Console (desarrollo)' },
-  { value: 'disabled', label: 'Deshabilitado' }
-]
+  { value: 'console', label: t('notifications.smtp.providers.console') },
+  { value: 'disabled', label: t('notifications.smtp.providers.disabled') }
+])
 
 // Initialize local settings from fetched settings
 watch(settings, (newSettings) => {
@@ -460,6 +462,13 @@ if (!isAdmin.value) {
             </div>
           </div>
 
+          <USwitch
+            :model-value="localSettings.appointment_calendar?.enabled === true"
+            :label="t('notifications.appointmentCalendar')"
+            :description="t('notifications.appointmentCalendarHelp')"
+            @update:model-value="updateLocalSetting('appointment_calendar', 'enabled', $event)"
+          />
+
           <!-- SMS daily budget -->
           <UFormField
             :label="t('notifications.channels.smsDailyLimitLabel')"
@@ -724,6 +733,12 @@ if (!isAdmin.value) {
         </div>
       </UCard>
 
+      <EmailBranding
+        v-if="can(PERMISSIONS.notifications.settingsWrite)"
+        :key="currentClinic?.id"
+        :clinic-id="currentClinic?.id"
+      />
+
       <!-- SMTP Configuration -->
       <UCard>
         <template #header>
@@ -972,7 +987,7 @@ if (!isAdmin.value) {
                 <UFormField :label="t('notifications.smtp.fromName')">
                   <UInput
                     v-model="smtpForm.from_name"
-                    placeholder="Mi Clinica Dental"
+                    :placeholder="t('notifications.smtp.fromNamePlaceholder')"
                   />
                 </UFormField>
               </div>

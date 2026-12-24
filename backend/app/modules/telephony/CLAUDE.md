@@ -54,8 +54,20 @@ path); authenticity is the HMAC — a guessed id without the secret is
 - `call.ended` on an inbound call that was never answered records
   `missed` (some PBXs don't send an explicit missed event) and is
   published as `call.missed`, so a missed-call subscriber hears about it
-  whichever way the PBX reports it (#986). A `call.ended` after an
-  explicit `call.missed` stays `call.ended`.
+  whichever way the PBX reports it (#986).
+- **Status is forward-only** (#1668): ringing → answered → ended/missed;
+  `ended` and `missed` are terminal. PBX/Zapier webhooks retry and don't
+  guarantee order, so an event at or behind the call's current status
+  (a retried `call.ringing` after the hang-up, a repeated `answered`, a
+  `call.ended` after `call.missed`) is a no-op: status and timestamps
+  stay, nothing is published (it only fills a missing
+  `duration_seconds`). One exception: a late `call.answered` on a
+  finished call with no `answered_at` (`ended` delivered before
+  `answered`) records `answered_at`, turns `missed` into `ended` and
+  publishes `call.answered` — the `call.missed` already on the bus is
+  not retracted, so a subscriber acting on missed calls should listen
+  for that `call.answered` too. Each call publishes at most one terminal
+  event.
 - Numbers normalize via `phonenumbers` with the clinic's
   `default_country`; unparseable input is kept verbatim (a call log with
   an odd number beats a dropped event).
@@ -66,6 +78,8 @@ path); authenticity is the HMAC — a guessed id without the secret is
   `normalize_number` with the clinic's `default_country`, so a foreign
   number or an extension that only shares the tail links nobody, #973);
   archived patients are skipped (#1525);
+  `secondary_phones` are tried, with the same checks, only when no main
+  phone matches;
   **exactly one** match links `patient_id`, multiple matches
   deliberately link none (phase 1 sends the user to the
   pre-filtered patient search instead of guessing a household member).
@@ -95,6 +109,13 @@ that generated it, rotation via `PUT /settings {"rotate_secret": true}`.
 - `installable=True`, `auto_install=False`, `removable=True`.
 - Own Alembic branch `telephony` (`tel_0001`). Roundtrip uninstall test
   drops only `telephony_*`.
+
+## GDPR erasure
+
+`erasure.py` registers the `telephony` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). A `phone` erasure replaces the
+patient's end of each matched call with `[erased]` (`from_number` inbound,
+`to_number` outbound); rows are kept, never deleted.
 
 ## Gotchas
 

@@ -52,6 +52,7 @@
     "/module_layers/treatment_consumables/frontend",
     "/module_layers/treatment_plan/frontend",
     "/module_layers/verifactu/frontend",
+    "/module_layers/whatsapp_evolution/frontend",
     "/module_layers/whatsapp_kapso/frontend",
     "/module_layers/whatsapp_manual/frontend",
     "/module_layers/whatsapp_webhook/frontend"
@@ -221,6 +222,7 @@
       "name": "notifications",
       "path": "/module_layers/notifications/frontend",
       "routes": [
+        "/messages",
         "/p/push/:token",
         "/settings/notifications"
       ]
@@ -235,7 +237,8 @@
       "path": "/module_layers/online_booking/frontend",
       "routes": [
         "/online-booking",
-        "/p/booking/:clinicId"
+        "/p/booking/:clinicId",
+        "/p/booking/manage/:clinicId"
       ]
     },
     {
@@ -419,6 +422,11 @@
         "/settings/verifactu/records",
         "/settings/verifactu/vat-mapping"
       ]
+    },
+    {
+      "name": "whatsapp_evolution",
+      "path": "/module_layers/whatsapp_evolution/frontend",
+      "routes": []
     },
     {
       "name": "whatsapp_kapso",

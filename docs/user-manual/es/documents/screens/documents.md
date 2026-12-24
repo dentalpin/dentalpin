@@ -2,12 +2,14 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: c84c3c08
+last_verified_commit: 698c75eb
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
   - PATCH /api/v1/documents/{id}
   - DELETE /api/v1/documents/{id}
+  - GET /api/v1/documents/consents/signature-status
+  - DELETE /api/v1/documents/consents/{document_id}
   - POST /api/v1/documents/generate
   - GET /api/v1/documents/{id}/download
   - GET /api/v1/documents/settings/letterhead
@@ -43,7 +45,9 @@ la clínica, ordenados por los más recientes.
   *Certificado médico*, …) siguen el idioma en el que estés usando la
   aplicación — los diez, con el árabe y el persa maquetados de derecha
   a izquierda. El texto clínico que hayas escrito se reproduce tal cual;
-  no se traduce.
+  no se traduce. El bloque del paciente muestra su documento de
+  identidad (p. ej. *DNI 12345678Z*) si está guardado en su ficha; si
+  no, la fila no aparece.
 - **Descargar** — guarda el PDF generado desde una fila con estado
   `generado`.
 - **Archivar** (borrado suave) — oculta el documento de la lista
@@ -78,3 +82,16 @@ requiere `admin.clinic.write`.
 Desde la ficha del paciente, selecciona una plantilla de la clínica (las archivadas no se ofrecen) y genera el consentimiento. Las plantillas se crean y editan en **Configuración → Clínico → Plantillas de consentimiento** (ver [Plantillas de consentimiento](./settings_consent-templates.md)); la ficha del paciente enlaza allí a quienes pueden escribir documentos. Abre el enlace en la tablet sin iniciar sesión del personal; caduca a los 30 minutos y admite una firma. El paciente o su representante indica su nombre, relación y documento de identidad (obligatorio para tutor o representante) y dibuja su firma. Descarga el PDF firmado desde la ficha. Para revocar, genera un enlace de revocación y recoge una nueva firma; el consentimiento original se conserva. Las correcciones requieren un nuevo consentimiento.
 
 Mientras no esté firmado, el consentimiento puede editarse, archivarse o generar una vista previa. La vista previa se genera en el idioma de tu interfaz. Al editarlo o archivarlo se invalidan sus enlaces pendientes; tras editarlo, genera un enlace nuevo.
+
+### Eliminar un borrador
+
+Si elegiste una plantilla por error, busca el borrador en la ficha del paciente.
+Pulsa **Eliminar** junto a **Archivar**, comprueba el título y confirma.
+El consentimiento desaparece de la ficha y de Documentos. Todos sus enlaces
+de firma dejan de funcionar, aunque alguien ya los haya abierto. La acción
+queda registrada y no se puede deshacer desde la ficha.
+
+Para eliminar necesitas el mismo permiso que para crear consentimientos.
+Solo aparece la opción en borradores sin firma, sin revocación y sin PDF,
+incluso si están pendientes de firma. Si ya generaste una vista previa,
+puedes archivar el consentimiento sin firmar para que siga visible.

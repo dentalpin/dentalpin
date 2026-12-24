@@ -18,6 +18,9 @@ related_endpoints:
   - PATCH /api/v1/periodontogram/snapshots/{snapshot_id}/teeth/{tn}/sites/{site_code}
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
+  - GET /api/v1/notifications/messages/{message_id}
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments
 related_permissions:
   - patients.read
   - patients.write
@@ -25,13 +28,22 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - notifications.logs.read
+  - odontogram.treatments.write
+  - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: c84c3c08
+  - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
+  - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
+  - backend/app/modules/notifications/message_detail.py
+last_verified_commit: 61af3af4
+screenshots:
+  - patients/document-type-after.png
+  - odontogram/confirmar-tratamiento-realizado.png
 ---
 
 # Ficha del paciente
@@ -42,6 +54,12 @@ de pestañas. La pestaña por defecto **Resumen** es un dashboard
 modular donde cada bloque lo aporta un módulo distinto (planes,
 agenda, cobros, odontograma, historial médico). Los bloques son
 también deep-links — un click llega al detalle.
+
+En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
+
+En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
+
+En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
 
 ## Accesos
 
@@ -54,23 +72,31 @@ exportar el resultado a CSV. Consulta la [guía de accesos](../../gdpr/screens/a
 - **Cabecera sticky** — avatar, nombre, edad, DNI, contacto, chips de
   alergias críticas (alergia, embarazo, anticoagulante…) y botones
   *Editar* + *Acciones ▾* (Cita, Cobrar, Nota, Archivar).
-  Permanece visible al hacer scroll y entre pestañas.
+  Permanece visible al hacer scroll y entre pestañas. El título de la
+  pestaña del navegador muestra el nombre de pila y la inicial del
+  primer apellido (p. ej. `María G. · DentalPin`) para distinguir varias
+  fichas abiertas sin exponer el apellido completo en el historial;
+  mientras carga o en caso de error muestra `Pacientes · DentalPin`.
 - **Resumen (dashboard)** — grid de smart-cards aportadas por cada
   módulo dueño vía el slot `patient.summary.cards`:
   - **Plan activo** *(treatment_plan)* — nombre, progreso, n/m
     tratamientos. Click → detalle del plan.
   - **Próxima cita** *(agenda)* — día/hora/profesional. Click → cita.
-  - **Última visita** *(agenda)* — fecha/hora/profesional de la última
-    cita completada; «Sin visitas previas» si el paciente nunca ha
-    venido. Click → cita (o la agenda con el paciente preseleccionado
-    si no hay ninguna).
+  - **Última visita** *(agenda)* — fecha más reciente entre una cita
+    completada y un tratamiento realizado no borrado y sin fecha futura.
+    Muestra el profesional; las citas también muestran hora y enlazan a la
+    agenda, los tratamientos enlazan a la pestaña Clínica. Las notas, las
+    citas no completadas y los tratamientos planificados no cuentan.
+    Si no hay visitas, ofrece agendar una cita.
   - **Saldo** *(payments)* — debe / a cuenta / cobrado. Click →
     Administración → Cobros.
   - **Diagnósticos** *(odontogram)* — hallazgos sin tratar y hasta
     tres de ellos con sus dientes y caras (p. ej. «Corona #16»).
     Click → odontograma en modo diagnóstico.
   - **Historial médico** *(patients_clinical)* — alergias,
-    enfermedades sistémicas, medicación. Click → editar historial.
+    enfermedades sistémicas, medicación. Click → editar historial. Si
+    otra persona lo cambia mientras lo editas, no se guarda: cierra el
+    formulario, ábrelo de nuevo y vuelve a introducir tus cambios.
   - **Acciones rápidas** *(patients)* — Cita, Presupuesto, Documento
     y el slot `patient.summary.actions` para módulos hermanos
     (recalls *Set recall*, notificaciones, etc.).
@@ -277,6 +303,39 @@ haya aportado su propio texto. Ese texto se conserva tal como se escribió.
 Un adaptador de borradores manuales puede desactivar las respuestas desde
 la conversación.
 
+## Abrir un mensaje desde la línea de actividad
+
+La línea de actividad lista cada email y WhatsApp que la clínica envió al
+paciente ("Email enviado: appointment_confirmation") y cada respuesta
+recibida. Al hacer clic en una de estas entradas se abre un panel a la derecha
+con:
+
+- el canal, el destinatario, la plantilla y el asunto;
+- el estado: enviado, entregado, leído, fallido (con el error y el número de
+  intentos) u omitido (con el motivo por el que no se envió);
+- cuándo se creó, envió, entregó y leyó, y quién o qué lo originó;
+- el contenido del mensaje.
+
+Cuando un envío falla, el sistema lo reintenta varias veces. La línea de
+actividad muestra una sola entrada de "fallido" para el mensaje, aunque hayan
+fallado varios intentos, y después una de "enviado" si un intento posterior
+salió bien. Las dos entradas abren el mismo panel, con el estado actual del
+mensaje.
+
+Los mensajes escritos a mano o recibidos del paciente muestran su texto
+exacto. En los mensajes enviados desde una plantilla el sistema no guarda una
+copia de lo que salió, así que el contenido se reconstruye a partir de la
+plantilla y de los datos guardados con el mensaje, y aparece con la etiqueta
+**Contenido regenerado a partir de la plantilla**. Puede diferir de lo que
+recibió el paciente si la plantilla o el diseño del email de la clínica han
+cambiado después. Si la plantilla ya no existe, o los datos se eliminaron a
+petición del paciente, el panel lo indica en lugar de mostrar contenido.
+
+Los emails HTML se muestran en un marco aislado: los enlaces y las imágenes
+no se cargan. Solo pueden abrir estas entradas los usuarios con el permiso
+`notifications.logs.read` (los administradores por defecto); para el resto no
+son pulsables.
+
 ## Grupos
 
 La tarjeta de **Grupos** lista las etiquetas locales asignadas al
@@ -305,3 +364,7 @@ sin puntos ni caducidad.
   módulo está instalado y de que tienes su permiso de lectura.
 
 La sección de contacto permite ver y editar teléfonos adicionales con etiqueta. El contacto de emergencia se mantiene por separado.
+
+## Dirección de facturación
+
+Deja en blanco toda la dirección de facturación para usar la del paciente. Al escribir una sola línea se sustituye la dirección completa y desaparecen las sugerencias.

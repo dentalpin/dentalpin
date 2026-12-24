@@ -236,6 +236,7 @@ async def test_signed_pdf_immutable_representative_and_revocation(
         "id": doc,
         "signed": True,
         "revoked": True,
+        "deletable": False,
     }
     assert (
         next(e for e in evidence if e["purpose"] == "revoke")["sha256"]
@@ -321,6 +322,11 @@ async def test_expired_link_and_clinic_isolation(client, auth_headers, test_pati
             headers=auth_headers,
         )
     ).status_code == 404
+    assert (
+        await client.delete(f"/api/v1/documents/consents/{foreign_doc.id}", headers=auth_headers)
+    ).status_code == 404
+    await db_session.refresh(foreign_doc)
+    assert foreign_doc.status == "draft"
     status_for_foreign = await client.get(
         "/api/v1/documents/consents/signature-status",
         headers=auth_headers,
@@ -618,7 +624,11 @@ async def test_signed_evidence_blocks_changes_even_if_status_is_draft(
         await db_session.execute(select(GeneratedDocument).where(GeneratedDocument.id == UUID(doc)))
     ).scalar_one()
     row.status = "draft"
+    row.file_path = None
     await db_session.flush()
+    assert (
+        await client.delete(f"/api/v1/documents/consents/{doc}", headers=auth_headers)
+    ).status_code == 409
     assert (
         await client.patch(
             f"/api/v1/documents/{doc}", headers=auth_headers, json={"title": "Changed"}
@@ -635,7 +645,10 @@ async def test_signed_evidence_blocks_changes_even_if_status_is_draft(
 
 
 @pytest.mark.asyncio
-async def test_edit_and_sign_are_serialized(client, auth_headers, test_patient, db_session):
+@pytest.mark.parametrize("operation", ["edit", "delete"])
+async def test_draft_changes_and_sign_are_serialized(
+    client, auth_headers, test_patient, db_session, operation
+):
     import asyncio
 
     from httpx import ASGITransport, AsyncClient
@@ -665,12 +678,17 @@ async def test_edit_and_sign_are_serialized(client, auth_headers, test_patient, 
     app.dependency_overrides[get_db] = per_request_db
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-            edited, signed = await asyncio.gather(
-                ac.patch(
+            change = (
+                ac.delete(f"/api/v1/documents/consents/{doc}", headers=auth_headers)
+                if operation == "delete"
+                else ac.patch(
                     f"/api/v1/documents/{doc}",
                     headers=auth_headers,
                     json={"content": {"text": "Edited synthetic text"}},
-                ),
+                )
+            )
+            changed, signed = await asyncio.gather(
+                change,
                 ac.post(
                     "/api/v1/documents/public/consents/current/sign",
                     headers={"Authorization": f"Bearer {token}"},
@@ -682,20 +700,23 @@ async def test_edit_and_sign_are_serialized(client, auth_headers, test_patient, 
                 ),
             )
         if signed.status_code == 200:
-            assert edited.status_code == 409
+            assert changed.status_code == 409
         else:
-            assert edited.status_code == 200
+            assert changed.status_code == (204 if operation == "delete" else 200)
             assert signed.status_code in (404, 409)
-        assert (signed.status_code == 200) != (edited.status_code == 200)
         db_session.expire_all()
         current = (
             await db_session.execute(
                 select(GeneratedDocument).where(GeneratedDocument.id == UUID(doc))
             )
         ).scalar_one()
-        assert current.content["text"] == (
-            "Synthetic treatment text" if signed.status_code == 200 else "Edited synthetic text"
-        )
+        if signed.status_code == 200:
+            assert current.status == "generated"
+            assert current.content["text"] == "Synthetic treatment text"
+        elif operation == "delete":
+            assert current.status == "deleted"
+        else:
+            assert current.content["text"] == "Edited synthetic text"
     finally:
         app.dependency_overrides[get_db] = old_override
         await engine.dispose()
@@ -847,6 +868,46 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
         ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert revocation in " ".join(text.split())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("locale", ["hu", "de", "zh-CN"])
+async def test_signed_pdf_signature_time_follows_link_locale(
+    client, auth_headers, test_patient, db_session, locale
+):
+    """The signature line uses the locale's date order like the rest of the PDF."""
+    if not shutil.which("pdftotext"):
+        pytest.skip("pdftotext is required to verify rendered PDF text")
+    from zoneinfo import ZoneInfo
+
+    from app.core.pdf_locales import format_pdf_datetime
+
+    clinic = await db_session.get(Clinic, test_patient.clinic_id)
+    clinic.timezone = "America/New_York"
+    clinic.settings = {**(clinic.settings or {}), "communication_language": locale}
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    response = await client.post(
+        "/api/v1/documents/public/consents/current/sign",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "signer_name": "Synthetic patient",
+            "relationship_to_patient": "patient",
+            "signature": signature(),
+        },
+    )
+    assert response.status_code == 200, response.text
+    evidence = (await db_session.execute(select(ConsentEvidence))).scalar_one()
+    local = evidence.signed_at.astimezone(ZoneInfo("America/New_York"))
+    pdf = await client.get(
+        f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
+    )
+    text = subprocess.run(
+        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+    ).stdout.decode()
+    assert f"{format_pdf_datetime(local, locale)} {local.strftime('%Z')}" in text
+    assert local.strftime("%d/%m/%Y") not in text
 
 
 @pytest.mark.asyncio
@@ -1225,3 +1286,136 @@ async def test_pdf_without_id_document_omits_the_label(
         ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert "ID document" not in text and "Documento de identidad" not in text
+
+
+@pytest.mark.asyncio
+async def test_delete_draft_hides_it_and_audits_actor_and_time(
+    client, auth_headers, test_patient, db_session
+):
+    doc = await new_consent(client, auth_headers, test_patient)
+    base = "/api/v1/documents"
+    url = f"{base}/consents/{doc}"
+    before = datetime.now(UTC)
+    result = await client.delete(url, headers=auth_headers)
+    assert result.status_code == 204 and not result.content
+    after = datetime.now(UTC)
+    for path in (base, f"{base}/consents/signature-status"):
+        response = await client.get(
+            path, headers=auth_headers, params={"patient_id": str(test_patient.id)}
+        )
+        assert response.status_code == 200 and response.json()["data"] == []
+    assert (await client.get(f"{base}/{doc}", headers=auth_headers)).status_code == 404
+    assert (await client.delete(url, headers=auth_headers)).status_code == 404
+    assert (
+        await client.patch(f"{base}/{doc}", headers=auth_headers, json={"status": "draft"})
+    ).status_code == 404
+    row = await db_session.get(GeneratedDocument, UUID(doc))
+    assert row.status == "deleted"
+    entry = (
+        await db_session.execute(
+            select(ActivityJournalEntry).where(
+                ActivityJournalEntry.event_type == "document.consent_deleted"
+            )
+        )
+    ).scalar_one()
+    me = await client.get("/api/v1/auth/me", headers=auth_headers)
+    assert str(entry.actor_id) == me.json()["data"]["user"]["id"] == row.content["deleted_by"]
+    assert entry.clinic_id == test_patient.clinic_id
+    assert entry.source_entity_id == UUID(doc)
+    assert before <= entry.occurred_at <= after
+    assert entry.occurred_at.isoformat() == row.content["deleted_at"]
+    assert set(entry.payload) == {
+        "clinic_id",
+        "patient_id",
+        "document_id",
+        "actor_id",
+        "occurred_at",
+    }
+
+
+@pytest.mark.asyncio
+async def test_delete_pending_consent_invalidates_all_links(
+    client, auth_headers, test_patient, db_session
+):
+    doc = await new_consent(client, auth_headers, test_patient)
+    tokens = [await make_link(client, auth_headers, doc) for _ in range(2)]
+    url = f"/api/v1/documents/consents/{doc}"
+    status = await client.get(
+        "/api/v1/documents/consents/signature-status",
+        params={"patient_id": str(test_patient.id)},
+        headers=auth_headers,
+    )
+    assert status.json()["data"][0]["deletable"] is True
+    assert (await client.delete(url, headers=auth_headers)).status_code == 204
+    links = (await db_session.scalars(select(ConsentSigningLink))).all()
+    assert len(links) == len(tokens) and all(link.used_at for link in links)
+    for token in tokens:
+        view = await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert view.status_code == 404
+        assert (await sign(client, token, relationship_to_patient="patient")).status_code == 404
+    assert (await client.post(f"{url}/links?purpose=sign", headers=auth_headers)).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_delete_consent_requires_write(client, auth_headers, test_patient, db_session):
+    from app.core.auth.models import ClinicMembership
+
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    membership = await db_session.scalar(
+        select(ClinicMembership).where(ClinicMembership.clinic_id == test_patient.clinic_id)
+    )
+    membership.role = "assistant"
+    await db_session.commit()
+    assert (
+        await client.delete(f"/api/v1/documents/consents/{doc}", headers=auth_headers)
+    ).status_code == 403
+    assert (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_delete_rejects_signed_and_revoked_consent(client, auth_headers, test_patient):
+    doc = await new_consent(client, auth_headers, test_patient)
+    url = f"/api/v1/documents/consents/{doc}"
+    for purpose in ("sign", "revoke"):
+        token = await make_link(client, auth_headers, doc, purpose)
+        assert (await sign(client, token, relationship_to_patient="patient")).status_code == 200
+        assert (await client.delete(url, headers=auth_headers)).status_code == 409
+        pdf = await client.get(f"{url}/evidence/{purpose}/download", headers=auth_headers)
+        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+
+
+@pytest.mark.asyncio
+async def test_delete_rejects_preview_even_after_edit_and_archive(
+    client, auth_headers, test_patient
+):
+    doc = await new_consent(client, auth_headers, test_patient)
+    base = "/api/v1/documents"
+    url = f"{base}/consents/{doc}"
+    preview = await client.post(f"{base}/generate", headers=auth_headers, json={"document_id": doc})
+    assert preview.status_code == 200
+    assert (await client.delete(url, headers=auth_headers)).status_code == 409
+    edited = await client.patch(
+        f"{base}/{doc}", headers=auth_headers, json={"title": "Changed draft"}
+    )
+    assert edited.json()["data"]["status"] == "draft"
+    status = await client.get(
+        f"{base}/consents/signature-status",
+        params={"patient_id": str(test_patient.id)},
+        headers=auth_headers,
+    )
+    assert status.json()["data"][0]["deletable"] is False
+    assert (await client.delete(url, headers=auth_headers)).status_code == 409
+    archived = await new_consent(client, auth_headers, test_patient)
+    assert (await client.delete(f"{base}/{archived}", headers=auth_headers)).status_code == 204
+    assert (
+        await client.delete(f"{base}/consents/{archived}", headers=auth_headers)
+    ).status_code == 409

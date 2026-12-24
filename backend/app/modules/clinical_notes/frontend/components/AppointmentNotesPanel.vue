@@ -77,7 +77,7 @@ async function handleSubmit(
     // The composable toasts on failure and returns null — keep the
     // composer open with the draft intact so the user can retry.
     const saved = editingId.value
-      ? await updateNote(editingId.value, payload.body)
+      ? await updateNote(editingId.value, payload.body, payload.attachmentDocumentIds)
       : await createNote({
           note_type: composerType.value,
           owner_type: 'appointment',

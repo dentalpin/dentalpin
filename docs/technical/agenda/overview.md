@@ -1,6 +1,6 @@
 ---
 module: agenda
-last_verified_commit: 0000000
+last_verified_commit: 2fff8fb8
 ---
 
 # Agenda — technical overview
@@ -15,12 +15,14 @@ the scaffold could not infer.
 
 - `DELETE /api/v1/agenda/appointments/{appointment_id}`
 - `DELETE /api/v1/agenda/cabinets/{cabinet_id}`
+- `DELETE /api/v1/agenda/professional-visits/{visit_id}`
 - `GET /api/v1/agenda/appointments`
 - `GET /api/v1/agenda/appointments/{appointment_id}`
 - `GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history`
 - `GET /api/v1/agenda/appointments/{appointment_id}/transitions`
 - `GET /api/v1/agenda/cabinets`
 - `GET /api/v1/agenda/kanban/day`
+- `GET /api/v1/agenda/professional-visits`
 - `PATCH /api/v1/agenda/appointment-treatments/{appointment_treatment_id}`
 - `PATCH /api/v1/agenda/appointments/{appointment_id}/cabinet`
 - `POST /api/v1/agenda/appointments`
@@ -28,6 +30,7 @@ the scaffold could not infer.
 - `POST /api/v1/agenda/cabinets`
 - `PUT /api/v1/agenda/appointments/{appointment_id}`
 - `PUT /api/v1/agenda/cabinets/{cabinet_id}`
+- `PUT /api/v1/agenda/professional-visits`
 
 ## Inactive cabinets
 
@@ -53,6 +56,10 @@ cooperating writers and the existing overlap rules still apply.
 ## Frontend
 
 - `backend/app/modules/agenda/frontend/pages/appointments/index.vue` → `/appointments`
+- Slot `appointment.mobile.quick_actions` (ctx `{ appointment, patient }`)
+  in the mobile quick-actions sheet. Agenda only renders the call link; it
+  cannot read channel consent, so messaging actions such as manual
+  WhatsApp are contributed by the modules that own that check.
 
 The appointment editor keeps the stored elapsed duration, including values
 outside the standard presets. Its partial update omits start and end times
@@ -75,3 +82,23 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/agenda/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+
+## Weekly availability
+
+The agenda frontend queries the optional schedules availability API once per
+professional for the visible week. It reuses the result for the weekly header
+and, when one professional is filtered, for the blocked overlay. The mobile
+day summary uses the same weekly ranges. The clinic-only overlay remains in
+the multi-professional week view. The optional HTTP integration returns no
+availability on 403 or 404 without displaying an error.
+
+## Patient calendar export (#1724)
+
+`ics.build_patient_calendar` builds an email attachment and optional Google Calendar URL from the same title, clinic location and UTC interval. Only the authenticated staff export may read treatment, patient or professional details. Both use the same appointment UID and UTF-8 content-line writer.
+
+PUBLISH and CANCEL share an opaque per-clinic organizer URI. The event has no invitees. Its `DESCRIPTION` contains only the clinic name, address and phone number. The revision is derived from the time between creation and the last update, in milliseconds for the first day and seconds thereafter, plus one for cancellation. Two edits within the same tick can share a revision. The staff endpoint retains its existing fields.
+
+## Professional visit days
+
+Informative specialist visit-day marks are stored in `agenda_professional_visits` (`(clinic_id, user_id, visit_date)` unique, optional `start_time`/`end_time`, optional `note` up to 200 chars). They are managed in batch from the agenda toolbar (`PUT /api/v1/agenda/professional-visits`) and rendered as high-contrast solid pills in week, day, and mobile views without depending on `schedules` or altering slot availability.

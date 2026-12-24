@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: f5a2f2cf
 ---
 
 # Plans inbox
@@ -50,7 +50,10 @@ surfaces the follow-up queue.
   or *other*).
 - **Pipeline.** Aggregate inbox view (`GET /pipeline`) with totals
   per column and plans that need front-desk action (pending with no
-  recent contact, unsent budget, etc.).
+  recent contact, unsent budget, etc.). Plans of archived patients are
+  left out; they come back when the patient is restored. Patients set to
+  *Do not contact* stay listed with a badge and without the Call and
+  WhatsApp buttons.
 - **Search and filters.** Search by patient, title or plan number; filter
   by assigned professional, creation date, and closure reason.
 - **Budget sync.** Each plan has a linked budget (or creates one on
@@ -72,6 +75,16 @@ surfaces the follow-up queue.
 
 1. Click **New plan** (top right) → goes to `/treatment-plans/new`.
 2. Pick patient, professional, and add treatments.
+
+## Delete a draft plan
+
+> Requires `treatment_plan.plans.write`.
+
+Only a *draft* plan shows the bin. A plan that has been confirmed is
+closed instead of deleted. If the draft already had a quote that was
+not yet accepted, deleting the plan cancels that quote, so the patient
+can no longer sign it. A draft whose quote was already accepted (a
+reactivated plan) cannot be deleted; close it instead.
 
 ## Log a contact
 

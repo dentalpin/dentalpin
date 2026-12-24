@@ -16,7 +16,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null
 
 onMounted(async () => {
   if (professionals.value.length === 0) await fetchProfessionals()
-  if (!todayLoaded.value) await fetchToday()
+  await fetchToday()
   intervalId = setInterval(() => {
     now.value = clinicNow(currentClinic.value?.timezone)
   }, 60_000)

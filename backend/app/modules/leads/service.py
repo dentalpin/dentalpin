@@ -23,11 +23,12 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from fastapi import status as http_status
-from sqlalchemy import case, func, or_, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.list_query import parse_sort
+from app.core.list_query import parse_sort, search_condition
 from app.modules.patients.models import Patient
 from app.modules.patients.service import PatientService
 
@@ -43,6 +44,9 @@ _SORT_ALLOW = {
     "status": Lead.status,
 }
 _SORT_DEFAULT = "created_at:desc"
+
+#: Fields one term of the list search is matched against.
+_SEARCH_FIELDS = (Lead.full_name, Lead.phone, Lead.email)
 
 #: Prefix of every intake key; also the first characters of key_prefix.
 KEY_PREFIX = "lk_"
@@ -89,15 +93,11 @@ class LeadService:
         if statuses:
             conditions.append(Lead.status.in_(statuses))
 
-        term = (search or "").strip()
-        if term:
-            conditions.append(
-                or_(
-                    Lead.full_name.icontains(term, autoescape=True),
-                    Lead.phone.icontains(term, autoescape=True),
-                    Lead.email.icontains(term, autoescape=True),
-                )
-            )
+        # Same rules as the patient search: term by term ("Ruiz Marta"),
+        # and a phone matched on digits whatever its spacing or prefix.
+        search_clause = search_condition(search, _SEARCH_FIELDS, phone_column=Lead.phone)
+        if search_clause is not None:
+            conditions.append(search_clause)
 
         total = int(
             (await db.execute(select(func.count(Lead.id)).where(*conditions))).scalar_one() or 0
@@ -117,6 +117,14 @@ class LeadService:
     async def get_lead(db: AsyncSession, clinic_id: UUID, lead_id: UUID) -> Lead | None:
         """id **and** clinic_id in the same WHERE — never id-only."""
         stmt = select(Lead).where(Lead.id == lead_id, Lead.clinic_id == clinic_id)
+        return (await db.execute(stmt)).scalar_one_or_none()
+
+    @staticmethod
+    async def get_by_external_ref(
+        db: AsyncSession, clinic_id: UUID, external_ref: str
+    ) -> Lead | None:
+        """The lead a sender already delivered under this reference, if any."""
+        stmt = select(Lead).where(Lead.clinic_id == clinic_id, Lead.external_ref == external_ref)
         return (await db.execute(stmt)).scalar_one_or_none()
 
     @staticmethod
@@ -201,7 +209,9 @@ class LeadService:
 class IntakeOutcome:
     """What an enquiry turned into. The public route discards it (D12)."""
 
-    outcome: Literal["lead_created", "recall_queued"]
+    # already_received: a retry of an enquiry whose lead exists. Only a sender
+    # that sets external_ref can get it, which the front desk never does.
+    outcome: Literal["lead_created", "recall_queued", "already_received"]
     lead: Lead | None = None
     recalled_patients: list[Patient] = field(default_factory=list)
 
@@ -221,10 +231,35 @@ class LeadIntakeService:
 
         Both the public handler and POST /api/v1/leads/ call this, so the
         rule cannot diverge between the form and the front desk.
+
+        A sender may give its own ``external_ref``. The reference is looked
+        up **before** the patient match: a retry of an enquiry whose lead was
+        converted in the meantime would otherwise match the new patient and
+        queue a call-back for someone the clinic already spoke to.
         """
+        external_ref = data.get("external_ref")
+        if external_ref:
+            existing = await LeadService.get_by_external_ref(db, clinic_id, external_ref)
+            if existing is not None:
+                return IntakeOutcome("already_received", lead=existing)
+
         matched = await find_matching_patients(db, clinic_id, data.get("phone"), data.get("email"))
         if not matched:
-            lead = await LeadService.create_lead(db, clinic_id, data)
+            if not external_ref:
+                lead = await LeadService.create_lead(db, clinic_id, data)
+            else:
+                # Two deliveries of the same reference can race past the
+                # lookup above; the unique index decides, and the loser must
+                # answer like any other retry instead of a 500. The savepoint
+                # keeps the rest of the transaction (the daily counter) alive.
+                try:
+                    async with db.begin_nested():
+                        lead = await LeadService.create_lead(db, clinic_id, data)
+                except IntegrityError:
+                    existing = await LeadService.get_by_external_ref(db, clinic_id, external_ref)
+                    if existing is None:
+                        raise
+                    return IntakeOutcome("already_received", lead=existing)
             logger.info("leads: lead created for clinic %s", clinic_id)
             return IntakeOutcome("lead_created", lead=lead)
 

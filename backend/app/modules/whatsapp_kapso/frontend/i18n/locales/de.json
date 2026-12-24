@@ -25,6 +25,8 @@
     "template": "Vorlage",
     "map": "Zuordnen",
     "mapped": "Vorlage zugeordnet",
+    "mappedFor": "Wird für Patienten mit der Sprache {locale} verwendet.",
+    "mappedNotApproved": "Zugeordnet, aber die Vorlage ist noch nicht genehmigt: WhatsApp sendet sie nicht.",
     "mapError": "Vorlage konnte nicht zugeordnet werden",
     "test": "Testversand",
     "sendTest": "Test senden",

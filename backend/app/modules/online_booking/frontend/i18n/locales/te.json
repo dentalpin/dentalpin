@@ -1,5 +1,9 @@
 {
   "onlineBooking": {
+    "staffEmails": "Notify new requests to",
+    "staffEmailsHelp": "Up to 10 staff email addresses. Leave the list empty to turn off alerts.",
+    "addEmail": "Add email",
+    "removeEmail": "Remove email",
     "title": "Online requests",
     "subtitle": "Review confirmed requests before creating appointments.",
     "refresh": "Refresh",
@@ -15,6 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
+    "matchReason": {
+      "email": "ఇమెయిల్ సరిపోలిక",
+      "phone": "ఫోన్ సరిపోలిక",
+      "name": "పేరు సరిపోలిక (తక్కువ నమ్మదగినది)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -31,7 +40,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "ఆమోదించబడింది",
+      "rejected": "తిరస్కరించబడింది",
+      "expired": "గడువు ముగిసింది"
     },
     "reason": {
       "first_visit": "First visit",
@@ -50,6 +62,12 @@
     "cabinet": "Cabinet",
     "noCabinet": "Unassigned",
     "duration": "Duration (minutes)",
+    "acceptDate": "Date",
+    "acceptTime": "Time",
+    "requestedSlot": "Requested: {when}",
+    "startInPast": "Choose a date and time in the future.",
+    "requestedTimePassed": "అభ్యర్థించిన సమయం గడిచిపోయింది",
+    "newTimeRequired": "అభ్యర్థించిన సమయం గడిచిపోయింది. కొత్త తేదీ మరియు సమయాన్ని ఎంచుకోండి.",
     "email": "Email",
     "phone": "Phone",
     "resourcesRequired": "Select a professional and a valid duration.",
@@ -145,6 +163,80 @@
     "privacyUrl": "గోప్యతా విధానం URL (https)",
     "embedOrigins": "పేజీని పొందుపరచడానికి అనుమతించిన వెబ్‌సైట్‌లు (ప్రతి వరుసకు ఒక https మూలం)",
     "pageAddress": "పబ్లిక్ పేజీ చిరునామా",
-    "colorPicker": "రంగును ఎంచుకోండి"
+    "colorPicker": "రంగును ఎంచుకోండి",
+    "filter": {
+      "label": "అభ్యర్థనలను ఫిల్టర్ చేయండి",
+      "pending": "పెండింగ్",
+      "accepted": "ఆమోదించబడినవి",
+      "rejected": "తిరస్కరించబడినవి",
+      "expired": "గడువు ముగిసినవి"
+    },
+    "history": {
+      "emptyTitle": "అభ్యర్థనలు లేవు",
+      "emptyBody": "నిర్వహించిన అభ్యర్థనలు పరిమిత కాలం ఇక్కడ కనిపిస్తాయి.",
+      "contactRemoved": "సంప్రదింపు వివరాలు తొలగించబడ్డాయి",
+      "by": "ద్వారా",
+      "rejectionMessage": "పంపిన సందేశం",
+      "openAppointment": "అపాయింట్‌మెంట్ తెరవండి",
+      "decided": {
+        "accepted": "ఆమోదించబడింది",
+        "rejected": "తిరస్కరించబడింది",
+        "expired": "గడువు ముగిసింది"
+      }
+    },
+    "source": {
+      "phone": "ఫోన్",
+      "chat": "చాట్",
+      "other": "ఇతర మార్గం"
+    },
+    "rejectNoEmail": "ఈ అభ్యర్థనకు ఇమెయిల్ చిరునామా లేదు: సందేశం సేవ్ అవుతుంది కానీ పంపబడదు. ఆ వ్యక్తికి ఫోన్ చేసి తెలియజేయండి.",
+    "integration": {
+      "title": "ఇంటిగ్రేషన్ల నుండి వచ్చే అభ్యర్థనలు",
+      "help": "ఫోన్ సహాయకుడు, చాట్ లేదా కాల్ సెంటర్ ఎంచుకున్న సమయంతో అభ్యర్థనలను ఈ ఇన్‌బాక్స్‌కు పంపవచ్చు. ప్రతి అభ్యర్థన ఈ క్లినిక్ రహస్యంతో (X-DentalPin-Signature) సంతకం చేయబడుతుంది మరియు పబ్లిక్ పేజీకి వర్తించే అవే బుకింగ్ నియమాలను పాటిస్తుంది.",
+      "endpoint": "ఇంటిగ్రేషన్ కోసం చిరునామా",
+      "active": "యాక్సెస్ తెరిచి ఉంది",
+      "inactive": "యాక్సెస్ మూసి ఉంది",
+      "generate": "రహస్యాన్ని సృష్టించు",
+      "rotate": "రహస్యాన్ని మార్చు",
+      "revoke": "యాక్సెస్ మూసివేయి",
+      "secret": "సంతకం రహస్యం",
+      "secretShownOnce": "ఈ రహస్యాన్ని ఇప్పుడే కాపీ చేయండి: ఇది ఒక్కసారి మాత్రమే చూపబడుతుంది. సురక్షిత మార్గంలో ఇంటిగ్రేషన్‌కు అందించండి.",
+      "copy": "కాపీ చేయి",
+      "copied": "క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది.",
+      "rotateConfirm": "ప్రస్తుత రహస్యం వెంటనే పనిచేయడం ఆగిపోతుంది. కొనసాగించాలా?",
+      "revokeConfirm": "ఇంటిగ్రేషన్ ఇకపై అభ్యర్థనలను పంపలేదు. కొనసాగించాలా?",
+      "saveFirst": "రహస్యాన్ని సృష్టించే ముందు సెట్టింగ్‌లను సేవ్ చేయండి."
+    },
+    "manageLinks": "అపాయింట్‌మెంట్ ఇమెయిల్‌ల నుండి రద్దు లేదా మార్పుకు అనుమతించండి",
+    "manageLinksHelp": "నిర్ధారణ మరియు రిమైండర్ ఇమెయిల్‌లకు రద్దు మరియు మార్చు బటన్లను జోడిస్తుంది. ఈ కనీస ముందస్తు సమాచారం కంటే ముందుగా పంపిన రిమైండర్ ఇమెయిల్‌లలో మాత్రమే బటన్లు కనిపిస్తాయి (రెండింటికీ డిఫాల్ట్ 24 గంటలు).",
+    "manageLinksSecretMissingTitle": "సైనింగ్ సీక్రెట్ కాన్ఫిగర్ చేయబడలేదు",
+    "manageLinksSecretMissing": "ఈ సర్వర్ ఇంకా అపాయింట్‌మెంట్ లింక్‌లను సంతకం చేయలేదు. నిర్ధారణ మరియు రిమైండర్ ఇమెయిల్‌లలో రద్దు మరియు మార్చు బటన్లు రావడానికి సర్వర్ ఎన్విరాన్‌మెంట్‌లో APPOINTMENT_LINK_SECRET_KEY ని సెట్ చేయండి.",
+    "manageNoticeHours": "కనీస ముందస్తు సమాచారం (గంటలు)",
+    "changeRequest": "అపాయింట్‌మెంట్ మార్పు",
+    "replacesAt": "{when} నాటి అపాయింట్‌మెంట్‌కు బదులుగా",
+    "replacesGone": "ఇక లేని అపాయింట్‌మెంట్‌కు బదులుగా",
+    "manage": {
+      "title": "మీ అపాయింట్‌మెంట్‌ను నిర్వహించండి",
+      "current": "మీ అపాయింట్‌మెంట్",
+      "invalidTitle": "ఈ లింక్ ఇక చెల్లదు",
+      "invalid": "మీ అపాయింట్‌మెంట్‌ను నిర్వహించడానికి దయచేసి క్లినిక్‌కు కాల్ చేయండి.",
+      "cancelledTitle": "అపాయింట్‌మెంట్ రద్దైంది",
+      "cancelled": "మీ అపాయింట్‌మెంట్ రద్దు చేయబడింది.",
+      "requestedTitle": "అభ్యర్థన అందింది",
+      "requested": "మీ అభ్యర్థన అందింది. క్లినిక్ కొత్త సమయాన్ని నిర్ధారించే వరకు మీ ప్రస్తుత అపాయింట్‌మెంట్ అలాగే ఉంటుంది. మీకు ఇమెయిల్ వస్తుంది.",
+      "late": "ఈ అపాయింట్‌మెంట్‌ను ఆన్‌లైన్‌లో మార్చడానికి చాలా దగ్గరగా ఉంది. దయచేసి క్లినిక్‌కు కాల్ చేయండి.",
+      "callClinic": "క్లినిక్‌కు కాల్ చేయండి",
+      "optionCancel": "అపాయింట్‌మెంట్ రద్దు చేయండి",
+      "optionChange": "మరో సమయాన్ని ఎంచుకోండి",
+      "cancelQuestion": "మీరు ఈ అపాయింట్‌మెంట్‌ను రద్దు చేయాలనుకుంటున్నారా?",
+      "cancelButton": "అవును, నా అపాయింట్‌మెంట్ రద్దు చేయండి",
+      "changeByPhone": "ఈ అపాయింట్‌మెంట్‌ను మార్చడానికి క్లినిక్‌కు కాల్ చేయండి:",
+      "changeIntro": "కొత్త సమయాన్ని ఎంచుకోండి. క్లినిక్ కొత్తదాన్ని నిర్ధారించే వరకు మీ ప్రస్తుత అపాయింట్‌మెంట్ అలాగే ఉంటుంది.",
+      "noSlots": "రాబోయే రెండు వారాల్లో ఖాళీ సమయాలు లేవు. దయచేసి క్లినిక్‌కు కాల్ చేయండి.",
+      "changeButton": "ఈ సమయాన్ని అభ్యర్థించండి",
+      "conflict": "ఆ సమయం ఇక అందుబాటులో లేదు. మరొకటి ఎంచుకోండి.",
+      "rateLimited": "చాలా ప్రయత్నాలు. తర్వాత మళ్లీ ప్రయత్నించండి.",
+      "error": "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి లేదా క్లినిక్‌కు కాల్ చేయండి."
+    }
   }
 }

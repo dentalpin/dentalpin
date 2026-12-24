@@ -13,7 +13,7 @@ Routes mounted at `/api/v1/clinical_notes/`.
 
 - `GET    /notes?owner_type=…&owner_id=…`         — list for owner; `clinical_notes.notes.read`
 - `POST   /notes`                                  — create; `clinical_notes.notes.write`
-- `PATCH  /notes/{id}`                             — edit body; author or admin
+- `PATCH  /notes/{id}`                             — edit body, link new attachments; author or admin
 - `DELETE /notes/{id}`                             — soft delete; author or admin
 - `GET    /attachments?owner_type=…&owner_id=…`    — read-only proxy; new
   callers should use `/api/v1/media/attachments` directly
@@ -118,6 +118,13 @@ None.
   owner. ``/by-plan`` and ``/treatment-plans/{id}/merged`` still list live
   plans and current items only, so a removed item's notes are found in the
   Summary feed, not under the plan.
+- **Editing a note adds attachments, never removes or retags (#1678).**
+  `NoteComposer` shows the attach button in edit mode too, so `PATCH
+  /notes/{id}` takes `attachment_document_ids` and links them exactly as
+  create does (note + owner), after the note's current attachments. Hosts
+  must pass `payload.attachmentDocumentIds` to `updateNote`, or the upload
+  is left unlinked in the patient's documents. `tooth_number` is not
+  editable, so the diagnosis sidebar hides "bind to tooth" while editing.
 - **No DB-level FK on owner_id.** Don't add one — it would require
   polymorphic-FK trickery and break uninstall safety. Trust the
   service-layer validators.

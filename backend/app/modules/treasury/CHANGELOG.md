@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1731): the page's amount inputs (transfer, correction, opening balance) read `1.250` / `1,250` as 1250 instead of sending `1.250`, which the API stored as 1.25; mixed separators take the last one as the decimal point (`1,234.50` → 1234.50). Same rule as the expenses CSV import.
+- fix(#1642): the Transfer and Correct dialog buttons show a spinner and ignore clicks while their POST runs (in-flight guard in `doTransfer` / `doCorrect`), so a double click no longer books the movement twice; a successful transfer clears accounts, amount and memo.
 - fix(#1483): the statement showed only the newest 100 movements with no way to reach older ones. `GET /accounts/{id}/entries` takes `offset` (ordered by `at`, `created_at`, `id`, so pages never split ties) and the page has a "Load older movements" button that appends the next 100, skipping a row already shown.
 - fix(#1365): `PATCH /accounts/{id}` answers 422 for an explicit `null` on `name`/`is_active` (`NotNull[...]`); the 409 "name already exists" is raised only for `uq_treasury_accounts_clinic_name`, other integrity errors are no longer relabelled.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.

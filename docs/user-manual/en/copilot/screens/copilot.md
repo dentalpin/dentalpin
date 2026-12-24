@@ -19,7 +19,7 @@ related_permissions:
   - copilot.configure
 related_paths:
   - backend/app/modules/copilot/frontend/pages/copilot/index.vue
-last_verified_commit: da03135
+last_verified_commit: 0f9f943
 ---
 
 # Copilot (AI assistant)
@@ -84,7 +84,10 @@ In **Settings → Integrations → Copilot** you can enable an automatic
 daily email ("Daily briefing") with today's appointments, overdue
 recalls and unanswered budgets. You pick the send hour; the recipient
 is whoever flips the switch. The briefing only includes the sections
-your role can see.
+your role can see. Cancelled and no-show appointments are left out.
+Each heading shows the full count; when there are more than 50 overdue
+recalls or unanswered budgets, the email lists 50 and says how many
+more there are.
 
 ## Permissions
 

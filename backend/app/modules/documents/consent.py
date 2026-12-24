@@ -102,6 +102,11 @@ async def create_consent(data: CreateConsent, ctx: Ctx, _: Write, db: Db) -> dic
     return await ConsentService.create_consent(data, ctx, db)
 
 
+@router.delete("/consents/{document_id}", status_code=204)
+async def delete_consent(document_id: uuid.UUID, ctx: Ctx, _: Write, db: Db) -> None:
+    await ConsentService.delete_consent(document_id, ctx, db)
+
+
 @router.post("/consents/{document_id}/links", status_code=201)
 async def create_link(
     document_id: uuid.UUID,

@@ -250,6 +250,9 @@ class MedicalHistoryUpdate(BaseModel):
     systemic_diseases: list[SystemicDiseaseCreate] = []
     surgical_history: list[SurgicalHistoryCreate] = []
 
+    # As returned by GET. A save based on an outdated one is a 409.
+    version: str | None = Field(default=None, max_length=64)
+
     is_pregnant: bool = False
     pregnancy_week: int | None = Field(default=None, ge=1, le=42)
     is_lactating: bool = False
@@ -279,6 +282,9 @@ class MedicalHistoryResponse(BaseModel):
     systemic_diseases: list[SystemicDiseaseResponse] = []
     surgical_history: list[SurgicalHistoryResponse] = []
 
+    # Opaque: send it back on PUT.
+    version: str
+
     is_pregnant: bool = False
     pregnancy_week: int | None = None
     is_lactating: bool = False
@@ -307,8 +313,12 @@ class MedicalHistoryResponse(BaseModel):
 class PatientAlert(BaseModel):
     type: str
     severity: str
+    # Spanish fallback label; clients translate from ``type`` + ``params``.
     title: str
     details: str | None = None
+    # Raw values behind the label, by ``type``: allergy/systemic_disease
+    # ``name``, pregnancy ``week``, anticoagulant ``medication`` + ``inr``.
+    params: dict[str, str | int | float | None] = Field(default_factory=dict)
 
 
 class PatientAlertsResponse(BaseModel):

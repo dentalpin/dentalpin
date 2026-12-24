@@ -28,7 +28,7 @@
 {% endif %}
 
 {% if recalls is not none %}
-<h3>Rellamadas vencidas ({{ recalls | length }})</h3>
+<h3>Rellamadas vencidas ({{ recalls_total }})</h3>
 {% if recalls %}
 <div class="info-box">
     {% for r in recalls %}
@@ -44,13 +44,16 @@
     </div>
     {% endfor %}
 </div>
+{% if recalls_total > recalls | length %}
+<p style="color: #71717a;">+{{ recalls_total - recalls | length }} más</p>
+{% endif %}
 {% else %}
 <p>No hay rellamadas vencidas.</p>
 {% endif %}
 {% endif %}
 
 {% if budgets is not none %}
-<h3>Presupuestos sin respuesta ({{ budgets | length }})</h3>
+<h3>Presupuestos sin respuesta ({{ budgets_total }})</h3>
 {% if budgets %}
 <div class="info-box">
     {% for b in budgets %}
@@ -66,6 +69,9 @@
     </div>
     {% endfor %}
 </div>
+{% if budgets_total > budgets | length %}
+<p style="color: #71717a;">+{{ budgets_total - budgets | length }} más</p>
+{% endif %}
 {% else %}
 <p>No hay presupuestos pendientes de respuesta.</p>
 {% endif %}

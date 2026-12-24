@@ -119,6 +119,11 @@ class Recall(Base, TimestampMixin):
 
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Set by the ``patient.archived`` cascade to the status it replaced with
+    # ``needs_review``; ``patient.restored`` puts that status back and clears
+    # it. ``None`` on every recall the cascade did not park (#1573).
+    status_before_archive: Mapped[str | None] = mapped_column(String(30))
+
     __table_args__ = (
         Index(
             "ix_recalls_clinic_due_month_status",

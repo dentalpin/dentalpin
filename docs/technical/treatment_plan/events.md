@@ -21,7 +21,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 | `treatment_plan.treatment_removed` | Item removed | Includes `budget_id`. Subscriber: `budget`. |
 | `treatment_plan.items_reordered` | `reorder_items` — `PUT /treatment-plans/{id}/items/reorder`. | `clinic_id`, `plan_id`, `item_ids` (new order) | — |
 | `treatment_plan.treatment_completed` | Item finalized (all sessions terminal, ≥1 completed) | Audit/recall path only — carries **no price**; earned-ledger generation moved to `item_session_completed` with the multi-session feature. Subscribers: `patient_timeline`, `recalls`. |
-| `treatment_plan.item_session_completed` | One session of a plan item marked done (single-session items publish it once on completion) | `plan_id`, `item_id`, `session_id`, `sequence`, `label`, `amount`, `treatment_id`, `patient_id`, `completed_by`, `occurred_at`. Consumed by `payments` (earned row, idempotent on `(treatment_id, session_id)`). |
+| `treatment_plan.item_session_completed` | One session of a plan item marked done (single-session items publish it once on completion) | `plan_id`, `item_id`, `session_id`, `sequence`, `label`, `amount`, `treatment_id`, `patient_id`, `completed_by`, `recorded_by`, `performed_by` (chosen/default performer, #1606; payments attributes the earned row to it), `occurred_at`. Consumed by `payments` (earned row, idempotent on `(treatment_id, session_id)`). |
 | `treatment_plan.budget_sync_requested` | Manual resync | Snapshot payload includes full `items[]`. Subscriber: `budget`. |
 | `treatment_plan.item_completed_without_note` | Completion check | Consumed by `patient_timeline`. |
 

@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: 27442250
+last_verified_commit: 0f9f9430
 ---
 
 # Recalls — events
@@ -28,10 +28,11 @@ transaction (issue #183).
 | Event | Handler | Mode | Effect |
 |-------|---------|------|--------|
 | `appointment.scheduled` | `events.on_appointment_scheduled` | transactional | Auto-link the single matching pending recall (bails out when ambiguous). |
-| `appointment.completed` | `events.on_appointment_completed` | transactional | Mark the linked recall done. |
+| `appointment.completed` | `events.on_appointment_completed` | transactional | Mark the linked recall done, also one parked by the patient archive. |
 | `appointment.cancelled` | `events.on_appointment_cancelled` | transactional | Unlink and send the recall back to `pending`. |
 | `appointment.no_show` | `events.on_appointment_no_show` | transactional | Same as a cancellation: unlink and send the recall back to `pending` (#1308). |
-| `patient.archived` | `events.on_patient_archived` | transactional | Move active recalls to `needs_review`. |
+| `patient.archived` | `events.on_patient_archived` | transactional | Move active recalls to `needs_review`, keeping the status they had in `status_before_archive`. |
+| `patient.restored` | `events.on_patient_restored` | transactional | Put back `status_before_archive` on the recalls still in `needs_review` (`contacted_scheduled` without a link comes back `pending`) and clear it; recalls the archive did not park stay as they are (#1573). |
 | `treatment_plan.treatment_completed` | `events.on_treatment_plan_completed` | own-session (payload-only) | Logs only — suggestions are pulled by the frontend. |
 
 GDPR erasure is not an event subscription: the module exposes a

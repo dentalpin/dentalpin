@@ -9,6 +9,8 @@ Central multi-channel notification gateway: templates, per-patient
 channel preferences, clinic settings, delivery logs, and a single
 `POST /send` entry point that resolves the channel per recipient.
 
+Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
+
 ## Channels
 
 - **email** — via clinic SMTP settings (`/smtp-settings`, testable).
@@ -27,6 +29,8 @@ channel preferences, clinic settings, delivery logs, and a single
   are uncapped flat-rate transports. Delivery itself arrives with the `sms_gateway`
   module (pluggable providers); until then SMS resolves but has no
   transport backend.
+The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
+
 - **push** (issue #63) — browser WebPush via `pywebpush` (async send,
   10 s timeout, 24 h TTL, 4 KB payload cap). One VAPID pair per
   deployment (`DENTALPIN_VAPID_PRIVATE_KEY`, env only). Patient flow:
@@ -36,9 +40,11 @@ channel preferences, clinic settings, delivery logs, and a single
   (`GET`/`POST /public/push/subscribe/<token>`, no auth — the token
   is the auth). 410/404 endpoints prune on send; logs show
   `push:<n>` recipients. System push templates (title + body, es/en)
-  are seeded by `notif_0008`; clinic rows per key/locale override them. A regional locale with no row of its own uses its base language's row (`pt-BR` -> `pt`; clinic rows first, then system rows; not for WhatsApp provider templates). Service worker:
+  are seeded by `notif_0008`; clinic rows per key/locale override them. A regional locale with no row of its own uses its base language's row (`pt-BR` -> `pt`; clinic rows first, then system rows; not for WhatsApp provider templates). Push and SMS rows exist in es/en only: any other language uses the English system row. Service worker:
   `backend/app/modules/notifications/frontend/public/push-sw.js`
   (served at `/push-sw.js`; uninstalling the module drops it).
+
+The insert button consumes the optional flag from the same per-type and per-channel field list used for validation. A defined, non-null check keeps numeric zero intact in minimal and full contexts.
 
 ## API surface
 
@@ -62,6 +68,42 @@ channel preferences, clinic settings, delivery logs, and a single
 - `PUT /api/v1/notifications/smtp-settings`
 - `PUT /api/v1/notifications/templates/{template_id}`
 
+## Email design
+
+Core migration `0013` creates `clinic_branding`, keyed by clinic. Downgrade
+drops only that table and discards the saved design. There is no backfill.
+The email renderer reads the row for the supplied clinic at delivery time.
+Messages already queued therefore use the design current when sent.
+
+- `GET /api/v1/notifications/email-branding` returns the current design and an
+  optional booking snapshot via the active registry (ADR 0020). No booking
+  module, capability, permission or saved design means no copy button.
+- `POST /api/v1/notifications/email-branding/preview?locale=en` renders a
+  bundled reminder with synthetic values. It never writes or sends.
+- `PUT /api/v1/notifications/email-branding` replaces the design. Both
+  operations take a nullable `accent_color` (`#RRGGBB`) and a nullable
+  `logo` containing `filename` and base64 `data`. Empty values restore
+  the default. See [permissions](permissions.md).
+
+Static PNG and JPEG files must match the extension, fit within 512 KiB
+and measure at most 1024 pixels on either axis. Core strips metadata,
+fits the image within 600 × 200 pixels without enlargement or cropping,
+then optimises the PNG. If it exceeds 64 KiB, the encoder retries smaller
+sizes from the original, preserving transparency. The limit applies before
+MIME transfer encoding. Direct uploads accept only `.png`, `.jpg` and
+`.jpeg`. Booking supplies an already sanitised PNG, including when the
+original booking image was WebP. The editor previews the PNG in
+a sandboxed frame with a restrictive content security policy.
+
+After Jinja rendering, the shared layout receives inline header, button,
+informational callout and link styles. The header, buttons and informational
+callouts use the same black or white text for maximum contrast. Warning,
+error and success messages retain their original colours.
+Light link colours darken until contrast reaches 4.5 against the grey
+background. SMTP nests HTML and its CID image in `multipart/related`
+inside `multipart/alternative`. Plain text, subjects, provider selection
+and standalone documents are unchanged. See [ADR 0043](../../adr/0043-clinic-email-branding.md).
+
 ## Frontend
 
 - `backend/app/modules/notifications/frontend/pages/settings/notifications.vue` → `/settings/notifications`
@@ -71,6 +113,8 @@ channel preferences, clinic settings, delivery logs, and a single
 `templates.read`, `templates.write`, `preferences.read`, `preferences.write`, `logs.read`, `send`, `settings.read`, `settings.write`, `push.read`, `push.write`
 
 See [`./permissions.md`](./permissions.md) for the full role mapping.
+
+Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
 
 ## Events
 
@@ -92,3 +136,8 @@ Read the optional calendar through the active module registry as described in [W
 The settings API reports `open_days_status` as `available`, `schedules_unavailable` or `no_weekly_hours`. A PUT requesting `reminder_mode=open_days` without a usable calendar returns 422. If the calendar becomes unavailable later, the sweep logs a warning and uses the saved `hours_before` without overwriting the selected mode.
 
 The local cutoff starts eligibility. A future scheduled appointment booked after that cutoff is picked up on the next sweep, even at night. The existing per-appointment and start-time deduplication key still applies.
+## Appointment calendars (#1724)
+
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+
+With the switch enabled, confirmation and reminder templates receive `calendar_google_url` and SMTP sends a `text/calendar` PUBLISH attachment alongside the alternative body. Cancellation uses CANCEL and the same UID without a link. The filename is `appointment.ics` in every language. If calendar preparation fails, the email adapter logs the exception and sends the message without the attachment or link. No new public endpoint, subscription or automatic email on edit. The link opens a separate copy on Google Calendar.

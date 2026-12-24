@@ -225,21 +225,83 @@ class EmailLogResponse(BaseModel):
     id: UUID
     clinic_id: UUID
     channel: str
+    direction: str = "outbound"
     to_address: str
+    patient_id: UUID | None
+    patient_name: str | None = None
+    template_key: str
+    subject: str | None
+    status: str
+    status_reason: str | None = None
+    skip_category: str | None = None
+    attempts: int
+    max_attempts: int = 5
+    next_attempt_at: datetime | None = None
+    provider: str | None
+    provider_message_id: str | None
+    error_message: str | None
+    sent_manually: bool = False
+    created_at: datetime
+    sent_at: datetime | None
+    delivered_at: datetime | None
+    read_at: datetime | None = None
+    triggered_by_event: str | None
+    triggered_by_user_id: UUID | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class MessageLogsSummaryResponse(BaseModel):
+    """Summary counters for outbound/inbound communication messages."""
+
+    days: int
+    failed: int
+    failed_last_7_days: int
+    pending: int
+    skipped_consent: int
+    total: int
+    by_status: dict[str, int] = Field(default_factory=dict)
+
+
+class MessageContent(BaseModel):
+    """What a message said. ``rerendered`` marks content rebuilt from the template."""
+
+    kind: Literal["email", "text"]
+    html: str | None = None
+    text: str | None = None
+    rerendered: bool
+
+
+class MessageDetailResponse(BaseModel):
+    """One communication message with its delivery state and content (#1611)."""
+
+    id: UUID
+    channel: str
+    direction: str
+    message_kind: str
+    recipient: str
     patient_id: UUID | None
     template_key: str
     subject: str | None
     status: str
-    attempts: int
-    provider: str | None
-    provider_message_id: str | None
+    # A skip's machine code (e.g. ``appointment_inactive``); failures use ``error_message``.
+    status_reason: str | None
     error_message: str | None
+    attempts: int
+    max_attempts: int
+    next_attempt_at: datetime | None
+    provider: str | None
+    provider_message_id: str | None = None
+    sent_manually: bool
     created_at: datetime
     sent_at: datetime | None
     delivered_at: datetime | None
+    read_at: datetime | None
     triggered_by_event: str | None
-
-    model_config = {"from_attributes": True}
+    triggered_by_user_name: str | None
+    content: MessageContent | None
+    # Set when ``content`` is null: context_unavailable | template_not_found | render_failed.
+    content_unavailable_reason: str | None
 
 
 # ============================================================================

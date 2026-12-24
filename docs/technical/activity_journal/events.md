@@ -22,7 +22,7 @@ re-run it whenever adding events.
 | `odontogram.*` | `treatment.performed` |
 | `lab_order.*` | `status_changed` |
 | `treatment_plan.*` | `treatment_added`, `treatment_removed`, `item_session_completed`, `budget_sync_requested` |
-| `document.*` | `generated` |
+| `document.*` | `generated`, `consent_deleted` |
 | `prescription.*` | `issued`, `cancelled` |
 | `staff_attendance.*` | `clocked` |
 
@@ -82,12 +82,14 @@ attributed to the admin (#1102). Likewise `document.generated` names
 the user who rendered the PDF `generated_by` and the document's author
 `authored_by` (not `created_by`), so user B generating user A's
 document is B's action, and a consent the patient signs on the public
-link has no actor (#1409).
+link has no actor (#1409). `prescription.issued`,
+`prescription.cancelled` and `lab_order.status_changed` carry the
+acting user as `user_id` (#1750).
 
 Some payloads carry no user at all (`patient.created/archived`,
 `appointment.scheduled`, `invoice.sent`, `budget.sent`,
 `document.generated` from a public consent signature,
-`lab_order.status_changed`, `treatment_plan.treatment_added/removed/
+`treatment_plan.treatment_added/removed/
 budget_sync_requested`) — those rows stay unattributed until their
 publishers start including one. Events no user performed stay
 unattributed on purpose: a quote the patient accepts on the public link

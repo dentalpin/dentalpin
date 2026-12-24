@@ -46,41 +46,41 @@
     "documents": "పత్రాలు"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "రెండు-దశల ప్రామాణీకరణ",
+    "enroll": "రెండు-దశల ప్రామాణీకరణను సెటప్ చేయండి",
+    "verify": "మీ సైన్ ఇన్‌ను ధృవీకరించండి",
+    "scan": "ప్రామాణీకరణ యాప్‌తో QR కోడ్‌ను స్కాన్ చేయండి లేదా సెటప్ కీని మాన్యువల్‌గా నమోదు చేయండి.",
+    "qrAlt": "ప్రామాణీకరణ యాప్ కోసం QR కోడ్",
+    "manualKey": "సెటప్ కీ",
+    "code": "ఆరు అంకెల కోడ్",
+    "codeOrRecovery": "ప్రామాణీకరణ కోడ్ లేదా రికవరీ కోడ్",
+    "confirm": "నిర్ధారించండి",
+    "recoveryTitle": "మీ రికవరీ కోడ్‌లను సేవ్ చేయండి",
+    "saveRecovery": "ఈ కోడ్‌లను సురక్షితమైన చోట భద్రపరచండి. అవి ఒక్కసారి మాత్రమే చూపబడతాయి, ప్రతి కోడ్ ఒక్కసారి మాత్రమే పనిచేస్తుంది.",
+    "savedRecovery": "నేను కోడ్‌లను సేవ్ చేశాను",
+    "enabled": "మీ ఖాతాకు రెండు-దశల ప్రామాణీకరణ సక్రియంగా ఉంది.",
+    "required": "మీ క్లినిక్ రెండు-దశల ప్రామాణీకరణను తప్పనిసరి చేసింది.",
+    "notEnabled": "రెండు-దశల ప్రామాణీకరణ నిష్క్రియంగా ఉంది.",
+    "offByPolicy": "మీ క్లినిక్ దీని సెటప్‌ను నిలిపివేసింది.",
+    "disable": "రెండు-దశల ప్రామాణీకరణను నిలిపివేయండి",
+    "expired": "ఈ ధృవీకరణ గడువు ముగిసింది. మళ్ళీ ప్రారంభించండి.",
+    "invalidCode": "కోడ్ చెల్లదు లేదా ఇప్పటికే ఉపయోగించబడింది.",
+    "locked": "చాలా ఎక్కువ ప్రయత్నాలు. తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    "unavailable": "రెండు-దశల ప్రామాణీకరణ అందుబాటులో లేదు. మీ అడ్మినిస్ట్రేటర్‌ను సంప్రదించండి.",
+    "policy": "క్లినిక్ రెండు-దశల ప్రామాణీకరణ",
+    "policyDescription": "సైన్ ఇన్ చేయడానికి ముందు ఎవరు దీన్ని సెటప్ చేయాలో ఎంచుకోండి. ఇప్పటికే రెండు-దశల ప్రామాణీకరణ సక్రియంగా ఉన్న సిబ్బంది సైన్ ఇన్ సమయంలో ధృవీకరణను కొనసాగిస్తారు.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "ఆఫ్",
+      "optional": "ఐచ్ఛికం",
+      "required_all": "సిబ్బంది అందరికీ తప్పనిసరి",
+      "required_roles": "ఎంచుకున్న పాత్రలకు తప్పనిసరి"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "రెండు-దశల ప్రామాణీకరణ అవసరమైన పాత్రలు",
+    "policySaved": "విధానం సేవ్ చేయబడింది",
+    "reset": "రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయండి",
+    "resetConfirm": "{name} యొక్క రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయాలా? వారి సెషన్‌లు మరియు రికవరీ కోడ్‌లు రద్దు చేయబడతాయి, వారు మళ్ళీ సెటప్ చేయాల్సి ఉంటుంది.",
+    "resetDone": "రెండు-దశల ప్రామాణీకరణ రీసెట్ చేయబడింది",
+    "resetForbidden": "ఈ వినియోగదారు యొక్క అన్ని క్లినిక్‌లకు అడ్మినిస్ట్రేటర్ అయినవారు మాత్రమే వారి రెండు-దశల ప్రామాణీకరణను రీసెట్ చేయగలరు."
   },
   "auth": {
     "login": "లాగిన్",
@@ -278,6 +278,7 @@
     "billingAddress": "బిల్లింగ్ చిరునామా",
     "billingComplete": "పూర్తి",
     "billingIncomplete": "అసంపూర్ణం",
+    "billingOverrideHelp": "వేరొకరి పేరుతో బిల్లు జారీ చేయడానికి ఈ ఫీల్డ్‌లను పూరించండి. ఖాళీ ఫీల్డ్‌లకు రోగి పేరు, DNI/NIE మరియు ఇమెయిల్ ఉపయోగిస్తారు. బిల్లింగ్ చిరునామా పూర్తిగా ఖాళీగా ఉంటేనే రోగి చిరునామా ఉపయోగిస్తారు.",
     "demographics": "వ్యక్తిగత వివరాలు",
     "nationalId": "గుర్తింపు పత్రం",
     "nationalIdType": "పత్రం రకం",
@@ -350,6 +351,7 @@
       "save": "చరిత్ర సేవ్ చేయండి",
       "fetchError": "వైద్య చరిత్రను లోడ్ చేయడంలో లోపం",
       "saveSuccess": "వైద్య చరిత్ర సేవ్ అయింది",
+      "saveConflict": "మీరు సవరిస్తున్నప్పుడు మరొకరు ఈ వైద్య చరిత్రను మార్చారు. మీ మార్పులు సేవ్ కాలేదు: ఫారమ్‌ను మూసి, మళ్లీ తెరిచి, వాటిని తిరిగి నమోదు చేయండి.",
       "saveError": "వైద్య చరిత్రను సేవ్ చేయడంలో లోపం",
       "allergies": "అలర్జీలు",
       "allergiesCount": "{n} అలర్జీ | {n} అలర్జీలు",
@@ -413,6 +415,7 @@
       "emptyFiltered": "ఈ వర్గంలో ఈవెంట్లు లేవు",
       "clearFilter": "అన్ని కార్యకలాపాలు చూపించు",
       "endOfTimeline": "టైమ్‌లైన్ ముగింపు",
+      "openDetails": "సందేశ వివరాలను చూడండి",
       "totalEntries": "{count} నమోదు | {count} నమోదులు",
       "groups": {
         "today": "ఈరోజు",
@@ -514,7 +517,16 @@
     },
     "alerts": {
       "title": "{count} హెచ్చరిక | {count} హెచ్చరికలు",
-      "label": "క్లినికల్ హెచ్చరికలు"
+      "label": "క్లినికల్ హెచ్చరికలు",
+      "types": {
+        "allergy": "అలర్జీ: {name}",
+        "pregnancy": "గర్భవతి",
+        "pregnancyWeek": "గర్భవతి ({week}వ వారం)",
+        "lactating": "పాలిచ్చే తల్లి",
+        "anticoagulant": "రక్తం పలుచబరిచే మందులు",
+        "anticoagulantMedication": "రక్తం పలుచబరిచే మందులు: {medication}",
+        "anesthesiaReaction": "మత్తుమందుకు ప్రతికూల ప్రతిచర్య"
+      }
     },
     "editDemographics": "వ్యక్తిగత వివరాలు సవరించండి",
     "editEmergencyContact": "అత్యవసర సంప్రదింపు సవరించండి",
@@ -616,6 +628,7 @@
     "createPlan": "ప్రణాళిక సృష్టించండి",
     "nextAppointment": "తదుపరి అపాయింట్‌మెంట్",
     "noUpcomingAppointments": "రాబోయే అపాయింట్‌మెంట్లు లేవు",
+    "openTreatments": "Open treatments",
     "openAppointment": "అపాయింట్‌మెంట్ తెరవండి",
     "lastVisit": "చివరి సందర్శన",
     "neverVisited": "ఎప్పుడూ సందర్శించలేదు",
@@ -666,7 +679,22 @@
       "archPickerTitle": "\"{name}\" కోసం ఏ దవడ?",
       "upperArch": "పై దవడ",
       "lowerArch": "కింది దవడ",
-      "searchPlaceholder": "చికిత్సను వెతకండి…"
+      "searchPlaceholder": "చికిత్సను వెతకండి…",
+      "statusPerformed": "పూర్తయింది",
+      "deleteConfirmPlanned": "{name} ను తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
+      "deleteConfirmPerformed": "{name} తొలగించాలా? చికిత్స పూర్తయినట్లు నమోదు చేసినప్పుడు జోడించిన రుసుము తొలగించబడుతుంది. చికిత్స ప్రణాళికలోని సెషన్ల రుసుములు అలాగే ఉంటాయి. ఈ చర్యను రద్దు చేయలేరు."
+    },
+    "performed": {
+      "record": "నమోదు చేయండి",
+      "fromAppointment": "అపాయింట్‌మెంట్ నుండి",
+      "totalPrice": "మొత్తం ధర",
+      "invalidPrice": "గరిష్ఠంగా రెండు దశాంశ స్థానాలతో రుణాత్మకం కాని మొత్తాన్ని నమోదు చేయండి.",
+      "retryPrice": "మొత్తాన్ని మళ్లీ లోడ్ చేయండి",
+      "toggle": "చేసినట్లుగా నమోదు చేయండి",
+      "toggleHint": "ఈ రోజు చేసినట్లుగా సేవ్ అవుతుంది, వసూలు చేయడానికి సిద్ధంగా ఉంటుంది. చికిత్స ప్రణాళిక అవసరం లేదు.",
+      "recorded": "చేసినట్లుగా నమోదైంది",
+      "collect": "వసూలుకు వెళ్లండి",
+      "notMarked": "చికిత్స సృష్టించబడింది కానీ చేసినట్లుగా గుర్తించలేకపోయాం. దయచేసి మాన్యువల్‌గా గుర్తించండి."
     },
     "selectCondition": "పరిస్థితిని ఎంచుకోండి",
     "readOnly": "చూడటానికి మాత్రమే",
@@ -740,6 +768,8 @@
       "selectStatus": "స్థితిని ఎంచుకోండి",
       "noTreatments": "చికిత్సలు నమోదు కాలేదు",
       "markPerformed": "చేసినట్లు గుర్తించండి",
+      "performedBy": "చేసినవారు",
+      "recordedBy": "{name} నమోదు చేశారు",
       "categories": {
         "common": "సాధారణ",
         "restorative": "పునరుద్ధరణ",
@@ -850,6 +880,7 @@
       "clickToEdit": "సవరించడానికి క్లిక్ చేయండి"
     },
     "planning": "ప్రణాళిక",
+    "plannedInDiagnosis": "రోగనిర్ధారణ మోడ్‌లో ఈ చికిత్సను “ప్రణాళికలో ఉంది” అని గుర్తించారు. ఇది ఇంకా ఏ చికిత్స ప్రణాళికలోనూ లేదు. ఖర్చు అంచనాలో దీన్ని చేర్చడానికి క్లినికల్ → చికిత్స ప్రణాళికలు విభాగానికి వెళ్లి ఒక ప్రణాళికకు దీన్ని జోడించండి.",
     "diagnosisMode": "రోగనిర్ధారణ",
     "treatmentList": {
       "title": "చికిత్సల జాబితా",
@@ -986,7 +1017,32 @@
         "subtitle": "అంచనా {number} జారీ చేయబడింది. చికిత్సలను సవరించడానికి మళ్ళీ తెరవండి (పెండింగ్ అయితే) లేదా అంచనాను మళ్ళీ చర్చించండి.",
         "viewBudget": "అంచనా చూడండి"
       },
-      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు."
+      "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      },
+      "uncoveredDiagnoses": {
+        "title": "ప్రణాళిక చేయని నిర్ధారణలు",
+        "addButton": "ప్రణాళిక చేయి",
+        "addedToast": "దంతం {tooth}కు {treatment} జోడించబడింది"
+      }
     },
     "tooth": "దంతం"
   },
@@ -1149,7 +1205,57 @@
     "sendReminderVia": "రిమైండర్ పంపండి ({channel})",
     "sendCancellationVia": "రద్దు సమాచారం పంపండి ({channel})",
     "loadError": "అపాయింట్‌మెంట్లను లోడ్ చేయలేకపోయాము",
-    "planAwaitingBudget": "అంచనా అంగీకారం కోసం వేచి ఉంది"
+    "planAwaitingBudget": "అంచనా అంగీకారం కోసం వేచి ఉంది",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} నిమి",
+      "loadingNotes": "గమనికలు లోడ్ అవుతున్నాయి…",
+      "moreNotes": "+{count} మరిన్ని"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    },
+    "visitDays": {
+      "button": "సందర్శన రోజులు",
+      "modalTitle": "నిపుణుల సందర్శన రోజులు",
+      "modalSubtitle": "ఈ నిపుణులు క్లినిక్‌కు వచ్చే రోజులను గుర్తించండి. సమాచారం కోసం మాత్రమే — స్లాట్‌లను బ్లాక్ లేదా ఓపెన్ చేయదు.",
+      "badgeLabel": "సందర్శన",
+      "hint": "రోజులను ఎంచుకోవడానికి లేదా తొలగించడానికి ట్యాప్ చేయండి. రంగు చుక్కలు ఆ రోజు వచ్చే ఇతర నిపుణులను చూపుతాయి.",
+      "allDay": "రోజంతా",
+      "startTime": "ప్రారంభ సమయం",
+      "endTime": "ముగింపు సమయం",
+      "invalidTimeRange": "ముగింపు సమయం ప్రారంభ సమయం తర్వాత ఉండాలి.",
+      "note": "గమనిక (ఐచ్ఛికం)",
+      "notePlaceholder": "ఉదా. ఆర్థోడాంటిక్స్, ఇంప్లాంట్స్…",
+      "pendingAdd": "+{count} రోజు జోడించాలి | +{count} రోజులు జోడించాలి",
+      "pendingRemove": "-{count} రోజు తొలగించాలి | -{count} రోజులు తొలగించాలి",
+      "saved": "సందర్శన రోజులు సేవ్ చేయబడ్డాయి",
+      "saveError": "సందర్శన రోజులను సేవ్ చేయలేకపోయాము"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1834,7 +1940,9 @@
     "loadDefaultsHint": "క్లినిక్ దేశం కోసం పన్ను రకాలు, వర్గాలు మరియు సూచన చికిత్సలు. లేని వరుసలు మాత్రమే జోడించబడతాయి.",
     "defaultsLoaded": "క్యాటలాగ్ లోడ్ అయింది: {categories} వర్గాలు, {items} చికిత్సలు, {vat_types} పన్ను రకాలు",
     "defaultsFailed": "డిఫాల్ట్ క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
-    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము"
+    "loadError": "చికిత్సల క్యాటలాగ్‌ను లోడ్ చేయలేకపోయాము",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "పాత్రను ఎంచుకోండి..."
@@ -1922,7 +2030,15 @@
       "titleHint": "ఐచ్ఛికం - ప్రణాళికను గుర్తించడానికి సహాయపడుతుంది",
       "additionalNotes": "అదనపు గమనికలు",
       "quickTip": "ప్రణాళిక సృష్టించిన తర్వాత ఓడోంటోగ్రామ్ లేదా క్యాటలాగ్ నుండి చికిత్సలు జోడించవచ్చు.",
-      "createButton": "ప్రణాళిక సృష్టించండి"
+      "createButton": "ప్రణాళిక సృష్టించండి",
+      "fromDiagnosis": {
+        "title": "నిర్ధారణ నుండి చేర్చు ({count})",
+        "subtitle": "దంతం మరియు ఉపరితలాలను తీసుకునే సవరించదగిన సూచనలు.",
+        "selectAll": "అన్నీ ఎంచుకోండి",
+        "clearAll": "తొలగించు",
+        "createWithCount": "ప్రణాళికను సృష్టించు ({count})",
+        "addedToast": "ప్రణాళికలో {count} చికిత్స జోడించబడింది | ప్రణాళికలో {count} చికిత్సలు జోడించబడ్డాయి"
+      }
     },
     "actions": {
       "activate": "ప్రణాళికను సక్రియం చేయండి",
@@ -1940,6 +2056,7 @@
     "items": {
       "title": "చికిత్సలు",
       "add": "చికిత్స జోడించండి",
+      "addFromChart": "దంత చార్ట్ నుంచి ప్రణాళికలో ఉన్న చికిత్సలను జోడించండి",
       "addSelected": "{count} చికిత్స జోడించండి | {count} చికిత్సలు జోడించండి",
       "remove": "చికిత్స తొలగించండి",
       "empty": "ఈ ప్రణాళికలో చికిత్సలు లేవు",
@@ -2089,7 +2206,14 @@
         "description": "ప్రణాళిక స్థితిని మార్చకుండా సంప్రదింపును నమోదు చేస్తుంది.",
         "channelLabel": "మాధ్యమం",
         "noteLabel": "గమనిక (ఐచ్ఛికం)",
-        "submit": "నమోదు చేయండి"
+        "submit": "నమోదు చేయండి",
+        "channels": {
+          "call": "కాల్",
+          "whatsapp": "WhatsApp",
+          "email": "ఇమెయిల్",
+          "in_person": "క్లినిక్‌లో నేరుగా",
+          "other": "ఇతర"
+        }
       }
     },
     "newBudgetHint": {
@@ -2100,6 +2224,7 @@
     "followup": {
       "subtitle": "ఈ సందర్శనలోని ఈ ప్రణాళికాబద్ధ చికిత్సలు చేసినట్లు గుర్తించబడలేదు:",
       "markPerformed": "చేసినట్లు గుర్తించండి",
+      "performedBy": "చేసినవారు",
       "marked": "చేసినట్లు గుర్తించబడ్డాయి: {count}."
     }
   },
@@ -2515,6 +2640,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "సందేశ వివరాలు",
+      "description": "ఈ సందేశం యొక్క డెలివరీ వివరాలు మరియు కంటెంట్.",
+      "loadError": "సందేశాన్ని లోడ్ చేయడం సాధ్యం కాలేదు.",
+      "close": "మూసివేయి",
+      "fields": {
+        "channel": "ఛానెల్",
+        "direction": "దిశ",
+        "recipient": "గ్రహీత",
+        "template": "టెంప్లేట్",
+        "subject": "విషయం",
+        "status": "స్థితి",
+        "attempts": "ప్రయత్నాలు",
+        "nextAttempt": "తదుపరి ప్రయత్నం",
+        "provider": "ప్రొవైడర్",
+        "created": "సృష్టించబడింది",
+        "sent": "పంపబడింది",
+        "delivered": "డెలివర్ అయింది",
+        "read": "చదివారు",
+        "triggeredBy": "ప్రారంభించినది"
+      },
+      "attemptsValue": "{max}లో {count}",
+      "triggeredByEvent": "ఆటోమేటిక్: {event}",
+      "manualSend": "సిబ్బంది పంపినట్లు గుర్తించారు",
+      "channels": {
+        "email": "ఇమెయిల్",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "పుష్ నోటిఫికేషన్"
+      },
+      "directions": {
+        "outbound": "రోగికి పంపబడింది",
+        "inbound": "రోగి నుండి అందింది"
+      },
+      "statuses": {
+        "queued": "క్యూలో ఉంది",
+        "sending": "పంపుతోంది",
+        "awaiting_manual": "మాన్యువల్ పంపకం కోసం వేచి ఉంది",
+        "sent": "పంపబడింది",
+        "failed": "విఫలమైంది",
+        "skipped": "దాటవేయబడింది",
+        "delivered": "డెలివర్ అయింది",
+        "read": "చదివారు",
+        "received": "అందింది"
+      },
+      "error": "లోపం",
+      "skipReason": "పంపకపోవడానికి కారణం",
+      "skipReasons": {
+        "appointment_inactive": "అపాయింట్‌మెంట్ రద్దు చేయబడింది లేదా రోగి రాలేదు",
+        "appointment_started": "అపాయింట్‌మెంట్ ఇప్పటికే ప్రారంభమైంది లేదా జరిగిపోయింది",
+        "verified_consent_required": "రోగి అవసరమైన సమ్మతి ఇవ్వలేదు",
+        "whatsapp_consent_required": "WhatsApp సమ్మతి అవసరం",
+        "sms_rate_limited": "రోజువారీ SMS పరిమితి చేరుకుంది"
+      },
+      "content": {
+        "title": "కంటెంట్",
+        "rerendered": "టెంప్లేట్ నుండి తిరిగి రూపొందించిన కంటెంట్",
+        "rerenderedHint": "ఈ సందేశం యొక్క కాపీ భద్రపరచబడలేదు. అప్పటి నుండి టెంప్లేట్ లేదా క్లినిక్ డిజైన్ మారి ఉంటే, రోగికి అందినదానికి ఇది భిన్నంగా ఉండవచ్చు.",
+        "emailFrame": "ఇమెయిల్ కంటెంట్",
+        "textVersion": "సాదా వచన వెర్షన్"
+      },
+      "reasons": {
+        "context_unavailable": "డేటా తొలగించబడినందున లేదా ఎప్పుడూ భద్రపరచబడనందున కంటెంట్ ఇకపై అందుబాటులో లేదు.",
+        "template_not_found": "టెంప్లేట్ ఇకపై లేనందున కంటెంట్‌ను చూపలేము.",
+        "render_failed": "టెంప్లేట్ నుండి కంటెంట్‌ను తిరిగి రూపొందించడం సాధ్యం కాలేదు."
+      }
+    },
+    "branding": {
+      "title": "ఇమెయిల్ రూపకల్పన",
+      "hint": "క్లినిక్ లోగో లేదా రంగును ఎంచుకోండి. బుకింగ్ పేజీలో తరువాత చేసే మార్పులు సమకాలీకరించబడవు.",
+      "copy": "ఆన్‌లైన్ బుకింగ్ నుండి కాపీ చేయండి",
+      "logo": "క్లినిక్ లోగో",
+      "upload": "లోగో అప్‌లోడ్ చేయండి",
+      "remove": "లోగో తొలగించండి",
+      "color": "ప్రధాన రంగు",
+      "removeColor": "రంగు తొలగించండి",
+      "invalidColor": "#00695C వంటి రంగును వాడండి.",
+      "invalidLogo": "చూపిన పరిమితుల్లో చెల్లుబాటు అయ్యే PNG లేదా JPEG ఎంచుకోండి.",
+      "reset": "డిఫాల్ట్‌లను పునరుద్ధరించండి",
+      "preview": "ఇమెయిల్ ప్రివ్యూ",
+      "saved": "రూపకల్పన సేవ్ అయింది.",
+      "error": "రూపకల్పనను లోడ్ చేయడం, చూపడం లేదా సేవ్ చేయడం సాధ్యం కాలేదు.",
+      "retry": "మళ్లీ ప్రయత్నించండి"
+    },
     "communications": {
       "language": {
         "cardTitle": "సంప్రదింపుల భాష",
@@ -2559,17 +2768,17 @@
     "infoDisabled": "నిలిపివేయబడింది: నోటిఫికేషన్ పంపబడదు మరియు పంపే ఎంపిక కనిపించదు.",
     "types": {
       "appointment_confirmation": "అపాయింట్‌మెంట్ నిర్ధారణ",
-      "appointment_confirmation_desc": "అపాయింట్‌మెంట్ షెడ్యూల్ అయినప్పుడు నిర్ధారణ ఈమెయిల్",
+      "appointment_confirmation_desc": "అపాయింట్‌మెంట్ షెడ్యూల్ అయినప్పుడు నిర్ధారణ",
       "appointment_cancelled": "అపాయింట్‌మెంట్ రద్దు",
-      "appointment_cancelled_desc": "అపాయింట్‌మెంట్ రద్దు అయినప్పుడు సమాచార ఈమెయిల్",
+      "appointment_cancelled_desc": "అపాయింట్‌మెంట్ రద్దు అయినప్పుడు సమాచారం",
       "appointment_reminder": "అపాయింట్‌మెంట్ రిమైండర్",
-      "appointment_reminder_desc": "అపాయింట్‌మెంట్‌కు ముందు రిమైండర్ ఈమెయిల్",
+      "appointment_reminder_desc": "అపాయింట్‌మెంట్‌కు ముందు రిమైండర్",
       "budget_sent": "అంచనా పంపడం",
-      "budget_sent_desc": "అంచనా వివరాలతో ఈమెయిల్",
+      "budget_sent_desc": "అంచనా వివరాలు",
       "budget_accepted": "అంచనా అంగీకరించబడింది",
-      "budget_accepted_desc": "అంచనా అంగీకరించినప్పుడు నిర్ధారణ ఈమెయిల్",
+      "budget_accepted_desc": "అంచనా అంగీకరించినప్పుడు నిర్ధారణ",
       "welcome": "స్వాగతం",
-      "welcome_desc": "కొత్త రోగులకు స్వాగత ఈమెయిల్",
+      "welcome_desc": "కొత్త రోగులకు స్వాగత సందేశం",
       "invoice_sent": "ఇన్‌వాయిస్ పంపడం",
       "invoice_sent_desc": "రోగికి ఇన్‌వాయిస్ పంపినప్పుడు దానితో సందేశం",
       "budget_reminder": "అంచనా రిమైండర్",
@@ -2595,6 +2804,10 @@
       "description": "మీ క్లినిక్ నుండి ఈమెయిల్‌లు పంపడానికి SMTP సర్వర్‌ను కాన్ఫిగర్ చేయండి. ప్రతి క్లినిక్‌కు దాని స్వంత కాన్ఫిగరేషన్ ఉండవచ్చు.",
       "configure": "కాన్ఫిగర్ చేయండి",
       "provider": "ప్రొవైడర్",
+      "providers": {
+        "console": "కన్సోల్ (డెవలప్‌మెంట్)",
+        "disabled": "నిలిపివేయబడింది"
+      },
       "host": "సర్వర్",
       "port": "పోర్ట్",
       "username": "యూజర్‌నేమ్",
@@ -2604,6 +2817,7 @@
       "useSsl": "SSL వాడండి",
       "fromEmail": "పంపే ఈమెయిల్",
       "fromName": "పంపేవారి పేరు",
+      "fromNamePlaceholder": "నా డెంటల్ క్లినిక్",
       "security": "భద్రత",
       "testConnection": "కనెక్షన్ పరీక్షించండి",
       "testConnectionTitle": "సేవ్ చేసే ముందు కాన్ఫిగరేషన్ పరీక్షించండి",
@@ -2665,6 +2879,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "రోగి ఖాతాలో {available} అందుబాటులో ఉంది. ఈ ఇన్‌వాయిస్‌కు {amount} వర్తింపజేయాలా?",
+      "apply": "{amount} వర్తింపజేయండి",
+      "skip": "వర్తింపజేయకుండా జారీ చేయండి"
+    },
     "title": "ఇన్‌వాయిస్‌లు",
     "description": "ఇన్‌వాయిస్‌లు మరియు బిల్లింగ్‌ను నిర్వహించండి",
     "new": "కొత్త ఇన్‌వాయిస్",
@@ -2692,6 +2911,8 @@
     "billingDataComplete": "పూర్తి",
     "billingDataIncomplete": "అసంపూర్ణం",
     "billingDataIncompleteHint": "రోగికి కొంత బిల్లింగ్ సమాచారం లేదు.",
+    "noTaxId": "పన్ను గుర్తింపు సంఖ్య లేదు",
+    "noTaxIdHint": "గ్రహీత పన్ను గుర్తింపు సంఖ్య నమోదు కాలేదు. రోగి బిల్లింగ్ వివరాల్లో దీన్ని చేర్చవచ్చు.",
     "editPatientBilling": "రోగి డేటాను సవరించండి",
     "fromPatient": "రోగి నుండి",
     "editInPatient": "ప్రొఫైల్‌లో సవరించండి",
@@ -2747,7 +2968,21 @@
       "noteToInvoice": "ఈ ఇన్‌వాయిస్‌కు వర్తింపజేయబడింది మరియు",
       "noteExcessToOnAccount": "రోగి ఖాతాలో జమ చేయబడింది.",
       "noteInvoiceSettled": "ఈ ఇన్‌వాయిస్ ఇప్పటికే చెల్లించబడింది.",
-      "noteToOnAccount": "రోగి ఖాతాలో జమ చేయబడుతుంది."
+      "noteToOnAccount": "రోగి ఖాతాలో జమ చేయబడుతుంది.",
+      "onAccountWarningTitle": "ఈ రోగి ఖాతాలో {amount} ముందస్తు చెల్లింపు ఉంది",
+      "onAccountWarningHint": "రెండుసార్లు వసూలు కాకుండా ఉండటానికి, కొత్త చెల్లింపును నమోదు చేయడానికి బదులుగా ఇప్పటికే ఉన్న ముందస్తు చెల్లింపును వర్తింపజేయండి.",
+      "applyOnAccountInstead": "బదులుగా ముందస్తు చెల్లింపును వర్తింపజేయండి"
+    },
+    "onAccount": {
+      "patientBalanceHint": "ఈ రోగి ఖాతాలో {amount} ముందస్తు చెల్లింపు ఉంది",
+      "modalTitle": "ముందస్తు చెల్లింపులను వర్తింపజేయండి",
+      "modalDescription": "ఈ ఇన్‌వాయిస్‌కు వర్తింపజేయాల్సిన ముందస్తు చెల్లింపులను ఎంచుకోండి. చెల్లించాల్సిన బకాయి తీరే వరకు పాతవి ముందుగా ఎంపిక చేయబడతాయి.",
+      "available": "అందుబాటులో ఉంది",
+      "balanceDue": "చెల్లించాల్సిన బకాయి",
+      "willApply": "వర్తింపజేయబడుతుంది",
+      "remainingAfter": "తర్వాత మిగిలేది",
+      "confirm": "{amount} వర్తింపజేయండి",
+      "empty": "ఈ రోగికి అందుబాటులో ఉన్న ముందస్తు చెల్లింపులు లేవు."
     },
     "tooth": "దంతం",
     "vat": "పన్ను",
@@ -2783,7 +3018,8 @@
       "createCreditNote": "క్రెడిట్ నోట్ సృష్టించండి",
       "downloadPdf": "PDF డౌన్‌లోడ్ చేయండి",
       "previewPdf": "PDF ప్రివ్యూ",
-      "sendEmail": "ఈమెయిల్ ద్వారా పంపండి"
+      "sendEmail": "ఈమెయిల్ ద్వారా పంపండి",
+      "applyOnAccount": "ముందస్తు చెల్లింపులను వర్తింపజేయండి"
     },
     "recordPayment": "చెల్లింపు నమోదు చేయండి",
     "paymentAmount": "మొత్తం",
@@ -2919,6 +3155,7 @@
     "confirmations": {
       "issue": "ఇన్‌వాయిస్ జారీ చేయాలా?",
       "issueDescription": "జారీ చేసిన తర్వాత ఇన్‌వాయిస్‌ను సవరించలేరు. చెల్లింపులు నమోదు చేయడం లేదా క్రెడిట్ నోట్లు సృష్టించడం మాత్రమే సాధ్యం.",
+      "issueWithoutTaxId": "గ్రహీత పన్ను గుర్తింపు సంఖ్య లేకుండా బిల్లు జారీ చేయమని కోరుతున్నారు. క్లినిక్ బిల్లింగ్ నియమాలు వర్తిస్తాయి.",
       "void": "ఇన్‌వాయిస్‌ను చెల్లనిదిగా చేయాలా?",
       "voidDescription": "ఈ చర్యను రద్దు చేయలేరు.",
       "delete": "ఇన్‌వాయిస్ తొలగించాలా?",
@@ -2936,7 +3173,8 @@
       "sentManually": "ఇన్‌వాయిస్ పంపినట్లు గుర్తించబడింది",
       "sentByWhatsapp": "ఇన్‌వాయిస్ WhatsApp ద్వారా పంపబడింది",
       "creditNoteCreated": "క్రెడిట్ నోట్ సృష్టించబడింది",
-      "paymentRecorded": "చెల్లింపు నమోదైంది"
+      "paymentRecorded": "చెల్లింపు నమోదైంది",
+      "onAccountApplied": "ముందస్తు చెల్లింపులు వర్తింపజేయబడ్డాయి"
     },
     "send": {
       "title": "ఇన్‌వాయిస్ పంపండి",
@@ -2971,7 +3209,8 @@
       "itemsRequired": "కనీసం ఒక అంశం అవసరం",
       "itemRequired": "వివరణ మరియు ధర తప్పనిసరి",
       "selectCatalogItem": "దయచేసి క్యాటలాగ్ నుండి చికిత్సను ఎంచుకోండి",
-      "cannotEdit": "డ్రాఫ్ట్ ఇన్‌వాయిస్‌లను మాత్రమే సవరించగలరు"
+      "cannotEdit": "డ్రాఫ్ట్ ఇన్‌వాయిస్‌లను మాత్రమే సవరించగలరు",
+      "applyOnAccount": "ముందస్తు చెల్లింపులను వర్తింపజేయడంలో లోపం"
     },
     "newItemsPending": "కొత్త అంశాలు సేవ్ చేయాల్సి ఉంది",
     "linkedPlan": "చికిత్స ప్రణాళిక"
@@ -3321,6 +3560,13 @@
     "titlePlaceholder": "ముందు నోటి లోపలి ఫోటో — 02/05",
     "capturedAt": "తేదీ",
     "exifHint": "EXIF నుండి స్వయంచాలకంగా",
+    "kind": {
+      "document": "పత్రం",
+      "photo": "ఫోటో",
+      "xray": "ఎక్స్-రే",
+      "scan": "స్కాన్",
+      "video": "వీడియో"
+    },
     "cat": {
       "all": "అన్నీ",
       "intraoral": "నోటి లోపల (intraoral)",
@@ -3394,5 +3640,27 @@
     "donut": {
       "ariaLabel": "డోనట్ చార్ట్, {count} భాగాలు"
     }
+  },
+  "agendaReminders": {
+    "day": "{day} కోసం నిర్ధారించనివి",
+    "empty": "నిర్ధారించడానికి అపాయింట్‌మెంట్‌లు లేవు",
+    "all": "అన్నీ ఎంచుకోండి",
+    "select": "{name} ను ఎంచుకోండి",
+    "action": "చర్య",
+    "whatsapp": "WhatsApp రిమైండర్",
+    "email": "ఇమెయిల్ రిమైండర్",
+    "auto": "రోగి ఛానెల్ ద్వారా రిమైండర్",
+    "confirm": "నిర్ధారించినట్లు గుర్తించండి",
+    "apply": "వర్తింపజేయి ({count})",
+    "prepared": "సిద్ధం {done}, దాటవేసినవి {skipped}",
+    "confirmed": "నిర్ధారించినవి {done}, దాటవేసినవి {skipped}",
+    "channel": "ఛానెల్ లేదు",
+    "consent": "సమ్మతి లేదు",
+    "duplicate": "ఇప్పటికే సిద్ధం లేదా పంపబడింది",
+    "unavailable": "అందుబాటులో లేదు",
+    "error": "ప్రాసెస్ చేయలేకపోయాం",
+    "phone": "ఫోన్",
+    "mail": "ఇమెయిల్",
+    "optedIn": "సమ్మతితో WhatsApp"
   }
 }

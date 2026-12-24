@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1772): a tool argument the tool does not declare is refused at `tool_registry.call` (core agent layer) with `validation error: unknown argument(s): …; this tool accepts: …` instead of being dropped, which answered `page: 2` with page 1 and a `professional_id` filter with the whole clinic. The check runs before guardrails, so such a call opens no approval request; a stored approval carrying one ends `failed`. Tool schemas now say `additionalProperties: false`. Logged here because this module's architecture doc owns the agent layer.
+- fix(#1549): the morning digest no longer stops silently at 30 overdue recalls / 20 sent budgets: both are fetched with `limit=DIGEST_SECTION_LIMIT` (50), the headings show the tools' real `total` and a "+N more" line follows a longer list. "Today's appointments" leaves out cancelled and no-show appointments.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1277): the morning digest reuses the clinic's copilot agent and one session per recipient instead of inserting a new "Copilot digest" agent and session every run; legacy duplicates are kept and the oldest copilot agent is reused. The digest and the Pending drawer now use `FIXED_READ_GUARDRAILS` (denylist only, no per-minute / per-session cap), so a reused session no longer goes empty after ~34 mornings or ~50 drawer opens in one process (#1319).
 - docs(#1104): note at `_system_prompt` that a future `cache_control` breakpoint belongs on the constant prompt, before the per-minute clock line; the architecture doc now mentions that line.

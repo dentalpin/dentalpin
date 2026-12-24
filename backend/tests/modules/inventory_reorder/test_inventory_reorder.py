@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
@@ -251,6 +252,92 @@ async def test_stock_correction_is_not_usage(db_session: AsyncSession, test_clin
 
 
 @pytest.mark.asyncio
+async def test_undone_treatment_consumption_is_not_usage(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """A deduction put back by an undone treatment is not demand (#1666).
+
+    A positive PATCH correction (stock counted up) offsets nothing, and a
+    reversal whose deduction is older than the window does not cancel
+    newer real usage.
+    """
+    _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=0)
+    item = await _make_item(db_session, test_clinic.id, name="Zirconia", stock=50, min_quantity=50)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+
+    async def perform(treatment_id):
+        await InventoryService.apply_consumption(
+            db_session,
+            clinic_id=test_clinic.id,
+            links=[(item.id, Decimal("10"))],
+            treatment_reference_id=treatment_id,
+            actor_id=None,
+        )
+        await db_session.commit()
+
+    async def undo(treatment_id):
+        await InventoryService.reverse_consumption(
+            db_session, clinic_id=test_clinic.id, treatment_reference_id=treatment_id, actor_id=None
+        )
+        await db_session.commit()
+
+    # Three crowns performed by mistake and undone; one of them twice.
+    twice = uuid4()
+    for treatment_id in (uuid4(), uuid4(), twice, twice):
+        await perform(treatment_id)
+        await undo(treatment_id)
+    # One crown really done: 10 units of demand.
+    await perform(uuid4())
+    # Stock counted up by 5 through PATCH: a correction, not negative usage.
+    await InventoryService.update_item(
+        db_session, test_clinic.id, item.id, InventoryItemUpdate(stock_quantity=Decimal("45"))
+    )
+    # A deduction from before the window, undone today: neither side counts.
+    old = uuid4()
+    await perform(old)
+    await db_session.execute(
+        update(StockMovement)
+        .where(StockMovement.reference_id == old)
+        .values(created_at=datetime.now(UTC) - timedelta(days=100))
+    )
+    await db_session.commit()
+    await undo(old)
+
+    # usage 10 -> daily 0.11; point max(50, 0) = 50; stock 45 ->
+    # suggest 50 + ceil(0.11 * 30) - 45 = 9.
+    suggestion = (await _suggestions(db_session, test_clinic.id))[item.id]
+    assert suggestion["usage_90d"] == Decimal("10")
+    assert suggestion["daily_usage"] == Decimal("0.11")
+    assert suggestion["stock_quantity"] == Decimal("45")
+    assert suggestion["suggested_quantity"] == Decimal("9")
+
+
+@pytest.mark.asyncio
+async def test_undone_treatment_alone_gives_no_suggestion(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """Only performed-then-undone treatments: no demand, no suggestion (#1666)."""
+    _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=0)
+    item = await _make_item(db_session, test_clinic.id, name="Zirconia", stock=50, min_quantity=50)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    for _ in range(3):
+        treatment_id = uuid4()
+        await InventoryService.apply_consumption(
+            db_session,
+            clinic_id=test_clinic.id,
+            links=[(item.id, Decimal("10"))],
+            treatment_reference_id=treatment_id,
+            actor_id=None,
+        )
+        await InventoryService.reverse_consumption(
+            db_session, clinic_id=test_clinic.id, treatment_reference_id=treatment_id, actor_id=None
+        )
+        await db_session.commit()
+
+    assert item.id not in await _suggestions(db_session, test_clinic.id)
+
+
+@pytest.mark.asyncio
 async def test_stock_at_reorder_point_is_suggested(db_session: AsyncSession, test_clinic: Clinic):
     """Stock exactly at min_quantity is low stock in inventory, so reorder suggests it (#1361)."""
     _, supplier = await _make_supplier(db_session, test_clinic.id, lead_time=None)
@@ -356,6 +443,29 @@ async def test_generate_orders_groups_one_po_per_supplier(
     # The generated POs count as on-order on a re-run.
     remaining = await _suggestions(db_session, test_clinic.id)
     assert item_a.id not in remaining and item_c.id not in remaining
+
+
+@pytest.mark.asyncio
+async def test_generate_orders_leave_notes_empty(db_session: AsyncSession, test_clinic: Clinic):
+    """Generated drafts carry no notes (#1770).
+
+    Notes print on the supplier PDF under the translated "Notes" heading as
+    the clinic's own remark; a fixed English "Reorder suggestions" went out
+    to Spanish, German or Hungarian suppliers as it was.
+    """
+    from app.modules.purchase_orders.pdf import PurchaseOrderPDFService
+
+    _, supplier = await _make_supplier(db_session, test_clinic.id)
+    item = await _make_item(db_session, test_clinic.id, name="Guantes", stock=0)
+    await _make_link(db_session, test_clinic.id, supplier.id, item.id)
+    await _add_consumption(db_session, test_clinic.id, item.id, 45, 10)
+
+    [order] = await ReorderService.generate_orders(
+        db_session, test_clinic.id, [item.id], created_by=None
+    )
+    assert order["notes"] is None
+    html = PurchaseOrderPDFService._generate_html(order, test_clinic, "es")
+    assert 'class="notes-section"' not in html
 
 
 @pytest.mark.asyncio

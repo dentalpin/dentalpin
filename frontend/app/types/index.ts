@@ -491,6 +491,7 @@ export interface TreatmentCatalogItemBrief {
   names: Record<string, string>
   default_price?: string | null
   default_duration_minutes?: number | null
+  is_recurring?: boolean
 }
 
 /** Treatment = one clinical act. Bridges, splints and multiple-veneers/crowns are
@@ -508,6 +509,9 @@ export interface Treatment {
   performed_at?: string | null
   performed_by?: string | null
   performed_by_name?: string | null
+  /** Set only when the recorder differs from the performer. */
+  recorded_by?: string | null
+  recorded_by_name?: string | null
   price_snapshot?: string | null
   duration_snapshot?: number | null
   vat_rate_snapshot?: string | null
@@ -543,6 +547,10 @@ export interface TreatmentCreate {
   notes?: string
   budget_item_id?: string
   source_module?: string
+  performed_by?: string
+  performed_request_id?: string
+  price?: string
+  quoted_price?: string | null
 }
 
 /** PUT /treatments/{id} — header-level edits. `surfaces` replaces the
@@ -584,6 +592,9 @@ export interface ToothTreatmentView {
   performed_at?: string | null
   performed_by?: string | null
   performed_by_name?: string | null
+  /** Set only when the recorder differs from the performer. */
+  recorded_by?: string | null
+  recorded_by_name?: string | null
   notes?: string | null
   price_snapshot?: string | null
   catalog_item_id?: string | null
@@ -740,6 +751,7 @@ export interface TreatmentCatalogItem {
   treatment_scope: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic: boolean
   requires_surfaces: boolean
+  is_recurring?: boolean
   // Material
   material_notes?: string
   // Status
@@ -775,6 +787,7 @@ export interface TreatmentCatalogItemCreate {
   treatment_scope?: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic?: boolean
   requires_surfaces?: boolean
+  is_recurring?: boolean
   // Material
   material_notes?: string
   // Odontogram mapping
@@ -799,6 +812,7 @@ export interface TreatmentCatalogItemUpdate {
   treatment_scope?: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   is_diagnostic?: boolean
   requires_surfaces?: boolean
+  is_recurring?: boolean
   material_notes?: string
   is_active?: boolean
   // null removes the mapping; omitted leaves it untouched (#1463)
@@ -824,6 +838,7 @@ export interface OdontogramTreatment {
   treatment_scope: 'tooth' | 'multi_tooth' | 'global_mouth' | 'global_arch'
   requires_surfaces: boolean
   is_diagnostic: boolean
+  is_recurring?: boolean
   // Pricing
   pricing_strategy: PricingStrategy
   pricing_config?: Record<string, number> | null
@@ -1512,6 +1527,30 @@ export interface InvoicePaymentApply {
   notes?: string
 }
 
+export interface OnAccountPaymentCandidate {
+  id: string
+  payment_date: string
+  method: PaymentMethod
+  amount: number
+  available: number
+  reference?: string | null
+  notes?: string | null
+}
+
+export interface ApplyOnAccountRequest {
+  payment_id?: string
+  payment_ids?: string[]
+  amount?: number
+}
+
+export interface ApplyOnAccountResponse {
+  links: InvoicePayment[]
+  invoice_status: InvoiceStatus
+  total_paid: number
+  balance_due: number
+  applied_amount: number
+}
+
 export type SeriesType = 'invoice' | 'credit_note'
 
 // Invoice Series
@@ -1705,6 +1744,7 @@ export interface Invoice {
 }
 
 export interface InvoiceDetail extends Invoice {
+  recipient_tax_id_required: boolean
   items: InvoiceItem[]
   invoice_payments: InvoicePayment[]
   /** Plan behind the linked quote, resolved at read time. */
@@ -1771,6 +1811,8 @@ export interface InvoiceUpdate {
 // Workflow
 export interface InvoiceIssueRequest {
   issue_date?: string
+  apply_on_account?: boolean
+  on_account_amount?: string
 }
 
 export interface InvoiceSendRequest {
@@ -1968,6 +2010,7 @@ export interface MedicalHistory {
   anesthesia_reaction_details?: string
 
   // Metadata
+  version?: string
   last_updated_at?: string
   last_updated_by?: string
 }
@@ -1976,8 +2019,11 @@ export interface MedicalHistory {
 export interface PatientAlert {
   type: 'allergy' | 'pregnancy' | 'lactating' | 'anticoagulant' | 'anesthesia_reaction' | 'systemic_disease'
   severity: 'low' | 'medium' | 'high' | 'critical'
+  /** Spanish fallback label from the API; render ``alertTitle()`` instead. */
   title: string
   details?: string
+  /** Raw values behind the label (name, week, medication, inr), by type. */
+  params?: Record<string, string | number | null>
 }
 
 // Extended Patient (with all new fields)
@@ -2213,6 +2259,13 @@ export interface PlannedTreatmentItemCreate {
   sequence_order?: number
   notes?: string
   assigned_professional_id?: string | null
+  installments?: number | null
+  installment_labels?: string[]
+}
+
+export interface UpdateItemInstallmentsRequest {
+  installments: number
+  installment_labels?: string[]
 }
 
 export interface PlannedTreatmentItemUpdate {
@@ -2224,6 +2277,8 @@ export interface PlannedTreatmentItemUpdate {
 export interface CompleteItemRequest {
   completed_without_appointment?: boolean
   notes?: string
+  /** Active professional who did the work; omitted = server default. */
+  performed_by?: string
 }
 
 // Clinical notes — owned by the ``clinical_notes`` module since issue #60.
@@ -2286,6 +2341,8 @@ export interface ClinicalNoteCreate {
 
 export interface ClinicalNoteUpdate {
   body: string
+  /** Append-only: linked to the note on top of its current attachments. */
+  attachment_document_ids?: string[]
 }
 
 export interface NoteAttachmentCreate {

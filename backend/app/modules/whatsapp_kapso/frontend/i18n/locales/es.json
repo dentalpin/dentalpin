@@ -25,6 +25,8 @@
     "template": "Plantilla",
     "map": "Asociar",
     "mapped": "Plantilla asociada",
+    "mappedFor": "Se usará con los pacientes cuyo idioma es {locale}.",
+    "mappedNotApproved": "Asociada, pero la plantilla aún no está aprobada: WhatsApp no la enviará.",
     "mapError": "No se pudo asociar la plantilla",
     "test": "Prueba de envío",
     "sendTest": "Enviar prueba",

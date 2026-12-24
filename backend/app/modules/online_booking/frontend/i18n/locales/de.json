@@ -1,5 +1,9 @@
 {
   "onlineBooking": {
+    "staffEmails": "Notify new requests to",
+    "staffEmailsHelp": "Up to 10 staff email addresses. Leave the list empty to turn off alerts.",
+    "addEmail": "Add email",
+    "removeEmail": "Remove email",
     "title": "Online requests",
     "subtitle": "Review confirmed requests before creating appointments.",
     "refresh": "Refresh",
@@ -15,6 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
+    "matchReason": {
+      "email": "Übereinstimmung per E-Mail",
+      "phone": "Übereinstimmung per Telefon",
+      "name": "Übereinstimmung per Name (weniger sicher)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -31,7 +40,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen"
     },
     "reason": {
       "first_visit": "First visit",
@@ -50,6 +62,12 @@
     "cabinet": "Cabinet",
     "noCabinet": "Unassigned",
     "duration": "Duration (minutes)",
+    "acceptDate": "Date",
+    "acceptTime": "Time",
+    "requestedSlot": "Requested: {when}",
+    "startInPast": "Choose a date and time in the future.",
+    "requestedTimePassed": "Gewünschter Termin ist vorbei",
+    "newTimeRequired": "Der gewünschte Termin ist vorbei. Wählen Sie ein neues Datum und eine neue Uhrzeit.",
     "email": "Email",
     "phone": "Phone",
     "resourcesRequired": "Select a professional and a valid duration.",
@@ -145,6 +163,80 @@
     "privacyUrl": "URL der Datenschutzerklärung (https)",
     "embedOrigins": "Websites, die die Seite einbetten dürfen (ein https-Ursprung pro Zeile)",
     "pageAddress": "Adresse der öffentlichen Seite",
-    "colorPicker": "Farbe auswählen"
+    "colorPicker": "Farbe auswählen",
+    "filter": {
+      "label": "Anfragen filtern",
+      "pending": "Offen",
+      "accepted": "Angenommen",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen"
+    },
+    "history": {
+      "emptyTitle": "Keine Anfragen",
+      "emptyBody": "Bearbeitete Anfragen erscheinen hier für begrenzte Zeit.",
+      "contactRemoved": "Kontaktdaten entfernt",
+      "by": "von",
+      "rejectionMessage": "Gesendete Nachricht",
+      "openAppointment": "Termin öffnen",
+      "decided": {
+        "accepted": "Angenommen",
+        "rejected": "Abgelehnt",
+        "expired": "Abgelaufen"
+      }
+    },
+    "source": {
+      "phone": "Telefon",
+      "chat": "Chat",
+      "other": "Anderer Kanal"
+    },
+    "rejectNoEmail": "Diese Anfrage hat keine E-Mail-Adresse: Die Nachricht wird gespeichert, aber nicht gesendet. Rufen Sie die Person an, um sie zu informieren.",
+    "integration": {
+      "title": "Anfragen von Integrationen",
+      "help": "Ein Telefonassistent, ein Chat oder ein Callcenter kann Anfragen mit einer gewählten Uhrzeit an diesen Eingang senden. Jede Anfrage wird mit dem Geheimnis dieser Praxis signiert (X-DentalPin-Signature) und folgt denselben Buchungsregeln wie die öffentliche Seite.",
+      "endpoint": "Adresse für die Integration",
+      "active": "Zugang offen",
+      "inactive": "Zugang geschlossen",
+      "generate": "Geheimnis erzeugen",
+      "rotate": "Geheimnis ersetzen",
+      "revoke": "Zugang schließen",
+      "secret": "Signaturgeheimnis",
+      "secretShownOnce": "Kopieren Sie dieses Geheimnis jetzt: Es wird nur einmal angezeigt. Übergeben Sie es der Integration über einen sicheren Kanal.",
+      "copy": "Kopieren",
+      "copied": "In die Zwischenablage kopiert.",
+      "rotateConfirm": "Das aktuelle Geheimnis funktioniert sofort nicht mehr. Fortfahren?",
+      "revokeConfirm": "Die Integration kann keine Anfragen mehr senden. Fortfahren?",
+      "saveFirst": "Speichern Sie die Einstellungen, bevor Sie ein Geheimnis erzeugen."
+    },
+    "manageLinks": "Absagen oder Ändern über die Termin-E-Mails erlauben",
+    "manageLinksHelp": "Fügt den Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern hinzu. Erinnerungen enthalten die Schaltflächen nur, wenn sie mit mehr Vorlauf als diesem Mindestvorlauf gesendet werden (beide stehen standardmäßig auf 24 Stunden).",
+    "manageLinksSecretMissingTitle": "Signaturschlüssel nicht konfiguriert",
+    "manageLinksSecretMissing": "Dieser Server kann noch keine Termin-Links signieren. Setze APPOINTMENT_LINK_SECRET_KEY in der Server-Umgebung, damit Bestätigungs- und Erinnerungs-E-Mails die Schaltflächen Absagen und Ändern enthalten.",
+    "manageNoticeHours": "Mindestvorlauf (Stunden)",
+    "changeRequest": "Terminänderung",
+    "replacesAt": "Ersetzt den Termin am {when}",
+    "replacesGone": "Ersetzt einen Termin, der nicht mehr existiert",
+    "manage": {
+      "title": "Termin verwalten",
+      "current": "Ihr Termin",
+      "invalidTitle": "Dieser Link ist nicht mehr gültig",
+      "invalid": "Bitte rufen Sie die Praxis an, um Ihren Termin zu verwalten.",
+      "cancelledTitle": "Termin abgesagt",
+      "cancelled": "Ihr Termin wurde abgesagt.",
+      "requestedTitle": "Anfrage erhalten",
+      "requested": "Wir haben Ihre Anfrage erhalten. Ihr bisheriger Termin bleibt bestehen, bis die Praxis die neue Zeit bestätigt. Sie erhalten eine E-Mail.",
+      "late": "Dieser Termin ist zu nah, um ihn online zu ändern. Bitte rufen Sie die Praxis an.",
+      "callClinic": "Praxis anrufen",
+      "optionCancel": "Termin absagen",
+      "optionChange": "Andere Zeit wählen",
+      "cancelQuestion": "Möchten Sie diesen Termin absagen?",
+      "cancelButton": "Ja, meinen Termin absagen",
+      "changeByPhone": "Um diesen Termin zu ändern, rufen Sie bitte die Praxis an:",
+      "changeIntro": "Wählen Sie eine neue Zeit. Ihr bisheriger Termin bleibt bestehen, bis die Praxis den neuen bestätigt.",
+      "noSlots": "In den nächsten zwei Wochen sind keine Zeiten frei. Bitte rufen Sie die Praxis an.",
+      "changeButton": "Diese Zeit anfragen",
+      "conflict": "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere.",
+      "rateLimited": "Zu viele Versuche. Bitte später erneut versuchen.",
+      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen."
+    }
   }
 }

@@ -165,11 +165,13 @@ async def test_on_tooth_treatment_performed_inserts_treatment(
         "tooth_numbers": ["16", "17"],
         "performed_at": datetime.now(UTC).isoformat(),
     }
-    await timeline_events.on_tooth_treatment_performed(payload)
+    await timeline_events.on_tooth_treatment_performed(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert entries[0].event_category == "treatment"
     assert "Obturación" in entries[0].title
+    assert entries[0].event_data["treatment_name"] == "Obturación"
     assert "16" in (entries[0].description or "")
 
 
@@ -247,7 +249,8 @@ async def test_on_invoice_issued_inserts_financial(
         "invoice_number": "F-2026-0001",
         "total": "500.00",
     }
-    await timeline_events.on_invoice_issued(payload)
+    await timeline_events.on_invoice_issued(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert entries[0].event_category == "financial"
@@ -263,7 +266,8 @@ async def test_on_invoice_paid_inserts_financial(
         "invoice_number": "F-2026-0002",
         "total": "200.00",
     }
-    await timeline_events.on_invoice_paid(payload)
+    await timeline_events.on_invoice_paid(payload, db=db_session)
+    await db_session.commit()
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert "pagada" in entries[0].title.lower()
@@ -286,6 +290,9 @@ async def test_on_notification_sent_inserts_communication(
     assert len(entries) == 1
     assert entries[0].event_category == "communication"
     assert entries[0].title.startswith("Email enviado")
+    # The UI opens the message through this link (#1611): no extra field needed.
+    assert entries[0].source_table == "communication_messages"
+    assert str(entries[0].source_id) == payload["message_id"]
 
 
 @pytest.mark.asyncio
@@ -325,6 +332,94 @@ async def test_on_notification_failed_inserts_communication(
     entries = await _entries_for(db_session, test_patient.id)
     assert len(entries) == 1
     assert entries[0].description == "SMTP timeout"
+
+
+@pytest.mark.asyncio
+async def test_retried_message_shows_one_failed_entry_then_sent(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient, monkeypatch
+):
+    """A send that fails twice and then goes through: one failed entry, one sent.
+
+    The gateway publishes ``notification.failed`` on every failed attempt;
+    the timeline used to write a row for each one, so the ficha showed the
+    message as failed twice next to the "sent" entry.
+    """
+    from sqlalchemy import update
+
+    from app.modules.notifications.channels import AdapterResult, SendStatus
+    from app.modules.notifications.channels.email_adapter import EmailAdapter
+    from app.modules.notifications.gateway import NotificationGateway
+    from app.modules.notifications.models import CommunicationMessage
+
+    calls = {"n": 0}
+
+    async def flaky(self, db, msg):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            return AdapterResult(SendStatus.FAILED, "email", error_message="SMTP timeout")
+        return AdapterResult(SendStatus.SENT, "email", provider_message_id="ok-1")
+
+    async def supported(self, db, clinic_id):
+        return True
+
+    monkeypatch.setattr(EmailAdapter, "send", flaky)
+    monkeypatch.setattr(EmailAdapter, "supports", supported)
+
+    msg = await NotificationGateway.enqueue(
+        db_session,
+        test_clinic.id,
+        "appointment_reminder",
+        context={"patient_name": "Test Patient"},
+        patient_id=test_patient.id,
+        channels=["email"],
+        force_send=True,
+    )
+    await db_session.commit()
+    message_id = msg.id
+    for _ in range(3):
+        # Make the retry due now, as if the backoff had elapsed.
+        await db_session.execute(
+            update(CommunicationMessage)
+            .where(CommunicationMessage.id == message_id)
+            .values(next_attempt_at=None)
+        )
+        await db_session.commit()
+        await NotificationGateway.dispatch_outbox(db_session)
+
+    row = await db_session.get(CommunicationMessage, message_id)
+    await db_session.refresh(row)
+    assert (row.status, row.attempts) == ("sent", 3)
+
+    entries = await _entries_for(db_session, test_patient.id)
+    assert all(e.source_id == message_id for e in entries)
+    assert sorted(e.event_type for e in entries) == [
+        EventType.NOTIFICATION_FAILED,
+        EventType.NOTIFICATION_SENT,
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "handler",
+    ["on_notification_sent", "on_notification_failed", "on_notification_reply_received"],
+)
+async def test_notification_event_delivered_twice_is_recorded_once(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient, handler: str
+):
+    payload = {
+        **_base_payload(test_clinic, test_patient),
+        "message_id": str(uuid4()),
+        "channel": "email",
+        "template_key": "appointment_reminder",
+        "subject": "Recordatorio de cita",
+        "error_message": "SMTP timeout",
+    }
+    await getattr(timeline_events, handler)(payload)
+    await getattr(timeline_events, handler)(payload)
+    # A different message still gets its own entry.
+    await getattr(timeline_events, handler)({**payload, "message_id": str(uuid4())})
+    entries = await _entries_for(db_session, test_patient.id)
+    assert len(entries) == 2
 
 
 @pytest.mark.asyncio
@@ -406,12 +501,6 @@ async def test_appointment_entries_carry_treatment_type_in_event_data(
 @pytest.mark.parametrize(
     ("handler", "payload_extra", "key", "expected"),
     [
-        (
-            "on_tooth_treatment_performed",
-            {"treatment_id": str(uuid4()), "treatment_name": "Obturación"},
-            "treatment_name",
-            "Obturación",
-        ),
         (
             "on_plan_created",
             {"plan_id": str(uuid4()), "plan_name": "Ortodoncia completa"},

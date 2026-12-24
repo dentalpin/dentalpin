@@ -1,12 +1,17 @@
-"""Patient-facing template fields drawn from the standard notification producers."""
+"""Template fields drawn from the standard notification producers."""
 
 from datetime import datetime
+from typing import Literal
 
 from app.core.utils.dates import clinic_zone
 
 from .channels import Channel
 from .models import NotificationType
 from .service import appointment_when_context
+from .template_rendering import with_address_line
+
+# Staff-only templates must never become patient preferences or manual sends.
+TemplateKey = NotificationType | Literal["booking_staff_alert"]
 
 _APPOINTMENT = (
     "appointment_date",
@@ -17,12 +22,20 @@ _APPOINTMENT = (
     "notes",
 )
 _CONTACT = ("clinic_phone", "clinic_address")
+# Signed patient links, built at delivery by the online_booking module (#1727).
+_MANAGE = ("appointment_cancel_url", "appointment_change_url")
 
 # These are send-time keys, independent of the legacy template row's variables
 # metadata and of the internal fields used to identify or revalidate an event.
 _EVENT_FIELDS: dict[NotificationType, tuple[str, ...]] = {
-    "appointment_confirmation": (*_APPOINTMENT, *_CONTACT),
-    "appointment_reminder": (*_APPOINTMENT, *_CONTACT, "checkin_url"),
+    "appointment_confirmation": (*_APPOINTMENT, *_CONTACT, "calendar_google_url", *_MANAGE),
+    "appointment_reminder": (
+        *_APPOINTMENT,
+        *_CONTACT,
+        "checkin_url",
+        "calendar_google_url",
+        *_MANAGE,
+    ),
     "appointment_cancelled": (*_APPOINTMENT, "cancellation_reason", "clinic_phone"),
     "welcome": (*_CONTACT, "clinic_hours"),
     "budget_sent": (
@@ -67,6 +80,9 @@ _EVENT_FIELDS: dict[NotificationType, tuple[str, ...]] = {
 # Also treat fields absent on the generic staff-send path as optional. For
 # example, that path supplies a check-in link only if caller context has one.
 _OPTIONAL = {
+    "calendar_google_url",
+    "appointment_cancel_url",
+    "appointment_change_url",
     "clinic_phone",
     "clinic_address",
     "professional_name",
@@ -99,6 +115,9 @@ _PATH_OPTIONAL = {
 }
 
 _PRIVATE_ON_WHATSAPP = {
+    "calendar_google_url",
+    "appointment_cancel_url",
+    "appointment_change_url",
     "items",
     "treatments",
     "notes",
@@ -115,7 +134,13 @@ _PRIVATE_ON_WHATSAPP = {
 }
 
 
-def available_fields(key: NotificationType, channel: Channel) -> tuple[str, ...]:
+def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
+    if key == "booking_staff_alert":
+        return (
+            ("appointment_date", "appointment_time", "professional_name", "reason", "inbox_url")
+            if channel == Channel.EMAIL
+            else ()
+        )
     if channel not in (Channel.EMAIL, Channel.WHATSAPP):
         return ()
     fields = ("patient_name", "clinic_name", "locale", *_EVENT_FIELDS[key])
@@ -124,13 +149,17 @@ def available_fields(key: NotificationType, channel: Channel) -> tuple[str, ...]
     )
 
 
-def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool = False) -> dict:
+def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = False) -> dict:
     context = {
         "patient_name": "Alex Example",
         "clinic_name": "Clínica Ejemplo" if locale == "es" else "Example Dental",
         "locale": locale,
         "clinic_phone": "+34 900 000 000",
-        "clinic_address": "42 Example Street",
+        "clinic_address": {
+            "street": "Example Street",
+            "postal_code": "00000",
+            "city": "Example City",
+        },
         "professional_name": "Sam Example",
         "cabinet_name": "Room 1",
         "treatment_type": "Check-up",
@@ -142,6 +171,10 @@ def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool
             locale,
         ),
         "cancellation_reason": "Schedule change",
+        "inbox_url": "https://example.org/online-booking",
+        "appointment_cancel_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=cancel",
+        "appointment_change_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=change",
+        "calendar_google_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Appointment&dates=20270308T093000Z/20270308T100000Z",
         "checkin_url": "https://example.invalid/check-in",
         "public_url": "https://example.invalid/estimate",
         "budget_number": "QUOTE-001",
@@ -169,6 +202,7 @@ def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool
         "reason": "Routine check-up",
         "due_month": "03/2027",
     }
+    context = with_address_line(context)
     optional = optional_fields(key) if minimal else set()
     return {
         field: context[field]
@@ -177,5 +211,7 @@ def example_context(key: NotificationType, locale: str, clinic, *, minimal: bool
     }
 
 
-def optional_fields(key: NotificationType) -> set[str]:
+def optional_fields(key: TemplateKey) -> set[str]:
+    if key == "booking_staff_alert":
+        return set()
     return _OPTIONAL | _PATH_OPTIONAL.get(key, set())

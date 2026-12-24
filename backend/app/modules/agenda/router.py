@@ -12,18 +12,23 @@ visit-note PATCH on ``/appointment-treatments/{id}`` requires
 
 from datetime import date as date_type
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.auth.router import limiter
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
+from app.modules.odontogram.models import Treatment
+from app.modules.patients.models import Patient
+from app.modules.patients.service import visit_events
 
 from .checkin import (
     CheckinSource,
@@ -51,6 +56,8 @@ from .schemas import (
     CheckinResultResponse,
     CheckinTokenResponse,
     KanbanDaySnapshot,
+    ProfessionalVisitBatchUpdate,
+    ProfessionalVisitResponse,
 )
 from .service import (
     AlreadyInStateError,
@@ -61,6 +68,11 @@ from .service import (
     InvalidTransitionError,
 )
 from .tz import safe_zone
+from .visit_service import (
+    InvalidVisitRangeError,
+    ProfessionalNotFoundError,
+    ProfessionalVisitService,
+)
 
 router = APIRouter()
 
@@ -76,6 +88,80 @@ def _localize(response: AppointmentResponse, ctx: ClinicContext) -> AppointmentR
     response.start_time = response.start_time.astimezone(tz)
     response.end_time = response.end_time.astimezone(tz)
     return response
+
+
+class LastVisitProfessional(BaseModel):
+    first_name: str
+    last_name: str
+
+
+class LastVisitResponse(BaseModel):
+    source: Literal["appointment", "treatment"]
+    id: UUID
+    visited_at: datetime
+    professional: LastVisitProfessional | None
+    treatment_type: str | None = None
+
+
+@router.get(
+    "/patients/{patient_id}/last-visit", response_model=ApiResponse[LastVisitResponse | None]
+)
+async def get_last_visit(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[LastVisitResponse | None]:
+    """Most recent eligible visit, preferring appointments on a timestamp tie."""
+    patient_exists = await db.scalar(
+        select(Patient.id).where(Patient.id == patient_id, Patient.clinic_id == ctx.clinic_id)
+    )
+    if patient_exists is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
+    events = visit_events(ctx.clinic_id)
+    event = (
+        await db.execute(
+            select(events)
+            .where(events.c.patient_id == patient_id)
+            .order_by(events.c.visited_at.desc(), events.c.source.asc(), events.c.event_id.asc())
+            .limit(1)
+        )
+    ).first()
+    if event is None:
+        return ApiResponse(data=None)
+    if event.source == "appointment":
+        item = (
+            await db.execute(
+                select(Appointment)
+                .options(selectinload(Appointment.professional))
+                .where(Appointment.id == event.event_id, Appointment.clinic_id == ctx.clinic_id)
+            )
+        ).scalar_one()
+        professional = item.professional
+        treatment_type = item.treatment_type
+    else:
+        item = (
+            await db.execute(
+                select(Treatment)
+                .options(selectinload(Treatment.performer))
+                .where(Treatment.id == event.event_id, Treatment.clinic_id == ctx.clinic_id)
+            )
+        ).scalar_one()
+        professional = item.performer
+        treatment_type = None
+    return ApiResponse(
+        data=LastVisitResponse(
+            source=event.source,
+            id=event.event_id,
+            visited_at=event.visited_at.astimezone(safe_zone(ctx.clinic.timezone)),
+            professional=LastVisitProfessional(
+                first_name=professional.first_name, last_name=professional.last_name
+            )
+            if professional
+            else None,
+            treatment_type=treatment_type,
+        )
+    )
 
 
 # --- Appointments -------------------------------------------------------
@@ -734,3 +820,86 @@ async def public_appointment_checkin(
     return ApiResponse(
         data=CheckinResultResponse(appointment_id=appointment.id, status=appointment.status)
     )
+
+
+# --- Professional visit days -------------------------------------------
+
+
+@router.get(
+    "/professional-visits",
+    response_model=ApiResponse[list[ProfessionalVisitResponse]],
+)
+async def list_professional_visits(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    start: date_type = Query(...),
+    end: date_type = Query(...),
+    professional_id: UUID | None = Query(default=None),
+) -> ApiResponse[list[ProfessionalVisitResponse]]:
+    """List informative professional visit-day marks in ``[start, end]``."""
+    try:
+        visits = await ProfessionalVisitService.list_visits(
+            db,
+            ctx.clinic_id,
+            start=start,
+            end=end,
+            professional_id=professional_id,
+        )
+    except InvalidVisitRangeError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        ) from e
+    return ApiResponse(data=[ProfessionalVisitResponse.model_validate(v) for v in visits])
+
+
+@router.put(
+    "/professional-visits",
+    response_model=ApiResponse[list[ProfessionalVisitResponse]],
+)
+async def batch_update_professional_visits(
+    data: ProfessionalVisitBatchUpdate,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[ProfessionalVisitResponse]]:
+    """Idempotently add/update and remove visit-day marks for one professional."""
+    try:
+        visits = await ProfessionalVisitService.batch_update(
+            db,
+            ctx.clinic_id,
+            user_id=data.user_id,
+            add_dates=data.add_dates,
+            remove_dates=data.remove_dates,
+            start_time=data.start_time,
+            end_time=data.end_time,
+            note=data.note,
+        )
+    except ProfessionalNotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+    await db.commit()
+    return ApiResponse(data=[ProfessionalVisitResponse.model_validate(v) for v in visits])
+
+
+@router.delete(
+    "/professional-visits/{visit_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_professional_visit(
+    visit_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """Remove a single professional visit-day mark."""
+    deleted = await ProfessionalVisitService.delete_visit(db, ctx.clinic_id, visit_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Professional visit not found",
+        )
+    await db.commit()

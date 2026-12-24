@@ -1,6 +1,15 @@
 # Changelog — patients module
 
 ## Unreleased
+- feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
+- feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
+- refactor: `secondary_phone_match` is public; telephony uses it for the caller match.
+- fix(#1652): a phone-shaped search also matches each `secondary_phones` number on digits only (same trailing-9-digit rule as `phone`, through `app.core.list_query.phone_search_key` / `phone_digits_match`), as an `EXISTS` so counts and pages stay one row per patient. Caller recognition (telephony, WhatsApp) still matches `phone` only.
+- fix(#1627): Describe billing overrides and show the patient address as a fallback only while the whole billing address is empty.
+- fix(#1576): Keep document options readable when the patient has no document type selected. Align the adjacent gender selector with its field.
+
+- refactor(#1553): the search clause (term by term, phone on digits) moved to `app.core.list_query.search_condition`, shared with leads; no behaviour change.
+- fix(#1577): Last-visit sorting and recent patients include eligible performed treatments as well as completed appointments.
 
 - Add optional labelled secondary phone numbers to patient demographics and the contact card. New migration `pat_0004` adds the nullable JSONB column `patients.secondary_phones`.
 - fix(#1508): the CSV import creates patients with `send_welcome=False`, so `patient.created` still fires for every subscriber but notifications queues no welcome message for imported patients (as the DPMF importer since #1445).

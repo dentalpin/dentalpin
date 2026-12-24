@@ -23,16 +23,27 @@ VALID_TRANSITIONS: dict[str, list[str]] = {
 }
 
 
-def patient_billing_snapshot(patient) -> dict:  # noqa: ANN001 - patients.Patient
+def clinic_national_id_is_tax_id(clinic) -> bool:  # noqa: ANN001 - core Clinic
+    """The clinic's country hook decides; without one a DNI/NIE counts."""
+    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
+    return hook.national_id_is_tax_id if hook else True
+
+
+def patient_billing_snapshot(patient, *, national_id_is_tax_id: bool = True) -> dict:  # noqa: ANN001 - patients.Patient
     """The billing columns ``issue_invoice`` freezes from the patient.
 
     Drafts store no billing data; the draft PDF renders this same dict so
     the copy a patient checks matches what issuing will print (#1103).
+    ``national_id_is_tax_id`` comes from the clinic's country hook: False
+    copies only the explicit billing tax ID, never the national ID (#1684).
     """
+    tax_id = patient.effective_billing_tax_id if national_id_is_tax_id else patient.billing_tax_id
     return {
         "billing_name": patient.effective_billing_name,
-        "billing_tax_id": patient.effective_billing_tax_id,
-        "billing_address": patient.billing_address,
+        "billing_tax_id": tax_id or None,
+        # Same fallback as name / tax id / email: a patient who pays for
+        # themselves keeps one address, not a copy in "billing data" (#1622).
+        "billing_address": patient.billing_address or patient.address,
         "billing_email": patient.billing_email or patient.email,
     }
 
@@ -139,6 +150,33 @@ class InvoiceWorkflowService:
             )
 
     @staticmethod
+    async def snapshot_billing_party(db: AsyncSession, invoice: Invoice) -> None:
+        """Copy the patient's billing data to a draft (drafts don't store it).
+
+        No-op once copied. The issue route calls it before the country hook,
+        which decides on the recipient's tax ID.
+        """
+        if invoice.billing_name is not None:
+            return
+        from sqlalchemy import select
+
+        from app.modules.patients.models import Patient
+
+        result = await db.execute(
+            select(Patient).where(
+                Patient.id == invoice.patient_id, Patient.clinic_id == invoice.clinic_id
+            )
+        )
+        patient = result.scalar_one_or_none()
+        if not patient:
+            raise InvoiceWorkflowError("Patient not found")
+        snapshot = patient_billing_snapshot(
+            patient, national_id_is_tax_id=clinic_national_id_is_tax_id(invoice.clinic)
+        )
+        for field, value in snapshot.items():
+            setattr(invoice, field, value)
+
+    @staticmethod
     async def issue_invoice(
         db: AsyncSession,
         invoice: Invoice,
@@ -146,12 +184,14 @@ class InvoiceWorkflowService:
         issue_date: date | None = None,
         hook_callback=None,
         today: date | None = None,
+        *,
+        apply_on_account: bool = False,
+        on_account_amount: Decimal | None = None,
     ) -> Invoice:
         """Issue an invoice or credit note (transition from draft to issued).
 
         For regular invoices:
-            - Status changes to "issued"
-            - balance_due is set to the total amount
+            - Status becomes "issued", "partial" or "paid" depending on the payments applied.
 
         For credit notes (rectificativas):
             - Status changes to "issued"
@@ -169,9 +209,11 @@ class InvoiceWorkflowService:
             today: The clinic's calendar date (``clinic_today``). Used for the
                 default issue date and the year in the number, so the two
                 always agree. Defaults to the server's date.
+            apply_on_account: Whether the caller opted into applying payments on account.
+            on_account_amount: Optional maximum net amount approved by the caller.
 
         Returns:
-            Updated invoice with "issued" status
+            Updated invoice with its post-issue status
 
         Raises:
             InvoiceWorkflowError: If transition is not valid
@@ -188,19 +230,7 @@ class InvoiceWorkflowService:
             if not invoice.items:
                 raise InvoiceWorkflowError("Cannot issue empty invoice")
 
-        # Snapshot billing data from patient (drafts don't store it)
-        if invoice.billing_name is None:
-            from sqlalchemy import select
-
-            from app.modules.patients.models import Patient
-
-            result = await db.execute(select(Patient).where(Patient.id == invoice.patient_id))
-            patient = result.scalar_one_or_none()
-            if not patient:
-                raise InvoiceWorkflowError("Patient not found")
-
-            for field, value in patient_billing_snapshot(patient).items():
-                setattr(invoice, field, value)
+        await InvoiceWorkflowService.snapshot_billing_party(db, invoice)
 
         # Validate billing data completeness.
         #
@@ -278,20 +308,21 @@ class InvoiceWorkflowService:
                 invoice.compliance_data.update(compliance_data)
 
         # Add history
-        from .service import InvoiceHistoryService
+        from .service import InvoiceHistoryService, InvoicePaymentService
 
-        await InvoiceHistoryService.add_entry(
+        issued_state = {
+            "status": "issued",
+            "issue_date": invoice.issue_date.isoformat(),
+            "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
+        }
+        issue_history = await InvoiceHistoryService.add_entry(
             db,
             clinic_id=invoice.clinic_id,
             invoice_id=invoice.id,
             action="issued",
             changed_by=issued_by,
             previous_state={"status": previous_status},
-            new_state={
-                "status": "issued",
-                "issue_date": invoice.issue_date.isoformat(),
-                "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
-            },
+            new_state=issued_state,
         )
 
         # =======================================================================
@@ -352,22 +383,40 @@ class InvoiceWorkflowService:
 
         await db.flush()
 
-        await event_bus.publish(
-            EventType.INVOICE_ISSUED,
-            {
-                "clinic_id": str(invoice.clinic_id),
-                "invoice_id": str(invoice.id),
-                "patient_id": str(invoice.patient_id),
-                "invoice_number": invoice.invoice_number,
-                "total": str(invoice.total) if invoice.total is not None else None,
-                "issued_by": str(issued_by),
-                "occurred_at": datetime.now(UTC).isoformat(),
-            },
-        )
+        issued_event: dict = {
+            "clinic_id": str(invoice.clinic_id),
+            "invoice_id": str(invoice.id),
+            "patient_id": str(invoice.patient_id),
+            "invoice_number": invoice.invoice_number,
+            "total": str(invoice.total) if invoice.total is not None else None,
+            "issued_by": str(issued_by),
+            "occurred_at": issue_history.changed_at.isoformat(),
+        }
+        if apply_on_account and invoice.budget_id is None and invoice.credit_note_for_id is None:
+            # This transaction already owns the draft. Other transactions
+            # cannot apply payments to it until issue commits.
+            links, _, _, _, applied_amount = await InvoicePaymentService.apply_on_account(
+                db, invoice.clinic_id, invoice.id, issued_by, amount=on_account_amount
+            )
+            if applied_amount > 0:
+                application = {
+                    "applied_amount": str(applied_amount),
+                    "links": [
+                        {"payment_id": str(link.payment_id), "gross_amount": str(link.amount)}
+                        for link in links
+                    ],
+                }
+                issue_history.new_state = {
+                    **issued_state,
+                    "on_account_application": application,
+                }
+                issued_event["on_account_application"] = application
+
+        await event_bus.publish(EventType.INVOICE_ISSUED, issued_event, db=db)
 
         # Anticipos already collected on the quote land on this invoice
         # now (issue #178). May flip it straight to ``paid``.
-        if invoice.credit_note_for_id is None:
+        if invoice.budget_id is not None and invoice.credit_note_for_id is None:
             from .payment_bridge import sweep_budget_into_invoice
 
             await sweep_budget_into_invoice(db, invoice=invoice, actor_id=issued_by)
@@ -559,6 +608,7 @@ class InvoiceWorkflowService:
                         "total_paid": str(total_paid),
                         "occurred_at": datetime.now(UTC).isoformat(),
                     },
+                    db=db,
                 )
 
         return invoice.status

@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: c84c3c08
+last_verified_commit: 2fff8fb8
 ---
 
 # Call list
@@ -54,7 +54,12 @@ move the recall to its next state.
 - **Automatic exclusions:** archived patients or patients with
   `do_not_contact = true` are kept out of the active queue; their
   recalls land in the **Needs review** bucket.
-- **CSV export** — header button. Honors the active filters.
+- **CSV export** — header button. Exports the rows the list shows:
+  the same filters, including the patient when the list was opened
+  from a patient's file. The *professional* column holds the
+  assigned professional's name; reason, priority and status are in
+  your interface language, as on screen. The file opens in Excel with
+  accents intact.
 - **Pages of 50** — under the list, *Showing X–Y of N* gives the
   month's total and a pager moves between pages. Changing a filter or
   the month goes back to page 1; acting on a row re-reads the page you
@@ -117,5 +122,6 @@ note. Logging a new attempt from the row refreshes the open log.
 - **A patient is missing from the queue.** Check whether the patient
   is archived or flagged *Do not contact* on their record — in either
   case the recall has moved to **Needs review** (status filter).
+  Restoring an archived patient brings those recalls back to the queue.
 - **Conversion shows zero.** Either the selected month has no overdue
   recalls yet, or none of them have been scheduled.

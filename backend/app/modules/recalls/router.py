@@ -23,9 +23,11 @@ from app.core.auth.dependencies import (
     require_permission,
 )
 from app.core.csv_safety import csv_row
+from app.core.pdf_locales import PDF_LOCALE_PATTERN
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
 
+from .csv_labels import recall_label
 from .models import RecallContactAttempt
 from .schemas import (
     AttemptCreate,
@@ -203,7 +205,15 @@ async def export_csv(
     priority: str | None = None,
     overdue: bool = False,
     professional_id: UUID | None = None,
+    patient_id: UUID | None = None,
+    include_archived_patients: bool = False,
+    include_do_not_contact: bool = False,
+    # The viewer's UI language: reason / priority / status are written the
+    # way the list showed them (#1828).
+    locale: str = Query(default="en", pattern=PDF_LOCALE_PATTERN),
 ) -> StreamingResponse:
+    # Same filters as ``GET /`` so the file matches the list it was
+    # started from (#1551).
     filters = RecallFilters(
         month=month,
         reason=reason,
@@ -211,8 +221,15 @@ async def export_csv(
         priority=priority,
         overdue=overdue,
         professional_id=professional_id,
+        patient_id=patient_id,
+        include_archived_patients=include_archived_patients,
+        include_do_not_contact=include_do_not_contact,
     )
     rows = await RecallService.export_rows(db, ctx.clinic_id, filters)
+    professional_names = await RecallService.user_names(
+        db,
+        {r.assigned_professional_id for r, _ in rows if r.assigned_professional_id},
+    )
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
@@ -237,18 +254,19 @@ async def export_csv(
                     recall.due_month.isoformat(),
                     f"{patient.first_name} {patient.last_name}".strip(),
                     patient.phone or "",
-                    recall.reason,
-                    recall.priority,
-                    recall.status,
+                    recall_label("reasons", recall.reason, locale),
+                    recall_label("priority", recall.priority, locale),
+                    recall_label("status", recall.status, locale),
                     recall.contact_attempt_count,
-                    str(recall.assigned_professional_id or ""),
+                    professional_names.get(recall.assigned_professional_id, ""),
                     (recall.reason_note or "").replace("\n", " "),
                 ]
             )
         )
-    buf.seek(0)
+    # UTF-8 BOM so Excel detects the encoding and renders accents (#1828),
+    # as the accounting export does.
     return StreamingResponse(
-        iter([buf.getvalue()]),
+        iter([b"\xef\xbb\xbf" + buf.getvalue().encode("utf-8")]),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=recalls.csv"},
     )

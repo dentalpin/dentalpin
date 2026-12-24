@@ -1,5 +1,7 @@
 {
  "notifications": {
+  "appointmentCalendar": "ईमेल से कैलेंडर में अपॉइंटमेंट जोड़ें",
+  "appointmentCalendarHelp": "पुष्टि और रिमाइंडर में .ics फ़ाइल और Google Calendar लिंक जोड़ें। रद्द करने पर रद्दीकरण फ़ाइल भेजें।",
   "conversation": {
    "awaitingManual": "मैन्युअल रूप से भेजना बाकी है",
    "manuallySent": "स्टाफ़ ने भेजने की पुष्टि दर्ज की",
@@ -23,6 +25,7 @@
    "error": "सूचनाएँ सक्षम नहीं हो सकीं। फिर कोशिश करें।"
   },
   "templateEditor": {
+   "bookingStaffAlert": "Confirmed online request (staff)",
    "title": "टेम्पलेट",
    "description": "अपने क्लिनिक के सूचना संदेश संपादित करें।",
    "type": "संदेश का प्रकार",
@@ -53,6 +56,7 @@
    "preview": "पूर्वावलोकन",
    "sampleOnly": "इसमें नमूना डेटा है।",
    "refreshPreview": "पूर्वावलोकन अपडेट करें",
+   "expandPreview": "बड़ा करें",
    "previewDefault": "डिफ़ॉल्ट टेक्स्ट देखें",
    "noPreview": "पूर्वावलोकन के लिए कोई टेक्स्ट नहीं है।",
    "fallbackLocale": "डिफ़ॉल्ट टेक्स्ट {language} में उपलब्ध है।",
@@ -114,6 +118,125 @@
     "billing_name": "बिल पर नाम",
     "reason": "फ़ॉलो-अप का कारण",
     "due_month": "फ़ॉलो-अप का महीना"
+   }
+  },
+  "messages": {
+   "nav": "Messages",
+   "title": "Messages",
+   "description": "Outbound communications log across email, WhatsApp, SMS, and push.",
+   "loadError": "Could not load messages.",
+   "empty": "No messages match the current filters.",
+   "channels": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "push": "Web Push"
+   },
+   "directions": {
+    "all": "All directions",
+    "outbound": "Outbound",
+    "inbound": "Inbound"
+   },
+   "statuses": {
+    "received": "Received"
+   },
+   "templates": {
+    "reply": "Conversation reply",
+    "inbound": "Inbound message",
+    "booking_staff_alert": "Confirmed online request (staff)"
+   },
+   "origin": {
+    "manual": "Manual",
+    "inbound": "Patient reply"
+   },
+   "events": {
+    "appointment_scheduled": "Appointment scheduled",
+    "appointment_cancelled": "Appointment cancelled",
+    "scheduler_appointment_reminder": "Automatic reminder",
+    "patient_created": "New patient",
+    "budget_sent": "Estimate sent",
+    "budget_accepted": "Estimate accepted",
+    "budget_reminder_sent": "Estimate reminder",
+    "invoice_sent": "Invoice sent"
+   },
+   "counters": {
+    "failed30d": "Failed (last 30 days)",
+    "pendingNow": "Pending now",
+    "skippedConsent30d": "Skipped by consent (30 days)"
+   },
+   "shortcuts": {
+    "all": "All",
+    "failed": "Failed",
+    "pending": "Pending",
+    "skippedConsent": "Skipped by consent"
+   },
+   "filters": {
+    "allChannels": "All channels",
+    "allStatuses": "All statuses",
+    "allTemplates": "All message types",
+    "channel": "Channel",
+    "status": "Status",
+    "template": "Message type",
+    "direction": "Direction",
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "searchPatient": "Search patient or address…",
+    "clear": "Clear filters"
+   },
+   "columns": {
+    "date": "Date",
+    "channel": "Channel",
+    "patient": "Patient",
+    "recipient": "Recipient",
+    "template": "Message type",
+    "status": "Status",
+    "attempts": "Attempts",
+    "origin": "Origin",
+    "actions": "Actions"
+   },
+   "actions": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "viewDetail": "View details",
+    "reload": "Reload",
+    "retrySuccess": "Message queued for retry.",
+    "retrySkipped": "Message skipped under current consent or delivery rules.",
+    "retryError": "Could not retry the message.",
+    "cancelSuccess": "Pending message cancelled.",
+    "cancelError": "Could not cancel the message.",
+    "retryDuplicateTitle": "संभावित डुप्लिकेट पुनः प्रयास की पुष्टि करें",
+    "retryDuplicateDescription": "इस संदेश में पहले के प्रेषण का विवरण मौजूद है या यह भेजते समय बाधित हुआ था। पुनः प्रयास करने से रोगी को दोहरा संदेश जा सकता है।",
+    "retryDuplicateConfirm": "फिर भी पुनः प्रयास करें"
+   },
+   "pagination": {
+    "summary": "{count} messages · Page {page} of {totalPages}",
+    "previous": "Previous",
+    "next": "Next"
+   },
+   "skipReasons": {
+    "do_not_contact": "Patient marked as do not contact",
+    "patient_opted_out": "Blocked by patient communication preferences",
+    "patient_opted_out_email": "Patient disabled email notifications",
+    "patient_opted_out_whatsapp": "Patient disabled WhatsApp notifications",
+    "patient_opted_out_sms": "Patient disabled SMS notifications",
+    "patient_opted_out_push": "Patient disabled push notifications",
+    "patientOptedOutOfType": "Patient opted out of {type}",
+    "verified_consent_required": "No verified consent for this channel or destination",
+    "whatsapp_consent_required": "Recorded WhatsApp consent is required",
+    "no_contact_address": "Patient has no contact address for this channel",
+    "invalid_contact_address": "Patient contact address is not valid for this channel",
+    "channel_not_configured": "Channel is not configured for this clinic",
+    "disabled_at_clinic_level": "Message type disabled in clinic settings",
+    "manual_send_required": "Clinic requires manual sending for this type",
+    "whatsapp_template_not_approved": "No approved WhatsApp template for this language",
+    "whatsapp_session_closed": "WhatsApp 24-hour session window is closed",
+    "sms_rate_limited": "Daily SMS limit reached",
+    "adapter_uninstalled": "Channel adapter was uninstalled",
+    "no_viable_channel": "No viable channel available",
+    "appointment_inactive": "Appointment was cancelled or marked no-show",
+    "appointment_started": "Appointment already started or completed",
+    "cancelledBy": "Cancelled by {user}",
+    "cancelledByUser": "स्टाफ द्वारा रद्द किया गया"
    }
   }
  }

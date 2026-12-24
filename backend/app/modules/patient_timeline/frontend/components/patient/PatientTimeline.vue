@@ -245,9 +245,34 @@ function getEntryLink(entry: TimelineEntry): string | null {
   return null
 }
 
+// Entries whose source has no page of its own (e.g. a sent email) can still be
+// opened: any module may register a component in `patient.timeline.entryDetail`
+// for a `source_table`, gated by its own permission and condition. This module
+// only passes `source_table`/`source_id` and imports nothing from the module.
+const detailEntry = ref<TimelineEntry | null>(null)
+
+function entryDetailCtx(entry: TimelineEntry) {
+  return {
+    sourceTable: entry.source_table,
+    sourceId: entry.source_id,
+    close: () => { detailEntry.value = null }
+  }
+}
+
+function hasEntryDetail(entry: TimelineEntry): boolean {
+  return !getEntryLink(entry)
+    && resolveSlot('patient.timeline.entryDetail', entryDetailCtx(entry), { can }).length > 0
+}
+
+const detailCtx = computed(() => (detailEntry.value ? entryDetailCtx(detailEntry.value) : null))
+
 async function onEntryClick(entry: TimelineEntry) {
   const link = getEntryLink(entry)
-  if (link) await navigateTo(link)
+  if (link) {
+    await navigateTo(link)
+  } else if (hasEntryDetail(entry)) {
+    detailEntry.value = entry
+  }
 }
 
 // ---- Author --------------------------------------------------------------
@@ -383,10 +408,14 @@ onMounted(() => {
                 :class="[
                   isHighImpact(entry.event_type) ? `border-l-4 border-l-${getCategoryColor(entry.event_category)}-500` : '',
                   isLowImpact(entry.event_type) ? 'opacity-85' : '',
-                  getEntryLink(entry) ? 'cursor-pointer hover:bg-surface-muted' : ''
+                  getEntryLink(entry) || hasEntryDetail(entry) ? 'cursor-pointer hover:bg-surface-muted' : ''
                 ]"
                 :ui="{ body: isLowImpact(entry.event_type) ? 'p-2' : 'p-3' }"
+                v-bind="hasEntryDetail(entry)
+                  ? { role: 'button', tabindex: 0, title: t('patients.timeline.openDetails') }
+                  : {}"
                 @click="onEntryClick(entry)"
+                @keydown.enter.self="onEntryClick(entry)"
               >
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0 flex-1">
@@ -425,7 +454,7 @@ onMounted(() => {
                   </div>
 
                   <UIcon
-                    v-if="getEntryLink(entry)"
+                    v-if="getEntryLink(entry) || hasEntryDetail(entry)"
                     name="i-lucide-chevron-right"
                     class="w-4 h-4 text-subtle shrink-0 mt-1"
                   />
@@ -476,6 +505,14 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <!-- Details of an entry opened through the patient.timeline.entryDetail slot -->
+    <ModuleSlot
+      v-if="detailCtx"
+      :key="detailCtx.sourceId"
+      name="patient.timeline.entryDetail"
+      :ctx="detailCtx"
+    />
 
     <!-- Total Count -->
     <div

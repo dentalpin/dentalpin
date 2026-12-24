@@ -45,10 +45,14 @@ def erasure_contributors():
     from app.modules.budget import BudgetModule
     from app.modules.clinical_notes import ClinicalNotesModule
     from app.modules.documents import DocumentsModule
+    from app.modules.integrations import IntegrationsModule
+    from app.modules.leads import LeadsModule
     from app.modules.media import MediaModule
     from app.modules.notifications import NotificationsModule
     from app.modules.patient_timeline import PatientTimelineModule
+    from app.modules.payment_gateways import PaymentGatewaysModule
     from app.modules.recalls import RecallsModule
+    from app.modules.telephony import TelephonyModule
 
     erasure_registry.clear()
     for module in (
@@ -56,10 +60,14 @@ def erasure_contributors():
         BudgetModule(),
         ClinicalNotesModule(),
         DocumentsModule(),
+        IntegrationsModule(),
+        LeadsModule(),
         MediaModule(),
         NotificationsModule(),
         PatientTimelineModule(),
+        PaymentGatewaysModule(),
         RecallsModule(),
+        TelephonyModule(),
     ):
         erasure_registry.register_from(module)
     yield
@@ -253,10 +261,17 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
     assert coverage["patient_record"] == "erased"
     assert coverage["notifications"] == "erased"
     assert coverage["recalls"] == "erased"
+    assert coverage["leads"] == "erased"
+    assert coverage["payment_gateways"] == "erased"
+    assert coverage["integrations"] == "erased"
+    # A call log holds no email copy.
+    assert coverage["telephony"] == "not_applicable"
+    # budget clears its send-history emails; with no signed quote it keeps
+    # no email copy (#1830).
+    assert coverage["budget"] == "erased"
     # Retention scopes: every one of these holds an email copy, so an
     # email run reports what each of them keeps (#657).
     assert coverage["patient_timeline"] == "retained"
-    assert coverage["budget"] == "retained"
     assert coverage["billing"] == "retained"
     assert coverage["clinical_notes"] == "retained"
     assert coverage["documents"] == "retained"
@@ -265,6 +280,10 @@ async def test_partial_erasure_blanks_identity_and_never_hard_deletes(
         "patient_record",
         "notifications",
         "recalls",
+        "leads",
+        "payment_gateways",
+        "telephony",
+        "integrations",
         "patient_timeline",
         "budget",
         "billing",

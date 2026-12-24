@@ -54,6 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `copilot.tool.invoked` | `EventType.COPILOT_TOOL_INVOKED` | — | — |
 | `credit_note.issued` | `EventType.CREDIT_NOTE_ISSUED` | — | — |
 | `document.archived` | `EventType.DOCUMENT_ARCHIVED` | — | — |
+| `document.consent_deleted` | `EventType.DOCUMENT_CONSENT_DELETED` | `documents` | `activity_journal` |
 | `document.deleted` | `EventType.DOCUMENT_DELETED` | `media` | `imaging_viewer` |
 | `document.generated` | `EventType.DOCUMENT_GENERATED` | `documents` | `activity_journal` |
 | `document.uploaded` | `EventType.DOCUMENT_UPLOADED` | `media` | `patient_timeline` |
@@ -105,7 +106,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `patient.archived` | `EventType.PATIENT_ARCHIVED` | `patients` | `activity_journal`, `imaging_viewer`, `media`, `periodontogram`, `recalls` |
 | `patient.created` | `EventType.PATIENT_CREATED` | `patients` | `activity_journal`, `integrations`, `notifications` |
 | `patient.medical_updated` | `EventType.PATIENT_MEDICAL_UPDATED` | `patient_intake`, `patients_clinical` | `patient_timeline` |
-| `patient.restored` | `EventType.PATIENT_RESTORED` | `patients` | `imaging_viewer`, `media` |
+| `patient.restored` | `EventType.PATIENT_RESTORED` | `patients` | `imaging_viewer`, `media`, `recalls` |
 | `patient.updated` | `EventType.PATIENT_UPDATED` | `patients` | `notifications` |
 | `payment.allocated` | `EventType.PAYMENT_ALLOCATED` | `payments` | `activity_journal`, `billing` |
 | `payment.recorded` | `EventType.PAYMENT_RECORDED` | `payments` | — |
@@ -515,6 +516,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Publishers:** _none in tree — declared but unused_
 - **Subscribers:** —
 
+### `document.consent_deleted`
+
+- **Constant:** `EventType.DOCUMENT_CONSENT_DELETED`
+- **Publishers:**
+  - `documents` — `backend/app/modules/documents/consent_service.py`
+- **Subscribers:**
+  - `activity_journal`
+
 ### `document.deleted`
 
 - **Constant:** `EventType.DOCUMENT_DELETED`
@@ -917,6 +926,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Subscribers:**
   - `imaging_viewer`
   - `media`
+  - `recalls`
 
 ### `patient.updated`
 

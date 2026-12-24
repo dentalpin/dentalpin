@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix(#1733): new READ tool `list_patient_ortho_cases` (wraps `OrthoCaseService.list_for_patient`, `orthodontics.cases.read`) returns a patient's case ids, so the copilot can call `get_ortho_case_status` / `register_ortho_control` on a case whose control is not overdue; only `list_overdue_ortho_controls` returned case ids before.
+- fix(#1648): the case sheet's photo upload sends a `title` (file name without extension) and `media_category=clinical` to `POST /media/patients/{id}/photos`; it sent only `file` and `media_kind`, so every upload was refused (422, then 400) and nothing was attached to the case.
+- fix: the patient summary's orthodontics card reads the patient from the slot's `ctx` prop; it read a `patientId` prop the summary never passes, so it listed every active case in the clinic and showed the same case on every patient's summary.
 - fix(#1537): the new-control form's appointment picker leaves out the patient's cancelled and no-show appointments; it listed every upcoming one by date and time, so a cancelled visit looked like the next appointment.
 - fix(#1526): a control saved for an archived patient's case no longer upserts the `ortho_review` recall (recalls now refuses archived patients); the control itself is still recorded.
 - fix(#1504): the new-control form asks the agenda for the patient's upcoming appointments only (`start_date` = now), so its appointment picker still offers the next visit to a patient with more than 100 appointments; it used to read the oldest 100 and find none in the future.

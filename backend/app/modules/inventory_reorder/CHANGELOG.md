@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- fix(#1745): `generate_reorder_orders` passes `ctx.supervisor_id` as the draft orders' `created_by` (was `None`).
+- fix(#1770): purchase orders generated from suggestions no longer carry the hard-coded English note "Reorder suggestions", which printed under the translated Notes heading of the supplier PDF ("Observaciones: Reorder suggestions"). Generated drafts have no notes.
+- fix(#1666): a consumable deduction put back by an undone treatment (deleted or set back to planned, #1359) no longer counts toward `usage_90d`. The reversal row (positive `correction` with a `treatment_performance` reference) now offsets its deduction when both are in the window; three crowns performed and undone used to read as 30 units of demand and suggest an order. PATCH corrections still offset nothing.
 - fix(#1360): a stock `correction` (absolute set through `PATCH /inventory/{id}`) no longer counts toward `usage_90d`. Fixing a mistyped opening stock of 1000 to 100 used to read as 900 units of demand and inflate the reorder point and suggested quantity. Manual `adjustment` rows still count.
 - fix(#1361): stock plus on-order exactly at the reorder point now gets a suggestion, matching inventory's low-stock rule (`stock <= min`); only stock strictly above the point is skipped. A suggestion that would round to 0 is skipped.
 - fix(#992): a repeated `item_ids` entry counts once. Each supplier's PO is committed by `create_order`, so a duplicate used to leave the earlier suppliers' drafts behind and answer 400.

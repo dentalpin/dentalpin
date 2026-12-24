@@ -14,11 +14,13 @@ related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/[clinicId].vue
   - backend/app/modules/online_booking/frontend/composables/usePublicBooking.ts
   - frontend/server/utils/bookingEmbed.ts
-last_verified_commit: 64eb2ee
+last_verified_commit: 67c88428
 ---
 # Public booking page
 
 Patients open this page without an account. It lives on your DentalPin address: `https://<your-dentalpin-address>/p/booking/<clinic id>`. **Public page settings** in [Online requests](requests.md) shows the exact address.
+
+Visitors can open the booking link without access to the staff site. Use the public address when sharing the link.
 
 ## What patients see
 

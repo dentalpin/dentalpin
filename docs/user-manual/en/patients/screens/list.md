@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: c84c3c08
+last_verified_commit: 698c75eb
 screenshots:
   - patients.png
 ---
@@ -43,7 +43,8 @@ filter, open a patient's detail page, or create a new patient.
    top of the list. The query filters by exact and partial matches across
    identity fields. A phone number matches however it was saved: spaces,
    dashes, brackets and a country prefix ("+34") are ignored once you type
-   at least 6 digits.
+   at least 6 digits. The search also looks at the patient's secondary
+   numbers (home, work, other) the same way.
 2. Press **Enter** or wait for debounce — results refresh in place.
 3. Click any row to open the
    [patient detail](./detail.md) screen.

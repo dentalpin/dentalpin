@@ -7,6 +7,7 @@
     "amount": "المبلغ",
     "description": "الوصف",
     "filterByCategory": "تصفية حسب الفئة",
+    "allCategories": "كل الفئات",
     "delete": "حذف",
     "deleteTitle": "حذف مصروف",
     "deleteMessage": "حذف هذا المصروف؟ لا يمكن التراجع عن هذا الإجراء.",

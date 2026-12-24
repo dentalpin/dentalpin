@@ -5,8 +5,8 @@ Most handlers follow the own-session contract:
 - Signature ``async def on_*(data: dict) -> None`` — matches the event bus
   calling convention (``handler(data)``).
 - Except for the appointment lifecycle (scheduled, confirmed, checked-in,
-  in-treatment, completed, cancelled, no-show) and the orthodontic case
-  handlers, opens its own DB session via :func:`async_session_maker`, commits
+  in-treatment, completed, cancelled, no-show), billing issue/payment
+  transitions and the orthodontic case handlers, opens its own DB session via :func:`async_session_maker`, commits
   on success and rolls back on failure — deliberately own-session (ADR 0019,
   audited in issue #183): the timeline is a log and must never be able to
   fail the event it is logging.
@@ -16,8 +16,8 @@ Most handlers follow the own-session contract:
 - Skips events without a ``patient_id`` (administrative/clinic-scoped events
   have nowhere to land in the ficha del paciente).
 
-The appointment-lifecycle and orthodontic handlers instead declare a ``db``
-parameter and so run inside the publisher's transaction: the event bus offers
+The appointment-lifecycle, billing issue/payment and orthodontic handlers
+instead declare a ``db`` parameter and so run inside the publisher's transaction: the event bus offers
 the session via ``publish(..., db=db)``, and agenda and orthodontics already
 publish these events that way. Their timeline entries are written inside a
 savepoint of that transaction — the row is visible because it is the same
@@ -92,6 +92,7 @@ async def _record(
     event_data: dict | None = None,
     occurred_at_key: str = "occurred_at",
     created_by_key: str | None = None,
+    once_per_source: bool = False,
     db: AsyncSession | None = None,
 ) -> None:
     """Insert a timeline row, using the caller's transaction when provided.
@@ -107,6 +108,10 @@ async def _record(
     share its transaction or miss it entirely; they run inside a savepoint so
     that sharing the transaction does not cost the #183 guarantee — a failed
     insert rolls back the savepoint, not the appointment.
+
+    ``once_per_source`` skips the insert when the patient already has an
+    entry with the same ``(event_type, source_id)``: for events that can be
+    published more than once for the same row (a retried send).
     """
     ids = _required_ids(data, "clinic_id", "patient_id", source_id_key)
     if ids is None:
@@ -124,6 +129,10 @@ async def _record(
             created_by = None
 
     async def insert(session: AsyncSession) -> None:
+        if once_per_source and await TimelineService.has_entry(
+            session, clinic_id, patient_id, event_type, source_table, source_id
+        ):
+            return
         await TimelineService.add_entry(
             db=session,
             clinic_id=clinic_id,
@@ -305,7 +314,7 @@ async def on_appointment_in_treatment(data: dict, *, db: AsyncSession) -> None:
 # ---------------------------------------------------------------------------
 
 
-async def on_tooth_treatment_performed(data: dict) -> None:
+async def on_tooth_treatment_performed(data: dict, *, db: AsyncSession) -> None:
     name = data.get("treatment_name") or data.get("clinical_type") or "tratamiento"
     teeth = data.get("tooth_numbers") or []
     teeth_label = ", ".join(str(t) for t in teeth) if teeth else None
@@ -323,7 +332,8 @@ async def on_tooth_treatment_performed(data: dict) -> None:
             "tooth_numbers": teeth,
         },
         occurred_at_key="performed_at",
-        created_by_key="performed_by",
+        created_by_key="recorded_by",
+        db=db,
     )
 
 
@@ -525,8 +535,11 @@ async def on_treatment_plan_reactivated(data: dict) -> None:
     )
 
 
-async def on_invoice_issued(data: dict) -> None:
+async def on_invoice_issued(data: dict, *, db: AsyncSession) -> None:
     number = data.get("invoice_number")
+    event_data = {"invoice_number": number, "total": data.get("total")}
+    if application := data.get("on_account_application"):
+        event_data["on_account_application"] = application
     await _record(
         event_type=EventType.INVOICE_ISSUED,
         event_category="financial",
@@ -534,11 +547,12 @@ async def on_invoice_issued(data: dict) -> None:
         data=data,
         source_id_key="invoice_id",
         title=f"Factura emitida: {number}" if number else "Factura emitida",
-        event_data={"invoice_number": number, "total": data.get("total")},
+        event_data=event_data,
+        db=db,
     )
 
 
-async def on_invoice_paid(data: dict) -> None:
+async def on_invoice_paid(data: dict, *, db: AsyncSession) -> None:
     number = data.get("invoice_number")
     await _record(
         event_type=EventType.INVOICE_PAID,
@@ -548,6 +562,7 @@ async def on_invoice_paid(data: dict) -> None:
         source_id_key="invoice_id",
         title=f"Factura pagada: {number}" if number else "Factura pagada",
         event_data={"invoice_number": number, "total": data.get("total")},
+        db=db,
     )
 
 
@@ -587,6 +602,7 @@ async def on_notification_sent(data: dict) -> None:
             "subject": data.get("subject"),
             "template_key": data.get("template_key"),
         },
+        once_per_source=True,
     )
 
 
@@ -603,11 +619,19 @@ async def on_notification_reply_received(data: dict) -> None:
             "channel": data.get("channel"),
             "from_address": data.get("from_address"),
         },
+        once_per_source=True,
     )
 
 
 async def on_notification_failed(data: dict) -> None:
-    """Record a failed outbound send (every channel) from ``notification.failed``."""
+    """Record a failed outbound send (every channel) from ``notification.failed``.
+
+    The gateway publishes ``notification.failed`` on every failed attempt
+    (up to ``max_attempts``), so a message keeps at most one failed entry.
+    If a later retry goes through, ``notification.sent`` adds its own entry
+    after it: the feed is append-only, so the failure stays on record and the
+    newer "sent" entry shows the outcome.
+    """
     subject = data.get("subject") or data.get("template_key") or "mensaje"
     await _record(
         event_type=EventType.NOTIFICATION_FAILED,
@@ -623,6 +647,7 @@ async def on_notification_failed(data: dict) -> None:
             "template_key": data.get("template_key"),
             "error_message": data.get("error_message"),
         },
+        once_per_source=True,
     )
 
 
@@ -838,6 +863,7 @@ async def on_prescription_issued(data: dict) -> None:
         data=data,
         source_id_key="source_id",
         title="Receta emitida",
+        created_by_key="user_id",
     )
 
 
@@ -850,6 +876,7 @@ async def on_prescription_cancelled(data: dict) -> None:
         data=data,
         source_id_key="source_id",
         title="Receta cancelada",
+        created_by_key="user_id",
     )
 
 

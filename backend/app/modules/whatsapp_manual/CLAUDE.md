@@ -4,6 +4,10 @@ Optional community module for staff-operated WhatsApp delivery. It depends on
 `notifications`, `patients`, and `agenda`. It registers its adapter and expiry
 job on activation and owns an Alembic branch and the declaration table.
 
+## Home reminders (#1587)
+
+useDraftSequence always opens the first pending draft and tracks its exact ID until a decision. Focus and visibility events can only display the question. Only an explicit affirmative action calls mark_sent. Closing or declining stops the sequence.
+
 ## Public API
 
 Routes under `/api/v1/whatsapp_manual`.
@@ -27,7 +31,9 @@ with the event's Jinja variables, for example `{{ patient_name }}` and
 `{{ appointment_date }}` for reminders (printed on the clinic's clock in the
 message locale's date order). The adapter uses the clinic template
 then the gateway's system-template fallback for that locale. Staff drafts
-carry literal text. The patient button uses `patient.summary.actions`.
+carry literal text. The patient button uses `patient.summary.actions`;
+the same button fills agenda's `appointment.mobile.quick_actions` slot
+(mobile quick-actions sheet) when the patient has a phone.
 Appointment notifications use the existing agenda menu.
 Missing or invalid text is recorded as skipped.
 

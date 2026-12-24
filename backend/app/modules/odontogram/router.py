@@ -5,9 +5,11 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.patient_access import RecordPatientAccess
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
@@ -28,10 +30,12 @@ from .schemas import (
     ToothRecordWithTreatmentsResponse,
     TreatmentCreate,
     TreatmentPerform,
+    TreatmentPricePreview,
     TreatmentResponse,
     TreatmentUpdate,
 )
 from .service import (
+    InvalidPerformerError,
     OdontogramService,
     TreatmentAlreadyPerformedError,
     TreatmentService,
@@ -41,16 +45,19 @@ from .service import (
 router = APIRouter()
 
 
-async def validate_patient_access(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> Patient:
+async def validate_patient_access(
+    db: AsyncSession, clinic_id: UUID, patient_id: UUID, *, lock: bool = False
+) -> Patient:
     from sqlalchemy import select
 
-    result = await db.execute(
-        select(Patient).where(
-            Patient.id == patient_id,
-            Patient.clinic_id == clinic_id,
-            Patient.status != "archived",
-        )
+    query = select(Patient).where(
+        Patient.id == patient_id,
+        Patient.clinic_id == clinic_id,
+        Patient.status != "archived",
     )
+    # Serialize retries for the same patient without blocking timeline handlers
+    # that insert an activity row using a foreign key to that patient.
+    result = await db.execute(query.with_for_update(key_share=True) if lock else query)
     patient = result.scalar_one_or_none()
     if not patient:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
@@ -330,7 +337,24 @@ async def create_treatment(
     go through this endpoint. `scope` is derived from tooth count when omitted for
     non-global treatments; globals must pass `scope` explicitly.
     """
-    await validate_patient_access(db, ctx.clinic_id, patient_id)
+    request_id = data.performed_request_id
+    await validate_patient_access(db, ctx.clinic_id, patient_id, lock=request_id is not None)
+    if data.price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=403, detail="Permission denied: odontogram.treatments.price_override"
+        )
+    if request_id is not None:
+        recorded = await TreatmentService.get_treatment(db, ctx.clinic_id, request_id)
+        if recorded is not None:
+            if recorded.patient_id != patient_id or recorded.status != "performed":
+                raise HTTPException(
+                    status_code=409, detail="Performed treatment request already used"
+                )
+            return ApiResponse(
+                data=TreatmentResponse.model_validate(build_treatment_response(recorded))
+            )
     # Schema `validate_shape` always resolves `scope` (raising if ambiguous).
     assert data.scope is not None
     try:
@@ -350,10 +374,68 @@ async def create_treatment(
             source_module=data.source_module,
             scope=data.scope,
             arch=data.arch,
+            performed_by=data.performed_by,
+            treatment_id=request_id,
         )
+        if request_id is not None:
+            if (
+                data.price is None
+                and "quoted_price" in data.model_fields_set
+                and treatment.price_snapshot != data.quoted_price
+            ):
+                raise HTTPException(
+                    status_code=409, detail="Catalog price changed after confirmation"
+                )
+            performed = await TreatmentService.perform(
+                db,
+                ctx.clinic_id,
+                treatment.id,
+                ctx.user_id,
+                performed_by=data.performed_by,
+                price=data.price,
+            )
+            assert performed is not None
+            treatment = performed
+    except IntegrityError as exc:
+        if request_id is None:
+            raise
+        raise HTTPException(
+            status_code=409, detail="Performed treatment request could not be recorded"
+        ) from exc
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
+
+
+@router.post(
+    "/patients/{patient_id}/treatments/price-preview",
+    response_model=ApiResponse[TreatmentPricePreview],
+)
+async def preview_treatment_price(
+    patient_id: UUID,
+    data: TreatmentCreate,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[TreatmentPricePreview]:
+    await validate_patient_access(db, ctx.clinic_id, patient_id)
+    assert data.scope is not None
+    try:
+        price, catalog_names = await TreatmentService.preview_price(
+            db,
+            ctx.clinic_id,
+            data.catalog_item_id,
+            data.clinical_type,
+            data.scope,
+            data.tooth_numbers,
+            data.teeth,
+            data.surfaces,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return ApiResponse(data=TreatmentPricePreview(price=price, catalog_names=catalog_names))
 
 
 @router.get(
@@ -423,15 +505,19 @@ async def update_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentResponse]:
-    treatment = await TreatmentService.update(
-        db=db,
-        clinic_id=ctx.clinic_id,
-        treatment_id=treatment_id,
-        user_id=ctx.user_id,
-        status=data.status,
-        notes=data.notes,
-        surfaces=data.surfaces,
-    )
+    try:
+        treatment = await TreatmentService.update(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            treatment_id=treatment_id,
+            user_id=ctx.user_id,
+            status=data.status,
+            notes=data.notes,
+            surfaces=data.surfaces,
+            performed_by=data.performed_by,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not treatment:
         raise HTTPException(status_code=404, detail="Treatment not found")
     return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
@@ -467,7 +553,10 @@ async def perform_treatment(
             treatment_id=treatment_id,
             user_id=ctx.user_id,
             notes=data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except TreatmentAlreadyPerformedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not treatment:

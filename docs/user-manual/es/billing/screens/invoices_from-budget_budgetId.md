@@ -4,7 +4,7 @@ screen: from-budget
 route: /invoices/from-budget/[budgetId]
 related_endpoints:
   - GET /api/v1/billing/series
-  - GET /api/v1/billing/settings
+  - GET /api/v1/billing/issue-requirements
   - GET /api/v1/budget/budgets/{budget_id}
   - POST /api/v1/billing/invoices/from-budget/{budget_id}
   - GET /api/v1/patients/{patient_id}
@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/from-budget/[budgetId].vue
   - backend/app/modules/billing/router.py
-last_verified_commit: eab5bb31
+last_verified_commit: 5bf86e62
 ---
 
 # Factura desde presupuesto
@@ -43,16 +43,16 @@ y qué cantidades incluir.
   líneas, sin IVA) se escriben en cada línea de la factura — la
   factura suma lo que el paciente firmó. En facturación parcial el
   descuento se prorratea por la cantidad facturada; la etiqueta de
-  descuento de cada fila sigue la cantidad que estás facturando. Las
-  filas no seleccionadas muestran el precio neto del presupuesto. La
-  vista previa muestra las mismas cifras que tendrá la factura.
+  descuento de cada fila sigue la cantidad que estás facturando. La
+  factura que factura las últimas unidades pendientes de una línea se
+  lleva lo que queda de su descuento, así que las facturas de una
+  línea suman el presupuesto al céntimo (su vista previa puede
+  mostrar un céntimo de más o de menos). Las filas no seleccionadas
+  muestran el precio neto del presupuesto. Por lo demás, la vista
+  previa muestra las mismas cifras que tendrá la factura.
 - **Receptor.** Por defecto el paciente. Puedes definir un pagador
   distinto (compañía, mutua, familiar) antes de emitir.
-- **Datos de facturación.** La tarjeta muestra nombre, NIF y email
-  que irán en la factura. Si el paciente no tiene NIF ni DNI/NIE
-  aparece el aviso *Faltan datos* con el botón **Editar datos del
-  paciente**, que abre el modal de facturación y vuelve aquí al
-  guardar.
+- **Datos de facturación.** Si se exige el NIF/CIF, completa los datos de facturación en la ficha del paciente antes de emitir. Si la clínica puede comprobarlo al emitir, **Sin NIF/CIF** es un aviso informativo. Puedes añadir el identificador desde la ficha.
 - **Plazo de pago.** Solo se muestra si el presupuesto tiene importe
   pendiente de cobro; el plazo llega precargado con el valor por
   defecto de la clínica

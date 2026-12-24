@@ -502,3 +502,98 @@ async def test_digest_keeps_data_after_many_runs_in_one_process(
 
     mine = [e for e in seen if e["recipient_user_id"] == user_id]
     assert len(mine) == 40, f"digest stopped after {len(mine)} runs"
+
+
+@pytest.mark.asyncio
+async def test_digest_reports_real_totals_and_skips_cancelled_appointments(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic,
+    test_patient,
+    monkeypatch,
+) -> None:
+    """60 overdue recalls and 55 sent budgets must not read as 30 / 20, and
+    a cancelled or no-show appointment is not one of today's appointments."""
+    import re
+    from datetime import date
+    from uuid import UUID, uuid4
+
+    from app.core.auth.models import User
+    from app.modules.agenda.service import AppointmentService
+    from app.modules.budget.models import Budget
+    from app.modules.copilot import tasks
+    from app.modules.recalls.models import Recall
+
+    user_id = await _enable_digest_for_me(db_session, client, auth_headers, test_clinic.id)
+    user = await db_session.get(User, UUID(user_id))
+    for i in range(60):
+        db_session.add(
+            Recall(
+                id=uuid4(),
+                clinic_id=test_clinic.id,
+                patient_id=test_patient.id,
+                due_month=date(2020, 1 + i % 12, 1),
+                reason="checkup",
+                status="pending",
+            )
+        )
+    for i in range(55):
+        db_session.add(
+            Budget(
+                clinic_id=test_clinic.id,
+                patient_id=test_patient.id,
+                budget_number=f"PRES-2031-{i:04d}",
+                status="sent",
+                valid_from=date(2031, 1, 1),
+                created_by=user.id,
+            )
+        )
+    for hour, status in ((9, "scheduled"), (10, "cancelled"), (11, "no_show")):
+        appt = await AppointmentService.create_appointment(
+            db_session,
+            test_clinic.id,
+            {
+                "patient_id": test_patient.id,
+                "professional_id": user.id,
+                "start_time": datetime(2032, 1, 5, hour, 0, tzinfo=UTC),
+                "end_time": datetime(2032, 1, 5, hour, 30, tzinfo=UTC),
+            },
+            send_patient_notification=False,
+        )
+        appt.status = status
+    await db_session.commit()
+
+    sent: list[dict] = []
+
+    class _CapturingEmail:
+        async def send_templated(self, **kwargs):
+            sent.append(kwargs)
+            return type("R", (), {"status": type("S", (), {"value": "sent"})()})()
+
+    monkeypatch.setattr(tasks, "EmailService", _CapturingEmail)
+    await send_morning_digests(datetime(2032, 1, 5, 8, 0, tzinfo=UTC))
+    assert len(sent) == 1
+
+    from app.core.email.service import EmailService
+
+    renderer = EmailService()
+    renderer._initialize()
+    html = renderer._render_template("copilot_morning_digest", "en", sent[0]["context"])
+    headings = re.findall(r"<h3>(.*?)</h3>", html)
+    assert headings == [
+        "Today's appointments (1)",
+        "Overdue recalls (60)",
+        "Unanswered budgets (55)",
+    ]
+    # The rows shown stay bounded, and the email says how many are left out.
+    assert html.count("Priority</div>") == tasks.DIGEST_SECTION_LIMIT
+    assert "+10 more" in html
+    assert "+5 more" in html
+    # Every locale shows the real totals too.
+    from app.core.email.service import TEMPLATES_DIR
+
+    for loc in sorted(p.name for p in TEMPLATES_DIR.iterdir() if p.is_dir()):
+        page = renderer._render_template("copilot_morning_digest", loc, sent[0]["context"])
+        assert "(60)</h3>" in page and "(55)</h3>" in page, loc
+        assert ">+10 " in page or "மேலும் 10<" in page, loc

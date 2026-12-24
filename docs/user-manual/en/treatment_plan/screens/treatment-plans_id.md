@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
   - GET /api/v1/treatment_plan/treatment-plans
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
+  - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
@@ -18,12 +19,14 @@ related_endpoints:
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/contact-log
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items
+  - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/items/bulk
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/link-budget
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reactivate
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/reopen
   - POST /api/v1/treatment_plan/treatment-plans/{plan_id}/sync-budget
   - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}
   - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}
+  - PUT /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/installments
 related_permissions:
   - treatment_plan.plans.read
   - treatment_plan.plans.write
@@ -33,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b9a93100
+last_verified_commit: f0bf8b93
 ---
 
 # Treatment plan detail
@@ -83,6 +86,16 @@ The treatment bar under the odontogram shows the therapeutic
 categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
 **Full mouth** tab:
 
+- **Unplanned diagnoses strip (draft plans).** In an unlocked `draft`
+  plan, users with `odontogram.treatments.write` see a collapsible
+  **Unplanned diagnoses** strip above the item list whenever the patient
+  still has diagnosed pathologies without a covering planned, active, or
+  subsequently performed therapeutic treatment. Hovering a row highlights
+  the tooth on the odontogram;
+  clicking **Plan** creates the suggested (editable) therapeutic
+  treatment inheriting tooth and surfaces and attaches it to the plan
+  in one step. If attaching the item fails, the newly created planned
+  treatment is rolled back automatically.
 - **Per-tooth treatments** — select the treatment, then click the
   tooth (or teeth) on the odontogram.
 - **Full mouth** — treatments with no tooth attached (first visit,
@@ -94,6 +107,31 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
   filter by name.
 - In the plan item list, full-mouth treatments show no tooth number;
   arch treatments indicate upper/lower.
+- **Recurring fees with instalments** — only catalog items marked
+  **Allows instalments** accept a **Number of instalments** (`2–120`)
+  when added to an editable plan; it creates a single line priced
+  `N × P` with `N` pending sessions of `P` labelled `1/N`, `2/N`, ….
+  The field appears once, prefilled to `12` (with a live total preview
+  for full-mouth and arch items). From an editable pending line of such
+  an item, use **Change number of instalments** to add or remove
+  trailing pending sessions without touching already completed sessions;
+  reducing below the number of completed sessions is refused. Quotes
+  generated or synced from the plan display the line as `N × P` using
+  quantity `N`.
+
+### If you already marked treatments as planned in Diagnosis
+
+1. Open the patient's plan under **Clinical → Treatment plans**.
+2. Choose **Add planned treatments from the odontogram**. The count shows
+   how many treatments have no plan. The button appears only when there
+   are eligible treatments and you can edit the plan.
+3. Review the name, teeth or area and recorded price. All treatments start
+   selected. Uncheck any you want to keep for another plan.
+4. Click **Add**. An existing draft quote updates automatically. Otherwise
+   you can quote the treatments from the plan.
+
+If someone has already added one of the treatments, the whole batch is
+cancelled. Review the refreshed list and select again.
 
 ## Confirm a plan
 
@@ -119,6 +157,13 @@ accepts it, the remaining sessions take the new prices and discounts.
    suggest a follow-up recall based on `treatment_category_key`.
 3. To record a clinical note at that moment, use the *Add note*
    button (contributed by `clinical_notes`).
+
+**Performed by.** The treatment is recorded as performed by the item's
+assigned doctor (then the appointment's doctor, then you). To record a
+different professional, mark the treatment from the odontogram edit
+modal or from the appointment follow-up prompt, which both show a
+**Performed by** selector. The history keeps who recorded it when that
+is someone else.
 
 ## Multi-session treatments
 

@@ -9,6 +9,8 @@ Patient identity: name, contact, demographics, status. Foundational
 module — most other modules depend on it. Soft-deleted via `status`,
 never hard-deleted.
 
+Both demographics selects fill the form grid column, including when national_id_type is unset. The change leaves the field values and update payload unchanged.
+
 ## Models
 
 - `Patient` — identity row keyed on `(clinic_id, id)`. Status enum
@@ -75,4 +77,8 @@ leaves.
 - [Permissions](./permissions.md) — `patients.read`, `patients.write`.
 - Module CLAUDE notes: [`backend/app/modules/patients/CLAUDE.md`](../../../backend/app/modules/patients/CLAUDE.md).
 
-Patient demographics support optional labelled `secondary_phones`; they are distinct from the clinical emergency contact. Existing primary `phone` behavior is unchanged.
+Patient demographics support optional labelled `secondary_phones`; they are distinct from the clinical emergency contact. Existing primary `phone` behavior is unchanged. The list search (`GET /patients`, `POST /patients/search`, `search_patients` tool) matches a phone-shaped search against each secondary number on digits only, like `phone` (#1652); telephony falls back to secondary numbers when no main phone matches the caller, while WhatsApp and SMS replies match `phone` only.
+
+## Draft billing data (#1627)
+
+Billing address overrides replace the entire patient address. Use the same `addressPayload` rule for saving and for hiding patient address placeholders, including the default country exception. Name, tax ID and email still fall back independently.

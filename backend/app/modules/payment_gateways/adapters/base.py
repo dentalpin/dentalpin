@@ -46,10 +46,13 @@ WebhookEventType = Literal[
 class GatewayCustomerInfo:
     """Optional contact info for checkout prefill / receipts.
 
-    Never persisted by ``payment_gateways`` beyond the lifetime of one
-    ``initiate_payment`` call — the adapter uses it to prefill the
-    provider's checkout UI (e.g. Razorpay's ``prefill.contact``); the
-    patient's own record stays the source of truth.
+    The adapter uses it to prefill the provider's checkout UI (e.g.
+    Razorpay's ``prefill.contact``); the patient's own record stays the
+    source of truth. ``payment_gateways`` does not store this object, but
+    whatever the adapter copies into ``checkout_payload`` is stored with
+    the request: an adapter that copies ``email``/``phone`` there must put
+    them under a key in ``payment_gateways.erasure.CONTACT_KEYS``
+    (``email``; ``contact`` or ``phone``) so a GDPR erasure blanks them.
     """
 
     name: str | None = None
@@ -65,8 +68,9 @@ class GatewayCheckoutResult:
     method: str  # echoes the requested rail: upi | qr | card | payment_link
     redirect_url: str | None = None
     # Opaque payload the frontend hands to the provider's own checkout
-    # SDK (e.g. Razorpay Checkout.js options) — never inspected by
-    # ``payment_gateways`` beyond passing it through to the client.
+    # SDK (e.g. Razorpay Checkout.js options) — passed through to the
+    # client; ``payment_gateways`` only blanks the contact keys in it on a
+    # GDPR erasure (see ``GatewayCustomerInfo``).
     checkout_payload: dict | None = None
     qr_image_url: str | None = None
     qr_payload: str | None = None  # raw UPI-intent string, for a self-rendered QR

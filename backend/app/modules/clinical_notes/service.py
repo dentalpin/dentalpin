@@ -303,6 +303,7 @@ class NoteService:
         body: str,
         user_id: UUID,
         is_admin: bool,
+        attachment_document_ids: Iterable[UUID] | None = None,
     ) -> ClinicalNote | None:
         # Eager-load the author: the caller hands this straight to
         # ``ClinicalNoteResponse``, whose ``author`` field makes Pydantic
@@ -329,6 +330,22 @@ class NoteService:
             return None
         if note.author_id != user_id and not is_admin:
             raise PermissionError("Only the author or an admin can edit this note")
+        doc_ids = list(attachment_document_ids or [])
+        if doc_ids:
+            # Same links as create, appended after the note's current
+            # attachments. Resolving the owner refuses a removed one, as
+            # every other write does (#1401). Linked before the body
+            # changes, so a refused document leaves the note untouched.
+            patient_id = await resolve_owner_patient(db, clinic_id, note.owner_type, note.owner_id)
+            existing = await list_attachments_for_note(db, clinic_id, note.id)
+            await _link_documents_to_note(
+                db,
+                clinic_id=clinic_id,
+                document_ids=doc_ids,
+                note=note,
+                expected_patient_id=patient_id,
+                start_order=len(existing),
+            )
         note.body = body
         await db.flush()
         return note
@@ -371,6 +388,7 @@ async def _link_documents_to_note(
     document_ids: list[UUID],
     note: ClinicalNote,
     expected_patient_id: UUID,
+    start_order: int = 0,
 ) -> None:
     """Link each document to (a) the note's own owner and (b) the note itself.
 
@@ -388,7 +406,7 @@ async def _link_documents_to_note(
         if doc.patient_id != expected_patient_id:
             raise AttachmentPatientMismatchError("Document does not belong to the owner's patient")
 
-    for order, doc_id in enumerate(document_ids):
+    for order, doc_id in enumerate(document_ids, start=start_order):
         # Link to the note's owner so the gallery for that owner sees it.
         await AttachmentService.link(
             db,

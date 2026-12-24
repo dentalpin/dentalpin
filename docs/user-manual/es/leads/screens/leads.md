@@ -29,7 +29,9 @@ a la persona y convertirla en paciente o descartar la tarjeta.
 ## El listado
 
 Cada tarjeta muestra las iniciales de quien consulta, con el color del estado,
-el nombre con su etiqueta de estado, el **motivo** (de qué va la llamada), el
+el nombre con su etiqueta de estado — y, cuando la consulta no llegó por el
+formulario web, una etiqueta que dice de dónde viene (**Teléfono**, **Chat**,
+**Otro canal**; una consulta así puede no traer email) — el **motivo** (de qué va la llamada), el
 teléfono y la descripción recortada a una línea y — en pantallas anchas — una
 **tira semanal con los días en que se le puede llamar** y cuánto tiempo hace que
 llegó la consulta. Los textos largos se recortan en la tarjeta; el panel lateral
@@ -50,7 +52,10 @@ los muestra completos.
   descartadas: nada queda fuera de tu alcance.
 - Marcar una tarjeta como **Contactada**, **Convertida** o **Descartada** la saca
   de la vista por defecto; cambia el chip (o quítalo) para volver a encontrarla.
-- El **buscador** mira en el nombre, el teléfono y el email.
+- El **buscador** mira en el nombre, el teléfono y el email. Cada palabra debe
+  coincidir, en cualquier orden ("Ruiz Marta" encuentra a Marta Ruiz). Un
+  teléfono se encuentra igual que se guardara: a partir de 6 dígitos se ignoran
+  espacios, guiones, paréntesis y el prefijo de país ("+34").
 
 ## Convertir una solicitud en paciente
 

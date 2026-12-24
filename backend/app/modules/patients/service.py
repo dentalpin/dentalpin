@@ -5,15 +5,20 @@ Moved from ``app.modules.clinical.service`` in Fase B.1 chunk 2.
 
 from __future__ import annotations
 
-import re
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import and_, column, func, or_, select, table, text
+from sqlalchemy import case, cast, column, func, literal, or_, select, table, union_all
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import EventType, event_bus
-from app.core.list_query import parse_sort
+from app.core.list_query import (
+    parse_sort,
+    phone_digits_match,
+    phone_search_key,
+    search_condition,
+)
 
 from .models import Patient
 
@@ -21,7 +26,7 @@ from .models import Patient
 # and prevents callers from sorting by arbitrary columns.
 #
 # ``last_visit`` is handled out-of-band (see ``list_patients``) because it
-# lives in the ``agenda.appointments`` table and ``patients`` is foundational
+# uses consumer-owned tables and ``patients`` is foundational
 # (``depends=[]``) — same workaround as ``get_recent_patients``.
 _SORT_ALLOW = {
     "last_name": Patient.last_name,
@@ -32,12 +37,12 @@ _SORT_ALLOW = {
 _SORT_DEFAULT = "last_visit:desc"
 _SORT_LAST_VISIT = "last_visit"
 
-# Lightweight reference to the agenda ``appointments`` table — avoids
-# importing ``Appointment`` from the agenda module while keeping the
-# query in SQLAlchemy Core rather than raw text(). The table name is
-# the only contract; agenda renames must be coordinated here.
+# Lightweight references avoid imports from consumer modules. The agenda
+# ``appointments`` and odontogram ``treatments`` table names are contracts;
+# coordinate renames of either table with this module.
 _appointments_t = table(
     "appointments",
+    column("id"),
     column("patient_id"),
     column("clinic_id"),
     column("start_time"),
@@ -45,77 +50,111 @@ _appointments_t = table(
 )
 
 
+_treatments_t = table(
+    "treatments",
+    column("id"),
+    column("patient_id"),
+    column("clinic_id"),
+    column("status"),
+    column("performed_at"),
+    column("deleted_at"),
+)
+
+
+def visit_events(clinic_id: UUID):
+    """Eligible visit events, shared by list ordering and the agenda card.
+
+    Future performed timestamps cannot establish a visit yet. Completed
+    appointments keep their existing semantics. Notes and planned treatments
+    are not visits. In a timestamp tie the card prefers the appointment.
+    """
+    return union_all(
+        select(
+            _appointments_t.c.patient_id,
+            _appointments_t.c.id.label("event_id"),
+            _appointments_t.c.start_time.label("visited_at"),
+            literal("appointment").label("source"),
+        ).where(
+            _appointments_t.c.clinic_id == clinic_id,
+            _appointments_t.c.patient_id.is_not(None),
+            _appointments_t.c.status == "completed",
+        ),
+        select(
+            _treatments_t.c.patient_id,
+            _treatments_t.c.id.label("event_id"),
+            _treatments_t.c.performed_at.label("visited_at"),
+            literal("treatment").label("source"),
+        ).where(
+            _treatments_t.c.clinic_id == clinic_id,
+            _treatments_t.c.status == "performed",
+            _treatments_t.c.performed_at.is_not(None),
+            _treatments_t.c.performed_at <= func.now(),
+            _treatments_t.c.deleted_at.is_(None),
+        ),
+    ).subquery()
+
+
+def last_visits(clinic_id: UUID):
+    events = visit_events(clinic_id)
+    return (
+        select(events.c.patient_id, func.max(events.c.visited_at).label("last_visit"))
+        .group_by(events.c.patient_id)
+        .subquery()
+    )
+
+
 # Fields a free-text search term is matched against. Concatenated
-# ``first_name || ' ' || last_name`` is added per-term so a single term
-# can span the name boundary (e.g. matching "an Sm" against "Juan Smith").
+# ``first_name || ' ' || last_name`` is included so a single term can span
+# the name boundary (e.g. matching "an Sm" against "Juan Smith").
 _SEARCH_FIELDS = (
     Patient.first_name,
     Patient.last_name,
     Patient.phone,
     Patient.email,
     Patient.national_id,
+    func.concat(Patient.first_name, " ", Patient.last_name),
 )
-_FULL_NAME = func.concat(Patient.first_name, " ", Patient.last_name)
-
-# Phone mode (#1373). A search made only of digits and phone punctuation
-# (``+``, spaces, ``-``, ``.``, brackets) with at least this many digits
-# is also compared against a digits-only copy of ``Patient.phone``. Fewer
-# digits (a year, a house number) stay plain text search.
-_PHONE_MIN_DIGITS = 6
-_PHONE_SHAPE = re.compile(r"[\d\s+\-.()]+")
-_NON_DIGITS = re.compile(r"\D")
-# Same rule as ``leads/matching.py`` (``phone_key``): only the trailing 9
-# digits are compared, so a country prefix ("+34", "+1") on either side
-# doesn't matter. ``patients`` is foundational and cannot import leads;
-# keep the two in step, and the frontend twin
-# ``frontend/app/utils/phoneKey.ts`` (duplicate-phone warnings).
-_PHONE_KEY_LENGTH = 9
-_PHONE_DIGITS = func.regexp_replace(func.coalesce(Patient.phone, ""), r"\D", "", "g")
-
-
-def _phone_condition(search: str):
-    """Digits-only match of a phone-shaped search, or ``None``."""
-    if not _PHONE_SHAPE.fullmatch(search):
-        return None
-    digits = _NON_DIGITS.sub("", search)
-    if len(digits) < _PHONE_MIN_DIGITS:
-        return None
-    # Substring, not equality: a partly typed number still finds the
-    # patient, like the plain search does.
-    return _PHONE_DIGITS.contains(digits[-_PHONE_KEY_LENGTH:], autoescape=True)
 
 
 def _search_condition(search: str | None):
     """Build the WHERE clause for a free-text patient search.
 
-    The query is split on whitespace into terms. A patient matches when
-    **every** term matches **some** field (AND across terms, OR across
-    fields). This makes "first last" — and the reversed "last first" —
-    find a patient whose name is split across ``first_name`` and
-    ``last_name``, which a single substring ILIKE could never do.
+    Every whitespace-separated term must match some field, so "first
+    last" and "last first" both find a patient whose name is split over
+    two columns. A phone-shaped search also matches the stored phone on
+    digits only, whatever its spacing or country prefix (#1373). The rules
+    live in ``app.core.list_query.search_condition``, shared with leads.
 
-    A phone-shaped search also matches the stored phone on digits only,
-    whatever its spacing or country prefix (see ``_phone_condition``).
+    The same digits-only match runs over each ``secondary_phones`` number
+    (#1652), so a landline the importer moved there still finds the
+    patient. It is an ``EXISTS``, one row per patient, so the count and
+    the pages stay right.
     """
-    if not search or not search.strip():
-        return None
-    terms = search.split()
-    per_term = []
-    for term in terms:
-        # ``autoescape`` keeps a typed ``%`` / ``_`` literal (#1245).
-        per_term.append(
-            or_(
-                *(field.icontains(term, autoescape=True) for field in _SEARCH_FIELDS),
-                _FULL_NAME.icontains(term, autoescape=True),
-            )
-        )
-    name_match = and_(*per_term)
-    # Added to the plain search, not swapped in: digits may also be part
-    # of a national ID.
-    phone_match = _phone_condition(search.strip())
-    if phone_match is None:
-        return name_match
-    return or_(name_match, phone_match)
+    clause = search_condition(search, _SEARCH_FIELDS, phone_column=Patient.phone)
+    key = phone_search_key(search)
+    if clause is None or key is None:
+        return clause
+    return or_(clause, secondary_phone_match(key))
+
+
+def secondary_phone_match(key: str):
+    """Some ``secondary_phones[*].number`` holds ``key`` on digits only.
+
+    Each number is compared on its own, so digits never run across two
+    numbers. A NULL column or a JSON ``null`` (the importer writes
+    ``None`` for "no extra numbers") is read as an empty list.
+    """
+    phones = case(
+        (func.jsonb_typeof(Patient.secondary_phones) == "array", Patient.secondary_phones),
+        else_=cast(literal("[]"), JSONB),
+    )
+    item = func.jsonb_array_elements(phones).table_valued(column("value", JSONB)).alias("sp")
+    return (
+        select(literal(1))
+        .select_from(item)
+        .where(phone_digits_match(item.c.value["number"].astext, key))
+        .exists()
+    )
 
 
 class PatientService:
@@ -127,33 +166,11 @@ class PatientService:
         clinic_id: UUID,
         limit: int = 8,
     ) -> list[Patient]:
-        """Patients ordered by last visit, falling back to newest created.
-
-        A "visit" is a **completed** appointment — the same definition
-        the patient-summary last-visit card uses — so a future booking
-        never counts as having been seen.
-
-        ``last_visit`` lives in the consumer ``agenda.appointments``
-        table. ``patients`` is foundational (``depends=[]``) so we
-        cannot import the ``Appointment`` model — instead we read the
-        table through a raw SQL fragment. The table name is the only
-        contract; agenda renames must be coordinated here.
-        """
+        """Patients ordered by their latest completed appointment or performed treatment."""
+        visits = last_visits(clinic_id)
         last_visit_rows = (
             await db.execute(
-                text(
-                    """
-                    SELECT patient_id, MAX(start_time) AS last_visit
-                    FROM appointments
-                    WHERE clinic_id = :clinic_id
-                      AND patient_id IS NOT NULL
-                      AND status = 'completed'
-                    GROUP BY patient_id
-                    ORDER BY last_visit DESC
-                    LIMIT :limit
-                    """
-                ),
-                {"clinic_id": clinic_id, "limit": limit},
+                select(visits.c.patient_id).order_by(visits.c.last_visit.desc()).limit(limit)
             )
         ).all()
 
@@ -252,23 +269,9 @@ class PatientService:
                     status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail=f"Invalid sort direction {sort_dir!r}. Use 'asc' or 'desc'.",
                 )
-            # "Last visit" is the last **completed** appointment — kept in
-            # lock step with the patient-summary last-visit card, so the
-            # list order never disagrees with the card (a future or
-            # cancelled appointment is not a visit).
-            last_visit_sq = (
-                select(
-                    _appointments_t.c.patient_id.label("patient_id"),
-                    func.max(_appointments_t.c.start_time).label("last_visit"),
-                )
-                .where(
-                    _appointments_t.c.clinic_id == clinic_id,
-                    _appointments_t.c.patient_id.is_not(None),
-                    _appointments_t.c.status == "completed",
-                )
-                .group_by(_appointments_t.c.patient_id)
-                .subquery()
-            )
+            # MAX over the combined eligible events ignores missing sources;
+            # an outer join makes patients with neither source NULLS LAST.
+            last_visit_sq = last_visits(clinic_id)
             last_visit_col = last_visit_sq.c.last_visit
             order_clause = (
                 last_visit_col.desc().nulls_last()

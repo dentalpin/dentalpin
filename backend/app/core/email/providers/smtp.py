@@ -11,7 +11,9 @@ import smtplib
 import ssl
 import uuid
 from datetime import UTC, datetime
+from email import encoders
 from email.mime.base import MIMEBase
+from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, formatdate, make_msgid
@@ -82,7 +84,11 @@ class SMTPProvider(EmailProvider):
         Returns:
             A MIMEMultipart message ready for sending.
         """
-        msg = MIMEMultipart("alternative")
+        body = MIMEMultipart("alternative")
+        msg = body
+        if email.attachments:
+            msg = MIMEMultipart("mixed")
+            msg.attach(body)
 
         # Set headers
         from_email = email.from_email or self._default_from_email
@@ -107,15 +113,27 @@ class SMTPProvider(EmailProvider):
 
         # Attach plain text body
         if email.body_text:
-            msg.attach(MIMEText(email.body_text, "plain", "utf-8"))
+            body.attach(MIMEText(email.body_text, "plain", "utf-8"))
 
         # Attach HTML body
-        msg.attach(MIMEText(email.body_html, "html", "utf-8"))
+        html_part = MIMEText(email.body_html, "html", "utf-8")
+        if email.inline_logo and email.logo_cid:
+            related = MIMEMultipart("related")
+            related.attach(html_part)
+            logo = MIMEImage(email.inline_logo, _subtype="png")
+            logo["Content-ID"] = email.logo_cid
+            logo["Content-Disposition"] = "inline"
+            related.attach(logo)
+            body.attach(related)
+        else:
+            body.attach(html_part)
 
         # Add attachments
         for attachment in email.attachments:
-            part = MIMEBase("application", "octet-stream")
+            main, subtype = attachment.get("mime_type", "application/octet-stream").split("/", 1)
+            part = MIMEBase(main, subtype)
             part.set_payload(attachment.get("content", b""))
+            encoders.encode_base64(part)
             part.add_header(
                 "Content-Disposition",
                 "attachment",

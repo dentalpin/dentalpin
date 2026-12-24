@@ -47,15 +47,18 @@ onMounted(() => {
   loadPlans()
 })
 
-watch(
-  () => props.q,
-  () => {
-    currentPage.value = 1
-    loadPlans()
-  }
-)
+watch(currentPage, () => {
+  loadPlans()
+})
 
-watch([currentPage, selectedStatuses], () => {
+// A search or filter change starts again from page 1: the old page may not
+// exist in the filtered list. Resetting the page fires the page watcher, so
+// only load here when already on page 1 (one request either way).
+watch([() => props.q, selectedStatuses], () => {
+  if (currentPage.value !== 1) {
+    currentPage.value = 1
+    return
+  }
   loadPlans()
 })
 
@@ -70,7 +73,12 @@ async function handleDelete(plan: TreatmentPlan, event: Event) {
   if (!confirm(t('treatmentPlans.confirmations.delete'))) return
 
   try {
-    await deletePlan(plan.id)
+    if (!(await deletePlan(plan.id))) {
+      // deletePlan already toasted the failure, e.g. the 409 for a plan
+      // confirmed meanwhile: reload so the stale row loses its bin.
+      await loadPlans()
+      return
+    }
     toast.add({
       title: t('common.success'),
       description: t('treatmentPlans.messages.deleted'),

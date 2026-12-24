@@ -5,7 +5,10 @@ route: /appointments
 related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
+  - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-visits
+  - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
   - GET /api/v1/agenda/appointments/{appointment_id}/check-in-qr
@@ -21,16 +24,19 @@ related_endpoints:
   - POST /api/v1/agenda/public/check-in/{token}
   - PUT /api/v1/agenda/appointments/{appointment_id}
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
+  - PUT /api/v1/agenda/professional-visits
 related_permissions:
   - agenda.appointments.read
+  - schedules.availability.read
   - agenda.appointments.write
   - agenda.cabinets.read
   - agenda.cabinets.write
 related_paths:
+  - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 0000000
+last_verified_commit: 2fff8fb8
 ---
 
 # Appointments
@@ -40,14 +46,75 @@ create appointments by dragging on free slots, move them between
 professionals and rooms, and walk them through their workflow
 (scheduled → confirmed → in-room → completed → billed).
 
+When you open the patient file from an appointment, the performed-treatment confirmation can suggest the professional from that visit.
+
 ## At a glance
 
 - **Four views** — weekly, daily, and kanban on desktop; a simplified
   one-day mobile view on small screens. The view selector lives in
-  the header, except on mobile where only the daily view exists.
+  the header, except on mobile where only the daily view exists and
+  the big page title is hidden so appointments appear higher. On
+  phones, the sticky header stacks a single-line date bar with a
+  visible **Today** button, a full-width 7-day strip (filled circle
+  for the selected day, ring for today, small dot on days with
+  appointments), and a compact resource picker button (**Professionals**
+  and **Cabinets** in a bottom sheet) paired with **Find slot**
+  (searches up to 60 days ahead for the next gap matching 15/30/45/60
+  min and highlights it for one-tap booking). Appointment cards show
+  patient name, treatment, and duration while hiding redundant
+  professional/cabinet rows and default *scheduled* chips; tapping an
+  appointment opens a quick-actions sheet (**Call**, status changes,
+  **Move**, **Cancel** with confirmation, **Open**). With the Manual
+  WhatsApp module active it also shows **Send by WhatsApp**, which
+  queues a tray draft that only opens in WhatsApp when the patient's
+  consent is recorded.
+  Short gaps (< 30 min) render as thin tappable rows, today shows a
+  live red current-time line with one-time auto-scroll, and horizontal
+  swipes change day.
+  Clicking any day header in the weekly view jumps straight to that
+  day in the daily view.
+- **15-minute scale, hover guide, and "now" line** — every 15-minute
+  row is labelled in the time gutter (`10:00` prominent, `:15`/`:30`/`:45`
+  muted) with distinct hour, half-hour, and quarter dividers. Hovering
+  an empty row highlights it and shows its exact time in the gutter. A
+  red current-time line tracks today's clinic time every minute.
+- **Zoom control** — use the **− / +** buttons in the calendar toolbar
+  (or `Ctrl`/`Cmd` + mouse wheel over the grid) to switch between four
+  slot heights (`18`, `28`, `40`, `56` px). The preference is saved per
+  browser.
+- **Readable overlaps & adaptive card density** — overlapping
+  appointments keep a minimum width; when more overlap than fit in a
+  column, the extra ones collapse into a **+K** pill whose popover lists
+  and opens each hidden visit. Short or narrow cards show start time and
+  surname; taller/wider cards show full details.
+- **Appointment hover preview** — hovering an appointment card for
+  ~300 ms in the weekly or daily view opens a read-only floating card
+  with patient name and phone, time range and duration, professional,
+  cabinet, status, linked treatments or reason, and a truncated preview
+  of any appointment notes (loaded lazily on hover when permitted). The
+  preview hides while dragging, resizing, or scrolling, and is disabled
+  on touch devices so tapping opens the appointment directly.
 - **Cabinet and professional filters** — chips above the calendar.
   Appointments with no room assigned are **always** visible so the
-  front desk can drag them onto the right room.
+  front desk can drag them onto the right room. In the daily view,
+  deselecting a professional hides their column too; clearing every
+  selection shows all columns again.
+- **Specialist visit days** — click **Visit days** in the agenda toolbar
+  (requires `agenda.appointments.write`, granted to reception and assistants)
+  to pick a professional and tap multiple days on the monthly mini-calendar
+  in one go, with optional hours and note. Colored dots on the calendar show
+  other professionals visiting that month. Marked days stand out as solid
+  colored pills in the weekly day headers, the daily column headers, and the
+  mobile week strip and day summary. Visit days are purely informative and
+  do not block or open booking slots.
+- **Professional availability** — week headers and the mobile day summary
+  show the available professionals and their working intervals. When the week
+  is filtered to one professional, unavailable times are shaded. This needs
+  schedules and the `schedules.availability.read` permission.
+- **Calendar hours** — the weekly and daily views show the clinic's
+  opening hours. An appointment booked outside them adds rows, so the
+  calendar starts at its hour or ends after it; with schedules, those
+  extra hours are shaded as closed.
 - **Inactive rooms** — a room deactivated in Settings → Cabinets is
   not offered in the appointment form and gets no filter chip, unless
   an appointment in the loaded range still sits in it. Booking into,
@@ -64,6 +131,8 @@ professionals and rooms, and walk them through their workflow
 - **Daily kanban** — appointments group by status (scheduled,
   confirmed, in-room…). Lets the clinical team see at a glance what
   is coming next.
+
+![Synthetic example of weekly availability](../../../../screenshots/agenda/availability-week.png)
 
 ## Create an appointment
 
@@ -169,3 +238,11 @@ duration to change the end time.
 - **The calendar only runs 08:00–21:00.** The `schedules` module is
   not installed or has no schedule configured; the agenda falls back
   to its default window.
+
+## Confirm appointments from Home
+
+Home looks up to seven days ahead for the next clinic opening. If the schedule is unavailable or no opening is found, the panel shows tomorrow. The icons indicate a phone number, usable email and manual WhatsApp with consent.
+
+Select rows or **Select all**, choose an action and click **Apply**. Email enters immediate delivery. WhatsApp prepares drafts for manual sending. The patient channel uses the same priority and fallback as automatic reminders. Options depend on permissions and connected channels. **Mark as confirmed** changes appointment status without sending a message. **Confirm** still works on a single row.
+
+The notice counts prepared or confirmed visits and lists reasons for skipping others. Skipped visits stay selected. A prepared message does not guarantee delivery. Repeating the action for the same appointment time will not create a second reminder.

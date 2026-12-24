@@ -6,6 +6,14 @@ adapters that put a rendered message on the wire. Email ships built-in;
 WhatsApp arrives via the `whatsapp_kapso` community module (Phase 2).
 Heavy subscriber + now a publisher. See ADR 0016.
 
+## Appointment calendars (#1724)
+
+`settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
+
+## Home reminders (#1587)
+
+The appointment-reminders preview returns contact flags only. The send endpoint locks future scheduled visits and shares tasks.enqueue_reminder and the appointment/start key with the sweep. Explicit WhatsApp requires a manual adapter. Automatic delivery uses the clinic order and fallback, excluding disabled mail. Background dispatch after commit is limited to newly prepared rows. Normal outbox retries still apply.
+
 ## Architecture
 
 - `channels/` — the **public contract** vendor modules import:
@@ -14,6 +22,7 @@ Heavy subscriber + now a publisher. See ADR 0016.
 - `channels/push_adapter.py` + `channels/vapid.py` — built-in WebPush
   channel (T6): VAPID-gated `supports`, fan-out to the patient's
   subscriptions, 410/404 prune. Registered from `on_activate` like email.
+- `branding_router.py` — `notifications.settings.write` gates clinic design, preview and restore. Read the active booking capability only with `online_booking.settings`. Never query its tables or include images in outbox context. The core mailer and template editor share `apply_branding` (ADR 0043). Only informational callouts follow the accent. Keep email uploads to PNG/JPEG and use `compact_logo` on save and booking import (600 × 200 px, 64 KiB maximum before MIME encoding).
 - `push.py` — `PushSubscriptionService`: subscription registry (upsert by
   endpoint).
   A vendor module `depends=["notifications"]` and calls
@@ -25,7 +34,19 @@ Heavy subscriber + now a publisher. See ADR 0016.
   row whose `context_data.appointment_id` points to a `cancelled` or
   `no_show` appointment is `skipped` with `appointment_inactive`, never
   tried or retried, so it cannot follow the cancellation notice (#1529).
+  Likewise one whose appointment has started (`start_time` passed, or
+  `checked_in` / `in_treatment` / `completed`) is `skipped` with
+  `appointment_started`; `on_appointment_scheduled` queues no confirmation
+  for an appointment booked after its start (#1656).
   `appointment_cancelled` itself is not rechecked.
+  `check_dispatch_eligibility` runs before each send and on manual retry:
+  in addition to verified consent and WhatsApp opt-in, it now also skips
+  rows when the patient is marked `do_not_contact`, has opted out of that
+  notification type (`patient_opted_out_of_<type>`), or has disabled that
+  channel (`patient_opted_out_<channel>`, except window-bound WhatsApp
+  session replies). `_dispatch_one` strips internal `METADATA_ONLY_KEYS`
+  (`skip_detail`, `channel_reasons`, `_manual_actions`) from the context
+  copy passed to adapters without removing them from `msg.context_data`.
   `reap_stuck_sending` (job `notifications_stuck_reaper`, every 5 min)
   rescues rows left in `sending` by a restart or crash mid-send: after
   `STALE_SENDING_AFTER` (30 min since the row's `updated_at`) the row goes
@@ -47,12 +68,16 @@ Heavy subscriber + now a publisher. See ADR 0016.
   per-clinic `sms_daily_limit` (default 100/day, skips log
   `sms_rate_limited`).
 - Verified intake choices are applied through `set_verified_consents` during administrative review; issuing an intake must not enroll a patient.
+- The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
 - `service.py` — CRUD for templates/preferences/settings/SMTP + the
   `should_send_notification` consent check. No send path here anymore.
   `get_template` resolves clinic row before system row; inside each tier a
   regional locale falls back to its base (`pt-BR` -> `pt`), like the file
   loader in `core/email`. WhatsApp (provider templates are approved per
   language) and `exact_locale=True` (the create duplicate check) match exactly.
+  Push and SMS system rows ship in es/en only, so a push/SMS lookup that finds
+  nothing for the locale (or its base) ends with the English system row, as
+  email ends with the English file template (#1766).
 - Tables: `communication_messages` (outbox + audit), `notification_templates`,
   `notification_preferences`, `clinic_notification_settings`,
   `clinic_channel_settings`, `clinic_smtp_settings`.
@@ -79,8 +104,26 @@ Heavy subscriber + now a publisher. See ADR 0016.
 
 ## Public API
 
+Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
+
 Routes mounted at `/api/v1/notifications/` (templates, preferences,
 settings, logs).
+
+`GET /messages/{message_id}` (`notifications.logs.read`, #1611) is the detail
+the patient timeline opens (`message_detail.py`). It filters by `ctx.clinic_id`
+(another clinic's id is a 404). `body_text` is returned literally
+(`rerendered: false`); a template send stores no copy, so it is rendered again
+from `context_data` with the dispatch renderer (`EmailService.render_templated`
+plus the clinic branding for email, `render_whatsapp_text` for other channels)
+and flagged `rerendered: true`. Without a template or context, `content` is
+null and `content_unavailable_reason` is `template_not_found`,
+`context_unavailable` (erased) or `render_failed`. Keep it in step with
+`_dispatch_one`: a change to how dispatch picks the template must change both.
+The frontend side is the `patient.timeline.entryDetail` slot entry
+(`components/timeline/CommunicationMessageDetail.vue`); HTML only ever renders
+in a sandboxed iframe through `utils/emailPreview.ts`.
+
+The insert button consumes the optional flag from the same per-type and per-channel field list used for validation. A defined, non-null check keeps numeric zero intact in minimal and full contexts.
 
 The template editor lives at `/settings/communications/templates`. Bundled email title and content blocks prefill unsaved selections; manual WhatsApp uses the system row when present. Email fragments render inside `base.html` in both preview and delivery; pre-existing complete HTML documents or templates extending a base keep their own layout. An empty subject uses the localized bundled title from #1204.
  The
@@ -89,9 +132,9 @@ and locale. Read holders can preview with a synthetic context. Write holders
 can save or restore email and manual WhatsApp copy. SMS and Push are
 read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
-Manual WhatsApp restoration clears only `body_text`, so provider mappings
-survive. The gateway uses existing system WhatsApp text where available
-and retains the skip behavior when it is missing.
+Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
+
+The email editor includes `booking_staff_alert` when online booking is active. Keep this staff-only key out of patient notification preferences and manual sends. Its field list is restricted to appointment date, time, professional, catalog reason and inbox URL.
 
 ## Dependencies
 
@@ -104,7 +147,8 @@ and retains the skip behavior when it is missing.
 `notifications.preferences.{read,write}`,
 `notifications.push.{read,write}`,
 `notifications.settings.{read,write}`,
-`notifications.logs.read`.
+`notifications.logs.read`,
+`notifications.logs.manage` (retry failed / cancel pending; admin only by default).
 
 ## Tools exposed
 
@@ -158,6 +202,8 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   once under `skip:<reason>:<key>`, so the send still happens once unblocked.
 - **A reminder is per appointment and start time** (#1035): take the
   `dedup_key` from `tasks._reminder_key`, never from the appointment id alone.
+- **The sweep reminds `scheduled` and `confirmed` visits** (#1281); the Home
+  bulk action (#1587) only prepares `scheduled` ones.
 - **Every reminder carries the check-in link** (ADR 0037, #1156): the sweep
   and the manual `POST /send` both set `checkin_url` from
   `tasks._reminder_checkin_url`. A manual send is not deduplicated.

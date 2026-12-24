@@ -23,7 +23,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.utils.dates import clinic_zone_for
@@ -106,7 +106,16 @@ async def on_appointment_completed(data: dict[str, Any], *, db: AsyncSession) ->
         select(Recall).where(
             Recall.clinic_id == clinic_id,
             Recall.linked_appointment_id == appointment_id,
-            Recall.status.in_(("contacted_scheduled", "pending")),
+            or_(
+                Recall.status.in_(("contacted_scheduled", "pending")),
+                # Parked by the patient archive: the visit still happened,
+                # and ``patient.restored`` would otherwise bring back a
+                # recall linked to a completed appointment (#1573).
+                and_(
+                    Recall.status == "needs_review",
+                    Recall.status_before_archive.is_not(None),
+                ),
+            ),
         )
     )
     for recall in result.scalars().all():
@@ -214,5 +223,46 @@ async def on_patient_archived(data: dict[str, Any], *, db: AsyncSession) -> None
     result = await db.execute(stmt)
     now = datetime.now(UTC)
     for recall in result.scalars().all():
+        # The marker ``patient.restored`` reads: only recalls parked here
+        # come back, with the status they had (#1573).
+        recall.status_before_archive = recall.status
         recall.status = "needs_review"
         recall.updated_at = now
+
+
+async def on_patient_restored(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Reverse :func:`on_patient_archived`: the recalls it parked in
+    ``needs_review`` get back the status they had, so they return to the
+    call list, the counters and the auto-link (#1573).
+
+    Only recalls carrying ``status_before_archive`` are touched, and only
+    while they are still in ``needs_review``; one staff closed, snoozed or
+    worked in the meantime keeps its status. A ``contacted_scheduled``
+    recall whose appointment was cancelled or missed meanwhile (the link is
+    gone) comes back ``pending``.
+
+    Transactional (ADR 0019): it lives or dies with the restore.
+    """
+    patient_id = _safe_uuid(data.get("patient_id"))
+    clinic_id = _safe_uuid(data.get("clinic_id"))
+    if not (patient_id and clinic_id):
+        return
+
+    result = await db.execute(
+        select(Recall).where(
+            Recall.clinic_id == clinic_id,
+            Recall.patient_id == patient_id,
+            Recall.status_before_archive.is_not(None),
+        )
+    )
+    now = datetime.now(UTC)
+    for recall in result.scalars().all():
+        previous = recall.status_before_archive
+        recall.status_before_archive = None
+        if recall.status == "needs_review":
+            if previous == "contacted_scheduled" and recall.linked_appointment_id is None:
+                previous = "pending"
+            recall.status = previous
+        recall.updated_at = now
+    # Flush only: the publisher owns the commit.
+    await db.flush()

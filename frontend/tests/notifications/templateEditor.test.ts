@@ -98,6 +98,26 @@ describe('notification template editor', () => {
     wrapper.unmount()
   })
 
+  it('inserts the optional variable guard and saves it in the selected channel', async () => {
+    api.get.mockResolvedValue({ data: {
+      ...selection,
+      variables: [{ key: 'clinic_address', optional: true, example: 'Example Street' }]
+    } })
+    const wrapper = await mountEditor()
+    await flushPromises()
+    await wrapper.findAll('select')[1]!.setValue('whatsapp')
+    await flushPromises()
+    await wrapper.get('textarea').setValue('Visit: ')
+    await button(wrapper, /clinic_address/).trigger('click')
+    const text = 'Visit: {{ clinic_address if clinic_address is defined and clinic_address is not none else \'\' }}'
+    expect(wrapper.get('textarea').element.value).toBe(text)
+    await button(wrapper, /^(Save|Guardar|common.save)$/i).trigger('click')
+    await flushPromises()
+    expect(api.put).toHaveBeenCalledWith(templatePath, expect.objectContaining({ body_text: text }),
+      expect.objectContaining({ query: expect.objectContaining({ channel: 'whatsapp' }) }))
+    wrapper.unmount()
+  })
+
   it('preserves the draft and displays field validation returned by the server', async () => {
     const wrapper = await mountEditor()
     await flushPromises()
@@ -124,6 +144,25 @@ describe('notification template editor', () => {
     await flushPromises()
     expect(api.get).toHaveBeenLastCalledWith(templatePath, { query: { channel: 'push', locale: expect.any(String) } })
     expect(api.put).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('recovers empty WhatsApp text even after an invalid edit', async () => {
+    const wrapper = await mountEditor()
+    await flushPromises()
+    await wrapper.findAll('select')[1]!.setValue('whatsapp')
+    await flushPromises()
+    await wrapper.get('textarea').setValue('{{')
+    api.put.mockRejectedValueOnce({ data: { detail: { field: 'body_text', code: 'invalid_jinja' } } })
+    await button(wrapper, /^(Save|Guardar|common.save)$/i).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('{{')
+    const restore = /^(Restore default|Volver al texto por defecto|notifications.templateEditor.restore)$/i
+    await button(wrapper, restore).trigger('click')
+    api.get.mockResolvedValueOnce({ data: { ...selection, current: { body_text: 'Default text' } } })
+    await button(wrapper, restore).trigger('click')
+    await flushPromises()
+    expect(wrapper.get('textarea').element.value).toBe('Default text')
     wrapper.unmount()
   })
 

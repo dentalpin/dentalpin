@@ -14,7 +14,7 @@ e-invoice applicability tracking).
   - `PUT      /india_gst/invoices/{id}`              — draft-only GST fields (place of supply, SAC); `billing.write`
   - `GET      /india_gst/invoices/{id}/einvoice`      — e-invoice status; `india_gst.settings.read`
   - `POST     /india_gst/invoices/{id}/einvoice/retry` — always 409 in v1 (no provider); `india_gst.settings.configure`
-  - `GET      /india_gst/reports/{summary,transactions,export}` — reconciliation report; `india_gst.reports.read`
+  - `GET      /india_gst/reports/{summary,transactions,export}` — reconciliation report; `india_gst.reports.read`. Issued/partial/paid only; imported history (`is_historical`) is left out, as in the accountant export
 
 ## Dependencies
 
@@ -100,6 +100,17 @@ tenant:
 - **GSTIN has two owners.** `IndiaGstSettings.gstin` is the clinic's
   own (supplier) GSTIN. `Invoice.billing_tax_id` (billing-owned,
   generic) is the *recipient's* GSTIN. Never conflate them.
+- **A national ID is never the recipient GSTIN.** Billing copies the
+  patient's billing data before the hook validates (#1627), and by
+  default a non-passport `national_id` doubles as tax id (a Spanish
+  DNI). `IndiaGstHook.national_id_is_tax_id` returns `False`, so billing
+  copies only the patient's explicit billing tax ID: a patient with only
+  an Aadhaar number issues as B2C with no recipient GSTIN, and the hook,
+  the e-invoice snapshot and the GST report never see the Aadhaar.
+  Chosen over a hook-side "ignore an invalid tax id equal to the
+  national ID" check: that needs `Patient` (patients is not in
+  `depends`) and billing would still print the Aadhaar as tax ID on the
+  PDF (#1684).
 - **Tax math never recomputes — it splits.** `compute_gst_breakdown`
   divides each line's already-computed `InvoiceItem.line_tax` into
   CGST+SGST or IGST. CGST and SGST are always **equal** (each =

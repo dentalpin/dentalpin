@@ -1,10 +1,12 @@
 # Patients module
 
-Secondary phone numbers are optional labelled demographic values; they are not emergency contacts.
+Secondary phone numbers are optional labelled demographic values; they are not emergency contacts. The list search matches them on digits like `phone` (`secondary_phone_match` in `service.py`). Telephony falls back to them when no main phone matches the caller; WhatsApp / SMS replies match `phone` only, because they are filed on the record unattended and a secondary number may be a relative's or a workplace.
 
 Patient identity: name, contact, demographics, status. Foundational
 module — most other modules depend on it. Soft-deleted via `status`,
 never hard-deleted.
+
+Both demographics selects fill the form grid column, including when national_id_type is unset. The change leaves the field values and update payload unchanged.
 
 ## Public API
 
@@ -80,7 +82,8 @@ None.
   any future outreach module. Sibling modules MUST filter
   `Patient.do_not_contact == False` in addition to the
   `Patient.status != "archived"` filter when building call/outreach
-  lists.
+  lists. Exception: the treatment plan pipeline, also an internal work
+  list, keeps them with a badge and no contact actions.
 - **Patient-detail slots** — three stable contracts exposed by this
   module so siblings can plug into the patient file without imports:
   - `patient.summary.cards` — entries in the Resumen grid. Ctx
@@ -117,3 +120,11 @@ See `./CHANGELOG.md`.
 For optional patient-detail tabs, register a `patient.detail.tabs` entry
 with a `labelKey` and permission. The host passes `{ patientId }` to the
 registered component.
+
+## Last visit
+
+The latest completed appointment or non-deleted performed treatment with a non-null, non-future performed timestamp counts as a visit. Planned treatments, other appointment statuses, and clinical or administrative notes do not count. The patients service owns the shared event query; agenda uses it for the summary endpoint. Both sources are clinic-scoped.
+
+## Draft billing data (#1627)
+
+Billing address overrides replace the entire patient address. Use the same `addressPayload` rule for saving and for hiding patient address placeholders, including the default country exception. Name, tax ID and email still fall back independently.

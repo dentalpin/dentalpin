@@ -8,10 +8,14 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/online_booking/settings/integration
+  - POST /api/v1/online_booking/settings/integration/secret
+  - DELETE /api/v1/online_booking/settings/integration/secret
   - GET /api/v1/patients
 related_permissions:
   - online_booking.read
   - online_booking.write
+  - online_booking.settings
   - agenda.appointments.write
   - patients.read
   - patients.write
@@ -19,9 +23,13 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 64eb2ee
+last_verified_commit: c2ec5383
 ---
 # Solicitudes online
+
+Las sugerencias indican si coinciden por correo, teléfono o nombre. La coincidencia por nombre es menos fiable: comprueba la identidad antes de seleccionar. La búsqueda comienza con el nombre de la persona solicitante.
+
+Los campos **Fecha** y **Hora** del formulario de aceptación parten de la franja solicitada, según el reloj de la clínica. Si habéis acordado otra hora con el paciente, cámbiala: la cita se crea a esa hora (debe ser futura), el correo de la cita al paciente la muestra y el formulario indica **Solicitado: ...** con la original. La franja original queda libre. Si la franja solicitada de una solicitud confirmada ya ha pasado, permanece en **Pendientes** durante 7 días con el aviso **La hora solicitada ya ha pasado**; puedes rechazarla o aceptarla indicando una nueva fecha y hora futuras (los campos empiezan vacíos y son obligatorios). Si la nueva hora está ocupada para el profesional o gabinete elegidos, el formulario lo indica y no se crea nada.
 
 El menú muestra el número de solicitudes confirmadas pendientes. Revisa la fecha, el motivo y el estado. Pulsa **Aceptar** en una solicitud confirmada para abrir el formulario. Para crear la cita, revisa el profesional (se preselecciona el de la solicitud si sigue disponible), gabinete opcional y duración (se propone la configurada para el motivo). Selecciona un paciente existente entre las coincidencias de teléfono o email, búscalo, o crea uno revisando los datos prellenados y editables (si solo hay un nombre completo, se divide en el último espacio: lo anterior es el nombre). Pulsa **Crear cita**.
 
@@ -38,3 +46,25 @@ En Ajustes, configura las reglas, los márgenes por motivo y los límites diario
 Al guardar ajustes, los errores de validación indican el campo afectado. La duración de cada motivo admite hasta 480 minutos.
 
 Al crear un paciente al aceptar una solicitud no se envía el mensaje genérico de bienvenida.
+
+## Historial de solicitudes gestionadas
+
+Sobre la lista, las pestañas **Pendientes**, **Aceptadas**, **Rechazadas** y **Caducadas** filtran las solicitudes. **Pendientes** es la lista descrita arriba. Las demás pestañas son de solo lectura y muestran primero la decisión más reciente, con el horario, la fecha de la decisión, quién la tomó y, en las rechazadas, el mensaje enviado. Una solicitud aceptada enlaza con su cita en la agenda (el enlace falta si la cita se eliminó después). **Caducadas** reúne las solicitudes que el paciente no confirmó a tiempo y las confirmadas que nadie decidió en los 7 días posteriores a la hora solicitada; no tienen responsable de la decisión. El historial sigue la retención de datos: las solicitudes rechazadas y caducadas se eliminan 30 días después de la decisión y las aceptadas pierden nombre, correo, teléfono y comentario a los 90 días, y se muestran como «Datos de contacto eliminados».
+
+## Avisar al personal por correo
+
+En **Ajustes de la página pública**, busca **Avisar de nuevas solicitudes a**. Pulsa **Añadir correo** por cada dirección del personal autorizado (hasta diez) y guarda los cambios. Las direcciones repetidas se guardan una sola vez. Para desactivar los avisos, elimina todas las direcciones con el icono de papelera y guarda.
+
+Cuando el paciente confirma la solicitud, cada destinatario recibe un correo independiente con fecha, hora, motivo, profesional y un enlace a la bandeja. Abre el enlace e inicia sesión en la clínica para aceptar o rechazar la solicitud. El correo omite los datos de contacto, el nombre y el comentario del paciente. Puedes editar **Solicitud online confirmada (personal)** en las plantillas de correo de Notificaciones.
+
+## Solicitudes tomadas por teléfono o chat
+
+Si la clínica usa un asistente telefónico, un chat o un centro de llamadas conectado a DentalPin, las solicitudes que recoge llegan a esta misma lista con la etiqueta **Teléfono**, **Chat** u **Otro canal** junto al estado. La persona ya eligió la hora con el asistente, así que la solicitud llega confirmada y reserva la franja. Acéptala o recházala como las demás.
+
+Estas solicitudes no suelen traer correo. Busca al paciente por el teléfono o créalo. Si rechazas una solicitud sin correo, el mensaje se guarda pero no se envía: llama a la persona para avisarla.
+
+Para conectar una integración, un administrador abre **Ajustes de la página pública**, guarda los ajustes si nunca se habían guardado y, en **Solicitudes de integraciones**, pulsa **Generar secreto**. Copia el secreto en ese momento: solo se muestra una vez. Entrega al proveedor de la integración el secreto y la **Dirección para la integración** por un canal seguro, nunca por correo o chat ordinarios. La integración sigue las mismas reglas que la página pública: reserva activada, motivos de visita, límites y horas libres.
+
+**Sustituir secreto** crea uno nuevo y el anterior deja de funcionar de inmediato; úsalo si el secreto ha podido filtrarse o al cambiar de proveedor. **Cerrar acceso** impide que la integración envíe solicitudes; las ya recibidas siguen en la lista. DentalPin no guarda quién cambia el secreto ni cuándo: anótalo aparte si lo necesitas.
+
+Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.

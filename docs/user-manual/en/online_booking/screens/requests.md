@@ -8,10 +8,14 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/online_booking/settings/integration
+  - POST /api/v1/online_booking/settings/integration/secret
+  - DELETE /api/v1/online_booking/settings/integration/secret
   - GET /api/v1/patients
 related_permissions:
   - online_booking.read
   - online_booking.write
+  - online_booking.settings
   - agenda.appointments.write
   - patients.read
   - patients.write
@@ -19,11 +23,15 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 64eb2ee
+last_verified_commit: c2ec5383
 ---
 # Online requests
 
 The menu shows the number of confirmed requests awaiting a decision. Review the date, reason and status. Select **Accept** on a confirmed request to open the form. To create an appointment, check the professional (preselected from the request when still available), an optional cabinet and duration (initially the configured duration for the reason). Select a suggested patient matching the phone or email, search for one, or create one after reviewing the editable prefilled contact details (a single full name is split at its last space: everything before it is the first name). Select **Create appointment**.
+
+The **Date** and **Time** fields in the accept form start at the requested slot, on the clinic's clock. If you agreed another time with the patient, change them: the appointment is created at that time (it must be in the future), the patient's appointment email shows it, and the form shows **Requested: ...** with the original. The original slot is released. If a confirmed request's requested slot has already passed, it stays in **Pending** for 7 days with a **Requested time has passed** badge; you can still reject it or accept it by entering a new future date and time (the date and time fields start empty and are required). If the new time is occupied for the professional or cabinet you chose, the form reports it and nothing is created.
+
+Patient suggestions show whether the match is by email, phone or name. A name match is weaker, so verify the patient before selecting. The search box starts with the requester’s name.
 
 To reject it, provide a message sent by email. If the slot is occupied, refresh the list; if the request is still pending, reject it and ask the patient to submit a new request for another time.
 
@@ -38,3 +46,25 @@ In Settings, configure rules, per-reason buffers and daily, weekly and contact l
 When saving settings, validation errors identify the affected field. Each visit reason duration is limited to 480 minutes.
 
 Creating a patient while accepting a request does not send the generic patient welcome message.
+
+## History of handled requests
+
+Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired** filter the requests. **Pending** is the list described above. The other tabs are read-only and show the newest decision first, with the slot, the decision date, who decided it and, for rejected requests, the message sent. An accepted request links to its appointment in the agenda (the link is missing if the appointment was later deleted). **Expired** lists requests the patient never confirmed in time, and confirmed requests nobody decided within 7 days after the requested visit time; they have no decision maker. The history follows data retention: rejected and expired requests are removed 30 days after the decision, and accepted requests lose the contact name, email, phone and comment after 90 days, shown as "Contact data removed".
+
+## Email staff about confirmed requests
+
+In **Public page settings**, find **Notify new requests to**. Select **Add email** for each authorized staff address (up to ten) and save. Duplicate addresses count once. To turn alerts off, remove every address with the trash icon and save.
+
+When the patient confirms the request, each recipient gets a separate email with the date, time, reason, professional and an inbox link. Open the link and sign in to the clinic to accept or reject the request. The email omits the patient's name, contact details and comment. Edit **Confirmed online request (staff)** in the Notifications email templates.
+
+## Requests taken by phone or chat
+
+If the clinic uses a phone assistant, a chat or a call centre connected to DentalPin, the requests it takes arrive in this same list with a **Phone**, **Chat** or **Other channel** label next to the status. The person already chose the time with the assistant, so the request arrives confirmed and holds the slot. Accept or reject it as usual.
+
+These requests often have no email. Find the patient by the phone number or create one. If you reject a request without email, the message is saved but not sent: call the person to tell them.
+
+To connect an integration, an administrator opens **Public page settings**, saves the settings if they were never saved, and under **Requests from integrations** selects **Generate secret**. Copy the secret then: it is shown only once. Give the integration provider the secret and the **Address for the integration** through a secure channel, never by ordinary email or chat. The integration follows the same rules as the public page: booking enabled, visit reasons, limits and free times.
+
+**Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list. DentalPin keeps no record of who changes the secret or when: note it elsewhere if you need it.
+
+These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.

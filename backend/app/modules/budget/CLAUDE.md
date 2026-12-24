@@ -142,15 +142,18 @@ contract.
   on a stored `null` (#1276). The settings PATCH (core) rejects `null` and
   values outside 7-180 with 422.
 
-- **GDPR erasure retains the signer's email.**
+- **GDPR erasure clears the send-history email, retains the signer's.**
   `erasure.BudgetErasureContributor` owns the `budget` coverage scope
-  (ADR 0038, #657) and writes nothing: blanking
-  `BudgetSignature.signed_by_email` would cut the signature loose from its
-  `document_hash`, which is what makes the acceptance provable
-  (Art. 17(3)(e)). It declares only the `email` category — there is no
-  phone or national-id column here — so a phone- or identity-only run
-  reports `not_applicable`. Adding a patient contact column to this module
-  means updating that declaration.
+  (ADR 0038, #657). When `email` is erased it sets `recipient_email` to
+  `null` in the patient's `budget_history` states (written by
+  `send_budget`, returned by `GET /budgets/{id}/history`) and leaves
+  `BudgetSignature.signed_by_email`: blanking that would cut the signature
+  loose from its `document_hash`, which is what makes the acceptance
+  provable (Art. 17(3)(e)). Status is `retained` if a signed quote keeps a
+  signer email, else `erased` (#1830). It acts only on `email` — there is
+  no phone or national-id column here — so a phone- or identity-only run
+  reports `not_applicable`. A new history key or column holding patient
+  contact must be cleared there too.
 
 - **Budget → treatment_plan is event-driven, never direct.** Don't
   import treatment_plan services or models from here. The reverse
@@ -198,7 +201,9 @@ contract.
   helper. Don't re-derive it — the invoice wizard and the plan sessions
   must land on the same cents. `net_line_total` (VAT-inclusive, after
   both discounts) is the figure every price surface shows; `line_total`
-  is the pre-global gross, shown struck through.
+  is the pre-global gross, shown struck through only when the global
+  share lowers it (`net_line_total < line_total`), on the screens and
+  the PDF alike.
 - **The add-item modal previews with `utils/budgetLineAmounts.ts`**, a
   copy of `BudgetItemService._calculate_line_totals` (VAT of the item's
   VAT type, absolute discount capped at the line, cents half away from

@@ -14,7 +14,10 @@ The adapter performs no outbound network calls.
 
 - Recorded WhatsApp consent is required. The adapter disables session
   replies and uses `Clinic.settings.country` to interpret local numbers.
-- The patient action queues literal text. The appointment action remains
+- The patient action queues literal text. It is registered in the
+  `patient.summary.actions` slot and in agenda's
+  `appointment.mobile.quick_actions` slot (mobile quick-actions sheet,
+  patients with a phone). The appointment action remains
   in agenda's existing Send message menu. Appointment drafts keep the
   source appointment ID and the original start instant. Opening checks
   the clinic, patient, current appointment state and start time. Cancellation

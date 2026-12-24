@@ -20,6 +20,10 @@ const {
 const { currentClinic } = useClinic()
 
 const invoiceId = computed(() => route.params.id as string)
+useHead({
+  title: () => (currentInvoice.value?.id === invoiceId.value && currentInvoice.value.invoice_number)
+    || t('nav.invoices')
+})
 
 // State
 const isSaving = ref(false)
@@ -216,15 +220,15 @@ function goBack() {
   <div class="space-y-6">
     <!-- Loading state -->
     <div
-      v-if="isLoading && !currentInvoice"
+      v-if="isLoading && currentInvoice?.id !== invoiceId"
       class="space-y-4"
     >
       <USkeleton class="h-8 w-48" />
       <USkeleton class="h-64 w-full" />
     </div>
 
-    <!-- Content -->
-    <template v-else-if="currentInvoice">
+    <!-- Content (never another invoice left in the shared state) -->
+    <template v-else-if="currentInvoice?.id === invoiceId">
       <!-- Header -->
       <div class="flex items-center gap-4">
         <UButton

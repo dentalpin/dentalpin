@@ -156,6 +156,7 @@ watch(
         treatment_scope: newItem.treatment_scope,
         is_diagnostic: newItem.is_diagnostic,
         requires_surfaces: newItem.requires_surfaces,
+        is_recurring: newItem.is_recurring ?? false,
         material_notes: newItem.material_notes,
         is_active: newItem.is_active
       }
@@ -201,6 +202,7 @@ watch(
         treatment_scope: 'tooth',
         is_diagnostic: false,
         requires_surfaces: false,
+        is_recurring: false,
         is_active: true
       }
       odontogramType.value = undefined
@@ -282,7 +284,7 @@ const odontogramTypeOptions = computed<{ value: string | undefined, label: strin
   { value: undefined, label: t('catalog.noOdontogramMapping') },
   ...ALL_TREATMENT_TYPES.map(type => ({
     value: type,
-    label: t(`odontogram.treatments.${type}`, type)
+    label: t(`odontogram.treatments.types.${type}`, type)
   }))
 ])
 
@@ -644,6 +646,26 @@ function handleClose() {
                     />
                   </UFormField>
                 </div>
+              </div>
+
+              <!-- Recurring fee flag (prefills instalments in treatment plan add flow) -->
+              <div class="flex items-center justify-between p-3 rounded-lg border border-default bg-surface-muted/30">
+                <div class="flex-1 min-w-0">
+                  <div class="font-medium text-sm text-default dark:text-white flex items-center gap-2">
+                    <UIcon
+                      name="i-lucide-repeat"
+                      class="w-4 h-4 text-primary-accent"
+                    />
+                    {{ t('catalog.isRecurring') }}
+                  </div>
+                  <p class="text-xs text-muted mt-0.5">
+                    {{ t('catalog.isRecurringHint') }}
+                  </p>
+                </div>
+                <USwitch
+                  v-model="formData.is_recurring"
+                  data-testid="catalog-is-recurring-switch"
+                />
               </div>
 
               <!-- Sessions -->

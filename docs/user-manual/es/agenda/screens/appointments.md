@@ -5,7 +5,10 @@ route: /appointments
 related_endpoints:
   - DELETE /api/v1/agenda/appointments/{appointment_id}
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
+  - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-visits
+  - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
   - GET /api/v1/agenda/appointments/{appointment_id}/cabinet-history
   - GET /api/v1/agenda/appointments/{appointment_id}/check-in-qr
@@ -21,16 +24,19 @@ related_endpoints:
   - POST /api/v1/agenda/public/check-in/{token}
   - PUT /api/v1/agenda/appointments/{appointment_id}
   - PUT /api/v1/agenda/cabinets/{cabinet_id}
+  - PUT /api/v1/agenda/professional-visits
 related_permissions:
   - agenda.appointments.read
+  - schedules.availability.read
   - agenda.appointments.write
   - agenda.cabinets.read
   - agenda.cabinets.write
 related_paths:
+  - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 0000000
+last_verified_commit: 2fff8fb8
 ---
 
 # Citas
@@ -40,15 +46,78 @@ semana o el día, las creas arrastrando sobre un hueco libre, las
 mueves a otro profesional o gabinete y las haces avanzar por su
 flujo (programada → confirmada → en sala → completada → cobrada).
 
+Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado puede sugerir al profesional de esa visita.
+
 ## De un vistazo
 
 - **Cuatro vistas** — semana, día y kanban en escritorio, y una vista
   móvil de un día simplificada en pantallas pequeñas. El selector
   vive en la cabecera, salvo en móvil donde solo existe la vista
-  diaria.
+  diaria y se oculta el título grande de página para mostrar antes
+  las citas. En móvil la cabecera apila la barra de fecha en una sola
+  línea con botón **Hoy** visible, la tira semanal de 7 columnas
+  (círculo relleno en el día seleccionado, anillo en hoy y punto en
+  los días con citas) y un selector compacto de recurso (hoja inferior
+  con **Profesionales** y **Gabinetes**) junto a **Buscar hueco**
+  (busca hasta 60 días el próximo hueco de 15/30/45/60 min y lo
+  resalta para reservar con un toque). Las tarjetas muestran paciente,
+  tratamiento y duración omitiendo profesional redundante, gabinete si
+  solo hay uno y el estado por defecto *programada*; tocar una cita
+  abre una hoja de acciones rápidas (**Llamar**, cambio de estado,
+  **Mover**, **Cancelar** con confirmación y **Abrir**). Con el módulo
+  WhatsApp manual activo aparece también **Enviar por WhatsApp**: prepara
+  un borrador en la bandeja, que solo se abre en WhatsApp si el paciente
+  tiene el consentimiento registrado.
+  Los huecos cortos (< 30 min) son filas compactas clicables, hoy
+  muestra una línea roja de hora actual con desplazamiento automático
+  inicial y el deslizamiento horizontal cambia de día. Pulsar sobre
+  cualquier cabecera de día en la vista semanal abre directamente ese
+  día en la vista diaria.
+- **Escala de 15 minutos, guía al pasar el cursor y línea de hora actual** —
+  el margen horario etiqueta cada franja de 15 minutos (`10:00` destacado,
+  `:15`/`:30`/`:45` atenuados) con líneas diferenciadas para horas, medias
+  horas y cuartos. Al pasar el cursor por una fila vacía se resalta la
+  franja y su hora exacta. Una línea roja marca la hora actual de la
+  clínica y se actualiza cada minuto.
+- **Control de zoom** — usa los botones **− / +** de la barra del
+  calendario (o `Ctrl`/`Cmd` + rueda del ratón sobre la cuadrícula) para
+  alternar entre cuatro alturas de franja (`18`, `28`, `40`, `56` px).
+  La preferencia se guarda por navegador.
+- **Solapes legibles y densidad adaptable** — las citas solapadas
+  mantienen un ancho mínimo; si no caben todas en la columna, las
+  restantes se agrupan en una etiqueta **+K** que despliega un listado
+  clicable para abrirlas. Las tarjetas cortas o estrechas muestran solo
+  hora de inicio y apellido; con espacio suficiente muestran el detalle
+  completo.
+- **Tarjeta de vista rápida al pasar el cursor** — mantener el cursor
+  ~300 ms sobre una cita en la vista semanal o diaria muestra una
+  tarjeta flotante de solo lectura con nombre completo y teléfono del
+  paciente, horario y duración, profesional, gabinete, estado,
+  tratamientos o motivo y las primeras líneas de las notas de la cita
+  (cargadas bajo demanda si el usuario tiene permiso). Se oculta al
+  arrastrar, redimensionar o hacer scroll, y no se muestra en
+  dispositivos táctiles para que el toque abra la cita directamente.
 - **Filtros por gabinete y profesional** — chips encima del
   calendario. Las citas sin gabinete asignado **siempre** se ven,
-  para que recepción pueda arrastrarlas al gabinete que toque.
+  para que recepción pueda arrastrarlas al gabinete que toque. En la
+  vista diaria, deseleccionar un profesional oculta también su
+  columna; si no queda ninguno seleccionado vuelven a mostrarse todas.
+- **Días de visita de especialistas** — pulsa **Días de visita** en la barra
+  de la agenda (requiere `agenda.appointments.write`, incluido para recepción
+  y auxiliares) para elegir un profesional y marcar varios días del mes de una
+  vez en el mini calendario, con horario y nota opcionales. Los puntos de color
+  muestran qué otros profesionales vienen ese mes. Los días marcados destacan
+  con píldoras sólidas en el color del profesional en las cabeceras de la vista
+  semanal, en la columna del profesional en la vista diaria y en la tira de
+  días y resumen móvil. Son solo informativos y no bloquean ni abren huecos.
+- **Disponibilidad profesional** — las cabeceras semanales y el resumen móvil
+  muestran los profesionales disponibles y sus tramos. Al filtrar la semana
+  a un profesional, se sombrean sus horas no disponibles. Requiere schedules
+  y el permiso `schedules.availability.read`.
+- **Horas del calendario** — las vistas semanal y diaria muestran el
+  horario de apertura de la clínica. Una cita creada fuera de él añade
+  filas, así que el calendario empieza a su hora o termina después;
+  con schedules, esas horas extra aparecen sombreadas como cerradas.
 - **Gabinetes inactivos** — un gabinete desactivado en Ajustes →
   Gabinetes no se ofrece en el formulario de cita ni tiene chip de
   filtro, salvo que alguna cita del rango cargado siga en él. No se
@@ -64,6 +133,8 @@ flujo (programada → confirmada → en sala → completada → cobrada).
 - **Vista kanban del día** — las citas se agrupan por estado
   (programada, confirmada, en sala…). Sirve para que la consulta vea
   de un vistazo qué le toca a continuación.
+
+![Ejemplo sintético de disponibilidad semanal](../../../../screenshots/agenda/availability-week.png)
 
 ## Crear una cita
 
@@ -175,3 +246,11 @@ duración para cambiar la hora de fin.
 - **El calendario solo va de 08:00 a 21:00.** El módulo `schedules`
   no está instalado o no tiene horario configurado; la agenda usa la
   ventana por defecto.
+
+## Confirmar citas desde Inicio
+
+Inicio busca el siguiente día de consulta en los próximos siete días. Si falta el horario o no hay apertura en ese plazo, muestra mañana. Los iconos indican teléfono, email disponible y WhatsApp manual con consentimiento.
+
+Marca filas o usa **Seleccionar todas**, elige una acción y pulsa **Aplicar**. El email pasa a envío inmediato. WhatsApp prepara borradores en la bandeja. El canal de cada paciente sigue la prioridad y las alternativas de los recordatorios automáticos. Las opciones dependen de los permisos y los canales activos. **Marcar como confirmadas** cambia el estado sin enviar mensajes. También puedes pulsar **Confirmar** en una sola fila.
+
+El aviso cuenta las citas preparadas o confirmadas y explica las omisiones. Las omitidas siguen seleccionadas. La preparación no garantiza la entrega. Repetir la acción para la misma cita y hora no crea otro recordatorio.

@@ -46,41 +46,41 @@
     "documents": "Documenti"
   },
   "mfa": {
-    "title": "Two-factor authentication",
-    "enroll": "Set up two-factor authentication",
-    "verify": "Verify your sign-in",
-    "scan": "Scan the QR code with an authenticator app or enter the setup key manually.",
-    "qrAlt": "QR code for the authenticator app",
-    "manualKey": "Setup key",
-    "code": "Six-digit code",
-    "codeOrRecovery": "Authenticator or recovery code",
-    "confirm": "Confirm",
-    "recoveryTitle": "Save your recovery codes",
-    "saveRecovery": "Store these codes somewhere safe. They are shown once and each code works once.",
-    "savedRecovery": "I saved the codes",
-    "enabled": "Two-factor authentication is active for your account.",
-    "required": "Your clinic requires two-factor authentication.",
-    "notEnabled": "Two-factor authentication is inactive.",
-    "offByPolicy": "Your clinic has disabled enrollment.",
-    "disable": "Disable two-factor authentication",
-    "expired": "This verification has expired. Start again.",
-    "invalidCode": "The code is invalid or already used.",
-    "locked": "Too many attempts. Try again later.",
-    "unavailable": "Two-factor authentication is unavailable. Contact your administrator.",
-    "policy": "Clinic two-factor authentication",
-    "policyDescription": "Choose who must enroll before signing in. Staff with two-factor authentication already active will continue to verify at sign-in.",
+    "title": "Autenticazione a due fattori",
+    "enroll": "Configura l'autenticazione a due fattori",
+    "verify": "Verifica il tuo accesso",
+    "scan": "Scansiona il codice QR con un'app di autenticazione o inserisci manualmente la chiave di configurazione.",
+    "qrAlt": "Codice QR per l'app di autenticazione",
+    "manualKey": "Chiave di configurazione",
+    "code": "Codice a sei cifre",
+    "codeOrRecovery": "Codice di autenticazione o di recupero",
+    "confirm": "Conferma",
+    "recoveryTitle": "Salva i tuoi codici di recupero",
+    "saveRecovery": "Conserva questi codici in un luogo sicuro. Vengono mostrati una sola volta e ogni codice si può usare una sola volta.",
+    "savedRecovery": "Ho salvato i codici",
+    "enabled": "L'autenticazione a due fattori è attiva per il tuo account.",
+    "required": "Il tuo studio richiede l'autenticazione a due fattori.",
+    "notEnabled": "L'autenticazione a due fattori non è attiva.",
+    "offByPolicy": "Il tuo studio ha disattivato la configurazione.",
+    "disable": "Disattiva l'autenticazione a due fattori",
+    "expired": "Questa verifica è scaduta. Ricomincia.",
+    "invalidCode": "Il codice non è valido o è già stato usato.",
+    "locked": "Troppi tentativi. Riprova più tardi.",
+    "unavailable": "L'autenticazione a due fattori non è disponibile. Contatta l'amministratore.",
+    "policy": "Autenticazione a due fattori dello studio",
+    "policyDescription": "Scegli chi deve configurarla prima di accedere. Il personale con l'autenticazione a due fattori già attiva continuerà a verificarsi all'accesso.",
     "mode": {
-      "off": "Off",
-      "optional": "Optional",
-      "required_all": "Required for all staff",
-      "required_roles": "Required for selected roles"
+      "off": "Disattivata",
+      "optional": "Facoltativa",
+      "required_all": "Obbligatoria per tutto il personale",
+      "required_roles": "Obbligatoria per i ruoli selezionati"
     },
-    "roles": "Roles that require two-factor authentication",
-    "policySaved": "Policy saved",
-    "reset": "Reset two-factor authentication",
-    "resetConfirm": "Reset two-factor authentication for {name}? Their sessions and recovery codes will be revoked and they will need to enroll again.",
-    "resetDone": "Two-factor authentication reset",
-    "resetForbidden": "Only an administrator of all this user's clinics can reset their two-factor authentication."
+    "roles": "Ruoli che richiedono l'autenticazione a due fattori",
+    "policySaved": "Criterio salvato",
+    "reset": "Reimposta l'autenticazione a due fattori",
+    "resetConfirm": "Reimpostare l'autenticazione a due fattori di {name}? Le sessioni e i codici di recupero verranno revocati e sarà necessario configurarla di nuovo.",
+    "resetDone": "Autenticazione a due fattori reimpostata",
+    "resetForbidden": "Solo un amministratore di tutti gli studi di questo utente può reimpostarne l'autenticazione a due fattori."
   },
   "auth": {
     "login": "Accedi",
@@ -278,6 +278,7 @@
     "billingAddress": "Indirizzo di fatturazione",
     "billingComplete": "Completi",
     "billingIncomplete": "Incompleti",
+    "billingOverrideHelp": "Usa questi campi per fatturare a terzi. I campi vuoti usano nome, DNI/NIE ed e-mail del paziente. Il suo indirizzo viene usato solo se l’intero indirizzo di fatturazione è vuoto.",
     "demographics": "Dati anagrafici",
     "nationalId": "Documento d'identità",
     "nationalIdType": "Tipo di documento",
@@ -350,6 +351,7 @@
       "save": "Salva anamnesi",
       "fetchError": "Errore nel caricamento dell'anamnesi",
       "saveSuccess": "Anamnesi salvata",
+      "saveConflict": "Un'altra persona ha modificato questa anamnesi mentre la stavi modificando. Le tue modifiche non sono state salvate: chiudi il modulo, riaprilo e inseriscile di nuovo.",
       "saveError": "Errore nel salvataggio dell'anamnesi",
       "allergies": "Allergie",
       "allergiesCount": "{n} allergia | {n} allergie",
@@ -413,6 +415,7 @@
       "emptyFiltered": "Nessun evento in questa categoria",
       "clearFilter": "Mostra tutta l'attività",
       "endOfTimeline": "Fine della cronologia",
+      "openDetails": "Vedi i dettagli del messaggio",
       "totalEntries": "{count} voce | {count} voci",
       "groups": {
         "today": "Oggi",
@@ -514,7 +517,16 @@
     },
     "alerts": {
       "title": "{count} avviso | {count} avvisi",
-      "label": "Avvisi clinici"
+      "label": "Avvisi clinici",
+      "types": {
+        "allergy": "Allergia: {name}",
+        "pregnancy": "In gravidanza",
+        "pregnancyWeek": "In gravidanza (settimana {week})",
+        "lactating": "In allattamento",
+        "anticoagulant": "Anticoagulanti",
+        "anticoagulantMedication": "Anticoagulanti: {medication}",
+        "anesthesiaReaction": "Reazione avversa all'anestesia"
+      }
     },
     "editDemographics": "Modifica dati anagrafici",
     "editEmergencyContact": "Modifica contatto di emergenza",
@@ -616,6 +628,7 @@
     "createPlan": "Crea piano",
     "nextAppointment": "Prossimo appuntamento",
     "noUpcomingAppointments": "Nessun appuntamento in programma",
+    "openTreatments": "Open treatments",
     "openAppointment": "Apri appuntamento",
     "lastVisit": "Ultima visita",
     "neverVisited": "Mai venuto",
@@ -666,7 +679,22 @@
       "archPickerTitle": "Quale arcata per \"{name}\"?",
       "upperArch": "Arcata superiore",
       "lowerArch": "Arcata inferiore",
-      "searchPlaceholder": "Cerca trattamento…"
+      "searchPlaceholder": "Cerca trattamento…",
+      "statusPerformed": "Eseguito",
+      "deleteConfirmPlanned": "Eliminare {name}? Questa azione non può essere annullata.",
+      "deleteConfirmPerformed": "Eliminare {name}? L’addebito registrato quando il trattamento è stato contrassegnato come eseguito viene rimosso. Gli addebiti delle sedute del piano di trattamento restano invariati. Questa azione è irreversibile."
+    },
+    "performed": {
+      "record": "Registra",
+      "fromAppointment": "Dall’appuntamento",
+      "totalPrice": "Importo totale",
+      "invalidPrice": "Inserisci un importo non negativo con un massimo di due decimali.",
+      "retryPrice": "Riprova a caricare l’importo",
+      "toggle": "Registra come eseguito",
+      "toggleHint": "Salvato come eseguito oggi e pronto da incassare. Non serve un piano di cura.",
+      "recorded": "Registrato come eseguito",
+      "collect": "Vai all'incasso",
+      "notMarked": "La cura è stata creata ma non è stato possibile segnarla come eseguita. Segnala manualmente come eseguita."
     },
     "selectCondition": "Seleziona condizione",
     "readOnly": "Sola lettura",
@@ -740,6 +768,8 @@
       "selectStatus": "Seleziona stato",
       "noTreatments": "Nessun trattamento registrato",
       "markPerformed": "Segna come eseguito",
+      "performedBy": "Eseguito da",
+      "recordedBy": "Registrato da {name}",
       "categories": {
         "common": "Frequenti",
         "restorative": "Conservativa",
@@ -850,6 +880,7 @@
       "clickToEdit": "Fai clic per modificare"
     },
     "planning": "Pianificazione",
+    "plannedInDiagnosis": "Il trattamento pianificato in modalità Diagnosi non fa ancora parte di alcun piano di cura. Per includerlo in un preventivo, aggiungilo a un piano in Clinica → Piani di cura.",
     "diagnosisMode": "Diagnosi",
     "treatmentList": {
       "title": "Elenco trattamenti",
@@ -951,7 +982,7 @@
         "progress": "{done}/{total} sedute",
         "markDone": "Segna la seduta come eseguita",
         "cancel": "Annulla seduta",
-        "confirmLastCancel": "Questa è l\u0027ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
+        "confirmLastCancel": "Questa è l'ultima seduta in sospeso. Annullandola verrà annullata la voce del trattamento. Continuare?",
         "markedDone": "Seduta segnata come eseguita",
         "cancelled": "Seduta annullata",
         "untitled": "Seduta {n}"
@@ -986,7 +1017,32 @@
         "subtitle": "Il preventivo {number} è stato emesso. Per modificare i trattamenti usa Riapri (se in sospeso) o rinegozia il preventivo.",
         "viewBudget": "Vedi preventivo"
       },
-      "removeItemConfirm": "Rimuovere {name} da questo piano? Questa azione non può essere annullata."
+      "removeItemConfirm": "Rimuovere {name} da questo piano? Questa azione non può essere annullata.",
+      "instalments": {
+        "fieldLabel": "Number of instalments",
+        "placeholder": "Optional (2-120)",
+        "sessionLabel": "Instalment {n}/{total}",
+        "changeAction": "Change number of instalments",
+        "changeTitle": "Change number of instalments",
+        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
+        "newTotal": "New total",
+        "willAdd": "{count} pending instalment(s) will be added.",
+        "willRemove": "{count} pending instalment(s) will be removed from the end.",
+        "updated": "Number of instalments updated",
+        "showAllSessions": "Show all {count} instalments",
+        "collapseSessions": "Show fewer",
+        "errors": {
+          "invalidInteger": "Enter a valid whole number.",
+          "addRange": "Enter a number between {min} and {max}.",
+          "changeRange": "Enter a number between {min} and {max}.",
+          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+        }
+      },
+      "uncoveredDiagnoses": {
+        "title": "Diagnosi non pianificate",
+        "addButton": "Pianifica",
+        "addedToast": "{treatment} aggiunto al dente {tooth}"
+      }
     },
     "tooth": "Dente"
   },
@@ -1149,7 +1205,57 @@
     "sendReminderVia": "Invia promemoria ({channel})",
     "sendCancellationVia": "Invia avviso di annullamento ({channel})",
     "loadError": "Impossibile caricare gli appuntamenti",
-    "planAwaitingBudget": "Preventivo in attesa di accettazione"
+    "planAwaitingBudget": "Preventivo in attesa di accettazione",
+    "zoom": {
+      "label": "Calendar zoom",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+    },
+    "overlap": {
+      "moreCount": "{count} more overlapping appointments",
+      "hiddenTitle": "{count} more in this slot"
+    },
+    "nowLine": "Current time: {time}",
+    "openDayView": "Open {date} in day view",
+    "hoverCard": {
+      "durationMinutes": "{minutes} min",
+      "loadingNotes": "Caricamento note…",
+      "moreNotes": "+{count} altre"
+    },
+    "mobile": {
+      "dayAriaEmpty": "{date}, no appointments",
+      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
+      "findSlot": "Find slot",
+      "findSlotTitle": "Find next free slot",
+      "slotDuration": "Duration",
+      "searchSlot": "Search",
+      "searchingSlots": "Searching…",
+      "noSlotIn60Days": "No free slot in the next 60 days",
+      "selectResource": "Select professional or cabinet",
+      "professionalsSection": "Professionals",
+      "cabinetsSection": "Cabinets",
+      "call": "Call",
+      "move": "Move",
+      "open": "Open"
+    },
+    "visitDays": {
+      "button": "Giorni di visita",
+      "modalTitle": "Giorni di visita degli specialisti",
+      "modalSubtitle": "Segna i giorni in cui questo professionista viene in clinica. Solo informativo: non blocca né apre fasce orarie.",
+      "badgeLabel": "Visita",
+      "hint": "Tocca i giorni per aggiungerli o rimuoverli. I pallini colorati mostrano altri professionisti presenti quel giorno.",
+      "allDay": "Tutta la giornata",
+      "startTime": "Ora di inizio",
+      "endTime": "Ora di fine",
+      "invalidTimeRange": "L'ora di fine deve essere successiva all'ora di inizio.",
+      "note": "Nota (opzionale)",
+      "notePlaceholder": "Es. Ortodonzia, impianti…",
+      "pendingAdd": "+{count} giorno da aggiungere | +{count} giorni da aggiungere",
+      "pendingRemove": "-{count} giorno da rimuovere | -{count} giorni da rimuovere",
+      "saved": "Giorni di visita salvati",
+      "saveError": "Impossibile salvare i giorni di visita"
+    }
   },
   "dashboard": {
     "greetings": {
@@ -1263,11 +1369,21 @@
       }
     },
     "supergroups": {
-      "clinicalSetup": { "label": "Configurazione clinica" },
-      "clinicalManagement": { "label": "Gestione clinica" },
-      "financialConfiguration": { "label": "Configurazione finanziaria" },
-      "systemAddons": { "label": "Sistema e componenti aggiuntivi" },
-      "myPreferences": { "label": "Le mie preferenze" }
+      "clinicalSetup": {
+        "label": "Configurazione clinica"
+      },
+      "clinicalManagement": {
+        "label": "Gestione clinica"
+      },
+      "financialConfiguration": {
+        "label": "Configurazione finanziaria"
+      },
+      "systemAddons": {
+        "label": "Sistema e componenti aggiuntivi"
+      },
+      "myPreferences": {
+        "label": "Le mie preferenze"
+      }
     },
     "search": {
       "placeholder": "Cerca nelle impostazioni…",
@@ -1824,7 +1940,9 @@
     "loadDefaultsHint": "Aliquote IVA, categorie e trattamenti di riferimento per il paese dello studio. Vengono aggiunte solo le righe mancanti.",
     "defaultsLoaded": "Listino caricato: {categories} categorie, {items} trattamenti, {vat_types} aliquote IVA",
     "defaultsFailed": "Impossibile caricare il listino predefinito",
-    "loadError": "Impossibile caricare il listino prestazioni"
+    "loadError": "Impossibile caricare il listino prestazioni",
+    "isRecurring": "Allows instalments",
+    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
   },
   "placeholders": {
     "selectRole": "Seleziona ruolo..."
@@ -1912,7 +2030,15 @@
       "titleHint": "Facoltativo - aiuta a identificare il piano",
       "additionalNotes": "Note aggiuntive",
       "quickTip": "Dopo aver creato il piano potrai aggiungere trattamenti dall'odontogramma o dal listino.",
-      "createButton": "Crea piano"
+      "createButton": "Crea piano",
+      "fromDiagnosis": {
+        "title": "Includi dalla diagnosi ({count})",
+        "subtitle": "Suggerimenti modificabili con dente e superfici ereditati.",
+        "selectAll": "Seleziona tutto",
+        "clearAll": "Deseleziona",
+        "createWithCount": "Crea piano ({count})",
+        "addedToast": "{count} trattamento aggiunto al piano | {count} trattamenti aggiunti al piano"
+      }
     },
     "actions": {
       "activate": "Attiva piano",
@@ -1930,6 +2056,7 @@
     "items": {
       "title": "Trattamenti",
       "add": "Aggiungi trattamento",
+      "addFromChart": "Aggiungi i trattamenti pianificati dall’odontogramma",
       "addSelected": "Aggiungi {count} trattamento | Aggiungi {count} trattamenti",
       "remove": "Rimuovi trattamento",
       "empty": "Nessun trattamento in questo piano",
@@ -2079,7 +2206,14 @@
         "description": "Registra il contatto senza cambiare lo stato del piano.",
         "channelLabel": "Canale",
         "noteLabel": "Nota (facoltativa)",
-        "submit": "Registra"
+        "submit": "Registra",
+        "channels": {
+          "call": "Chiamata",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "in_person": "In studio",
+          "other": "Altro"
+        }
       }
     },
     "newBudgetHint": {
@@ -2090,6 +2224,7 @@
     "followup": {
       "subtitle": "Questi trattamenti pianificati della visita non sono stati contrassegnati come eseguiti:",
       "markPerformed": "Contrassegna come eseguiti",
+      "performedBy": "Eseguito da",
       "marked": "Contrassegnati come eseguiti: {count}."
     }
   },
@@ -2505,6 +2640,90 @@
     }
   },
   "notifications": {
+    "messageDetail": {
+      "title": "Dettagli del messaggio",
+      "description": "Dettagli di consegna e contenuto di questo messaggio.",
+      "loadError": "Impossibile caricare il messaggio.",
+      "close": "Chiudi",
+      "fields": {
+        "channel": "Canale",
+        "direction": "Direzione",
+        "recipient": "Destinatario",
+        "template": "Modello",
+        "subject": "Oggetto",
+        "status": "Stato",
+        "attempts": "Tentativi",
+        "nextAttempt": "Prossimo tentativo",
+        "provider": "Fornitore",
+        "created": "Creato",
+        "sent": "Inviato",
+        "delivered": "Consegnato",
+        "read": "Letto",
+        "triggeredBy": "Generato da"
+      },
+      "attemptsValue": "{count} di {max}",
+      "triggeredByEvent": "Automatico: {event}",
+      "manualSend": "Segnato come inviato dal personale",
+      "channels": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "sms": "SMS",
+        "push": "Notifica push"
+      },
+      "directions": {
+        "outbound": "Inviato al paziente",
+        "inbound": "Ricevuto dal paziente"
+      },
+      "statuses": {
+        "queued": "In coda",
+        "sending": "Invio in corso",
+        "awaiting_manual": "In attesa di invio manuale",
+        "sent": "Inviato",
+        "failed": "Non riuscito",
+        "skipped": "Saltato",
+        "delivered": "Consegnato",
+        "read": "Letto",
+        "received": "Ricevuto"
+      },
+      "error": "Errore",
+      "skipReason": "Motivo del mancato invio",
+      "skipReasons": {
+        "appointment_inactive": "L'appuntamento è stato annullato o il paziente non si è presentato",
+        "appointment_started": "L'appuntamento era già iniziato o si era già svolto",
+        "verified_consent_required": "Il paziente non ha dato il consenso richiesto",
+        "whatsapp_consent_required": "È richiesto il consenso WhatsApp",
+        "sms_rate_limited": "È stato raggiunto il limite giornaliero di SMS"
+      },
+      "content": {
+        "title": "Contenuto",
+        "rerendered": "Contenuto rigenerato dal modello",
+        "rerenderedHint": "Non è stata conservata una copia di questo messaggio. Può differire da quanto ricevuto dal paziente se il modello o il design dello studio sono cambiati da allora.",
+        "emailFrame": "Contenuto dell'email",
+        "textVersion": "Versione in testo semplice"
+      },
+      "reasons": {
+        "context_unavailable": "Il contenuto non è più disponibile perché i dati sono stati cancellati o non sono mai stati conservati.",
+        "template_not_found": "Il contenuto non può essere mostrato perché il modello non esiste più.",
+        "render_failed": "Non è stato possibile rigenerare il contenuto dal modello."
+      }
+    },
+    "branding": {
+      "title": "Aspetto delle email",
+      "hint": "Scegli un logo o un colore per la clinica. Le modifiche successive alla pagina di prenotazione non verranno sincronizzate.",
+      "copy": "Copia dalla prenotazione online",
+      "logo": "Logo della clinica",
+      "upload": "Carica logo",
+      "remove": "Rimuovi logo",
+      "color": "Colore principale",
+      "removeColor": "Rimuovi colore",
+      "invalidColor": "Usa un colore come #00695C.",
+      "invalidLogo": "Scegli un file PNG o JPEG valido entro i limiti indicati.",
+      "reset": "Ripristina predefiniti",
+      "preview": "Anteprima email",
+      "saved": "Aspetto salvato.",
+      "error": "Impossibile caricare, visualizzare o salvare il design.",
+      "retry": "Riprova"
+    },
     "communications": {
       "language": {
         "cardTitle": "Lingua delle comunicazioni",
@@ -2549,17 +2768,17 @@
     "infoDisabled": "Disattivata: la notifica non sarà inviata e l'opzione di invio non apparirà.",
     "types": {
       "appointment_confirmation": "Conferma appuntamento",
-      "appointment_confirmation_desc": "E-mail di conferma alla creazione di un appuntamento",
+      "appointment_confirmation_desc": "Conferma alla prenotazione di un appuntamento",
       "appointment_cancelled": "Annullamento appuntamento",
-      "appointment_cancelled_desc": "E-mail di notifica all'annullamento di un appuntamento",
+      "appointment_cancelled_desc": "Avviso in caso di annullamento di un appuntamento",
       "appointment_reminder": "Promemoria appuntamento",
-      "appointment_reminder_desc": "E-mail di promemoria prima dell'appuntamento",
+      "appointment_reminder_desc": "Promemoria prima dell’appuntamento",
       "budget_sent": "Invio del preventivo",
-      "budget_sent_desc": "E-mail con i dettagli del preventivo",
+      "budget_sent_desc": "Dettagli del preventivo",
       "budget_accepted": "Preventivo accettato",
-      "budget_accepted_desc": "E-mail di conferma all'accettazione di un preventivo",
+      "budget_accepted_desc": "Conferma dell’accettazione del preventivo",
       "welcome": "Benvenuto",
-      "welcome_desc": "E-mail di benvenuto per i nuovi pazienti",
+      "welcome_desc": "Messaggio di benvenuto per i nuovi pazienti",
       "invoice_sent": "Invio fattura",
       "invoice_sent_desc": "Messaggio con la fattura quando viene inviata al paziente",
       "budget_reminder": "Promemoria preventivo",
@@ -2585,6 +2804,10 @@
       "description": "Configura il server SMTP per inviare e-mail dal tuo studio. Ogni studio può avere la propria configurazione.",
       "configure": "Configura",
       "provider": "Provider",
+      "providers": {
+        "console": "Console (sviluppo)",
+        "disabled": "Disattivato"
+      },
       "host": "Server",
       "port": "Porta",
       "username": "Nome utente",
@@ -2594,6 +2817,7 @@
       "useSsl": "Usa SSL",
       "fromEmail": "E-mail mittente",
       "fromName": "Nome mittente",
+      "fromNamePlaceholder": "Il mio studio dentistico",
       "security": "Sicurezza",
       "testConnection": "Prova connessione",
       "testConnectionTitle": "Prova la configurazione prima di salvare",
@@ -2655,6 +2879,11 @@
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "Il paziente dispone di {available} come acconto. Vuoi applicare {amount} a questa fattura?",
+      "apply": "Applica {amount}",
+      "skip": "Emetti senza applicare"
+    },
     "title": "Fatture",
     "description": "Gestisci fatture e fatturazione",
     "new": "Nuova fattura",
@@ -2682,6 +2911,8 @@
     "billingDataComplete": "Completi",
     "billingDataIncomplete": "Incompleti",
     "billingDataIncompleteHint": "Al paziente mancano alcuni dati di fatturazione.",
+    "noTaxId": "Senza codice fiscale",
+    "noTaxIdHint": "Manca il codice fiscale del destinatario. Puoi aggiungerlo nei dati di fatturazione del paziente.",
     "editPatientBilling": "Modifica i dati del paziente",
     "fromPatient": "Dal paziente",
     "editInPatient": "Modifica nel profilo",
@@ -2737,7 +2968,21 @@
       "noteToInvoice": "imputato a questa fattura e",
       "noteExcessToOnAccount": "accreditato sul conto del paziente.",
       "noteInvoiceSettled": "Questa fattura è già pagata.",
-      "noteToOnAccount": "sarà accreditato sul conto del paziente."
+      "noteToOnAccount": "sarà accreditato sul conto del paziente.",
+      "onAccountWarningTitle": "Questo paziente ha {amount} in acconto",
+      "onAccountWarningHint": "Imputa un acconto esistente invece di registrare un nuovo pagamento, per evitare un doppio incasso.",
+      "applyOnAccountInstead": "Imputa invece un acconto"
+    },
+    "onAccount": {
+      "patientBalanceHint": "Questo paziente ha {amount} in acconto",
+      "modalTitle": "Imputa acconti",
+      "modalDescription": "Seleziona gli acconti esistenti da imputare a questa fattura. I più vecchi sono preselezionati fino a coprire il saldo dovuto.",
+      "available": "Disponibile",
+      "balanceDue": "Saldo dovuto",
+      "willApply": "Verrà imputato",
+      "remainingAfter": "Residuo dopo l'imputazione",
+      "confirm": "Imputa {amount}",
+      "empty": "Nessun acconto disponibile per questo paziente."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -2773,7 +3018,8 @@
       "createCreditNote": "Crea nota di credito",
       "downloadPdf": "Scarica PDF",
       "previewPdf": "Anteprima PDF",
-      "sendEmail": "Invia via e-mail"
+      "sendEmail": "Invia via e-mail",
+      "applyOnAccount": "Imputa acconti"
     },
     "recordPayment": "Registra pagamento",
     "paymentAmount": "Importo",
@@ -2909,6 +3155,7 @@
     "confirmations": {
       "issue": "Emettere la fattura?",
       "issueDescription": "Una volta emessa, la fattura non è più modificabile. Si possono solo registrare pagamenti o creare note di credito.",
+      "issueWithoutTaxId": "Stai richiedendo l’emissione senza il codice fiscale del destinatario. Si applicano le regole di fatturazione dello studio.",
       "void": "Stornare la fattura?",
       "voidDescription": "Questa azione non può essere annullata.",
       "delete": "Eliminare la fattura?",
@@ -2926,7 +3173,8 @@
       "sentManually": "Fattura contrassegnata come inviata",
       "sentByWhatsapp": "Fattura inviata via WhatsApp",
       "creditNoteCreated": "Nota di credito creata",
-      "paymentRecorded": "Pagamento registrato"
+      "paymentRecorded": "Pagamento registrato",
+      "onAccountApplied": "Acconti imputati"
     },
     "send": {
       "title": "Invia fattura",
@@ -2961,7 +3209,8 @@
       "itemsRequired": "È richiesta almeno una voce",
       "itemRequired": "Descrizione e prezzo sono obbligatori",
       "selectCatalogItem": "Seleziona un trattamento dal listino",
-      "cannotEdit": "Solo le fatture in bozza sono modificabili"
+      "cannotEdit": "Solo le fatture in bozza sono modificabili",
+      "applyOnAccount": "Errore durante l'imputazione degli acconti"
     },
     "newItemsPending": "Nuove voci in attesa di salvataggio",
     "linkedPlan": "Piano di cura"
@@ -3311,6 +3560,13 @@
     "titlePlaceholder": "Frontale intraorale — 02/05",
     "capturedAt": "Data",
     "exifHint": "Automatico da EXIF",
+    "kind": {
+      "document": "Documento",
+      "photo": "Foto",
+      "xray": "Radiografia",
+      "scan": "Scansione",
+      "video": "Video"
+    },
     "cat": {
       "all": "Tutte",
       "intraoral": "Intraorali",
@@ -3384,5 +3640,27 @@
     "donut": {
       "ariaLabel": "Grafico ad anello, {count} segmenti"
     }
+  },
+  "agendaReminders": {
+    "day": "Da confermare per {day}",
+    "empty": "Nessun appuntamento da confermare",
+    "all": "Seleziona tutti",
+    "select": "Seleziona {name}",
+    "action": "Azione",
+    "whatsapp": "Promemoria WhatsApp",
+    "email": "Promemoria via email",
+    "auto": "Promemoria sul canale del paziente",
+    "confirm": "Segna come confermati",
+    "apply": "Applica ({count})",
+    "prepared": "Preparati {done}, saltati {skipped}",
+    "confirmed": "Confermati {done}, saltati {skipped}",
+    "channel": "Nessun canale",
+    "consent": "Nessun consenso",
+    "duplicate": "Già preparato o inviato",
+    "unavailable": "Non disponibile",
+    "error": "Impossibile elaborare",
+    "phone": "Telefono",
+    "mail": "Email",
+    "optedIn": "WhatsApp con consenso"
   }
 }

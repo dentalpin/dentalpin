@@ -1,4 +1,4 @@
-"""Permissioned editor for the patient-facing notification templates."""
+"""Permissioned editor for the notification templates."""
 
 from typing import Annotated
 
@@ -11,7 +11,6 @@ from app.core.schemas import ApiResponse
 from app.database import get_db
 
 from .channels import Channel
-from .models import NotificationType
 from .template_editor import (
     EditorValidationError,
     TemplateCopy,
@@ -21,6 +20,7 @@ from .template_editor import (
     TemplateSelection,
     copy_is_editable,
 )
+from .template_variables import TemplateKey
 
 editor_router = APIRouter(prefix="/templates/editor")
 Read = Annotated[None, Depends(require_permission("notifications.templates.read"))]
@@ -28,12 +28,14 @@ Write = Annotated[None, Depends(require_permission("notifications.templates.writ
 
 
 async def _selection(
-    template_key: NotificationType,
+    template_key: TemplateKey,
     channel: Channel,
     locale: Annotated[str, Query(pattern=r"^[a-z]{2}(?:-[A-Z]{2})?$")],
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> TemplateEditor:
+    if template_key == "booking_staff_alert" and channel != Channel.EMAIL:
+        raise HTTPException(422, "email_only")
     return TemplateEditor(db, ctx.clinic, template_key, locale, channel)
 
 
@@ -83,5 +85,9 @@ async def save_selection(data: TemplateCopy, editor: Selection, _: Write) -> Res
 @editor_router.delete("/{template_key}", status_code=204)
 async def restore_selection(editor: Selection, _: Write) -> Response:
     await _require_editable(editor)
-    await editor.restore()
+    try:
+        if not await editor.restore():
+            raise HTTPException(409, "template_conflict")
+    except EditorValidationError as exc:
+        return _invalid_template(exc)
     return Response(status_code=204)

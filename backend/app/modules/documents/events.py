@@ -1,7 +1,8 @@
 """Event handlers for the documents module.
 
 The module consumes no core events. It publishes
-``document.generated`` after successful PDF creation.
+``document.generated`` after successful PDF creation and
+``document.consent_deleted`` after soft-deleting an unsigned draft.
 """
 
 from __future__ import annotations

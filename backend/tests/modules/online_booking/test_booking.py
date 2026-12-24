@@ -282,6 +282,7 @@ async def test_simultaneous_http_requests(client, db_session, test_clinic, open_
 
 @pytest.mark.asyncio
 async def test_cleanup_expiry_and_contact_retention(db_session, test_clinic):
+    from app.modules.online_booking.service import CONFIRMED_GRACE
     from app.modules.online_booking.tasks import cleanup
 
     now = datetime.now(UTC)
@@ -305,7 +306,7 @@ async def test_cleanup_expiry_and_contact_retention(db_session, test_clinic):
         )
 
     expired = item("pending_confirmation", timedelta(days=1))
-    finished = item("confirmed", -timedelta(hours=1))
+    finished = item("confirmed", -(CONFIRMED_GRACE + timedelta(hours=1)))
     rejected = item("rejected", -timedelta(days=32), -timedelta(days=31))
     accepted = item("accepted", -timedelta(days=100), -timedelta(days=91))
     recent = item("accepted", -timedelta(days=2), -timedelta(days=1))
@@ -605,6 +606,8 @@ async def test_appointment_timeline_is_transactional_and_savepoint_isolated(
 async def test_staff_list_paginates_and_excludes_expired_requests(
     client, db_session, auth_headers, test_clinic, delivery
 ):
+    from app.modules.online_booking.service import CONFIRMED_GRACE
+
     now = datetime.now(UTC)
     professional_id = await clinic_user(db_session, test_clinic.id)
 
@@ -630,7 +633,9 @@ async def test_staff_list_paginates_and_excludes_expired_requests(
     stale_pending = request(
         "pending_confirmation", now + timedelta(days=1), now - timedelta(seconds=1)
     )
-    stale_confirmed = request("confirmed", now - timedelta(minutes=1), now - timedelta(minutes=10))
+    stale_confirmed = request(
+        "confirmed", now - CONFIRMED_GRACE - timedelta(minutes=1), now - timedelta(minutes=10)
+    )
     db_session.add_all([stale_pending, stale_confirmed])
     await db_session.commit()
     headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
@@ -817,11 +822,13 @@ async def test_queue_count_and_visit_default(client, db_session, auth_headers, t
             ],
         )
     )
+    from app.modules.online_booking.service import CONFIRMED_GRACE
+
     for status, start, reason in (
         ("confirmed", now + timedelta(days=1), "checkup"),
         ("confirmed", now + timedelta(days=2), "first_visit"),
         ("pending_confirmation", now + timedelta(days=3), "checkup"),
-        ("confirmed", now - timedelta(minutes=30), "checkup"),
+        ("confirmed", now - CONFIRMED_GRACE - timedelta(minutes=30), "checkup"),
     ):
         db_session.add(
             BookingRequest(
@@ -872,15 +879,176 @@ async def test_patient_suggestions_match_email_or_normalized_phone(
     response = await client.get(url, headers=headers)
     assert response.status_code == 200
     assert [p["id"] for p in response.json()["data"]] == [str(test_patient.id)]
+    assert response.json()["data"][0]["match_reason"] == "email"
     row.contact_email = "different@example.com"
     await db_session.commit()
     response = await client.get(url, headers=headers)
     assert [p["id"] for p in response.json()["data"]] == [str(test_patient.id)]
+    assert response.json()["data"][0]["match_reason"] == "phone"
     assert (
         await client.get(
             f"/api/v1/online_booking/requests/{uuid4()}/patient-suggestions", headers=headers
         )
     ).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_patient_suggestions_fallback_and_isolation(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    from app.core.auth.models import Clinic
+    from app.modules.patients.models import Patient
+
+    now = datetime.now(UTC)
+    other = Clinic(name="Synthetic other clinic", tax_id="SYNTHETIC")
+    db_session.add(other)
+    await db_session.flush()
+    row = BookingRequest(
+        clinic_id=test_clinic.id,
+        professional_id=await clinic_user(db_session, test_clinic.id),
+        start_time=now + timedelta(days=1),
+        end_time=now + timedelta(days=1, minutes=30),
+        status="confirmed",
+        reason="checkup",
+        confirmation_deadline=now,
+        contact_first_name="Synthetic",
+        contact_last_name="Person",
+        contact_phone="+34912345678",
+    )
+    test_patient.first_name, test_patient.last_name, test_patient.phone = (
+        "Synthetic",
+        "Person",
+        "912345678",
+    )
+    db_session.add_all(
+        [
+            row,
+            Patient(
+                clinic_id=other.id, first_name="Synthetic", last_name="Person", phone="912345678"
+            ),
+            Patient(
+                clinic_id=test_clinic.id,
+                first_name="Synthetic",
+                last_name="Person",
+                phone="912345678",
+                status="archived",
+            ),
+        ]
+    )
+    await db_session.commit()
+    headers = {**auth_headers, "X-Clinic-ID": str(test_clinic.id)}
+    url = f"/api/v1/online_booking/requests/{row.id}/patient-suggestions"
+
+    async def suggestions():
+        response = await client.get(url, headers=headers)
+        assert response.status_code == 200, response.text
+        return response.json()["data"]
+
+    assert [(p["id"], p["match_reason"]) for p in await suggestions()] == [
+        (str(test_patient.id), "phone")
+    ]
+    row.contact_phone, test_patient.phone = "912345678", "+34912345678"
+    await db_session.commit()
+    assert (await suggestions())[0]["match_reason"] == "phone"
+    row.contact_phone, test_patient.phone = "12345678", "99912345678"
+    row.contact_first_name, row.contact_last_name = "SYNTHETIC", "person"
+    await db_session.commit()
+    assert [(p["id"], p["match_reason"]) for p in await suggestions()] == [
+        (str(test_patient.id), "name")
+    ]
+    row.contact_last_name = "Different"
+    await db_session.commit()
+    assert await suggestions() == []
+
+
+@pytest.mark.asyncio
+async def test_patient_suggestions_name_surname_word_prefix(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    from app.core.auth.models import Clinic
+    from app.modules.patients.models import Patient
+
+    now = datetime.now(UTC)
+    other = Clinic(name="Synthetic other clinic", tax_id="SYNTHETIC")
+    db_session.add(other)
+    await db_session.flush()
+    row = BookingRequest(
+        clinic_id=test_clinic.id,
+        professional_id=await clinic_user(db_session, test_clinic.id),
+        start_time=now + timedelta(days=1),
+        end_time=now + timedelta(days=1, minutes=30),
+        status="confirmed",
+        reason="checkup",
+        confirmation_deadline=now,
+        contact_first_name="  SAMPLE  ",
+        contact_last_name="  TEST  ",
+    )
+    test_patient.first_name, test_patient.last_name = " Sample ", "Test Second"
+    test_patient.phone, test_patient.email = None, None
+    db_session.add_all(
+        [
+            row,
+            Patient(clinic_id=test_clinic.id, first_name="Sample", last_name="Tests"),
+            Patient(clinic_id=other.id, first_name="Sample", last_name="Test Second"),
+        ]
+    )
+    await db_session.commit()
+    response = await client.get(
+        f"/api/v1/online_booking/requests/{row.id}/patient-suggestions",
+        headers={**auth_headers, "X-Clinic-ID": str(test_clinic.id)},
+    )
+    assert response.status_code == 200, response.text
+    assert [(p["id"], p["match_reason"]) for p in response.json()["data"]] == [
+        (str(test_patient.id), "name")
+    ]
+
+
+@pytest.mark.asyncio
+async def test_patient_suggestions_priority_and_limit(
+    client, db_session, auth_headers, test_clinic, test_patient
+):
+    from app.modules.patients.models import Patient
+
+    now = datetime.now(UTC)
+    row = BookingRequest(
+        clinic_id=test_clinic.id,
+        professional_id=await clinic_user(db_session, test_clinic.id),
+        start_time=now + timedelta(days=1),
+        end_time=now + timedelta(days=1, minutes=30),
+        status="confirmed",
+        reason="checkup",
+        confirmation_deadline=now,
+        contact_first_name="Synthetic",
+        contact_last_name="Person",
+        contact_email="match@example.invalid",
+        contact_phone="912345678",
+    )
+    test_patient.first_name, test_patient.last_name = "Zulu", "Email"
+    test_patient.email, test_patient.phone = "match@example.invalid", None
+    db_session.add(row)
+    db_session.add_all(
+        [
+            Patient(
+                clinic_id=test_clinic.id,
+                first_name=f"Phone{i:02}",
+                last_name="Synthetic",
+                phone="912345678",
+            )
+            for i in range(12)
+        ]
+    )
+    db_session.add(Patient(clinic_id=test_clinic.id, first_name="Synthetic", last_name="Person"))
+    await db_session.commit()
+    response = await client.get(
+        f"/api/v1/online_booking/requests/{row.id}/patient-suggestions",
+        headers={**auth_headers, "X-Clinic-ID": str(test_clinic.id)},
+    )
+    assert response.status_code == 200, response.text
+    results = response.json()["data"]
+    assert len(results) == 10
+    assert results[0]["id"] == str(test_patient.id)
+    assert [p["match_reason"] for p in results] == ["email"] + ["phone"] * 9
+    assert [p["first_name"] for p in results[1:]] == [f"Phone{i:02}" for i in range(9)]
 
 
 @pytest.mark.parametrize(

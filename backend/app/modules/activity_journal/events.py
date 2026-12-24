@@ -68,8 +68,9 @@ SUBSCRIBED_EVENT_TYPES: list[str] = [
     EventType.TREATMENT_PLAN_TREATMENT_REMOVED,
     EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED,
     EventType.TREATMENT_PLAN_BUDGET_SYNC_REQUESTED,
-    # Documents — generated PDFs (publisher passes db=db).
+    # Documents — generated PDFs and unsigned consent deletions.
     EventType.DOCUMENT_GENERATED,
+    EventType.DOCUMENT_CONSENT_DELETED,
     # Prescriptions — issue/cancel lifecycle (publisher passes db=db).
     EventType.PRESCRIPTION_ISSUED,
     EventType.PRESCRIPTION_CANCELLED,
@@ -90,6 +91,7 @@ _ACTOR_KEYS = (
     "user_id",
     "actor_id",
     "created_by",
+    "recorded_by",  # who logged a performed treatment (performed_by may be another professional)
     "changed_by",  # agenda status transitions
     "performed_by",  # odontogram.treatment.performed
     "completed_by",  # treatment_plan.item_session_completed

@@ -106,6 +106,7 @@ async def test_editor_invalid_copy_leaves_saved_template_intact(client, auth_hea
         assert res.status_code == 422, res.text
         detail = res.json()["detail"]
         assert (detail["code"], detail["field"], detail["line"]) == (code, "body_html", line)
+    assert detail["variable"] == "professional_name"
     saved = await client.get(EDITOR, headers=auth_headers, params=EMAIL)
     assert saved.json()["data"]["current"] == COPY
     res = await client.post(
@@ -119,6 +120,25 @@ async def test_editor_invalid_copy_leaves_saved_template_intact(client, auth_hea
     )
     assert "Team" in res.json()["data"]["body_html"]
     assert "email-header" in res.json()["data"]["body_html"]
+
+
+async def test_optional_insert_saves_and_renders_with_and_without_value(
+    client, auth_headers, db_session, test_clinic, manual_adapter
+):
+    await enable_manual(db_session, test_clinic)
+    for query, field in ((WHATSAPP, "body_text"), (EMAIL, "body_html")):
+        selection = (await client.get(EDITOR, headers=auth_headers, params=query)).json()["data"]
+        variable = next(v for v in selection["variables"] if v["key"] == "clinic_address")
+        assert variable["optional"]
+        text = "Visit: {{ clinic_address if clinic_address is defined and clinic_address is not none else '' }}!"
+        result = await client.put(EDITOR, headers=auth_headers, params=query, json={field: text})
+        assert result.status_code == 204, result.text
+        for minimal in (False, True):
+            res = await client.post(
+                f"{EDITOR}/preview", headers=auth_headers, params=query, json={"minimal": minimal}
+            )
+            value = "" if minimal else variable["example"]
+            assert f"Visit: {value}!" in res.json()["data"][field]
 
 
 async def test_editor_scopes_copy_and_never_deletes_provider_mapping(
@@ -156,7 +176,7 @@ async def test_editor_scopes_copy_and_never_deletes_provider_mapping(
     )
     await db_session.flush()
     missing = await client.get(EDITOR, headers=auth_headers, params=WHATSAPP)
-    assert missing.json()["data"]["default_locale"] is None
+    assert missing.json()["data"]["default_locale"] == "es"
     assert not missing.json()["data"]["has_override"]
 
     for query, body in [(EMAIL, COPY), (WHATSAPP, {"body_text": "{{ appointment_date }}"})]:
@@ -168,7 +188,7 @@ async def test_editor_scopes_copy_and_never_deletes_provider_mapping(
     still = await NotificationService.get_clinic_template(
         db_session, test_clinic.id, KEY, "es", "whatsapp"
     )
-    assert still.body_text is None and still.is_active
+    assert still.is_active and "Recordatorio de cita" in still.body_text
     assert (still.provider_template_name, still.provider_template_status) == (
         "approved_meta_example",
         "approved",
@@ -409,3 +429,52 @@ async def test_all_shipped_email_defaults_can_be_saved(client, auth_headers, tes
             content = res.json()["data"]["current"]
             res = await client.put(path, headers=auth_headers, params=params, json=content)
             assert res.status_code == 204, (key, folder.name, res.text)
+
+
+async def test_whatsapp_restore_recovers_empty_or_invalid_copy_and_failed_save_is_atomic(
+    client, auth_headers, db_session, test_clinic, manual_adapter
+):
+    await enable_manual(db_session, test_clinic)
+    path = EDITOR.replace(KEY, "appointment_confirmation")
+    for locale, title, broken in (
+        ("es", "Confirmación de cita", None),
+        ("en", "Appointment", "{{"),
+    ):
+        query = {**WHATSAPP, "locale": locale}
+        db_session.add(
+            NotificationTemplate(
+                clinic_id=test_clinic.id,
+                channel="whatsapp",
+                template_key="appointment_confirmation",
+                locale=locale,
+                body_text=broken,
+            )
+        )
+        await db_session.flush()
+        preview = await client.post(
+            f"{path}/preview", headers=auth_headers, params=query, json={"use_default": True}
+        )
+        expected = preview.json()["data"]["body_text"]
+        assert title in expected and "10:30" in expected
+        assert (await client.delete(path, headers=auth_headers, params=query)).status_code == 204
+        for bad in (" ", "{{", "{{ unknown }}"):
+            res = await client.put(
+                path, headers=auth_headers, params=query, json={"body_text": bad}
+            )
+            assert res.status_code == 422
+            saved = await client.post(
+                f"{path}/preview", headers=auth_headers, params=query, json={}
+            )
+            assert saved.json()["data"]["body_text"] == expected
+
+
+async def test_manual_defaults_render_for_every_editor_language(db_session, test_clinic):
+    from app.core.email.service import TEMPLATES_DIR
+    from app.modules.notifications.template_editor import TemplateEditor
+
+    for key in NOTIFICATION_TYPES:
+        for folder in TEMPLATES_DIR.iterdir():
+            if folder.is_dir():
+                editor = TemplateEditor(db_session, test_clinic, key, folder.name, Channel.WHATSAPP)
+                default = await editor._whatsapp_default()
+                assert default and editor._render_copy(default, minimal=True).body_text

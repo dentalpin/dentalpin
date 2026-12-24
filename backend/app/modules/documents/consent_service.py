@@ -26,7 +26,7 @@ from app.config import settings
 from app.core.auth.models import Clinic
 from app.core.events import event_bus
 from app.core.events.types import EventType
-from app.core.pdf_locales import PDF_LOCALES
+from app.core.pdf_locales import PDF_LOCALES, format_pdf_datetime
 from app.core.utils.dates import clinic_today, clinic_zone
 from app.modules.patients.service import PatientService
 
@@ -38,9 +38,15 @@ from .exceptions import (
     ConsentStorageError,
     ConsentValidationError,
 )
-from .models import ConsentEvidence, ConsentSigningLink, ConsentTemplate, GeneratedDocument
+from .models import (
+    ConsentEvidence,
+    ConsentSigningLink,
+    ConsentTemplate,
+    DocumentStatus,
+    GeneratedDocument,
+)
 from .pdf import DocumentPDFService
-from .service import _documents_root, _write_pdf_bytes
+from .service import _documents_root, _invalidate_consent_links, _write_pdf_bytes
 
 Purpose = Literal["sign", "revoke"]
 
@@ -143,6 +149,7 @@ async def _document(
 ) -> GeneratedDocument:
     stmt = select(GeneratedDocument).where(
         GeneratedDocument.id == doc_id,
+        GeneratedDocument.status != DocumentStatus.DELETED,
         GeneratedDocument.clinic_id == clinic_id,
         GeneratedDocument.document_type == "informed_consent",
     )
@@ -152,6 +159,13 @@ async def _document(
     if doc is None:
         raise ConsentNotFoundError("Consent not found")
     return doc
+
+
+def _deletable_draft(clinic_id, doc, has_evidence: bool) -> bool:
+    if doc.status != DocumentStatus.DRAFT or doc.file_path is not None or has_evidence:
+        return False
+    # Editing a preview resets status and file_path but leaves the rendered PDF on disk.
+    return not (_documents_root() / str(clinic_id) / f"{doc.id}.pdf").exists()
 
 
 async def _evidence(
@@ -252,21 +266,36 @@ class ConsentService:
         rows = (
             await db.execute(
                 select(
-                    GeneratedDocument.id, signed.label("signed"), revoked.label("revoked")
+                    GeneratedDocument.id,
+                    GeneratedDocument.status,
+                    GeneratedDocument.file_path,
+                    signed.label("signed"),
+                    revoked.label("revoked"),
                 ).where(
                     GeneratedDocument.clinic_id == ctx.clinic_id,
                     GeneratedDocument.patient_id == patient_id,
+                    GeneratedDocument.status != DocumentStatus.DELETED,
                     GeneratedDocument.document_type == "informed_consent",
                 )
             )
         ).all()
         if rows:
             await record_access(patient_id, "documents")
-        return {
-            "data": [
-                {"id": str(row.id), "signed": row.signed, "revoked": row.revoked} for row in rows
+
+        clinic_id = ctx.clinic_id
+
+        def statuses():
+            return [
+                {
+                    "id": str(row.id),
+                    "signed": row.signed,
+                    "revoked": row.revoked,
+                    "deletable": _deletable_draft(clinic_id, row, row.signed or row.revoked),
+                }
+                for row in rows
             ]
-        }
+
+        return {"data": await asyncio.to_thread(statuses)}
 
     @staticmethod
     async def create_consent(data, ctx, db):
@@ -312,6 +341,39 @@ class ConsentService:
         if unknown:
             data["unknown_variables"] = unknown
         return {"data": data}
+
+    @staticmethod
+    async def delete_consent(document_id, ctx, db):
+        doc = await _document(db, ctx.clinic_id, document_id, lock=True)
+        has_evidence = await db.scalar(
+            select(
+                exists().where(
+                    ConsentEvidence.clinic_id == ctx.clinic_id,
+                    ConsentEvidence.document_id == doc.id,
+                )
+            )
+        )
+        if not await asyncio.to_thread(_deletable_draft, doc.clinic_id, doc, has_evidence):
+            raise ConsentConflictError("Only unsigned drafts without a PDF can be deleted")
+
+        await _invalidate_consent_links(db, doc)
+        doc.status = DocumentStatus.DELETED
+        # Keep the actor and time even when the optional journal is not installed.
+        actor = str(ctx.user_id)
+        now = datetime.now(UTC).isoformat()
+        doc.content = {**doc.content, "deleted_by": actor, "deleted_at": now}
+        await db.flush()
+        await event_bus.publish(
+            EventType.DOCUMENT_CONSENT_DELETED,
+            {
+                "clinic_id": str(doc.clinic_id),
+                "document_id": str(doc.id),
+                "patient_id": str(doc.patient_id),
+                "actor_id": actor,
+                "occurred_at": now,
+            },
+            db=db,
+        )
 
     @staticmethod
     async def create_link(document_id, purpose, ctx, db, locale):
@@ -421,13 +483,18 @@ class ConsentService:
         clinic = await db.get(Clinic, link.clinic_id)
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
+        # A transient render snapshot: ``doc.content`` never stores it, and the
+        # signed PDF is kept as bytes, so only new signatures use this format.
+        signed_local = now.astimezone(clinic_zone(clinic.timezone))
         content = {
             **doc.content,
             "signature": signature,
             "signer_name": name,
             "relationship_to_patient": data.relationship_to_patient,
             "signer_id_document": id_document,
-            "signed_at": now.astimezone(clinic_zone(clinic.timezone)).strftime("%d/%m/%Y %H:%M %Z"),
+            "signed_at": (
+                f"{format_pdf_datetime(signed_local, link.locale)} {signed_local.strftime('%Z')}"
+            ),
             "purpose": link.purpose,
         }
         snapshot = SimpleNamespace(

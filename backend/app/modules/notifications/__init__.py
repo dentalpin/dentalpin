@@ -47,6 +47,8 @@ class NotificationsModule(BaseModule):
         "auto_install": True,
         "removable": False,
         "role_permissions": {
+            # Admin wildcard covers logs.read and logs.manage (retry/cancel);
+            # non-admin roles do not receive logs.manage by default.
             "admin": ["*"],
             # settings.read: every send surface (appointment modal, quote /
             # invoice send) reads GET /settings to know which channel
@@ -79,6 +81,16 @@ class NotificationsModule(BaseModule):
         },
         "frontend": {
             "layer_path": "frontend",
+            "navigation": [
+                {
+                    "label": "notifications.messages.nav",
+                    "icon": "i-lucide-mail",
+                    "to": "/messages",
+                    "permission": "notifications.logs.read",
+                    "section": "clinical",
+                    "order": 27,
+                },
+            ],
         },
     }
 
@@ -120,6 +132,7 @@ class NotificationsModule(BaseModule):
     def get_router(self) -> APIRouter:
         from fastapi import APIRouter
 
+        from .branding_router import router as branding_router
         from .public_router import public_router
 
         # Compose authenticated + public sub-routers under one mount.
@@ -128,6 +141,7 @@ class NotificationsModule(BaseModule):
         # public_router precedent).
         combined = APIRouter()
         combined.include_router(router)
+        combined.include_router(branding_router)
         combined.include_router(public_router)
         return combined
 
@@ -169,7 +183,8 @@ class NotificationsModule(BaseModule):
             "templates.write",  # Edit email templates
             "preferences.read",  # View notification preferences
             "preferences.write",  # Edit notification preferences
-            "logs.read",  # View email logs
+            "logs.read",  # View message logs and delivery details
+            "logs.manage",  # Retry failed or cancel pending messages (admin only by default)
             "send",  # Send emails manually
             "push.read",  # View push subscriptions
             "push.write",  # Register/remove push subscriptions

@@ -22,6 +22,14 @@ import type {
 // Backend: 'planned' | 'performed'. Frontend: 'planned' | 'existing' (clinical UI).
 // ---------------------------------------------------------------------------
 
+export interface PerformedTreatmentOptions {
+  performedBy?: string | null
+  price?: string
+  quotedPrice?: string | null
+  requestId?: string
+  manualProfessional?: boolean
+}
+
 function toBackendStatus(v: TreatmentStatus | undefined): 'planned' | 'performed' | undefined {
   if (v === 'existing') return 'performed'
   return v
@@ -187,27 +195,48 @@ export function useTreatments() {
 
   async function performTreatment(
     treatmentId: string,
-    notes?: string
+    notes?: string,
+    options?: { silent?: boolean, performedBy?: string | null }
   ): Promise<Treatment | null> {
     try {
       const response = await api.patch<ApiResponse<Treatment>>(
         `/api/v1/odontogram/treatments/${treatmentId}/perform`,
-        { notes } as Record<string, unknown>,
+        { notes, performed_by: options?.performedBy ?? undefined } as Record<string, unknown>,
         { errorToast: false }
       )
       const normalized = normalizeTreatment(response.data)
       updateLocalTreatment(normalized)
-      toast.add({ title: t('odontogram.treatments.treatmentPerformed'), color: 'success' })
+      if (!options?.silent) {
+        toast.add({ title: t('odontogram.treatments.treatmentPerformed'), color: 'success' })
+      }
       return normalized
     } catch (err) {
-      toast.add({
-        title: t('common.error'),
-        description: t('odontogram.messages.error'),
-        color: 'error'
-      })
+      if (!options?.silent) {
+        toast.add({
+          title: t('common.error'),
+          description: t('odontogram.messages.error'),
+          color: 'error'
+        })
+      }
       console.error('Error performing treatment:', err)
       return null
     }
+  }
+
+  /** Record an actual performance. A charted historical treatment still uses createTreatment. */
+  async function createPerformedTreatment(
+    patientId: string,
+    payload: TreatmentCreate,
+    options?: PerformedTreatmentOptions
+  ): Promise<Treatment | null> {
+    return createTreatment(patientId, {
+      ...payload,
+      status: 'planned',
+      performed_by: options?.performedBy ?? undefined,
+      price: options?.price,
+      quoted_price: options?.quotedPrice,
+      performed_request_id: options?.requestId ?? crypto.randomUUID()
+    })
   }
 
   /** Create a global treatment (no teeth). `arch` required only for global_arch. */
@@ -219,19 +248,26 @@ export function useTreatments() {
       arch?: Arch
       status?: TreatmentStatus
       notes?: string
+      /** Record it as done today (see `createPerformedTreatment`). */
+      performed?: boolean
+      /** Professional who performed the work (only used when `performed` is true). */
+      performedBy?: string | null
     }
   ): Promise<Treatment | null> {
     if (params.scope === 'global_arch' && !params.arch) {
       console.error('createGlobalTreatment: arch is required for global_arch')
       return null
     }
-    return createTreatment(patientId, {
+    const payload: TreatmentCreate = {
       catalog_item_id: params.catalogItemId,
       scope: params.scope,
       arch: params.arch,
       status: params.status ?? 'planned',
       notes: params.notes
-    })
+    }
+    return params.performed
+      ? createPerformedTreatment(patientId, payload, { performedBy: params.performedBy })
+      : createTreatment(patientId, payload)
   }
 
   async function fetchToothWithTreatments(
@@ -266,6 +302,7 @@ export function useTreatments() {
     // API
     fetchTreatments,
     createTreatment,
+    createPerformedTreatment,
     createGlobalTreatment,
     updateTreatment,
     deleteTreatment,

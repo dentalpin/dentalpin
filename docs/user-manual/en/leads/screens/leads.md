@@ -29,7 +29,9 @@ them into a patient or discard the card.
 ## The list
 
 Each card shows the initials of the enquirer tinted by status, the name with a
-status badge, the **motive** (what the call is about), the phone and the
+status badge — and, when the enquiry did not come from the website form, a
+label saying where it came from (**Phone**, **Chat**, **Other channel**; such
+an enquiry may have no email) — the **motive** (what the call is about), the phone and the
 description trimmed to one line, and — on wide screens — a **week strip with the
 days they can be called** plus how long ago the enquiry arrived. Long text is
 trimmed on the card; the drawer shows it in full.
@@ -49,7 +51,10 @@ trimmed on the card; the drawer shows it in full.
   ever unreachable.
 - Marking a card **Contacted**, **Converted** or **Discarded** takes it out of
   the default view; switch the chip (or clear it) to find it again.
-- The **search box** looks in the name, the phone and the email.
+- The **search box** looks in the name, the phone and the email. Each word must
+  match, in any order ("Ruiz Marta" finds Marta Ruiz). A phone number matches
+  however it was saved: spaces, dashes, brackets and a country prefix ("+34")
+  are ignored once you type at least 6 digits.
 
 ## Converting a lead into a patient
 

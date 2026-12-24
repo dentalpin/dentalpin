@@ -26,6 +26,8 @@ export function viewForTooth(treatment: Treatment, toothNumber: number): ToothTr
     performed_at: treatment.performed_at,
     performed_by: treatment.performed_by,
     performed_by_name: treatment.performed_by_name,
+    recorded_by: treatment.recorded_by,
+    recorded_by_name: treatment.recorded_by_name,
     notes: treatment.notes,
     price_snapshot: treatment.price_snapshot,
     catalog_item_id: treatment.catalog_item_id,

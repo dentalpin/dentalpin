@@ -18,6 +18,9 @@ related_endpoints:
   - PATCH /api/v1/periodontogram/snapshots/{snapshot_id}/teeth/{tn}/sites/{site_code}
   - POST /api/v1/periodontogram/snapshots/{snapshot_id}/close
   - DELETE /api/v1/periodontogram/snapshots/{snapshot_id}
+  - GET /api/v1/notifications/messages/{message_id}
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
+  - POST /api/v1/odontogram/patients/{patient_id}/treatments
 related_permissions:
   - patients.read
   - patients.write
@@ -25,13 +28,22 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - notifications.logs.read
+  - odontogram.treatments.write
+  - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
-last_verified_commit: c84c3c08
+  - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
+  - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
+  - backend/app/modules/notifications/message_detail.py
+last_verified_commit: 61af3af4
+screenshots:
+  - patients/document-type-after.png
+  - odontogram/confirmar-tratamiento-realizado.png
 ---
 
 # Patient detail
@@ -42,6 +54,12 @@ The default **Summary** tab is a modular dashboard where each block
 is contributed by a different module (plans, agenda, payments,
 dental chart, medical history). Every block is also a deep link —
 one click reaches the detail.
+
+**Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
+
+In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
+
+In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
 
 ## Access log
 
@@ -54,24 +72,31 @@ to review the recorded activity. See the [access log guide](../../gdpr/screens/a
 - **Sticky header** — avatar, name, age, ID, contact, critical
   allergy chips (allergy, pregnancy, anticoagulant…) and *Edit* +
   *Actions ▾* buttons (Appointment, Collect, Note, Archive). Stays
-  visible while scrolling and across tabs.
+  visible while scrolling and across tabs. The browser tab title shows
+  the patient's first name and the initial of the first surname (e.g.
+  `María G. · DentalPin`) so multiple open records can be told apart
+  without storing full surnames in browser history; while loading or on
+  error it shows `Patients · DentalPin`.
 - **Summary (dashboard)** — smart-cards contributed by each owning
   module via the `patient.summary.cards` slot:
   - **Active plan** *(treatment_plan)* — title, progress bar, n/m
     treatments. Click → plan detail.
   - **Next appointment** *(agenda)* — day/time/professional.
     Click → appointment.
-  - **Last visit** *(agenda)* — date/time/professional of the most
-    recent completed appointment; "Never visited" for a patient who
-    has not been in the chair yet. Click → appointment (or the agenda
-    with the patient pre-selected when there is none).
+  - **Last visit** *(agenda)* — the latest completed appointment or
+    non-deleted performed treatment dated no later than now. Shows the
+    professional; appointments also show the time and link to the agenda,
+    while treatments link to the Clinical tab. Notes, incomplete appointments
+    and planned treatments do not count. With no visits, offers to book one.
   - **Balance** *(payments)* — debt / on-account / paid. Click →
     Administration → Payments.
   - **Diagnoses** *(odontogram)* — untreated findings count and up
     to three of them with their teeth and surfaces (e.g. «Corona #16»).
     Click → dental chart in diagnosis mode.
   - **Medical history** *(patients_clinical)* — allergies, systemic
-    diseases, medication. Click → edit history.
+    diseases, medication. Click → edit history. If someone else
+    changes it while you edit, your save is refused: close the form,
+    open it again and re-enter your changes.
   - **Quick actions** *(patients)* — Appointment, Budget, Document
     and the `patient.summary.actions` slot for sibling modules
     (recalls *Set recall*, notifications, etc.).
@@ -271,6 +296,36 @@ provided their own text. Staff-provided text is kept as written. An
 adapter that supports manual drafts may also disable replies from the
 conversation screen.
 
+## Opening a message from the activity timeline
+
+The activity timeline lists every email and WhatsApp the clinic sent to the
+patient ("Email sent: appointment_confirmation") and every reply received.
+Click one of these entries to open a panel on the right with:
+
+- the channel, recipient, template and subject;
+- the status: sent, delivered, read, failed (with the error and the number of
+  attempts) or skipped (with the reason it was not sent);
+- when it was created, sent, delivered and read, and who or what triggered it;
+- the message content.
+
+When a send fails, the system tries again a few times. The timeline shows
+one "failed" entry for the message, however many attempts failed, and a
+"sent" entry after it if a later attempt went through. Either entry opens the
+same panel, which shows the message's current status.
+
+Messages that were typed by hand or received from the patient show their
+exact text. For messages sent from a template, the system does not keep a
+copy of what went out, so the content is rebuilt from the template and the
+data stored with the message and labelled **Content regenerated from the
+template**. It can differ from what the patient received if the template or the
+clinic's email design changed afterwards. If the template no longer exists,
+or the data was erased at the patient's request, the panel says so instead of
+showing content.
+
+HTML emails are shown in an isolated frame: links and images do not load.
+Only users with the `notifications.logs.read` permission (administrators by
+default) can open these entries; for everyone else they are not clickable.
+
 ## Groups
 
 The **Groups** card lists the clinic-local tags assigned to the
@@ -298,3 +353,7 @@ expiry.
   installed and you have its read permission.
 
 The contact section can show and edit additional labelled phone numbers. Emergency contacts remain separate.
+
+## Billing address
+
+Leave the entire billing address blank to use the patient’s address. Entering even one line replaces the whole address and hides the suggested values.

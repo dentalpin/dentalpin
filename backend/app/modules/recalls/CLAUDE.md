@@ -64,7 +64,8 @@ Agent tools in `tools.py` (wrap `RecallService`, no logic duplicated).
 excluded) and omits `reason_note`, so it stays cloud-eligible under
 redaction. `get_recall` returns the free-text notes and attempt log —
 flagged `exposes_free_text=True`, the bridge drops it from the tool list
-when redaction is on.
+when redaction is on. `list_due_recalls` takes a `page` (`limit` stays the
+page size, max 50) and answers `total`, `page` and `has_more` (#1768).
 
 ## Events emitted
 
@@ -81,11 +82,12 @@ when redaction is on.
 | Event                                | Handler                          | Effect |
 |--------------------------------------|----------------------------------|--------|
 | `appointment.scheduled`              | `on_appointment_scheduled`       | Auto-link a pending recall (same patient, due_month ≤ appt month) when `auto_link_on_appointment_scheduled` is on. |
-| `appointment.completed`              | `on_appointment_completed`       | Mark linked recall as `done`. |
+| `appointment.completed`              | `on_appointment_completed`       | Mark linked recall as `done`, also one the patient archive parked in `needs_review`. |
 | `appointment.cancelled`              | `on_appointment_cancelled`       | Unlink, revert `contacted_scheduled` → `pending`. |
 | `appointment.no_show`                | `on_appointment_no_show`         | Same as a cancellation: unlink, revert `contacted_scheduled` → `pending`, so the patient is called again and the next visit can link and close the recall (#1308). |
 | `treatment_plan.treatment_completed` | `on_treatment_plan_completed`    | Logging-only stub. Suggestion is pulled by the frontend via `GET /suggestions/next`; keeps state stateless and avoids stale dismissals. |
-| `patient.archived`                   | `on_patient_archived`            | Active recalls (`pending`/`contacted_no_answer`/`contacted_scheduled`) → `needs_review`. |
+| `patient.archived`                   | `on_patient_archived`            | Active recalls (`pending`/`contacted_no_answer`/`contacted_scheduled`) → `needs_review`; the old status goes to `status_before_archive`. |
+| `patient.restored`                   | `on_patient_restored`            | Recalls still in `needs_review` with `status_before_archive` get that status back (`contacted_scheduled` whose appointment was released meanwhile → `pending`); the marker is cleared on every recall of the patient (#1573). |
 | `gdpr.erasure.executed` | `erasure.RecallsErasureContributor` (contributor, not a subscribed handler) | Clears the patient's contact-attempt notes whose channel matches an erased contact category; the recall and its clinical `reason_note` stay (#546, ADR 0038). |
 
 ## Frontend integration (slot registrations)
@@ -150,6 +152,14 @@ the call-list roles can't read `/auth/users`, which needs
   copilot tool gets the same error): `recall.created` would queue a
   reminder to them (#1526). The migration importer inserts `Recall`
   rows directly, so historic recalls of archived patients still import.
+- **Restore reverses only the archive cascade** (#1573).
+  `status_before_archive` is the marker: set by `on_patient_archived`,
+  read and cleared by `on_patient_restored`. A recall already in
+  `needs_review` before the archive (leads routing for a do-not-contact
+  patient, demo seed) has no marker and stays there. `rec_0002`
+  backfills it only for archived, contactable patients, with an inferred
+  status; recalls an earlier restore left in `needs_review` are not
+  touched (indistinguishable from hand-set ones).
 - **Auto-link is conservative — no-op when ambiguous.** Match policy:
   same patient + due_month ≤ appointment month + status active +
   no existing link. Reason match is not gated on agenda's free-text
@@ -158,6 +168,12 @@ the call-list roles can't read `/auth/users`, which needs
   explicit link via the "Agendar cita" row action (which passes
   `recall_id`) or `POST /recalls/{id}/link-appointment`. Better one
   miss than one wrong link — recall history is patient-trust-critical.
+- **CSV export labels come from the module's UI messages** (#1828).
+  `csv_labels.recall_label` reads `frontend/i18n/locales/<lang>.json`
+  (`recalls.reasons` / `priority` / `status`) for the `locale` query
+  param, falling back to the base language, then English, then the
+  code. A new code needs its UI label, or the CSV prints the code. The
+  file starts with a UTF-8 BOM for Excel.
 - **Reason intervals are 0..60 months.** `PUT /settings` answers 422
   for anything else (the panel's `min`/`max`); `0` means "no
   suggestion for this reason". `suggest_next_for_treatment` also skips

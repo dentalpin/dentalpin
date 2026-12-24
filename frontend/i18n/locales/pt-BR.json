@@ -9,23 +9,36 @@
       "sessions": {
         "confirmLastCancel": "Esta é a última sessão pendente. Cancelá-la irá cancelar o item do tratamento. Continuar?"
       },
-    "emptyDraft": {
+      "emptyDraft": {
         "title": "Planeje os tratamentos"
       },
       "steps": {
         "plan": "Planejar"
-      }
+      },
+      "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser desfeita."
     }
   },
   "clinicalNotes": {
     "toasts": {
       "saved": "Nota salva",
       "saveFailed": "Não foi possível salvar a nota"
+    },
+    "composer": {
+      "attach": "Anexar foto ou documento"
+    },
+    "confirms": {
+      "delete": "Excluir esta nota? Para recuperá-la, será necessário entrar em contato com o suporte."
     }
   },
   "imagingViewer": {
     "annotations": {
       "saveNote": "Salvar nota"
+    },
+    "viewer": {
+      "fallbackHint": "Não foi possível exibir o exame. Tente enviar o arquivo novamente."
+    },
+    "rvg": {
+      "batchNothingEligible": "Nenhum arquivo selecionado tem um paciente de destino."
     }
   },
   "odontogram": {
@@ -38,11 +51,23 @@
     "treatments": {
       "status": {
         "planned": "Planejado"
-      }
+      },
+      "deleteConfirm": "Excluir {name} (dente {tooth})? Esta ação não pode ser desfeita."
     },
     "planning": "Planejamento",
     "multiTooth": {
       "willBePlanned": "O grupo será marcado como planejado."
+    },
+    "globals": {
+      "deleteConfirmPlanned": "Excluir {name}? Esta ação não pode ser desfeita."
+    },
+    "performed": {
+      "record": "Registrar",
+      "fromAppointment": "Da consulta",
+      "totalPrice": "Valor total",
+      "invalidPrice": "Insira um valor não negativo com até duas casas decimais.",
+      "retryPrice": "Tentar carregar o valor novamente",
+      "toggleHint": "Salvo como realizado hoje e pronto para cobrança. Não precisa de plano de tratamento."
     }
   },
   "orthodontics": {
@@ -50,10 +75,14 @@
       "save": "Salvar"
     },
     "control": {
-      "save": "Salvar controle"
+      "save": "Salvar controle",
+      "wires": "Arcos (sem alteração por padrão)"
     },
     "errors": {
       "saveFailed": "Não foi possível salvar. Tente novamente."
+    },
+    "settings": {
+      "save": "Salvar catálogos"
     }
   },
   "periodontogram": {
@@ -64,13 +93,20 @@
     },
     "errors": {
       "saveFailed": "Não foi possível salvar a alteração.",
-      "closeAborted": "Algumas medições ainda não foram salvas — o exame não foi fechado. Verifique a sua conexão e tente novamente."
+      "closeAborted": "Algumas medições ainda não foram salvas — o exame não foi fechado. Verifique a sua conexão e tente novamente.",
+      "checkConnection": "Verifique sua conexão e tente novamente."
+    },
+    "session": {
+      "discardDescription": "Todos os dados inseridos nesta sessão serão excluídos. Esta ação não pode ser desfeita."
     }
   },
   "prescriptions": {
     "saveTemplate": "Salvar como modelo",
     "save": "Salvar",
-    "emptyDraft": "Adicione pelo menos uma linha antes de salvar."
+    "emptyDraft": "Adicione pelo menos uma linha antes de salvar.",
+    "issueConfirm": "Emitir esta receita? Esta ação não pode ser desfeita.",
+    "cancelConfirm": "Cancelar esta receita? Esta ação não pode ser desfeita.",
+    "noLicenseWarning": "Você está emitindo sem o registro profissional no PDF. Você pode adicioná-lo em Configurações."
   },
   "sms_gateway": {
     "settings": {
@@ -79,17 +115,21 @@
     "common": {
       "save": "Salvar",
       "saved": "Configurações salvas",
-      "saveError": "Não foi possível salvar as configurações"
+      "saveError": "Não foi possível salvar as configurações",
+      "loadError": "Não foi possível carregar as configurações"
     }
   },
   "whatsapp_kapso": {
     "secretStored": "Salvo. Deixe vazio para manter inalterado.",
     "saved": "Configurações salvas",
-    "saveError": "Não foi possível salvar"
+    "saveError": "Não foi possível salvar",
+    "connection": "Conexão",
+    "webhookHelp": "Cole esta URL nas configurações de webhook da Kapso para receber status e respostas."
   },
   "whatsapp_webhook": {
     "saved": "Configurações salvas",
-    "saveError": "Não foi possível salvar as configurações"
+    "saveError": "Não foi possível salvar as configurações",
+    "connection": "Conexão"
   },
   "demo": {
     "bannerMessage": "Demonstração pública — não digite dados reais de pacientes. O banco de dados é redefinido periodicamente.",
@@ -97,7 +137,10 @@
   },
   "nav": {
     "recalls": "Reagendamentos",
-    "contacts": "Contatos"
+    "contacts": "Contatos",
+    "journal": "Registro de atividades",
+    "settings": "Configurações",
+    "accountingExport": "Exportação para o contador"
   },
   "mfa": {
     "title": "Autenticação em dois fatores",
@@ -156,7 +199,9 @@
     "taxIdRequired": "Digite o CPF/CNPJ",
     "willSeed": "Criaremos para você o catálogo de tratamentos, os tipos de impostos, uma série de faturas, um consultório e um horário de segunda a sexta. Tudo pode ser alterado depois.",
     "taxId": "CPF/CNPJ",
-    "taxIdLooksInvalid": "Não parece um CPF/CNPJ válido. Verifique antes de faturar."
+    "taxIdLooksInvalid": "Não parece um CPF/CNPJ válido. Verifique antes de faturar.",
+    "passwordMismatch": "As senhas não coincidem",
+    "invalidData": "Revise os dados: algum campo está inválido."
   },
   "patients": {
     "lastName": "Sobrenome",
@@ -165,11 +210,13 @@
     "billingName": "Nome de faturamento",
     "billingEmail": "Email de faturamento",
     "billingAddress": "Endereço de faturamento",
+    "billingOverrideHelp": "Use estes campos para faturar em nome de terceiros. Campos vazios usam o nome, DNI/NIE e e-mail do paciente. O endereço dele só é usado se todo o endereço de faturamento estiver em branco.",
     "columns": {
       "contact": "Contato"
     },
     "sort": {
-      "lastName": "Sobrenome"
+      "lastName": "Sobrenome",
+      "createdAt": "Data de cadastro"
     },
     "emergencyContact": {
       "title": "Contato de emergência",
@@ -206,7 +253,38 @@
     "medicalHistory": {
       "save": "Salvar história",
       "saveSuccess": "História clínica salva",
+      "saveConflict": "Outra pessoa alterou esta história clínica enquanto você a editava. Suas alterações não foram salvas: feche o formulário, abra-o novamente e insira-as de novo.",
       "saveError": "Erro ao salvar a história clínica"
+    },
+    "import": {
+      "subtitle": "Envie um arquivo CSV para adicionar vários pacientes de uma vez. O arquivo é verificado primeiro; nada é salvo até você confirmar.",
+      "format": {
+        "title": "Formato do arquivo",
+        "rules": "A primeira linha deve conter os nomes das colunas exatamente como estão aqui; outras colunas serão ignoradas. Separe os valores por vírgula ou ponto e vírgula e salve o arquivo como UTF-8. Datas: AAAA-MM-DD ou DD/MM/AAAA. do_not_contact: yes/no.",
+        "limits": "Até {rows} linhas e 1 MB por arquivo. Divida arquivos maiores em vários e importe-os um por um.",
+        "template": "Baixar modelo"
+      },
+      "file": "Arquivo CSV",
+      "check": "Verificar arquivo",
+      "checkFailed": "Não foi possível verificar o arquivo.",
+      "report": {
+        "errorsHint": "Estas linhas não serão importadas. Corrija-as no arquivo e importe novamente.",
+        "allowDuplicatesHelp": "Por padrão, linhas que coincidem com um paciente existente ou com uma linha anterior no arquivo são ignoradas."
+      },
+      "matchedOn": {
+        "sameFile": "Repete uma linha anterior deste arquivo"
+      },
+      "done": {
+        "another": "Importar outro arquivo"
+      }
+    },
+    "filters": {
+      "doNotContact": "Não contatar",
+      "doNotContactOnly": "Apenas não contatar"
+    },
+    "doNotContact": {
+      "label": "Não contatar",
+      "badge": "Não contatar"
     }
   },
   "patientDetail": {
@@ -265,7 +343,8 @@
       "createUser": "Erro ao criar o usuário",
       "updateUser": "Erro ao atualizar o usuário",
       "deleteUser": "Erro ao excluir o usuário",
-      "userNotFound": "Usuário não encontrado"
+      "userNotFound": "Usuário não encontrado",
+      "inviteLink": "Não foi possível gerar o link de acesso"
     },
     "messages": {
       "userCreated": "Usuário criado com sucesso",
@@ -278,7 +357,14 @@
       "secretNote": "Trate-o como uma senha: quem tiver o link pode entrar nesta conta.",
       "setPasswordTitle": "Escolha a sua senha",
       "setPasswordSubtitle": "Você foi convidado para o DentalPin. Crie a sua senha para entrar.",
-      "setPasswordSubmit": "Salvar e entrar"
+      "setPasswordSubmit": "Salvar e entrar",
+      "linkTitle": "Link de acesso",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "passwordOptionalHelp": "Deixe em branco para gerar um link de acesso que você pode enviar por WhatsApp ou e-mail.",
+      "createAndLink": "Criar e gerar link",
+      "rowAction": "Link de acesso",
+      "invalidToken": "Este link é inválido ou já foi utilizado. Solicite um novo ao administrador da clínica."
     },
     "saveChanges": "Salvar alterações",
     "subtitle": "Gerencie a sua clínica, equipe e módulos.",
@@ -294,7 +380,24 @@
     "cabinetActiveHint": "Um consultório inativo não aceita novas consultas e fica oculto na agenda. As consultas anteriores são mantidas.",
     "createCabinet": "Criar consultório",
     "taxId": "CPF/CNPJ",
-    "postalCode": "CEP"
+    "postalCode": "CEP",
+    "title": "Configurações",
+    "navLabel": "Categorias de configurações",
+    "search": {
+      "placeholder": "Buscar configurações…"
+    },
+    "emptyCategory": {
+      "description": "Quando módulos compatíveis forem ativados, suas configurações aparecerão aqui."
+    },
+    "deleteUserConfirm": "Tem certeza de que deseja remover",
+    "roles": {
+      "receptionist": "Recepcionista"
+    },
+    "modules": {
+      "detail": {
+        "operationLog": "Registro de operações"
+      }
+    }
   },
   "patientSelector": {
     "createForm": {
@@ -304,7 +407,13 @@
   "common": {
     "lastName": "Sobrenome",
     "password": "Senha",
-    "save": "Salvar"
+    "save": "Salvar",
+    "loading": "Carregando...",
+    "undo": "Desfazer",
+    "undone": "Desfeito",
+    "networkError": "Erro de conexão",
+    "offline": "Sem conexão — os dados podem estar desatualizados",
+    "uploading": "Enviando…"
   },
   "validation": {
     "email": "Digite um email válido",
@@ -314,7 +423,15 @@
     "sessions": {
       "title": "Sessões (faturamento fracionado)"
     },
-    "manageCategories": "Gerenciar categorias"
+    "manageCategories": "Gerenciar categorias",
+    "deleteItemConfirm": "Tem certeza de que deseja excluir o tratamento \"{name}\"?",
+    "deleteItemNote": "Esta ação não pode ser desfeita.",
+    "onboarding": {
+      "description": "Sem tratamentos não há orçamentos nem planos. Carregue o catálogo padrão ou crie o seu."
+    },
+    "noCategories": "Nenhuma categoria. Crie uma ou carregue o catálogo padrão.",
+    "loadDefaults": "Carregar catálogo padrão",
+    "defaultsFailed": "Não foi possível carregar o catálogo padrão"
   },
   "treatmentPlans": {
     "actions": {
@@ -324,14 +441,28 @@
     "modals": {
       "contactLog": {
         "title": "Registrar contato",
-        "description": "Registra o contato sem alterar o estado do plano."
+        "description": "Registra o contato sem alterar o estado do plano.",
+        "channels": {
+          "call": "Ligação",
+          "whatsapp": "WhatsApp",
+          "email": "E-mail",
+          "in_person": "Na clínica",
+          "other": "Outro"
+        }
+      },
+      "reopen": {
+        "description": "Isso cancelará o orçamento atual. O plano voltará para Rascunho para você editar os tratamentos."
       }
     },
     "fields": {
       "internalNotesPlaceholder": "Notas visíveis apenas para a equipe..."
     },
     "confirmations": {
-      "cancelDescription": "O plano passará ao estado cancelado e os tratamentos planejados não realizados serão removidos do odontograma. O histórico do plano é mantido."
+      "cancelDescription": "O plano passará ao estado cancelado e os tratamentos planejados não realizados serão removidos do odontograma. O histórico do plano é mantido.",
+      "completeItemDescription": "Esta ação não pode ser desfeita.",
+      "unlockIntro": "Este plano já possui o orçamento {number} emitido. Para modificá-lo, o orçamento atual deve ser cancelado.",
+      "unlockConsequence1": "O orçamento {number} será cancelado e não será mais válido para o paciente.",
+      "unlockConsequence4": "O orçamento cancelado é mantido no histórico para rastreabilidade."
     },
     "notes": {
       "saved": "Nota salva"
@@ -339,6 +470,14 @@
     "visitNote": {
       "save": "Salvar nota",
       "saved": "Nota salva"
+    },
+    "items": {
+      "cascadeReassign": {
+        "body": "Você alterou o dentista do plano. {count} tratamento(s) pendente(s) estavam atribuídos a {previousName}. Deseja reatribuí-los ao novo dentista também?"
+      }
+    },
+    "newBudgetHint": {
+      "text": "Este paciente tem o plano {plan} sem orçamento. Gere o orçamento a partir do plano para mantê-los vinculados."
     }
   },
   "budget": {
@@ -346,12 +485,22 @@
       "already_accepted": "Você já aceitou este orçamento. A clínica entrará em contato para agendar a sua primeira consulta.",
       "accept": {
         "success": "Feito! A clínica entrará em contato para agendar a sua primeira consulta."
+      },
+      "intro": "A {clinic} enviou este orçamento para você. Revise os tratamentos e escolha uma opção.",
+      "trustSecure": "Conexão segura",
+      "download": {
+        "signedPdf": "Baixar PDF assinado",
+        "error": "Não foi possível baixar o PDF. Tente novamente.",
+        "reauthIntro": "Por segurança, confirme sua identidade novamente para baixar o PDF assinado."
       }
     },
     "internalNotesPlaceholder": "Notas visíveis apenas para a equipe...",
     "modals": {
       "setPublicCode": {
         "submit": "Salvar código"
+      },
+      "renegotiate": {
+        "description": "Isso cancelará o orçamento atual e reabrirá o plano como Rascunho para você ajustar os tratamentos."
       }
     },
     "settings": {
@@ -359,15 +508,75 @@
         "save": "Salvar"
       },
       "reminders": {
-        "save": "Salvar"
+        "save": "Salvar",
+        "enabledHelp": "Quando ativado, o sistema envia e-mails ao paciente sobre orçamentos pendentes. Quando desativado, a recepção faz o acompanhamento manual."
       },
       "publicLink": {
-        "save": "Salvar"
+        "save": "Salvar",
+        "authDisabled": "Desativar verificação do link público",
+        "authDisabledHelp": "Quando ativado, o paciente vê o orçamento apenas com o link — sem solicitar telefone ou data de nascimento. Assuma o risco caso o link seja compartilhado."
       },
-      "saved": "Configurações salvas"
+      "saved": "Configurações salvas",
+      "title": "Configurações de orçamentos",
+      "description": "Configure validade, lembretes e verificação do link público.",
+      "cards": {
+        "publicLink": {
+          "title": "Link público e verificação",
+          "description": "Configure a proteção do link de orçamento enviado ao paciente."
+        }
+      }
+    },
+    "status": {
+      "cancelled": "Cancelado"
+    },
+    "actions": {
+      "cancel": "Cancelar orçamento",
+      "downloadPdf": "Baixar PDF"
+    },
+    "items": {
+      "managedByPlan": "Os itens deste orçamento são gerenciados a partir do plano de tratamento {plan}."
+    },
+    "signature": {
+      "downloadSignedPdf": "Baixar PDF assinado",
+      "downloadError": "Não foi possível baixar o PDF assinado."
+    },
+    "confirmations": {
+      "rejectDescription": "Esta ação não pode ser desfeita.",
+      "cancel": "Cancelar orçamento?",
+      "cancelDescription": "Esta ação não pode ser desfeita.",
+      "deleteDescription": "Esta ação não pode ser desfeita."
+    },
+    "messages": {
+      "cancelled": "Orçamento cancelado"
+    },
+    "pdf": {
+      "downloadError": "Erro ao baixar PDF"
+    },
+    "publicLink": {
+      "action": "Compartilhar link",
+      "title": "Link do paciente",
+      "help": "Copie este link e compartilhe com o paciente por WhatsApp ou e-mail. Um dado de verificação será solicitado antes de visualizar o orçamento.",
+      "copy": "Copiar link"
     }
   },
   "notifications": {
+    "branding": {
+      "title": "Design dos e-mails",
+      "hint": "Escolha um logotipo ou uma cor para a clínica. Alterações posteriores no agendamento não serão sincronizadas.",
+      "copy": "Copiar do agendamento online",
+      "logo": "Logotipo da clínica",
+      "upload": "Enviar logotipo",
+      "remove": "Remover logotipo",
+      "color": "Cor de destaque",
+      "removeColor": "Remover cor",
+      "invalidColor": "Use uma cor como #00695C.",
+      "invalidLogo": "Escolha um PNG ou JPEG válido dentro dos limites indicados.",
+      "reset": "Restaurar padrão",
+      "preview": "Prévia do e-mail",
+      "saved": "Design salvo.",
+      "error": "Não foi possível carregar, visualizar ou salvar o design.",
+      "retry": "Tentar novamente"
+    },
     "communications": {
       "language": {
         "help": "Aplica-se à vista do orçamento destinada ao paciente e aos modelos automáticos de email/WhatsApp. A interface da equipe mantém a preferência de idioma de cada usuário.",
@@ -383,28 +592,90 @@
       "testConnectionTitle": "Testar a configuração antes de salvar",
       "settings_saved": "Configurações SMTP salvas",
       "errors": {
-        "save_failed": "Erro ao salvar as configurações SMTP"
-      }
+        "save_failed": "Erro ao salvar as configurações SMTP",
+        "fetch_failed": "Erro ao carregar as configurações de SMTP",
+        "test_failed": "Erro ao testar a conexão SMTP"
+      },
+      "testConnection": "Testar conexão",
+      "test_success": "Conexão SMTP bem-sucedida. E-mail de teste enviado.",
+      "test_failed": "Erro de conexão SMTP",
+      "providers": {
+        "console": "Console (desenvolvimento)"
+      },
+      "fromNamePlaceholder": "Minha clínica odontológica"
     },
     "channels": {
-      "cardDescription": "Como a clínica contata os pacientes: o canal das mensagens automáticas e os botões de envio que a equipe vê."
+      "cardDescription": "Como a clínica contata os pacientes: o canal das mensagens automáticas e os botões de envio que a equipe vê.",
+      "preferredHelp": "Usado para mensagens automáticas (novo agendamento, lembrete, boas-vindas…).",
+      "manualHelp": "Quais botões de envio a recepção vê em consultas, orçamentos e faturas."
     },
     "settings_saved": "Configurações salvas",
     "errors": {
-      "save_failed": "Erro ao salvar as configurações"
+      "save_failed": "Erro ao salvar as configurações",
+      "fetch_failed": "Erro ao carregar as configurações"
     },
     "prefs": {
       "saved": "Preferências salvas",
-      "typesDescription": "Tipos de mensagem que este paciente recebe. Desativar um bloqueia o envio em todos os canais, inclusive envios manuais."
+      "typesDescription": "Tipos de mensagem que este paciente recebe. Desativar um bloqueia o envio em todos os canais, inclusive envios manuais.",
+      "description": "Quais canais podem contatar este paciente. O cancelamento bloqueia o canal mesmo para envios forçados."
+    },
+    "messageDetail": {
+      "manualSend": "Marcado como enviado pela equipe",
+      "content": {
+        "rerenderedHint": "Nenhuma cópia desta mensagem foi salva. Ela pode diferir do que o paciente recebeu caso o modelo ou o design da clínica tenham mudado desde então."
+      },
+      "reasons": {
+        "context_unavailable": "O conteúdo não está mais disponível porque os dados foram apagados ou nunca foram salvos."
+      }
+    },
+    "hoursBeforeRange": "Digite um número inteiro de horas entre 1 e 168.",
+    "testConnection": "Testar conexão",
+    "conversation": {
+      "manuallySent": "Enviado conforme informado pela equipe"
+    },
+    "pushSubscribe": {
+      "denied": "Permissão do navegador negada. Ative as notificações nas configurações do navegador e tente novamente."
+    },
+    "templateEditor": {
+      "manualOnly": "O texto pode ser editado quando a clínica usa o WhatsApp manual. Gerencie os modelos aprovados nas configurações do provedor.",
+      "overrideHint": "Para usar seu próprio texto, digite-o abaixo e salve.",
+      "restore": "Restaurar padrão",
+      "previewDefault": "Pré-visualizar padrão",
+      "fallbackLocale": "Padrão disponível em {language}.",
+      "discard": "Descartar alterações não salvas no modelo?",
+      "saved": "Modelo salvo.",
+      "errors": {
+        "required": "Insira o corpo da mensagem."
+      },
+      "variable": {
+        "clinic_address": "Endereço da clínica",
+        "checkin_url": "Link de check-in",
+        "public_url": "Link público do orçamento",
+        "custom_message": "Mensagem da equipe",
+        "billing_name": "Nome de faturamento"
+      }
     }
   },
   "invoice": {
+    "issueOnAccount": {
+      "prompt": "O paciente tem {available} de saldo disponível. Aplicar {amount} a esta fatura?",
+      "apply": "Aplicar {amount}",
+      "skip": "Emitir sem aplicar"
+    },
     "description": "Gerencie as faturas e o faturamento",
     "billingData": "Dados de faturamento",
     "billingName": "Nome de faturamento",
     "billingEmail": "Email de faturamento",
     "billingAddress": "Endereço de faturamento",
     "billingDataIncompleteHint": "Faltam alguns dados de faturamento do paciente.",
+    "noTaxId": "Sem CPF/CNPJ",
+    "noTaxIdHint": "O CPF/CNPJ do destinatário não foi informado. Você pode adicioná-lo nos dados de faturamento do paciente.",
+    "confirmations": {
+      "issueWithoutTaxId": "Você está solicitando a emissão sem o CPF/CNPJ do destinatário. Aplicam-se as regras de faturamento da clínica.",
+      "void": "Cancelar fatura?",
+      "voidDescription": "Esta ação não pode ser desfeita.",
+      "deleteDescription": "Esta ação não pode ser desfeita."
+    },
     "billingFromPatientHint": "Estes dados provêm da ficha do paciente. Para os alterar, edite os dados de faturamento do paciente.",
     "noBillingData": "Sem dados de faturamento",
     "criticalBanner": {
@@ -416,7 +687,8 @@
       "voidPaymentReason": "Digite o motivo da anulação deste pagamento"
     },
     "series": {
-      "title": "Séries de faturamento"
+      "title": "Séries de faturamento",
+      "default": "Padrão"
     },
     "reports": {
       "title": "Relatórios de faturamento"
@@ -424,7 +696,40 @@
     "internalNotesPlaceholder": "Notas visíveis apenas para a equipe...",
     "taxId": "CPF/CNPJ",
     "postalCode": "CEP",
-    "newItemsPending": "Novas linhas não salvas"
+    "newItemsPending": "Novas linhas não salvas",
+    "onAccount": {
+      "modalDescription": "Selecione pagamentos existentes em conta para vincular a esta fatura. Os mais antigos são pré-selecionados primeiro até o saldo devedor."
+    },
+    "status": {
+      "voided": "Cancelada"
+    },
+    "actions": {
+      "void": "Cancelar",
+      "downloadPdf": "Baixar PDF"
+    },
+    "paymentVoided": "Pagamento cancelado",
+    "payments": {
+      "void": "Cancelar pagamento",
+      "voided": "Pagamento cancelado",
+      "voidReasonPlaceholder": "Motivo do cancelamento deste pagamento..."
+    },
+    "history": {
+      "actions": {
+        "voided": "Fatura cancelada",
+        "payment_voided": "Pagamento cancelado"
+      }
+    },
+    "selectItemsHint": "Selecione os itens do orçamento que deseja faturar",
+    "pdf": {
+      "downloadError": "Erro ao baixar PDF"
+    },
+    "messages": {
+      "voided": "Fatura cancelada"
+    },
+    "errors": {
+      "void": "Erro ao cancelar a fatura",
+      "voidPayment": "Erro ao cancelar o pagamento"
+    }
   },
   "reports": {
     "billing": {
@@ -445,7 +750,7 @@
     "description": "Prazos de pagamento, rodapé da fatura e dados bancários.",
     "fields": {
       "defaultPaymentTermDays": {
-        "label": "Prazo de pagamento predefinido (dias)",
+        "label": "Prazo de pagamento padrão (dias)",
         "description": "Prazo de pagamento preferido da clínica, em dias. Cada fatura mantém o prazo informado."
       },
       "invoiceFooterText": {
@@ -459,14 +764,17 @@
     }
   },
   "invoiceSeries": {
-    "title": "Séries de faturamento"
+    "title": "Séries de faturamento",
+    "setAsDefault": "Definir como padrão",
+    "resetWarning": "Esta ação será registrada no log de auditoria e não poderá ser desfeita."
   },
   "documents": {
     "dropzone": {
       "hint": "Arraste um arquivo para aqui ou clique para selecionar"
     },
     "viewer": {
-      "unsupported": "Pré-visualização não disponível para este tipo de arquivo"
+      "unsupported": "Pré-visualização não disponível para este tipo de arquivo",
+      "downloadInstead": "Baixar em vez disso"
     },
     "errors": {
       "mime": "Tipo de arquivo não permitido. Apenas PDF, JPG ou PNG.",
@@ -482,8 +790,42 @@
         "help": "Estes campos substituem o perfil da clínica nos PDFs gerados. Deixe um campo em branco para utilizar o nome, o endereço e o número fiscal registrados da clínica.",
         "address": "Endereço do cabeçalho",
         "save": "Salvar cabeçalho",
-        "saved": "Cabeçalho salvo"
+        "saved": "Cabeçalho salvo",
+        "registrationNumber": "Número de registro profissional"
+      },
+      "consentTemplates": {
+        "manageLink": "Gerenciar modelos nas Configurações",
+        "saved": "Modelo salvo"
       }
+    },
+    "uploading": "Enviando...",
+    "deleteConfirm": {
+      "message": "Tem certeza de que deseja excluir este documento? Esta ação não pode ser desfeita."
+    },
+    "downloadError": "Erro ao baixar o documento",
+    "actions": {
+      "download": "Baixar PDF"
+    },
+    "messages": {
+      "downloaded": "PDF baixado",
+      "downloadFailed": "Falha ao baixar o PDF"
+    },
+    "consent": {
+      "create": "Criar e obter link",
+      "saveTemplate": "Salvar modelo",
+      "linkHelp": "Abra este link no tablet. Ele expira em 30 minutos e permite apenas uma assinatura.",
+      "copy": "Copiar link",
+      "signLink": "Novo link de assinatura",
+      "download": "Baixar PDF assinado",
+      "revoke": "Criar link de revogação",
+      "downloadRevocation": "Baixar revogação",
+      "completed": "Assinatura registrada. Você pode devolver o tablet à equipe.",
+      "linkError": "O link é inválido, expirou ou já foi utilizado.",
+      "linksInvalidated": "Os links de assinatura pendentes foram invalidados.",
+      "editInvalidates": "Salvar as alterações invalida os links de assinatura pendentes.",
+      "confirmDelete": "Excluir “{title}” do prontuário do paciente? Os links de assinatura deixarão de funcionar. Esta ação não pode ser desfeita.",
+      "deleted": "Consentimento excluído. Os links de assinatura não funcionam mais.",
+      "downloadPreview": "Baixar pré-visualização"
     }
   },
   "contacts": {
@@ -492,7 +834,8 @@
     "edit": "Editar contato",
     "delete": "Excluir contato",
     "address": "Endereço",
-    "search": "Pesquisar contatos"
+    "search": "Pesquisar contatos",
+    "deleteConfirm": "Desativar \"{name}\"? Ele desaparecerá do diretório, mas continuará vinculado aos registros históricos."
   },
   "copilot": {
     "pending": {
@@ -520,7 +863,8 @@
         "last_name": "Sobrenome",
         "cabinet_id": "Consultório",
         "cabinet": "Consultório"
-      }
+      },
+      "destructiveNote": "Esta ação não pode ser desfeita."
     },
     "settings": {
       "digest": {
@@ -533,31 +877,48 @@
         }
       },
       "saved": "Configurações salvas"
+    },
+    "thinking": "Pensando…",
+    "phase": {
+      "working": "Trabalhando…",
+      "writing": "Escrevendo…"
     }
   },
   "indiaGst": {
     "einvoice": {
       "notRequiredHint": "A sua clínica está abaixo do limite de faturamento configurado nas configurações, portanto esta fatura não é enviada ao portal de faturamento eletrônico.",
-      "notConfiguredHint": "O faturamento eletrônico aplica-se a clínicas acima do limite de faturamento definido nas configurações de GST Índia. Nada é enviado para esta fatura."
+      "notConfiguredHint": "O faturamento eletrônico aplica-se a clínicas acima do limite de faturamento definido nas configurações de GST Índia. Nada é enviado para esta fatura.",
+      "error": "Erro de conexão",
+      "reviewSettings": "Revisar configurações de fatura eletrônica"
     },
     "form": {
       "save": "Salvar detalhes GST",
       "saved": "Detalhes GST salvos",
-      "saveError": "Não foi possível salvar os detalhes GST"
+      "saveError": "Não foi possível salvar os detalhes GST",
+      "sacOverrideHint": "Os códigos SAC vêm do seu catálogo de tratamentos. Altere um apenas com a orientação do seu contador."
     },
     "settings": {
-      "description": "Configure os detalhes GST e os valores predefinidos de faturamento desta clínica.",
+      "description": "Configure os detalhes de GST e os padrões de fatura desta clínica.",
       "nonRegularNotice": "O cálculo do GST está inativo para o faturamento neste tipo de registro.",
       "einvoiceProfessionalNotice": "Confirme a elegibilidade e as obrigações regulamentares com um profissional fiscal indiano qualificado antes de ativar o faturamento eletrônico. O Dentalpin não determina se ele se aplica à sua clínica.",
       "turnoverThreshold": "Limite de faturamento",
       "turnoverThresholdHint": "Clínicas acima deste limite estão sujeitas ao faturamento eletrônico",
       "creditNoteWorkflowDescription": "Qualquer correção a uma fatura emitida é feita por anulação ou nota de crédito, e mantém-se rastreável até ao usuário que a fez.",
       "saved": "Configurações salvas",
-      "saveError": "Não foi possível salvar as configurações"
+      "saveError": "Não foi possível salvar as configurações",
+      "title": "Configurações de GST Índia",
+      "loadError": "Não foi possível carregar as configurações de GST",
+      "registrationType": "Tipo de cadastro"
+    },
+    "settingsCards": {
+      "description": "Configure GSTIN, local de prestação padrão e códigos SAC para clínicas na Índia.",
+      "open": "Abrir configurações"
     }
   },
   "labOrders": {
-    "noLabsHint": "Crie primeiro um contato de laboratório em Contatos."
+    "noLabsHint": "Crie primeiro um contato de laboratório em Contatos.",
+    "loading": "Carregando…",
+    "receivedDate": "Data de recebimento"
   },
   "leads": {
     "emptyHint": "Os pedidos de pessoas que já são pacientes vão diretamente para Reagendamentos — veja lá antes de assumir que o formulário não está funcionando.",
@@ -571,7 +932,16 @@
     "settings": {
       "routingNote": "Os pedidos cujo telefone ou email já pertence a um paciente não criam um pedido novo — são adicionados aos Reagendamentos para uma chamada de retorno.",
       "capSave": "Salvar limite",
-      "capSaved": "Limite diário salvo"
+      "capSaved": "Limite diário salvo",
+      "description": "Chave de integração e limite diário para as solicitações que seu site envia ao DentalPin.",
+      "atLimit": "A captação está pausada até amanhã: o limite de hoje foi atingido.",
+      "capLoweredWarning": "Reduzir o limite para menos do que a contagem de hoje bloqueia a captação imediatamente.",
+      "keyTitle": "Chave de integração",
+      "keyMissing": "Nenhuma chave ainda — a captação está fechada até que você crie uma.",
+      "activate": "Ativar captação",
+      "intakeUrl": "URL de integração",
+      "readOnly": "Você não tem permissão para alterar estas configurações.",
+      "noPermission": "Você não tem permissão para visualizar estas configurações."
     },
     "validation": {
       "email": "Digite um email válido, por exemplo nome{'@'}example.com",
@@ -579,7 +949,8 @@
     },
     "errors": {
       "save": "Não foi possível salvar o pedido",
-      "settingsSave": "Não foi possível salvar as configurações"
+      "settingsSave": "Não foi possível salvar as configurações",
+      "settingsLoad": "Não foi possível carregar as configurações"
     }
   },
   "migrationImport": {
@@ -588,7 +959,8 @@
     },
     "upload": {
       "dropFile": "Arraste aqui o arquivo .dpm ou clique para escolher um",
-      "passphrase": "Frase secreta (apenas para arquivos criptografados)"
+      "passphrase": "Frase secreta (apenas para arquivos criptografados)",
+      "uploading": "Enviando…"
     },
     "validate": {
       "running": "Verificando o arquivo…",
@@ -596,10 +968,20 @@
     },
     "preview": {
       "files": "Arquivos anexos",
-      "verifactuHelp": "Preserva os hashes legais (Verifactu) nas faturas. Só está disponível quando o módulo Verifactu está instalado e o arquivo contém esses dados."
+      "verifactuHelp": "Preserva os hashes legais (Verifactu) nas faturas. Só está disponível quando o módulo Verifactu está instalado e o arquivo contém esses dados.",
+      "warning": "Esta ação não pode ser desfeita. Revise os dados antes de confirmar."
     },
     "filters": {
-      "description": "Os profissionais filtrados são importados como inativos (mantidos para referências históricas, mas ocultos na agenda). Você pode reativá-los mais tarde em Configurações → Usuários."
+      "description": "Os profissionais filtrados são importados como inativos (mantidos para referências históricas, mas ocultos na agenda). Você pode reativá-los mais tarde em Configurações → Usuários.",
+      "minActivityHelp": "Desative suavemente profissionais sem registro clínico mais recente do que este número de meses. Defina 0 para desativar.",
+      "excludeOrphans": "Excluir colunas apenas da agenda sem registro real de colaborador"
+    },
+    "execute": {
+      "running": "Importando…"
+    },
+    "proposals": {
+      "title": "Revisar mapeamentos do catálogo",
+      "building": "Calculando…"
     }
   },
   "nav_online": {
@@ -608,7 +990,10 @@
     "devContact": "E-mail de contato do desenvolvedor",
     "secretStored": "Salvo — deixe vazio para manter.",
     "saved": "Configurações salvas",
-    "saveError": "Não foi possível salvar as configurações"
+    "saveError": "Não foi possível salvar as configurações",
+    "connection": "Conexão",
+    "testConnection": "Testar conexão",
+    "testFail": "Falha na conexão"
   },
   "patientSegments": {
     "add": "Gerenciar grupos"
@@ -628,13 +1013,24 @@
   "procurement": {
     "suppliers": {
       "subtitle": "Contatos de fornecedor com condições de compra",
-      "address": "Endereço"
+      "address": "Endereço",
+      "deleteConfirm": "Excluir este fornecedor? As vinculações aos itens de estoque serão mantidas no histórico."
     },
     "common": {
-      "save": "Salvar"
+      "save": "Salvar",
+      "loading": "Carregando…"
     },
     "ratings": {
       "saved": "Avaliação salva."
+    },
+    "items": {
+      "new": "Novo vínculo",
+      "delistConfirm": "Desvincular este fornecedor? O histórico será mantido, mas o item não será mais comprado dele.",
+      "created": "Vínculo criado.",
+      "deleted": "Vínculo removido."
+    },
+    "reorder": {
+      "empty": "Sem sugestões no momento. Os itens precisam ter consumo nos últimos 90 dias, vínculo com fornecedor e estoque abaixo do ponto de reposição."
     }
   },
   "recalls": {
@@ -655,7 +1051,8 @@
     "modal": {
       "title": "Definir reagendamento",
       "subtitle": "Sinalize o paciente para um contato futuro",
-      "duplicateGuard": "Já existe um reagendamento pendente para este paciente e motivo. Será atualizado."
+      "duplicateGuard": "Já existe um reagendamento pendente para este paciente e motivo. Será atualizado.",
+      "notePlaceholder": "Detalhe opcional (ex.: 'Revisar restauração no 47')"
     },
     "doNotContact": {
       "cannotSchedule": "Este paciente está assinalado como \"Não contatar\". Não é possível agendar reagendamentos. Altere a preferência nos dados demográficos para voltar a permitir o contato."
@@ -668,7 +1065,9 @@
       "title": "Reagendamentos",
       "autoSuggest": "Sugerir um reagendamento quando um tratamento é concluído",
       "autoLink": "Associar uma consulta agendada a um reagendamento pendente",
-      "saved": "Configurações salvas"
+      "saved": "Configurações salvas",
+      "description": "Intervalos padrão + mapeamento de categorias de tratamento",
+      "intervals": "Intervalos padrão (meses)"
     },
     "dashboard": {
       "title": "Reagendamentos"
@@ -677,6 +1076,9 @@
       "title": "Reagendamento sugerido",
       "body": "Após este tratamento sugerimos um reagendamento em {month} ({reason}).",
       "create": "Criar reagendamento"
+    },
+    "attempts": {
+      "unknownUser": "Usuário desconhecido"
     }
   },
   "sdi_it": {
@@ -714,7 +1116,8 @@
       "requeued": "Novo arquivo gerado com o mesmo número",
       "downloaded": "Arquivo baixado",
       "undeliverableHint": "O SDI não conseguiu entregar o arquivo: está na área reservada do destinatário. Avise-o por outro meio.",
-      "rejectedHint": "Rejeitada pelo SDI. Corrija os dados da fatura e regenere: o novo arquivo mantém número e data."
+      "rejectedHint": "Rejeitada pelo SDI. Corrija os dados da fatura e regenere: o novo arquivo mantém número e data.",
+      "download": "Baixar XML"
     },
     "badge": {
       "error": "Arquivo SDI não gerado"
@@ -725,14 +1128,20 @@
     "password": "Senha",
     "secretStored": "Salvo — deixe vazio para manter.",
     "saved": "Configurações salvas",
-    "saveError": "Não foi possível salvar as configurações"
+    "saveError": "Não foi possível salvar as configurações",
+    "certificateVendored": "Usando o certificado da Agenzia delle Entrate incluído no módulo (válido até {at}). Envie o novo quando o portal o regenerar.",
+    "defaultTipoSpesa": "Tipo de despesa padrão"
   },
   "telephony": {
     "settings": {
       "description": "Mostra as chamadas recebidas na tela e mantém um registro — qualquer PBX via webhook."
     },
     "saved": "Configurações salvas",
-    "saveError": "Não foi possível salvar as configurações"
+    "saveError": "Não foi possível salvar as configurações",
+    "defaultCountry": "País padrão",
+    "calls": {
+      "title": "Histórico de chamadas"
+    }
   },
   "verifactu": {
     "settingsCards": {
@@ -745,21 +1154,26 @@
     "vatMapping": {
       "save": "Salvar",
       "saved": "Classificação salva.",
-      "saveFailed": "Não foi possível salvar a classificação."
+      "saveFailed": "Não foi possível salvar a classificação.",
+      "subtitle": "Defina como cada tipo de IVA do catálogo é convertido para a classificação da AEAT em cada registro do Verifactu.",
+      "defaultBadge": "Padrão"
     },
     "settings": {
       "save": "Salvar",
-      "saved": "Configurações salvas"
+      "saved": "Configurações salvas",
+      "title": "Configurações do Verifactu"
     },
     "certificate": {
       "uploadFile": "Arquivo do certificado",
       "password": "Senha do certificado",
       "passwordHint": "A senha que protege o arquivo. Nunca é salva em texto simples.",
       "togglePassword": "Mostrar/ocultar senha",
-      "invalidFormat": "Formato inválido. Carregue um arquivo .pfx ou .p12.",
+      "invalidFormat": "Formato inválido. Envie um arquivo .pfx ou .p12.",
       "dropzoneSubtitle": "ou clique para escolher um arquivo",
       "removeFile": "Remover arquivo",
-      "encryptionNote": "O arquivo e a senha são criptografados com a chave do servidor. Nunca são salvos em texto simples."
+      "encryptionNote": "O arquivo e a senha são criptografados com a chave do servidor. Nunca são salvos em texto simples.",
+      "description": "Envie o certificado FNMT da clínica (.pfx / .p12). Armazenado de forma criptografada.",
+      "noActiveHint": "Envie seu certificado FNMT (.pfx / .p12) para ativar o Verifactu e assinar os envios à AEAT."
     },
     "billingParty": {
       "fields": {
@@ -772,18 +1186,72 @@
     "producer": {
       "process": {
         "s2": "Ler a declaración responsable e assiná-la eletronicamente (passo 2). O sistema sela a data e o usuário signatário como prova.",
-        "legalNote": "A assinatura eletrônica salva no sistema é prova suficiente em uma auditoria da AEAT. O PDF é um documento informativo derivado dessa assinatura."
+        "legalNote": "A assinatura eletrônica salva no sistema é prova suficiente em uma auditoria da AEAT. O PDF é um documento informativo derivado dessa assinatura.",
+        "s1": "Identificar quem é o produtor do SIF (etapa 1) — dados legais que aparecem na declaração e em cada registro enviado à AEAT.",
+        "s3": "Baixar o PDF assinado (etapa 3) para arquivamento e, se você operar um SaaS, para distribuir às suas clínicas."
       },
       "step2": {
         "description": "Leia o texto com atenção. Quando estiver de acordo, assinale a caixa e clique em Assinar eletronicamente. A assinatura é selada no sistema com a data e o usuário."
       },
       "declaration": {
-        "item2": "O sistema garante a integridade, conservação, acessibilidade, legibilidade, rastreabilidade e inalterabilidade dos registros de faturamento."
+        "item2": "O sistema garante a integridade, conservação, acessibilidade, legibilidade, rastreabilidade e inalterabilidade dos registros de faturamento.",
+        "item3": "O sistema implementa o envio contínuo de registros à AEAT no modo Veri*Factu."
       },
-      "signNote": "Ao clicar no botão, a assinatura fica registrada com a data e o seu usuário. A ação não pode ser anulada a partir da interface.",
+      "signNote": "Ao clicar no botão, a assinatura é registrada com a data e o seu usuário. Esta ação não pode ser desfeita pela interface.",
       "saveDraft": "Salvar sem assinar",
       "draftSaved": "Rascunho salvo (assinatura pendente).",
-      "saveFailed": "Não foi possível salvar a informação do produtor."
+      "saveFailed": "Não foi possível salvar a informação do produtor.",
+      "legalIntro": "O art. 13 do RD 1007/2023 exige que o produtor do Sistema Informático de Facturación assine uma declaración responsable. Se o DentalPin for oferecido como SaaS gerenciado, o produtor é o operador do SaaS. Se uma clínica hospedar por conta própria (autodesarrollo), a própria clínica é a produtora. Se um integrador fizer a implantação, o integrador é o produtor.",
+      "step1": {
+        "description": "Estes campos identificam legalmente o produtor do SIF e são incluídos tanto na declaración responsable quanto no bloco SistemaInformatico de cada registro enviado à AEAT."
+      },
+      "step3": {
+        "title": "Baixar declaração assinada"
+      },
+      "fields": {
+        "nifHint": "NIF do produtor do SIF. Aparece em cada registro enviado à AEAT."
+      },
+      "downloadPdf": "Baixar PDF assinado",
+      "revokeBullet3": "Os registros já enviados à AEAT não são afetados — apenas o produtor declarado para envios futuros é alterado."
+    },
+    "hero": {
+      "loading": {
+        "title": "Carregando…"
+      }
+    },
+    "setup": {
+      "certificate": "Envie o certificado digital (FNMT)"
+    },
+    "environment": {
+      "warningProd": "Você está prestes a mudar para produção. A partir de agora, cada fatura emitida será enviada à AEAT como registro fiscal real."
+    },
+    "queue": {
+      "empty": "Nenhum registro neste estado.",
+      "regenerateTooltip": "Recalcula o registro a partir dos dados atuais (NIF, itens, …) e o reenvia como Subsanación.",
+      "retryAllConfirm": "Você está prestes a regenerar todos os registros rejeitados desta clínica. Continuar?",
+      "retryAllResult": "{n} registros regenerados ({failed} falharam).",
+      "processed": "{n} registros processados",
+      "regeneratedToast": "Registro regenerado e reenviado.",
+      "blockingBanner": {
+        "title": "{n} registro(s) do Verifactu rejeitado(s)"
+      },
+      "ctas": {
+        "edit_lines": "Revisar itens da fatura",
+        "contact_support": "Falar com o suporte"
+      }
+    },
+    "invoiceBanner": {
+      "rejectedTitle": "A AEAT rejeitou este registro Verifactu",
+      "pdfStaleTitle": "O PDF baixado pode estar desatualizado",
+      "pdfStaleBody": "O QR muda após corrigir e reenviar. Baixe o PDF novamente se você já o tiver enviado ao paciente.",
+      "downloadAgain": "Baixar PDF atualizado"
+    },
+    "records": {
+      "title": "Registro fiscal",
+      "subtitle": "Histórico imutável de registros enviados à AEAT."
+    },
+    "panel": {
+      "viewRecord": "Ver registro completo"
     }
   },
   "onboarding": {
@@ -791,7 +1259,8 @@
       "team": {
         "label": "A sua equipe"
       }
-    }
+    },
+    "unskip": "Desfazer"
   },
   "appointments": {
     "cabinet": "Consultório",
@@ -806,7 +1275,13 @@
     "freeSlots": {
       "byCabinet": "Consultório"
     },
-    "saved": "Consulta salva"
+    "saved": "Consulta salva",
+    "checkin": {
+      "copyLink": "Copiar link de check-in",
+      "invalid": "Este código de check-in é inválido ou expirou. Solicite um novo na recepção.",
+      "confirmHint": "Pressione o botão para confirmar sua chegada.",
+      "tooLate": "O check-in para esta consulta está encerrado. Por favor, procure a recepção."
+    }
   },
   "cabinet": {
     "toast": {
@@ -838,7 +1313,8 @@
   },
   "staffAttendance": {
     "title": "Presença da equipe",
-    "member": "Membro da equipe"
+    "member": "Membro da equipe",
+    "noEvents": "Nenhum registro neste dia."
   },
   "payroll": {
     "profiles": {
@@ -848,11 +1324,83 @@
     "common": {
       "save": "Salvar",
       "saveError": "Não foi possível salvar as alterações"
+    },
+    "entries": {
+      "deleteConfirm": "Excluir este lançamento? Esta ação não pode ser desfeita."
     }
   },
   "accountingExport": {
     "cols": {
       "nif": "CPF/CNPJ"
+    },
+    "title": "Exportação para o contador",
+    "subtitle": "Baixe as faturas e pagamentos do período para enviar ao seu contador.",
+    "actions": {
+      "download": "Baixar (.zip)"
     }
+  },
+  "lists": {
+    "empty": {
+      "description": "Ajuste os filtros ou limpe-os para ver todos os registros."
+    }
+  },
+  "vatTypes": {
+    "default": "Padrão",
+    "setAsDefault": "Definir como padrão",
+    "systemNote": "Nos tipos de imposto do sistema, só é possível alterar o status padrão.",
+    "defaultLocked": "O tipo de imposto padrão permanece ativo. Para alterá-lo, defina outro tipo de imposto como padrão.",
+    "deleteConfirm": "Tem certeza de que deseja excluir o tipo de imposto"
+  },
+  "pipeline": {
+    "empty": "Nenhum registro nesta aba.",
+    "loading": "Carregando…"
+  },
+  "photoGallery": {
+    "add": "Adicionar foto",
+    "empty": "Nenhuma foto ainda",
+    "upload": "Enviar foto",
+    "fetchError": "Erro ao carregar fotos",
+    "uploadError": "Erro ao enviar foto",
+    "uploadSuccess": "Foto enviada com sucesso",
+    "dropHere": "Arraste uma foto aqui ou clique",
+    "pair": {
+      "pickHint": "Escolha a foto para parear:",
+      "noCandidates": "Nenhuma foto disponível. Envie outra primeiro."
+    }
+  },
+  "journal": {
+    "title": "Registro de atividades",
+    "total": "{total} registros"
+  },
+  "imagingAi": {
+    "queue": {
+      "seriesHint": "O primeiro arquivo marcado é o documento principal; marque o restante da série para análises volumétricas (nnU-Net)."
+    }
+  },
+  "medicalReference": {
+    "settingsDescription": "Gerencie as listas de alergias, medicamentos e doenças usadas nos prontuários dos pacientes.",
+    "description": "Estas listas alimentam as buscas no histórico médico do paciente. Desativar um item o remove de buscas futuras sem afetar os prontuários existentes."
+  },
+  "onlineBooking": {
+    "redirect": "URL de redirecionamento após o agendamento",
+    "public": {
+      "intro": "Escolha um horário e informe seus dados de contato. Enviaremos um link por e-mail para confirmar sua solicitação.",
+      "contactTitle": "Seus dados de contato",
+      "lastName": "Sobrenome",
+      "phoneHint": "Digite um número válido, incluindo o código do país se for fora da Espanha.",
+      "confirmIntro": "Clique no botão para confirmar sua solicitação. Isso não cria uma consulta: a recepção irá analisá-la.",
+      "receivedBody": "Entraremos em contato para confirmar sua consulta de {day} às {hour}.",
+      "unavailable": "O agendamento online não está disponível no momento."
+    },
+    "history": {
+      "contactRemoved": "Dados de contato removidos"
+    }
+  },
+  "treasury": {
+    "transfer": "Transferir"
+  },
+  "consumables": {
+    "deleteMessage": "Remover este vínculo? O tratamento não listará mais este item como consumível.",
+    "empty": "Nenhum vínculo ainda. Use “Vincular consumível” para associar um tratamento a um item do estoque."
   }
 }

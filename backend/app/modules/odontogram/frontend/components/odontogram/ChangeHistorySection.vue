@@ -267,6 +267,12 @@ function formatDateTime(dateStr: string | Date): string {
                 />
                 {{ entry.treatment.performed_by_name }}
               </span>
+              <span
+                v-if="entry.treatment.recorded_by_name"
+                class="text-subtle"
+              >
+                ({{ t('odontogram.treatments.recordedBy', { name: entry.treatment.recorded_by_name }) }})
+              </span>
             </div>
           </div>
 

@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 from app.core.schemas import NotNull
 from app.modules.budget.pricing import check_percentage_cap
@@ -341,6 +341,42 @@ class InvoicePaymentDetailResponse(InvoicePaymentResponse):
     payment: PaymentResponse
 
 
+class OnAccountPaymentCandidate(BaseModel):
+    """An existing on-account payment with unlinked balance available for a manual invoice."""
+
+    id: UUID
+    payment_date: date
+    method: PaymentMethod
+    amount: Decimal
+    available: Decimal
+    reference: str | None = None
+    notes: str | None = None
+
+
+class ApplyOnAccountRequest(BaseModel):
+    """Optional payload for ``POST /invoices/{id}/apply-on-account``."""
+
+    payment_id: UUID | None = None
+    payment_ids: list[UUID] | None = None
+    amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
+
+    @model_validator(mode="after")
+    def _exclusive_payment_selectors(self) -> Self:
+        if self.payment_id is not None and self.payment_ids is not None:
+            raise ValueError("Provide either payment_id or payment_ids, not both")
+        return self
+
+
+class ApplyOnAccountResponse(BaseModel):
+    """Result of applying existing on-account payments to a manual invoice."""
+
+    links: list[InvoicePaymentResponse]
+    invoice_status: InvoiceStatus
+    total_paid: Decimal
+    balance_due: Decimal
+    applied_amount: Decimal
+
+
 # ============================================================================
 # Invoice History Schemas
 # ============================================================================
@@ -527,9 +563,16 @@ class InvoiceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class InvoiceIssueRequirements(BaseModel):
+    """The country hook may still require an ID for an individual invoice."""
+
+    recipient_tax_id_required: bool
+
+
 class InvoiceDetailResponse(InvoiceResponse):
     """Schema for invoice with full details including items and payment links."""
 
+    recipient_tax_id_required: bool = True
     items: list[InvoiceItemResponse] = []
     invoice_payments: list[InvoicePaymentResponse] = []
 
@@ -576,6 +619,9 @@ class InvoiceIssueRequest(BaseModel):
 
     # None = the clinic's today, resolved by the route (``clinic_today``).
     issue_date: date | None = None
+    apply_on_account: StrictBool = False
+    # Maximum net amount shown when the user confirmed the application.
+    on_account_amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
 
 
 class CreditNoteItemSelect(BaseModel):

@@ -209,6 +209,13 @@ class NotificationService:
                 template = result.scalar_one_or_none()
                 if template and (not require_text or template.body_text):
                     return template
+        # The push and SMS system rows ship in es/en only and have no file
+        # template behind them, so another language falls back to the English
+        # system row, as email falls back to its English file template.
+        if not exact_locale and channel in (Channel.PUSH, Channel.SMS) and "en" not in locales:
+            return await NotificationService.get_template(
+                db, None, template_key, "en", channel, exact_locale=True, require_text=require_text
+            )
         return None
 
     @staticmethod
@@ -792,36 +799,31 @@ class NotificationService:
         patient_id: UUID | None = None,
         status: str | None = None,
         template_key: str | None = None,
-    ) -> tuple[list[CommunicationMessage], int]:
-        """List email logs with optional filters."""
-        conditions = [CommunicationMessage.clinic_id == clinic_id]
+        channel: str | None = None,
+        direction: str = "outbound",
+        date_from: datetime | date | None = None,
+        date_to: datetime | date | None = None,
+        patient_search: str | None = None,
+        skip_category: str | None = None,
+    ) -> tuple[list, int]:
+        """List communication logs with optional filters and patient full names."""
+        from .message_logs import list_message_logs
 
-        if patient_id:
-            conditions.append(CommunicationMessage.patient_id == patient_id)
-        if status:
-            conditions.append(CommunicationMessage.status == status)
-        if template_key:
-            conditions.append(CommunicationMessage.template_key == template_key)
-
-        # Count total
-        count_query = select(func.count()).select_from(CommunicationMessage)
-        for condition in conditions:
-            count_query = count_query.where(condition)
-        total_result = await db.execute(count_query)
-        total = total_result.scalar() or 0
-
-        # Get items
-        query = select(CommunicationMessage).order_by(
-            CommunicationMessage.created_at.desc(), CommunicationMessage.id
+        return await list_message_logs(
+            db,
+            clinic_id,
+            page=page,
+            page_size=page_size,
+            patient_id=patient_id,
+            status=status,
+            template_key=template_key,
+            channel=channel,
+            direction=direction,  # type: ignore[arg-type]
+            date_from=date_from,
+            date_to=date_to,
+            patient_search=patient_search,
+            skip_category=skip_category,  # type: ignore[arg-type]
         )
-        for condition in conditions:
-            query = query.where(condition)
-
-        query = query.offset((page - 1) * page_size).limit(page_size)
-        result = await db.execute(query)
-        items = list(result.scalars().all())
-
-        return items, total
 
     @staticmethod
     async def list_conversation(
@@ -952,10 +954,14 @@ def clinic_date_label(instant: datetime, clinic, locale: str) -> str:
     )
 
 
-async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Money) -> list[dict]:
+async def budget_treatments_context(
+    db: AsyncSession, budget_id: UUID, money: Money, locale: str | None = None
+) -> list[dict]:
     """The ``treatments`` table every locale's ``budget_sent.html`` renders.
 
     ``price`` is already formatted by ``money`` (see :func:`money_formatter`).
+    ``name`` is the catalog name in ``locale``, the language the message is
+    rendered in, as the quote PDF does (#1209).
 
     Lived twice — once in ``handlers.py`` for the event-driven enqueue and
     once in ``router.py`` for the manual send. The copies diverged: #287
@@ -1002,7 +1008,8 @@ async def budget_treatments_context(db: AsyncSession, budget_id: UUID, money: Mo
 
     return [
         {
-            "name": catalog_name(names_by_id.get(item.catalog_item_id, {})) or "Tratamiento",
+            "name": catalog_name(names_by_id.get(item.catalog_item_id, {}), locale)
+            or "Tratamiento",
             "tooth": item.tooth_number,
             "price": money(item.line_total),
         }
@@ -1173,6 +1180,6 @@ async def build_manual_send_context(
             context["accepted_date"] = clinic_date_label(budget.updated_at, clinic, locale)
 
         if notification_type == "budget_sent":
-            context["treatments"] = await budget_treatments_context(db, budget.id, money)
+            context["treatments"] = await budget_treatments_context(db, budget.id, money, locale)
 
     return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)

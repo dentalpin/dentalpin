@@ -1,5 +1,9 @@
 {
   "onlineBooking": {
+    "staffEmails": "Notify new requests to",
+    "staffEmailsHelp": "Up to 10 staff email addresses. Leave the list empty to turn off alerts.",
+    "addEmail": "Add email",
+    "removeEmail": "Remove email",
     "title": "Online requests",
     "subtitle": "Review confirmed requests before creating appointments.",
     "refresh": "Refresh",
@@ -15,6 +19,11 @@
     "newPatient": "Create patient",
     "selected": "Selected patient",
     "change": "Change",
+    "matchReason": {
+      "email": "Email match",
+      "phone": "Phone match",
+      "name": "Name match (weaker)"
+    },
     "searchPatient": "Find patient",
     "searchHint": "Enter at least two characters",
     "search": "Search",
@@ -31,7 +40,10 @@
     "actionError": "The action could not be completed. Try again.",
     "status": {
       "pending_confirmation": "Awaiting confirmation",
-      "confirmed": "Confirmed"
+      "confirmed": "Confirmed",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "expired": "Expired"
     },
     "reason": {
       "first_visit": "First visit",
@@ -50,6 +62,12 @@
     "cabinet": "Cabinet",
     "noCabinet": "Unassigned",
     "duration": "Duration (minutes)",
+    "acceptDate": "Date",
+    "acceptTime": "Time",
+    "requestedSlot": "Requested: {when}",
+    "startInPast": "Choose a date and time in the future.",
+    "requestedTimePassed": "Requested time has passed",
+    "newTimeRequired": "The requested time has passed. Choose a new date and time.",
     "email": "Email",
     "phone": "Phone",
     "resourcesRequired": "Select a professional and a valid duration.",
@@ -145,6 +163,80 @@
     "privacyUrl": "Privacy policy URL (https)",
     "embedOrigins": "Websites allowed to embed the page (one https origin per line)",
     "pageAddress": "Address of the public page",
-    "colorPicker": "Choose a color"
+    "colorPicker": "Choose a color",
+    "filter": {
+      "label": "Filter requests",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "history": {
+      "emptyTitle": "No requests here",
+      "emptyBody": "Handled requests appear here for a limited time.",
+      "contactRemoved": "Contact data removed",
+      "by": "by",
+      "rejectionMessage": "Message sent",
+      "openAppointment": "Open appointment",
+      "decided": {
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      }
+    },
+    "source": {
+      "phone": "Phone",
+      "chat": "Chat",
+      "other": "Other channel"
+    },
+    "rejectNoEmail": "This request has no email address: the message is saved but not sent. Call the person to let them know.",
+    "integration": {
+      "title": "Requests from integrations",
+      "help": "A phone assistant, a chat or a call centre can send requests with a chosen time to this inbox. Each request is signed with this clinic's secret (X-DentalPin-Signature) and follows the same booking rules as the public page.",
+      "endpoint": "Address for the integration",
+      "active": "Access open",
+      "inactive": "Access closed",
+      "generate": "Generate secret",
+      "rotate": "Replace secret",
+      "revoke": "Close access",
+      "secret": "Signing secret",
+      "secretShownOnce": "Copy this secret now: it is shown only once. Hand it to the integration through a secure channel.",
+      "copy": "Copy",
+      "copied": "Copied to the clipboard.",
+      "rotateConfirm": "The current secret will stop working at once. Continue?",
+      "revokeConfirm": "The integration will no longer be able to send requests. Continue?",
+      "saveFirst": "Save the settings before generating a secret."
+    },
+    "manageLinks": "Let patients cancel or change from the appointment emails",
+    "manageLinksHelp": "Adds Cancel and Change buttons to confirmation and reminder emails. Reminders only include the buttons when sent further in advance than this minimum notice (both default to 24 hours).",
+    "manageLinksSecretMissingTitle": "Signing secret not configured",
+    "manageLinksSecretMissing": "This server cannot sign appointment links yet. Set APPOINTMENT_LINK_SECRET_KEY in the server environment so confirmation and reminder emails include the Cancel and Change buttons.",
+    "manageNoticeHours": "Minimum notice (hours)",
+    "changeRequest": "Change of appointment",
+    "replacesAt": "Replaces the appointment on {when}",
+    "replacesGone": "Replaces an appointment that no longer exists",
+    "manage": {
+      "title": "Manage your appointment",
+      "current": "Your appointment",
+      "invalidTitle": "This link is no longer valid",
+      "invalid": "Please call the clinic to manage your appointment.",
+      "cancelledTitle": "Appointment cancelled",
+      "cancelled": "Your appointment has been cancelled.",
+      "requestedTitle": "Request received",
+      "requested": "We have received your request. Your current appointment stays as it is until the clinic confirms the new time. You will receive an email.",
+      "late": "This appointment is too close to be changed online. Please call the clinic.",
+      "callClinic": "Call the clinic",
+      "optionCancel": "Cancel appointment",
+      "optionChange": "Choose another time",
+      "cancelQuestion": "Do you want to cancel this appointment?",
+      "cancelButton": "Yes, cancel my appointment",
+      "changeByPhone": "To change this appointment, please call the clinic:",
+      "changeIntro": "Choose a new time. Your current appointment stays as it is until the clinic confirms the new one.",
+      "noSlots": "No free times in the next two weeks. Please call the clinic.",
+      "changeButton": "Request this time",
+      "conflict": "That time is no longer available. Please choose another.",
+      "rateLimited": "Too many attempts. Please try again later.",
+      "error": "Something went wrong. Please try again or call the clinic."
+    }
   }
 }

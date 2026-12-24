@@ -19,7 +19,7 @@ related_permissions:
   - copilot.configure
 related_paths:
   - backend/app/modules/copilot/frontend/pages/copilot/index.vue
-last_verified_commit: da03135
+last_verified_commit: 0f9f943
 ---
 
 # Copiloto (asistente de IA)
@@ -85,7 +85,10 @@ En **Ajustes → Integraciones → Copilot** puedes activar un email diario
 automático ("Briefing del día") con las citas de hoy, las rellamadas
 vencidas y los presupuestos sin respuesta. Eliges la hora de envío; el
 destinatario es quien activa el interruptor. El briefing solo incluye
-las secciones que tu rol puede ver.
+las secciones que tu rol puede ver. Las citas canceladas o en las que el
+paciente no se presentó no aparecen. Cada título muestra el total; si
+hay más de 50 rellamadas vencidas o presupuestos sin respuesta, el email
+lista 50 e indica cuántos quedan.
 
 ## Permisos
 

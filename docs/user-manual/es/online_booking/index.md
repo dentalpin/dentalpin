@@ -34,3 +34,5 @@ window.addEventListener('message', (event) => {
 ```
 
 La página anfitriona debe enviar un referrer que incluya su origen; sin él o si no está autorizado, no se envía la altura. HTTP local solo se admite en desarrollo.
+
+Los pacientes también pueden cancelar o cambiar su cita desde los botones de los emails de cita ([gestionar la cita](screens/manage-appointment.md)); viene desactivado.

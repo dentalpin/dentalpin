@@ -10,8 +10,10 @@ from app.core.auth.dependencies import ClinicContext, get_clinic_context, requir
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
+from app.modules.odontogram.service import InvalidPerformerError
 
 from .schemas import (
+    BulkAddItemsRequest,
     ClosePlanRequest,
     CompleteItemRequest,
     CompleteSessionRequest,
@@ -29,14 +31,18 @@ from .schemas import (
     TreatmentPlanResponse,
     TreatmentPlanStatusUpdate,
     TreatmentPlanUpdate,
+    UnplannedTreatmentResponse,
+    UpdateItemInstallmentsRequest,
     UpdateSessionRequest,
 )
 from .service import (
     DraftPlanCancellationError,
     PlanItemBookedError,
     PlanLockedError,
+    PlanNotDeletableError,
     TreatmentAlreadyPlannedError,
     TreatmentPlanService,
+    _budget_line_pricing,
 )
 
 router = APIRouter()
@@ -135,6 +141,31 @@ async def list_treatment_plans(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.get("/treatment-plans/patient/{patient_id}/unplanned-treatments")
+async def list_unplanned_treatments(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[UnplannedTreatmentResponse]]:
+    treatments = await TreatmentPlanService.list_unplanned_treatments(db, ctx.clinic_id, patient_id)
+    return ApiResponse(
+        data=[
+            UnplannedTreatmentResponse(
+                id=row.id,
+                clinical_type=row.clinical_type,
+                catalog_names=row.catalog_item.names if row.catalog_item else None,
+                scope=row.scope,
+                arch=row.arch,
+                tooth_numbers=[tooth.tooth_number for tooth in row.teeth],
+                price_snapshot=row.price_snapshot,
+                recorded_at=row.recorded_at,
+            )
+            for row in treatments
+        ]
     )
 
 
@@ -382,8 +413,11 @@ async def delete_treatment_plan(
     _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> None:
-    """Soft delete (archive) a treatment plan."""
-    deleted = await TreatmentPlanService.delete(db, ctx.clinic_id, plan_id, ctx.user_id)
+    """Soft delete a draft treatment plan; any other status answers 409."""
+    try:
+        deleted = await TreatmentPlanService.delete(db, ctx.clinic_id, plan_id, ctx.user_id)
+    except PlanNotDeletableError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not deleted:
         raise HTTPException(status_code=404, detail="Treatment plan not found")
 
@@ -391,6 +425,23 @@ async def delete_treatment_plan(
 # -----------------------------------------------------------------------------
 # Plan Items
 # -----------------------------------------------------------------------------
+
+
+@router.post("/treatment-plans/{plan_id}/items/bulk", status_code=status.HTTP_201_CREATED)
+async def add_plan_items(
+    plan_id: UUID,
+    data: BulkAddItemsRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[PlannedTreatmentItemResponse]]:
+    try:
+        items = await TreatmentPlanService.add_items(db, ctx.clinic_id, plan_id, data.treatment_ids)
+    except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return ApiResponse(data=[PlannedTreatmentItemResponse.model_validate(item) for item in items])
 
 
 @router.post(
@@ -519,7 +570,10 @@ async def complete_plan_item(
             ctx.user_id,
             data.completed_without_appointment,
             data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not item:
@@ -536,6 +590,36 @@ def _item_response_or_404(item) -> ApiResponse[PlannedTreatmentItemResponse]:
     if not item:
         raise HTTPException(status_code=404, detail="Treatment item not found")
     return ApiResponse(data=PlannedTreatmentItemResponse.model_validate(item))
+
+
+@router.put(
+    "/treatment-plans/{plan_id}/items/{item_id}/installments",
+    response_model=ApiResponse[PlannedTreatmentItemResponse],
+)
+async def update_item_installments(
+    plan_id: UUID,
+    item_id: UUID,
+    data: UpdateItemInstallmentsRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[PlannedTreatmentItemResponse]:
+    """Change the number of instalments on a pending plan item."""
+    try:
+        item = await TreatmentPlanService.update_installments(
+            db,
+            ctx.clinic_id,
+            plan_id,
+            item_id,
+            data.installments,
+            ctx.user_id,
+            installment_labels=data.installment_labels,
+        )
+    except PlanLockedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _item_response_or_404(item)
 
 
 @router.patch(
@@ -562,7 +646,10 @@ async def complete_item_session(
             ctx.user_id,
             data.completed_without_appointment,
             data.notes,
+            performed_by=data.performed_by,
         )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _item_response_or_404(item)
@@ -770,14 +857,15 @@ async def generate_budget_from_plan(
             continue
         primary_tooth = treatment.teeth[0].tooth_number if treatment.teeth else None
         primary_surfaces = treatment.teeth[0].surfaces if treatment.teeth else None
+        budget_qty, budget_unit_price = _budget_line_pricing(item)
         budget_items.append(
             {
                 "catalog_item_id": str(treatment.catalog_item_id),
-                "quantity": 1,
+                "quantity": budget_qty,
                 "tooth_number": primary_tooth,
                 "surfaces": primary_surfaces,
                 "treatment_id": str(treatment.id),
-                "unit_price": treatment.price_snapshot,
+                "unit_price": budget_unit_price,
             }
         )
 

@@ -14,7 +14,7 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
   'update': [treatmentId: string, data: { status?: TreatmentStatus, notes?: string, surfaces?: Surface[] }]
   'delete': [treatmentId: string]
-  'perform': [treatmentId: string]
+  'perform': [treatmentId: string, performedBy: string | null]
 }>()
 
 const { t, locale } = useI18n()
@@ -23,6 +23,7 @@ const { t, locale } = useI18n()
 const status = ref<TreatmentStatus>('existing')
 const selectedSurfaces = ref<Surface[]>([])
 const notes = ref('')
+const performedBy = ref<string | null>(null)
 
 // All surfaces
 const allSurfaces: Surface[] = ['M', 'D', 'O', 'V', 'L']
@@ -121,7 +122,7 @@ function handleDelete() {
 
 function handleMarkPerformed() {
   if (!props.treatment) return
-  emit('perform', props.treatment.treatment_id)
+  emit('perform', props.treatment.treatment_id, performedBy.value)
 }
 
 function handleClose() {
@@ -227,8 +228,11 @@ function handleClose() {
           <!-- Quick action: Mark as performed -->
           <div
             v-if="treatment.status === 'planned'"
-            class="pt-4 border-t border-default"
+            class="pt-4 border-t border-default space-y-2"
           >
+            <UFormField :label="t('odontogram.treatments.performedBy')">
+              <PerformedBySelect v-model="performedBy" />
+            </UFormField>
             <UButton
               color="success"
               variant="soft"

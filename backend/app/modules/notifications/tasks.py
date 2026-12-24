@@ -139,9 +139,8 @@ async def _remind_clinic(
     db: AsyncSession, clinic_id: UUID, hours_before: float, *, open_days: dict | None = None
 ) -> tuple[int, int]:
     """Enqueue the due reminders for one clinic. Returns (sent, skipped)."""
-    from app.core.auth.models import Clinic, User
+    from app.core.auth.models import Clinic
     from app.modules.agenda.models import Appointment
-    from app.modules.notifications.gateway import NotificationGateway
     from app.modules.patients.models import Patient
 
     reminders_sent = 0
@@ -167,16 +166,22 @@ async def _remind_clinic(
             )
             window_end = now + timedelta(hours=hours_before)
 
-    # Find appointments in the window that are still scheduled
+    # Find appointments in the window that are still to come. Confirming a
+    # visit doesn't turn its reminder off: the check-in link accepts
+    # ``scheduled`` and ``confirmed`` alike (ADR 0037, #1281).
     result = await db.execute(
-        select(Appointment).where(
+        select(Appointment)
+        .where(
             and_(
                 Appointment.clinic_id == clinic_id,
-                Appointment.status == "scheduled",
+                Appointment.status.in_(("scheduled", "confirmed")),
                 Appointment.start_time > now,
                 Appointment.start_time <= window_end,
             )
         )
+        .order_by(Appointment.id)
+        .with_for_update(skip_locked=True)
+        .execution_options(populate_existing=True)
     )
     appointments = list(result.scalars().all())
 
@@ -193,7 +198,11 @@ async def _remind_clinic(
 
     for appointment in appointments:
         # Get patient
-        result = await db.execute(select(Patient).where(Patient.id == appointment.patient_id))
+        result = await db.execute(
+            select(Patient).where(
+                Patient.id == appointment.patient_id, Patient.clinic_id == clinic_id
+            )
+        )
         patient = result.scalar_one_or_none()
         # Skip only patients with no contact at all — the gateway
         # resolves email vs phone from the clinic's preferred
@@ -202,44 +211,7 @@ async def _remind_clinic(
             reminders_skipped += 1
             continue
 
-        # Get professional info
-        professional_name = None
-        if appointment.professional_id:
-            result = await db.execute(select(User).where(User.id == appointment.professional_id))
-            professional = result.scalar_one_or_none()
-            if professional:
-                professional_name = f"{professional.first_name} {professional.last_name}"
-
-        # Build context
-        context = {
-            "patient_name": f"{patient.first_name} {patient.last_name}",
-            "appointment_start_at": appointment.start_time.isoformat(),
-            **appointment_when_context(
-                appointment.start_time,
-                clinic,
-                await resolve_patient_communication_locale(db, clinic_id, patient.id),
-            ),
-            "professional_name": professional_name,
-            "clinic_name": clinic.name if clinic else "DentalPin",
-            "clinic_phone": clinic.phone if clinic else None,
-            "clinic_address": clinic.address if clinic else None,
-            "appointment_id": str(appointment.id),  # For duplicate check
-            "checkin_url": _reminder_checkin_url(appointment, clinic),
-        }
-
-        # Enqueue reminder — dedup_key keeps the 5-min re-runs idempotent
-        # (replaces the old context_data["appointment_id"] log scan).
-        msg = await NotificationGateway.enqueue(
-            db=db,
-            clinic_id=clinic_id,
-            notification_type="appointment_reminder",
-            context=context,
-            patient_id=patient.id,
-            triggered_by_event="scheduler.appointment_reminder",
-            force_send=True,  # Skip preference check (already checked auto_send)
-            dedup_key=await _reminder_key(db, appointment),
-        )
-
+        msg = await enqueue_reminder(db, appointment, clinic, patient)
         if msg is None or msg.status == "skipped":
             reminders_skipped += 1
         else:
@@ -250,6 +222,53 @@ async def _remind_clinic(
             )
 
     return reminders_sent, reminders_skipped
+
+
+async def enqueue_reminder(db, appointment, clinic, patient, *, channels=None, user_id=None):
+    """Use one context and one idempotency key for staff and scheduled reminders."""
+    from app.core.auth.models import User
+    from app.modules.notifications.gateway import NotificationGateway
+
+    clinic_id = appointment.clinic_id
+    # Get professional info
+    professional_name = None
+    if appointment.professional_id:
+        result = await db.execute(select(User).where(User.id == appointment.professional_id))
+        professional = result.scalar_one_or_none()
+        if professional:
+            professional_name = f"{professional.first_name} {professional.last_name}"
+
+    # Build context
+    context = {
+        "patient_name": f"{patient.first_name} {patient.last_name}",
+        "appointment_start_at": appointment.start_time.isoformat(),
+        **appointment_when_context(
+            appointment.start_time,
+            clinic,
+            await resolve_patient_communication_locale(db, clinic_id, patient.id),
+        ),
+        "professional_name": professional_name,
+        "clinic_name": clinic.name if clinic else "DentalPin",
+        "clinic_phone": clinic.phone if clinic else None,
+        "clinic_address": clinic.address if clinic else None,
+        "appointment_id": str(appointment.id),  # For duplicate check
+        "checkin_url": _reminder_checkin_url(appointment, clinic),
+    }
+
+    # Enqueue reminder — dedup_key keeps the 5-min re-runs idempotent
+    # (replaces the old context_data["appointment_id"] log scan).
+    return await NotificationGateway.enqueue(
+        db=db,
+        clinic_id=clinic_id,
+        notification_type="appointment_reminder",
+        context=context,
+        patient_id=patient.id,
+        channels=channels,
+        triggered_by_user_id=user_id,
+        triggered_by_event="scheduler.appointment_reminder" if user_id is None else None,
+        force_send=True,
+        dedup_key=await _reminder_key(db, appointment),
+    )
 
 
 async def process_appointment_reminders() -> None:

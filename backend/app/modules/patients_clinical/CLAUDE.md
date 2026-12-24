@@ -40,6 +40,7 @@ Routes mounted at `/api/v1/patients_clinical/`.
 - **The medical-history PUT replaces everything** (#1045), so the client
   only saves a history it loaded (`isLoaded`), and the edit modal works on
   a copy: never hand the live object to `MedicalHistoryForm` for editing.
+  It sends back the `version` it loaded; an outdated one is a 409 (#1780).
 
 - **Hygienists do NOT have write access** to medical history.
   Receptionists read only emergency contacts (in some clinic
@@ -50,6 +51,11 @@ Routes mounted at `/api/v1/patients_clinical/`.
   call skip the request without `PERMISSIONS.medicalHistory.read`.
 - **Allergies and medications drive UI alerts.** Schema changes here
   affect the patient header banner — coordinate frontend.
+- **Alert `title` is a Spanish fallback** (#1676). `compute_alerts` also
+  returns `params` (allergy/systemic_disease `name`, pregnancy `week`,
+  anticoagulant `medication` + `inr`); the UI labels alerts through
+  `utils/patientAlertTitle.ts` + `patients.alerts.types.*` in every
+  locale. A new alert type needs its params, a label key and a case there.
 - **Audit every write.** This is the most sensitive surface in the
   product after billing.
 

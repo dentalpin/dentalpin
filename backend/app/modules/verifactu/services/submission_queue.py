@@ -90,6 +90,22 @@ def _match_line(line: aeat_client.LineResponse, record: VerifactuRecord) -> bool
     return serie == record.serie_numero
 
 
+# AEAT error 3000: "Registro de facturación duplicado".
+_DUPLICATE = 3000
+_ACCEPTED_DUPLICATE = {"Correcta": "accepted", "AceptadaConErrores": "accepted_with_errors"}
+
+
+def _already_registered(line: aeat_client.LineResponse, record: VerifactuRecord) -> str | None:
+    """State for a record AEAT took on an earlier send whose answer was lost.
+
+    Only on a resend of the same XML (regenerating resets the counter): on a
+    first send, a duplicate is another registration under our number.
+    """
+    if line.codigo_error != _DUPLICATE or record.submission_attempt < 2:
+        return None
+    return _ACCEPTED_DUPLICATE.get(line.estado_duplicado or "")
+
+
 async def process_clinic(db: AsyncSession, clinic_id) -> int:
     """Drain pending records for a single clinic. Returns number processed."""
 
@@ -216,7 +232,12 @@ async def process_clinic(db: AsyncSession, clinic_id) -> int:
         r.aeat_csv = line.csv or response.csv
         r.aeat_timestamp_presentacion = response.timestamp_presentacion
 
-        if line.estado_registro == "Correcto":
+        duplicate_state = _already_registered(line, r)
+        if duplicate_state is not None:
+            r.state = duplicate_state
+            r.aeat_codigo_error = None
+            r.aeat_descripcion_error = None
+        elif line.estado_registro == "Correcto":
             r.state = "accepted"
         elif line.estado_registro == "AceptadoConErrores":
             r.state = "accepted_with_errors"

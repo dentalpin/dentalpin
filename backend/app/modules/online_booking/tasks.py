@@ -8,6 +8,7 @@ from app.database import async_session_maker
 from app.modules.notifications.models import CommunicationMessage
 
 from .models import BookingRateLimit, BookingRequest
+from .service import confirmed_deadline, confirmed_is_expired
 
 
 async def cleanup() -> None:
@@ -25,8 +26,8 @@ async def cleanup() -> None:
         )
         await db.execute(
             update(BookingRequest)
-            .where(BookingRequest.status == "confirmed", BookingRequest.start_time <= now)
-            .values(status="expired", decided_at=BookingRequest.start_time, token_hash=None)
+            .where(confirmed_is_expired(now))
+            .values(status="expired", decided_at=confirmed_deadline(), token_hash=None)
         )
         # A confirmation still waiting in the gateway outbox is worthless once
         # its request left ``pending_confirmation``: cancel it unsent.

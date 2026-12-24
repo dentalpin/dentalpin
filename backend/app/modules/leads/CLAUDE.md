@@ -1,7 +1,8 @@
 # leads module
 
-Inbound enquiries from the clinic external website form. One rule decides
-everything: an enquiry whose phone **or** email already belongs to a patient
+Inbound enquiries from the clinic external website form — or from any other
+sender the clinic gives the intake key to (a phone assistant, a chat, a call
+centre; #1548). One rule decides everything: an enquiry whose phone **or** email already belongs to a patient
 of this clinic (non-archived) never becomes a lead — it queues a **recall** in
 the `recalls` module instead; only a genuinely new person becomes a lead card
 on `/leads`, convertible into a patient through a right-side drawer pre-filled
@@ -124,6 +125,7 @@ Two surfaces, and the cap is not in the environment:
 - `installable=True`, `auto_install=False`, `removable=True`.
 - Own Alembic branch **`leads`** (`leads_0001`, `down_revision="0001"`,
   `depends_on=("pat_0003",)`), registered in `alembic.ini` `version_locations`.
+  Head: `leads_0003` (`source`, `external_ref`).
 - `uninstall()` (default no-op) + its downgrade drop only `leads`,
   `leads_intake_keys`, `leads_settings`. The round-trip test asserts that
   `recalls`, `recall_contact_attempts` and `recall_settings` survive.
@@ -169,6 +171,15 @@ Two surfaces, and the cap is not in the environment:
   language later keeps old blocks in the old language, which is fine because
   notes are append-only text. Adding a locale = one dict entry; a test asserts
   the key set matches the host locale list (`core/pdf_locales.PDF_LOCALES`).
+- **The header names the channel when the sender declares one.** `source`
+  (`web` / `phone` / `chat` / `other`, `models.LEAD_SOURCES`) swaps only the
+  first half of the label: `_SOURCE_IDENTITY_LABELS[source][locale]` gives
+  `Phone — submitted as`, and no source or `web` keeps `_IDENTITY_LABELS`. The
+  "submitted as" half is each language's wording from `_IDENTITY_LABELS`, word
+  for word, and a test asserts that plus the key sets (every source but `web`,
+  every `PDF_LOCALES` locale). A new source = one dict here, the schema
+  `LeadSource`, the frontend `LeadSource` type and `leads.source.*` in twelve
+  locale files.
 - **"Call today" is the clinic's today.** `_clinic_context` resolves
   `Clinic.timezone` first and `_local_day` turns an instant into a clinic-local
   date; `date.today()` is the *server's* calendar day and near midnight writes
@@ -203,6 +214,29 @@ Two surfaces, and the cap is not in the environment:
   recall and a matched opted-out patient all answer the same 201 body: an
   unauthenticated caller must not be able to probe "is this phone one of your
   patients?". No different status, wording, header or obvious timing.
+- **`external_ref` makes a retry safe, and is checked before the match.** A
+  sender may give its own reference for an enquiry (one per enquiry, not
+  guessable, never personal data); `(clinic_id, external_ref)` is
+  unique (`uq_leads_external_ref`, partial) and `route` looks it up **first**:
+  found means nothing is written (`IntakeOutcome("already_received")`) and the
+  public answer stays the same 201 — never a 409, even with different data, or
+  the endpoint would stop being byte-identical (D12). Do not move the lookup
+  below `find_matching_patients`: a retry of an enquiry whose lead was converted
+  in between would match the new patient and queue a call-back. The insert runs
+  in a savepoint only when a reference is present, so the loser of a race is
+  answered as a retry and its daily-cap increment survives.
+- **A matched enquiry has no row to hold its reference.** It writes a recall,
+  not a lead, so its retries rely on the recall dedupe (same active recall, the
+  identical note block is not appended twice). After that recall is completed,
+  or for an opted-out patient (the known gap below), a retry opens another one.
+  Storing the reference on the recall would mean a column in `recalls`; not done.
+- **`source` NULL means "not stated", not "web".** Manual leads, the agent's
+  `create_lead` and rows older than `leads_0003` carry NULL, and the migration
+  backfills nothing. Only the public intake accepts `source` / `external_ref`;
+  `LeadCreate`, `LeadUpdate` and the tools do not, and `external_ref` is never
+  returned (`LeadResponse` carries `source` only).
+- **`email` is optional on intake.** A caller is not asked for one. `phone`
+  stays required — it is what the match and the call-back depend on.
 - **The cap counts before it writes.** `consume_daily_quota` counts the attempt
   in the same atomic `UPDATE … RETURNING` that reads the cap, so blocked
   attempts stay visible in `day_count` (the flood gauge). Do not "fix" it to
@@ -272,6 +306,16 @@ Two surfaces, and the cap is not in the environment:
   via its `.env`), so a 429 CAN be asserted by flipping `limiter.enabled`
   (see `tests/test_rate_limit.py`); do not remove the decorators either —
   they are the guard in every other environment (#530).
+
+## GDPR erasure
+
+`erasure.py` registers the `leads` erasure contributor (core
+`app.core.erasure`, no `gdpr` dependency). On an erasure it blanks the
+copies on the leads linked to the patient by `patient_id`: `phone` →
+`[erased]` (NOT NULL column), `email` → `NULL`, and `external_ref` → `NULL`
+whichever of the two is erased (it points at a record of the person outside
+DentalPin; `source` stays). Unconverted leads sharing the number are not touched. A converted lead whose phone is `[erased]` fails the
+edit modal's phone check until a new number is typed.
 
 ## Related ADRs
 

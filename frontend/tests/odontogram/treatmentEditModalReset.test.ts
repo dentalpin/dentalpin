@@ -1,11 +1,21 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import TreatmentEditModal from '../../module_layers/odontogram/frontend/components/odontogram/TreatmentEditModal.vue'
 
 // #1233: local state was only synced when the `treatment` prop changed.
 // OdontogramChart keeps `editingTreatment` after Cancel, so opening the same
 // treatment again showed the discarded status, notes and surfaces.
+
+// The modal's "Performed by" picker (#1606) loads professionals on mount; a
+// real fetch outlives the test and fails after teardown.
+mockNuxtImport('useProfessionals', () => () => ({
+  professionals: ref([]),
+  fetchProfessionals: vi.fn(async () => {}),
+  getProfessionalById: () => undefined,
+  getProfessionalFullName: () => ''
+}))
 
 interface ModalVm {
   status: string

@@ -14,11 +14,13 @@ related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/[clinicId].vue
   - backend/app/modules/online_booking/frontend/composables/usePublicBooking.ts
   - frontend/server/utils/bookingEmbed.ts
-last_verified_commit: 64eb2ee
+last_verified_commit: 67c88428
 ---
 # Página pública de reserva
 
 Los pacientes abren esta página sin cuenta. Está en la dirección de tu DentalPin: `https://<tu-dirección-de-dentalpin>/p/booking/<id de la clínica>`. En «Ajustes de la página pública» de [Solicitudes online](requests.md) aparece la dirección exacta.
+
+Los pacientes pueden abrir el enlace de reserva sin acceso al sitio del personal. Comparte la dirección pública.
 
 ## Qué ve el paciente
 

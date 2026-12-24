@@ -4,7 +4,7 @@ screen: from-budget
 route: /invoices/from-budget/[budgetId]
 related_endpoints:
   - GET /api/v1/billing/series
-  - GET /api/v1/billing/settings
+  - GET /api/v1/billing/issue-requirements
   - GET /api/v1/budget/budgets/{budget_id}
   - POST /api/v1/billing/invoices/from-budget/{budget_id}
   - GET /api/v1/patients/{patient_id}
@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/from-budget/[budgetId].vue
   - backend/app/modules/billing/router.py
-last_verified_commit: eab5bb31
+last_verified_commit: 5bf86e62
 ---
 
 # Invoice from budget
@@ -41,15 +41,15 @@ include.
   written on each invoice line — the invoice totals what the patient
   signed. On partial invoicing the discount is prorated by the
   invoiced quantity; the discount caption on each row follows the
-  quantity you are invoicing. Unselected rows show the quote's net
-  price. The preview shows the same figures the invoice will have.
+  quantity you are invoicing. The invoice that bills the last
+  remaining units of a line takes what is left of its discount, so
+  the invoices of a line add up to the quote to the cent (its preview
+  can show one cent less or more). Unselected rows show the quote's
+  net price. Otherwise the preview shows the same figures the invoice
+  will have.
 - **Receiver.** Defaults to the patient. You can switch to a
   different payer (company, insurer, family member) before issuing.
-- **Billing data.** The card shows the name, tax id and email the
-  invoice will carry. If the patient has neither a tax id nor a
-  DNI/NIE, a *Missing data* warning appears with an **Edit patient
-  data** button that opens the billing modal and returns here on
-  save.
+- **Billing data.** If the recipient tax ID is required, complete the billing data in the patient record before issuing. If the clinic can check the requirement at issue time, **No tax ID** is informational. You can still add the ID from the patient record.
 - **Payment terms.** Only shown when the budget still has an
   outstanding amount; the term comes pre-filled from the clinic
   default ([Billing preferences](./settings_preferences.md)). A

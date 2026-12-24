@@ -19,6 +19,7 @@ import type { PatientExtended, MedicalHistory, ApiResponse } from '~~/app/types'
 import { errorMessage } from '~~/app/utils/error'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { parseDateOnly } from '~~/app/utils/wallClock'
+import { formatPatientTabTitle } from '../../utils/patientTabTitle'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -45,7 +46,7 @@ const canReadMedicalHistory = computed(() => can(PERMISSIONS.medicalHistory.read
 // contact, legal guardian, alerts) — that surface will move to
 // patients_clinical-owned cards in a follow-up; the goal of this PR is
 // to land the new IA without regressing Datos.
-const { data: patient, status, refresh } = await useAsyncData(
+const patientAsync = useAsyncData(
   `patient:${patientId}`,
   async () => {
     try {
@@ -86,6 +87,13 @@ const { data: patient, status, refresh } = await useAsyncData(
     }
   }
 )
+const { data: patient, status, refresh } = patientAsync
+
+useHead({
+  title: () => formatPatientTabTitle(patient.value, t('nav.patients'))
+})
+
+await patientAsync
 
 // Medical-history composable lives in patients_clinical but is shared
 // via auto-import. We only need it here to drive the section-edit modal

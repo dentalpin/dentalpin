@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: b1b82f5
+last_verified_commit: f5a2f2cf
 ---
 
 # Bandeja de planes
@@ -51,6 +51,9 @@ más una vista de pipeline con la cola de seguimiento.
 - **Pipeline.** Vista de bandeja agregada (`GET /pipeline`) con
   totales por columna y los planes que necesitan acción de recepción
   (pendientes sin contacto reciente, presupuesto sin enviar, etc.).
+  Los planes de pacientes archivados no aparecen; vuelven al restaurar
+  al paciente. Los pacientes marcados como *No contactar* siguen en la
+  lista, con una etiqueta y sin los botones de llamada y WhatsApp.
 - **Búsqueda y filtros.** Buscar por paciente, título o número de plan;
   filtros por profesional asignado, fecha de creación y motivo de
   cierre.
@@ -75,6 +78,16 @@ más una vista de pipeline con la cola de seguimiento.
 1. Pulsa **Nuevo plan** (top derecha) → te lleva a
    `/treatment-plans/new`.
 2. Selecciona paciente, profesional y añade tratamientos.
+
+## Borrar un plan en borrador
+
+> Requiere `treatment_plan.plans.write`.
+
+Solo un plan en *borrador* muestra la papelera. Un plan ya confirmado
+se cierra en lugar de borrarse. Si el borrador ya tenía un presupuesto
+sin aceptar, al borrar el plan ese presupuesto se cancela y el paciente
+ya no puede firmarlo. Un borrador cuyo presupuesto ya se aceptó (un plan
+reactivado) no se puede borrar; ciérralo en su lugar.
 
 ## Registrar un contacto
 

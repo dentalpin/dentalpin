@@ -1,9 +1,13 @@
 import type { OverdueInvoice } from '~~/app/types'
 
+// The hero tile and the panel mount together: share one request.
+let overdueInFlight: Promise<OverdueInvoice[]> | null = null
+
 /**
  * Shared state for reports widgets on the home dashboard. Overdue
- * invoices are fetched once and reused by the hero tile and the
- * attention panel. ``overdue`` holds the capped rows (oldest first);
+ * invoices are shared by the hero tile and the attention panel, which
+ * refetch on every mount (the app has no <KeepAlive>) and keep showing
+ * the cached rows meanwhile. ``overdue`` holds the capped rows (oldest first);
  * the count and balance come from the server's uncapped totals (#1501).
  */
 export function useHomeReports() {
@@ -14,7 +18,14 @@ export function useHomeReports() {
   const overdueBalance = useState<number>('reports.home:overdue-balance', () => 0)
   const overdueLoaded = useState<boolean>('reports.home:overdue-loaded', () => false)
 
-  async function loadOverdue(): Promise<OverdueInvoice[]> {
+  function loadOverdue(): Promise<OverdueInvoice[]> {
+    overdueInFlight ??= fetchOverdue().finally(() => {
+      overdueInFlight = null
+    })
+    return overdueInFlight
+  }
+
+  async function fetchOverdue(): Promise<OverdueInvoice[]> {
     const result = await fetchOverdueInvoices()
     overdue.value = result.data
     overdueTotal.value = result.total

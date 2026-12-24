@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.
+- fix(#1745): `create_purchase_order` and `receive_purchase_order` pass `ctx.supervisor_id` as `created_by` / `received_by`; both were `None` through the copilot.
+- fix(#1664): the agent tools return each order line's `id` (and `quantity_remaining`), which `receive_purchase_order` needs as `line_ids`. They dropped it, so an agent could only pass the inventory item id, got 400 "receipt line does not belong to this purchase order" and could never receive a delivery.
 - fix(#1462): the supplier edit dialog sends the Name field. The edit branch of `save()` left `name` out of the PATCH body, so a rename showed "updated" and kept the old name.
 - feat(i18n): Chinese (zh-CN) purchase-order PDF labels and statuses, with a CJK font fallback.
 

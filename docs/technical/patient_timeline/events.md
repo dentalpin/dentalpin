@@ -1,6 +1,6 @@
 ---
 module: patient_timeline
-last_verified_commit: 0000000
+last_verified_commit: 61af3af4
 ---
 
 # Patient Timeline — events
@@ -45,13 +45,13 @@ must never be able to fail the event it is logging.
 | `clinical_notes.plan_created` | _Handler module path._ | _What it does in response._ |
 | `clinical_notes.treatment_created` | _Handler module path._ | _What it does in response._ |
 | `document.uploaded` | _Handler module path._ | _What it does in response._ |
-| `notification.failed` | `events.on_notification_failed` | Timeline row for a failed outbound send, any channel (#287 bug 12; replaces the legacy `email.failed` subscription). |
-| `notification.sent` | `events.on_notification_sent` | Timeline row for an outbound send, any channel (replaces the legacy `email.sent` subscription — the gateway dual-publishes both for email, so subscribing to both would double-record). |
+| `notification.failed` | `events.on_notification_failed` | Timeline row for a failed outbound send, any channel (#287 bug 12; replaces the legacy `email.failed` subscription). The gateway publishes it on every failed attempt, so a message gets one failed row however many times it is retried; a retry that goes through adds a separate `notification.sent` row after it (#1682). |
+| `notification.sent` | `events.on_notification_sent` | Timeline row for an outbound send, any channel (replaces the legacy `email.sent` subscription — the gateway dual-publishes both for email, so subscribing to both would double-record). One row per message, even if the event arrives twice (#1682). |
 | `invoice.issued` | _Handler module path._ | _What it does in response._ |
 | `invoice.paid` | _Handler module path._ | _What it does in response._ |
 | `media.pair_created` | _Handler module path._ | _What it does in response._ |
 | `media.photo_uploaded` | _Handler module path._ | _What it does in response._ |
-| `odontogram.treatment.performed` | _Handler module path._ | _What it does in response._ |
+| `odontogram.treatment.performed` | `events.on_tooth_treatment_performed` | Writes the timeline entry within the clinical transaction, using the recording user as the actor. |
 | `patient.medical_updated` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.closed` | _Handler module path._ | _What it does in response._ |
 | `treatment_plan.confirmed` | _Handler module path._ | _What it does in response._ |
