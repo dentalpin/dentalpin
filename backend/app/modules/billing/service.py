@@ -12,6 +12,7 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from app.core.i18n_names import catalog_name
 from app.core.list_query import parse_sort
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_today_for
 from app.modules.budget.pricing import check_percentage_cap
 from app.modules.payments.models import Payment as PaymentModel
@@ -957,8 +958,8 @@ class InvoiceService:
                 conditions.append(
                     or_(
                         Invoice.invoice_number.icontains(term, autoescape=True),
-                        Patient.first_name.icontains(term, autoescape=True),
-                        Patient.last_name.icontains(term, autoescape=True),
+                        fold_contains(Patient.first_name, term),
+                        fold_contains(Patient.last_name, term),
                     )
                 )
             search_join_needed = True
