@@ -212,6 +212,16 @@ function patientName(p: PatientBrief | undefined | null): string {
   return `${p.last_name}, ${p.first_name}`
 }
 
+// The patient name opens the patient file on the payments view of the
+// Administration tab (same deep link as the balance card). Only for users
+// who may read patients; everyone else keeps the plain text.
+const canOpenPatient = computed(() => can(PERMISSIONS.patients.read))
+
+function patientLink(p: PatientBrief | undefined | null): string | null {
+  if (!p?.id || !canOpenPatient.value) return null
+  return `/patients/${p.id}?tab=administration&adminMode=payments`
+}
+
 function allocationBreakdown(p: PaymentRecord): Array<{ label: string, amount: string }> {
   const out: Array<{ label: string, amount: string }> = []
   let toBudget = 0
@@ -353,7 +363,16 @@ function formatDate(s: string | undefined): string {
             </div>
             <div class="flex-1 min-w-0">
               <div class="text-ui text-default flex items-center gap-2 flex-wrap">
-                {{ patientName(p.patient) }}
+                <NuxtLink
+                  v-if="patientLink(p.patient)"
+                  :to="patientLink(p.patient)!"
+                  class="text-primary-accent hover:underline focus-visible:outline-none focus-visible:underline"
+                >
+                  {{ patientName(p.patient) }}
+                </NuxtLink>
+                <template v-else>
+                  {{ patientName(p.patient) }}
+                </template>
               </div>
               <div class="text-caption text-subtle flex items-center gap-2 flex-wrap">
                 <span>{{ formatDate(p.payment_date) }}</span>
@@ -414,7 +433,16 @@ function formatDate(s: string | undefined): string {
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-default truncate">
-                  {{ patientName(p.patient) }}
+                  <NuxtLink
+                    v-if="patientLink(p.patient)"
+                    :to="patientLink(p.patient)!"
+                    class="text-primary-accent hover:underline focus-visible:outline-none focus-visible:underline"
+                  >
+                    {{ patientName(p.patient) }}
+                  </NuxtLink>
+                  <template v-else>
+                    {{ patientName(p.patient) }}
+                  </template>
                 </div>
                 <div class="text-caption text-subtle truncate flex items-center gap-1">
                   <UIcon
