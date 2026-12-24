@@ -2,6 +2,10 @@
 
 Dental treatment quotes, versioning, signatures, PDF.
 
+## Document delivery (#1714)
+
+POST `/budgets/{id}/send` also accepts `sent`. It appends one `sent` history entry, which resets the reminder reference date, and publishes the usual `budget.sent` payload. Only the initial send records `status_changed`. Keep terminal-version cloning on `/resend`. The detail viewer uses the audited preview route for drafts and the unsigned download route otherwise.
+
 ## Public API
 
 Routes mounted at `/api/v1/budget/`. Authenticated subset:

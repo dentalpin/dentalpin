@@ -1633,6 +1633,8 @@
     "deleteFailed": "فشل الحذف"
   },
   "common": {
+    "viewPdf": "عرض PDF",
+    "pdfLoadError": "تعذر تحميل ملف PDF. حاول مرة أخرى.",
     "andMore": "+{count} أخرى",
     "save": "حفظ",
     "add": "إضافة",
@@ -2326,6 +2328,7 @@
     "actions": {
       "send": "إرسال إلى المريض",
       "accept": "قبول عرض السعر",
+      "sendAgain": "إرسال مرة أخرى",
       "acceptPartial": "قبول المحدد",
       "reject": "رفض",
       "cancel": "إلغاء عرض السعر",

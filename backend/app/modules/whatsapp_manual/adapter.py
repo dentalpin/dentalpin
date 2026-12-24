@@ -70,6 +70,17 @@ class ManualWhatsAppAdapter:
             plain = msg.body_text or ""
             if not msg.metadata.get("literal_body"):
                 context = dict(msg.context)
+                if msg.metadata.get("pdf_id"):
+                    # Older clinic templates may still interpolate the public link.
+                    context["public_url"] = ""
+                    if not plain.strip():
+                        from app.core.email.service import email_service
+
+                        bundled = email_service.bundled_template_source(
+                            msg.template_key, msg.locale
+                        )
+                        if bundled:
+                            plain = bundled[0]
                 raw_start = context.get("appointment_start_at")
                 if isinstance(raw_start, str):
                     start = datetime.fromisoformat(raw_start)

@@ -1,6 +1,6 @@
 ---
 module: billing
-last_verified_commit: 27442250
+last_verified_commit: 4c541872
 ---
 
 # Billing — events

@@ -500,3 +500,62 @@ async def test_open_cancellation_draft(
     else:
         assert reply.status_code == 409, reply.text
         assert reply.json()["message"] == expected_error
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["budget", "invoice"])
+async def test_pdf_draft_rechecks_consent_at_open(
+    client, db_session, test_patient, test_header, now, kind
+):
+    from app.core.auth.models import ClinicMembership
+    from app.modules.billing.models import Invoice
+    from app.modules.budget.models import Budget
+    from app.modules.notifications.handlers import NotificationHandlers
+
+    clinic_id = test_patient.clinic_id
+    await _enable(db_session, clinic_id)
+    await _consent(db_session, test_patient, now)
+    test_patient.phone = TEST_MOBILE
+    user_id = await db_session.scalar(
+        select(ClinicMembership.user_id).where(ClinicMembership.clinic_id == clinic_id)
+    )
+    base = dict(clinic_id=clinic_id, patient_id=test_patient.id, created_by=user_id)
+    if kind == "budget":
+        document = Budget(
+            **base,
+            status="sent",
+            budget_number="SYN-1",
+            valid_from=now.date(),
+            public_token=uuid4(),
+        )
+        db_session.add(
+            NotificationTemplate(
+                clinic_id=clinic_id,
+                channel="whatsapp",
+                template_key="budget_sent",
+                locale="es",
+                body_text="PDF {{ public_url }}",
+            )
+        )
+        handler = NotificationHandlers.on_budget_sent
+    else:
+        document = Invoice(**base, status="paid", invoice_number="SYN-2", issue_date=now.date())
+        handler = NotificationHandlers.on_invoice_sent
+    db_session.add(document)
+    await db_session.commit()
+    await handler(
+        {"clinic_id": str(clinic_id), f"{kind}_id": str(document.id), "send_method": "whatsapp"},
+        db=db_session,
+    )
+    await NotificationGateway.dispatch_outbox(db_session)
+    tray = await client.get(f"{BASE}/tray", headers=test_header)
+    (item,) = tray.json()["data"]["items"]
+    assert item[f"{kind}_id"] == str(document.id)
+    assert item["text"] and "/p/budget/" not in item["text"]
+    path = f"{BASE}/tray/{item['id']}/open"
+    assert (await client.post(path, headers=test_header)).status_code == 200
+    test_patient.do_not_contact = True
+    await db_session.commit()
+    reply = await client.post(path, headers=test_header)
+    assert reply.status_code == 409
+    assert "whatsapp_consent_required" in reply.text

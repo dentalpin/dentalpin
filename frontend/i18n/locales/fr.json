@@ -1633,6 +1633,8 @@
     "deleteFailed": "Échec de la suppression"
   },
   "common": {
+    "viewPdf": "Voir le PDF",
+    "pdfLoadError": "Impossible de charger le PDF. Réessayez.",
     "andMore": "+{count} de plus",
     "save": "Enregistrer",
     "add": "Ajouter",
@@ -2326,6 +2328,7 @@
     "actions": {
       "send": "Envoyer au patient",
       "accept": "Accepter le devis",
+      "sendAgain": "Envoyer à nouveau",
       "acceptPartial": "Accepter la sélection",
       "reject": "Refuser",
       "cancel": "Annuler le devis",

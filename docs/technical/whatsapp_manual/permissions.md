@@ -1,6 +1,6 @@
 ---
 module: whatsapp_manual
-last_verified_commit: 0000000
+last_verified_commit: 4c541872
 ---
 
 # Manual WhatsApp permissions
@@ -14,3 +14,5 @@ last_verified_commit: 0000000
 Routes use the `/api/v1/whatsapp_manual` prefix and the active clinic.
 Draft creation also requires `patients.read`. Admins have all three permissions.
 Dentists, hygienists, assistants and receptionists have read and write.
+
+Document drafts include an optional `budget_id` or `invoice_id`. Loading the file requires `budget.read` or `billing.read` on the respective PDF route. POST `/tray/{id}/open` checks consent, the current phone and document ownership before either handoff. Sharing a file does not declare delivery.

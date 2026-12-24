@@ -310,3 +310,96 @@ async def test_manual_budget_send_formats_amounts(
     assert ctx["subtotal"] == "₹1,300.00"
     assert ctx["discount_amount"] == "₹99.50"
     assert ctx["treatments"][0]["price"] == "₹1,300.00"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["budget", "invoice"])
+async def test_document_pdf_only_at_dispatch(db_session, monkeypatch, kind):
+    from email import message_from_bytes
+
+    from app.core.email.providers.base import EmailResult, EmailStatus
+    from app.core.email.providers.smtp import SMTPProvider
+    from app.modules.notifications.gateway import NotificationGateway
+
+    clinic, patient, user = await _clinic_and_patient(db_session, "EUR", "es")
+    if kind == "budget":
+        document = await _budget(db_session, clinic, patient, user)
+        document.status = "sent"
+        handler = NotificationHandlers.on_budget_sent
+    else:
+        document = Invoice(
+            clinic_id=clinic.id,
+            patient_id=patient.id,
+            invoice_number="FAC/42",
+            status="issued",
+            issue_date=date(2026, 11, 2),
+            created_by=user.id,
+        )
+        db_session.add(document)
+        handler = NotificationHandlers.on_invoice_sent
+    await db_session.commit()
+    sent = []
+
+    async def capture(message, **kwargs):
+        sent.append(message)
+        return EmailResult(status=EmailStatus.SUCCESS, provider="test")
+
+    monkeypatch.setattr(email_service, "send", capture)
+    await handler(
+        {"clinic_id": str(clinic.id), f"{kind}_id": str(document.id), "send_method": "email"},
+        db=db_session,
+    )
+    row = await _queued(db_session, clinic, f"{kind}_sent")
+    snapshot = dict(row.context_data)
+    assert not sent and snapshot["_pdf_id"] == str(document.id)
+    assert "attachments" not in snapshot
+    # A rendering failure must not send the text alone or store exception details.
+    from unittest.mock import AsyncMock
+
+    with monkeypatch.context() as transient:
+        transient.setattr(
+            "app.modules.notifications.documents.pdf_attachment",
+            AsyncMock(side_effect=RuntimeError("synthetic rendering failure")),
+        )
+        await NotificationGateway.dispatch_outbox(db_session)
+        await db_session.refresh(row)
+        assert not sent and row.status == "failed"
+        assert row.error_message == "pdf_generation_failed" and row.next_attempt_at
+        row.next_attempt_at = None
+        await db_session.commit()
+    await NotificationGateway.dispatch_outbox(db_session)
+    await db_session.refresh(row)
+    assert row.status == "sent", row.error_message
+    assert row.context_data == snapshot and not row.body_text
+    (message,) = sent
+    (attachment,) = message.attachments
+    assert attachment["mime_type"] == "application/pdf"
+    assert attachment["filename"].endswith(".pdf") and "/" not in attachment["filename"]
+    assert attachment["content"].startswith(b"%PDF-")
+    assert "/p/budget/" not in message.body_html
+    mime = SMTPProvider("localhost", 25)._build_message(message)
+    parsed = message_from_bytes(mime.as_bytes())
+    assert parsed.get_content_type() == "multipart/mixed"
+    (part,) = [p for p in parsed.walk() if p.get_content_type() == "application/pdf"]
+    assert part.get_payload(decode=True) == attachment["content"]
+    assert part.get_filename() == attachment["filename"]
+
+    # A misplaced reference must never deliver another clinic's file.
+    other, other_patient, _ = await _clinic_and_patient(db_session, "EUR", "es")
+    foreign = CommunicationMessage(
+        clinic_id=other.id,
+        patient_id=other_patient.id,
+        context_data=snapshot,
+        triggered_by_event=row.triggered_by_event,
+        template_key=row.template_key,
+        channel="email",
+        status="queued",
+        to_address=other_patient.email,
+    )
+    db_session.add(foreign)
+    await db_session.commit()
+    await NotificationGateway.dispatch_outbox(db_session)
+    await db_session.refresh(foreign)
+    assert foreign.status == "skipped"
+    assert foreign.error_message == "document_unavailable"
+    assert len(sent) == 1

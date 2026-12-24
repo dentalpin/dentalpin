@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 6a1154a2
+last_verified_commit: 4c541872
 ---
 
 # Detalle del presupuesto
@@ -100,17 +100,13 @@ Desde aquí se mueve el presupuesto por todo su flujo
    evento aún), pero el invariante de totales se reescribe en el
    backend.
 
-## Enviar al paciente
+## Ver y enviar el PDF
 
-> Requiere `budget.write`.
+Con `budget.read`, abre **⋯ → Ver PDF** para revisar el presupuesto sin descargarlo. Los borradores llevan marca de agua. La descarga del PDF firmado sigue siendo independiente.
 
-1. Pulsa **Enviar al paciente**. El presupuesto pasa a `sent`,
-   se genera un código público y se envía el correo.
-2. Se publica `budget.sent` para que módulos de comunicación
-   puedan complementar el envío.
-3. La barra lateral muestra entonces la tarjeta del
-   [enlace público](./p_budget_token.md) con el código de
-   verificación.
+1. Con `budget.write`, pulsa **Enviar al paciente** y elige el canal. El correo se encola con el PDF adjunto. La plantilla de sistema omite el [enlace público](./p_budget_token.md), que sigue disponible por separado.
+2. Si la clínica usa WhatsApp manual, completa el envío en la bandeja con **Abrir con PDF**. **Marcar como enviado** solo registra la entrega en mano.
+3. En estado `sent`, pulsa **Enviar de nuevo** para repetir el envío de la misma versión. El historial registra el envío y los recordatorios cuentan desde esa fecha. El estado se mantiene.
 
 ## Aceptar o rechazar
 
@@ -176,6 +172,4 @@ Desde aquí se mueve el presupuesto por todo su flujo
   devuelve el servidor, no un mensaje genérico. Los habituales son
   *Cannot send empty budget* (añade al menos una línea), *Patient has
   no email address* (rellénalo en la ficha del paciente, o desmarca
-  *Enviar por email* y márcalo como entregado en mano) y *Cannot send
-  budget from status 'sent'* (ya se había enviado — recarga la
-  página).
+  *Enviar por email* y márcalo como entregado en mano).
