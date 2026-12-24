@@ -27,6 +27,27 @@ class PatientIntakeModule(BaseModule):
             "receptionist": ["issue", "review_admin", "withdraw"],
             "dentist": ["review_clinical"],
         },
+        "frontend": {
+            "layer_path": "frontend",
+            "navigation": [
+                {
+                    "label": "patientIntake.nav.label",
+                    "section": "clinical",
+                    "to": "/patient-intake",
+                    "icon": "i-lucide-clipboard-list",
+                    "permission": "patient_intake.review_admin",
+                    "order": 40,
+                },
+                {
+                    "label": "patientIntake.nav.clinical",
+                    "section": "clinical",
+                    "to": "/patient-intake?scope=clinical",
+                    "icon": "i-lucide-heart-pulse",
+                    "permission": "patient_intake.review_clinical",
+                    "order": 41,
+                },
+            ],
+        },
     }
 
     def get_router(self) -> APIRouter:
