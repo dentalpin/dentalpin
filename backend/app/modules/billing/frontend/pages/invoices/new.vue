@@ -68,6 +68,18 @@ function handlePatientSelect(patient: Patient | null) {
   form.value.patient_id = patient?.id ?? ''
 }
 
+// Preselect the patient the page was opened for (`?patient_id=`, e.g. from the
+// patient card). Best effort: on failure the selector stays empty, and a
+// patient the user picked meanwhile is never overwritten.
+const initialPatientId = typeof route.query.patient_id === 'string' ? route.query.patient_id : ''
+if (initialPatientId) {
+  api.get<{ data: Patient }>(`/api/v1/patients/${initialPatientId}`)
+    .then((response) => {
+      if (!selectedPatient.value) handlePatientSelect(response.data)
+    })
+    .catch(() => {})
+}
+
 // Remove item
 function removeItem(index: number) {
   items.value.splice(index, 1)
