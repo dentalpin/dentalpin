@@ -91,6 +91,10 @@ function manualCheckbox(w: VueWrapper, label: string) {
   return box
 }
 
+// The "hours / open days before" selector; the number input in the sentence shares its label.
+const modeSelect = (w: VueWrapper) =>
+  w.findAllComponents({ name: 'USelect' }).find(c => c.attributes('aria-label') === 'notifications.reminderMode')
+
 const saveButton = (w: VueWrapper) =>
   w.findAllComponents({ name: 'UButton' }).find(b => b.props('icon') === 'i-lucide-save')
 
@@ -174,7 +178,7 @@ describe('open-day reminder availability', () => {
     })
     const wrapper = await mountPage()
     expect(wrapper.text()).toContain('notifications.' + warning)
-    expect(wrapper.find('[aria-label="notifications.reminderMode"]').exists()).toBe(false)
+    expect(modeSelect(wrapper)).toBeUndefined()
     expect(wrapper.findAllComponents({ name: 'UInput' }).some(input => input.props('modelValue') === 12)).toBe(true)
     saveButton(wrapper)!.vm.$emit('click')
     await flushPromises()
@@ -187,33 +191,44 @@ describe('open-day reminder availability', () => {
   it('offers open days only with a weekly calendar', async () => {
     respond({ open_days_status: 'available' })
     const wrapper = await mountPage()
-    expect(wrapper.find('[aria-label="notifications.reminderMode"]').exists()).toBe(true)
+    expect(modeSelect(wrapper)).toBeDefined()
     wrapper.unmount()
   })
 
-  it('keeps the hours input reachable in open-days mode, so a legacy value can be fixed', async () => {
+  it('opens the folded fallback hours by itself when the stored value is invalid, so it can be fixed', async () => {
     respond({
       open_days_status: 'available',
       settings: { appointment_reminder: { reminder_mode: 'open_days', hours_before: 12.5 } }
     })
     const wrapper = await mountPage()
-    const hours = () => wrapper.findAllComponents({ name: 'UInput' }).find(input => input.attributes('aria-invalid') !== undefined)
-    // The fallback lead time is shown while open days is selected.
-    expect(hours()).toBeDefined()
-    expect(wrapper.text()).toContain('notifications.hoursBeforeFallback')
+    const input = (label: string) =>
+      wrapper.findAllComponents({ name: 'UInput' }).find(i => i.attributes('aria-label') === label)
+    // The fallback hours are shown without a click because 12.5 cannot be saved.
+    expect(input('notifications.fallbackIntro')).toBeDefined()
     // Editing the day count makes the form dirty; Save stays off while the legacy hours are invalid.
-    const days = wrapper.findAllComponents({ name: 'UInput' }).find(input => input.attributes('aria-label') === 'notifications.byOpenDays')!
-    days.vm.$emit('update:modelValue', '2')
+    input('notifications.reminderMode')!.vm.$emit('update:modelValue', '2')
     await flushPromises()
     expect(saveButton(wrapper)!.props('disabled')).toBe(true)
-    hours()!.vm.$emit('update:modelValue', 12)
+    input('notifications.fallbackIntro')!.vm.$emit('update:modelValue', 12)
     await flushPromises()
     expect(saveButton(wrapper)!.props('disabled')).toBe(false)
     saveButton(wrapper)!.vm.$emit('click')
     await flushPromises()
     expect(api.put.mock.calls[0]![1]).toMatchObject({
+      settings: { appointment_reminder: { reminder_mode: 'open_days', open_days_before: 2, hours_before: 12 } }
+    })
+    wrapper.unmount()
+  })
+
+  it('keeps the fallback hours folded in open-days mode while the stored value is valid', async () => {
+    respond({
+      open_days_status: 'available',
       settings: { appointment_reminder: { reminder_mode: 'open_days', hours_before: 12 } }
     })
+    const wrapper = await mountPage()
+    expect(wrapper.findAllComponents({ name: 'UInput' }).some(i => i.attributes('aria-label') === 'notifications.fallbackIntro')).toBe(false)
+    // A link-style button opens it; shallow stubs drop its label.
+    expect(wrapper.findAllComponents({ name: 'UButton' }).some(b => b.props('variant') === 'link')).toBe(true)
     wrapper.unmount()
   })
 })
