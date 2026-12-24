@@ -109,6 +109,8 @@ class ToolRegistry:
         ctx: AgentContext,
         qualified_name: str,
         arguments: dict[str, Any],
+        *,
+        rollback_on_error: bool = False,
     ) -> ToolResult:
         """Invoke a tool with enforcement.
 
@@ -127,6 +129,12 @@ class ToolRegistry:
         The subset check runs before guardrails on purpose: a call the
         agent was never allowed to make should not consume its rate
         limit or open an approval request.
+
+        A caller that commits after a failed call passes
+        ``rollback_on_error=True``, so work the handler flushed before it
+        raised is not committed with the audit row. The rollback also
+        discards the caller's own uncommitted work and expires its ORM
+        rows: commit first, and refresh what is used afterwards.
         """
         from app.core.agents.guardrails import GuardrailDecision
         from app.core.agents.guardrails import check as guardrails_check
@@ -193,7 +201,9 @@ class ToolRegistry:
                 error="pending approval",
             )
 
-        return await self._invoke(ctx, tool, qualified_name, arguments)
+        return await self._invoke(
+            ctx, tool, qualified_name, arguments, rollback_on_error=rollback_on_error
+        )
 
     async def execute_approved(
         self,

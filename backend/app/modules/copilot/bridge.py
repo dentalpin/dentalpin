@@ -288,7 +288,15 @@ async def resume_turn(
             # already in history and persisted.
             yield ToolCallFinished(call_id, pending.name, not already.is_error, already.content)
         else:
-            res = await ctx.tools.call(ctx, pending.name, pending.input)
+            # A handler can raise after it flushed part of its write (one line
+            # of a receipt, say). Roll that back, or the commit below keeps
+            # it. Commit first: the rollback must only undo the handler.
+            await db.commit()
+            res = await ctx.tools.call(ctx, pending.name, pending.input, rollback_on_error=True)
+            if not res.ok:
+                # The rollback expired the rows the rest of the turn reads.
+                await db.refresh(conv)
+                await db.refresh(settings_row)
             payload = res.data if res.ok else {"error": res.error}
             is_error = not res.ok
             tool_msg = ProviderMessage(Role.TOOL, [ToolResultBlock(call_id, payload, is_error)])
