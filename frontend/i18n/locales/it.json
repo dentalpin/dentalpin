@@ -1317,6 +1317,27 @@
       "empty": "Nessun dato questa settimana"
     }
   },
+  "search": {
+    "placeholder": "Cerca pazienti, appuntamenti, preventivi, fatture, pagamenti…",
+    "label": "Cerca",
+    "hint": "Digita almeno 2 lettere: un nome, telefono, documento d'identità o numero di documento.",
+    "button": "Cerca",
+    "open": "Apri la ricerca",
+    "clear": "Cancella la ricerca",
+    "empty": "Nessun risultato. Prova con il cognome, il telefono o il numero del documento.",
+    "error": "La ricerca non è riuscita. Riprova.",
+    "more": "Ci sono altri risultati. Affina la ricerca.",
+    "all": "Tutto",
+    "filterLabel": "Filtra per tipo",
+    "showMore": "Mostra altri {type}",
+    "groups": {
+      "patients": "Pazienti",
+      "appointments": "Appuntamenti",
+      "budgets": "Preventivi",
+      "invoices": "Fatture",
+      "payments": "Pagamenti"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Salva",

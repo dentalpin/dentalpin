@@ -1443,6 +1443,10 @@ Rules:
 
 ---
 
+### Search providers (optional)
+
+A module can also add records to the global search by overriding `get_search_providers()` (default `[]`). A provider names the permission that already gates the module's list route, filters by `clinic_id` and returns identifying data only, never clinical content. See [global-search.md](./global-search.md).
+
 ## 13. Pre-publish checklist
 
 Before tagging a community module release:

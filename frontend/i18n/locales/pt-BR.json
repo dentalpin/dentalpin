@@ -1402,5 +1402,26 @@
   "consumables": {
     "deleteMessage": "Remover este vínculo? O tratamento não listará mais este item como consumível.",
     "empty": "Nenhum vínculo ainda. Use “Vincular consumível” para associar um tratamento a um item do estoque."
+  },
+  "search": {
+    "placeholder": "Buscar pacientes, consultas, orçamentos, faturas, pagamentos…",
+    "label": "Buscar",
+    "hint": "Digite pelo menos 2 letras: um nome, telefone, documento de identificação ou número de documento.",
+    "button": "Buscar",
+    "open": "Abrir a busca",
+    "clear": "Limpar a busca",
+    "empty": "Nada encontrado. Tente o sobrenome, o telefone ou o número do documento.",
+    "error": "A busca falhou. Tente novamente.",
+    "more": "Há mais resultados. Refine a busca.",
+    "all": "Tudo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver mais {type}",
+    "groups": {
+      "patients": "Pacientes",
+      "appointments": "Consultas",
+      "budgets": "Orçamentos",
+      "invoices": "Faturas",
+      "payments": "Pagamentos"
+    }
   }
 }

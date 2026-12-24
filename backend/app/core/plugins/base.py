@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from app.core.agents.tools.tool import Tool
     from app.core.erasure.types import ErasureContributor
     from app.core.scheduling import ScheduledJob
+    from app.core.search.types import SearchProvider
 
     from .context import ModuleContext
 
@@ -115,6 +116,18 @@ class BaseModule(ABC):
 
         Default is an empty list. Override only if the module ships
         agents itself (as opposed to merely exposing tools).
+        """
+        return []
+
+    # --- Global search contract (#1875) -----------------------------------
+
+    def get_search_providers(self) -> list[SearchProvider]:
+        """Return the providers this module adds to the global record search.
+
+        Default is an empty list. A provider names the permission that
+        already gates the module's list route and returns identifying data
+        only (names, numbers, dates, amounts), never clinical content. See
+        :mod:`app.core.search`.
         """
         return []
 

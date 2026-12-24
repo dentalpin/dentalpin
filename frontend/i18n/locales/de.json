@@ -1317,6 +1317,27 @@
       "empty": "Keine Daten diese Woche"
     }
   },
+  "search": {
+    "placeholder": "Patienten, Termine, Kostenvoranschläge, Rechnungen, Zahlungen suchen…",
+    "label": "Suchen",
+    "hint": "Mindestens 2 Buchstaben eingeben: Name, Telefonnummer, Ausweisnummer oder Belegnummer.",
+    "button": "Suchen",
+    "open": "Suche öffnen",
+    "clear": "Suche löschen",
+    "empty": "Nichts gefunden. Versuchen Sie es mit Nachname, Telefonnummer oder Belegnummer.",
+    "error": "Die Suche ist fehlgeschlagen. Bitte erneut versuchen.",
+    "more": "Es gibt weitere Treffer. Verfeinern Sie die Suche.",
+    "all": "Alle",
+    "filterLabel": "Nach Typ filtern",
+    "showMore": "Mehr {type} anzeigen",
+    "groups": {
+      "patients": "Patienten",
+      "appointments": "Termine",
+      "budgets": "Kostenvoranschläge",
+      "invoices": "Rechnungen",
+      "payments": "Zahlungen"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Speichern",

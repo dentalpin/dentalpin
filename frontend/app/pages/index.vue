@@ -23,6 +23,10 @@ useHead({ title: () => t('nav.dashboard') })
   <div class="space-y-8">
     <HomeGreeting />
 
+    <ClientOnly>
+      <GlobalSearchBox input-id="global-search-home-input" />
+    </ClientOnly>
+
     <!--
       Everything below the greeting comes from module slots, which are
       registered by ``*.client.ts`` plugins: the server resolves none and

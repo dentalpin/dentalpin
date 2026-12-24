@@ -1317,6 +1317,27 @@
       "empty": "Sem dados esta semana"
     }
   },
+  "search": {
+    "placeholder": "Pesquisar pacientes, consultas, orçamentos, faturas, pagamentos…",
+    "label": "Pesquisar",
+    "hint": "Escreva pelo menos 2 letras: um nome, telefone, documento de identificação ou número de documento.",
+    "button": "Pesquisar",
+    "open": "Abrir a pesquisa",
+    "clear": "Limpar a pesquisa",
+    "empty": "Nada encontrado. Experimente o apelido, o telefone ou o número do documento.",
+    "error": "A pesquisa falhou. Tente novamente.",
+    "more": "Há mais resultados. Refine a pesquisa.",
+    "all": "Tudo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver mais {type}",
+    "groups": {
+      "patients": "Pacientes",
+      "appointments": "Consultas",
+      "budgets": "Orçamentos",
+      "invoices": "Faturas",
+      "payments": "Pagamentos"
+    }
+  },
   "settings": {
     "moduleSettings": {
       "save": "Guardar",

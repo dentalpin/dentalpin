@@ -17,6 +17,7 @@ from app.core.auth.models import ClinicMembership
 from app.core.events import event_bus
 from app.core.events.types import EventType
 from app.core.i18n_names import catalog_name
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_today_for
 from app.modules.agenda.models import Appointment
 from app.modules.odontogram.models import Treatment
@@ -402,13 +403,13 @@ class TreatmentPlanService:
             base_where.append(
                 or_(
                     TreatmentPlan.plan_number.icontains(term, autoescape=True),
-                    TreatmentPlan.title.icontains(term, autoescape=True),
+                    fold_contains(TreatmentPlan.title, term),
                     TreatmentPlan.patient_id.in_(
                         select(Patient.id).where(
                             Patient.clinic_id == clinic_id,
                             or_(
-                                Patient.first_name.icontains(term, autoescape=True),
-                                Patient.last_name.icontains(term, autoescape=True),
+                                fold_contains(Patient.first_name, term),
+                                fold_contains(Patient.last_name, term),
                             ),
                         )
                     ),
