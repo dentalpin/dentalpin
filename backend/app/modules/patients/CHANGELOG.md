@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix: the patient's budgets list no longer ends with a "View all budgets" link. It opened the clinic-wide `/budgets` list (the page ignores `patient_id`) and the card is already paginated over all of the patient's budgets. The `patientDetail.viewAllBudgets` i18n key is removed.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.
