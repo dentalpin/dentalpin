@@ -51,7 +51,10 @@ class TreatmentPlanPlannedWorkProvider:
     ) -> list[str]:
         result = await db.execute(
             select(PlannedTreatmentItem)
-            .options(selectinload(PlannedTreatmentItem.treatment_plan))
+            .options(
+                selectinload(PlannedTreatmentItem.treatment_plan),
+                selectinload(PlannedTreatmentItem.treatment),
+            )
             .where(PlannedTreatmentItem.id.in_(planned_item_ids))
         )
         items = {item.id: item for item in result.scalars().all()}
@@ -78,6 +81,8 @@ class TreatmentPlanPlannedWorkProvider:
                 continue
             if item.status != "pending":
                 errors.append(f"Treatment item {item_id} is already {item.status}")
+            elif item.treatment is None or item.treatment.deleted_at is not None:
+                errors.append(f"Treatment item {item_id} was removed from the odontogram")
 
         return errors
 

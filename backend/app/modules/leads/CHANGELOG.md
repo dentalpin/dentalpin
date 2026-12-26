@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1377): the lead search ignores case and diacritics through the shared `search_condition` (see the patients changelog).
 - feat(#1548): the intake accepts enquiries from senders other than the website form (a phone assistant, a chat, a call centre) with the same key. `email` is optional; the sender may declare a `source` (`web`/`phone`/`chat`/`other`), shown as a badge on the lead card and as the channel in the recall note (`Phone — submitted as: …`); and an `external_ref`, unique per clinic, makes a retry safe: the same reference creates no second lead and the answer stays the same 201. Migration `leads_0003` adds the two nullable columns (nothing is backfilled). A GDPR erasure also clears the reference. A website that sends what it sent before is unaffected.
 - fix(#1553): the list search (`GET /`, and the `list_leads` tool) matches term by term, so "Ruiz Marta" finds "Marta Ruiz", and a phone-shaped search also matches the stored phone on its trailing 9 digits, so `612345678` and `+34 612345678` find `612 34 56 78`. Same rules as the patient search, from the shared `app.core.list_query.search_condition`.
 - fix(#1571): a GDPR erasure now blanks the phone (`[erased]`) and email on the leads converted into the erased patient, and the erasure coverage lists a `leads` row. They used to keep both.

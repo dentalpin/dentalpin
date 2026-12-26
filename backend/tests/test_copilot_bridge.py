@@ -572,3 +572,75 @@ async def test_confirmed_write_survives_a_failing_follow_up_call(
     assert ("tool_result", "c1", True) in [(e, d.get("call_id"), d.get("ok")) for e, d in retry]
     assert retry[-1][0] == "done"
     assert await _count_marias() == 1, "retry executed the write a second time"
+
+
+@pytest.mark.asyncio
+async def test_confirmed_write_that_fails_halfway_leaves_nothing_behind(
+    db_session, test_clinic, monkeypatch
+) -> None:
+    """#1783: what a handler flushed before it raised is rolled back, and
+    the turn goes on with the error."""
+    from app.core.agents.tools.registry import tool_registry
+
+    conv, settings_row, user_id, agent_id, session_id = await _setup(db_session, test_clinic.id)
+    clinic_id = test_clinic.id
+    p1 = _FakeProvider(
+        [
+            [
+                ToolUse(
+                    "c1",
+                    "patients.create_patient",
+                    {"first_name": "María", "last_name": "González"},
+                ),
+                Done("tool_calls"),
+            ]
+        ]
+    )
+    await _drive(db_session, conv, settings_row, user_id, agent_id, session_id, p1, "crea a María")
+    await db_session.commit()
+
+    async def _half_done(ctx, params):
+        ctx.db.add(Patient(clinic_id=clinic_id, first_name="María", last_name="A medias"))
+        await ctx.db.flush()
+        raise ValueError("second line rejected")
+
+    tool = tool_registry._tools["patients.create_patient"]
+    monkeypatch.setitem(
+        tool_registry._tools, "patients.create_patient", replace(tool, handler=_half_done)
+    )
+
+    events = [
+        ev
+        async for ev in resume_turn(
+            db=db_session,
+            conv=conv,
+            settings_row=settings_row,
+            permissions=["*"],
+            user_id=user_id,
+            agent_id=agent_id,
+            session_id=session_id,
+            call_id="c1",
+            approve=True,
+            provider=_FakeProvider([[TextDelta("No se ha podido."), Done("stop")]]),
+        )
+    ]
+    await db_session.commit()
+
+    finished = next(ev for ev in events if isinstance(ev, ToolCallFinished))
+    assert not finished.ok
+    half_done = await db_session.scalar(
+        select(func.count())
+        .select_from(Patient)
+        .where(Patient.clinic_id == clinic_id, Patient.first_name == "María")
+    )
+    assert half_done == 0
+    roles = list(
+        (
+            await db_session.execute(
+                select(CopilotMessage.role)
+                .where(CopilotMessage.conversation_id == conv.id)
+                .order_by(CopilotMessage.seq)
+            )
+        ).scalars()
+    )
+    assert roles == ["user", "assistant", "tool", "assistant"]

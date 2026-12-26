@@ -23,6 +23,7 @@ appears only for users who hold that family's read permission.
   each state, rejection / closure reasons.
 - [Agenda and occupancy](./screens/reports_scheduling.md) — busy
   hours, no-shows, cancellations, professional mix.
+- [Production by professional](./screens/reports_production.md). Treatment and session detail from the payments report.
 
 ## Quick reference
 

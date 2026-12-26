@@ -27,7 +27,9 @@ const { format } = useCurrency()
 
 const summary = computed(() => props.ctx.summary)
 const hasDebt = computed(() => Number(summary.value?.debt ?? 0) > 0)
-const hasCredit = computed(() => Number(summary.value?.on_account_balance ?? 0) > 0)
+// ``credit`` (paid − performed work) matches the patient card. The gross
+// ``on_account_balance`` keeps counting money already applied to an invoice.
+const hasCredit = computed(() => Number(summary.value?.credit ?? 0) > 0)
 </script>
 
 <template>
@@ -51,6 +53,6 @@ const hasCredit = computed(() => Number(summary.value?.on_account_balance ?? 0) 
       name="i-lucide-piggy-bank"
       class="w-3.5 h-3.5"
     />
-    {{ format(summary.on_account_balance) }}
+    {{ format(summary.credit) }}
   </span>
 </template>

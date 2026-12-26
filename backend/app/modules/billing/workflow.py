@@ -572,8 +572,11 @@ class InvoiceWorkflowService:
 
         total_paid, balance_due = await compute_paid_summary(db, invoice.clinic_id, invoice.id)
 
+        # Fiscal status reflects actual collections only, never credit notes (#1844):
+        # a credited unpaid invoice stays ``issued`` in the database.
+        unpaid = invoice.total - total_paid
         previous_status = invoice.status
-        if balance_due <= Decimal("0.00") and invoice.total > 0:
+        if unpaid <= Decimal("0.00") and invoice.total > 0:
             invoice.status = "paid"
         elif total_paid > 0:
             invoice.status = "partial"

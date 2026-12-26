@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: f0bf8b93
+last_verified_commit: 672c1ee
 ---
 
 # Detalle del plan de tratamiento
@@ -120,7 +120,11 @@ pestaña **Boca completa**:
   **Cambiar nº de cuotas** añade o elimina solo sesiones pendientes del
   final sin tocar las ya completadas, e impide bajar por debajo de las
   completadas. El presupuesto generado o sincronizado muestra la línea
-  como `N × P` usando la cantidad `N`.
+  como `N × P` usando la cantidad `N`. Quien puede cambiar precios
+  (`odontogram.treatments.price_override`) ve además **Precio por
+  cuota**, precargado con el del catálogo; un importe distinto se
+  aplica a todas las cuotas (p. ej. `12 × 80 = 960`) y llega a las
+  sesiones, al presupuesto y a la producción al completarlas.
 
 ### Si ya lo marcaste como planificado en Diagnóstico
 
