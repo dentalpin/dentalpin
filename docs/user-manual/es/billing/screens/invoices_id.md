@@ -148,7 +148,10 @@ Al emitir una factura manual con saldo a cuenta disponible, verás el saldo y cu
   para facturas emitidas.
 - **VeriFactu en `rejected`.** Mira el panel lateral o el módulo
   `verifactu` para el motivo. Suele requerir editar datos del
-  emisor o del receptor y reenviar manualmente.
+  emisor o del receptor y reenviar manualmente. **Editar datos del
+  cliente** solo aparece si puedes editar facturas; **Corregir mis datos
+  fiscales**, solo si puedes editar los ajustes de la clínica (por
+  defecto, el administrador). Si no, pídeselo a un administrador.
 - **Cobré desde la ficha del paciente y la factura sigue sin cobrar.**
   El cobro quedó *a cuenta* (sin presupuesto). Si es una **factura
   manual** (sin presupuesto), pulsa **Aplicar cobros a cuenta** en el

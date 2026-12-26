@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "Die AEAT hat diesen Verifactu-Datensatz abgelehnt",
       "rejectedBody": "Korrigieren Sie die unten stehenden Daten — die erneute Übermittlung als Subsanación erfolgt automatisch.",
+      "clinicDataAdminOnly": "Nur ein Administrator kann die Steuerdaten der Praxis ändern.",
       "pdfStaleTitle": "Das heruntergeladene PDF ist möglicherweise veraltet",
       "pdfStaleBody": "Der QR-Code ändert sich nach Korrektur und erneuter Übermittlung. Laden Sie das PDF erneut herunter, falls Sie es bereits an den Patienten gesendet haben.",
       "downloadAgain": "Aktuelles PDF herunterladen"

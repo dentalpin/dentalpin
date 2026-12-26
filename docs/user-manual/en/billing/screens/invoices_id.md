@@ -138,7 +138,10 @@ When you issue a manual invoice with available on-account credit, you see the ba
   invoices.
 - **VeriFactu is `rejected`.** Check the sidebar or the
   `verifactu` module for the reason. Usually requires editing
-  issuer or receiver data and re-submitting manually.
+  issuer or receiver data and re-submitting manually. **Edit customer
+  data** shows only if you can edit invoices; **Fix my fiscal data**
+  only if you can edit the clinic settings (admin by default). Otherwise
+  ask an administrator.
 - **I collected from the patient record and the invoice is still
   unpaid.** The payment was left *on account* (no quote). For a
   **manual invoice** (no quote), click **Apply payments on account**
