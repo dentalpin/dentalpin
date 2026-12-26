@@ -34,6 +34,8 @@ Routes mounted at `/api/v1/media/`.
 - `POST   /documents/{id}/pair/{other_id}` — set bidirectional
   before/after pairing (same patient enforced).
 - `DELETE /documents/{id}/pair`            — remove pairing.
+  Both need `media.documents.write`; `PhotoLightbox` shows Pair / Unpair
+  only with that permission, Compare to every reader (#1901).
 
 ### Polymorphic attachments
 

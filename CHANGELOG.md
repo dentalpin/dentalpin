@@ -15,6 +15,10 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
 
+### Fixed
+
+- **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
+
 ## [2.14.0] - 2026-12-23
 
 New: patients can cancel or change an appointment from the email, a page
