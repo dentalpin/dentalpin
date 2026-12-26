@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(#1728): make the `booking_confirmation` and `booking_rejection` requester email templates editable from Settings → Communications → Templates (email-only, using the variables passed by `_queue_email`). Clinic overrides take precedence at dispatch time and can be restored to the `ob_0003` system defaults.
 - fix(#1832): a GDPR erasure now blanks `contact_email` / `contact_phone` (to `NULL`) on the requests accepted for the erased patient and redacts the `booking_confirmation` email sent for them (matched by its `dedup_key`; the row has no `patient_id`, so the `notifications` contributor never reached it), and the erasure coverage lists an `online_booking` row. They used to keep both.
 - feat: calendar of free times when reception accepts a request. New `GET /requests/{id}/free-slots?professional_id=&from_day=&days=&duration_minutes=&cabinet_id=` (`online_booking.write`, `days` 1–42) returns the free start times of the chosen professional: their opening hours and absences from the schedules module, minus their appointments, the chosen cabinet's appointments and the other live holds, using the request's buffers. The public booking window, minimum notice and quotas do not apply (reception decides). The accept form shows a month calendar (days with free times in green, closed days dimmed) and the free times of the selected day; picking one fills the date and time fields, which stay editable. No migration.
