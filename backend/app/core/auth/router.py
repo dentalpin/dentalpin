@@ -529,6 +529,7 @@ async def list_users(
             is_active=m.user.is_active,
             role=m.role,
             is_professional=m.is_professional,
+            professional_id=m.user.professional_id,
             mfa_enabled=mfa_enabled,
             created_at=m.user.created_at.isoformat(),
         )
@@ -617,6 +618,7 @@ async def create_user(
         user.password_hash = password_hash
         user.first_name = data.first_name
         user.last_name = data.last_name
+        user.professional_id = data.professional_id
         user.is_active = True
         user.token_version += 1
         await revoke_all_for_user(db, user.id)
@@ -626,6 +628,7 @@ async def create_user(
             password_hash=password_hash,
             first_name=data.first_name,
             last_name=data.last_name,
+            professional_id=data.professional_id,
         )
         db.add(user)
         await db.flush()
@@ -811,6 +814,10 @@ async def update_user(
         user.first_name = data.first_name
     if data.last_name is not None:
         user.last_name = data.last_name
+    # Colegiado number lives on the account, like the name. Sending null or
+    # "" clears it; leaving the field out keeps it.
+    if "professional_id" in data.model_fields_set:
+        user.professional_id = data.professional_id
     if data.is_active is not None:
         if data.is_active is False and user.is_active and membership.role == "admin":
             await _refuse_if_last_admin(db, ctx.clinic_id, user.id)
@@ -852,6 +859,7 @@ async def update_user(
             is_active=user.is_active,
             role=membership.role,
             is_professional=membership.is_professional,
+            professional_id=user.professional_id,
             mfa_enabled=await db.get(UserMfaTotp, user.id) is not None,
             created_at=user.created_at.isoformat(),
         )

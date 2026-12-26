@@ -3,12 +3,14 @@ import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import NotificationTemplatesPage from '#module-layers/notifications/frontend/components/settings/NotificationTemplatesPage.vue'
 
-const { api, access } = vi.hoisted(() => ({
+const { api, access, activeModules } = vi.hoisted(() => ({
   api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), del: vi.fn() },
-  access: { write: true }
+  access: { write: true },
+  activeModules: [{ name: 'online_booking' }] as Array<{ name: string }>
 }))
 
 mockNuxtImport('useApi', () => () => api)
+mockNuxtImport('useModules', () => () => ({ modules: ref(activeModules) }))
 mockNuxtImport('usePermissions', () => () => ({
   can: (permission: string) => permission === 'notifications.templates.write' ? access.write : true,
   canAny: () => true,
@@ -179,6 +181,37 @@ describe('notification template editor', () => {
     await flushPromises()
     expect(api.del).toHaveBeenCalledWith(templatePath, expect.objectContaining({ query: expect.objectContaining({ channel: 'email' }) }))
     expect(wrapper.text()).toMatch(/no system text|sin texto de sistema|templateEditor.noSystem/i)
+    wrapper.unmount()
+  })
+
+  it('lists booking request email templates only for email and resets type when switching channel', async () => {
+    const wrapper = await mountEditor()
+    await flushPromises()
+    const typeSelect = () => wrapper.findAll('select')[0]!
+    const channelSelect = () => wrapper.findAll('select')[1]!
+    const optionValues = () => typeSelect().findAll('option').map(option => option.element.value)
+
+    expect(optionValues()).toEqual(expect.arrayContaining([
+      'booking_confirmation',
+      'booking_rejection',
+      'booking_staff_alert'
+    ]))
+
+    await typeSelect().setValue('booking_confirmation')
+    await flushPromises()
+    expect(api.get).toHaveBeenLastCalledWith(
+      '/api/v1/notifications/templates/editor/booking_confirmation',
+      { query: { channel: 'email', locale: expect.any(String) } }
+    )
+
+    await channelSelect().setValue('whatsapp')
+    await flushPromises()
+    expect(optionValues()).not.toContain('booking_confirmation')
+    expect(optionValues()).not.toContain('booking_rejection')
+    expect(api.get).toHaveBeenLastCalledWith(
+      templatePath,
+      { query: { channel: 'whatsapp', locale: expect.any(String) } }
+    )
     wrapper.unmount()
   })
 })

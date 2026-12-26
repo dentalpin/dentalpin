@@ -15,5 +15,7 @@ y verificado.
 
 Las sesiones anteriores a #1524 no restauran automáticamente los ajustes de notificación afectados; un administrador debe revisar el historial de consentimiento y la guía técnica de corrección.
 
-Esta fase incorpora el backend. La tablet y los justificantes llegan con el
-flujo de firma.
+Recepción puede entregar la tablet de la clínica al paciente con un enlace o QR de
+un solo uso (30 minutos). El paciente rellena sus datos de contacto y un
+cuestionario de salud y firma; nada llega a la ficha hasta que lo revisan
+recepción y la doctora. Las elecciones de comunicación todavía no se recogen en la tablet.

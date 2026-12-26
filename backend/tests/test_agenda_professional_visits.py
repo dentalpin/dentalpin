@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 import pytest_asyncio
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.service import create_access_token, hash_password
+from app.modules.agenda.models import Appointment
 from app.modules.agenda.visit_service import (
     InvalidVisitRangeError,
     ProfessionalNotFoundError,
@@ -19,6 +21,7 @@ from app.modules.agenda.visit_service import (
 )
 
 BASE = "/api/v1/agenda/professional-visits"
+APPOINTMENT_DAYS = "/api/v1/agenda/professional-appointment-days"
 
 
 def _auth_for(user: User, clinic: Clinic) -> dict[str, str]:
@@ -416,3 +419,88 @@ async def test_service_layer_direct(db_session: AsyncSession, visit_world: dict)
     await db_session.commit()
     assert len(saved) == 1
     assert saved[0].visit_date == date(2026, 9, 5)
+
+
+@pytest.mark.asyncio
+async def test_appointment_days_count_local_dates_and_isolate_clinics(
+    client: AsyncClient, db_session: AsyncSession, visit_world: dict
+):
+    clinic_a = visit_world["clinic_a"]
+    clinic_b = visit_world["clinic_b"]
+    clinic_a.timezone = "America/New_York"
+    clinic_b.timezone = "Europe/Madrid"
+    professional = visit_world["specialist_1"]
+    other = visit_world["specialist_2"]
+    db_session.add(
+        ClinicMembership(
+            clinic_id=clinic_b.id, user_id=professional.id, role="dentist", is_professional=True
+        )
+    )
+    late = datetime(2026, 5, 4, 23, 30, tzinfo=ZoneInfo(clinic_a.timezone))
+    rows = [
+        (clinic_a.id, professional.id, late.replace(hour=0, minute=0), "scheduled"),
+        (clinic_a.id, professional.id, late, "confirmed"),
+        (clinic_a.id, professional.id, late.replace(hour=21), "cancelled"),
+        (clinic_a.id, professional.id, late.replace(day=5, hour=0, minute=0), "scheduled"),
+        (clinic_a.id, other.id, late, "completed"),
+        (clinic_b.id, professional.id, late, "scheduled"),
+    ]
+    db_session.add_all(
+        [
+            Appointment(
+                clinic_id=clinic_id,
+                professional_id=professional_id,
+                start_time=start,
+                end_time=start + timedelta(minutes=45),
+                status=status,
+                treatment_type="Motivo sintético",
+            )
+            for clinic_id, professional_id, start, status in rows
+        ]
+    )
+    await db_session.commit()
+
+    params = {"start": "2026-05-04", "end": "2026-05-04"}
+    headers = visit_world["headers_assistant_a"]
+    response = await client.get(APPOINTMENT_DAYS, params=params, headers=headers)
+    assert response.status_code == 200
+    own_day = {"professional_id": str(professional.id), "date": "2026-05-04", "count": 2}
+    other_day = {"professional_id": str(other.id), "date": "2026-05-04", "count": 1}
+    assert sorted(response.json()["data"], key=lambda row: row["count"]) == [other_day, own_day]
+
+    params["professional_id"] = str(professional.id)
+    response = await client.get(APPOINTMENT_DAYS, params=params, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["data"] == [own_day]
+
+    headers_b = visit_world["headers_admin_b"]
+    response = await client.get(APPOINTMENT_DAYS, params=params, headers=headers_b)
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+    params.update(start="2026-05-05", end="2026-05-05")
+    response = await client.get(APPOINTMENT_DAYS, params=params, headers=headers_b)
+    assert response.status_code == 200
+    assert response.json()["data"] == [{**own_day, "date": "2026-05-05", "count": 1}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("end", "expected"), [("2026-03-03", 200), ("2026-03-04", 400), ("2025-12-31", 400)]
+)
+async def test_appointment_days_range(client: AsyncClient, visit_world: dict, end, expected):
+    response = await client.get(
+        APPOINTMENT_DAYS,
+        params={"start": "2026-01-01", "end": end},
+        headers=visit_world["headers_admin_a"],
+    )
+    assert response.status_code == expected
+
+
+@pytest.mark.asyncio
+async def test_appointment_days_requires_read_permission(client: AsyncClient, visit_world: dict):
+    response = await client.get(
+        APPOINTMENT_DAYS,
+        params={"start": "2026-05-01", "end": "2026-05-31"},
+        headers=visit_world["headers_viewer_a"],
+    )
+    assert response.status_code == 403

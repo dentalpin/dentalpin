@@ -33,7 +33,21 @@ def synthetic_public_origin(monkeypatch):
     monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "https://clinic.example")
 
 
+async def _ensure_professional_id(client, headers) -> str:
+    pros = await client.get("/api/v1/auth/professionals", headers=headers)
+    if pros.status_code == 200 and pros.json()["data"]:
+        return pros.json()["data"][0]["id"]
+    me = await client.get("/api/v1/auth/me", headers=headers)
+    user_id = me.json()["data"]["user"]["id"]
+    updated = await client.put(
+        f"/api/v1/auth/users/{user_id}", headers=headers, json={"is_professional": True}
+    )
+    assert updated.status_code == 200, updated.text
+    return user_id
+
+
 async def consent_with_body(client, auth_headers, patient, body):
+    professional_id = await _ensure_professional_id(client, auth_headers)
     template = await client.post(
         "/api/v1/documents/consent-templates",
         headers=auth_headers,
@@ -43,7 +57,11 @@ async def consent_with_body(client, auth_headers, patient, body):
     created = await client.post(
         "/api/v1/documents/consents",
         headers=auth_headers,
-        json={"template_id": template.json()["data"]["id"], "patient_id": str(patient.id)},
+        json={
+            "template_id": template.json()["data"]["id"],
+            "patient_id": str(patient.id),
+            "professional_id": professional_id,
+        },
     )
     assert created.status_code == 201, created.text
     return created.json()["data"]["id"]

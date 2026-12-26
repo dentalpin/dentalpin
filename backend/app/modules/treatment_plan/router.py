@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
@@ -31,6 +32,7 @@ from .schemas import (
     TreatmentPlanResponse,
     TreatmentPlanStatusUpdate,
     TreatmentPlanUpdate,
+    UnifiedOdontogramSettings,
     UnplannedTreatmentResponse,
     UpdateItemInstallmentsRequest,
     UpdateSessionRequest,
@@ -46,6 +48,29 @@ from .service import (
 )
 
 router = APIRouter()
+
+
+@router.get("/settings", response_model=ApiResponse[UnifiedOdontogramSettings])
+async def get_treatment_plan_settings(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.read"))],
+) -> ApiResponse[UnifiedOdontogramSettings]:
+    enabled = (ctx.clinic.settings or {}).get("unified_odontogram_enabled") is True
+    return ApiResponse(data=UnifiedOdontogramSettings(unified_odontogram_enabled=enabled))
+
+
+@router.put("/settings", response_model=ApiResponse[UnifiedOdontogramSettings])
+async def put_treatment_plan_settings(
+    data: UnifiedOdontogramSettings,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("admin.clinic.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[UnifiedOdontogramSettings]:
+    clinic = ctx.clinic
+    await db.refresh(clinic, attribute_names=["settings"], with_for_update=True)
+    clinic.settings = {**(clinic.settings or {}), **data.model_dump()}
+    await db.commit()
+    return ApiResponse(data=data)
 
 
 # -----------------------------------------------------------------------------
@@ -457,6 +482,12 @@ async def add_plan_item(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[PlannedTreatmentItemResponse]:
     """Add a treatment item to the plan."""
+    if data.installment_unit_price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=403, detail="Permission denied: odontogram.treatments.price_override"
+        )
     try:
         item = await TreatmentPlanService.add_item(db, ctx.clinic_id, plan_id, data.model_dump())
         return ApiResponse(data=PlannedTreatmentItemResponse.model_validate(item))

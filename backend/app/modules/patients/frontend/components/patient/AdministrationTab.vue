@@ -263,20 +263,6 @@ const { format: formatCurrency } = useCurrency()
           :total="budgetsTotal"
           :page-size="budgetsPageSize"
         />
-
-        <!-- View all link -->
-        <div class="pt-3 border-t border-default mt-3">
-          <NuxtLink
-            :to="`/budgets?patient_id=${patientId}`"
-            class="text-caption text-primary-accent hover:underline inline-flex items-center gap-1"
-          >
-            {{ t('patientDetail.viewAllBudgets') }}
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="w-4 h-4"
-            />
-          </NuxtLink>
-        </div>
       </UCard>
     </div>
 

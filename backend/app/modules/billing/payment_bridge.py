@@ -32,7 +32,7 @@ from app.modules.budget.models import Budget
 from app.modules.payments.models import Payment, PaymentAllocation, Refund
 
 from .models import Invoice, InvoicePayment
-from .service import allocate_refunds, compute_paid_summary
+from .service import allocate_refunds, compute_paid_summary, open_receivable_conditions
 from .workflow import InvoiceWorkflowService
 
 ZERO = Decimal("0.00")
@@ -77,9 +77,7 @@ async def _open_invoices(
         .where(
             Invoice.clinic_id == clinic_id,
             Invoice.budget_id == budget_id,
-            Invoice.status.in_(("issued", "partial")),
-            Invoice.is_historical.is_(False),
-            Invoice.credit_note_for_id.is_(None),
+            *open_receivable_conditions(),
             Invoice.deleted_at.is_(None),
         )
         .order_by(Invoice.issue_date, Invoice.created_at, Invoice.id)
@@ -281,7 +279,7 @@ async def sweep_budget_into_invoice(db: AsyncSession, *, invoice: Invoice, actor
     oldest first, preferring the freshly issued invoice. No-op for
     invoices without a budget.
     """
-    if invoice.budget_id is None:
+    if invoice.budget_id is None or invoice.credit_note_for_id is not None:
         return
     rows = await db.execute(
         select(PaymentAllocation.payment_id)

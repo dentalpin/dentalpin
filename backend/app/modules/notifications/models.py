@@ -209,6 +209,13 @@ class ClinicNotificationSettings(Base, TimestampMixin):
     manual_channels: Mapped[list] = mapped_column(
         JSONB, default=lambda: ["email"], server_default=text("'[\"email\"]'::jsonb")
     )  # subset of installed channels
+    # Allow purely organizational appointment notices (confirmation, reminder,
+    # cancellation) without signed verified consent or WhatsApp opt-in.
+    # Off by default; commercial messages still require consent and explicit
+    # patient opt-outs (do_not_contact, per-type, per-channel) always apply.
+    care_without_consent: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false"), nullable=False
+    )
 
     settings: Mapped[dict] = mapped_column(
         JSONB,

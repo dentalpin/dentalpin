@@ -64,3 +64,13 @@ describe('useApi().raw', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('useApi() query', () => {
+  it('repeats the parameter for a list and skips empty values', async () => {
+    const fetchMock = vi.fn(async (_url: string) => ({ data: [] }))
+    vi.stubGlobal('$fetch', fetchMock)
+    const { useApi } = await import('~/composables/useApi')
+    await useApi().get('/plans', { query: { status: ['pending', 'active'], page: 1, search: undefined } })
+    expect(fetchMock.mock.calls[0]![0]).toMatch(/\/plans\?status=pending&status=active&page=1$/)
+  })
+})
