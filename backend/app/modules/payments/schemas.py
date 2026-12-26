@@ -344,6 +344,11 @@ class PatientSummaryByIds(BaseModel):
     total_paid: Decimal
     debt: Decimal
     on_account_balance: Decimal
+    # ``max(0, net_paid − earned)``: the same figure as the patient card's
+    # advance (``PatientLedger.patient_credit``). Unlike ``on_account_balance``
+    # (gross on-account allocations, which keep counting money already applied
+    # to an invoice) it is what the patients list shows next to the name.
+    credit: Decimal = Decimal("0")
 
 
 class PatientSummariesByIds(BaseModel):

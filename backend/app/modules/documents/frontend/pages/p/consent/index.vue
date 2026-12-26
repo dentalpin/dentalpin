@@ -9,7 +9,7 @@ const token = ref('')
 const endpoint = `${config.public.apiBaseUrl}/api/v1/documents/public/consents/current`
 // ``body_html`` is the server-rendered, allowlisted HTML of the consent body (#1171).
 // ``text`` is the raw source and is never rendered on this page.
-interface PublicConsent { title: string, text: string, body_html: string, patient: string, clinic: string, purpose: string, locale?: string }
+interface PublicConsent { title: string, text: string, body_html: string, patient: string, patient_id_document?: string, patient_birth?: string, signer_id_proposal?: string | null, clinic: string, purpose: string, locale?: string, professional?: string | null }
 const item = ref<PublicConsent | null>(null)
 const signer = ref('')
 const relation = ref('patient')
@@ -24,8 +24,14 @@ const idRequired = computed(() => relation.value !== 'patient')
 const idMissing = computed(() => idRequired.value && !idDocument.value.trim())
 const signature = ref<string | null>(null)
 const canvas = ref<InstanceType<typeof SignatureCanvas> | null>(null)
+// The patient signing themselves gets the ID on record; a guardian or
+// representative must give their own, so it is cleared (#1871).
+function idProposal(value: string) {
+  return value === 'patient' ? item.value?.signer_id_proposal || '' : ''
+}
 watch(relation, (value) => {
   signer.value = value === 'patient' ? item.value?.patient || '' : ''
+  idDocument.value = idProposal(value)
 })
 const busy = ref(false)
 const error = ref(false)
@@ -65,6 +71,7 @@ async function loadConsent() {
     if (generation !== loadGeneration) return
     item.value = result.data
     signer.value = result.data?.patient || ''
+    idDocument.value = idProposal('patient')
   } catch {
     if (generation === loadGeneration) error.value = true
   }
@@ -125,6 +132,24 @@ async function submit() {
         <p>{{ item.clinic }}</p><h1 class="text-2xl font-semibold">
           {{ item.title }}
         </h1><p>{{ item.patient }}</p>
+        <p
+          v-if="item.patient_id_document"
+          data-testid="consent-patient-id"
+        >
+          {{ item.patient_id_document }}
+        </p>
+        <p
+          v-if="item.patient_birth"
+          data-testid="consent-patient-birth"
+        >
+          {{ t('documents.consent.patientBirth', { date: item.patient_birth }) }}
+        </p>
+        <p
+          v-if="item.professional"
+          class="text-sm text-muted-foreground"
+        >
+          {{ t('documents.consent.practitioner') }}: {{ item.professional }}
+        </p>
       </header>
       <p
         v-if="item.purpose === 'revoke'"

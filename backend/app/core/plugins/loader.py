@@ -175,6 +175,7 @@ def mount_modules(app: FastAPI, modules: Iterable[BaseModule]) -> list[BaseModul
     from app.core.agents.tools.registry import tool_registry
     from app.core.erasure.registry import erasure_registry
     from app.core.events import event_bus
+    from app.core.search.registry import search_registry
 
     mounted: list[BaseModule] = []
     for module in modules:
@@ -194,6 +195,7 @@ def mount_modules(app: FastAPI, modules: Iterable[BaseModule]) -> list[BaseModul
             event_bus.subscribe(event_type, handler)
         tool_registry.register_from(module)
         erasure_registry.register_from(module)
+        search_registry.register_from(module)
         module.on_activate()
         module_registry.activate(module.name)
         mounted.append(module)

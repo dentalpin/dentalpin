@@ -10,6 +10,7 @@ from sqlalchemy.orm import joinedload
 
 from app.core.auth.models import ClinicMembership
 from app.core.list_query import parse_sort
+from app.core.text_search import fold_contains
 from app.core.utils.clinic_settings import read_budget_days_setting
 from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
 from app.modules.catalog.models import TreatmentCatalogItem, VatType
@@ -471,8 +472,8 @@ class BudgetService:
                             select(Patient.id).where(
                                 Patient.clinic_id == clinic_id,
                                 or_(
-                                    Patient.first_name.icontains(term, autoescape=True),
-                                    Patient.last_name.icontains(term, autoescape=True),
+                                    fold_contains(Patient.first_name, term),
+                                    fold_contains(Patient.last_name, term),
                                 ),
                             )
                         ),

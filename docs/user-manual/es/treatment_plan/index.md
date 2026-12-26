@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: b1b82f5
+last_verified_commit: 9d65f70c
 ---
 
 # Planes de tratamiento
@@ -26,6 +26,8 @@ recalls, timeline y otros módulos.
   presupuesto enlazado y registrar contactos.
 - [Nuevo plan](./screens/treatment-plans_new.md) — crear un plan
   para un paciente.
+- [Odontograma único (ajustes)](./screens/settings_unified-odontogram.md) —
+  activar o desactivar el odontograma único por clínica.
 
 ## Referencia rápida
 

@@ -1110,3 +1110,48 @@ async def test_performed_confirmation_rolls_back_treatment_ledger_and_timeline(
         await db_session.scalar(select(func.count()).where(PatientTimeline.source_id == request_id))
         == 0
     )
+
+
+@pytest.mark.asyncio
+async def test_patch_perform_accepts_price_override_and_enforces_permission(
+    client: AsyncClient,
+    auth_headers: dict,
+    setup: dict,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    endpoint = f"/api/v1/odontogram/patients/{setup['patient_id']}/treatments"
+    created = await client.post(
+        endpoint,
+        headers=auth_headers,
+        json={"catalog_item_id": setup["crown_id"], "tooth_numbers": [26], "status": "planned"},
+    )
+    assert created.status_code == 201, created.text
+    tid = created.json()["data"]["id"]
+
+    async def cannot_override(*_args) -> bool:
+        return False
+
+    router_mod = import_module("app.modules.odontogram.router")
+    original = router_mod.has_permission_for
+    monkeypatch.setattr(router_mod, "has_permission_for", cannot_override)
+    denied = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=auth_headers,
+        json={"price": "350.00"},
+    )
+    assert denied.status_code == 403
+    assert await _earned_rows(db_session, UUID(tid)) == []
+
+    monkeypatch.setattr(router_mod, "has_permission_for", original)
+    performed = await client.patch(
+        f"/api/v1/odontogram/treatments/{tid}/perform",
+        headers=auth_headers,
+        json={"price": "350.00"},
+    )
+    assert performed.status_code == 200, performed.text
+    assert Decimal(performed.json()["data"]["price_snapshot"]) == Decimal("350.00")
+    rows = await _earned_rows(db_session, UUID(tid))
+    assert [row.amount for row in rows] == [Decimal("350.00")]

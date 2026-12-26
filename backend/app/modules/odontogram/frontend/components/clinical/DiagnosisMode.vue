@@ -11,6 +11,10 @@
 const props = defineProps<{
   patientId: string
   readonly?: boolean
+  /** The host shows the notes rail itself (single odontogram). */
+  hideSidebar?: boolean
+  /** Single odontogram: findings only (no treatments in the bar or the list). */
+  findingsOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -52,9 +56,12 @@ const sidebarOpen = ref(false)
 // reflected in the odontogram via ``ToothRecord.general_condition``,
 // and the full historical record stays accessible from the History
 // tab and the treatment plans created by the importer.
+const { isFinding } = useTreatmentKind()
 const conditions = computed(() =>
   treatments.value.filter(
-    t => t.status === 'existing' && t.source_module !== 'migration_import'
+    t => t.status === 'existing'
+      && t.source_module !== 'migration_import'
+      && (!props.findingsOnly || isFinding(t))
   )
 )
 
@@ -165,6 +172,7 @@ async function handleTreatmentsChanged() {
           <OdontogramChart
             :patient-id="patientId"
             mode="diagnosis"
+            :findings-only="findingsOnly"
             :highlighted-teeth-prop="hoveredTeeth"
             @tooth-hover="handleToothHover"
             @treatments-changed="handleTreatmentsChanged"
@@ -222,7 +230,10 @@ async function handleTreatmentsChanged() {
 
     <!-- Right rail at ≥960px: clinical-notes sidebar provided by
          other modules via the ``odontogram.diagnosis.sidebar`` slot. -->
-    <aside class="hidden min-[960px]:block min-[960px]:w-80 xl:w-96 min-[960px]:shrink-0">
+    <aside
+      v-if="!hideSidebar"
+      class="hidden min-[960px]:block min-[960px]:w-80 xl:w-96 min-[960px]:shrink-0"
+    >
       <ModuleSlot
         name="odontogram.diagnosis.sidebar"
         :ctx="sidebarCtx"
@@ -231,6 +242,7 @@ async function handleTreatmentsChanged() {
 
     <!-- Floating action button + slideover for narrow viewports. -->
     <UButton
+      v-if="!hideSidebar"
       class="fixed end-4 bottom-4 z-30 min-[960px]:hidden shadow-lg"
       icon="i-lucide-notebook-pen"
       color="primary"
@@ -239,6 +251,7 @@ async function handleTreatmentsChanged() {
       @click="sidebarOpen = true"
     />
     <USlideover
+      v-if="!hideSidebar"
       v-model:open="sidebarOpen"
       side="right"
       class="min-[960px]:hidden"

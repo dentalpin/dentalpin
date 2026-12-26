@@ -167,6 +167,13 @@ class BudgetWorkflowService:
         if not budget.items:
             raise BudgetWorkflowError("Cannot send empty budget")
 
+        # Resolve how the patient proves who they are on the public link
+        # (ADR 0006). A code reception already set and shared stays valid.
+        if budget.public_auth_secret_hash is None:
+            budget.public_auth_method = await BudgetWorkflowService.resolve_public_auth_method(
+                db, budget.clinic_id, budget.patient_id
+            )
+
         previous_status = budget.status
         budget.status = "sent"
 

@@ -13,6 +13,7 @@ import type {
   PaginatedResponse,
   PerformedTreatmentRow,
   ReassignPerformerItem,
+  PerformedTreatmentOptions,
   ToothRecordWithTreatments,
   Treatment,
   TreatmentCreate,
@@ -20,18 +21,7 @@ import type {
   TreatmentUpdate
 } from '~~/app/types'
 
-// ---------------------------------------------------------------------------
-// Backend <-> frontend status mapping.
-// Backend: 'planned' | 'performed'. Frontend: 'planned' | 'existing' (clinical UI).
-// ---------------------------------------------------------------------------
-
-export interface PerformedTreatmentOptions {
-  performedBy?: string | null
-  price?: string
-  quotedPrice?: string | null
-  requestId?: string
-  manualProfessional?: boolean
-}
+export type { PerformedTreatmentOptions }
 
 function toBackendStatus(v: TreatmentStatus | undefined): 'planned' | 'performed' | undefined {
   if (v === 'existing') return 'performed'
@@ -199,12 +189,17 @@ export function useTreatments() {
   async function performTreatment(
     treatmentId: string,
     notes?: string,
-    options?: { silent?: boolean, performedBy?: string | null }
+    options?: { silent?: boolean, performedBy?: string | null, price?: string }
   ): Promise<Treatment | null> {
     try {
+      const body: Record<string, unknown> = {
+        notes,
+        performed_by: options?.performedBy ?? undefined
+      }
+      if (options?.price !== undefined) body.price = options.price
       const response = await api.patch<ApiResponse<Treatment>>(
         `/api/v1/odontogram/treatments/${treatmentId}/perform`,
-        { notes, performed_by: options?.performedBy ?? undefined } as Record<string, unknown>,
+        body,
         { errorToast: false }
       )
       const normalized = normalizeTreatment(response.data)

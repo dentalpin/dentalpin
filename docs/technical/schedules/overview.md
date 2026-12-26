@@ -1,6 +1,6 @@
 ---
 module: schedules
-last_verified_commit: 0e9a0ac
+last_verified_commit: 8887633
 ---
 
 # Schedules — technical overview
@@ -89,3 +89,7 @@ they don't appear in `<module>/frontend/pages/**`.
 - [Events](./events.md)
 - [Permissions](./permissions.md)
 - Module CLAUDE notes: [`backend/app/modules/schedules/CLAUDE.md`](../../../backend/app/modules/schedules/CLAUDE.md).
+
+## Clinic calendar provider
+
+The active module exposes `get_clinic_calendar(db, clinic_id)` to optional consumers. It returns no calendar for a missing, inactive or empty weekly schedule. Reading never creates default shifts. The calendar's asynchronous `open_dates(db, start)` returns an iterator of clinic-local opening dates from the requested date, inclusive, using the same override precedence as availability. Consumers must check `module_registry.is_active("schedules")` before requesting this capability (ADR 0020).

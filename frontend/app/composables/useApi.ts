@@ -15,7 +15,8 @@ interface UseApiOptions {
   // skipped. Provided because $fetch's own ``query`` was not wired here,
   // so callers that passed ``{ params: … }`` had it silently dropped
   // (e.g. the Veri*Factu queue tabs all rendered the same list).
-  query?: Record<string, string | number | boolean | undefined | null>
+  // A list repeats the parameter (``status=a&status=b``).
+  query?: Record<string, string | number | boolean | string[] | undefined | null>
   // Optional AbortSignal so callers can cancel in-flight requests
   // (debounced lookups, component unmount, etc.).
   signal?: AbortSignal
@@ -38,7 +39,7 @@ function _withQuery(path: string, query?: UseApiOptions['query']): string {
   if (!query) return path
   const qs = new URLSearchParams()
   for (const [k, v] of Object.entries(query)) {
-    if (v !== undefined && v !== null) qs.set(k, String(v))
+    if (v !== undefined && v !== null) for (const item of [v].flat()) qs.append(k, String(item))
   }
   const s = qs.toString()
   if (!s) return path
