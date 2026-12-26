@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Razorpay:** dentists, assistants and receptionists can use the UPI QR, Checkout and payment-link options in "Record payment"; they were disabled with an "Access denied" message for everyone but admins (#1909).
+
 ### Changed
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
