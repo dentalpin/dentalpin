@@ -22,6 +22,10 @@ frontend as a Nuxt layer under its own Python package.
 - **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text.
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
 
+### Fixed
+
+- **Notifications:** the reminder timing in Settings → Notifications ("Send 24 hours before", "1 open day before at 10:00", the fallback hours) is translated again in Arabic, Chinese, French, German, Hindi, Hungarian, Italian, Persian, Polish, Portuguese, Tamil and Telugu; it was shown in English (#1913).
+
 ## [2.14.0] - 2026-12-23
 
 New: patients can cancel or change an appointment from the email, a page
