@@ -186,6 +186,30 @@ async def test_request_without_email_reaches_the_inbox_confirmed(
 
 
 @pytest.mark.asyncio
+async def test_signed_request_without_email_queues_no_receipt_in_direct_mode(
+    client, db_session, auth_headers, test_clinic, open_hours
+):
+    secret = await enable(client, db_session, auth_headers, test_clinic)
+    config = await db_session.get(BookingSettings, test_clinic.id)
+    config.require_email_confirmation = False
+    await db_session.commit()
+
+    response = await client.post(entry(test_clinic.id), **signed(payload(), secret))
+    assert response.status_code == 201, response.text
+    request = await db_session.scalar(
+        select(BookingRequest).where(BookingRequest.clinic_id == test_clinic.id)
+    )
+    assert request.status == "confirmed"
+    assert request.contact_email is None
+    queued = await db_session.scalars(
+        select(CommunicationMessage.template_key).where(
+            CommunicationMessage.clinic_id == test_clinic.id
+        )
+    )
+    assert "booking_received" not in queued.all()
+
+
+@pytest.mark.asyncio
 async def test_retry_with_same_reference_creates_nothing(
     client, db_session, auth_headers, test_clinic, open_hours
 ):

@@ -179,6 +179,22 @@ async def reallocate(
 # --- Refunds ----------------------------------------------------------
 
 
+# Register the report before the payment-specific route, which also matches
+# this path and would try to parse "reports" as a payment UUID.
+@router.get("/reports/refunds", response_model=ApiResponse[RefundsReport])
+async def reports_refunds(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("payments.reports.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    date_from: date = Query(...),
+    date_to: date = Query(...),
+) -> ApiResponse[RefundsReport]:
+    data = await PaymentReportsService.refunds_report(
+        db, ctx.clinic_id, ctx.clinic.currency, date_from, date_to
+    )
+    return ApiResponse(data=data)
+
+
 @router.get("/{payment_id}/refunds", response_model=ApiResponse[list[RefundResponse]])
 async def list_refunds(
     payment_id: UUID,
@@ -428,20 +444,6 @@ async def reports_aging(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[AgingBuckets]:
     data = await PaymentReportsService.aging_receivables(db, ctx.clinic_id, ctx.clinic.currency)
-    return ApiResponse(data=data)
-
-
-@router.get("/reports/refunds", response_model=ApiResponse[RefundsReport])
-async def reports_refunds(
-    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("payments.reports.read"))],
-    db: Annotated[AsyncSession, Depends(get_db)],
-    date_from: date = Query(...),
-    date_to: date = Query(...),
-) -> ApiResponse[RefundsReport]:
-    data = await PaymentReportsService.refunds_report(
-        db, ctx.clinic_id, ctx.clinic.currency, date_from, date_to
-    )
     return ApiResponse(data=data)
 
 

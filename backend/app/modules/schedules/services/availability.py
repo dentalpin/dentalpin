@@ -15,6 +15,7 @@ offset form so the frontend can render them verbatim.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Literal
@@ -43,6 +44,53 @@ class ResolvedRange:
     state: RangeState
     professional_id: UUID | None = None
     reason: str | None = None
+
+
+@dataclass(frozen=True)
+class ClinicCalendar:
+    """Clinic opening dates for optional consumers. No ORM objects escape."""
+
+    clinic_id: UUID
+    weekdays: frozenset[int]
+
+    async def open_dates(self, db: AsyncSession, start: date) -> Iterator[date]:
+        overrides = await _load_clinic_overrides(db, self.clinic_id, start, date.max)
+        return _open_dates(start, self.weekdays, overrides)
+
+
+def _open_dates(
+    start: date, weekdays: frozenset[int], overrides: list[ClinicOverride]
+) -> Iterator[date]:
+    day = start
+    while weekdays:
+        override = _pick_override(overrides, day)
+        if override is None:
+            if day.weekday() in weekdays:
+                yield day
+        elif override.kind == "custom_hours" and override.shifts:
+            yield day
+        else:
+            # Skip a long closure, but stop for a more specific override.
+            day = min(
+                (
+                    row.start_date - timedelta(days=1)
+                    for row in overrides
+                    if day < row.start_date <= override.end_date
+                ),
+                default=override.end_date,
+            )
+        if day == date.max:
+            return
+        day += timedelta(days=1)
+
+
+async def get_clinic_calendar(db: AsyncSession, clinic_id: UUID) -> ClinicCalendar | None:
+    """Read existing hours only. Do not seed an unconfigured clinic on lookup."""
+    weekly = await load_clinic_weekly(db, clinic_id)
+    if not weekly or not weekly.is_active:
+        return None
+    weekdays = frozenset(s.weekday for s in weekly.shifts if s.weekday is not None)
+    return ClinicCalendar(clinic_id, weekdays) if weekdays else None
 
 
 class AvailabilityService:

@@ -109,7 +109,7 @@
       "title": "Einwilligungserklärungen",
       "template": "Vorlage der Praxis",
       "selectTemplate": "Vorlage auswählen",
-      "create": "Erstellen und Link abrufen",
+      "create": "Einwilligung erstellen",
       "editTemplate": "Vorlage bearbeiten",
       "manageTemplate": "Vorlage erstellen oder bearbeiten",
       "templateTitle": "Titel der Vorlage",
@@ -130,6 +130,7 @@
       "relationship": "Beziehung zum Patienten",
       "idDocument": "Ausweisdokument",
       "idDocumentHint": "Erforderlich, wenn Sie als Vormund oder Vertreter unterschreiben; optional, wenn Sie der Patient sind. Nur Buchstaben A–Z, Ziffern und - . /.",
+      "patientBirth": "Geburtsdatum: {date}",
       "patient": "Patient",
       "guardian": "Gesetzlicher Vormund",
       "representative": "Vertretung",
@@ -160,7 +161,26 @@
       "signedToast": "Einwilligung unterschrieben",
       "formatHelp": "Formatierung: Beginnen Sie eine Zeile mit # (Überschrift) oder ## / ### (Unterüberschriften), setzen Sie Text in **doppelte Sternchen** für Fett oder *einfache Sternchen* für Kursiv und beginnen Sie Zeilen mit - oder 1. für Listen. Eine Leerzeile beginnt einen neuen Absatz. Alles andere, auch HTML und Links, wird genau so angezeigt, wie es eingegeben wurde.",
       "variablesHelp": "Variablen: Schreiben Sie {variables} in den Text; sie werden beim Erstellen einer Einwilligung aus dieser Vorlage ausgefüllt (Patient, Praxis, Behandler und Datum). Fehlt ein Wert, erscheint ââââ, damit er vor der Unterschrift eingetragen werden kann. Unbekannte Namen bleiben unverändert.",
-      "unknownVariables": "Einige Variablen der Vorlage wurden nicht erkannt und blieben unverändert: {names}"
+      "unknownVariables": "Einige Variablen der Vorlage wurden nicht erkannt und blieben unverändert: {names}",
+      "practitioner": "Behandler",
+      "selectPractitioner": "Behandler auswählen",
+      "practitionerRequired": "Erforderlich zum Erstellen der Einwilligung",
+      "defaultFromTodayAppointment": "Aus dem heutigen Termin übernommen",
+      "defaultFromTreatmentPlan": "Aus dem aktiven Behandlungsplan übernommen",
+      "defaultFromCurrentUser": "Aus Ihrem Behandlerkonto übernommen",
+      "beforeSigningTitle": "Vor der Unterschrift",
+      "beforeSigningHelp": "Einige Angaben aus dieser Vorlage fehlen. Ergänzen Sie sie jetzt oder fahren Sie ohne Ergänzung fort.",
+      "missingField": {
+        "patient_id_document": "Ausweisdokument des Patienten",
+        "patient_birth_date": "Geburtsdatum des Patienten",
+        "patient_phone": "Telefonnummer des Patienten",
+        "professional_license": "Approbationsnummer des Behandlers"
+      },
+      "licenseSettingsHint": "Gilt nur für dieses Dokument. Zum dauerhaften Speichern öffnen Sie Einstellungen › Benutzer.",
+      "saveToPatient": "Auch in der Patientenakte speichern",
+      "continue": "Weiter",
+      "continueWithoutCompleting": "Ohne Ergänzung fortfahren",
+      "continuedWithBlanks": "Hinweis: Das Dokument enthält Leerstellen (————) für fehlende Angaben."
     }
   }
 }

@@ -394,3 +394,35 @@ class Productivity(BaseModel):
     by_professional: list[ProductivityProfessional]
     by_cabinet: list[ProductivityCabinet]
     plan_pipeline: list[PlanPipelineItem]
+
+
+class ProductionEntry(BaseModel):
+    id: UUID
+    performed_date: date
+    patient_reference: UUID | None
+    patient_name: str | None
+    treatment_name: str | None
+    session_description: str | None
+    teeth: list[int]
+    amount: Decimal
+
+
+class ProductionTreatmentSubtotal(BaseModel):
+    catalog_item_id: UUID | None
+    treatment_name: str | None
+    total: Decimal = Decimal("0")
+
+
+class ProfessionalProduction(BaseModel):
+    professional_id: UUID | None
+    professional_name: str | None
+    total: Decimal
+    treatments: list[ProductionTreatmentSubtotal]
+    entries: list[ProductionEntry]
+
+
+class ProductionReport(BaseModel):
+    date_from: date
+    date_to: date
+    total: Decimal
+    professionals: list[ProfessionalProduction]

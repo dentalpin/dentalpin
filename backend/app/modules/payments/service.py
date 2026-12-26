@@ -24,6 +24,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from app.core.auth.models import User
 from app.core.i18n_names import catalog_name
 from app.core.list_query import parse_sort
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone_for
 from app.modules.budget.models import Budget
 from app.modules.budget.service import BudgetService
@@ -180,8 +181,8 @@ class PaymentService:
                 or_(
                     Payment.patient.has(
                         or_(
-                            Patient.first_name.icontains(term, autoescape=True),
-                            Patient.last_name.icontains(term, autoescape=True),
+                            fold_contains(Patient.first_name, term),
+                            fold_contains(Patient.last_name, term),
                         )
                     ),
                     Payment.reference.icontains(term, autoescape=True),
@@ -420,6 +421,7 @@ class PaymentReadService:
                 total_paid=net_paid,
                 debt=debt,
                 on_account_balance=on_account_per_patient.get(pid, Decimal("0")),
+                credit=max(Decimal("0"), net_paid - earned),
             )
         return out
 

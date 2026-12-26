@@ -32,7 +32,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 9076f9b4
+last_verified_commit: acdbe92
 ---
 
 # Invoice detail
@@ -114,6 +114,12 @@ When you issue a manual invoice with available on-account credit, you see the ba
   credit notes of one invoice together, drafts included, cannot exceed
   its total; once it is fully credited, a new one is refused with the
   amount still creditable. Delete a draft credit note to free its amount.
+  The original invoice keeps its fiscal status and displays the
+  **Credited** badge (or **Partially credited** with the credited
+  amount) alongside the credited line in the summary; its balance due is
+  computed net of live credit notes, it is no longer marked overdue once
+  fully credited, and **Record payment** / **Apply payments on account**
+  are hidden (and enforced server-side).
 
 ## Permissions
 

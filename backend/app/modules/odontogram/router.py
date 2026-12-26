@@ -546,6 +546,12 @@ async def perform_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentResponse]:
+    if data.price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=403, detail="Permission denied: odontogram.treatments.price_override"
+        )
     try:
         treatment = await TreatmentService.perform(
             db=db,
@@ -554,6 +560,7 @@ async def perform_treatment(
             user_id=ctx.user_id,
             notes=data.notes,
             performed_by=data.performed_by,
+            price=data.price,
         )
     except InvalidPerformerError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

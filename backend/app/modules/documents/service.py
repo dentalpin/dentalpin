@@ -253,7 +253,15 @@ class DocumentService:
         if title is not None:
             doc.title = title
         if content is not None:
-            doc.content = content
+            if doc.document_type == "informed_consent":
+                preserved = {
+                    k: v
+                    for k, v in (doc.content or {}).items()
+                    if k in ("template_id", "overrides")
+                }
+                doc.content = {**preserved, "text": content["text"]}
+            else:
+                doc.content = content
         if status is not None:
             doc.status = status
 
@@ -291,17 +299,22 @@ class DocumentService:
         demographics block), then hands off to WeasyPrint off the event
         loop. Returns the raw PDF bytes.
         """
-        from app.core.auth.models import Clinic
+        from app.core.auth.models import Clinic, User
 
         clinic = await db.get(Clinic, clinic_id)
         patient = await PatientService.get_patient(db, clinic_id, doc.patient_id)
         issued_by = ""
         if doc.created_by is not None:
-            from app.core.auth.models import User
-
             user = await db.get(User, doc.created_by)
             issued_by = f"{user.first_name} {user.last_name}" if user else ""
-        return await DocumentPDFService.generate_pdf(doc, clinic, patient, locale, issued_by)
+        professional = (
+            await db.get(User, doc.professional_id)
+            if getattr(doc, "professional_id", None) is not None
+            else None
+        )
+        return await DocumentPDFService.generate_pdf(
+            doc, clinic, patient, locale, issued_by, professional=professional
+        )
 
     @staticmethod
     async def generate_pdf(

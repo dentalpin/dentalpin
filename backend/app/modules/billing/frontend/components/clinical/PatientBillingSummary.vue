@@ -19,6 +19,11 @@ const invoices = ref<InvoiceListItem[]>([])
 const invoicesTotal = ref(0)
 const currentPage = ref(1)
 const pageSize = 20
+// Clicking a column header sorts the whole list on the server, not just the
+// visible page. Newest invoice first by default.
+type SortField = 'invoice_number' | 'date' | 'status' | 'total' | 'balance_due'
+const sortField = ref<SortField>('date')
+const sortDir = ref<'asc' | 'desc'>('desc')
 const totalPages = computed(() => Math.ceil(invoicesTotal.value / pageSize))
 const isLoading = ref(true)
 const expandedInvoices = ref<Set<string>>(new Set())
@@ -29,7 +34,8 @@ async function loadInvoices() {
   const params = new URLSearchParams({
     patient_id: props.patientId,
     page: String(currentPage.value),
-    page_size: String(pageSize)
+    page_size: String(pageSize),
+    sort: `${sortField.value}:${sortDir.value}`
   })
   try {
     const response = await api.get<PaginatedResponse<InvoiceListItem>>(
@@ -58,6 +64,36 @@ async function loadData() {
 }
 
 watch(currentPage, loadInvoices)
+
+function sortBy(field: SortField) {
+  if (sortField.value === field) {
+    sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    sortField.value = field
+    // Amounts and dates are most useful biggest/newest first.
+    sortDir.value = field === 'invoice_number' || field === 'status' ? 'asc' : 'desc'
+  }
+  if (currentPage.value === 1) loadInvoices()
+  else currentPage.value = 1
+}
+
+function ariaSort(field: SortField): 'ascending' | 'descending' | 'none' {
+  if (sortField.value !== field) return 'none'
+  return sortDir.value === 'asc' ? 'ascending' : 'descending'
+}
+
+function sortIcon(field: SortField): string {
+  if (sortField.value !== field) return 'i-lucide-arrow-up-down'
+  return sortDir.value === 'asc' ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'
+}
+
+const sortableColumns = computed<{ field: SortField, label: string, end?: boolean }[]>(() => [
+  { field: 'invoice_number', label: t('invoice.invoiceNumber') },
+  { field: 'date', label: t('common.date') },
+  { field: 'status', label: t('budget.status.title') },
+  { field: 'total', label: t('invoice.total'), end: true },
+  { field: 'balance_due', label: t('invoice.balance'), end: true }
+])
 
 // Toggle invoice expansion and load payments
 async function toggleInvoice(invoiceId: string) {
@@ -104,6 +140,10 @@ function getInvoiceStatusColor(status: string): BadgeColor {
     case 'voided': return 'error'
     default: return 'neutral'
   }
+}
+
+function creditedAmount(inv: InvoiceListItem): number {
+  return Number(inv.credited_total ?? 0)
 }
 
 // Load data on mount
@@ -268,22 +308,28 @@ watch(() => props.patientId, () => {
             <thead class="bg-surface-muted/50">
               <tr>
                 <th class="w-8 px-3 py-2" />
-                <th class="px-3 py-2 text-start text-xs font-medium text-muted uppercase">
-                  {{ t('invoice.invoiceNumber') }}
+                <th
+                  v-for="col in sortableColumns"
+                  :key="col.field"
+                  :aria-sort="ariaSort(col.field)"
+                  :class="['px-3 py-2 text-xs font-medium text-muted uppercase', col.end ? 'text-end' : 'text-start']"
+                >
+                  <button
+                    type="button"
+                    :class="[
+                      'inline-flex items-center gap-1 uppercase hover:text-default focus-visible:outline-2',
+                      sortField === col.field ? 'text-default' : ''
+                    ]"
+                    @click="sortBy(col.field)"
+                  >
+                    {{ col.label }}
+                    <UIcon
+                      :name="sortIcon(col.field)"
+                      :class="['w-3 h-3', sortField === col.field ? '' : 'opacity-40']"
+                    />
+                  </button>
                 </th>
-                <th class="px-3 py-2 text-start text-xs font-medium text-muted uppercase">
-                  {{ t('common.date') }}
-                </th>
-                <th class="px-3 py-2 text-start text-xs font-medium text-muted uppercase">
-                  {{ t('budget.status.title') }}
-                </th>
-                <th class="px-3 py-2 text-end text-xs font-medium text-muted uppercase">
-                  {{ t('invoice.total') }}
-                </th>
-                <th class="px-3 py-2 text-end text-xs font-medium text-muted uppercase">
-                  {{ t('invoice.balance') }}
-                </th>
-                <th class="w-16 px-3 py-2" />
+                <th class="px-3 py-2" />
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--color-border-subtle)]">
@@ -320,6 +366,24 @@ watch(() => props.patientId, () => {
                       {{ t(`invoice.status.${invoice.status}`) }}
                     </UBadge>
                     <UBadge
+                      v-if="invoice.is_fully_credited"
+                      color="warning"
+                      variant="subtle"
+                      size="xs"
+                      class="ms-1"
+                    >
+                      {{ t('invoice.credited') }}
+                    </UBadge>
+                    <UBadge
+                      v-else-if="creditedAmount(invoice) > 0"
+                      color="warning"
+                      variant="subtle"
+                      size="xs"
+                      class="ms-1"
+                    >
+                      {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                    </UBadge>
+                    <UBadge
                       v-if="invoice.is_historical"
                       color="neutral"
                       variant="subtle"
@@ -334,12 +398,12 @@ watch(() => props.patientId, () => {
                   </td>
                   <td class="px-3 py-3 text-end">
                     <span
-                      :class="invoice.balance_due > 0 ? 'text-warning font-medium' : 'text-muted'"
+                      :class="Number(invoice.balance_due) > 0 ? 'text-warning font-medium' : 'text-muted'"
                     >
                       {{ formatCurrency(invoice.balance_due) }}
                     </span>
                   </td>
-                  <td class="px-3 py-3 text-end">
+                  <td class="px-3 py-3 text-end whitespace-nowrap">
                     <NuxtLink
                       :to="`/invoices/${invoice.id}?from=patient&patientId=${patientId}`"
                       class="text-primary-accent hover:underline text-sm"

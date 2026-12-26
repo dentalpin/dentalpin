@@ -2,12 +2,14 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 698c75eb
+last_verified_commit: 0acc5ce2
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
   - PATCH /api/v1/documents/{id}
   - DELETE /api/v1/documents/{id}
+  - POST /api/v1/documents/consents
+  - POST /api/v1/documents/consents/{document_id}/complete
   - GET /api/v1/documents/consents/signature-status
   - DELETE /api/v1/documents/consents/{document_id}
   - POST /api/v1/documents/generate
@@ -22,6 +24,8 @@ related_paths:
   - backend/app/modules/documents/frontend/components/DocumentCreateModal.vue
   - backend/app/modules/documents/frontend/components/settings/DocumentsLetterheadPage.vue
   - backend/app/modules/documents/frontend/components/consent/ConsentCard.vue
+  - backend/app/modules/documents/frontend/components/consent/ConsentProfessionalSelect.vue
+  - backend/app/modules/documents/frontend/components/consent/ConsentReadinessPanel.vue
 ---
 
 # Documents
@@ -75,7 +79,11 @@ The letterhead editor requires `admin.clinic.write`.
 
 ## Informed consents
 
-From the patient record, select a clinic template (archived templates are not offered) and create the consent. Templates are created and edited under **Settings → Clinical → Consent templates** (see [Consent templates](./settings_consent-templates.md)); the patient card links there for users who can write documents. Open the link on the tablet without a staff session; it expires after 30 minutes and accepts one signature. The patient or representative provides their name, relationship and ID document (mandatory for a guardian or representative) and draws their signature. Download the signed PDF from the record. To revoke, create a revocation link and collect a new signature; the original consent remains intact. Corrections require a new consent.
+From the patient record, select a clinic template (archived templates are not offered) and the responsible **practitioner** (required; only active clinic practitioners appear). The selector defaults to the practitioner on today's appointment for the patient, otherwise the one assigned to the active treatment plan, or your own account if you are a practitioner, showing where the default came from and letting you change it before creating.
+
+Clicking **Create consent** creates the draft and checks any variables the template uses (patient ID document, date of birth, phone, and practitioner licence number). If any are missing, the **Before signing** panel lets you complete them in place (optionally saving the patient fields to the patient record when you hold `patients.write`; a practitioner licence override applies only to this document and can be saved permanently under **Settings → Users**). The warning never blocks: you can also choose **Continue without completing**, which shows an on-screen notice that the document carries blanks (`————`). Only after continuing are the signing link and QR generated.
+
+Templates are created and edited under **Settings → Clinical → Consent templates** (see [Consent templates](./settings_consent-templates.md)); the patient card links there for users who can write documents. Open the link on the tablet without a staff session; it expires after 30 minutes and accepts one signature. The patient or representative provides their name, relationship and ID document (mandatory for a guardian or representative) and draws their signature. The consent PDF renders with the clinic letterhead logo (or clinic name), a single title, a patient/practitioner data strip, flowing text, a patient and practitioner signature block, and page numbering on every page. Download the signed PDF from the record (already-signed PDFs are never regenerated and keep their stored SHA-256). To revoke, create a revocation link and collect a new signature; the original consent remains intact. Corrections require a new consent.
 
 Before signing, the consent can be edited, archived or rendered as a preview. The preview is rendered in your interface language. Editing or archiving invalidates outstanding links; create a new link after editing.
 

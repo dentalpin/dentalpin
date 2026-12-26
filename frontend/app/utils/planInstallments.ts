@@ -66,3 +66,47 @@ export function buildInstallmentLabels(
     t('clinical.plans.instalments.sessionLabel', { n: idx + 1, total: count })
   )
 }
+
+export type UnitPriceErrorKey = 'invalidAmount'
+
+export interface UnitPriceValidation {
+  valid: boolean
+  /** Normalised amount with two decimals ("80.00"), or null when the field is empty. */
+  value: string | null
+  errorKey: UnitPriceErrorKey | null
+}
+
+/**
+ * Parse the optional price of each instalment typed by the user.
+ * Empty input is valid and means "use the catalog price". Accepts a comma or a
+ * dot as decimal separator, up to two decimals, and must be greater than zero.
+ */
+export function parseInstallmentUnitPrice(
+  raw: string | number | null | undefined
+): UnitPriceValidation {
+  if (raw === null || raw === undefined || String(raw).trim() === '') {
+    return { valid: true, value: null, errorKey: null }
+  }
+  const text = String(raw).trim().replace(',', '.')
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(text) || Number(text) <= 0) {
+    return { valid: false, value: null, errorKey: 'invalidAmount' }
+  }
+  return { valid: true, value: Number(text).toFixed(2), errorKey: null }
+}
+
+/**
+ * The price to send as ``installment_unit_price``: only when the user may change
+ * prices, the field holds a valid amount and it differs from the catalog price.
+ */
+export function installmentUnitPriceOverride(
+  raw: string | number | null | undefined,
+  catalogPrice: string | number | null | undefined,
+  allowed: boolean
+): string | null {
+  if (!allowed) return null
+  const parsed = parseInstallmentUnitPrice(raw)
+  if (!parsed.valid || parsed.value === null) return null
+  const base = catalogPrice === null || catalogPrice === undefined ? Number.NaN : Number(catalogPrice)
+  if (Number.isFinite(base) && Math.abs(base - Number(parsed.value)) < 0.005) return null
+  return parsed.value
+}

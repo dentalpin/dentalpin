@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: acdbe92
 ---
 
 # Listado de facturas
@@ -66,6 +66,8 @@ para emitir, enviar por email o anular.
 El distintivo **Histórica** identifica las facturas importadas. Sus totales siguen disponibles en el listado y en los informes de facturación, en la fecha de emisión original. Las facturas históricas quedan fuera de los resultados de vencidas.
 
 Una rectificativa emitida nunca está vencida: no lleva la marca de vencida y queda fuera del filtro de vencidas, aunque su estado siga siendo *emitida*.
+
+Las facturas originales cubiertas por rectificativas emitidas conservan su estado fiscal real (por ejemplo, *Emitida*) junto a la insignia **Rectificada** (o **Rectificada parcialmente** con el importe rectificado). Su saldo pendiente refleja el importe neto tras descontar las rectificativas vivas; cuando está totalmente rectificada el saldo pendiente es 0 y queda excluida de la marca y del filtro de vencidas.
 
 ## Encontrar una factura
 
