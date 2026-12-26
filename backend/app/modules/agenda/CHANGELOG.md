@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1899): the agenda opens on the clinic's today and fetches the clinic day it draws (naive wall-clock bounds instead of browser-local midnights as UTC), so with the browser in another time zone the day, week, kanban and mobile find-slot views no longer miss part of the day; the Today buttons and the create modal's fallback date use the clinic's today too.
 - fix: the staff appointment `.ics` export folds long lines at 75 UTF-8 bytes without splitting a character. (#1797)
 - feat: add informative specialist visit-day marks (`agenda_professional_visits`, `GET`/`PUT`/`DELETE /api/v1/agenda/professional-visits`) with a multi-select monthly modal from the agenda toolbar and high-contrast colored badges in week, day, and mobile views. Independent of `schedules`.
 - feat: keep the appointment reference when opening a patient file so the performed-treatment confirmation can suggest the clinician from the visit.
