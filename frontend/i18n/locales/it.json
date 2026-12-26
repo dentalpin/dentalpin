@@ -2493,7 +2493,8 @@
     },
     "validity": {
       "expired": "Scaduto",
-      "expiresIn": "Scade tra {days} g"
+      "expiresIn": "Scade tra {days} g",
+      "expiresToday": "Scade oggi"
     },
     "pdf": {
       "generating": "Generazione del PDF...",

@@ -2493,7 +2493,8 @@
     },
     "validity": {
       "expired": "منقضی‌شده",
-      "expiresIn": "{days} روز تا انقضا"
+      "expiresIn": "{days} روز تا انقضا",
+      "expiresToday": "امروز منقضی می‌شود"
     },
     "pdf": {
       "generating": "در حال ساخت PDF...",

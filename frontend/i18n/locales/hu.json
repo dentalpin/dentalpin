@@ -2493,7 +2493,8 @@
     },
     "validity": {
       "expired": "Lejárt",
-      "expiresIn": "{days} nap múlva lejár"
+      "expiresIn": "{days} nap múlva lejár",
+      "expiresToday": "Ma jár le"
     },
     "pdf": {
       "generating": "PDF készítése...",

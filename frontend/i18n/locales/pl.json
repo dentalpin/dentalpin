@@ -2493,7 +2493,8 @@
     },
     "validity": {
       "expired": "Wygasły",
-      "expiresIn": "Wygasa za {days} dni"
+      "expiresIn": "Wygasa za {days} dni",
+      "expiresToday": "Wygasa dziś"
     },
     "pdf": {
       "generating": "Generowanie PDF...",
