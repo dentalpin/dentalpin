@@ -15,6 +15,10 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
 
+### Fixed
+
+- **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
+
 ## [2.14.0] - 2026-12-23
 
 New: patients can cancel or change an appointment from the email, a page
