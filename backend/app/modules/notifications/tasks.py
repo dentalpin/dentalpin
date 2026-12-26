@@ -257,7 +257,8 @@ async def process_appointment_reminders() -> None:
     """Process and send appointment reminders.
 
     This job runs periodically and:
-    1. Gets all clinics with reminder enabled and auto_send=True
+    1. Gets all clinics with reminder enabled and auto_send=True (a clinic
+       without a settings row uses the defaults: enabled, auto_send, 24 h)
     2. For each clinic, finds appointments in the reminder window
     3. Checks if reminder was already sent (via email_logs)
     4. Sends reminder if not already sent
@@ -268,6 +269,7 @@ async def process_appointment_reminders() -> None:
     data make it fail is logged and skipped, and the other clinics still get
     their reminders (#1243).
     """
+    from app.core.auth.models import Clinic
     from app.modules.notifications.models import ClinicNotificationSettings
 
     logger.debug("Processing appointment reminders...")
@@ -276,13 +278,17 @@ async def process_appointment_reminders() -> None:
 
     try:
         async with async_session_maker() as db:
-            # Get all clinics with notification settings. Read the plain
-            # values up front: a rolled-back savepoint expires ORM objects.
-            # A fixed order keeps runs reproducible.
+            # Get every clinic with its notification settings. The settings
+            # row is created lazily (first GET /settings), so a clinic without
+            # one runs on the defaults, as confirmations already do (#1911).
+            # Read the plain values up front: a rolled-back savepoint expires
+            # ORM objects. A fixed order keeps runs reproducible.
             result = await db.execute(
-                select(
-                    ClinicNotificationSettings.clinic_id, ClinicNotificationSettings.settings
-                ).order_by(ClinicNotificationSettings.clinic_id)
+                select(Clinic.id, ClinicNotificationSettings.settings)
+                .outerjoin(
+                    ClinicNotificationSettings, ClinicNotificationSettings.clinic_id == Clinic.id
+                )
+                .order_by(Clinic.id)
             )
             all_settings = list(result.all())
 
