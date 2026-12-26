@@ -95,6 +95,7 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Fixed
 
+- **Billing:** the Invoice from quote page shows the totals of the invoice it creates; with several lines carrying half a cent of VAT, its total was a few cents off (#1907).
 - **Treatment plans:** cancelling every session cancels the item, removes its unused planned odontogram treatment, and creates no earned payment. Active plans complete when all items are completed or cancelled; non-active plans reject last-session cancellation. Cancelled items remain visible, do not inflate plan totals, and leave accepted quotes unchanged (#1118, #1199, thanks @Ashwandhika-R).
 - **Patients:** the list filtered by debt loads when hundreds of patients match (#1477, thanks @ricksesp).
 - **Patient intake:** sending a first-visit form no longer stops the patient's reminders; communication choices apply once reception reviews them (#1524, thanks @ricksesp).
