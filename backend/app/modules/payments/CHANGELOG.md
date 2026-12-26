@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1905): `BudgetPaymentsCard` rounds the pending amount to cents and the shared `CollectAmountModal` prefills and compares amounts in cents. `total - collected` was passed as a float (120.3 − 100.1 = 20.200000000000003), so Collect prefilled `20.200000000000003` and typing the pending 20.20 said "pending after 0,00 €" instead of fully settled (or an excess of 0,00 €). The stored payment was already rounded; frontend only.
 - feat(#1835): expose a production report action on the payments report through the reports module slot.
 - feat: the patient name on `/payments` (desktop table and mobile cards) is a link to `/patients/{id}?tab=administration&adminMode=payments`, shown only with `patients.read`; frontend only.
 - fix: `POST /summary/by-patients` returns a new `credit` per patient (`max(0, net paid − performed work)`, the patient card's figure) and the patients list shows it next to the name. It showed `on_account_balance` (gross on-account allocations), so a patient whose money was already used by performed work or applied to an invoice appeared with credit. `on_account_balance` itself is unchanged.

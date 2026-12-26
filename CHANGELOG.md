@@ -22,6 +22,10 @@ frontend as a Nuxt layer under its own Python package.
 - **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text.
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
 
+### Fixed
+
+- **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
+
 ## [2.14.0] - 2026-12-23
 
 New: patients can cancel or change an appointment from the email, a page
