@@ -4,8 +4,12 @@ Optional backend for versioned first-visit forms and staff review.
 
 - Scope all reads and mutations by clinic. Reception reviews contact, identity
   and preferences. Clinical review uses the existing medical permissions.
-- Call `record_signed_submission` only after trusted signing. Keep public
-  token handling, signature and evidence in the follow-up that reuses #906.
+- Call `record_signed_submission` only after trusted signing. The tablet link
+  (`tablet.py`) issues a single-use bearer token: only its SHA-256 is stored, it
+  travels in the URL fragment and the Authorization header, and the public
+  endpoints are rate limited. The submission is staged, never written to the
+  patient record before staff review. The signed PDFs with hashes and the reuse
+  of the #906 signing services are still pending (#917).
 - Issuing, expiry, discard and signing alone must not enroll a patient in verified consent; enrollment occurs only when administrative review applies choices.
 - Lock the patient before applying a review or changing consent. The GDPR
   ledger, provenance, verified preferences and pending cancellation share a

@@ -43,13 +43,14 @@ from .schemas import (
     ManageChangeInput,
     ManageMeta,
     ManageTokenInput,
-    MessageOut,
     PatientSuggestion,
     PublicConfig,
     RejectInput,
+    RequestCreated,
     RequestInput,
     SettingsInput,
     SettingsOut,
+    StaffSlots,
     StatusOut,
 )
 from .service import PAGE_SIZE, BookingService, effective_status
@@ -207,12 +208,12 @@ async def public_challenge(request: Request, clinic_id: UUID, db: DB):
 
 
 @router.post(
-    "/public/{clinic_id}/requests", status_code=201, response_model=ApiResponse[MessageOut]
+    "/public/{clinic_id}/requests", status_code=201, response_model=ApiResponse[RequestCreated]
 )
 @limiter.limit("10/hour")
 async def create_request(
     request: Request, clinic_id: UUID, data: RequestInput, db: DB
-) -> ApiResponse[MessageOut]:
+) -> ApiResponse[RequestCreated]:
     await consume_rate("request-ip", _client(request), 10)
     if data.website:
         # Honeypot: answer like any other malformed request.
@@ -220,8 +221,8 @@ async def create_request(
     await consume_rate("request-contact", f"{clinic_id}:{str(data.contact_email).lower()}", 3)
     await BookingService.public_settings(db, clinic_id)
     await consume(db, clinic_id, data.altcha)
-    message = await BookingService.create_request(db, clinic_id, data)
-    return ApiResponse(data=MessageOut(message=message))
+    result = await BookingService.create_request(db, clinic_id, data)
+    return ApiResponse(data=RequestCreated(**result))
 
 
 @router.post("/public/{clinic_id}/confirm", response_model=ApiResponse[ConfirmOut])
@@ -355,6 +356,31 @@ async def patient_suggestions(
             for p, reason in patients
         ]
     )
+
+
+@router.get("/requests/{request_id}/free-slots", response_model=ApiResponse[StaffSlots])
+async def free_slots(
+    request_id: UUID,
+    ctx: CTX,
+    db: DB,
+    _: Annotated[None, Depends(require_permission("online_booking.write"))],
+    professional_id: UUID,
+    from_day: date,
+    duration_minutes: Annotated[int, Query(ge=5, le=480)] = 30,
+    days: Annotated[int, Query(ge=1, le=42)] = 31,
+    cabinet_id: UUID | None = None,
+) -> ApiResponse[StaffSlots]:
+    slots = await BookingService.staff_slots(
+        db,
+        ctx.clinic_id,
+        request_id,
+        professional_id=professional_id,
+        cabinet_id=cabinet_id,
+        duration_minutes=duration_minutes,
+        from_day=from_day,
+        days=days,
+    )
+    return ApiResponse(data=StaffSlots(slots=slots))
 
 
 @router.post("/requests/{request_id}/accept", response_model=ApiResponse[AcceptOut])

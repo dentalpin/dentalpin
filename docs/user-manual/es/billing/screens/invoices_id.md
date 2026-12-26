@@ -38,7 +38,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 9076f9b4
+last_verified_commit: acdbe92
 ---
 
 # Detalle de factura
@@ -124,7 +124,12 @@ Al emitir una factura manual con saldo a cuenta disponible, verás el saldo y cu
   El conjunto de abonos de una factura, borradores incluidos, no puede
   superar su total; una vez abonada por completo, uno nuevo se rechaza
   indicando el importe que queda por abonar. Borra un abono en borrador
-  para liberar su importe.
+  para liberar su importe. La factura original conserva su estado fiscal
+  y muestra la insignia **Rectificada** (o **Rectificada parcialmente**
+  con el importe) junto al importe rectificado en el resumen; su saldo
+  pendiente se calcula en neto, deja de figurar como vencida cuando está
+  totalmente rectificada y se ocultan las acciones de **Registrar pago**
+  y **Aplicar cobros a cuenta** (también bloqueadas en servidor).
 
 ## Permisos
 

@@ -25,7 +25,7 @@ import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
 import type { PerformedTreatmentOptions } from '../../composables/useTreatments'
 
-export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning'
+export type OdontogramMode = 'full' | 'view-only' | 'diagnosis' | 'planning' | 'unified'
 
 const props = withDefaults(defineProps<{
   patientId: string
@@ -41,6 +41,8 @@ const props = withDefaults(defineProps<{
   planTitle?: string
   /** Show the chart as it was on this date (YYYY-MM-DD). Null shows today. */
   atDate?: string | null
+  /** Diagnosis screen of the single odontogram: only findings in the bar. */
+  findingsOnly?: boolean
 }>(), {
   mode: 'full',
   highlightedTeethProp: () => [],
@@ -58,6 +60,13 @@ const emit = defineEmits<{
   globalHover: [treatmentId: string | null]
   /** Arch currently under hover (for painting the arch halo). */
   archHover: [arch: 'upper' | 'lower' | null]
+  /**
+   * `unified` mode only: the chart does not create anything. It reports the
+   * pick (catalog item or clinical type, tooth, faces) and the parent decides.
+   */
+  unifiedApply: [pick: { catalogItemId: string | null, clinicalType: ClinicalType | null, tooth: number, surfaces: Surface[] }]
+  /** `unified` mode only: a treatment pill was clicked. */
+  unifiedSelect: [treatment: ToothTreatmentView]
 }>()
 
 const { t } = useI18n()
@@ -143,6 +152,9 @@ const surfacePopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(
 const multiToothPopupRef = ref<{ confirm: () => void, cancel: () => void } | null>(null)
 // Optional recurring instalments count selected in the TreatmentBar (#1698).
 const selectedInstallments = ref<number | null>(null)
+// Agreed price of each instalment (null = catalog price).
+const selectedInstallmentPrice = ref<string | null>(null)
+const installmentPriceInvalid = ref(false)
 
 // Multi-tooth selection (bridges, splints, multiple veneers/crowns)
 const multiToothSelection = ref<{ teeth: number[], anchor: number | null }>({ teeth: [], anchor: null })
@@ -169,16 +181,17 @@ const showLateral = true
 const isReadonly = computed(() => props.mode === 'view-only' || isViewingHistory.value)
 const isPlanningMode = computed(() => props.mode === 'planning')
 const isDiagnosisMode = computed(() => props.mode === 'diagnosis')
+const isUnifiedMode = computed(() => props.mode === 'unified')
 
 // Map OdontogramChart mode to TreatmentBar mode
 const treatmentBarMode = computed(() => {
   if (props.mode === 'diagnosis') return 'diagnosis'
-  if (props.mode === 'planning') return 'planning'
+  if (props.mode === 'planning' || props.mode === 'unified') return 'planning'
   return 'full'
 })
 /** Walk-in switch on and allowed: not in planning/view-only, and the user may write. */
 const isRecordingPerformed = computed(() =>
-  recordPerformed.value && !isReadonly.value && !isPlanningMode.value
+  recordPerformed.value && !isReadonly.value && !isPlanningMode.value && !isUnifiedMode.value
 )
 const confirmingPerformed = computed(() =>
   !!performedDraft.value || (isRecordingPerformed.value && (showSurfaceSelector.value || showMultiToothConfirm.value))
@@ -570,6 +583,13 @@ function requestMultiToothConfirm() {
 
 type TeethRoles = Array<{ tooth_number: number, role: 'pillar' | 'pontic' }> | null
 
+/** A typed instalment price that is not an amount must not silently fall back to the catalog price. */
+function blockedByInstallmentPrice(): boolean {
+  if (!isPlanningMode.value || !props.planId || !installmentPriceInvalid.value) return false
+  toast.add({ title: t('clinical.plans.instalments.unitPriceInvalid'), color: 'warning' })
+  return true
+}
+
 function multiToothPayload(teethRoles: TeethRoles): TreatmentCreate | null {
   const cfg = multiToothConfig.value
   if (!cfg) return null
@@ -593,8 +613,16 @@ function multiToothPayload(teethRoles: TeethRoles): TreatmentCreate | null {
 
 async function confirmMultiToothSelection(teethRoles: TeethRoles = null) {
   const cfg = multiToothConfig.value
+  if (!cfg) return
+  if (isUnifiedMode.value) {
+    // Bridges and splints are not part of the unified view yet.
+    toast.add({ title: t('treatmentPlans.unifiedOdontogram.multiToothUnavailable'), color: 'warning' })
+    cancelClickToApplyMode()
+    return
+  }
   const payload = multiToothPayload(teethRoles)
-  if (!cfg || !payload) return
+  if (!payload) return
+  if (blockedByInstallmentPrice()) return
   if (isRecordingPerformed.value) {
     await recordConfirmedTreatment(payload)
     return
@@ -611,7 +639,8 @@ async function confirmMultiToothSelection(teethRoles: TeethRoles = null) {
       ? {
           treatment_id: created.id,
           installments: count,
-          installment_labels: buildInstallmentLabels(count, t)
+          installment_labels: buildInstallmentLabels(count, t),
+          ...(selectedInstallmentPrice.value ? { installment_unit_price: selectedInstallmentPrice.value } : {})
         }
       : { treatment_id: created.id }
     await treatmentPlansApi.addItem(props.planId, itemPayload)
@@ -653,8 +682,21 @@ function toothPayload(toothNumber: number, surfaces?: Surface[]): TreatmentCreat
 }
 
 async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
+  if (!selectedTreatmentType.value && !selectedCatalogItemId.value) return
+  if (isUnifiedMode.value) {
+    emit('unifiedApply', {
+      catalogItemId: selectedCatalogItemId.value,
+      clinicalType: selectedTreatmentType.value as ClinicalType | null,
+      tooth: toothNumber,
+      surfaces: surfaces ?? []
+    })
+    selectedTreatmentType.value = null
+    selectedCatalogItemId.value = null
+    return
+  }
   const payload = toothPayload(toothNumber, surfaces)
   if (!payload) return
+  if (blockedByInstallmentPrice()) return
   if (isRecordingPerformed.value) {
     performedDraft.value = payload
     return
@@ -668,7 +710,8 @@ async function applyTreatment(toothNumber: number, surfaces?: Surface[]) {
       ? {
           treatment_id: treatment.id,
           installments: count,
-          installment_labels: buildInstallmentLabels(count, t)
+          installment_labels: buildInstallmentLabels(count, t),
+          ...(selectedInstallmentPrice.value ? { installment_unit_price: selectedInstallmentPrice.value } : {})
         }
       : { treatment_id: treatment.id }
     await treatmentPlansApi.addItem(props.planId, itemPayload)
@@ -765,6 +808,10 @@ async function handleGlobalTreatmentApplied(treatment: Treatment) {
 // ============================================================================
 
 function handleEditTreatment(treatment: ToothTreatmentView) {
+  if (isUnifiedMode.value) {
+    emit('unifiedSelect', treatment)
+    return
+  }
   editingTreatment.value = treatment
   showTreatmentEditModal.value = true
 }
@@ -1122,7 +1169,7 @@ defineExpose({
       <GlobalTreatmentsStrip
         :treatments="displayTreatments"
         :highlighted-ids="highlightedGlobalIds"
-        :readonly="isReadonly || isPlanningMode"
+        :readonly="isReadonly || isPlanningMode || isUnifiedMode"
         @treatment-hover="handleGlobalHover"
         @arch-hover="handleArchHover"
         @delete-treatment="handleGlobalTreatmentDelete"
@@ -1135,11 +1182,14 @@ defineExpose({
         v-model:selected-catalog-item-id="selectedCatalogItemId"
         v-model:record-performed="recordPerformed"
         v-model:installments="selectedInstallments"
+        v-model:installment-price="selectedInstallmentPrice"
+        v-model:installment-price-invalid="installmentPriceInvalid"
         :selected-status="selectedTreatmentStatus"
         :selected-plan-id="planId"
         :plan-context-title="planTitle"
         :patient-id="patientId"
         :mode="treatmentBarMode"
+        :findings-only="findingsOnly"
         :disabled="isReadonly"
         @update:selected-status="selectedTreatmentStatus = $event"
         @treatment-select="selectedTreatmentType = $event"

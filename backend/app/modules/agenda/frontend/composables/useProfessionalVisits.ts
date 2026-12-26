@@ -12,6 +12,12 @@ export interface ProfessionalVisit {
   updated_at: string
 }
 
+export interface ProfessionalAppointmentDay {
+  professional_id: string
+  date: string
+  count: number
+}
+
 export interface ProfessionalVisitBatchPayload {
   user_id: string
   add_dates: string[]
@@ -71,10 +77,8 @@ export function getContrastTextColor(hexColor: string): '#0f172a' | '#ffffff' {
   const luminance = 0.2126 * srgbToLinear(rgb[0])
     + 0.7152 * srgbToLinear(rgb[1])
     + 0.0722 * srgbToLinear(rgb[2])
-  // Compare contrast ratio against white (1.0) vs dark slate (#0f172a ~ 0.008)
   const contrastWhite = (1.0 + 0.05) / (luminance + 0.05)
-  const contrastDark = (luminance + 0.05) / (0.008 + 0.05)
-  return contrastDark > contrastWhite ? '#0f172a' : '#ffffff'
+  return contrastWhite >= 3 ? '#ffffff' : '#0f172a'
 }
 
 export function formatVisitTimeRange(
@@ -139,6 +143,19 @@ export function useProfessionalVisits() {
     }
   }
 
+  async function fetchAppointmentDays(
+    params: { start: string, end: string }
+  ): Promise<ProfessionalAppointmentDay[]> {
+    const query = new URLSearchParams(params)
+    const response = await api.raw(
+      `/api/v1/agenda/professional-appointment-days?${query.toString()}`,
+      { signal: AbortSignal.timeout(10_000) }
+    )
+    if (!response.ok) throw new Error(`Appointment days request failed (${response.status})`)
+    const payload: ApiResponse<ProfessionalAppointmentDay[]> = await response.json()
+    return payload.data ?? []
+  }
+
   async function batchUpdateVisits(
     payload: ProfessionalVisitBatchPayload
   ): Promise<ProfessionalVisit[]> {
@@ -155,6 +172,7 @@ export function useProfessionalVisits() {
 
   return {
     fetchVisits,
+    fetchAppointmentDays,
     batchUpdateVisits,
     deleteVisit
   }

@@ -82,6 +82,7 @@ export interface Clinic {
     country?: string
     communication_language?: string
     onboarding?: OnboardingState
+    unified_odontogram_enabled?: boolean
     billing?: {
       default_payment_term_days?: number
       invoice_footer_text?: string | null
@@ -139,6 +140,8 @@ export interface UserCreate {
   clinic_id?: string
   // Omitted → backend derives from role (true for dentist/hygienist)
   is_professional?: boolean
+  // Colegiado number (optional)
+  professional_id?: string | null
 }
 
 export interface UserUpdate {
@@ -148,6 +151,8 @@ export interface UserUpdate {
   role?: UserRole
   is_active?: boolean
   is_professional?: boolean
+  // Colegiado number; null or '' clears it, omitted leaves it unchanged
+  professional_id?: string | null
 }
 
 // Patient types
@@ -556,6 +561,14 @@ export interface TreatmentCreate {
 /** PUT /treatments/{id} — header-level edits. `surfaces` replaces the
  *  surfaces on every tooth of the treatment (single-tooth surface
  *  treatments like fillings) and triggers a price/duration recompute. */
+export interface PerformedTreatmentOptions {
+  performedBy?: string | null
+  price?: string
+  quotedPrice?: string | null
+  requestId?: string
+  manualProfessional?: boolean
+}
+
 export interface TreatmentUpdate {
   status?: TreatmentStatus
   notes?: string
@@ -1190,6 +1203,9 @@ export interface NotificationTypeSettings {
   auto_send: boolean
   enabled: boolean
   hours_before?: number
+  reminder_mode?: 'hours' | 'open_days'
+  open_days_before?: number
+  send_at?: string
   channels?: string[]
 }
 
@@ -1206,8 +1222,11 @@ export interface ClinicNotificationSettings {
   manual_channels: string[]
   /** Max outbound SMS per clinic per day (sms_gateway budget). */
   sms_daily_limit: number
+  /** Allow purely organizational appointment notices without signed consent. */
+  care_without_consent: boolean
   /** Computed server-side: channels whose adapter supports this clinic. */
   available_channels: string[]
+  open_days_status?: 'available' | 'schedules_unavailable' | 'no_weekly_hours'
   settings: Record<string, NotificationTypeSettings>
   created_at: string
   updated_at: string
@@ -1218,6 +1237,7 @@ export interface ClinicNotificationSettingsUpdate {
   fallback_enabled?: boolean
   manual_channels?: string[]
   sms_daily_limit?: number
+  care_without_consent?: boolean
   settings?: Record<string, Partial<NotificationTypeSettings>>
 }
 
@@ -1718,6 +1738,8 @@ export interface Invoice {
   total: number
   total_paid: number
   balance_due: number
+  credited_total?: number
+  is_fully_credited?: boolean
   // Notes
   internal_notes?: string
   public_notes?: string
@@ -1758,6 +1780,8 @@ export interface InvoiceListItem {
   total: number
   total_paid: number
   balance_due: number
+  credited_total?: number
+  is_fully_credited?: boolean
   created_at: string
   // Generic compliance summary keyed by ISO country (e.g.
   // {"ES": {state, severity, error_message, ...}}). Owned by the
@@ -2199,6 +2223,8 @@ export interface TreatmentBrief {
   catalog_item?: TreatmentCatalogItemBrief | null
   price_snapshot?: string | null
   notes?: string | null
+  /** Set when the treatment was deleted from the odontogram. */
+  deleted_at?: string | null
   teeth: Array<{
     tooth_number: number
     role?: 'pillar' | 'pontic' | null
@@ -2257,6 +2283,8 @@ export interface PlannedTreatmentItemCreate {
   assigned_professional_id?: string | null
   installments?: number | null
   installment_labels?: string[]
+  /** Agreed price of each instalment; needs `installments` and the price-override permission. */
+  installment_unit_price?: string | null
 }
 
 export interface UpdateItemInstallmentsRequest {
