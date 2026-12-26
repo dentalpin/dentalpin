@@ -131,10 +131,7 @@ const genderLabel = computed(() => {
         </div>
       </div>
 
-      <div
-        v-if="genderLabel"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-user-2"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -145,15 +142,12 @@ const genderLabel = computed(() => {
             {{ t('patients.gender.label') }}
           </dt>
           <dd class="text-body text-default break-words">
-            {{ genderLabel }}
+            {{ genderLabel ?? '—' }}
           </dd>
         </div>
       </div>
 
-      <div
-        v-if="documentDisplay"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-id-card"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -164,15 +158,12 @@ const genderLabel = computed(() => {
             {{ t('patients.nationalId') }}
           </dt>
           <dd class="text-body text-default break-words">
-            {{ documentDisplay }}
+            {{ documentDisplay ?? '—' }}
           </dd>
         </div>
       </div>
 
-      <div
-        v-if="patient.profession"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-briefcase"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -183,15 +174,12 @@ const genderLabel = computed(() => {
             {{ t('patients.profession') }}
           </dt>
           <dd class="text-body text-default break-words">
-            {{ patient.profession }}
+            {{ patient.profession || '—' }}
           </dd>
         </div>
       </div>
 
-      <div
-        v-if="patient.workplace"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-building-2"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -202,21 +190,18 @@ const genderLabel = computed(() => {
             {{ t('patients.workplace') }}
           </dt>
           <dd class="text-body text-default break-words">
-            {{ patient.workplace }}
+            {{ patient.workplace || '—' }}
           </dd>
         </div>
       </div>
     </dl>
 
-    <div
-      v-if="patient.notes"
-      class="mt-4 pt-4 border-t border-default"
-    >
+    <div class="mt-4 pt-4 border-t border-default">
       <dt class="text-caption text-subtle mb-1">
         {{ t('patients.notes') }}
       </dt>
       <dd class="text-body text-default whitespace-pre-wrap break-words">
-        {{ patient.notes }}
+        {{ patient.notes || '—' }}
       </dd>
     </div>
   </UCard>

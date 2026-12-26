@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 2fff8fb8
+last_verified_commit: 672c1eeb
 ---
 
 # Citas
@@ -105,8 +105,11 @@ Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado p
 - **Días de visita de especialistas** — pulsa **Días de visita** en la barra
   de la agenda (requiere `agenda.appointments.write`, incluido para recepción
   y auxiliares) para elegir un profesional y marcar varios días del mes de una
-  vez en el mini calendario, con horario y nota opcionales. Los puntos de color
-  muestran qué otros profesionales vienen ese mes. Los días marcados destacan
+  vez en el mini calendario, con horario y nota opcionales. Un punto relleno
+  indica una visita marcada y una barra bajo el número indica que ese
+  profesional tiene citas ese día. Ambas marcas usan el color del profesional,
+  incluido el seleccionado. `+N` indica que hay más marcas. Pasa el puntero
+  por el día para ver los nombres y los recuentos de citas. Los días marcados destacan
   con píldoras sólidas en el color del profesional en las cabeceras de la vista
   semanal, en la columna del profesional en la vista diaria y en la tira de
   días y resumen móvil. Son solo informativos y no bloquean ni abren huecos.
@@ -173,6 +176,15 @@ escrito a mano.
   el dinero.
 - Si el paciente no tiene ningún plan con tratamientos pendientes, el
   selector lo explica en lugar de mostrar un selector vacío.
+- Un tratamiento que se paga en varias cuotas o sesiones (por ejemplo una
+  mensualidad de 12 cuotas) muestra el importe de su **siguiente cuota
+  pendiente** con la etiqueta *Siguiente cuota: 3 de 12* y el total del
+  tratamiento en pequeño. Los tratamientos por etapas con importes
+  distintos dicen *Siguiente sesión: 2 de 3* y el nombre de la etapa. La
+  etiqueta es la primera pendiente en el momento de marcar el trabajo
+  como realizado: marcar completa una sola cuota, y dos citas futuras
+  del mismo tratamiento no reservan una cuota cada una. El aviso al
+  finalizar la cita indica qué cuota se va a marcar.
 - Al elegir otro paciente se quitan los tratamientos seleccionados
   para el anterior, porque son suyos. Si quitas el paciente y vuelves
   a elegir el mismo, se conservan.

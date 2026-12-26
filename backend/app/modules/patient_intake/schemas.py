@@ -20,6 +20,7 @@ ContactField = Literal[
     "national_id",
     "national_id_type",
     "preferred_language",
+    "profession",
 ]
 ContextField = Literal[
     "is_pregnant",
@@ -53,12 +54,13 @@ class FormDefinition(IntakeInput):
         Text,
     ] = Field(default_factory=dict)
     privacy_notice: Text
-    consent_texts: dict[Purpose, Text]
+    consent_texts: dict[Purpose, Text] = Field(default_factory=dict)
     enabled_channels: set[Channel] = Field(default_factory=lambda: {"whatsapp", "email"})
 
     @model_validator(mode="after")
     def require_all_texts(self):
-        if set(self.consent_texts) != set(PURPOSES):
+        # An empty mapping means the form does not ask for communication choices.
+        if self.consent_texts and set(self.consent_texts) != set(PURPOSES):
             raise ValueError("Provide a text for each communication choice")
         return self
 
@@ -85,6 +87,7 @@ class ContactAnswers(IntakeInput):
     national_id: str | None = Field(default=None, max_length=50)
     national_id_type: Literal["dni", "nie", "passport"] | None = None
     preferred_language: str | None = Field(default=None, min_length=2, max_length=10)
+    profession: str | None = Field(default=None, min_length=1, max_length=100)
 
 
 class ContextAnswers(IntakeInput):
@@ -101,8 +104,12 @@ class ContextAnswers(IntakeInput):
     anesthesia_reaction_details: str | None = Field(default=None, max_length=500)
 
 
+AllergyKind = Literal["medication", "food", "metal", "environmental", "other"]
+
+
 class AllergyAnswer(IntakeInput):
     name: Name
+    type: AllergyKind | None = None
     reaction: str | None = Field(default=None, max_length=500)
 
 
@@ -114,6 +121,8 @@ class MedicationAnswer(IntakeInput):
 
 class DiseaseAnswer(IntakeInput):
     name: Name
+    type: str | None = Field(default=None, max_length=50)
+    treatment: str | None = Field(default=None, max_length=500)
     diagnosis_date: date | None = None
 
 
@@ -123,8 +132,27 @@ class SurgeryAnswer(IntakeInput):
     complications: str | None = Field(default=None, max_length=2000)
 
 
+class HealthExtras(IntakeInput):
+    """Declared by the patient and shown to the clinician; not copied to any record."""
+
+    periodic_checkups: Answer | None = None
+    substances: Answer | None = None
+    exercise: Answer | None = None
+    mouthguard: Answer | None = None
+    # Questions the patient explicitly answered "No" / left unanswered, so the
+    # clinician can tell the two apart (only "Yes" answers become record rows).
+    answered_no: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        default_factory=list, max_length=100
+    )
+    not_answered: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        default_factory=list, max_length=100
+    )
+    notes: str | None = Field(default=None, max_length=2000)
+
+
 class HealthAnswers(IntakeInput):
     no_known_history: Answer | None = None
+    extras: HealthExtras = Field(default_factory=HealthExtras)
     context: ContextAnswers = Field(default_factory=ContextAnswers)
     allergies: list[AllergyAnswer] = Field(default_factory=list, max_length=50)
     medications: list[MedicationAnswer] = Field(default_factory=list, max_length=50)
@@ -136,11 +164,11 @@ class SignedAnswers(IntakeInput):
     contact: ContactAnswers
     health: HealthAnswers
     acknowledged_notice: Literal[True]
-    choices: dict[Purpose, bool]
+    choices: dict[Purpose, bool] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def require_all_choices(self):
-        if set(self.choices) != set(PURPOSES):
+        if self.choices and set(self.choices) != set(PURPOSES):
             raise ValueError("Record each communication choice")
         return self
 
@@ -164,3 +192,11 @@ class ClinicalReview(IntakeInput):
     medications: set[Index] = Field(default_factory=set)
     diseases: dict[Index, DiseaseReview] = Field(default_factory=dict)
     surgeries: set[Index] = Field(default_factory=set)
+
+
+class PublicSubmit(IntakeInput):
+    """What the tablet sends: the answers, the signer and a PNG signature."""
+
+    answers: SignedAnswers
+    signer_name: Name
+    signature: str = Field(max_length=2_000_000)

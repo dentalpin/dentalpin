@@ -9,6 +9,7 @@ import type { TotalLine } from '~~/app/components/shared/EntityTotalsCard.vue'
 import type { InfoItem } from '~~/app/components/shared/EntityInfoCard.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import { invoiceDaysOverdue, isInvoiceOverdue } from '../../../utils/invoiceOverdue'
 
 const route = useRoute()
 const router = useRouter()
@@ -157,19 +158,17 @@ function formatDate(dateStr: string | undefined): string {
 }
 
 // Days overdue (positive when due_date is past). Only meaningful for
-// invoices still chasing payment — drafts/paid/voided and credit notes
-// (#1090) return null.
+// invoices still chasing payment — drafts/paid/voided, credit notes (#1090)
+// and fully credited originals (#1844) return null.
 const daysOverdue = computed<number | null>(() => {
   const inv = currentInvoice.value
-  if (inv?.is_historical || inv?.credit_note_for_id || !inv?.due_date) return null
-  if (!['issued', 'partial'].includes(inv.status)) return null
-  const due = parseDateOnly(inv.due_date)
-  const now = new Date()
-  const diff = Math.floor((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
+  if (!inv || !isInvoiceOverdue(inv)) return null
+  const diff = invoiceDaysOverdue(inv)
   return diff > 0 ? diff : null
 })
 
 const isOverdue = computed<boolean>(() => daysOverdue.value !== null)
+const creditedAmount = computed<number>(() => Number(currentInvoice.value?.credited_total ?? 0))
 
 // Check if billing data is incomplete (for drafts, check patient billing info)
 const hasBillingDataIncomplete = computed(() => {
@@ -454,6 +453,21 @@ const statusChips = computed<EntityChip[]>(() => {
       label: t(`invoice.status.${inv.status}`)
     }
   ]
+  if (inv.is_fully_credited) {
+    chips.push({
+      key: 'credited',
+      role: 'warning',
+      label: t('invoice.credited'),
+      icon: 'i-lucide-file-minus'
+    })
+  } else if (creditedAmount.value > 0) {
+    chips.push({
+      key: 'partiallyCredited',
+      role: 'warning',
+      label: t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount.value) }),
+      icon: 'i-lucide-file-minus'
+    })
+  }
   if (inv.is_historical) {
     chips.push({ key: 'historical', role: 'neutral', label: t('invoice.historical') })
   }
@@ -597,18 +611,28 @@ const totalsLines = computed<TotalLine[]>(() => {
     divider: 'above'
   })
   if (!inv.is_historical && inv.status !== 'draft') {
+    if (creditedAmount.value > 0) {
+      lines.push({
+        key: 'credited',
+        label: t('invoice.creditedAmount'),
+        value: creditedAmount.value,
+        sign: '-',
+        role: 'warning'
+      })
+    }
     lines.push({
       key: 'paid',
       label: t('invoice.paid'),
       value: inv.total_paid,
       role: 'success'
     })
-    if (inv.balance_due > 0) {
+    const balanceDue = Number(inv.balance_due)
+    if (balanceDue > 0 || creditedAmount.value > 0) {
       lines.push({
         key: 'pending',
         label: t('invoice.balanceDue'),
-        value: inv.balance_due,
-        role: 'warning',
+        value: balanceDue,
+        role: balanceDue > 0 ? 'warning' : 'neutral',
         divider: 'above'
       })
     }

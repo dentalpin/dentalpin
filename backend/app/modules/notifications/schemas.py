@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .models import NotificationType, default_type_preferences
+from .open_days import CalendarStatus
 
 # ============================================================================
 # Email Template Schemas
@@ -145,8 +146,25 @@ class NotificationTypeSettingsUpdate(BaseModel):
 
     enabled: bool = Field(default=True, strict=True)
     auto_send: bool = Field(default=True, strict=True)
+    reminder_mode: Literal["hours", "open_days"] = "hours"
+    open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
+    send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
     # Not ``Optional``: an explicit ``null`` is rejected, like a string or 0.
     hours_before: int = Field(default=24, strict=True, ge=REMINDER_HOURS_MIN, le=REMINDER_HOURS_MAX)
+
+
+class OpenDaysReminderConfig(BaseModel):
+    """The three calendar keys the reminder sweep reads, and nothing else.
+
+    The sweep must not validate the whole stored reminder dict: rows saved
+    before #1243 can hold a legacy ``hours_before`` (``12.5``, ``"24"``,
+    ``200``) that ``_reminder_hours_before`` deliberately keeps working.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
+    send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
 
 def _validate_manual_channels(value: list[str] | None) -> list[str] | None:
@@ -166,6 +184,7 @@ class ClinicNotificationSettingsBase(BaseModel):
     fallback_enabled: bool = True
     sms_daily_limit: int = 100
     manual_channels: list[str] = Field(default_factory=lambda: ["email"])
+    care_without_consent: bool = False
     settings: dict = Field(
         default_factory=lambda: {
             "appointment_confirmation": {"auto_send": True, "enabled": True},
@@ -189,6 +208,7 @@ class ClinicNotificationSettingsUpdate(BaseModel):
     fallback_enabled: bool | None = None
     sms_daily_limit: int | None = Field(default=None, ge=0)
     manual_channels: list[str] | None = None
+    care_without_consent: bool | None = None
 
     _check_manual_channels = field_validator("manual_channels")(_validate_manual_channels)
 
@@ -203,6 +223,7 @@ class ClinicNotificationSettingsResponse(ClinicNotificationSettingsBase):
     id: UUID
     clinic_id: UUID
     available_channels: list[str] = Field(default_factory=list)
+    open_days_status: CalendarStatus
     created_at: datetime
     updated_at: datetime
 
@@ -256,6 +277,30 @@ class MessageLogsSummaryResponse(BaseModel):
     skipped_consent: int
     total: int
     by_status: dict[str, int] = Field(default_factory=dict)
+
+
+class ChannelConsentStatus(BaseModel):
+    """Effective communication permission state for a single patient channel."""
+
+    channel: Literal["email", "whatsapp", "sms"]
+    status: Literal["allowed", "blocked_by_patient", "unverified_consent", "missing_contact"]
+    enabled: bool
+    has_contact: bool
+    opt_in_at: datetime | None = None
+    verified: bool | None = None
+    channel_configured: bool = False
+
+
+class PatientConsentStatusResponse(BaseModel):
+    """Read-only per-channel communication consent summary for a patient."""
+
+    patient_id: UUID
+    do_not_contact: bool
+    has_verified_consents: bool
+    channels: list[ChannelConsentStatus] = Field(default_factory=list)
+    blocked_types: list[str] = Field(default_factory=list)
+    preferences: dict[str, bool] = Field(default_factory=dict)
+    preferred_locale: str | None = None
 
 
 class MessageContent(BaseModel):

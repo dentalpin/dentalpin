@@ -1,7 +1,10 @@
 import type { InvoiceListItem } from '~~/app/types'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 
-type OverdueFields = Pick<InvoiceListItem, 'is_historical' | 'credit_note_for_id' | 'due_date' | 'status'>
+type OverdueFields = Pick<
+  InvoiceListItem,
+  'is_historical' | 'credit_note_for_id' | 'due_date' | 'status' | 'is_fully_credited'
+>
 
 /**
  * Overdue from the day after the due date, like the backend's
@@ -9,8 +12,8 @@ type OverdueFields = Pick<InvoiceListItem, 'is_historical' | 'credit_note_for_id
  * is not overdue. `due_date` is date-only, read as local midnight (#1176).
  */
 export function isInvoiceOverdue(inv: OverdueFields, now: Date = new Date()): boolean {
-  // A credit note is never overdue (#1090).
-  if (inv.is_historical || inv.credit_note_for_id || !inv.due_date) return false
+  // A credit note or fully credited invoice is never overdue (#1090, #1844).
+  if (inv.is_historical || inv.credit_note_for_id || inv.is_fully_credited || !inv.due_date) return false
   if (!['issued', 'partial'].includes(inv.status)) return false
   return parseDateOnly(inv.due_date) < new Date(now.toDateString())
 }

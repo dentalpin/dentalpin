@@ -12,7 +12,7 @@ related_permissions:
   - notifications.templates.write
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/NotificationTemplatesPage.vue
-last_verified_commit: 61af3af
+last_verified_commit: c2ec538
 ---
 
 # Notification templates
@@ -21,7 +21,7 @@ Open **Settings → Notifications → Templates**. Select a message type,
 channel, and template language. The status shows whether that combination
 uses clinic text or a system default, or has no system text.
 
-- **Email** supports a subject, an HTML body, and optional plain text.
+- **Email** supports a subject, an HTML body, and optional plain text. When Online Booking is enabled, the message type list also includes **Online request: confirm by email**, **Online request: declined**, and **Confirmed online request (staff)** (email only).
 - **WhatsApp** supports plain text when the clinic has selected manual WhatsApp.
   Use the provider settings for approved WhatsApp templates.
 - **SMS and Web Push** show the configured copy in read-only mode. Their standard text exists in Spanish and English; in any other language patients get the English text.

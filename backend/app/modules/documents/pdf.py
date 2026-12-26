@@ -11,13 +11,14 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, date, datetime
 from html import escape
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 from app.core.pdf_render import html_to_pdf
 
 from .consent_markdown import list_value_css, render_consent_body
+from .consent_pdf import render_consent_html
 
 if TYPE_CHECKING:
     from app.core.auth.models import Clinic
@@ -635,6 +636,8 @@ class DocumentPDFService:
         patient: Patient,
         locale: str = "es",
         issued_by: str = "",
+        *,
+        professional: Any = None,
     ) -> asyncio.Future[bytes]:
         """Render the document to PDF bytes off the event loop."""
         return asyncio.to_thread(
@@ -644,6 +647,7 @@ class DocumentPDFService:
             patient,
             locale,
             issued_by,
+            professional=professional,
         )
 
     @classmethod
@@ -654,9 +658,13 @@ class DocumentPDFService:
         patient: Patient,
         locale: str = "es",
         issued_by: str = "",
+        *,
+        professional: Any = None,
     ) -> bytes:
         """Return the rendered PDF for a document."""
-        return await cls.async_generate_pdf(document, clinic, patient, locale, issued_by)
+        return await cls.async_generate_pdf(
+            document, clinic, patient, locale, issued_by, professional=professional
+        )
 
     # ------------------------------------------------------------------
     # Rendering
@@ -669,8 +677,12 @@ class DocumentPDFService:
         patient: Patient,
         locale: str,
         issued_by: str,
+        *,
+        professional: Any = None,
     ) -> bytes:
-        html = DocumentPDFService._generate_html(document, clinic, patient, locale, issued_by)
+        html = DocumentPDFService._generate_html(
+            document, clinic, patient, locale, issued_by, professional=professional
+        )
         return DocumentPDFService._html_to_pdf(html)
 
     @staticmethod
@@ -750,7 +762,17 @@ class DocumentPDFService:
         patient: Patient,
         locale: str,
         issued_by: str,
+        *,
+        professional: Any = None,
     ) -> str:
+        if document.document_type == "informed_consent":
+            return render_consent_html(
+                document,
+                clinic,
+                patient,
+                locale=locale,
+                professional=professional,
+            )
         labels = _LABELS.get(locale, _LABELS["en"])
         header = DocumentPDFService._letterhead(clinic)
 

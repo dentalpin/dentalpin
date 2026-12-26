@@ -68,6 +68,7 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   per-clinic `sms_daily_limit` (default 100/day, skips log
   `sms_rate_limited`).
 - Verified intake choices are applied through `set_verified_consents` during administrative review; issuing an intake must not enroll a patient.
+- Organizational appointment care notices (`CARE_NOTIFICATION_TYPES`: `appointment_confirmation`, `appointment_reminder`, `appointment_cancelled`) can bypass signed verified-consent and WhatsApp opt-in gates when the clinic enables `care_without_consent` (off by default); explicit patient opt-outs (`do_not_contact`, per-type, per-channel), inactive patients, missing contacts and recipient address matching always remain enforced, and commercial types are unaffected.
 - The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
 - `service.py` — CRUD for templates/preferences/settings/SMTP + the
   `should_send_notification` consent check. No send path here anymore.
@@ -102,6 +103,8 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   WhatsApp preference, a transactional `patient.updated` event setting
   `do_not_contact`, or erasure cancels an outstanding draft.
 
+The email editor supports `booking_received` for online booking. This transactional receipt has no confirmation token. Guard the entire call sentence with `{% if clinic_phone %}` in both bodies. Keep it separate from notification preferences and manual sends.
+
 ## Public API
 
 Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
@@ -134,7 +137,7 @@ read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
 Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
 
-The email editor includes `booking_staff_alert` when online booking is active. Keep this staff-only key out of patient notification preferences and manual sends. Its field list is restricted to appointment date, time, professional, catalog reason and inbox URL.
+The email editor includes `booking_confirmation`, `booking_rejection`, and `booking_staff_alert` when online booking is active (#1589, #1728). All three are email-only (`EMAIL_ONLY_KEYS`, 422 `email_only` on other channels) and must stay out of patient notification preferences, auto-send switches, and manual sends. `booking_staff_alert` is restricted to appointment date, time, professional, catalog reason and inbox URL; `booking_confirmation` and `booking_rejection` expose the requester variables queued by `online_booking/service.py`. DB-seeded system email templates extending `base.html` or wrapping plain text in `{% autoescape false %}` are unwrapped into editable fragments on selection.
 
 ## Dependencies
 
@@ -289,3 +292,11 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Calendar reminders (#1588)
+
+Read the optional calendar through the active module registry as described in `docs/technical/creating-modules.md` and ADR 0020. The notifications module never queries schedules tables or imports the optional module.
+
+The settings API reports `open_days_status` as `available`, `schedules_unavailable` or `no_weekly_hours`. A PUT requesting `reminder_mode=open_days` without a usable calendar returns 422. If the calendar becomes unavailable later, the sweep logs a warning and uses the saved `hours_before` without overwriting the selected mode.
+
+The local cutoff starts eligibility. A future scheduled appointment booked after that cutoff is picked up on the next sweep, even at night. The existing per-appointment and start-time deduplication key still applies.

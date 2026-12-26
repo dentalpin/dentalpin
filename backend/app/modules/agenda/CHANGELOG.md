@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- feat(#1834): show clinic-local appointment counts by professional in the Visit days calendar, with separate markers for appointments and marked visits and updated badge contrast.
+- feat(#1875): contributes a provider to the global record search (`agenda/search.py`).
+- feat: the treatment selector of the appointment modal (create, edit and the picker) shows the amount of the next pending instalment/session of a multi-session treatment with a `Next instalment: 3 of 12` label and the treatment total in small print, instead of the total alone; single-session treatments look as before. Frontend only.
 - fix: the staff appointment `.ics` export folds long lines at 75 UTF-8 bytes without splitting a character. (#1797)
 - feat: add informative specialist visit-day marks (`agenda_professional_visits`, `GET`/`PUT`/`DELETE /api/v1/agenda/professional-visits`) with a multi-select monthly modal from the agenda toolbar and high-contrast colored badges in week, day, and mobile views. Independent of `schedules`.
 - feat: keep the appointment reference when opening a patient file so the performed-treatment confirmation can suggest the clinician from the visit.

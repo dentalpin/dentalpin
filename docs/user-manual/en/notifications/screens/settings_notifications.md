@@ -58,6 +58,15 @@ Clinic-wide notification configuration.
 Open [Templates](notification_templates.md) to edit email or manual
 WhatsApp text by message type and language.
 
+### Send appointment notices without signed consent
+
+A clinic administrator can enable this switch under **Channels** and save.
+It is off by default. It applies to appointment confirmations, reminders
+and cancellations, including drafts prepared for manual WhatsApp delivery.
+The patient's contact and notification opt-outs still apply. The system
+templates omit treatment and notes. Other message types keep their usual
+consent rules.
+
 ### Add appointments to calendars
 
 Under **Channels**, turn on **Add appointments to calendars from email** and save. This setting defaults to off for each clinic.
@@ -132,3 +141,13 @@ reminders (7/14 days) and recall reminders. The reminder's hours-before
 must be a whole number from 1 to 168 (one week); with any other value the
 field shows an error and the settings can't be saved.
 
+
+## Reminder timing
+
+For **Appointment reminder**, **Hours before** remains the default.
+The reminder reads as one sentence: **Send [number] [hour(s) before / open day(s) before] at [time]**. To count openings, choose **open days before**, enter 1 to 30 and a clinic-local time from the list (24 h, every 30 minutes), then save. In this mode a **Fallback: N h** link below the sentence opens the lead time in hours that is used if the calendar becomes unavailable. It opens by itself when the stored value is invalid, so it can be corrected.
+With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count.
+
+If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.
+
+If Schedules is inactive or the clinic has no weekly shifts, the selector hides open days. Existing open-day reminders use the hours lead time and the system logs a warning. Restoring the calendar resumes the saved mode unless you saved the change to hours.
