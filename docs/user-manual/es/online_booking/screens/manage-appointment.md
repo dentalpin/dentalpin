@@ -9,9 +9,10 @@ related_endpoints:
 related_permissions: []
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/manage/[clinicId].vue
-  - backend/app/modules/online_booking/frontend/utils/appointmentCalendar.ts
+  - backend/app/modules/online_booking/frontend/composables/usePublicBooking.ts
+  - backend/app/modules/agenda/ics.py
   - backend/app/modules/online_booking/manage.py
-last_verified_commit: 0000000
+last_verified_commit: 7274284
 ---
 # Gestionar la cita (enlace del paciente)
 
@@ -22,7 +23,7 @@ La dirección es `https://<tu-dirección-de-dentalpin>/p/booking/manage/<id de l
 ## Qué ve el paciente
 
 - Solo la **fecha, la hora, el nombre, la dirección y el teléfono de la clínica**. Nunca el tratamiento, el profesional, el gabinete, las notas ni datos del paciente.
-- **Añadir a mi calendario:** cuando la clínica tiene activo el calendario de citas en **Ajustes › Comunicaciones** (`appointment_calendar.enabled`), la página muestra el bloque **Añadir a mi calendario** con un enlace a **Google Calendar** y la descarga local de un archivo **`.ics`** (Apple Calendar / Outlook), generados en el navegador sin abrir nuevas rutas públicas. También se muestra dentro del aviso mínimo (cuando cancelar o cambiar están desactivados), reutiliza el mismo identificador estable del evento que el `.ics` del email para no duplicar la cita, y no aparece con enlaces no válidos ni en citas canceladas o pasadas.
+- **Añadir a mi calendario** aparece si la clínica activa el calendario de citas en **Ajustes › Comunicaciones**. El paciente puede abrir **Google Calendar** o descargar `appointment.ics` para Apple Calendar u Outlook. Al cambiar el idioma de la página, cambia también el título de la cita en el calendario. El archivo corresponde al mismo evento que el adjunto del email, de modo que el calendario puede reconocer una cancelación posterior. El bloque sigue disponible dentro del plazo de aviso mínimo y se oculta si el enlace es inválido o la cita está cancelada o ya pasó.
 - **Cancelar:** abrir el enlace nunca cancela nada. El paciente debe pulsar **Sí, cancelar mi cita**. La cita se cancela, se envía el email de cancelación de siempre (que además quita el evento de su calendario si usas adjuntos de calendario) y el historial de la cita anota «cancelada por el paciente desde el enlace».
 - **Elegir otra hora:** enseña tus horas libres (las mismas reglas que la página de reservas). El paciente elige una y pulsa **Solicitar esta hora**. La cita actual **sigue vigente** hasta que recepción acepte la nueva.
 - Si la cita está más cerca que el **aviso mínimo** (24 horas por defecto), la página muestra el teléfono de la clínica. Lo mismo ocurre con «Cambiar» cuando la cita es con un profesional distinto del configurado para la reserva online.
