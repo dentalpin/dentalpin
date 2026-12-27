@@ -7,6 +7,12 @@ import SignatureCanvas from '../../app/components/shared/SignatureCanvas.vue'
 
 mockNuxtImport('useRuntimeConfig', () => () => ({ public: { apiBaseUrl: '' } }))
 
+const SelectStub = defineComponent({
+  props: ['modelValue', 'items'],
+  emits: ['update:modelValue'],
+  template: `<select :value="modelValue" @change="$emit('update:modelValue', $event.target.value)"><option v-for="item in items" :key="item.value" :value="item.value">{{ item.label }}</option></select>`
+})
+
 afterEach(() => {
   window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
@@ -71,11 +77,6 @@ describe('public consent signing', () => {
     })
     vi.stubGlobal('$fetch', fetch)
     window.history.replaceState(null, '', '/#synthetic-token')
-    const SelectStub = defineComponent({
-      props: ['modelValue', 'items'],
-      emits: ['update:modelValue'],
-      template: `<select :value="modelValue" @change="$emit('update:modelValue', $event.target.value)"><option v-for="item in items" :key="item.value" :value="item.value">{{ item.label }}</option></select>`
-    })
     const wrapper = await mountSuspended(ConsentPage, { global: { stubs: { USelect: SelectStub } } })
     await new Promise(resolve => setTimeout(resolve, 0))
     await flushPromises()
@@ -138,6 +139,121 @@ describe('public consent signing', () => {
       expect(fetch).toHaveBeenLastCalledWith('/api/v1/documents/public/consents/current/sign', expect.objectContaining({
         body: expect.objectContaining({ relationship_to_patient: 'patient', signer_id_document: null })
       }))
+    } finally { wrapper.unmount() }
+  })
+
+  it('prefills the signer ID from signer_id_proposal and sends it when the patient signs (#1916)', async () => {
+    const fetch = vi.fn(async (_url: string, options: { method?: string }) => {
+      if (options?.method === 'POST') return { data: { signed: true } }
+      return {
+        data: {
+          title: 'Synthetic consent',
+          text: 'Synthetic text',
+          patient: 'Patient Example',
+          signer_id_proposal: '12345678Z',
+          clinic: 'Example clinic',
+          purpose: 'sign'
+        }
+      }
+    })
+    vi.stubGlobal('$fetch', fetch)
+    window.history.replaceState(null, '', '/#synthetic-token')
+    const wrapper = await mountSuspended(ConsentPage)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await flushPromises()
+    try {
+      const idInput = wrapper.findAll('input')[1]!
+      expect((idInput.element as HTMLInputElement).value).toBe('12345678Z')
+      wrapper.getComponent(SignatureCanvas).vm.$emit('update:modelValue', 'data:image/png;base64,synthetic')
+      await flushPromises()
+      const confirm = wrapper.findAll('button').at(-1)!
+      expect(confirm.attributes('disabled')).toBeUndefined()
+      await confirm.trigger('click')
+      await flushPromises()
+      expect(fetch).toHaveBeenLastCalledWith('/api/v1/documents/public/consents/current/sign', expect.objectContaining({
+        method: 'POST',
+        body: expect.objectContaining({
+          signer_name: 'Patient Example',
+          relationship_to_patient: 'patient',
+          signer_id_document: '12345678Z'
+        })
+      }))
+    } finally { wrapper.unmount() }
+  })
+
+  it.each(['guardian', 'representative'] as const)(
+    'clears the prefilled ID for %s, blocks submit until filled, and restores it for patient (#1916)',
+    async (otherRelation) => {
+      vi.stubGlobal('$fetch', vi.fn(async () => ({
+        data: {
+          title: 'Synthetic consent',
+          text: 'Synthetic text',
+          patient: 'Patient Example',
+          signer_id_proposal: '12345678Z',
+          clinic: 'Example clinic',
+          purpose: 'sign'
+        }
+      })))
+      window.history.replaceState(null, '', '/#synthetic-token')
+      const wrapper = await mountSuspended(ConsentPage, { global: { stubs: { USelect: SelectStub } } })
+      await new Promise(resolve => setTimeout(resolve, 0))
+      await flushPromises()
+      try {
+        const signerInput = wrapper.findAll('input')[0]!
+        const idInput = wrapper.findAll('input')[1]!
+        expect((idInput.element as HTMLInputElement).value).toBe('12345678Z')
+
+        wrapper.getComponent(SignatureCanvas).vm.$emit('update:modelValue', 'data:image/png;base64,synthetic')
+        await flushPromises()
+
+        await wrapper.get('select').setValue(otherRelation)
+        await flushPromises()
+        expect((signerInput.element as HTMLInputElement).value).toBe('')
+        expect((idInput.element as HTMLInputElement).value).toBe('')
+        await signerInput.setValue('Signer Example')
+        await flushPromises()
+        expect(wrapper.findAll('button').at(-1)!.attributes('disabled')).toBeDefined()
+
+        await idInput.setValue('98765432A')
+        await flushPromises()
+        expect(wrapper.findAll('button').at(-1)!.attributes('disabled')).toBeUndefined()
+
+        await wrapper.get('select').setValue('patient')
+        await flushPromises()
+        expect((signerInput.element as HTMLInputElement).value).toBe('Patient Example')
+        expect((idInput.element as HTMLInputElement).value).toBe('12345678Z')
+      } finally { wrapper.unmount() }
+    }
+  )
+
+  it.each([
+    { label: 'both present', patient_id_document: 'DNI 12345678Z', patient_birth: '01/02/1980', showId: true, showBirth: true },
+    { label: 'only ID present', patient_id_document: 'DNI 12345678Z', patient_birth: '', showId: true, showBirth: false },
+    { label: 'only birth date present', patient_id_document: '', patient_birth: '01/02/1980', showId: false, showBirth: true },
+    { label: 'both empty strings', patient_id_document: '', patient_birth: '', showId: false, showBirth: false },
+    { label: 'both omitted', patient_id_document: undefined, patient_birth: undefined, showId: false, showBirth: false }
+  ])('renders consent-patient-id and consent-patient-birth only when non-empty ($label) (#1916)', async ({ patient_id_document, patient_birth, showId, showBirth }) => {
+    vi.stubGlobal('$fetch', vi.fn(async () => ({
+      data: {
+        title: 'Synthetic consent',
+        text: 'Synthetic text',
+        patient: 'Patient Example',
+        ...(patient_id_document !== undefined ? { patient_id_document } : {}),
+        ...(patient_birth !== undefined ? { patient_birth } : {}),
+        clinic: 'Example clinic',
+        purpose: 'sign'
+      }
+    })))
+    window.history.replaceState(null, '', '/#synthetic-token')
+    const wrapper = await mountSuspended(ConsentPage)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await flushPromises()
+    try {
+      const idEl = wrapper.find('[data-testid="consent-patient-id"]')
+      const birthEl = wrapper.find('[data-testid="consent-patient-birth"]')
+      expect(idEl.exists()).toBe(showId)
+      if (showId) expect(idEl.text()).toBe(patient_id_document)
+      expect(birthEl.exists()).toBe(showBirth)
     } finally { wrapper.unmount() }
   })
 })

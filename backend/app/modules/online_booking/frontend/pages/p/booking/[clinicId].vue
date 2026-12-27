@@ -44,7 +44,7 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 const route = useRoute()
 const { t, locale, locales, loadLocaleMessages } = useI18n()
 
-const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar']
+const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar', 'fa']
 const ALTCHA_LANGUAGE: Record<string, string> = { pt: 'pt-pt' }
 
 const clinicId = computed(() => String(route.params.clinicId || ''))
@@ -191,13 +191,19 @@ async function refreshAvailability() {
 
 const weekDays = computed(() => {
   const list = []
+  const formatDay = (day: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale(locale.value), { ...options, timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
   for (let i = 0; i < 7 && weekOffset.value + i < maxDays.value; i++) {
     const day = offsetDay(firstDay.value, weekOffset.value + i)
     list.push({
       day,
       enabled: (days.value[day] || []).length > 0,
-      label: new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
-        .format(new Date(`${day}T12:00:00Z`))
+      label: formatDay(day, { weekday: 'short', day: 'numeric' }),
+      // Persian and Arabic have no short weekday names, and the full ones
+      // overlap in a phone-width column: show the one-letter name there.
+      compact: formatDay(day, { weekday: 'short' }) === formatDay(day, { weekday: 'long' })
+        ? formatDay(day, { weekday: 'narrow', day: 'numeric' })
+        : ''
     })
   }
   return list
@@ -643,13 +649,18 @@ const resultBodyValues = computed(() => {
               type="button"
               :disabled="!item.enabled"
               :aria-pressed="item.day === chosenDay"
+              :aria-label="item.label"
               class="rounded-md border px-1 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               :class="item.day === chosenDay ? 'text-white' : 'border-[var(--ui-border)]'"
               :style="item.day === chosenDay ? { backgroundColor: accent, borderColor: accent, color: accentForeground(accent) } : {}"
               data-testid="booking-day"
               @click="chooseDay(item.day)"
             >
-              {{ item.label }}
+              <span :class="{ 'hidden sm:inline': item.compact }">{{ item.label }}</span>
+              <span
+                v-if="item.compact"
+                class="sm:hidden"
+              >{{ item.compact }}</span>
             </button>
           </div>
 

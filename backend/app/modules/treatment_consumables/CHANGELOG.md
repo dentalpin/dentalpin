@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1930): performing a treatment no longer deducts a deactivated inventory item. Its links are kept; `GET /treatment_consumables/` and the `get_treatment_consumables` tool return `item_is_active`, and the list shows an "Inactive" badge.
 
 - feat(#1606): the deduction ledger actor of `odontogram.treatment.performed` is `recorded_by` when present, before `performed_by`.
