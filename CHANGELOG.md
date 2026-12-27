@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Catalog:** in a language the default treatments have no name in (German, Hungarian, Italian, Polish, Portuguese and others), the treatment edit window shows the Spanish or English name and saves; before, the name was empty and Save did nothing (#1938).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added
