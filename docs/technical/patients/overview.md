@@ -48,7 +48,7 @@ The same query can return different rows depending on how the database was
 created. Beyond the fallback `translate()` table, only `unaccent` expands
 `ß` to `ss`, `æ` to `ae` and `œ` to `oe`.
 
-An index on the folded expression could speed up searches. In a benchmark
+A plain btree on the folded expression does not help `LIKE '%…%'`; speeding up searches would take a `pg_trgm` GIN index on `search_fold(col)`. In a benchmark
 on 200,000 rows, folding took 133 ms versus 44 ms for `ILIKE`, both with
 parallel scans.
 

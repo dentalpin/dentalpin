@@ -27,7 +27,7 @@ async def catalog_clinic_setup(
         name="Catalog Test Clinic",
         tax_id="B87654321",
         address={"street": "Catalog St", "city": "Madrid"},
-        settings={"slot_duration_min": 15, "communication_language": "en"},
+        settings={"slot_duration_min": 15},
     )
     db_session.add(clinic)
     await db_session.flush()
