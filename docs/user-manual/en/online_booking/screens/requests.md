@@ -6,6 +6,7 @@ related_endpoints:
   - GET /api/v1/online_booking/requests
   - GET /api/v1/online_booking/requests/count
   - GET /api/v1/online_booking/requests/{request_id}/patient-suggestions
+  - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
   - GET /api/v1/online_booking/settings/integration
@@ -23,7 +24,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: c2ec5383
+last_verified_commit: 0000000
 ---
 # Online requests
 
@@ -55,7 +56,13 @@ Above the list, the tabs **Pending**, **Accepted**, **Rejected** and **Expired**
 
 In **Public page settings**, find **Notify new requests to**. Select **Add email** for each authorized staff address (up to ten) and save. Duplicate addresses count once. To turn alerts off, remove every address with the trash icon and save.
 
-When the patient confirms the request, each recipient gets a separate email with the date, time, reason, professional and an inbox link. Open the link and sign in to the clinic to accept or reject the request. The email omits the patient's name, contact details and comment. Edit **Confirmed online request (staff)** in the Notifications email templates.
+Staff alerts go out when the patient confirms by email or immediately if email confirmation is off. Each recipient gets a separate email with the date, time, reason, professional and an inbox link. Open the link and sign in to the clinic to accept or reject the request. The email omits the patient's name, contact details and comment. Edit **Confirmed online request (staff)** in the Notifications email templates.
+
+## Email confirmation
+
+In **Public page settings**, **Require email confirmation** is on by default. Links last 10 minutes. Choose a window from 10 to 1440 minutes (24 hours) and save. Changes apply to new requests.
+
+Clear the checkbox and save to receive new requests as **Confirmed** immediately. They hold the slot until a decision or the requested start time. After that time, you have seven days to reject the request or accept it for a future slot. The email address is unverified, so check the contact details before creating the appointment. In **Notifications → Templates**, select email and **Online request received** to edit the receipt in English or Spanish. If the system skips the summary email, the request still reaches the inbox and staff alerts are still attempted.
 
 ## Requests taken by phone or chat
 
@@ -68,3 +75,5 @@ To connect an integration, an administrator opens **Public page settings**, save
 **Replace secret** creates a new one and the old one stops working at once; use it if the secret may have leaked or when you change provider. **Close access** stops the integration from sending requests; those already received stay in the list. DentalPin keeps no record of who changes the secret or when: note it elsewhere if you need it.
 
 These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.
+
+The form also shows a month calendar with the free times of the chosen professional: days with free times are green, closed days are dimmed. Pick a day and a time to fill the date and time fields (they stay editable).

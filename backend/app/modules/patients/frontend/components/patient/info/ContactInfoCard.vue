@@ -107,10 +107,7 @@ const guardianRelationshipLabel = computed(() => {
         :copy-aria-label="t('patients.contactInfo.copyEmail')"
       />
 
-      <div
-        v-if="formattedAddress"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-map-pin"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -122,7 +119,7 @@ const guardianRelationshipLabel = computed(() => {
           </dt>
           <dd class="text-body text-default break-words">
             <span
-              v-for="(line, idx) in formattedAddress"
+              v-for="(line, idx) in formattedAddress ?? ['—']"
               :key="idx"
               class="block"
             >{{ line }}</span>

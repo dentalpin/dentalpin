@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: f0bf8b93
+last_verified_commit: 672c1ee
 ---
 
 # Treatment plan detail
@@ -117,7 +117,11 @@ categories (Restorative, Surgery, Endodontics, Orthodontics) plus the
   trailing pending sessions without touching already completed sessions;
   reducing below the number of completed sessions is refused. Quotes
   generated or synced from the plan display the line as `N × P` using
-  quantity `N`.
+  quantity `N`. Users allowed to change prices
+  (`odontogram.treatments.price_override`) also see **Price per
+  instalment**, prefilled with the catalog price; a different amount
+  applies to every instalment (e.g. `12 × 80 = 960`) and flows to the
+  sessions, the quote and the production booked on completion.
 
 ### If you already marked treatments as planned in Diagnosis
 

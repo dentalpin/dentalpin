@@ -80,14 +80,24 @@ beforeEach(() => {
 })
 
 describe('useProfessionalVisits helpers', () => {
-  it('computes readable contrast text color for light and dark colors', () => {
-    expect(getContrastTextColor('#1d4ed8')).toBe('#ffffff')
-    expect(getContrastTextColor('#7c3aed')).toBe('#ffffff')
-    expect(getContrastTextColor('#000')).toBe('#ffffff')
-    expect(getContrastTextColor('#facc15')).toBe('#0f172a')
-    expect(getContrastTextColor('#fde047')).toBe('#0f172a')
-    expect(getContrastTextColor('#fff')).toBe('#0f172a')
-    expect(getContrastTextColor('not-a-hex')).toBe('#ffffff')
+  it.each([
+    ['#3b82f6', '#ffffff'],
+    ['#2563eb', '#ffffff'],
+    ['#22c55e', '#0f172a'],
+    ['#f59e0b', '#0f172a'],
+    ['#facc15', '#0f172a'],
+    ['#7c3aed', '#ffffff'],
+    ['#f97316', '#0f172a'],
+    ['#6b7280', '#ffffff'],
+    ['#000000', '#ffffff'],
+    ['#ffffff', '#0f172a'],
+    ['#000', '#ffffff'],
+    ['#fff', '#0f172a'],
+    ['#38f', '#ffffff'],
+    ['#9f3', '#0f172a'],
+    ['not-a-hex', '#ffffff']
+  ])('uses the 3:1 white contrast threshold for %s', (background, foreground) => {
+    expect(getContrastTextColor(background)).toBe(foreground)
   })
 
   it('formats optional time ranges cleanly', () => {
@@ -131,19 +141,14 @@ describe('useProfessionalVisits helpers', () => {
 })
 
 describe('ProfessionalVisitDaysModal', () => {
-  it('supports multi-selecting and unmarking days in a single batch save', async () => {
-    apiGet.mockResolvedValue({
-      data: [
-        makeVisit({ id: 'existing-1', user_id: 'prof-1', visit_date: '2026-05-06' }),
-        makeVisit({ id: 'other-1', user_id: 'prof-2', visit_date: '2026-05-10' })
-      ]
-    })
-    apiPut.mockResolvedValue({ data: [] })
+  const appointmentDaysUrl = '/api/v1/agenda/professional-appointment-days?start=2026-05-01&end=2026-05-31'
+  const visitsUrl = '/api/v1/agenda/professional-visits?start=2026-05-01&end=2026-05-31'
 
+  async function mountModal(visibleProfessionals = professionals, initiallyOpen = false) {
     const wrapper = await mountSuspended(ProfessionalVisitDaysModal, {
       props: {
-        open: false,
-        professionals,
+        open: initiallyOpen,
+        professionals: visibleProfessionals,
         initialDate: new Date('2026-05-01T00:00:00')
       },
       global: {
@@ -155,9 +160,118 @@ describe('ProfessionalVisitDaysModal', () => {
         }
       }
     })
-
-    await wrapper.setProps({ open: true })
+    if (!initiallyOpen) await wrapper.setProps({ open: true })
     await flushPromises()
+    return wrapper
+  }
+
+  it('shows both shapes, groups by date and caps marks while retaining all tooltip counts', async () => {
+    const visibleProfessionals = [
+      { ...professionals[0]!, color: '#3b82f6' },
+      professionals[1]!,
+      { ...professionals[1]!, id: 'prof-3', first_name: 'Nora', color: '#7c3aed' },
+      { ...professionals[1]!, id: 'prof-4', first_name: 'Hugo', color: '#22c55e' },
+      { ...professionals[1]!, id: 'prof-5', first_name: 'Eva', color: '#f97316' }
+    ]
+    apiGet.mockResolvedValue({ data: [makeVisit()] })
+    apiRaw.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [
+          ...visibleProfessionals.map((prof, index) => ({
+            professional_id: prof.id,
+            date: '2026-05-04',
+            count: index + 1
+          })),
+          { professional_id: 'prof-2', date: '2026-05-05', count: 2 }
+        ]
+      })
+    })
+
+    // The agenda loads the modal asynchronously and it can mount already open.
+    const wrapper = await mountModal(visibleProfessionals, true)
+    const mixed = wrapper.get('[data-testid="visit-day-2026-05-04"]')
+    expect(mixed.findAll('[data-mark="visit"]')).toHaveLength(1)
+    const bars = mixed.findAll('[data-mark="appointment"]')
+    expect(bars).toHaveLength(3)
+    expect(bars[0]?.attributes('style')).toMatch(/#3b82f6|rgb\(59, 130, 246\)/)
+    expect(bars[1]?.attributes('style')).toMatch(/#facc15|rgb\(250, 204, 21\)/)
+    expect(mixed.text()).toContain('+2')
+    expect(mixed.attributes('title')).toMatch(/Clara Vega: 1\b/)
+    expect(mixed.attributes('title')).toMatch(/Eva Ríos: 5\b/)
+    expect(wrapper.get('[data-testid="visit-day-2026-05-05"]').findAll('[data-mark="appointment"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="visit-day-2026-05-06"]').find('[data-mark]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="visit-prof-prof-1"] .ring-white').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="visit-prof-prof-2"]').trigger('click')
+    expect(wrapper.get('[data-testid="visit-prof-prof-2"]').attributes('aria-checked')).toBe('true')
+    expect(apiGet.mock.calls).toEqual([[visitsUrl]])
+    expect(apiRaw).toHaveBeenCalledExactlyOnceWith(appointmentDaysUrl, { signal: expect.anything() })
+    wrapper.unmount()
+  })
+
+  it('warns when appointment counts fail and still saves marked visits', async () => {
+    apiGet.mockResolvedValue({ data: [makeVisit()] })
+    apiRaw.mockResolvedValue({ ok: false, status: 503 })
+    apiPut.mockResolvedValue({ data: [] })
+
+    const wrapper = await mountModal()
+    expect(wrapper.get('[role="status"]').text()).toMatch(/appointment|cita/i)
+    expect(wrapper.get('[data-testid="visit-day-2026-05-04"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="visit-day-2026-05-05"]').trigger('click')
+    await wrapper.get('[data-testid="visit-days-save-btn"]').trigger('click')
+    expect(apiPut).toHaveBeenCalledWith(
+      '/api/v1/agenda/professional-visits',
+      expect.objectContaining({ add_dates: ['2026-05-05'] })
+    )
+    wrapper.unmount()
+  })
+
+  it('starts both requests and ignores responses from the previous month', async () => {
+    let finishMay: (result: { ok: true, json: () => Promise<{ data: unknown[] }> }) => void = () => {}
+    apiGet.mockImplementation(async (url: string) => ({ data: url === visitsUrl ? [makeVisit()] : [] }))
+    apiRaw.mockImplementation((url: string) => {
+      if (url === appointmentDaysUrl) {
+        return new Promise((resolve) => {
+          finishMay = resolve
+        })
+      }
+      return Promise.resolve({ ok: true, json: async () => ({ data: [] }) })
+    })
+    const wrapper = await mountModal()
+    expect(apiGet.mock.calls).toEqual([[visitsUrl]])
+    expect(apiRaw).toHaveBeenCalledExactlyOnceWith(appointmentDaysUrl, { signal: expect.anything() })
+    expect(wrapper.get('[data-testid="visit-day-2026-05-04"]').attributes('aria-pressed')).toBe('true')
+
+    await wrapper.get('[data-testid="visit-days-next-month"]').trigger('click')
+    finishMay({
+      ok: true,
+      json: async () => ({ data: [{ professional_id: 'prof-1', date: '2026-06-02', count: 5 }] })
+    })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="visit-day-2026-06-02"]').find('[data-mark]').exists()).toBe(false)
+    expect(apiGet.mock.calls[1]).toEqual(['/api/v1/agenda/professional-visits?start=2026-06-01&end=2026-06-30'])
+    expect(apiRaw).toHaveBeenNthCalledWith(
+      2,
+      '/api/v1/agenda/professional-appointment-days?start=2026-06-01&end=2026-06-30',
+      { signal: expect.anything() }
+    )
+    wrapper.unmount()
+  })
+
+  it('supports multi-selecting and unmarking days in a single batch save', async () => {
+    apiGet.mockImplementation(async (url: string) => ({
+      data: url === visitsUrl
+        ? [
+            makeVisit({ id: 'existing-1', user_id: 'prof-1', visit_date: '2026-05-06' }),
+            makeVisit({ id: 'other-1', user_id: 'prof-2', visit_date: '2026-05-10' })
+          ]
+        : []
+    }))
+    apiRaw.mockResolvedValue({ ok: true, json: async () => ({ data: [] }) })
+    apiPut.mockResolvedValue({ data: [] })
+
+    const wrapper = await mountModal()
 
     // Unmark existing May 6 and mark May 3, 10, 17, 24
     await wrapper.get('[data-testid="visit-day-2026-05-06"]').trigger('click')

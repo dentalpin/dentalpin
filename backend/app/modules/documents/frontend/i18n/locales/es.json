@@ -109,7 +109,7 @@
       "title": "Consentimientos informados",
       "template": "Plantilla de la clínica",
       "selectTemplate": "Selecciona una plantilla",
-      "create": "Crear y obtener enlace",
+      "create": "Crear consentimiento",
       "editTemplate": "Editar plantilla",
       "manageTemplate": "Crear o editar plantilla",
       "templateTitle": "Título de la plantilla",
@@ -130,6 +130,7 @@
       "relationship": "Relación con el paciente",
       "idDocument": "DNI/NIE / documento de identidad",
       "idDocumentHint": "Obligatorio si firmas como tutor o representante; opcional si eres el paciente. Solo letras A–Z, números y - . /.",
+      "patientBirth": "Fecha de nacimiento: {date}",
       "patient": "Paciente",
       "guardian": "Tutor o tutora",
       "representative": "Representante",
@@ -160,7 +161,26 @@
       "signedToast": "Consentimiento firmado",
       "formatHelp": "Formato: empiece una línea con # (título) o ## / ### (subtítulos), ponga el texto entre **dos asteriscos** para negrita o *un asterisco* para cursiva, y empiece las líneas con - o 1. para listas. Una línea en blanco inicia un párrafo nuevo. Todo lo demás, incluidos HTML y enlaces, se muestra tal como se escribe.",
       "variablesHelp": "Variables: escriba {variables} en el texto y se rellenan al crear un consentimiento desde esta plantilla (paciente, clínica, profesional y fecha en que se prepara). Si falta un dato, aparece ââââ para escribirlo antes de firmar. Los nombres desconocidos se dejan tal cual.",
-      "unknownVariables": "Algunas variables de la plantilla no se reconocieron y se dejaron tal cual: {names}"
+      "unknownVariables": "Algunas variables de la plantilla no se reconocieron y se dejaron tal cual: {names}",
+      "practitioner": "Facultativo",
+      "selectPractitioner": "Selecciona un facultativo",
+      "practitionerRequired": "Obligatorio para crear el consentimiento",
+      "defaultFromTodayAppointment": "Tomado de la cita de hoy",
+      "defaultFromTreatmentPlan": "Tomado del plan de tratamiento activo",
+      "defaultFromCurrentUser": "Tomado de tu usuario profesional",
+      "beforeSigningTitle": "Antes de firmar",
+      "beforeSigningHelp": "Faltan datos que esta plantilla utiliza. Complétalos ahora para rellenar el documento o continúa sin completarlos.",
+      "missingField": {
+        "patient_id_document": "DNI / documento de identidad del paciente",
+        "patient_birth_date": "Fecha de nacimiento del paciente",
+        "patient_phone": "Teléfono del paciente",
+        "professional_license": "Nº de colegiado del facultativo"
+      },
+      "licenseSettingsHint": "Se aplicará solo a este documento. Para guardarlo siempre, ve a Ajustes › Usuarios.",
+      "saveToPatient": "Guardar también en la ficha del paciente",
+      "continue": "Continuar",
+      "continueWithoutCompleting": "Continuar sin completar",
+      "continuedWithBlanks": "Aviso: el documento llevará huecos (————) en los datos sin completar."
     }
   }
 }

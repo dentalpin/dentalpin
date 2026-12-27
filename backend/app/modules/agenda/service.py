@@ -6,10 +6,11 @@ Moved from ``app.modules.clinical.service`` in Fase B.2 chunk 1.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import Date, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -285,6 +286,34 @@ class AppointmentService:
         query = query.offset(offset).limit(page_size)
         result = await db.execute(query)
         return list(result.scalars().all()), total
+
+    @staticmethod
+    async def list_professional_appointment_days(
+        db: AsyncSession,
+        clinic_id: UUID,
+        *,
+        start: date,
+        end: date,
+        clinic_tz: ZoneInfo,
+        professional_id: UUID | None = None,
+    ) -> list[tuple[UUID, date, int]]:
+        """Count non-cancelled appointments by professional and local start day."""
+        local_date = cast(func.timezone(clinic_tz.key, Appointment.start_time), Date)
+        query = select(Appointment.professional_id, local_date, func.count()).where(
+            Appointment.clinic_id == clinic_id,
+            Appointment.status != "cancelled",
+            Appointment.start_time >= datetime.combine(start, time.min, tzinfo=clinic_tz),
+            Appointment.start_time <= datetime.combine(end, time.max, tzinfo=clinic_tz),
+        )
+        if professional_id is not None:
+            query = query.where(Appointment.professional_id == professional_id)
+
+        result = await db.execute(
+            query.group_by(local_date, Appointment.professional_id).order_by(
+                local_date, Appointment.professional_id
+            )
+        )
+        return [(professional, day, count) for professional, day, count in result]
 
     @staticmethod
     async def list_status_events(

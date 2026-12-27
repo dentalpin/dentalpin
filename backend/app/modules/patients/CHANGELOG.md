@@ -1,6 +1,11 @@
 # Changelog — patients module
 
 ## Unreleased
+- feat(#1778): `ClinicalTab` exposes the `patient.diagnosis.view` slot (ctx `{ patientId, readonly? }`) so modules can replace the Diagnosis mode without `patients` importing them; when no entry matches, the classic `DiagnosisModeContainer` renders unchanged.
+- fix(#1866): the patient record's Personal info and Contact cards always show gender, document, profession, workplace, notes and address, with an em dash when empty, instead of hiding the row.
+- feat(#1875): contributes a provider to the global record search (`patients/search.py`) and the shared `name_match` helper the other providers use.
+- fix(#1377): searches ignore case and diacritics: `rodriguez` finds `Rodríguez` and `munoz` finds `Muñoz`. New SQL function `search_fold(text)` (migration `pat_0005`, also created by `create_all` for tests) uses the `unaccent` extension when the database user can enable it and a built-in `translate()` table otherwise; `app.core.text_search.fold_contains` is the shared helper, used by `app.core.list_query.search_condition` (patients and leads) and by the patient-name matching of the invoice, payment, quote and treatment-plan lists (plan titles too).
+- fix: the patient's budgets list no longer ends with a "View all budgets" link. It opened the clinic-wide `/budgets` list (the page ignores `patient_id`) and the card is already paginated over all of the patient's budgets. The `patientDetail.viewAllBudgets` i18n key is removed.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.

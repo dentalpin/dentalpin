@@ -7,8 +7,9 @@ in a form field. We:
 
 1. Read the uploaded body and verify its sha256 matches the claim
    (the agent could be buggy or compromised — never trust the form).
-2. Look up the :class:`FileStaging` row by ``(job_id, sha256, status=pending)``.
-3. Resolve the owning patient via :class:`EntityMapping`.
+2. Look up every :class:`FileStaging` row by ``(job_id, sha256)``; a file
+   attached twice in the source has one row per attachment.
+3. Resolve the owning patient of each via :class:`EntityMapping`.
 4. Hand off to :class:`media.DocumentService.create_document` so the
    bytes live in the storage backend, get a thumbnail, etc.
 5. Flip ``FileStaging.status`` to ``received`` and store the document id.
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import HTTPException, UploadFile, status
@@ -51,34 +53,60 @@ async def ingest_binary(
             detail=f"sha256 mismatch: claimed={claimed_sha256} actual={actual_sha}",
         )
 
-    staging = await _find_staging(db, job_id=job.id, sha256=actual_sha)
-    if staging is None:
+    stagings = await _find_stagings(db, job_id=job.id, sha256=actual_sha)
+    if not stagings:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"no FileStaging row for sha256={actual_sha} in job {job.id}",
         )
-    if staging.status == "received":
+    pending = [row for row in stagings if row.status != "received"]
+    if not pending:
         return {
-            "staging_id": str(staging.id),
-            "document_id": str(staging.resolved_document_id),
+            "staging_id": str(stagings[0].id),
+            "document_id": str(stagings[0].resolved_document_id),
             "status": "already_received",
         }
 
-    patient_id = await _resolve_patient_for_staging(db, staging=staging)
-    if patient_id is None:
-        # Agent should retry — the patient_document mapping likely
-        # hasn't been written yet (execute pipeline still running).
+    stored: list[tuple[FileStaging, Any]] = []
+    for staging in pending:
+        patient_id = await _resolve_patient_for_staging(db, staging=staging)
+        if patient_id is None:
+            continue
+        document = await _store_document(
+            db, job=job, staging=staging, patient_id=patient_id, body=body
+        )
+        stored.append((staging, document))
+
+    for staging, document in stored:
+        await publish_binary_resolved(job.id, staging.id, document.id)
+
+    if len(stored) < len(pending):
+        # Agent should retry: the patient_document mapping likely hasn't
+        # been written yet (execute pipeline still running). Keep what was
+        # stored; the retry skips it and only attaches the rest.
+        await db.commit()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="parent patient not yet mapped — retry once execute completes",
         )
 
+    staging, document = stored[0]
+    return {
+        "staging_id": str(staging.id),
+        "document_id": str(document.id),
+        "status": "received",
+    }
+
+
+async def _store_document(
+    db: AsyncSession, *, job: ImportJob, staging: FileStaging, patient_id: Any, body: bytes
+) -> Any:
+    """Attach the file to one patient and mark its staging row received."""
     # Late import keeps the module loadable when media isn't installed
     # (e.g. uninstall test of media; though we depend on it so this is
     # mostly defensive). Mime/document_type come from the staging hint.
     from app.modules.media.service import DocumentService
 
-    mime = staging.mime_hint or "application/octet-stream"
     title = staging.relative_path.rsplit("/", 1)[-1] or "documento importado"
 
     document = await DocumentService.create_document(
@@ -88,7 +116,7 @@ async def ingest_binary(
         user_id=job.created_by,
         file_data=body,
         original_filename=title,
-        mime_type=mime,
+        mime_type=staging.mime_hint or "application/octet-stream",
         document_type="imported",
         title=title,
         description=f"Importado dental-bridge (job {job.id})",
@@ -96,28 +124,29 @@ async def ingest_binary(
 
     staging.status = "received"
     staging.resolved_document_id = document.id
-    from datetime import UTC, datetime
-
     staging.received_at = datetime.now(UTC)
     await db.flush()
-
-    await publish_binary_resolved(job.id, staging.id, document.id)
-
-    return {
-        "staging_id": str(staging.id),
-        "document_id": str(document.id),
-        "status": "received",
-    }
+    return document
 
 
-async def _find_staging(db: AsyncSession, *, job_id: Any, sha256: str) -> FileStaging | None:
+async def _find_stagings(db: AsyncSession, *, job_id: Any, sha256: str) -> list[FileStaging]:
+    """Every manifest entry with this content: one file can belong to two
+    patients, or twice to the same one.
+
+    The rows are locked because the agent then uploads the same bytes once
+    per entry, and two uploads at the same time would both store them.
+    """
     result = await db.execute(
-        select(FileStaging).where(
+        select(FileStaging)
+        .where(
             FileStaging.job_id == job_id,
             FileStaging.sha256 == sha256,
         )
+        .order_by(FileStaging.canonical_uuid)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
-    return result.scalar_one_or_none()
+    return list(result.scalars().all())
 
 
 async def _resolve_patient_for_staging(db: AsyncSession, *, staging: FileStaging) -> Any | None:

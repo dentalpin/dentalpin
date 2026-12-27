@@ -10,7 +10,8 @@
  * uses. It deliberately does NOT emit `done`: the host closes the whole
  * modal on `done`, and the other follow-up actions should stay usable.
  */
-import type { ApiResponse, Appointment, AppointmentTreatmentBrief } from '~~/app/types'
+import type { ApiResponse, Appointment, AppointmentTreatmentBrief, TreatmentPlanDetail } from '~~/app/types'
+import { nextPendingSession, nextSessionText, type NextSessionInfo } from '~/utils/planItemSessions'
 
 const props = defineProps<{
   appointment: { id: string }
@@ -21,6 +22,7 @@ defineEmits<{ done: [] }>()
 const { t, locale } = useI18n()
 const api = useApi()
 const { completeItem } = useTreatmentPlans()
+const { formatPrice } = useCatalog()
 
 const pendingLinked = ref<AppointmentTreatmentBrief[]>([])
 const checked = ref<Record<string, boolean>>({})
@@ -29,6 +31,29 @@ const markedCount = ref<number | null>(null)
 // Pre-filled with the visit's professional (or the current user).
 const performedBy = ref<string | null>(null)
 const appointmentProfessionalId = ref<string | null>(null)
+// Next pending session per plan item: ticking a multi-session treatment completes
+// ONE session, so say which one (and how much) before the user confirms.
+const nextSessions = ref<Record<string, NextSessionInfo>>({})
+
+async function loadNextSessions(items: AppointmentTreatmentBrief[]) {
+  const planIds = [...new Set(items.map(tr => tr.plan_id).filter((id): id is string => !!id))]
+  const found: Record<string, NextSessionInfo> = {}
+  await Promise.all(planIds.map(async (planId) => {
+    try {
+      const res = await api.get<ApiResponse<TreatmentPlanDetail>>(
+        `/api/v1/treatment_plan/treatment-plans/${planId}`,
+        { errorToast: false }
+      )
+      for (const item of res.data.items ?? []) {
+        const info = nextPendingSession(item.sessions)
+        if (info) found[item.id] = info
+      }
+    } catch {
+      // Cosmetic only: without it the row shows just the treatment name.
+    }
+  }))
+  nextSessions.value = found
+}
 
 // The ctx appointment comes from whatever list payload triggered the
 // dialog — re-fetch the detail so `treatments` is always present.
@@ -43,6 +68,7 @@ onMounted(async () => {
     )
     appointmentProfessionalId.value = res.data.professional_id ?? null
     checked.value = Object.fromEntries(pendingLinked.value.map(tr => [tr.id, true]))
+    await loadNextSessions(pendingLinked.value)
   } catch {
     pendingLinked.value = []
   }
@@ -99,6 +125,13 @@ async function markPerformed() {
               v-if="tr.tooth_number"
               class="text-caption text-subtle"
             >#{{ tr.tooth_number }}</span>
+            <span
+              v-if="nextSessions[tr.planned_item_id]"
+              class="block text-caption text-subtle"
+            >
+              {{ nextSessionText(nextSessions[tr.planned_item_id]!, t) }}
+              · {{ formatPrice(nextSessions[tr.planned_item_id]!.amount) }}
+            </span>
           </span>
         </label>
       </div>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
+- feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
+- feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.
+- fix(#1844): reuse billing's single `open_receivables` and `overdue_invoice_conditions` definitions so fully credited invoices drop out of `overdue_count`, `get_overdue_invoices` and `get_overdue_totals`, partially credited ones carry only their net remainder, and `get_patient_summary` avoids double-subtracting credit notes on `balance_pending`.
 - fix(#1756): the Budgets report "By status" card labels `sent` quotes through `budget.status.sent`; it showed the raw value `sent` in every language. `getBudgetStatusLabel` is typed over `BudgetStatus`, so a missing status fails typecheck.
 - fix(#1638): "Top treatments" (`/reports/budgets/by-treatment`) sums each line at `budget.pricing.net_line_total` (after the line discount and its share of the quote's global discount), so the column adds up to `Budget.total` like the summary and by-status cards. It summed `line_total`, the line before the global discount.
 - fix(#1640): the patient billing summary's `total_budgeted` and `total_discount` count each quote number once, at its latest live (not deleted) version. A quote rejected as v1 and accepted as v2 after a resend, or duplicated into a new version, was summed once per version. `work_in_progress` / `work_completed` are unchanged (per accepted version); the budget report still counts every version.
