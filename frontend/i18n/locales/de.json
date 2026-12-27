@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "Ausstehend",
       "allCaughtUp": "Alles erledigt",
+      "partialError": "Einige Zähler konnten nicht geladen werden",
       "sources": {
         "calls": "Anstehende Anrufe",
         "budgets": "Unbeantwortete Kostenvoranschläge",

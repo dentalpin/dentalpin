@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "待处理",
       "allCaughtUp": "已全部处理",
+      "partialError": "部分计数器未能加载",
       "sources": {
         "calls": "待拨回访电话",
         "budgets": "未回复报价单",

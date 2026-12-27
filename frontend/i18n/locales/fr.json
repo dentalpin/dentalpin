@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "En attente",
       "allCaughtUp": "Tout est à jour",
+      "partialError": "Certains compteurs n’ont pas pu être chargés",
       "sources": {
         "calls": "Appels à passer",
         "budgets": "Devis sans réponse",

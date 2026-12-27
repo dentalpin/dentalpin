@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "लंबित",
       "allCaughtUp": "सब कुछ अद्यतन है",
+      "partialError": "कुछ काउंटर लोड नहीं हो सके",
       "sources": {
         "calls": "करने के लिए कॉल",
         "budgets": "अनुत्तरित अनुमान",

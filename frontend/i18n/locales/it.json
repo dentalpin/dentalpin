@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "In sospeso",
       "allCaughtUp": "Tutto aggiornato",
+      "partialError": "Non è stato possibile caricare alcuni contatori",
       "sources": {
         "calls": "Chiamate da effettuare",
         "budgets": "Preventivi senza risposta",

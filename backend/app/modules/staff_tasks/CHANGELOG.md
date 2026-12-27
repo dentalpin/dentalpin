@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(tasks): read and sync `?status=` query parameter on `/tasks` so links can open the board pre-filtered (e.g. `?status=open`).
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1745): `create_staff_task` and `update_staff_task_status` pass `ctx.supervisor_id` as the acting user. They passed `None`, so a task created through the copilot had no `created_by` and a claim through it left the task `claimed` with no assignee.
 - fix(#1364): `list_tasks` sorts open and claimed tasks first and done and cancelled tasks after them. It sorted on `completed_at`, which only `done` stamps, so a cancelled task was listed among the open work by due date and could lead the board.

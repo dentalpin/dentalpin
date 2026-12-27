@@ -6,7 +6,7 @@ defineProps<{ ctx?: unknown }>()
 const { t } = useI18n()
 const { currentClinic } = useClinicState()
 const active = useActiveModulesState()
-const { counters, eligibleSources, loading, loaded, allZero, refresh } = usePendingCounters()
+const { counters, eligibleSources, hasErrors, loading, loaded, allZero, refresh } = usePendingCounters()
 
 const activeSignature = computed(() =>
   (active.value ?? []).map(m => m.name).sort().join(',')
@@ -34,7 +34,7 @@ function countColorClass(count: number, tone: PendingCounterTone): string {
 
 <template>
   <SectionCard
-    v-if="(loading && !loaded && eligibleSources.length > 0) || counters.length > 0"
+    v-if="(loading && !loaded && eligibleSources.length > 0) || counters.length > 0 || hasErrors"
     icon="i-lucide-list-checks"
     icon-role="primary"
     :title="t('dashboard.pending.title')"
@@ -66,7 +66,22 @@ function countColorClass(count: number, tone: PendingCounterTone): string {
         <span>{{ t('dashboard.pending.allCaughtUp') }}</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div
+        v-else-if="hasErrors"
+        data-testid="pending-partial-error"
+        class="flex items-center gap-2 rounded-lg border border-default bg-elevated/50 px-3 py-2 text-sm text-muted"
+      >
+        <UIcon
+          name="i-lucide-alert-circle"
+          class="size-4 shrink-0 text-warning"
+        />
+        <span>{{ t('dashboard.pending.partialError') }}</span>
+      </div>
+
+      <div
+        v-if="counters.length > 0"
+        class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+      >
         <NuxtLink
           v-for="item in counters"
           :key="item.id"

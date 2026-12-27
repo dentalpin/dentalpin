@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "Pending",
       "allCaughtUp": "All caught up",
+      "partialError": "Some counters could not be loaded",
       "sources": {
         "calls": "Calls to make",
         "budgets": "Unanswered quotes",

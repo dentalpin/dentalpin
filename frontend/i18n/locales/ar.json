@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "المعلّقات",
       "allCaughtUp": "كل شيء محدّث",
+      "partialError": "تعذّر تحميل بعض العدادات",
       "sources": {
         "calls": "مكالمات مطلوبة",
         "budgets": "عروض سعر بدون رد",

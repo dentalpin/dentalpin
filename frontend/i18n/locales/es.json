@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "Pendientes",
       "allCaughtUp": "Todo al día",
+      "partialError": "Algunos contadores no se pudieron cargar",
       "sources": {
         "calls": "Llamadas por hacer",
         "budgets": "Presupuestos sin respuesta",

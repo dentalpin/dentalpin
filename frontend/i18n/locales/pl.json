@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "Oczekujące",
       "allCaughtUp": "Wszystko na bieżąco",
+      "partialError": "Nie udało się wczytać niektórych liczników",
       "sources": {
         "calls": "Telefony do wykonania",
         "budgets": "Kosztorysy bez odpowiedzi",

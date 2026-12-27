@@ -1325,6 +1325,7 @@
     "pending": {
       "title": "Függőben",
       "allCaughtUp": "Minden naprakész",
+      "partialError": "Néhány számlálót nem sikerült betölteni",
       "sources": {
         "calls": "Elvégzendő hívások",
         "budgets": "Megválaszolatlan árajánlatok",
