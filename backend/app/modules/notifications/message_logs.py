@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, User
 from app.core.events import EventType
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_zone
 
 from .channels import Channel
@@ -278,7 +279,7 @@ async def list_message_logs(
         )
         conditions.append(
             or_(
-                full_name_expr.ilike(pattern, escape="\\"),
+                fold_contains(full_name_expr, search),
                 CommunicationMessage.to_address.ilike(pattern, escape="\\"),
             )
         )

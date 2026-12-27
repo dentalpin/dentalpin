@@ -199,6 +199,27 @@ async def test_lists_that_match_patient_names_accept_accent_free_terms(
         assert await list_records(db_session, clinic_id, search="rodrigo") == ([], 0)
 
 
+@pytest.mark.asyncio
+async def test_contact_and_supplier_search_match_accented_names(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    from app.modules.contacts.service import ContactService
+    from app.modules.suppliers.schemas import SupplierCreate
+    from app.modules.suppliers.service import SupplierService
+
+    contact, supplier = await SupplierService.create_supplier(
+        db_session, test_clinic.id, SupplierCreate(name="María Muñoz")
+    )
+    assert await ContactService.list_contacts(db_session, test_clinic.id, search="munoz") == (
+        [contact],
+        1,
+    )
+    assert await SupplierService.list_suppliers(db_session, test_clinic.id, search="maria") == (
+        [(contact, supplier)],
+        1,
+    )
+
+
 def test_migration_carries_the_same_sql_as_the_helper() -> None:
     """``pat_0005`` is a frozen copy: it must not drift from the helper."""
     from pathlib import Path
