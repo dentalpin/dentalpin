@@ -1,0 +1,54 @@
+{
+  "inventory": {
+    "title": "موجودی انبار",
+    "add": "افزودن کالا",
+    "edit": "ویرایش کالا",
+    "item": "کالا",
+    "category": "دسته",
+    "unit": "واحد",
+    "stock": "موجودی",
+    "minimum": "حداقل",
+    "notes": "یادداشت‌ها",
+    "status": "وضعیت",
+    "ok": "کافی",
+    "low": "کم",
+    "filterByCategory": "فیلتر بر اساس دسته",
+    "lowStockOnly": "فقط موجودی کم",
+    "includeInactive": "نمایش موارد غیرفعال",
+    "increment": "افزایش موجودی",
+    "decrement": "کاهش موجودی",
+    "delete": "حذف",
+    "deleteTitle": "حذف کالا",
+    "deleteMessage": "این کالای انبار حذف شود؟ این کار قابل بازگشت نیست.",
+    "cannotDeleteWithHistory": "این کالا سابقه موجودی دارد. برای حفظ سوابق، به‌جای حذف آن را غیرفعال کنید.",
+    "cannotDeleteInUse": "این کالا به یک تأمین‌کننده، یک درمان یا یک سفارش خرید مرتبط است. به‌جای حذف آن را غیرفعال کنید.",
+    "deactivate": "غیرفعال کردن",
+    "reactivate": "فعال کردن دوباره",
+    "deactivated": "کالا غیرفعال شد",
+    "reactivated": "کالا دوباره فعال شد",
+    "empty": "هنوز گردشی وجود ندارد",
+    "allCategories": "همه دسته‌ها",
+    "adjustBy": "تغییر به میزان…",
+    "apply": "اعمال",
+    "cost": "بهای واحد",
+    "valuation": "ارزش موجودی",
+    "movements": "گردش‌ها",
+    "movementsTitle": "گردش موجودی",
+    "reasons": {
+      "initial": "موجودی اولیه",
+      "restock": "تأمین مجدد",
+      "consumption": "مصرف",
+      "adjustment": "تعدیل",
+      "correction": "اصلاح"
+    },
+    "categories": {
+      "consumables": "مواد مصرفی",
+      "equipment": "تجهیزات",
+      "office": "اداری",
+      "other": "سایر"
+    }
+  },
+  "nav": {
+    "inventory": "موجودی انبار"
+  }
+}

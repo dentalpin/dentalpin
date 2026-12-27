@@ -1488,7 +1488,7 @@
     "userActive": "Utilisateur actif",
     "isProfessional": "Exerce comme professionnel",
     "isProfessionalHelp": "Apparaît dans l'agenda, a des horaires et peut se voir attribuer des traitements. Un administrateur peut aussi exercer.",
-    "professionalId": "Numéro d'ordre (colegiado)",
+    "professionalId": "Numéro d'ordre",
     "professionalIdHelp": "Facultatif. Imprimé sur les consentements éclairés.",
     "userInactiveNote": "(Ne peut pas se connecter)",
     "saveChanges": "Enregistrer les modifications",
