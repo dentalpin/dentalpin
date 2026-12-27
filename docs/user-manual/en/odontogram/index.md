@@ -44,6 +44,14 @@ selector, pre-filled with you when you are a professional. Choose another
 professional when someone else did the work; the history then shows
 "Performed by X (Recorded by Y)".
 
+## Changing the surfaces of a planned treatment
+
+When you change the surfaces of a planned treatment in the edit modal, its
+price is recalculated. If the treatment is on a treatment plan, the plan and
+its draft quote take the new surfaces and price. Once the quote has been sent
+or accepted, the plan is locked and the change is refused. Correcting the
+surfaces of a performed treatment does not touch the plan or the quote.
+
 ## Single odontogram (trial)
 
 An administrator can switch on **Single odontogram** under **Settings › Clinical › [Single odontogram](../treatment_plan/screens/settings_unified-odontogram.md)** (`admin.clinic.write`). With it on, **Patient › Clinical › Diagnosis** opens one chart to note findings, existing work, and planned treatments:

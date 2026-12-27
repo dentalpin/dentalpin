@@ -141,6 +141,7 @@ Clinical-note created events (`clinical_notes.{administrative,diagnosis,treatmen
 | `budget.renegotiated`           | `on_budget_renegotiated`    | pending → draft via `reopen_from_budget` (never writes the budget row) |
 | `budget.cancelled`              | `on_budget_cancelled`       | pending → draft via `reopen_from_budget`; no-op without `plan_id` |
 | `budget.superseded`             | `on_budget_superseded`      | repoint `budget_id` to the resent version (only while still pointing at the old one) |
+| `odontogram.treatment.surfaces_changed` | `on_treatment_surfaces_changed` | classic-chart surface edit of a planned treatment: 409 on a locked plan; otherwise reprice pending sessions and replace the draft quote line via `treatment_removed` + `treatment_added` (#1951) |
 | `odontogram.treatment.performed` | `on_treatment_performed`   | mark planned item completed when its tooth treatment is performed |
 
 ## Agenda planned-work provider

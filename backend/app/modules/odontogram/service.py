@@ -933,6 +933,13 @@ class TreatmentService:
         if notes is not None:
             treatment.notes = notes
 
+        # Only planned work follows the plan: correcting a performed
+        # treatment's surfaces is a clinical record fix and stays local.
+        surfaces_changed = (
+            surfaces is not None
+            and treatment.status == TreatmentStatus.PLANNED.value
+            and any(sorted(t.surfaces or []) != sorted(surfaces) for t in treatment.teeth)
+        )
         if surfaces is not None:
             for tooth in treatment.teeth:
                 tooth.surfaces = list(surfaces)
@@ -948,6 +955,24 @@ class TreatmentService:
                 )
 
         await db.flush()
+        if surfaces_changed:
+            # Transactional: treatment_plan reprices the plan item and
+            # replaces the draft quote line in this transaction, and refuses
+            # the edit (rolling it back) while the plan is locked.
+            await event_bus.publish(
+                EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED,
+                {
+                    "clinic_id": str(clinic_id),
+                    "patient_id": str(treatment.patient_id),
+                    "treatment_id": str(treatment_id),
+                    "surfaces": list(surfaces or []),
+                    "price_snapshot": str(treatment.price_snapshot)
+                    if treatment.price_snapshot is not None
+                    else None,
+                    "changed_by": str(user_id),
+                },
+                db=db,
+            )
         await db.refresh(treatment, ["performer", "recorder"])
         return treatment
 
