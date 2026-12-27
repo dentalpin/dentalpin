@@ -29,6 +29,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Appointments:** cancelling a past appointment no longer sends the patient a cancellation notice, and the assistant offers to fill a freed slot only when it is later today (#1311).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 
 ## [2.14.0] - 2026-12-23

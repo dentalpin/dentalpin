@@ -53,7 +53,7 @@ several steps:
   unanswered budgets in one summary.
 - **Prepare a visit** — patient record, their appointment, recalls,
   open budgets and payment history on one screen.
-- **Fill a gap** — after a cancellation it suggests patients from the
+- **Fill a gap** — after a cancellation for later today it suggests patients from the
   recall list (urgent first), books the chosen one and logs the call
   attempt.
 

@@ -53,7 +53,7 @@ primeras encadenan varios pasos:
   presupuestos sin respuesta, en un solo resumen.
 - **Preparar una visita** — ficha del paciente, su cita, rellamadas,
   presupuestos abiertos e historial de cobros en una pantalla.
-- **Cubrir un hueco** — tras una cancelación propone pacientes de la
+- **Cubrir un hueco** — tras una cancelación para hoy mismo propone pacientes de la
   lista de rellamadas (priorizando urgentes), agenda al elegido y
   registra el intento de llamada.
 

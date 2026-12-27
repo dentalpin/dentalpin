@@ -200,7 +200,10 @@ class NotificationHandlers:
         reads are the publisher's own (issue #183).
         """
         from app.modules.agenda.models import Appointment
-        from app.modules.notifications.gateway import NotificationGateway
+        from app.modules.notifications.gateway import (
+            _STARTED_APPOINTMENT_STATUSES,
+            NotificationGateway,
+        )
         from app.modules.patients.models import Patient
 
         try:
@@ -217,6 +220,15 @@ class NotificationHandlers:
                 )
                 appointment = result.scalar_one_or_none()
                 if not appointment:
+                    return
+
+                # A past visit cancelled to tidy up the calendar, or one whose
+                # patient is already in the clinic, needs no notice (#1311).
+                if (
+                    appointment.start_time <= datetime.now(UTC)
+                    or data.get("from_status") in _STARTED_APPOINTMENT_STATUSES
+                ):
+                    logger.info(f"Appointment already started, no notice: {appointment_id}")
                     return
 
                 # Get patient

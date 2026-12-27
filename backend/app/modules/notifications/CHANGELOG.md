@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- fix(#1311): cancelling an appointment that has already started, or whose patient is checked in or in the chair, no longer sends the patient a cancellation notice.
 - fix(#1788): a message whose channel has no active adapter spends an attempt on every try. It used to retry for ever, take a place in every outbox batch, and go out, outdated, when the channel was reconnected.
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 
