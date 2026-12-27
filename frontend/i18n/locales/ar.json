@@ -1321,6 +1321,18 @@
       "completed": "منجزة",
       "invoiced": "المفوتر",
       "empty": "لا بيانات هذا الأسبوع"
+    },
+    "pending": {
+      "title": "المعلّقات",
+      "allCaughtUp": "كل شيء محدّث",
+      "sources": {
+        "calls": "مكالمات مطلوبة",
+        "budgets": "عروض سعر بدون رد",
+        "plans": "خطط بدون موعد",
+        "onlineRequests": "طلبات الحجز عبر الإنترنت",
+        "failedMessages": "رسائل فاشلة",
+        "openTasks": "مهام مفتوحة"
+      }
     }
   },
   "search": {

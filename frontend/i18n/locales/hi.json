@@ -1321,6 +1321,18 @@
       "completed": "पूर्ण",
       "invoiced": "चालान बने",
       "empty": "इस सप्ताह कोई डेटा नहीं"
+    },
+    "pending": {
+      "title": "लंबित",
+      "allCaughtUp": "सब कुछ अद्यतन है",
+      "sources": {
+        "calls": "करने के लिए कॉल",
+        "budgets": "अनुत्तरित अनुमान",
+        "plans": "अपॉइंटमेंट के बिना योजनाएँ",
+        "onlineRequests": "ऑनलाइन अनुरोध",
+        "failedMessages": "विफल संदेश",
+        "openTasks": "खुले कार्य"
+      }
     }
   },
   "search": {

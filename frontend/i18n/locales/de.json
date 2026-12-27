@@ -1321,6 +1321,18 @@
       "completed": "Abgeschlossen",
       "invoiced": "In Rechnung gestellt",
       "empty": "Keine Daten diese Woche"
+    },
+    "pending": {
+      "title": "Ausstehend",
+      "allCaughtUp": "Alles erledigt",
+      "sources": {
+        "calls": "Anstehende Anrufe",
+        "budgets": "Unbeantwortete Kostenvoranschläge",
+        "plans": "Pläne ohne Termin",
+        "onlineRequests": "Online-Anfragen",
+        "failedMessages": "Fehlgeschlagene Nachrichten",
+        "openTasks": "Offene Aufgaben"
+      }
     }
   },
   "search": {

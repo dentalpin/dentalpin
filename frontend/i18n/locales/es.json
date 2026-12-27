@@ -1321,6 +1321,18 @@
       "completed": "Completadas",
       "invoiced": "Facturado",
       "empty": "Sin datos esta semana"
+    },
+    "pending": {
+      "title": "Pendientes",
+      "allCaughtUp": "Todo al día",
+      "sources": {
+        "calls": "Llamadas por hacer",
+        "budgets": "Presupuestos sin respuesta",
+        "plans": "Planes sin cita",
+        "onlineRequests": "Solicitudes online",
+        "failedMessages": "Mensajes fallidos",
+        "openTasks": "Tareas abiertas"
+      }
     }
   },
   "search": {

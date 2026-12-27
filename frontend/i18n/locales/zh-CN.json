@@ -1321,6 +1321,18 @@
       "completed": "已完成",
       "invoiced": "已开票",
       "empty": "本周暂无数据"
+    },
+    "pending": {
+      "title": "待处理",
+      "allCaughtUp": "已全部处理",
+      "sources": {
+        "calls": "待拨回访电话",
+        "budgets": "未回复报价单",
+        "plans": "未预约治疗计划",
+        "onlineRequests": "在线预约请求",
+        "failedMessages": "发送失败的消息",
+        "openTasks": "未完成任务"
+      }
     }
   },
   "search": {

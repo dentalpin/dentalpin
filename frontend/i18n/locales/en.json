@@ -1321,6 +1321,18 @@
       "completed": "Completed",
       "invoiced": "Invoiced",
       "empty": "No data this week"
+    },
+    "pending": {
+      "title": "Pending",
+      "allCaughtUp": "All caught up",
+      "sources": {
+        "calls": "Calls to make",
+        "budgets": "Unanswered quotes",
+        "plans": "Plans without appointment",
+        "onlineRequests": "Online requests",
+        "failedMessages": "Failed messages",
+        "openTasks": "Open tasks"
+      }
     }
   },
   "search": {

@@ -1321,6 +1321,18 @@
       "completed": "Zakończone",
       "invoiced": "Zafakturowano",
       "empty": "Brak danych w tym tygodniu"
+    },
+    "pending": {
+      "title": "Oczekujące",
+      "allCaughtUp": "Wszystko na bieżąco",
+      "sources": {
+        "calls": "Telefony do wykonania",
+        "budgets": "Kosztorysy bez odpowiedzi",
+        "plans": "Plany bez wizyty",
+        "onlineRequests": "Zgłoszenia online",
+        "failedMessages": "Nieudane wiadomości",
+        "openTasks": "Otwarte zadania"
+      }
     }
   },
   "search": {

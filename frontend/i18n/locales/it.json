@@ -1321,6 +1321,18 @@
       "completed": "Completati",
       "invoiced": "Fatturato",
       "empty": "Nessun dato questa settimana"
+    },
+    "pending": {
+      "title": "In sospeso",
+      "allCaughtUp": "Tutto aggiornato",
+      "sources": {
+        "calls": "Chiamate da effettuare",
+        "budgets": "Preventivi senza risposta",
+        "plans": "Piani senza appuntamento",
+        "onlineRequests": "Richieste online",
+        "failedMessages": "Messaggi non inviati",
+        "openTasks": "Compiti aperti"
+      }
     }
   },
   "search": {

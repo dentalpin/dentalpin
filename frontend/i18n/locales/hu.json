@@ -1321,6 +1321,18 @@
       "completed": "Befejezve",
       "invoiced": "Számlázva",
       "empty": "Nincs adat ezen a héten"
+    },
+    "pending": {
+      "title": "Függőben",
+      "allCaughtUp": "Minden naprakész",
+      "sources": {
+        "calls": "Elvégzendő hívások",
+        "budgets": "Megválaszolatlan árajánlatok",
+        "plans": "Időpont nélküli tervek",
+        "onlineRequests": "Online kérések",
+        "failedMessages": "Sikertelen üzenetek",
+        "openTasks": "Nyitott feladatok"
+      }
     }
   },
   "search": {
