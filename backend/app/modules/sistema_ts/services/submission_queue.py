@@ -103,6 +103,7 @@ def _apply_response(doc: SistemaTsDocument, resp: ts_client.TsResponse) -> str:
     doc.esito = resp.esito
     doc.messages = resp.messages or None
     doc.protocollo = resp.protocollo
+    doc.error_message = None  # an earlier attempt may have failed
     if resp.esito == 0:
         doc.state = "accepted"
     elif resp.esito == 2 or _already_filed(doc, resp):

@@ -345,3 +345,11 @@ def test_only_already_present_alone_counts_as_filed(operation, codes, state):
     doc = SistemaTsDocument(operation=operation)
     messages = [{"codice": c, "descrizione": "x", "tipo": "E"} for c in codes]
     assert q._apply_response(doc, ts_client.TsResponse(1, None, messages, "<x/>")) == state
+
+
+@pytest.mark.parametrize("esito", [0, 2, 1])
+def test_an_accepted_document_drops_the_error_of_an_earlier_attempt(esito):
+    doc = SistemaTsDocument(operation="inserimento", error_message="HTTP: timeout")
+    messages = [{"codice": "S017", "descrizione": "x", "tipo": "E"}] if esito == 1 else []
+    state = q._apply_response(doc, ts_client.TsResponse(esito, None, messages, "<x/>"))
+    assert state.startswith("accepted") and doc.error_message is None
