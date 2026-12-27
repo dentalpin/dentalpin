@@ -2,7 +2,7 @@
   "recalls": {
     "title": "रिकॉल",
     "callList": "कॉल सूची",
-    "noRecallsThisMonth": "इस महीने कोई लंबित रिकॉल नहीं",
+    "noMatchingRecalls": "फ़िल्टर से मेल खाने वाला कोई रिकॉल नहीं है",
     "showingRange": "{total} में से {from}–{to}",
     "filters": {
       "month": "महीना",
@@ -13,6 +13,7 @@
       "overdue": "विलंबित दिखाएँ",
       "toCall": "फ़ोन करना है",
       "any": "कोई भी",
+      "allMonths": "सभी महीने",
       "thisMonth": "इस महीने"
     },
     "counters": {

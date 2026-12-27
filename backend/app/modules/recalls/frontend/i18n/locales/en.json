@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Recalls",
     "callList": "Call list",
-    "noRecallsThisMonth": "No pending recalls this month",
+    "noMatchingRecalls": "No matching recalls",
     "showingRange": "Showing {from}–{to} of {total}",
     "filters": {
       "month": "Month",
@@ -13,6 +13,7 @@
       "overdue": "Show overdue",
       "toCall": "To call",
       "any": "Any",
+      "allMonths": "All months",
       "thisMonth": "This month"
     },
     "counters": {

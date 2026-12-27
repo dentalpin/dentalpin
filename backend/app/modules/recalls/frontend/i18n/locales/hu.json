@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Visszahívások",
     "callList": "Hívási lista",
-    "noRecallsThisMonth": "Ebben a hónapban nincs függőben lévő visszahívás",
+    "noMatchingRecalls": "Nincs a szűrőknek megfelelő visszahívás",
     "showingRange": "{from}–{to} / {total}",
     "filters": {
       "month": "Hónap",
@@ -13,6 +13,7 @@
       "overdue": "Lejártak mutatása",
       "toCall": "Felhívandó",
       "any": "Bármelyik",
+      "allMonths": "Minden hónap",
       "thisMonth": "Ez a hónap"
     },
     "counters": {

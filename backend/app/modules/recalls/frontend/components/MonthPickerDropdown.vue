@@ -6,6 +6,8 @@ import { intlLocale } from '~~/app/utils/intlLocale'
 interface Props {
   /** ISO date string anchored to day 1 of the target month (YYYY-MM-01). */
   modelValue: string
+  clearable?: boolean
+  disabled?: boolean
 }
 
 const props = defineProps<Props>()
@@ -31,7 +33,7 @@ const monthLabels = computed(() => {
 })
 
 const triggerLabel = computed(() =>
-  new Intl.DateTimeFormat(intlLocale(locale.value), {
+  !props.modelValue ? t('recalls.filters.any') : new Intl.DateTimeFormat(intlLocale(locale.value), {
     year: 'numeric',
     month: 'long'
   }).format(currentDate.value)
@@ -67,6 +69,7 @@ function goToday() {
       color="neutral"
       variant="outline"
       :label="triggerLabel"
+      :disabled="disabled"
       icon="i-lucide-calendar"
       trailing-icon="i-lucide-chevron-down"
       class="w-full justify-between"
@@ -97,10 +100,10 @@ function goToday() {
             v-for="(label, i) in monthLabels"
             :key="i"
             :variant="
-              viewYear === selectedYear && i === selectedMonth ? 'solid' : 'soft'
+              modelValue && viewYear === selectedYear && i === selectedMonth ? 'solid' : 'soft'
             "
             :color="
-              viewYear === selectedYear && i === selectedMonth ? 'primary' : 'neutral'
+              modelValue && viewYear === selectedYear && i === selectedMonth ? 'primary' : 'neutral'
             "
             size="sm"
             class="capitalize justify-center"
@@ -108,6 +111,16 @@ function goToday() {
             @click="pick(i)"
           />
         </div>
+        <UButton
+          v-if="clearable"
+          variant="link"
+          color="neutral"
+          size="xs"
+          class="w-full justify-center"
+          @click="emit('update:modelValue', ''); open = false"
+        >
+          {{ t('recalls.filters.allMonths') }}
+        </UButton>
         <UButton
           variant="link"
           color="primary"

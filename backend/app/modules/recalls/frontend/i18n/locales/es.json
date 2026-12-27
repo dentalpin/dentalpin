@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Recordatorios",
     "callList": "Lista de llamadas",
-    "noRecallsThisMonth": "No hay recordatorios pendientes este mes",
+    "noMatchingRecalls": "No hay recordatorios que coincidan con los filtros",
     "showingRange": "Mostrando {from}–{to} de {total}",
     "filters": {
       "month": "Mes",
@@ -13,6 +13,7 @@
       "overdue": "Mostrar atrasados",
       "toCall": "Por llamar",
       "any": "Todos",
+      "allMonths": "Todos los meses",
       "thisMonth": "Mes actual"
     },
     "counters": {

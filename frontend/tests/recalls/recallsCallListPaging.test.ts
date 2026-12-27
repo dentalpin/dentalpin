@@ -118,6 +118,24 @@ describe('Recalls call list paging (#1456)', () => {
     expect(lastListQuery().has('status')).toBe(false)
   })
 
+  it('ignores the month while showing overdue calls and allows clearing it', async () => {
+    wrapper = await mountPage()
+    const month = wrapper.findComponent({ name: 'MonthPickerDropdown' })
+    const toggle = wrapper.findComponent({ name: 'USwitch' })
+    const initial = lastListQuery().get('month')
+    expect(initial).toBeTruthy()
+    toggle.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(lastListQuery().get('overdue')).toBe('true')
+    expect(lastListQuery().has('month')).toBe(false)
+    toggle.vm.$emit('update:modelValue', false)
+    await flushPromises()
+    expect(lastListQuery().get('month')).toBe(initial)
+    month.vm.$emit('update:modelValue', '')
+    await flushPromises()
+    expect(lastListQuery().has('month')).toBe(false)
+  })
+
   it('shows a pager and the total, and reaches the last recall of the month', async () => {
     wrapper = await mountPage()
 

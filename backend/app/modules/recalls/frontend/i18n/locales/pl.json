@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Wizyty kontrolne",
     "callList": "Lista do obdzwonienia",
-    "noRecallsThisMonth": "Brak oczekujących wizyt kontrolnych w tym miesiącu",
+    "noMatchingRecalls": "Brak przypomnień spełniających kryteria",
     "showingRange": "{from}–{to} z {total}",
     "filters": {
       "month": "Miesiąc",
@@ -13,6 +13,7 @@
       "overdue": "Pokaż zaległe",
       "toCall": "Do kontaktu",
       "any": "Dowolny",
+      "allMonths": "Wszystkie miesiące",
       "thisMonth": "Ten miesiąc"
     },
     "counters": {

@@ -2,7 +2,7 @@
   "recalls": {
     "title": "استدعاءات الفحص",
     "callList": "قائمة الاتصال",
-    "noRecallsThisMonth": "لا توجد استدعاءات معلقة هذا الشهر",
+    "noMatchingRecalls": "لا توجد استدعاءات مطابقة لعوامل التصفية",
     "showingRange": "{from}–{to} من {total}",
     "filters": {
       "month": "الشهر",
@@ -13,6 +13,7 @@
       "overdue": "عرض المتأخرة",
       "toCall": "بانتظار الاتصال",
       "any": "أي",
+      "allMonths": "كل الأشهر",
       "thisMonth": "هذا الشهر"
     },
     "counters": {

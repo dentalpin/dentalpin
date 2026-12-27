@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Recalls",
     "callList": "Anrufliste",
-    "noRecallsThisMonth": "Keine ausstehenden Recalls in diesem Monat",
+    "noMatchingRecalls": "Keine passenden Rückrufe",
     "showingRange": "{from}–{to} von {total}",
     "filters": {
       "month": "Monat",
@@ -13,6 +13,7 @@
       "overdue": "Überfällige anzeigen",
       "toCall": "Anzurufen",
       "any": "Alle",
+      "allMonths": "Alle Monate",
       "thisMonth": "Dieser Monat"
     },
     "counters": {

@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Reconvocações",
     "callList": "Lista de chamadas",
-    "noRecallsThisMonth": "Sem reconvocações pendentes este mês",
+    "noMatchingRecalls": "Não há reconvocações que correspondam aos filtros",
     "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
       "month": "Mês",
@@ -13,6 +13,7 @@
       "overdue": "Mostrar em atraso",
       "toCall": "A ligar",
       "any": "Qualquer",
+      "allMonths": "Todos os meses",
       "thisMonth": "Este mês"
     },
     "counters": {

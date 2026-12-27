@@ -268,6 +268,45 @@ async def test_settings_lazy_create_and_update(
 
 
 @pytest.mark.asyncio
+async def test_overdue_ignores_month_and_matches_the_counter(
+    client: AsyncClient, auth_headers: dict, test_patient: Patient, db_session: AsyncSession
+):
+    from datetime import date
+
+    from app.modules.recalls.models import Recall
+
+    rows = [
+        Recall(
+            clinic_id=test_patient.clinic_id,
+            patient_id=test_patient.id,
+            reason="checkup",
+            due_month=month,
+            status=status,
+        )
+        for month, status in (
+            (date(2020, 1, 1), "pending"),
+            (date(2021, 2, 1), "contacted_no_answer"),
+            (date(2022, 3, 1), "contacted_declined"),
+            (date(2022, 4, 1), "contacted_scheduled"),
+            (date(2099, 1, 1), "pending"),
+        )
+    ]
+    db_session.add_all(rows)
+    await db_session.commit()
+    params = {"month": "2099-01-01", "status": "to_call", "overdue": True}
+    response = await client.get("/api/v1/recalls/", headers=auth_headers, params=params)
+    assert response.status_code == 200
+    body = response.json()
+    assert {r["id"] for r in body["data"]} == {str(rows[0].id), str(rows[1].id)}
+    stats = await client.get("/api/v1/recalls/stats/dashboard", headers=auth_headers)
+    assert body["total"] == stats.json()["data"]["overdue"] == 2
+    csv = await client.get("/api/v1/recalls/export.csv", headers=auth_headers, params=params)
+    assert csv.status_code == 200
+    assert "2020-01-01" in csv.text and "2021-02-01" in csv.text
+    assert "2099-01-01" not in csv.text
+
+
+@pytest.mark.asyncio
 async def test_dashboard_stats_endpoint(
     client: AsyncClient, auth_headers: dict, test_patient: Patient
 ):

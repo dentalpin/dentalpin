@@ -81,7 +81,7 @@ const priorityOptions = computed(() => [
 // the rows on screen (#1551: the export dropped ``patient_id``).
 function filterParams(): Record<string, unknown> {
   return {
-    month: month.value || undefined,
+    month: overdue.value ? undefined : month.value || undefined,
     reason: reason.value === ANY ? undefined : reason.value || undefined,
     status: status.value === ANY ? undefined : status.value || undefined,
     priority: priority.value === ANY ? undefined : priority.value || undefined,
@@ -126,7 +126,7 @@ const rangeTo = computed(() => (page.value - 1) * pageSize.value + items.value.l
 watch([month, reason, status, priority, overdue, patientId], () => {
   router.replace({
     query: {
-      ...(month.value ? { month: month.value } : {}),
+      month: month.value,
       ...(reason.value && reason.value !== ANY ? { reason: reason.value } : {}),
       status: status.value,
       ...(priority.value && priority.value !== ANY ? { priority: priority.value } : {}),
@@ -208,7 +208,7 @@ async function downloadCsv() {
       </UCard>
       <UCard :ui="{ body: 'p-2' }">
         <div class="text-h2 tnum">
-          {{ stats.overdue }}
+          {{ overdue ? total : stats.overdue }}
         </div>
         <div class="text-caption text-subtle">
           {{ t('recalls.counters.overdue') }}
@@ -234,7 +234,11 @@ async function downloadCsv() {
 
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
       <UFormField :label="t('recalls.filters.month')">
-        <MonthPickerDropdown v-model="month" />
+        <MonthPickerDropdown
+          v-model="month"
+          clearable
+          :disabled="overdue"
+        />
       </UFormField>
       <UFormField :label="t('recalls.filters.reason')">
         <USelectMenu

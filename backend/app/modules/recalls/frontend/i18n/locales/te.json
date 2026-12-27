@@ -2,7 +2,7 @@
   "recalls": {
     "title": "రీకాల్స్",
     "callList": "కాల్ జాబితా",
-    "noRecallsThisMonth": "ఈ నెల పెండింగ్ రీకాల్స్ లేవు",
+    "noMatchingRecalls": "వడపోతలకు సరిపోయే రీకాల్స్ లేవు",
     "showingRange": "{total} లో {from}–{to}",
     "filters": {
       "month": "నెల",
@@ -13,6 +13,7 @@
       "overdue": "గడువు దాటినవి చూపించు",
       "toCall": "కాల్ చేయాల్సినవి",
       "any": "ఏదైనా",
+      "allMonths": "అన్ని నెలలు",
       "thisMonth": "ఈ నెల"
     },
     "counters": {

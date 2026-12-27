@@ -191,7 +191,7 @@ class RecallService:
         if not filters.include_do_not_contact:
             conditions.append(Patient.do_not_contact.is_(False))
 
-        if filters.month:
+        if filters.month and not filters.overdue:
             month = _normalize_due_month(filters.month)
             conditions.append(Recall.due_month == month)
 
@@ -212,7 +212,7 @@ class RecallService:
             conditions.append(
                 and_(
                     Recall.due_month < current_month,
-                    Recall.status.in_(ACTIVE_STATUSES),
+                    Recall.status.in_(TO_CALL_STATUSES),
                 )
             )
 
@@ -739,6 +739,7 @@ class RecallService:
                 .join(Patient, Patient.id == Recall.patient_id)
                 .where(
                     Recall.clinic_id == clinic_id,
+                    Patient.clinic_id == clinic_id,
                     Patient.status != "archived",
                     Patient.do_not_contact.is_(False),
                     *conditions,
@@ -756,7 +757,7 @@ class RecallService:
             Recall.due_month == month_start,
         )
         overdue = await count_where(
-            Recall.status.in_(ACTIVE_STATUSES),
+            Recall.status.in_(TO_CALL_STATUSES),
             Recall.due_month < month_start,
         )
         scheduled_this_month = await count_where(
