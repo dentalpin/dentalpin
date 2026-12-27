@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1953): `appointment.scheduled` carries `created_by` (the booking user), so the activity journal and the patient timeline name who booked the visit.
 - feat(#1834): show clinic-local appointment counts by professional in the Visit days calendar, with separate markers for appointments and marked visits and updated badge contrast.
 - feat(#1875): contributes a provider to the global record search (`agenda/search.py`).
 - feat: the treatment selector of the appointment modal (create, edit and the picker) shows the amount of the next pending instalment/session of a multi-session treatment with a `Next instalment: 3 of 12` label and the treatment total in small print, instead of the total alone; single-session treatments look as before. Frontend only.

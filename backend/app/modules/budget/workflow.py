@@ -215,6 +215,7 @@ class BudgetWorkflowService:
                 "send_method": send_method,
                 "recipient_email": recipient_email,
                 "custom_message": custom_message,
+                "sent_by": str(sent_by) if sent_by else None,
             },
             db=db,
         )
@@ -436,6 +437,8 @@ class BudgetWorkflowService:
                 "plan_id": str(plan_id) if plan_id else None,
                 "rejection_reason": reason,
                 "rejection_note": note,
+                # Null on a public-link reject: the patient acted.
+                "rejected_by": str(rejected_by) if rejected_by else None,
                 "occurred_at": datetime.now(UTC).isoformat(),
             },
             db=db,

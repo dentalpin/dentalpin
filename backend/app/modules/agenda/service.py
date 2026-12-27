@@ -584,6 +584,7 @@ class AppointmentService:
                 "end_time": appointment.end_time.isoformat(),
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
+                "created_by": str(created_by) if created_by else None,
                 **({"send_patient_notification": False} if not send_patient_notification else {}),
             },
             db=db,
