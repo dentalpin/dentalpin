@@ -179,7 +179,7 @@ class BudgetByProfessional(BaseModel):
     """Budget breakdown by professional."""
 
     professional_id: UUID | None
-    professional_name: str
+    professional_name: str | None
     budget_count: int
     total_amount: Decimal
     accepted_count: int

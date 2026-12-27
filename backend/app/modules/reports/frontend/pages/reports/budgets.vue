@@ -370,17 +370,17 @@ function goBack() {
           >
             <div
               v-for="prof in byProfessional"
-              :key="prof.professional_id || 'unknown'"
+              :key="prof.professional_id || 'unassigned'"
               class="flex items-center justify-between"
             >
               <div class="flex items-center gap-2">
                 <UAvatar
-                  :alt="prof.professional_name"
+                  :alt="prof.professional_name ?? t('reports.dashboard.production.unassigned')"
                   size="sm"
                 />
                 <div>
                   <p class="text-muted">
-                    {{ prof.professional_name }}
+                    {{ prof.professional_name ?? t('reports.dashboard.production.unassigned') }}
                   </p>
                   <p class="text-caption text-subtle">
                     {{ formatPercent(prof.acceptance_rate) }} {{ t('reports.budgets.labels.acceptanceRate').toLowerCase() }}

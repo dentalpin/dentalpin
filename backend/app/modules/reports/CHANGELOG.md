@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1944): the Budgets report "By professional" card (`/reports/budgets/by-professional`) groups on `Budget.assigned_professional_id`, the field the budget list filter uses, instead of `created_by`; quotes with no assigned professional form one row with `professional_id` and `professional_name` null, labelled "Unassigned" on the page.
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
 - feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.

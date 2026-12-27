@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Reports:** the Budgets report "By professional" card counts each quote for its assigned professional instead of whoever created it, and quotes with no professional show under "Unassigned" (#1944).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added
