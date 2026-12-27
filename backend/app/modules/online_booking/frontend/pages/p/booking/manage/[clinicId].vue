@@ -27,6 +27,11 @@ import {
   todayIn,
   validClinicId
 } from '../../../../utils/publicBooking'
+import {
+  buildAppointmentIcs,
+  buildGoogleCalendarUrl,
+  downloadAppointmentIcs
+} from '../../../../utils/appointmentCalendar'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ layout: 'public', publicChrome: false })
@@ -80,6 +85,40 @@ const when = computed(() => meta.value
   ? format(meta.value.start_time, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
   : '')
 const phoneHref = computed(() => meta.value?.clinic_phone ? `tel:${meta.value.clinic_phone.replace(/[^\d+]/g, '')}` : '')
+
+const showCalendar = computed(() => Boolean(meta.value?.calendar_enabled && meta.value?.calendar_uid))
+const calendarSummary = computed(() => {
+  const clinicName = meta.value?.clinic_name || config.value?.clinic_name || ''
+  const label = t('onlineBooking.manage.calendarEventLabel')
+  return clinicName ? `${label} · ${clinicName}` : label
+})
+const calendarLocation = computed(() => meta.value?.clinic_address || meta.value?.clinic_name || '')
+const googleCalendarUrl = computed(() => {
+  if (!showCalendar.value || !meta.value) return ''
+  return buildGoogleCalendarUrl({
+    summary: calendarSummary.value,
+    startTime: meta.value.start_time,
+    endTime: meta.value.end_time,
+    location: calendarLocation.value,
+    phone: meta.value.clinic_phone
+  })
+})
+const secondaryAccentStyle = computed(() => accentForeground(accent.value) === '#ffffff'
+  ? { borderColor: accent.value, color: accent.value }
+  : {})
+
+function downloadIcs() {
+  if (!showCalendar.value || !meta.value?.calendar_uid) return
+  const content = buildAppointmentIcs({
+    uid: meta.value.calendar_uid,
+    summary: calendarSummary.value,
+    startTime: meta.value.start_time,
+    endTime: meta.value.end_time,
+    location: calendarLocation.value,
+    phone: meta.value.clinic_phone
+  })
+  downloadAppointmentIcs(content)
+}
 
 function fail(error: unknown) {
   const status = error instanceof PublicBookingError ? error.status : 0
@@ -252,6 +291,40 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
         </p>
         <p class="text-lg font-semibold">
           {{ when }}
+        </p>
+      </div>
+
+      <div
+        v-if="showCalendar"
+        data-testid="manage-calendar"
+        class="space-y-3 rounded-md border border-[var(--ui-border)] p-4"
+      >
+        <h2 class="font-semibold">
+          {{ t('onlineBooking.manage.calendarTitle') }}
+        </h2>
+        <div class="flex flex-col gap-2.5">
+          <a
+            :href="googleCalendarUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="manage-calendar-google"
+            class="block w-full rounded-md px-4 py-2.5 text-center font-medium"
+            :style="{ backgroundColor: accent, color: accentForeground(accent) }"
+          >
+            {{ t('onlineBooking.manage.calendarGoogle') }}
+          </a>
+          <button
+            type="button"
+            data-testid="manage-calendar-ics"
+            class="w-full rounded-md border border-[var(--ui-border)] px-4 py-2.5 text-center font-medium"
+            :style="secondaryAccentStyle"
+            @click="downloadIcs"
+          >
+            {{ t('onlineBooking.manage.calendarIcs') }}
+          </button>
+        </div>
+        <p class="text-xs text-[var(--ui-text-muted)]">
+          {{ t('onlineBooking.manage.calendarNote') }}
         </p>
       </div>
 
