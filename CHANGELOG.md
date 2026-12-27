@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Reports:** clicking a tile, a day of the collections chart or a payment method on the reports dashboard opens the detail on the period, day or method you clicked instead of the current month (#1936).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added

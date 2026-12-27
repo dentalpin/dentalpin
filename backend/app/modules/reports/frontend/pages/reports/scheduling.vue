@@ -11,6 +11,7 @@ import type {
   WaitingTimeStats
 } from '../../composables/useReports'
 import { toISODate } from '~~/app/utils/wallClock'
+import { periodFromQuery } from '../../composables/reportPeriod'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -54,8 +55,10 @@ const funnel = ref<AppointmentFunnel | null>(null)
 // ─── Date range ──────────────────────────────────────────────────────
 const today = new Date()
 const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-const dateFrom = ref(toISODate(firstDayOfMonth))
-const dateTo = ref(toISODate(today))
+// A dashboard link carries its period as ?date_from=&date_to=.
+const linkedPeriod = periodFromQuery(useRoute().query)
+const dateFrom = ref(linkedPeriod?.from ?? toISODate(firstDayOfMonth))
+const dateTo = ref(linkedPeriod?.to ?? toISODate(today))
 
 const dateRangeOptions = computed(() => [
   { label: t('reports.billing.thisMonth'), value: 'month' },
@@ -66,7 +69,7 @@ const dateRangeOptions = computed(() => [
   { label: t('reports.billing.lastYear'), value: 'last_year' },
   { label: t('reports.scheduling.filters.custom'), value: 'custom' }
 ])
-const selectedRange = ref('month')
+const selectedRange = ref(linkedPeriod ? 'custom' : 'month')
 
 watch(selectedRange, (range) => {
   if (range === 'custom') return
