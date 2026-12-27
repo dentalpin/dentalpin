@@ -1488,7 +1488,7 @@
     "userActive": "उपयोगकर्ता सक्रिय",
     "isProfessional": "चिकित्सक के रूप में काम करते हैं",
     "isProfessionalHelp": "शेड्यूल में दिखते हैं, कार्य-समय होता है और उपचार सौंपे जा सकते हैं। व्यवस्थापक भी चिकित्सक हो सकते हैं।",
-    "professionalId": "लाइसेंस नंबर (colegiado)",
+    "professionalId": "लाइसेंस नंबर",
     "professionalIdHelp": "वैकल्पिक। सूचित सहमति पत्रों पर छपता है।",
     "userInactiveNote": "(लॉग इन नहीं कर सकते)",
     "saveChanges": "परिवर्तन सहेजें",

@@ -1488,7 +1488,7 @@
     "userActive": "Utente attivo",
     "isProfessional": "Esercita come professionista",
     "isProfessionalHelp": "Appare in agenda, ha orari di lavoro e può ricevere trattamenti assegnati. Anche un amministratore può esercitare.",
-    "professionalId": "Numero di iscrizione all'albo (colegiado)",
+    "professionalId": "Numero di iscrizione all'albo",
     "professionalIdHelp": "Facoltativo. Stampato sui consensi informati.",
     "userInactiveNote": "(Non può accedere)",
     "saveChanges": "Salva modifiche",
