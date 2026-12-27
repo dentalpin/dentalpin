@@ -9,6 +9,7 @@ related_endpoints:
 related_permissions: []
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/manage/[clinicId].vue
+  - backend/app/modules/online_booking/frontend/utils/appointmentCalendar.ts
   - backend/app/modules/online_booking/manage.py
 last_verified_commit: 0000000
 ---
@@ -20,7 +21,8 @@ The address is `https://<your-dentalpin-address>/p/booking/manage/<clinic id>#t=
 
 ## What the patient sees
 
-- Only the **date, time and clinic name**. Never the treatment, professional, cabinet, notes or any patient data.
+- Only the **date, time, clinic name, address and phone**. Never the treatment, professional, cabinet, notes or any patient data.
+- **Add to my calendar:** when the clinic has appointment calendars enabled in **Settings › Communications** (`appointment_calendar.enabled`), the page shows an **Add to my calendar** block with a **Google Calendar** link and an **`.ics` download** (Apple Calendar / Outlook) generated locally in the browser with no extra public route. It stays available even inside the minimum-notice window (when cancel and change are disabled), uses the same stable event UID as the email `.ics` so the appointment is not duplicated, and is hidden for invalid, cancelled or past links.
 - **Cancel:** opening the link never cancels anything. The patient must press **Yes, cancel my appointment**. The appointment is cancelled, the usual cancellation email is sent (and removes the entry from their calendar if you use calendar attachments) and the appointment history notes "cancelled by the patient from the link".
 - **Choose another time:** shows your free times (same rules as the booking page). The patient picks one and presses **Request this time**. The current appointment **stays as it is** until reception accepts the new one.
 - If the appointment is closer than the **minimum notice** (24 hours by default) the page shows the clinic phone number instead. The same happens to "Change" when the visit is with a professional other than the one configured for online booking.
