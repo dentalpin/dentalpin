@@ -289,6 +289,14 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 
 See `./CHANGELOG.md`.
 
+## Recall timing (#1958)
+
+The settings PUT merges `settings.recall_reminder` with the existing
+entry. `recall_mode` accepts `created` (default) or `before_due`.
+`days_before` is a strict integer from 1 to 60, default 14. The
+`recall_reminders` module reads these keys and uses the normal gateway
+for both modes. The appointment calendar has no effect on this lead.
+
 ## Calendar reminders (#1588)
 
 Read the optional calendar through the active module registry as described in `docs/technical/creating-modules.md` and ADR 0020. The notifications module never queries schedules tables or imports the optional module.

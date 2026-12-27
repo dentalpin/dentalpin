@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: dc249aa
 ---
 
 # Notification settings
@@ -151,3 +151,25 @@ With one day's notice and a closed weekend, Monday reminders are prepared on Fri
 If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.
 
 If Schedules is inactive or the clinic has no weekly shifts, the selector hides open days. Existing open-day reminders use the hours lead time and the system logs a warning. Restoring the calendar resumes the saved mode unless you saved the change to hours.
+
+## Recall reminder
+
+In **Communications → Notifications**, find **Recall reminder**.
+Under **Options**, the default is **Send when created**. To remind
+patients closer to the review, select **14 days before** or another
+lead of 1 to 60 calendar days. Turn on **Enabled** and **Auto-send**
+and save.
+
+The lead counts back from the review date or the first day of the
+month if there is no exact date. For a June recall with no exact date,
+14 days' notice means May 18. The job runs at 09:00 clinic time. If
+you add a recall after its planned reminder day, the next run prepares
+the reminder while the recall is still current.
+
+The job skips overdue recalls. It can catch up for seven days after
+the planned reminder day, or after creation if the recall was added later.
+It only covers pending or unanswered recalls without a linked visit.
+Moving a recall to another month can trigger another reminder.
+To let patients book online, paste the booking link in the
+[template](notification_templates.md). With manual WhatsApp, staff
+send the draft from the tray.

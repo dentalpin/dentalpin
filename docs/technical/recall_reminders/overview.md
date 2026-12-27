@@ -1,50 +1,51 @@
 ---
 module: recall_reminders
-last_verified_commit: 0000000
+last_verified_commit: dc249aa
 ---
 
 # recall_reminders — overview
 
-Connects `recalls` (builds the call-back list, publishes
-`RECALL_CREATED`, but "never sends" by its own design) to
-`notifications` (a full delivery gateway with consent/template/channel
-resolution) — nothing was calling it for recalls before this module
-existed.
+The module queues `recall_reminder` messages via the notifications gateway.
+The clinic selects a mode in **Settings → Communications → Notifications**.
 
-## What it is
+## Timing
 
-Pure event glue: one subscriber function, no models, no API routes, no
-UI of its own.
+- **Send when created** is the default when `recall_mode` is absent or
+  `created`. The `recall.created` handler queues the message in the
+  publisher's transaction (ADR 0019) with key `recall_reminder:{recall_id}`.
+- **Days before** sets `recall_mode=before_due` in
+  `settings.recall_reminder`. The hourly job processes each clinic during
+  its local 09:00 hour when both `enabled` and `auto_send` are on.
+  `days_before` is a whole number from 1 to 60 and defaults to 14.
+- Subtract the lead from `due_date` or, for a month-only recall, from the
+  first day of `due_month`. Use the later of this day and the creation
+  day in the clinic timezone. The job accepts that effective day and the
+  seven days that follow. It excludes exact dates before today and months
+  that have ended.
+- Only `pending` and `contacted_no_answer` qualify, with no linked
+  appointment and a patient in the same clinic who is neither archived
+  nor marked do-not-contact.
+- The gateway key `recall_reminder_due:{recall_id}:{due_month}` uses the
+  ISO first day of the month. Moving a recall to a new month allows one
+  new reminder subject to the same window. A creation notice queued or
+  sent within the last 30 days suppresses the scheduled reminder.
+  A skip uses a separate key, allowing a later eligible attempt.
+- The job locks candidate recalls, uses a savepoint per candidate and
+  commits per clinic. It calls `NotificationGateway.enqueue` with the
+  normal patient and channel checks. The outbox handles delivery.
 
-- **`_on_recall_created`** subscribes to `EventType.RECALL_CREATED` and
-  calls `NotificationGateway.enqueue(notification_type="recall_reminder", ...)`
-  for that patient. All consent checking, channel selection, and
-  template rendering happens inside the existing gateway, unchanged —
-  this module makes zero delivery decisions itself.
-- Transactional (ADR 0019): runs inside `recalls`' own publish
-  transaction, in a savepoint. A recall that never actually commits
-  enqueues no reminder.
-- Ships its own system-level email template
-  (`backend/templates/email/{locale}/recall_reminder.html`, en/es/fr/pt/ta)
-  — no per-clinic setup step required.
-- The template context is resolved in the message's locale (patient
-  preference, else clinic communication language): `due_month` is a
-  babel month name ("dezembro de 2026" for `pt-BR`), and `reason` is the
-  label the recalls UI shows for the code ("Revisão de ortodontia", not
-  `ortho_review`), from `reason_labels.py`. An unknown code is left out.
-- The context also carries the clinic's `clinic_phone` and `clinic_address`,
-  which the template's `tel:` "book" button and footer need (#1154).
+## Templates
+
+The bundled email templates live in
+`backend/templates/email/{locale}/recall_reminder.html` (en/es/fr/pt/ta).
+Both modes localize the month using the patient preference or the clinic
+communication language. The creation path translates the reason code
+with `reason_labels.py`. Scheduled reminders omit the reason and notes.
+The clinic can paste a booking URL into its own template. The standard
+contact fields include `clinic_phone` and `clinic_address` (#1154).
 
 ## Data model
 
 None. See `rr_0001`, a no-op migration on its own branch — required
 only so `removable=True` has a self-contained branch to validate
 against (`module_branch_is_isolated`).
-
-## Constraints
-
-Fires when the recall is *created* (often ~6 months before the actual
-due date), not when it's *due* — wording reads as "we've scheduled
-your next check-up for {month}" rather than "you're due" for that
-reason. A `recall.due` event (the actual due-date reminder) is
-reserved for a future cron-based follow-up.

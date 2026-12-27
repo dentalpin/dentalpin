@@ -1,6 +1,6 @@
 ---
 module: notifications
-last_verified_commit: 8887633
+last_verified_commit: dc249aa
 ---
 
 # Notifications — technical overview
@@ -142,6 +142,13 @@ module participates in the event bus).
 
 - Module CLAUDE notes: `backend/app/modules/notifications/CLAUDE.md`
 - [Documentation portal contract](../../technical/documentation-portal.md)
+
+## Recall timing (#1958)
+
+The settings PUT merges `settings.recall_reminder` with the existing
+entry. `recall_mode` accepts `created` (default) or `before_due`.
+`days_before` is a strict integer from 1 to 60, default 14. See the
+[recall reminder rules](../recall_reminders/overview.md).
 
 ## Clinic calendar provider
 
