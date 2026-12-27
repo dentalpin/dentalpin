@@ -255,8 +255,7 @@
       "calendarTitle": "Aggiungi al mio calendario",
       "calendarGoogle": "Google Calendar",
       "calendarIcs": "Scarica (.ics) · Apple / Outlook",
-      "calendarNote": "Solo data, ora e clinica. Nessun dato clinico.",
-      "calendarEventLabel": "Appuntamento"
+      "calendarNote": "Solo data, ora e clinica. Nessun dato clinico."
     }
   }
 }

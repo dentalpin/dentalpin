@@ -255,8 +255,7 @@
       "calendarTitle": "Dodaj do mojego kalendarza",
       "calendarGoogle": "Kalendarz Google",
       "calendarIcs": "Pobierz (.ics) · Apple / Outlook",
-      "calendarNote": "Tylko data, godzina i klinika. Bez danych klinicznych.",
-      "calendarEventLabel": "Wizyta"
+      "calendarNote": "Tylko data, godzina i klinika. Bez danych klinicznych."
     }
   }
 }

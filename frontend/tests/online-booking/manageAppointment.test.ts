@@ -16,7 +16,6 @@ import te from '#module-layers/online_booking/frontend/i18n/locales/te.json'
 import ManagePage from '#module-layers/online_booking/frontend/pages/p/booking/manage/[clinicId].vue'
 import { PublicBookingError } from '#module-layers/online_booking/frontend/utils/publicBookingError'
 import { takeManageFragment } from '#module-layers/online_booking/frontend/utils/publicBooking'
-import * as appointmentCalendar from '#module-layers/online_booking/frontend/utils/appointmentCalendar'
 
 vi.mock('#module-layers/online_booking/frontend/composables/usePublicBooking', async importOriginal => ({
   ...(await importOriginal<typeof import('#module-layers/online_booking/frontend/composables/usePublicBooking')>()),
@@ -47,11 +46,15 @@ mockNuxtImport('useI18n', () => () => ({
   }
 }))
 
+const calendar = {
+  content: 'BEGIN:VCALENDAR\r\nSUMMARY:Clínica\r\n continuación\r\nSEQUENCE:86659200\r\nEND:VCALENDAR\r\n',
+  google_url: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Cl%C3%ADnica'
+}
+
 function meta(overrides: Record<string, unknown> = {}) {
   return {
     clinic_name: 'Synthetic Clinic',
     clinic_phone: '+34 600 000 000',
-    clinic_address: 'Synthetic Clinic, Calle Sintética 10, Madrid, 28001',
     start_time: '2027-03-08T09:30:00Z',
     end_time: '2027-03-08T10:00:00Z',
     timezone: 'UTC',
@@ -60,8 +63,7 @@ function meta(overrides: Record<string, unknown> = {}) {
     can_change: true,
     reason: 'first_visit',
     slot_minutes: 30,
-    calendar_enabled: false,
-    calendar_uid: null,
+    calendar: null,
     ...overrides
   }
 }
@@ -92,7 +94,6 @@ describe('manage appointment page', () => {
       expect(messages.onlineBooking.manage.calendarTitle, `${code}.calendarTitle`).not.toBe(en.onlineBooking.manage.calendarTitle)
       expect(messages.onlineBooking.manage.calendarIcs, `${code}.calendarIcs`).not.toBe(en.onlineBooking.manage.calendarIcs)
       expect(messages.onlineBooking.manage.calendarNote, `${code}.calendarNote`).not.toBe(en.onlineBooking.manage.calendarNote)
-      expect(messages.onlineBooking.manage.calendarEventLabel, `${code}.calendarEventLabel`).not.toBe(en.onlineBooking.manage.calendarEventLabel)
     }
   })
 
@@ -106,7 +107,7 @@ describe('manage appointment page', () => {
   it('opening the link only reads: nothing is cancelled until the button is pressed', async () => {
     wrapper = await open('cancel')
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-cancel"]').exists()).toBe(true))
-    expect(api.manageMeta).toHaveBeenCalledWith(TOKEN)
+    expect(api.manageMeta).toHaveBeenCalledWith(TOKEN, 'en')
     expect(api.manageCancel).not.toHaveBeenCalled()
     expect(window.location.hash).toBe('')
     // Only the date, time and clinic are shown.
@@ -176,38 +177,59 @@ describe('manage appointment page', () => {
     expect(wrapper.find('[data-testid="manage-calendar"]').exists()).toBe(false)
   })
 
-  it('shows Google Calendar and .ics download when enabled on an open appointment', async () => {
-    const uid = '11111111-2222-3333-4444-555555555555@dentalpin.com'
-    api.manageMeta.mockResolvedValue(meta({ calendar_enabled: true, calendar_uid: uid }))
-    const downloadSpy = vi.spyOn(appointmentCalendar, 'downloadAppointmentIcs').mockImplementation(() => {})
+  it('uses the server URL and downloads the unchanged calendar as appointment.ics', async () => {
+    api.manageMeta.mockResolvedValue(meta({ calendar }))
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:synthetic')
+    const revokeUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
     try {
       wrapper = await open('cancel')
       await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-calendar"]').exists()).toBe(true))
 
       const googleLink = wrapper.find('[data-testid="manage-calendar-google"]')
-      expect(googleLink.exists()).toBe(true)
       expect(googleLink.attributes('target')).toBe('_blank')
       expect(googleLink.attributes('rel')).toBe('noopener noreferrer')
-      const href = googleLink.attributes('href') || ''
-      const parsed = new URL(href)
-      expect(parsed.origin).toBe('https://calendar.google.com')
-      expect(parsed.searchParams.get('text')).toBe('Appointment · Synthetic Clinic')
-      expect(parsed.searchParams.get('dates')).toBe('20270308T093000Z/20270308T100000Z')
-      expect(parsed.searchParams.get('location')).toBe('Synthetic Clinic, Calle Sintética 10, Madrid, 28001')
-      expect(parsed.searchParams.get('details')).toBe('Synthetic Clinic, Calle Sintética 10, Madrid, 28001\n+34 600 000 000')
+      expect(googleLink.attributes('href')).toBe(calendar.google_url)
 
       await wrapper.find('[data-testid="manage-calendar-ics"]').trigger('click')
-      expect(downloadSpy).toHaveBeenCalledTimes(1)
-      const ics = downloadSpy.mock.calls[0]![0]
-      expect(ics).toContain(`UID:${uid}\r\n`)
-      expect(ics).toContain('DTSTART:20270308T093000Z\r\n')
-      expect(ics).toContain('DTEND:20270308T100000Z\r\n')
-      expect(ics).toContain('SUMMARY:Appointment · Synthetic Clinic\r\n')
-      expect(ics).not.toContain('first_visit')
+      const blob = createUrl.mock.calls[0]![0] as Blob
+      expect(blob.type).toBe('text/calendar;charset=utf-8')
+      expect(await blob.text()).toBe(calendar.content)
+      const link = click.mock.contexts[0] as HTMLAnchorElement
+      expect(link.download).toBe('appointment.ics')
+      expect(link.href).toBe('blob:synthetic')
+      await vi.waitFor(() => expect(revokeUrl).toHaveBeenCalledWith('blob:synthetic'))
     } finally {
-      downloadSpy.mockRestore()
+      createUrl.mockRestore()
+      revokeUrl.mockRestore()
+      click.mockRestore()
     }
+  })
+
+  it('refreshes the calendar in the selected language and ignores stale replies', async () => {
+    const spanish = { content: 'SUMMARY:Cita', google_url: 'https://calendar.google.com/?text=Cita' }
+    let resolveSpanish!: (value: ReturnType<typeof meta>) => void
+    api.manageMeta.mockResolvedValueOnce(meta({ calendar }))
+      .mockImplementationOnce(() => new Promise((resolve) => {
+        resolveSpanish = resolve
+      }))
+      .mockResolvedValueOnce(meta({ calendar }))
+      .mockResolvedValueOnce(meta({ calendar: spanish }))
+    wrapper = await open()
+    const language = wrapper.find('select')
+    const google = () => wrapper!.find('[data-testid="manage-calendar-google"]')
+    await vi.waitFor(() => expect(google().attributes('href')).toBe(calendar.google_url))
+    await language.setValue('es')
+    await vi.waitFor(() => expect(api.manageMeta).toHaveBeenLastCalledWith(TOKEN, 'es'))
+    expect(google().exists()).toBe(false)
+    await language.setValue('en')
+    await vi.waitFor(() => expect(google().exists()).toBe(true))
+    resolveSpanish(meta({ calendar: spanish }))
+    await nextTick()
+    expect(google().attributes('href')).toBe(calendar.google_url)
+    await language.setValue('es')
+    await vi.waitFor(() => expect(google().attributes('href')).toBe(spanish.google_url))
   })
 
   it('keeps the add-to-calendar block visible when the appointment is late', async () => {
@@ -216,8 +238,7 @@ describe('manage appointment page', () => {
       can_cancel: false,
       can_change: false,
       reason: null,
-      calendar_enabled: true,
-      calendar_uid: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee@dentalpin.com'
+      calendar
     }))
     wrapper = await open('cancel')
     await vi.waitFor(() => expect(wrapper!.text()).toContain('too close'))
@@ -234,10 +255,7 @@ describe('manage appointment page', () => {
     expect(wrapper.find('[data-testid="manage-calendar"]').exists()).toBe(false)
     wrapper.unmount()
 
-    api.manageMeta.mockResolvedValue(meta({
-      calendar_enabled: true,
-      calendar_uid: 'bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee@dentalpin.com'
-    }))
+    api.manageMeta.mockResolvedValue(meta({ calendar }))
     api.manageCancel.mockResolvedValue({ status: 'cancelled' })
     wrapper = await open('cancel')
     await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-calendar"]').exists()).toBe(true))

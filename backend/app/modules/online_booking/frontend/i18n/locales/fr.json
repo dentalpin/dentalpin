@@ -255,8 +255,7 @@
       "calendarTitle": "Ajouter à mon agenda",
       "calendarGoogle": "Google Agenda",
       "calendarIcs": "Télécharger (.ics) · Apple / Outlook",
-      "calendarNote": "Date, heure et clinique uniquement. Aucune donnée clinique.",
-      "calendarEventLabel": "Rendez-vous"
+      "calendarNote": "Date, heure et clinique uniquement. Aucune donnée clinique."
     }
   }
 }

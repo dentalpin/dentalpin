@@ -255,8 +255,7 @@
       "calendarTitle": "Zu meinem Kalender hinzufügen",
       "calendarGoogle": "Google Kalender",
       "calendarIcs": "Herunterladen (.ics) · Apple / Outlook",
-      "calendarNote": "Nur Datum, Uhrzeit und Klinik. Keine klinischen Daten.",
-      "calendarEventLabel": "Termin"
+      "calendarNote": "Nur Datum, Uhrzeit und Klinik. Keine klinischen Daten."
     }
   }
 }

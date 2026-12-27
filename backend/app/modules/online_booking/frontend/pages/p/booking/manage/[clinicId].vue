@@ -27,11 +27,6 @@ import {
   todayIn,
   validClinicId
 } from '../../../../utils/publicBooking'
-import {
-  buildAppointmentIcs,
-  buildGoogleCalendarUrl,
-  downloadAppointmentIcs
-} from '../../../../utils/appointmentCalendar'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ layout: 'public', publicChrome: false })
@@ -86,38 +81,20 @@ const when = computed(() => meta.value
   : '')
 const phoneHref = computed(() => meta.value?.clinic_phone ? `tel:${meta.value.clinic_phone.replace(/[^\d+]/g, '')}` : '')
 
-const showCalendar = computed(() => Boolean(meta.value?.calendar_enabled && meta.value?.calendar_uid))
-const calendarSummary = computed(() => {
-  const clinicName = meta.value?.clinic_name || config.value?.clinic_name || ''
-  const label = t('onlineBooking.manage.calendarEventLabel')
-  return clinicName ? `${label} · ${clinicName}` : label
-})
-const calendarLocation = computed(() => meta.value?.clinic_address || meta.value?.clinic_name || '')
-const googleCalendarUrl = computed(() => {
-  if (!showCalendar.value || !meta.value) return ''
-  return buildGoogleCalendarUrl({
-    summary: calendarSummary.value,
-    startTime: meta.value.start_time,
-    endTime: meta.value.end_time,
-    location: calendarLocation.value,
-    phone: meta.value.clinic_phone
-  })
-})
 const secondaryAccentStyle = computed(() => accentForeground(accent.value) === '#ffffff'
   ? { borderColor: accent.value, color: accent.value }
   : {})
 
 function downloadIcs() {
-  if (!showCalendar.value || !meta.value?.calendar_uid) return
-  const content = buildAppointmentIcs({
-    uid: meta.value.calendar_uid,
-    summary: calendarSummary.value,
-    startTime: meta.value.start_time,
-    endTime: meta.value.end_time,
-    location: calendarLocation.value,
-    phone: meta.value.clinic_phone
-  })
-  downloadAppointmentIcs(content)
+  const content = meta.value?.calendar?.content
+  if (!content) return
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'appointment.ics'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 function fail(error: unknown) {
@@ -189,16 +166,34 @@ onMounted(async () => {
     stage.value = 'invalid'
     return
   }
+  mode.value = taken.intent
   token.value = taken.token
+  config.value = await api.config().catch(() => null)
+})
+
+watch([token, locale], async ([signedToken, language], _, onCleanup) => {
+  if (!signedToken || (stage.value !== 'loading' && stage.value !== 'open')) return
+  // Hide the previous language's download and ignore out-of-order replies.
+  if (meta.value) meta.value.calendar = null
+  let superseded = false
+  onCleanup(() => {
+    superseded = true
+  })
   try {
-    const [info, settings] = await Promise.all([api.manageMeta(taken.token), api.config().catch(() => null)])
+    const info = await api.manageMeta(signedToken, language)
+    if (superseded || (stage.value !== 'loading' && stage.value !== 'open')) return
+    const initial = stage.value === 'loading'
     meta.value = info
-    config.value = settings
     stage.value = 'open'
-    mode.value = taken.intent === 'change' && info.can_change ? 'change' : 'cancel'
-    if (mode.value === 'change') await loadSlots()
-  } catch {
-    stage.value = 'invalid'
+    if (!info.can_change) mode.value = 'cancel'
+    if (initial && mode.value === 'change') await loadSlots()
+  } catch (error) {
+    if (superseded || (stage.value !== 'loading' && stage.value !== 'open')) return
+    if (stage.value === 'loading' || (error instanceof PublicBookingError && error.status === 410)) {
+      stage.value = 'invalid'
+    } else {
+      fail(error)
+    }
   }
 })
 
@@ -295,7 +290,7 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
       </div>
 
       <div
-        v-if="showCalendar"
+        v-if="meta.calendar"
         data-testid="manage-calendar"
         class="space-y-3 rounded-md border border-[var(--ui-border)] p-4"
       >
@@ -304,7 +299,8 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
         </h2>
         <div class="flex flex-col gap-2.5">
           <a
-            :href="googleCalendarUrl"
+            v-if="meta.calendar.google_url"
+            :href="meta.calendar.google_url"
             target="_blank"
             rel="noopener noreferrer"
             data-testid="manage-calendar-google"

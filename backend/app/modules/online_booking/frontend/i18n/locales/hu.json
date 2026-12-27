@@ -255,8 +255,7 @@
       "calendarTitle": "Hozzáadás a naptáramhoz",
       "calendarGoogle": "Google Naptár",
       "calendarIcs": "Letöltés (.ics) · Apple / Outlook",
-      "calendarNote": "Csak dátum, időpont és rendelő. Klinikai adatok nélkül.",
-      "calendarEventLabel": "Időpont"
+      "calendarNote": "Csak a dátum, az időpont és a rendelő adatai. Egészségügyi adatok nélkül."
     }
   }
 }

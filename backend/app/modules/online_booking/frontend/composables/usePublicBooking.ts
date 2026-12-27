@@ -60,7 +60,6 @@ export interface PublicRequestBody {
 export interface ManageMeta {
   clinic_name: string
   clinic_phone: string | null
-  clinic_address?: string | null
   start_time: string
   end_time: string
   timezone: string
@@ -69,8 +68,7 @@ export interface ManageMeta {
   can_change: boolean
   reason: string | null
   slot_minutes: number | null
-  calendar_enabled?: boolean
-  calendar_uid?: string | null
+  calendar: { content: string, google_url: string | null } | null
 }
 
 export function usePublicBooking(clinicId: string) {
@@ -107,8 +105,8 @@ export function usePublicBooking(clinicId: string) {
         confirmation_minutes: number | null
         confirmation_hours: number | null
       }>('/requests', { method: 'POST', body }),
-    manageMeta: (token: string) =>
-      call<ManageMeta>('/appointment/meta', { method: 'POST', body: { token } }),
+    manageMeta: (token: string, language: string) =>
+      call<ManageMeta>('/appointment/meta', { method: 'POST', body: { token, language } }),
     manageCancel: (token: string) =>
       call<{ status: string }>('/appointment/cancel', { method: 'POST', body: { token } }),
     manageChange: (token: string, startTime: string, language: 'es' | 'en') =>
