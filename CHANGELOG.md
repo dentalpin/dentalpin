@@ -17,6 +17,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Added
 
+- **Home:** add a **Pending** card in `dashboard.attention` (`host.dashboard.pending`) with up to six permission- and module-gated counters linking to existing screens (overdue calls to make, unanswered quotes, plans without appointment, incoming online booking requests, failed messages in the last 7 days, and open staff tasks). Shows counts and labels only, hides failing or unavailable sources without breaking the rest, dims zero counters with an "All caught up" state when all are zero, and refreshes on every visit to Home.
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
 - **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).

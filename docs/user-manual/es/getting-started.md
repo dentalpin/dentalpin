@@ -74,3 +74,17 @@ icono del escudo en **Ajustes → Personas → Usuarios**. El icono aparece cuan
 a iniciar sesión y configurará un segundo factor nuevo.
 
 Al editar un usuario, solo se guardan los campos modificados. Si se rechaza algún valor, el error muestra el detalle de validación del servidor.
+
+## La tarjeta «Pendientes» en Inicio
+
+La tarjeta **Pendientes** de la pantalla de Inicio resume el trabajo pendiente de la clínica con contadores que, al pulsarlos, abren directamente la pantalla correspondiente:
+
+- **Llamadas por hacer** — recordatorios de llamada pendientes o sin respuesta ya vencidos (`recalls.read`) → *Recordatorios*.
+- **Presupuestos sin respuesta** — presupuestos enviados y pendientes de respuesta (`budget.read`) → *Presupuestos* con filtro «Enviado».
+- **Planes sin cita** — planes de tratamiento aceptados sin cita programada (`treatment_plan.plans.read`) → *Planes de tratamiento* (pestaña «Sin cita»).
+- **Solicitudes online** — solicitudes entrantes de reserva online por atender (`online_booking.read`) → *Reservas online*.
+- **Mensajes fallidos** — mensajes salientes fallidos de los últimos 7 días (`notifications.logs.read`) → *Mensajes* con filtro «Fallidos».
+- **Tareas abiertas** — tareas abiertas del equipo (`staff_tasks.read`) → *Tareas del equipo*.
+
+Cada contador solo se muestra si tu rol tiene permiso para esa pantalla y el módulo está instalado; si no tienes permiso para ninguno, la tarjeta no aparece. Los contadores a `0` se muestran apagados y, si todos los visibles están a `0`, aparece el aviso **Todo al día**. Solo se muestran números y etiquetas, sin nombres de pacientes ni contenido clínico.
+
