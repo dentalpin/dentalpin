@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
+from app.core.settings.spec import SettingSpec
 
 from .models import BookingRateLimit, BookingRequest, BookingSettings
 
@@ -38,6 +39,30 @@ class OnlineBookingModule(BaseModule):
             ],
         },
     }
+
+    def get_settings(self) -> list[SettingSpec]:
+        return [
+            SettingSpec(
+                key=f"latest_start_{day}_minutes",
+                type="integer",
+                default=None,
+                nullable=True,
+                min_value=0,
+                max_value=1439,
+                permission="online_booking.settings",
+                label_key=f"onlineBooking.latestStart.days.{day}",
+                description_key="onlineBooking.latestStart.description",
+            )
+            for day in (
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday",
+            )
+        ]
 
     def get_models(self) -> list:
         return [BookingSettings, BookingRequest, BookingRateLimit]
