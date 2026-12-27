@@ -29,7 +29,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/payments/frontend/pages/payments/index.vue
   - backend/app/modules/payments/router.py
-last_verified_commit: 0a9b730
+last_verified_commit: e53c3a3b
 ---
 
 # Listado de cobros
@@ -53,6 +53,7 @@ registra un cobro nuevo, se reasigna o se emite un reembolso.
   cobros, no solo en la página visible. Con varios
   métodos marcados se muestran los cobros de cualquiera de ellos; el
   contador y el paginador reflejan el total filtrado.
+  Puedes escribir el nombre sin tildes.
 - **Orden:** por defecto por fecha de cobro descendente. Disponible
   también por importe.
 - **Off-books.** El listado nunca cruza *cobrado* contra

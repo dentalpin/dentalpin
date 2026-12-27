@@ -72,9 +72,9 @@ None.
   `is_default`, #237 precedent). Billing reads it via
   `vat_legal_notes_for_invoice` (#204).
 - **Name search matches values only** — `_names_contain` in `service.py`
-  runs `EXISTS (… jsonb_each_text(names) … ILIKE)`. Never search
+  runs `EXISTS (… jsonb_each_text(names) … fold_contains)`. Never search
   `cast(names AS text)`: it also matches the locale keys, so "es" listed
-  every item (#1374).
+  every item (#1374). Both search paths fold the code and localized names.
 - **Pricing rules live in `pricing.py`** — keep service code thin and
   delegate calculations there.
 - **Seed data** is shipped via `seed.py` and idempotent — re-running it

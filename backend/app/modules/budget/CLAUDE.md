@@ -1,5 +1,7 @@
 # Budget module
 
+The budget list uses `fold_contains` for patient names and escaped `icontains` for budget numbers.
+
 Dental treatment quotes, versioning, signatures, PDF.
 
 ## Public API

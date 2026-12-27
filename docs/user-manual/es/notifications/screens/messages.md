@@ -21,7 +21,7 @@ related_paths:
   - backend/app/modules/notifications/frontend/components/messages/PatientConsentStatusCard.vue
   - backend/app/modules/notifications/frontend/components/messages/MessagesRolePermissionsCard.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
-last_verified_commit: f0bf8b93
+last_verified_commit: e53c3a3b
 ---
 
 # Mensajes
@@ -36,6 +36,7 @@ La pantalla **Mensajes** (`/messages`) centraliza el historial de mensajes salie
 ## Filtros y tabla
 
 - Filtra por canal, estado (con atajos **Fallidos**, **Pendientes** y **Omitidos por consentimiento**), rango de fechas, tipo de mensaje (plantilla) y búsqueda por paciente o destinatario.
+  Escribe `rodriguez` para encontrar los mensajes de Rodríguez.
 - Los filtros activos se reflejan en la URL para poder compartir o recargar la vista.
 - Cada fila muestra fecha, canal, paciente (enlace a su ficha), destinatario, plantilla, estado con insignia, intentos y origen (evento automático o manual).
 

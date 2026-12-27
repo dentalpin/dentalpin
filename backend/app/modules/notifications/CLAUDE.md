@@ -1,5 +1,7 @@
 # Notifications module
 
+The message log folds the full patient name with `fold_contains` and matches the destination literally with escaped `ILIKE`.
+
 Multi-channel notification **gateway**: our own communications logic
 (channel resolution, consent, templates, outbox, logging) with pluggable
 adapters that put a rendered message on the wire. Email ships built-in;

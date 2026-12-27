@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1915): Budget list searches ignore case and accents in patient names.
 - fix(#1782): sending a quote resolves the public link's verification method (ADR 0006), so a quote created or duplicated by hand follows the clinic's "no verification" setting and asks a patient without a phone for the birth date. A manual code already set by staff is kept.
 - feat(#1875): contributes a provider to the global record search (`budget/search.py`).
 - fix(#1830): a GDPR erasure of the patient's email clears `recipient_email` from the quote send history (`budget_history`), which `GET /budgets/{id}/history` returned after the erasure, quotes never signed included. The signer's email on signed quotes is still retained; the `budget` coverage row reports `erased` when nothing signed keeps an email and names both copies when one does.

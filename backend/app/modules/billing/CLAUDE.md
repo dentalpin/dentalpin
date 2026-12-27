@@ -1,5 +1,7 @@
 # Billing module
 
+The invoice list uses `fold_contains` for patient names and escaped `icontains` for invoice numbers.
+
 Invoices, payments, credit notes, PDF generation.
 
 ## Public API
