@@ -284,6 +284,7 @@ class ManageMeta(BaseModel):
 
     clinic_name: str
     clinic_phone: str | None
+    clinic_address: str | None = None
     start_time: datetime
     end_time: datetime
     timezone: str
@@ -292,6 +293,8 @@ class ManageMeta(BaseModel):
     can_change: bool
     reason: str | None = None
     slot_minutes: int | None = None
+    calendar_enabled: bool = False
+    calendar_uid: str | None = None
 
 
 class AcceptInput(BaseModel):

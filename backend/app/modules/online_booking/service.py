@@ -27,6 +27,7 @@ from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.core.email.encryption import decrypt_password, encrypt_password
+from app.modules.agenda.ics import appointment_uid, clinic_location
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import (
@@ -35,6 +36,7 @@ from app.modules.agenda.service import (
     InvalidTransitionError,
 )
 from app.modules.notifications.gateway import NotificationGateway
+from app.modules.notifications.models import ClinicNotificationSettings
 from app.modules.notifications.service import (
     NotificationService,
     appointment_when_context,
@@ -1446,9 +1448,34 @@ class BookingService:
             and appointment.professional_id == config.professional_id
             and await bookable_professional(db, clinic_id, config.professional_id)
         )
+        calendar_enabled = bool(
+            await db.scalar(
+                select(literal(True))
+                .select_from(ClinicNotificationSettings)
+                .where(
+                    ClinicNotificationSettings.clinic_id == clinic_id,
+                    ClinicNotificationSettings.settings.contains(
+                        {"appointment_calendar": {"enabled": True}}
+                    ),
+                )
+            )
+        )
+        clinic_address: str | None = None
+        if clinic is not None:
+            if clinic.address is None or isinstance(clinic.address, dict):
+                clinic_address = clinic_location(clinic)
+            elif isinstance(clinic.address, str) and clinic.address.strip():
+                clinic_address = (
+                    f"{clinic.name}, {clinic.address.strip()}"
+                    if clinic.name
+                    else clinic.address.strip()
+                )
+            else:
+                clinic_address = clinic.name or None
         return {
             "clinic_name": clinic.name if clinic else "",
             "clinic_phone": clinic.phone if clinic else None,
+            "clinic_address": clinic_address,
             "start_time": appointment.start_time,
             "end_time": appointment.end_time,
             "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
@@ -1457,6 +1484,8 @@ class BookingService:
             "can_change": can_change,
             "reason": reason["id"] if can_change else None,
             "slot_minutes": config.slot_minutes if can_change else None,
+            "calendar_enabled": calendar_enabled,
+            "calendar_uid": appointment_uid(appointment.id) if calendar_enabled else None,
         }
 
     @staticmethod

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 if TYPE_CHECKING:
     from app.core.auth.models import Clinic
@@ -71,7 +71,12 @@ def _utc(dt: datetime) -> str:
     return dt.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
-def _location(clinic: Clinic) -> str:
+def appointment_uid(appointment_id: UUID) -> str:
+    """Stable RFC 5545 UID for an appointment, shared across calendar exports."""
+    return f"{appointment_id}@{UID_DOMAIN}"
+
+
+def clinic_location(clinic: Clinic) -> str:
     address = clinic.address or {}
     parts = [clinic.name]
     for key in ("street", "city", "postal_code"):
@@ -79,6 +84,9 @@ def _location(clinic: Clinic) -> str:
         if value:
             parts.append(str(value))
     return ", ".join(parts)
+
+
+_location = clinic_location
 
 
 def build_appointment_ics(
@@ -183,7 +191,7 @@ def build_patient_calendar(
                 "action": "TEMPLATE",
                 "text": summary,
                 "dates": f"{_utc(appointment.start_time)}/{_utc(appointment.end_time)}",
-                "location": _location(clinic),
+                "location": clinic_location(clinic),
                 "details": "\n".join(details),
             },
             safe="/",
@@ -211,7 +219,7 @@ def _serialize(
         "CALSCALE:GREGORIAN",
         f"METHOD:{method}",
         "BEGIN:VEVENT",
-        f"UID:{appointment.id}@{UID_DOMAIN}",
+        f"UID:{appointment_uid(appointment.id)}",
         f"DTSTAMP:{stamp}",
         f"DTSTART:{_utc(appointment.start_time)}",
         f"DTEND:{_utc(appointment.end_time)}",
@@ -231,7 +239,7 @@ def _serialize(
         )
     if description_parts:
         lines.append(f"DESCRIPTION:{_escape(chr(10).join(description_parts))}")
-    lines.append(f"LOCATION:{_escape(_location(clinic))}")
+    lines.append(f"LOCATION:{_escape(clinic_location(clinic))}")
     lines.append(f"STATUS:{status}")
     lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")
