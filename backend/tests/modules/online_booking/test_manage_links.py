@@ -13,9 +13,12 @@ from booking_helpers import appointment, configure, professional, tomorrow_at
 from jose import jwt
 from sqlalchemy import func, select, update
 
+from app.core.auth.models import Clinic
+from app.modules.agenda.ics import build_patient_calendar
 from app.modules.agenda.models import Appointment, AppointmentStatusEvent
 from app.modules.agenda.service import AppointmentService
 from app.modules.notifications.manage_links import prepare_manage_links
+from app.modules.notifications.service import NotificationService
 from app.modules.online_booking import manage
 from app.modules.online_booking.models import BookingRequest
 from app.modules.online_booking.service import BookingService
@@ -25,6 +28,7 @@ from tests._compose import REPO_ROOT, backend_block
 META_KEYS = {
     "clinic_name",
     "clinic_phone",
+    "clinic_address",
     "start_time",
     "end_time",
     "timezone",
@@ -33,6 +37,8 @@ META_KEYS = {
     "can_change",
     "reason",
     "slot_minutes",
+    "calendar_enabled",
+    "calendar_uid",
 }
 
 
@@ -574,3 +580,81 @@ def test_appointment_link_secret_wired_in_env_example_and_prod_compose():
         match = re.search(r"^\s+APPOINTMENT_LINK_SECRET_KEY:\s*(\S+)", block, re.M)
         assert match, f"{compose_name} must forward APPOINTMENT_LINK_SECRET_KEY"
         assert match.group(1) == "${APPOINTMENT_LINK_SECRET_KEY:-}"
+
+
+@pytest.mark.asyncio
+async def test_meta_calendar_respects_clinic_setting_address_uid_late_and_tenant(
+    client, db_session, test_clinic, test_patient
+):
+    test_clinic.address = {
+        "street": "Calle Sintética 42",
+        "city": "Madrid",
+        "postal_code": "28001",
+    }
+    test_clinic.phone = "+34 910 000 000"
+    await db_session.commit()
+
+    _, _, visit = await setup(db_session, test_clinic, test_patient, hours=24, days=3)
+    token = token_for(visit)
+
+    # Off by default: no calendar flag and no calendar UID exposed.
+    off_resp = await client.post(url(test_clinic, "meta"), json={"token": token})
+    assert off_resp.status_code == 200, off_resp.text
+    off = off_resp.json()["data"]
+    assert set(off) == META_KEYS
+    assert off["calendar_enabled"] is False
+    assert off["calendar_uid"] is None
+    assert off["clinic_address"] == f"{test_clinic.name}, Calle Sintética 42, Madrid, 28001"
+
+    # Another clinic enabling appointment_calendar must not affect this clinic.
+    other_clinic = Clinic(
+        id=uuid4(),
+        name="Other Synthetic Clinic",
+        tax_id=f"B{uuid4().hex[:8]}",
+        address={"street": "Calle Otra 1", "city": "Sevilla"},
+        settings={},
+    )
+    db_session.add(other_clinic)
+    await db_session.commit()
+    await NotificationService.update_clinic_settings(
+        db_session, other_clinic.id, {"settings": {"appointment_calendar": {"enabled": True}}}
+    )
+    still_off = (await client.post(url(test_clinic, "meta"), json={"token": token})).json()["data"]
+    assert still_off["calendar_enabled"] is False
+    assert still_off["calendar_uid"] is None
+
+    # Enable for this clinic: UID matches the email .ics attachment exactly.
+    await NotificationService.update_clinic_settings(
+        db_session, test_clinic.id, {"settings": {"appointment_calendar": {"enabled": True}}}
+    )
+    on_resp = await client.post(url(test_clinic, "meta"), json={"token": token})
+    assert on_resp.status_code == 200, on_resp.text
+    on = on_resp.json()["data"]
+    assert set(on) == META_KEYS
+    assert on["calendar_enabled"] is True
+    assert on["clinic_address"] == f"{test_clinic.name}, Calle Sintética 42, Madrid, 28001"
+    email_ics = build_patient_calendar(visit, test_clinic, "es").content
+    email_uid = next(
+        line.split(":", 1)[1]
+        for line in email_ics.replace("\r\n ", "").split("\r\n")
+        if line.startswith("UID:")
+    )
+    assert on["calendar_uid"] == email_uid
+
+    # Late appointment (inside minimum notice): calendar stays enabled with the same UID.
+    _, _, late_visit = await setup(db_session, test_clinic, test_patient, hours=72, days=2)
+    late_resp = await client.post(url(test_clinic, "meta"), json={"token": token_for(late_visit)})
+    assert late_resp.status_code == 200, late_resp.text
+    late = late_resp.json()["data"]
+    assert late["status"] == "late"
+    assert late["can_cancel"] is False and late["can_change"] is False
+    assert late["calendar_enabled"] is True
+    assert late["calendar_uid"] == f"{late_visit.id}@dentalpin.com"
+
+    # Cross-clinic token is rejected with 410 even with manage links and calendar enabled on both.
+    other_pro = await professional(db_session, other_clinic.id)
+    other_config = await configure(db_session, other_clinic.id, other_pro.id)
+    other_config.manage_links_enabled = True
+    await db_session.commit()
+    cross = await client.post(url(other_clinic, "meta"), json={"token": token})
+    assert cross.status_code == 410
