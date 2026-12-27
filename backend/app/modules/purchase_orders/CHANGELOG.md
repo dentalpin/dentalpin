@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1934): creating an order to a deleted supplier, or with a line for a deactivated inventory item, answers 422. Both were accepted (the copilot `create_purchase_order` tool could reach them). Existing orders keep loading.
 - fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1745): `create_purchase_order` and `receive_purchase_order` pass `ctx.supervisor_id` as `created_by` / `received_by`; both were `None` through the copilot.

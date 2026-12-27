@@ -1,0 +1,54 @@
+{
+  "labOrders": {
+    "title": "سفارش‌های کار لابراتوار",
+    "add": "سفارش لابراتوار جدید",
+    "patient": "بیمار",
+    "lab": "لابراتوار",
+    "loading": "در حال بارگیری…",
+    "selectPatient": "انتخاب بیمار",
+    "selectLab": "انتخاب لابراتوار",
+    "workType": "نوع کار",
+    "tooth": "دندان / مرجع",
+    "impressionType": "قالب‌گیری",
+    "antagonistInfo": "اطلاعات دندان مقابل",
+    "shade": "رنگ (شید)",
+    "sentDate": "تاریخ ارسال",
+    "expectedDate": "تاریخ پیش‌بینی‌شده",
+    "status": "وضعیت",
+    "notes": "یادداشت‌ها",
+    "save": "ارسال سفارش",
+    "cancel": "انصراف",
+    "noLabsHint": "ابتدا یک مخاطب لابراتوار در بخش مخاطبان ایجاد کنید.",
+    "details": "جزئیات",
+    "detailsTitle": "جزئیات سفارش لابراتوار",
+    "receivedDate": "تاریخ دریافت",
+    "close": "بستن",
+    "workTypes": {
+      "crown": "روکش",
+      "bridge": "بریج",
+      "denture": "دندان مصنوعی",
+      "implant": "ایمپلنت",
+      "veneer": "لمینت",
+      "orthodontic": "ارتودنسی",
+      "repair": "تعمیر",
+      "other": "سایر"
+    },
+    "impressionTypes": {
+      "alginate": "آلژینات",
+      "pvs_silicone": "PVS / سیلیکون",
+      "digital_scan": "اسکن دیجیتال",
+      "other": "سایر"
+    },
+    "statuses": {
+      "sent": "ارسال‌شده",
+      "in_progress": "در حال انجام",
+      "ready": "آماده",
+      "received": "دریافت‌شده",
+      "cancelled": "لغوشده"
+    }
+  },
+  "nav": {
+    "labOrdersForm": "سفارش لابراتوار جدید",
+    "labOrdersStatus": "سفارش‌های لابراتوار"
+  }
+}
