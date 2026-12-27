@@ -9,6 +9,8 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/settings/online_booking
+  - PATCH /api/v1/settings/online_booking
   - GET /api/v1/online_booking/settings/integration
   - POST /api/v1/online_booking/settings/integration/secret
   - DELETE /api/v1/online_booking/settings/integration/secret
@@ -24,7 +26,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 0000000
+last_verified_commit: e49386379
 ---
 # Solicitudes online
 
@@ -77,3 +79,6 @@ Para conectar una integración, un administrador abre **Ajustes de la página p�
 Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.
 
 El formulario también muestra un calendario mensual con las horas libres del profesional elegido: los días con huecos salen en verde y los cerrados, apagados. Elige un día y una hora para rellenar Fecha y Hora (siguen siendo editables).
+
+
+En los ajustes de reservas online, **Hora límite para reservar online** permite fijar un límite opcional para cada día. Los huecos que empiezan exactamente a esa hora siguen disponibles, incluso para citas largas. La clínica puede seguir citando más tarde. Elige **Sin límite** para quitar un límite y guarda los cambios.

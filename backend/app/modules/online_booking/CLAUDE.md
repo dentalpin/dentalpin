@@ -65,3 +65,5 @@
 - Limits: 240 per minute per address (process-local) before authentication; 300 signed requests per clinic and hour (`INTEGRATION_HOURLY_LIMIT`, shared PostgreSQL counter) counted only after the signature is verified, so unsigned traffic cannot use up a clinic's quota. Body capped at 4 KiB. Validation errors return field paths and messages, never the submitted values.
 - `contact_email` is optional on these rows. `reserve()` matches the per-contact limit on the phone alone when there is no email; rejection skips the email (the inbox says so). Never assume a request has an email.
 - `source` (`web`, `phone`, `chat`, `other`; NOT NULL, default `web`, check constraint) is returned by `GET /requests` and labelled in the inbox. Migration `ob_0008` adds `source`, `external_ref` and the secret column.
+
+- Registry keys `latest_start_<weekday>_minutes` are nullable integers (0–1439), counting local wall-clock minutes since midnight in the clinic timezone. Null disables the limit. `slots()` includes the exact start limit irrespective of duration, including on DST transitions; staff acceptance is unrestricted.
