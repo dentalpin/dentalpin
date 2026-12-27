@@ -2853,6 +2853,8 @@
     "missingSchedules": "Schedules is inactive. Reminders use hours before the visit.",
     "missingHours": "No weekly shifts are set. Reminders use hours until you configure clinic opening hours.",
     "reminderMode": "Reminder timing",
+    "recallOnCreation": "Send when created",
+    "recallDaysBefore": "{count} day before | {count} days before",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "Days when the clinic is closed don’t count. With 1 day’s notice, a Monday appointment triggers a reminder on Friday if the clinic is open that day.",

@@ -2853,6 +2853,8 @@
     "missingSchedules": "Le module Horaires est inactif. Les rappels sont calculés en heures.",
     "missingHours": "Aucun horaire hebdomadaire. Les rappels restent en heures jusqu’à la configuration des horaires.",
     "reminderMode": "Délai de rappel",
+    "recallOnCreation": "Envoyer à la création",
+    "recallDaysBefore": "{count} jour avant | {count} jours avant",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "Les jours de fermeture du cabinet ne comptent pas. Si vous choisissez 1 jour, le rappel pour un rendez-vous le lundi est envoyé le vendredi, si le cabinet est ouvert ce jour-là.",

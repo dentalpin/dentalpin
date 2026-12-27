@@ -2853,6 +2853,8 @@
     "missingSchedules": "Moduł harmonogramów jest nieaktywny. Przypomnienia są liczone w godzinach.",
     "missingHours": "Brak tygodniowego grafiku. Do czasu jego ustawienia przypomnienia są liczone w godzinach.",
     "reminderMode": "Termin przypomnienia",
+    "recallOnCreation": "Wyślij przy tworzeniu",
+    "recallDaysBefore": "{count} dzień wcześniej | {count} dni wcześniej",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "Dni, w których gabinet jest zamknięty, nie liczą się. Jeśli wybierzesz 1 dzień, przypomnienie o poniedziałkowej wizycie zostanie wysłane w piątek, o ile gabinet jest wtedy otwarty.",

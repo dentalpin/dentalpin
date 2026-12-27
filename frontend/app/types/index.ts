@@ -1203,6 +1203,8 @@ export interface NotificationTypeSettings {
   auto_send: boolean
   enabled: boolean
   hours_before?: number
+  recall_mode?: 'created' | 'before_due'
+  days_before?: number
   reminder_mode?: 'hours' | 'open_days'
   open_days_before?: number
   send_at?: string

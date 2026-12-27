@@ -2853,6 +2853,8 @@
     "missingSchedules": "Die Zeitplanung ist inaktiv. Erinnerungen erfolgen nach Stunden.",
     "missingHours": "Keine wöchentlichen Öffnungszeiten. Bis zur Einrichtung gelten Stunden.",
     "reminderMode": "Erinnerungszeit",
+    "recallOnCreation": "Bei Erstellung senden",
+    "recallDaysBefore": "{count} Tag vorher | {count} Tage vorher",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "Tage, an denen die Praxis geschlossen ist, zählen nicht. Bei 1 Tag Vorlauf geht die Erinnerung für einen Montagstermin am Freitag raus, wenn die Praxis dann geöffnet ist.",

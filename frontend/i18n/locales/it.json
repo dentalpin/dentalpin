@@ -2853,6 +2853,8 @@
     "missingSchedules": "Il modulo Orari è inattivo. I promemoria usano le ore.",
     "missingHours": "Nessun orario settimanale. I promemoria usano le ore finché non imposti gli orari.",
     "reminderMode": "Orario promemoria",
+    "recallOnCreation": "Invia alla creazione",
+    "recallDaysBefore": "{count} giorno prima | {count} giorni prima",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "I giorni di chiusura dello studio non contano. Se scegli 1 giorno, il promemoria per un appuntamento di lunedì viene inviato il venerdì, se lo studio è aperto quel giorno.",

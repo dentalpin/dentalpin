@@ -3399,6 +3399,8 @@
     "missingSchedules": "Horarios no está activo. Se usa la antelación en horas.",
     "missingHours": "La clínica no tiene turnos semanales. Se usa la antelación en horas hasta que configures el horario.",
     "reminderMode": "Antelación del recordatorio",
+    "recallOnCreation": "Enviar al crearlo",
+    "recallDaysBefore": "{count} día antes | {count} días antes",
     "byHours": "hora antes | horas antes",
     "byOpenDays": "día laborable antes | días laborables antes",
     "openDaysHint": "No cuentan los días que la clínica está cerrada. Con 1 día, una cita del lunes avisa el viernes, si ese día abrís.",

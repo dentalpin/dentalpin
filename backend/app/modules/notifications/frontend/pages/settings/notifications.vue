@@ -177,7 +177,7 @@ function onSettingChange() {
 }
 
 // Per-type settings edited on this page (channels are not, yet).
-type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before' | 'reminder_mode' | 'open_days_before' | 'send_at'
+type ScalarSetting = 'enabled' | 'auto_send' | 'hours_before' | 'reminder_mode' | 'open_days_before' | 'send_at' | 'recall_mode' | 'days_before'
 type ScalarSettings = Required<Pick<NotificationTypeSettings, ScalarSetting>>
 
 // Settings for a notification type, with defaults for anything unset
@@ -187,6 +187,8 @@ function settingsFor(key: string): ScalarSettings {
     enabled: setting?.enabled ?? true,
     auto_send: setting?.auto_send ?? true,
     hours_before: setting?.hours_before ?? 24,
+    recall_mode: setting?.recall_mode ?? 'created',
+    days_before: setting?.days_before ?? 14,
     reminder_mode: setting?.reminder_mode ?? 'hours',
     open_days_before: setting?.open_days_before ?? 1,
     send_at: setting?.send_at ?? '10:00'
@@ -198,6 +200,23 @@ function updateLocalSetting<K extends ScalarSetting>(key: string, field: K, valu
   const setting = localSettings.value[key] ?? (localSettings.value[key] = { auto_send: true, enabled: true })
   setting[field] = value
   onSettingChange()
+}
+
+// Keep the default lead time next to creation, then list the other days in order.
+const recallOptions = computed(() => {
+  const days = Array.from({ length: 60 }, (_, i) => ({
+    value: i + 1,
+    label: t('notifications.recallDaysBefore', i + 1)
+  }))
+  return [
+    [{ value: 0, label: t('notifications.recallOnCreation') }, days[13]!],
+    days.filter(day => day.value !== 14)
+  ]
+})
+
+function setRecallTiming(days: number) {
+  updateLocalSetting('recall_reminder', 'recall_mode', days ? 'before_due' : 'created')
+  if (days) updateLocalSetting('recall_reminder', 'days_before', days)
 }
 
 // Reminder lead time, in whole hours. The API rejects anything else (#1243).
@@ -627,8 +646,8 @@ if (!isAdmin.value) {
         </p>
 
         <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead>
+          <table class="w-full max-md:block">
+            <thead class="max-md:sr-only">
               <tr class="border-b border-default">
                 <th class="text-start py-3 px-4 font-medium text-muted dark:text-subtle">
                   {{ t('notifications.notificationType') }}
@@ -644,13 +663,13 @@ if (!isAdmin.value) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="max-md:block">
               <tr
                 v-for="type in notificationTypes"
                 :key="type.key"
-                class="border-b border-subtle"
+                class="border-b border-subtle max-md:grid max-md:grid-cols-2 max-md:gap-3 max-md:py-4"
               >
-                <td class="py-4 px-4">
+                <td class="py-4 px-4 max-md:col-span-2 max-md:p-0">
                   <div>
                     <p class="font-medium text-default">
                       {{ type.label }}
@@ -660,20 +679,24 @@ if (!isAdmin.value) {
                     </p>
                   </div>
                 </td>
-                <td class="py-4 px-4 text-center">
+                <td class="py-4 px-4 text-center max-md:flex max-md:items-center max-md:gap-2 max-md:p-0">
+                  <span class="text-caption text-subtle md:hidden">{{ t('notifications.enabled') }}</span>
                   <USwitch
+                    :aria-label="t('notifications.enabled')"
                     :model-value="settingsFor(type.key).enabled"
                     @update:model-value="(v: boolean) => updateLocalSetting(type.key, 'enabled', v)"
                   />
                 </td>
-                <td class="py-4 px-4 text-center">
+                <td class="py-4 px-4 text-center max-md:flex max-md:items-center max-md:gap-2 max-md:p-0">
+                  <span class="text-caption text-subtle md:hidden">{{ t('notifications.autoSend') }}</span>
                   <USwitch
+                    :aria-label="t('notifications.autoSend')"
                     :model-value="settingsFor(type.key).auto_send"
                     :disabled="!settingsFor(type.key).enabled"
                     @update:model-value="(v: boolean) => updateLocalSetting(type.key, 'auto_send', v)"
                   />
                 </td>
-                <td class="py-4 px-4 text-center">
+                <td class="py-4 px-4 text-center max-md:col-span-2 max-md:overflow-x-auto max-md:p-0">
                   <div
                     v-if="type.supportsHoursBefore"
                     class="flex flex-col items-center gap-1"
@@ -686,7 +709,7 @@ if (!isAdmin.value) {
                       {{ t(settings.open_days_status === 'no_weekly_hours' ? 'notifications.missingHours' : 'notifications.missingSchedules') }}
                     </p>
                     <!-- One sentence: "Send [1] [open day before] at [10:00]". -->
-                    <div class="flex items-center justify-center gap-2 whitespace-nowrap">
+                    <div class="flex items-center justify-center gap-2 whitespace-nowrap max-md:justify-start max-md:flex-wrap">
                       <span class="text-caption text-subtle">{{ t('notifications.sendPrefix') }}</span>
                       <!-- Left editable while invalid even if the type is off: the API rejects the value either way. -->
                       <UInput
@@ -754,7 +777,7 @@ if (!isAdmin.value) {
                       </UButton>
                       <div
                         v-else
-                        class="flex items-center justify-center gap-2 whitespace-nowrap"
+                        class="flex items-center justify-center gap-2 whitespace-nowrap max-md:justify-start max-md:flex-wrap"
                       >
                         <span class="text-caption text-subtle">{{ t('notifications.fallbackIntro') }}</span>
                         <UInput
@@ -780,6 +803,15 @@ if (!isAdmin.value) {
                       {{ t('notifications.hoursBeforeRange') }}
                     </p>
                   </div>
+                  <USelect
+                    v-else-if="type.key === 'recall_reminder'"
+                    :aria-label="type.label"
+                    :items="recallOptions"
+                    :model-value="settingsFor(type.key).recall_mode === 'before_due' ? settingsFor(type.key).days_before : 0"
+                    :disabled="!settingsFor(type.key).enabled || !settingsFor(type.key).auto_send"
+                    class="w-full min-w-48"
+                    @update:model-value="setRecallTiming"
+                  />
                   <span
                     v-else
                     class="text-subtle"

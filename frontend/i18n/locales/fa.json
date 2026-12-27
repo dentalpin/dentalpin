@@ -2853,6 +2853,8 @@
     "missingSchedules": "برنامه زمانی فعال نیست. یادآوری بر حسب ساعت است.",
     "missingHours": "ساعات کاری هفتگی تنظیم نشده است. تا آن زمان از ساعت استفاده می‌شود.",
     "reminderMode": "زمان یادآوری",
+    "recallOnCreation": "ارسال هنگام ایجاد",
+    "recallDaysBefore": "{count} روز قبل",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "روزهایی که کلینیک تعطیل است حساب نمی‌شوند. اگر ۱ روز را انتخاب کنید، یادآوری نوبت دوشنبه در روز جمعه ارسال می‌شود، به شرطی که کلینیک آن روز باز باشد.",
