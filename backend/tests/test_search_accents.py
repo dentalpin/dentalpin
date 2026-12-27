@@ -8,15 +8,17 @@ search and the lists that match a patient's name now compare through the
 from __future__ import annotations
 
 import re
+from datetime import date
+from decimal import Decimal
 from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth.models import Clinic
-from app.core.text_search import SEARCH_FOLD_SQL
+from app.core.auth.models import Clinic, ClinicMembership
+from app.core.text_search import SEARCH_FOLD_SQL, fold_contains
 from app.modules.patients.models import Patient
 
 
@@ -72,9 +74,30 @@ async def test_patient_search_literals_still_literal(
 ) -> None:
     await _add_patients(db_session, test_clinic)
 
-    assert await _names(client, auth_headers, test_clinic, "%") == set()
-    assert await _names(client, auth_headers, test_clinic, "r_driguez") == set()
-    assert await _names(client, auth_headers, test_clinic, "rodr\\") == set()
+    for query in ("%", "r_driguez", "rodr\\", "％", "r＿driguez", "rodr＼"):
+        assert await _names(client, auth_headers, test_clinic, query) == set(), query
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("term", ["%", "_", "\\", "％", "＿", "＼"])
+async def test_fold_contains_matches_only_literal_characters(
+    db_session: AsyncSession, test_clinic: Clinic, term: str
+) -> None:
+    for name in ("A%B", "A_B", "A\\B", "A％B", "A＿B", "A＼B", "AXB", "AB"):
+        db_session.add(Patient(clinic_id=test_clinic.id, first_name=name, last_name="Test"))
+    await db_session.flush()
+    has_unaccent = await db_session.scalar(select(func.search_fold("％"))) == "%"
+    matches = await db_session.scalars(
+        select(Patient.first_name).where(
+            Patient.clinic_id == test_clinic.id, fold_contains(Patient.first_name, term)
+        )
+    )
+    expected = {f"A{term}B"}
+    if has_unaccent:
+        for literal, wide in (("%", "％"), ("_", "＿"), ("\\", "＼")):
+            if term in (literal, wide):
+                expected = {f"A{literal}B", f"A{wide}B"}
+    assert set(matches) == expected
 
 
 @pytest.mark.asyncio
@@ -113,22 +136,67 @@ async def test_builtin_fallback_table_matches_the_extension(db_session: AsyncSes
 async def test_lists_that_match_patient_names_accept_accent_free_terms(
     db_session: AsyncSession, test_clinic: Clinic
 ) -> None:
-    """Invoice, payment and quote lists run the folded search without error."""
+    from app.modules.billing.models import Invoice
     from app.modules.billing.service import InvoiceService
+    from app.modules.budget.models import Budget
     from app.modules.budget.service import BudgetService
+    from app.modules.payments.models import Payment
     from app.modules.payments.service import PaymentService
+    from app.modules.treatment_plan.models import TreatmentPlan
+    from app.modules.treatment_plan.service import TreatmentPlanService
 
-    await _add_patients(db_session, test_clinic)
-    invoices, total = await InvoiceService.list_invoices(
-        db_session, test_clinic.id, search="rodriguez"
+    clinic_id = test_clinic.id
+    user_id = await db_session.scalar(
+        select(ClinicMembership.user_id).where(ClinicMembership.clinic_id == clinic_id)
     )
-    assert (invoices, total) == ([], 0)
-    budgets, total = await BudgetService.list_budgets(
-        db_session, test_clinic.id, search="rodriguez"
+    patient = Patient(clinic_id=clinic_id, first_name="Ana", last_name="Rodríguez")
+    db_session.add(patient)
+    await db_session.flush()
+    invoice = Invoice(
+        clinic_id=clinic_id,
+        patient_id=patient.id,
+        created_by=user_id,
+        invoice_number="FAC-001",
+        total=Decimal("85.00"),
     )
-    assert (budgets, total) == ([], 0)
-    payments, total = await PaymentService.list(db_session, test_clinic.id, search="rodriguez")
-    assert (payments, total) == ([], 0)
+    budget = Budget(
+        clinic_id=clinic_id,
+        patient_id=patient.id,
+        created_by=user_id,
+        budget_number="PRES-001",
+        total=Decimal("85.00"),
+        valid_from=date(2026, 12, 1),
+        valid_until=date(2027, 1, 1),
+    )
+    payment = Payment(
+        clinic_id=clinic_id,
+        patient_id=patient.id,
+        recorded_by=user_id,
+        amount=Decimal("85.00"),
+        currency="EUR",
+        method="cash",
+        payment_date=date(2026, 12, 22),
+    )
+    plan = TreatmentPlan(
+        clinic_id=clinic_id,
+        patient_id=patient.id,
+        created_by=user_id,
+        plan_number="PLAN-001",
+        title="Revisión",
+    )
+    db_session.add_all([invoice, budget, payment, plan])
+    await db_session.commit()
+
+    for list_records, record in (
+        (InvoiceService.list_invoices, invoice),
+        (BudgetService.list_budgets, budget),
+        (PaymentService.list, payment),
+        (TreatmentPlanService.list, plan),
+    ):
+        rows, total = await list_records(db_session, clinic_id, search="rodriguez")
+        assert total == 1
+        assert [row.id for row in rows] == [record.id]
+        assert await list_records(db_session, clinic_id, search="rodrigo") == ([], 0)
 
 
 def test_migration_carries_the_same_sql_as_the_helper() -> None:
