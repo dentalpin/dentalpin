@@ -615,6 +615,7 @@ class RecallService:
         patient_id: UUID,
         appointment_id: UUID,
         appointment_date: date,
+        recall_id: UUID | None = None,
     ) -> Recall | None:
         """Called from ``on_appointment_scheduled``.
 
@@ -626,19 +627,19 @@ class RecallService:
         the explicit "Agendar cita" path from a recall row when the
         patient has more than one active recall.
         """
-        appointment_month = _normalize_due_month(appointment_date)
-        result = await db.execute(
-            select(Recall)
-            .where(
-                Recall.clinic_id == clinic_id,
-                Recall.patient_id == patient_id,
-                Recall.status.in_(("pending", "contacted_no_answer")),
-                Recall.due_month <= appointment_month,
-                Recall.linked_appointment_id.is_(None),
-            )
-            # Two is enough to know we have to bail; no need to fetch more.
-            .limit(2)
+        stmt = select(Recall).where(
+            Recall.clinic_id == clinic_id,
+            Recall.patient_id == patient_id,
+            Recall.status.in_(ACTIVE_STATUSES),
+            Recall.linked_appointment_id.is_(None),
         )
+        if recall_id is not None:
+            # An explicit selection must never fall back to a different recall.
+            stmt = stmt.where(Recall.id == recall_id)
+        else:
+            stmt = stmt.where(Recall.due_month <= _normalize_due_month(appointment_date))
+        # Two candidates are enough to detect ambiguity.
+        result = await db.execute(stmt.limit(2).with_for_update())
         candidates = list(result.scalars().all())
         if len(candidates) != 1:
             # Zero candidates: nothing to do.

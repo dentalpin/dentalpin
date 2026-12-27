@@ -100,7 +100,7 @@ async function quickNoAnswer() {
 
 async function bookAppointment() {
   await navigateTo(
-    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}`
+    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}&new=1`
   )
 }
 
@@ -272,6 +272,7 @@ async function onAttemptLogged() {
           @click="logOpen = true"
         />
         <UButton
+          v-if="!recall.linked_appointment_id"
           icon="i-lucide-calendar-plus"
           :aria-label="t('recalls.actions.book')"
           size="sm"

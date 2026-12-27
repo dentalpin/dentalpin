@@ -42,6 +42,9 @@ const professionalVisits = ref<ProfessionalVisit[]>([])
 const initialPatientId = ref<string | undefined>(
   typeof route.query.patient_id === 'string' ? route.query.patient_id : undefined
 )
+const initialRecallId = ref<string | undefined>(
+  typeof route.query.recall_id === 'string' ? route.query.recall_id : undefined
+)
 // Set by the treatment-plan flow: preselect this plan's pending
 // treatments in the create modal (#207).
 const initialPlanId = ref<string | undefined>(
@@ -499,6 +502,7 @@ function handleAppointmentClick(appointment: Appointment) {
   initialProfessionalId.value = undefined
   initialCabinet.value = undefined
   initialPatientId.value = undefined
+  initialRecallId.value = undefined
   isModalOpen.value = true
 }
 
@@ -507,6 +511,7 @@ async function handleSaved() {
   // Clear initial patient and URL params so it doesn't pre-select on next open
   if (initialPatientId.value) {
     initialPatientId.value = undefined
+    initialRecallId.value = undefined
     router.replace({ query: {} })
   }
   await reloadActiveView()
@@ -517,6 +522,7 @@ async function handleCancelled() {
   // Clear initial patient and URL params
   if (initialPatientId.value) {
     initialPatientId.value = undefined
+    initialRecallId.value = undefined
     router.replace({ query: {} })
   }
   await reloadActiveView()
@@ -873,6 +879,7 @@ watch(isMobile, async (mobile) => {
       :initial-professional-id="initialProfessionalId"
       :initial-cabinet="initialCabinet"
       :initial-patient-id="initialPatientId"
+      :initial-recall-id="initialRecallId"
       :initial-plan-id="initialPlanId"
       :existing-appointments="appointments"
       @saved="handleSaved"
