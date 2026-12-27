@@ -1,5 +1,5 @@
 ---
-last_verified_commit: 0000000
+last_verified_commit: 06fcc14e
 ---
 # Online booking backend
 
@@ -42,7 +42,7 @@ Booking quotas are checked while holding the clinic lock and use the clinic loca
 
 The active module exposes `get_booking_branding(db, clinic_id)` for a one-time email design import. Consumers require `online_booking.settings` and check activation first. The snapshot contains only the accent and sanitised PNG. A disabled public page stays disabled. The booking upload still accepts static PNG, JPEG and WebP via the shared core sanitizer.
 
-The public configuration includes the clinic name for accessible branding. Filled controls select a contrast-safe foreground and disabled submission is explained.
+The public configuration includes the clinic name for accessible branding and `branding.logo_includes_name` (a boolean, `false` by default and always `false` when no logo is uploaded; no other key from `clinics.settings` is exposed). `logo_includes_name` is declared through the module settings registry (`OnlineBookingModule.get_settings()` / ADR 0042, no migration) under `online_booking.settings` (`GET/PATCH /api/v1/settings/online_booking`). When enabled with an uploaded logo, `/p/booking/manage/{clinicId}` hides the clinic name next to the logo, sets the clinic name as the image `alt`, and falls back to showing the name if the image fails to load. Filled controls select a contrast-safe foreground and disabled submission is explained.
 
 The public page can use a hostname separate from the staff application. Its config, availability, challenge, logo, requests and confirm URLs are relative to that page's origin; the page loads them in `onMounted`, not in SSR. Route `/p/booking/{clinicId}` to the frontend and allow only the module's public `/api/v1/online_booking/public/{clinicId}/...` routes and their documented methods to the backend on that origin. Same-origin requests do not require adding the public hostname to `ALLOWED_ORIGINS`. The repository Caddy configuration routes `/api/*` to the backend; split-host installations can instead use `NUXT_API_PROXY=true` and `NUXT_API_BASE_URL_SERVER` for Nitro's internal backend route. Development Compose enables this proxy by default so the frontend on port 3000 continues to work with the backend on port 8000; direct host development must enable it and configure its backend URL. Do not expose authenticated API routes on a public perimeter proxy.
 
