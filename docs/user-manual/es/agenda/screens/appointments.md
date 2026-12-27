@@ -36,9 +36,12 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 672c1eeb
+last_verified_commit: fb1fb5e1
 ---
 
+
+Al abrir la agenda con **Agendar cita** desde la lista de llamadas,
+la cita se enlaza al recordatorio al guardarla para el mismo paciente.
 # Citas
 
 Calendario operativo de la clínica. Desde aquí ves las citas de la

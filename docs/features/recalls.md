@@ -104,14 +104,14 @@ Snooze bumps `due_month` forward N months, keeps status `pending`.
 
 ### Monthly call list (`/recalls`)
 
-- Default: current month, status `pending`, sorted by priority + due
+- Default: current month, `to_call` (pending and unanswered), sorted by priority + due
   date.
 - Filters: month, reason, professional, status, priority, overdue
   toggle, patient.
 - Counters strip: due this week, overdue, scheduled this month,
-  conversion rate. "Due this week" reads `due_date` inside the
-  clinic's Monday-to-Sunday week; month-only recalls (`due_date`
-  NULL) are not in any week and count only under the month.
+  conversion rate. The clinic week uses `due_date` or the first day of
+  `due_month`. Conversion counts scheduled or completed recalls among
+  contacted recalls in the target month.
 - Per-row inline actions: click-to-call (`tel:` on mobile), log
   attempt (one tap for "no answer"), book appointment (opens agenda
   composer pre-filled, links recall on save), snooze, cancel.
@@ -165,7 +165,7 @@ These are the foundation for the future outreach module
 
 | Event                              | Effect                                                                 |
 |------------------------------------|------------------------------------------------------------------------|
-| `appointment.scheduled`            | Auto-link a pending recall if (patient, due_month) overlaps. Best-effort: agenda's `treatment_type` is free-text so reason match isn't reliable. |
+| `appointment.scheduled`            | Link a selected recall or a single eligible unlinked recall, including a scheduled one. Best-effort: agenda's `treatment_type` is free-text so reason match isn't reliable. |
 | `appointment.completed`            | If linked to a recall in `contacted_scheduled`, transition to `done`.  |
 | `appointment.cancelled`            | Unlink recall, revert to `pending`, log synthetic attempt note.        |
 | `appointment.no_show`              | Same as `appointment.cancelled`: unlink, revert to `pending` (#1308).  |
@@ -215,7 +215,7 @@ HTTP routes; do-not-contact and archived patients stay excluded. See
 
 - [ ] Recall created from patient record, appointment close-out, and
   treatment plan / odontogram, with reason + month + optional note.
-- [ ] `/recalls` lists current month's pending recalls with filters
+- [ ] `/recalls` lists current month's pending and unanswered recalls with filters
   and inline actions.
 - [ ] Click-to-call works on mobile; logging "no answer" is one tap.
 - [ ] Booking an appointment from a recall row pre-fills agenda

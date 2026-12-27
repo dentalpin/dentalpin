@@ -81,7 +81,7 @@ page size, max 50) and answers `total`, `page` and `has_more` (#1768).
 
 | Event                                | Handler                          | Effect |
 |--------------------------------------|----------------------------------|--------|
-| `appointment.scheduled`              | `on_appointment_scheduled`       | Auto-link a pending recall (same patient, due_month ≤ appt month) when `auto_link_on_appointment_scheduled` is on. |
+| `appointment.scheduled`              | `on_appointment_scheduled`       | Link the selected recall or auto-link a single eligible unlinked recall, including `contacted_scheduled`. |
 | `appointment.completed`              | `on_appointment_completed`       | Mark linked recall as `done`, also one the patient archive parked in `needs_review`. |
 | `appointment.cancelled`              | `on_appointment_cancelled`       | Unlink, revert `contacted_scheduled` → `pending`. |
 | `appointment.no_show`                | `on_appointment_no_show`         | Same as a cancellation: unlink, revert `contacted_scheduled` → `pending`, so the patient is called again and the next visit can link and close the recall (#1308). |
@@ -107,7 +107,7 @@ Registered in `frontend/plugins/slots.client.ts`:
 - `settings.sections` — reason intervals + category map editor.
 
 The `/recalls` page (`pages/recalls/index.vue`) is the receptionist's
-monthly call list. Mobile-first layout via `useBreakpoint`.
+monthly call list. `status=to_call` selects pending and unanswered recalls. Overdue ignores the month. The list reads the last attempt via a lateral join.
 `RecallRow` loads a recall's attempt log from `GET /{id}/attempts` only
 when the row is expanded, and re-reads it after logging (#1427). Attempt
 responses carry `attempted_by_name` (resolved server-side from `users`):
@@ -160,14 +160,15 @@ the call-list roles can't read `/auth/users`, which needs
   backfills it only for archived, contactable patients, with an inferred
   status; recalls an earlier restore left in `needs_review` are not
   touched (indistinguishable from hand-set ones).
+- **Dashboard:** the clinic week uses `due_date` or day 1 of `due_month` for calls still due. Conversion uses the chosen target month, defaults to the current clinic month and returns null for an empty denominator. A completed recall needs a logged attempt or a linked appointment to count.
 - **Auto-link is conservative — no-op when ambiguous.** Match policy:
   same patient + due_month ≤ appointment month + status active +
   no existing link. Reason match is not gated on agenda's free-text
   `treatment_type`. When the patient has **two or more** active
   recalls that match, the auto-link bails out and waits for an
   explicit link via the "Agendar cita" row action (which passes
-  `recall_id`) or `POST /recalls/{id}/link-appointment`. Better one
-  miss than one wrong link — recall history is patient-trust-critical.
+  `recall_id`) or `POST /recalls/{id}/link-appointment`. Explicit selection checks clinic,
+  patient, active status and absence of a link.
 - **CSV export labels come from the module's UI messages** (#1828).
   `csv_labels.recall_label` reads `frontend/i18n/locales/<lang>.json`
   (`recalls.reasons` / `priority` / `status`) for the `locale` query

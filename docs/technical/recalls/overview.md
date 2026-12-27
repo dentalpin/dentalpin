@@ -31,6 +31,16 @@ the scaffold could not infer.
 - `POST /api/v1/recalls/{recall_id}/snooze`
 - `PUT /api/v1/recalls/settings`
 
+The list and CSV accept `status=to_call` for pending and unanswered calls.
+`overdue=true` ignores the selected month and includes earlier months.
+The list returns the latest attempt timestamp and outcome with each row.
+
+The dashboard counts calls still due in the clinic week using the exact date
+or the first day of the target month. Its optional `month` selects the conversion
+cohort. Scheduled and completed recalls are divided by contacted recalls.
+Completed rows need an attempt or a linked appointment. An empty denominator
+returns `null`.
+
 ## Frontend
 
 - `backend/app/modules/recalls/frontend/pages/recalls/index.vue` → `/recalls`

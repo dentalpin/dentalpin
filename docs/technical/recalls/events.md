@@ -27,7 +27,7 @@ transaction (issue #183).
 
 | Event | Handler | Mode | Effect |
 |-------|---------|------|--------|
-| `appointment.scheduled` | `events.on_appointment_scheduled` | transactional | Auto-link the single matching pending recall (bails out when ambiguous). |
+| `appointment.scheduled` | `events.on_appointment_scheduled` | transactional | Link an explicit eligible recall or auto-link a single unlinked pending, unanswered or scheduled recall. Ambiguous automatic matches are skipped. |
 | `appointment.completed` | `events.on_appointment_completed` | transactional | Mark the linked recall done, also one parked by the patient archive. |
 | `appointment.cancelled` | `events.on_appointment_cancelled` | transactional | Unlink and send the recall back to `pending`. |
 | `appointment.no_show` | `events.on_appointment_no_show` | transactional | Same as a cancellation: unlink and send the recall back to `pending` (#1308). |
