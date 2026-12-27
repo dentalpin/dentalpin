@@ -162,12 +162,12 @@ class AuthResponse(BaseModel):
     clinics: list[ClinicResponse]
 
 
-def _clean_professional_id(value: str | None) -> str | None:
-    """Trim the colegiado number; blank means "none" (clears the value)."""
-    if value is None:
-        return None
-    value = value.strip()
-    return value or None
+def _clean_professional_id(value: object) -> object:
+    """Trim the colegiado number before length checks; blank means None."""
+    if isinstance(value, str):
+        value = value.strip()
+        return value or None
+    return value
 
 
 class UserCreate(BaseModel):
@@ -194,9 +194,9 @@ class UserCreate(BaseModel):
         description="Professional licence (colegiado) number. Optional.",
     )
 
-    @field_validator("professional_id")
+    @field_validator("professional_id", mode="before")
     @classmethod
-    def _strip_professional_id(cls, v: str | None) -> str | None:
+    def _strip_professional_id(cls, v: object) -> object:
         return _clean_professional_id(v)
 
 
@@ -253,9 +253,9 @@ class UserUpdate(BaseModel):
         "empty string to clear it; omit the field to leave it unchanged.",
     )
 
-    @field_validator("professional_id")
+    @field_validator("professional_id", mode="before")
     @classmethod
-    def _strip_professional_id(cls, v: str | None) -> str | None:
+    def _strip_professional_id(cls, v: object) -> object:
         return _clean_professional_id(v)
 
 
