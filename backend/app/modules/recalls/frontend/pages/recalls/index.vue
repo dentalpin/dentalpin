@@ -231,9 +231,10 @@ async function downloadCsv() {
         class="col-span-2 sm:col-span-1"
       >
         <MonthPickerDropdown
-          v-model="month"
+          :model-value="overdue ? '' : month"
           clearable
           :disabled="overdue"
+          @update:model-value="month = $event"
         />
       </UFormField>
       <UFormField :label="t('recalls.filters.reason')">

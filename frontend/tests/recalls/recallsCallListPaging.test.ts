@@ -80,7 +80,7 @@ const ListStub = defineComponent({
   emits: ['changed'],
   setup: () => () => h('div')
 })
-const MonthStub = defineComponent({ name: 'MonthPickerDropdown', setup: () => () => h('div') })
+const MonthStub = defineComponent({ name: 'MonthPickerDropdown', props: { modelValue: String, disabled: Boolean }, setup: () => () => h('div') })
 // Shallow stubs drop slots; the filter selects live in UFormField's slot.
 const FieldStub = defineComponent({ name: 'UFormField', setup: (_, { slots }) => () => h('div', slots.default?.()) })
 
@@ -134,10 +134,13 @@ describe('Recalls call list paging (#1456)', () => {
     toggle.vm.$emit('update:modelValue', true)
     await flushPromises()
     expect(lastListQuery().get('overdue')).toBe('true')
+    expect(month.props('modelValue')).toBe('')
+    expect(month.props('disabled')).toBe(true)
     expect(lastListQuery().has('month')).toBe(false)
     toggle.vm.$emit('update:modelValue', false)
     await flushPromises()
     expect(lastListQuery().get('month')).toBe(initial)
+    expect(month.props('modelValue')).toBe(initial)
     month.vm.$emit('update:modelValue', '')
     await flushPromises()
     expect(lastListQuery().has('month')).toBe(false)
