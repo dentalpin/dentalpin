@@ -1488,7 +1488,7 @@
     "userActive": "Utilizador ativo",
     "isProfessional": "Exerce como profissional",
     "isProfessionalHelp": "Aparece na agenda, tem horário e pode receber tratamentos atribuídos. Um administrador também pode exercer.",
-    "professionalId": "Número da cédula profissional (colegiado)",
+    "professionalId": "Número da cédula profissional",
     "professionalIdHelp": "Opcional. Impresso nos consentimentos informados.",
     "userInactiveNote": "(Não consegue iniciar sessão)",
     "saveChanges": "Guardar alterações",

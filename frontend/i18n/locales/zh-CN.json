@@ -1488,7 +1488,7 @@
     "userActive": "用户已启用",
     "isProfessional": "以专业人员身份执业",
     "isProfessionalHelp": "会显示在日程中，拥有工作时间，并可被分配治疗。管理员也可以执业。",
-    "professionalId": "执业编号（colegiado）",
+    "professionalId": "执业编号",
     "professionalIdHelp": "可选。会印在知情同意书上。",
     "userInactiveNote": "(无法登录)",
     "saveChanges": "保存更改",

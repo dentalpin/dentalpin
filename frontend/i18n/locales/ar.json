@@ -1488,7 +1488,7 @@
     "userActive": "المستخدم نشط",
     "isProfessional": "يمارس كطبيب",
     "isProfessionalHelp": "يظهر في جدول المواعيد، وله ساعات عمل، ويمكن إسناد علاجات له. يمكن للمسؤول أيضًا ممارسة المهنة.",
-    "professionalId": "رقم العضوية المهنية (colegiado)",
+    "professionalId": "رقم العضوية المهنية",
     "professionalIdHelp": "اختياري. يُطبع في نماذج الموافقة المستنيرة.",
     "userInactiveNote": "(لا يستطيع تسجيل الدخول)",
     "saveChanges": "حفظ التغييرات",
