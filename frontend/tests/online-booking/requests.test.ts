@@ -469,7 +469,7 @@ describe('online booking reception', () => {
     expect(wrapper.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(false)
   })
 
-  it('disables the logo-includes-name checkbox without a logo and saves it with Save when a logo exists', async () => {
+  it('disables the logo-includes-name checkbox without a logo and saves it only when changed', async () => {
     const originalFetch = globalThis.fetch
     const originalCreateObjectURL = URL.createObjectURL
     const originalRevokeObjectURL = URL.revokeObjectURL
@@ -487,7 +487,7 @@ describe('online booking reception', () => {
       expect((checkbox.element as HTMLInputElement).disabled).toBe(true)
       expect((checkbox.element as HTMLInputElement).checked).toBe(false)
 
-      // Re-open when a saved logo exists and registry returns true.
+      // Re-open when a saved logo exists and registry returns false, then toggle to true -> PATCH sent.
       get.mockImplementation(async (url: string) => {
         if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
         if (url === '/api/v1/settings/online_booking') return { data: { module: 'online_booking', settings: [], values: { logo_includes_name: false } } }
@@ -504,6 +504,63 @@ describe('online booking reception', () => {
         { values: { logo_includes_name: true } },
         { errorToast: false }
       ))
+    } finally {
+      globalThis.fetch = originalFetch
+      URL.createObjectURL = originalCreateObjectURL
+      URL.revokeObjectURL = originalRevokeObjectURL
+    }
+  })
+
+  it('skips PATCH when logo_includes_name was loaded and not changed', async () => {
+    const originalFetch = globalThis.fetch
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalRevokeObjectURL = URL.revokeObjectURL
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) }) as unknown as typeof fetch
+    URL.createObjectURL = vi.fn(() => 'blob:synthetic-logo')
+    URL.revokeObjectURL = vi.fn()
+    try {
+      get.mockImplementation(async (url: string) => {
+        if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+        if (url === '/api/v1/settings/online_booking') return { data: { module: 'online_booking', settings: [], values: { logo_includes_name: true } } }
+        if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+        return { data: [row] }
+      })
+      wrapper = await mountSuspended(RequestsPage)
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect((wrapper!.find('[data-testid="booking-logo-includes-name"]').element as HTMLInputElement).disabled).toBe(false))
+      expect((wrapper.find('[data-testid="booking-logo-includes-name"]').element as HTMLInputElement).checked).toBe(true)
+      await clickByText(wrapper, 'onlineBooking.saveSettings')
+      await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1))
+      expect(patch).not.toHaveBeenCalled()
+    } finally {
+      globalThis.fetch = originalFetch
+      URL.createObjectURL = originalCreateObjectURL
+      URL.revokeObjectURL = originalRevokeObjectURL
+    }
+  })
+
+  it('disables the checkbox and skips PATCH if reading /api/v1/settings/online_booking fails', async () => {
+    const originalFetch = globalThis.fetch
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalRevokeObjectURL = URL.revokeObjectURL
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) }) as unknown as typeof fetch
+    URL.createObjectURL = vi.fn(() => 'blob:synthetic-logo')
+    URL.revokeObjectURL = vi.fn()
+    try {
+      get.mockImplementation(async (url: string) => {
+        if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+        if (url === '/api/v1/settings/online_booking') throw new Error('network error')
+        if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+        return { data: [row] }
+      })
+      wrapper = await mountSuspended(RequestsPage)
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect(wrapper!.find('img[src="blob:synthetic-logo"]').exists()).toBe(true))
+      const checkbox = wrapper.find('[data-testid="booking-logo-includes-name"]')
+      expect((checkbox.element as HTMLInputElement).disabled).toBe(true)
+      await clickByText(wrapper, 'onlineBooking.saveSettings')
+      await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1))
+      expect(patch).not.toHaveBeenCalled()
     } finally {
       globalThis.fetch = originalFetch
       URL.createObjectURL = originalCreateObjectURL

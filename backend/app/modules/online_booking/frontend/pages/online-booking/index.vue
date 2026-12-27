@@ -71,7 +71,10 @@ const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
 const logoIncludesName = ref(false)
+const logoIncludesNameInitial = ref(false)
+const logoSettingLoaded = ref(false)
 const hasLogo = computed(() => Boolean(logoPreview.value || savedLogoUrl.value))
+const canEditLogoIncludesName = computed(() => hasLogo.value && logoSettingLoaded.value)
 const runtimeConfig = useRuntimeConfig()
 // Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
 const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
@@ -172,6 +175,8 @@ async function openSettings() {
   settingsReady.value = false
   settingsError.value = ''
   logoIncludesName.value = false
+  logoIncludesNameInitial.value = false
+  logoSettingLoaded.value = false
   try {
     const [{ manage_links_signing_configured: canSign = true, ...received }, staff, registry] = await Promise.all([
       api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings').then(response => response.data),
@@ -180,7 +185,11 @@ async function openSettings() {
     ])
     manageLinksSigningConfigured.value = canSign
     professionals.value = staff
-    logoIncludesName.value = Boolean(registry?.values?.logo_includes_name)
+    if (typeof registry?.values?.logo_includes_name === 'boolean') {
+      logoSettingLoaded.value = true
+      logoIncludesName.value = registry.values.logo_includes_name
+      logoIncludesNameInitial.value = registry.values.logo_includes_name
+    }
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
     void loadIntegration()
@@ -233,6 +242,7 @@ async function saveSettings() {
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
     data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
+    const shouldPatchLogoSetting = logoSettingLoaded.value
     const nextLogoIncludesName = hasLogo.value ? logoIncludesName.value : false
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
@@ -241,8 +251,11 @@ async function saveSettings() {
       if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
       logoPreview.value = ''
     }
-    await api.patch('/api/v1/settings/online_booking', { values: { logo_includes_name: nextLogoIncludesName } }, { errorToast: false })
-    logoIncludesName.value = nextLogoIncludesName
+    if (shouldPatchLogoSetting && nextLogoIncludesName !== logoIncludesNameInitial.value) {
+      await api.patch('/api/v1/settings/online_booking', { values: { logo_includes_name: nextLogoIncludesName } }, { errorToast: false })
+      logoIncludesName.value = nextLogoIncludesName
+      logoIncludesNameInitial.value = nextLogoIncludesName
+    }
     settingsOpen.value = false
     success.value = t('onlineBooking.settingsSaved')
   } catch (error) {
@@ -955,12 +968,12 @@ onMounted(load)
           <div class="mt-2 space-y-1">
             <label
               class="flex items-center gap-2 text-sm"
-              :class="{ 'opacity-60': !hasLogo }"
+              :class="{ 'opacity-60': !canEditLogoIncludesName }"
             >
               <input
                 v-model="logoIncludesName"
                 type="checkbox"
-                :disabled="!hasLogo"
+                :disabled="!canEditLogoIncludesName"
                 data-testid="booking-logo-includes-name"
               >
               <span>{{ t('onlineBooking.logoIncludesName') }}</span>
