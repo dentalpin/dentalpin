@@ -20,6 +20,11 @@ from app.core.i18n_names import catalog_name
 from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_today_for
 from app.modules.agenda.models import Appointment
+from app.modules.billing.earned_entries import (
+    EarnedEntriesPreview,
+    invoice_treatment_links,
+    session_entries_preview,
+)
 from app.modules.odontogram.models import Treatment
 from app.modules.patients.models import Patient
 
@@ -340,6 +345,16 @@ def _is_plan_locked(plan: TreatmentPlan) -> bool:
     return plan.budget.status in ("sent", "accepted")
 
 
+def _completed_sessions(plan: TreatmentPlan) -> list[tuple[UUID, UUID]]:
+    return [
+        (session.id, item.treatment_id)
+        for item in plan.items
+        if item.clinic_id == plan.clinic_id
+        for session in item.sessions
+        if session.status == "completed"
+    ]
+
+
 class TreatmentPlanService:
     """Service for treatment plan operations."""
 
@@ -600,8 +615,12 @@ class TreatmentPlanService:
         if plan.budget_id is not None:
             from app.modules.budget.models import Budget
 
-            await db.execute(select(Budget.id).where(Budget.id == plan.budget_id).with_for_update())
-        await db.refresh(plan, attribute_names=["status"], with_for_update=True)
+            await db.execute(
+                select(Budget.id)
+                .where(Budget.id == plan.budget_id, Budget.clinic_id == clinic_id)
+                .with_for_update()
+            )
+        await db.refresh(plan, attribute_names=["status", "deleted_at"], with_for_update=True)
         return plan
 
     @staticmethod
@@ -658,11 +677,24 @@ class TreatmentPlanService:
         return plan
 
     @staticmethod
+    async def deletion_preview(
+        db: AsyncSession, clinic_id: UUID, plan_id: UUID
+    ) -> EarnedEntriesPreview | None:
+        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        if plan is None:
+            return None
+        return await session_entries_preview(
+            db, clinic_id, plan.patient_id, _completed_sessions(plan)
+        )
+
+    @staticmethod
     async def delete(
         db: AsyncSession,
         clinic_id: UUID,
         plan_id: UUID,
         user_id: UUID,
+        *,
+        remove_earned_entries: bool = False,
     ) -> bool:
         """Soft delete a ``draft`` treatment plan.
 
@@ -677,7 +709,7 @@ class TreatmentPlanService:
         Treatments are always preserved as clinical history.
         """
         plan = await TreatmentPlanService._get_locked(db, clinic_id, plan_id)
-        if not plan:
+        if not plan or plan.deleted_at is not None:
             return False
         if plan.status != "draft":
             raise PlanNotDeletableError(f"Cannot delete plan in status '{plan.status}'")
@@ -701,6 +733,26 @@ class TreatmentPlanService:
 
         await TreatmentPlanService._cleanup_orphan_planned_treatments(db, clinic_id, plan, user_id)
         plan.deleted_at = datetime.now(UTC)
+        sessions = _completed_sessions(plan)
+        if remove_earned_entries and sessions:
+            # Recheck in this transaction. The client never supplies the eligible IDs.
+            links = await invoice_treatment_links(db, clinic_id, plan.patient_id)
+            sessions = [(sid, tid) for sid, tid in sessions if tid not in links]
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_PLAN_DELETED,
+            {
+                "clinic_id": str(clinic_id),
+                "patient_id": str(plan.patient_id),
+                "plan_id": str(plan_id),
+                "remove_earned_entries": remove_earned_entries,
+                "sessions": [
+                    {"session_id": str(sid), "treatment_id": str(tid)} for sid, tid in sessions
+                ]
+                if remove_earned_entries
+                else [],
+            },
+            db=db,
+        )
         return True
 
     @staticmethod

@@ -139,6 +139,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `treatment_plan.item_completed_without_note` | `EventType.TREATMENT_PLAN_ITEM_COMPLETED_WITHOUT_NOTE` | `treatment_plan` | `patient_timeline` |
 | `treatment_plan.item_session_completed` | `EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED` | `treatment_plan` | `activity_journal`, `payments` |
 | `treatment_plan.items_reordered` | `EventType.TREATMENT_PLAN_ITEMS_REORDERED` | `treatment_plan` | — |
+| `treatment_plan.plan_deleted` | `EventType.TREATMENT_PLAN_PLAN_DELETED` | `treatment_plan` | `payments` |
 | `treatment_plan.reactivated` | `EventType.TREATMENT_PLAN_REACTIVATED` | `treatment_plan` | `patient_timeline` |
 | `treatment_plan.status_changed` | `EventType.TREATMENT_PLAN_STATUS_CHANGED` | `treatment_plan` | — |
 | `treatment_plan.treatment_added` | `EventType.TREATMENT_PLAN_TREATMENT_ADDED` | `treatment_plan` | `activity_journal`, `budget` |
@@ -1169,6 +1170,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Publishers:**
   - `treatment_plan` — `backend/app/modules/treatment_plan/service.py`
 - **Subscribers:** —
+
+### `treatment_plan.plan_deleted`
+
+- **Constant:** `EventType.TREATMENT_PLAN_PLAN_DELETED`
+- **Publishers:**
+  - `treatment_plan` — `backend/app/modules/treatment_plan/service.py`
+- **Subscribers:**
+  - `payments`
 
 ### `treatment_plan.reactivated`
 

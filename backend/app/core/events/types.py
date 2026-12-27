@@ -193,6 +193,7 @@ class EventType:
     PRESCRIPTION_CANCELLED = "prescription.cancelled"
 
     # Treatment plan events
+    TREATMENT_PLAN_PLAN_DELETED = "treatment_plan.plan_deleted"
     TREATMENT_PLAN_CREATED = "treatment_plan.created"
     TREATMENT_PLAN_STATUS_CHANGED = "treatment_plan.status_changed"
     TREATMENT_PLAN_TREATMENT_ADDED = "treatment_plan.treatment_added"
