@@ -21,6 +21,7 @@ export interface PublicReason {
 
 export interface PublicBranding {
   logo_url: string | null
+  logo_includes_name?: boolean
   accent_color: string | null
   title_es: string | null
   intro_es: string | null

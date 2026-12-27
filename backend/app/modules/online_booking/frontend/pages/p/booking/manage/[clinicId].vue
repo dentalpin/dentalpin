@@ -46,6 +46,7 @@ const mode = ref<'cancel' | 'change'>('cancel')
 const token = ref('')
 const meta = ref<ManageMeta | null>(null)
 const config = ref<PublicBookingConfig | null>(null)
+const logoFailed = ref(false)
 const busy = ref(false)
 const errorKey = ref('')
 
@@ -57,6 +58,12 @@ const loadingSlots = ref(false)
 const accent = computed(() => {
   const value = config.value?.branding.accent_color || ''
   return /^#[0-9a-f]{6}$/i.test(value) ? value : '#127f83'
+})
+const clinicName = computed(() => config.value?.clinic_name || meta.value?.clinic_name || '')
+const showLogo = computed(() => Boolean(config.value?.branding.logo_url) && !logoFailed.value)
+const hideClinicName = computed(() => showLogo.value && Boolean(config.value?.branding.logo_includes_name))
+watch(() => config.value?.branding.logo_url, () => {
+  logoFailed.value = false
 })
 const textDir = computed(() => {
   const active = (locales.value as { code: string, dir?: string }[]).find(item => item.code === locale.value)
@@ -175,12 +182,18 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
     <header class="flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-3">
         <img
-          v-if="config?.branding.logo_url"
-          :src="config.branding.logo_url"
-          alt=""
+          v-if="showLogo"
+          :src="config!.branding.logo_url!"
+          :alt="hideClinicName ? clinicName : ''"
           class="max-h-12 max-w-40 object-contain"
+          data-testid="manage-logo"
+          @error="logoFailed = true"
         >
-        <span class="truncate font-semibold">{{ config?.clinic_name || meta?.clinic_name }}</span>
+        <span
+          v-if="!hideClinicName"
+          class="truncate font-semibold"
+          data-testid="manage-clinic-name"
+        >{{ clinicName }}</span>
       </div>
       <label class="flex items-center gap-2 text-sm">
         <span class="sr-only">{{ t('onlineBooking.public.language') }}</span>

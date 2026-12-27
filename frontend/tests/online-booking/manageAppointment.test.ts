@@ -148,4 +148,66 @@ describe('manage appointment page', () => {
     await vi.waitFor(() => expect(wrapper!.text()).toContain('no longer available'))
     expect(api.availability).toHaveBeenCalledTimes(2)
   })
+
+  it('shows the clinic name beside the logo with empty alt when logo_includes_name is off', async () => {
+    api.config.mockResolvedValue({
+      clinic_name: 'Synthetic Clinic',
+      branding: {
+        logo_url: `/api/v1/online_booking/public/${CLINIC}/logo`,
+        logo_includes_name: false,
+        accent_color: '#127f83'
+      }
+    })
+    wrapper = await open('cancel')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-logo"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-logo"]').attributes('alt')).toBe('')
+    expect(wrapper.find('[data-testid="manage-clinic-name"]').text()).toBe('Synthetic Clinic')
+  })
+
+  it('hides the clinic name and puts it in alt when logo_includes_name is on with a logo', async () => {
+    api.config.mockResolvedValue({
+      clinic_name: 'Synthetic Clinic',
+      branding: {
+        logo_url: `/api/v1/online_booking/public/${CLINIC}/logo`,
+        logo_includes_name: true,
+        accent_color: '#127f83'
+      }
+    })
+    wrapper = await open('cancel')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-logo"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-logo"]').attributes('alt')).toBe('Synthetic Clinic')
+    expect(wrapper.find('[data-testid="manage-clinic-name"]').exists()).toBe(false)
+  })
+
+  it('keeps the clinic name visible without a logo even if logo_includes_name is true', async () => {
+    api.config.mockResolvedValue({
+      clinic_name: 'Synthetic Clinic',
+      branding: {
+        logo_url: null,
+        logo_includes_name: true,
+        accent_color: '#127f83'
+      }
+    })
+    wrapper = await open('cancel')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-cancel"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-logo"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="manage-clinic-name"]').text()).toBe('Synthetic Clinic')
+  })
+
+  it('falls back to showing the clinic name if the logo image fails to load', async () => {
+    api.config.mockResolvedValue({
+      clinic_name: 'Synthetic Clinic',
+      branding: {
+        logo_url: `/api/v1/online_booking/public/${CLINIC}/logo`,
+        logo_includes_name: true,
+        accent_color: '#127f83'
+      }
+    })
+    wrapper = await open('cancel')
+    await vi.waitFor(() => expect(wrapper!.find('[data-testid="manage-logo"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="manage-clinic-name"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="manage-logo"]').trigger('error')
+    expect(wrapper.find('[data-testid="manage-logo"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="manage-clinic-name"]').text()).toBe('Synthetic Clinic')
+  })
 })

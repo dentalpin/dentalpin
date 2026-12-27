@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import RequestsPage from '#module-layers/online_booking/frontend/pages/online-booking/index.vue'
 
-const { get, post, put } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
-mockNuxtImport('useApi', () => () => ({ get, post, put }))
+const { get, post, put, patch } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() }))
+mockNuxtImport('useApi', () => () => ({ get, post, put, patch }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 mockNuxtImport('useClinic', () => () => ({ currentClinic: ref({ timezone: 'Europe/Madrid' }) }))
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key, locale: ref('en') }))
@@ -27,9 +27,12 @@ describe('online booking reception', () => {
     get.mockReset()
     post.mockReset()
     put.mockReset()
+    patch.mockReset()
     put.mockResolvedValue({ data: {} })
+    patch.mockResolvedValue({ data: { module: 'online_booking', settings: [], values: { logo_includes_name: false } } })
     get.mockImplementation(async (url: string) => {
       if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+      if (url === '/api/v1/settings/online_booking') return { data: { module: 'online_booking', settings: [], values: { logo_includes_name: false } } }
       if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [{ id: 'cabinet-1', name: 'Room' }] }
@@ -464,5 +467,47 @@ describe('online booking reception', () => {
     await clickByText(wrapper, 'onlineBooking.settingsTitle')
     await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.manageLinksHelp'))
     expect(wrapper.find('[data-testid="manage-links-secret-warning"]').exists()).toBe(false)
+  })
+
+  it('disables the logo-includes-name checkbox without a logo and saves it with Save when a logo exists', async () => {
+    const originalFetch = globalThis.fetch
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalRevokeObjectURL = URL.revokeObjectURL
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false })
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+    URL.createObjectURL = vi.fn(() => 'blob:synthetic-logo')
+    URL.revokeObjectURL = vi.fn()
+    try {
+      wrapper = await mountSuspended(RequestsPage)
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect(wrapper!.find('[data-testid="booking-logo-includes-name"]').exists()).toBe(true))
+      expect(wrapper.text()).toContain('onlineBooking.logoIncludesName')
+      expect(wrapper.text()).toContain('onlineBooking.logoIncludesNameHelp')
+      const checkbox = wrapper.find('[data-testid="booking-logo-includes-name"]')
+      expect((checkbox.element as HTMLInputElement).disabled).toBe(true)
+      expect((checkbox.element as HTMLInputElement).checked).toBe(false)
+
+      // Re-open when a saved logo exists and registry returns true.
+      get.mockImplementation(async (url: string) => {
+        if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+        if (url === '/api/v1/settings/online_booking') return { data: { module: 'online_booking', settings: [], values: { logo_includes_name: false } } }
+        if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+        return { data: [row] }
+      })
+      fetchMock.mockResolvedValueOnce({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) })
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect((wrapper!.find('[data-testid="booking-logo-includes-name"]').element as HTMLInputElement).disabled).toBe(false))
+      await wrapper.find('[data-testid="booking-logo-includes-name"]').setValue(true)
+      await clickByText(wrapper, 'onlineBooking.saveSettings')
+      await vi.waitFor(() => expect(patch).toHaveBeenCalledWith(
+        '/api/v1/settings/online_booking',
+        { values: { logo_includes_name: true } },
+        { errorToast: false }
+      ))
+    } finally {
+      globalThis.fetch = originalFetch
+      URL.createObjectURL = originalCreateObjectURL
+      URL.revokeObjectURL = originalRevokeObjectURL
+    }
   })
 })

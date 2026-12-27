@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "லோகோவில் மருத்துவமனையின் பெயர் ஏற்கனவே உள்ளது",
+    "logoIncludesNameHelp": "பெயரை அருகில் மீண்டும் காட்டாமல் லோகோ மட்டும் காட்டப்படும்.",
     "rules": "விதிகள்",
     "appearance": "தோற்றம்",
     "perDay": "தினசரி வரம்பு",

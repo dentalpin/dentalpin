@@ -70,6 +70,8 @@ const logoFile = ref<File | null>(null)
 const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
+const logoIncludesName = ref(false)
+const hasLogo = computed(() => Boolean(logoPreview.value || savedLogoUrl.value))
 const runtimeConfig = useRuntimeConfig()
 // Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
 const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
@@ -151,6 +153,7 @@ async function removeLogo() {
     logoPreview.value = ''
     if (savedLogoUrl.value) URL.revokeObjectURL(savedLogoUrl.value)
     savedLogoUrl.value = ''
+    logoIncludesName.value = false
     success.value = t('onlineBooking.logoRemoved')
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
@@ -168,10 +171,16 @@ async function openSettings() {
   settingsOpen.value = true
   settingsReady.value = false
   settingsError.value = ''
+  logoIncludesName.value = false
   try {
-    const { manage_links_signing_configured: canSign = true, ...received } = (await api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings')).data
+    const [{ manage_links_signing_configured: canSign = true, ...received }, staff, registry] = await Promise.all([
+      api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings').then(response => response.data),
+      api.get<{ data: Resource[] }>('/api/v1/auth/professionals').then(response => response.data),
+      api.get<ApiResponse<{ values?: { logo_includes_name?: boolean } }>>('/api/v1/settings/online_booking', { errorToast: false }).then(response => response.data).catch(() => null)
+    ])
     manageLinksSigningConfigured.value = canSign
-    professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
+    professionals.value = staff
+    logoIncludesName.value = Boolean(registry?.values?.logo_includes_name)
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
     void loadIntegration()
@@ -224,6 +233,7 @@ async function saveSettings() {
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
     data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
+    const nextLogoIncludesName = hasLogo.value ? logoIncludesName.value : false
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
       await api.put('/api/v1/online_booking/settings/logo', { filename: logoFile.value.name, data: await logoBase64(logoFile.value) })
@@ -231,6 +241,8 @@ async function saveSettings() {
       if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
       logoPreview.value = ''
     }
+    await api.patch('/api/v1/settings/online_booking', { values: { logo_includes_name: nextLogoIncludesName } }, { errorToast: false })
+    logoIncludesName.value = nextLogoIncludesName
     settingsOpen.value = false
     success.value = t('onlineBooking.settingsSaved')
   } catch (error) {
@@ -940,6 +952,23 @@ onMounted(load)
           >
             {{ t('onlineBooking.removeLogo') }}
           </UButton>
+          <div class="mt-2 space-y-1">
+            <label
+              class="flex items-center gap-2 text-sm"
+              :class="{ 'opacity-60': !hasLogo }"
+            >
+              <input
+                v-model="logoIncludesName"
+                type="checkbox"
+                :disabled="!hasLogo"
+                data-testid="booking-logo-includes-name"
+              >
+              <span>{{ t('onlineBooking.logoIncludesName') }}</span>
+            </label>
+            <p class="text-xs text-muted">
+              {{ t('onlineBooking.logoIncludesNameHelp') }}
+            </p>
+          </div>
         </UFormField>
         <UFormField :label="t('onlineBooking.accentColor')">
           <input
