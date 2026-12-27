@@ -63,13 +63,17 @@ async def _assert_in_clinic(db: AsyncSession, model, row_id: UUID, clinic_id: UU
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Non trovato")
 
 
-async def _year_counts(db: AsyncSession, clinic_id: UUID, year: int) -> tuple[int, int, int]:
+async def _year_counts(
+    db: AsyncSession, clinic_id: UUID, year: int, environment: str
+) -> tuple[int, int, int]:
+    """Counts of the environment in use: a test acceptance is not a filing."""
     base = (
         select(func.count())
         .select_from(SistemaTsDocument)
         .where(
             SistemaTsDocument.clinic_id == clinic_id,
             SistemaTsDocument.operation == "inserimento",
+            SistemaTsDocument.environment == environment,
             SistemaTsDocument.data_emissione >= date(year, 1, 1),
             SistemaTsDocument.data_emissione <= date(year, 12, 31),
         )
@@ -90,7 +94,8 @@ async def _settings_response(
     db: AsyncSession, clinic_id: UUID, s: SistemaTsSettings | None
 ) -> TsSettingsResponse:
     year = (await clinic_today_for(db, clinic_id)).year
-    unsent, accepted, rejected = await _year_counts(db, clinic_id, year)
+    environment = s.environment if s else "test"
+    unsent, accepted, rejected = await _year_counts(db, clinic_id, year, environment)
     expiry = None
     try:
         cert = base64.b64decode(s.certificate_b64) if s and s.certificate_b64 else None
@@ -99,7 +104,7 @@ async def _settings_response(
         expiry = None
     return TsSettingsResponse(
         enabled=bool(s and s.enabled),
-        environment=s.environment if s else "test",
+        environment=environment,
         username=s.username if s else None,
         has_password=bool(s and s.password_encrypted),
         has_pincode=bool(s and s.pincode_encrypted),
@@ -285,6 +290,12 @@ async def retry_document(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento non trovato")
     if row.state not in ("rejected", "failed"):
         raise HTTPException(status.HTTP_409_CONFLICT, f"Il documento è in stato {row.state}")
+    settings = await get_settings(db, ctx.clinic_id)
+    if settings is not None and row.environment != settings.environment:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Il documento appartiene all'altro ambiente Sistema TS (test/produzione)",
+        )
     row.state = "pending"
     row.next_attempt_at = None
     row.error_message = None

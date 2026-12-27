@@ -44,6 +44,10 @@ factura, un panel muestra lo enviado para esa factura.
   sanitarias normales (p. ej. `IC` para estética, no deducible).
 - Prueba primero: el entorno **Pruebas** habla con el servicio de test del
   Sistema TS; pasa a **Producción** cuando las respuestas sean aceptadas.
+  Lo enviado al servicio de pruebas no cuenta como presentado: tras el
+  cambio, todas las facturas pagadas desde la fecha de *Comunicar facturas emitidas desde*
+  se envían de nuevo a producción. Los envíos de prueba siguen en la lista,
+  marcados como **Pruebas**.
 
 ## Estados
 

@@ -158,6 +158,7 @@ async function onProcessNow() {
                     v-if="d.flag_opposizione"
                     class="text-amber-600"
                   > · {{ t('sistema_ts.opposition.opposed') }}</span>
+                  <span v-if="d.environment === 'test'"> · {{ t('sistema_ts.env.test') }}</span>
                 </div>
               </td>
               <td class="py-2 pr-2">

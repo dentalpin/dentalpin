@@ -199,6 +199,7 @@ async def test_item_types_and_documents(
         total_amount=10,
         voci=[],
         state="rejected",
+        environment="test",
         created_at=__import__("datetime").datetime.now(__import__("datetime").UTC),
         error_message="E01",
     )
@@ -236,3 +237,13 @@ async def test_item_types_and_documents(
     assert res.status_code == 409
     res = await client.get(SETTINGS, headers=auth_headers)
     assert res.json()["data"]["unsent_count"] == 1
+
+    # In production the test document neither counts nor goes back to the queue (#1792).
+    doc.state = "rejected"
+    settings = (await db_session.execute(select(SistemaTsSettings))).scalar_one()
+    settings.environment = "prod"
+    await db_session.commit()
+    res = await client.get(SETTINGS, headers=auth_headers)
+    assert res.json()["data"]["unsent_count"] == 0 and res.json()["data"]["rejected_count"] == 0
+    res = await client.post(f"/api/v1/sistema_ts/documents/{doc.id}/retry", headers=auth_headers)
+    assert res.status_code == 409

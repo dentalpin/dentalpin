@@ -98,6 +98,10 @@ async function onRetry(d: TsDocument) {
           class="text-xs text-amber-600"
         >{{ t('sistema_ts.opposition.opposed') }}</span>
         <span
+          v-if="d.environment === 'test'"
+          class="text-xs text-subtle"
+        >{{ t('sistema_ts.env.test') }}</span>
+        <span
           v-if="d.error_message"
           class="text-xs text-red-500 basis-full"
         >{{ d.error_message }}</span>

@@ -42,6 +42,9 @@ page a panel lists what was sent for that invoice.
   services (e.g. `IC` for cosmetic work, which is not deductible).
 - Test first: the **Test** environment talks to the Sistema TS test
   service; switch to **Production** when the answers are accepted.
+  Nothing sent to the test service counts as filed: after the switch, every
+  paid invoice since the *Report invoices issued from* date is sent again to
+  production. Test submissions stay in the list, marked **Test**.
 
 ## States
 

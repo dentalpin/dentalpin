@@ -185,7 +185,11 @@ async def _new_document(
     return doc
 
 
-async def _latest(db: AsyncSession, invoice_id: UUID, operation: str) -> SistemaTsDocument | None:
+async def _latest(
+    db: AsyncSession, settings: SistemaTsSettings, invoice_id: UUID, operation: str
+) -> SistemaTsDocument | None:
+    """Newest document of the clinic's current environment: what the test
+    service accepted was never filed, so production starts from zero (#1792)."""
     return (
         (
             await db.execute(
@@ -193,6 +197,7 @@ async def _latest(db: AsyncSession, invoice_id: UUID, operation: str) -> Sistema
                 .where(
                     SistemaTsDocument.invoice_id == invoice_id,
                     SistemaTsDocument.operation == operation,
+                    SistemaTsDocument.environment == settings.environment,
                 )
                 .order_by(SistemaTsDocument.created_at.desc())
                 .limit(1)
@@ -234,7 +239,7 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         if not _is_patient_invoice(inv) or not inv.issue_date or not inv.invoice_number:
             counters["skipped"] += 1
             continue
-        if await _latest(db, inv.id, "inserimento") is not None:
+        if await _latest(db, settings, inv.id, "inserimento") is not None:
             continue
         await _new_document(db, settings, ident, inv, "inserimento")
         counters["inserimento"] += 1
@@ -252,9 +257,9 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         .all()
     )
     for note in notes:
-        if await _latest(db, note.id, "rimborso") is not None:
+        if await _latest(db, settings, note.id, "rimborso") is not None:
             continue
-        original = await _latest(db, note.credit_note_for_id, "inserimento")
+        original = await _latest(db, settings, note.credit_note_for_id, "inserimento")
         if original is None or not original.state.startswith("accepted"):
             continue
         await _new_document(db, settings, ident, note, "rimborso", refers_to=original)
@@ -271,10 +276,10 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         .all()
     )
     for inv in voided:
-        original = await _latest(db, inv.id, "inserimento")
+        original = await _latest(db, settings, inv.id, "inserimento")
         if original is None or not original.state.startswith("accepted"):
             continue
-        if await _latest(db, inv.id, "cancellazione") is not None:
+        if await _latest(db, settings, inv.id, "cancellazione") is not None:
             continue
         await _new_document(db, settings, ident, inv, "cancellazione", refers_to=original)
         counters["cancellazione"] += 1
@@ -294,6 +299,7 @@ async def queue_variazioni_for_patient(
                     SistemaTsDocument.clinic_id == settings.clinic_id,
                     SistemaTsDocument.patient_id == patient_id,
                     SistemaTsDocument.operation == "inserimento",
+                    SistemaTsDocument.environment == settings.environment,
                     SistemaTsDocument.state.in_(("accepted", "accepted_with_warnings")),
                 )
             )
@@ -312,7 +318,7 @@ async def queue_variazioni_for_patient(
         ).scalar_one_or_none()
         if invoice is None or invoice.status == "voided":
             continue
-        pending = await _latest(db, invoice.id, "variazione")
+        pending = await _latest(db, settings, invoice.id, "variazione")
         if pending is not None and pending.state == "pending":
             continue
         await _new_document(db, settings, ident, invoice, "variazione", refers_to=doc)

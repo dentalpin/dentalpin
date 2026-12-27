@@ -1,5 +1,7 @@
 """Worker: accepted / rejected / transport failure / credential pause."""
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import select
 
@@ -110,3 +112,106 @@ async def test_disabled_clinic_is_inert(db_session, monkeypatch):
         "rejected": 0,
         "failed": 0,
     }
+
+
+@pytest.mark.asyncio
+async def test_switch_to_production_files_what_the_test_service_accepted(db_session, monkeypatch):
+    """A test acceptance is not a filing (#1792)."""
+    clinic, user, settings = await make_clinic(db_session)
+    patient = await make_patient(db_session, clinic)
+    invoice = await make_invoice(db_session, clinic, user, patient)
+    await db_session.commit()
+    sent = []
+
+    async def fake_send(xml, *, environment, username, password, timeout=30.0):
+        sent.append(environment)
+        return OK
+
+    monkeypatch.setattr(ts_client, "send", fake_send)
+    await q.process_clinic(db_session, clinic.id)
+    # A credit note of an invoice that production has not heard of yet waits.
+    await make_invoice(
+        db_session,
+        clinic,
+        user,
+        patient,
+        number="R/2026/0001",
+        status="issued",
+        lines=(("Visita", "-60.00", 0.0),),
+        credit_note_for=invoice.id,
+    )
+    # Queued for the test service, still unsent at the switch: must not reach production.
+    late = SistemaTsDocument(
+        clinic_id=clinic.id,
+        invoice_id=invoice.id,
+        patient_id=patient.id,
+        operation="variazione",
+        p_iva="01234567897",
+        data_emissione=invoice.issue_date,
+        dispositivo="1",
+        num_documento=invoice.invoice_number,
+        total_amount=invoice.total,
+        voci=[],
+        state="pending",
+        environment="test",
+        created_at=datetime.now(UTC),
+    )
+    db_session.add(late)
+    settings.environment = "prod"
+    await db_session.commit()
+
+    await q.process_clinic(db_session, clinic.id)
+    await q.process_clinic(db_session, clinic.id)
+    await q.process_clinic(db_session, clinic.id)  # nothing left: no duplicates
+    assert sent == ["test", "prod", "prod"]
+    rows = (
+        await db_session.execute(
+            select(
+                SistemaTsDocument.operation, SistemaTsDocument.environment, SistemaTsDocument.state
+            ).order_by(SistemaTsDocument.created_at)
+        )
+    ).all()
+    assert [tuple(r) for r in rows] == [
+        ("inserimento", "test", "accepted"),
+        ("variazione", "test", "pending"),
+        ("inserimento", "prod", "accepted"),
+        ("rimborso", "prod", "accepted"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_document_stuck_in_sending_is_sent_after_a_restart(db_session, monkeypatch):
+    """The state is committed before the network call; a restart there stranded it (#1792)."""
+    clinic, user, settings = await make_clinic(db_session)
+    patient = await make_patient(db_session, clinic)
+    await make_invoice(db_session, clinic, user, patient)
+    await db_session.commit()
+
+    class Killed(BaseException):
+        pass
+
+    async def killed(*a, **k):
+        raise Killed
+
+    monkeypatch.setattr(ts_client, "send", killed)
+    with pytest.raises(Killed):
+        await q.process_clinic(db_session, clinic.id)
+    doc = (await db_session.execute(select(SistemaTsDocument))).scalar_one()
+    assert doc.state == "sending"
+
+    calls = []
+
+    async def fake_send(*a, **k):
+        calls.append(1)
+        return OK
+
+    monkeypatch.setattr(ts_client, "send", fake_send)
+    # Just sent: another worker may still be waiting for the answer.
+    await q.process_clinic(db_session, clinic.id)
+    assert calls == []
+
+    doc.sent_at = datetime.now(UTC) - timedelta(minutes=11)
+    await db_session.commit()
+    await q.process_clinic(db_session, clinic.id)
+    await db_session.refresh(doc)
+    assert calls == [1] and doc.state == "accepted" and doc.attempts == 2

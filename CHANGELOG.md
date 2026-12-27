@@ -29,6 +29,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Sistema TS:** paid invoices accepted by the test service are now filed after the switch to production, and a submission interrupted by a restart is sent again instead of staying in "sending" (#1792).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 
 ## [2.14.0] - 2026-12-23

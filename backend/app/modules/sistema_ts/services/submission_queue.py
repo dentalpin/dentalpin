@@ -4,7 +4,8 @@ LOCKED`` and the session commits before every network call (the
 nav_online/sdi_it posture). Transport errors back off
 ``min(120·2^(attempts-1), 3600)`` s up to ``max_attempts``; a credential
 failure pauses the clinic ten minutes. Business rejections (esito 1) are
-terminal ``rejected`` with the E messages for the admin."""
+terminal ``rejected`` with the E messages for the admin. Every tick first
+requeues rows a crash left in ``sending``."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email.encryption import decrypt_password
@@ -24,6 +25,8 @@ from .documents import DocumentError, build_request, sync_clinic
 logger = logging.getLogger(__name__)
 
 _BATCH = 20
+# Far above the 30 s send timeout, so a send still in flight is never requeued.
+_STUCK_AFTER = timedelta(minutes=10)
 
 
 def credentials_ok(settings: SistemaTsSettings) -> bool:
@@ -39,12 +42,30 @@ def _backoff(attempts: int) -> timedelta:
     return timedelta(seconds=min(120 * (2 ** max(attempts - 1, 0)), 3600))
 
 
-async def _due(db: AsyncSession, clinic_id: UUID) -> list[SistemaTsDocument]:
+async def _requeue_stuck(db: AsyncSession, clinic_id: UUID) -> None:
+    """Put back documents a worker left in ``sending`` when it died between
+    committing the state and storing the answer (#1792)."""
+    result = await db.execute(
+        update(SistemaTsDocument)
+        .where(
+            SistemaTsDocument.clinic_id == clinic_id,
+            SistemaTsDocument.state == "sending",
+            SistemaTsDocument.sent_at < datetime.now(UTC) - _STUCK_AFTER,
+        )
+        .values(state="pending", next_attempt_at=None)
+    )
+    await db.commit()
+    if result.rowcount:
+        logger.warning("sistema_ts: requeued %d documents stuck in 'sending'", result.rowcount)
+
+
+async def _due(db: AsyncSession, clinic_id: UUID, environment: str) -> list[SistemaTsDocument]:
     now = datetime.now(UTC)
     stmt = (
         select(SistemaTsDocument)
         .where(
             SistemaTsDocument.clinic_id == clinic_id,
+            SistemaTsDocument.environment == environment,
             SistemaTsDocument.state == "pending",
             (SistemaTsDocument.next_attempt_at.is_(None))
             | (SistemaTsDocument.next_attempt_at <= now),
@@ -89,6 +110,7 @@ async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
     if settings.next_send_after and settings.next_send_after > datetime.now(UTC):
         return counters
 
+    await _requeue_stuck(db, clinic_id)
     try:
         synced = await sync_clinic(db, settings)
         counters["queued"] = synced["inserimento"] + synced["rimborso"] + synced["cancellazione"]
@@ -99,7 +121,7 @@ async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
         return counters
 
     password = decrypt_password(settings.password_encrypted)
-    for doc in await _due(db, clinic_id):
+    for doc in await _due(db, clinic_id, settings.environment):
         doc.attempts += 1
         doc.state = "sending"
         try:
