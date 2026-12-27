@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Patients:** saving the personal-data window no longer erases the ID document, birth date or phone a consent had just saved to the patient; it sends only the fields you changed (#1942).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added

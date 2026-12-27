@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.
 - feat(#1778): `ClinicalTab` exposes the `patient.diagnosis.view` slot (ctx `{ patientId, readonly? }`) so modules can replace the Diagnosis mode without `patients` importing them; when no entry matches, the classic `DiagnosisModeContainer` renders unchanged.
 - fix(#1866): the patient record's Personal info and Contact cards always show gender, document, profession, workplace, notes and address, with an em dash when empty, instead of hiding the row.
 - feat(#1875): contributes a provider to the global record search (`patients/search.py`) and the shared `name_match` helper the other providers use.
