@@ -11,6 +11,7 @@
       "status": "Statut",
       "priority": "Priorité",
       "overdue": "Afficher les en retard",
+      "toCall": "À appeler",
       "any": "Tous",
       "thisMonth": "Ce mois-ci"
     },
@@ -98,6 +99,7 @@
       "submit": "Enregistrer la tentative"
     },
     "attempts": {
+      "last": "Dernière tentative",
       "toggle": "Tentatives ({count})",
       "empty": "Aucune tentative enregistrée pour l’instant.",
       "loadError": "Impossible de charger les tentatives.",

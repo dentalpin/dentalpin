@@ -46,7 +46,7 @@ from .schemas import (
     RecallUpdate,
 )
 from .schemas import (
-    Status as RecallStatusLiteral,
+    StatusFilter as RecallStatusLiteral,
 )
 from .service import (
     RecallClosedError,

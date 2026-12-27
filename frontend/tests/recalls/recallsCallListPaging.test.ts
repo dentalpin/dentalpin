@@ -105,6 +105,19 @@ describe('Recalls call list paging (#1456)', () => {
   })
   afterEach(() => wrapper?.unmount())
 
+  it('starts with the call queue and keeps individual filters available', async () => {
+    wrapper = await mountPage()
+    const status = wrapper.findAllComponents({ name: 'USelectMenu' })[1]!
+    expect(status.props('modelValue')).toBe('to_call')
+    expect(lastListQuery().get('status')).toBe('to_call')
+    status.vm.$emit('update:modelValue', 'contacted_declined')
+    await flushPromises()
+    expect(lastListQuery().get('status')).toBe('contacted_declined')
+    status.vm.$emit('update:modelValue', '__any__')
+    await flushPromises()
+    expect(lastListQuery().has('status')).toBe(false)
+  })
+
   it('shows a pager and the total, and reaches the last recall of the month', async () => {
     wrapper = await mountPage()
 
@@ -147,7 +160,7 @@ describe('Recalls call list paging (#1456)', () => {
     wrapper = await mountPage()
     const list = () => wrapper!.findComponent({ name: 'RecallList' })
 
-    // Page 1: the row left the "pending" filter, so the list is re-read.
+    // Page 1: the row stays in the queue and the last attempt is refreshed.
     let before = get.mock.calls.length
     list().vm.$emit('changed', { id: 'r-0', status: 'contacted_no_answer' })
     await flushPromises()

@@ -11,6 +11,7 @@
       "status": "Status",
       "priority": "Priorytet",
       "overdue": "Pokaż zaległe",
+      "toCall": "Do kontaktu",
       "any": "Dowolny",
       "thisMonth": "Ten miesiąc"
     },
@@ -94,6 +95,7 @@
       "submit": "Zapisz próbę"
     },
     "attempts": {
+      "last": "Ostatnia próba",
       "toggle": "Próby ({count})",
       "empty": "Nie zapisano jeszcze żadnych prób.",
       "loadError": "Nie udało się wczytać prób.",

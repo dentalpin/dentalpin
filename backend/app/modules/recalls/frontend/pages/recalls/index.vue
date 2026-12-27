@@ -25,7 +25,9 @@ const ANY = '__any__'
 // Filters from query string.
 const month = ref<string>(String(route.query.month ?? defaultMonthIso()))
 const reason = ref<RecallReason | typeof ANY>((route.query.reason as RecallReason) ?? ANY)
-const status = ref<RecallStatus | typeof ANY>((route.query.status as RecallStatus) ?? 'pending')
+const status = ref<RecallStatus | 'to_call' | typeof ANY>(
+  (route.query.status as RecallStatus | 'to_call') ?? 'to_call'
+)
 const priority = ref<RecallPriority | typeof ANY>((route.query.priority as RecallPriority) ?? ANY)
 const overdue = ref<boolean>(route.query.overdue === 'true')
 const patientId = ref<string | undefined>((route.query.patient_id as string) || undefined)
@@ -59,6 +61,7 @@ const reasonOptions = computed(() => [
 ])
 
 const statusOptions = computed(() => [
+  { value: 'to_call', label: t('recalls.filters.toCall') },
   { value: ANY, label: t('recalls.filters.any') },
   ...(['pending', 'contacted_no_answer', 'contacted_scheduled', 'contacted_declined', 'done', 'cancelled', 'needs_review'] as RecallStatus[]).map(s => ({
     value: s,
@@ -125,7 +128,7 @@ watch([month, reason, status, priority, overdue, patientId], () => {
     query: {
       ...(month.value ? { month: month.value } : {}),
       ...(reason.value && reason.value !== ANY ? { reason: reason.value } : {}),
-      ...(status.value && status.value !== ANY ? { status: status.value } : {}),
+      status: status.value,
       ...(priority.value && priority.value !== ANY ? { priority: priority.value } : {}),
       ...(overdue.value ? { overdue: 'true' } : {}),
       ...(patientId.value ? { patient_id: patientId.value } : {})

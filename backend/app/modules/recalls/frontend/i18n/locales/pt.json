@@ -11,6 +11,7 @@
       "status": "Estado",
       "priority": "Prioridade",
       "overdue": "Mostrar em atraso",
+      "toCall": "A ligar",
       "any": "Qualquer",
       "thisMonth": "Este mês"
     },
@@ -98,6 +99,7 @@
       "submit": "Registar tentativa"
     },
     "attempts": {
+      "last": "Última tentativa",
       "toggle": "Tentativas ({count})",
       "empty": "Ainda não há tentativas registadas.",
       "loadError": "Não foi possível carregar as tentativas.",

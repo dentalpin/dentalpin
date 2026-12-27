@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import ClinicMembership, User
@@ -37,7 +37,8 @@ logger = logging.getLogger(__name__)
 
 
 # Status sets used in multiple queries.
-ACTIVE_STATUSES = ("pending", "contacted_no_answer", "contacted_scheduled")
+TO_CALL_STATUSES = ("pending", "contacted_no_answer")
+ACTIVE_STATUSES = (*TO_CALL_STATUSES, "contacted_scheduled")
 OPEN_STATUSES = ACTIVE_STATUSES + ("needs_review",)
 TERMINAL_STATUSES = ("done", "cancelled")
 
@@ -202,7 +203,9 @@ class RecallService:
             conditions.append(Recall.assigned_professional_id == filters.professional_id)
         if filters.patient_id:
             conditions.append(Recall.patient_id == filters.patient_id)
-        if filters.status:
+        if filters.status == "to_call":
+            conditions.append(Recall.status.in_(TO_CALL_STATUSES))
+        elif filters.status:
             conditions.append(Recall.status == filters.status)
         if filters.overdue:
             current_month = _normalize_due_month(await clinic_today_for(db, clinic_id))
@@ -221,9 +224,22 @@ class RecallService:
         )
         total = int((await db.execute(count_stmt)).scalar_one() or 0)
 
+        # Read the latest outcome and its timestamp with the page, without
+        # fetching the history or issuing a query per row.
+        latest = (
+            select(RecallContactAttempt.attempted_at, RecallContactAttempt.outcome)
+            .where(
+                RecallContactAttempt.clinic_id == clinic_id,
+                RecallContactAttempt.recall_id == Recall.id,
+            )
+            .order_by(RecallContactAttempt.attempted_at.desc(), RecallContactAttempt.id.desc())
+            .limit(1)
+            .lateral()
+        )
         stmt = (
-            select(Recall, Patient)
+            select(Recall, Patient, latest.c.attempted_at, latest.c.outcome)
             .join(Patient, Patient.id == Recall.patient_id)
+            .outerjoin(latest, true())
             .where(*conditions)
         )
 
@@ -241,7 +257,10 @@ class RecallService:
         result = await db.execute(stmt)
         rows = result.all()
         items: list[Recall] = []
-        for recall, patient in rows:
+        for recall, patient, attempted_at, outcome in rows:
+            recall.last_attempt = (  # type: ignore[attr-defined]
+                {"attempted_at": attempted_at, "outcome": outcome} if attempted_at else None
+            )
             # Attach patient brief without a relationship — the API layer
             # serialises ``patient`` from the column we set here.
             recall.patient = patient  # type: ignore[attr-defined]

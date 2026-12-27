@@ -11,6 +11,7 @@
       "status": "Állapot",
       "priority": "Prioritás",
       "overdue": "Lejártak mutatása",
+      "toCall": "Felhívandó",
       "any": "Bármelyik",
       "thisMonth": "Ez a hónap"
     },
@@ -98,6 +99,7 @@
       "submit": "Próbálkozás rögzítése"
     },
     "attempts": {
+      "last": "Utolsó próbálkozás",
       "toggle": "Próbálkozások ({count})",
       "empty": "Még nincs rögzített próbálkozás.",
       "loadError": "A próbálkozások nem tölthetők be.",

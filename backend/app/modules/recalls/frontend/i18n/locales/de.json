@@ -11,6 +11,7 @@
       "status": "Status",
       "priority": "Priorität",
       "overdue": "Überfällige anzeigen",
+      "toCall": "Anzurufen",
       "any": "Alle",
       "thisMonth": "Dieser Monat"
     },
@@ -94,6 +95,7 @@
       "submit": "Versuch protokollieren"
     },
     "attempts": {
+      "last": "Letzter Versuch",
       "toggle": "Versuche ({count})",
       "empty": "Noch keine Versuche erfasst.",
       "loadError": "Die Versuche konnten nicht geladen werden.",

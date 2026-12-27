@@ -67,6 +67,7 @@ export interface Recall {
   assigned_professional_id?: string | null
   last_contact_attempt_at?: string | null
   contact_attempt_count: number
+  last_attempt?: Pick<RecallContactAttempt, 'attempted_at' | 'outcome'> | null
   linked_appointment_id?: string | null
   linked_treatment_id?: string | null
   linked_treatment_category_key?: string | null
@@ -140,7 +141,7 @@ export interface RecallListFilters {
   month?: string // ISO date (any day)
   reason?: RecallReason
   professional_id?: string
-  status?: RecallStatus
+  status?: RecallStatus | 'to_call'
   priority?: RecallPriority
   overdue?: boolean
   patient_id?: string

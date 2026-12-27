@@ -11,6 +11,7 @@
       "status": "Estado",
       "priority": "Prioridad",
       "overdue": "Mostrar atrasados",
+      "toCall": "Por llamar",
       "any": "Todos",
       "thisMonth": "Mes actual"
     },
@@ -98,6 +99,7 @@
       "submit": "Registrar intento"
     },
     "attempts": {
+      "last": "Último intento",
       "toggle": "Intentos ({count})",
       "empty": "Aún no hay intentos registrados.",
       "loadError": "No se pudieron cargar los intentos.",

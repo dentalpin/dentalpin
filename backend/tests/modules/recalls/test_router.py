@@ -60,6 +60,56 @@ async def test_create_then_duplicate_guard_updates_existing(
 
 
 @pytest.mark.asyncio
+async def test_call_queue_keeps_no_answer_and_filters_declined(
+    client: AsyncClient, auth_headers: dict, test_patient: Patient
+):
+    async def create(reason: str) -> str:
+        response = await client.post(
+            "/api/v1/recalls/",
+            headers=auth_headers,
+            json={"patient_id": str(test_patient.id), "due_month": "2026-08-01", "reason": reason},
+        )
+        assert response.status_code == 201
+        return response.json()["data"]["id"]
+
+    pending = await create("hygiene")
+    unanswered = await create("checkup")
+    declined = await create("post_op")
+    for recall_id, outcome in (
+        (unanswered, "voicemail"),
+        (unanswered, "no_answer"),
+        (declined, "declined"),
+    ):
+        result = await client.post(
+            f"/api/v1/recalls/{recall_id}/attempts",
+            headers=auth_headers,
+            json={"channel": "phone", "outcome": outcome},
+        )
+        assert result.status_code == 201
+        if outcome == "no_answer":
+            last = result.json()["data"]
+
+    async def fetch(status: str) -> dict:
+        response = await client.get(
+            "/api/v1/recalls/", headers=auth_headers, params={"status": status}
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    queue = await fetch("to_call")
+    assert queue["total"] == 2
+    rows = {r["id"]: r for r in queue["data"]}
+    assert set(rows) == {pending, unanswered}
+    assert rows[pending]["last_attempt"] is None
+    assert rows[unanswered]["last_attempt"] == {
+        "outcome": "no_answer",
+        "attempted_at": last["attempted_at"],
+    }
+    assert [r["id"] for r in (await fetch("contacted_declined"))["data"]] == [declined]
+    assert [r["id"] for r in (await fetch("pending"))["data"]] == [pending]
+
+
+@pytest.mark.asyncio
 async def test_create_recall_for_foreign_patient_rejected(
     client: AsyncClient,
     auth_headers: dict,

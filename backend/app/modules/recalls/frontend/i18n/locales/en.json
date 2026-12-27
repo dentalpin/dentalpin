@@ -11,6 +11,7 @@
       "status": "Status",
       "priority": "Priority",
       "overdue": "Show overdue",
+      "toCall": "To call",
       "any": "Any",
       "thisMonth": "This month"
     },
@@ -98,6 +99,7 @@
       "submit": "Log attempt"
     },
     "attempts": {
+      "last": "Last attempt",
       "toggle": "Attempts ({count})",
       "empty": "No attempts logged yet.",
       "loadError": "Could not load the attempts.",

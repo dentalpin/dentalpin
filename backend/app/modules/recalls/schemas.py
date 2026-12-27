@@ -34,6 +34,8 @@ Status = Literal[
     "needs_review",
 ]
 
+StatusFilter = Status | Literal["to_call"]
+
 Channel = Literal["phone", "whatsapp", "sms", "email"]
 
 Outcome = Literal[
@@ -121,6 +123,11 @@ class AttemptResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class LastAttempt(BaseModel):
+    attempted_at: datetime
+    outcome: Outcome
+
+
 class RecallResponse(BaseModel):
     id: UUID
     clinic_id: UUID
@@ -135,6 +142,7 @@ class RecallResponse(BaseModel):
     assigned_professional_id: UUID | None = None
     last_contact_attempt_at: datetime | None = None
     contact_attempt_count: int
+    last_attempt: LastAttempt | None = None
     linked_appointment_id: UUID | None = None
     linked_treatment_id: UUID | None = None
     linked_treatment_category_key: str | None = None
