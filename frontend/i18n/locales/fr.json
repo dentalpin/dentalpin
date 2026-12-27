@@ -1962,6 +1962,7 @@
     "categoryOrder": "Ordre",
     "noCategories": "Aucune catégorie. Créez-en une ou chargez le catalogue par défaut.",
     "inactiveCategories": "Catégories inactives",
+    "inactiveCategoryGroup": "Traitements des catégories supprimées",
     "reactivate": "Réactiver",
     "deleteCategoryConfirm": "La catégorie sera désactivée ; ses traitements sont conservés. Continuer ?",
     "systemCategoryNote": "Les catégories système ne peuvent pas être modifiées ni supprimées.",

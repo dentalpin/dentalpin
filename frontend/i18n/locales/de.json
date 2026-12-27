@@ -1962,6 +1962,7 @@
     "categoryOrder": "Reihenfolge",
     "noCategories": "Keine Kategorien. Legen Sie eine an oder laden Sie den Standardkatalog.",
     "inactiveCategories": "Inaktive Kategorien",
+    "inactiveCategoryGroup": "Behandlungen aus gelöschten Kategorien",
     "reactivate": "Reaktivieren",
     "deleteCategoryConfirm": "Die Kategorie wird deaktiviert; ihre Behandlungen bleiben erhalten. Fortfahren?",
     "systemCategoryNote": "Systemkategorien können nicht bearbeitet oder gelöscht werden.",

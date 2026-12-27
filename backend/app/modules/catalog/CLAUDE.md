@@ -75,6 +75,10 @@ None.
   runs `EXISTS (… jsonb_each_text(names) … ILIKE)`. Never search
   `cast(names AS text)`: it also matches the locale keys, so "es" listed
   every item (#1374).
+- **Deleting a category only deactivates it** — its treatments stay active and
+  every picker (`/items`, `/items/search`, `/odontogram-treatments`) keeps
+  offering them. Settings → Catalog lists them under a "Treatments in deleted
+  categories" group so they stay editable (#1932).
 - **Pricing rules live in `pricing.py`** — keep service code thin and
   delegate calculations there.
 - **Seed data** is shipped via `seed.py` and idempotent — re-running it

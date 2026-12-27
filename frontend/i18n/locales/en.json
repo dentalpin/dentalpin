@@ -1962,6 +1962,7 @@
     "categoryOrder": "Order",
     "noCategories": "No categories. Create one or load the default catalog.",
     "inactiveCategories": "Inactive categories",
+    "inactiveCategoryGroup": "Treatments in deleted categories",
     "reactivate": "Reactivate",
     "deleteCategoryConfirm": "The category will be deactivated; its treatments are kept. Continue?",
     "systemCategoryNote": "System categories cannot be edited or deleted.",

@@ -1962,6 +1962,7 @@
     "categoryOrder": "क्रम",
     "noCategories": "कोई श्रेणी नहीं। एक बनाएँ या डिफ़ॉल्ट कैटलॉग लोड करें।",
     "inactiveCategories": "निष्क्रिय श्रेणियाँ",
+    "inactiveCategoryGroup": "हटाई गई श्रेणियों के उपचार",
     "reactivate": "फिर से सक्रिय करें",
     "deleteCategoryConfirm": "श्रेणी निष्क्रिय कर दी जाएगी; उसके उपचार बने रहेंगे। जारी रखें?",
     "systemCategoryNote": "सिस्टम श्रेणियाँ संपादित या हटाई नहीं जा सकतीं।",
