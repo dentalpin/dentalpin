@@ -2855,6 +2855,7 @@
     "reminderMode": "Orario promemoria",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "I giorni di chiusura dello studio non contano. Se scegli 1 giorno, il promemoria per un appuntamento di lunedì viene inviato il venerdì, se lo studio è aperto quel giorno.",
     "atClinicTime": "at",
     "calendarRange": "Inserisci da 1 a 30 giorni e un orario valido.",
     "hoursBefore": "h prima",

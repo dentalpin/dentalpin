@@ -2855,6 +2855,7 @@
     "reminderMode": "زمان یادآوری",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "روزهایی که کلینیک تعطیل است حساب نمی‌شوند. اگر ۱ روز را انتخاب کنید، یادآوری نوبت دوشنبه در روز جمعه ارسال می‌شود، به شرطی که کلینیک آن روز باز باشد.",
     "atClinicTime": "at",
     "calendarRange": "۱ تا ۳۰ روز و زمان معتبر وارد کنید.",
     "hoursBefore": "ساعت قبل",

@@ -2855,6 +2855,7 @@
     "reminderMode": "రిమైండర్ సమయం",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "క్లినిక్ మూసి ఉన్న రోజులను లెక్కించరు. 1 రోజును ఎంచుకుంటే, శుక్రవారం క్లినిక్ తెరిచి ఉంటే సోమవారం అపాయింట్‌మెంట్‌కు రిమైండర్ శుక్రవారం పంపబడుతుంది.",
     "atClinicTime": "at",
     "calendarRange": "1 నుండి 30 రోజులు మరియు సరైన సమయం నమోదు చేయండి.",
     "hoursBefore": "గం. ముందు",

@@ -2855,6 +2855,7 @@
     "reminderMode": "Termin przypomnienia",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Dni, w których gabinet jest zamknięty, nie liczą się. Jeśli wybierzesz 1 dzień, przypomnienie o poniedziałkowej wizycie zostanie wysłane w piątek, o ile gabinet jest wtedy otwarty.",
     "atClinicTime": "at",
     "calendarRange": "Podaj od 1 do 30 dni i poprawną godzinę.",
     "hoursBefore": "godz. wcześniej",

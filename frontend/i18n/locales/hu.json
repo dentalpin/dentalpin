@@ -2855,6 +2855,7 @@
     "reminderMode": "Emlékeztető időzítése",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Azok a napok, amikor a rendelő zárva tart, nem számítanak bele. Ha 1 napot választ, a hétfői időpont emlékeztetőjét pénteken küldi el a rendszer, ha aznap nyitva van a rendelő.",
     "atClinicTime": "at",
     "calendarRange": "Adjon meg 1–30 napot és érvényes időpontot.",
     "hoursBefore": "órával előtte",

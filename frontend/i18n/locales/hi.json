@@ -2855,6 +2855,7 @@
     "reminderMode": "रिमाइंडर का समय",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "जिन दिनों क्लिनिक बंद रहता है, वे दिन नहीं गिने जाते। अगर आप 1 दिन चुनते हैं, तो सोमवार की अपॉइंटमेंट का रिमाइंडर शुक्रवार को भेजा जाएगा, बशर्ते उस दिन क्लिनिक खुला हो।",
     "atClinicTime": "at",
     "calendarRange": "1 से 30 दिन और मान्य समय दर्ज करें।",
     "hoursBefore": "घंटे पहले",

@@ -199,6 +199,7 @@ describe('open-day reminder availability', () => {
     })
     const wrapper = await mountPage()
     expect(wrapper.text()).toContain('notifications.' + warning)
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
     expect(modeSelect(wrapper)).toBeUndefined()
     expect(wrapper.findAllComponents({ name: 'UInput' }).some(input => input.props('modelValue') === 12)).toBe(true)
     saveButton(wrapper)!.vm.$emit('click')
@@ -209,10 +210,17 @@ describe('open-day reminder availability', () => {
     wrapper.unmount()
   })
 
-  it('offers open days only with a weekly calendar', async () => {
+  it('shows the hint only while open days are selected', async () => {
     respond({ open_days_status: 'available' })
     const wrapper = await mountPage()
-    expect(modeSelect(wrapper)).toBeDefined()
+    const selector = modeSelect(wrapper)!
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
+    selector.vm.$emit('update:modelValue', 'open_days')
+    await flushPromises()
+    expect(wrapper.text()).toContain('notifications.openDaysHint')
+    selector.vm.$emit('update:modelValue', 'hours')
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
     wrapper.unmount()
   })
 

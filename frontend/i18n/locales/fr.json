@@ -2855,6 +2855,7 @@
     "reminderMode": "Délai de rappel",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Les jours de fermeture du cabinet ne comptent pas. Si vous choisissez 1 jour, le rappel pour un rendez-vous le lundi est envoyé le vendredi, si le cabinet est ouvert ce jour-là.",
     "atClinicTime": "at",
     "calendarRange": "Indiquez 1 à 30 jours et une heure valide.",
     "hoursBefore": "h avant",

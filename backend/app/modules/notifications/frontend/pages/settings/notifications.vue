@@ -740,6 +740,9 @@ if (!isAdmin.value) {
                     <!-- Hours stay the fallback when the calendar goes away: tucked
                          away, but opened by itself if a stored value needs fixing. -->
                     <template v-if="isOpenDays(type.key)">
+                      <p class="max-w-sm text-caption text-muted">
+                        {{ t('notifications.openDaysHint') }}
+                      </p>
                       <UButton
                         v-if="!fallbackShown(type.key)"
                         size="xs"

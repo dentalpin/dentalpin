@@ -2855,6 +2855,7 @@
     "reminderMode": "Antecedência do lembrete",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Os dias em que a clínica está fechada não contam. Se escolher 1 dia, o lembrete de uma consulta de segunda-feira é enviado na sexta-feira, se a clínica estiver aberta nesse dia.",
     "atClinicTime": "at",
     "calendarRange": "Indique de 1 a 30 dias e uma hora válida.",
     "hoursBefore": "h antes",

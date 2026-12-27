@@ -2855,6 +2855,7 @@
     "reminderMode": "提醒时间",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "诊所休息的日子不计入。选择提前 1 天时，如果诊所周五营业，周一的预约会在周五发送提醒。",
     "atClinicTime": "at",
     "calendarRange": "请输入 1 至 30 天和有效时间。",
     "hoursBefore": "小时前",

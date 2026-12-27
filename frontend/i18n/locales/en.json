@@ -2855,6 +2855,7 @@
     "reminderMode": "Reminder timing",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Days when the clinic is closed don’t count. With 1 day’s notice, a Monday appointment triggers a reminder on Friday if the clinic is open that day.",
     "atClinicTime": "at",
     "calendarRange": "Enter 1 to 30 days and a valid time.",
     "hoursBefore": "h before",

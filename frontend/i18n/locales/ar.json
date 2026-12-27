@@ -2855,6 +2855,7 @@
     "reminderMode": "موعد التذكير",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "لا تُحتسب الأيام التي تكون فيها العيادة مغلقة. إذا اخترتم يومًا واحدًا، يُرسل تذكير بموعد يوم الاثنين يوم الجمعة إذا كانت العيادة مفتوحة يوم الجمعة.",
     "atClinicTime": "at",
     "calendarRange": "أدخل من 1 إلى 30 يومًا ووقتًا صالحًا.",
     "hoursBefore": "ساعة قبل",
