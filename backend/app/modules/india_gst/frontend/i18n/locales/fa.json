@@ -1,0 +1,110 @@
+{
+  "nav": {
+    "indiaGst": "مالیات GST هند"
+  },
+  "indiaGst": {
+    "badge": {
+      "gst": "GST",
+      "irnGenerated": "IRN صادر شد",
+      "einvoiceIssue": "مشکل فاکتور الکترونیکی",
+      "needsAttention": "نیازمند توجه",
+      "missingGst": "داده GST وجود ندارد؛ برای ساخت جزئیات GST، این فاکتور را دوباره صادر کنید"
+    },
+    "banner": {
+      "unregisteredTitle": "GSTIN تنظیم نشده است",
+      "unregisteredDescription": "در این فاصله می‌توانید به صدور فاکتور برای بیماران ادامه دهید؛ فاکتورهای استاندارد بدون GSTIN کار می‌کنند.",
+      "configureAction": "تنظیم GST"
+    },
+    "listFilter": {
+      "needsAttention": "نیازمند توجه"
+    },
+    "panel": {
+      "title": "GST و فاکتور الکترونیکی",
+      "correctsDocument": "سند اصلاح‌شده",
+      "documentNumber": "شماره سند GST",
+      "placeOfSupply": "محل عرضه",
+      "gstinOnInvoice": "GSTIN روی فاکتور",
+      "notProvided": "ارائه نشده",
+      "calculation": "محاسبه GST",
+      "intraState": "درون‌ایالتی · CGST + SGST",
+      "interState": "میان‌ایالتی · IGST",
+      "einvoiceStatus": "وضعیت فاکتور الکترونیکی"
+    },
+    "einvoice": {
+      "notRequired": "الزامی نیست",
+      "notConfigured": "تنظیم نشده",
+      "pending": "در انتظار",
+      "generated": "IRN صادر شد",
+      "rejected": "ردشده",
+      "error": "خطای اتصال",
+      "notRequiredHint": "گردش مالی کلینیک شما کمتر از آستانه تعیین‌شده در تنظیمات است، بنابراین این فاکتور به پورتال فاکتور الکترونیکی ارسال نمی‌شود.",
+      "notConfiguredHint": "فاکتور الکترونیکی برای کلینیک‌هایی با گردش مالی بالاتر از آستانه تعیین‌شده در تنظیمات GST هند اعمال می‌شود. برای این فاکتور چیزی ارسال نمی‌شود.",
+      "reviewSettings": "بررسی تنظیمات فاکتور الکترونیکی"
+    },
+    "form": {
+      "title": "جزئیات GST فاکتور",
+      "clinicGstDetails": "جزئیات GST کلینیک",
+      "placeOfSupply": "محل عرضه",
+      "placeOfSupplyHint": "تعیین می‌کند CGST و SGST اعمال شود یا IGST",
+      "selectState": "یک ایالت انتخاب کنید",
+      "selectPlaceOfSupplyHint": "برای محاسبه GST، محل عرضه را انتخاب کنید",
+      "sacCodes": "کدهای SAC",
+      "sacCode": "کد SAC",
+      "sacOverrideHint": "کدهای SAC از کاتالوگ درمان‌های شما می‌آیند. فقط در صورت توصیه حسابدار آن‌ها را تغییر دهید.",
+      "save": "ذخیره جزئیات GST",
+      "saved": "جزئیات GST ذخیره شد",
+      "saveError": "ذخیره جزئیات GST ممکن نشد"
+    },
+    "settingsCards": {
+      "title": "GST هند",
+      "description": "GSTIN، پیش‌فرض‌های محل عرضه و کدهای SAC را برای کلینیک‌های هند تنظیم کنید.",
+      "open": "باز کردن تنظیمات"
+    },
+    "settings": {
+      "title": "تنظیمات GST هند",
+      "description": "جزئیات GST و پیش‌فرض‌های فاکتور را برای این کلینیک تنظیم کنید.",
+      "loadError": "بارگیری تنظیمات GST ممکن نشد",
+      "saved": "تنظیمات ذخیره شد",
+      "saveError": "ذخیره تنظیمات ممکن نشد",
+      "clinicDetails": "جزئیات GST کلینیک",
+      "nonRegularNotice": "محاسبه GST برای صدور فاکتور با این نوع ثبت‌نام غیرفعال است.",
+      "tradeName": "نام تجاری",
+      "gstin": "GSTIN",
+      "gstinHint": "GSTIN خود کلینیک (عرضه‌کننده)؛ هرگز GSTIN گیرنده نیست",
+      "registrationType": "نوع ثبت‌نام",
+      "registrationRegular": "عادی",
+      "registrationComposition": "ترکیبی (Composition)",
+      "registrationUnregistered": "ثبت‌نام‌نشده",
+      "registrationExempt": "معاف",
+      "clinicState": "ایالت کلینیک",
+      "gstinStateMismatch": "دو رقم اول GSTIN کد ایالتی است که با ایالت انتخاب‌شده برای کلینیک مطابقت ندارد؛ این موضوع طبقه‌بندی درون‌ایالتی یا میان‌ایالتی GST همه فاکتورها را برعکس می‌کند. هر دو را دوباره بررسی کنید.",
+      "catalogDefaults": "پیش‌فرض‌های GST کاتالوگ",
+      "allSacConfigured": "برای همه درمان‌ها کد SAC تنظیم شده است.",
+      "missingSacCount": "{count} درمان به کد SAC و نرخ نیاز دارد.",
+      "autoconfigure": "تنظیم خودکار",
+      "autoconfigureHint": "تنظیم خودکار، کد SAC 999312 (خدمات سلامت انسان) را به همه درمان‌های بالا اختصاص می‌دهد و نرخ GST را به نوع مالیات هر درمان می‌سپارد. درمان‌هایی که از قبل SAC دارند تغییری نمی‌کنند.",
+      "autoconfigureDone": "{count} درمان روی SAC {sac} تنظیم شد.",
+      "autoconfigureError": "تنظیم خودکار کدهای SAC ممکن نشد",
+      "einvoiceIntegration": "یکپارچه‌سازی فاکتور الکترونیکی",
+      "einvoiceProfessionalNotice": "پیش از فعال‌سازی فاکتور الکترونیکی، شرایط و تعهدات قانونی را با یک مشاور مالیاتی مجاز هند تأیید کنید. Dentalpin تعیین نمی‌کند که فاکتور الکترونیکی برای کلینیک شما اعمال می‌شود یا نه.",
+      "turnoverThreshold": "آستانه گردش مالی",
+      "turnoverThresholdHint": "کلینیک‌های بالاتر از این آستانه باید فاکتور الکترونیکی صادر کنند",
+      "einvoiceNotConfigured": "تنظیم نشده",
+      "displayOptions": "گزینه‌های نمایش",
+      "showGstin": "نمایش GSTIN روی فاکتور",
+      "showSac": "نمایش کدهای SAC روی فاکتور",
+      "creditNoteWorkflow": "روند فاکتور برگشتی",
+      "creditNoteWorkflowDescription": "هر اصلاحی در فاکتور صادرشده از طریق ابطال یا فاکتور برگشتی انجام می‌شود و به کاربری که آن را انجام داده قابل ردیابی می‌ماند."
+    },
+    "reports": {
+      "title": "گزارش‌های GST",
+      "description": "جمع‌ها و جزئیات تراکنش‌ها برای تطبیق و پشتیبانی از اظهارنامه.",
+      "export": "خروجی CSV",
+      "creditNotes": "فاکتورهای برگشتی",
+      "byPlaceOfSupply": "به تفکیک محل عرضه",
+      "transactions": "تراکنش‌ها",
+      "taxableValue": "مبلغ مشمول مالیات",
+      "empty": "در این بازه تراکنشی وجود ندارد."
+    }
+  }
+}
