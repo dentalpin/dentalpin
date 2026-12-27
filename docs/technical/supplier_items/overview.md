@@ -40,9 +40,13 @@ depending on `suppliers@supp_0001` + `inventory@inv_0002`.
 - `create_link`: Validates both ends exist in-clinic (the `suppliers` row
   and the `inventory_items` row), revives a soft-deleted row for the same
   pair instead of 409ing, and returns `(link, supplier_name, item_name)` so
-  routers/tools build denormalized responses without extra queries.
+  routers/tools build denormalized responses without extra queries. A
+  deleted supplier (inactive contact) or a deactivated inventory item
+  answers 422 (`Supplier is inactive` / `Inventory item is inactive`).
 - `list_links`: Paginated join query, optional `supplier_id` /
-  `inventory_item_id` filters, active-only.
+  `inventory_item_id` filters, active-only: it also leaves out links whose
+  supplier was deleted or whose item was deactivated, as the reorder engine
+  does.
 - `get_link`: Retrieves one active link, clinic-scoped; a cross-clinic or
   inactive id 404s.
 - `update_link`: Updates SKU / price, forwarding only supplied fields

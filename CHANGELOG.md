@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added
