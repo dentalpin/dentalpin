@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1940): editing a VAT type keeps its names in the other languages. The Settings > VAT types edit dialog sent only `{ [locale]: name }` and `PUT /vat-types/{id}` stores `names` as sent, so every save deleted the other languages' names. It now sends the stored names with the current language merged in, as the category and treatment edits do; an untouched name shown through the es/en fallback is not written under the current language.
 - feat(#1698): add `is_recurring` boolean on catalog items (migration `cat_0006` on the `catalog` branch, clinic-owned even on system items, exposed on `/odontogram-treatments` and `CatalogItemModal`) ("Allows instalments"): only these items accept a number of instalments in a treatment plan, prefilled to 12.
 - fix: the catalog item modal labels its odontogram display types from `odontogram.treatments.types`; it read `odontogram.treatments.<type>`, which does not exist, so every option showed the raw key (filling, pulpitis, periapical_medium…).
 
