@@ -567,4 +567,27 @@ describe('online booking reception', () => {
       URL.revokeObjectURL = originalRevokeObjectURL
     }
   })
+
+  it('skips PATCH when logo_includes_name is true and loading the saved logo fails or is still pending', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('logo fetch failed')) as unknown as typeof fetch
+    try {
+      get.mockImplementation(async (url: string) => {
+        if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
+        if (url === '/api/v1/settings/online_booking') return { data: { module: 'online_booking', settings: [], values: { logo_includes_name: true } } }
+        if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
+        return { data: [row] }
+      })
+      wrapper = await mountSuspended(RequestsPage)
+      await clickByText(wrapper, 'onlineBooking.settingsTitle')
+      await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.rules'))
+      expect((wrapper.find('[data-testid="booking-logo-includes-name"]').element as HTMLInputElement).checked).toBe(true)
+      expect((wrapper.find('[data-testid="booking-logo-includes-name"]').element as HTMLInputElement).disabled).toBe(true)
+      await clickByText(wrapper, 'onlineBooking.saveSettings')
+      await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1))
+      expect(patch).not.toHaveBeenCalled()
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
 })

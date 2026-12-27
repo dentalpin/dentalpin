@@ -243,7 +243,7 @@ async function saveSettings() {
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
     data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
     const shouldPatchLogoSetting = logoSettingLoaded.value
-    const nextLogoIncludesName = hasLogo.value ? logoIncludesName.value : false
+    const nextLogoIncludesName = logoIncludesName.value
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
       await api.put('/api/v1/online_booking/settings/logo', { filename: logoFile.value.name, data: await logoBase64(logoFile.value) })
@@ -253,7 +253,6 @@ async function saveSettings() {
     }
     if (shouldPatchLogoSetting && nextLogoIncludesName !== logoIncludesNameInitial.value) {
       await api.patch('/api/v1/settings/online_booking', { values: { logo_includes_name: nextLogoIncludesName } }, { errorToast: false })
-      logoIncludesName.value = nextLogoIncludesName
       logoIncludesNameInitial.value = nextLogoIncludesName
     }
     settingsOpen.value = false
