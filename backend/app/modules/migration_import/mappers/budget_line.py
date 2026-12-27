@@ -40,8 +40,8 @@ from sqlalchemy import select
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import TreatmentCatalogItem, VatType
 
-from ..models import ImportWarning
-from .base import MapperContext
+from ..models import EntityMapping, ImportWarning
+from .base import MapperContext, unfinished_job_ids
 
 
 class BudgetLineMapper:
@@ -67,6 +67,8 @@ class BudgetLineMapper:
         # source row carries the back-ref — Gesdén populates the
         # forward link (this list) for 95% of rows.
         self._pending_treatment_links: list[tuple[UUID, str]] = []
+        # Jobs whose post-pipeline passes are still to do. Loaded once.
+        self._unfinished_jobs: set[UUID] | None = None
 
     async def apply(
         self,
@@ -82,20 +84,38 @@ class BudgetLineMapper:
         existing = await ctx.resolver.get("budget_line", canonical_uuid)
         if existing is not None:
             # The post-pipeline pass accepts the budget and links the line in
-            # one commit; it did not get there when either is missing (#1784).
+            # one commit. It has not run for a line of an unfinished job, even
+            # if a treatment that names the line already linked itself (#1784).
             applied_uuid = payload.get("applied_treatment_uuid")
             if applied_uuid not in (None, ""):
-                budget_id, budget_status, treatment_id = (
+                if self._unfinished_jobs is None:
+                    self._unfinished_jobs = set(
+                        await ctx.db.scalars(unfinished_job_ids(ctx.clinic_id, ctx.job_id))
+                    )
+                row = (
                     await ctx.db.execute(
-                        select(Budget.id, Budget.status, BudgetItem.treatment_id)
+                        select(
+                            Budget.id, Budget.status, BudgetItem.treatment_id, EntityMapping.job_id
+                        )
                         .join(BudgetItem, BudgetItem.budget_id == Budget.id)
+                        .join(
+                            EntityMapping,
+                            (EntityMapping.clinic_id == BudgetItem.clinic_id)
+                            & (EntityMapping.entity_type == "budget_line")
+                            & (EntityMapping.source_canonical_uuid == canonical_uuid),
+                        )
                         .where(BudgetItem.id == existing)
                     )
-                ).one_or_none() or (None, None, None)
-                if budget_status == "draft":
-                    self._budgets_to_accept.add(budget_id)
-                if budget_status == "draft" or (budget_id and treatment_id is None):
-                    self._pending_treatment_links.append((existing, str(applied_uuid)))
+                ).one_or_none()
+                if row is not None:
+                    if row.status == "draft":
+                        self._budgets_to_accept.add(row.id)
+                    if (
+                        row.status == "draft"
+                        or row.treatment_id is None
+                        or row.job_id in self._unfinished_jobs
+                    ):
+                        self._pending_treatment_links.append((existing, str(applied_uuid)))
             return existing
 
         budget_uuid = payload.get("budget_uuid")

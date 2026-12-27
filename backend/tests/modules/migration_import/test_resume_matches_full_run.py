@@ -5,12 +5,12 @@ Every row is its own batch here, so "after any commit" covers a stop between
 two rows, between two entity types and inside the post-pipeline passes.
 """
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.modules.budget.models import Budget, BudgetItem
@@ -42,8 +42,8 @@ _PATIENT, _DOCTOR, _CATALOG = _uuid(1), _uuid(2), _uuid(3)
 _DRAFT, _ACCEPTED = _uuid(10), _uuid(11)
 _DRAFT_LINE, _ACCEPTED_LINE = _uuid(20), _uuid(21)
 # The extraction comes first in the file but is the later one in time.
-_TWIN_BEFORE, _EXTRACTED, _CROWNED, _TWIN_AFTER, _PENDING, _SAME_LINE = (
-    _uuid(n) for n in range(30, 36)
+_TWIN_BEFORE, _EXTRACTED, _CROWNED, _TWIN_AFTER, _PENDING, _SAME_LINE, _SAME_LINE_2 = (
+    _uuid(n) for n in range(30, 37)
 )
 
 
@@ -74,8 +74,18 @@ def _write_file(path) -> None:
         _EXTRACTED: (treatment("extraction", "2024-06-01", status_code=5, **first), _EXTRACTION),
         _CROWNED: (treatment("crown", "2024-02-01", status_code=5), {**_CROWN, **second}),
         _TWIN_AFTER: (treatment("twin 2", "2024-01-20", status_code=3), {**_CROWN, **second}),
-        # Names the same quote line as the extraction, which the line itself names.
+        # Two more that name a quote line, while the line names another treatment.
         _SAME_LINE: (treatment("other", "2024-07-01", status_code=5, **first, teeth=[26]), _CROWN),
+        _SAME_LINE_2: (
+            treatment(
+                "other 2",
+                "2024-08-01",
+                status_code=5,
+                teeth=[36],
+                budget_line_uuid=_ACCEPTED_LINE,
+            ),
+            _CROWN,
+        ),
         _PENDING: (treatment("pending", date.today().isoformat(), status_code=3), _CROWN),
     }
     _build_dpmf(
@@ -176,6 +186,7 @@ async def _import(db_session, clinic_id, admin_id, path, *, stop_after=None) -> 
         original_filename=path.name,
         file_path=str(path),
         file_size=0,
+        started_at=datetime.now(UTC),
     )
     db_session.add(job)
     await db_session.commit()
@@ -201,6 +212,7 @@ async def _import(db_session, clinic_id, admin_id, path, *, stop_after=None) -> 
     db_session.expire_all()
     job = await db_session.get(ImportJob, job_id)
     job.status = "failed" if stopped else "completed"
+    job.completed_at = None if stopped else datetime.now(UTC)
     await db_session.commit()
     return stopped
 
@@ -293,7 +305,7 @@ async def test_a_run_stopped_after_any_commit_ends_like_a_full_one(
     full = await _snapshot(db_session, clinic_id)
     assert [quote[1:] for quote in full["quotes"]] == [("accepted", "manual", Decimal("80.00"))] * 2
     assert {treatment for _, treatment in full["quote lines"]} == {"extraction", "crown"}
-    assert full["teeth"] == [(16, "missing"), (26, "crown")]
+    assert full["teeth"] == [(16, "missing"), (26, "crown"), (36, "crown")]
     assert full["staff"] == [("Eva", "dentist")]
 
     differences = {}
@@ -311,3 +323,26 @@ async def test_a_run_stopped_after_any_commit_ends_like_a_full_one(
 
     assert stop_after > 15
     assert differences == {}
+
+
+async def test_a_finished_import_does_not_undo_a_later_role_change(
+    db_session, test_clinic, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(import_service, "_COMMIT_BATCH", 1)
+    admin_id = await db_session.scalar(select(User.id).where(User.email == "test@example.com"))
+    path = tmp_path / "clinic.dpm"
+    _write_file(path)
+    clinic_id = await _clinic(db_session, admin_id)
+    role = select(ClinicMembership.role).where(ClinicMembership.clinic_id == clinic_id)
+    assert await _import(db_session, clinic_id, admin_id, path, stop_after=12)
+    await _import(db_session, clinic_id, admin_id, path)
+    assert await db_session.scalar(role) == "dentist"
+
+    await db_session.execute(
+        update(ClinicMembership)
+        .where(ClinicMembership.clinic_id == clinic_id)
+        .values(role="assistant", is_professional=False)
+    )
+    await db_session.commit()
+    await _import(db_session, clinic_id, admin_id, path)
+    assert await db_session.scalar(role) == "assistant"

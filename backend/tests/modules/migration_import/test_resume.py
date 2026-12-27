@@ -250,7 +250,7 @@ async def test_a_running_import_is_not_marked_failed(
     _build_dpmf(path, {"patient": [(str(uuid4()), "p", {"given_name": "A", "family_name": "B"})]})
     job = await _executing_job(db_session, test_clinic.id, path)
     job.status = "validated"
-    await db_session.commit()
+    interrupted = await _executing_job(db_session, test_clinic.id, tmp_path / "earlier.dpm")
     seen = []
 
     async def pipeline(db, running_job, *, passphrase):
@@ -262,4 +262,7 @@ async def test_a_running_import_is_not_marked_failed(
         job.id, test_clinic.id, passphrase=None, import_fiscal_compliance=False
     )
     await db_session.refresh(job)
+    await db_session.refresh(interrupted)
+    # The dead one was released before this run started, this one never.
     assert (seen, job.status) == (["executing", 0], "completed")
+    assert interrupted.status == "failed"

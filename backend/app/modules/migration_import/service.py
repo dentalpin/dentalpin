@@ -49,6 +49,7 @@ from .mappers import (
     RawEntityMapper,
     build_mappers,
 )
+from .mappers.base import unfinished_job_ids
 from .mappers.budget_line import BudgetLineMapper
 from .models import EntityMapping, FileStaging, ImportJob, ImportWarning
 from .schemas import (
@@ -113,16 +114,6 @@ async def _job_session(job_id: UUID) -> AsyncIterator[AsyncSession | None]:
                     # may still hold the lock back to the pool.
                     await conn.invalidate()
                     raise
-
-
-def _unfinished_job_ids(job: ImportJob) -> Any:
-    """This job and the clinic's failed ones. A failed job never finished the
-    post-pipeline passes, and what it imported stays mapped under its own id
-    when the file is uploaded again (#1784)."""
-    return select(ImportJob.id).where(
-        ImportJob.clinic_id == job.clinic_id,
-        (ImportJob.id == job.id) | (ImportJob.status == "failed"),
-    )
 
 
 class ImportJobService:
@@ -415,6 +406,9 @@ class ImportJobService:
                 await session.execute(delete(ImportWarning).where(ImportWarning.job_id == job.id))
                 await session.commit()
 
+                # The run this one resumes may still say ``executing``: its rows
+                # are only finished here once it is ``failed``.
+                await ImportJobService.fail_interrupted_jobs()
                 await publish_job_started(job.id, job.clinic_id)
                 await ImportJobService._run_pipeline(session, job, passphrase=passphrase)
 
@@ -796,7 +790,7 @@ class ImportJobService:
                 & (EntityMapping.entity_type == "budget_line"),
             )
             .where(
-                EntityMapping.job_id.in_(_unfinished_job_ids(job)),
+                EntityMapping.job_id.in_(unfinished_job_ids(job.clinic_id, job.id)),
                 EntityMapping.clinic_id == job.clinic_id,
             )
             .distinct()
@@ -921,7 +915,7 @@ class ImportJobService:
         # Users mapped by this job or by a failed one.
         user_ids_q = await db.execute(
             select(EntityMapping.dentalpin_id).where(
-                EntityMapping.job_id.in_(_unfinished_job_ids(job)),
+                EntityMapping.job_id.in_(unfinished_job_ids(job.clinic_id, job.id)),
                 EntityMapping.entity_type.in_(("user", "professional")),
             )
         )
