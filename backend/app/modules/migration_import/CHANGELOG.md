@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1785): build fresh mappers for each import run. Treatment pairing, refund matching, quote numbering and deferred budget links now belong to the file being imported.
 
 - fix(#1786): a file attached twice in the source is stored for every attachment. The upload answered 500 on every retry and no patient received the file. When only some of the patients are mapped, the file is stored for those and the upload answers 409 until the rest are.

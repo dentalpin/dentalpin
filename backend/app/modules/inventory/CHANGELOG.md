@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1808): the stock page's quick +/- buttons send no note; they reused the adjust popover's note, which Apply did not clear, so a note typed for one item was saved on every later +/- click of any item. Apply now resets the popover form.
 - fix(#1745): `create_inventory_item` and `adjust_inventory_stock` pass `ctx.supervisor_id`, so the item's `created_by` and the stock movement's author name the user who confirmed the copilot action (both were empty).
 - fix(#1768): the `list_inventory_items` copilot tool takes `search` (as `GET /`) and `page`, and answers `page` and `has_more`; it only ever read the first `limit` (max 100) items, so an item past them had no id for `adjust_inventory_stock` / `get_stock_movements`.

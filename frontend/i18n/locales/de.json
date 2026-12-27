@@ -1488,7 +1488,7 @@
     "userActive": "Benutzer aktiv",
     "isProfessional": "Ist behandelnd tätig",
     "isProfessionalHelp": "Erscheint im Terminkalender, hat Arbeitszeiten und kann Behandlungen zugewiesen bekommen. Auch ein Administrator kann behandeln.",
-    "professionalId": "Kammer-/Zulassungsnummer (Colegiado)",
+    "professionalId": "Kammer-/Zulassungsnummer",
     "professionalIdHelp": "Optional. Wird auf den Einwilligungserklärungen gedruckt.",
     "userInactiveNote": "(Kann sich nicht anmelden)",
     "saveChanges": "Änderungen speichern",
