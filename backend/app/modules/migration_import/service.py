@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -30,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.plugins import module_registry
-from app.database import async_session_maker
+from app.database import async_session_maker, engine
 
 from .dpmf import DpmfHandle, open_dpmf
 from .dpmf.crypto import DpmeError
@@ -72,6 +73,43 @@ _PREVIEW_SAMPLE_SIZE = 5
 # stopped. Mappers are idempotent so larger batches just waste rework
 # on resume, not consistency.
 _COMMIT_BATCH = 500
+
+
+_INTERRUPTED = "The import was interrupted by a server restart. Run it again to continue."
+
+
+def _job_lock_key(job_id: UUID) -> Any:
+    return func.hashtextextended(f"import_job:{job_id}", 0)
+
+
+@asynccontextmanager
+async def _job_session(job_id: UUID) -> AsyncIterator[AsyncSession | None]:
+    """A session that holds the job's advisory lock on its own connection.
+
+    Postgres drops the lock when that connection ends, so a job nobody has
+    locked has no live import (``fail_interrupted_jobs``, #1784). Yields
+    ``None`` when another import holds the lock.
+    """
+    async with engine.connect() as conn:
+        locked = await conn.scalar(select(func.pg_try_advisory_lock(_job_lock_key(job_id))))
+        # The lock belongs to the connection, not to this transaction; the
+        # session below must start its own to be able to commit.
+        await conn.commit()
+        if not locked:
+            yield None
+            return
+        try:
+            async with async_session_maker(bind=conn) as session:
+                yield session
+        finally:
+            try:
+                await conn.rollback()
+                await conn.execute(select(func.pg_advisory_unlock(_job_lock_key(job_id))))
+                await conn.commit()
+            except Exception:
+                # Never give a connection that may still hold the lock back to
+                # the pool.
+                await conn.invalidate()
 
 
 class ImportJobService:
@@ -304,7 +342,10 @@ class ImportJobService:
         and publish ``migration.job.failed`` — they never bubble to the
         client (we are detached from the request).
         """
-        async with async_session_maker() as session:
+        async with _job_session(job_id) as session:
+            if session is None:
+                logger.error("execute: job %s is already running", job_id)
+                return
             try:
                 # Row-level lock: blocks a concurrent BackgroundTask from
                 # transitioning the same job to ``executing`` twice. The
@@ -385,6 +426,38 @@ class ImportJobService:
                         job.error = str(exc)
                         await failure_session.commit()
                         await publish_job_failed(job.id, job.clinic_id, str(exc))
+
+    @staticmethod
+    async def fail_interrupted_jobs() -> int:
+        """Mark ``executing`` jobs whose process died as ``failed`` (#1784).
+
+        The import runs as an in-process task, so a restart leaves the job
+        in a state nobody can leave. ``failed`` lets the operator resume; the
+        passphrase is never stored, so it cannot resume by itself.
+        """
+        async with async_session_maker() as session:
+            jobs = (
+                await session.execute(
+                    select(ImportJob.id, ImportJob.clinic_id).where(ImportJob.status == "executing")
+                )
+            ).all()
+        failed = 0
+        for job_id, clinic_id in jobs:
+            async with async_session_maker() as session:
+                if not await session.scalar(
+                    select(func.pg_try_advisory_xact_lock(_job_lock_key(job_id)))
+                ):
+                    continue  # a live import holds it
+                result = await session.execute(
+                    update(ImportJob)
+                    .where(ImportJob.id == job_id, ImportJob.status == "executing")
+                    .values(status="failed", error=_INTERRUPTED)
+                )
+                await session.commit()
+            if result.rowcount:
+                failed += 1
+                await publish_job_failed(job_id, clinic_id, _INTERRUPTED)
+        return failed
 
     @staticmethod
     async def get_job_unscoped(db: AsyncSession, job_id: UUID) -> ImportJob | None:
@@ -602,7 +675,7 @@ class ImportJobService:
           ``Budget.subtotal``/``discount``/``tax``/``total`` are stale
           until this pass runs. We restrict the recalc to budgets whose
           ``BudgetItem`` rows resolve back to a migration-import
-          ``entity_mappings`` row from this job.
+          ``entity_mappings`` row from this job or a failed one.
         """
         from app.modules.budget.models import Budget, BudgetItem
         from app.modules.budget.service import BudgetService
@@ -709,7 +782,14 @@ class ImportJobService:
                 & (EntityMapping.entity_type == "budget_line"),
             )
             .where(
-                EntityMapping.job_id == job.id,
+                # A failed job never got here: its lines are mapped under its
+                # own id when the file is uploaded again (#1784).
+                EntityMapping.job_id.in_(
+                    select(ImportJob.id).where(
+                        ImportJob.clinic_id == job.clinic_id,
+                        (ImportJob.id == job.id) | (ImportJob.status == "failed"),
+                    )
+                ),
                 EntityMapping.clinic_id == job.clinic_id,
             )
             .distinct()

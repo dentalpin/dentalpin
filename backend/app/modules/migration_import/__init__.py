@@ -25,6 +25,7 @@ Key invariants:
 from fastapi import APIRouter
 
 from app.core.plugins import BaseModule
+from app.core.scheduling import ScheduledJob
 
 from .lifecycle import install, uninstall
 from .models import (
@@ -106,6 +107,11 @@ class MigrationImportModule(BaseModule):
         # batch for external consumers that want to react to migration
         # progress.
         return {}
+
+    def get_scheduled_jobs(self) -> list[ScheduledJob]:
+        from .tasks import scheduled_jobs
+
+        return scheduled_jobs()
 
     async def install(self, ctx) -> None:  # noqa: D401 — lifecycle hook
         await install(ctx)

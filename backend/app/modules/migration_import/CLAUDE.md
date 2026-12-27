@@ -48,7 +48,7 @@ be promoted to admin to run a migration.
 |---|---|---|
 | `migration.job.started`     | execute begins                 | `job_id`, `clinic_id` |
 | `migration.job.completed`   | execute finishes successfully  | `job_id`, `clinic_id`, `total_entities`, `warnings_count` |
-| `migration.job.failed`      | unhandled exception            | `job_id`, `clinic_id`, `error` |
+| `migration.job.failed`      | unhandled exception, or the process died | `job_id`, `clinic_id`, `error` |
 | `migration.binary.resolved` | sync agent uploaded a matching binary | `job_id`, `staging_id`, `document_id` |
 
 Plus every event the mapped service publishes naturally
@@ -149,7 +149,13 @@ mappers. Used to bump `ImportJob.processed_entities`.
   only source of truth for "this canonical_uuid became this dentalpin
   UUID".
 - **Idempotency is per `(clinic_id, source_system, canonical_uuid,
-  entity_type)`.** Re-running execute on the same job is safe.
+  entity_type)`.** Re-running execute on the same job is safe. A mapper
+  that fills in-memory state (on `ctx` or on itself) must fill it before
+  the already-mapped early return, or a resumed run misses it (#1784).
+- **An `executing` job holds an advisory lock** on the connection it
+  works with (`_job_session`).
+  `tasks.py` marks `executing` jobs without one as `failed`: their
+  process died.
 - **No rollback in v1.** If a job fails halfway, the partial state
   stays. Admin restores from backup if catastrophic. Document this in
   the UI.

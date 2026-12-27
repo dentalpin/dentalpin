@@ -251,6 +251,13 @@ class AppliedTreatmentMapper:
     ) -> UUID | None:
         existing = await ctx.resolver.get("applied_treatment", canonical_uuid)
         if existing is not None:
+            # Its planned twin may not have been reached by the interrupted
+            # run (#1784). No record mapping: the row became a note.
+            treatment_id = await ctx.resolver.get("applied_treatment_record", canonical_uuid)
+            if treatment_id is not None:
+                await self._link_shadows(
+                    ctx, canonical_uuid, source_system, item_id=existing, treatment_id=treatment_id
+                )
             return existing
 
         patient_uuid = payload.get("patient_uuid")
@@ -606,32 +613,40 @@ class AppliedTreatmentMapper:
             dentalpin_id=treatment.id,
         )
 
-        # Drain shadows that arrived before this performed twin: now
-        # that the performed has a ``PlannedTreatmentItem``, redirect
-        # each pending planned canonical_uuid at it so any
-        # ``applied_treatment_phase`` / ``budget_line`` / ``debt``
-        # still resolves cleanly.
-        self._performed_item_id[canonical_uuid] = item.id
-        self._performed_treatment_id[canonical_uuid] = treatment.id
-        pending = self._pending_shadow_links.pop(canonical_uuid, None)
-        if pending:
-            for planned_uuid in pending:
-                await ctx.resolver.set(
-                    entity_type="applied_treatment",
-                    canonical_uuid=planned_uuid,
-                    source_system=source_system,
-                    dentalpin_table="planned_treatment_items",
-                    dentalpin_id=item.id,
-                )
-                await ctx.resolver.set(
-                    entity_type="applied_treatment_record",
-                    canonical_uuid=planned_uuid,
-                    source_system=source_system,
-                    dentalpin_table="treatments",
-                    dentalpin_id=treatment.id,
-                )
-
+        await self._link_shadows(
+            ctx, canonical_uuid, source_system, item_id=item.id, treatment_id=treatment.id
+        )
         return item.id
+
+    async def _link_shadows(
+        self,
+        ctx: MapperContext,
+        canonical_uuid: str,
+        source_system: str,
+        *,
+        item_id: UUID,
+        treatment_id: UUID,
+    ) -> None:
+        """Remember a mapped row for planned twins that come later, and
+        redirect the ones that came earlier at it, so their
+        ``applied_treatment_phase`` / ``budget_line`` / ``debt`` resolve."""
+        self._performed_item_id[canonical_uuid] = item_id
+        self._performed_treatment_id[canonical_uuid] = treatment_id
+        for planned_uuid in self._pending_shadow_links.pop(canonical_uuid, ()):
+            await ctx.resolver.set(
+                entity_type="applied_treatment",
+                canonical_uuid=planned_uuid,
+                source_system=source_system,
+                dentalpin_table="planned_treatment_items",
+                dentalpin_id=item_id,
+            )
+            await ctx.resolver.set(
+                entity_type="applied_treatment_record",
+                canonical_uuid=planned_uuid,
+                source_system=source_system,
+                dentalpin_table="treatments",
+                dentalpin_id=treatment_id,
+            )
 
     def _ensure_shadow_index(self, ctx: MapperContext) -> dict[str, str]:
         """One-pass scan over every ``applied_treatment`` row in the

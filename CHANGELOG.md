@@ -14,6 +14,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+- **Migration import:** resuming an import, or importing a newer file, no longer skips the remaining invoices or books a family payment to one patient, and an import interrupted by a restart can be run again (#1784).
 
 ### Added
 

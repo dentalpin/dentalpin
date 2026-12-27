@@ -39,7 +39,7 @@ Migración de datos**.
 | **Panel de filtrado de profesionales** | Visible solo si el archivo declara filas `professional`. Muestra un desglose (total / inactivos en origen / columnas solo de agenda / sin actividad en 24m), un input numérico para *actividad mínima en meses* (por defecto 24) y tres casillas: excluir columnas solo de agenda, excluir profesionales inactivos en origen y un opcional "importar solo dentistas e higienistas". Los profesionales filtrados se importan igualmente como usuarios (para que las citas, tratamientos, presupuestos y pagos históricos sigan resolviendo) pero con `is_active=False` y rol `assistant`, que los oculta del listado de profesionales de la agenda. Después se pueden reactivar individualmente desde **Ajustes → Usuarios**. |
 | **Casilla Verifactu** | Solo se muestra si Verifactu está instalado Y el archivo contiene hashes legales. |
 | **Botón Confirmar**   | Lanza `POST /execute`. Requiere `migration_import.job.execute`. |
-| **Progreso**          | Mientras `status = executing`, muestra *X de Y entidades*. Refresca cada 2 s. |
+| **Progreso**          | Mientras `status = executing`, muestra *X de Y entidades*. Refresca cada 2 s. Si el servidor se reinicia durante la importación, el trabajo pasa a *Error* en un minuto; confirma otra vez para importar el resto. Si has salido de la página, sube de nuevo el mismo archivo: lo ya importado no se duplica. |
 
 ## Qué se importa y dónde
 

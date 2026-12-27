@@ -37,7 +37,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
-from app.modules.budget.models import BudgetItem
+from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import TreatmentCatalogItem, VatType
 
 from ..models import ImportWarning
@@ -81,6 +81,18 @@ class BudgetLineMapper:
     ) -> UUID | None:
         existing = await ctx.resolver.get("budget_line", canonical_uuid)
         if existing is not None:
+            # A budget with performed lines is still a draft only when the run
+            # that created it died before the post-pipeline pass (#1784).
+            applied_uuid = payload.get("applied_treatment_uuid")
+            if applied_uuid not in (None, ""):
+                budget_id = await ctx.db.scalar(
+                    select(Budget.id)
+                    .join(BudgetItem, BudgetItem.budget_id == Budget.id)
+                    .where(BudgetItem.id == existing, Budget.status == "draft")
+                )
+                if budget_id is not None:
+                    self._budgets_to_accept.add(budget_id)
+                    self._pending_treatment_links.append((existing, str(applied_uuid)))
             return existing
 
         budget_uuid = payload.get("budget_uuid")
