@@ -505,6 +505,7 @@ DentalPin is what it is thanks to everyone who has shipped code, reviewed change
 - [@tresundios](https://github.com/tresundios) — India GST compliance module and the Tamil localization
 - [@hirad121](https://github.com/hirad121) — public integrations API / webhooks (phase 1) and security hardening
 - [@javier-delacruz](https://github.com/javier-delacruz)
+- [@dentistfrankchen](https://github.com/dentistfrankchen) (Ke Chen) — Simplified Chinese core UI and PDF translations, and a fix for recall due dates
 - [@ermix3](https://github.com/ermix3)
 
 (Ordering by merged contributions; add yourself here in your first PR if we forgot you.)

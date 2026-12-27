@@ -2,7 +2,7 @@
 module: documents
 screen: settings_consent-templates
 route: /settings/clinical/consent-templates
-last_verified_commit: 04bb6cc1
+last_verified_commit: 5aa0effc
 related_endpoints:
   - GET /api/v1/documents/consent-templates
   - POST /api/v1/documents/consent-templates
@@ -102,7 +102,7 @@ exactamente lo que había en pantalla. La plantilla conserva la variable.
 | `{{ patient_phone }}` | El teléfono del paciente (si no tiene, queda en blanco visible) |
 | `{{ clinic_name }}` | El nombre de la clínica, como en la cabecera del PDF |
 | `{{ professional_name }}` | El nombre del usuario que crea el consentimiento |
-| `{{ professional_license }}` | El número de colegiado de ese usuario |
+| `{{ professional_license }}` | El número de colegiado de ese usuario (se configura en **Ajustes → Usuarios**) |
 | `{{ date }}` | La fecha en que se prepara el consentimiento, con el formato del idioma de la clínica (la fecha y hora de la firma se imprimen aparte en el PDF firmado) |
 
 Si el dato no está registrado (por ejemplo, el paciente no tiene documento

@@ -1488,7 +1488,7 @@
     "userActive": "Użytkownik aktywny",
     "isProfessional": "Przyjmuje pacjentów",
     "isProfessionalHelp": "Pojawia się w terminarzu, ma godziny pracy i można mu przypisywać zabiegi. Administrator też może przyjmować pacjentów.",
-    "professionalId": "Numer prawa wykonywania zawodu (colegiado)",
+    "professionalId": "Numer prawa wykonywania zawodu",
     "professionalIdHelp": "Opcjonalne. Drukowany na świadomych zgodach.",
     "userInactiveNote": "(Nie może się zalogować)",
     "saveChanges": "Zapisz zmiany",
