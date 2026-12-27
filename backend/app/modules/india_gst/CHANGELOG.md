@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1793): `PUT /india_gst/invoices/{id}` locks the invoice row, so GST fields cannot change on an invoice that is being issued, and answers 404 for a deleted draft.
 
 - fix(#1812): the GST report (summary, transactions, CSV) listed invoices brought in by the migration importer (`is_historical`) with zero taxable value and zero tax and counted them in `invoice_count`. `_invoice_conditions` now excludes them, as `accounting_export` does.
