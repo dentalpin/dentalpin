@@ -252,6 +252,22 @@
       "conflict": "That time is no longer available. Please choose another.",
       "rateLimited": "Too many attempts. Please try again later.",
       "error": "Something went wrong. Please try again or call the clinic."
+    },
+    "latestStart": {
+      "title": "Latest start time for online booking",
+      "help": "Online appointments starting after this time will not be offered. The clinic can still book at any time.",
+      "unlimited": "No limit",
+      "example": "For example, with 18:30, the last online slot starts at 18:30. A long appointment starting then is still offered.",
+      "description": "Minutes since midnight in the clinic’s time zone.",
+      "days": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      }
     }
   }
 }

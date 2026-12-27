@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import RequestsPage from '#module-layers/online_booking/frontend/pages/online-booking/index.vue'
 
-const { get, post, put } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
-mockNuxtImport('useApi', () => () => ({ get, post, put }))
+const { get, post, put, patch } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() }))
+mockNuxtImport('useApi', () => () => ({ get, post, put, patch }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 mockNuxtImport('useClinic', () => () => ({ currentClinic: ref({ timezone: 'Europe/Madrid' }) }))
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key, locale: ref('en') }))
@@ -27,10 +27,14 @@ describe('online booking reception', () => {
     get.mockReset()
     post.mockReset()
     put.mockReset()
+    patch.mockReset()
+    patch.mockResolvedValue({ data: {} })
     put.mockResolvedValue({ data: {} })
     get.mockImplementation(async (url: string) => {
       if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, require_email_confirmation: true, confirmation_minutes: 30, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [{ id: 'first_visit', name_es: 'Primera visita', name_en: 'First visit', duration_minutes: 30, active: true }], accent_color: null, title_es: 'Cita', intro_es: null, title_en: null, intro_en: null } }
       if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [{ id: 'cabinet-1', name: 'Room' }] }
       return { data: [row] }
@@ -105,6 +109,8 @@ describe('online booking reception', () => {
   it('suggests contact matches and splits a long name on its last space, editable', async () => {
     get.mockImplementation(async (url: string) => {
       if (url.includes('/patient-suggestions')) return { data: [{ id: 'match', first_name: 'Match', last_name: 'Patient', match_reason: 'name' }, { id: 'email', first_name: 'Email', last_name: 'Patient', match_reason: 'email' }, { id: 'phone', first_name: 'Phone', last_name: 'Patient', match_reason: 'phone' }] }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [{ ...row, contact_name: 'María de la Prueba' }] }
@@ -126,6 +132,8 @@ describe('online booking reception', () => {
   async function openNewPatientForm(requestRow: Record<string, unknown>) {
     get.mockImplementation(async (url: string) => {
       if (url.includes('/patient-suggestions')) return { data: [] }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }, { id: 'professional-2', first_name: 'Other', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [requestRow] }
@@ -159,6 +167,41 @@ describe('online booking reception', () => {
     expect((wrapper!.vm as unknown as { professionalId: string }).professionalId).toBe('')
     await clickByText(wrapper!, 'onlineBooking.confirmAccept')
     expect(post).not.toHaveBeenCalled()
+  })
+
+  it('does not send anything when registry settings fail to load', async () => {
+    const original = get.getMockImplementation()!
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/v1/settings/online_booking') throw new Error('unavailable')
+      return original(url)
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('onlineBooking.settingsError'))
+    expect(wrapper.findAll('button').find(button => button.text().includes('onlineBooking.saveSettings'))?.attributes('disabled')).toBeDefined()
+    expect(put).not.toHaveBeenCalled()
+    expect(patch).not.toHaveBeenCalled()
+  })
+
+  it('preserves off-grid values and sends only changed limits', async () => {
+    const original = get.getMockImplementation()!
+    get.mockImplementation(async (url: string) => {
+      const result = await original(url)
+      if (url === '/api/v1/settings/online_booking') result.data.values.latest_start_monday_minutes = 1111
+      return result
+    })
+    wrapper = await mountSuspended(RequestsPage)
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.find('#latest-start-monday').exists()).toBe(true))
+    expect(wrapper.find('#latest-start-monday').text()).toContain('18:31')
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(put).toHaveBeenCalled())
+    expect(patch).not.toHaveBeenCalled()
+    await clickByText(wrapper, 'onlineBooking.settingsTitle')
+    await vi.waitFor(() => expect(wrapper!.find('#latest-start-monday').exists()).toBe(true))
+    await wrapper.find('#latest-start-monday').setValue('1110')
+    await clickByText(wrapper, 'onlineBooking.saveSettings')
+    await vi.waitFor(() => expect(patch).toHaveBeenCalledWith('/api/v1/settings/online_booking', { values: { latest_start_monday_minutes: 1110 } }, { errorToast: false }))
   })
 
   it('shows booking limits, optional questions and the logo chooser', async () => {
@@ -319,6 +362,8 @@ describe('online booking reception', () => {
   it('requires a surname before creating a patient from a one-word name (#1044)', async () => {
     get.mockImplementation(async (url: string) => {
       if (url.includes('/patient-suggestions')) return { data: [] }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [{ ...row, contact_name: 'Cher' }] }
@@ -347,6 +392,8 @@ describe('online booking reception', () => {
     }
     get.mockImplementation(async (url: string) => {
       if (url.includes('/patient-suggestions') || url.startsWith('/api/v1/patients')) return { data: [{ id: 'patient-1', first_name: 'Synthetic', last_name: 'Patient', email: 'synthetic@example.com' }] }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       if (url === '/api/v1/agenda/cabinets') return { data: [] }
       return { data: [pastRow, row] }
@@ -419,6 +466,8 @@ describe('online booking reception', () => {
           }
         }
       }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       return { data: [] }
     })
@@ -457,6 +506,8 @@ describe('online booking reception', () => {
           }
         }
       }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
+      if (url.includes('/free-slots?')) return { data: { slots: [] } }
       if (url === '/api/v1/auth/professionals') return { data: [{ id: 'professional-1', first_name: 'Test', last_name: 'Dentist' }] }
       return { data: [] }
     })

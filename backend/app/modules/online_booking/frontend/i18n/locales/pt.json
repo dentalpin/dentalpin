@@ -252,6 +252,22 @@
       "conflict": "Essa hora já não está disponível. Escolha outra.",
       "rateLimited": "Demasiadas tentativas. Tente mais tarde.",
       "error": "Algo correu mal. Tente de novo ou ligue para a clínica."
+    },
+    "latestStart": {
+      "title": "Hora limite de início para marcações online",
+      "help": "Online não serão oferecidas consultas que comecem depois desta hora. A clínica pode continuar a marcar a qualquer hora.",
+      "unlimited": "Sem limite",
+      "example": "Com 18:30, a última vaga online começa às 18:30, mesmo para uma consulta longa.",
+      "description": "Minutos desde a meia-noite no fuso horário da clínica.",
+      "days": {
+        "monday": "Segunda-feira",
+        "tuesday": "Terça-feira",
+        "wednesday": "Quarta-feira",
+        "thursday": "Quinta-feira",
+        "friday": "Sexta-feira",
+        "saturday": "Sábado",
+        "sunday": "Domingo"
+      }
     }
   }
 }

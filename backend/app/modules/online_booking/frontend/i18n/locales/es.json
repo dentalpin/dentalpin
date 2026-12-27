@@ -252,6 +252,22 @@
       "conflict": "Esa hora ya no está disponible. Elige otra.",
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
       "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica."
+    },
+    "latestStart": {
+      "title": "Hora límite para reservar online",
+      "help": "Online no se ofrecerán citas que empiecen después de esta hora. Desde la clínica puedes seguir citando a cualquier hora",
+      "unlimited": "Sin límite",
+      "example": "Por ejemplo, con 18:30, el último hueco online empieza a las 18:30. Una cita larga que empiece a esa hora también se ofrece.",
+      "description": "Minutos desde medianoche en la zona horaria de la clínica.",
+      "days": {
+        "monday": "lunes",
+        "tuesday": "martes",
+        "wednesday": "miércoles",
+        "thursday": "jueves",
+        "friday": "viernes",
+        "saturday": "sábado",
+        "sunday": "domingo"
+      }
     }
   }
 }

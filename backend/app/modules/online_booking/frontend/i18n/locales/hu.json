@@ -252,6 +252,22 @@
       "conflict": "Ez az időpont már nem elérhető. Válasszon másikat.",
       "rateLimited": "Túl sok próbálkozás. Próbálja később.",
       "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt."
+    },
+    "latestStart": {
+      "title": "Online foglalás legkésőbbi kezdése",
+      "help": "Az online felületen nem jelennek meg az ennél később kezdődő időpontok. A rendelő továbbra is bármikor foglalhat.",
+      "unlimited": "Nincs korlát",
+      "example": "18:30 esetén az utolsó online időpont 18:30-kor kezdődik, hosszú kezelés esetén is.",
+      "description": "Éjfél óta eltelt percek a rendelő időzónájában.",
+      "days": {
+        "monday": "Hétfő",
+        "tuesday": "Kedd",
+        "wednesday": "Szerda",
+        "thursday": "Csütörtök",
+        "friday": "Péntek",
+        "saturday": "Szombat",
+        "sunday": "Vasárnap"
+      }
     }
   }
 }
