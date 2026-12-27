@@ -274,9 +274,20 @@ class ManageTokenInput(BaseModel):
     token: str = Field(min_length=30, max_length=1000)
 
 
+class ManageMetaInput(ManageTokenInput):
+    language: str | None = Field(
+        default=None, max_length=10, pattern=r"^[a-zA-Z]{2,3}(-[a-zA-Z]{2})?$"
+    )
+
+
 class ManageChangeInput(ManageTokenInput):
     start_time: datetime
     language: str | None = Field(default=None, max_length=10)
+
+
+class ManageCalendar(BaseModel):
+    content: str
+    google_url: str | None
 
 
 class ManageMeta(BaseModel):
@@ -284,7 +295,6 @@ class ManageMeta(BaseModel):
 
     clinic_name: str
     clinic_phone: str | None
-    clinic_address: str | None = None
     start_time: datetime
     end_time: datetime
     timezone: str
@@ -293,8 +303,7 @@ class ManageMeta(BaseModel):
     can_change: bool
     reason: str | None = None
     slot_minutes: int | None = None
-    calendar_enabled: bool = False
-    calendar_uid: str | None = None
+    calendar: ManageCalendar | None = None
 
 
 class AcceptInput(BaseModel):

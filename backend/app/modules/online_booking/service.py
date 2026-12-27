@@ -27,7 +27,7 @@ from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.core.email.encryption import decrypt_password, encrypt_password
-from app.modules.agenda.ics import appointment_uid, clinic_location
+from app.modules.agenda.ics import build_patient_calendar
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import (
@@ -1436,7 +1436,9 @@ class BookingService:
         return min(fitting, key=lambda reason: reason["duration_minutes"]) if fitting else None
 
     @staticmethod
-    async def manage_meta(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
+    async def manage_meta(
+        db: AsyncSession, clinic_id: UUID, token: str, language: str | None = None
+    ) -> dict:
         config, appointment, late = await BookingService._manage_target(db, clinic_id, token)
         clinic = await db.get(Clinic, clinic_id)
         reason = BookingService._manage_reason(config, appointment)
@@ -1460,22 +1462,13 @@ class BookingService:
                 )
             )
         )
-        clinic_address: str | None = None
-        if clinic is not None:
-            if clinic.address is None or isinstance(clinic.address, dict):
-                clinic_address = clinic_location(clinic)
-            elif isinstance(clinic.address, str) and clinic.address.strip():
-                clinic_address = (
-                    f"{clinic.name}, {clinic.address.strip()}"
-                    if clinic.name
-                    else clinic.address.strip()
-                )
-            else:
-                clinic_address = clinic.name or None
+        calendar = None
+        if clinic and calendar_enabled:
+            event = build_patient_calendar(appointment, clinic, (language or "en").lower())
+            calendar = {"content": event.content, "google_url": event.google_url}
         return {
             "clinic_name": clinic.name if clinic else "",
             "clinic_phone": clinic.phone if clinic else None,
-            "clinic_address": clinic_address,
             "start_time": appointment.start_time,
             "end_time": appointment.end_time,
             "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
@@ -1484,8 +1477,7 @@ class BookingService:
             "can_change": can_change,
             "reason": reason["id"] if can_change else None,
             "slot_minutes": config.slot_minutes if can_change else None,
-            "calendar_enabled": calendar_enabled,
-            "calendar_uid": appointment_uid(appointment.id) if calendar_enabled else None,
+            "calendar": calendar,
         }
 
     @staticmethod
