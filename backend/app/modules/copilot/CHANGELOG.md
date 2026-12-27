@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1311): the "a slot just opened up" nudge is created only when the cancelled appointment is later today (clinic time), and it expires when that slot begins. A visit from last week or in three weeks was shown as a free slot today at that hour.
 - fix(#1783): when a confirmed write raises halfway, what its handler had flushed is rolled back before the error is stored. `resume_turn` committed it, so a purchase order receipt that failed on the second line still added the first one to stock.
 - fix(#1772): a tool argument the tool does not declare is refused at `tool_registry.call` (core agent layer) with `validation error: unknown argument(s): …; this tool accepts: …` instead of being dropped, which answered `page: 2` with page 1 and a `professional_id` filter with the whole clinic. The check runs before guardrails, so such a call opens no approval request; a stored approval carrying one ends `failed`. Tool schemas now say `additionalProperties: false`. Logged here because this module's architecture doc owns the agent layer.
