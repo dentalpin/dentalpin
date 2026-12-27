@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1329): recall reason labels in Persian (`fa`), the same words the recalls screens show.
+
 - fix(#1154): the reminder context carries `clinic_phone` and `clinic_address`, so the email shows its `tel:` booking button and footer contact.
 
 - fix(#1135): the reminder shows the reason's label in the message language ("Revisión ortodoncia", not `ortho_review`; an unknown code is left out), and `pt-BR` gets a Portuguese month (babel needs `pt_BR`, the hyphenated tag fell back to English).
