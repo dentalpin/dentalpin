@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: ca0fff38
+last_verified_commit: f2621ecd
 ---
 
 # Call list
@@ -40,19 +40,22 @@ move the recall to its next state.
 ## At a glance
 
 - **To call** is the default view. It includes *Pending* and *No answer*.
-  Select *Declined* under **Status** to review refusals. Select *All*
+  A scheduled recall returns here when its deadline passes without a
+  linked appointment. Select *Declined* under **Status** to review refusals. Select *All*
   to see every status.
 - **Month** defaults to the current month. Choose **All months** to
   clear the filter. **Show overdue** ignores the selected month and
-  shows pending and unanswered calls from earlier months. Turn it off
+  displays **All months** and lists overdue calls. Turn it off
   to restore the previous month selection.
 - **Due this week** counts calls due Monday through Sunday in the
-  clinic's time zone. A month-only recall counts in the week containing
-  the first day of that month.
+  clinic’s time zone. With no exact date, a recall counts in the week
+  containing day 1 of its target month, even if Monday falls in the
+  previous month.
 - **Overdue** counts calls still due from earlier months. With
   **Show overdue** on, it shows the total for the filtered list.
 - **Scheduled this month** counts scheduled recalls for the current
-  month. **Conversion** divides scheduled or completed recalls by
+  month. Overdue bookings without a link return to **To call** and
+  count as contacts without conversion. **Conversion** divides scheduled or completed recalls by
   contacted recalls in the selected month. With all months or overdue
   selected, it uses the current month. Each recall counts once.
   A manual closure counts if there was an attempt or a linked appointment.
@@ -86,7 +89,8 @@ move the recall to its next state.
    booking, use the *Scheduled* filter to find it.
 4. When you book directly in the agenda, automatic linking requires
    exactly one eligible unlinked recall, including a scheduled one.
-   Completing the appointment marks it *Done*. Cancelling it returns
+   The appointment may have a different reason. Completing it marks
+   the recall *Done*. Cancelling it returns
    it to *Pending* in **To call**.
 
 ## Read past attempts

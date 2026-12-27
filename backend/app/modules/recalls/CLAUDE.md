@@ -107,7 +107,7 @@ Registered in `frontend/plugins/slots.client.ts`:
 - `settings.sections` — reason intervals + category map editor.
 
 The `/recalls` page (`pages/recalls/index.vue`) is the receptionist's
-monthly call list. `status=to_call` selects pending and unanswered recalls. Overdue ignores the month. The list reads the last attempt via a lateral join.
+monthly call list. `status=to_call` selects pending, unanswered and overdue unlinked scheduled recalls. Overdue ignores the month filter. The list reads the last attempt via a lateral join.
 `RecallRow` loads a recall's attempt log from `GET /{id}/attempts` only
 when the row is expanded, and re-reads it after logging (#1427). Attempt
 responses carry `attempted_by_name` (resolved server-side from `users`):

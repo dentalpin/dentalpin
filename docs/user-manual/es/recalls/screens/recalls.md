@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: ca0fff38
+last_verified_commit: f2621ecd
 ---
 
 # Lista de llamadas
@@ -40,19 +40,22 @@ registrar el intento, mover el recall al siguiente estado.
 ## De un vistazo
 
 - **Por llamar** es la vista inicial. Incluye *Pendiente* y *No contesta*.
-  Elige *Rechazado* en **Estado** para consultar las negativas. Usa
+  Si apuntaste *Cita agendada* y venció el recordatorio sin cita
+  enlazada, vuelve a aparecer aquí. Elige *Rechazado* en **Estado** para consultar las negativas. Usa
   *Todos* para ver todos los estados.
 - **Mes** empieza en el mes actual. Elige **Todos los meses** para
   quitar el filtro. **Mostrar atrasados** ignora el mes elegido y
-  muestra las llamadas pendientes o sin respuesta de meses anteriores.
+  muestra **Todos los meses** y reúne las llamadas vencidas.
   Al apagarlo recuperas el mes que tenías seleccionado.
 - **Vencen esta semana** cuenta las llamadas por hacer con vencimiento
-  entre lunes y domingo en la zona horaria de la clínica. Si solo se
-  indicó el mes, cuenta en la semana que contiene el día 1.
+  entre lunes y domingo en la zona horaria de la clínica. Si el
+  recordatorio carece de día exacto, cuenta en la semana del día 1
+  de su mes, aunque ese lunes sea del mes anterior.
 - **Atrasados** cuenta las llamadas por hacer de meses anteriores.
   Con **Mostrar atrasados** activo, muestra el total de la lista filtrada.
 - **Citados este mes** cuenta los recordatorios en estado *Citado* del
-  mes actual. **Conversión** divide los citados o hechos entre los
+  mes actual. Los citados vencidos sin enlace vuelven a **Por llamar**
+  y cuentan como contactos sin conversión. **Conversión** divide los citados o hechos entre los
   recordatorios contactados del mes seleccionado. Con todos los meses
   o atrasados se usa el mes actual. Cada recordatorio cuenta una sola vez.
   Un cierre manual cuenta si hubo un intento o una cita enlazada.
@@ -87,7 +90,8 @@ registrar el intento, mover el recall al siguiente estado.
    anotaste *Cita agendada*, puedes encontrarla con el filtro *Citado*.
 4. Si creas la cita directamente en la agenda, el enlace automático
    requiere un único recordatorio compatible sin cita, incluido uno
-   marcado como *Citado*. Al completar la cita pasa a *Hecho*. Si la
+   marcado como *Citado*. El motivo de la cita puede ser distinto.
+   Al completar la cita pasa a *Hecho*. Si la
    cancelas, vuelve a *Pendiente* y aparece en **Por llamar**.
 
 ## Consultar intentos anteriores

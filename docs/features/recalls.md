@@ -104,7 +104,7 @@ Snooze bumps `due_month` forward N months, keeps status `pending`.
 
 ### Monthly call list (`/recalls`)
 
-- Default: current month, `to_call` (pending and unanswered), sorted by priority + due
+- Default: current month, `to_call` (pending, unanswered and overdue unlinked bookings), sorted by priority + due
   date.
 - Filters: month, reason, professional, status, priority, overdue
   toggle, patient.

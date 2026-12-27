@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1922, #1923, #1925): return overdue bookings without an appointment to the call queue and its counters. Show all months while filtering overdue calls.
 - fix(#1922): the default call queue shows pending and unanswered recalls, including the last attempt date and outcome.
 - fix(#1923): overdue calls span all earlier months and the month filter can be cleared.
 - fix(#1924): booking links a single eligible recall even after a scheduled attempt. An explicit recall ID selects the row.

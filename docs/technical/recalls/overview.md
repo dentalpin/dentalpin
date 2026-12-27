@@ -31,8 +31,10 @@ the scaffold could not infer.
 - `POST /api/v1/recalls/{recall_id}/snooze`
 - `PUT /api/v1/recalls/settings`
 
-The list and CSV accept `status=to_call` for pending and unanswered calls.
-`overdue=true` ignores the selected month and includes earlier months.
+The list and CSV accept `status=to_call` for pending, unanswered and overdue
+unlinked scheduled recalls. `overdue=true` ignores the month filter. The exact
+date must have passed, or the target month must have ended for month-only rows.
+Overdue unlinked bookings count as contacts without conversion.
 The list returns the latest attempt timestamp and outcome with each row.
 
 The dashboard counts calls still due in the clinic week using the exact date
