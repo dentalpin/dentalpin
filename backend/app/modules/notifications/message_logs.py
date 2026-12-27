@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, User
 from app.core.events import EventType
-from app.core.utils.dates import clinic_zone
+from app.core.utils.dates import clinic_today_for, clinic_zone
 
 from .channels import Channel
 from .gateway import NotificationGateway
@@ -316,9 +316,15 @@ async def get_logs_summary(
     patient_id: UUID | None = None,
     direction: Literal["outbound", "inbound", "all"] = "outbound",
 ) -> MessageLogsSummaryResponse:
-    """Return status counters for the logs header and navigation badge."""
+    """Return status counters for the logs header and navigation badge.
+
+    The ``days`` window starts at the clinic's local midnight ``days`` days
+    before today (``since``), the same bound ``list_message_logs`` applies
+    to ``date_from=since``, so a counter click lists exactly what it counted.
+    """
     now = datetime.now(UTC)
-    window_start = now - timedelta(days=days)
+    since = await clinic_today_for(db, clinic_id) - timedelta(days=days)
+    window_start, _, _ = await _date_bounds(db, clinic_id, since, None)
     week_start = now - timedelta(days=7)
 
     base = [CommunicationMessage.clinic_id == clinic_id]
@@ -371,6 +377,7 @@ async def get_logs_summary(
 
     return MessageLogsSummaryResponse(
         days=days,
+        since=since,
         failed=by_status.get("failed", 0),
         failed_last_7_days=failed_last_7_days,
         pending=pending,

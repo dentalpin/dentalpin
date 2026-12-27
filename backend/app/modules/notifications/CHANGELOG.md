@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- fix(#1946): `/logs/summary` counts its `days` window from the clinic's midnight `days` days ago and returns that day as `since`; the Messages header counters set `date_from=since` (and clear `date_to`) on click, "Pending now" clears the dates. `GET /logs` reads a date-only `date_from` / `date_to` as a clinic day (pydantic read `YYYY-MM-DD` as UTC midnight, so `date_to=<today>` dropped today's rows).
 - fix(#1788): a message whose channel has no active adapter spends an attempt on every try. It used to retry for ever, take a place in every outbox batch, and go out, outdated, when the channel was reconnected.
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 

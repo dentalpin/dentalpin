@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Messages:** clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** lists the messages the counter counted, not every matching message ever; a date range filter now covers whole clinic days, so **To date** set to today includes today's messages (#1946).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added

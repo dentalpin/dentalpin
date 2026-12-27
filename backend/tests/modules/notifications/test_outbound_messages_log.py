@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.permissions import has_permission
 from app.core.auth.service import create_access_token
+from app.core.utils.dates import clinic_today_for, clinic_zone_for
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.models import CommunicationMessage, NotificationPreference
 from app.modules.notifications.service import NotificationService
@@ -262,6 +263,73 @@ async def test_summary_and_failed_count_respect_windows_and_tenant(
     count_res = await client.get(f"{BASE}/logs/failed-count", headers=auth_headers)
     assert count_res.status_code == 200
     assert count_res.json()["data"] == 1
+
+
+async def test_summary_window_matches_list_from_since(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    """#1946: a 30-day counter click lists ``date_from=since``; both see the same rows."""
+    test_clinic.timezone = "Europe/Madrid"
+    await db_session.commit()
+    zone = await clinic_zone_for(db_session, test_clinic.id)
+    since = await clinic_today_for(db_session, test_clinic.id) - timedelta(days=30)
+    # Just after the clinic's midnight on the window's first day: before the
+    # old rolling ``now - 30 days`` bound, inside the clinic-day window.
+    edge = datetime(since.year, since.month, since.day, 0, 1, tzinfo=zone).astimezone(UTC)
+    now = datetime.now(UTC)
+    for created_at in (now - timedelta(days=2), edge, edge - timedelta(minutes=2)):
+        await _create_msg(
+            db_session,
+            test_clinic.id,
+            status="failed",
+            attempts=5,
+            max_attempts=5,
+            created_at=created_at,
+        )
+    for created_at in (now - timedelta(days=3), edge, now - timedelta(days=60)):
+        await _create_msg(
+            db_session,
+            test_clinic.id,
+            status="skipped",
+            error_message="patient_opted_out",
+            created_at=created_at,
+        )
+
+    summary = (await client.get(f"{BASE}/logs/summary", headers=auth_headers)).json()["data"]
+    assert summary["since"] == since.isoformat()
+
+    failed = (
+        await client.get(
+            f"{BASE}/logs",
+            params={"status": "failed", "date_from": summary["since"]},
+            headers=auth_headers,
+        )
+    ).json()
+    consent = (
+        await client.get(
+            f"{BASE}/logs",
+            params={
+                "status": "skipped",
+                "skip_category": "consent",
+                "date_from": summary["since"],
+            },
+            headers=auth_headers,
+        )
+    ).json()
+    assert (summary["failed"], failed["total"]) == (2, 2)
+    assert (summary["skipped_consent"], consent["total"]) == (2, 2)
+
+
+async def test_logs_date_to_includes_the_whole_clinic_day(
+    client: AsyncClient, auth_headers, db_session, test_clinic
+):
+    """#1946: ``date_to=<today>`` is a clinic day, not "up to UTC midnight"."""
+    msg = await _create_msg(db_session, test_clinic.id, created_at=datetime.now(UTC))
+    today = (await clinic_today_for(db_session, test_clinic.id)).isoformat()
+    res = await client.get(
+        f"{BASE}/logs", params={"date_from": today, "date_to": today}, headers=auth_headers
+    )
+    assert [row["id"] for row in res.json()["data"]] == [str(msg.id)]
 
 
 async def test_retry_failed_resets_attempts_preserves_dedup_and_audits(
