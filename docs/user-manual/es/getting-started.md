@@ -87,4 +87,3 @@ La tarjeta **Pendientes** de la pantalla de Inicio resume el trabajo pendiente d
 - **Tareas abiertas** — tareas abiertas del equipo (`staff_tasks.read`) → *Tareas del equipo*.
 
 Cada contador solo se muestra si tu rol tiene permiso para esa pantalla y el módulo está instalado; si no tienes permiso para ninguno, la tarjeta no aparece. Los contadores a `0` se muestran apagados y, si todos los visibles están a `0`, aparece el aviso **Todo al día**. Solo se muestran números y etiquetas, sin nombres de pacientes ni contenido clínico.
-

@@ -87,4 +87,3 @@ The **Pending** card on the Home screen summarizes pending work across the clini
 - **Open tasks** — open team tasks (`staff_tasks.read`) → *Staff tasks*.
 
 Each counter is shown only when your role has permission for that screen and the module is installed; if a user has none of those permissions, the card stays hidden. Counters at `0` appear dimmed, and when all visible counters are `0` the card shows **All caught up**. Only counts and labels are displayed (never patient names or clinical notes).
-
