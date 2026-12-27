@@ -117,6 +117,25 @@ def _normalize_due_month(d: date) -> date:
     return date(d.year, d.month, 1)
 
 
+def _overdue(today: date):
+    """Use the exact deadline, or the end of the target month if only a month is known."""
+    return case(
+        (Recall.due_date.is_not(None), Recall.due_date < today),
+        else_=Recall.due_month < _normalize_due_month(today),
+    )
+
+
+def _to_call(today: date):
+    return or_(
+        Recall.status.in_(TO_CALL_STATUSES),
+        and_(
+            Recall.status == "contacted_scheduled",
+            Recall.linked_appointment_id.is_(None),
+            _overdue(today),
+        ),
+    )
+
+
 def _add_months(d: date, months: int) -> date:
     """Add N calendar months to a day-1 date, returning a day-1 date."""
     base = _normalize_due_month(d)
@@ -153,7 +172,7 @@ class RecallFilters:
     professional_id: UUID | None = None
     status: str | None = None
     priority: str | None = None
-    overdue: bool = False  # still to call + due_month < current month
+    overdue: bool = False  # still to call + deadline has passed
     patient_id: UUID | None = None
     include_archived_patients: bool = False  # surfaces needs_review bucket
     include_do_not_contact: bool = False
@@ -203,18 +222,13 @@ class RecallService:
             conditions.append(Recall.assigned_professional_id == filters.professional_id)
         if filters.patient_id:
             conditions.append(Recall.patient_id == filters.patient_id)
-        if filters.status == "to_call":
-            conditions.append(Recall.status.in_(TO_CALL_STATUSES))
-        elif filters.status:
+        if filters.status and filters.status != "to_call":
             conditions.append(Recall.status == filters.status)
-        if filters.overdue:
-            current_month = _normalize_due_month(await clinic_today_for(db, clinic_id))
-            conditions.append(
-                and_(
-                    Recall.due_month < current_month,
-                    Recall.status.in_(TO_CALL_STATUSES),
-                )
-            )
+        if filters.status == "to_call" or filters.overdue:
+            today = await clinic_today_for(db, clinic_id)
+            conditions.append(_to_call(today))
+            if filters.overdue:
+                conditions.append(_overdue(today))
 
         count_stmt = (
             select(func.count(Recall.id))
@@ -747,23 +761,12 @@ class RecallService:
             )
             return int((await db.execute(stmt)).scalar_one() or 0)
 
-        due_this_week = await count_where(
-            Recall.status.in_(TO_CALL_STATUSES),
-            due_on.between(week_start, week_end),
-        )
-        due_this_month = await count_where(
-            Recall.status.in_(TO_CALL_STATUSES),
-            Recall.due_month == month_start,
-        )
-        overdue = await count_where(
-            Recall.status.in_(TO_CALL_STATUSES),
-            Recall.due_month < month_start,
-        )
-        scheduled_this_month = await count_where(
-            Recall.status == "contacted_scheduled",
-            Recall.due_month >= month_start,
-            Recall.due_month < month_end,
-        )
+        to_call = _to_call(today)
+        due_this_week = await count_where(to_call, due_on.between(week_start, week_end))
+        due_this_month = await count_where(to_call, Recall.due_month == month_start)
+        overdue = await count_where(to_call, _overdue(today))
+        scheduled = and_(Recall.status == "contacted_scheduled", ~to_call)
+        scheduled_this_month = await count_where(scheduled, Recall.due_month == month_start)
         completed_this_month_count = await count_where(
             Recall.status == "done",
             Recall.completed_at >= month_start_at,
@@ -783,7 +786,7 @@ class RecallService:
         converted = await count_where(
             Recall.due_month == target_month,
             contacted,
-            Recall.status.in_(("contacted_scheduled", "done")),
+            or_(scheduled, Recall.status == "done"),
         )
         conversion_rate = round(converted / denominator, 4) if denominator else None
         return {

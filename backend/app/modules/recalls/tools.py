@@ -28,7 +28,7 @@ class ListDueRecallsArgs(BaseModel):
         default=None, description="Cualquier día del mes objetivo (se normaliza a mes)."
     )
     overdue: bool = Field(
-        default=False, description="Solo recalls activos vencidos (mes anterior al actual)."
+        default=False, description="Solo llamadas vencidas, sin limitar por el mes seleccionado."
     )
     status: Status | None = None
     priority: Priority | None = None

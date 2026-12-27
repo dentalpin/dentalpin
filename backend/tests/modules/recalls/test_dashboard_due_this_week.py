@@ -6,6 +6,7 @@ from datetime import date
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic
@@ -111,12 +112,14 @@ async def test_conversion_counts_contacted_recalls_once_in_selected_month(
     rows[3].contact_attempt_count = 2
     db_session.add_all(rows)
     await db_session.commit()
-    today = date(2026, 12, 4)
+    today = date(2026, 11, 24)
     stats = await RecallService.dashboard_stats(
         db_session, test_clinic.id, today=today, month=month
     )
     assert stats["conversion_rate"] == 0.5
-    stats = await RecallService.dashboard_stats(db_session, test_clinic.id, today=today)
+    stats = await RecallService.dashboard_stats(
+        db_session, test_clinic.id, today=today, month=date(2026, 12, 1)
+    )
     assert stats["conversion_rate"] is None
     rows[0].status = "pending"
     rows[1].status = "cancelled"
@@ -125,3 +128,62 @@ async def test_conversion_counts_contacted_recalls_once_in_selected_month(
         db_session, test_clinic.id, today=today, month=month
     )
     assert stats["conversion_rate"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_expired_bookings_return_to_queue_only_without_a_link(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient, monkeypatch
+) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.core.auth.models import ClinicMembership
+    from app.modules.agenda.models import Appointment
+    from app.modules.recalls.service import RecallFilters
+
+    today = date(2026, 11, 26)
+    month = today.replace(day=1)
+
+    async def clinic_today(db, clinic_id):
+        return today
+
+    monkeypatch.setattr("app.modules.recalls.service.clinic_today_for", clinic_today)
+    professional = await db_session.scalar(
+        select(ClinicMembership.user_id).where(ClinicMembership.clinic_id == test_clinic.id)
+    )
+    start = datetime(2026, 11, 27, 9, tzinfo=UTC)
+    appointment = Appointment(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        professional_id=professional,
+        start_time=start,
+        end_time=start + timedelta(minutes=30),
+    )
+    db_session.add(appointment)
+    await db_session.flush()
+    rows = [
+        _recall(test_clinic, test_patient, target, day, "contacted_scheduled")
+        for target, day in (
+            (month, date(2026, 11, 25)),
+            (month, date(2026, 11, 25)),
+            (month, today),
+            (month, date(2026, 11, 27)),
+            (month, None),
+            (date(2026, 10, 1), None),
+        )
+    ]
+    rows[1].linked_appointment_id = appointment.id
+    db_session.add_all(rows)
+    await db_session.commit()
+    for filters, expected in (
+        (RecallFilters(status="to_call", month=month), [rows[0]]),
+        (RecallFilters(status="to_call", overdue=True, month=month), [rows[5], rows[0]]),
+        (RecallFilters(overdue=True), [rows[5], rows[0]]),
+    ):
+        result, total = await RecallService.list(db_session, test_clinic.id, filters)
+        assert result == expected
+        assert total == len(expected)
+    stats = await RecallService.dashboard_stats(db_session, test_clinic.id, today=today)
+    assert stats["due_this_week"] == stats["due_this_month"] == 1
+    assert stats["overdue"] == 2
+    assert stats["scheduled_this_month"] == 4
+    assert stats["conversion_rate"] == 0.8

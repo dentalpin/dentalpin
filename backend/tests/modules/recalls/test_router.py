@@ -297,9 +297,9 @@ async def test_overdue_ignores_month_and_matches_the_counter(
     response = await client.get("/api/v1/recalls/", headers=auth_headers, params=params)
     assert response.status_code == 200
     body = response.json()
-    assert {r["id"] for r in body["data"]} == {str(rows[0].id), str(rows[1].id)}
+    assert {r["id"] for r in body["data"]} == {str(rows[i].id) for i in (0, 1, 3)}
     stats = await client.get("/api/v1/recalls/stats/dashboard", headers=auth_headers)
-    assert body["total"] == stats.json()["data"]["overdue"] == 2
+    assert body["total"] == stats.json()["data"]["overdue"] == 3
     csv = await client.get("/api/v1/recalls/export.csv", headers=auth_headers, params=params)
     assert csv.status_code == 200
     assert "2020-01-01" in csv.text and "2021-02-01" in csv.text
