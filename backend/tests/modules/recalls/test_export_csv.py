@@ -135,7 +135,7 @@ def test_csv_labels_cover_every_code_in_every_recalls_locale():
     from app.modules.recalls.csv_labels import recall_label
     from app.modules.recalls.models import PRIORITIES, REASONS, STATUSES
 
-    for lang in ("ar", "de", "en", "es", "fr", "hi", "hu", "it", "pl", "pt", "ta", "te"):
+    for lang in ("ar", "de", "en", "es", "fa", "fr", "hi", "hu", "it", "pl", "pt", "ta", "te"):
         for field, codes in (("reasons", REASONS), ("priority", PRIORITIES), ("status", STATUSES)):
             for code in codes:
                 assert recall_label(field, code, lang) not in ("", code), (lang, field, code)
