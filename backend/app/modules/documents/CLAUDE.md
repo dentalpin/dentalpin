@@ -20,6 +20,8 @@ Routes mounted at `/api/v1/documents/`.
 
 ## Informed consents
 
+- `POST /documents/consents` — create an unsigned consent draft (`documents.write`). Requires an explicit active clinic practitioner (`professional_id`, membership `is_professional=true`; 422 otherwise, never accepting non-professionals even when they are the caller). Keeps the staff preparer in `created_by` and stores the practitioner in `generated_documents.professional_id` (migration `doc_0005`, nullable FK to `users.id`, indexed, reversible). Accepts optional `overrides` (`patient_id_document`, `patient_birth_date`, `patient_phone`, `professional_license`) and `save_to_patient` (requires `patients.write`; 403 otherwise; never writes `professional_license` to `User`). Returns `missing_variables` computed by the pure `consent_readiness(...)` helper only for variables the template actually references, plus `unknown_variables` when present.
+- `POST /documents/consents/{document_id}/complete` — re-render an unsigned consent draft from its source template with completed `overrides` (`documents.write`, optional `patients.write` when `save_to_patient=true`), applying the same `consent_variables` Markdown escaping, clearing any preview PDF and invalidating all pending signing links under the document lock (409 if signed or archived).
 - `DELETE /documents/consents/{document_id}` — soft-delete an unsigned draft,
   including one awaiting signature (`documents.write`, like creation). Returns
   204, 404 for missing/deleted/foreign or non-consent documents, 403 without
@@ -91,8 +93,8 @@ inserted values are not re-scanned. Names, from existing model fields only:
 | `patient_birth_date` | `patient.date_of_birth`, `format_pdf_date` |
 | `patient_phone` | `patient.phone` (only inserted when explicitly present in the template) |
 | `clinic_name` | `DocumentPDFService._letterhead(clinic)["name"]` (same as the PDF header) |
-| `professional_name` | current user's first and last name |
-| `professional_license` | `user.professional_id` |
+| `professional_name` | selected practitioner's first and last name (`generated_documents.professional_id`) |
+| `professional_license` | selected practitioner's `user.professional_id` (or per-document override) |
 | `date` | The day the consent is prepared (created): `clinic_today(clinic.timezone)`, `format_pdf_date`; the signing time is printed separately in the signed PDF |
 
 The date locale is the clinic `communication_language` (as for signing
@@ -131,10 +133,11 @@ calling clinic (`PatientService.get_patient`) and returns `None`
 otherwise — the router surfaces a 400, so a document can never
 reference an out-of-clinic patient.
 
-## PDF rendering (`pdf.py`)
+## PDF rendering (`pdf.py` and `consent_pdf.py`)
 
-- WeasyPrint via `asyncio.to_thread` (mirrors billing). Four templates
-  keyed by `document_type`, all content escaped.
+- WeasyPrint via `asyncio.to_thread` (mirrors billing). `pdf.py` renders prescriptions, medical certificates, referrals and radiology requests unchanged; for `informed_consent`, `DocumentPDFService._generate_html` delegates to `consent_pdf.render_consent_html` (dedicated layout with letterhead logo or clinic name, single coral-underlined title, patient/practitioner metadata strip without UUID, flowing Markdown body, unbroken patient+practitioner signature block, visible draft badge on unsigned previews, and `@page` footer with clinic details + localized page counter — no "Generated with DentalPin"). Legacy drafts without `professional_id` omit the practitioner cell and signature line. Signed consent PDFs are stored verbatim on disk and served with SHA-256 verification without ever regenerating them.
+- All 15 `PDF_LOCALES` are covered in both `pdf._LABELS` and `consent_pdf.CONSENT_PDF_LABELS` (guarded by `tests/test_pdf_label_coverage.py`).
+- `ConsentCard.vue` reuses `ConsentProfessionalSelect.vue` + `useConsentProfessionalDefault.ts` (resolving defaults in order: today's non-cancelled appointment → active treatment plan → current user if practitioner → empty, querying optional `agenda`/`treatment_plan` endpoints only when active without expanding `manifest.depends`) and `ConsentReadinessPanel.vue` ("Before signing" step before generating the signing link/QR).
 - Letterhead resolves `clinic.settings["documents"]["letterhead"]`
   first, falling back per-key to the clinic profile (name, address,
   phone, email, tax_id). `logo` is an inline data URL when set.

@@ -10,8 +10,31 @@ from .models import NotificationType
 from .service import appointment_when_context
 from .template_rendering import with_address_line
 
-# Staff-only templates must never become patient preferences or manual sends.
-TemplateKey = NotificationType | Literal["booking_staff_alert"]
+# Online-booking templates are editable here but are not patient notification
+# types: they answer the requester's own action (or alert staff), so they never
+# become patient preferences, auto-send switches or manual sends.
+BookingRequestKey = Literal["booking_received", "booking_confirmation", "booking_rejection"]
+TemplateKey = NotificationType | Literal["booking_staff_alert"] | BookingRequestKey
+
+# Email only: the requester is not a patient and has no WhatsApp opt-in.
+EMAIL_ONLY_KEYS = {
+    "booking_staff_alert",
+    "booking_received",
+    "booking_confirmation",
+    "booking_rejection",
+}
+
+_BOOKING_REQUEST = (
+    "appointment_date",
+    "appointment_time",
+    "clinic_phone",
+    "clinic_address",
+)
+_BOOKING_REQUEST_FIELDS = {
+    "booking_received": _BOOKING_REQUEST,
+    "booking_confirmation": (*_BOOKING_REQUEST, "confirm_url", "expires_minutes", "expires_hours"),
+    "booking_rejection": (*_BOOKING_REQUEST, "rejection_message"),
+}
 
 _APPOINTMENT = (
     "appointment_date",
@@ -141,6 +164,12 @@ def available_fields(key: TemplateKey, channel: Channel) -> tuple[str, ...]:
             if channel == Channel.EMAIL
             else ()
         )
+    if key in _BOOKING_REQUEST_FIELDS:
+        return (
+            ("patient_name", "clinic_name", "locale", *_BOOKING_REQUEST_FIELDS[key])
+            if channel == Channel.EMAIL
+            else ()
+        )
     if channel not in (Channel.EMAIL, Channel.WHATSAPP):
         return ()
     fields = ("patient_name", "clinic_name", "locale", *_EVENT_FIELDS[key])
@@ -172,6 +201,10 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
         ),
         "cancellation_reason": "Schedule change",
         "inbox_url": "https://example.org/online-booking",
+        "confirm_url": "https://example.invalid/p/booking/clinic#token=example",
+        "expires_minutes": 120,
+        "expires_hours": 2,
+        "rejection_message": "Example message from the clinic",
         "appointment_cancel_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=cancel",
         "appointment_change_url": "https://example.invalid/p/booking/manage/clinic#t=example&i=change",
         "calendar_google_url": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Appointment&dates=20270308T093000Z/20270308T100000Z",
@@ -214,4 +247,8 @@ def example_context(key: TemplateKey, locale: str, clinic, *, minimal: bool = Fa
 def optional_fields(key: TemplateKey) -> set[str]:
     if key == "booking_staff_alert":
         return set()
+    if key in _BOOKING_REQUEST_FIELDS:
+        return {"clinic_phone", "clinic_address"} | (
+            {"rejection_message", "expires_hours"} & set(_BOOKING_REQUEST_FIELDS[key])
+        )
     return _OPTIONAL | _PATH_OPTIONAL.get(key, set())

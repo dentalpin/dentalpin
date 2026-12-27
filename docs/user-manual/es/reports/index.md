@@ -25,6 +25,7 @@ familia.
   en cada estado, motivos de rechazo / cierre.
 - [Agenda y ocupación](./screens/reports_scheduling.md) — horas
   ocupadas, no-shows, cancelaciones, mix de profesional.
+- [Producción por profesional](./screens/reports_production.md). Detalle de tratamientos y sesiones desde el informe de cobros.
 
 ## Referencia rápida
 

@@ -276,3 +276,24 @@ async def test_changing_the_patient_revalidates_kept_items(db_session: AsyncSess
         await AppointmentService.update_appointment(
             db_session, visit, {"patient_id": other.id, "planned_item_ids": [item.id]}
         )
+
+
+@pytest.mark.asyncio
+async def test_item_whose_treatment_was_deleted_is_rejected(db_session: AsyncSession) -> None:
+    """Deleting a treatment from the odontogram leaves its plan line ``pending``.
+
+    That line is no longer work anyone can do, so it must not be bookable.
+    """
+    clinic_id, user_id, patient_id = await _mkclinic(
+        db_session, name="Gone Clinic", tax_id=f"B{uuid4().int % 10**8:08d}"
+    )
+    item = await _mkitem(db_session, clinic_id, user_id, patient_id, plan_status="active")
+    treatment = await db_session.get(Treatment, item.treatment_id)
+    assert treatment is not None
+    treatment.deleted_at = datetime.now(UTC)
+    await db_session.flush()
+
+    with pytest.raises(ValueError, match="was removed from the odontogram"):
+        await AppointmentService.validate_planned_items(
+            db_session, clinic_id, patient_id, [item.id]
+        )

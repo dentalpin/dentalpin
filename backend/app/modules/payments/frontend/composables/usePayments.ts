@@ -43,6 +43,8 @@ export interface PatientPaymentSummary {
   total_paid: string
   debt: string
   on_account_balance: string
+  /** max(0, net paid − performed work): same figure as the patient card. */
+  credit: string
 }
 
 export interface FilterIdsResult {

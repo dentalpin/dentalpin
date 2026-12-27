@@ -71,7 +71,6 @@ from .schemas import (
 logger = logging.getLogger(__name__)
 
 ACTIVE = ("scheduled", "confirmed", "checked_in", "in_treatment")
-CONFIRMATION_MINUTES = 10
 CONFIRMED_GRACE = timedelta(days=7)
 PAGE_SIZE = 50
 SLOT_TAKEN = "Time slot is no longer available"
@@ -460,6 +459,12 @@ async def _locked_request(db: AsyncSession, clinic_id: UUID, *clauses) -> Bookin
     )
 
 
+def _confirmation_hours(minutes: int) -> int | None:
+    """Share the exact whole-hour window between the public page and system email."""
+    hours, remainder = divmod(minutes, 60)
+    return hours if not remainder else None
+
+
 async def _queue_email(
     db: AsyncSession,
     clinic_id: UUID,
@@ -468,8 +473,8 @@ async def _queue_email(
     *,
     locale: str | None = None,
     **extra: object,
-) -> None:
-    """Queue a message with the notifications gateway in the caller's transaction.
+) -> str | None:
+    """Queue the email and return the clinic phone used for the public receipt.
 
     The requester is not a patient, so only the recipient address is passed.
     Both messages answer the requester's own action: ``force_send`` skips the
@@ -477,10 +482,13 @@ async def _queue_email(
     email whatever channel the clinic prefers for patient reminders.
     """
     clinic = await db.get(Clinic, clinic_id)
+    phone = clinic.phone if clinic else None
+    if notification_type == "booking_received":
+        phone = (phone or "").strip() or None
     context = {
         "patient_name": item.contact_name,
         "clinic_name": clinic.name if clinic else "DentalPin",
-        "clinic_phone": clinic.phone if clinic else None,
+        "clinic_phone": phone,
         "clinic_address": clinic.address if clinic else None,
         # Dated in the language the message renders in (#1211).
         **appointment_when_context(
@@ -501,13 +509,17 @@ async def _queue_email(
         dedup_key=f"online_booking:{notification_type}:{item.id}",
     )
     if queued is None:
-        return
+        return phone
     if queued.status == "skipped":
+        if notification_type == "booking_received":
+            logger.warning("Booking receipt skipped for clinic %s", clinic_id)
+            return phone
         raise BookingUnavailableError("Email delivery unavailable")
     if locale:
         # The requester picked a language in the public widget; the gateway
         # would otherwise use the clinic's. Dispatch renders in this locale.
         queued.context_data = {**queued.context_data, "locale": locale}
+    return phone
 
 
 async def _queue_staff_alerts(
@@ -731,10 +743,12 @@ class BookingService:
         return {"days": entries, "slot_minutes": config.slot_minutes}
 
     @staticmethod
-    async def create_request(db: AsyncSession, clinic_id: UUID, data: RequestInput) -> str:
+    async def create_request(db: AsyncSession, clinic_id: UUID, data: RequestInput) -> dict:
         config = await BookingService.public_settings(db, clinic_id)
         # The clinic lock also makes the contact quota check atomic for this clinic.
         await lock_clinic(db, clinic_id)
+        # Settings may have changed while waiting for the clinic lock.
+        await db.refresh(config)
         now = datetime.now(UTC)
         email = str(data.contact_email).strip().lower()
         recent = await db.scalar(
@@ -748,14 +762,15 @@ class BookingService:
         )
         if recent >= 3:
             raise BookingRateLimitedError("Too many requests")
-        token = secrets.token_urlsafe(32)
+        require_confirmation = config.require_email_confirmation
+        token = secrets.token_urlsafe(32) if require_confirmation else None
         start = data.start_time.astimezone(UTC)
         item = BookingRequest(
             clinic_id=clinic_id,
             professional_id=config.professional_id,
             start_time=start,
             end_time=start + timedelta(minutes=config.slot_minutes),
-            status="pending_confirmation",
+            status="pending_confirmation" if token else "confirmed",
             contact_name=data.contact_name,
             contact_first_name=data.contact_first_name,
             contact_last_name=data.contact_last_name,
@@ -765,10 +780,20 @@ class BookingService:
             comment=data.comment if config.allow_comment else None,
             reason=data.reason,
             language=data.language if "language" in data.model_fields_set else None,
-            confirmation_deadline=now + timedelta(minutes=CONFIRMATION_MINUTES),
-            token_hash=digest(token),
+            # Non-null by design. Only pending holds use the deadline.
+            confirmation_deadline=now + timedelta(minutes=config.confirmation_minutes)
+            if token
+            else now,
+            token_hash=digest(token) if token else None,
         )
         await reserve(db, clinic_id, config, item, now)
+        if token is None:
+            phone = await _queue_email(
+                db, clinic_id, item, "booking_received", locale=data.language
+            )
+            await _queue_staff_alerts(db, clinic_id, config, item)
+            return {"status": item.status, "message": "Request received.", "clinic_phone": phone}
+        hours = _confirmation_hours(config.confirmation_minutes)
         # The client-side confirmation page must consume the fragment explicitly.
         await _queue_email(
             db,
@@ -777,9 +802,15 @@ class BookingService:
             "booking_confirmation",
             locale=data.language,
             confirm_url=f"{config.public_url}#token={token}",
-            expires_minutes=CONFIRMATION_MINUTES,
+            expires_minutes=config.confirmation_minutes,
+            expires_hours=hours,
         )
-        return "Your confirmation email has been queued."
+        return {
+            "status": item.status,
+            "message": "Your confirmation email has been queued.",
+            "confirmation_minutes": config.confirmation_minutes,
+            "confirmation_hours": hours,
+        }
 
     @staticmethod
     async def integration_secret(db: AsyncSession, clinic_id: UUID) -> str | None:
@@ -1077,6 +1108,118 @@ class BookingService:
             )
         ).all()
         return [(patient, "name") for patient in patients]
+
+    @staticmethod
+    async def staff_slots(
+        db: AsyncSession,
+        clinic_id: UUID,
+        request_id: UUID,
+        *,
+        professional_id: UUID,
+        cabinet_id: UUID | None,
+        duration_minutes: int,
+        from_day: date,
+        days: int,
+    ) -> list[datetime]:
+        """Free start times reception can offer for this request, for the calendar.
+
+        Opening hours and absences of the chosen professional, minus their
+        appointments, the appointments in the chosen cabinet and the other live
+        holds, with this request's buffers. The public booking window, notice and
+        quotas do not apply: reception decides here.
+        """
+        row = await db.scalar(
+            select(BookingRequest).where(
+                BookingRequest.id == request_id, BookingRequest.clinic_id == clinic_id
+            )
+        )
+        if row is None:
+            raise BookingNotFoundError("Request not found")
+        if not await bookable_professional(db, clinic_id, professional_id):
+            raise BookingValidationError("Invalid professional")
+        if cabinet_id:
+            cabinet = await CabinetService.get_cabinet(db, clinic_id, cabinet_id)
+            if not cabinet or not cabinet.is_active:
+                raise BookingValidationError("Invalid cabinet")
+        now = datetime.now(UTC)
+        _, ranges = await AvailabilityService.resolve(
+            db,
+            clinic_id,
+            from_day,
+            from_day + timedelta(days=days - 1),
+            professional_id=professional_id,
+        )
+        windows = [window for window in ranges if window.state == "open"]
+        if not windows:
+            return []
+        config = await db.get(BookingSettings, clinic_id)
+        step = timedelta(minutes=(config.slot_minutes if config else None) or 15)
+        duration = timedelta(minutes=duration_minutes)
+        before = timedelta(minutes=row.buffer_before)
+        after = timedelta(minutes=row.buffer_after)
+        start = min(window.start for window in windows)
+        end = max(window.end for window in windows)
+        reach = timedelta(hours=8)
+        resources = [Appointment.professional_id == professional_id]
+        if cabinet_id is not None:
+            resources.append(Appointment.cabinet_id == cabinet_id)
+        appointments = (
+            await db.execute(
+                select(
+                    Appointment.start_time,
+                    Appointment.end_time,
+                    func.coalesce(BookingRequest.buffer_before, 0),
+                    func.coalesce(BookingRequest.buffer_after, 0),
+                )
+                .outerjoin(
+                    BookingRequest,
+                    and_(
+                        BookingRequest.appointment_id == Appointment.id,
+                        BookingRequest.status == "accepted",
+                    ),
+                )
+                .where(
+                    Appointment.clinic_id == clinic_id,
+                    Appointment.status.in_(ACTIVE),
+                    or_(*resources),
+                    Appointment.start_time < end + after + reach,
+                    Appointment.end_time > start - before - reach,
+                )
+            )
+        ).all()
+        holds = (
+            await db.execute(
+                select(
+                    BookingRequest.start_time,
+                    BookingRequest.end_time,
+                    BookingRequest.buffer_before,
+                    BookingRequest.buffer_after,
+                ).where(
+                    BookingRequest.clinic_id == clinic_id,
+                    BookingRequest.id != row.id,
+                    BookingRequest.professional_id == professional_id,
+                    live_hold(now),
+                    BookingRequest.start_time < end + after + reach,
+                    BookingRequest.end_time > start - before - reach,
+                )
+            )
+        ).all()
+        busy = [
+            (begin - timedelta(minutes=pre), finish + timedelta(minutes=post))
+            for begin, finish, pre, post in (*appointments, *holds)
+        ]
+        result = []
+        for window in windows:
+            cursor = window.start.astimezone(UTC)
+            stop = window.end.astimezone(UTC)
+            while cursor + duration <= stop:
+                if cursor > now and not any(
+                    begin < cursor + duration + after and finish > cursor - before
+                    for begin, finish in busy
+                ):
+                    result.append(cursor)
+                cursor += step
+        return result
 
     @staticmethod
     async def accept(db: AsyncSession, ctx, request_id: UUID, data: AcceptInput) -> dict:

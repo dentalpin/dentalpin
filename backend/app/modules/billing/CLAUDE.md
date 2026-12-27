@@ -155,17 +155,23 @@ that event was never published.
   flagged via the document type. Don't introduce a parallel pipeline.
 - **"Overdue" is one predicate: `service.overdue_invoice_conditions`.**
   An issued credit note stays `issued` with a negative total and a
-  0-day term, so a bare `issued/partial` + `due_date < today` filter
-  lists it as overdue forever (#1090). The list filter and the reports'
-  overdue count and list all use the helper; any new overdue surface
-  must too. It builds on `service.open_receivable_conditions` (issued or
-  partial, not history, not a credit note, no due-date cut), which the
-  reports' aging buckets use because they include not-yet-due invoices
-  (#1201); any new outstanding/receivable surface uses that one. The
-  rectified invoice stays `issued` next to its credit note, so a surface
-  that sums amounts must also net each invoice with its live credit
-  notes (the aging buckets do); the overdue list does not yet, so a
-  fully credited unpaid invoice still lists as overdue.
+  0-day term, and a rectified original stays `issued` in the DB for
+  fiscal fidelity, so a bare `issued/partial` + `due_date < today`
+  filter would list both as overdue forever (#1090, #1844). The list
+  filter and the reports' overdue count, list and totals all use
+  `overdue_invoice_conditions`; any new overdue surface must too. It
+  builds on `service.open_receivable_conditions` (issued or partial,
+  not history, not a credit note, and not fully covered by live credit
+  notes via `credited_totals_subquery`), which `service.open_receivables`
+  and the reports' aging buckets share (#1201, #1312, #1844).
+  `compute_credited_totals` uses the same subquery; `compute_paid_summaries_for_invoices`
+  returns `balance_due = max(total - credited_total - net_paid, 0)` for
+  original invoices (leaving credit notes unchanged), while
+  `recalc_invoice_status` still computes fiscal status from
+  `total - total_paid` alone so credit notes never flip an unpaid
+  invoice to `paid`. Both `POST /invoices/{id}/payments`,
+  `apply_on_account` and `payment_bridge` enforce the net balance cap
+  and reject fully credited originals (#1841).
 - **Budget ↔ invoice bridge (`payment_bridge.py`, issue #178).** One
   rule: money allocated to a budget is money for that budget's
   invoices. Three entry points, all in-tx: the `payment.allocated`

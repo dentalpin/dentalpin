@@ -14,7 +14,7 @@ related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/[clinicId].vue
   - backend/app/modules/online_booking/frontend/composables/usePublicBooking.ts
   - frontend/server/utils/bookingEmbed.ts
-last_verified_commit: 67c88428
+last_verified_commit: 6578473d
 ---
 # Public booking page
 
@@ -26,8 +26,9 @@ Visitors can open the booking link without access to the staff site. Use the pub
 
 1. Choose the visit type, a day (days without free times are disabled; use the arrows to change week) and a time.
 2. Enter first name, last name, email and phone (with the country code outside Spain). If enabled, they also answer "Are you already a patient?" and can add a short comment; the page asks them not to include medical information.
-3. Tick the privacy-policy box, complete the ALTCHA check and send. The page then asks them to check their email.
-4. The email link opens the same page with a **Confirm request** button. Opening the link does not confirm anything; pressing the button does. The request then waits for reception.
+3. Tick the privacy-policy box, complete the ALTCHA check and send.
+4. If the clinic requires confirmation, check the email and select **Confirm request** on the linked page within the stated time. The page and the standard email show whole hours when possible (24 hours for 1440 minutes) and minutes otherwise (for example, 90 minutes). Opening the link alone leaves the request pending.
+5. With confirmation off, patients see **Request received** with the requested date and time. **The appointment is not yet confirmed.** The clinic reviews the schedule and emails them to confirm or suggest another time. The summary email has no confirmation link. If it is missing, check the spam folder. The request still reaches reception even if the system skips that email. Both the page and the email show the phone number from the clinic profile when available. **Make another request** opens the form again.
 
 The page uses your logo, main color, title and introduction. It is available in the twelve languages of the application; visitors pick theirs in the selector, and the first guess comes from their browser. Spanish and English use your own title, introduction and visit-type names; other languages show translated standard text and the English visit-type names. If you configured a redirect URL, patients are sent there after sending the request.
 

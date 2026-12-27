@@ -6,10 +6,16 @@ Cross-module reporting: billing, budgets, scheduling.
 
 Routes mounted at `/api/v1/reports/`.
 
+`GET /payments/production-by-professional` delivers signed earned entries,
+grouped by professional, with CSV export. The database sorts entries within
+each group by date, patient or amount. Uses `reports.production.read`,
+granted to administrators by default. See the [API contract](../../../../docs/technical/reports/production-by-professional.md).
+
 ## Dependencies
 
-`manifest.depends = ["patients", "agenda", "catalog", "budget", "billing", "payments"]`.
-Read-only consumer of every business module.
+`manifest.depends = ["patients", "agenda", "catalog", "odontogram", "budget",
+"billing", "payments", "treatment_plan"]`.
+Production reads tooth numbers through the declared `odontogram` dependency.
 
 ## Permissions
 
@@ -52,6 +58,11 @@ None today — reports are computed on demand from underlying tables.
 
 Reports never imports its slot consumers — the registry is the only
 contract.
+
+## Frontend slots consumed
+
+`payments.reports.actions` adds the production link to the payments report
+and forwards its active date range.
 
 ## Lifecycle
 

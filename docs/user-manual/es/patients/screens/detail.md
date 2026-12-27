@@ -21,6 +21,7 @@ related_endpoints:
   - GET /api/v1/notifications/messages/{message_id}
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
+  - DELETE /api/v1/odontogram/treatments/{treatment_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -40,9 +41,14 @@ related_paths:
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 61af3af4
+  - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
+  - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
+last_verified_commit: 672c1eeb
 screenshots:
   - patients/document-type-after.png
+  - treatment_plan/06-suelto-planned.png
+  - treatment_plan/07-confirmacion-quitar.png
+  - treatment_plan/08-lista-sueltos.png
   - odontogram/confirmar-tratamiento-realizado.png
 ---
 
@@ -57,9 +63,30 @@ también deep-links — un click llega al detalle.
 
 En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
 
+En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran siempre género, documento, profesión, lugar de trabajo, notas y dirección; si falta un dato aparece un guion largo (—), así que los registros incompletos se detectan y se completan fácilmente con **Editar**.
+
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
 En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
+
+## Tratamientos sueltos en el odontograma único
+
+En **Clínica › Diagnóstico**, al seleccionar un tratamiento de **Apuntado sin plan**
+o **Ya lo tenía**, la ficha indica «Este tratamiento no está en ningún plan».
+Los tratamientos planificados sin línea de presupuesto ofrecen **Marcar como realizado**
+y **Quitar**. Quitar pide confirmación para eliminarlo del odontograma y abre con
+**Cancelar** seleccionado. Al confirmar, desaparece del gráfico y se cierra la selección.
+Los tratamientos existentes o realizados no ofrecen Quitar; las líneas de un plan
+confirmado conservan su aviso y solo permiten marcarlas como realizadas.
+
+La lista no muestra el mensaje de vacío mientras haya tratamientos sueltos planificados
+o existentes, aunque no haya líneas en ningún plan.
+
+![Tratamiento suelto planificado](../../../../screenshots/treatment_plan/06-suelto-planned.png)
+
+![Confirmación para quitar del odontograma](../../../../screenshots/treatment_plan/07-confirmacion-quitar.png)
+
+![Lista de tratamientos sueltos sin mensaje vacío](../../../../screenshots/treatment_plan/08-lista-sueltos.png)
 
 ## Accesos
 
@@ -260,6 +287,8 @@ tarjeta de **Pendiente de cobrar** al principio.
   solo las acciones que tu rol permite.
 
 Las facturas importadas con el distintivo **Histórica** siguen visibles en la sección de facturación de la ficha. Su importe pendiente es cero y el saldo del paciente se conserva.
+
+La tabla de facturas de la ficha se ordena pulsando cualquier cabecera (Número, Fecha, Estado, Total, Pendiente); pulsar de nuevo invierte el orden. Por defecto salen primero las más recientes, y el orden vale para todas las páginas, no solo para la visible.
 
 ## Pestaña Presupuestos
 

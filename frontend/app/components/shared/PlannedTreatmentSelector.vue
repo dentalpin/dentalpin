@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PlannedTreatmentItem } from '~/types'
+import { nextPendingSession, nextSessionText, type NextSessionInfo } from '~/utils/planItemSessions'
 
 const props = defineProps<{
   modelValue?: PlannedTreatmentItem[]
@@ -100,8 +101,22 @@ function getItemName(item: PlannedTreatmentItem): string {
   return t('treatmentPlans.unknownTreatment')
 }
 
-// Get price from item (reads the Treatment's frozen price_snapshot when present).
+// Treatments paid in several sessions/instalments: the next "mark as performed"
+// completes ONE pending session, so show that one (and its amount) instead of the
+// whole treatment. Items rebuilt from an appointment brief (edit mode) carry no
+// sessions: borrow them from the patient's pending items when they are loaded.
+function getSessionInfo(item: PlannedTreatmentItem): NextSessionInfo | null {
+  const sessions = item.sessions?.length
+    ? item.sessions
+    : pendingItems.value.find(p => p.id === item.id)?.sessions
+  return nextPendingSession(sessions)
+}
+
+// Get price from item: the next session's amount for multi-session treatments,
+// otherwise the Treatment's frozen price_snapshot when present.
 function getItemPrice(item: PlannedTreatmentItem): number | undefined {
+  const session = getSessionInfo(item)
+  if (session) return session.amount
   const snap = item.treatment?.price_snapshot
   if (snap) {
     const parsed = Number(snap)
@@ -246,15 +261,33 @@ const hasPendingTreatments = computed(() => {
               >
                 {{ t('appointments.planAwaitingBudget') }}
               </UBadge>
+              <span
+                v-if="getSessionInfo(item)"
+                class="inline-flex items-center gap-1 text-xs font-medium text-primary-accent"
+              >
+                <UIcon
+                  name="i-lucide-calendar-clock"
+                  class="w-3.5 h-3.5"
+                />
+                {{ nextSessionText(getSessionInfo(item)!, t) }}
+              </span>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span
-              v-if="getItemPrice(item)"
-              class="text-sm font-semibold text-primary-accent"
-            >
-              {{ formatPrice(getItemPrice(item)) }}
-            </span>
+            <div class="text-end">
+              <span
+                v-if="getItemPrice(item)"
+                class="block text-sm font-semibold text-primary-accent"
+              >
+                {{ formatPrice(getItemPrice(item)) }}
+              </span>
+              <span
+                v-if="getSessionInfo(item)"
+                class="block text-caption text-subtle"
+              >
+                {{ t('treatmentPlans.nextSession.itemTotal', { amount: formatPrice(getSessionInfo(item)!.itemTotal) }) }}
+              </span>
+            </div>
             <UButton
               variant="ghost"
               color="neutral"
@@ -354,14 +387,32 @@ const hasPendingTreatments = computed(() => {
                   >
                     {{ t('appointments.planAwaitingBudget') }}
                   </UBadge>
+                  <span
+                    v-if="getSessionInfo(item)"
+                    class="inline-flex items-center gap-1 text-xs font-medium text-primary-accent"
+                  >
+                    <UIcon
+                      name="i-lucide-calendar-clock"
+                      class="w-3.5 h-3.5"
+                    />
+                    {{ nextSessionText(getSessionInfo(item)!, t) }}
+                  </span>
                 </div>
               </div>
-              <span
-                v-if="getItemPrice(item)"
-                class="text-sm font-semibold text-primary-accent whitespace-nowrap"
-              >
-                {{ formatPrice(getItemPrice(item)) }}
-              </span>
+              <div class="text-end whitespace-nowrap">
+                <span
+                  v-if="getItemPrice(item)"
+                  class="block text-sm font-semibold text-primary-accent"
+                >
+                  {{ formatPrice(getItemPrice(item)) }}
+                </span>
+                <span
+                  v-if="getSessionInfo(item)"
+                  class="block text-caption text-subtle"
+                >
+                  {{ t('treatmentPlans.nextSession.itemTotal', { amount: formatPrice(getSessionInfo(item)!.itemTotal) }) }}
+                </span>
+              </div>
             </div>
           </button>
 

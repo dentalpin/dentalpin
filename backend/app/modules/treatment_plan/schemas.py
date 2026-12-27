@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 # ---------------------------------------------------------------------------
 # Nested brief schemas
@@ -69,12 +69,19 @@ class TreatmentBrief(BaseModel):
     catalog_item: CatalogItemBrief | None = None
     price_snapshot: Decimal | None = None
     notes: str | None = None
+    # Set when the treatment was deleted from the odontogram; its plan line may
+    # still be ``pending`` and must not be offered for booking.
+    deleted_at: datetime | None = None
     teeth: list[TreatmentToothBrief] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
 # Treatment Plan schemas
 # ---------------------------------------------------------------------------
+
+
+class UnifiedOdontogramSettings(BaseModel):
+    unified_odontogram_enabled: StrictBool
 
 
 class TreatmentPlanCreate(BaseModel):
@@ -271,12 +278,21 @@ class PlannedTreatmentItemCreate(BaseModel):
     # sessions of the unit price and sets the item total to N * unit_price.
     installments: int | None = Field(default=None, ge=2, le=120)
     installment_labels: list[str] | None = None
+    # Optional agreed price of EACH instalment (e.g. an orthodontic patient who
+    # keeps the old monthly fee). Needs ``installments`` and the
+    # ``odontogram.treatments.price_override`` permission (checked by the router).
+    # When omitted the catalog unit price applies.
+    installment_unit_price: Decimal | None = Field(
+        default=None, gt=0, max_digits=10, decimal_places=2
+    )
 
     @model_validator(mode="after")
     def _check_labels(self) -> "PlannedTreatmentItemCreate":
         self.installment_labels = _validate_installment_labels(
             self.installments, self.installment_labels
         )
+        if self.installment_unit_price is not None and self.installments is None:
+            raise ValueError("installment_unit_price requires installments")
         return self
 
 

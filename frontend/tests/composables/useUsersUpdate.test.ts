@@ -15,6 +15,14 @@ describe('editing users', () => {
     expect(changedUserFields(user, { ...user, email: 'test@example.org' })).toEqual({ email: 'test@example.org' })
   })
 
+  it('sends the colegiado number only when it changed, and an empty string to clear it', () => {
+    const user = { id: '1', email: 'test@example.org', first_name: 'Test', last_name: 'User', role: 'dentist' as const, is_active: true, is_professional: true, professional_id: '28/1', created_at: '' }
+    expect(changedUserFields(user, { ...user, professional_id: '28/1' })).toEqual({})
+    expect(changedUserFields(user, { ...user, professional_id: '28/2' })).toEqual({ professional_id: '28/2' })
+    expect(changedUserFields(user, { ...user, professional_id: '' })).toEqual({ professional_id: '' })
+    expect(changedUserFields({ ...user, professional_id: null }, { ...user, professional_id: '' })).toEqual({})
+  })
+
   it('preserves the explicit professional switch when the role changes', () => {
     const dentist = { id: '1', email: 'test@example.org', first_name: 'Test', last_name: 'User', role: 'dentist' as const, is_active: true, is_professional: true, created_at: '' }
     const receptionist = { ...dentist, role: 'receptionist' as const, is_professional: false }

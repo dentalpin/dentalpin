@@ -28,6 +28,7 @@ interface PatientDebtSummary {
   total_paid: string
   debt: string
   on_account_balance: string
+  credit: string
 }
 
 const { t } = useI18n()

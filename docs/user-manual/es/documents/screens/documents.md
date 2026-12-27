@@ -2,12 +2,14 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 698c75eb
+last_verified_commit: 0acc5ce2
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
   - PATCH /api/v1/documents/{id}
   - DELETE /api/v1/documents/{id}
+  - POST /api/v1/documents/consents
+  - POST /api/v1/documents/consents/{document_id}/complete
   - GET /api/v1/documents/consents/signature-status
   - DELETE /api/v1/documents/consents/{document_id}
   - POST /api/v1/documents/generate
@@ -22,6 +24,8 @@ related_paths:
   - backend/app/modules/documents/frontend/components/DocumentCreateModal.vue
   - backend/app/modules/documents/frontend/components/settings/DocumentsLetterheadPage.vue
   - backend/app/modules/documents/frontend/components/consent/ConsentCard.vue
+  - backend/app/modules/documents/frontend/components/consent/ConsentProfessionalSelect.vue
+  - backend/app/modules/documents/frontend/components/consent/ConsentReadinessPanel.vue
 ---
 
 # Documentos
@@ -79,7 +83,11 @@ requiere `admin.clinic.write`.
 
 ## Consentimientos informados
 
-Desde la ficha del paciente, selecciona una plantilla de la clínica (las archivadas no se ofrecen) y genera el consentimiento. Las plantillas se crean y editan en **Configuración → Clínico → Plantillas de consentimiento** (ver [Plantillas de consentimiento](./settings_consent-templates.md)); la ficha del paciente enlaza allí a quienes pueden escribir documentos. Abre el enlace en la tablet sin iniciar sesión del personal; caduca a los 30 minutos y admite una firma. El paciente o su representante indica su nombre, relación y documento de identidad (obligatorio para tutor o representante) y dibuja su firma. Descarga el PDF firmado desde la ficha. Para revocar, genera un enlace de revocación y recoge una nueva firma; el consentimiento original se conserva. Las correcciones requieren un nuevo consentimiento.
+Desde la ficha del paciente, selecciona una plantilla de la clínica (las archivadas no se ofrecen) y el **facultativo** responsable (obligatorio; solo aparecen profesionales activos). El selector propone por defecto el profesional de la cita de hoy del paciente, en su defecto el del plan de tratamiento activo, o tu propio usuario si eres profesional, indicando el origen y permitiendo cambiarlo antes de crear.
+
+Al pulsar **Crear consentimiento**, se genera el borrador y se comprueban los datos que la plantilla utiliza (DNI/documento, fecha de nacimiento y teléfono del paciente, y número de colegiado del facultativo). Si falta alguno, se abre el panel **Antes de firmar** para completarlos en el momento (con la opción de guardar los datos del paciente en su ficha si tienes permiso `patients.write`; el número de colegiado se aplica solo al documento y puede guardarse de forma permanente en **Ajustes → Usuarios**). El aviso no bloquea: también puedes pulsar **Continuar sin completar**, dejando constancia en pantalla de que el documento llevará huecos (`————`). Solo al continuar se generan el enlace y el código QR de firma.
+
+Las plantillas se crean y editan en **Configuración → Clínico → Plantillas de consentimiento** (ver [Plantillas de consentimiento](./settings_consent-templates.md)); la ficha del paciente enlaza allí a quienes pueden escribir documentos. Abre el enlace en la tablet sin iniciar sesión del personal; caduca a los 30 minutos y admite una firma. El paciente o su representante indica su nombre, relación y documento de identidad (obligatorio para tutor o representante) y dibuja su firma. El PDF del consentimiento incluye el logotipo del membrete (o el nombre de la clínica), un único título, la franja de datos con paciente y facultativo, el texto corrido, el bloque de firmas y paginación en todas las páginas. Descarga el PDF firmado desde la ficha (los consentimientos ya firmados nunca se regeneran ni cambian su huella). Para revocar, genera un enlace de revocación y recoge una nueva firma; el consentimiento original se conserva. Las correcciones requieren un nuevo consentimiento.
 
 Mientras no esté firmado, el consentimiento puede editarse, archivarse o generar una vista previa. La vista previa se genera en el idioma de tu interfaz. Al editarlo o archivarlo se invalidan sus enlaces pendientes; tras editarlo, genera un enlace nuevo.
 

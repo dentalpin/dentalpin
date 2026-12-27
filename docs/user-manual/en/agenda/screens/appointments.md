@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 2fff8fb8
+last_verified_commit: 672c1eeb
 ---
 
 # Appointments
@@ -102,8 +102,11 @@ When you open the patient file from an appointment, the performed-treatment conf
 - **Specialist visit days** — click **Visit days** in the agenda toolbar
   (requires `agenda.appointments.write`, granted to reception and assistants)
   to pick a professional and tap multiple days on the monthly mini-calendar
-  in one go, with optional hours and note. Colored dots on the calendar show
-  other professionals visiting that month. Marked days stand out as solid
+  in one go, with optional hours and note. A filled dot shows a marked visit.
+  A short bar under the date shows that a professional has appointments that
+  day. Both use the professional's color, including for the selected
+  professional. A `+N` means more marks are available. Hover over the date to
+  see the professionals and their appointment counts. Marked days stand out as solid
   colored pills in the weekly day headers, the daily column headers, and the
   mobile week strip and day summary. Visit days are purely informative and
   do not block or open booking slots.
@@ -166,6 +169,16 @@ planned work instead of a free-text reason.
   accepted and the plan is active; that is where the money is booked.
 - If the patient has no plan with pending treatments, the selector
   explains so instead of showing an empty picker.
+- A treatment paid in several instalments or sessions (for example a
+  monthly fee with 12 instalments) shows the amount of its **next pending
+  instalment** with the label *Next instalment: 3 of 12*, and the total
+  of the treatment in small print. Treatments done in stages with
+  different amounts read *Next session: 2 of 3* and the stage name. The
+  label is the next pending one at the moment you mark the work as
+  performed: marking completes a single instalment, and two future
+  visits for the same treatment do not reserve one instalment each. The
+  prompt shown when you finish the visit names the instalment it will
+  mark.
 - Picking a different patient clears the treatments chosen for the
   previous one, since they belong to that patient. Removing the
   patient and picking the same one again keeps them.

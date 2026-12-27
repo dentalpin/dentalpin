@@ -25,7 +25,10 @@
       "error": "Nie udało się włączyć powiadomień. Spróbuj ponownie."
     },
     "templateEditor": {
+      "bookingConfirmation": "Online request: confirm by email",
+      "bookingRejection": "Online request: declined",
       "bookingStaffAlert": "Confirmed online request (staff)",
+      "bookingReceived": "Online request received",
       "title": "Szablony",
       "description": "Edytuj treść powiadomień swojej kliniki.",
       "type": "Typ wiadomości",
@@ -117,11 +120,20 @@
         "balance_due": "Kwota do zapłaty",
         "billing_name": "Nazwa do faktury",
         "reason": "Powód kontroli",
-        "due_month": "Miesiąc kontroli"
+        "due_month": "Miesiąc kontroli",
+        "confirm_url": "Confirmation link",
+        "expires_minutes": "Minutes to confirm",
+        "expires_hours": "Hours to confirm",
+        "rejection_message": "Message from the clinic"
       }
+    },
+    "careWithoutConsent": {
+      "label": "Send appointment notices without signed consent",
+      "help": "Allows sending appointment confirmation, reminder, and cancellation notices (date, time, and how to cancel only) to patients without signed consent. Commercial messages still require consent. Always respects Do Not Contact and patient opt-outs. Confirm with your DPO before enabling."
     },
     "messages": {
       "nav": "Wiadomości",
+      "tabTitle": "Wiadomości",
       "title": "Wiadomości",
       "description": "Rejestr wiadomości wychodzących przez e-mail, WhatsApp, SMS i push.",
       "loadError": "Could not load messages.",
@@ -237,6 +249,36 @@
         "appointment_started": "Appointment already started or completed",
         "cancelledBy": "Cancelled by {user}",
         "cancelledByUser": "Anulowano przez personel"
+      },
+      "consent": {
+        "title": "Patient communication consent",
+        "editLink": "Edit preferences",
+        "loadError": "Could not load consent status.",
+        "doNotContact": "Do not contact is active for this patient.",
+        "optInAt": "Opted in on {date}",
+        "notConfigured": "Channel not configured",
+        "blockedTypes": "Opted-out message types",
+        "states": {
+          "allowed": "Allowed",
+          "blockedByPatient": "Blocked by patient",
+          "unverifiedConsent": "Unverified consent",
+          "missingContact": "No contact details"
+        }
+      },
+      "permissions": {
+        "title": "Kto ma jakie uprawnienia",
+        "description": "Effective messaging permissions per role in this clinic (read-only).",
+        "manageRolesLink": "Zarządzaj użytkownikami i rolami",
+        "loadError": "Could not load role permissions.",
+        "allowed": "Allowed",
+        "denied": "Not allowed",
+        "columns": {
+          "role": "Role",
+          "logsRead": "View messages",
+          "preferencesRead": "View consent",
+          "send": "Manual send",
+          "logsManage": "Retry / cancel"
+        }
       }
     }
   }

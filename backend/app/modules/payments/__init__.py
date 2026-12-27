@@ -90,6 +90,11 @@ class PaymentsModule(BaseModule):
 
         return tools.get_tools()
 
+    def get_search_providers(self) -> list:
+        from . import search
+
+        return search.get_search_providers()
+
     def get_event_handlers(self) -> dict:
         return {
             EventType.ODONTOGRAM_TREATMENT_PERFORMED: on_treatment_performed,

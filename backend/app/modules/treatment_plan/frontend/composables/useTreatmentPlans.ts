@@ -731,7 +731,9 @@ export function useTreatmentPlans() {
         if (detailResponse.data?.items) {
           // Filter to pending items only and attach plan info
           const pendingItems = detailResponse.data.items
-            .filter(item => item.status === 'pending')
+            // A line whose treatment was deleted from the odontogram can stay
+            // `pending`; it is not work anyone can still do.
+            .filter(item => item.status === 'pending' && !item.treatment?.deleted_at)
             .map(item => ({
               ...item,
               treatment_plan: {
