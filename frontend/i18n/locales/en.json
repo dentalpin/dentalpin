@@ -1488,7 +1488,7 @@
     "userActive": "User active",
     "isProfessional": "Practises as a professional",
     "isProfessionalHelp": "Appears in the agenda, has working hours and can be assigned treatments. An administrator can also practise.",
-    "professionalId": "Licence number (colegiado)",
+    "professionalId": "Licence number",
     "professionalIdHelp": "Optional. Printed on informed consents.",
     "userInactiveNote": "(Cannot log in)",
     "saveChanges": "Save Changes",

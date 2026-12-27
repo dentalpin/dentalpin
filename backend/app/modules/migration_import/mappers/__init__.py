@@ -1,16 +1,15 @@
 """Mapper registry — one mapper per DPMF entity type.
 
-A mapper is anything with an ``async apply(...)`` method (duck-typed via
-:class:`base.Mapper`). The :data:`MAPPERS` dict maps DPMF entity_type →
-mapper instance; entries missing from the dict fall back to
-:data:`FALLBACK_MAPPER` (writes a :class:`RawEntity` row for forward-compat).
+Create one registry per pipeline run. Mappers cache lookups across rows
+of a file, including work deferred until budget finalisation. Unknown
+entity types are preserved as raw entities.
 
 Adding a new mapper:
 
 1. Drop a module under ``mappers/`` with a class implementing
    ``async apply(ctx, *, entity_type, payload, raw, canonical_uuid,
    source_id, source_system)``.
-2. Add it to :data:`MAPPERS` below.
+2. Add it to :func:`build_mappers` below.
 3. Ensure the target module is listed in
    ``MigrationImportModule.manifest['depends']`` (unless integration is
    runtime-tolerant like ``verifactu``).
@@ -21,7 +20,7 @@ from __future__ import annotations
 from .applied_treatment import AppliedTreatmentMapper
 from .applied_treatment_phase import AppliedTreatmentPhaseMapper
 from .appointment import AppointmentMapper
-from .base import MapperContext, MappingResolver, ProfessionalFilterOptions
+from .base import Mapper, MapperContext, MappingResolver, ProfessionalFilterOptions
 from .budget import BudgetMapper
 from .budget_line import BudgetLineMapper
 from .catalog import CatalogItemMapper as TreatmentCatalogItemMapper
@@ -41,55 +40,36 @@ from .raw import RawEntityMapper
 from .recall import RecallMapper
 from .user import UserMapper
 
-PatientMapperInst = PatientMapper()
-ProfessionalMapperInst = ProfessionalMapper()
-UserMapperInst = UserMapper()
-DocumentMapperInst = DocumentMapper()
-PaymentMapperInst = PaymentMapper()
-FiscalDocumentMapperInst = FiscalDocumentMapper()
-FiscalDocumentLineMapperInst = FiscalDocumentLineMapper()
-AppointmentMapperInst = AppointmentMapper()
-TreatmentCatalogItemMapperInst = TreatmentCatalogItemMapper()
-CatalogItemMapperInst = CatalogItemMapper()
-CatalogVariantMapperInst = CatalogVariantMapper()
-BudgetMapperInst = BudgetMapper()
-BudgetLineMapperInst = BudgetLineMapper()
-AppliedTreatmentMapperInst = AppliedTreatmentMapper()
-AppliedTreatmentPhaseMapperInst = AppliedTreatmentPhaseMapper()
-PatientClientLinkMapperInst = PatientClientLinkMapper()
-PatientAlertMapperInst = PatientAlertMapper()
-PharmacologicalHistoryMapperInst = PharmacologicalHistoryMapper()
-DebtMapperInst = DebtMapper()
-RecallMapperInst = RecallMapper()
-FALLBACK_MAPPER = RawEntityMapper()
 
-MAPPERS: dict[str, object] = {
-    "patient": PatientMapperInst,
-    "professional": ProfessionalMapperInst,
-    "user": UserMapperInst,
-    "patient_document": DocumentMapperInst,
-    "payment": PaymentMapperInst,
-    "fiscal_document": FiscalDocumentMapperInst,
-    "fiscal_document_line": FiscalDocumentLineMapperInst,
-    "appointment": AppointmentMapperInst,
-    "treatment_catalog_item": TreatmentCatalogItemMapperInst,
-    "treatment_catalog_variant": CatalogVariantMapperInst,
-    "catalog_item": CatalogItemMapperInst,
-    "budget": BudgetMapperInst,
-    "budget_line": BudgetLineMapperInst,
-    "applied_treatment": AppliedTreatmentMapperInst,
-    "applied_treatment_phase": AppliedTreatmentPhaseMapperInst,
-    "patient_client_link": PatientClientLinkMapperInst,
-    "patient_alert": PatientAlertMapperInst,
-    "pharmacological_history": PharmacologicalHistoryMapperInst,
-    "debt": DebtMapperInst,
-    "recall": RecallMapperInst,
-}
+def build_mappers(line_mapper: BudgetLineMapper) -> dict[str, Mapper]:
+    return {
+        "patient": PatientMapper(),
+        "professional": ProfessionalMapper(),
+        "user": UserMapper(),
+        "patient_document": DocumentMapper(),
+        "payment": PaymentMapper(),
+        "fiscal_document": FiscalDocumentMapper(),
+        "fiscal_document_line": FiscalDocumentLineMapper(),
+        "appointment": AppointmentMapper(),
+        "treatment_catalog_item": TreatmentCatalogItemMapper(),
+        "treatment_catalog_variant": CatalogVariantMapper(),
+        "catalog_item": CatalogItemMapper(),
+        "budget": BudgetMapper(),
+        "budget_line": line_mapper,
+        "applied_treatment": AppliedTreatmentMapper(),
+        "applied_treatment_phase": AppliedTreatmentPhaseMapper(),
+        "patient_client_link": PatientClientLinkMapper(),
+        "patient_alert": PatientAlertMapper(),
+        "pharmacological_history": PharmacologicalHistoryMapper(),
+        "debt": DebtMapper(),
+        "recall": RecallMapper(),
+    }
+
 
 __all__ = [
-    "FALLBACK_MAPPER",
-    "MAPPERS",
     "MapperContext",
     "MappingResolver",
     "ProfessionalFilterOptions",
+    "RawEntityMapper",
+    "build_mappers",
 ]
