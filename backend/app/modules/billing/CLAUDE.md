@@ -11,6 +11,12 @@ Routes mounted at `/api/v1/billing/`.
 `manifest.depends = ["patients", "catalog", "budget", "payments"]`
 (billing → payments only; see ADR 0010).
 
+`earned_entries.py` provides the plan deletion preview and invoice check.
+The invoice line links to a treatment through its budget item. Any live
+line, including a partial invoice or draft, protects all sessions of that
+treatment. A missing link only raises a warning because manual or imported
+lines cannot be assigned reliably to a session.
+
 ## Permissions
 
 `billing.read`, `billing.write`, `billing.admin`.

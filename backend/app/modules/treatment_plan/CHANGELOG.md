@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1963): Preview session earnings before deleting a plan. Keep them by default or explicitly remove unprotected entries.
+
 - fix(#1839): distinguish loose treatments from confirmed plan lines in the unified odontogram. Only loose planned treatments without a budget item can be removed, through the existing treatment DELETE and a confirmation focused on Cancel. Existing/performed treatments remain read-only. Hide the empty message when loose planned or existing treatments are listed.
 - feat(#1778): register `UnifiedOdontogramView` on `patients`' `patient.diagnosis.view` slot (`id: treatment_plan.patient.diagnosis.view`, preloaded without flicker under `plans.read`), move the clinic toggle to **Settings › Clinical › Single odontogram** (`registerSettingsPage`, `admin.clinic.write`), align "Mark as performed" with the #1813 confirmation modal (`PerformedTreatmentFields`, `useVisitProfessional`, editable amount with `odontogram.treatments.price_override`), and translate all `treatmentPlans.unifiedOdontogram.*` keys across 13 locales.
 - feat(#1778): the unified odontogram view gets a Quote card: the dentist confirms the draft plan (`plans.confirm`, unchanged), reception presents the quote by hand (`POST /budget/budgets/{id}/send`, `send_method: manual`, needs `budget.write`), and links lead to the quote (edit amounts, accepted in clinic with its signature) and to the patient's payments. `useUnifiedOdontogram` gains `confirmPlan`, `presentBudget` and `quotedPlan`. No new permission.
