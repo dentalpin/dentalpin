@@ -13,6 +13,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 | Event | When | Consumers |
 |-------|------|-----------|
 | `payment.recorded` | A payment is registered | — |
+| `payments.session_performer_changed` | A session entry changed professional within the batch transaction. | patient_timeline |
 | `payment.allocated` | An allocation is created or moved (create / reallocate). **Published transactionally** (`db=db`, ADR 0019). | billing (`payment_bridge.reconcile_payment` — mirrors budget allocations onto the budget's invoices) |
 | `payment.refunded` | A refund is registered against a payment. **Published transactionally**. | billing (invoice status recompute, in-tx) |
 

@@ -1,13 +1,11 @@
 ---
 module: reports
-last_verified_commit: 27442250
+last_verified_commit: 0000000
 ---
 
 # Informes
 
-Hub de informes de la clínica. `reports` es un módulo **solo de
-lectura** que agrega datos de los módulos de negocio (facturación,
-presupuestos, agenda) y los presenta en cuadros de mando. El
+Hub de informes de la clínica. El módulo `reports` agrega datos de facturación, presupuestos y agenda. La corrección de profesionales requiere un permiso específico. El
 dashboard muestra un acceso directo por cada familia de informes que
 puede alcanzar, incluido el informe de cobros que pertenece al módulo
 `payments` (ver
@@ -16,6 +14,8 @@ acceso aparece sólo para quien tiene el permiso de lectura de esa
 familia.
 
 ## Pantallas
+
+- [Reasignar profesional](./screens/reassign-performer.md)
 
 - [Dashboard de informes](./screens/reports.md) — punto de entrada
   con tarjetas de cada familia de informe.

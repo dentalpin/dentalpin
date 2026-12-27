@@ -1,19 +1,19 @@
 ---
 module: reports
-last_verified_commit: 27442250
+last_verified_commit: 0000000
 ---
 
 # Reports
 
-The clinic's reporting hub. `reports` is a **read-only** module
-that aggregates data from the business modules (billing, budgets,
-agenda) into dashboards. The dashboard shows a drill-down chip for
+The clinic’s reporting hub aggregates billing, budget and scheduling data. Performer corrections require a separate permission. The dashboard shows a drill-down chip for
 each report family it can reach, including the payments report owned by
 the `payments` module (see
 [payment reports](../payments/screens/reports_payments.md)); each chip
 appears only for users who hold that family's read permission.
 
 ## Screens
+
+- [Reassign professional](./screens/reassign-performer.md)
 
 - [Reports dashboard](./screens/reports.md) — entry point with one
   card per report family.

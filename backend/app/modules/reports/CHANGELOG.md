@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): add `/reports/reassign-performer` and the admin-only default grant `reports.production.reassign_performer`. Review earned rows and confirm up to 200 corrections in a single transaction, including suggestions for different professionals.
+
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
 - feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.

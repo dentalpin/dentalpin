@@ -67,11 +67,11 @@ and forwards its active date range.
 ## Lifecycle
 
 - `removable=False` — but a candidate for `removable=True` since this
-  is a pure read-side module.
+  module owns no tables.
 
 ## Gotchas
 
-- **Reads-only.** No writes from this module to other modules' tables.
+- **Ownership.** Delegate corrections to the service that owns each record.
 - **Per-line quote money goes through `budget.pricing`.** `BudgetItem.line_total`
   is before the quote's global discount; a per-line sum uses
   `allocate_global_discount` + `net_line_total` over the whole quote's items
@@ -95,3 +95,14 @@ and forwards its active date range.
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Bulk performer corrections (#1818)
+
+Both `GET /performed-treatments` and `POST /treatments/reassign-performer` require
+`reports.production.reassign_performer` (admin by default). The list uses clinic
+days and proposes a professional only for one non-cancelled appointment with
+an active professional. The batch validates up to 200 unique pairs, with one
+target for all rows or one per row. A single savepoint covers all changes.
+Call `TreatmentService.reassign_performer` for standalone entries and
+`LedgerService.reassign_session_performer` for sessions after validating the
+target. Both carry the same batch ID. Never edit either model here.

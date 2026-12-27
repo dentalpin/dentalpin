@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
+
 - feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
 
 - feat(#1835): expose a production report action on the payments report through the reports module slot.

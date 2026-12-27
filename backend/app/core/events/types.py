@@ -119,6 +119,7 @@ class EventType:
     INVOICE_VOIDED = "invoice.voided"
 
     # Payment events
+    PAYMENTS_SESSION_PERFORMER_CHANGED = "payments.session_performer_changed"
     PAYMENT_RECORDED = "payment.recorded"
     # Published whenever an allocation is created or moved (initial create
     # of a Payment, reallocation across budget/on_account/invoice link).

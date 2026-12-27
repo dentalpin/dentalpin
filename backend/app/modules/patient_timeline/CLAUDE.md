@@ -99,3 +99,8 @@ See `./CHANGELOG.md`.
 ## Performer correction (#1818)
 
 On `odontogram.treatment.performer_changed`, record the actor and both professionals in the publisher transaction. The localized title uses `patients.timeline.titles.unassignedPerformer` for a missing previous name.
+
+## Bulk performer corrections (#1818)
+
+`payments.session_performer_changed` uses the same localized title as a
+treatment correction. Store the session ID and shared batch ID in event data.

@@ -42,11 +42,11 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
 | `patient_relationships` | 0.2.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
 | `patient_segments` | 0.1.0 | community | patients | manual | yes | 2 | 0 | 0 | yes |
-| `patient_timeline` | 0.1.0 | official | patients | auto | no | 1 | 0 | 44 | yes |
+| `patient_timeline` | 0.1.0 | official | patients | auto | no | 1 | 0 | 45 | yes |
 | `patients` | 0.1.0 | official | — | auto | no | 2 | 4 | 0 | yes |
 | `patients_clinical` | 0.1.0 | official | patients | auto | no | 4 | 1 | 0 | yes |
 | `payment_gateways` | 0.1.0 | official | patients, budget, payments | manual | yes | 0 | 0 | 0 | no |
-| `payments` | 0.1.0 | official | patients, budget | auto | no | 4 | 3 | 5 | yes |
+| `payments` | 0.1.0 | official | patients, budget | auto | no | 4 | 4 | 5 | yes |
 | `payroll` | 0.1.0 | official | — | manual | yes | 3 | 2 | 0 | yes |
 | `periodontogram` | 0.1.0 | official | patients, odontogram | manual | yes | 2 | 1 | 2 | yes |
 | `prescriptions` | 0.1.0 | official | patients, patients_clinical, medical_reference | manual | yes | 3 | 2 | 0 | yes |
@@ -54,7 +54,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `razorpay` | 0.1.0 | official | payment_gateways | manual | yes | 2 | 0 | 0 | yes |
 | `recall_reminders` | 0.1.0 | community | recalls, notifications, patients | manual | yes | 0 | 0 | 1 | yes |
 | `recalls` | 0.1.0 | official | patients, agenda | auto | yes | 3 | 4 | 7 | yes |
-| `reports` | 0.2.0 | official | patients, agenda, catalog, odontogram, budget, billing, payments, treatment_plan | auto | no | 7 | 0 | 0 | yes |
+| `reports` | 0.2.0 | official | patients, agenda, catalog, odontogram, budget, billing, payments, treatment_plan | auto | no | 8 | 0 | 0 | yes |
 | `schedules` | 0.1.0 | official | agenda | auto | yes | 8 | 0 | 4 | yes |
 | `sdi_it` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
 | `sistema_ts` | 0.1.0 | official | billing, patients, catalog, payments | manual | yes | 6 | 0 | 0 | yes |
@@ -860,6 +860,7 @@ Patient timeline — unified activity log.
   - `orthodontics.case_status_changed`
   - `orthodontics.control_registered`
   - `patient.medical_updated`
+  - `payments.session_performer_changed`
   - `prescription.cancelled`
   - `prescription.issued`
   - `treatment_plan.closed`
@@ -945,6 +946,7 @@ Patient-centric collections, allocations to budgets / on-account, refunds, patie
   - `payment.allocated`
   - `payment.recorded`
   - `payment.refunded`
+  - `payments.session_performer_changed`
 - **Events consumed:**
   - `odontogram.treatment.deleted`
   - `odontogram.treatment.performed`
@@ -1112,6 +1114,7 @@ Cross-module reporting: billing, budgets, scheduling.
   - `reports.operational.read`
   - `reports.patient_stats.read`
   - `reports.production.read`
+  - `reports.production.reassign_performer`
   - `reports.scheduling.read`
 - **Events emitted:** —
 - **Events consumed:** —

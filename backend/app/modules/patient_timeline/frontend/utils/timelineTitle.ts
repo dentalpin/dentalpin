@@ -108,6 +108,7 @@ export function timelineEntryTitle(entry: Entry, { t, te }: TimelineTitleI18n): 
           : t('patients.timeline.titles.treatmentPerformed')
       }
       break
+    case 'payments.session_performer_changed':
     case 'odontogram.treatment.performer_changed': {
       const from = str(data.old_performed_by_name) ?? t('patients.timeline.titles.unassignedPerformer')
       const to = str(data.new_performed_by_name) ?? str(data.new_performed_by)

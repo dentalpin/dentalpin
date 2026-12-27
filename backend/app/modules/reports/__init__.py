@@ -59,6 +59,14 @@ class ReportsModule(BaseModule):
             "layer_path": "frontend",
             "navigation": [
                 {
+                    "label": "reports.reassignPerformer.nav",
+                    "section": "practice",
+                    "icon": "i-lucide-user-cog",
+                    "to": "/reports/reassign-performer",
+                    "permission": "reports.production.reassign_performer",
+                    "order": 61,
+                },
+                {
                     "label": "nav.reports",
                     "section": "practice",
                     "icon": "i-lucide-bar-chart-3",
@@ -81,6 +89,7 @@ class ReportsModule(BaseModule):
         return [
             "billing.read",  # View billing reports
             "budgets.read",  # View budget reports
+            "production.reassign_performer",
             "production.read",  # View production reports
             "scheduling.read",  # View scheduling reports
             "financial.read",  # Outstanding aging + issued trend (invoice axis)

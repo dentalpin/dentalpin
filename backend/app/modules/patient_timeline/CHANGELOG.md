@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): record session performer corrections and the shared batch identifier for both correction events.
+
 - feat(#1818): subscribe to `odontogram.treatment.performer_changed` (`on_treatment_performer_changed`) to log professional reassignments ("Profesional cambiado de X a Y por Z") inside the publisher's transaction savepoint, with i18n title reconstruction in `timelineTitle.ts`.
 
 - fix: write the performed-treatment entry in the treatment transaction so a failed registration leaves no history row.
