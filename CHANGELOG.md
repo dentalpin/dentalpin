@@ -19,6 +19,7 @@ frontend as a Nuxt layer under its own Python package.
 
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
+- **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).
 - Global record search (#1875): one box on the home screen, plus a header button and the `/` shortcut, finds patients, appointments, quotes, invoices and payments. Each module contributes through `BaseModule.get_search_providers()`, gated by the permission of its own list; no clinical content; the typed text travels in the request body, not the URL. See `docs/technical/global-search.md`.
 
 ### Changed
