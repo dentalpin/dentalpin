@@ -69,6 +69,10 @@ mappers. Used to bump `ImportJob.processed_entities`.
 
 ## Gotchas
 
+- **Mapper instances belong to one pipeline run.** Build them inside
+  `_run_pipeline`, including on retries. The treatment and refund indexes
+  describe one DPMF file. Pass the same budget line mapper to finalisation
+  so it can process the links and acceptances collected during that run.
 - **Gesdén-specific tables live in ``mappers/_gesden_catalog.py``.**
   ``IdTipoODG`` (46-value ``TTipoOdg`` master) drives clinical_type,
   treatment_scope, requires_surfaces, category, pricing strategy AND
