@@ -2,7 +2,8 @@
 
 ## Unreleased — phase 2
 
-- fix(#1792): test and production no longer share a queue. The sync, the send, the opposition `variazione` and the year counts look only at documents of the environment in use, so a paid invoice accepted by the test service is filed again after the switch to production. Documents sent to the test service are marked in the submissions list and on the invoice, and retrying a document of the other environment answers 409.
+- fix(#1792): test and production no longer share a queue. The sync, the send, the opposition `variazione` and the year counts look only at documents of the environment in use, so a paid invoice accepted by the test service is filed again after the switch to production. Documents sent to the test service are marked in the submissions list and on the invoice, and retrying a document of the other environment answers 409; its Retry button is hidden (`can_retry`).
+- fix(#1792): when the service refuses an `inserimento` only with S017, or a `rimborso` only with S023 (already present), the document counts as filed (`accepted_with_warnings`, message kept) instead of `rejected`. It happens when an earlier answer was lost, or for invoices filed in production with a `test` label by earlier versions.
 - fix(#1792): a document left in `sending` by a restart goes back to the queue after ten minutes.
 
 - fix(#1048): a rimborso carries its expense lines with positive amounts; the negative credit-note lines were filtered out and it went out empty.

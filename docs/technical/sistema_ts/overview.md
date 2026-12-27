@@ -44,7 +44,8 @@ requeued); `tasks.py` schedules it every 120 s.
 Sync, send, `variazione` and the year counts only see documents of
 `settings.environment`. After the switch from test to production every
 paid invoice since `sync_from` gets a new `inserimento`; the test rows
-stay as they are.
+stay as they are. If the service answers that the document is already
+present (S017, or S023 for a refund), the row is accepted.
 
 ## Data
 

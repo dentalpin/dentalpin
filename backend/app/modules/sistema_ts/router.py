@@ -207,6 +207,16 @@ async def update_ts_settings(
     return ApiResponse(data=await _settings_response(db, ctx.clinic_id, s))
 
 
+def _document_response(
+    row: SistemaTsDocument, settings: SistemaTsSettings | None
+) -> TsDocumentResponse:
+    data = TsDocumentResponse.model_validate(row)
+    data.can_retry = row.state in ("rejected", "failed") and (
+        settings is None or row.environment == settings.environment
+    )
+    return data
+
+
 @router.get("/documents", response_model=PaginatedApiResponse[TsDocumentResponse])
 async def list_documents(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
@@ -237,8 +247,9 @@ async def list_documents(
         .scalars()
         .all()
     )
+    settings = await get_settings(db, ctx.clinic_id)
     return PaginatedApiResponse(
-        data=[TsDocumentResponse.model_validate(r) for r in rows],
+        data=[_document_response(r, settings) for r in rows],
         total=total,
         page=page,
         page_size=page_size,
@@ -268,7 +279,8 @@ async def documents_for_invoice(
         .scalars()
         .all()
     )
-    return ApiResponse(data=[TsDocumentResponse.model_validate(r) for r in rows])
+    settings = await get_settings(db, ctx.clinic_id)
+    return ApiResponse(data=[_document_response(r, settings) for r in rows])
 
 
 @router.post("/documents/{document_id}/retry", response_model=ApiResponse[TsDocumentResponse])
@@ -302,7 +314,7 @@ async def retry_document(
     row.finished_at = None
     await db.commit()
     await db.refresh(row)
-    return ApiResponse(data=TsDocumentResponse.model_validate(row))
+    return ApiResponse(data=_document_response(row, settings))
 
 
 @router.post("/queue/process-now", response_model=ApiResponse[QueueProcessResult])

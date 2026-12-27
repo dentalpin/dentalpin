@@ -186,7 +186,7 @@ async function onProcessNow() {
               </td>
               <td class="py-2 text-right whitespace-nowrap">
                 <UButton
-                  v-if="['rejected', 'failed'].includes(d.state) && can(PERMISSIONS.sistemaTs.documentsManage)"
+                  v-if="d.can_retry && can(PERMISSIONS.sistemaTs.documentsManage)"
                   size="xs"
                   variant="soft"
                   icon="i-lucide-rotate-ccw"

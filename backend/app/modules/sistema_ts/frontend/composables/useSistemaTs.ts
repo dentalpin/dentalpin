@@ -48,6 +48,7 @@ export interface TsDocument {
   created_at: string
   sent_at: string | null
   finished_at: string | null
+  can_retry: boolean
 }
 
 export interface Opposition {

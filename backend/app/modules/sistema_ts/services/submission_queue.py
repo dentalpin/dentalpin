@@ -4,7 +4,8 @@ LOCKED`` and the session commits before every network call (the
 nav_online/sdi_it posture). Transport errors back off
 ``min(120·2^(attempts-1), 3600)`` s up to ``max_attempts``; a credential
 failure pauses the clinic ten minutes. Business rejections (esito 1) are
-terminal ``rejected`` with the E messages for the admin. Every tick first
+terminal ``rejected`` with the E messages for the admin, except the ones that
+say the document is already filed. Every tick first
 requeues rows a crash left in ``sending``."""
 
 from __future__ import annotations
@@ -78,6 +79,19 @@ async def _due(db: AsyncSession, clinic_id: UUID, environment: str) -> list[Sist
     return list((await db.execute(stmt)).scalars().all())
 
 
+# "Identificativo documento fiscale / documento di rimborso già presente" in
+# the Sistema TS error table (v1.1): the same idSpesa, i.e. partita IVA, issue
+# date, device and number, is already filed.
+_ALREADY_FILED = {"inserimento": {"S017"}, "rimborso": {"S023"}}
+
+
+def _already_filed(doc: SistemaTsDocument, resp: ts_client.TsResponse) -> bool:
+    """The first copy was accepted but not recorded: its answer was lost, or it
+    went out with a ``test`` label before #1792."""
+    codes = {(m.get("codice") or "").strip().upper() for m in resp.blocking_messages}
+    return bool(codes) and codes <= _ALREADY_FILED.get(doc.operation, set())
+
+
 def _apply_response(doc: SistemaTsDocument, resp: ts_client.TsResponse) -> str:
     now = datetime.now(UTC)
     doc.response_xml = resp.raw
@@ -86,7 +100,7 @@ def _apply_response(doc: SistemaTsDocument, resp: ts_client.TsResponse) -> str:
     doc.protocollo = resp.protocollo
     if resp.esito == 0:
         doc.state = "accepted"
-    elif resp.esito == 2:
+    elif resp.esito == 2 or _already_filed(doc, resp):
         doc.state = "accepted_with_warnings"
     else:
         doc.state = "rejected"

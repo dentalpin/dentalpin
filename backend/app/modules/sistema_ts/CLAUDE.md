@@ -14,6 +14,9 @@
 - **Each environment has its own queue** (#1792): filter
   `SistemaTsDocument.environment` by `settings.environment` in every read
   that decides what to send. A test acceptance is not a filing.
+- **"Already present" is a filing**: S017 on an `inserimento` and S023 on a
+  `rimborso` mean the same `idSpesa` is there, so the row is accepted;
+  otherwise its void, refund and opposition would never be sent.
 - **A rimborso's `importo` is positive** (#1048): billing stores credit-note
   lines negative, the spec wants positive values in a refund too.
 - **Opposition is honoured, never a skip**: the document still goes, with

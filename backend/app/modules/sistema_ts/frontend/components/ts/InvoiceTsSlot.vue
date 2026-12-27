@@ -106,7 +106,7 @@ async function onRetry(d: TsDocument) {
           class="text-xs text-red-500 basis-full"
         >{{ d.error_message }}</span>
         <UButton
-          v-if="['rejected', 'failed'].includes(d.state) && can(PERMISSIONS.sistemaTs.documentsManage)"
+          v-if="d.can_retry && can(PERMISSIONS.sistemaTs.documentsManage)"
           size="xs"
           variant="soft"
           icon="i-lucide-rotate-ccw"
