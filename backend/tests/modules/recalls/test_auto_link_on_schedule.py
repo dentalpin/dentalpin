@@ -47,6 +47,7 @@ async def _schedule(
     professional_id: str,
     recall_id: str | None = None,
     day: str = "2026-09-10",
+    treatment_type: str | None = None,
 ):
     return await client.post(
         "/api/v1/agenda/appointments",
@@ -54,6 +55,7 @@ async def _schedule(
         json={
             "patient_id": patient_id,
             "recall_id": recall_id,
+            "treatment_type": treatment_type,
             "professional_id": professional_id,
             "cabinet": "Gabinete 1",
             "start_time": f"{day}T09:00:00Z",
@@ -194,28 +196,64 @@ async def test_ambiguous_recalls_are_left_alone(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("foreign_clinic", [True, False])
-async def test_explicit_recall_must_belong_to_the_clinic_and_patient(
+async def test_single_scheduled_recall_links_even_for_another_treatment(
+    client: AsyncClient, auth_headers: dict, test_patient: Patient, dentist_id: str
+):
+    created = await client.post(
+        "/api/v1/recalls/",
+        headers=auth_headers,
+        json={"patient_id": str(test_patient.id), "due_month": "2026-08-01", "reason": "hygiene"},
+    )
+    recall_id = created.json()["data"]["id"]
+    logged = await client.post(
+        f"/api/v1/recalls/{recall_id}/attempts",
+        headers=auth_headers,
+        json={"channel": "phone", "outcome": "scheduled"},
+    )
+    assert logged.status_code == 201
+    before = await client.get(f"/api/v1/recalls/{recall_id}", headers=auth_headers)
+    assert before.json()["data"]["status"] == "contacted_scheduled"
+    assert before.json()["data"]["linked_appointment_id"] is None
+    response = await _schedule(
+        client, auth_headers, str(test_patient.id), dentist_id, treatment_type="Empaste"
+    )
+    assert response.status_code == 201
+    after = await client.get(f"/api/v1/recalls/{recall_id}", headers=auth_headers)
+    assert after.json()["data"]["linked_appointment_id"] == response.json()["data"]["id"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "invalid_reason", ["missing", "done", "cancelled", "other_clinic", "other_patient"]
+)
+async def test_invalid_explicit_recall_never_links_or_falls_back(
     client: AsyncClient,
     auth_headers: dict,
     test_clinic: Clinic,
     test_patient: Patient,
     db_session: AsyncSession,
     dentist_id: str,
-    foreign_clinic: bool,
+    invalid_reason: str,
 ) -> None:
     from datetime import date
 
     clinic = test_clinic
-    if foreign_clinic:
+    patient = test_patient
+    if invalid_reason == "other_clinic":
         clinic = Clinic(name="Other clinic", tax_id="B99999999", settings={})
         db_session.add(clinic)
         await db_session.flush()
-    other = Patient(clinic_id=clinic.id, first_name="Other", last_name="Patient")
-    db_session.add(other)
-    await db_session.flush()
+    if invalid_reason in ("other_clinic", "other_patient"):
+        patient = Patient(clinic_id=clinic.id, first_name="Other", last_name="Patient")
+        db_session.add(patient)
+        await db_session.flush()
     invalid = Recall(
-        clinic_id=clinic.id, patient_id=other.id, due_month=date(2026, 8, 1), reason="checkup"
+        id=uuid4(),
+        clinic_id=clinic.id,
+        patient_id=patient.id,
+        due_month=date(2026, 8, 1),
+        reason="hygiene",
+        status=invalid_reason if invalid_reason in ("done", "cancelled") else "pending",
     )
     local = Recall(
         clinic_id=test_clinic.id,
@@ -223,13 +261,20 @@ async def test_explicit_recall_must_belong_to_the_clinic_and_patient(
         due_month=date(2026, 8, 1),
         reason="checkup",
     )
-    db_session.add_all([invalid, local])
+    db_session.add(local)
+    if invalid_reason != "missing":
+        db_session.add(invalid)
     await db_session.commit()
     response = await _schedule(
         client, auth_headers, str(test_patient.id), dentist_id, str(invalid.id)
     )
     assert response.status_code == 201, response.text
-    for recall in (invalid, local):
-        await db_session.refresh(recall)
-        assert recall.linked_appointment_id is None
-        assert recall.status == "pending"
+    await db_session.refresh(local)
+    assert local.linked_appointment_id is None
+    assert local.status == "pending"
+    if invalid_reason != "missing":
+        await db_session.refresh(invalid)
+        assert invalid.linked_appointment_id is None
+        assert invalid.status == (
+            invalid_reason if invalid_reason in ("done", "cancelled") else "pending"
+        )
