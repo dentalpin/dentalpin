@@ -172,6 +172,9 @@ that event was never published.
   invoice to `paid`. Both `POST /invoices/{id}/payments`,
   `apply_on_account` and `payment_bridge` enforce the net balance cap
   and reject fully credited originals (#1841).
+- **Writes to a draft lock it**: load it with
+  `InvoiceService.get_invoice(..., for_update=True)`, then check the status
+  (#1793). Issuing takes the same lock.
 - **Budget ↔ invoice bridge (`payment_bridge.py`, issue #178).** One
   rule: money allocated to a budget is money for that budget's
   invoices. Three entry points, all in-tx: the `payment.allocated`
