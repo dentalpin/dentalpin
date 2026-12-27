@@ -178,7 +178,7 @@ Two surfaces, and the cap is not in the environment:
   "submitted as" half is each language's wording from `_IDENTITY_LABELS`, word
   for word, and a test asserts that plus the key sets (every source but `web`,
   every `PDF_LOCALES` locale). A new source = one dict here, the schema
-  `LeadSource`, the frontend `LeadSource` type and `leads.source.*` in twelve
+  `LeadSource`, the frontend `LeadSource` type and `leads.source.*` in thirteen
   locale files.
 - **"Call today" is the clinic's today.** `_clinic_context` resolves
   `Clinic.timezone` first and `_local_day` turns an instant into a clinic-local

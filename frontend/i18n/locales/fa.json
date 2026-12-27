@@ -18,7 +18,7 @@
     "staffTasks": "وظایف کارکنان",
     "patients": "بیماران",
     "appointments": "برنامه نوبت‌دهی",
-    "recalls": "مراجعه‌های دوره‌ای",
+    "recalls": "چکاپ‌های دوره‌ای",
     "inventory": "موجودی انبار",
     "treatmentConsumables": "مواد مصرفی درمان",
     "expenses": "هزینه‌ها",
@@ -502,7 +502,7 @@
         "imagingStudy": "تصویربرداری",
         "orthoCaseCreated": "پرونده ارتودنسی باز شد",
         "orthoStatusChanged": "وضعیت ارتودنسی به‌روزرسانی شد",
-        "orthoControl": "جلسه کنترل ارتودنسی"
+        "orthoControl": "ویزیت کنترل ارتودنسی"
       },
       "categories": {
         "all": "همه",
@@ -627,7 +627,7 @@
     "createPlan": "ایجاد طرح",
     "nextAppointment": "نوبت بعدی",
     "noUpcomingAppointments": "نوبت آینده‌ای وجود ندارد",
-    "openTreatments": "Open treatments",
+    "openTreatments": "باز کردن درمان‌ها",
     "openAppointment": "باز کردن نوبت",
     "lastVisit": "آخرین مراجعه",
     "neverVisited": "تاکنون مراجعه نکرده است",
@@ -1018,25 +1018,25 @@
       "cancelled": "جلسه لغو شد",
       "cancelledItems": "موارد لغوشده",
       "instalments": {
-        "fieldLabel": "Number of instalments",
-        "unitPriceLabel": "Price per instalment",
-        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
-        "placeholder": "Optional (2-120)",
-        "sessionLabel": "Instalment {n}/{total}",
-        "changeAction": "Change number of instalments",
-        "changeTitle": "Change number of instalments",
-        "completedImmutableHint": "{count} instalment(s) already completed: they will not be modified. Minimum allowed is {count}.",
-        "newTotal": "New total",
-        "willAdd": "{count} pending instalment(s) will be added.",
-        "willRemove": "{count} pending instalment(s) will be removed from the end.",
-        "updated": "Number of instalments updated",
-        "showAllSessions": "Show all {count} instalments",
-        "collapseSessions": "Show fewer",
+        "fieldLabel": "تعداد اقساط",
+        "unitPriceLabel": "مبلغ هر قسط",
+        "unitPriceInvalid": "مبلغ باید بیشتر از 0 باشد (مثلاً 80 یا 80.50)",
+        "placeholder": "اختیاری (2 تا 120)",
+        "sessionLabel": "قسط {n} از {total}",
+        "changeAction": "تغییر تعداد اقساط",
+        "changeTitle": "تغییر تعداد اقساط",
+        "completedImmutableHint": "{count} قسط قبلاً انجام شده است و تغییر نمی‌کند. حداقل تعداد مجاز {count} است.",
+        "newTotal": "جمع جدید",
+        "willAdd": "{count} قسط باقی‌مانده اضافه می‌شود.",
+        "willRemove": "{count} قسط باقی‌مانده از انتها حذف می‌شود.",
+        "updated": "تعداد اقساط به‌روزرسانی شد",
+        "showAllSessions": "نمایش هر {count} قسط",
+        "collapseSessions": "نمایش کمتر",
         "errors": {
-          "invalidInteger": "Enter a valid whole number.",
-          "addRange": "Enter a number between {min} and {max}.",
-          "changeRange": "Enter a number between {min} and {max}.",
-          "belowCompleted": "Cannot be less than the {count} already completed instalment(s)."
+          "invalidInteger": "یک عدد صحیح معتبر وارد کنید.",
+          "addRange": "عددی بین {min} و {max} وارد کنید.",
+          "changeRange": "عددی بین {min} و {max} وارد کنید.",
+          "belowCompleted": "نمی‌تواند کمتر از {count} قسط انجام‌شده باشد."
         }
       },
       "uncoveredDiagnoses": {
@@ -1208,47 +1208,47 @@
     "loadError": "نوبت‌ها بارگیری نشد",
     "planAwaitingBudget": "برآورد هزینه در انتظار پذیرش",
     "zoom": {
-      "label": "Calendar zoom",
-      "in": "Zoom in",
-      "out": "Zoom out",
-      "wheelHint": "Ctrl/Cmd + scroll wheel to zoom"
+      "label": "بزرگ‌نمایی تقویم",
+      "in": "بزرگ‌تر کردن",
+      "out": "کوچک‌تر کردن",
+      "wheelHint": "برای بزرگ‌نمایی، Ctrl/Cmd را نگه دارید و چرخ ماوس را بچرخانید"
     },
     "overlap": {
-      "moreCount": "{count} more overlapping appointments",
-      "hiddenTitle": "{count} more in this slot"
+      "moreCount": "{count} نوبت هم‌زمان دیگر",
+      "hiddenTitle": "{count} مورد دیگر در این بازه"
     },
-    "nowLine": "Current time: {time}",
-    "openDayView": "Open {date} in day view",
+    "nowLine": "ساعت فعلی: {time}",
+    "openDayView": "باز کردن {date} در نمای روزانه",
     "hoverCard": {
       "durationMinutes": "{minutes} دقیقه",
       "loadingNotes": "در حال بارگیری یادداشت‌ها…",
       "moreNotes": "+{count} مورد دیگر"
     },
     "mobile": {
-      "dayAriaEmpty": "{date}, no appointments",
-      "dayAriaCount": "{date}, {count} appointment | {date}, {count} appointments",
-      "findSlot": "Find slot",
-      "findSlotTitle": "Find next free slot",
-      "slotDuration": "Duration",
-      "searchSlot": "Search",
-      "searchingSlots": "Searching…",
-      "noSlotIn60Days": "No free slot in the next 60 days",
-      "selectResource": "Select professional or cabinet",
-      "professionalsSection": "Professionals",
-      "cabinetsSection": "Cabinets",
-      "call": "Call",
-      "move": "Move",
-      "open": "Open"
+      "dayAriaEmpty": "{date}، بدون نوبت",
+      "dayAriaCount": "{date}، {count} نوبت | {date}، {count} نوبت",
+      "findSlot": "یافتن بازه آزاد",
+      "findSlotTitle": "یافتن بازه آزاد بعدی",
+      "slotDuration": "مدت",
+      "searchSlot": "جستجو",
+      "searchingSlots": "در حال جستجو…",
+      "noSlotIn60Days": "در 60 روز آینده بازه آزادی وجود ندارد",
+      "selectResource": "یک پزشک یا یونیت انتخاب کنید",
+      "professionalsSection": "پزشکان",
+      "cabinetsSection": "یونیت‌ها",
+      "call": "تماس",
+      "move": "جابه‌جایی",
+      "open": "باز کردن"
     },
     "visitDays": {
-      "legendVisit": "ویزیت علامت‌گذاری‌شده",
+      "legendVisit": "حضور علامت‌گذاری‌شده",
       "legendAppointments": "نوبت‌های ثبت‌شده",
-      "appointmentDaysError": "تعداد نوبت‌ها بارگیری نشد. همچنان می‌توانید روزهای ویزیت را ویرایش کنید.",
+      "appointmentDaysError": "تعداد نوبت‌ها بارگیری نشد. همچنان می‌توانید روزهای حضور را ویرایش کنید.",
       "appointmentCount": "{name}، تعداد نوبت‌ها: {count}",
-      "visitMark": "{name}، ویزیت علامت‌گذاری‌شده",
+      "visitMark": "{name}، حضور علامت‌گذاری‌شده",
       "button": "روزهای حضور",
       "modalTitle": "روزهای حضور متخصصان",
-      "modalSubtitle": "روزهایی را که این متخصص به کلینیک می‌آید مشخص کنید. فقط جهت اطلاع — نوبتی را مسدود یا باز نمی‌کند.",
+      "modalSubtitle": "روزهایی را که این پزشک به کلینیک می‌آید مشخص کنید. فقط جهت اطلاع — نوبتی را مسدود یا باز نمی‌کند.",
       "badgeLabel": "حضور",
       "hint": "برای انتخاب یا حذف روزها روی آن‌ها بزنید.",
       "allDay": "تمام روز",
@@ -1324,9 +1324,9 @@
     }
   },
   "search": {
-    "placeholder": "جستجوی بیماران، نوبت‌ها، پیش‌فاکتورها، فاکتورها، پرداخت‌ها…",
+    "placeholder": "جستجوی بیماران، نوبت‌ها، برآوردهای هزینه، فاکتورها، پرداخت‌ها…",
     "label": "جستجو",
-    "hint": "دست‌کم ۲ حرف بنویسید: نام، شماره تلفن، شماره شناسایی یا شماره سند.",
+    "hint": "دست‌کم 2 حرف بنویسید: نام، شماره تلفن، شماره شناسایی یا شماره سند.",
     "button": "جستجو",
     "open": "باز کردن جستجو",
     "clear": "پاک کردن جستجو",
@@ -1339,7 +1339,7 @@
     "groups": {
       "patients": "بیماران",
       "appointments": "نوبت‌ها",
-      "budgets": "پیش‌فاکتورها",
+      "budgets": "برآوردهای هزینه",
       "invoices": "فاکتورها",
       "payments": "پرداخت‌ها"
     }
@@ -1488,7 +1488,7 @@
     "userActive": "کاربر فعال",
     "isProfessional": "به‌عنوان پزشک کار می‌کند",
     "isProfessionalHelp": "در برنامه نوبت‌دهی نمایش داده می‌شود، ساعات کاری دارد و می‌توان درمان به او تخصیص داد. مدیر هم می‌تواند به‌عنوان پزشک کار کند.",
-    "professionalId": "شماره عضویت نظام پزشکی",
+    "professionalId": "شماره نظام پزشکی",
     "professionalIdHelp": "اختیاری. روی رضایت‌نامه‌های آگاهانه چاپ می‌شود.",
     "userInactiveNote": "(امکان ورود ندارد)",
     "saveChanges": "ذخیره تغییرات",
@@ -1970,8 +1970,8 @@
     "defaultsLoaded": "کاتالوگ بارگیری شد: {categories} دسته، {items} درمان، {vat_types} نوع مالیات بر ارزش افزوده",
     "defaultsFailed": "بارگیری کاتالوگ پیش‌فرض ممکن نشد",
     "loadError": "کاتالوگ درمان‌ها بارگیری نشد",
-    "isRecurring": "Allows instalments",
-    "isRecurringHint": "Only treatments with this option accept a number of instalments in a treatment plan (12 prefilled)."
+    "isRecurring": "امکان قسط‌بندی",
+    "isRecurringHint": "فقط درمان‌هایی که این گزینه را دارند در طرح درمان تعداد اقساط می‌گیرند (پیش‌فرض 12)."
   },
   "placeholders": {
     "selectRole": "انتخاب نقش..."
@@ -2238,7 +2238,7 @@
         "submit": "ثبت",
         "channels": {
           "call": "تماس تلفنی",
-          "whatsapp": "واتس‌اپ",
+          "whatsapp": "WhatsApp",
           "email": "ایمیل",
           "in_person": "حضوری در کلینیک",
           "other": "سایر"
@@ -2306,8 +2306,8 @@
       "done": "انجام‌شده",
       "budgetTitle": "برآورد هزینه",
       "confirmPlan": "تأیید طرح درمان",
-      "confirmWaiting": "پس از تأیید طرح توسط دندان‌پزشک، برآورد هزینه ایجاد می‌شود.",
-      "confirmHint": "تنها دندان‌پزشک می‌تواند طرح درمان را تأیید کند.",
+      "confirmWaiting": "پس از تأیید طرح توسط دندانپزشک، برآورد هزینه ایجاد می‌شود.",
+      "confirmHint": "تنها دندانپزشک می‌تواند طرح درمان را تأیید کند.",
       "presentBudget": "ارائه برآورد هزینه",
       "presented": "برآورد هزینه ارائه شد",
       "editAmounts": "ویرایش مبالغ",
@@ -2317,8 +2317,8 @@
       "confirmedPlan": "طرح تأییدشده",
       "confirmedLineNote": "این طرح پیش‌تر تأیید شده است: در اینجا فقط می‌توانید آن را انجام‌شده ثبت کنید. برای تغییر، آن را از بخش طرح‌های درمان دوباره باز کنید.",
       "looseNote": "این درمان در هیچ طرحی نیست.",
-      "removeLooseTitle": "حذف درمان از نمودار دندان",
-      "removeLooseDescription": "این درمان از نمودار دندان حذف خواهد شد. آیا می‌خواهید ادامه دهید؟",
+      "removeLooseTitle": "حذف درمان از چارت دندانی",
+      "removeLooseDescription": "این درمان از چارت دندانی حذف خواهد شد. آیا می‌خواهید ادامه دهید؟",
       "settings": {
         "title": "چارت دندانی یکپارچه",
         "description": "یافته‌ها، درمان‌های برنامه‌ریزی‌شده و کارهای انجام‌شده را در یک چارت دندانی در پرونده بالینی بیمار ترکیب می‌کند.",
@@ -2749,13 +2749,13 @@
     "messageDetail": {
       "title": "جزئیات پیام",
       "description": "جزئیات تحویل و محتوای این پیام.",
-      "loadError": "بارگذاری پیام ممکن نشد.",
+      "loadError": "بارگیری پیام ممکن نشد.",
       "close": "بستن",
       "fields": {
         "channel": "کانال",
         "direction": "جهت",
         "recipient": "گیرنده",
-        "template": "قالب",
+        "template": "الگو",
         "subject": "موضوع",
         "status": "وضعیت",
         "attempts": "تلاش‌ها",
@@ -2773,7 +2773,7 @@
       "channels": {
         "email": "ایمیل",
         "whatsapp": "WhatsApp",
-        "sms": "SMS",
+        "sms": "پیامک",
         "push": "اعلان فوری"
       },
       "directions": {
@@ -2798,26 +2798,26 @@
         "appointment_started": "نوبت قبلاً شروع شده یا انجام شده بود",
         "verified_consent_required": "بیمار رضایت لازم را نداده است",
         "whatsapp_consent_required": "رضایت WhatsApp لازم است",
-        "sms_rate_limited": "سقف روزانه SMS پر شده است"
+        "sms_rate_limited": "سقف روزانه پیامک پر شده است"
       },
       "content": {
         "title": "محتوا",
-        "rerendered": "محتوا از قالب دوباره ساخته شد",
-        "rerenderedHint": "نسخه‌ای از این پیام نگهداری نشده است. اگر از آن زمان قالب یا طراحی مطب تغییر کرده باشد، ممکن است با آنچه بیمار دریافت کرده متفاوت باشد.",
+        "rerendered": "محتوا از الگو دوباره ساخته شد",
+        "rerenderedHint": "نسخه‌ای از این پیام نگهداری نشده است. اگر از آن زمان الگو یا طراحی کلینیک تغییر کرده باشد، ممکن است با آنچه بیمار دریافت کرده متفاوت باشد.",
         "emailFrame": "محتوای ایمیل",
         "textVersion": "نسخه متن ساده"
       },
       "reasons": {
         "context_unavailable": "محتوا دیگر در دسترس نیست، زیرا داده‌ها پاک شده یا هرگز ذخیره نشده‌اند.",
-        "template_not_found": "محتوا قابل نمایش نیست، زیرا قالب دیگر وجود ندارد.",
-        "render_failed": "بازسازی محتوا از قالب ممکن نشد."
+        "template_not_found": "محتوا قابل نمایش نیست، زیرا الگو دیگر وجود ندارد.",
+        "render_failed": "بازسازی محتوا از الگو ممکن نشد."
       }
     },
     "branding": {
       "title": "طراحی ایمیل",
-      "hint": "برای درمانگاه لوگو یا رنگ انتخاب کنید. تغییرات بعدی صفحه رزرو همگام نمی‌شوند.",
+      "hint": "برای این کلینیک لوگو یا رنگ انتخاب کنید. تغییرات بعدی صفحه رزرو همگام نمی‌شوند.",
       "copy": "کپی از رزرو آنلاین",
-      "logo": "لوگوی درمانگاه",
+      "logo": "لوگوی کلینیک",
       "upload": "بارگذاری لوگو",
       "remove": "حذف لوگو",
       "color": "رنگ تأکیدی",
@@ -2853,15 +2853,15 @@
     "missingSchedules": "برنامه زمانی فعال نیست. یادآوری بر حسب ساعت است.",
     "missingHours": "ساعات کاری هفتگی تنظیم نشده است. تا آن زمان از ساعت استفاده می‌شود.",
     "reminderMode": "زمان یادآوری",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
-    "calendarRange": "۱ تا ۳۰ روز و زمان معتبر وارد کنید.",
+    "byHours": "ساعت قبل | ساعت قبل",
+    "byOpenDays": "روز کاری قبل | روز کاری قبل",
+    "atClinicTime": "ساعت",
+    "calendarRange": "1 تا 30 روز و زمان معتبر وارد کنید.",
     "hoursBefore": "ساعت قبل",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "ارسال",
+    "atClinicTimeLabel": "ساعت ارسال (به وقت کلینیک)",
+    "fallbackToggle": "جایگزین: {hours} ساعت",
+    "fallbackIntro": "اگر تقویم تنظیم نشده باشد، ارسال",
     "hoursBeforeRange": "یک عدد صحیح بین 1 تا 168 ساعت وارد کنید.",
     "testConnection": "آزمایش اتصال",
     "testEmailTitle": "ارسال ایمیل آزمایشی",
@@ -2893,8 +2893,8 @@
       "invoice_sent_desc": "پیام حاوی فاکتور هنگام ارسال آن برای بیمار",
       "budget_reminder": "یادآوری برآورد هزینه",
       "budget_reminder_desc": "پیگیری برآوردهای هزینه بی‌پاسخ (7 و 14 روز)",
-      "recall_reminder": "یادآوری مراجعه دوره‌ای",
-      "recall_reminder_desc": "یادآوری برای گرفتن نوبت مراجعه دوره‌ای"
+      "recall_reminder": "یادآوری چکاپ دوره‌ای",
+      "recall_reminder_desc": "یادآوری برای گرفتن نوبت چکاپ دوره‌ای"
     },
     "sendConfirmation": "ارسال تأییدیه",
     "sendReminder": "ارسال یادآوری",
@@ -3760,7 +3760,7 @@
     "all": "انتخاب همه",
     "select": "انتخاب {name}",
     "action": "اقدام",
-    "whatsapp": "یادآوری واتس‌اپ",
+    "whatsapp": "یادآوری WhatsApp",
     "email": "یادآوری ایمیلی",
     "auto": "یادآوری از طریق کانال بیمار",
     "confirm": "علامت‌گذاری به‌عنوان تأییدشده",
@@ -3774,19 +3774,19 @@
     "error": "پردازش ممکن نشد",
     "phone": "تلفن",
     "mail": "ایمیل",
-    "optedIn": "واتس‌اپ با رضایت"
+    "optedIn": "WhatsApp با رضایت"
   },
   "productionReport": {
-    "title": "عملکرد به تفکیک متخصص",
+    "title": "عملکرد به تفکیک پزشک",
     "sortBy": "مرتب‌سازی بر اساس",
     "ascending": "صعودی",
     "descending": "نزولی",
     "sortedBy": "مرتب‌شده بر اساس: {field} ({direction})",
-    "allProfessionals": "همه متخصصان",
-    "unassigned": "بدون متخصص",
-    "unknownProfessional": "نام متخصص در دسترس نیست",
+    "allProfessionals": "همه پزشکان",
+    "unassigned": "بدون پزشک",
+    "unknownProfessional": "نام پزشک در دسترس نیست",
     "unknownTreatment": "درمان بدون نام",
-    "professional": "متخصص",
+    "professional": "پزشک",
     "from": "از تاریخ",
     "to": "تا تاریخ",
     "apply": "نمایش گزارش",
