@@ -251,7 +251,12 @@
       "changeButton": "Időpont kérése",
       "conflict": "Ez az időpont már nem elérhető. Válasszon másikat.",
       "rateLimited": "Túl sok próbálkozás. Próbálja később.",
-      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt."
+      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt.",
+      "calendarTitle": "Hozzáadás a naptáramhoz",
+      "calendarGoogle": "Google Naptár",
+      "calendarIcs": "Letöltés (.ics) · Apple / Outlook",
+      "calendarNote": "Csak dátum, időpont és rendelő. Klinikai adatok nélkül.",
+      "calendarEventLabel": "Időpont"
     }
   }
 }

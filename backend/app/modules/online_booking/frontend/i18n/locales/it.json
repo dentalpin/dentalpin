@@ -251,7 +251,12 @@
       "changeButton": "Richiedi questo orario",
       "conflict": "Questo orario non è più disponibile. Scegline un altro.",
       "rateLimited": "Troppi tentativi. Riprova più tardi.",
-      "error": "Qualcosa è andato storto. Riprova o chiama lo studio."
+      "error": "Qualcosa è andato storto. Riprova o chiama lo studio.",
+      "calendarTitle": "Aggiungi al mio calendario",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Scarica (.ics) · Apple / Outlook",
+      "calendarNote": "Solo data, ora e clinica. Nessun dato clinico.",
+      "calendarEventLabel": "Appuntamento"
     }
   }
 }

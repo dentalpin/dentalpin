@@ -251,7 +251,12 @@
       "changeButton": "Poproś o ten termin",
       "conflict": "Ten termin jest już niedostępny. Wybierz inny.",
       "rateLimited": "Zbyt wiele prób. Spróbuj później.",
-      "error": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń do gabinetu."
+      "error": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń do gabinetu.",
+      "calendarTitle": "Dodaj do mojego kalendarza",
+      "calendarGoogle": "Kalendarz Google",
+      "calendarIcs": "Pobierz (.ics) · Apple / Outlook",
+      "calendarNote": "Tylko data, godzina i klinika. Bez danych klinicznych.",
+      "calendarEventLabel": "Wizyta"
     }
   }
 }
