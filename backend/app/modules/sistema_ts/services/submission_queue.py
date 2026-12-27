@@ -21,7 +21,12 @@ from app.core.email.encryption import decrypt_password
 
 from ..models import SistemaTsDocument, SistemaTsSettings
 from . import ts_client
-from .documents import DocumentError, build_request, sync_clinic
+from .documents import (
+    DocumentError,
+    build_request,
+    queue_variazione_if_opposed,
+    sync_clinic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -80,8 +85,8 @@ async def _due(db: AsyncSession, clinic_id: UUID, environment: str) -> list[Sist
 
 
 # "Identificativo documento fiscale / documento di rimborso già presente" in
-# the Sistema TS error table (v1.1): the same idSpesa, i.e. partita IVA, issue
-# date, device and number, is already filed.
+# the Sistema TS error table (v1.1). We send partita IVA, issue date, device
+# and number as that identifier.
 _ALREADY_FILED = {"inserimento": {"S017"}, "rimborso": {"S023"}}
 
 
@@ -176,6 +181,8 @@ async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
         settings.last_error = None
         state = _apply_response(doc, resp)
         counters["accepted" if state.startswith("accepted") else "rejected"] += 1
+        if doc.operation == "inserimento" and _already_filed(doc, resp):
+            await queue_variazione_if_opposed(db, settings, doc)
         await db.commit()
     return counters
 

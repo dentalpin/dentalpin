@@ -54,6 +54,6 @@ factura, un panel muestra lo enviado para esa factura.
 | Estado | Significado | Qué hacer |
 |---|---|---|
 | Por enviar | en cola para el siguiente ciclo | nada |
-| Aceptado / Aceptado con avisos | el Sistema TS devolvió un protocollo | nada; los avisos se muestran |
+| Aceptado / Aceptado con avisos | el Sistema TS devolvió un protocollo, o respondió que el documento ya estaba presentado (S017, o S023 en un reembolso; en ese caso no hay protocollo) | nada; los avisos se muestran. Si nunca habías enviado esa factura, comprueba que otra clínica con tu misma partita IVA no use los mismos números |
 | Rechazado | error bloqueante (p. ej. un codice fiscale no válido) | corrige los datos y **Reintentar** |
 | Fallido | el servicio no respondió tras ocho intentos | revisa las credenciales y **Reintentar** |

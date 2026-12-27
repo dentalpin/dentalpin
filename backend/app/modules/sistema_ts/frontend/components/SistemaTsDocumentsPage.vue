@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSistemaTs, fmtWhen, fmtDate, TS_STATES, type TsDocument } from '../composables/useSistemaTs'
+import { useSistemaTs, fmtWhen, fmtDate, warningText, TS_STATES, type TsDocument } from '../composables/useSistemaTs'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 
@@ -176,6 +176,12 @@ async function onProcessNow() {
                   class="text-xs text-red-500 mt-0.5 max-w-xs break-words"
                 >
                   {{ d.error_message }}
+                </div>
+                <div
+                  v-if="warningText(d)"
+                  class="text-xs text-amber-600 mt-0.5 max-w-xs break-words"
+                >
+                  {{ warningText(d) }}
                 </div>
               </td>
               <td class="py-2 pr-2 font-mono text-xs">

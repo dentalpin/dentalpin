@@ -300,6 +300,36 @@ async def test_a_document_already_filed_can_still_be_changed(db_session, monkeyp
     assert (await _production_states(db_session))[1:] == [(operation, "accepted")]
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("opposed", [True, False])
+async def test_a_filed_copy_is_corrected_when_the_patient_is_opposed(
+    db_session, monkeypatch, opposed
+):
+    """The copy already filed may be from before the opposition."""
+    clinic, user, settings = await make_clinic(db_session)
+    patient = await make_patient(db_session, clinic)
+    await make_invoice(db_session, clinic, user, patient)
+    if opposed:
+        db_session.add(
+            SistemaTsPatientOpposition(
+                clinic_id=clinic.id, patient_id=patient.id, opposed_since=date(2026, 3, 6)
+            )
+        )
+    settings.environment = "prod"
+    await db_session.commit()
+
+    async def production(xml, **k):
+        return _already_present("S017") if "inserimento" in xml.lower() else OK
+
+    monkeypatch.setattr(ts_client, "send", production)
+    for _ in range(3):
+        await q.process_clinic(db_session, clinic.id)
+    assert await _production_states(db_session) == [
+        ("inserimento", "accepted_with_warnings"),
+        *([("variazione", "accepted")] if opposed else []),
+    ]
+
+
 @pytest.mark.parametrize(
     ("operation", "codes", "state"),
     [

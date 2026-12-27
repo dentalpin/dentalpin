@@ -309,22 +309,35 @@ async def queue_variazioni_for_patient(
     )
     n = 0
     for doc in accepted:
-        invoice = (
-            await db.execute(
-                select(Invoice)
-                .options(selectinload(Invoice.items))
-                .where(Invoice.id == doc.invoice_id)
-            )
-        ).scalar_one_or_none()
-        if invoice is None or invoice.status == "voided":
-            continue
-        pending = await _latest(db, settings, invoice.id, "variazione")
-        if pending is not None and pending.state == "pending":
-            continue
-        await _new_document(db, settings, ident, invoice, "variazione", refers_to=doc)
-        n += 1
+        n += await _queue_variazione(db, settings, ident, doc)
     await db.flush()
     return n
+
+
+async def queue_variazione_if_opposed(
+    db: AsyncSession, settings: SistemaTsSettings, doc: SistemaTsDocument
+) -> None:
+    """The service already had ``doc``, perhaps from before the opposition, so
+    with the codice fiscale (#1792)."""
+    if await is_opposed(db, doc.clinic_id, doc.patient_id):
+        await _queue_variazione(db, settings, await clinic_identity(db, settings), doc)
+
+
+async def _queue_variazione(
+    db: AsyncSession, settings: SistemaTsSettings, ident: ClinicIdentity, doc: SistemaTsDocument
+) -> bool:
+    invoice = (
+        await db.execute(
+            select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == doc.invoice_id)
+        )
+    ).scalar_one_or_none()
+    if invoice is None or invoice.status == "voided":
+        return False
+    pending = await _latest(db, settings, invoice.id, "variazione")
+    if pending is not None and pending.state == "pending":
+        return False
+    await _new_document(db, settings, ident, invoice, "variazione", refers_to=doc)
+    return True
 
 
 def _cert_bytes(settings: SistemaTsSettings) -> bytes | None:
