@@ -80,7 +80,7 @@ class PatientMapper:
         self._alert_pipeline: PatientAlertMapper | None = None
         # ``client.source_id`` → parsed payload, scoped per job_id.
         # ``client`` rows are processed after patients in the topo
-        # order (FALLBACK_MAPPER writes RawEntity) but we need their
+        # order (the fallback writes RawEntity) but we need their
         # contact + billing data when materialising each Patient. Lazy
         # one-pass scan over ``ctx.handle.entity_iter('client')``.
         self._loaded_job_id: UUID | None = None

@@ -42,12 +42,13 @@ from .events import (
     publish_job_started,
 )
 from .mappers import (
-    FALLBACK_MAPPER,
-    MAPPERS,
     MapperContext,
     MappingResolver,
     ProfessionalFilterOptions,
+    RawEntityMapper,
+    build_mappers,
 )
+from .mappers.budget_line import BudgetLineMapper
 from .models import EntityMapping, FileStaging, ImportJob, ImportWarning
 from .schemas import (
     EntityPreview,
@@ -408,6 +409,9 @@ class ImportJobService:
             len(resolver._cache),
             len(resolver._skipped_cache),
         )
+        line_mapper = BudgetLineMapper()
+        mappers = build_mappers(line_mapper)
+        fallback = RawEntityMapper()
         ctx = MapperContext(
             db=db,
             clinic_id=job.clinic_id,
@@ -426,7 +430,7 @@ class ImportJobService:
             entity_types = ordered_entity_types(list(handle.entity_counts().keys()))
 
             for entity_type in entity_types:
-                mapper = MAPPERS.get(entity_type, FALLBACK_MAPPER)
+                mapper = mappers.get(entity_type, fallback)
                 processed_in_batch = 0
                 for row in _pipeline_rows(handle, entity_type):
                     canonical_uuid, source_id, source_system, payload_json, raw_json, _ts = row
@@ -531,7 +535,7 @@ class ImportJobService:
             # of lines instead of N times during ingest (O(N²) per
             # budget). Same idea would apply to other aggregates if
             # they get added.
-            await ImportJobService._finalise_migrated_budgets(db, job)
+            await ImportJobService._finalise_migrated_budgets(db, job, line_mapper)
             # Pending plan items need a session to be completable;
             # runs after every ``applied_treatment_phase`` has landed.
             await ImportJobService._finalise_migrated_plan_sessions(db, job)
@@ -582,7 +586,9 @@ class ImportJobService:
                 )
 
     @staticmethod
-    async def _finalise_migrated_budgets(db: AsyncSession, job: ImportJob) -> None:
+    async def _finalise_migrated_budgets(
+        db: AsyncSession, job: ImportJob, line_mapper: BudgetLineMapper
+    ) -> None:
         """Apply deferred budget post-processing once the pipeline is done.
 
         - **Status promotion**: the ``budget_line`` mapper accumulates
@@ -605,8 +611,7 @@ class ImportJobService:
         # walks BudgetItem regardless of Budget.status, so order is
         # irrelevant for arithmetic, but doing the UPDATE first keeps
         # the SELECT for recalc cheap (no extra status read needed).
-        line_mapper = MAPPERS.get("budget_line")
-        accept_pending: set = getattr(line_mapper, "_budgets_to_accept", set())
+        accept_pending = line_mapper._budgets_to_accept
         if accept_pending:
             pending = list(accept_pending)
             for batch_start in range(0, len(pending), 500):
@@ -633,7 +638,7 @@ class ImportJobService:
         # (``payload.applied_treatment_uuid``), so we collect those
         # pairs during budget_line ingest and resolve them here once
         # the applied_treatment mappings exist.
-        pending_links: list = getattr(line_mapper, "_pending_treatment_links", [])
+        pending_links = line_mapper._pending_treatment_links
         if pending_links:
             from app.modules.odontogram.models import Treatment as _Treatment
             from app.modules.treatment_plan.models import PlannedTreatmentItem
