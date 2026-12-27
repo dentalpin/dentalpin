@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
 - feat(#1835): expose a production report action on the payments report through the reports module slot.
 - feat: the patient name on `/payments` (desktop table and mobile cards) is a link to `/patients/{id}?tab=administration&adminMode=payments`, shown only with `patients.read`; frontend only.
