@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1784): resuming an import, or importing a newer file of the same clinic, keeps the invoices and the family payments. The client → patients index is filled for links mapped by an earlier run too; it stayed empty, so invoices identified by `client_uuid` were skipped and a family payment went to one patient. Quotes of an interrupted run are accepted, linked to their treatments and totalled, and a planned row whose performed twin was already imported resolves to it.
 - fix(#1784): an import interrupted by a restart no longer stays in `executing`. A job that runs every minute marks it `failed`, so it can be run again. The running import holds a Postgres advisory lock, so a live one is never touched.
 - fix(#1785): build fresh mappers for each import run. Treatment pairing, refund matching, quote numbering and deferred budget links now belong to the file being imported.
