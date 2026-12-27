@@ -91,25 +91,38 @@ async def _job_session(job_id: UUID) -> AsyncIterator[AsyncSession | None]:
     ``None`` when another import holds the lock.
     """
     async with engine.connect() as conn:
-        locked = await conn.scalar(select(func.pg_try_advisory_lock(_job_lock_key(job_id))))
-        # The lock belongs to the connection, not to this transaction; the
-        # session below must start its own to be able to commit.
-        await conn.commit()
-        if not locked:
-            yield None
-            return
+        locked: bool | None = None  # None: stopped before the answer arrived
         try:
-            async with async_session_maker(bind=conn) as session:
-                yield session
+            locked = await conn.scalar(select(func.pg_try_advisory_lock(_job_lock_key(job_id))))
+            # The lock belongs to the connection, not to this transaction; the
+            # session below must start its own to be able to commit.
+            await conn.commit()
+            if locked:
+                async with async_session_maker(bind=conn) as session:
+                    yield session
+            else:
+                yield None
         finally:
-            try:
-                await conn.rollback()
-                await conn.execute(select(func.pg_advisory_unlock(_job_lock_key(job_id))))
-                await conn.commit()
-            except Exception:
-                # Never give a connection that may still hold the lock back to
-                # the pool.
-                await conn.invalidate()
+            if locked is not False:
+                try:
+                    await conn.rollback()
+                    await conn.execute(select(func.pg_advisory_unlock(_job_lock_key(job_id))))
+                    await conn.commit()
+                except BaseException:
+                    # Also on a cancelled task: never give a connection that
+                    # may still hold the lock back to the pool.
+                    await conn.invalidate()
+                    raise
+
+
+def _unfinished_job_ids(job: ImportJob) -> Any:
+    """This job and the clinic's failed ones. A failed job never finished the
+    post-pipeline passes, and what it imported stays mapped under its own id
+    when the file is uploaded again (#1784)."""
+    return select(ImportJob.id).where(
+        ImportJob.clinic_id == job.clinic_id,
+        (ImportJob.id == job.id) | (ImportJob.status == "failed"),
+    )
 
 
 class ImportJobService:
@@ -698,7 +711,8 @@ class ImportJobService:
                     )
                     .values(status="accepted", accepted_via="manual")
                 )
-            await db.commit()
+            # Committed with the links below: a draft tells a resumed run that
+            # neither was done.
             logger.info(
                 "post-pipeline: promoted %d budgets to accepted (job %s)",
                 len(pending),
@@ -782,14 +796,7 @@ class ImportJobService:
                 & (EntityMapping.entity_type == "budget_line"),
             )
             .where(
-                # A failed job never got here: its lines are mapped under its
-                # own id when the file is uploaded again (#1784).
-                EntityMapping.job_id.in_(
-                    select(ImportJob.id).where(
-                        ImportJob.clinic_id == job.clinic_id,
-                        (ImportJob.id == job.id) | (ImportJob.status == "failed"),
-                    )
-                ),
+                EntityMapping.job_id.in_(_unfinished_job_ids(job)),
                 EntityMapping.clinic_id == job.clinic_id,
             )
             .distinct()
@@ -896,7 +903,8 @@ class ImportJobService:
         disappear from the dropdown — so the migrated appointments
         render to nobody and the operator perceives them as "missing".
 
-        Fix: after the pipeline runs, any user that this job mapped AND
+        Fix: after the pipeline runs, any user that this job (or a failed
+        one before it) mapped AND
         that now owns at least one ``Appointment`` or ``Treatment``
         (i.e. shows up as the responsible clinician) is promoted to
         ``dentist`` in this clinic's ``ClinicMembership``. Admins still
@@ -910,10 +918,10 @@ class ImportJobService:
         from app.modules.agenda.models import Appointment
         from app.modules.odontogram.models import Treatment
 
-        # Users mapped by this job.
+        # Users mapped by this job or by a failed one.
         user_ids_q = await db.execute(
             select(EntityMapping.dentalpin_id).where(
-                EntityMapping.job_id == job.id,
+                EntityMapping.job_id.in_(_unfinished_job_ids(job)),
                 EntityMapping.entity_type.in_(("user", "professional")),
             )
         )

@@ -35,7 +35,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.clinical_notes.models import ClinicalNote
@@ -532,6 +532,7 @@ class AppliedTreatmentMapper:
                     patient_id=patient_id,
                     tooth_number=tn,
                     tooth_record_id=tooth_record_id,
+                    treatment_id=treatment.id,
                     new_condition=artefact_condition,
                     effective_date=effective_state_date,
                 )
@@ -539,7 +540,17 @@ class AppliedTreatmentMapper:
             await ctx.db.flush()
 
         # 2) PlannedTreatmentItem — links the plan to the Treatment.
-        sequence = self._next_sequence.get(plan_id, 0) + 1
+        if plan_id not in self._next_sequence:
+            # The plan can have items from an earlier run (#1784).
+            self._next_sequence[plan_id] = (
+                await ctx.db.scalar(
+                    select(func.max(PlannedTreatmentItem.sequence_order)).where(
+                        PlannedTreatmentItem.treatment_plan_id == plan_id
+                    )
+                )
+                or 0
+            )
+        sequence = self._next_sequence[plan_id] + 1
         self._next_sequence[plan_id] = sequence
         item = PlannedTreatmentItem(
             clinic_id=ctx.clinic_id,
@@ -829,6 +840,7 @@ class AppliedTreatmentMapper:
         patient_id: UUID,
         tooth_number: int,
         tooth_record_id: UUID,
+        treatment_id: UUID,
         new_condition: str,
         effective_date: datetime,
     ) -> None:
@@ -841,22 +853,48 @@ class AppliedTreatmentMapper:
         was extracted keeps the implant as final state).
         """
         key = (ctx.clinic_id, patient_id, tooth_number)
+        if key not in self._tooth_state:
+            earlier = await self._imported_tooth_state(ctx, tooth_record_id, treatment_id)
+            if earlier is not None:
+                self._tooth_state[key] = earlier
         current = self._tooth_state.get(key)
-        if current is not None:
-            current_condition, current_date = current
-            if effective_date < current_date:
-                return
-            if effective_date == current_date and (
-                _CONDITION_PRECEDENCE.get(new_condition, 0)
-                <= _CONDITION_PRECEDENCE.get(current_condition, 0)
-            ):
-                return
+        if current is not None and _tooth_state_rank(
+            new_condition, effective_date
+        ) <= _tooth_state_rank(*current):
+            return
         self._tooth_state[key] = (new_condition, effective_date)
         await ctx.db.execute(
             ToothRecord.__table__.update()
             .where(ToothRecord.id == tooth_record_id)
             .values(general_condition=new_condition)
         )
+
+    async def _imported_tooth_state(
+        self, ctx: MapperContext, tooth_record_id: UUID, treatment_id: UUID
+    ) -> tuple[str, datetime] | None:
+        """The state earlier runs left on the tooth, read from the treatments
+        they imported (#1784). ``treatment_id`` is the one being written."""
+        rows = await ctx.db.execute(
+            select(
+                Treatment.clinical_type,
+                func.coalesce(Treatment.performed_at, Treatment.recorded_at),
+            )
+            .join(TreatmentTooth, TreatmentTooth.treatment_id == Treatment.id)
+            .where(
+                TreatmentTooth.tooth_record_id == tooth_record_id,
+                Treatment.clinic_id == ctx.clinic_id,
+                Treatment.source_module == "migration_import",
+                Treatment.status == "performed",
+                Treatment.deleted_at.is_(None),
+                Treatment.id != treatment_id,
+            )
+        )
+        states = [
+            (_CLINICAL_TYPE_TO_TOOTH_CONDITION[clinical_type], effective_date)
+            for clinical_type, effective_date in rows
+            if clinical_type in _CLINICAL_TYPE_TO_TOOTH_CONDITION
+        ]
+        return max(states, key=lambda state: _tooth_state_rank(*state), default=None)
 
     async def _tooth_record_id(
         self, ctx: MapperContext, *, patient_id: UUID, tooth_number: int
@@ -995,6 +1033,10 @@ class AppliedTreatmentMapper:
 
         self._plan_cache[cache_key] = plan_id
         return plan_id
+
+
+def _tooth_state_rank(condition: str, effective_date: datetime) -> tuple[datetime, int]:
+    return effective_date, _CONDITION_PRECEDENCE.get(condition, 0)
 
 
 def _coerce_int(value: Any) -> int | None:

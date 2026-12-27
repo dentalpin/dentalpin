@@ -150,8 +150,12 @@ mappers. Used to bump `ImportJob.processed_entities`.
   UUID".
 - **Idempotency is per `(clinic_id, source_system, canonical_uuid,
   entity_type)`.** Re-running execute on the same job is safe. A mapper
-  that fills in-memory state (on `ctx` or on itself) must fill it before
-  the already-mapped early return, or a resumed run misses it (#1784).
+  that keeps in-memory state (on `ctx` or on itself) must fill it before
+  the already-mapped early return or read what earlier runs left from the
+  database, and a post-pipeline pass must include the rows of the
+  clinic's failed jobs (`_unfinished_job_ids`), or a resumed run ends
+  differently (#1784). `test_resume_matches_full_run.py` stops an import
+  after every commit and compares: add new entities there.
 - **An `executing` job holds an advisory lock** on the connection it
   works with (`_job_session`).
   `tasks.py` marks `executing` jobs without one as `failed`: their

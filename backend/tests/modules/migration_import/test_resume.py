@@ -1,18 +1,20 @@
 """Resuming an import, and releasing one a restart interrupted (#1784)."""
 
+import asyncio
 from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.auth.models import User
 from app.modules.billing.models import Invoice
 from app.modules.budget.models import Budget, BudgetItem
 from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
 from app.modules.migration_import.models import EntityMapping, ImportJob, ImportWarning
-from app.modules.migration_import.service import ImportJobService, _job_session
+from app.modules.migration_import.service import ImportJobService, _job_lock_key, _job_session
 from app.modules.migration_import.tasks import fail_interrupted_imports
 from app.modules.odontogram.models import Treatment
 from app.modules.payments.models import Payment
@@ -216,6 +218,29 @@ async def test_only_a_job_without_a_live_task_is_marked_failed(db_session, test_
     await db_session.refresh(job)
     assert job.status == "failed"
     assert "interrupted" in job.error
+
+
+async def test_an_import_cancelled_during_the_unlock_releases_the_lock(db_session, monkeypatch):
+    job_id = uuid4()
+    execute = AsyncConnection.execute
+
+    async def cancelled(self, statement, *args, **kwargs):
+        if "pg_advisory_unlock" in str(statement):
+            raise asyncio.CancelledError
+        return await execute(self, statement, *args, **kwargs)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(AsyncConnection, "execute", cancelled)
+        with pytest.raises(asyncio.CancelledError):
+            async with _job_session(job_id):
+                pass
+
+    # Not the app's pool: it could hand back the connection that has the lock.
+    for _ in range(50):
+        if await db_session.scalar(select(func.pg_try_advisory_xact_lock(_job_lock_key(job_id)))):
+            return
+        await asyncio.sleep(0.1)
+    pytest.fail("the lock is still held")
 
 
 async def test_a_running_import_is_not_marked_failed(

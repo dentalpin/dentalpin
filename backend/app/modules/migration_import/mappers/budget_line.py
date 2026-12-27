@@ -81,17 +81,20 @@ class BudgetLineMapper:
     ) -> UUID | None:
         existing = await ctx.resolver.get("budget_line", canonical_uuid)
         if existing is not None:
-            # A budget with performed lines is still a draft only when the run
-            # that created it died before the post-pipeline pass (#1784).
+            # The post-pipeline pass accepts the budget and links the line in
+            # one commit; it did not get there when either is missing (#1784).
             applied_uuid = payload.get("applied_treatment_uuid")
             if applied_uuid not in (None, ""):
-                budget_id = await ctx.db.scalar(
-                    select(Budget.id)
-                    .join(BudgetItem, BudgetItem.budget_id == Budget.id)
-                    .where(BudgetItem.id == existing, Budget.status == "draft")
-                )
-                if budget_id is not None:
+                budget_id, budget_status, treatment_id = (
+                    await ctx.db.execute(
+                        select(Budget.id, Budget.status, BudgetItem.treatment_id)
+                        .join(BudgetItem, BudgetItem.budget_id == Budget.id)
+                        .where(BudgetItem.id == existing)
+                    )
+                ).one_or_none() or (None, None, None)
+                if budget_status == "draft":
                     self._budgets_to_accept.add(budget_id)
+                if budget_status == "draft" or (budget_id and treatment_id is None):
                     self._pending_treatment_links.append((existing, str(applied_uuid)))
             return existing
 
