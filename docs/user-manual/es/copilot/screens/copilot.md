@@ -53,11 +53,15 @@ primeras encadenan varios pasos:
   presupuestos sin respuesta, en un solo resumen.
 - **Preparar una visita** — ficha del paciente, su cita, rellamadas,
   presupuestos abiertos e historial de cobros en una pantalla.
-- **Cubrir un hueco** — tras una cancelación para hoy mismo propone pacientes de la
+- **Cubrir un hueco** — tras una cancelación propone pacientes de la
   lista de rellamadas (priorizando urgentes), agenda al elegido y
   registra el intento de llamada.
 
 Solo ves los chips de las acciones que tu rol permite.
+
+Cuando se cancela una cita de hoy que aún no ha empezado, el asistente
+muestra además un aviso con la hora liberada y ofrece buscar un paciente
+para ese hueco. El aviso caduca a esa hora.
 
 ## Pendientes
 

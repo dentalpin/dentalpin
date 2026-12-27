@@ -53,11 +53,15 @@ several steps:
   unanswered budgets in one summary.
 - **Prepare a visit** — patient record, their appointment, recalls,
   open budgets and payment history on one screen.
-- **Fill a gap** — after a cancellation for later today it suggests patients from the
+- **Fill a gap** — after a cancellation it suggests patients from the
   recall list (urgent first), books the chosen one and logs the call
   attempt.
 
 You only see chips for actions your role allows.
+
+When an appointment for later today is cancelled, the assistant also
+shows a notice with the freed time and offers to find a patient for it.
+The notice expires at that time.
 
 ## To do (Pendientes)
 
