@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Recalls",
+    "appointmentLinked": "Termin verknüpft",
     "callList": "Anrufliste",
     "noMatchingRecalls": "Keine passenden Rückrufe",
     "showingRange": "{from}–{to} von {total}",

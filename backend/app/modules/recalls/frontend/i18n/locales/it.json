@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Richiami",
+    "appointmentLinked": "Appuntamento collegato",
     "callList": "Lista chiamate",
     "noMatchingRecalls": "Nessun richiamo corrisponde ai filtri",
     "showingRange": "{from}–{to} di {total}",

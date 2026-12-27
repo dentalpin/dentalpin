@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Rappels",
+    "appointmentLinked": "Rendez-vous lié",
     "callList": "Liste d'appels",
     "noMatchingRecalls": "Aucun rappel correspondant aux filtres",
     "showingRange": "{from}–{to} sur {total}",

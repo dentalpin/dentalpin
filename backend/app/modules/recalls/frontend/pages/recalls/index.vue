@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { formatConversion } from '../../composables/useRecalls'
 import type { Recall, RecallDashboardStats, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { clinicToday } from '~~/app/utils/wallClock'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -10,6 +11,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const recallsApi = useRecalls()
+const { currentClinic } = useClinic()
 const { can } = usePermissions()
 
 if (!can(PERMISSIONS.recalls.read)) {
@@ -42,8 +44,7 @@ const pageSize = ref(50)
 const isLoading = ref(false)
 
 function defaultMonthIso(): string {
-  const today = new Date()
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`
+  return `${clinicToday(currentClinic.value?.timezone).slice(0, 7)}-01`
 }
 
 const reasonOptions = computed(() => [
@@ -225,7 +226,10 @@ async function downloadCsv() {
     </section>
 
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-      <UFormField :label="t('recalls.filters.month')">
+      <UFormField
+        :label="t('recalls.filters.month')"
+        class="col-span-2 sm:col-span-1"
+      >
         <MonthPickerDropdown
           v-model="month"
           clearable

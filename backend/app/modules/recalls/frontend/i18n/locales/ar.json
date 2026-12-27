@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "استدعاءات الفحص",
+    "appointmentLinked": "تم ربط الموعد",
     "callList": "قائمة الاتصال",
     "noMatchingRecalls": "لا توجد استدعاءات مطابقة لعوامل التصفية",
     "showingRange": "{from}–{to} من {total}",

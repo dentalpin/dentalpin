@@ -33,10 +33,12 @@ const monthLabels = computed(() => {
 })
 
 const triggerLabel = computed(() =>
-  !props.modelValue ? t('recalls.filters.any') : new Intl.DateTimeFormat(intlLocale(locale.value), {
-    year: 'numeric',
-    month: 'long'
-  }).format(currentDate.value)
+  !props.modelValue
+    ? t('recalls.filters.allMonths')
+    : new Intl.DateTimeFormat(intlLocale(locale.value), {
+        year: 'numeric',
+        month: 'long'
+      }).format(currentDate.value)
 )
 
 const selectedYear = computed(() => currentDate.value.getFullYear())

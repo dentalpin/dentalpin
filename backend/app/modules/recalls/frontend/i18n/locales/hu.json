@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Visszahívások",
+    "appointmentLinked": "Időpont összekapcsolva",
     "callList": "Hívási lista",
     "noMatchingRecalls": "Nincs a szűrőknek megfelelő visszahívás",
     "showingRange": "{from}–{to} / {total}",

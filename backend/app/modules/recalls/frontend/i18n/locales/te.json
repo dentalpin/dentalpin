@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "రీకాల్స్",
+    "appointmentLinked": "అపాయింట్‌మెంట్ అనుసంధానించబడింది",
     "callList": "కాల్ జాబితా",
     "noMatchingRecalls": "వడపోతలకు సరిపోయే రీకాల్స్ లేవు",
     "showingRange": "{total} లో {from}–{to}",

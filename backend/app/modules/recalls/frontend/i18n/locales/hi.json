@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "रिकॉल",
+    "appointmentLinked": "अपॉइंटमेंट जोड़ दिया गया",
     "callList": "कॉल सूची",
     "noMatchingRecalls": "फ़िल्टर से मेल खाने वाला कोई रिकॉल नहीं है",
     "showingRange": "{total} में से {from}–{to}",

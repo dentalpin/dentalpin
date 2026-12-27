@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Reconvocações",
+    "appointmentLinked": "Consulta associada",
     "callList": "Lista de chamadas",
     "noMatchingRecalls": "Não há reconvocações que correspondam aos filtros",
     "showingRange": "A mostrar {from}–{to} de {total}",

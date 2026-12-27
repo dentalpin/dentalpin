@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "மீள் அழைப்புகள்",
+    "appointmentLinked": "சந்திப்பு இணைக்கப்பட்டது",
     "callList": "அழைப்புப் பட்டியல்",
     "noMatchingRecalls": "வடிகட்டிகளுக்குப் பொருந்தும் மீள் அழைப்புகள் இல்லை",
     "showingRange": "{total} இல் {from}–{to}",

@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Wizyty kontrolne",
+    "appointmentLinked": "Powiązano wizytę",
     "callList": "Lista do obdzwonienia",
     "noMatchingRecalls": "Brak przypomnień spełniających kryteria",
     "showingRange": "{from}–{to} z {total}",

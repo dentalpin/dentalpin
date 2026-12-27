@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Recordatorios",
+    "appointmentLinked": "Cita enlazada",
     "callList": "Lista de llamadas",
     "noMatchingRecalls": "No hay recordatorios que coincidan con los filtros",
     "showingRange": "Mostrando {from}–{to} de {total}",

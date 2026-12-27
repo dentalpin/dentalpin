@@ -1,6 +1,7 @@
 {
   "recalls": {
     "title": "Recalls",
+    "appointmentLinked": "Appointment linked",
     "callList": "Call list",
     "noMatchingRecalls": "No matching recalls",
     "showingRange": "Showing {from}–{to} of {total}",
