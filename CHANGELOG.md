@@ -11,6 +11,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+
 ### Added
 
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
