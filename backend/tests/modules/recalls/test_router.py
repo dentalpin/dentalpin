@@ -324,7 +324,7 @@ async def test_dashboard_stats_endpoint(
     assert res.status_code == 200
     stats = res.json()["data"]
     assert stats["overdue"] >= 1
-    assert isinstance(stats["conversion_rate"], float)
+    assert stats["conversion_rate"] is None
 
 
 @pytest.mark.asyncio

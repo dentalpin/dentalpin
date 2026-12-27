@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import type { Recall, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
+import { formatConversion } from '../../composables/useRecalls'
+import type { Recall, RecallDashboardStats, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
 definePageMeta({ middleware: ['auth'] })
@@ -32,14 +33,7 @@ const priority = ref<RecallPriority | typeof ANY>((route.query.priority as Recal
 const overdue = ref<boolean>(route.query.overdue === 'true')
 const patientId = ref<string | undefined>((route.query.patient_id as string) || undefined)
 
-const stats = ref<{
-  due_this_week: number
-  due_this_month: number
-  overdue: number
-  scheduled_this_month: number
-  completed_this_month: number
-  conversion_rate: number
-} | null>(null)
+const stats = ref<RecallDashboardStats | null>(null)
 
 const items = ref<Recall[]>([])
 const total = ref(0)
@@ -102,7 +96,7 @@ async function load({ quiet = false }: { quiet?: boolean } = {}) {
     }
     const [list, dash] = await Promise.all([
       recallsApi.list(filters),
-      recallsApi.dashboardStats()
+      recallsApi.dashboardStats(overdue.value ? undefined : month.value)
     ])
     items.value = list.data
     total.value = list.total
@@ -147,8 +141,6 @@ function onChanged(updated: Recall) {
   // page and the total would otherwise go stale.
   load({ quiet: true }).catch(() => { /* ignore */ })
 }
-
-const conversionPct = computed(() => stats.value ? Math.round(stats.value.conversion_rate * 100) : 0)
 
 const api = useApi()
 const isExporting = ref(false)
@@ -224,7 +216,7 @@ async function downloadCsv() {
       </UCard>
       <UCard :ui="{ body: 'p-2' }">
         <div class="text-h2 tnum">
-          {{ conversionPct }}%
+          {{ formatConversion(stats.conversion_rate) }}
         </div>
         <div class="text-caption text-subtle">
           {{ t('recalls.counters.conversion_rate') }}

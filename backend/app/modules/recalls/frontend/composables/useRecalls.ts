@@ -121,7 +121,11 @@ export interface RecallDashboardStats {
   overdue: number
   scheduled_this_month: number
   completed_this_month: number
-  conversion_rate: number
+  conversion_rate: number | null
+}
+
+export function formatConversion(rate: number | null): string {
+  return rate === null ? '–' : `${Math.round(rate * 100)}%`
 }
 
 export interface RecallSuggestion {
@@ -243,8 +247,9 @@ export function useRecalls() {
     return await api.put<ApiOk<RecallSettings>>('/api/v1/recalls/settings', payload, { errorToast: false })
   }
 
-  async function dashboardStats(): Promise<ApiOk<RecallDashboardStats>> {
-    return await api.get<ApiOk<RecallDashboardStats>>('/api/v1/recalls/stats/dashboard')
+  async function dashboardStats(month?: string): Promise<ApiOk<RecallDashboardStats>> {
+    const query = month ? `?month=${encodeURIComponent(month)}` : ''
+    return await api.get<ApiOk<RecallDashboardStats>>(`/api/v1/recalls/stats/dashboard${query}`)
   }
 
   function exportCsvUrl(filters: RecallListFilters = {}, locale?: string): string {

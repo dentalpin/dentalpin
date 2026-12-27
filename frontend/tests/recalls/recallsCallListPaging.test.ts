@@ -2,6 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { formatConversion } from '../../module_layers/recalls/frontend/composables/useRecalls'
 import RecallsPage from '../../module_layers/recalls/frontend/pages/recalls/index.vue'
 
 /**
@@ -46,7 +47,7 @@ function respond(url: string) {
         overdue: 0,
         scheduled_this_month: 0,
         completed_this_month: 0,
-        conversion_rate: 0
+        conversion_rate: null
       }
     })
   }
@@ -104,6 +105,12 @@ describe('Recalls call list paging (#1456)', () => {
     get.mockImplementation(respond)
   })
   afterEach(() => wrapper?.unmount())
+
+  it('distinguishes no data from zero conversions', () => {
+    expect(formatConversion(null)).toBe('–')
+    expect(formatConversion(0)).toBe('0%')
+    expect(formatConversion(0.6667)).toBe('67%')
+  })
 
   it('starts with the call queue and keeps individual filters available', async () => {
     wrapper = await mountPage()

@@ -213,4 +213,4 @@ class RecallDashboardStats(BaseModel):
     overdue: int
     scheduled_this_month: int
     completed_this_month: int
-    conversion_rate: float  # 0.0 - 1.0
+    conversion_rate: float | None  # No contacted recalls in the target month.

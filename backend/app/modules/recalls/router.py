@@ -143,8 +143,9 @@ async def get_dashboard_stats(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
+    month: date | None = Query(default=None, description="Target month for conversion"),
 ) -> ApiResponse[RecallDashboardStats]:
-    stats = await RecallService.dashboard_stats(db, ctx.clinic_id)
+    stats = await RecallService.dashboard_stats(db, ctx.clinic_id, month=month)
     return ApiResponse(data=RecallDashboardStats(**stats))
 
 
