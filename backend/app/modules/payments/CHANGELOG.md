@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat(#1818): subscribe to `odontogram.treatment.performer_changed` transactionally (`on_treatment_performer_changed`) to update `PatientEarnedEntry.professional_id` for the exact `(clinic_id, treatment_id, source_session_id)` row so `/reports/by-professional` reflects single and per-session reassignments without touching amounts or sibling sessions.
+- feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
 
 - feat(#1835): expose a production report action on the payments report through the reports module slot.
 - feat: the patient name on `/payments` (desktop table and mobile cards) is a link to `/patients/{id}?tab=administration&adminMode=payments`, shown only with `patients.read`; frontend only.

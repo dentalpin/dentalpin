@@ -36,7 +36,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `migration_import` | 0.1.0 | official | patients, patients_clinical, clinical_notes, agenda, schedules, recalls, catalog, budget, odontogram, treatment_plan, billing, payments, media | manual | yes | 4 | 5 | 0 | yes |
 | `nav_online` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
 | `notifications` | 0.1.0 | official | patients, agenda, budget, billing, catalog | auto | no | 11 | 7 | 8 | yes |
-| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 5 | 8 | 0 | yes |
+| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 6 | 8 | 0 | yes |
 | `online_booking` | 0.1.0 | official | agenda, schedules, patients, notifications | manual | yes | 3 | 0 | 0 | yes |
 | `orthodontics` | 0.1.0 | official | patients, agenda, media, recalls, treatment_plan | manual | yes | 4 | 3 | 0 | yes |
 | `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
@@ -700,6 +700,7 @@ Dental charting, tooth state, clinical treatments.
   - `odontogram.read`
   - `odontogram.treatments.price_override`
   - `odontogram.treatments.read`
+  - `odontogram.treatments.reassign_performer`
   - `odontogram.treatments.write`
   - `odontogram.write`
 - **Events emitted:**

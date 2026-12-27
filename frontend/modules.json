@@ -230,9 +230,7 @@
     {
       "name": "odontogram",
       "path": "/module_layers/odontogram/frontend",
-      "routes": [
-        "/odontogram/reassign-performer"
-      ]
+      "routes": []
     },
     {
       "name": "online_booking",

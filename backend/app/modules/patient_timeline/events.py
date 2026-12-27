@@ -355,13 +355,11 @@ async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> Non
         title=title,
         event_data={
             "treatment_id": data.get("treatment_id"),
-            "source_session_id": data.get("source_session_id"),
             "old_performed_by": data.get("old_performed_by"),
             "new_performed_by": data.get("new_performed_by"),
             "old_performed_by_name": data.get("old_performed_by_name"),
             "new_performed_by_name": data.get("new_performed_by_name"),
             "changed_by_name": changed_by_name,
-            "batch_id": data.get("batch_id"),
         },
         occurred_at_key="occurred_at",
         created_by_key="changed_by",

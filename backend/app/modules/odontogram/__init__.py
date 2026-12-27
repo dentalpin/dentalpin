@@ -28,23 +28,19 @@ class OdontogramModule(BaseModule):
         "removable": False,
         "role_permissions": {
             "admin": ["*"],
-            "dentist": ["*"],
+            "dentist": [
+                "read",
+                "write",
+                "treatments.read",
+                "treatments.write",
+                "treatments.price_override",
+            ],
             "hygienist": ["read", "write"],
             "assistant": ["read"],
             "receptionist": [],
         },
         "frontend": {
             "layer_path": "frontend",
-            "navigation": [
-                {
-                    "label": "odontogram.reassignPerformer.nav",
-                    "section": "clinical",
-                    "icon": "i-lucide-user-cog",
-                    "to": "/odontogram/reassign-performer",
-                    "permission": "clinical.performer.reassign",
-                    "order": 35,
-                },
-            ],
         },
     }
 
@@ -61,6 +57,7 @@ class OdontogramModule(BaseModule):
             "treatments.read",
             "treatments.write",
             "treatments.price_override",
+            "treatments.reassign_performer",
         ]
 
     def get_event_handlers(self) -> dict:

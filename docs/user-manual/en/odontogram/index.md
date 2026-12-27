@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -35,11 +35,11 @@ Click any chip to open a popover showing the treatment name, status badge (**Pla
 
 ## Screens
 
-- [Reassign professional on performed treatments](./screens/reassign-performer.md) (`/odontogram/reassign-performer`)
+This module provides controls within the patient record.
 
 ## Changing the professional on a performed treatment
 
-In the edit modal of a performed treatment, users with the `clinical.performer.reassign` permission see a **Change professional** button to reassign an active clinician without modifying amounts or invoices. For bulk corrections and per-session plan entries, use the [Reassign professional](./screens/reassign-performer.md) screen.
+This module provides controls within the patient record.
 
 ## Marking a treatment performed
 
@@ -67,6 +67,7 @@ Bridges and splints are not in this view yet. Turning the option off immediately
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Technical references
 

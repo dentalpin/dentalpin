@@ -45,7 +45,7 @@ async function startReassign() {
   }
 }
 
-const canReassignPerformer = computed(() => can(PERMISSIONS.clinical.performerReassign))
+const canReassignPerformer = computed(() => can(PERMISSIONS.odontogram.treatmentsReassignPerformer))
 
 // All surfaces
 const allSurfaces: Surface[] = ['M', 'D', 'O', 'V', 'L']

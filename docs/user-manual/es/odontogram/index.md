@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -36,11 +36,11 @@ Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del
 
 ## Pantallas
 
-- [Reasignar profesional de tratamientos realizados](./screens/reassign-performer.md) (`/odontogram/reassign-performer`)
+Este módulo integra sus controles en la ficha del paciente.
 
 ## Cambiar el profesional de un tratamiento realizado
 
-En el modal de edición de un tratamiento ya realizado, los usuarios con el permiso `clinical.performer.reassign` ven el botón **Cambiar profesional** para reasignar el doctor activo sin modificar importes ni facturas. Para correcciones en bloque y por sesiones de un plan, utiliza la pantalla [Reasignar profesional](./screens/reassign-performer.md).
+Este módulo integra sus controles en la ficha del paciente.
 
 ## Marcar un tratamiento como realizado
 
@@ -68,6 +68,7 @@ Los puentes y las férulas todavía no están en esta vista. Desactivar el ajust
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Recursos técnicos
 

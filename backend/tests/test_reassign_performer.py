@@ -1,19 +1,9 @@
-"""#1818 (BP2a): reassign the professional of performed treatments (single & bulk).
+"""#1818: treatment corrections, permissions, production and transactional history."""
 
-Synthetic data only. Verifies:
-- Core permission ``clinical.performer.reassign`` outside ``odontogram.*`` wildcard
-- Single-shot vs per-session ledger reassignment (never overwrites sibling sessions)
-- Legacy NULL-professional ledger rows
-- Invoiced treatments remain reassignable without touching amounts
-- Idempotency, 403/404/409/422, multi-tenant isolation
-- ``odontogram.treatment.performer_changed`` event -> payments ledger + patient_timeline
-- ``/api/v1/payments/reports/by-professional`` reflects reassignments
-- Bulk list filters + single-appointment-of-the-day suggestion rules
-- Atomic bulk reassignment (all-or-nothing, duplicates, 200-item cap)
-"""
-
-from datetime import UTC, datetime, timedelta
+import re
+from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -28,18 +18,18 @@ from app.core.auth.models import (
     ClinicRoleOverride,
     Permission,
     Role,
+    RolePermission,
     User,
 )
-from app.core.auth.rbac import invalidate_rbac_cache
+from app.core.auth.permissions import get_role_permissions
+from app.core.auth.rbac import invalidate_rbac_cache, resolve_granted_permissions
 from app.core.auth.seed_rbac import seed_rbac
 from app.core.auth.service import create_access_token, hash_password
 from app.core.events import event_bus
-from app.modules.agenda.models import Appointment
 from app.modules.billing.models import Invoice, InvoiceItem
 from app.modules.odontogram.models import Treatment
 from app.modules.patient_timeline.models import PatientTimeline
 from app.modules.payments.models import PatientEarnedEntry
-from app.modules.treatment_plan.models import PlannedTreatmentItemSession
 from tests.test_treatment_plan import (
     _activate_plan,
     _create_treatment,
@@ -203,17 +193,19 @@ async def test_permission_seeded_and_listed_in_roles(
     assert res.status_code == 200, res.text
     roles_by_name = {r["name"]: r for r in res.json()["data"]}
     assert "*" in roles_by_name["admin"]["permissions"]
-    assert "clinical.performer.reassign" not in roles_by_name["dentist"]["permissions"]
-    assert "clinical.performer.reassign" not in roles_by_name["assistant"]["permissions"]
+    assert "odontogram.treatments.reassign_performer" not in roles_by_name["dentist"]["permissions"]
+    assert (
+        "odontogram.treatments.reassign_performer" not in roles_by_name["assistant"]["permissions"]
+    )
 
     cat_res = await client.get("/api/v1/roles/catalog", headers=auth_headers)
     assert cat_res.status_code == 200, cat_res.text
     codes = {p["code"] for p in cat_res.json()["data"]}
-    assert "clinical.performer.reassign" in codes
+    assert "odontogram.treatments.reassign_performer" in codes
 
     me_res = await client.get("/api/v1/auth/me", headers=auth_headers)
     assert me_res.status_code == 200, me_res.text
-    assert "clinical.performer.reassign" in me_res.json()["data"]["permissions"]
+    assert "odontogram.treatments.reassign_performer" in me_res.json()["data"]["permissions"]
 
 
 @pytest.mark.asyncio
@@ -244,7 +236,7 @@ async def test_permission_gating_admin_vs_dentist_assistant_and_override(
 
     tid = await _perform_treatment(client, auth_headers, setup, performed_by=dr_a)
 
-    # Dentist (even with odontogram.*) and assistant are denied by default.
+    # Dentist and assistant are denied by default.
     for headers in (dr_a_headers, asst_headers):
         r1 = await client.patch(
             f"/api/v1/odontogram/treatments/{tid}/performer",
@@ -252,19 +244,11 @@ async def test_permission_gating_admin_vs_dentist_assistant_and_override(
             json={"performed_by": dr_b},
         )
         assert r1.status_code == 403
-        r2 = await client.get("/api/v1/odontogram/performed-treatments", headers=headers)
-        assert r2.status_code == 403
-        r3 = await client.post(
-            "/api/v1/odontogram/treatments/reassign-performer",
-            headers=headers,
-            json={"items": [{"treatment_id": tid}], "performed_by": dr_b},
-        )
-        assert r3.status_code == 403
 
     # Grant override to assistant role -> assistant succeeds, dentist still denied.
     perm = (
         await db_session.execute(
-            select(Permission).where(Permission.code == "clinical.performer.reassign")
+            select(Permission).where(Permission.code == "odontogram.treatments.reassign_performer")
         )
     ).scalar_one()
     asst_role = (
@@ -356,7 +340,7 @@ async def test_single_shot_reassign_updates_treatment_ledger_report_and_timeline
     # Event published with exact payload.
     assert len(captured) == 1
     assert captured[0]["treatment_id"] == tid
-    assert captured[0]["source_session_id"] is None
+    assert "source_session_id" not in captured[0]
     assert captured[0]["old_performed_by"] == dr_a
     assert captured[0]["new_performed_by"] == dr_b
     assert captured[0]["changed_by"] == setup["user_id"]
@@ -553,7 +537,7 @@ async def test_reassign_errors_409_422_404_and_other_tenant(
 
 
 @pytest.mark.asyncio
-async def test_multi_session_reassign_single_session_and_treatment_never_overwrites_sessions(
+async def test_treatment_correction_rejects_session_and_preserves_every_session(
     client: AsyncClient,
     auth_headers: dict[str, str],
     setup: dict,
@@ -573,77 +557,22 @@ async def test_multi_session_reassign_single_session_and_treatment_never_overwri
         labels=["Mensualidad 1", "Mensualidad 2", "Mensualidad 3"],
     )
 
-    # Capture original treatment.performed_by and session.completed_by.
-    orig_t = (
-        await db_session.execute(select(Treatment).where(Treatment.id == UUID(tid)))
-    ).scalar_one()
-    orig_t_performer = orig_t.performed_by
-    orig_s2 = (
-        await db_session.execute(
-            select(PlannedTreatmentItemSession).where(
-                PlannedTreatmentItemSession.id == UUID(session_ids[1])
-            )
-        )
-    ).scalar_one()
-    orig_s2_completed_by = orig_s2.completed_by
-
-    # Reassign ONLY session 2 from dr_2 -> dr_4.
-    r_sess = await client.patch(
+    # An old client must never silently change the parent instead of a session.
+    rejected = await client.patch(
         f"/api/v1/odontogram/treatments/{tid}/performer",
         headers=auth_headers,
         json={"performed_by": dr_4, "source_session_id": session_ids[1]},
     )
-    assert r_sess.status_code == 200, r_sess.text
-
-    db_session.expire_all()
-    entries = {
-        str(e.source_session_id): str(e.professional_id)
-        for e in (
-            await db_session.execute(
-                select(PatientEarnedEntry).where(PatientEarnedEntry.treatment_id == UUID(tid))
-            )
-        )
-        .scalars()
-        .all()
-    }
-    assert entries == {
-        session_ids[0]: dr_1,
-        session_ids[1]: dr_4,
-        session_ids[2]: dr_3,
-    }
-    # Treatment.performed_by and session.completed_by remain untouched.
-    t_after = (
-        await db_session.execute(select(Treatment).where(Treatment.id == UUID(tid)))
-    ).scalar_one()
-    assert t_after.performed_by == orig_t_performer
-    s2_after = (
-        await db_session.execute(
-            select(PlannedTreatmentItemSession).where(
-                PlannedTreatmentItemSession.id == UUID(session_ids[1])
-            )
-        )
-    ).scalar_one()
-    assert s2_after.completed_by == orig_s2_completed_by
-
-    # Report by-professional reflects dr_1, dr_4, dr_3 (not dr_2).
-    today = datetime.now(UTC).date().isoformat()
-    rep = await client.get(
-        f"/api/v1/payments/reports/by-professional?date_from={today}&date_to={today}",
-        headers=auth_headers,
-    )
-    assert rep.status_code == 200
-    profs_in_report = {r["professional_id"] for r in rep.json()["data"]}
-    assert {dr_1, dr_4, dr_3}.issubset(profs_in_report)
-    assert dr_2 not in profs_in_report
+    assert rejected.status_code == 422
 
     # Now reassign the treatment itself (source_session_id=None) -> NEVER touches the 3 session rows!
     r_treat = await client.patch(
         f"/api/v1/odontogram/treatments/{tid}/performer",
         headers=auth_headers,
-        json={"performed_by": dr_2},
+        json={"performed_by": dr_4},
     )
     assert r_treat.status_code == 200, r_treat.text
-    assert r_treat.json()["data"]["performed_by"] == dr_2
+    assert r_treat.json()["data"]["performed_by"] == dr_4
 
     db_session.expire_all()
     entries_after_treat = {
@@ -658,253 +587,85 @@ async def test_multi_session_reassign_single_session_and_treatment_never_overwri
     }
     assert entries_after_treat == {
         session_ids[0]: dr_1,
-        session_ids[1]: dr_4,
+        session_ids[1]: dr_2,
         session_ids[2]: dr_3,
     }
 
 
-@pytest.mark.asyncio
-async def test_legacy_null_professional_row_listed_and_reassignable(
-    client: AsyncClient,
-    auth_headers: dict[str, str],
-    setup: dict,
-    db_session: AsyncSession,
-) -> None:
-    dr_1, _ = await _create_member(db_session, setup["clinic_id"], "leg_dr1@demo.test")
-    dr_2, _ = await _create_member(db_session, setup["clinic_id"], "leg_dr2@demo.test")
-    _, _, tid, session_ids = await _create_multi_session_plan(
-        db_session, client, auth_headers, setup, session_performers=[dr_1], tooth=36
-    )
-
-    # Simulate a legacy pre-#1152 row with professional_id = NULL.
-    await db_session.execute(
-        update(PatientEarnedEntry)
-        .where(
-            PatientEarnedEntry.treatment_id == UUID(tid),
-            PatientEarnedEntry.source_session_id == UUID(session_ids[0]),
-        )
-        .values(professional_id=None)
-    )
-    await db_session.commit()
-
-    # Included in both "unassigned" and "non_professional" filters.
-    for filt in ("unassigned", "non_professional"):
-        r = await client.get(
-            f"/api/v1/odontogram/performed-treatments?performed_by={filt}",
-            headers=auth_headers,
-        )
-        assert r.status_code == 200, r.text
-        rows = r.json()["data"]
-        match = [x for x in rows if x["source_session_id"] == session_ids[0]]
-        assert len(match) == 1
-        assert match[0]["performed_by"] is None
-        assert match[0]["performed_by_name"] is None
-
-    # Reassign the NULL row to dr_2.
-    r_fix = await client.patch(
-        f"/api/v1/odontogram/treatments/{tid}/performer",
-        headers=auth_headers,
-        json={"performed_by": dr_2, "source_session_id": session_ids[0]},
-    )
-    assert r_fix.status_code == 200, r_fix.text
-    entry = (
-        await db_session.execute(
-            select(PatientEarnedEntry).where(
-                PatientEarnedEntry.treatment_id == UUID(tid),
-                PatientEarnedEntry.source_session_id == UUID(session_ids[0]),
-            )
-        )
-    ).scalar_one()
-    assert str(entry.professional_id) == dr_2
-
-
-# ============================================================================
-# 4. Bulk listing suggestions & atomic bulk reassignment
-# ============================================================================
+def test_odontogram_has_no_ledger_or_scheduling_dependencies():
+    root = Path(__file__).parents[1] / "app/modules/odontogram"
+    forbidden = re.compile(r"\b(payments|agenda|patient_earned_entries|appointments)\b", re.I)
+    for path in root.rglob("*.py"):
+        assert not forbidden.search(path.read_text()), path
 
 
 @pytest.mark.asyncio
-async def test_performed_treatments_suggestions_appointment_cases(
-    client: AsyncClient,
-    auth_headers: dict[str, str],
-    setup: dict,
-    db_session: AsyncSession,
-) -> None:
-    dr_1, _ = await _create_member(
-        db_session, setup["clinic_id"], "sug_dr1@demo.test", first_name="Dra", last_name="Sugerida"
+async def test_dentist_retains_exactly_five_grants_after_upgrade(setup, db_session):
+    expected = {
+        "odontogram.read",
+        "odontogram.write",
+        "odontogram.treatments.read",
+        "odontogram.treatments.write",
+        "odontogram.treatments.price_override",
+    }
+    assert {p for p in get_role_permissions("dentist") if p.startswith("odontogram.")} == expected
+    # Simulate the former persisted wildcard, then run the same reconciliation as startup.
+    role_id = await db_session.scalar(
+        select(Role.id).where(Role.name == "dentist", Role.clinic_id.is_(None))
     )
-    dr_2, _ = await _create_member(
-        db_session, setup["clinic_id"], "sug_dr2@demo.test", first_name="Dr", last_name="Otro"
+    wildcard = await db_session.scalar(
+        select(Permission.id).where(Permission.code == "odontogram.*")
     )
-
-    # Create 4 performed treatments on 4 distinct days to test all suggestion cases.
-    base_day = datetime(2026, 6, 10, 10, 0, tzinfo=UTC)
-    tids: list[str] = []
-    for idx, tooth in enumerate((11, 12, 13, 14)):
-        tid = await _perform_treatment(client, auth_headers, setup, performed_by=dr_1, tooth=tooth)
-        target_dt = base_day + timedelta(days=idx)
-        await db_session.execute(
-            update(PatientEarnedEntry)
-            .where(PatientEarnedEntry.treatment_id == UUID(tid))
-            .values(performed_at=target_dt)
-        )
-        tids.append(tid)
-
-    # Day 0 (June 10): 1 active appointment (dr_2) + 1 cancelled appointment -> suggests dr_2.
-    db_session.add_all(
-        [
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_2),
-                start_time=base_day,
-                end_time=base_day + timedelta(minutes=30),
-                status="completed",
-            ),
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_1),
-                start_time=base_day + timedelta(hours=2),
-                end_time=base_day + timedelta(hours=2, minutes=30),
-                status="cancelled",
-            ),
-        ]
-    )
-    # Day 1 (June 11): 2 non-cancelled appointments -> None.
-    day1 = base_day + timedelta(days=1)
-    db_session.add_all(
-        [
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_1),
-                start_time=day1,
-                end_time=day1 + timedelta(minutes=30),
-                status="completed",
-            ),
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_2),
-                start_time=day1 + timedelta(hours=1),
-                end_time=day1 + timedelta(hours=1, minutes=30),
-                status="confirmed",
-            ),
-        ]
-    )
-    # Day 2 (June 12): 0 appointments -> None.
-    # Day 3 (June 13): only 1 cancelled appointment (and 1 active on day 4) -> None.
-    day3 = base_day + timedelta(days=3)
-    day4 = base_day + timedelta(days=4)
-    db_session.add_all(
-        [
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_2),
-                start_time=day3,
-                end_time=day3 + timedelta(minutes=30),
-                status="cancelled",
-            ),
-            Appointment(
-                clinic_id=UUID(setup["clinic_id"]),
-                patient_id=UUID(setup["patient_id"]),
-                professional_id=UUID(dr_2),
-                start_time=day4,
-                end_time=day4 + timedelta(minutes=30),
-                status="completed",
-            ),
-        ]
-    )
-    await db_session.commit()
-
-    res = await client.get(
-        "/api/v1/odontogram/performed-treatments?date_from=2026-06-10&date_to=2026-06-13",
-        headers=auth_headers,
-    )
-    assert res.status_code == 200, res.text
-    by_tid = {row["treatment_id"]: row for row in res.json()["data"]}
-    assert by_tid[tids[0]]["suggested_professional_id"] == dr_2
-    assert by_tid[tids[1]]["suggested_professional_id"] is None
-    assert by_tid[tids[2]]["suggested_professional_id"] is None
-    assert by_tid[tids[3]]["suggested_professional_id"] is None
+    db_session.add(RolePermission(id=uuid4(), role_id=role_id, permission_id=wildcard))
+    await db_session.flush()
+    await seed_rbac(db_session)
+    granted = await resolve_granted_permissions(db_session, UUID(setup["clinic_id"]), "dentist")
+    assert {p for p in granted if p.startswith("odontogram.")} == expected
 
 
 @pytest.mark.asyncio
-async def test_bulk_reassign_atomic_duplicates_and_cap(
-    client: AsyncClient,
-    auth_headers: dict[str, str],
-    setup: dict,
-    db_session: AsyncSession,
-) -> None:
-    dr_a, _ = await _create_member(db_session, setup["clinic_id"], "blk_a@demo.test")
-    dr_b, _ = await _create_member(db_session, setup["clinic_id"], "blk_b@demo.test")
+async def test_transactional_handler_failure_rolls_back_correction(
+    client, auth_headers, setup, db_session
+):
+    original, _ = await _create_member(db_session, setup["clinic_id"], "old@demo.test")
+    target, _ = await _create_member(db_session, setup["clinic_id"], "new@demo.test")
+    tid = await _perform_treatment(client, auth_headers, setup, performed_by=original)
+    event = "odontogram.treatment.performer_changed"
 
-    t1 = await _perform_treatment(client, auth_headers, setup, performed_by=dr_a, tooth=41)
-    t2 = await _perform_treatment(client, auth_headers, setup, performed_by=dr_a, tooth=42)
-    t_planned = await _create_treatment(client, auth_headers, setup, tooth_number=43)
+    async def fail(data, *, db):
+        raise RuntimeError("handler failed")
 
-    # Duplicate pair -> 422.
-    r_dup = await client.post(
-        "/api/v1/odontogram/treatments/reassign-performer",
-        headers=auth_headers,
-        json={"items": [{"treatment_id": t1}, {"treatment_id": t1}], "performed_by": dr_b},
-    )
-    assert r_dup.status_code == 422
-
-    # Over 200 items -> 422.
-    r_cap = await client.post(
-        "/api/v1/odontogram/treatments/reassign-performer",
-        headers=auth_headers,
-        json={"items": [{"treatment_id": str(uuid4())} for _ in range(201)], "performed_by": dr_b},
-    )
-    assert r_cap.status_code == 422
-
-    # Atomic rollback: t1 is valid, t_planned is not performed -> 409 and t1 stays dr_a!
-    r_fail = await client.post(
-        "/api/v1/odontogram/treatments/reassign-performer",
-        headers=auth_headers,
-        json={"items": [{"treatment_id": t1}, {"treatment_id": t_planned}], "performed_by": dr_b},
-    )
-    assert r_fail.status_code == 409
-
-    db_session.expire_all()
-    t1_row = (
-        await db_session.execute(select(Treatment).where(Treatment.id == UUID(t1)))
-    ).scalar_one()
-    assert str(t1_row.performed_by) == dr_a
-    e1_row = (
-        await db_session.execute(
-            select(PatientEarnedEntry).where(PatientEarnedEntry.treatment_id == UUID(t1))
-        )
-    ).scalar_one()
-    assert str(e1_row.professional_id) == dr_a
-
-    # Valid batch of 2 -> 200, both updated, batch_id recorded on timeline entries.
-    r_ok = await client.post(
-        "/api/v1/odontogram/treatments/reassign-performer",
-        headers=auth_headers,
-        json={"items": [{"treatment_id": t1}, {"treatment_id": t2}], "performed_by": dr_b},
-    )
-    assert r_ok.status_code == 200, r_ok.text
-    summary = r_ok.json()["data"]
-    assert summary["updated_count"] == 2
-    assert summary["skipped_count"] == 0
-    assert summary["total"] == 2
-    batch_id = summary["batch_id"]
-
-    tl_rows = (
-        (
-            await db_session.execute(
-                select(PatientTimeline).where(
-                    PatientTimeline.patient_id == UUID(setup["patient_id"]),
-                    PatientTimeline.event_type == "odontogram.treatment.performer_changed",
+    event_bus.subscribe(event, fail)
+    try:
+        # The HTTP fixture shares a session. Model the request boundary with a savepoint.
+        with pytest.raises(RuntimeError, match="handler failed"):
+            async with db_session.begin_nested():
+                await client.patch(
+                    f"/api/v1/odontogram/treatments/{tid}/performer",
+                    headers=auth_headers,
+                    json={"performed_by": target},
                 )
+    finally:
+        event_bus.unsubscribe(event, fail)
+
+    clinic_id = UUID(setup["clinic_id"])
+    treatment_id = UUID(tid)
+    assert await db_session.scalar(
+        select(Treatment.performed_by).where(
+            Treatment.clinic_id == clinic_id, Treatment.id == treatment_id
+        )
+    ) == UUID(original)
+    assert await db_session.scalar(
+        select(PatientEarnedEntry.professional_id).where(
+            PatientEarnedEntry.clinic_id == clinic_id,
+            PatientEarnedEntry.treatment_id == treatment_id,
+        )
+    ) == UUID(original)
+    assert (
+        await db_session.scalar(
+            select(PatientTimeline.id).where(
+                PatientTimeline.clinic_id == clinic_id, PatientTimeline.event_type == event
             )
         )
-        .scalars()
-        .all()
+        is None
     )
-    assert len(tl_rows) == 2
-    assert all(row.event_data.get("batch_id") == batch_id for row in tl_rows)

@@ -48,10 +48,8 @@ export const PERMISSIONS = {
     write: 'odontogram.write',
     treatmentsRead: 'odontogram.treatments.read',
     treatmentsWrite: 'odontogram.treatments.write',
-    treatmentsPriceOverride: 'odontogram.treatments.price_override'
-  },
-  clinical: {
-    performerReassign: 'clinical.performer.reassign'
+    treatmentsPriceOverride: 'odontogram.treatments.price_override',
+    treatmentsReassignPerformer: 'odontogram.treatments.reassign_performer'
   },
   catalog: {
     read: 'catalog.read',

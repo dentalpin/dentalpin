@@ -35,7 +35,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -298,34 +298,19 @@ async def on_session_completed(data: dict[str, Any], *, db: AsyncSession) -> Non
 
 
 async def on_treatment_performer_changed(data: dict[str, Any], *, db: AsyncSession) -> None:
-    """Handler for ``odontogram.treatment.performer_changed`` (transactional).
-
-    Updates ``PatientEarnedEntry.professional_id`` ONLY for the exact ledger
-    row keyed on ``(clinic_id, treatment_id, source_session_id)``:
-    - When ``source_session_id`` is None, updates only the NULL-session row.
-    - When ``source_session_id`` is set, updates only that session's row.
-    Never rewrites sibling session rows or touches amounts.
-    """
-    clinic_id = _parse_uuid(data.get("clinic_id"))
-    treatment_id = _parse_uuid(data.get("treatment_id"))
-    new_performed_by = _parse_uuid(data.get("new_performed_by"))
-    source_session_id = _parse_uuid(data.get("source_session_id"))
-    if not (clinic_id and treatment_id and new_performed_by):
-        logger.debug(
-            "odontogram.treatment.performer_changed: missing required fields, skipping (data=%s)",
-            data,
+    """Lock the standalone entry in the clinical transaction (ADR 0019)."""
+    entry = await db.scalar(
+        select(PatientEarnedEntry)
+        .where(
+            PatientEarnedEntry.clinic_id == UUID(data["clinic_id"]),
+            PatientEarnedEntry.patient_id == UUID(data["patient_id"]),
+            PatientEarnedEntry.treatment_id == UUID(data["treatment_id"]),
+            PatientEarnedEntry.source_session_id.is_(None),
         )
-        return
-
-    conditions = [
-        PatientEarnedEntry.clinic_id == clinic_id,
-        PatientEarnedEntry.treatment_id == treatment_id,
-    ]
-    if source_session_id is not None:
-        conditions.append(PatientEarnedEntry.source_session_id == source_session_id)
-    else:
-        conditions.append(PatientEarnedEntry.source_session_id.is_(None))
-
-    await db.execute(
-        update(PatientEarnedEntry).where(*conditions).values(professional_id=new_performed_by)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
+    # Treatments billed by session or without a price may have no standalone row.
+    if entry is not None:
+        entry.professional_id = UUID(data["new_performed_by"])
+        await db.flush()
