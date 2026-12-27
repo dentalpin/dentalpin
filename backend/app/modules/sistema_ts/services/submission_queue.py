@@ -91,7 +91,7 @@ async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
 
     try:
         synced = await sync_clinic(db, settings)
-        counters["queued"] = synced["inserimento"] + synced["rimborso"] + synced["cancellazione"]
+        counters["queued"] = sum(n for name, n in synced.items() if name != "skipped")
         await db.commit()
     except DocumentError as exc:
         settings.last_error = str(exc)[:500]

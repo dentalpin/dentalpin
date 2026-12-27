@@ -24,8 +24,11 @@ every worker tick and is idempotent:
    IVA) → `inserimento`;
 2. credit notes whose original was accepted → `rimborso`;
 3. voided invoices with an accepted `inserimento` → `cancellazione`;
-4. `PUT /opposition/{patient}` → `variazione` of the patient's accepted
-   documents (`queue_variazioni_for_patient`).
+4. the last accepted document has another opposition than the patient has
+   now → `variazione`. `PUT /opposition/{patient}` queues it at once
+   (`queue_variazioni_for_patient`); the sync catches the rest.
+
+The opposition is read when the request is built, not when the row is queued.
 
 `services/documents.build_request` renders a row into the SOAP request
 (`services/xml_builder`, element order from the kit's SoapUI samples,

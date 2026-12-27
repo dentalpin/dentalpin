@@ -2,6 +2,8 @@
 
 ## Unreleased — phase 2
 
+- fix(#1791): the request is built with the patient's current opposition, not the one copied when the document was queued. A document that was pending, rejected or failed when the patient opposed was sent with the codice fiscale. The sync also queues a `variazione` when the last accepted document of an invoice has another opposition than the patient has now, so documents already filed that way are corrected.
+
 - fix(#1048): a rimborso carries its expense lines with positive amounts; the negative credit-note lines were filtered out and it went out empty.
 
 - fix(#779): the settings year counts and the opposition date use the clinic's day, not the server's UTC day.

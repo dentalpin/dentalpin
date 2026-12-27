@@ -29,6 +29,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Sistema TS:** a document still in the queue when a patient records the opposition is sent without the codice fiscale, and one already filed with it by mistake is corrected (#1791).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 
 ## [2.14.0] - 2026-12-23

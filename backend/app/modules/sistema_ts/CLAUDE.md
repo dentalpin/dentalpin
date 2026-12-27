@@ -14,8 +14,9 @@
 - **A rimborso's `importo` is positive** (#1048): billing stores credit-note
   lines negative, the spec wants positive values in a refund too.
 - **Opposition is honoured, never a skip**: the document still goes, with
-  `flagOpposizione=1` and no `cfCittadino` (spec table 5). Changing it
-  after acceptance queues a `variazione`.
+  `flagOpposizione=1` and no `cfCittadino` (spec table 5). `build_request`
+  reads the current opposition; when an accepted document has another one,
+  the sync queues a `variazione` (#1791).
 - **Encryption**: `pincode`, `cfCittadino`, `cfProprietario` are RSA/PKCS1v15
   with the vendored `certs/SanitelCF.cer` (or the clinic's replacement).
   Keep the kit's SoapUI samples as the reference for element order.
