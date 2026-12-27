@@ -1048,7 +1048,7 @@ Razorpay payment gateway — UPI, QR, cards, and payment links for India clinics
 
 ### `recall_reminders` — v0.1.0
 
-Connects recalls to the notifications gateway — auto-reminds patients when a recall is created.
+Queues recall reminders on creation or before the due date.
 
 - **Author:** DentalPin Core Team
 - **License:** BSL-1.1
