@@ -313,6 +313,16 @@ class RejectInput(BaseModel):
     message: str = Field(min_length=1, max_length=500)
 
 
+class PublicBranding(BaseModel):
+    logo_url: str | None = None
+    logo_includes_name: bool = False
+    accent_color: str | None = None
+    title_es: str | None = None
+    intro_es: str | None = None
+    title_en: str | None = None
+    intro_en: str | None = None
+
+
 class PublicConfig(BaseModel):
     clinic_name: str
     slot_minutes: int
@@ -322,7 +332,7 @@ class PublicConfig(BaseModel):
     redirect_url: str | None
     privacy_url: str | None
     embed_origins: list[str]
-    branding: dict[str, str | None]
+    branding: PublicBranding
     timezone: str
     reasons: list[ReasonInput]
 
