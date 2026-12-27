@@ -9,8 +9,8 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
-  - GET /api/v1/settings/online_booking
-  - PATCH /api/v1/settings/online_booking
+  - GET /api/v1/settings/{module}
+  - PATCH /api/v1/settings/{module}
   - GET /api/v1/online_booking/settings/integration
   - POST /api/v1/online_booking/settings/integration/secret
   - DELETE /api/v1/online_booking/settings/integration/secret
