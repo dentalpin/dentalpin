@@ -26,6 +26,10 @@ frontend as a Nuxt layer under its own Python package.
 - **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text.
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
 
+### Fixed
+
+- **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
+
 ## [2.14.0] - 2026-12-23
 
 New: patients can cancel or change an appointment from the email, a page
