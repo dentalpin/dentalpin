@@ -34,7 +34,7 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 
 const route = useRoute()
 const { t, locale, locales, loadLocaleMessages } = useI18n()
-const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar']
+const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar', 'fa']
 
 const clinicId = computed(() => String(route.params.clinicId || ''))
 const validClinic = validClinicId(clinicId.value)

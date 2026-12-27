@@ -1,0 +1,38 @@
+{
+  "treasury": {
+    "nav": {
+      "title": "خزانه‌داری"
+    },
+    "title": "خزانه‌داری",
+    "newAccount": "حساب جدید",
+    "transfer": "انتقال",
+    "correct": "اصلاح",
+    "correctionDirection": "جهت",
+    "accounts": "حساب‌ها",
+    "noAccounts": "هنوز حسابی وجود ندارد.",
+    "statement": "گردش حساب",
+    "noEntries": "هنوز گردشی وجود ندارد.",
+    "loadMore": "نمایش گردش‌های قدیمی‌تر",
+    "accountName": "نام حساب",
+    "accountKind": "نوع",
+    "kindCash": "نقدی",
+    "kindBank": "بانکی",
+    "create": "ایجاد",
+    "openingBalance": "مانده اولیه",
+    "deactivate": "غیرفعال کردن",
+    "activate": "فعال کردن دوباره",
+    "inactive": "غیرفعال",
+    "fromAccount": "از حساب",
+    "toAccount": "به حساب",
+    "amount": "مبلغ",
+    "memo": "توضیح (اختیاری)",
+    "correctMemo": "توضیح (الزامی)",
+    "kind": {
+      "transfer_out": "انتقال خروجی",
+      "transfer_in": "انتقال ورودی",
+      "correction_in": "اصلاح ورودی",
+      "correction_out": "اصلاح خروجی",
+      "opening": "مانده اولیه"
+    }
+  }
+}

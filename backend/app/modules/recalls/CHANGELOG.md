@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1828): `GET /export.csv` starts with a UTF-8 BOM, so Excel shows accented names instead of "JosÃ©", and takes `locale` (the host locales, default `en`): reason, priority and status are written in that language from the module's own UI messages (`csv_labels.py`) instead of the stored codes. The call list sends its UI language.
 - fix(#1768): the `list_due_recalls` copilot tool takes `page` and answers `page` and `has_more`; it always read page 1, so recalls past `limit` (max 50) in a month were unreachable.
 - fix(#1551): `GET /export.csv` takes the same filters as `GET /` (adds `patient_id`, `include_archived_patients`, `include_do_not_contact`) and the call list sends it the list's own filters, so an export from `/recalls?patient_id=` holds that patient's recalls instead of the whole clinic's; the `professional` column holds the professional's name (from `users`) instead of the UUID.
