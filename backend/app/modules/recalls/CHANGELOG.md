@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1953): recall events carry `recommended_by`, so the activity journal names who created the recall.
 - fix(#1828): `GET /export.csv` starts with a UTF-8 BOM, so Excel shows accented names instead of "JosÃ©", and takes `locale` (the host locales, default `en`): reason, priority and status are written in that language from the module's own UI messages (`csv_labels.py`) instead of the stored codes. The call list sends its UI language.
 - fix(#1768): the `list_due_recalls` copilot tool takes `page` and answers `page` and `has_more`; it always read page 1, so recalls past `limit` (max 50) in a month were unreachable.
