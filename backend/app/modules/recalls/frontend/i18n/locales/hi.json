@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "रिकॉल",
+    "appointmentLinked": "अपॉइंटमेंट जोड़ दिया गया",
     "callList": "कॉल सूची",
-    "noRecallsThisMonth": "इस महीने कोई लंबित रिकॉल नहीं",
+    "noMatchingRecalls": "फ़िल्टर से मेल खाने वाला कोई रिकॉल नहीं है",
     "showingRange": "{total} में से {from}–{to}",
     "filters": {
       "month": "महीना",
@@ -11,7 +12,9 @@
       "status": "स्थिति",
       "priority": "प्राथमिकता",
       "overdue": "विलंबित दिखाएँ",
+      "toCall": "फ़ोन करना है",
       "any": "कोई भी",
+      "allMonths": "सभी महीने",
       "thisMonth": "इस महीने"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "प्रयास दर्ज करें"
     },
     "attempts": {
+      "last": "पिछला प्रयास",
       "toggle": "प्रयास ({count})",
       "empty": "अभी तक कोई प्रयास दर्ज नहीं किया गया।",
       "loadError": "प्रयास लोड नहीं हो सके।",

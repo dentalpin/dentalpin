@@ -13,7 +13,7 @@ related_permissions:
   - treatment_consumables.write
 related_paths:
   - backend/app/modules/treatment_consumables/frontend/pages/treatment-consumables/index.vue
-last_verified_commit: 6db5f3eb
+last_verified_commit: 5103972f
 ---
 
 # Consumibles por tratamiento
@@ -34,6 +34,10 @@ Al registrar la realización de un tratamiento vinculado, las cantidades asociad
 - La tabla histórica muestra todos los vínculos con los nombres
   resueltos de ambos módulos, la cantidad con la unidad del artículo y
   la nota. Del más reciente al más antiguo, paginados.
+- Un artículo desactivado en el inventario conserva sus vínculos y
+  muestra la etiqueta **Inactivo**. Al realizar el tratamiento no se
+  descuenta; reactiva el artículo para que vuelva a descontarse, o
+  desvincúlalo.
 
 ## Quién puede usarlo
 

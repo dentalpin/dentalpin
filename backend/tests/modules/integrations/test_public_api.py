@@ -62,18 +62,38 @@ async def test_list_patients_search_filters_by_name(
     client: AsyncClient, auth_headers: dict, test_clinic
 ):
     token = await _create_token(client, auth_headers, ["patients:read"])
-    await _create_patient(client, auth_headers, first_name="Beatriz", last_name="García")
+    await _create_patient(client, auth_headers, first_name="Inés", last_name="García")
     await _create_patient(client, auth_headers, first_name="Carlos", last_name="Ruiz")
 
-    resp = await client.get(
-        f"{PUBLIC_BASE}/patients",
-        params={"search": "Beatriz"},
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    assert resp.status_code == 200
-    names = [p["first_name"] for p in resp.json()["data"]]
-    assert "Beatriz" in names
-    assert "Carlos" not in names
+    for term in ("ines", "garcia"):
+        resp = await client.get(
+            f"{PUBLIC_BASE}/patients",
+            params={"search": term},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert resp.status_code == 200
+        assert resp.json()["total"] == 1
+        assert [p["first_name"] for p in resp.json()["data"]] == ["Inés"]
+
+
+@pytest.mark.asyncio
+async def test_find_patients_search_ignores_case_and_accents_with_phone(
+    client: AsyncClient, auth_headers: dict, test_clinic
+):
+    """``search`` combined with ``phone`` takes the structured find path (#1915)."""
+    token = await _create_token(client, auth_headers, ["patients:read"])
+    await _create_patient(client, auth_headers, first_name="Inés", last_name="García")
+    await _create_patient(client, auth_headers, first_name="Carlos", last_name="Ruiz")
+
+    for term in ("ines", "GARCIA"):
+        resp = await client.get(
+            f"{PUBLIC_BASE}/patients",
+            params={"search": term, "phone": "+34 600-000-001"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["total"] == 1
+        assert [p["first_name"] for p in resp.json()["data"]] == ["Inés"]
 
 
 @pytest.mark.asyncio
