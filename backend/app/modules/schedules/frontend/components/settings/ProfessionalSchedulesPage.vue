@@ -232,6 +232,7 @@ onMounted(async () => {
 
       <UCard>
         <OverrideCalendar
+          :key="selectedProfessional"
           :overrides="overrides"
           :can-write="canWrite"
           :kind-labels="kindLabels"
