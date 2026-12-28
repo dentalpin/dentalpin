@@ -19,6 +19,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Reports:** clicking a tile, a day of the collections chart or a payment method on the reports dashboard opens the detail on the period, day or method you clicked instead of the current month (#1936).
 - **Catalog:** in a language the default treatments have no name in (German, Hungarian, Italian, Polish, Portuguese and others), the treatment edit window shows the Spanish or English name and saves; before, the name was empty and Save did nothing (#1938).
 - **Catalog:** editing a VAT type's name in one language no longer deletes its name in the other languages (#1940).
+- **Patients:** saving the personal-data window no longer erases the ID document, birth date or phone a consent had just saved to the patient; it sends only the fields you changed (#1942).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 - **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
 - **Razorpay:** dentists, assistants and receptionists can use the UPI QR, Checkout and payment-link options in "Record payment"; they were disabled with an "Access denied" message for everyone but admins (#1909).
