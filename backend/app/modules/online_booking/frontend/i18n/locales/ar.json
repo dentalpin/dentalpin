@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "يتضمن الشعار اسم العيادة بالفعل",
+    "logoIncludesNameHelp": "سيتم عرض الشعار فقط دون تكرار الاسم بجانبه.",
     "rules": "القواعد",
     "appearance": "المظهر",
     "perDay": "الحد اليومي",

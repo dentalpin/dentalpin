@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Das Logo enthält bereits den Namen der Klinik",
+    "logoIncludesNameHelp": "Es wird nur das Logo angezeigt, ohne den Namen daneben zu wiederholen.",
     "rules": "Regeln",
     "appearance": "Darstellung",
     "perDay": "Tageslimit",

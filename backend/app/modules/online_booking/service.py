@@ -27,6 +27,7 @@ from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.core.email.encryption import decrypt_password, encrypt_password
+from app.core.settings.service import ClinicSettingsService
 from app.modules.agenda.ics import build_patient_calendar
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
@@ -686,6 +687,7 @@ class BookingService:
         config = await BookingService.public_settings(db, clinic_id)
         logo = f"/api/v1/online_booking/public/{clinic_id}/logo" if config.logo_data else None
         clinic = await db.get(Clinic, clinic_id)
+        module_settings = await ClinicSettingsService.get_values(db, clinic_id, "online_booking")
         return {
             "clinic_name": clinic.name if clinic else "",
             "slot_minutes": config.slot_minutes,
@@ -696,15 +698,13 @@ class BookingService:
             "privacy_url": config.privacy_url,
             "embed_origins": config.embed_origins or [],
             "branding": {
-                key: logo if key == "logo_url" else getattr(config, key)
-                for key in (
-                    "logo_url",
-                    "accent_color",
-                    "title_es",
-                    "intro_es",
-                    "title_en",
-                    "intro_en",
-                )
+                "logo_url": logo,
+                "logo_includes_name": bool(logo and module_settings["logo_includes_name"]),
+                "accent_color": config.accent_color,
+                "title_es": config.title_es,
+                "intro_es": config.intro_es,
+                "title_en": config.title_en,
+                "intro_en": config.intro_en,
             },
             "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
             "reasons": [reason for reason in config.reasons if reason["active"]],
