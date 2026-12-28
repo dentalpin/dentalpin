@@ -13,6 +13,7 @@ default exclusions (archived patients, ``do_not_contact``) and omits
 from __future__ import annotations
 
 from datetime import date as date_cls
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -30,7 +31,7 @@ class ListDueRecallsArgs(BaseModel):
     overdue: bool = Field(
         default=False, description="Solo llamadas vencidas, sin limitar por el mes seleccionado."
     )
-    status: Status | None = None
+    status: Status | Literal["to_call"] | None = None
     priority: Priority | None = None
     patient_id: UUID | None = None
     page: int = Field(default=1, ge=1, description="Página (desde 1); ver has_more.")
