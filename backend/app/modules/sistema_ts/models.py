@@ -78,7 +78,8 @@ class SistemaTsDocument(Base):
 
     ``operation``: ``inserimento`` | ``variazione`` | ``cancellazione`` |
     ``rimborso``. State: ``pending`` → ``sending`` → ``accepted`` |
-    ``accepted_with_warnings`` (esito 0/2, ``protocollo`` set) |
+    ``accepted_with_warnings`` (esito 0/2, ``protocollo`` set; or refused only
+    as already present, without one) |
     ``rejected`` (esito 1, blocking messages) | ``failed`` (transport,
     after max attempts). The request/response XML are the proof kept for
     ten years (ADR 0026 §6); codici fiscali inside them are encrypted as

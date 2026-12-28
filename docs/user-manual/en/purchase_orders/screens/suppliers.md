@@ -26,6 +26,6 @@ and inactive filters.
 - **Create** a supplier with contact details plus website, payment
   terms, lead time in days and the preferred flag.
 - **Edit** the name, terms and contact details in place.
-- **Delete** a supplier. Links to inventory items are kept for history;
-  deleting a supplier with live links is refused with a conflict
-  message — delist the links first.
+- **Delete** a supplier. Its past purchase orders keep showing it; its
+  item prices leave the Items list, and it can no longer be picked for a
+  new order or price.

@@ -29,7 +29,7 @@ related_permissions:
   - catalog.admin
 related_paths:
   - backend/app/modules/catalog/frontend/pages/settings/vat-types/index.vue
-last_verified_commit: dac768d3
+last_verified_commit: 5103972f
 ---
 
 # /settings/vat-types
@@ -50,4 +50,4 @@ Muestra los tipos de IVA de la clínica y permite a un administrador crearlos, e
 
 - **Tipo de IVA predeterminado:** los tratamientos nuevos lo usan cuando no se elige otro. Siempre permanece activo: en la ventana de edición sus interruptores Activo y Predeterminado están bloqueados. Para cambiarlo, abre otro tipo de IVA y activa *Establecer como predeterminado*; el anterior deja de serlo.
 - Activar *Establecer como predeterminado* en un tipo inactivo también lo activa.
-
+- **Nombre:** el nombre se guarda en el idioma en que está la interfaz. Los nombres ya escritos en otros idiomas se conservan; para nombrar un tipo de IVA en otro idioma, cambia el idioma de la interfaz y edítalo.

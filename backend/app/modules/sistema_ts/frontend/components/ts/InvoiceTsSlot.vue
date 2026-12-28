@@ -2,7 +2,7 @@
 // Invoice page panel: what the Sistema TS did with this patient invoice
 // (inserimento / rimborso / cancellazione / variazione rows). Hidden for
 // B2B invoices (the SDI's) and until the first document exists.
-import { useSistemaTs, fmtWhen, type TsDocument } from '../../composables/useSistemaTs'
+import { useSistemaTs, fmtWhen, warningText, type TsDocument } from '../../composables/useSistemaTs'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 
@@ -98,11 +98,19 @@ async function onRetry(d: TsDocument) {
           class="text-xs text-amber-600"
         >{{ t('sistema_ts.opposition.opposed') }}</span>
         <span
+          v-if="d.environment === 'test'"
+          class="text-xs text-subtle"
+        >{{ t('sistema_ts.env.test') }}</span>
+        <span
           v-if="d.error_message"
           class="text-xs text-red-500 basis-full"
         >{{ d.error_message }}</span>
+        <span
+          v-if="warningText(d)"
+          class="text-xs text-amber-600 basis-full"
+        >{{ warningText(d) }}</span>
         <UButton
-          v-if="['rejected', 'failed'].includes(d.state) && can(PERMISSIONS.sistemaTs.documentsManage)"
+          v-if="d.can_retry && can(PERMISSIONS.sistemaTs.documentsManage)"
           size="xs"
           variant="soft"
           icon="i-lucide-rotate-ccw"

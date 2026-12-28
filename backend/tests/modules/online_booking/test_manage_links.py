@@ -13,9 +13,13 @@ from booking_helpers import appointment, configure, professional, tomorrow_at
 from jose import jwt
 from sqlalchemy import func, select, update
 
+from app.core.auth.models import Clinic
+from app.modules.agenda import ics
 from app.modules.agenda.models import Appointment, AppointmentStatusEvent
 from app.modules.agenda.service import AppointmentService
+from app.modules.notifications.appointment_calendar import prepare_calendar
 from app.modules.notifications.manage_links import prepare_manage_links
+from app.modules.notifications.service import NotificationService
 from app.modules.online_booking import manage
 from app.modules.online_booking.models import BookingRequest
 from app.modules.online_booking.service import BookingService
@@ -33,6 +37,7 @@ META_KEYS = {
     "can_change",
     "reason",
     "slot_minutes",
+    "calendar",
 }
 
 
@@ -151,11 +156,18 @@ async def test_links_are_built_for_patient_emails_only(
     assert manage.mint(test_clinic.id, visit.id, tomorrow_at(10)) is None
 
 
+async def enable_calendar(db, clinic):
+    await NotificationService.update_clinic_settings(
+        db, clinic.id, {"settings": {"appointment_calendar": {"enabled": True}}}
+    )
+
+
 @pytest.mark.asyncio
 async def test_meta_shows_no_clinical_or_personal_data(
     client, db_session, test_clinic, test_patient
 ):
     _, _, visit = await setup(db_session, test_clinic, test_patient)
+    await enable_calendar(db_session, test_clinic)
     visit.treatment_type = "implant"
     visit.notes = "Synthetic secret note"
     test_patient.first_name = "Zelda"
@@ -165,8 +177,18 @@ async def test_meta_shows_no_clinical_or_personal_data(
     assert response.status_code == 200, response.text
     data = response.json()["data"]
     assert set(data) == META_KEYS
+    assert set(data["calendar"]) == {"content", "google_url"}
     text = response.text
-    for forbidden in ("implant", "secret", "Zelda", "Quillfeather", test_patient.email):
+    for forbidden in (
+        "implant",
+        "secret",
+        "Zelda",
+        "Quillfeather",
+        test_patient.email,
+        str(test_patient.id),
+        str(visit.professional_id),
+        "Professional",
+    ):
         assert forbidden not in text
     assert data["status"] == "open" and data["can_cancel"] and data["can_change"]
 
@@ -574,3 +596,178 @@ def test_appointment_link_secret_wired_in_env_example_and_prod_compose():
         match = re.search(r"^\s+APPOINTMENT_LINK_SECRET_KEY:\s*(\S+)", block, re.M)
         assert match, f"{compose_name} must forward APPOINTMENT_LINK_SECRET_KEY"
         assert match.group(1) == "${APPOINTMENT_LINK_SECRET_KEY:-}"
+
+
+@pytest.mark.asyncio
+async def test_meta_calendar_respects_clinic_setting_late_and_tenant(
+    client, db_session, test_clinic, test_patient
+):
+    test_clinic.address = {
+        "street": "Calle Sintética 42",
+        "city": "Madrid",
+        "postal_code": "28001",
+    }
+    test_clinic.phone = "+34 910 000 000"
+    await db_session.commit()
+
+    _, _, visit = await setup(db_session, test_clinic, test_patient, hours=24, days=3)
+    token = token_for(visit)
+
+    # Off by default.
+    off_resp = await client.post(url(test_clinic, "meta"), json={"token": token})
+    assert off_resp.status_code == 200, off_resp.text
+    off = off_resp.json()["data"]
+    assert set(off) == META_KEYS
+    assert off["calendar"] is None
+
+    # Another clinic enabling appointment_calendar must not affect this clinic.
+    other_clinic = Clinic(
+        id=uuid4(),
+        name="Other Synthetic Clinic",
+        tax_id=f"B{uuid4().hex[:8]}",
+        address={"street": "Calle Otra 1", "city": "Sevilla"},
+        settings={},
+    )
+    db_session.add(other_clinic)
+    await db_session.commit()
+    await enable_calendar(db_session, other_clinic)
+    still_off = (await client.post(url(test_clinic, "meta"), json={"token": token})).json()["data"]
+    assert still_off["calendar"] is None
+
+    await enable_calendar(db_session, test_clinic)
+    on_resp = await client.post(url(test_clinic, "meta"), json={"token": token})
+    assert on_resp.status_code == 200
+    on = on_resp.json()["data"]
+    assert set(on) == META_KEYS
+    assert "Calle Sintética 42" in on["calendar"]["content"]
+    assert on["calendar"]["google_url"].startswith("https://calendar.google.com/")
+
+    # Late appointment (inside minimum notice): calendar stays enabled with the same UID.
+    _, _, late_visit = await setup(db_session, test_clinic, test_patient, hours=72, days=2)
+    late_resp = await client.post(url(test_clinic, "meta"), json={"token": token_for(late_visit)})
+    assert late_resp.status_code == 200, late_resp.text
+    late = late_resp.json()["data"]
+    assert late["status"] == "late"
+    assert late["can_cancel"] is False and late["can_change"] is False
+    assert f"UID:{late_visit.id}@dentalpin.com" in late["calendar"]["content"]
+
+    # Cross-clinic token is rejected with 410 even with manage links and calendar enabled on both.
+    other_pro = await professional(db_session, other_clinic.id)
+    other_config = await configure(db_session, other_clinic.id, other_pro.id)
+    other_config.manage_links_enabled = True
+    await db_session.commit()
+    cross = await client.post(url(other_clinic, "meta"), json={"token": token})
+    assert cross.status_code == 410
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("days_since_creation", [0, 4])
+async def test_meta_matches_email_and_later_cancellation(
+    client, db_session, test_clinic, test_patient, monkeypatch, days_since_creation
+):
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 1, 1, tzinfo=tz)
+
+    monkeypatch.setattr(ics, "datetime", FixedClock)
+    test_clinic.name = 'Clínica "A, B; C"'
+    test_clinic.address = {"street": "Calle Sintética 42", "postal_code": "28001", "city": "Madrid"}
+    test_clinic.phone = "+34 910 000 000"
+    _, _, visit = await setup(db_session, test_clinic, test_patient)
+    await enable_calendar(db_session, test_clinic)
+    visit.created_at = datetime.now(UTC) - timedelta(days=days_since_creation)
+    visit.updated_at = visit.created_at
+    if days_since_creation:
+        visit.start_time += timedelta(hours=1)
+        visit.end_time += timedelta(hours=1)
+        visit.updated_at += timedelta(days=days_since_creation)
+    await db_session.commit()
+
+    async def email(key):
+        return await prepare_calendar(
+            db_session,
+            test_clinic.id,
+            test_patient.id,
+            key,
+            "es",
+            {"appointment_id": str(visit.id)},
+        )
+
+    token = token_for(visit)
+    response = await client.post(url(test_clinic, "meta"), json={"token": token, "language": "es"})
+    assert response.status_code == 200
+    calendar = response.json()["data"]["calendar"]
+    confirmation = await email("appointment_confirmation")
+    assert confirmation.method == "PUBLISH"
+    assert calendar["google_url"] == confirmation.google_url
+    lines = calendar["content"].split("\r\n")
+    assert lines == confirmation.content.split("\r\n")
+    assert "DTSTAMP:20260101T000000Z" in lines
+    assert f"SEQUENCE:{86659200 if days_since_creation else 0}" in lines
+
+    assert (await client.post(url(test_clinic, "cancel"), json={"token": token})).status_code == 200
+    cancellation = await email("appointment_cancelled")
+    assert cancellation.method == "CANCEL"
+    assert "METHOD:CANCEL" in cancellation.content
+
+    def field(content, prefix):
+        return next(
+            line for line in content.replace("\r\n ", "").split("\r\n") if line.startswith(prefix)
+        )
+
+    for prefix in ("UID:", "ORGANIZER;"):
+        assert field(calendar["content"], prefix) == field(cancellation.content, prefix)
+    assert int(field(cancellation.content, "SEQUENCE:").split(":")[1]) > int(
+        field(calendar["content"], "SEQUENCE:").split(":")[1]
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("body", "label"),
+    [({}, "Appointment"), ({"language": "zz"}, "Appointment"), ({"language": "pt-BR"}, "Consulta")],
+)
+async def test_meta_calendar_language(client, db_session, test_clinic, test_patient, body, label):
+    _, _, visit = await setup(db_session, test_clinic, test_patient)
+    await enable_calendar(db_session, test_clinic)
+    response = await client.post(url(test_clinic, "meta"), json={"token": token_for(visit), **body})
+    assert response.status_code == 200
+    assert f"SUMMARY:{label} · " in response.json()["data"]["calendar"]["content"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("language", ["", "es\n", "en_US", "a" * 11])
+async def test_meta_rejects_malformed_language(client, test_clinic, language):
+    response = await client.post(
+        url(test_clinic, "meta"), json={"token": "x" * 40, "language": language}
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_gone_links_never_build_calendar(
+    client, db_session, test_clinic, test_patient, monkeypatch
+):
+    _, _, visit = await setup(db_session, test_clinic, test_patient)
+    await enable_calendar(db_session, test_clinic)
+
+    def unexpected(*args):
+        pytest.fail("Calendar generation before link validation")
+
+    monkeypatch.setattr("app.modules.online_booking.service.build_patient_calendar", unexpected)
+    token = token_for(visit)
+    assert (
+        await client.post(url(test_clinic, "meta"), json={"token": "x" * 40})
+    ).status_code == 410
+    visit.status = "cancelled"
+    await db_session.commit()
+    assert (await client.post(url(test_clinic, "meta"), json={"token": token})).status_code == 410
+    visit.status = "scheduled"
+    await db_session.commit()
+    # Advance the service clock past the visit while the original signature still verifies.
+    monkeypatch.setattr(
+        "app.modules.online_booking.service.datetime",
+        SimpleNamespace(now=lambda tz: visit.end_time),
+    )
+    assert (await client.post(url(test_clinic, "meta"), json={"token": token})).status_code == 410

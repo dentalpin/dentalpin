@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSistemaTs, fmtWhen, fmtDate, TS_STATES, type TsDocument } from '../composables/useSistemaTs'
+import { useSistemaTs, fmtWhen, fmtDate, warningText, TS_STATES, type TsDocument } from '../composables/useSistemaTs'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
 
@@ -158,6 +158,7 @@ async function onProcessNow() {
                     v-if="d.flag_opposizione"
                     class="text-amber-600"
                   > · {{ t('sistema_ts.opposition.opposed') }}</span>
+                  <span v-if="d.environment === 'test'"> · {{ t('sistema_ts.env.test') }}</span>
                 </div>
               </td>
               <td class="py-2 pr-2">
@@ -176,6 +177,12 @@ async function onProcessNow() {
                 >
                   {{ d.error_message }}
                 </div>
+                <div
+                  v-if="warningText(d)"
+                  class="text-xs text-amber-600 mt-0.5 max-w-xs break-words"
+                >
+                  {{ warningText(d) }}
+                </div>
               </td>
               <td class="py-2 pr-2 font-mono text-xs">
                 {{ d.protocollo ?? '—' }}
@@ -185,7 +192,7 @@ async function onProcessNow() {
               </td>
               <td class="py-2 text-right whitespace-nowrap">
                 <UButton
-                  v-if="['rejected', 'failed'].includes(d.state) && can(PERMISSIONS.sistemaTs.documentsManage)"
+                  v-if="d.can_retry && can(PERMISSIONS.sistemaTs.documentsManage)"
                   size="xs"
                   variant="soft"
                   icon="i-lucide-rotate-ccw"

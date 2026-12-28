@@ -19,7 +19,7 @@ export interface LineAmounts {
   total: number
 }
 
-function cents(value: number): number {
+export function cents(value: number): number {
   // toPrecision drops float noise (100 * 1.005 = 100.49999...) before rounding.
   const scaled = Number((Math.abs(value) * 100).toPrecision(12))
   return (Math.sign(value) * Math.round(scaled)) / 100 || 0

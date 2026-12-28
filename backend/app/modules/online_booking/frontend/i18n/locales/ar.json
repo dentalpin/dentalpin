@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "يتضمن الشعار اسم العيادة بالفعل",
+    "logoIncludesNameHelp": "سيتم عرض الشعار فقط دون تكرار الاسم بجانبه.",
     "rules": "القواعد",
     "appearance": "المظهر",
     "perDay": "الحد اليومي",
@@ -251,7 +253,27 @@
       "changeButton": "اطلب هذا الوقت",
       "conflict": "لم يعد هذا الوقت متاحًا. يرجى اختيار وقت آخر.",
       "rateLimited": "محاولات كثيرة. يرجى المحاولة لاحقًا.",
-      "error": "حدث خطأ. حاول مرة أخرى أو اتصل بالعيادة."
+      "error": "حدث خطأ. حاول مرة أخرى أو اتصل بالعيادة.",
+      "calendarTitle": "إضافة إلى تقويمي",
+      "calendarGoogle": "تقويم Google",
+      "calendarIcs": "تنزيل ‎(.ics) · Apple / Outlook",
+      "calendarNote": "التاريخ والوقت والعيادة فقط. بدون بيانات طبية."
+    },
+    "latestStart": {
+      "title": "آخر وقت لبدء الحجز عبر الإنترنت",
+      "help": "لن تُعرض المواعيد التي تبدأ بعد هذا الوقت عبر الإنترنت. يمكن للعيادة متابعة الحجز في أي وقت.",
+      "unlimited": "بلا حد",
+      "example": "عند اختيار 18:30 يبدأ آخر موعد عبر الإنترنت في 18:30، حتى إذا كان طويلاً.",
+      "description": "الدقائق منذ منتصف الليل في المنطقة الزمنية للعيادة.",
+      "days": {
+        "monday": "الاثنين",
+        "tuesday": "الثلاثاء",
+        "wednesday": "الأربعاء",
+        "thursday": "الخميس",
+        "friday": "الجمعة",
+        "saturday": "السبت",
+        "sunday": "الأحد"
+      }
     }
   }
 }

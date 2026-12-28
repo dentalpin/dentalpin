@@ -501,7 +501,9 @@ async def reject_public_budget(
         await BudgetWorkflowService.reject_budget(
             db,
             full_budget,
-            rejected_by=full_budget.created_by,
+            # The patient rejects, no staff user acts: the journal must
+            # not credit the quote's creator. History still falls back to it.
+            rejected_by=None,
             reason=body.reason,
             note=body.note,
             ip_address=request.client.host if request.client else None,

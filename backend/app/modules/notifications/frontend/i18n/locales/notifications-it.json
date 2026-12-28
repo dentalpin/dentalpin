@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Aggiungi gli appuntamenti al calendario dalle email",
     "appointmentCalendarHelp": "Allega un file .ics e un link a Google Calendar alle conferme e ai promemoria. Le cancellazioni includono un file di annullamento.",
+    "budgetPublicLink": "Includi il link online all’invio dei preventivi",
+    "budgetPublicLinkHelp": "Includi il link per consultare e firmare il preventivo online insieme al PDF in email, promemoria e messaggi WhatsApp. Disattiva questa opzione se l’indirizzo della clinica non è raggiungibile dall’esterno.",
     "conversation": {
       "awaitingManual": "In attesa di invio manuale",
       "manuallySent": "Invio dichiarato dal personale",

@@ -15,6 +15,7 @@
     "empty": "Aucun lien pour l'instant. Utilisez « Lier un consommable » pour associer un traitement à un article.",
     "noMatches": "Aucun résultat",
     "duplicate": "Ce traitement consomme déjà cet article.",
-    "editTitle": "Modifier le consommable"
+    "editTitle": "Modifier le consommable",
+    "itemInactive": "Inactif"
   }
 }
