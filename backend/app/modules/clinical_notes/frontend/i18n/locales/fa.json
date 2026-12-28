@@ -1,0 +1,125 @@
+{
+  "clinicalNotes": {
+    "types": {
+      "administrative": "اداری",
+      "diagnosis": "تشخیص",
+      "treatment": "درمان",
+      "treatment_plan": "طرح درمان",
+      "appointment_clinical": "بالینی",
+      "appointment_administrative": "اداری"
+    },
+    "appointment": {
+      "addByType": "افزودن یادداشت {label}",
+      "empty": "هنوز یادداشتی برای این نوبت وجود ندارد. برای افزودن، از دکمه‌های بالا استفاده کنید."
+    },
+    "feed": {
+      "filterLabel": "فیلترها",
+      "filterAll": "همه",
+      "filterClear": "پاک کردن فیلترها",
+      "filterStatus": "نمایش {n} از {total} نوع",
+      "addAdministrative": "یادداشت اداری",
+      "loadMore": "بارگذاری بیشتر",
+      "empty": {
+        "title": "هنوز یادداشتی وجود ندارد",
+        "help": "یادداشت‌های اداری، تشخیص و درمان به ترتیب زمانی اینجا نمایش داده می‌شوند."
+      }
+    },
+    "diagnosisSidebar": {
+      "title": "یادداشت‌ها",
+      "addNote": "افزودن یادداشت",
+      "empty": "در این دسته یادداشتی وجود ندارد."
+    },
+    "treatmentButton": {
+      "title": "یادداشت‌های درمان",
+      "add": "افزودن یادداشت",
+      "empty": "هنوز یادداشتی برای این درمان وجود ندارد.",
+      "aria": "یادداشت‌های درمان ({n})"
+    },
+    "timeline": {
+      "addPlanNote": "یادداشت طرح",
+      "empty": "هنوز یادداشتی وجود ندارد.",
+      "emptyForFilter": "هیچ یادداشتی با فیلتر مطابقت ندارد.",
+      "source": {
+        "plan": "طرح",
+        "treatment": "درمان",
+        "visit": "ویزیت"
+      }
+    },
+    "byPlan": {
+      "empty": "این بیمار هنوز یادداشت بالینی مرتبط با طرح ندارد.",
+      "planNotesLabel": "یادداشت‌های طرح",
+      "unknownTreatment": "درمان",
+      "noNotesForTreatment": "هنوز یادداشتی برای این درمان وجود ندارد."
+    },
+    "composer": {
+      "placeholder": "یادداشت را بنویسید…",
+      "templates": "الگوها",
+      "attach": "پیوست عکس یا مدرک",
+      "bindToTooth": "پیوست به دندان {n}"
+    },
+    "linked": {
+      "tooth": "دندان {n}",
+      "treatment": "درمان",
+      "treatmentOnTooth": "{label} (دندان {n})",
+      "plan": "طرح",
+      "planNamed": "طرح: {label}",
+      "removed": "{label} (حذف‌شده)"
+    },
+    "actions": {
+      "showMore": "نمایش بیشتر",
+      "showLess": "نمایش کمتر",
+      "openLinked": "مشاهده مورد مرتبط"
+    },
+    "author": {
+      "unknown": "نویسنده ناشناس"
+    },
+    "time": {
+      "justNow": "همین الان",
+      "minutesAgo": "{n} دقیقه پیش",
+      "hoursAgo": "{n} ساعت پیش",
+      "daysAgo": "{n} روز پیش"
+    },
+    "toasts": {
+      "saved": "یادداشت ذخیره شد",
+      "deleted": "یادداشت حذف شد",
+      "saveFailed": "ذخیره یادداشت ممکن نشد"
+    },
+    "confirms": {
+      "delete": "این یادداشت حذف شود؟ بازیابی آن نیازمند تماس با پشتیبانی است."
+    },
+    "templates": {
+      "endo": {
+        "singleVisit": "درمان ریشه (تک‌جلسه‌ای)",
+        "multiVisit": "درمان ریشه (چندجلسه‌ای)"
+      },
+      "perio": {
+        "scaling": "جرم‌گیری و تسطیح سطح ریشه"
+      },
+      "implant": {
+        "placement": "کاشت ایمپلنت"
+      },
+      "diagnosis": {
+        "caries": "پوسیدگی",
+        "periapical": "ضایعه پری‌اپیکال"
+      },
+      "admin": {
+        "phoneCall": "تماس تلفنی بیمار",
+        "reschedule": "درخواست تغییر زمان نوبت"
+      },
+      "general": {
+        "followUp": "پیگیری عمومی"
+      }
+    },
+    "templateBodies": {
+      "endo_single_visit": "تشخیص: \nبی‌حسی: \nکانال‌های یافت‌شده: \nطول کارکرد: \nپر کردن کانال: \nپس از درمان: ",
+      "endo_multi_visit": "جلسه: \nکانال‌های درمان‌شده: \nداروی داخل کانال: \nنوبت بعدی: ",
+      "perio_scaling": "کوادرانت‌های درمان‌شده: \nعمق پاکت: \nخونریزی هنگام پروبینگ (BOP): \nآموزش بهداشت دهان: ",
+      "implant_placement": "ایمپلنت (برند / قطر / طول): \nتورک نهایی (Ncm): \nثبات اولیه: \nپیوند استخوان: \nپس از درمان: ",
+      "diagnosis_caries": "یافته: پوسیدگی \nعمق: \nعلائم: \nتست حیات پالپ: \nدرمان پیشنهادی: ",
+      "diagnosis_periapical": "ضایعه پری‌اپیکال \nدندان: \nرادیوگرافی: \nتست‌ها (دق، لمس): \nتشخیص: ",
+      "admin_phone_call": "تماس بیمار: \nدلیل: \nاقدام انجام‌شده: \nپیگیری: ",
+      "admin_reschedule": "درخواست تغییر زمان نوبت: \nتاریخ فعلی: \nپیشنهاد جدید: ",
+      "general_follow_up": "یافته‌ها: \nاقدام انجام‌شده: \nدستورات به بیمار: "
+    }
+  }
+}

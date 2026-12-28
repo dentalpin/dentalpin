@@ -1,0 +1,311 @@
+{
+  "payments": {
+    "nav": {
+      "payments": "پرداخت‌ها",
+      "reports": "گزارش پرداخت‌ها"
+    },
+    "balance": {
+      "debt": "بدهی",
+      "credit": "علی‌الحساب",
+      "paid": "جمع پرداخت‌شده"
+    },
+    "list": {
+      "title": "پرداخت‌ها",
+      "subtitle": "پرداخت‌های بیماران، پیش‌پرداخت برآوردهای هزینه و اعتبار علی‌الحساب.",
+      "empty": "پرداختی ثبت نشده است.",
+      "new": "پرداخت جدید",
+      "searchPlaceholder": "بیمار یا شماره مرجع",
+      "filterDateFrom": "از تاریخ",
+      "filterDateTo": "تا تاریخ",
+      "filterMethod": "روش",
+      "filterPatient": "بیمار",
+      "filter": {
+        "method": "روش",
+        "hasRefunds": "دارای بازگشت وجه",
+        "hasUnallocated": "تخصیص‌نیافته",
+        "patient": "بیمار",
+        "withDebt": "دارای بدهی",
+        "paymentStatus": "وضعیت"
+      },
+      "sort": {
+        "paymentDate": "تاریخ",
+        "amount": "مبلغ"
+      },
+      "budgetStatus": {
+        "paid": "پرداخت‌شده",
+        "partial": "بخشی پرداخت‌شده",
+        "unpaid": "پرداخت‌نشده"
+      },
+      "row": {
+        "debtTooltip": "مانده بدهی بیمار",
+        "creditTooltip": "مانده اعتبار بیمار",
+        "allocationsLabel": "تخصیص",
+        "refundedLabel": "بازگردانده‌شده",
+        "noPatient": "بدون بیمار"
+      },
+      "columnDate": "تاریخ",
+      "columnPatient": "بیمار",
+      "columnAmount": "مبلغ",
+      "columnMethod": "روش",
+      "columnAllocations": "تخصیص",
+      "columnNet": "خالص",
+      "columnActions": "اقدامات"
+    },
+    "detail": {
+      "title": "پرداخت {reference}",
+      "amount": "مبلغ",
+      "method": "روش",
+      "date": "تاریخ",
+      "recordedBy": "ثبت‌شده توسط",
+      "allocations": "تخصیص‌ها",
+      "refunds": "بازگشت وجه",
+      "refund": "بازگشت وجه",
+      "refundedTotal": "جمع بازگردانده‌شده",
+      "netAmount": "خالص",
+      "reference": "شماره مرجع",
+      "notes": "یادداشت‌ها"
+    },
+    "new": {
+      "title": "ثبت پرداخت",
+      "patient": "بیمار",
+      "patientPlaceholder": "جستجوی بیمار...",
+      "unknownPatient": "بیمار ناشناس",
+      "amount": "مبلغ",
+      "suggestedHint": "مبلغ قابل دریافت: {amount}",
+      "useSuggested": "استفاده از این مبلغ",
+      "method": "روش",
+      "moreMethods": "گزینه‌های بیشتر",
+      "date": "تاریخ",
+      "today": "امروز",
+      "advanced": "گزینه‌های پیشرفته",
+      "reference": "شماره مرجع",
+      "referencePlaceholder": "شماره تأیید کارت، شماره پیگیری واریز...",
+      "notes": "یادداشت‌ها",
+      "allocations": "تخصیص",
+      "allocationsHint": "این پرداخت را بین برآوردهای هزینه تقسیم کنید یا به‌عنوان اعتبار بیمار نگه دارید.",
+      "addAllocation": "افزودن تخصیص",
+      "allocationToBudget": "به برآورد هزینه",
+      "allocationOnAccount": "علی‌الحساب",
+      "sumLabel": "جمع:",
+      "sumMismatch": "با مبلغ پرداخت برابر نیست",
+      "submit": "ثبت",
+      "submitWithAmount": "دریافت {amount}",
+      "cancel": "انصراف",
+      "errPatient": "یک بیمار انتخاب کنید",
+      "errAmount": "مبلغی بیشتر از 0 وارد کنید",
+      "errSum": "جمع تخصیص‌ها باید با مبلغ برابر باشد",
+      "errUnknown": "پرداخت ثبت نشد. دوباره تلاش کنید.",
+      "methodRecord": "ثبت پرداختی که قبلاً دریافت شده است",
+      "methodCollect": "همین حالا دریافت شود"
+    },
+    "methods": {
+      "cash": "نقدی",
+      "card": "کارتخوان",
+      "bank_transfer": "واریز به حساب",
+      "direct_debit": "برداشت مستقیم",
+      "insurance": "بیمه",
+      "other": "سایر",
+      "upi": "UPI",
+      "netbanking": "اینترنت‌بانک"
+    },
+    "refund": {
+      "title": "بازگشت وجه پرداخت",
+      "amount": "مبلغ",
+      "method": "روش",
+      "reason": "دلیل",
+      "note": "جزئیات",
+      "submit": "بازگشت وجه",
+      "reasonCodes": {
+        "duplicate": "پرداخت تکراری",
+        "overpaid": "پرداخت بیش از حد",
+        "treatment_cancelled": "درمان لغو شد",
+        "dispute": "اختلاف",
+        "other": "سایر"
+      }
+    },
+    "ledger": {
+      "title": "دفتر حساب بیمار",
+      "totalPaid": "جمع پرداخت‌شده",
+      "totalEarned": "درمان‌های انجام‌شده",
+      "patientCredit": "مانده اعتبار بیمار",
+      "clinicReceivable": "طلب کلینیک",
+      "onAccount": "علی‌الحساب",
+      "empty": "گردشی وجود ندارد."
+    },
+    "budgetCard": {
+      "title": "پرداخت‌های برآورد هزینه",
+      "budgetTotal": "جمع برآوردشده",
+      "collected": "دریافت‌شده",
+      "pending": "باقی‌مانده",
+      "collect": "دریافت وجه",
+      "empty": "هنوز پرداختی به این برآورد هزینه تخصیص نیافته است.",
+      "collectedLabel": "دریافت‌شده",
+      "pendingLabel": "باقی‌مانده",
+      "outOfTotal": "از {total}",
+      "settled": "کل برآورد هزینه دریافت شد",
+      "history": "سابقه پرداخت‌ها",
+      "payment": "پرداخت",
+      "emptyDetailed": "هنوز پرداختی دریافت نشده است. برای ثبت اولین پرداخت، «دریافت وجه» را بزنید."
+    },
+    "budgetCollect": {
+      "title": "دریافت وجه برآورد هزینه",
+      "amountLabel": "مبلغ",
+      "methodLabel": "روش پرداخت",
+      "dateLabel": "تاریخ پرداخت",
+      "today": "امروز",
+      "quickFull": "کل مبلغ",
+      "optionalDetails": "افزودن شماره مرجع یا یادداشت (اختیاری)",
+      "referenceLabel": "شماره مرجع",
+      "referencePlaceholder": "مثلاً شماره تراکنش کارتخوان",
+      "notesLabel": "یادداشت‌های داخلی",
+      "submit": "دریافت وجه",
+      "cancel": "انصراف",
+      "success": "پرداخت ثبت شد",
+      "errorGeneric": "پرداخت ثبت نشد",
+      "noteAppliedToBudget": "به برآورد هزینه اعمال می‌شود.",
+      "notePendingAfter": "باقی‌مانده",
+      "noteFullySettled": "برآورد هزینه به‌طور کامل تسویه می‌شود.",
+      "noteToBudget": "به برآورد هزینه و",
+      "noteExcessToOnAccount": "به اعتبار علی‌الحساب بیمار منظور می‌شود.",
+      "noteBudgetSettled": "این برآورد هزینه قبلاً به‌طور کامل پرداخت شده است.",
+      "noteToOnAccount": "به اعتبار علی‌الحساب بیمار منظور می‌شود."
+    },
+    "pendingCharges": {
+      "title": "در انتظار دریافت وجه",
+      "count": "{n} جلسه",
+      "more": "+ {n} مورد دیگر",
+      "collect": "دریافت {amount}",
+      "unnamedSession": "جلسه بدون عنوان"
+    },
+    "patientPanel": {
+      "title": "دفتر حساب بیمار",
+      "kpis": {
+        "totalPaid": "جمع پرداخت‌شده",
+        "debt": "طلب کلینیک",
+        "onAccount": "علی‌الحساب"
+      },
+      "sidebar": {
+        "title": "خلاصه",
+        "credit": "اعتبار بیمار",
+        "lastPayment": "آخرین پرداخت",
+        "noLastPayment": "هنوز پرداختی وجود ندارد",
+        "totalEarned": "درمان‌های انجام‌شده"
+      },
+      "banner": {
+        "debtTitle": "{amount} به کلینیک بدهکار است",
+        "debtDescription": "جمع پرداخت‌شده کمتر از درمان‌های انجام‌شده است.",
+        "creditTitle": "{amount} اعتبار دارد",
+        "creditDescription": "بیشتر از درمان‌های انجام‌شده پرداخت کرده است."
+      },
+      "cobrar": "ثبت پرداخت",
+      "timeline": {
+        "title": "گردش‌ها",
+        "empty": "گردشی ثبت نشده است",
+        "emptyCta": "ثبت اولین پرداخت",
+        "loadError": "دفتر حساب بیمار بارگیری نشد.",
+        "retry": "تلاش دوباره",
+        "drPrefix": "دکتر {name}",
+        "types": {
+          "payment": "پرداخت",
+          "refund": "بازگشت وجه",
+          "earned": "درمان انجام‌شده"
+        },
+        "treatmentStatus": {
+          "planned": "برنامه‌ریزی‌شده",
+          "performed": "انجام‌شده",
+          "completed": "کامل‌شده",
+          "cancelled": "لغوشده",
+          "in_progress": "در حال انجام"
+        },
+        "rowMenu": {
+          "refund": "بازگشت وجه",
+          "reallocate": "تخصیص به برآورد هزینه…"
+        }
+      },
+      "refundModal": {
+        "title": "بازگشت وجه پرداخت",
+        "amount": "مبلغ بازگشت",
+        "method": "روش بازگشت وجه",
+        "reason": "دلیل",
+        "note": "جزئیات (اختیاری)",
+        "submit": "تأیید بازگشت وجه",
+        "cancel": "انصراف",
+        "errorGeneric": "بازگشت وجه ثبت نشد"
+      }
+    },
+    "reports": {
+      "title": "گزارش پرداخت‌ها",
+      "subtitle": "دریافتی‌ها، بازگشت وجه، مانده بیماران و روندهای این دوره.",
+      "loadError": "گزارش پرداخت‌ها بارگیری نشد",
+      "cardDescription": "دریافتی‌ها، بازگشت وجه، مانده بیماران، تحلیل سنی مطالبات و روندها.",
+      "period": "دوره",
+      "refresh": "بازخوانی",
+      "collected": "دریافت‌شده",
+      "refunded": "بازگردانده‌شده",
+      "net": "خالص",
+      "patientCredit": "جمع اعتبار بیماران",
+      "patientCreditHint": "مانده علی‌الحساب یا پیش‌پرداخت‌ها.",
+      "clinicReceivable": "طلب کلینیک",
+      "refundRatio": "نسبت بازگشت وجه",
+      "byMethod": "بر اساس روش",
+      "byProfessional": "بر اساس پزشک",
+      "byProfessionalHint": "درمان‌های انجام‌شده، نه وجه دریافت‌شده.",
+      "aging": "تحلیل سنی مطالبات",
+      "agingHint": "بیماران دارای بدهی، گروه‌بندی‌شده بر اساس مدت بدهی.",
+      "refunds": "بازگشت وجه بر اساس دلیل",
+      "refundsHint": "توزیع بازگشت وجه بر اساس دلیل ثبت‌شده.",
+      "bucket": "{range} روز",
+      "unknownProfessional": "تعیین‌نشده",
+      "countShort": "{n} تراکنش",
+      "countPatients": "{n} بیمار",
+      "granularity": {
+        "day": "روز",
+        "week": "هفته",
+        "month": "ماه"
+      },
+      "hero": {
+        "netCollected": "خالص دریافتی",
+        "netCollectedHint": "دریافتی‌ها منهای بازگشت وجه در این دوره.",
+        "receivable": "مطالبات دریافت‌نشده",
+        "receivableHint": "درمان‌های انجام‌شده‌ای که وجه آن‌ها هنوز دریافت نشده است، بر اساس مدت.",
+        "vsPrevious": "نسبت به دوره قبل",
+        "transactionsCount": "{n} تراکنش در این دوره"
+      },
+      "trend": {
+        "title": "روند دریافتی‌ها",
+        "subtitle": "مبلغ خالص در هر بازه. خط‌چین، بازگشت وجه را نشان می‌دهد."
+      },
+      "empty": {
+        "noDataTitle": "داده‌ای در این بازه وجود ندارد",
+        "noDataDescription": "برای دیدن گزارش، دوره را تغییر دهید یا یک پرداخت ثبت کنید.",
+        "noTrend": "داده کافی برای رسم روند وجود ندارد.",
+        "noMethods": "در این دوره دریافتی‌ای بر اساس روش وجود ندارد.",
+        "noProfessionals": "در این دوره درمان انجام‌شده‌ای وجود ندارد.",
+        "noReceivable": "بیمار بدهکاری وجود ندارد."
+      },
+      "drilldown": {
+        "viewPayments": "مشاهده پرداخت‌های این دوره",
+        "viewPatients": "مشاهده بیماران بدهکار"
+      }
+    },
+    "target": {
+      "label": "اعمال بر",
+      "placeholder": "مقصد را انتخاب کنید",
+      "onAccount": "اعتبار بیمار (علی‌الحساب)",
+      "onAccountHint": "به‌عنوان اعتبار علی‌الحساب بیمار می‌ماند و تا وقتی آن را تخصیص ندهید، به هیچ فاکتور یا برآورد هزینه‌ای اعمال نمی‌شود.",
+      "budgetHint": "به این برآورد هزینه و فاکتورهای صادرشده آن اعمال می‌شود.",
+      "lockedBudget": "به برآورد هزینه {budget} و فاکتورهای آن اعمال می‌شود."
+    },
+    "reallocate": {
+      "title": "تخصیص به برآورد هزینه",
+      "hint": "کل پرداخت {amount} به برآورد هزینه انتخاب‌شده و فاکتورهای صادرشده آن منتقل می‌شود.",
+      "submit": "تخصیص",
+      "success": "پرداخت به برآورد هزینه تخصیص یافت",
+      "error": "تخصیص دوباره پرداخت انجام نشد. لطفاً دوباره تلاش کنید."
+    },
+    "followup": {
+      "collect": "دریافت وجه",
+      "collected": "پرداخت ثبت شد."
+    }
+  }
+}

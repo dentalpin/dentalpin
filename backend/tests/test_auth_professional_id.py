@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, User
+from app.core.auth.service import create_access_token
 
 NEW_USER = {
     "email": "colegiada@test.clinic",
@@ -34,6 +35,21 @@ async def _listed(client: AsyncClient, headers: dict[str, str], user_id: str) ->
     return next(u for u in response.json()["data"] if u["id"] == user_id)
 
 
+async def _headers_for_role(
+    client: AsyncClient,
+    admin_headers: dict[str, str],
+    db_session: AsyncSession,
+    role: str,
+) -> dict[str, str]:
+    """Create a clinic member with ``role`` and return a valid Bearer header for them."""
+    email = f"{role}.caller@test.clinic"
+    await _create(client, admin_headers, email=email, role=role)
+    user = await db_session.scalar(select(User).where(User.email == email))
+    assert user is not None
+    token = create_access_token(user.id, token_version=user.token_version)
+    return {"Authorization": f"Bearer {token}"}
+
+
 @pytest.mark.asyncio
 async def test_create_user_with_professional_id(
     client: AsyncClient, auth_headers: dict[str, str], test_clinic: Clinic
@@ -48,6 +64,18 @@ async def test_create_user_without_professional_id_is_none(
     client: AsyncClient, auth_headers: dict[str, str], test_clinic: Clinic
 ) -> None:
     created = await _create(client, auth_headers)
+    assert created["professional_id"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("blank", ["", "   ", None])
+async def test_create_user_blank_professional_id_is_none(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    blank: str | None,
+) -> None:
+    created = await _create(client, auth_headers, professional_id=blank)
     assert created["professional_id"] is None
 
 
@@ -83,24 +111,79 @@ async def test_update_sets_keeps_and_clears_professional_id(
 
 
 @pytest.mark.asyncio
-async def test_professional_id_too_long_is_rejected(
+async def test_professional_id_trims_before_length_limit(
     client: AsyncClient, auth_headers: dict[str, str], test_clinic: Clinic
 ) -> None:
-    created = await _create(client, auth_headers)
-    response = await client.put(
-        f"/api/v1/auth/users/{created['id']}",
-        json={"professional_id": "9" * 51},
-        headers=auth_headers,
-    )
-    assert response.status_code == 422
+    padded_fifty = f"  {'9' * 50}  "
+    created = await _create(client, auth_headers, professional_id=padded_fifty)
+    assert created["professional_id"] == "9" * 50
+
+    url = f"/api/v1/auth/users/{created['id']}"
+    padded_update = f"  {'8' * 50}  "
+    updated = await client.put(url, json={"professional_id": padded_update}, headers=auth_headers)
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["data"]["professional_id"] == "8" * 50
 
 
 @pytest.mark.asyncio
-async def test_update_professional_id_needs_user_write_permission(
-    client: AsyncClient, auth_headers: dict[str, str], test_clinic: Clinic
+@pytest.mark.parametrize("too_long", ["9" * 51, f"  {'9' * 51}  "])
+async def test_professional_id_too_long_is_rejected(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    too_long: str,
 ) -> None:
-    created = await _create(client, auth_headers)
-    response = await client.put(
-        f"/api/v1/auth/users/{created['id']}", json={"professional_id": "1"}
+    create_resp = await client.post(
+        "/api/v1/auth/users",
+        json={**NEW_USER, "email": "toolong@test.clinic", "professional_id": too_long},
+        headers=auth_headers,
     )
-    assert response.status_code in (401, 403)
+    assert create_resp.status_code == 422
+
+    created = await _create(client, auth_headers)
+    update_resp = await client.put(
+        f"/api/v1/auth/users/{created['id']}",
+        json={"professional_id": too_long},
+        headers=auth_headers,
+    )
+    assert update_resp.status_code == 422
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["dentist", "receptionist"])
+async def test_update_professional_id_needs_user_write_permission(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    db_session: AsyncSession,
+    role: str,
+) -> None:
+    created = await _create(client, auth_headers, professional_id="28/10001")
+    caller_headers = await _headers_for_role(client, auth_headers, db_session, role)
+
+    response = await client.put(
+        f"/api/v1/auth/users/{created['id']}",
+        json={"professional_id": "28/99999"},
+        headers=caller_headers,
+    )
+    assert response.status_code == 403, response.text
+    assert (await _listed(client, auth_headers, created["id"]))["professional_id"] == "28/10001"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["dentist", "receptionist"])
+async def test_create_user_with_professional_id_needs_user_write_permission(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    db_session: AsyncSession,
+    role: str,
+) -> None:
+    caller_headers = await _headers_for_role(client, auth_headers, db_session, role)
+
+    response = await client.post(
+        "/api/v1/auth/users",
+        json={**NEW_USER, "email": "forbidden@test.clinic", "professional_id": "28/99999"},
+        headers=caller_headers,
+    )
+    assert response.status_code == 403, response.text

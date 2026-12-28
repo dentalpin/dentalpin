@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Dodawanie wizyt do kalendarza z e-maila",
     "appointmentCalendarHelp": "Dołącz plik .ics i link do Kalendarza Google do potwierdzeń i przypomnień. Wiadomości o odwołaniu zawierają plik anulowania.",
+    "budgetPublicLink": "Dołączaj link online przy wysyłaniu kosztorysów",
+    "budgetPublicLinkHelp": "Dołączaj obok pliku PDF link do przejrzenia i podpisania kosztorysu online w wiadomościach e-mail, przypomnieniach i na WhatsAppie. Wyłącz tę opcję, jeśli adres kliniki nie jest dostępny z zewnątrz.",
     "conversation": {
       "awaitingManual": "Oczekuje na ręczne wysłanie",
       "manuallySent": "Wysłanie zadeklarowane przez personel",

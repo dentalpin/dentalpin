@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1915): Search localized treatment names and internal codes without case or accent differences in both catalog queries.
+- fix(#1932): Settings → Catalog lists treatments whose category was deleted (deactivated) in their own group, "Treatments in deleted categories". `groupedItems` only built groups from the active categories and dropped the rest, so those treatments, still active and offered in every picker, could not be edited, moved or deactivated there. Inactive categories loaded by the categories modal no longer show as groups either.
 - fix(#1938): the treatment modal fills the name field through the same es/en fallback as the list. It read `names[locale]` only, and the seed ships names in es/en/fr/hi/ta/te, so in any other UI language an existing treatment opened with an empty name and Save did nothing. As for session labels (#1464), an untouched fallback is not written under the current language; an edited name is stored under it and the other languages are kept.
 - feat(#1698): add `is_recurring` boolean on catalog items (migration `cat_0006` on the `catalog` branch, clinic-owned even on system items, exposed on `/odontogram-treatments` and `CatalogItemModal`) ("Allows instalments"): only these items accept a number of instalments in a treatment plan, prefilled to 12.
 - fix: the catalog item modal labels its odontogram display types from `odontogram.treatments.types`; it read `odontogram.treatments.<type>`, which does not exist, so every option showed the raw key (filling, pulpitis, periapical_medium…).

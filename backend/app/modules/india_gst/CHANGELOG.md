@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1812): the GST report (summary, transactions, CSV) listed invoices brought in by the migration importer (`is_historical`) with zero taxable value and zero tax and counted them in `invoice_count`. `_invoice_conditions` now excludes them, as `accounting_export` does.
 
 - fix(#1684): an invoice could not be issued for a patient with a national ID (e.g. Aadhaar) and no billing tax ID: since #1627 that ID reached the hook as the recipient GSTIN and was refused as invalid. `IndiaGstHook.national_id_is_tax_id` is now `False`, so only an explicit billing tax ID is the recipient GSTIN; the invoice issues as B2C and the ID is not printed or reported as a GSTIN.

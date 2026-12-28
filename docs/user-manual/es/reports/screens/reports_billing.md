@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b9a93100
+last_verified_commit: 5103972f
 ---
 
 # Informes de facturación
@@ -62,6 +62,9 @@ preparación de IVA.
 
 ## Drill-downs
 
+- Si llegas desde una tarjeta del panel de informes, la página abre
+  con el periodo del panel (el menú de rango muestra *Rango
+  personalizado*).
 - Cualquier sección que represente facturas individuales (vencidas,
   huecos) tiene un *Abrir en /invoices* que lleva al listado
   filtrado.
