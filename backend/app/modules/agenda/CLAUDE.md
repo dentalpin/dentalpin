@@ -143,6 +143,9 @@ None.
   instant in the *device's* timezone (mobile showed 13:00 for a 12:00
   appointment on a phone one hour ahead of the clinic). Instant math
   (sorting, overlap, "starts in N min", timers) keeps using `new Date`.
+  The same goes the other way: a day window sent as a filter is the
+  clinic day, as naive bounds (`toWallClockIso()` in `utils/date.ts`),
+  and "today" is `clinicNow()`, not `new Date()` (#1899).
 
 - **Schedules must NOT be a dependency.** The `schedules` module depends
   on agenda; the data flow is one-way. Never declare
