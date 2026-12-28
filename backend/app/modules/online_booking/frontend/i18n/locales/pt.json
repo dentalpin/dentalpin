@@ -251,7 +251,11 @@
       "changeButton": "Pedir esta hora",
       "conflict": "Essa hora já não está disponível. Escolha outra.",
       "rateLimited": "Demasiadas tentativas. Tente mais tarde.",
-      "error": "Algo correu mal. Tente de novo ou ligue para a clínica."
+      "error": "Algo correu mal. Tente de novo ou ligue para a clínica.",
+      "calendarTitle": "Adicionar ao meu calendário",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Transferir (.ics) · Apple / Outlook",
+      "calendarNote": "Apenas data, hora e clínica. Sem dados clínicos."
     }
   }
 }

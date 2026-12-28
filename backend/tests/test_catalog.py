@@ -712,6 +712,7 @@ async def test_search_matches_name_values_not_locale_keys(
         ("K1374-A", {"es": "Corona", "en": "Crown", "fr": "Couronne"}),
         ("K1374-B", {"es": "Implante", "en": "Implant", "fr": "Implant"}),
         ("K1374-C", {"es": "Resina", "en": "Resin", "fr": "Composite"}),
+        ("K1374-Ñ", {"en": "Removal", "es": "Extracción"}),
     ):
         created = await client.post(
             "/api/v1/catalog/items",
@@ -747,6 +748,8 @@ async def test_search_matches_name_values_not_locale_keys(
         assert await lookup("crown") == {"K1374-A"}
         assert await lookup("couronne") == {"K1374-A"}
         assert await lookup("IMPLANT") == {"K1374-B"}
+        assert await lookup("extraccion") == {"K1374-Ñ"}
+        assert await lookup("k1374-n") == {"K1374-Ñ"}
         # And the code still matches.
         assert await lookup("K1374-B") == {"K1374-B"}
 

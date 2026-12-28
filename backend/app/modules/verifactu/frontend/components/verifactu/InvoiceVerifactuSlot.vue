@@ -31,6 +31,12 @@ const { can } = usePermissions()
 // /queue/{id}/retry needs queue.manage, /nif-check needs settings.read (#1269).
 const canRegenerate = computed(() => can(PERMISSIONS.verifactu.queueManage))
 const canCheckNif = computed(() => can(PERMISSIONS.verifactu.settingsRead))
+// PATCH /billing-party needs billing.write; the clinic page needs
+// admin.clinic.read to open and admin.clinic.write to save.
+const canEditBillingParty = computed(() => can(PERMISSIONS.billing.write))
+const canEditClinic = computed(
+  () => can(PERMISSIONS.admin.clinicRead) && can(PERMISSIONS.admin.clinicWrite)
+)
 
 const invoice = computed(() => props.ctx?.invoice ?? null)
 const complianceData = computed(() => invoice.value?.compliance_data ?? null)
@@ -198,8 +204,15 @@ function goToClinic() {
         <p class="mb-2">
           {{ aeatErrorMessage || t('verifactu.invoiceBanner.rejectedBody') }}
         </p>
+        <p
+          v-if="!canEditClinic"
+          class="mb-2 text-sm"
+        >
+          {{ t('verifactu.invoiceBanner.clinicDataAdminOnly') }}
+        </p>
         <div class="flex flex-wrap gap-2">
           <UButton
+            v-if="canEditBillingParty"
             color="primary"
             size="sm"
             icon="i-lucide-user-pen"
@@ -208,6 +221,7 @@ function goToClinic() {
             {{ t('verifactu.queue.ctas.edit_billing_party') }}
           </UButton>
           <UButton
+            v-if="canEditClinic"
             variant="soft"
             size="sm"
             icon="i-lucide-building-2"

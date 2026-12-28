@@ -251,7 +251,11 @@
       "changeButton": "Request this time",
       "conflict": "That time is no longer available. Please choose another.",
       "rateLimited": "Too many attempts. Please try again later.",
-      "error": "Something went wrong. Please try again or call the clinic."
+      "error": "Something went wrong. Please try again or call the clinic.",
+      "calendarTitle": "Add to my calendar",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Download (.ics) · Apple / Outlook",
+      "calendarNote": "Date, time and clinic only. No clinical data."
     }
   }
 }

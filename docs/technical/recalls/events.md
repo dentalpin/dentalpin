@@ -12,7 +12,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 
 | Event | When | Payload | Subscribers |
 |-------|------|---------|-------------|
-| `recall.created` | `RecallService.create`; transactional (`db=db`). | `recall_id`, `clinic_id`, `patient_id`, `reason`, `due_month`, `priority`, `status`, … (`_build_event_payload`) | `activity_journal`, `recall_reminders` |
+| `recall.created` | `RecallService.create`; transactional (`db=db`). | `recall_id`, `clinic_id`, `patient_id`, `reason`, `due_month`, `priority`, `status`, `recommended_by` (nullable user), … (`_build_event_payload`) | `activity_journal`, `recall_reminders` |
 | `recall.snoozed` | `snooze` — due month pushed forward. | the recall payload + `snoozed_months` | — |
 | `recall.cancelled` | `cancel`. | the recall payload | — |
 | `recall.completed` | `mark_done`. | the recall payload | — |

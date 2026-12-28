@@ -12,7 +12,7 @@
 import type { PaymentAllocation, PaymentMethod } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { intlLocale } from '~~/app/utils/intlLocale'
-import { allocationNet, netCollected } from '../utils/money'
+import { allocationNet, netCollected, toCents } from '../utils/money'
 
 interface BudgetCtx {
   budget: {
@@ -43,7 +43,9 @@ const budgetTotal = computed(() => Number(props.ctx?.budget?.total ?? 0))
 // refunded payment no longer counts as collected on the budget.
 const collected = computed(() => netCollected(allocations.value))
 
-const pending = computed(() => Math.max(0, budgetTotal.value - collected.value))
+// In cents: 120.3 - 100.1 is 20.200000000000003 in floats, which the
+// collect modal would prefill and compare against (#1905).
+const pending = computed(() => toCents(Math.max(0, budgetTotal.value - collected.value)))
 
 const progressPct = computed(() => {
   if (budgetTotal.value <= 0) return 0

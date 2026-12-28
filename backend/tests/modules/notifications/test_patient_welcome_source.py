@@ -60,4 +60,5 @@ async def test_default_patient_creation_keeps_existing_event_payload(db_session,
         assert publish.await_args.args[1] == {
             "patient_id": str(patient.id),
             "clinic_id": str(test_clinic.id),
+            "created_by": None,
         }

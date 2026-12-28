@@ -312,15 +312,23 @@ class PatientService:
 
     @staticmethod
     async def create_patient(
-        db: AsyncSession, clinic_id: UUID, data: dict, *, send_welcome: bool = True
+        db: AsyncSession,
+        clinic_id: UUID,
+        data: dict,
+        *,
+        send_welcome: bool = True,
+        created_by: UUID | None = None,
     ) -> Patient:
+        """``created_by`` is the acting staff user (None from imports and
+        patient-driven paths); the activity journal reads it as the actor."""
         patient = Patient(clinic_id=clinic_id, **data)
         db.add(patient)
         await db.flush()
 
-        event_data: dict[str, str | bool] = {
+        event_data: dict[str, str | bool | None] = {
             "patient_id": str(patient.id),
             "clinic_id": str(clinic_id),
+            "created_by": str(created_by) if created_by else None,
         }
         if not send_welcome:
             event_data["send_welcome"] = False
@@ -328,7 +336,9 @@ class PatientService:
         return patient
 
     @staticmethod
-    async def update_patient(db: AsyncSession, patient: Patient, data: dict) -> Patient:
+    async def update_patient(
+        db: AsyncSession, patient: Patient, data: dict, *, user_id: UUID | None = None
+    ) -> Patient:
         """Update an existing patient.
 
         ``data`` should come from ``model_dump(exclude_unset=True)`` so
@@ -357,7 +367,7 @@ class PatientService:
 
         new_status = data.get("status")
         if new_status == "archived" and patient.status != "archived":
-            await PatientService.archive_patient(db, patient)
+            await PatientService.archive_patient(db, patient, user_id=user_id)
         elif new_status == "active" and patient.status == "archived":
             await PatientService.restore_patient(db, patient)
         elif new_status == "active" and patient.status != "active":
@@ -367,13 +377,19 @@ class PatientService:
         return patient
 
     @staticmethod
-    async def archive_patient(db: AsyncSession, patient: Patient) -> Patient:
+    async def archive_patient(
+        db: AsyncSession, patient: Patient, *, user_id: UUID | None = None
+    ) -> Patient:
         patient.status = "archived"
         await db.flush()
 
         await event_bus.publish(
             EventType.PATIENT_ARCHIVED,
-            {"patient_id": str(patient.id), "clinic_id": str(patient.clinic_id)},
+            {
+                "patient_id": str(patient.id),
+                "clinic_id": str(patient.clinic_id),
+                "user_id": str(user_id) if user_id else None,
+            },
             db=db,
         )
         return patient
