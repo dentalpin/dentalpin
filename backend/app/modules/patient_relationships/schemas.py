@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 RelationshipType = Literal["parent", "child", "spouse", "sibling", "guardian", "ward", "other"]
 
@@ -44,3 +44,35 @@ class PatientRelationshipResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class FamilyRelationshipsRequest(BaseModel):
+    """Bulk idempotent creation of sibling and parent-child family links."""
+
+    child_ids: list[UUID] = Field(min_length=1, max_length=10)
+    parent_patient_id: UUID | None = None
+    link_siblings: bool = True
+    excluded_sibling_ids: list[UUID] = Field(default_factory=list)
+    notes: dict[UUID, str] = Field(default_factory=dict)
+
+
+class FamilyRelationshipPairResult(BaseModel):
+    patient_id: UUID
+    related_patient_id: UUID
+    relationship_type: RelationshipType
+
+
+class FamilyRelationshipRejectedResult(BaseModel):
+    patient_id: UUID
+    related_patient_id: UUID
+    relationship_type: RelationshipType
+    reason: str
+
+
+class FamilyRelationshipsResponse(BaseModel):
+    created: list[FamilyRelationshipPairResult] = Field(default_factory=list)
+    existing: list[FamilyRelationshipPairResult] = Field(default_factory=list)
+    rejected: list[FamilyRelationshipRejectedResult] = Field(default_factory=list)
+    created_count: int
+    existing_count: int
+    rejected_count: int
