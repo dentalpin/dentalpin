@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PdfPreviewModal from '~~/app/components/shared/PdfPreviewModal.vue'
 import type { DocumentSendMethod, OnAccountPaymentCandidate } from '~~/app/types'
 import { INVOICE_STATUS_ROLE } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
@@ -14,6 +15,7 @@ import { invoiceDaysOverdue, isInvoiceOverdue } from '../../../utils/invoiceOver
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const showPdf = ref(false)
 const toast = useToast()
 const { can } = usePermissions()
 const { currentClinic } = useClinic()
@@ -522,8 +524,8 @@ const primaryActions = computed<EntityAction[]>(() => {
   if (canSend(inv) && can(PERMISSIONS.billing.write)) {
     actions.push({
       key: 'sendEmail',
-      label: t('invoice.actions.sendEmail'),
-      icon: 'i-lucide-mail',
+      label: t('invoice.send.title'),
+      icon: 'i-lucide-send',
       variant: 'soft',
       onClick: openSendModal
     })
@@ -547,6 +549,14 @@ const overflowActions = computed<EntityAction[]>(() => {
   if (!inv) return []
   const actions: EntityAction[] = []
 
+  if (can(PERMISSIONS.billing.read)) {
+    actions.push({
+      key: 'previewPdf',
+      label: t('common.viewPdf'),
+      icon: 'i-lucide-file-text',
+      onClick: () => { showPdf.value = true }
+    })
+  }
   if (inv.status !== 'draft' && can(PERMISSIONS.billing.read)) {
     actions.push({
       key: 'downloadPdf',
@@ -770,6 +780,12 @@ function goToCreditNoteFor() {
           />
         </template>
       </DetailPageHeader>
+      <PdfPreviewModal
+        :id="currentInvoice.id"
+        v-model:open="showPdf"
+        kind="invoice"
+        :draft="currentInvoice.status === 'draft'"
+      />
 
       <!-- Critical banner — AEAT rejection (or future compliance failures).
            The header badge keeps the at-a-glance signal; this banner makes

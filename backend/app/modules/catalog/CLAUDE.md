@@ -75,9 +75,13 @@ None.
   `is_default`, #237 precedent). Billing reads it via
   `vat_legal_notes_for_invoice` (#204).
 - **Name search matches values only** — `_names_contain` in `service.py`
-  runs `EXISTS (… jsonb_each_text(names) … ILIKE)`. Never search
+  runs `EXISTS (… jsonb_each_text(names) … fold_contains)`. Never search
   `cast(names AS text)`: it also matches the locale keys, so "es" listed
-  every item (#1374).
+  every item (#1374). Both search paths fold the code and localized names.
+- **Deleting a category only deactivates it** — its treatments stay active and
+  every picker (`/items`, `/items/search`, `/odontogram-treatments`) keeps
+  offering them. Settings → Catalog lists them under a "Treatments in deleted
+  categories" group so they stay editable (#1932).
 - **Pricing rules live in `pricing.py`** — keep service code thin and
   delegate calculations there.
 - **Seed data** is shipped via `seed.py` and idempotent — re-running it

@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 5103972f
 ---
 
 # Budget reports
@@ -41,6 +41,8 @@ understand which treatments convert best.
 
 ## Drill-downs
 
+- Opened from a dashboard tile, the page starts on the dashboard's
+  period (the range menu shows *Custom range*).
 - Every bar or row links to the budget list
   ([/budgets](../../budget/screens/budgets.md)) filtered by status,
   professional, or closure reason.

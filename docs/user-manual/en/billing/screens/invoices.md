@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: acdbe92
+last_verified_commit: e53c3a3b
 ---
 
 # Invoice list
@@ -57,6 +57,7 @@ open invoices to issue, email, or void them.
 - **Search and filters.** Search by number or patient (first and
   last name in either order, e.g. "García Daniel").
   Filters: status, issue date range, series, and *with budget*.
+  You can omit accents in the name.
 - **Compliance.** When the `verifactu` module is installed,
   issuing an invoice queues the AEAT submission through the
   `invoice.issued` hook. The submission state is visible on the

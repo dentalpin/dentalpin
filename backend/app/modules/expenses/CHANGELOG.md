@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1739): the list table's category column renders `expenses.categories.<code>`; it had no cell template and showed the raw code (`rent`, `utilities`) while the badges and the filter on the same page were translated.
 
 - fix(#1745): `create_expense` (agent tool) passes `ctx.supervisor_id` as `created_by`; an expense created through the copilot had no author.

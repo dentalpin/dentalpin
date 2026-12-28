@@ -1,0 +1,184 @@
+{
+  "copilot": {
+    "title": "هوش مصنوعی",
+    "open": "باز کردن هوش مصنوعی",
+    "empty": "درباره بیماران یا برنامه نوبت‌دهی بپرسید، یا بخواهید نوبت ثبت کنم.",
+    "placeholder": "پیام خود را بنویسید…",
+    "send": "ارسال",
+    "copy": "کپی",
+    "new": "گفتگوی جدید",
+    "thinking": "در حال فکر کردن…",
+    "you": "شما",
+    "assistant": "هوش مصنوعی",
+    "trust": "از داده‌های شما محافظت می‌شود",
+    "phase": {
+      "working": "در حال کار…",
+      "writing": "در حال نوشتن…"
+    },
+    "tabs": {
+      "pending": "کارهای در انتظار",
+      "chat": "چت"
+    },
+    "pending": {
+      "empty": "کاری در انتظار نیست. همه چیز انجام شده است.",
+      "unknownPatient": "بیمار ناشناس",
+      "more": "نمایش {shown} از {total} · مشاهده همه",
+      "group": {
+        "recall": "چکاپ‌های دوره‌ای برای پیگیری",
+        "budget": "برآوردهای هزینه در انتظار پاسخ"
+      }
+    },
+    "nudge": {
+      "act": "بررسی کن",
+      "dismiss": "بستن",
+      "appointmentCancelled": {
+        "text": "نوبت {time} لغو شد و یک بازه زمانی خالی شد.",
+        "prompt": "نوبت {time} لغو شد. از بیماران چکاپ دوره‌ای کسانی را پیدا کن که بتوانند این بازه را پر کنند."
+      }
+    },
+    "suggest": {
+      "heading": "چه کمکی از من برمی‌آید؟",
+      "cat": {
+        "workflows": "روندهای کاری",
+        "patients": "بیماران",
+        "agenda": "برنامه نوبت‌دهی",
+        "recalls": "چکاپ‌های دوره‌ای",
+        "money": "دریافتی‌ها و برآوردهای هزینه",
+        "reports": "گزارش‌ها"
+      },
+      "dailyBriefing": "خلاصه روزانه",
+      "prepareVisit": "آماده‌سازی ویزیت",
+      "fillGap": "پر کردن زمان خالی",
+      "searchPatient": "یافتن بیمار",
+      "patientSummary": "خلاصه پرونده بیمار",
+      "freeSlots": "بازه‌های آزاد امروز",
+      "bookAppointment": "ثبت نوبت",
+      "dueRecalls": "چکاپ‌های دوره‌ای این ماه",
+      "pendingBudgets": "برآوردهای هزینه بی‌پاسخ",
+      "recordPayment": "ثبت پرداخت",
+      "monthCollections": "دریافتی‌های این ماه",
+      "agendaSummary": "نمای کلی برنامه نوبت‌دهی",
+      "prompt": {
+        "dailyBriefing": "خلاصه امروز را بده: نوبت‌های امروز، چکاپ‌های دوره‌ای عقب‌افتاده و برآوردهای هزینه بی‌پاسخ",
+        "prepareVisit": "ویزیت بعدی یک بیمار را برایم آماده کن",
+        "fillGap": "یک بازه زمانی خالی شد؛ با چه کسی تماس بگیریم؟",
+        "searchPatient": "یک بیمار را پیدا کن",
+        "patientSummary": "خلاصه پرونده یک بیمار را بده",
+        "freeSlots": "امروز چه بازه‌های آزادی داریم؟",
+        "bookAppointment": "می‌خواهم نوبت ثبت کنم",
+        "dueRecalls": "موعد کدام چکاپ‌های دوره‌ای این ماه است؟",
+        "pendingBudgets": "کدام برآوردهای هزینه ارسال شده‌اند و پاسخی نگرفته‌اند؟",
+        "recordPayment": "می‌خواهم پرداخت یک بیمار را ثبت کنم",
+        "monthCollections": "خلاصه دریافتی‌های این ماه",
+        "agendaSummary": "نمای کلی برنامه نوبت‌دهی امروز را بده"
+      }
+    },
+    "settings": {
+      "title": "Copilot",
+      "description": "دستیار هوش مصنوعی: خلاصه روزانه و موتور",
+      "saved": "تنظیمات ذخیره شد",
+      "digest": {
+        "title": "ایمیل خلاصه صبحگاهی",
+        "description": "هر روز صبح: نوبت‌های امروز، چکاپ‌های دوره‌ای عقب‌افتاده و برآوردهای هزینه بی‌پاسخ.",
+        "enabled": "ارسال خلاصه روزانه",
+        "hour": "ساعت ارسال",
+        "hourHelp": "بر اساس منطقه زمانی کلینیک.",
+        "recipients": "گیرندگان",
+        "recipientsHelp": "هر گیرنده خلاصه خودش را دریافت می‌کند؛ فقط شامل آنچه نقش او اجازه دیدنش را دارد.",
+        "recipientsPlaceholder": "کارکنان را انتخاب کنید…"
+      },
+      "engine": {
+        "title": "موتور",
+        "provider": "ارائه‌دهنده",
+        "model": "مدل",
+        "redaction": "پنهان‌سازی اطلاعات سلامت بیمار",
+        "redactionOn": "فعال",
+        "redactionOff": "غیرفعال"
+      },
+      "metrics": {
+        "title": "میزان استفاده",
+        "description": "{days} روز اخیر.",
+        "toolCalls": "فراخوانی ابزارها",
+        "errorRate": "نرخ خطا",
+        "avgLatency": "میانگین زمان پاسخ",
+        "conversations": "گفتگوها",
+        "tokenBudget": "سقف ماهانه توکن",
+        "topTools": "پراستفاده‌ترین ابزارها",
+        "toolNames": {
+          "recalls_list_due_recalls": "چکاپ‌های دوره‌ای عقب‌افتاده",
+          "budget_list_budgets": "برآوردهای هزینه در انتظار",
+          "patients_list_patients": "جستجوی بیمار",
+          "appointments_list_appointments": "نوبت‌ها",
+          "invoices_list_invoices": "فاکتورها"
+        }
+      }
+    },
+    "tool": {
+      "running": "در حال اجرای {name}…",
+      "done": "{name} انجام شد",
+      "failed": "{name} ناموفق بود"
+    },
+    "card": {
+      "viewPatient": "مشاهده پرونده",
+      "noResults": "نتیجه‌ای یافت نشد",
+      "notFound": "یافت نشد",
+      "more": "+{n} مورد دیگر",
+      "freeSlots": "بازه‌های آزاد",
+      "appointments": "نوبت‌ها",
+      "patients": "بیماران"
+    },
+    "patientStatus": {
+      "active": "فعال",
+      "archived": "بایگانی‌شده"
+    },
+    "apptStatus": {
+      "scheduled": "ثبت‌شده",
+      "confirmed": "تأییدشده",
+      "checked_in": "در سالن انتظار",
+      "in_treatment": "در حال درمان",
+      "completed": "انجام‌شده",
+      "cancelled": "لغوشده",
+      "no_show": "عدم حضور"
+    },
+    "confirm": {
+      "title": "تأیید اقدام",
+      "body": "هوش مصنوعی می‌خواهد {name} را اجرا کند.",
+      "approve": "تأیید",
+      "reject": "انصراف",
+      "approved": "تأییدشده",
+      "rejected": "لغوشده",
+      "destructiveNote": "این کار قابل بازگشت نیست.",
+      "action": {
+        "book_appointment": "هوش مصنوعی می‌خواهد یک نوبت ثبت کند.",
+        "cancel_appointment": "هوش مصنوعی می‌خواهد یک نوبت را لغو کند.",
+        "create_patient": "هوش مصنوعی می‌خواهد یک بیمار ثبت کند."
+      },
+      "field": {
+        "patient_id": "بیمار",
+        "professional_id": "پزشک",
+        "appointment_id": "نوبت",
+        "cabinet_id": "یونیت",
+        "cabinet": "یونیت",
+        "start_time": "تاریخ",
+        "end_time": "پایان",
+        "datetime": "تاریخ",
+        "service": "خدمت",
+        "reason": "دلیل",
+        "duration_minutes": "مدت (دقیقه)",
+        "first_name": "نام",
+        "last_name": "نام خانوادگی",
+        "phone": "تلفن",
+        "email": "ایمیل",
+        "date_of_birth": "تاریخ تولد",
+        "query": "جستجو"
+      }
+    },
+    "budgetExceeded": "سقف ماهانه استفاده از هوش مصنوعی پر شده است.",
+    "error": "مشکلی پیش آمد.",
+    "sessionExpired": "نشست شما منقضی شده است. برای ادامه دوباره وارد شوید.",
+    "page": {
+      "title": "هوش مصنوعی",
+      "subtitle": "دستیار کلینیک شما، در محدوده دسترسی‌های شما."
+    }
+  }
+}
