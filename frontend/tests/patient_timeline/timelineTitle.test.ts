@@ -47,6 +47,14 @@ function entry(event_type: string, title: string, event_data?: Record<string, un
 }
 
 describe('timelineEntryTitle', () => {
+  it('translates a correction without loading odontogram messages', () => {
+    const e = entry('odontogram.treatment.performer_changed', 'fallback', {
+      new_performed_by_name: 'Ana', changed_by_name: 'Paz'
+    })
+    expect(timelineEntryTitle(e, i18nFor({ patients: load('es').patients })))
+      .toBe('Profesional cambiado de Sin profesional a Ana por Paz')
+  })
+
   it('renders a new appointment row in the viewer language, not the stored Spanish', () => {
     const e = entry('appointment.scheduled', 'Cita programada: Limpieza', { treatment_type: 'Limpieza', cabinet: 'G1' })
     expect(timelineEntryTitle(e, EN)).toBe('Appointment scheduled: Limpieza')

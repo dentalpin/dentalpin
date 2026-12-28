@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1901): `PhotoLightbox` shows the before/after Pair and Unpair buttons only with `media.documents.write`, the permission the pair routes require; roles that can only view photos got the buttons and a 403. Compare on an existing pair stays for readers.
 - fix(#1762): `PhotoCard`, `PhotoLightbox` badges and the pair picker show the `photoGallery.kind/cat/sub.*` labels (new `frontend/utils/mediaLabels.ts`) instead of the raw `media_kind` / `media_category` / `media_subtype` codes; new `photoGallery.kind.*` keys in all locales.
 - fix(#1480): the patient Documents tab (`DocumentGallery`) goes back to page 1 when the type filter changes; it kept the current page, so filtering from page 3 showed an empty "No documents yet" list with no pager to get back.
 - fix(#1457): the patient photo gallery has a "Load more" button that appends the next 60 photos, so photos past the newest 60 can be opened and paired; a category change goes back to page 1 and a pairing re-reads every loaded page (`usePhotos.fetchPhotos(..., { append })`, new `reloadPhotos`). "Showing N of M" now fills in its numbers.

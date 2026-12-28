@@ -502,7 +502,10 @@
         "imagingStudy": "Badanie obrazowe",
         "orthoCaseCreated": "Otwarto przypadek ortodontyczny",
         "orthoStatusChanged": "Zaktualizowano status ortodontyczny",
-        "orthoControl": "Kontrola ortodontyczna"
+        "orthoControl": "Kontrola ortodontyczna",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Wszystkie",
@@ -927,6 +930,15 @@
         "sameArchRequired": "Zęby muszą znajdować się w tym samym łuku"
       },
       "sectionLabel": "Zabiegi obejmujące wiele zębów"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1488,7 +1500,7 @@
     "userActive": "Użytkownik aktywny",
     "isProfessional": "Przyjmuje pacjentów",
     "isProfessionalHelp": "Pojawia się w terminarzu, ma godziny pracy i można mu przypisywać zabiegi. Administrator też może przyjmować pacjentów.",
-    "professionalId": "Numer prawa wykonywania zawodu (colegiado)",
+    "professionalId": "Numer prawa wykonywania zawodu",
     "professionalIdHelp": "Opcjonalne. Drukowany na świadomych zgodach.",
     "userInactiveNote": "(Nie może się zalogować)",
     "saveChanges": "Zapisz zmiany",
@@ -1662,6 +1674,8 @@
     "deleteFailed": "Nie udało się usunąć"
   },
   "common": {
+    "viewPdf": "Wyświetl PDF",
+    "pdfLoadError": "Nie udało się wczytać pliku PDF. Spróbuj ponownie.",
     "andMore": "+{count} więcej",
     "save": "Zapisz",
     "add": "Dodaj",
@@ -2432,6 +2446,7 @@
     "actions": {
       "send": "Wyślij do pacjenta",
       "accept": "Zaakceptuj kosztorys",
+      "sendAgain": "Wyślij ponownie",
       "acceptPartial": "Zaakceptuj wybrane",
       "reject": "Odrzuć",
       "cancel": "Anuluj kosztorys",
@@ -2599,7 +2614,8 @@
     },
     "validity": {
       "expired": "Wygasły",
-      "expiresIn": "Wygasa za {days} dni"
+      "expiresIn": "Wygasa za {days} dni",
+      "expiresToday": "Wygasa dziś"
     },
     "pdf": {
       "generating": "Generowanie PDF...",
