@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
 - feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
 
 - feat(#1835): expose a production report action on the payments report through the reports module slot.

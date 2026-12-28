@@ -1500,7 +1500,7 @@
     "userActive": "Użytkownik aktywny",
     "isProfessional": "Przyjmuje pacjentów",
     "isProfessionalHelp": "Pojawia się w terminarzu, ma godziny pracy i można mu przypisywać zabiegi. Administrator też może przyjmować pacjentów.",
-    "professionalId": "Numer prawa wykonywania zawodu (colegiado)",
+    "professionalId": "Numer prawa wykonywania zawodu",
     "professionalIdHelp": "Opcjonalne. Drukowany na świadomych zgodach.",
     "userInactiveNote": "(Nie może się zalogować)",
     "saveChanges": "Zapisz zmiany",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "Nie udało się usunąć"
   },
   "common": {
+    "viewPdf": "Wyświetl PDF",
+    "pdfLoadError": "Nie udało się wczytać pliku PDF. Spróbuj ponownie.",
     "andMore": "+{count} więcej",
     "save": "Zapisz",
     "add": "Dodaj",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "Wyślij do pacjenta",
       "accept": "Zaakceptuj kosztorys",
+      "sendAgain": "Wyślij ponownie",
       "acceptPartial": "Zaakceptuj wybrane",
       "reject": "Odrzuć",
       "cancel": "Anuluj kosztorys",

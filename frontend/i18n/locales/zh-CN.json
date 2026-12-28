@@ -1500,7 +1500,7 @@
     "userActive": "用户已启用",
     "isProfessional": "以专业人员身份执业",
     "isProfessionalHelp": "会显示在日程中，拥有工作时间，并可被分配治疗。管理员也可以执业。",
-    "professionalId": "执业编号（colegiado）",
+    "professionalId": "执业编号",
     "professionalIdHelp": "可选。会印在知情同意书上。",
     "userInactiveNote": "(无法登录)",
     "saveChanges": "保存更改",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "删除失败"
   },
   "common": {
+    "viewPdf": "查看 PDF",
+    "pdfLoadError": "无法加载 PDF，请重试。",
     "andMore": "另有 {count} 个",
     "save": "保存",
     "add": "添加",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "发送给患者",
       "accept": "接受报价单",
+      "sendAgain": "再次发送",
       "acceptPartial": "接受所选项目",
       "reject": "拒绝",
       "cancel": "取消报价单",

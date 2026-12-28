@@ -1500,7 +1500,7 @@
     "userActive": "Utente attivo",
     "isProfessional": "Esercita come professionista",
     "isProfessionalHelp": "Appare in agenda, ha orari di lavoro e può ricevere trattamenti assegnati. Anche un amministratore può esercitare.",
-    "professionalId": "Numero di iscrizione all'albo (colegiado)",
+    "professionalId": "Numero di iscrizione all'albo",
     "professionalIdHelp": "Facoltativo. Stampato sui consensi informati.",
     "userInactiveNote": "(Non può accedere)",
     "saveChanges": "Salva modifiche",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "Impossibile eliminare"
   },
   "common": {
+    "viewPdf": "Visualizza PDF",
+    "pdfLoadError": "Impossibile caricare il PDF. Riprova.",
     "andMore": "+{count} altri",
     "save": "Salva",
     "add": "Aggiungi",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "Invia al paziente",
       "accept": "Accetta preventivo",
+      "sendAgain": "Invia di nuovo",
       "acceptPartial": "Accetta selezionati",
       "reject": "Rifiuta",
       "cancel": "Annulla preventivo",

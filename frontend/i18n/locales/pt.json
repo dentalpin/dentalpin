@@ -1500,7 +1500,7 @@
     "userActive": "Utilizador ativo",
     "isProfessional": "Exerce como profissional",
     "isProfessionalHelp": "Aparece na agenda, tem horário e pode receber tratamentos atribuídos. Um administrador também pode exercer.",
-    "professionalId": "Número da cédula profissional (colegiado)",
+    "professionalId": "Número da cédula profissional",
     "professionalIdHelp": "Opcional. Impresso nos consentimentos informados.",
     "userInactiveNote": "(Não consegue iniciar sessão)",
     "saveChanges": "Guardar alterações",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "Falha ao eliminar"
   },
   "common": {
+    "viewPdf": "Ver PDF",
+    "pdfLoadError": "Não foi possível carregar o PDF. Tente novamente.",
     "andMore": "+{count} mais",
     "save": "Guardar",
     "add": "Adicionar",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "Enviar ao paciente",
       "accept": "Aceitar orçamento",
+      "sendAgain": "Enviar novamente",
       "acceptPartial": "Aceitar selecionados",
       "reject": "Recusar",
       "cancel": "Anular orçamento",

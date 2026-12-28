@@ -1500,7 +1500,7 @@
     "userActive": "Aktív felhasználó",
     "isProfessional": "Kezelőorvosként dolgozik",
     "isProfessionalHelp": "Megjelenik a naptárban, van munkarendje, és kezelések rendelhetők hozzá. Az adminisztrátor is dolgozhat kezelőként.",
-    "professionalId": "Kamarai nyilvántartási szám (colegiado)",
+    "professionalId": "Kamarai nyilvántartási szám",
     "professionalIdHelp": "Opcionális. Megjelenik a beleegyező nyilatkozatokon.",
     "userInactiveNote": "(Nem tud bejelentkezni)",
     "saveChanges": "Módosítások mentése",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "Nem sikerült törölni"
   },
   "common": {
+    "viewPdf": "PDF megtekintése",
+    "pdfLoadError": "A PDF betöltése nem sikerült. Próbálja újra.",
     "andMore": "+{count} további",
     "save": "Mentés",
     "add": "Hozzáadás",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "Küldés a páciensnek",
       "accept": "Árajánlat elfogadása",
+      "sendAgain": "Újraküldés",
       "acceptPartial": "Kijelöltek elfogadása",
       "reject": "Elutasítás",
       "cancel": "Árajánlat törlése",

@@ -1500,7 +1500,7 @@
     "userActive": "Benutzer aktiv",
     "isProfessional": "Ist behandelnd tätig",
     "isProfessionalHelp": "Erscheint im Terminkalender, hat Arbeitszeiten und kann Behandlungen zugewiesen bekommen. Auch ein Administrator kann behandeln.",
-    "professionalId": "Kammer-/Zulassungsnummer (Colegiado)",
+    "professionalId": "Kammer-/Zulassungsnummer",
     "professionalIdHelp": "Optional. Wird auf den Einwilligungserklärungen gedruckt.",
     "userInactiveNote": "(Kann sich nicht anmelden)",
     "saveChanges": "Änderungen speichern",
@@ -1674,6 +1674,8 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "common": {
+    "viewPdf": "PDF ansehen",
+    "pdfLoadError": "Die PDF-Datei konnte nicht geladen werden. Bitte erneut versuchen.",
     "andMore": "+{count} weitere",
     "save": "Speichern",
     "add": "Hinzufügen",
@@ -2444,6 +2446,7 @@
     "actions": {
       "send": "An Patienten senden",
       "accept": "Kostenvoranschlag annehmen",
+      "sendAgain": "Erneut senden",
       "acceptPartial": "Ausgewählte annehmen",
       "reject": "Ablehnen",
       "cancel": "Kostenvoranschlag stornieren",
