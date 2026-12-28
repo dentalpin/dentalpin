@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- feat(#1949): show "Add to my calendar" on `/p/booking/manage/{clinicId}` for open and late appointments when the clinic enables `appointment_calendar.enabled`. The existing `meta` endpoint returns the Google Calendar link and the email event as `calendar.google_url` and `calendar.content` in the selected language. The browser downloads the content as `appointment.ics`. The event includes the clinic's contact details and visit times, with the same UID, organizer and revision as the attachment. No clinical or patient data, migration, new route or permission.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(i18n): on phones the public booking page shows one-letter weekday names in Persian and Arabic. These languages have no short names, and the full ones overlapped in the week row.
 - feat(#1728): make the `booking_confirmation` and `booking_rejection` requester email templates editable from Settings → Communications → Templates (email-only, using the variables passed by `_queue_email`). Clinic overrides take precedence at dispatch time and can be restored to the `ob_0003` system defaults.
