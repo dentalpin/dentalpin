@@ -528,7 +528,10 @@
         "imagingStudy": "Estudio de imagen",
         "orthoCaseCreated": "Caso de ortodoncia abierto",
         "orthoStatusChanged": "Estado de ortodoncia actualizado",
-        "orthoControl": "Control de ortodoncia"
+        "orthoControl": "Control de ortodoncia",
+        "unassignedPerformer": "Sin profesional",
+        "treatmentPerformerChanged": "Profesional cambiado de {from} a {to}",
+        "treatmentPerformerChangedBy": "Profesional cambiado de {from} a {to} por {by}"
       },
       "categories": {
         "all": "Todas",
@@ -927,6 +930,15 @@
         "sameArchRequired": "Los dientes deben estar en la misma arcada"
       },
       "sectionLabel": "Tratamientos multi-diente"
+    },
+    "reassignPerformer": {
+      "changeButton": "Cambiar profesional",
+      "newProfessional": "Nuevo profesional",
+      "confirmChange": "Guardar profesional",
+      "unassigned": "Sin profesional",
+      "updated": "Profesional actualizado",
+      "error": "No se pudo cambiar el profesional",
+      "selectProfessional": "Elegir profesional"
     }
   },
   "clinical": {

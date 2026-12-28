@@ -502,7 +502,10 @@
         "imagingStudy": "इमेजिंग अध्ययन",
         "orthoCaseCreated": "ऑर्थोडॉन्टिक केस खोला गया",
         "orthoStatusChanged": "ऑर्थोडॉन्टिक स्थिति अपडेट की गई",
-        "orthoControl": "ऑर्थोडॉन्टिक जाँच"
+        "orthoControl": "ऑर्थोडॉन्टिक जाँच",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "सभी",
@@ -927,6 +930,15 @@
         "sameArchRequired": "दाँत एक ही जबड़े में होने चाहिए"
       },
       "sectionLabel": "कई दाँतों वाले उपचार"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {

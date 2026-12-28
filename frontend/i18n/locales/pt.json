@@ -502,7 +502,10 @@
         "imagingStudy": "Estudo de imagem",
         "orthoCaseCreated": "Caso de ortodontia aberto",
         "orthoStatusChanged": "Estado de ortodontia atualizado",
-        "orthoControl": "Controlo de ortodontia"
+        "orthoControl": "Controlo de ortodontia",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Tudo",
@@ -927,6 +930,15 @@
         "sameArchRequired": "Os dentes devem estar na mesma arcada dentária"
       },
       "sectionLabel": "Tratamentos multidentários"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
