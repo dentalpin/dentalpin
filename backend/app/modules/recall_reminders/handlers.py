@@ -119,7 +119,7 @@ async def enqueue_reminder(
             "clinic_name": clinic.name,
             "clinic_phone": clinic.phone,
             "clinic_address": clinic.address,
-            "reason": reason_label(reason, locale),
+            "reason": reason_label(reason, locale) if triggered_by_event else "",
             "due_month": _humanize_due_month(due_month, locale),
         },
         patient_id=patient.id,

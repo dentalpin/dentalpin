@@ -309,3 +309,13 @@ async def test_recent_edit_reopens_once_but_not_for_future_or_overdue(
     await send_recall_reminders(NOW)
     messages = await _messages(db_session, test_clinic)
     assert all(str(item.id) not in msg.dedup_key for item in (distant, expired) for msg in messages)
+
+
+async def test_scheduled_reason_renders_empty(db_session, test_clinic, test_patient):
+    from jinja2 import Template
+
+    await _configure(db_session, test_clinic)
+    await _recall(db_session, test_patient)
+    await send_recall_reminders(NOW)
+    [msg] = await _messages(db_session, test_clinic)
+    assert Template("Reason: {{ reason }}").render(**msg.context_data) == "Reason: "
