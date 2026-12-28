@@ -65,6 +65,9 @@ None.
   (#1527). The default moves only by setting `is_default: true` on another
   active type. A row already left default+inactive can be repaired with
   `is_active: true` or `is_default: false`.
+- **`PUT /vat-types/{id}` replaces `names`** — like categories and items,
+  the service stores the dict as sent; the Settings > VAT types edit
+  dialog merges the current-language name into the stored names (#1940).
 - **`VatType.legal_note`** — statutory clause the invoice PDF prints
   when a line uses the type (e.g. the Spanish dental exemption,
   art. 20.Uno.5º LIVA — seeded by the `es` preset, backfilled by
