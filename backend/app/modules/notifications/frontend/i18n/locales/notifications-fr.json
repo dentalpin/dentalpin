@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Ajouter un rendez-vous à l’agenda depuis un e-mail",
     "appointmentCalendarHelp": "Joindre un fichier .ics et proposer un lien Google Agenda dans les confirmations et rappels. Les annulations incluent un fichier d’annulation.",
+    "budgetPublicLink": "Inclure le lien en ligne lors de l’envoi des devis",
+    "budgetPublicLinkHelp": "Inclure le lien permettant de consulter et signer le devis en ligne en plus du PDF dans les e-mails, rappels et messages WhatsApp. Désactivez cette option si l’adresse du cabinet n’est pas accessible depuis l’extérieur.",
     "conversation": {
       "awaitingManual": "En attente d’envoi manuel",
       "manuallySent": "Envoi déclaré par le personnel",

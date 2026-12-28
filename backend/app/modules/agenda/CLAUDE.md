@@ -9,7 +9,7 @@ its state machine.
 
 ## Home reminders (#1587)
 
-Home queries seven local dates through useScheduleAvailability and falls back to tomorrow. The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
+Home queries seven clinic dates through useScheduleAvailability and falls back to tomorrow. Both the "today" list and the reminder day are the clinic's calendar day (`clinicNow`), sent as naive wall-clock bounds the API reads in the clinic zone (#1893). The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
 
 ## Public API
 

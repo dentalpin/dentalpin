@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1893): Home "today" widgets request the clinic's calendar day as wall-clock bounds instead of the browser's local midnight, so they no longer shift or overlap "To confirm tomorrow" when the device and the clinic are in different time zones.
 - fix(#1899): the agenda opens on the clinic's today and fetches the clinic day it draws (naive wall-clock bounds instead of browser-local midnights as UTC), so with the browser in another time zone the day, week, kanban and mobile find-slot views no longer miss part of the day; the Today buttons and the create modal's fallback date use the clinic's today too.
 - feat(#1834): show clinic-local appointment counts by professional in the Visit days calendar, with separate markers for appointments and marked visits and updated badge contrast.
 - feat(#1875): contributes a provider to the global record search (`agenda/search.py`).

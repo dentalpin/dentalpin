@@ -1,0 +1,287 @@
+{
+  "notifications": {
+    "appointmentCalendar": "افزودن نوبت‌ها به تقویم از طریق ایمیل",
+    "appointmentCalendarHelp": "به پیام‌های تأیید و یادآوری، فایل .ics پیوست و لینک Google Calendar اضافه می‌شود. پیام‌های لغو، فایل لغو دارند.",
+    "budgetPublicLink": "افزودن لینک آنلاین هنگام ارسال برآورد هزینه",
+    "budgetPublicLinkHelp": "لینک مشاهده و امضای آنلاین برآورد هزینه را در کنار فایل PDF در ایمیل‌ها، یادآوری‌ها و پیام‌های واتساپ قرار می‌دهد. اگر نشانی کلینیک از بیرون قابل دسترسی نیست، این گزینه را خاموش کنید.",
+    "conversation": {
+      "awaitingManual": "در انتظار ارسال دستی",
+      "manuallySent": "ارسال‌شده به اعلام کارکنان",
+      "consent": "رضایت WhatsApp ثبت شده است",
+      "consentHelp": "پس از رضایت بیمار، این گزینه را روشن کنید.",
+      "title": "گفتگوی WhatsApp",
+      "empty": "هنوز پیامی وجود ندارد.",
+      "placeholder": "پاسخ خود را بنویسید…",
+      "replyError": "پاسخ ارسال نشد",
+      "windowClosed": "بازه 24 ساعته بسته شده است. برای باز کردن دوباره گفتگو، از یک الگو استفاده کنید.",
+      "send": "ارسال"
+    },
+    "pushSubscribe": {
+      "title": "یادآوری نوبت",
+      "clinicLine": "{clinic} می‌خواهد یادآوری نوبت برای شما بفرستد.",
+      "enable": "فعال کردن اعلان‌ها",
+      "enabled": "اعلان‌ها فعال شد. می‌توانید این صفحه را ببندید.",
+      "denied": "مرورگر اجازه نداد. اعلان‌ها را در تنظیمات مرورگر فعال کنید و دوباره تلاش کنید.",
+      "unsupported": "این مرورگر از اعلان‌های Push پشتیبانی نمی‌کند.",
+      "invalid": "این لینک نامعتبر یا منقضی است. از کلینیک لینک جدید بخواهید.",
+      "error": "اعلان‌ها فعال نشد. دوباره تلاش کنید."
+    },
+    "templateEditor": {
+      "bookingConfirmation": "درخواست آنلاین: تأیید با ایمیل",
+      "bookingRejection": "درخواست آنلاین: ردشده",
+      "bookingStaffAlert": "درخواست آنلاین تأییدشده (کارکنان)",
+      "bookingReceived": "درخواست آنلاین دریافت شد",
+      "title": "الگوها",
+      "description": "پیام‌هایی را که کلینیک برای اعلان‌ها استفاده می‌کند مدیریت کنید.",
+      "type": "نوع پیام",
+      "channelLabel": "کانال",
+      "language": "زبان الگو",
+      "channel": {
+        "email": "ایمیل",
+        "whatsapp": "WhatsApp",
+        "sms": "پیامک",
+        "push": "Web Push"
+      },
+      "content": "متن پیام",
+      "custom": "متن اختصاصی کلینیک",
+      "system": "متن سیستم",
+      "noSystem": "بدون متن سیستم",
+      "manualOnly": "وقتی کلینیک از ارسال دستی WhatsApp استفاده کند، متن قابل ویرایش است. الگوهای تأییدشده را در تنظیمات ارائه‌دهنده مدیریت کنید.",
+      "readOnlyChannel": "این کانال فقط قابل مشاهده است.",
+      "readOnlyPermission": "دسترسی شما به این الگو فقط برای مشاهده است.",
+      "overrideHint": "برای استفاده از متن خودتان، آن را در پایین وارد و ذخیره کنید.",
+      "field": {
+        "subject": "موضوع",
+        "body_html": "متن HTML",
+        "body_text": "متن ساده"
+      },
+      "restore": "بازگرداندن متن پیش‌فرض",
+      "restoreConfirm": "متن کلینیک برای این نوع، کانال و زبان حذف شود؟",
+      "restoreWithoutDefault": "برای این حالت متن سیستم وجود ندارد. با حذف متن کلینیک، این حالت بدون الگو می‌ماند.",
+      "preview": "پیش‌نمایش",
+      "sampleOnly": "از داده‌های نمونه استفاده می‌کند.",
+      "refreshPreview": "بازخوانی پیش‌نمایش",
+      "expandPreview": "باز کردن",
+      "previewDefault": "پیش‌نمایش متن پیش‌فرض",
+      "noPreview": "متنی برای پیش‌نمایش وجود ندارد.",
+      "fallbackLocale": "متن پیش‌فرض به {language} موجود است.",
+      "omitOptional": "بدون مقادیر اختیاری",
+      "variables": "متغیرهای موجود",
+      "optional": "اختیاری",
+      "exampleList": "فهرست ردیف‌ها",
+      "insert": "درج {variable}",
+      "requestError": "درخواست الگو انجام نشد. دوباره تلاش کنید.",
+      "retry": "تلاش دوباره",
+      "discard": "تغییرات ذخیره‌نشده الگو نادیده گرفته شود؟",
+      "saved": "الگو ذخیره شد.",
+      "restored": "متن اختصاصی کلینیک حذف شد.",
+      "errors": {
+        "unknown_variable": "متغیر ناشناخته {variable} در خط {line}.",
+        "invalid_jinja": "ساختار الگو در خط {line} نادرست است.",
+        "unsupported_syntax": "ساختار الگو در خط {line} پشتیبانی نمی‌شود. از متغیرها، شرط‌ها یا فهرست‌های موجود استفاده کنید.",
+        "missing_value": "یک مقدار در نمونه وجود ندارد. برای مقادیر اختیاری، شرط یا مقدار جایگزین اضافه کنید.",
+        "render_error": "ساخت این متن با داده‌های نمونه ممکن نشد.",
+        "whatsapp_length": "متن نهایی باید بین 1 تا 4,096 کاراکتر باشد.",
+        "invalid_subject": "موضوع باید یک خط و حداکثر 255 کاراکتر باشد.",
+        "required": "متن پیام را وارد کنید.",
+        "too_long": "حداکثر 24,000 کاراکتر وارد کنید."
+      },
+      "variable": {
+        "patient_name": "نام بیمار",
+        "clinic_name": "نام کلینیک",
+        "locale": "کد زبان پیام",
+        "clinic_phone": "تلفن کلینیک",
+        "clinic_address": "نشانی کلینیک",
+        "appointment_date": "تاریخ نوبت",
+        "appointment_time": "ساعت نوبت",
+        "professional_name": "نام پزشک",
+        "cabinet_name": "یونیت",
+        "treatment_type": "نوع درمان",
+        "clinic_hours": "ساعات کلینیک",
+        "cancellation_reason": "دلیل لغو",
+        "checkin_url": "لینک اعلام حضور",
+        "public_url": "لینک عمومی برآورد هزینه",
+        "budget_number": "شماره برآورد هزینه",
+        "budget_date": "تاریخ برآورد هزینه",
+        "treatments": "ردیف‌های برآورد هزینه",
+        "subtotal": "جمع جزء",
+        "total": "جمع کل",
+        "discount_amount": "مبلغ تخفیف",
+        "validity_days": "روزهای اعتبار",
+        "notes": "یادداشت برای بیمار",
+        "custom_message": "پیام کارکنان",
+        "accepted_date": "تاریخ پذیرش برآورد هزینه",
+        "milestone_days": "روزهای گذشته از ارسال برآورد هزینه",
+        "valid_until": "معتبر تا",
+        "invoice_number": "شماره فاکتور",
+        "invoice_date": "تاریخ فاکتور",
+        "due_date": "مهلت پرداخت",
+        "items": "ردیف‌های فاکتور",
+        "total_discount": "جمع تخفیف",
+        "total_tax": "جمع مالیات",
+        "balance_due": "مانده قابل پرداخت",
+        "billing_name": "نام صورت‌حساب",
+        "reason": "دلیل چکاپ دوره‌ای",
+        "due_month": "ماه چکاپ دوره‌ای",
+        "confirm_url": "لینک تأیید",
+        "expires_minutes": "مهلت تأیید به دقیقه",
+        "expires_hours": "مهلت تأیید به ساعت",
+        "rejection_message": "پیام کلینیک"
+      }
+    },
+    "careWithoutConsent": {
+      "label": "ارسال اطلاعیه‌های نوبت بدون رضایت امضاشده",
+      "help": "اجازه می‌دهد اطلاعیه‌های تأیید، یادآوری و لغو نوبت (فقط تاریخ، ساعت و نحوه لغو) برای بیمارانی که رضایت امضاشده ندارند ارسال شود. پیام‌های تبلیغاتی همچنان به رضایت نیاز دارند. گزینه «عدم تماس» و انصراف بیمار از دریافت پیام همیشه رعایت می‌شود. پیش از فعال کردن، با مسئول حفاظت از داده‌ها (DPO) هماهنگ کنید."
+    },
+    "messages": {
+      "nav": "پیام‌ها",
+      "tabTitle": "پیام‌ها",
+      "title": "پیام‌ها",
+      "description": "سابقه پیام‌های ارسالی از طریق ایمیل، WhatsApp، پیامک و Push.",
+      "loadError": "پیام‌ها بارگیری نشد.",
+      "empty": "پیامی با فیلترهای فعلی یافت نشد.",
+      "channels": {
+        "email": "ایمیل",
+        "whatsapp": "WhatsApp",
+        "sms": "پیامک",
+        "push": "Web Push"
+      },
+      "directions": {
+        "all": "همه جهت‌ها",
+        "outbound": "ارسالی",
+        "inbound": "دریافتی"
+      },
+      "statuses": {
+        "received": "دریافت‌شده"
+      },
+      "templates": {
+        "reply": "پاسخ گفتگو",
+        "inbound": "پیام دریافتی",
+        "booking_staff_alert": "درخواست آنلاین تأییدشده (کارکنان)"
+      },
+      "origin": {
+        "manual": "دستی",
+        "inbound": "پاسخ بیمار"
+      },
+      "events": {
+        "appointment_scheduled": "نوبت ثبت شد",
+        "appointment_cancelled": "نوبت لغو شد",
+        "scheduler_appointment_reminder": "یادآوری خودکار",
+        "patient_created": "بیمار جدید",
+        "budget_sent": "برآورد هزینه ارسال شد",
+        "budget_accepted": "برآورد هزینه پذیرفته شد",
+        "budget_reminder_sent": "یادآوری برآورد هزینه",
+        "invoice_sent": "فاکتور ارسال شد"
+      },
+      "counters": {
+        "failed30d": "ناموفق (30 روز اخیر)",
+        "pendingNow": "در انتظار در حال حاضر",
+        "skippedConsent30d": "ارسال‌نشده به دلیل نبود رضایت (30 روز)"
+      },
+      "shortcuts": {
+        "all": "همه",
+        "failed": "ناموفق",
+        "pending": "در انتظار",
+        "skippedConsent": "ارسال‌نشده به دلیل نبود رضایت"
+      },
+      "filters": {
+        "allChannels": "همه کانال‌ها",
+        "allStatuses": "همه وضعیت‌ها",
+        "allTemplates": "همه انواع پیام",
+        "channel": "کانال",
+        "status": "وضعیت",
+        "template": "نوع پیام",
+        "direction": "جهت",
+        "dateFrom": "از تاریخ",
+        "dateTo": "تا تاریخ",
+        "searchPatient": "جستجوی بیمار یا نشانی…",
+        "clear": "پاک کردن فیلترها"
+      },
+      "columns": {
+        "date": "تاریخ",
+        "channel": "کانال",
+        "patient": "بیمار",
+        "recipient": "گیرنده",
+        "template": "نوع پیام",
+        "status": "وضعیت",
+        "attempts": "تلاش‌ها",
+        "origin": "منشأ",
+        "actions": "اقدامات"
+      },
+      "actions": {
+        "retry": "تلاش دوباره",
+        "cancel": "لغو",
+        "viewDetail": "مشاهده جزئیات",
+        "reload": "بارگذاری مجدد",
+        "retrySuccess": "پیام برای تلاش دوباره در صف قرار گرفت.",
+        "retrySkipped": "پیام به دلیل قوانین فعلی رضایت یا ارسال، فرستاده نشد.",
+        "retryError": "تلاش دوباره برای ارسال پیام انجام نشد.",
+        "cancelSuccess": "پیام در انتظار لغو شد.",
+        "cancelError": "پیام لغو نشد.",
+        "retryDuplicateTitle": "تأیید ارسال دوباره با احتمال تکرار",
+        "retryDuplicateDescription": "این پیام قبلاً اطلاعات ارسال دارد یا در میانه ارسال قطع شده است. تلاش دوباره ممکن است پیام تکراری برای بیمار بفرستد.",
+        "retryDuplicateConfirm": "با این حال دوباره ارسال شود"
+      },
+      "pagination": {
+        "summary": "{count} پیام · صفحه {page} از {totalPages}",
+        "previous": "قبلی",
+        "next": "بعدی"
+      },
+      "skipReasons": {
+        "do_not_contact": "برای این بیمار «عدم تماس» فعال است",
+        "patient_opted_out": "تنظیمات ارتباطی بیمار مانع ارسال شد",
+        "patient_opted_out_email": "بیمار اعلان‌های ایمیل را غیرفعال کرده است",
+        "patient_opted_out_whatsapp": "بیمار اعلان‌های WhatsApp را غیرفعال کرده است",
+        "patient_opted_out_sms": "بیمار اعلان‌های پیامکی را غیرفعال کرده است",
+        "patient_opted_out_push": "بیمار اعلان‌های Push را غیرفعال کرده است",
+        "patientOptedOutOfType": "بیمار از دریافت {type} انصراف داده است",
+        "verified_consent_required": "برای این کانال یا مقصد، رضایت تأییدشده‌ای وجود ندارد",
+        "whatsapp_consent_required": "رضایت ثبت‌شده برای WhatsApp لازم است",
+        "no_contact_address": "بیمار برای این کانال اطلاعات تماس ندارد",
+        "invalid_contact_address": "اطلاعات تماس بیمار برای این کانال معتبر نیست",
+        "channel_not_configured": "کانال برای این کلینیک تنظیم نشده است",
+        "disabled_at_clinic_level": "این نوع پیام در تنظیمات کلینیک غیرفعال است",
+        "manual_send_required": "کلینیک برای این نوع، ارسال دستی را الزامی کرده است",
+        "whatsapp_template_not_approved": "برای این زبان الگوی تأییدشده WhatsApp وجود ندارد",
+        "whatsapp_session_closed": "بازه 24 ساعته WhatsApp بسته شده است",
+        "sms_rate_limited": "سقف روزانه پیامک پر شده است",
+        "adapter_uninstalled": "ارائه‌دهنده این کانال حذف شده است",
+        "no_viable_channel": "کانال قابل استفاده‌ای وجود ندارد",
+        "appointment_inactive": "نوبت لغو شده یا بیمار مراجعه نکرده است",
+        "appointment_started": "نوبت شروع یا تمام شده است",
+        "cancelledBy": "لغوشده توسط {user}",
+        "cancelledByUser": "لغوشده توسط کارکنان"
+      },
+      "consent": {
+        "title": "رضایت بیمار برای دریافت پیام",
+        "editLink": "ویرایش تنظیمات",
+        "loadError": "وضعیت رضایت بارگیری نشد.",
+        "doNotContact": "«عدم تماس» برای این بیمار فعال است.",
+        "optInAt": "رضایت ثبت‌شده در {date}",
+        "notConfigured": "کانال تنظیم نشده است",
+        "blockedTypes": "انواع پیامی که بیمار نمی‌خواهد",
+        "states": {
+          "allowed": "مجاز",
+          "blockedByPatient": "مسدودشده توسط بیمار",
+          "unverifiedConsent": "رضایت تأییدنشده",
+          "missingContact": "بدون اطلاعات تماس"
+        }
+      },
+      "permissions": {
+        "title": "چه کسی چه کاری می‌تواند انجام دهد",
+        "description": "دسترسی‌های مؤثر هر نقش به پیام‌ها در این کلینیک (فقط مشاهده).",
+        "manageRolesLink": "مدیریت کاربران و نقش‌ها",
+        "loadError": "دسترسی‌های نقش‌ها بارگیری نشد.",
+        "allowed": "مجاز",
+        "denied": "غیرمجاز",
+        "columns": {
+          "role": "نقش",
+          "logsRead": "مشاهده پیام‌ها",
+          "preferencesRead": "مشاهده رضایت",
+          "send": "ارسال دستی",
+          "logsManage": "تلاش دوباره / لغو"
+        }
+      }
+    }
+  }
+}
