@@ -55,11 +55,18 @@ class PurchaseOrderService:
                 http_status.HTTP_400_BAD_REQUEST,
                 "supplier_id does not match a supplier contact in this clinic",
             )
+        if not contact.is_active:
+            raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, "Supplier is inactive")
         return contact
 
     @staticmethod
     async def _assert_item(db: AsyncSession, clinic_id: UUID, item_id: UUID) -> InventoryItem:
-        return await InventoryService.get_item(db, clinic_id, item_id)
+        item = await InventoryService.get_item(db, clinic_id, item_id)
+        if not item.is_active:
+            raise HTTPException(
+                http_status.HTTP_422_UNPROCESSABLE_CONTENT, "Inventory item is inactive"
+            )
+        return item
 
     @staticmethod
     async def get_order(

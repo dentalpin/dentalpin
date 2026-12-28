@@ -1,14 +1,4 @@
-"""Subscribes to recalls' RECALL_CREATED event and enqueues a reminder
-via the notifications gateway.
-
-Uses the gateway's existing consent/template/channel-resolution logic
-unchanged — this module makes zero decisions about *how* to reach the
-patient, only *that* a recall happening should try to.
-
-Subscribed via ``RecallRemindersModule.get_event_handlers()`` in
-``__init__.py`` — the framework's official extension point, called
-exactly once per final module instance.
-"""
+"""Queue recall reminders through the notifications gateway."""
 
 from __future__ import annotations
 
@@ -20,6 +10,11 @@ from babel import UnknownLocaleError
 from babel.dates import format_skeleton
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.auth.models import Clinic
+from app.modules.notifications.gateway import NotificationGateway
+from app.modules.notifications.service import NotificationService
+from app.modules.patients.models import Patient
 
 from .reason_labels import reason_label
 
@@ -68,15 +63,18 @@ async def _on_recall_created(payload: dict, *, db: AsyncSession) -> None:
     I/O — so a rolled-back request queues nothing, and the rows this
     reads are the publisher's own (issue #183).
     """
-    from app.core.auth.models import Clinic
-    from app.modules.notifications.gateway import NotificationGateway
-    from app.modules.patients.models import Patient
-
     clinic_id = UUID(payload["clinic_id"])
     patient_id = UUID(payload["patient_id"])
     recall_id = payload["recall_id"]
 
     async with db.begin_nested():
+        settings = await NotificationService.get_clinic_settings(db, clinic_id)
+        if (
+            settings
+            and settings.settings.get("recall_reminder", {}).get("recall_mode") == "before_due"
+        ):
+            return
+
         result = await db.execute(
             select(Patient).where(Patient.id == patient_id, Patient.clinic_id == clinic_id)
         )
@@ -85,30 +83,46 @@ async def _on_recall_created(payload: dict, *, db: AsyncSession) -> None:
             logger.error(f"Patient not found for recall reminder: {patient_id}")
             return
 
-        result = await db.execute(select(Clinic).where(Clinic.id == clinic_id))
-        clinic = result.scalar_one_or_none()
+        clinic = await db.scalar(select(Clinic).where(Clinic.id == clinic_id))
+        if clinic is None:
+            return
 
-        locale = await _message_locale(db, clinic_id, patient_id)
-        context = {
-            "patient_name": f"{patient.first_name} {patient.last_name}",
-            "clinic_name": clinic.name if clinic else "DentalPin",
-            # The template's "book" button and footer need these (#1154).
-            "clinic_phone": clinic.phone if clinic else None,
-            "clinic_address": clinic.address if clinic else None,
-            # The payload keeps the code; the message gets its label (#1135).
-            "reason": reason_label(payload.get("reason"), locale),
-            "due_month": _humanize_due_month(payload.get("due_month"), locale),
-        }
-
-        await NotificationGateway.enqueue(
-            db=db,
-            clinic_id=clinic_id,
-            notification_type="recall_reminder",
-            context=context,
-            patient_id=patient_id,
-            triggered_by_event="recall.created",
-            # Idempotent safety net: if this ever fires more than once for
-            # the same recall, the gateway dedupes on this key rather than
-            # sending twice.
+        await enqueue_reminder(
+            db,
+            clinic,
+            patient,
+            payload.get("due_month"),
             dedup_key=f"recall_reminder:{recall_id}",
+            reason=payload.get("reason"),
+            triggered_by_event="recall.created",
         )
+
+
+async def enqueue_reminder(
+    db: AsyncSession,
+    clinic: Clinic,
+    patient: Patient,
+    due_month: str | None,
+    *,
+    dedup_key: str,
+    reason: str | None = None,
+    triggered_by_event: str | None = None,
+) -> None:
+    """Share the localized context. Scheduled reminders omit the clinical reason."""
+    locale = await _message_locale(db, patient.clinic_id, patient.id)
+    await NotificationGateway.enqueue(
+        db=db,
+        clinic_id=patient.clinic_id,
+        notification_type="recall_reminder",
+        context={
+            "patient_name": f"{patient.first_name} {patient.last_name}",
+            "clinic_name": clinic.name,
+            "clinic_phone": clinic.phone,
+            "clinic_address": clinic.address,
+            "reason": reason_label(reason, locale) if triggered_by_event else "",
+            "due_month": _humanize_due_month(due_month, locale),
+        },
+        patient_id=patient.id,
+        triggered_by_event=triggered_by_event,
+        dedup_key=dedup_key,
+    )

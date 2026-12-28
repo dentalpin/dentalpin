@@ -21,9 +21,14 @@ describe('public booking API origin', () => {
       await api.availability('2026-12-01', 7, 'checkup')
       await api.createRequest({} as Parameters<typeof api.createRequest>[0])
       await api.confirm('synthetic-token')
+      await api.manageMeta('synthetic-token', 'es')
       expect(fetch.mock.calls.map(call => call[0])).toEqual([
-        `${root}/config`, `${root}/availability`, `${root}/requests`, `${root}/confirm`
+        `${root}/config`, `${root}/availability`, `${root}/requests`, `${root}/confirm`, `${root}/appointment/meta`
       ])
+      expect(fetch).toHaveBeenLastCalledWith(`${root}/appointment/meta`, expect.objectContaining({
+        method: 'POST',
+        body: { token: 'synthetic-token', language: 'es' }
+      }))
       for (const [, options] of fetch.mock.calls) {
         expect(options.baseURL).toBeUndefined()
         expect(options.credentials).toBe('omit')

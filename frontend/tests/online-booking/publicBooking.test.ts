@@ -401,6 +401,21 @@ describe('public booking page', () => {
     expect(wrapper.find('[data-testid="public-booking"]').attributes('dir')).toBe(dir)
   })
 
+  it.each([
+    ['en', false],
+    ['ar', true],
+    ['fa', true]
+  ])('shows one-letter weekday names on phones only where %s has no short ones', async (code, compact) => {
+    locale.value = code
+    wrapper = await mount()
+    await ready(wrapper)
+    const day = wrapper.find('[data-testid="booking-day"]')
+    const phone = day.find('span.sm\\:hidden')
+    expect(phone.exists()).toBe(compact)
+    if (compact) expect(phone.text().replace(/[^\p{L}]/gu, '')).toHaveLength(1)
+    expect(day.attributes('aria-label')).toBe(day.find('span').text())
+  })
+
   it('switches language in memory without persisting a cookie', async () => {
     wrapper = await mount()
     await ready(wrapper)

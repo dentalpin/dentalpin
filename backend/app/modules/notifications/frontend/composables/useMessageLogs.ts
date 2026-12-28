@@ -35,6 +35,8 @@ export interface MessageLogItem {
 
 export interface MessageLogsSummary {
   days: number
+  /** Clinic-local first day (YYYY-MM-DD) of the `days` window. */
+  since: string
   failed: number
   failed_last_7_days: number
   pending: number

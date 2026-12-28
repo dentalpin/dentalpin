@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/from-budget/[budgetId].vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 5bf86e62
+last_verified_commit: 5aa0effc
 ---
 
 # Factura desde presupuesto
@@ -49,7 +49,9 @@ y qué cantidades incluir.
   línea suman el presupuesto al céntimo (su vista previa puede
   mostrar un céntimo de más o de menos). Las filas no seleccionadas
   muestran el precio neto del presupuesto. Por lo demás, la vista
-  previa muestra las mismas cifras que tendrá la factura.
+  previa muestra las mismas cifras que tendrá la factura: el descuento,
+  el IVA y el total de cada línea se redondean al céntimo y el resumen
+  suma las líneas redondeadas, como la factura.
 - **Receptor.** Por defecto el paciente. Puedes definir un pagador
   distinto (compañía, mutua, familiar) antes de emitir.
 - **Datos de facturación.** Si se exige el NIF/CIF, completa los datos de facturación en la ficha del paciente antes de emitir. Si la clínica puede comprobarlo al emitir, **Sin NIF/CIF** es un aviso informativo. Puedes añadir el identificador desde la ficha.

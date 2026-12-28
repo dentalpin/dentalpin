@@ -722,6 +722,49 @@ async def test_public_accept_is_journaled_without_a_staff_actor(
 
 
 @pytest.mark.asyncio
+async def test_public_reject_is_journaled_without_a_staff_actor(
+    client: AsyncClient, db_session: AsyncSession, t1_setup: dict
+) -> None:
+    """The patient rejects on the public link: ``budget.rejected`` names no
+    staff member, now that the staff path sends ``rejected_by`` (#1953). The
+    route passed the quote's creator, so the journal would have credited them."""
+    from app.modules.activity_journal.models import ActivityJournalEntry
+    from app.modules.budget.models import BudgetHistory
+
+    budget = t1_setup["budget"]
+    budget_id, creator_id = budget.id, budget.created_by
+    cookie = await _verified_cookie(client, budget)
+    response = await client.post(
+        f"{BUDGET}/{budget.public_token}/reject",
+        json={"reason": "price"},
+        headers={"Cookie": cookie},
+    )
+    assert response.status_code == 200, response.text
+
+    entry = (
+        await db_session.execute(
+            select(ActivityJournalEntry).where(
+                ActivityJournalEntry.event_type == "budget.rejected",
+                ActivityJournalEntry.source_entity_id == budget_id,
+            )
+        )
+    ).scalar_one()
+    assert entry.actor_id is None
+    assert entry.payload["rejected_by"] is None
+    # The history keeps its required changed_by.
+    history = (
+        (
+            await db_session.execute(
+                select(BudgetHistory).where(BudgetHistory.budget_id == budget_id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert history and all(h.changed_by == creator_id for h in history)
+
+
+@pytest.mark.asyncio
 async def test_budget_link_expiry_follows_the_clinic_day(
     client: AsyncClient, db_session: AsyncSession, t1_setup: dict
 ) -> None:

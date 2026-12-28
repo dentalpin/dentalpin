@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -36,7 +36,11 @@ Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del
 
 ## Pantallas
 
-Este módulo no aporta páginas Nuxt propias.
+Este módulo integra sus controles en la ficha del paciente.
+
+## Cambiar el profesional de un tratamiento realizado
+
+Este módulo integra sus controles en la ficha del paciente.
 
 ## Marcar un tratamiento como realizado
 
@@ -44,6 +48,15 @@ En el modal de edición del tratamiento, **Marcar como realizado** incluye
 un selector **Realizado por**, rellenado contigo si eres profesional. Elige
 a otro profesional cuando lo haya hecho otra persona; el historial mostrará
 "Realizado por X (Registrado por Y)".
+
+## Cambiar las superficies de un tratamiento planificado
+
+Al cambiar las superficies de un tratamiento planificado en el modal de
+edición, su precio se recalcula. Si el tratamiento está en un plan de
+tratamiento, el plan y su presupuesto en borrador toman las nuevas superficies
+y el nuevo precio. Si el presupuesto ya se ha enviado o aceptado, el plan está
+bloqueado y el cambio se rechaza. Corregir las superficies de un tratamiento
+realizado no modifica el plan ni el presupuesto.
 
 ## Odontograma único (prueba)
 
@@ -64,6 +77,7 @@ Los puentes y las férulas todavía no están en esta vista. Desactivar el ajust
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Recursos técnicos
 

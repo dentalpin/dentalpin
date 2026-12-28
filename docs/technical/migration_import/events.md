@@ -11,7 +11,7 @@ last_verified_commit: HEAD
 |-----------------------------|---------------------------------------------------|---------------------------------------------------------|
 | `migration.job.started`     | BackgroundTask enters `executing`                 | `job_id`, `clinic_id`                                   |
 | `migration.job.completed`   | Pipeline ran to the end                           | `job_id`, `clinic_id`, `total_entities`, `warnings_count` |
-| `migration.job.failed`      | Unhandled exception in the pipeline               | `job_id`, `clinic_id`, `error`                          |
+| `migration.job.failed`      | Unhandled exception, or a restart interrupted it  | `job_id`, `clinic_id`, `error`                          |
 | `migration.binary.resolved` | Sync agent uploaded a binary that matched a staging row | `job_id`, `staging_id`, `document_id`              |
 
 Plus every event published naturally by the mapped target services —

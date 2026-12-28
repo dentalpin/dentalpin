@@ -422,3 +422,32 @@ async def test_receipt_detail_is_scoped_to_its_order(
         f"/api/v1/purchase_orders/{order_a.id}/receipts/{receipt.id}", headers=auth_headers
     )
     assert other.status_code == 404, other.text
+
+
+@pytest.mark.asyncio
+async def test_inactive_supplier_or_item_refused_history_still_loads(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """A new order to a deleted supplier, or a line for a deactivated item,
+    answers 422; an existing order to them still loads."""
+    supplier = await _make_supplier(db_session, test_clinic.id, name="Gone Dental")
+    live = await _make_supplier(db_session, test_clinic.id, name="Live Dental")
+    item = await _make_item(db_session, test_clinic.id)
+    other = await _make_item(db_session, test_clinic.id, name="Gloves")
+    old = await _make_order(db_session, test_clinic.id, supplier.id, item.id)
+
+    await SupplierService.delete_supplier(db_session, supplier)
+    item.is_active = False
+    await db_session.commit()
+
+    with pytest.raises(HTTPException) as exc:
+        await _make_order(db_session, test_clinic.id, supplier.id, other.id)
+    assert (exc.value.status_code, exc.value.detail) == (422, "Supplier is inactive")
+
+    with pytest.raises(HTTPException) as exc:
+        await _make_order(db_session, test_clinic.id, live.id, item.id)
+    assert (exc.value.status_code, exc.value.detail) == (422, "Inventory item is inactive")
+
+    detail = await PurchaseOrderService.get_order_response(db_session, test_clinic.id, old.id)
+    assert detail["supplier_name"] == "Gone Dental"
+    assert detail["lines"][0]["item_name"] == "Composite A2"

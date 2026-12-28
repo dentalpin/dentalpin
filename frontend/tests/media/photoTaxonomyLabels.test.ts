@@ -18,6 +18,9 @@ mockNuxtImport('useApi', () => () => ({
   raw: vi.fn(async () => ({ ok: false }))
 }))
 
+// The pair picker opens from "Pair", which needs media.documents.write (#1901).
+mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
+
 // CI registers no module layers, so `usePhotos` and `PhotoCard` are not
 // auto-imported there: hand the lightbox stand-ins both ways.
 vi.stubGlobal('usePhotos', () => ({ pairPhotos: vi.fn(), unpair: vi.fn() }))

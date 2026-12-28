@@ -502,7 +502,10 @@
         "imagingStudy": "इमेजिंग अध्ययन",
         "orthoCaseCreated": "ऑर्थोडॉन्टिक केस खोला गया",
         "orthoStatusChanged": "ऑर्थोडॉन्टिक स्थिति अपडेट की गई",
-        "orthoControl": "ऑर्थोडॉन्टिक जाँच"
+        "orthoControl": "ऑर्थोडॉन्टिक जाँच",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "सभी",
@@ -927,6 +930,15 @@
         "sameArchRequired": "दाँत एक ही जबड़े में होने चाहिए"
       },
       "sectionLabel": "कई दाँतों वाले उपचार"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "हटाने में विफल"
   },
   "common": {
+    "viewPdf": "PDF देखें",
+    "pdfLoadError": "PDF लोड नहीं हो सका। फिर से कोशिश करें।",
     "andMore": "+{count} और",
     "save": "सहेजें",
     "add": "जोड़ें",
@@ -1962,6 +1976,7 @@
     "categoryOrder": "क्रम",
     "noCategories": "कोई श्रेणी नहीं। एक बनाएँ या डिफ़ॉल्ट कैटलॉग लोड करें।",
     "inactiveCategories": "निष्क्रिय श्रेणियाँ",
+    "inactiveCategoryGroup": "हटाई गई श्रेणियों के उपचार",
     "reactivate": "फिर से सक्रिय करें",
     "deleteCategoryConfirm": "श्रेणी निष्क्रिय कर दी जाएगी; उसके उपचार बने रहेंगे। जारी रखें?",
     "systemCategoryNote": "सिस्टम श्रेणियाँ संपादित या हटाई नहीं जा सकतीं।",
@@ -2441,6 +2456,7 @@
     "actions": {
       "send": "मरीज़ को भेजें",
       "accept": "उपचार अनुमान स्वीकार करें",
+      "sendAgain": "फिर से भेजें",
       "acceptPartial": "चुने हुए स्वीकार करें",
       "reject": "अस्वीकार करें",
       "cancel": "उपचार अनुमान रद्द करें",
@@ -2608,7 +2624,8 @@
     },
     "validity": {
       "expired": "समाप्त",
-      "expiresIn": "{days} दिन में समाप्त"
+      "expiresIn": "{days} दिन में समाप्त",
+      "expiresToday": "आज समाप्त होगा"
     },
     "pdf": {
       "generating": "PDF बन रहा है...",
@@ -2862,15 +2879,18 @@
     "missingSchedules": "शेड्यूल निष्क्रिय है। रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
     "missingHours": "साप्ताहिक समय तय नहीं है। समय तय होने तक रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
     "reminderMode": "रिमाइंडर का समय",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "बनाते समय भेजें",
+    "recallDaysBefore": "{count} दिन पहले | {count} दिन पहले",
+    "byHours": "घंटा पहले | घंटे पहले",
+    "byOpenDays": "कार्य दिवस पहले | कार्य दिवस पहले",
+    "openDaysHint": "जिन दिनों क्लिनिक बंद रहता है, वे दिन नहीं गिने जाते। अगर आप 1 दिन चुनते हैं, तो सोमवार की अपॉइंटमेंट का रिमाइंडर शुक्रवार को भेजा जाएगा, बशर्ते उस दिन क्लिनिक खुला हो।",
+    "atClinicTime": "समय",
     "calendarRange": "1 से 30 दिन और मान्य समय दर्ज करें।",
     "hoursBefore": "घंटे पहले",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "भेजें",
+    "atClinicTimeLabel": "भेजने का समय (क्लिनिक का समय)",
+    "fallbackToggle": "वैकल्पिक: {hours} घंटे",
+    "fallbackIntro": "कैलेंडर न होने पर भेजें",
     "hoursBeforeRange": "1 से 168 के बीच घंटों की पूर्ण संख्या दर्ज करें।",
     "testConnection": "कनेक्शन जाँचें",
     "testEmailTitle": "परीक्षण ईमेल भेजें",

@@ -59,6 +59,7 @@ más una vista de pipeline con la cola de seguimiento.
 - **Búsqueda y filtros.** Buscar por paciente, título o número de plan;
   filtros por profesional asignado, fecha de creación y motivo de
   cierre.
+  Puedes escribir el nombre o el título sin tildes.
 - **Sincronización con presupuesto.** Cada plan tiene un
   presupuesto enlazado (o lo crea al confirmar). Los cambios en el
   plan se propagan al presupuesto por eventos snapshot — no hace

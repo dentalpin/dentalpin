@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1953): `sent_by` (`budget.sent`, `invoice.sent`) and `rejected_by` (`budget.rejected`) are actor keys, and the publishers of `appointment.scheduled`, `patient.created/archived`, `budget.sent/rejected`, `invoice.sent`, `treatment_plan.treatment_added/removed/budget_sync_requested` and `recall.created` now send the acting user, so those rows name the staff member.
 - feat(#1606): the actor of `odontogram.treatment.performed` is `recorded_by` (who logged it) when present, before `performed_by` (who did the work).
 
 - feat(#1595): Record unsigned consent deletions with the acting user, document and time.

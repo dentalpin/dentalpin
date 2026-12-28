@@ -311,3 +311,22 @@ async def on_session_completed(data: dict[str, Any], *, db: AsyncSession) -> Non
         description=description if isinstance(description, str) else None,
         performed_at_override=data.get("occurred_at"),
     )
+
+
+async def on_treatment_performer_changed(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Lock the standalone entry in the clinical transaction (ADR 0019)."""
+    entry = await db.scalar(
+        select(PatientEarnedEntry)
+        .where(
+            PatientEarnedEntry.clinic_id == UUID(data["clinic_id"]),
+            PatientEarnedEntry.patient_id == UUID(data["patient_id"]),
+            PatientEarnedEntry.treatment_id == UUID(data["treatment_id"]),
+            PatientEarnedEntry.source_session_id.is_(None),
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    # Treatments billed by session or without a price may have no standalone row.
+    if entry is not None:
+        entry.professional_id = UUID(data["new_performed_by"])
+        await db.flush()

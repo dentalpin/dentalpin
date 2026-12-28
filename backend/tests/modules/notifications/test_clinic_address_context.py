@@ -32,7 +32,7 @@ async def _user_id(db: AsyncSession, clinic: Clinic) -> UUID:
 
 
 async def _appointment(db: AsyncSession, clinic: Clinic, patient: Patient) -> UUID:
-    start = datetime(2026, 10, 20, 9, 0, tzinfo=UTC)
+    start = datetime(2099, 10, 20, 9, 0, tzinfo=UTC)
     appointment = Appointment(
         id=uuid4(),
         clinic_id=clinic.id,

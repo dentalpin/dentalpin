@@ -1,0 +1,144 @@
+{
+  "recalls": {
+    "title": "چکاپ‌های دوره‌ای",
+    "appointmentLinked": "نوبت پیوند داده شد",
+    "callList": "فهرست تماس",
+    "noMatchingRecalls": "چکاپ دوره‌ای مطابقی وجود ندارد",
+    "showingRange": "نمایش {from} تا {to} از {total}",
+    "filters": {
+      "month": "ماه",
+      "reason": "دلیل",
+      "professional": "پزشک",
+      "status": "وضعیت",
+      "priority": "اولویت",
+      "overdue": "نمایش موارد عقب‌افتاده",
+      "toCall": "برای تماس",
+      "allMonths": "همه ماه‌ها",
+      "any": "همه",
+      "thisMonth": "این ماه"
+    },
+    "counters": {
+      "due_this_week": "موعد این هفته",
+      "due_this_month": "موعد این ماه",
+      "overdue": "عقب‌افتاده",
+      "scheduled_this_month": "نوبت‌داده‌شده در این ماه",
+      "completed_this_month": "انجام‌شده در این ماه",
+      "conversion_rate": "نرخ تبدیل"
+    },
+    "setRecall": "تنظیم چکاپ دوره‌ای",
+    "setRecallShort": "چکاپ دوره‌ای",
+    "history": "سابقه چکاپ‌های دوره‌ای",
+    "viewAll": "مشاهده همه",
+    "pillNext": "چکاپ دوره‌ای بعدی: {month} · {reason}",
+    "pillNone": "چکاپ دوره‌ای فعالی وجود ندارد",
+    "reasons": {
+      "hygiene": "جرم‌گیری و بهداشت دهان",
+      "checkup": "معاینه",
+      "ortho_review": "بررسی ارتودنسی",
+      "implant_review": "بررسی ایمپلنت",
+      "post_op": "کنترل پس از جراحی",
+      "treatment_followup": "پیگیری درمان",
+      "other": "سایر"
+    },
+    "priority": {
+      "low": "کم",
+      "normal": "عادی",
+      "high": "بالا"
+    },
+    "status": {
+      "pending": "در انتظار",
+      "contacted_no_answer": "بدون پاسخ",
+      "contacted_scheduled": "نوبت داده شد",
+      "contacted_declined": "نپذیرفت",
+      "done": "انجام‌شده",
+      "cancelled": "لغوشده",
+      "needs_review": "نیاز به بررسی"
+    },
+    "confirms": {
+      "cancel": "چکاپ دوره‌ای {name} لغو شود؟ این کار قابل بازگشت نیست.",
+      "done": "چکاپ دوره‌ای {name} انجام‌شده ثبت شود؟ با این کار، این دوره بسته می‌شود."
+    },
+    "actions": {
+      "call": "تماس",
+      "logAttempt": "ثبت تماس",
+      "noAnswer": "بدون پاسخ",
+      "book": "ثبت نوبت",
+      "snooze": "به تعویق انداختن",
+      "cancel": "لغو",
+      "markDone": "ثبت به‌عنوان انجام‌شده",
+      "exportCsv": "خروجی CSV",
+      "save": "ذخیره"
+    },
+    "closeoutPrompt": {
+      "title": "چکاپ دوره‌ای تنظیم شود؟",
+      "subtitle": "کار بیمار همین حالا تمام شد؛ کی دوباره با او تماس بگیریم؟",
+      "skip": "الان نه"
+    },
+    "modal": {
+      "title": "تنظیم چکاپ دوره‌ای",
+      "subtitle": "بیمار را برای تماس بعدی مشخص کنید",
+      "patient": "بیمار",
+      "reason": "دلیل",
+      "when": "زمان",
+      "month": "ماه مورد نظر",
+      "targetMonth": "ماه مورد نظر",
+      "preciseDate": "انتخاب روز مشخص",
+      "priority": "اولویت",
+      "assigned": "پزشک معالج",
+      "note": "یادداشت داخلی",
+      "notePlaceholder": "توضیح اختیاری (مثلاً «بررسی ترمیم دندان 47»)",
+      "optional": "اختیاری",
+      "duplicateGuard": "برای این بیمار و این دلیل، از قبل یک چکاپ دوره‌ای در انتظار وجود دارد. همان به‌روزرسانی می‌شود."
+    },
+    "doNotContact": {
+      "cannotSchedule": "برای این بیمار «عدم تماس» فعال است و نمی‌توان برای او چکاپ دوره‌ای تنظیم کرد. برای فعال کردن دوباره تماس، این گزینه را در مشخصات بیمار تغییر دهید."
+    },
+    "activeRecallHint": "چکاپ دوره‌ای فعال · برای مدیریت بزنید",
+    "logAttempt": {
+      "channel": "کانال",
+      "outcome": "نتیجه",
+      "note": "یادداشت",
+      "submit": "ثبت تماس"
+    },
+    "attempts": {
+      "last": "آخرین تماس",
+      "toggle": "تماس‌ها ({count})",
+      "empty": "هنوز تماسی ثبت نشده است.",
+      "loadError": "تماس‌ها بارگیری نشد.",
+      "unknownUser": "کاربر ناشناس"
+    },
+    "channel": {
+      "phone": "تلفن",
+      "whatsapp": "WhatsApp",
+      "sms": "پیامک",
+      "email": "ایمیل"
+    },
+    "outcome": {
+      "no_answer": "بدون پاسخ",
+      "voicemail": "پیام صوتی",
+      "scheduled": "نوبت ثبت شد",
+      "declined": "نپذیرفت",
+      "wrong_number": "شماره اشتباه"
+    },
+    "snoozePrompt": "چند ماه به تعویق بیفتد؟",
+    "settings": {
+      "title": "چکاپ‌های دوره‌ای",
+      "description": "فاصله‌های پیش‌فرض و دلیل مراجعه برای هر دسته درمان",
+      "intervals": "فاصله‌های پیش‌فرض (ماه)",
+      "categoryMap": "دلیل مراجعه برای هر دسته درمان",
+      "categoryKeyPlaceholder": "کلید دسته در کاتالوگ",
+      "autoSuggest": "پیشنهاد چکاپ دوره‌ای پس از پایان درمان",
+      "autoLink": "مرتبط کردن نوبت ثبت‌شده با چکاپ دوره‌ای در انتظار",
+      "saved": "تنظیمات ذخیره شد"
+    },
+    "dashboard": {
+      "title": "چکاپ‌های دوره‌ای"
+    },
+    "suggestion": {
+      "title": "چکاپ دوره‌ای پیشنهادی",
+      "body": "پس از این درمان، یک چکاپ دوره‌ای در {month} پیشنهاد می‌کنیم ({reason}).",
+      "create": "ایجاد چکاپ دوره‌ای",
+      "dismiss": "بستن"
+    }
+  }
+}

@@ -145,8 +145,12 @@ class EventType:
     ODONTOGRAM_TREATMENT_ADDED = "odontogram.treatment.added"
     ODONTOGRAM_TREATMENT_STATUS_CHANGED = "odontogram.treatment.status_changed"
     ODONTOGRAM_TREATMENT_PERFORMED = "odontogram.treatment.performed"
+    ODONTOGRAM_TREATMENT_PERFORMER_CHANGED = "odontogram.treatment.performer_changed"
     ODONTOGRAM_TREATMENT_DELETED = "odontogram.treatment.deleted"
 
+    # Published (transactional) when ``PUT /treatments/{id}`` changes the
+    # surfaces; treatment_plan follows it or refuses it on a locked plan.
+    ODONTOGRAM_TREATMENT_SURFACES_CHANGED = "odontogram.treatment.surfaces_changed"
     # Document / media events
     DOCUMENT_UPLOADED = "document.uploaded"
     DOCUMENT_DELETED = "document.deleted"

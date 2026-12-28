@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Időpont felvétele a naptárba e-mailből",
     "appointmentCalendarHelp": "A visszaigazolások és emlékeztetők .ics fájlt és Google Naptár-linket, a lemondások törlési fájlt tartalmaznak.",
+    "budgetPublicLink": "Online hivatkozás beillesztése árajánlat küldésekor",
+    "budgetPublicLinkHelp": "A PDF mellett az árajánlat online megtekintésére és aláírására szolgáló hivatkozást is elküldi e-mailben, emlékeztetőkben és WhatsApp-üzenetekben. Kapcsold ki, ha a rendelő címe kívülről nem érhető el.",
     "conversation": {
       "awaitingManual": "Kézi küldésre vár",
       "manuallySent": "A munkatárs elküldöttnek jelölte",

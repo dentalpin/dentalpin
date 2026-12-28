@@ -50,8 +50,10 @@ function formatX(x: string): string {
   }
 }
 
+// Daily buckets: open the payments list on that day (all collections,
+// like the chart; the billing report only counts invoice-imputed money).
 function onPoint(x: string) {
-  navigateTo({ path: '/reports/billing', query: { date: x } })
+  navigateTo({ path: '/payments', query: { date_from: x, date_to: x } })
 }
 </script>
 

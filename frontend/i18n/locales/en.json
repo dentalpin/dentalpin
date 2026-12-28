@@ -502,7 +502,10 @@
         "imagingStudy": "Imaging study",
         "orthoCaseCreated": "Orthodontic case opened",
         "orthoStatusChanged": "Orthodontic status updated",
-        "orthoControl": "Orthodontic check-up"
+        "orthoControl": "Orthodontic check-up",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "All",
@@ -927,6 +930,15 @@
         "sameArchRequired": "Teeth must be in the same dental arch"
       },
       "sectionLabel": "Multi-tooth treatments"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "Failed to delete"
   },
   "common": {
+    "viewPdf": "View PDF",
+    "pdfLoadError": "Could not load the PDF. Try again.",
     "andMore": "+{count} more",
     "save": "Save",
     "add": "Add",
@@ -1962,6 +1976,7 @@
     "categoryOrder": "Order",
     "noCategories": "No categories. Create one or load the default catalog.",
     "inactiveCategories": "Inactive categories",
+    "inactiveCategoryGroup": "Treatments in deleted categories",
     "reactivate": "Reactivate",
     "deleteCategoryConfirm": "The category will be deactivated; its treatments are kept. Continue?",
     "systemCategoryNote": "System categories cannot be edited or deleted.",
@@ -2441,6 +2456,7 @@
     "actions": {
       "send": "Send to patient",
       "accept": "Accept quote",
+      "sendAgain": "Send again",
       "acceptPartial": "Accept selected",
       "reject": "Reject",
       "cancel": "Cancel quote",
@@ -2608,7 +2624,8 @@
     },
     "validity": {
       "expired": "Expired",
-      "expiresIn": "Expires in {days}d"
+      "expiresIn": "Expires in {days}d",
+      "expiresToday": "Expires today"
     },
     "pdf": {
       "generating": "Generating PDF...",
@@ -2862,8 +2879,11 @@
     "missingSchedules": "Schedules is inactive. Reminders use hours before the visit.",
     "missingHours": "No weekly shifts are set. Reminders use hours until you configure clinic opening hours.",
     "reminderMode": "Reminder timing",
+    "recallOnCreation": "Send when created",
+    "recallDaysBefore": "{count} day before | {count} days before",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Days when the clinic is closed don’t count. With 1 day’s notice, a Monday appointment triggers a reminder on Friday if the clinic is open that day.",
     "atClinicTime": "at",
     "calendarRange": "Enter 1 to 30 days and a valid time.",
     "hoursBefore": "h before",
