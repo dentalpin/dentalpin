@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- feat(#1958): Let clinics select creation or 1–60 calendar days before the recall in the notification settings. The suggested lead is 14 days.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1911): the reminder sweep walks every clinic and reads a missing `clinic_notification_settings` row as the defaults. A clinic whose staff never opened a screen loading the notification settings got confirmations but no automatic reminders.
 - fix(#1913): the reminder timing sentence on the settings page (`sendPrefix`, `byHours`, `byOpenDays`, `atClinicTime`, `atClinicTimeLabel`, `fallbackToggle`, `fallbackIntro`) is translated in the eleven locales that still held English since #1588; the user manual says reminders go to scheduled or confirmed appointments.

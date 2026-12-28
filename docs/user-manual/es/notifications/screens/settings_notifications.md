@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: c02ce645
+last_verified_commit: dc249aa
 ---
 
 # Ajustes de notificaciones
@@ -155,9 +155,38 @@ guardar.
 ## Antelación del recordatorio
 
 En **Recordatorio de cita**, el modo predeterminado sigue siendo **Horas antes**.
-El recordatorio se lee como una frase: **Enviar [número] [hora(s) antes / día(s) de apertura antes] a las [hora]**. Para contar solo aperturas, elige **días de apertura antes**, indica de 1 a 30 y una hora local de la clínica de la lista (24 h, cada 30 minutos) y guarda los cambios. En este modo, un enlace **Respaldo: N h** bajo la frase abre la antelación en horas que se usa si el calendario deja de estar disponible. Se abre solo cuando el valor guardado no es válido, para poder corregirlo.
+El recordatorio se lee como una frase: **Enviar [número] [hora(s) antes / día(s) laborable(s) antes] a las [hora]**. Para contar solo aperturas, elige **días laborables antes**, indica de 1 a 30 y una hora local de la clínica de la lista (24 h, cada 30 minutos) y guarda los cambios. En este modo, un enlace **Respaldo: N h** bajo la frase abre la antelación en horas que se usa si el calendario deja de estar disponible. Se abre solo cuando el valor guardado no es válido, para poder corregirlo.
 Con un día de antelación, si el fin de semana está cerrado, el recordatorio del lunes se prepara el viernes. Se respetan los cierres y horarios especiales.
 
 Si la cita se reserva después de la hora de corte, el recordatorio se prepara en la siguiente pasada del planificador, **aunque sea de noche**, siempre que la cita siga programada o confirmada y aún no haya empezado. Por ejemplo, una cita del lunes reservada el sábado por la noche se procesa esa misma noche. En WhatsApp manual se crea un borrador que el personal debe enviar.
 
 Si el módulo Horarios no está activo o la clínica no tiene turnos semanales, el selector no ofrece los días de consulta. Los recordatorios ya configurados en ese modo usan la antelación en horas y el sistema registra un aviso. Al recuperar el horario, se vuelve al modo guardado salvo que hayas guardado el cambio a horas.
+
+## Recordatorio de revisión
+
+En **Comunicaciones → Notificaciones**, busca **Recordatorio de revisión**.
+En **Opciones**, el valor inicial es **Enviar al crearlo**. Para avisar
+más cerca de la revisión, selecciona **14 días antes** u otro plazo de
+1 a 60 días naturales. Marca **Activa** y **Envío automático** y guarda.
+
+Si la revisión tiene fecha, el plazo se cuenta desde ese día. Si solo
+tiene mes, se cuenta desde el día 1. Por ejemplo, para junio sin fecha
+concreta, con 14 días de antelación el aviso se prepara el 18 de mayo.
+La tarea pasa a las 09:00 de la clínica. Si añades una revisión después
+del día previsto, se prepara en la siguiente pasada mientras siga vigente.
+
+El sistema omite las revisiones vencidas. Si el día de aviso ya pasó,
+puede prepararlo hasta siete días después. Para una revisión creada
+más tarde, los siete días cuentan desde su creación. Cualquier edición reciente,
+también un aplazamiento, abre de nuevo esa ventana durante siete días.
+
+Solo avisa por revisiones pendientes o sin respuesta,
+sin cita enlazada. Si aplazas la revisión a otro mes, puede volver a avisar.
+Para que el paciente reserve por su cuenta, pega el enlace de reservas
+en el texto de la [plantilla](notification_templates.md). En WhatsApp
+manual, el personal envía el borrador desde la bandeja. Para WhatsApp con
+plantilla aprobada, usa una plantilla que no necesite el motivo en los
+recordatorios programados.
+
+Si vuelves a **Enviar al crearlo**, las revisiones añadidas durante el
+modo programado no reciben retroactivamente un aviso de creación.

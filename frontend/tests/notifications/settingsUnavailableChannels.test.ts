@@ -39,7 +39,10 @@ vi.stubGlobal('useNotificationSettings', () => {
     isSmtpLoading: ref(false),
     isSmtpSaving: ref(false),
     isSmtpTesting: ref(false),
-    notificationTypes: ref([{ key: 'appointment_reminder', supportsHoursBefore: true }]),
+    notificationTypes: ref([
+      { key: 'appointment_reminder', supportsHoursBefore: true },
+      { key: 'recall_reminder', label: 'Recall', supportsHoursBefore: false }
+    ]),
     fetchSettings: async () => {
       settings.value = (await api.get('/api/v1/notifications/settings', { errorToast: false })).data
     },
@@ -241,6 +244,7 @@ describe('open-day reminder availability', () => {
     })
     const wrapper = await mountPage()
     expect(wrapper.text()).toContain('notifications.' + warning)
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
     expect(modeSelect(wrapper)).toBeUndefined()
     expect(wrapper.findAllComponents({ name: 'UInput' }).some(input => input.props('modelValue') === 12)).toBe(true)
     saveButton(wrapper)!.vm.$emit('click')
@@ -251,10 +255,17 @@ describe('open-day reminder availability', () => {
     wrapper.unmount()
   })
 
-  it('offers open days only with a weekly calendar', async () => {
+  it('shows the hint only while open days are selected', async () => {
     respond({ open_days_status: 'available' })
     const wrapper = await mountPage()
-    expect(modeSelect(wrapper)).toBeDefined()
+    const selector = modeSelect(wrapper)!
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
+    selector.vm.$emit('update:modelValue', 'open_days')
+    await flushPromises()
+    expect(wrapper.text()).toContain('notifications.openDaysHint')
+    selector.vm.$emit('update:modelValue', 'hours')
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('notifications.openDaysHint')
     wrapper.unmount()
   })
 
@@ -292,6 +303,37 @@ describe('open-day reminder availability', () => {
     expect(wrapper.findAllComponents({ name: 'UInput' }).some(i => i.attributes('aria-label') === 'notifications.fallbackIntro')).toBe(false)
     // A link-style button opens it; shallow stubs drop its label.
     expect(wrapper.findAllComponents({ name: 'UButton' }).some(b => b.props('variant') === 'link')).toBe(true)
+    wrapper.unmount()
+  })
+})
+
+describe('recall timing', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('defaults to creation and saves the selected lead without disturbing other settings', async () => {
+    respond({ settings: { appointment_reminder: { hours_before: 48 } } })
+    const wrapper = await mountPage()
+    const select = wrapper.findAllComponents({ name: 'USelect' })
+      .find(c => ['Recall', 'notifications.types.recall_reminder'].includes(c.attributes('aria-label')))!
+    expect(select.props('modelValue')).toBe(0)
+    const options = select.props('items').flat()
+    expect(options[1].value).toBe(14)
+    expect(options.map((item: { value: number }) => item.value).sort((a: number, b: number) => a - b))
+      .toEqual(Array.from({ length: 61 }, (_, i) => i))
+    select.vm.$emit('update:modelValue', 14)
+    await flushPromises()
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[0]![1].settings).toMatchObject({
+      appointment_reminder: { hours_before: 48 },
+      recall_reminder: { recall_mode: 'before_due', days_before: 14 }
+    })
+    expect(select.props('modelValue')).toBe(14)
+    select.vm.$emit('update:modelValue', 0)
+    await flushPromises()
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[1]![1].settings.recall_reminder.recall_mode).toBe('created')
     wrapper.unmount()
   })
 })

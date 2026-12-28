@@ -25,6 +25,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Treatment plans:** changing the surfaces of a planned treatment in the odontogram now updates the plan and the draft quote to the new surfaces and price, and is refused once the quote has been sent (#1951).
 - **Activity journal:** booking a visit, creating or archiving a patient, sending a quote or invoice, rejecting a quote, adding or removing plan items, syncing a plan to its quote and creating a recall now record the staff member who did it (#1953).
 - **Recalls:** old scheduled recalls without a linked appointment return to the call list when overdue.
+- **Recall reminders:** recent edits reopen the catch-up window and scheduled reminders render an absent reason as empty.
 
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 - **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
