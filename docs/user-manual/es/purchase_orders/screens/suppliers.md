@@ -25,6 +25,6 @@ clínica por nombre, con búsqueda y filtros de preferidos e inactivos.
 - **Crear** un proveedor con datos de contacto, web, condiciones de
   pago, plazo en días y marca de preferido.
 - **Editar** el nombre, las condiciones y el contacto.
-- **Eliminar** un proveedor. Los enlaces con artículos se conservan;
-  si tiene enlaces activos se rechaza con un mensaje — deslístalos
-  primero.
+- **Eliminar** un proveedor. Sus pedidos anteriores lo siguen mostrando;
+  sus precios de artículos salen de la lista de Artículos y ya no se puede
+  elegir para un pedido o precio nuevo.

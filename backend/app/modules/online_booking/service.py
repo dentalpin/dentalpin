@@ -28,6 +28,7 @@ from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.core.email.encryption import decrypt_password, encrypt_password
 from app.core.settings.service import ClinicSettingsService
+from app.modules.agenda.ics import build_patient_calendar
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import (
@@ -36,6 +37,7 @@ from app.modules.agenda.service import (
     InvalidTransitionError,
 )
 from app.modules.notifications.gateway import NotificationGateway
+from app.modules.notifications.models import ClinicNotificationSettings
 from app.modules.notifications.service import (
     NotificationService,
     appointment_when_context,
@@ -1434,7 +1436,9 @@ class BookingService:
         return min(fitting, key=lambda reason: reason["duration_minutes"]) if fitting else None
 
     @staticmethod
-    async def manage_meta(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
+    async def manage_meta(
+        db: AsyncSession, clinic_id: UUID, token: str, language: str | None = None
+    ) -> dict:
         config, appointment, late = await BookingService._manage_target(db, clinic_id, token)
         clinic = await db.get(Clinic, clinic_id)
         reason = BookingService._manage_reason(config, appointment)
@@ -1446,6 +1450,22 @@ class BookingService:
             and appointment.professional_id == config.professional_id
             and await bookable_professional(db, clinic_id, config.professional_id)
         )
+        calendar_enabled = bool(
+            await db.scalar(
+                select(literal(True))
+                .select_from(ClinicNotificationSettings)
+                .where(
+                    ClinicNotificationSettings.clinic_id == clinic_id,
+                    ClinicNotificationSettings.settings.contains(
+                        {"appointment_calendar": {"enabled": True}}
+                    ),
+                )
+            )
+        )
+        calendar = None
+        if clinic and calendar_enabled:
+            event = build_patient_calendar(appointment, clinic, (language or "en").lower())
+            calendar = {"content": event.content, "google_url": event.google_url}
         return {
             "clinic_name": clinic.name if clinic else "",
             "clinic_phone": clinic.phone if clinic else None,
@@ -1457,6 +1477,7 @@ class BookingService:
             "can_change": can_change,
             "reason": reason["id"] if can_change else None,
             "slot_minutes": config.slot_minutes if can_change else None,
+            "calendar": calendar,
         }
 
     @staticmethod

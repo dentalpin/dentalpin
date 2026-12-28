@@ -424,6 +424,7 @@
       "title": "Sessões (faturamento fracionado)"
     },
     "manageCategories": "Gerenciar categorias",
+    "inactiveCategoryGroup": "Tratamentos de categorias excluídas",
     "deleteItemConfirm": "Tem certeza de que deseja excluir o tratamento \"{name}\"?",
     "deleteItemNote": "Esta ação não pode ser desfeita.",
     "onboarding": {
@@ -1110,7 +1111,7 @@
   },
   "recalls": {
     "title": "Reagendamentos",
-    "noRecallsThisMonth": "Sem reagendamentos pendentes este mês",
+    "noMatchingRecalls": "Nenhum reagendamento corresponde aos filtros",
     "setRecall": "Definir reagendamento",
     "setRecallShort": "Reagendamento",
     "history": "Histórico de reagendamentos",

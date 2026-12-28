@@ -34,6 +34,8 @@ the scaffold could not infer.
 - `PUT /api/v1/catalog/items/{item_id}`
 - `PUT /api/v1/catalog/vat-types/{vat_type_id}`
 
+Both item searches use `fold_contains` on the internal code and the values of `names` in every language. Locale keys are excluded.
+
 ## Frontend
 
 - `backend/app/modules/catalog/frontend/pages/settings/catalog/index.vue` → `/settings/catalog`

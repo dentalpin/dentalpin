@@ -253,7 +253,11 @@
       "changeButton": "Diese Zeit anfragen",
       "conflict": "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere.",
       "rateLimited": "Zu viele Versuche. Bitte später erneut versuchen.",
-      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen."
+      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen.",
+      "calendarTitle": "Zu meinem Kalender hinzufügen",
+      "calendarGoogle": "Google Kalender",
+      "calendarIcs": "Herunterladen (.ics) · Apple / Outlook",
+      "calendarNote": "Nur Datum, Uhrzeit und Klinik. Keine klinischen Daten."
     }
   }
 }

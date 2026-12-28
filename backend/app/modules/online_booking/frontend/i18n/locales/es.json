@@ -253,7 +253,11 @@
       "changeButton": "Solicitar esta hora",
       "conflict": "Esa hora ya no está disponible. Elige otra.",
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
-      "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica."
+      "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica.",
+      "calendarTitle": "Añadir a mi calendario",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Descargar (.ics) · Apple / Outlook",
+      "calendarNote": "Solo fecha, hora y clínica. Sin datos clínicos."
     }
   }
 }

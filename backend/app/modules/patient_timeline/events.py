@@ -190,6 +190,7 @@ async def on_appointment_scheduled(data: dict, *, db: AsyncSession) -> None:
             "start_time": data.get("start_time"),
         },
         occurred_at_key="start_time",
+        created_by_key="created_by",
         db=db,
     )
 
@@ -337,6 +338,36 @@ async def on_tooth_treatment_performed(data: dict, *, db: AsyncSession) -> None:
     )
 
 
+async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> None:
+    old_name = data.get("old_performed_by_name") or "Sin profesional"
+    new_name = data.get("new_performed_by_name") or str(data.get("new_performed_by") or "")
+    changed_by_name = data.get("changed_by_name")
+    title = (
+        f"Profesional cambiado de {old_name} a {new_name} por {changed_by_name}"
+        if changed_by_name
+        else f"Profesional cambiado de {old_name} a {new_name}"
+    )
+    await _record(
+        event_type=EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED,
+        event_category="treatment",
+        source_table="treatments",
+        data=data,
+        source_id_key="treatment_id",
+        title=title,
+        event_data={
+            "treatment_id": data.get("treatment_id"),
+            "old_performed_by": data.get("old_performed_by"),
+            "new_performed_by": data.get("new_performed_by"),
+            "old_performed_by_name": data.get("old_performed_by_name"),
+            "new_performed_by_name": data.get("new_performed_by_name"),
+            "changed_by_name": changed_by_name,
+        },
+        occurred_at_key="occurred_at",
+        created_by_key="changed_by",
+        db=db,
+    )
+
+
 async def on_plan_created(data: dict) -> None:
     plan_name = data.get("plan_name") or f"Plan {data.get('plan_number', '')}".strip()
     await _record(
@@ -391,6 +422,7 @@ async def on_budget_sent(data: dict) -> None:
             "total": data.get("total"),
             "send_method": data.get("send_method"),
         },
+        created_by_key="sent_by",
     )
 
 
@@ -425,6 +457,7 @@ async def on_budget_rejected(data: dict) -> None:
             "rejection_reason": data.get("rejection_reason"),
             "rejection_note": data.get("rejection_note"),
         },
+        created_by_key="rejected_by",
     )
 
 

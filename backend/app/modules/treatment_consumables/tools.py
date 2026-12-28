@@ -30,6 +30,8 @@ async def _get_treatment_consumables(
                 "item_name": d["item_name"],
                 "quantity": d["quantity"],
                 "note": d["note"],
+                # A deactivated item is not deducted on perform.
+                "item_is_active": d["item_is_active"],
             }
             for d in detailed
         ],
@@ -41,7 +43,9 @@ def get_tools() -> list[Tool]:
         Tool(
             name="get_treatment_consumables",
             description=(
-                "List the inventory items a catalog treatment consumes, with the quantity per link."
+                "List the inventory items a catalog treatment consumes, with the quantity per link. "
+                "Items with item_is_active=false are deactivated and not deducted when the "
+                "treatment is performed."
             ),
             parameters=GetTreatmentConsumablesArgs,
             handler=_get_treatment_consumables,

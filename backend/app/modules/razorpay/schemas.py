@@ -45,3 +45,12 @@ class RazorpaySettingsResponse(BaseModel):
     last_webhook_error_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class RazorpayAvailabilityResponse(BaseModel):
+    """What the "Record payment" chips need, readable by anyone who may
+    collect (``payments.record.write``). One boolean on purpose: no key
+    id, no mode, no webhook health — those stay behind
+    ``razorpay.settings.read``."""
+
+    available: bool

@@ -17,6 +17,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
+from fastapi import HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -353,3 +354,27 @@ async def on_treatment_performed(data: dict[str, Any], *, db: AsyncSession) -> N
 
     await TreatmentPlanService._check_and_complete_plan(db, UUID(clinic_id), item.treatment_plan_id)
     logger.info("Marked planned item %s as completed from odontogram", item.id)
+
+
+async def on_treatment_surfaces_changed(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Follow a surface edit on a planned treatment (classic odontogram).
+
+    Transactional: the plan item and the draft quote line move with the
+    chart. A locked plan refuses the edit with the 409 the plan endpoints
+    answer, which rolls the odontogram write back too.
+    """
+    treatment_id = data.get("treatment_id")
+    clinic_id = data.get("clinic_id")
+    if not treatment_id or not clinic_id:
+        logger.warning("on_treatment_surfaces_changed: missing treatment_id or clinic_id")
+        return
+
+    from .service import PlanLockedError, TreatmentPlanService
+
+    changed_by = data.get("changed_by")
+    try:
+        await TreatmentPlanService.follow_treatment_surfaces(
+            db, UUID(clinic_id), UUID(treatment_id), UUID(changed_by) if changed_by else None
+        )
+    except PlanLockedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

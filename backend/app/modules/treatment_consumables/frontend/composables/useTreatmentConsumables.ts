@@ -12,6 +12,8 @@ export interface ConsumableLink {
   treatment_code?: string | null
   item_name: string
   item_unit?: string | null
+  // false: the inventory item is deactivated and not deducted on perform
+  item_is_active?: boolean
 }
 
 export interface LinkOptionTreatment { id: string, name: string, internal_code?: string | null }

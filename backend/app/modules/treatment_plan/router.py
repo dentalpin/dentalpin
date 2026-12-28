@@ -461,7 +461,9 @@ async def add_plan_items(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[list[PlannedTreatmentItemResponse]]:
     try:
-        items = await TreatmentPlanService.add_items(db, ctx.clinic_id, plan_id, data.treatment_ids)
+        items = await TreatmentPlanService.add_items(
+            db, ctx.clinic_id, plan_id, data.treatment_ids, user_id=ctx.user_id
+        )
     except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
@@ -489,7 +491,9 @@ async def add_plan_item(
             status_code=403, detail="Permission denied: odontogram.treatments.price_override"
         )
     try:
-        item = await TreatmentPlanService.add_item(db, ctx.clinic_id, plan_id, data.model_dump())
+        item = await TreatmentPlanService.add_item(
+            db, ctx.clinic_id, plan_id, data.model_dump(), user_id=ctx.user_id
+        )
         return ApiResponse(data=PlannedTreatmentItemResponse.model_validate(item))
     except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
         # TreatmentAlreadyPlannedError's detail is the machine-stable
@@ -831,7 +835,9 @@ async def sync_plan_with_budget(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[dict]:
     """Request synchronization of plan items with linked budget."""
-    success = await TreatmentPlanService.request_budget_sync(db, ctx.clinic_id, plan_id)
+    success = await TreatmentPlanService.request_budget_sync(
+        db, ctx.clinic_id, plan_id, user_id=ctx.user_id
+    )
     if not success:
         raise HTTPException(
             status_code=400,

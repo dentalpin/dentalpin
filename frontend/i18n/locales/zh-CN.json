@@ -502,7 +502,10 @@
         "imagingStudy": "影像检查",
         "orthoCaseCreated": "正畸病例已创建",
         "orthoStatusChanged": "正畸状态已更新",
-        "orthoControl": "正畸复查"
+        "orthoControl": "正畸复查",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "全部",
@@ -927,6 +930,15 @@
         "sameArchRequired": "牙齿必须位于同一牙弓"
       },
       "sectionLabel": "多颗牙治疗"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "删除失败"
   },
   "common": {
+    "viewPdf": "查看 PDF",
+    "pdfLoadError": "无法加载 PDF，请重试。",
     "andMore": "另有 {count} 个",
     "save": "保存",
     "add": "添加",
@@ -1962,6 +1976,7 @@
     "categoryOrder": "顺序",
     "noCategories": "暂无分类。请创建分类或加载默认目录。",
     "inactiveCategories": "已停用分类",
+    "inactiveCategoryGroup": "已删除分类中的治疗项目",
     "reactivate": "重新启用",
     "deleteCategoryConfirm": "该分类将被停用，其治疗项目会保留。是否继续？",
     "systemCategoryNote": "系统分类无法编辑或删除。",
@@ -2432,6 +2447,7 @@
     "actions": {
       "send": "发送给患者",
       "accept": "接受报价单",
+      "sendAgain": "再次发送",
       "acceptPartial": "接受所选项目",
       "reject": "拒绝",
       "cancel": "取消报价单",
@@ -2599,7 +2615,8 @@
     },
     "validity": {
       "expired": "已过期",
-      "expiresIn": "{days}天后到期"
+      "expiresIn": "{days}天后到期",
+      "expiresToday": "今天到期"
     },
     "pdf": {
       "generating": "正在生成 PDF...",
@@ -2853,15 +2870,15 @@
     "missingSchedules": "排班模块未启用。提醒按小时计算。",
     "missingHours": "未设置每周营业时间。在设置前，提醒按小时计算。",
     "reminderMode": "提醒时间",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "byHours": "小时前 | 小时前",
+    "byOpenDays": "个营业日前 | 个营业日前",
+    "atClinicTime": "的",
     "calendarRange": "请输入 1 至 30 天和有效时间。",
     "hoursBefore": "小时前",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "发送于",
+    "atClinicTimeLabel": "发送时间（诊所时间）",
+    "fallbackToggle": "备用：{hours} 小时",
+    "fallbackIntro": "如无日历，发送于",
     "hoursBeforeRange": "请输入 1 到 168 之间的整数小时数。",
     "testConnection": "测试连接",
     "testEmailTitle": "发送测试邮件",
