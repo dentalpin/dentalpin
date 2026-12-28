@@ -1976,6 +1976,7 @@
     "categoryOrder": "Kolejność",
     "noCategories": "Brak kategorii. Utwórz jedną lub wczytaj domyślny katalog.",
     "inactiveCategories": "Nieaktywne kategorie",
+    "inactiveCategoryGroup": "Zabiegi z usuniętych kategorii",
     "reactivate": "Aktywuj ponownie",
     "deleteCategoryConfirm": "Kategoria zostanie dezaktywowana; jej zabiegi pozostaną. Kontynuować?",
     "systemCategoryNote": "Kategorii systemowych nie można edytować ani usuwać.",

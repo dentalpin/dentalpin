@@ -1976,6 +1976,7 @@
     "categoryOrder": "Ordine",
     "noCategories": "Nessuna categoria. Creane una o carica il listino predefinito.",
     "inactiveCategories": "Categorie inattive",
+    "inactiveCategoryGroup": "Trattamenti di categorie eliminate",
     "reactivate": "Riattiva",
     "deleteCategoryConfirm": "La categoria sarà disattivata; i suoi trattamenti restano. Continuare?",
     "systemCategoryNote": "Le categorie di sistema non possono essere modificate o eliminate.",

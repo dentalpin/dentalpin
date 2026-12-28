@@ -1976,6 +1976,7 @@
     "categoryOrder": "الترتيب",
     "noCategories": "لا توجد فئات. أنشئ واحدة أو حمّل الكتالوج الافتراضي.",
     "inactiveCategories": "فئات غير نشطة",
+    "inactiveCategoryGroup": "علاجات من فئات محذوفة",
     "reactivate": "إعادة تنشيط",
     "deleteCategoryConfirm": "ستُوقف الفئة عن العمل؛ تبقى علاجاتها محفوظة. هل تريد المتابعة؟",
     "systemCategoryNote": "لا يمكن تعديل فئات النظام أو حذفها.",

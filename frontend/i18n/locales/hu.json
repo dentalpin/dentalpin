@@ -1976,6 +1976,7 @@
     "categoryOrder": "Sorrend",
     "noCategories": "Nincs kategória. Hozzon létre egyet, vagy töltse be az alapkatalógust.",
     "inactiveCategories": "Inaktív kategóriák",
+    "inactiveCategoryGroup": "Törölt kategóriák kezelései",
     "reactivate": "Újraaktiválás",
     "deleteCategoryConfirm": "A kategória inaktiválódik; a kezelései megmaradnak. Folytatja?",
     "systemCategoryNote": "Rendszerkategóriák nem szerkeszthetők és nem törölhetők.",

@@ -1976,6 +1976,7 @@
     "categoryOrder": "顺序",
     "noCategories": "暂无分类。请创建分类或加载默认目录。",
     "inactiveCategories": "已停用分类",
+    "inactiveCategoryGroup": "已删除分类中的治疗项目",
     "reactivate": "重新启用",
     "deleteCategoryConfirm": "该分类将被停用，其治疗项目会保留。是否继续？",
     "systemCategoryNote": "系统分类无法编辑或删除。",
