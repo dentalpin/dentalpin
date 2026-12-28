@@ -611,6 +611,91 @@
         "confirmAction": "Zastąp dane",
         "cancelAction": "Anuluj"
       }
+    },
+    "family": {
+      "action": "Rodzina",
+      "title": "Rodzina",
+      "subtitle": "Przypisz jednego opiekuna prawnego oraz połącz rodzeństwo i rodziców w jednym kroku.",
+      "steps": {
+        "step1": "Dorosły",
+        "step2": "Dzieci",
+        "step3": "Opcje",
+        "step4": "Podsumowanie"
+      },
+      "adult": {
+        "heading": "Odpowiedzialny dorosły / opiekun prawny",
+        "searchTab": "Szukaj istniejącego",
+        "newTab": "Nowy",
+        "unnamed": "ta osoba",
+        "isPatientHint": "Ta osoba ma kartotekę pacjenta i może zostać połączona także jako rodzic.",
+        "notPatientHint": "Ta osoba nie jest pacjentem: zostanie skopiowana tylko jako opiekun prawny; Relacje łączą tylko kartoteki pacjentów."
+      },
+      "children": {
+        "heading": "Wybrane dzieci ({count}/{max})",
+        "originBadge": "Bieżąca karta",
+        "newBadge": "Nowy",
+        "alreadySibling": "Już połączone jako rodzeństwo",
+        "statusNoGuardian": "Brak opiekuna",
+        "statusSameGuardian": "Ma już tego opiekuna",
+        "statusOtherGuardian": "Ma już innego opiekuna: {name} (zablokowane, bez nadpisania)",
+        "statusNewPending": "Kartoteka zostanie utworzona przy zapisie",
+        "openRecord": "Otwórz kartotekę",
+        "searchLabel": "Dodaj kolejne dziecko",
+        "searchPlaceholder": "Szukaj pacjenta po nazwisku lub telefonie..."
+      },
+      "suggestions": {
+        "heading": "Możliwe rodzeństwo (sugestie)",
+        "hint": "Nigdy nie zaznaczane automatycznie: kliknij Dodaj przy członkach rodziny.",
+        "reasons": {
+          "same_guardian_dni": "Ten sam opiekun",
+          "same_phone": "Ten sam telefon",
+          "same_address": "Ten sam adres"
+        }
+      },
+      "newChild": {
+        "button": "+ Nowe dziecko",
+        "title": "Utwórz kartotekę nowego dziecka",
+        "privacyHint": "Nazwisko i dane kontaktowe są podpowiadane z bieżącej kartoteki. Dokument, dane medyczne, notatki i zgody nie są kopiowane.",
+        "nameRequired": "Podaj imię i nazwisko.",
+        "similarTitle": "Czy to jedna z tych osób?",
+        "useExisting": "Użyj tej kartoteki",
+        "createAnyway": "Utwórz nową kartotekę mimo to",
+        "addToFamily": "Dodaj do rodziny"
+      },
+      "options": {
+        "applyGuardian": "Ustaw {name} jako opiekuna prawnego",
+        "linkSiblings": "Połącz dzieci jako rodzeństwo",
+        "linkParent": "Połącz {name} jako rodzica każdego dziecka",
+        "perChildHeading": "Ustawienia dla dziecka",
+        "excludeFromSiblings": "Wyklucz z powiązania rodzeństwa",
+        "childNotePlaceholder": "Opcjonalna notatka dla tego dziecka..."
+      },
+      "relationshipsModuleInactive": "Aby połączyć rodzeństwo, włącz moduł Relacje.",
+      "summary": {
+        "heading": "Podsumowanie przed zapisaniem",
+        "newChildren": "Zostanie utworzonych {count} nowych kartotek",
+        "guardianApply": "Opiekun dla {count} kartotek",
+        "guardianSame": "{count} kartotek ma już tego opiekuna",
+        "guardianSkipped": "{count} kartotek pominiętych (inny opiekun)",
+        "siblingLinks": "{count} powiązań rodzeństwa",
+        "parentLinks": "{count} powiązań rodzic-dziecko"
+      },
+      "result": {
+        "success": "Zmiany rodzinne zostały zapisane.",
+        "createdNew": "Kartoteka utworzona",
+        "statusApplied": "Opiekun przypisany",
+        "statusSame": "Już miał tego opiekuna",
+        "statusHasOther": "Pominięto (inny opiekun: {name})",
+        "statusNotFound": "Nie znaleziono kartoteki",
+        "relationshipsSummary": "Relacje: {created} utworzonych, {existing} już istniało, {rejected} odrzuconych."
+      },
+      "errors": {
+        "createChild": "Nie udało się utworzyć kartoteki nowego dziecka.",
+        "applyGuardian": "Nie udało się przypisać opiekuna prawnego.",
+        "linkRelationships": "Nie udało się utworzyć powiązań rodzinnych."
+      },
+      "retry": "Ponów",
+      "retryRelationships": "Ponów powiązania"
     }
   },
   "patientDetail": {

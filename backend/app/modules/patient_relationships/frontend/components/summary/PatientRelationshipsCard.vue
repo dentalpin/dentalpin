@@ -34,6 +34,7 @@ const { relationships, isLoading, isSaving, fetchAll, addRelationship, removeRel
   = usePatientRelationships(patientId)
 
 onMounted(fetchAll)
+useDataBus().on('patient_relationships', fetchAll)
 
 const isEditing = ref(false)
 

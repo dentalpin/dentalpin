@@ -611,6 +611,91 @@
         "confirmAction": "替换信息",
         "cancelAction": "取消"
       }
+    },
+    "family": {
+      "action": "家庭",
+      "title": "家庭",
+      "subtitle": "一步为多个子女设置同一法定监护人并关联兄弟姐妹及父母关系。",
+      "steps": {
+        "step1": "监护人",
+        "step2": "子女",
+        "step3": "选项",
+        "step4": "汇总"
+      },
+      "adult": {
+        "heading": "负责成人 / 法定监护人",
+        "searchTab": "搜索已有记录",
+        "newTab": "新建",
+        "unnamed": "该成人",
+        "isPatientHint": "该成人有患者档案，也可以作为父母关联。",
+        "notPatientHint": "该成人不是患者：仅作为法定监护人复制；关系模块仅关联患者档案。"
+      },
+      "children": {
+        "heading": "已选子女 ({count}/{max})",
+        "originBadge": "当前档案",
+        "newBadge": "新建",
+        "alreadySibling": "已关联为兄弟姐妹",
+        "statusNoGuardian": "无监护人",
+        "statusSameGuardian": "已有此监护人",
+        "statusOtherGuardian": "已有其他监护人：{name}（已锁定，不会覆盖）",
+        "statusNewPending": "保存时创建档案",
+        "openRecord": "打开档案",
+        "searchLabel": "添加其他子女",
+        "searchPlaceholder": "按姓名或电话搜索患者..."
+      },
+      "suggestions": {
+        "heading": "可能的兄弟姐妹（建议）",
+        "hint": "不会自动勾选：请为每位家庭成员点击添加。",
+        "reasons": {
+          "same_guardian_dni": "同一监护人",
+          "same_phone": "同一电话",
+          "same_address": "同一地址"
+        }
+      },
+      "newChild": {
+        "button": "+ 新建子女",
+        "title": "创建新子女档案",
+        "privacyHint": "将预填当前档案的姓氏和联系方式。绝不复制证件号、病历数据、备注或知情同意书。",
+        "nameRequired": "请输入名字和姓氏。",
+        "similarTitle": "是以下患者之一吗？",
+        "useExisting": "使用此档案",
+        "createAnyway": "仍创建新档案",
+        "addToFamily": "添加到家庭"
+      },
+      "options": {
+        "applyGuardian": "将 {name} 设为法定监护人",
+        "linkSiblings": "将子女之间关联为兄弟姐妹",
+        "linkParent": "将 {name} 关联为每位子女的父母",
+        "perChildHeading": "按子女设置",
+        "excludeFromSiblings": "不加入兄弟姐妹关联",
+        "childNotePlaceholder": "该子女的可选备注..."
+      },
+      "relationshipsModuleInactive": "要关联兄弟姐妹，请启用关系模块。",
+      "summary": {
+        "heading": "保存前汇总",
+        "newChildren": "将创建 {count} 份新档案",
+        "guardianApply": "为 {count} 份档案设置监护人",
+        "guardianSame": "{count} 份档案已有此监护人",
+        "guardianSkipped": "跳过 {count} 份档案（已有其他监护人）",
+        "siblingLinks": "{count} 条兄弟姐妹关联",
+        "parentLinks": "{count} 条父母关联"
+      },
+      "result": {
+        "success": "家庭更改已保存。",
+        "createdNew": "已创建档案",
+        "statusApplied": "已应用监护人",
+        "statusSame": "已有此监护人",
+        "statusHasOther": "已跳过（其他监护人：{name}）",
+        "statusNotFound": "未找到档案",
+        "relationshipsSummary": "关系：新建 {created} 条，已存在 {existing} 条，拒绝 {rejected} 条。"
+      },
+      "errors": {
+        "createChild": "无法创建新子女档案。",
+        "applyGuardian": "无法应用法定监护人。",
+        "linkRelationships": "无法创建家庭关联。"
+      },
+      "retry": "重试",
+      "retryRelationships": "重试关联"
     }
   },
   "patientDetail": {

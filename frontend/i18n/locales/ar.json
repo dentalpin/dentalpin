@@ -611,7 +611,92 @@
         "cancelAction": "إلغاء"
       }
     },
-    "editLegalGuardian": "تعديل الولي الشرعي"
+    "editLegalGuardian": "تعديل الولي الشرعي",
+    "family": {
+      "action": "العائلة",
+      "title": "العائلة",
+      "subtitle": "تعيين وصي قانوني واحد وربط الإخوة والوالدين في خطوة واحدة.",
+      "steps": {
+        "step1": "البالغ",
+        "step2": "الأبناء",
+        "step3": "الخيارات",
+        "step4": "الملخص"
+      },
+      "adult": {
+        "heading": "الشخص البالغ المسؤول / الوصي القانوني",
+        "searchTab": "بحث عن موجود",
+        "newTab": "جديد",
+        "unnamed": "هذا البالغ",
+        "isPatientHint": "لهذا البالغ ملف مريض ويمكن ربطه أيضاً كوالد/والدة.",
+        "notPatientHint": "هذا البالغ ليس مريضاً: سيتم نسخه كوصي قانوني فقط؛ العلاقات تربط ملفات المرضى فقط."
+      },
+      "children": {
+        "heading": "الأبناء المحددون ({count}/{max})",
+        "originBadge": "الملف الحالي",
+        "newBadge": "جديد",
+        "alreadySibling": "مرتبط كشقيق بالفعل",
+        "statusNoGuardian": "بدون وصي",
+        "statusSameGuardian": "لديه هذا الوصي بالفعل",
+        "statusOtherGuardian": "لديه وصي آخر: {name} (مقفل، لن يتم استبداله)",
+        "statusNewPending": "سيتم إنشاء الملف عند الحفظ",
+        "openRecord": "فتح الملف",
+        "searchLabel": "إضافة ابن آخر",
+        "searchPlaceholder": "ابحث عن مريض بالاسم أو الهاتف..."
+      },
+      "suggestions": {
+        "heading": "إخوة محتملون (اقتراحات)",
+        "hint": "لا يتم تحديدهم تلقائياً أبداً: اضغط إضافة لكل فرد من العائلة.",
+        "reasons": {
+          "same_guardian_dni": "نفس الوصي",
+          "same_phone": "نفس الهاتف",
+          "same_address": "نفس العنوان"
+        }
+      },
+      "newChild": {
+        "button": "+ ابن جديد",
+        "title": "إنشاء ملف لابن جديد",
+        "privacyHint": "يتم اقتراح اللقب وبيانات الاتصال من الملف الحالي. لا يتم نسخ الهوية أو البيانات الطبية أو الملاحظات أو الموافقات.",
+        "nameRequired": "أدخل الاسم واللقب.",
+        "similarTitle": "هل هو أحد هؤلاء؟",
+        "useExisting": "استخدام هذا الملف",
+        "createAnyway": "إنشاء ملف جديد على أي حال",
+        "addToFamily": "إضافة إلى العائلة"
+      },
+      "options": {
+        "applyGuardian": "تعيين {name} كوصي قانوني",
+        "linkSiblings": "ربط الأبناء كإخوة فيما بينهم",
+        "linkParent": "ربط {name} كوالد/والدة لكل ابن",
+        "perChildHeading": "إعدادات لكل ابن",
+        "excludeFromSiblings": "استبعاد من رابط الإخوة",
+        "childNotePlaceholder": "ملاحظة اختيارية لهذا الابن..."
+      },
+      "relationshipsModuleInactive": "لربط الإخوة، فعّل وحدة العلاقات.",
+      "summary": {
+        "heading": "الملخص قبل الحفظ",
+        "newChildren": "سيتم إنشاء {count} ملف جديد",
+        "guardianApply": "وصي لـ {count} ملف",
+        "guardianSame": "{count} ملف لديه هذا الوصي بالفعل",
+        "guardianSkipped": "تم تخطي {count} ملف (وصي آخر)",
+        "siblingLinks": "{count} رابط إخوة",
+        "parentLinks": "{count} رابط والد-ابن"
+      },
+      "result": {
+        "success": "تم حفظ تغييرات العائلة بنجاح.",
+        "createdNew": "تم إنشاء الملف",
+        "statusApplied": "تم تطبيق الوصي",
+        "statusSame": "لديه هذا الوصي بالفعل",
+        "statusHasOther": "تم التخطي (وصي آخر: {name})",
+        "statusNotFound": "الملف غير موجود",
+        "relationshipsSummary": "العلاقات: {created} تم إنشاؤها، {existing} موجودة مسبقاً، {rejected} مرفوضة."
+      },
+      "errors": {
+        "createChild": "تعذر إنشاء ملف الابن الجديد.",
+        "applyGuardian": "تعذر تطبيق الوصي القانوني.",
+        "linkRelationships": "تعذر إنشاء الروابط العائلية."
+      },
+      "retry": "إعادة المحاولة",
+      "retryRelationships": "إعادة محاولة الروابط"
+    }
   },
   "patientDetail": {
     "tabs": {
