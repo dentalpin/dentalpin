@@ -143,6 +143,7 @@
       "create": "ایجاد چکاپ دوره‌ای",
       "dismiss": "بستن"
     },
-    "monthWithoutDay": "{month}، بدون روز"
+    "monthWithoutDay": "{month}، بدون روز",
+    "conversionMonth": "نرخ تبدیل در {month}: {rate}"
   }
 }

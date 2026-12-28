@@ -143,6 +143,7 @@
       "create": "Crear recordatorio",
       "dismiss": "Descartar"
     },
-    "monthWithoutDay": "{month}, sin día"
+    "monthWithoutDay": "{month}, sin día",
+    "conversionMonth": "Conversión de {month}: {rate}"
   }
 }

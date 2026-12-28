@@ -143,6 +143,7 @@
       "create": "Create recall",
       "dismiss": "Dismiss"
     },
-    "monthWithoutDay": "{month}, no day"
+    "monthWithoutDay": "{month}, no day",
+    "conversionMonth": "Conversion for {month}: {rate}"
   }
 }

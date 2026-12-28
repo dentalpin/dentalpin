@@ -143,6 +143,7 @@
       "create": "Visszahívás létrehozása",
       "dismiss": "Elvetés"
     },
-    "monthWithoutDay": "{month}, nap nélkül"
+    "monthWithoutDay": "{month}, nap nélkül",
+    "conversionMonth": "Konverzió ({month}): {rate}"
   }
 }

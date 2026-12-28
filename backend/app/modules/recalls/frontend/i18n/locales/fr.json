@@ -143,6 +143,7 @@
       "create": "Créer le rappel",
       "dismiss": "Ignorer"
     },
-    "monthWithoutDay": "{month}, sans jour"
+    "monthWithoutDay": "{month}, sans jour",
+    "conversionMonth": "Conversion de {month} : {rate}"
   }
 }

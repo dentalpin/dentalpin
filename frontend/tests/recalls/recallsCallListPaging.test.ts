@@ -16,7 +16,8 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }))
 mockNuxtImport('useI18n', () => () => ({
   t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key}:${JSON.stringify(params)}` : key
+    params ? `${key}:${JSON.stringify(params)}` : key,
+  locale: { value: 'en' }
 }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 
@@ -137,6 +138,13 @@ describe('Recalls call list paging (#1456)', () => {
     selects[0]!.vm.$emit('update:modelValue', 'checkup')
     await flushPromises()
     expect(cards.every(c => c.attributes('aria-pressed') === 'false')).toBe(true)
+  })
+
+  it('keeps conversion below the four contact cards', async () => {
+    wrapper = await mountPage()
+    expect(wrapper.findAll('button[data-recall-card]')).toHaveLength(4)
+    expect(wrapper.find('[data-recall-conversion]').text()).toContain('recalls.conversionMonth')
+    expect(wrapper.findComponent({ name: 'UCard' }).exists()).toBe(false)
   })
 
   it('distinguishes no data from zero conversions', () => {

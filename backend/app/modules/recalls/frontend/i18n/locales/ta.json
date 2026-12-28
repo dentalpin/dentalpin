@@ -143,6 +143,7 @@
       "create": "மீள் அழைப்பை உருவாக்கவும்",
       "dismiss": "நிராகரிக்கவும்"
     },
-    "monthWithoutDay": "{month}, நாள் இல்லை"
+    "monthWithoutDay": "{month}, நாள் இல்லை",
+    "conversionMonth": "{month} மாற்று விகிதம்: {rate}"
   }
 }

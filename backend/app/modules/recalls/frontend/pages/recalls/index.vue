@@ -90,6 +90,10 @@ function defaultMonthIso(): string {
   return `${clinicToday(currentClinic.value?.timezone).slice(0, 7)}-01`
 }
 
+const conversionMonthLabel = computed(() => new Intl.DateTimeFormat(locale.value, {
+  month: 'long', year: 'numeric'
+}).format(parseDateOnly((!overdue.value && month.value) || defaultMonthIso())))
+
 const reasonOptions = computed(() => [
   { value: ANY, label: t('recalls.filters.any') },
   ...(['hygiene', 'checkup', 'ortho_review', 'implant_review', 'post_op', 'treatment_followup', 'other'] as RecallReason[]).map(r => ({
@@ -253,11 +257,11 @@ async function downloadCsv() {
         <span class="block text-caption">{{ t(`recalls.counters.${card.label}`) }}</span>
         <span v-if="card.subtitle" class="block text-caption text-subtle">{{ t(`recalls.counters.${card.subtitle}`) }}</span>
       </button>
-      <UCard :ui="{ body: 'p-2' }">
-        {{ formatConversion(stats.conversion_rate) }}
-        {{ t('recalls.counters.conversion_rate') }}
-      </UCard>
     </section>
+
+    <p v-if="stats" class="text-caption text-subtle" data-recall-conversion>
+      {{ t('recalls.conversionMonth', { month: conversionMonthLabel, rate: formatConversion(stats.conversion_rate) }) }}
+    </p>
 
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
       <UFormField

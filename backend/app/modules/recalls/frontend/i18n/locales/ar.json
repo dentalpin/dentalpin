@@ -143,6 +143,7 @@
       "create": "إنشاء استدعاء",
       "dismiss": "تجاهل"
     },
-    "monthWithoutDay": "{month}، دون يوم محدد"
+    "monthWithoutDay": "{month}، دون يوم محدد",
+    "conversionMonth": "التحويل في {month}: {rate}"
   }
 }

@@ -143,6 +143,7 @@
       "create": "रिकॉल बनाएँ",
       "dismiss": "बंद करें"
     },
-    "monthWithoutDay": "{month}, दिन तय नहीं"
+    "monthWithoutDay": "{month}, दिन तय नहीं",
+    "conversionMonth": "{month} का रूपांतरण: {rate}"
   }
 }

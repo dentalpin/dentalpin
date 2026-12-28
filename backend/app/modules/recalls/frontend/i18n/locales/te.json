@@ -143,6 +143,7 @@
       "create": "రీకాల్ సృష్టించండి",
       "dismiss": "విస్మరించండి"
     },
-    "monthWithoutDay": "{month}, రోజు లేదు"
+    "monthWithoutDay": "{month}, రోజు లేదు",
+    "conversionMonth": "{month} మార్పిడి: {rate}"
   }
 }
