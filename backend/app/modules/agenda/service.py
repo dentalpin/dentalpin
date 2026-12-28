@@ -509,6 +509,7 @@ class AppointmentService:
         """
         await lock_clinic(db, clinic_id)
         planned_item_ids = data.pop("planned_item_ids", None)
+        recall_id = data.pop("recall_id", None)
 
         await AppointmentService._normalize_times(db, clinic_id, data)
         if data.get("start_time") is not None and data.get("end_time") is not None:
@@ -585,6 +586,7 @@ class AppointmentService:
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
                 "created_by": str(created_by) if created_by else None,
+                **({"recall_id": str(recall_id)} if recall_id else {}),
                 **({"send_patient_notification": False} if not send_patient_notification else {}),
             },
             db=db,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { RecallDashboardStats } from '../composables/useRecalls'
+import { formatConversion, type RecallDashboardStats } from '../composables/useRecalls'
 
 const { t } = useI18n()
 const recallsApi = useRecalls()
@@ -21,10 +21,6 @@ async function load() {
 }
 
 onMounted(load)
-
-const conversionPct = computed(() =>
-  stats.value ? Math.round(stats.value.conversion_rate * 100) : 0
-)
 </script>
 
 <template>
@@ -85,7 +81,7 @@ const conversionPct = computed(() =>
       </div>
       <div>
         <div class="text-h2 text-default tnum">
-          {{ conversionPct }}%
+          {{ formatConversion(stats.conversion_rate) }}
         </div>
         <div class="text-caption text-subtle">
           {{ t('recalls.counters.conversion_rate') }}

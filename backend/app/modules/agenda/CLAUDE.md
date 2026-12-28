@@ -102,7 +102,8 @@ duration-only edit uses the saved start instant to compute the new end.
 
 ## Events emitted
 
-- `appointment.scheduled` — new appointment; `created_by` is the user who booked it (or accepted the online request, or ran the import); `send_patient_notification=false` opts out of patient confirmation without suppressing the event
+- `appointment.scheduled` — new appointment; `created_by` is the user who booked it (or accepted the online request, or ran the import). Optional `recall_id` is forwarded only on creation for subscribers to validate.
+  `send_patient_notification=false` opts out of patient confirmation without suppressing the event
 - `appointment.updated` — generic update
 - `appointment.status_changed` — published alongside specific status events; payload carries `from_status`/`to_status`/`changed_at`/`changed_by`
 - `appointment.cabinet_changed` — cabinet (re)assignment, payload includes `from_cabinet_id`/`to_cabinet_id` (nullable)

@@ -24,6 +24,7 @@ const props = defineProps<{
   /** Pre-fill the cabinet field (#61, mobile free-slot tap when track = cabinet). */
   initialCabinet?: string | null
   initialPatientId?: string
+  initialRecallId?: string
   /** Preselect this plan's pending treatments (treatment-plan flow, #207). */
   initialPlanId?: string
   existingAppointments?: Appointment[]
@@ -620,7 +621,11 @@ async function handleSave() {
         color: 'success'
       })
     } else {
-      savedAppointment = await createAppointment({ ...appointmentData, ...appointmentTimes(timing) })
+      savedAppointment = await createAppointment({
+        ...appointmentData,
+        ...appointmentTimes(timing),
+        recall_id: appointmentData.patient_id === props.initialPatientId ? props.initialRecallId : undefined
+      })
       toast.add({
         title: t('common.success'),
         description: t('appointments.created'),

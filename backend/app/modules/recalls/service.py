@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import ClinicMembership, User
@@ -37,7 +37,8 @@ logger = logging.getLogger(__name__)
 
 
 # Status sets used in multiple queries.
-ACTIVE_STATUSES = ("pending", "contacted_no_answer", "contacted_scheduled")
+TO_CALL_STATUSES = ("pending", "contacted_no_answer")
+ACTIVE_STATUSES = (*TO_CALL_STATUSES, "contacted_scheduled")
 OPEN_STATUSES = ACTIVE_STATUSES + ("needs_review",)
 TERMINAL_STATUSES = ("done", "cancelled")
 
@@ -116,6 +117,25 @@ def _normalize_due_month(d: date) -> date:
     return date(d.year, d.month, 1)
 
 
+def _overdue(today: date):
+    """Use the exact deadline, or the end of the target month if only a month is known."""
+    return case(
+        (Recall.due_date.is_not(None), Recall.due_date < today),
+        else_=Recall.due_month < _normalize_due_month(today),
+    )
+
+
+def _to_call(today: date):
+    return or_(
+        Recall.status.in_(TO_CALL_STATUSES),
+        and_(
+            Recall.status == "contacted_scheduled",
+            Recall.linked_appointment_id.is_(None),
+            _overdue(today),
+        ),
+    )
+
+
 def _add_months(d: date, months: int) -> date:
     """Add N calendar months to a day-1 date, returning a day-1 date."""
     base = _normalize_due_month(d)
@@ -153,7 +173,7 @@ class RecallFilters:
     professional_id: UUID | None = None
     status: str | None = None
     priority: str | None = None
-    overdue: bool = False  # status active + due_month < current month
+    overdue: bool = False  # still to call + deadline has passed
     patient_id: UUID | None = None
     include_archived_patients: bool = False  # surfaces needs_review bucket
     include_do_not_contact: bool = False
@@ -191,7 +211,7 @@ class RecallService:
         if not filters.include_do_not_contact:
             conditions.append(Patient.do_not_contact.is_(False))
 
-        if filters.month:
+        if filters.month and not filters.overdue:
             month = _normalize_due_month(filters.month)
             conditions.append(Recall.due_month == month)
 
@@ -203,16 +223,13 @@ class RecallService:
             conditions.append(Recall.assigned_professional_id == filters.professional_id)
         if filters.patient_id:
             conditions.append(Recall.patient_id == filters.patient_id)
-        if filters.status:
+        if filters.status and filters.status != "to_call":
             conditions.append(Recall.status == filters.status)
-        if filters.overdue:
-            current_month = _normalize_due_month(await clinic_today_for(db, clinic_id))
-            conditions.append(
-                and_(
-                    Recall.due_month < current_month,
-                    Recall.status.in_(ACTIVE_STATUSES),
-                )
-            )
+        if filters.status == "to_call" or filters.overdue:
+            today = await clinic_today_for(db, clinic_id)
+            conditions.append(_to_call(today))
+            if filters.overdue:
+                conditions.append(_overdue(today))
 
         count_stmt = (
             select(func.count(Recall.id))
@@ -222,9 +239,22 @@ class RecallService:
         )
         total = int((await db.execute(count_stmt)).scalar_one() or 0)
 
+        # Read the latest outcome and its timestamp with the page, without
+        # fetching the history or issuing a query per row.
+        latest = (
+            select(RecallContactAttempt.attempted_at, RecallContactAttempt.outcome)
+            .where(
+                RecallContactAttempt.clinic_id == clinic_id,
+                RecallContactAttempt.recall_id == Recall.id,
+            )
+            .order_by(RecallContactAttempt.attempted_at.desc(), RecallContactAttempt.id.desc())
+            .limit(1)
+            .lateral()
+        )
         stmt = (
-            select(Recall, Patient)
+            select(Recall, Patient, latest.c.attempted_at, latest.c.outcome)
             .join(Patient, Patient.id == Recall.patient_id)
+            .outerjoin(latest, true())
             .where(*conditions)
         )
 
@@ -242,7 +272,10 @@ class RecallService:
         result = await db.execute(stmt)
         rows = result.all()
         items: list[Recall] = []
-        for recall, patient in rows:
+        for recall, patient, attempted_at, outcome in rows:
+            recall.last_attempt = (  # type: ignore[attr-defined]
+                {"attempted_at": attempted_at, "outcome": outcome} if attempted_at else None
+            )
             # Attach patient brief without a relationship — the API layer
             # serialises ``patient`` from the column we set here.
             recall.patient = patient  # type: ignore[attr-defined]
@@ -597,6 +630,7 @@ class RecallService:
         patient_id: UUID,
         appointment_id: UUID,
         appointment_date: date,
+        recall_id: UUID | None = None,
     ) -> Recall | None:
         """Called from ``on_appointment_scheduled``.
 
@@ -608,18 +642,24 @@ class RecallService:
         the explicit "Agendar cita" path from a recall row when the
         patient has more than one active recall.
         """
-        appointment_month = _normalize_due_month(appointment_date)
+        stmt = select(Recall).where(
+            Recall.clinic_id == clinic_id,
+            Recall.patient_id == patient_id,
+            Recall.status.in_(
+                (*ACTIVE_STATUSES, "contacted_declined", "needs_review")
+                if recall_id is not None
+                else ACTIVE_STATUSES
+            ),
+            Recall.linked_appointment_id.is_(None),
+        )
+        if recall_id is not None:
+            # An explicit selection must never fall back to a different recall.
+            stmt = stmt.where(Recall.id == recall_id)
+        else:
+            stmt = stmt.where(Recall.due_month <= _normalize_due_month(appointment_date))
+        # Two candidates are enough to detect ambiguity.
         result = await db.execute(
-            select(Recall)
-            .where(
-                Recall.clinic_id == clinic_id,
-                Recall.patient_id == patient_id,
-                Recall.status.in_(("pending", "contacted_no_answer")),
-                Recall.due_month <= appointment_month,
-                Recall.linked_appointment_id.is_(None),
-            )
-            # Two is enough to know we have to bail; no need to fetch more.
-            .limit(2)
+            stmt.limit(2).with_for_update().execution_options(populate_existing=True)
         )
         candidates = list(result.scalars().all())
         if len(candidates) != 1:
@@ -697,16 +737,15 @@ class RecallService:
 
     @staticmethod
     async def dashboard_stats(
-        db: AsyncSession, clinic_id: UUID, today: date | None = None
-    ) -> dict[str, int | float]:
+        db: AsyncSession, clinic_id: UUID, today: date | None = None, month: date | None = None
+    ) -> dict[str, int | float | None]:
         tz = await clinic_zone_for(db, clinic_id)
         today = today or datetime.now(tz).date()
         month_start = _normalize_due_month(today)
         month_end = _add_months(month_start, 1)
-        # "This week" is the clinic's ISO week, Monday to Sunday (the same
-        # week start as the payments report buckets). It needs a precise
-        # date: a month-only recall (``due_date`` NULL) is due "this month",
-        # not in any particular week, so it never counts here (#1004).
+        # Month-only recalls use the first day of their target month, as
+        # on the call list. Count them once, in the week containing that day.
+        due_on = func.coalesce(Recall.due_date, Recall.due_month)
         week_start = today - timedelta(days=today.weekday())
         week_end = week_start + timedelta(days=6)
         # "This month" is the clinic's month. A naive bound would be read in
@@ -721,6 +760,7 @@ class RecallService:
                 .join(Patient, Patient.id == Recall.patient_id)
                 .where(
                     Recall.clinic_id == clinic_id,
+                    Patient.clinic_id == clinic_id,
                     Patient.status != "archived",
                     Patient.do_not_contact.is_(False),
                     *conditions,
@@ -728,44 +768,39 @@ class RecallService:
             )
             return int((await db.execute(stmt)).scalar_one() or 0)
 
-        due_this_week = await count_where(
-            Recall.status.in_(ACTIVE_STATUSES),
-            Recall.due_date >= week_start,
-            Recall.due_date <= week_end,
-        )
-        due_this_month = await count_where(
-            Recall.status.in_(ACTIVE_STATUSES),
-            Recall.due_month == month_start,
-        )
-        overdue = await count_where(
-            Recall.status.in_(ACTIVE_STATUSES),
-            Recall.due_month < month_start,
-        )
-        scheduled_this_month = await count_where(
-            Recall.status == "contacted_scheduled",
-            Recall.due_month >= month_start,
-            Recall.due_month < month_end,
-        )
+        to_call = _to_call(today)
+        due_this_week = await count_where(to_call, due_on.between(week_start, week_end))
+        due_this_month = await count_where(to_call, Recall.due_month == month_start)
+        overdue = await count_where(to_call, _overdue(today))
+        scheduled = and_(Recall.status == "contacted_scheduled", ~to_call)
+        scheduled_this_month = await count_where(scheduled, Recall.due_month == month_start)
         completed_this_month_count = await count_where(
             Recall.status == "done",
             Recall.completed_at >= month_start_at,
             Recall.completed_at < month_end_at,
         )
-        # Conversion = completed this month / (completed + cancelled this month)
-        cancelled_this_month_count = await count_where(
-            Recall.status == "cancelled",
-            Recall.updated_at >= month_start_at,
-            Recall.updated_at < month_end_at,
+        # Count each contacted recall once in its target month. A manual
+        # closure without a call or a linked visit is not a conversion.
+        target_month = _normalize_due_month(month or today)
+        contacted = or_(
+            Recall.status.startswith("contacted_", autoescape=True),
+            Recall.contact_attempt_count > 0,
+            Recall.linked_appointment_id.is_not(None),
         )
-        denominator = completed_this_month_count + cancelled_this_month_count
-        conversion_rate = float(completed_this_month_count) / denominator if denominator else 0.0
+        denominator = await count_where(Recall.due_month == target_month, contacted)
+        converted = await count_where(
+            Recall.due_month == target_month,
+            contacted,
+            or_(scheduled, Recall.status == "done"),
+        )
+        conversion_rate = round(converted / denominator, 4) if denominator else None
         return {
             "due_this_week": due_this_week,
             "due_this_month": due_this_month,
             "overdue": overdue,
             "scheduled_this_month": scheduled_this_month,
             "completed_this_month": completed_this_month_count,
-            "conversion_rate": round(conversion_rate, 4),
+            "conversion_rate": conversion_rate,
         }
 
     @staticmethod

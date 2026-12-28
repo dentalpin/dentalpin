@@ -1111,7 +1111,7 @@
   },
   "recalls": {
     "title": "Reagendamentos",
-    "noRecallsThisMonth": "Sem reagendamentos pendentes este mês",
+    "noMatchingRecalls": "Nenhum reagendamento corresponde aos filtros",
     "setRecall": "Definir reagendamento",
     "setRecallShort": "Reagendamento",
     "history": "Histórico de reagendamentos",
