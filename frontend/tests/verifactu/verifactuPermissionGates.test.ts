@@ -3,15 +3,17 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RejectedGlobalBanner from '../../../backend/app/modules/verifactu/frontend/components/verifactu/RejectedGlobalBanner.vue'
 import InvoiceVerifactuSlot from '../../../backend/app/modules/verifactu/frontend/components/verifactu/InvoiceVerifactuSlot.vue'
+import QueuePage from '../../../backend/app/modules/verifactu/frontend/pages/settings/verifactu/queue.vue'
 
 // The banner polls GET /verifactu/health (needs verifactu.settings.read)
 // and the invoice slot fetches GET /verifactu/records (needs
 // verifactu.records.read). Calling either without the permission makes
 // useApi toast "Access denied" (#1269).
 
-const { get, granted } = vi.hoisted(() => ({
+const { get, granted, listQueue } = vi.hoisted(() => ({
   get: vi.fn(async (_url: string) => ({ data: [] as unknown })),
-  granted: { value: [] as string[] }
+  granted: { value: [] as string[] },
+  listQueue: vi.fn(async (_state: string) => [] as unknown[])
 }))
 
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
@@ -30,12 +32,18 @@ beforeEach(() => {
       return r.data?.[0] ?? null
     },
     retryRecord: vi.fn(),
+    listQueue,
+    retryAllRejected: vi.fn(),
+    listRecordAttempts: vi.fn(async () => []),
+    processNow: vi.fn(),
     checkNif: async (value: string) =>
       (await get(`/api/v1/verifactu/nif-check?value=${encodeURIComponent(value)}`) as { data: unknown }).data
   }))
   vi.stubGlobal('useInvoices', () => ({ updateBillingParty: vi.fn(), fetchInvoice: vi.fn() }))
   get.mockReset()
   get.mockImplementation(async () => ({ data: [] }))
+  listQueue.mockReset()
+  listQueue.mockImplementation(async () => [])
 })
 
 afterEach(() => {
@@ -140,5 +148,82 @@ describe('InvoiceVerifactuSlot rejected-alert actions (#1269)', () => {
     const w = await mountRejected()
     await blurTaxId(w)
     expect(calledNifCheck()).toBe(true)
+  })
+})
+
+// "Edit customer data" saves through PATCH /billing-party (billing.write);
+// "Fix my fiscal data" opens /settings/general/clinic (admin.clinic.read to
+// open, admin.clinic.write to save). Roles without them got the button and
+// then a locked page or an "Access denied" toast.
+describe('InvoiceVerifactuSlot rejected-alert edit actions', () => {
+  const ctx = {
+    invoice: { id: 'inv-1', billing_tax_id: 'B12345678', compliance_data: { ES: { state: 'rejected' } } },
+    clinic: { country: 'ES' }
+  }
+  async function labels() {
+    const w = await mountSuspended(InvoiceVerifactuSlot, { props: { ctx } })
+    await flushPromises()
+    return { w, labels: w.findAll('button').map(b => b.text()) }
+  }
+
+  it('hides both edits for billing.read only (hygienist)', async () => {
+    granted.value = ['billing.read']
+    const { w, labels: l } = await labels()
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_billing_party'))).toBe(false)
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_clinic'))).toBe(false)
+    expect(w.text()).toContain('verifactu.invoiceBanner.clinicDataAdminOnly')
+  })
+
+  it('shows only the billing-party edit with billing.write (dentist, assistant, receptionist)', async () => {
+    granted.value = ['billing.read', 'billing.write', 'verifactu.records.read']
+    const { w, labels: l } = await labels()
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_billing_party'))).toBe(true)
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_clinic'))).toBe(false)
+    expect(w.text()).toContain('verifactu.invoiceBanner.clinicDataAdminOnly')
+  })
+
+  it('hides the clinic edit with admin.clinic.read alone', async () => {
+    granted.value = ['billing.read', 'billing.write', 'admin.clinic.read']
+    const { labels: l } = await labels()
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_clinic'))).toBe(false)
+  })
+
+  it('shows both edits for admin', async () => {
+    granted.value = ['billing.read', 'billing.write', 'admin.clinic.read', 'admin.clinic.write']
+    const { w, labels: l } = await labels()
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_billing_party'))).toBe(true)
+    expect(l.some(x => x.includes('verifactu.queue.ctas.edit_clinic'))).toBe(true)
+    expect(w.text()).not.toContain('verifactu.invoiceBanner.clinicDataAdminOnly')
+  })
+})
+
+describe('AEAT queue edit_clinic link', () => {
+  const item = {
+    id: 'rec-1',
+    invoice_id: 'inv-1',
+    serie_numero: 'F-1',
+    importe_total: '10.00',
+    state: 'pending',
+    aeat_codigo_error: 4116,
+    aeat_descripcion_error: 'NIF emisor',
+    aeat_descripcion_error_es: null,
+    aeat_error_cta: 'edit_clinic',
+    submission_attempt: 1
+  }
+  async function clinicLinks() {
+    listQueue.mockImplementation(async () => [item])
+    const w = await mountSuspended(QueuePage)
+    await flushPromises()
+    return w.findAll('a').filter(a => a.attributes('href') === '/settings/general/clinic').length
+  }
+
+  it('hides the link with queue.manage but no clinic settings access', async () => {
+    granted.value = ['verifactu.queue.manage']
+    expect(await clinicLinks()).toBe(0)
+  })
+
+  it('shows the link with admin.clinic.read and write', async () => {
+    granted.value = ['verifactu.queue.manage', 'admin.clinic.read', 'admin.clinic.write']
+    expect(await clinicLinks()).toBe(1)
   })
 })

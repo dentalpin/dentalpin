@@ -21,6 +21,8 @@ can still reference which supplier/item the link described, even after the
 link is removed. A `(supplier, item)` pair is unique — a duplicate surfaces
 as a 409 from the UNIQUE constraint. Creating a link for a pair whose row
 was soft-deleted revives that row with the new SKU/price (same `id`).
+The list leaves out links whose supplier was deleted (inactive contact) or
+whose inventory item was deactivated; creating a link to either answers 422.
 
 ## Data model
 

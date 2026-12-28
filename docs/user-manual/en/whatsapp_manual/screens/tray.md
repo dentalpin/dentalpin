@@ -8,7 +8,7 @@ related_endpoints:
   - POST /api/v1/whatsapp_manual/tray/actions
   - POST /api/v1/whatsapp_manual/drafts
   - PUT /api/v1/whatsapp_manual/settings
-last_verified_commit: 0f9f943
+last_verified_commit: 4c541872
 ---
 
 # Manual WhatsApp tray
@@ -30,3 +30,12 @@ for drafts you no longer need.
 ## Work through the tray
 
 Choose **Open next** and allow pop-ups. Send the first pending draft in WhatsApp and return. The counter shows your position. Choose **Yes, next** only after sending. This records your declaration and opens the next draft. **No** or closing the question leaves the draft pending and stops the sequence.
+
+## Quotes and invoices
+
+**Open next** stops at a document. Choose **Open with PDF** on the draft and check the phone number. You need read access to the document. DentalPin rechecks the patient’s authorization when you confirm.
+
+- With **Share PDF**, select WhatsApp and check the destination chat before sending.
+- With **Download and open WhatsApp**, attach the downloaded PDF in the chat. Delete the local copy when you no longer need it.
+
+Mark the draft as sent only after sending it in WhatsApp.

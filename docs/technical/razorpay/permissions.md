@@ -11,6 +11,7 @@ Namespaced by the registry from the module's `get_permissions()`.
 |------------|-------|-----------|
 | `razorpay.settings.read` | View connection status (masked) | `GET /api/v1/razorpay/settings` |
 | `razorpay.settings.write` | Manage mode/credentials/webhook secret/active flag | `PUT /api/v1/razorpay/settings` |
+| `payments.record.write` (payments') | Whether the clinic can collect through Razorpay right now (`{available: bool}`, nothing else) | `GET /api/v1/razorpay/availability` |
 
 Default role mapping: **admin only** (`role_permissions = {"admin": ["*"]}`).
 
@@ -18,7 +19,10 @@ Gateway collection/refund actions (the "Collect via Razorpay" panel,
 transaction detail, refund-via-Razorpay) are gated by `payments`' own
 `payments.record.{read,write,refund}` — see
 `docs/technical/payment_gateways/permissions.md`. This module declares
-no permission for those.
+no permission for those. The "Record payment" chips read
+`GET /availability` rather than `/settings`, so every role allowed to
+collect sees usable chips without being able to read the key id, mode
+or webhook health (#1909).
 
 ## Public endpoint (no permission)
 

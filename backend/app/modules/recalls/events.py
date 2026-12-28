@@ -46,8 +46,7 @@ def _safe_uuid(raw: Any) -> UUID | None:
 
 
 async def on_appointment_scheduled(data: dict[str, Any], *, db: AsyncSession) -> None:
-    """Auto-link a pending recall to the new appointment when the
-    clinic's setting allows it.
+    """Link an explicit recall or auto-link a single eligible candidate.
 
     Transactional: ``Recall.linked_appointment_id`` is an FK to the
     appointment the publisher has only flushed, so this has to run on the
@@ -74,9 +73,13 @@ async def on_appointment_scheduled(data: dict[str, Any], *, db: AsyncSession) ->
     except (TypeError, ValueError):
         return
 
-    settings = await RecallSettingsService.get_or_create(db, clinic_id)
-    if not settings.auto_link_on_appointment_scheduled:
+    recall_id = _safe_uuid(data.get("recall_id"))
+    if data.get("recall_id") is not None and recall_id is None:
         return
+    if recall_id is None:
+        settings = await RecallSettingsService.get_or_create(db, clinic_id)
+        if not settings.auto_link_on_appointment_scheduled:
+            return
     # ``start_time`` is an instant; ``due_month`` is a clinic calendar month.
     # Its UTC date put a Jan 31 evening appointment in a UTC-6 clinic in
     # February, and a Feb 1 morning one in a UTC+9 clinic in January.
@@ -89,6 +92,7 @@ async def on_appointment_scheduled(data: dict[str, Any], *, db: AsyncSession) ->
         patient_id=patient_id,
         appointment_id=appointment_id,
         appointment_date=start_time.astimezone(zone).date(),
+        recall_id=recall_id,
     )
 
 

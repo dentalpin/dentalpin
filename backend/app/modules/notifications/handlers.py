@@ -392,11 +392,14 @@ class NotificationHandlers:
                 money = money_formatter(clinic, locale)
 
                 # Get budget items
-                treatments = await budget_treatments_context(db, budget_id, money, locale)
+                treatments = await budget_treatments_context(
+                    db, clinic_id, budget_id, money, locale
+                )
 
                 # Build context
                 context = {
                     "patient_name": f"{patient.first_name} {patient.last_name}",
+                    "_pdf_id": str(budget_id),
                     "budget_number": budget.budget_number,
                     "budget_date": message_date(budget.valid_from, locale),
                     "treatments": treatments,
@@ -493,7 +496,9 @@ class NotificationHandlers:
 
                 # Get invoice items
                 result = await db.execute(
-                    select(InvoiceItem).where(InvoiceItem.invoice_id == invoice_id)
+                    select(InvoiceItem).where(
+                        InvoiceItem.invoice_id == invoice_id, InvoiceItem.clinic_id == clinic_id
+                    )
                 )
                 items = result.scalars().all()
 
@@ -522,6 +527,7 @@ class NotificationHandlers:
                 # Build context
                 context = {
                     "patient_name": f"{patient.first_name} {patient.last_name}",
+                    "_pdf_id": str(invoice_id),
                     "invoice_number": invoice.invoice_number,
                     "invoice_date": message_date(invoice.issue_date, locale)
                     if invoice.issue_date

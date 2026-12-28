@@ -42,6 +42,7 @@ from .schemas import (
     LogoState,
     ManageChangeInput,
     ManageMeta,
+    ManageMetaInput,
     ManageTokenInput,
     PatientSuggestion,
     PublicConfig,
@@ -284,11 +285,13 @@ async def create_integration_request(request: Request, clinic_id: UUID, db: DB):
 @router.post("/public/{clinic_id}/appointment/meta", response_model=ApiResponse[ManageMeta])
 @limiter.limit("30/minute")
 async def manage_meta(
-    request: Request, clinic_id: UUID, data: ManageTokenInput, db: DB
+    request: Request, clinic_id: UUID, data: ManageMetaInput, db: DB
 ) -> ApiResponse[ManageMeta]:
     await consume_rate("manage-ip", _client(request), 120)
     return ApiResponse(
-        data=ManageMeta(**await BookingService.manage_meta(db, clinic_id, data.token))
+        data=ManageMeta(
+            **await BookingService.manage_meta(db, clinic_id, data.token, data.language)
+        )
     )
 
 

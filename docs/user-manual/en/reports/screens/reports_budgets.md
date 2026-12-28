@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 5103972fc
 ---
 
 # Budget reports
@@ -33,7 +33,10 @@ understand which treatments convert best.
   range.
 - **By professional** — acceptance rate (same formula as the summary
   card) and monetary volume per professional. Useful for internal benchmarking and
-  coaching.
+  coaching. A quote counts for the professional assigned to it (the
+  same field the budget list's professional filter uses), not for
+  whoever created it; quotes with no assigned professional share one
+  *Unassigned* row.
 - **By treatment** — which catalog items appear most often and
   which have the worst conversion. The total of each treatment is what
   the quotes charge for it, after the line discount and its share of
@@ -41,6 +44,8 @@ understand which treatments convert best.
 
 ## Drill-downs
 
+- Opened from a dashboard tile, the page starts on the dashboard's
+  period (the range menu shows *Custom range*).
 - Every bar or row links to the budget list
   ([/budgets](../../budget/screens/budgets.md)) filtered by status,
   professional, or closure reason.
@@ -58,9 +63,10 @@ understand which treatments convert best.
 
 - **0% conversion.** No budgets in `accepted` for the range. Widen
   the range or check the acceptance pipeline.
-- **No-one in *By professional*.** Budgets lack
-  `assigned_professional_id`. It is optional; assign a
-  professional when creating/editing a budget to see them here.
+- **Everything under *Unassigned* in *By professional*.** The
+  quotes have no assigned professional. It is optional; assign a
+  professional when creating/editing a budget to see them under
+  that professional.
 - **A card opens an empty list.** The drill-down combines range +
   status/professional, and that combination has no budgets. Drop a
   filter.

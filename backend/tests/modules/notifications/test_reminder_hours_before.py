@@ -27,6 +27,38 @@ def _reminder(**overrides) -> dict:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "entry",
+    [{"recall_mode": "hours"}] + [{"days_before": bad} for bad in (None, "14", 0, 61, 1.5, True)],
+)
+async def test_put_rejects_invalid_recall_timing(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, entry: dict
+):
+    response = await client.put(
+        URL, json={"settings": {"recall_reminder": entry}}, headers=auth_headers
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("days", [1, 14, 60])
+async def test_put_preserves_recall_timing_on_partial_update(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, days: int
+):
+    for entry in ({"recall_mode": "before_due", "days_before": days}, {"auto_send": False}):
+        response = await client.put(
+            URL, json={"settings": {"recall_reminder": entry}}, headers=auth_headers
+        )
+        assert response.status_code == 200
+    assert response.json()["data"]["settings"]["recall_reminder"] == {
+        "enabled": True,
+        "auto_send": False,
+        "recall_mode": "before_due",
+        "days_before": days,
+    }
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("bad", [None, "24", 0, -5, 169, 2.5, True])
 async def test_put_rejects_invalid_hours_before(
     client: AsyncClient, auth_headers: dict, test_clinic: Clinic, bad

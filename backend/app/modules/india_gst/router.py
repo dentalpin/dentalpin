@@ -257,10 +257,17 @@ async def update_invoice_gst_fields(
 ) -> ApiResponse[None]:
     from app.modules.billing.models import Invoice
 
+    # Locked, so the invoice cannot be issued between the check and the write.
     invoice_q = await db.execute(
         select(Invoice)
-        .where(Invoice.id == invoice_id, Invoice.clinic_id == ctx.clinic_id)
+        .where(
+            Invoice.id == invoice_id,
+            Invoice.clinic_id == ctx.clinic_id,
+            Invoice.deleted_at.is_(None),
+        )
         .options(selectinload(Invoice.items))
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     invoice = invoice_q.scalar_one_or_none()
     if invoice is None:

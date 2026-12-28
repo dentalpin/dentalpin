@@ -13,11 +13,29 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
+- **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
+- **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
+- **Reports:** clicking a tile, a day of the collections chart or a payment method on the reports dashboard opens the detail on the period, day or method you clicked instead of the current month (#1936).
+- **Catalog:** in a language the default treatments have no name in (German, Hungarian, Italian, Polish, Portuguese and others), the treatment edit window shows the Spanish or English name and saves; before, the name was empty and Save did nothing (#1938).
+- **Catalog:** editing a VAT type's name in one language no longer deletes its name in the other languages (#1940).
+- **Patients:** saving the personal-data window no longer erases the ID document, birth date or phone a consent had just saved to the patient; it sends only the fields you changed (#1942).
+- **Reports:** the Budgets report "By professional" card counts each quote for its assigned professional instead of whoever created it, and quotes with no professional show under "Unassigned" (#1944).
+- **Messages:** clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** lists the messages the counter counted, not every matching message ever; a date range filter now covers whole clinic days, so **To date** set to today includes today's messages (#1946).
+- **Treatment plans:** changing the surfaces of a planned treatment in the odontogram now updates the plan and the draft quote to the new surfaces and price, and is refused once the quote has been sent (#1951).
+- **Activity journal:** booking a visit, creating or archiving a patient, sending a quote or invoice, rejecting a quote, adding or removing plan items, syncing a plan to its quote and creating a recall now record the staff member who did it (#1953).
+- **Recalls:** old scheduled recalls without a linked appointment return to the call list when overdue.
+- **Recall reminders:** recent edits reopen the catch-up window and scheduled reminders render an absent reason as empty.
+
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+- **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
+- **Razorpay:** dentists, assistants and receptionists can use the UPI QR, Checkout and payment-link options in "Record payment"; they were disabled with an "Access denied" message for everyone but admins (#1909).
 - **Migration import:** resuming an import, or importing a newer file, no longer skips the remaining invoices or books a family payment to one patient, and an import interrupted by a restart can be run again (#1784).
 
 ### Added
 
+- **Online booking:** patients can add an appointment to Google Calendar or download the same calendar event as the email attachment from the manage page when the clinic enables appointment calendars (#1949).
+- **Online booking:** option **"The logo already includes the clinic name"** (`logo_includes_name`, off by default, declared through the ADR 0042 module settings registry without a migration) under the logo in Public page settings. When enabled with an uploaded logo, the patient appointment management page (`/p/booking/manage/{clinicId}`) shows only the logo with the clinic name as its `alt` text, and falls back to displaying the clinic name if the image fails to load (#1959).
 - **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too.
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
@@ -31,7 +49,16 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Home:** the today tiles and timeline show the clinic's day when the device is set to another time zone (#1893).
+- **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
+- **Agenda:** when the browser is in a different time zone from the clinic, the agenda opens on the clinic's today and shows every appointment of the day, instead of missing the evening or morning ones (#1899).
+- **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
+- **Sistema TS:** paid invoices accepted by the test service are now filed after the switch to production, and a submission interrupted by a restart is sent again instead of staying in "sending" (#1792).
+- **Billing:** a draft invoice can no longer be edited, deleted or voided by a request that runs while it is being issued, and issuing uses the lines and totals saved last (#1793).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
+- **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
+- **Notifications:** automatic appointment reminders also go out for a clinic that never opened the notification settings; before, it got confirmations but no reminders (#1911).
+- **Notifications:** the reminder timing in Settings → Notifications ("Send 24 hours before", "1 open day before at 10:00", the fallback hours) is translated again in Arabic, Chinese, French, German, Hindi, Hungarian, Italian, Polish, Portuguese, Tamil and Telugu; it was shown in English (#1913).
 
 ## [2.14.0] - 2026-12-23
 
@@ -106,6 +133,8 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Fixed
 
+- **Verifactu:** on a rejected invoice, staff no longer get a "Fix my fiscal data" button that opens a locked settings page, and hygienists no longer get an "Edit customer data" button they cannot save; the alert says to ask an administrator (#1903).
+- **Billing:** the Invoice from quote page shows the totals of the invoice it creates; with several lines carrying half a cent of VAT, its total was a few cents off (#1907).
 - **Treatment plans:** cancelling every session cancels the item, removes its unused planned odontogram treatment, and creates no earned payment. Active plans complete when all items are completed or cancelled; non-active plans reject last-session cancellation. Cancelled items remain visible, do not inflate plan totals, and leave accepted quotes unchanged (#1118, #1199, thanks @Ashwandhika-R).
 - **Patients:** the list filtered by debt loads when hundreds of patients match (#1477, thanks @ricksesp).
 - **Patient intake:** sending a first-visit form no longer stops the patient's reminders; communication choices apply once reception reviews them (#1524, thanks @ricksesp).

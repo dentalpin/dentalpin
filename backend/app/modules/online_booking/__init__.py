@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.erasure.types import ErasureContributor
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
+from app.core.settings.spec import SettingSpec
 
 from .models import BookingRateLimit, BookingRequest, BookingSettings
 
@@ -62,6 +63,18 @@ class OnlineBookingModule(BaseModule):
 
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]
+
+    def get_settings(self) -> list[SettingSpec]:
+        return [
+            SettingSpec(
+                key="logo_includes_name",
+                type="boolean",
+                default=False,
+                permission="online_booking.settings",
+                label_key="onlineBooking.logoIncludesName",
+                description_key="onlineBooking.logoIncludesNameHelp",
+            )
+        ]
 
     def get_erasure_contributors(self) -> list[ErasureContributor]:
         from .erasure import OnlineBookingErasureContributor

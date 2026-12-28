@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Visszahívások",
+    "appointmentLinked": "Időpont összekapcsolva",
     "callList": "Hívási lista",
-    "noRecallsThisMonth": "Ebben a hónapban nincs függőben lévő visszahívás",
+    "noMatchingRecalls": "Nincs a szűrőknek megfelelő visszahívás",
     "showingRange": "{from}–{to} / {total}",
     "filters": {
       "month": "Hónap",
@@ -11,7 +12,9 @@
       "status": "Állapot",
       "priority": "Prioritás",
       "overdue": "Lejártak mutatása",
+      "toCall": "Felhívandó",
       "any": "Bármelyik",
+      "allMonths": "Minden hónap",
       "thisMonth": "Ez a hónap"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "Próbálkozás rögzítése"
     },
     "attempts": {
+      "last": "Utolsó próbálkozás",
       "toggle": "Próbálkozások ({count})",
       "empty": "Még nincs rögzített próbálkozás.",
       "loadError": "A próbálkozások nem tölthetők be.",

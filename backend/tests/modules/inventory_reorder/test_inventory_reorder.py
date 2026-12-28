@@ -187,10 +187,11 @@ async def test_exclusions(db_session: AsyncSession, test_clinic: Clinic):
     no_link = await _make_item(db_session, test_clinic.id, name="No link", stock=0)
     await _add_consumption(db_session, test_clinic.id, no_link.id, 100, 5)
     inactive = await _make_item(db_session, test_clinic.id, name="Inactive", stock=0)
+    # Linked while active, deactivated afterwards: an inactive item takes no new link.
+    await _make_link(db_session, test_clinic.id, supplier.id, inactive.id)
     await InventoryService.update_item(
         db_session, test_clinic.id, inactive.id, InventoryItemUpdate(is_active=False)
     )
-    await _make_link(db_session, test_clinic.id, supplier.id, inactive.id)
     await _add_consumption(db_session, test_clinic.id, inactive.id, 100, 5)
     _, no_lead = await _make_supplier(db_session, test_clinic.id, name="No Lead", lead_time=None)
     no_lead_item = await _make_item(db_session, test_clinic.id, name="No lead time", stock=0)

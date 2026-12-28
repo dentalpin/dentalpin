@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import KpiTile from './KpiTile.vue'
 import type { PaymentsSummaryReport } from '../../composables/useReports'
+import { periodLink, type ReportPeriod } from '../../composables/reportPeriod'
 
 interface Props {
   state: {
@@ -10,6 +11,8 @@ interface Props {
     delta: number | null
     spark: number[]
   }
+  /** Dashboard period, forwarded to the detail report. */
+  period?: ReportPeriod
 }
 
 const props = defineProps<Props>()
@@ -29,6 +32,7 @@ const hint = computed(() => {
 })
 
 const isEmpty = computed(() => !props.state.loading && !props.state.data)
+const detailLink = computed(() => periodLink('/reports/billing', props.period))
 </script>
 
 <template>
@@ -36,7 +40,7 @@ const isEmpty = computed(() => !props.state.loading && !props.state.data)
     :title="t('reports.dashboard.kpi.cashCollected')"
     icon="i-lucide-banknote"
     severity="success"
-    to="/reports/billing"
+    :to="detailLink"
     :loading="state.loading"
     :empty="isEmpty"
     :value="value"

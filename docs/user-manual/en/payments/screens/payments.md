@@ -29,7 +29,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/payments/frontend/pages/payments/index.vue
   - backend/app/modules/payments/router.py
-last_verified_commit: 0a9b730
+last_verified_commit: e53c3a3b
 ---
 
 # Payment list
@@ -52,6 +52,7 @@ reallocate it, or issue a refund from the same screen.
   either order) or the payment reference across every payment, not just the visible page. Picking several
   methods shows payments in any of them; the counter and pager
   reflect the filtered total.
+  You can omit accents in the name.
 - **Sort:** payment date descending by default. Amount sort is also
   available.
 - **Off-books.** The list never crosses *paid* against *invoiced* —
