@@ -26,7 +26,8 @@ upload (.dpm) → validate (decrypt → decompress → hash → version)
 ```
 
 State machine: `uploaded → validating → validated → previewing →
-executing → completed | failed`.
+executing → completed | failed`. A job left in `executing` by a restart is
+marked `failed` within a minute (`tasks.py`) and can be executed again.
 
 ## Tables
 
