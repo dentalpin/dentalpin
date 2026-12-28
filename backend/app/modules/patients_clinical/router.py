@@ -667,6 +667,8 @@ async def get_patient_family(
     if family is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
     await record_access(patient_id, "medical_history")
+    for item in family["derived_siblings"] + family["suggestions"]:
+        await record_access(item["patient_id"], "patient_record")
     return ApiResponse(data=PatientFamilyResponse(**family))
 
 

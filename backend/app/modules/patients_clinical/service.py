@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.list_query import PHONE_KEY_LENGTH, phone_search_key, search_condition
@@ -906,7 +906,30 @@ class PatientsClinicalService:
                 candidate_clauses.append(secondary_phone_match(ph))
 
             if origin_addr_key is not None:
-                candidate_clauses.append(Patient.address.is_not(None))
+                # Match in SQL before applying the candidate limit.  Use the
+                # same folded whitespace and accents as the Python verifier.
+                def folded_address_part(key: str):
+                    value = func.coalesce(Patient.address[key].astext, "")
+                    return func.trim(func.regexp_replace(func.search_fold(value), r"\s+", " ", "g"))
+
+                origin_postal = re.sub(
+                    r"\s+", "", str(origin.address.get("postal_code") or "")
+                ).lower()
+                if origin_postal:
+                    locality = func.regexp_replace(
+                        func.lower(func.coalesce(Patient.address["postal_code"].astext, "")),
+                        r"\s+",
+                        "",
+                        "g",
+                    )
+                else:
+                    locality = folded_address_part("city")
+                candidate_clauses.append(
+                    and_(
+                        folded_address_part("street") == origin_addr_key[0],
+                        locality == origin_addr_key[1],
+                    )
+                )
 
             cand_query = (
                 select(Patient)
@@ -933,16 +956,17 @@ class PatientsClinicalService:
                 ):
                     reasons.append("same_phone")
                 if origin_addr_key is not None:
-                    cand_addr = PatientsClinicalService._normalize_address_key(cand.address)
-                    if (
-                        cand_addr is not None
-                        and cand_addr[0] == origin_addr_key[0]
-                        and (
-                            not origin_addr_key[1]
-                            or not cand_addr[1]
-                            or cand_addr[1] == origin_addr_key[1]
+                    cand_addr = cand.address if isinstance(cand.address, dict) else {}
+                    cand_street = PatientsClinicalService._normalize_name(cand_addr.get("street"))
+                    if origin_postal:
+                        cand_locality = re.sub(
+                            r"\s+", "", str(cand_addr.get("postal_code") or "")
+                        ).lower()
+                    else:
+                        cand_locality = PatientsClinicalService._normalize_name(
+                            cand_addr.get("city")
                         )
-                    ):
+                    if cand_street == origin_addr_key[0] and cand_locality == origin_addr_key[1]:
                         reasons.append("same_address")
                 if reasons:
                     matched_candidates.append((cand, reasons))

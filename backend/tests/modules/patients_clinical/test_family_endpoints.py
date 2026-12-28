@@ -12,6 +12,7 @@ from sqlalchemy import select
 from app.core.auth.models import Clinic, ClinicMembership, Permission, Role, RolePermission, User
 from app.core.auth.rbac import invalidate_rbac_cache
 from app.core.auth.service import create_access_token, hash_password
+from app.core.patient_access import PatientAccessLog
 from app.modules.patients.models import Patient
 from app.modules.patients_clinical.models import LegalGuardian
 from app.modules.patients_clinical.service import PatientsClinicalService
@@ -423,7 +424,93 @@ async def test_get_family_derived_siblings_and_suggestions_masked_and_tenant_iso
     assert sugg_by_id[str(address_suggestion.id)]["is_suggestion"] is True
     assert "same_address" in sugg_by_id[str(address_suggestion.id)]["match_reasons"]
 
+    logs = (
+        (
+            await db_session.execute(
+                select(PatientAccessLog).where(
+                    PatientAccessLog.clinic_id == test_clinic.id,
+                    PatientAccessLog.patient_id.in_(
+                        [derived_sibling.id, phone_suggestion.id, address_suggestion.id]
+                    ),
+                    PatientAccessLog.resource == "patient_record",
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert {log.patient_id for log in logs} == {
+        derived_sibling.id,
+        phone_suggestion.id,
+        address_suggestion.id,
+    }
+
     # Unrelated and other-clinic patients are excluded
     all_returned = set(derived_ids) | set(sugg_by_id.keys())
     assert str(unrelated.id) not in all_returned
     assert str(other_patient.id) not in all_returned
+
+
+@pytest.mark.asyncio
+async def test_family_suggestions_filter_before_candidate_limit(
+    client: AsyncClient, auth_headers: dict, db_session, test_clinic: Clinic
+):
+    origin = await _make_patient(
+        db_session,
+        test_clinic.id,
+        first_name="Ana",
+        last_name="Origen",
+        phone="655 111 222",
+        address={"street": "Calle Mayor 10", "postal_code": "28001"},
+    )
+    for i in range(120):
+        await _make_patient(
+            db_session,
+            test_clinic.id,
+            first_name="Ficticio",
+            last_name=f"Anterior{i:03}",
+            address={"street": f"Otra calle {i}", "postal_code": "28001"},
+        )
+    sibling = await _make_patient(
+        db_session,
+        test_clinic.id,
+        first_name="Luis",
+        last_name="Zapata",
+        phone="655111222",
+        address={"street": "calle mayor 10", "postal_code": "28001"},
+    )
+    await db_session.commit()
+    response = await client.get(FAMILY_URL.format(patient_id=origin.id), headers=auth_headers)
+    assert response.status_code == 200, response.text
+    suggestions = response.json()["data"]["suggestions"]
+    assert [item["patient_id"] for item in suggestions] == [str(sibling.id)]
+    assert set(suggestions[0]["match_reasons"]) == {"same_phone", "same_address"}
+    assert all(item["is_suggestion"] for item in suggestions)
+
+
+@pytest.mark.asyncio
+async def test_family_matches_secondary_phone_and_city_without_postal_code(
+    client: AsyncClient, auth_headers: dict, db_session, test_clinic: Clinic
+):
+    origin = await _make_patient(
+        db_session,
+        test_clinic.id,
+        first_name="Ana",
+        last_name="Origen",
+        phone="655 111 222",
+        address={"street": "Calle Sol", "city": "Málaga"},
+    )
+    sibling = await _make_patient(
+        db_session,
+        test_clinic.id,
+        first_name="Luis",
+        last_name="Hermano",
+        secondary_phones=[{"number": "+34 655 111 222"}],
+        address={"street": "calle sol", "city": "malaga", "postal_code": "29001"},
+    )
+    await db_session.commit()
+    response = await client.get(FAMILY_URL.format(patient_id=origin.id), headers=auth_headers)
+    assert response.status_code == 200, response.text
+    suggestions = response.json()["data"]["suggestions"]
+    assert [item["patient_id"] for item in suggestions] == [str(sibling.id)]
+    assert set(suggestions[0]["match_reasons"]) == {"same_phone", "same_address"}
