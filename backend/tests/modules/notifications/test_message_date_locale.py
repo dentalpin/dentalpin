@@ -117,7 +117,7 @@ async def test_appointment_handlers_date_in_patient_locale(
 ):
     await _prefer(db_session, test_clinic, test_patient, locale)
     scheduled = await _appointment(db_session, test_clinic, test_patient, "scheduled", UPCOMING_UTC)
-    cancelled = await _appointment(db_session, test_clinic, test_patient, "cancelled")
+    cancelled = await _appointment(db_session, test_clinic, test_patient, "cancelled", UPCOMING_UTC)
     clinic_id = str(test_clinic.id)
 
     await NotificationHandlers.on_appointment_scheduled(
@@ -126,10 +126,8 @@ async def test_appointment_handlers_date_in_patient_locale(
     await NotificationHandlers.on_appointment_cancelled(
         {"clinic_id": clinic_id, "appointment_id": str(cancelled.id)}, db=db_session
     )
-    for key, date_text in (
-        ("appointment_confirmation", expected.replace("2026", "2099")),
-        ("appointment_cancelled", expected),
-    ):
+    date_text = expected.replace("2026", "2099")
+    for key in ("appointment_confirmation", "appointment_cancelled"):
         context = await _context(db_session, test_clinic.id, key)
         assert context["locale"] == locale
         assert (context["appointment_date"], context["appointment_time"]) == (date_text, "19:00")

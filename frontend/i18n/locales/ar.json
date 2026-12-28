@@ -502,7 +502,10 @@
         "imagingStudy": "دراسة تصوير",
         "orthoCaseCreated": "تم فتح حالة تقويم",
         "orthoStatusChanged": "تم تحديث حالة التقويم",
-        "orthoControl": "مراجعة تقويم"
+        "orthoControl": "مراجعة تقويم",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "الكل",
@@ -1025,6 +1028,15 @@
         "sameArchRequired": "يجب أن تكون الأسنان في الفك نفسه"
       },
       "sectionLabel": "علاجات متعددة الأسنان"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1760,6 +1772,8 @@
     "deleteFailed": "فشل الحذف"
   },
   "common": {
+    "viewPdf": "عرض PDF",
+    "pdfLoadError": "تعذر تحميل ملف PDF. حاول مرة أخرى.",
     "andMore": "+{count} أخرى",
     "save": "حفظ",
     "add": "إضافة",
@@ -2060,6 +2074,7 @@
     "categoryOrder": "الترتيب",
     "noCategories": "لا توجد فئات. أنشئ واحدة أو حمّل الكتالوج الافتراضي.",
     "inactiveCategories": "فئات غير نشطة",
+    "inactiveCategoryGroup": "علاجات من فئات محذوفة",
     "reactivate": "إعادة تنشيط",
     "deleteCategoryConfirm": "ستُوقف الفئة عن العمل؛ تبقى علاجاتها محفوظة. هل تريد المتابعة؟",
     "systemCategoryNote": "لا يمكن تعديل فئات النظام أو حذفها.",
@@ -2201,6 +2216,15 @@
     },
     "filters": {
       "allStatuses": "كل الحالات"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "حذف خطة العلاج هذه؟",
@@ -2530,6 +2554,7 @@
     "actions": {
       "send": "إرسال إلى المريض",
       "accept": "قبول عرض السعر",
+      "sendAgain": "إرسال مرة أخرى",
       "acceptPartial": "قبول المحدد",
       "reject": "رفض",
       "cancel": "إلغاء عرض السعر",
@@ -2697,7 +2722,8 @@
     },
     "validity": {
       "expired": "منتهي الصلاحية",
-      "expiresIn": "ينتهي خلال {days} يوم"
+      "expiresIn": "ينتهي خلال {days} يوم",
+      "expiresToday": "تنتهي اليوم"
     },
     "pdf": {
       "generating": "جارٍ توليد PDF...",
@@ -2951,15 +2977,18 @@
     "missingSchedules": "وحدة الجداول غير نشطة. تُحسب التذكيرات بالساعات.",
     "missingHours": "لم يتم تحديد ساعات العمل الأسبوعية. تُحسب التذكيرات بالساعات حتى يتم ضبط الجدول.",
     "reminderMode": "موعد التذكير",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "إرسال عند الإنشاء",
+    "recallDaysBefore": "قبل {count} يوم | قبل {count} أيام",
+    "byHours": "ساعة قبل | ساعة قبل",
+    "byOpenDays": "يوم عمل قبل | يوم عمل قبل",
+    "openDaysHint": "لا تُحتسب الأيام التي تكون فيها العيادة مغلقة. إذا اخترتم يومًا واحدًا، يُرسل تذكير بموعد يوم الاثنين يوم الجمعة إذا كانت العيادة مفتوحة يوم الجمعة.",
+    "atClinicTime": "الساعة",
     "calendarRange": "أدخل من 1 إلى 30 يومًا ووقتًا صالحًا.",
     "hoursBefore": "ساعة قبل",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "إرسال",
+    "atClinicTimeLabel": "وقت الإرسال (بتوقيت العيادة)",
+    "fallbackToggle": "احتياطي: {hours} ساعة",
+    "fallbackIntro": "إذا لم يتوفر التقويم، أرسل",
     "hoursBeforeRange": "أدخل عددًا صحيحًا من الساعات من 1 إلى 168.",
     "testConnection": "اختبار الاتصال",
     "testEmailTitle": "إرسال بريد تجريبي",

@@ -42,12 +42,15 @@ page a panel lists what was sent for that invoice.
   services (e.g. `IC` for cosmetic work, which is not deductible).
 - Test first: the **Test** environment talks to the Sistema TS test
   service; switch to **Production** when the answers are accepted.
+  Nothing sent to the test service counts as filed: after the switch, every
+  paid invoice since the *Report invoices issued from* date is sent again to
+  production. Test submissions stay in the list, marked **Test**.
 
 ## States
 
 | State | Meaning | What to do |
 |---|---|---|
 | To send | queued for the next run | nothing |
-| Accepted / Accepted with warnings | the Sistema TS returned a protocollo | nothing; warnings are shown |
+| Accepted / Accepted with warnings | the Sistema TS returned a protocollo, or answered that the document was already filed (S017, or S023 for a refund; then there is no protocollo) | nothing; warnings are shown. If you never sent that invoice before, check that no other clinic with your partita IVA uses the same numbers |
 | Rejected | blocking error (e.g. an invalid codice fiscale) | fix the data, then **Retry** |
 | Failed | the service could not be reached after eight attempts | check the credentials, then **Retry** |

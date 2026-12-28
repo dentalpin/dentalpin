@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1974): `OverrideCalendar` (shared by clinic hours and professional schedules) hides past overrides (`end_date < today`, using local `toISODate`) by default, sorts upcoming overrides nearest-first, and moves past overrides into an expandable "Past" section sorted most-recent-first with full edit/delete support. Switching professionals collapses the past section again.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(#1588): Expose a read-only clinic calendar through the active module registry.
 - fix(#1737): `find_free_slots` reads every page of the professional's bookings. It made one `list_appointments` call, which caps at 500 rows, so the bookings past the 500th were offered as free.

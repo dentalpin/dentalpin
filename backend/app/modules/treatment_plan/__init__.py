@@ -42,7 +42,7 @@ class TreatmentPlanModule(BaseModule):
         "author": "DentalPin Core Team",
         "license": "BSL-1.1",
         "category": "official",
-        "depends": ["patients", "agenda", "odontogram", "catalog", "budget", "media"],
+        "depends": ["patients", "agenda", "odontogram", "catalog", "budget", "media", "billing"],
         "installable": True,
         "auto_install": True,
         "removable": False,
@@ -134,6 +134,7 @@ class TreatmentPlanModule(BaseModule):
             on_budget_renegotiated,
             on_budget_superseded,
             on_treatment_performed,
+            on_treatment_surfaces_changed,
         )
 
         return {
@@ -144,4 +145,5 @@ class TreatmentPlanModule(BaseModule):
             EventType.BUDGET_RENEGOTIATED: on_budget_renegotiated,
             EventType.BUDGET_SUPERSEDED: on_budget_superseded,
             EventType.ODONTOGRAM_TREATMENT_PERFORMED: on_treatment_performed,
+            EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED: on_treatment_surfaces_changed,
         }

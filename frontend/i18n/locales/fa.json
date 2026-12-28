@@ -502,7 +502,10 @@
         "imagingStudy": "تصویربرداری",
         "orthoCaseCreated": "پرونده ارتودنسی باز شد",
         "orthoStatusChanged": "وضعیت ارتودنسی به‌روزرسانی شد",
-        "orthoControl": "ویزیت کنترل ارتودنسی"
+        "orthoControl": "ویزیت کنترل ارتودنسی",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "همه",
@@ -1025,6 +1028,15 @@
         "sameArchRequired": "دندان‌ها باید در یک فک باشند"
       },
       "sectionLabel": "درمان‌های چنددندانی"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1760,6 +1772,8 @@
     "deleteFailed": "حذف ناموفق بود"
   },
   "common": {
+    "viewPdf": "نمایش PDF",
+    "pdfLoadError": "بارگذاری PDF ممکن نبود. دوباره تلاش کنید.",
     "andMore": "+{count} مورد دیگر",
     "save": "ذخیره",
     "add": "افزودن",
@@ -2060,6 +2074,7 @@
     "categoryOrder": "ترتیب",
     "noCategories": "دسته‌ای وجود ندارد. یکی بسازید یا کاتالوگ پیش‌فرض را بارگیری کنید.",
     "inactiveCategories": "دسته‌های غیرفعال",
+    "inactiveCategoryGroup": "درمان‌های دسته‌های حذف‌شده",
     "reactivate": "فعال‌سازی دوباره",
     "deleteCategoryConfirm": "دسته غیرفعال می‌شود؛ درمان‌های آن حفظ می‌شوند. ادامه می‌دهید؟",
     "systemCategoryNote": "دسته‌های سیستمی قابل ویرایش یا حذف نیستند.",
@@ -2201,6 +2216,15 @@
     },
     "filters": {
       "allStatuses": "همه وضعیت‌ها"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "این طرح درمان حذف شود؟",
@@ -2530,6 +2554,7 @@
     "actions": {
       "send": "ارسال برای بیمار",
       "accept": "پذیرش برآورد هزینه",
+      "sendAgain": "ارسال دوباره",
       "acceptPartial": "پذیرش موارد انتخاب‌شده",
       "reject": "رد کردن",
       "cancel": "لغو برآورد هزینه",
@@ -2697,7 +2722,8 @@
     },
     "validity": {
       "expired": "منقضی‌شده",
-      "expiresIn": "{days} روز تا انقضا"
+      "expiresIn": "{days} روز تا انقضا",
+      "expiresToday": "امروز منقضی می‌شود"
     },
     "pdf": {
       "generating": "در حال ساخت PDF...",
@@ -2951,8 +2977,11 @@
     "missingSchedules": "برنامه زمانی فعال نیست. یادآوری بر حسب ساعت است.",
     "missingHours": "ساعات کاری هفتگی تنظیم نشده است. تا آن زمان از ساعت استفاده می‌شود.",
     "reminderMode": "زمان یادآوری",
+    "recallOnCreation": "ارسال هنگام ایجاد",
+    "recallDaysBefore": "{count} روز قبل | {count} روز قبل",
     "byHours": "ساعت قبل | ساعت قبل",
     "byOpenDays": "روز کاری قبل | روز کاری قبل",
+    "openDaysHint": "روزهایی که کلینیک تعطیل است حساب نمی‌شوند. اگر ۱ روز را انتخاب کنید، یادآوری نوبت دوشنبه در روز جمعه ارسال می‌شود، به شرطی که کلینیک آن روز باز باشد.",
     "atClinicTime": "ساعت",
     "calendarRange": "1 تا 30 روز و زمان معتبر وارد کنید.",
     "hoursBefore": "ساعت قبل",

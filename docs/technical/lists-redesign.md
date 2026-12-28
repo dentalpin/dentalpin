@@ -95,7 +95,7 @@ The budget endpoint never reaches into payments — it just accepts an extra `bu
 | `frontend/app/components/shared/DataListItem.vue` | Row wrapper exposing `row` (md+) and `card` (<md) slots; switch via Tailwind `hidden md:flex` / `flex md:hidden`. Wraps existing `ListRow` for the row variant. |
 | `frontend/app/components/shared/FilterBar.vue` | Horizontal chips container + "Filtros (N)" button opening `USlideover` on mobile or popover on desktop. |
 | `frontend/app/components/shared/FilterChipMulti.vue` | Multi-select dropdown chip. Label updates "Estado" → "Estado · 2". |
-| `frontend/app/components/shared/FilterDateRange.vue` | Date range with preset chips (Hoy / 7d / 30d / Este mes / Trimestre / Año / Personalizado). |
+| `frontend/app/components/shared/FilterDateRange.vue` | Date range with preset chips (Hoy / 7d / 30d / Este mes / Trimestre / Año / Personalizado). Presets count from the clinic's today (`clinicNow(currentClinic.timezone)`), not the device's. |
 | `frontend/app/components/shared/FilterToggle.vue` | Boolean chip. On/off + optional tri-state. |
 | `frontend/app/components/shared/FilterEntityPicker.vue` | Async autocomplete picker. Takes a `fetcher: (q: string) => Promise<Option[]>`. Used for patient, professional, series, distinct cities. |
 | `frontend/app/components/shared/SortMenu.vue` | Dropdown with `{ field, dir }` options. Emits canonical `field:asc` string. |

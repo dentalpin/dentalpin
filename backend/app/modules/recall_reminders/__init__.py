@@ -5,8 +5,7 @@
 sends" anything (by its own design — see its CLAUDE.md). `notifications`
 already has a full delivery gateway but nothing calls it for recalls.
 This module is pure glue: it has no models, no UI, no API surface of
-its own — it just subscribes to one event and calls one existing
-function.
+its own. It queues reminders on creation or through a clinic-local job.
 
 Depends on `recalls`, `notifications` and `patients` (the handler reads
 Patient for the template context) — ADR 0002 / 0003: legal cross-module
@@ -22,13 +21,14 @@ clinic-specific-then-system fallback).
 from fastapi import APIRouter
 
 from app.core.plugins import BaseModule
+from app.core.scheduling import ScheduledJob
 
 
 class RecallRemindersModule(BaseModule):
     manifest = {
         "name": "recall_reminders",
         "version": "0.1.0",
-        "summary": "Connects recalls to the notifications gateway — auto-reminds patients when a recall is created.",
+        "summary": "Queues recall reminders on creation or before the due date.",
         "author": "DentalPin Core Team",
         "license": "BSL-1.1",
         "category": "community",
@@ -64,3 +64,16 @@ class RecallRemindersModule(BaseModule):
         from .handlers import _on_recall_created
 
         return {EventType.RECALL_CREATED: _on_recall_created}
+
+    def get_scheduled_jobs(self) -> list[ScheduledJob]:
+        from .tasks import send_recall_reminders
+
+        return [
+            ScheduledJob(
+                id="send_recall_reminders",
+                func=send_recall_reminders,
+                trigger="cron",
+                trigger_args={"minute": 0},
+                name="Queue upcoming recall reminders at 09:00 clinic time",
+            )
+        ]

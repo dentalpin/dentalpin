@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.text_search import fold_contains
 from app.modules.contacts.models import Contact
 
 from .models import Supplier
@@ -108,7 +109,7 @@ class SupplierService:
 
         if search:
             stmt = stmt.where(
-                Contact.name.icontains(search, autoescape=True)
+                fold_contains(Contact.name, search)
                 | Contact.phone.icontains(search, autoescape=True)
                 | Contact.email.icontains(search, autoescape=True)
             )

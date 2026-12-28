@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Wizyty kontrolne",
+    "appointmentLinked": "Powiązano wizytę",
     "callList": "Lista do obdzwonienia",
-    "noRecallsThisMonth": "Brak oczekujących wizyt kontrolnych w tym miesiącu",
+    "noMatchingRecalls": "Brak przypomnień spełniających kryteria",
     "showingRange": "{from}–{to} z {total}",
     "filters": {
       "month": "Miesiąc",
@@ -11,7 +12,9 @@
       "status": "Status",
       "priority": "Priorytet",
       "overdue": "Pokaż zaległe",
+      "toCall": "Do kontaktu",
       "any": "Dowolny",
+      "allMonths": "Wszystkie miesiące",
       "thisMonth": "Ten miesiąc"
     },
     "counters": {
@@ -94,6 +97,7 @@
       "submit": "Zapisz próbę"
     },
     "attempts": {
+      "last": "Ostatnia próba",
       "toggle": "Próby ({count})",
       "empty": "Nie zapisano jeszcze żadnych prób.",
       "loadError": "Nie udało się wczytać prób.",

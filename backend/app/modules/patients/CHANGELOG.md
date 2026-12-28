@@ -2,6 +2,9 @@
 
 ## Unreleased
 - feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
+- fix(#1915): Escape LIKE metacharacters after folding so fullwidth percent, underscore and backslash stay literal.
+- fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.
+- fix(#1953): `patient.created` carries `created_by` and `patient.archived` carries `user_id` (the acting user; the routes, the PUT archive path and the copilot tools pass it), so the activity journal names who created or archived the patient.
 - feat(#1778): `ClinicalTab` exposes the `patient.diagnosis.view` slot (ctx `{ patientId, readonly? }`) so modules can replace the Diagnosis mode without `patients` importing them; when no entry matches, the classic `DiagnosisModeContainer` renders unchanged.
 - fix(#1866): the patient record's Personal info and Contact cards always show gender, document, profession, workplace, notes and address, with an em dash when empty, instead of hiding the row.
 - feat(#1875): contributes a provider to the global record search (`patients/search.py`) and the shared `name_match` helper the other providers use.

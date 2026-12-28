@@ -33,6 +33,7 @@ describe('online booking integration entry', () => {
     get.mockImplementation(async (url: string) => {
       if (url === '/api/v1/online_booking/settings') return { data: { enabled: false, slot_minutes: 30, window_days: 30, min_notice_minutes: 60, public_url: null, professional_id: null, reasons: [], accent_color: null, title_es: null, intro_es: null, title_en: null, intro_en: null } }
       if (url === INTEGRATION) return { data: { has_secret: hasSecret, endpoint_path: ENDPOINT, secret: null } }
+      if (url === '/api/v1/settings/online_booking') return { data: { values: Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [`latest_start_${day}_minutes`, null])) } }
       if (url === '/api/v1/auth/professionals') return { data: [] }
       return { data: [web, phone], page: 1, page_size: 50, total: 2 }
     })

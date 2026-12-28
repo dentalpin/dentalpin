@@ -15,7 +15,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/from-budget/[budgetId].vue
   - backend/app/modules/billing/router.py
-last_verified_commit: 5bf86e62
+last_verified_commit: 5aa0effc
 ---
 
 # Invoice from budget
@@ -46,7 +46,8 @@ include.
   the invoices of a line add up to the quote to the cent (its preview
   can show one cent less or more). Unselected rows show the quote's
   net price. Otherwise the preview shows the same figures the invoice
-  will have.
+  will have: each line's discount, VAT and total are rounded to the
+  cent and the summary adds up the rounded lines, as the invoice does.
 - **Receiver.** Defaults to the patient. You can switch to a
   different payer (company, insurer, family member) before issuing.
 - **Billing data.** If the recipient tax ID is required, complete the billing data in the patient record before issuing. If the clinic can check the requirement at issue time, **No tax ID** is informational. You can still add the ID from the patient record.
