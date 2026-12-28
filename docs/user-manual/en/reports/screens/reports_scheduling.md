@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/scheduling.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: 5103972f
 ---
 
 # Agenda and occupancy reports
@@ -50,6 +50,8 @@ and day of week.
 
 ## Drill-downs
 
+- Opened from a dashboard tile, the page starts on the dashboard's
+  period (the range menu shows *Custom range*).
 - Every chart opens the agenda with the professional / room /
   range filter applied.
 - To audit a specific day, use the daily view of
