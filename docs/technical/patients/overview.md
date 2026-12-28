@@ -38,6 +38,20 @@ logic and event publishing live here.
 
 Source: `backend/app/modules/patients/service.py`.
 
+### Text search
+
+Migration `pat_0005` defines `search_fold(text)` for the shared `fold_contains` helper.
+The helper folds both operands and then escapes backslash, percent and underscore
+in the search term, including fullwidth forms mapped by `unaccent`.
+
+The same query can return different rows depending on how the database was
+created. Beyond the fallback `translate()` table, only `unaccent` expands
+`ß` to `ss`, `æ` to `ae` and `œ` to `oe`.
+
+A plain btree on the folded expression does not help `LIKE '%…%'`; speeding up searches would take a `pg_trgm` GIN index on `search_fold(col)`. In a benchmark
+on 200,000 rows, folding took 133 ms versus 44 ms for `ILIKE`, both with
+parallel scans.
+
 ## Multi-tenancy
 
 Every query MUST filter by `clinic_id`. There is no public method on

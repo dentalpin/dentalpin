@@ -1,0 +1,22 @@
+{
+  "patientRelationships": {
+    "title": "خانواده",
+    "emptyHint": "ارتباط خانوادگی ثبت نشده است.",
+    "relationships": {
+      "title": "روابط خانوادگی",
+      "searchPatient": "جستجوی بیمار برای ایجاد ارتباط…",
+      "addSuccess": "رابطه افزوده شد",
+      "addError": "افزودن رابطه ممکن نشد",
+      "removeError": "حذف رابطه ممکن نشد",
+      "types": {
+        "parent": "پدر یا مادر",
+        "child": "فرزند",
+        "spouse": "همسر",
+        "sibling": "خواهر یا برادر",
+        "guardian": "سرپرست",
+        "ward": "تحت سرپرستی",
+        "other": "سایر"
+      }
+    }
+  }
+}

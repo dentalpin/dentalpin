@@ -41,6 +41,7 @@ def _actor(data: dict) -> UUID | None:
 
 
 async def on_treatment_performed(data: dict, db) -> None:
+    from app.modules.inventory.models import InventoryItem
     from app.modules.inventory.service import InventoryService
     from app.modules.treatment_consumables.models import TreatmentConsumable
 
@@ -59,20 +60,39 @@ async def on_treatment_performed(data: dict, db) -> None:
     actor_id = _actor(data)
 
     # Resolve links with our own ORM model — inventory never sees this table.
+    # The item's active flag is an ADR 0002 read of inventory's own model.
     rows = (
         await db.execute(
-            select(TreatmentConsumable.inventory_item_id, TreatmentConsumable.quantity).where(
+            select(
+                TreatmentConsumable.inventory_item_id,
+                TreatmentConsumable.quantity,
+                InventoryItem.is_active,
+            )
+            .join(InventoryItem, InventoryItem.id == TreatmentConsumable.inventory_item_id)
+            .where(
                 TreatmentConsumable.clinic_id == clinic_id,
                 TreatmentConsumable.catalog_item_id == catalog_item_id,
+                InventoryItem.clinic_id == clinic_id,
             )
         )
     ).all()
     if not rows:
         return  # no linked consumables for this catalog item
 
+    # A deactivated item is no longer stocked: its links stay (the clinic
+    # may reactivate it) but performing the treatment does not deduct it.
+    skipped = [row.inventory_item_id for row in rows if not row.is_active]
+    if skipped:
+        logger.info(
+            "treatment_consumables: skipped %d deactivated consumable(s) for treatment %s",
+            len(skipped),
+            data.get("treatment_id"),
+        )
     links: list[tuple[UUID, Decimal]] = [
-        (row.inventory_item_id, Decimal(str(row.quantity))) for row in rows
+        (row.inventory_item_id, Decimal(str(row.quantity))) for row in rows if row.is_active
     ]
+    if not links:
+        return
 
     # Malformed treatment_id degrades to a deduction without a business
     # reference (and thus without idempotency) instead of raising inside

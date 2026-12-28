@@ -10,14 +10,15 @@ import NotificationsSettingsPage from '#module-layers/notifications/frontend/pag
  * PUT rejects an unavailable channel (422), so the page could no longer
  * be saved. On load the page must keep only available channels.
  */
-const { api } = vi.hoisted(() => ({
-  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }
+const { api, canPermission } = vi.hoisted(() => ({
+  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() },
+  canPermission: vi.fn(() => true)
 }))
 
 mockNuxtImport('useApi', () => () => api)
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
 mockNuxtImport('usePermissions', () => () => ({
-  can: () => true,
+  can: canPermission,
   canAny: () => true,
   canAll: () => true,
   isAdmin: ref(true)
@@ -100,8 +101,49 @@ const saveButton = (w: VueWrapper) =>
 
 describe('notification settings with a disconnected channel (#1532)', () => {
   let wrapper: VueWrapper | undefined
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    canPermission.mockReturnValue(true)
+  })
   afterEach(() => wrapper?.unmount())
+
+  it('defaults the quote online link switch to on and saves disabling it without clobbering reminders', async () => {
+    respond({
+      available_channels: ['email'],
+      preferred_channel: 'email',
+      manual_channels: ['email'],
+      settings: { appointment_reminder: { enabled: true, auto_send: true, hours_before: 48 } }
+    })
+    wrapper = await mountPage()
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })
+      .find(c => c.props('label') === 'notifications.budgetPublicLink')
+    expect(toggle?.props('modelValue')).toBe(true)
+    expect(toggle?.props('disabled')).toBe(false)
+    toggle!.vm.$emit('update:modelValue', false)
+    await flushPromises()
+    saveButton(wrapper)!.vm.$emit('click')
+    await flushPromises()
+    expect(api.put.mock.calls[0]![1].settings).toMatchObject({
+      appointment_reminder: { hours_before: 48 },
+      budget_public_link: { enabled: false }
+    })
+    expect(toggle?.props('modelValue')).toBe(false)
+  })
+
+  it('loads the quote online link switch as off when disabled and gates editing on settings.write', async () => {
+    canPermission.mockImplementation((perm: string) => perm !== 'notifications.settings.write')
+    respond({
+      available_channels: ['email'],
+      preferred_channel: 'email',
+      manual_channels: ['email'],
+      settings: { budget_public_link: { enabled: false } }
+    })
+    wrapper = await mountPage()
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })
+      .find(c => c.props('label') === 'notifications.budgetPublicLink')
+    expect(toggle?.props('modelValue')).toBe(false)
+    expect(toggle?.props('disabled')).toBe(true)
+  })
 
   it('opts into appointment calendars without replacing reminder settings', async () => {
     respond({

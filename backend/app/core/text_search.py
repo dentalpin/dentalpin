@@ -56,20 +56,17 @@ $do$;
 """
 
 
-def _escape_like(term: str) -> str:
-    """Make ``\\``, ``%`` and ``_`` literal inside a LIKE pattern."""
-    return (
-        term.replace(_ESCAPE, _ESCAPE * 2).replace("%", _ESCAPE + "%").replace("_", _ESCAPE + "_")
-    )
-
-
 def fold_contains(column: ColumnElement, term: str) -> ColumnElement[bool]:
     """Case- and accent-insensitive "column contains term".
 
     A typed ``%`` or ``_`` stays literal. A ``NULL`` column never matches,
     like ``ILIKE``.
     """
-    pattern = func.search_fold(cast(_escape_like(term), Text))
+    # unaccent can introduce LIKE metacharacters from fullwidth forms.
+    # Escape backslashes first so the escapes added below stay single.
+    pattern = func.search_fold(cast(term, Text))
+    for char in (_ESCAPE, "%", "_"):
+        pattern = func.replace(pattern, char, _ESCAPE + char)
     return func.search_fold(column).contains(pattern, escape=_ESCAPE)
 
 

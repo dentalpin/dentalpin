@@ -14,7 +14,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/contacts/router.py
   - backend/app/modules/contacts/frontend/pages/contacts/index.vue
-last_verified_commit: 0a0651a
+last_verified_commit: e53c3a3b
 screenshots:
   - contacts/contacts-list-es.png
   - contacts/contacts-form-es.png
@@ -32,6 +32,7 @@ desactivarlo.
 ## De un vistazo
 
 - El **buscador** busca en el nombre y en las notas del contacto.
+  Puedes escribir el nombre sin tildes.
 - El **filtro por tipo** limita la lista a laboratorios, proveedores,
   delegados u otros; *Todos los tipos* lo limpia.
 - La tabla muestra nombre, tipo, teléfono, correo y una línea de las

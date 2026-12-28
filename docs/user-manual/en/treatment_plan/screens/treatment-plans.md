@@ -33,7 +33,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: f5a2f2cf
+last_verified_commit: e53c3a3b
 ---
 
 # Plans inbox
@@ -56,6 +56,7 @@ surfaces the follow-up queue.
   WhatsApp buttons.
 - **Search and filters.** Search by patient, title or plan number; filter
   by assigned professional, creation date, and closure reason.
+  You can omit accents in the name or title.
 - **Budget sync.** Each plan has a linked budget (or creates one on
   confirm). Plan changes propagate to the budget via snapshot
   events — no need to edit the budget by hand.

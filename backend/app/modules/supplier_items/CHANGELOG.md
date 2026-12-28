@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1934): the list leaves out links whose supplier was deleted or whose inventory item was deactivated, and `create_link` refuses either with 422. Procurement and the `list_supplier_items` tool kept offering a deleted supplier's price, and a new link to it was accepted.
+
 - fix(#723): the paginated list query now ends its `order_by` on the primary key. Rows that tied on the sort column (same date, name or timestamp) were cut from different orderings on each page, so some appeared twice and others on no page.
 
 - fix(#677): the tool parameters `supplier_id`, `inventory_item_id` and

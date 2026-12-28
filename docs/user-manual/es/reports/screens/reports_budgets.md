@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 698c75eb
+last_verified_commit: 5103972f
 ---
 
 # Informes de presupuestos
@@ -43,6 +43,9 @@ mejor.
 
 ## Drill-downs
 
+- Si llegas desde una tarjeta del panel de informes, la página abre
+  con el periodo del panel (el menú de rango muestra *Rango
+  personalizado*).
 - Cada barra o fila lleva al listado de presupuestos
   ([/budgets](../../budget/screens/budgets.md)) filtrado por estado,
   profesional o motivo de cierre.

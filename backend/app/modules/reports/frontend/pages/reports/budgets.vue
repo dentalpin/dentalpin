@@ -7,6 +7,7 @@ import type {
 } from '../../composables/useReports'
 import type { UiColor } from '~~/app/config/severity'
 import { toISODate } from '~~/app/utils/wallClock'
+import { periodFromQuery } from '../../composables/reportPeriod'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -31,8 +32,10 @@ const byStatus = ref<BudgetByStatus[]>([])
 // Date range
 const today = new Date()
 const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-const dateFrom = ref(toISODate(firstDayOfMonth))
-const dateTo = ref(toISODate(today))
+// A dashboard link carries its period as ?date_from=&date_to=.
+const linkedPeriod = periodFromQuery(useRoute().query)
+const dateFrom = ref(linkedPeriod?.from ?? toISODate(firstDayOfMonth))
+const dateTo = ref(linkedPeriod?.to ?? toISODate(today))
 
 // Quick date range options
 const dateRangeOptions = computed(() => [
@@ -41,9 +44,10 @@ const dateRangeOptions = computed(() => [
   { label: t('reports.billing.thisYear'), value: 'year' },
   { label: t('reports.billing.lastMonth'), value: 'last_month' },
   { label: t('reports.billing.lastQuarter'), value: 'last_quarter' },
-  { label: t('reports.billing.lastYear'), value: 'last_year' }
+  { label: t('reports.billing.lastYear'), value: 'last_year' },
+  { label: t('reports.scheduling.filters.custom'), value: 'custom' }
 ])
-const selectedRange = ref('month')
+const selectedRange = ref(linkedPeriod ? 'custom' : 'month')
 
 watch(selectedRange, (range) => {
   const now = new Date()
