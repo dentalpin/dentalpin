@@ -168,6 +168,8 @@ def _build_event_payload(recall: Recall) -> dict[str, Any]:
 @dataclass
 class RecallFilters:
     month: date | None = None  # any day in target month, normalised internally
+    due_from: date | None = None
+    due_to: date | None = None
     reason: str | None = None
     professional_id: UUID | None = None
     status: str | None = None
@@ -189,13 +191,8 @@ class RecallService:
     # --- Read ----------------------------------------------------------------
 
     @staticmethod
-    async def list(
-        db: AsyncSession,
-        clinic_id: UUID,
-        filters: RecallFilters,
-        page: int = 1,
-        page_size: int = 50,
-    ) -> tuple[list[Recall], int]:
+    def _conditions(clinic_id: UUID, filters: RecallFilters, today: date) -> list[Any]:
+        """One predicate builder for the list, export and dashboard counters."""
         # Both predicates matter: Recall.clinic_id scopes the rows, and
         # Patient.clinic_id keeps the join from ever surfacing a foreign
         # patient's name/phone if a stray cross-clinic recall exists
@@ -210,7 +207,13 @@ class RecallService:
         if not filters.include_do_not_contact:
             conditions.append(Patient.do_not_contact.is_(False))
 
-        if filters.month and not filters.overdue:
+        if filters.due_from is not None or filters.due_to is not None:
+            conditions.append(Recall.due_date.is_not(None))
+            if filters.due_from is not None:
+                conditions.append(Recall.due_date >= filters.due_from)
+            if filters.due_to is not None:
+                conditions.append(Recall.due_date <= filters.due_to)
+        elif filters.month and not filters.overdue:
             month = _normalize_due_month(filters.month)
             conditions.append(Recall.due_month == month)
 
@@ -225,10 +228,23 @@ class RecallService:
         if filters.status and filters.status != "to_call":
             conditions.append(Recall.status == filters.status)
         if filters.status == "to_call" or filters.overdue:
-            today = await clinic_today_for(db, clinic_id)
             conditions.append(_to_call(today))
             if filters.overdue:
                 conditions.append(_overdue(today))
+
+        return conditions
+
+    @staticmethod
+    async def list(
+        db: AsyncSession,
+        clinic_id: UUID,
+        filters: RecallFilters,
+        page: int = 1,
+        page_size: int = 50,
+    ) -> tuple[list[Recall], int]:
+        conditions = RecallService._conditions(
+            clinic_id, filters, await clinic_today_for(db, clinic_id)
+        )
 
         count_stmt = (
             select(func.count(Recall.id))
@@ -742,9 +758,6 @@ class RecallService:
         today = today or datetime.now(tz).date()
         month_start = _normalize_due_month(today)
         month_end = _add_months(month_start, 1)
-        # Month-only recalls use the first day of their target month, as
-        # on the call list. Count them once, in the week containing that day.
-        due_on = func.coalesce(Recall.due_date, Recall.due_month)
         week_start = today - timedelta(days=today.weekday())
         week_end = week_start + timedelta(days=6)
         # "This month" is the clinic's month. A naive bound would be read in
@@ -752,25 +765,25 @@ class RecallService:
         month_start_at = datetime.combine(month_start, datetime.min.time(), tzinfo=tz)
         month_end_at = datetime.combine(month_end, datetime.min.time(), tzinfo=tz)
 
-        async def count_where(*conditions: Any) -> int:
+        async def count_where(*conditions: Any, filters: RecallFilters | None = None) -> int:
             stmt = (
                 select(func.count())
                 .select_from(Recall)
                 .join(Patient, Patient.id == Recall.patient_id)
                 .where(
-                    Recall.clinic_id == clinic_id,
-                    Patient.clinic_id == clinic_id,
-                    Patient.status != "archived",
-                    Patient.do_not_contact.is_(False),
+                    *RecallService._conditions(clinic_id, filters or RecallFilters(), today),
                     *conditions,
                 )
             )
             return int((await db.execute(stmt)).scalar_one() or 0)
 
         to_call = _to_call(today)
-        due_this_week = await count_where(to_call, due_on.between(week_start, week_end))
-        due_this_month = await count_where(to_call, Recall.due_month == month_start)
-        overdue = await count_where(to_call, _overdue(today))
+        due_this_week = await count_where(
+            filters=RecallFilters(status="to_call", due_from=week_start, due_to=week_end)
+        )
+        due_this_month = await count_where(filters=RecallFilters(status="to_call", month=month_start))
+        due_next_month = await count_where(filters=RecallFilters(status="to_call", month=month_end))
+        overdue = await count_where(filters=RecallFilters(status="to_call", overdue=True))
         scheduled = and_(Recall.status == "contacted_scheduled", ~to_call)
         scheduled_this_month = await count_where(scheduled, Recall.due_month == month_start)
         completed_this_month_count = await count_where(
@@ -796,6 +809,7 @@ class RecallService:
         return {
             "due_this_week": due_this_week,
             "due_this_month": due_this_month,
+            "due_next_month": due_next_month,
             "overdue": overdue,
             "scheduled_this_month": scheduled_this_month,
             "completed_this_month": completed_this_month_count,

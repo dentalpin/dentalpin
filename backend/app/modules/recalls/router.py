@@ -79,6 +79,8 @@ async def list_recalls(
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     month: date | None = Query(default=None, description="Any day in target month"),
+    due_from: date | None = None,
+    due_to: date | None = None,
     reason: str | None = None,
     professional_id: UUID | None = None,
     status_filter: RecallStatusLiteral | None = Query(default=None, alias="status"),
@@ -92,6 +94,8 @@ async def list_recalls(
 ) -> PaginatedApiResponse[RecallResponse]:
     filters = RecallFilters(
         month=month,
+        due_from=due_from,
+        due_to=due_to,
         reason=reason,
         professional_id=professional_id,
         status=status_filter,
@@ -201,6 +205,8 @@ async def export_csv(
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     month: date | None = Query(default=None),
+    due_from: date | None = None,
+    due_to: date | None = None,
     reason: str | None = None,
     status_filter: RecallStatusLiteral | None = Query(default=None, alias="status"),
     priority: str | None = None,
@@ -217,6 +223,8 @@ async def export_csv(
     # started from (#1551).
     filters = RecallFilters(
         month=month,
+        due_from=due_from,
+        due_to=due_to,
         reason=reason,
         status=status_filter,
         priority=priority,
