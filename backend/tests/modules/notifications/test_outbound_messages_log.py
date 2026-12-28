@@ -82,7 +82,7 @@ async def test_logs_manage_permission_is_admin_only():
 async def test_logs_filters_patient_name_and_tenant_isolation(
     client: AsyncClient, auth_headers, db_session, test_clinic
 ):
-    p1 = await _create_patient(db_session, test_clinic.id, first_name="Lucia", last_name="Ejemplo")
+    p1 = await _create_patient(db_session, test_clinic.id, first_name="Lucía", last_name="Muñoz")
     p2 = await _create_patient(db_session, test_clinic.id, first_name="Carlos", last_name="Prueba")
     other_clinic = Clinic(id=uuid4(), name="Other Clinic", tax_id="B99999999", settings={})
     db_session.add(other_clinic)
@@ -173,7 +173,7 @@ async def test_logs_filters_patient_name_and_tenant_isolation(
 
     # Patient full name is returned
     by_id = {row["id"]: row for row in res.json()["data"]}
-    assert by_id[str(m_email.id)]["patient_name"] == "Lucia Ejemplo"
+    assert by_id[str(m_email.id)]["patient_name"] == "Lucía Muñoz"
     assert by_id[str(m_skipped_consent.id)]["status_reason"] == "patient_opted_out_email"
     assert by_id[str(m_skipped_consent.id)]["skip_category"] == "consent"
 
@@ -213,7 +213,7 @@ async def test_logs_filters_patient_name_and_tenant_isolation(
 
     # patient_search matches patient name
     res_search = await client.get(
-        f"{BASE}/logs", params={"patient_search": "Lucia"}, headers=auth_headers
+        f"{BASE}/logs", params={"patient_search": "lucia munoz"}, headers=auth_headers
     )
     assert [row["id"] for row in res_search.json()["data"]] == [str(m_email.id)]
 

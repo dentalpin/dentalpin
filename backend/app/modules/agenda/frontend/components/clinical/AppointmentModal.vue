@@ -8,6 +8,7 @@ import type {
 } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { appointmentTimes, editedAppointmentTimes, readAppointmentTiming } from '../../utils/appointmentTiming'
+import { clinicToday } from '~~/app/utils/wallClock'
 import { formatLocalDate, isoPartsToDateKey, parseIsoParts } from '../../utils/date'
 import { pickableCabinets } from '../../utils/activeCabinets'
 import { errorMessage } from '~~/app/utils/error'
@@ -452,7 +453,7 @@ watch(() => props.open, async (isOpen) => {
     if (props.initialDate) {
       formData.date = formatLocalDate(props.initialDate)
     } else {
-      formData.date = formatLocalDate(new Date())
+      formData.date = clinicToday(clinic.currentClinic.value?.timezone)
     }
 
     if (props.initialTime) {
