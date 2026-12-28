@@ -6,6 +6,8 @@ const base = '/api/v1/whatsapp_manual'
 export interface ManualWhatsAppDraft {
   id: string
   patient_name: string | null
+  budget_id?: string | null
+  invoice_id?: string | null
   phone: string
   text: string
   created_at: string

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import type { Recall, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
+import { formatConversion } from '../../composables/useRecalls'
+import type { Recall, RecallDashboardStats, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
 import { PERMISSIONS } from '~~/app/config/permissions'
+import { clinicToday } from '~~/app/utils/wallClock'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -9,6 +11,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const recallsApi = useRecalls()
+const { currentClinic } = useClinic()
 const { can } = usePermissions()
 
 if (!can(PERMISSIONS.recalls.read)) {
@@ -25,19 +28,14 @@ const ANY = '__any__'
 // Filters from query string.
 const month = ref<string>(String(route.query.month ?? defaultMonthIso()))
 const reason = ref<RecallReason | typeof ANY>((route.query.reason as RecallReason) ?? ANY)
-const status = ref<RecallStatus | typeof ANY>((route.query.status as RecallStatus) ?? 'pending')
+const status = ref<RecallStatus | 'to_call' | typeof ANY>(
+  (route.query.status as RecallStatus | 'to_call') ?? 'to_call'
+)
 const priority = ref<RecallPriority | typeof ANY>((route.query.priority as RecallPriority) ?? ANY)
 const overdue = ref<boolean>(route.query.overdue === 'true')
 const patientId = ref<string | undefined>((route.query.patient_id as string) || undefined)
 
-const stats = ref<{
-  due_this_week: number
-  due_this_month: number
-  overdue: number
-  scheduled_this_month: number
-  completed_this_month: number
-  conversion_rate: number
-} | null>(null)
+const stats = ref<RecallDashboardStats | null>(null)
 
 const items = ref<Recall[]>([])
 const total = ref(0)
@@ -46,8 +44,7 @@ const pageSize = ref(50)
 const isLoading = ref(false)
 
 function defaultMonthIso(): string {
-  const today = new Date()
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`
+  return `${clinicToday(currentClinic.value?.timezone).slice(0, 7)}-01`
 }
 
 const reasonOptions = computed(() => [
@@ -59,6 +56,7 @@ const reasonOptions = computed(() => [
 ])
 
 const statusOptions = computed(() => [
+  { value: 'to_call', label: t('recalls.filters.toCall') },
   { value: ANY, label: t('recalls.filters.any') },
   ...(['pending', 'contacted_no_answer', 'contacted_scheduled', 'contacted_declined', 'done', 'cancelled', 'needs_review'] as RecallStatus[]).map(s => ({
     value: s,
@@ -78,7 +76,7 @@ const priorityOptions = computed(() => [
 // the rows on screen (#1551: the export dropped ``patient_id``).
 function filterParams(): Record<string, unknown> {
   return {
-    month: month.value || undefined,
+    month: overdue.value ? undefined : month.value || undefined,
     reason: reason.value === ANY ? undefined : reason.value || undefined,
     status: status.value === ANY ? undefined : status.value || undefined,
     priority: priority.value === ANY ? undefined : priority.value || undefined,
@@ -99,7 +97,7 @@ async function load({ quiet = false }: { quiet?: boolean } = {}) {
     }
     const [list, dash] = await Promise.all([
       recallsApi.list(filters),
-      recallsApi.dashboardStats()
+      recallsApi.dashboardStats(overdue.value ? undefined : month.value)
     ])
     items.value = list.data
     total.value = list.total
@@ -123,9 +121,9 @@ const rangeTo = computed(() => (page.value - 1) * pageSize.value + items.value.l
 watch([month, reason, status, priority, overdue, patientId], () => {
   router.replace({
     query: {
-      ...(month.value ? { month: month.value } : {}),
+      month: month.value,
       ...(reason.value && reason.value !== ANY ? { reason: reason.value } : {}),
-      ...(status.value && status.value !== ANY ? { status: status.value } : {}),
+      status: status.value,
       ...(priority.value && priority.value !== ANY ? { priority: priority.value } : {}),
       ...(overdue.value ? { overdue: 'true' } : {}),
       ...(patientId.value ? { patient_id: patientId.value } : {})
@@ -144,8 +142,6 @@ function onChanged(updated: Recall) {
   // page and the total would otherwise go stale.
   load({ quiet: true }).catch(() => { /* ignore */ })
 }
-
-const conversionPct = computed(() => stats.value ? Math.round(stats.value.conversion_rate * 100) : 0)
 
 const api = useApi()
 const isExporting = ref(false)
@@ -205,7 +201,7 @@ async function downloadCsv() {
       </UCard>
       <UCard :ui="{ body: 'p-2' }">
         <div class="text-h2 tnum">
-          {{ stats.overdue }}
+          {{ overdue ? total : stats.overdue }}
         </div>
         <div class="text-caption text-subtle">
           {{ t('recalls.counters.overdue') }}
@@ -221,7 +217,7 @@ async function downloadCsv() {
       </UCard>
       <UCard :ui="{ body: 'p-2' }">
         <div class="text-h2 tnum">
-          {{ conversionPct }}%
+          {{ formatConversion(stats.conversion_rate) }}
         </div>
         <div class="text-caption text-subtle">
           {{ t('recalls.counters.conversion_rate') }}
@@ -230,8 +226,16 @@ async function downloadCsv() {
     </section>
 
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-      <UFormField :label="t('recalls.filters.month')">
-        <MonthPickerDropdown v-model="month" />
+      <UFormField
+        :label="t('recalls.filters.month')"
+        class="col-span-2 sm:col-span-1"
+      >
+        <MonthPickerDropdown
+          :model-value="overdue ? '' : month"
+          clearable
+          :disabled="overdue"
+          @update:model-value="month = $event"
+        />
       </UFormField>
       <UFormField :label="t('recalls.filters.reason')">
         <USelectMenu

@@ -19,7 +19,9 @@ batches where only `good` lines move stock.
 Routes:
 - `GET /api/v1/purchase_orders` — list, filterable by `order_status`/`supplier_id`
 - `GET /api/v1/purchase_orders/{id}` — order + lines + supplier/item names
-- `POST /api/v1/purchase_orders` — create a `draft` order (201)
+- `POST /api/v1/purchase_orders` — create a `draft` order (201); a deleted
+  supplier or a deactivated inventory item answers 422 (existing orders to
+  them still load)
 - `PATCH /api/v1/purchase_orders/{id}` — edit `expected_date`/`notes` (409 once received)
 - `POST /api/v1/purchase_orders/{id}/status` — explicit status transition (409 on invalid moves)
 - `POST /api/v1/purchase_orders/{id}/receive` — batch receive; only `good` lines move stock

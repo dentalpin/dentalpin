@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import KpiTile from './KpiTile.vue'
 import type { FirstVisitsSummary } from '../../composables/useReports'
+import { periodLink, type ReportPeriod } from '../../composables/reportPeriod'
 
 interface Props {
   state: {
@@ -9,6 +10,8 @@ interface Props {
     data: FirstVisitsSummary | null
     delta: number | null
   }
+  /** Dashboard period, forwarded to the detail report. */
+  period?: ReportPeriod
 }
 
 const props = defineProps<Props>()
@@ -28,6 +31,7 @@ const hint = computed(() => {
 })
 
 const isEmpty = computed(() => !props.state.loading && !props.state.data)
+const detailLink = computed(() => periodLink('/reports/scheduling', props.period))
 </script>
 
 <template>
@@ -35,7 +39,7 @@ const isEmpty = computed(() => !props.state.loading && !props.state.data)
     :title="t('reports.dashboard.kpi.newPatients')"
     icon="i-lucide-user-plus"
     severity="success"
-    to="/reports/scheduling"
+    :to="detailLink"
     :loading="state.loading"
     :empty="isEmpty"
     :value="value"

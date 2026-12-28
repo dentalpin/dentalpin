@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 672c1eeb
+last_verified_commit: fb1fb5e1
 ---
 
 # Appointments
@@ -138,6 +138,9 @@ When you open the patient file from an appointment, the performed-treatment conf
 ![Synthetic example of weekly availability](../../../../screenshots/agenda/availability-week.png)
 
 ## Create an appointment
+
+When you open the agenda with **Book appointment** from the call list,
+saving for the same patient links the appointment to the selected recall.
 
 > Requires `agenda.appointments.write`.
 

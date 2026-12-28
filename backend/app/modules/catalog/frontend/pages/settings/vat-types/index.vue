@@ -92,12 +92,23 @@ function openEditModal(vatType: VatType) {
   showEditModal.value = true
 }
 
+// PUT stores `names` as sent, so the edit keeps the other languages'
+// names and only writes the current one (#1940). An untouched field shows
+// another language's name as fallback; that text is not copied over.
+function editedNames(vatType: VatType, name: string): Record<string, string> {
+  const names = { ...vatType.names }
+  if (locale.value in names || name !== getVatTypeName(vatType)) {
+    names[locale.value] = name
+  }
+  return names
+}
+
 async function handleUpdate() {
   if (!editingVatType.value) return
 
   isEditing.value = true
   const data: VatTypeUpdate = {
-    names: { [locale.value]: editData.value.name },
+    names: editedNames(editingVatType.value, editData.value.name),
     rate: editData.value.rate,
     is_default: editData.value.is_default,
     is_active: editData.value.is_active

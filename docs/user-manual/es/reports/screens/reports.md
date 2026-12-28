@@ -13,7 +13,7 @@ related_paths:
   - backend/app/modules/reports/frontend/pages/reports/index.vue
   - backend/app/modules/reports/frontend/composables/useDashboardSnapshot.ts
   - backend/app/modules/reports/frontend/components/dashboard/
-last_verified_commit: 2195ad0e
+last_verified_commit: 5103972f
 ---
 
 # Dashboard de la clínica
@@ -43,6 +43,10 @@ fecha — salvo las métricas marcadas como *foto del momento*.
   trimestre, este año.
 - El rango se persiste en la URL (`?from=…&to=…`) para que un
   responsable pueda marcar un periodo como favorito.
+- Al pulsar una tarjeta se abre su informe de detalle con el mismo
+  periodo. Un punto de la gráfica de cobros abre el listado de cobros
+  de ese día; una porción de forma de pago lo abre filtrado por esa
+  forma y el periodo.
 
 ## Métricas *foto del momento*
 

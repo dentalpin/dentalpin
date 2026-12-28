@@ -1,11 +1,6 @@
 """Every locale's ``budget_sent`` email carries the custom message and the
-public quote link (#1205, #1206).
-
-``on_budget_sent`` puts the Send dialog's ``custom_message`` and the
-``/p/budget/{token}`` ``public_url`` into the context, but eight locales
-dropped the message and no locale linked the public page, so the patient
-could neither read the note nor open, accept or sign the quote from the
-email.
+public quote link (#1205, #1206), and omits the button when ``public_url``
+is empty (e.g. when the clinic disables ``settings.budget_public_link``).
 """
 
 from __future__ import annotations
@@ -76,9 +71,12 @@ async def test_budget_sent_renders_custom_message_and_public_link(locale: str) -
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("public_url", [None, ""])
 @pytest.mark.parametrize("locale", LOCALES)
-async def test_budget_sent_without_link_renders_no_empty_href(locale: str) -> None:
-    message = await _render(locale, _context(custom_message=None, public_url=None))
+async def test_budget_sent_without_link_renders_no_empty_href(
+    locale: str, public_url: str | None
+) -> None:
+    message = await _render(locale, _context(custom_message=None, public_url=public_url))
 
     assert 'href=""' not in message.body_html
     assert "/p/budget/" not in message.body_html

@@ -111,6 +111,8 @@
     "previewPage": "Ver página pública",
     "logoRemoved": "Logo subido eliminado.",
     "removeLogo": "Quitar logo subido",
+    "logoIncludesName": "El logo ya incluye el nombre de la clínica",
+    "logoIncludesNameHelp": "Se mostrará solo el logo, sin repetir el nombre al lado.",
     "rules": "Reglas",
     "appearance": "Aspecto",
     "perDay": "Límite diario",
@@ -251,7 +253,11 @@
       "changeButton": "Solicitar esta hora",
       "conflict": "Esa hora ya no está disponible. Elige otra.",
       "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
-      "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica."
+      "error": "Algo ha fallado. Inténtalo de nuevo o llama a la clínica.",
+      "calendarTitle": "Añadir a mi calendario",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Descargar (.ics) · Apple / Outlook",
+      "calendarNote": "Solo fecha, hora y clínica. Sin datos clínicos."
     }
   }
 }

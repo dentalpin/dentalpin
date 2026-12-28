@@ -33,7 +33,9 @@ Emits nothing. Consumes `odontogram.treatment.performed`
 (`events.on_treatment_performed`, transactional per ADR 0019):
 resolves this module's links for the performed catalog item and calls
 `InventoryService.apply_consumption` with the `(item_id, quantity)`
-pairs. Subscription inversion (#226): this module already depends on
+pairs, skipping links to a deactivated inventory item (#1930; the
+links stay, the list and the tool flag them with `item_is_active`).
+Subscription inversion (#226): this module already depends on
 inventory, so subscribing here avoids a dependency cycle and raw
 cross-module SQL. Payload keys read: `clinic_id`, `catalog_item_id`,
 `treatment_id` (idempotency reference), `performed_by`/`changed_by`/

@@ -21,7 +21,7 @@ const { t } = useI18n()
       v-else-if="items.length === 0"
       class="rounded-token-md border border-default bg-default p-6 text-center text-subtle"
     >
-      {{ t('recalls.noRecallsThisMonth') }}
+      {{ t('recalls.noMatchingRecalls') }}
     </div>
     <ul
       v-else
