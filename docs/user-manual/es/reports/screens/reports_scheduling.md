@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/scheduling.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 3f8c2f36
+last_verified_commit: 5103972f
 ---
 
 # Informes de agenda y ocupación
@@ -49,6 +49,9 @@ real) por profesional, gabinete y día de la semana.
 
 ## Drill-downs
 
+- Si llegas desde una tarjeta del panel de informes, la página abre
+  con el periodo del panel (el menú de rango muestra *Rango
+  personalizado*).
 - Cada gráfica abre la agenda con el filtro de profesional /
   gabinete / rango aplicado.
 - Para auditar un día concreto, usa la vista diaria de

@@ -224,6 +224,38 @@ async def test_on_budget_sent_inserts_financial(
 
 
 @pytest.mark.asyncio
+async def test_staff_actor_lands_in_created_by(
+    db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient
+):
+    """The publishers now name who booked, sent or rejected (#1953): the
+    entry records that user. A reject from the public link names nobody."""
+    from app.core.auth.models import User
+
+    user_id = (await db_session.execute(select(User.id))).scalars().first()
+    base = _base_payload(test_clinic, test_patient)
+    await timeline_events.on_appointment_scheduled(
+        {
+            **base,
+            "appointment_id": str(uuid4()),
+            "start_time": base["occurred_at"],
+            "created_by": str(user_id),
+        },
+        db=db_session,
+    )
+    await db_session.commit()
+    budget_id = str(uuid4())
+    await timeline_events.on_budget_sent({**base, "budget_id": budget_id, "sent_by": str(user_id)})
+    await timeline_events.on_budget_rejected({**base, "budget_id": budget_id, "rejected_by": None})
+
+    by_type = {e.event_type: e.created_by for e in await _entries_for(db_session, test_patient.id)}
+    assert by_type == {
+        EventType.APPOINTMENT_SCHEDULED: user_id,
+        EventType.BUDGET_SENT: user_id,
+        EventType.BUDGET_REJECTED: None,
+    }
+
+
+@pytest.mark.asyncio
 async def test_on_budget_accepted_inserts_financial(
     db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient
 ):

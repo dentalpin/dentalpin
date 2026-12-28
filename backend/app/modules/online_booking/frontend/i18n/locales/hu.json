@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "A logó már tartalmazza a klinika nevét",
+    "logoIncludesNameHelp": "Csak a logó jelenik meg, anélkül hogy mellette megismételnénk a nevet.",
     "rules": "Szabályok",
     "appearance": "Megjelenés",
     "perDay": "Napi korlát",
@@ -251,7 +253,11 @@
       "changeButton": "Időpont kérése",
       "conflict": "Ez az időpont már nem elérhető. Válasszon másikat.",
       "rateLimited": "Túl sok próbálkozás. Próbálja később.",
-      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt."
+      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt.",
+      "calendarTitle": "Hozzáadás a naptáramhoz",
+      "calendarGoogle": "Google Naptár",
+      "calendarIcs": "Letöltés (.ics) · Apple / Outlook",
+      "calendarNote": "Csak a dátum, az időpont és a rendelő adatai. Egészségügyi adatok nélkül."
     }
   }
 }

@@ -81,7 +81,7 @@ async def _get_patient(ctx: AgentContext, params: GetPatientArgs) -> dict:
 
 async def _create_patient(ctx: AgentContext, params: CreatePatientArgs) -> dict:
     patient = await PatientService.create_patient(
-        ctx.db, ctx.clinic_id, params.model_dump(exclude_none=True)
+        ctx.db, ctx.clinic_id, params.model_dump(exclude_none=True), created_by=ctx.supervisor_id
     )
     return {"id": patient.id, "full_name": f"{patient.first_name} {patient.last_name}"}
 
@@ -94,7 +94,7 @@ async def _update_patient(ctx: AgentContext, params: UpdatePatientArgs) -> dict:
     data.pop("patient_id")
     if not data:
         return {"error": "nothing_to_update"}
-    patient = await PatientService.update_patient(ctx.db, patient, data)
+    patient = await PatientService.update_patient(ctx.db, patient, data, user_id=ctx.supervisor_id)
     return _summary(patient)
 
 

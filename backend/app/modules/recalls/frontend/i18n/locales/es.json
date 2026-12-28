@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Recordatorios",
+    "appointmentLinked": "Cita enlazada",
     "callList": "Lista de llamadas",
-    "noRecallsThisMonth": "No hay recordatorios pendientes este mes",
+    "noMatchingRecalls": "No hay recordatorios que coincidan con los filtros",
     "showingRange": "Mostrando {from}–{to} de {total}",
     "filters": {
       "month": "Mes",
@@ -11,7 +12,9 @@
       "status": "Estado",
       "priority": "Prioridad",
       "overdue": "Mostrar atrasados",
+      "toCall": "Por llamar",
       "any": "Todos",
+      "allMonths": "Todos los meses",
       "thisMonth": "Mes actual"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "Registrar intento"
     },
     "attempts": {
+      "last": "Último intento",
       "toggle": "Intentos ({count})",
       "empty": "Aún no hay intentos registrados.",
       "loadError": "No se pudieron cargar los intentos.",

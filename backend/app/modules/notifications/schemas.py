@@ -1,6 +1,6 @@
 """Notifications module Pydantic schemas."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -146,6 +146,8 @@ class NotificationTypeSettingsUpdate(BaseModel):
 
     enabled: bool = Field(default=True, strict=True)
     auto_send: bool = Field(default=True, strict=True)
+    recall_mode: Literal["created", "before_due"] = "created"
+    days_before: int = Field(default=14, strict=True, ge=1, le=60)
     reminder_mode: Literal["hours", "open_days"] = "hours"
     open_days_before: int = Field(default=1, strict=True, ge=1, le=30)
     send_at: str = Field(default="10:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
@@ -271,6 +273,8 @@ class MessageLogsSummaryResponse(BaseModel):
     """Summary counters for outbound/inbound communication messages."""
 
     days: int
+    # Clinic-local first day of the ``days`` window; the list's ``date_from``.
+    since: date
     failed: int
     failed_last_7_days: int
     pending: int

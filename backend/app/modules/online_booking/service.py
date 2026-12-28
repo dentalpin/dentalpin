@@ -27,6 +27,8 @@ from app.config import settings
 from app.core.auth.models import Clinic, User
 from app.core.auth.rbac import has_permission_for
 from app.core.email.encryption import decrypt_password, encrypt_password
+from app.core.settings.service import ClinicSettingsService
+from app.modules.agenda.ics import build_patient_calendar
 from app.modules.agenda.locks import lock_clinic
 from app.modules.agenda.models import Appointment
 from app.modules.agenda.service import (
@@ -35,6 +37,7 @@ from app.modules.agenda.service import (
     InvalidTransitionError,
 )
 from app.modules.notifications.gateway import NotificationGateway
+from app.modules.notifications.models import ClinicNotificationSettings
 from app.modules.notifications.service import (
     NotificationService,
     appointment_when_context,
@@ -684,6 +687,7 @@ class BookingService:
         config = await BookingService.public_settings(db, clinic_id)
         logo = f"/api/v1/online_booking/public/{clinic_id}/logo" if config.logo_data else None
         clinic = await db.get(Clinic, clinic_id)
+        module_settings = await ClinicSettingsService.get_values(db, clinic_id, "online_booking")
         return {
             "clinic_name": clinic.name if clinic else "",
             "slot_minutes": config.slot_minutes,
@@ -694,15 +698,13 @@ class BookingService:
             "privacy_url": config.privacy_url,
             "embed_origins": config.embed_origins or [],
             "branding": {
-                key: logo if key == "logo_url" else getattr(config, key)
-                for key in (
-                    "logo_url",
-                    "accent_color",
-                    "title_es",
-                    "intro_es",
-                    "title_en",
-                    "intro_en",
-                )
+                "logo_url": logo,
+                "logo_includes_name": bool(logo and module_settings["logo_includes_name"]),
+                "accent_color": config.accent_color,
+                "title_es": config.title_es,
+                "intro_es": config.intro_es,
+                "title_en": config.title_en,
+                "intro_en": config.intro_en,
             },
             "timezone": await ClinicHoursService.get_clinic_timezone(db, clinic_id),
             "reasons": [reason for reason in config.reasons if reason["active"]],
@@ -1434,7 +1436,9 @@ class BookingService:
         return min(fitting, key=lambda reason: reason["duration_minutes"]) if fitting else None
 
     @staticmethod
-    async def manage_meta(db: AsyncSession, clinic_id: UUID, token: str) -> dict:
+    async def manage_meta(
+        db: AsyncSession, clinic_id: UUID, token: str, language: str | None = None
+    ) -> dict:
         config, appointment, late = await BookingService._manage_target(db, clinic_id, token)
         clinic = await db.get(Clinic, clinic_id)
         reason = BookingService._manage_reason(config, appointment)
@@ -1446,6 +1450,22 @@ class BookingService:
             and appointment.professional_id == config.professional_id
             and await bookable_professional(db, clinic_id, config.professional_id)
         )
+        calendar_enabled = bool(
+            await db.scalar(
+                select(literal(True))
+                .select_from(ClinicNotificationSettings)
+                .where(
+                    ClinicNotificationSettings.clinic_id == clinic_id,
+                    ClinicNotificationSettings.settings.contains(
+                        {"appointment_calendar": {"enabled": True}}
+                    ),
+                )
+            )
+        )
+        calendar = None
+        if clinic and calendar_enabled:
+            event = build_patient_calendar(appointment, clinic, (language or "en").lower())
+            calendar = {"content": event.content, "google_url": event.google_url}
         return {
             "clinic_name": clinic.name if clinic else "",
             "clinic_phone": clinic.phone if clinic else None,
@@ -1457,6 +1477,7 @@ class BookingService:
             "can_change": can_change,
             "reason": reason["id"] if can_change else None,
             "slot_minutes": config.slot_minutes if can_change else None,
+            "calendar": calendar,
         }
 
     @staticmethod

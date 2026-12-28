@@ -271,6 +271,15 @@ const columns = computed(() => [
               </h2>
               <p class="text-ui text-subtle break-words">
                 {{ item.item_name }}
+                <UBadge
+                  v-if="item.item_is_active === false"
+                  color="neutral"
+                  variant="subtle"
+                  size="sm"
+                  class="ms-1"
+                >
+                  {{ t('consumables.itemInactive') }}
+                </UBadge>
               </p>
             </div>
             <div
@@ -326,6 +335,18 @@ const columns = computed(() => [
           v-if="row.original.treatment_code"
           class="text-xs text-subtle ms-1"
         >({{ row.original.treatment_code }})</span>
+      </template>
+      <template #item_name-cell="{ row }">
+        <span>{{ row.original.item_name }}</span>
+        <UBadge
+          v-if="row.original.item_is_active === false"
+          color="neutral"
+          variant="subtle"
+          size="sm"
+          class="ms-1"
+        >
+          {{ t('consumables.itemInactive') }}
+        </UBadge>
       </template>
       <template #quantity-cell="{ row }">
         <UBadge

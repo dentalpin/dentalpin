@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { arPluralRule, plPluralRule } from '../../i18n/pluralRules'
 
@@ -44,5 +45,14 @@ describe('plPluralRule', () => {
   it('collapses two-segment messages onto one / other', () => {
     expect(plPluralRule(1, 2)).toBe(0)
     for (const n of [2, 5, 22]) expect(plPluralRule(n, 2)).toBe(1)
+  })
+})
+
+describe('recall reminder lead in Arabic', () => {
+  it('uses the singular form for one day', () => {
+    const ar = JSON.parse(readFileSync(new URL('../../i18n/locales/ar.json', import.meta.url), 'utf8'))
+    const forms = ar.notifications.recallDaysBefore.split(' | ')
+    expect(forms).toHaveLength(2)
+    expect(forms[arPluralRule(1, forms.length)]).toContain('{count} يوم')
   })
 })

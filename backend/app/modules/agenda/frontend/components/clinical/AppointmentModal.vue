@@ -8,6 +8,7 @@ import type {
 } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { appointmentTimes, editedAppointmentTimes, readAppointmentTiming } from '../../utils/appointmentTiming'
+import { clinicToday } from '~~/app/utils/wallClock'
 import { formatLocalDate, isoPartsToDateKey, parseIsoParts } from '../../utils/date'
 import { pickableCabinets } from '../../utils/activeCabinets'
 import { errorMessage } from '~~/app/utils/error'
@@ -23,6 +24,7 @@ const props = defineProps<{
   /** Pre-fill the cabinet field (#61, mobile free-slot tap when track = cabinet). */
   initialCabinet?: string | null
   initialPatientId?: string
+  initialRecallId?: string
   /** Preselect this plan's pending treatments (treatment-plan flow, #207). */
   initialPlanId?: string
   existingAppointments?: Appointment[]
@@ -452,7 +454,7 @@ watch(() => props.open, async (isOpen) => {
     if (props.initialDate) {
       formData.date = formatLocalDate(props.initialDate)
     } else {
-      formData.date = formatLocalDate(new Date())
+      formData.date = clinicToday(clinic.currentClinic.value?.timezone)
     }
 
     if (props.initialTime) {
@@ -619,7 +621,11 @@ async function handleSave() {
         color: 'success'
       })
     } else {
-      savedAppointment = await createAppointment({ ...appointmentData, ...appointmentTimes(timing) })
+      savedAppointment = await createAppointment({
+        ...appointmentData,
+        ...appointmentTimes(timing),
+        recall_id: appointmentData.patient_id === props.initialPatientId ? props.initialRecallId : undefined
+      })
       toast.add({
         title: t('common.success'),
         description: t('appointments.created'),

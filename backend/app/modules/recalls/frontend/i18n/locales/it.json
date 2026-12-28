@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Richiami",
+    "appointmentLinked": "Appuntamento collegato",
     "callList": "Lista chiamate",
-    "noRecallsThisMonth": "Nessun richiamo in sospeso questo mese",
+    "noMatchingRecalls": "Nessun richiamo corrisponde ai filtri",
     "showingRange": "{from}–{to} di {total}",
     "filters": {
       "month": "Mese",
@@ -11,7 +12,9 @@
       "status": "Stato",
       "priority": "Priorità",
       "overdue": "Mostra scaduti",
+      "toCall": "Da chiamare",
       "any": "Qualsiasi",
+      "allMonths": "Tutti i mesi",
       "thisMonth": "Questo mese"
     },
     "counters": {
@@ -94,6 +97,7 @@
       "submit": "Registra tentativo"
     },
     "attempts": {
+      "last": "Ultimo tentativo",
       "toggle": "Tentativi ({count})",
       "empty": "Nessun tentativo registrato.",
       "loadError": "Impossibile caricare i tentativi.",

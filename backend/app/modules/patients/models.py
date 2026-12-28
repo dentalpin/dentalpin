@@ -17,7 +17,6 @@ from sqlalchemy import Boolean, Date, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core import text_search  # noqa: F401  (registers the ``search_fold`` create_all hook)
 from app.database import Base, TimestampMixin
 
 if TYPE_CHECKING:
