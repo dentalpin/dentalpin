@@ -40,7 +40,7 @@ sparklines place points by index. A range over `MAX_TREND_BUCKETS`
 (`?method=cash&method=card`, OR'd; a single value still works),
 `search` is split on whitespace and every term must match the
 patient's `first_name`, `last_name` or the `reference`, so "first last"
-and "last first" both work (ILIKE, LIKE wildcards escaped via
+and "last first" both work (patient names use `fold_contains`, references use
 `icontains(autoescape=True)`) (#1033, #1372).
 
 The detailed [production report](../../../../docs/technical/reports/production-by-professional.md)

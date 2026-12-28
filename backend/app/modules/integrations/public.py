@@ -29,6 +29,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.schemas import ApiResponse, PaginatedApiResponse
+from app.core.text_search import fold_contains
 from app.database import get_db
 
 from ..patients.models import Patient
@@ -240,8 +241,8 @@ async def _find_patients(
         term = search.strip()
         stmt = stmt.where(
             or_(
-                Patient.first_name.icontains(term, autoescape=True),
-                Patient.last_name.icontains(term, autoescape=True),
+                fold_contains(Patient.first_name, term),
+                fold_contains(Patient.last_name, term),
             )
         )
     total = (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()

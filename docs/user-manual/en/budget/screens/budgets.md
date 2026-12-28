@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/index.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 672c1ee
+last_verified_commit: e53c3a3b
 ---
 
 # Budget list
@@ -69,6 +69,7 @@ budget.
 - **Search** — the search box maps to `?search=` and matches budget
   number and patient (first and last name in either order). Filters live in the URL: a shared link is a
   shared filter.
+  You can omit accents in the name.
 - **Versioning.** Every renegotiation creates a new version without
   deleting the previous one. The list shows only the current version
   by default.

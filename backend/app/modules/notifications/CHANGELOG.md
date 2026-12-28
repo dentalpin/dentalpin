@@ -4,6 +4,7 @@
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1911): the reminder sweep walks every clinic and reads a missing `clinic_notification_settings` row as the defaults. A clinic whose staff never opened a screen loading the notification settings got confirmations but no automatic reminders.
 - fix(#1913): the reminder timing sentence on the settings page (`sendPrefix`, `byHours`, `byOpenDays`, `atClinicTime`, `atClinicTimeLabel`, `fallbackToggle`, `fallbackIntro`) is translated in the eleven locales that still held English since #1588; the user manual says reminders go to scheduled or confirmed appointments.
+- fix(#1915): Match patient names in the message log regardless of case and accents.
 - fix(#1788): a message whose channel has no active adapter spends an attempt on every try. It used to retry for ever, take a place in every outbox batch, and go out, outdated, when the channel was reconnected.
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 

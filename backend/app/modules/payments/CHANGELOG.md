@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1915): Payment list searches ignore case and accents in patient names.
 - fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
 - feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
 

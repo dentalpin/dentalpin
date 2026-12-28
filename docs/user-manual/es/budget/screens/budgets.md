@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/index.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: 672c1ee
+last_verified_commit: e53c3a3b
 ---
 
 # Listado de presupuestos
@@ -69,6 +69,7 @@ detalle para trabajar sobre cada uno.
 - **Buscar** — caja `?search=` aplica al número de presupuesto y al
   paciente (nombre y apellidos en cualquier orden). Los filtros viven en la URL: enlace compartido =
   filtros compartidos.
+  Puedes escribir el nombre sin tildes.
 - **Versionado.** Cada renegociación crea una versión nueva sin
   borrar la anterior. El listado por defecto solo enseña la versión
   vigente.

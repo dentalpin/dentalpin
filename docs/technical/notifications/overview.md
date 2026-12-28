@@ -68,6 +68,8 @@ The insert button consumes the optional flag from the same per-type and per-chan
 - `PUT /api/v1/notifications/smtp-settings`
 - `PUT /api/v1/notifications/templates/{template_id}`
 
+The message log’s `patient_search` folds the full patient name. The destination uses escaped `ILIKE`.
+
 ## Appointment notices without signed consent
 
 `notif_0010` adds `clinic_notification_settings.care_without_consent` with a
