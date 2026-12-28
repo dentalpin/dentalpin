@@ -26,12 +26,18 @@ export function useHomeAgenda() {
   const todayLoaded = useState<boolean>('agenda.home:today-loaded', () => false)
   const tomorrowLoaded = useState<boolean>('agenda.home:tomorrow-loaded', () => false)
 
-  function rangeFor(offsetDays: number): { start: string, end: string } {
-    const now = new Date()
-    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays)
-    const start = base.toISOString()
-    const end = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 23, 59, 59).toISOString()
-    return { start, end }
+  /** The clinic's calendar day `offsetDays` from its today, as `YYYY-MM-DD`. */
+  function clinicDay(offsetDays: number): string {
+    const now = clinicNow(currentClinic.value?.timezone)
+    return formatLocalDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays))
+  }
+
+  /**
+   * Whole-day bounds as naive wall-clock; the API reads them in the
+   * clinic's zone, so the window is the clinic's day on every device.
+   */
+  function dayRange(day: string): { start: string, end: string } {
+    return { start: day + 'T00:00:00', end: day + 'T23:59:59.999999' }
   }
 
   function fetchToday(): Promise<Appointment[]> {
@@ -49,7 +55,7 @@ export function useHomeAgenda() {
   }
 
   async function loadToday(): Promise<Appointment[]> {
-    const { start, end } = rangeFor(0)
+    const { start, end } = dayRange(clinicDay(0))
     try {
       const res = await api.get<PaginatedResponse<Appointment>>(
         `/api/v1/agenda/appointments?start_date=${start}&end_date=${end}&page_size=500`
@@ -64,14 +70,11 @@ export function useHomeAgenda() {
   }
 
   async function loadTomorrowUnconfirmed(): Promise<Appointment[]> {
-    const now = clinicNow(currentClinic.value?.timezone)
-    const offset = (days: number) => formatLocalDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days))
-    const tomorrow = offset(1)
-    const ranges = await fetchOpenRanges({ start: tomorrow, end: offset(7) })
+    const tomorrow = clinicDay(1)
+    const ranges = await fetchOpenRanges({ start: tomorrow, end: clinicDay(7) })
     const day = ranges?.[0]?.start.slice(0, 10) ?? tomorrow
     laterDay.value = day === tomorrow ? '' : day
-    const start = day + 'T00:00:00'
-    const end = day + 'T23:59:59.999999'
+    const { start, end } = dayRange(day)
     try {
       const res = await api.get<PaginatedResponse<Appointment>>(
         `/api/v1/agenda/appointments?start_date=${start}&end_date=${end}&status=scheduled&page_size=500`

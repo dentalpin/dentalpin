@@ -45,7 +45,7 @@ onMounted(async () => {
     catalog.fetchItems({ pageSize: 500 }) // Load all items for grouping
   ])
   // Expand all categories by default
-  expandedCategories.value = new Set(catalog.categories.value.map(c => c.id))
+  expandedCategories.value = allGroupIds()
 })
 
 // Filter items when search or category changes
@@ -71,14 +71,25 @@ async function retryLoad() {
   // Mirror onMounted: if the initial load failed, the expand set was
   // seeded from an empty list — re-expand once data is actually here.
   if (!catalog.error.value && expandedCategories.value.size === 0) {
-    expandedCategories.value = new Set(catalog.categories.value.map(c => c.id))
+    expandedCategories.value = allGroupIds()
   }
 }
 
 // Group items by category
 interface CategoryGroup {
-  category: TreatmentCatalogCategory
+  id: string
+  // null for the group of items whose category is inactive
+  category: TreatmentCatalogCategory | null
   items: TreatmentCatalogItem[]
+}
+
+// Deleting a category only deactivates it and keeps its treatments, which
+// stay active and offered in every picker. They are listed under this group
+// so they can still be edited, moved or deactivated here (#1932).
+const INACTIVE_CATEGORY_GROUP_ID = '__inactive_category__'
+
+function allGroupIds(): Set<string> {
+  return new Set([...catalog.categories.value.map(c => c.id), INACTIVE_CATEGORY_GROUP_ID])
 }
 
 const groupedItems = computed<CategoryGroup[]>(() => {
@@ -97,14 +108,22 @@ const groupedItems = computed<CategoryGroup[]>(() => {
     groups.get(categoryId)!.push(item)
   }
 
-  // Convert to array with category info, sorted by display_order
+  // One group per active category, by display_order. Active only: the
+  // categories modal loads the inactive ones into the same shared state
+  // while it is open. Everything left goes to the inactive-category group.
   const result: CategoryGroup[] = []
-  const sortedCategories = [...catalog.categories.value].sort((a, b) => a.display_order - b.display_order)
+  const sortedCategories = [...catalog.activeCategories.value].sort((a, b) => a.display_order - b.display_order)
   for (const category of sortedCategories) {
     const items = groups.get(category.id)
     if (items && items.length > 0) {
-      result.push({ category, items })
+      result.push({ id: category.id, category, items })
     }
+    groups.delete(category.id)
+  }
+
+  const withoutActiveCategory = [...groups.values()].flat()
+  if (withoutActiveCategory.length > 0) {
+    result.push({ id: INACTIVE_CATEGORY_GROUP_ID, category: null, items: withoutActiveCategory })
   }
 
   return result
@@ -130,7 +149,7 @@ function isCategoryExpanded(categoryId: string): boolean {
 
 // Expand/collapse all
 function expandAll() {
-  expandedCategories.value = new Set(catalog.categories.value.map(c => c.id))
+  expandedCategories.value = allGroupIds()
 }
 
 function collapseAll() {
@@ -357,27 +376,27 @@ const categoryOptions = computed(() => [
       <template v-else>
         <UCard
           v-for="group in groupedItems"
-          :key="group.category.id"
+          :key="group.id"
           class="overflow-hidden"
         >
           <!-- Category header (clickable) -->
           <template #header>
             <button
               class="w-full flex items-center justify-between py-1 text-start"
-              @click="toggleCategory(group.category.id)"
+              @click="toggleCategory(group.id)"
             >
               <div class="flex items-center gap-3">
                 <UIcon
-                  :name="isCategoryExpanded(group.category.id) ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
+                  :name="isCategoryExpanded(group.id) ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
                   class="w-5 h-5 text-subtle transition-transform"
                 />
                 <UIcon
-                  v-if="group.category.icon"
+                  v-if="group.category?.icon"
                   :name="group.category.icon"
                   class="w-5 h-5 text-primary-accent"
                 />
                 <span class="font-semibold text-default">
-                  {{ catalog.getCategoryName(group.category) }}
+                  {{ group.category ? catalog.getCategoryName(group.category) : t('catalog.inactiveCategoryGroup') }}
                 </span>
                 <UBadge
                   variant="subtle"
@@ -392,7 +411,7 @@ const categoryOptions = computed(() => [
 
           <!-- Items table (collapsible) -->
           <div
-            v-show="isCategoryExpanded(group.category.id)"
+            v-show="isCategoryExpanded(group.id)"
             class="overflow-x-auto -mx-4 sm:-mx-6"
           >
             <table class="w-full">

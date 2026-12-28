@@ -143,7 +143,7 @@ async def create_patient(
 ) -> ApiResponse[PatientResponse]:
     """Create a new patient."""
     patient = await PatientService.create_patient(
-        db, ctx.clinic_id, data.model_dump(exclude_unset=True)
+        db, ctx.clinic_id, data.model_dump(exclude_unset=True), created_by=ctx.user_id
     )
     return ApiResponse(data=PatientResponse.model_validate(patient))
 
@@ -227,7 +227,9 @@ async def update_patient(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Patient not found",
         )
-    patient = await PatientService.update_patient(db, patient, data.model_dump(exclude_unset=True))
+    patient = await PatientService.update_patient(
+        db, patient, data.model_dump(exclude_unset=True), user_id=ctx.user_id
+    )
     return ApiResponse(data=PatientResponse.model_validate(patient))
 
 
@@ -245,7 +247,7 @@ async def delete_patient(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Patient not found",
         )
-    await PatientService.archive_patient(db, patient)
+    await PatientService.archive_patient(db, patient, user_id=ctx.user_id)
 
 
 @router.post(
@@ -306,5 +308,7 @@ async def update_patient_extended(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Patient not found",
         )
-    patient = await PatientService.update_patient(db, patient, data.model_dump(exclude_unset=True))
+    patient = await PatientService.update_patient(
+        db, patient, data.model_dump(exclude_unset=True), user_id=ctx.user_id
+    )
     return ApiResponse(data=PatientExtendedResponse.model_validate(patient))

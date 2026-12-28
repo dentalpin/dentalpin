@@ -1,6 +1,9 @@
 """razorpay HTTP surface — mounted at ``/api/v1/razorpay/``.
 
-Settings endpoints require ``razorpay.settings.*``. ``/webhook/{clinic_id}``
+Settings endpoints require ``razorpay.settings.*``. ``/availability``
+requires ``payments.record.write`` and answers one boolean, so the
+collect chips work for every role allowed to collect without opening
+the settings to them. ``/webhook/{clinic_id}``
 is PUBLIC (no JWT — auth is per-route, there is no global gate): the
 ``clinic_id`` path segment only selects *which secret to verify
 against*; a request whose signature doesn't match that clinic's own
@@ -32,7 +35,11 @@ from app.modules.payment_gateways.service import (
 )
 
 from .adapter import RazorpayAdapter
-from .schemas import RazorpaySettingsResponse, RazorpaySettingsUpdate
+from .schemas import (
+    RazorpayAvailabilityResponse,
+    RazorpaySettingsResponse,
+    RazorpaySettingsUpdate,
+)
 from .service import RazorpaySettingsService, mode_for_key
 
 logger = logging.getLogger(__name__)
@@ -67,6 +74,22 @@ async def get_settings(
 ) -> ApiResponse[RazorpaySettingsResponse]:
     settings = await RazorpaySettingsService.get_settings(db, ctx.clinic_id)
     return ApiResponse(data=_settings_response(settings))
+
+
+@router.get("/availability", response_model=ApiResponse[RazorpayAvailabilityResponse])
+async def get_availability(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("payments.record.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[RazorpayAvailabilityResponse]:
+    """Whether this clinic can collect through Razorpay right now.
+
+    Same gate as ``RazorpayAdapter.supports()``, which
+    ``POST /payment_gateways/requests`` checks, so the chips are enabled
+    exactly when a request would be accepted.
+    """
+    settings = await RazorpaySettingsService.get_active_settings(db, ctx.clinic_id)
+    return ApiResponse(data=RazorpayAvailabilityResponse(available=settings is not None))
 
 
 @router.put("/settings", response_model=ApiResponse[RazorpaySettingsResponse])

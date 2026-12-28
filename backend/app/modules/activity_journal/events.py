@@ -99,6 +99,8 @@ _ACTOR_KEYS = (
     "cancelled_by",  # budget.cancelled / budget.renegotiated
     "resent_by",  # budget.superseded
     "accepted_by",  # budget.accepted (ctx.user_id; null on a public-link accept)
+    "rejected_by",  # budget.rejected (ctx.user_id; null on a public-link reject)
+    "sent_by",  # budget.sent / invoice.sent
     "recommended_by",  # recall.created
     "generated_by",  # document.generated (absent on a public consent signature)
 )

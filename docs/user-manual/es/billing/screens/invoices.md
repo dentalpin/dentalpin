@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: acdbe92
+last_verified_commit: e53c3a3b
 ---
 
 # Listado de facturas
@@ -58,6 +58,7 @@ para emitir, enviar por email o anular.
   apellidos en cualquier orden, p. ej. "García Daniel").
   Filtros: estado, rango de fechas de emisión, serie y *con
   presupuesto*.
+  Puedes escribir el nombre sin tildes.
 - **Cumplimiento.** Cuando el módulo `verifactu` está instalado,
   emitir una factura encola el envío a AEAT a través del *hook*
   asociado a `invoice.issued`. El estado de envío se ve en el

@@ -1,6 +1,12 @@
 # Budget module
 
+The budget list uses `fold_contains` for patient names and escaped `icontains` for budget numbers.
+
 Dental treatment quotes, versioning, signatures, PDF.
+
+## Document delivery (#1714)
+
+POST `/budgets/{id}/send` also accepts `sent`. It appends one `sent` history entry, which resets the reminder reference date, and publishes the usual `budget.sent` payload. Only the initial send records `status_changed`. Keep terminal-version cloning on `/resend`. The detail viewer uses the audited preview route for drafts and the unsigned download route otherwise.
 
 ## Public API
 
@@ -52,7 +58,7 @@ only — never combined with payments data.
 
 ## Events emitted
 
-- `budget.sent`
+- `budget.sent` (payload includes `sent_by`, the staff user).
 - `budget.accepted` (snapshot payload includes `accepted_by` — the
   staff user, `null` when the patient accepts on the public link so
   activity_journal records no actor (#1420) — `accepted_via`,
@@ -60,7 +66,8 @@ only — never combined with payments data.
   line + prorated global discount — so `treatment_plan` can reprice
   sessions without reading budget rows; issue #167).
 - `budget.rejected` (snapshot payload with `rejection_reason`,
-  `plan_id`).
+  `plan_id`, `rejected_by` — the staff user, `null` when the patient
+  rejects on the public link).
 - `budget.expired` (snapshot payload with `days_overdue`, `plan_id`).
 - `budget.renegotiated` (snapshot payload with `plan_id`).
 - `budget.cancelled` (direct staff cancel; payload with `plan_id`,
