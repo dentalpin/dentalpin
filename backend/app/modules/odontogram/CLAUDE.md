@@ -23,6 +23,12 @@ Routes mounted at `/api/v1/odontogram/`.
 - `odontogram.treatment.status_changed`
 - `odontogram.treatment.performed` (`performed_by` = who did the work, `recorded_by` = who logged it; see below)
 - `odontogram.treatment.deleted`
+- `odontogram.treatment.surfaces_changed` (transactional, `db=db`): `update`
+  changed the surfaces of a `planned` treatment (a performed one's surfaces
+  are corrected without it). Payload `{clinic_id, patient_id, treatment_id,
+  surfaces, price_snapshot, changed_by}`. treatment_plan follows it on the
+  plan item and the draft quote, or raises a 409 on a locked plan, which
+  rolls the edit back (#1951).
 
 (Surface/tooth update events `odontogram.surface.updated`,
 `odontogram.tooth.updated`, `odontogram.condition.changed` are declared

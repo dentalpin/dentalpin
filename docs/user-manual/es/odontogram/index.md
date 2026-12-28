@@ -49,6 +49,15 @@ un selector **Realizado por**, rellenado contigo si eres profesional. Elige
 a otro profesional cuando lo haya hecho otra persona; el historial mostrará
 "Realizado por X (Registrado por Y)".
 
+## Cambiar las superficies de un tratamiento planificado
+
+Al cambiar las superficies de un tratamiento planificado en el modal de
+edición, su precio se recalcula. Si el tratamiento está en un plan de
+tratamiento, el plan y su presupuesto en borrador toman las nuevas superficies
+y el nuevo precio. Si el presupuesto ya se ha enviado o aceptado, el plan está
+bloqueado y el cambio se rechaza. Corregir las superficies de un tratamiento
+realizado no modifica el plan ni el presupuesto.
+
 ## Odontograma único (prueba)
 
 Un administrador puede activar **Odontograma único** en **Ajustes › Clínica › [Odontograma único](../treatment_plan/screens/settings_unified-odontogram.md)** (`admin.clinic.write`). Con él activado, **Paciente › Clínico › Diagnóstico** abre un único odontograma para anotar hallazgos, trabajos previos y tratamientos planificados:

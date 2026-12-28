@@ -313,6 +313,36 @@ async def _plan_number_holding(db: AsyncSession, clinic_id: UUID, treatment_id: 
     return None if row is None else (row[0] or "")
 
 
+def _treatment_added_payload(plan: TreatmentPlan, item: PlannedTreatmentItem) -> dict:
+    """Snapshot payload of ``treatment_plan.treatment_added`` — see ADR 0003.
+
+    The budget module subscribes without importing treatment_plan/odontogram
+    models. ``item.treatment`` (with teeth) and ``item.sessions`` must be loaded.
+    """
+    treatment = item.treatment
+    primary_tooth = treatment.teeth[0].tooth_number if treatment and treatment.teeth else None
+    primary_surfaces = treatment.teeth[0].surfaces if treatment and treatment.teeth else None
+    budget_qty, budget_unit_price = _budget_line_pricing(item)
+    return {
+        "plan_id": str(plan.id),
+        "item_id": str(item.id),
+        "treatment_id": str(item.treatment_id),
+        "clinic_id": str(plan.clinic_id),
+        "patient_id": str(plan.patient_id),
+        "budget_id": str(plan.budget_id) if plan.budget_id else None,
+        "catalog_item_id": (
+            str(treatment.catalog_item_id) if treatment and treatment.catalog_item_id else None
+        ),
+        "tooth_number": primary_tooth,
+        "surfaces": primary_surfaces,
+        "quantity": budget_qty,
+        "unit_price": (str(budget_unit_price) if budget_unit_price is not None else None),
+        "assigned_professional_id": (
+            str(item.assigned_professional_id) if item.assigned_professional_id else None
+        ),
+    }
+
+
 TERMINAL_BUDGET_STATUSES = frozenset({"cancelled", "rejected", "expired"})
 
 
@@ -992,34 +1022,9 @@ class TreatmentPlanService:
         )
         item = reloaded.scalar_one()
 
-        # Snapshot payload — see ADR 0003. The budget module subscribes
-        # without importing treatment_plan/odontogram models.
-        treatment = item.treatment
-        primary_tooth = treatment.teeth[0].tooth_number if treatment and treatment.teeth else None
-        primary_surfaces = treatment.teeth[0].surfaces if treatment and treatment.teeth else None
-        budget_qty, budget_unit_price = _budget_line_pricing(item)
         await event_bus.publish(
             EventType.TREATMENT_PLAN_TREATMENT_ADDED,
-            {
-                "plan_id": str(plan_id),
-                "item_id": str(item.id),
-                "treatment_id": str(treatment_id),
-                "clinic_id": str(clinic_id),
-                "patient_id": str(plan.patient_id),
-                "budget_id": str(plan.budget_id) if plan.budget_id else None,
-                "catalog_item_id": (
-                    str(treatment.catalog_item_id)
-                    if treatment and treatment.catalog_item_id
-                    else None
-                ),
-                "tooth_number": primary_tooth,
-                "surfaces": primary_surfaces,
-                "quantity": budget_qty,
-                "unit_price": (str(budget_unit_price) if budget_unit_price is not None else None),
-                "assigned_professional_id": (
-                    str(item.assigned_professional_id) if item.assigned_professional_id else None
-                ),
-            },
+            _treatment_added_payload(plan, item),
             db=db,
         )
 
@@ -1230,6 +1235,70 @@ class TreatmentPlanService:
         )
 
         return True
+
+    @staticmethod
+    async def follow_treatment_surfaces(
+        db: AsyncSession, clinic_id: UUID, treatment_id: UUID
+    ) -> None:
+        """Follow a surface edit made on the odontogram (classic chart).
+
+        The new surfaces change ``treatment.price_snapshot``. Like the
+        unified odontogram's replacement, the plan item takes the new price
+        (pending sessions rescaled, completed ones kept, as in
+        ``_reprice_sessions``) and the draft quote line is replaced through
+        ``treatment_removed`` + ``treatment_added`` (the budget handlers
+        no-op on a non-draft quote). A locked plan refuses the edit with
+        ``PlanLockedError``. A treatment on no plan is left alone.
+        """
+        plan_id = (
+            await db.execute(
+                select(PlannedTreatmentItem.treatment_plan_id).where(
+                    PlannedTreatmentItem.treatment_id == treatment_id,
+                    PlannedTreatmentItem.clinic_id == clinic_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if plan_id is None:
+            return
+        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        if plan is None:
+            return
+        if _is_plan_locked(plan):
+            raise PlanLockedError("Plan is locked by an active budget")
+        item = next((i for i in plan.items if i.treatment_id == treatment_id), None)
+        if item is None or item.treatment is None:
+            return
+        if _budget_line_pricing(item)[0] > 1:
+            # Instalment line (N x P): its sessions were set from the
+            # instalment price, not from the surfaces. Leave it as before.
+            return
+
+        # ``item.treatment`` is the publisher's identity-map instance: it
+        # already holds the new surfaces and price.
+        if item.treatment.price_snapshot is not None:
+            TreatmentPlanService._reprice_sessions(
+                plan, {treatment_id: Decimal(str(item.treatment.price_snapshot))}
+            )
+        await db.flush()
+
+        if plan.budget_id is None:
+            return
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_TREATMENT_REMOVED,
+            {
+                "plan_id": str(plan.id),
+                "item_id": str(item.id),
+                "treatment_id": str(treatment_id),
+                "clinic_id": str(clinic_id),
+                "budget_id": str(plan.budget_id),
+            },
+            db=db,
+        )
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_TREATMENT_ADDED,
+            _treatment_added_payload(plan, item),
+            db=db,
+        )
 
     @staticmethod
     async def _load_item_with_sessions(
