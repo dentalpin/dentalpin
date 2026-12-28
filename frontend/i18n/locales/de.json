@@ -502,7 +502,10 @@
         "imagingStudy": "Bildgebungsstudie",
         "orthoCaseCreated": "Kieferorthopädischer Fall eröffnet",
         "orthoStatusChanged": "Kieferorthopädischer Status aktualisiert",
-        "orthoControl": "Kieferorthopädische Kontrolle"
+        "orthoControl": "Kieferorthopädische Kontrolle",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Alle",
@@ -597,7 +600,20 @@
       "addressPlaceholder": "Adresse der/des Erziehungsberechtigten",
       "notes": "Notizen",
       "notesPlaceholder": "Zusätzliche Anmerkungen...",
-      "remove": "Erziehungsberechtigte/n entfernen"
+      "remove": "Erziehungsberechtigte/n entfernen",
+      "lookup": {
+        "label": "Bereits registrierten Erziehungsberechtigten suchen",
+        "placeholder": "Name, Ausweisnummer oder Telefon...",
+        "searching": "Suche...",
+        "noResults": "Keine Ergebnisse gefunden. Sie können die Daten manuell eingeben.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Erziehungsberechtigter",
+        "copiedFrom": "Daten von {name} kopiert. Bitte prüfen und speichern",
+        "confirmTitle": "Aktuelle Daten ersetzen?",
+        "confirmBody": "Es sind bereits Daten eingetragen. Durch die Daten von {name} ersetzen?",
+        "confirmAction": "Daten ersetzen",
+        "cancelAction": "Abbrechen"
+      }
     }
   },
   "patientDetail": {
@@ -927,6 +943,15 @@
         "sameArchRequired": "Die Zähne müssen im selben Kiefer liegen"
       },
       "sectionLabel": "Behandlungen über mehrere Zähne"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1325,15 +1350,7 @@
     "pending": {
       "title": "Ausstehend",
       "allCaughtUp": "Alles erledigt",
-      "partialError": "Einige Zähler konnten nicht geladen werden",
-      "sources": {
-        "calls": "Anstehende Anrufe",
-        "budgets": "Unbeantwortete Kostenvoranschläge",
-        "plans": "Pläne ohne Termin",
-        "onlineRequests": "Online-Anfragen",
-        "failedMessages": "Fehlgeschlagene Nachrichten",
-        "openTasks": "Offene Aufgaben"
-      }
+      "partialError": "Einige Zähler konnten nicht geladen werden"
     }
   },
   "search": {
@@ -1675,6 +1692,8 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "common": {
+    "viewPdf": "PDF ansehen",
+    "pdfLoadError": "Die PDF-Datei konnte nicht geladen werden. Bitte erneut versuchen.",
     "andMore": "+{count} weitere",
     "save": "Speichern",
     "add": "Hinzufügen",
@@ -1975,6 +1994,7 @@
     "categoryOrder": "Reihenfolge",
     "noCategories": "Keine Kategorien. Legen Sie eine an oder laden Sie den Standardkatalog.",
     "inactiveCategories": "Inaktive Kategorien",
+    "inactiveCategoryGroup": "Behandlungen aus gelöschten Kategorien",
     "reactivate": "Reaktivieren",
     "deleteCategoryConfirm": "Die Kategorie wird deaktiviert; ihre Behandlungen bleiben erhalten. Fortfahren?",
     "systemCategoryNote": "Systemkategorien können nicht bearbeitet oder gelöscht werden.",
@@ -2116,6 +2136,15 @@
     },
     "filters": {
       "allStatuses": "Alle Status"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Diesen Behandlungsplan löschen?",
@@ -2345,7 +2374,8 @@
         "toggleDescription": "Gilt für alle Benutzer dieser Praxis mit Leserecht für Behandlungspläne.",
         "saved": "Einstellung für das einheitliche Zahnschema aktualisiert"
       }
-    }
+    },
+    "pendingCounter": "Pläne ohne Termin"
   },
   "pipeline": {
     "title": "Plan-Pipeline",
@@ -2445,6 +2475,7 @@
     "actions": {
       "send": "An Patienten senden",
       "accept": "Kostenvoranschlag annehmen",
+      "sendAgain": "Erneut senden",
       "acceptPartial": "Ausgewählte annehmen",
       "reject": "Ablehnen",
       "cancel": "Kostenvoranschlag stornieren",
@@ -2612,7 +2643,8 @@
     },
     "validity": {
       "expired": "Abgelaufen",
-      "expiresIn": "Läuft in {days} T. ab"
+      "expiresIn": "Läuft in {days} T. ab",
+      "expiresToday": "Läuft heute ab"
     },
     "pdf": {
       "generating": "PDF wird erzeugt...",
@@ -2756,7 +2788,8 @@
         "save": "Speichern"
       },
       "saved": "Einstellungen gespeichert"
-    }
+    },
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
   },
   "notifications": {
     "messageDetail": {
@@ -2866,15 +2899,18 @@
     "missingSchedules": "Die Zeitplanung ist inaktiv. Erinnerungen erfolgen nach Stunden.",
     "missingHours": "Keine wöchentlichen Öffnungszeiten. Bis zur Einrichtung gelten Stunden.",
     "reminderMode": "Erinnerungszeit",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "Bei Erstellung senden",
+    "recallDaysBefore": "{count} Tag vorher | {count} Tage vorher",
+    "byHours": "Stunde vorher | Stunden vorher",
+    "byOpenDays": "Öffnungstag vorher | Öffnungstage vorher",
+    "openDaysHint": "Tage, an denen die Praxis geschlossen ist, zählen nicht. Bei 1 Tag Vorlauf geht die Erinnerung für einen Montagstermin am Freitag raus, wenn die Praxis dann geöffnet ist.",
+    "atClinicTime": "um",
     "calendarRange": "1 bis 30 Tage und eine gültige Uhrzeit eingeben.",
     "hoursBefore": "Std. vorher",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Senden",
+    "atClinicTimeLabel": "Sendezeit (Praxiszeit)",
+    "fallbackToggle": "Ersatzwert: {hours} Std.",
+    "fallbackIntro": "Fehlt der Kalender, senden",
     "hoursBeforeRange": "Geben Sie eine ganze Stundenzahl von 1 bis 168 ein.",
     "testConnection": "Verbindung testen",
     "testEmailTitle": "Test-E-Mail senden",

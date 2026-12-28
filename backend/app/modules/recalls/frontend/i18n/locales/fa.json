@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "چکاپ‌های دوره‌ای",
+    "appointmentLinked": "نوبت پیوند داده شد",
     "callList": "فهرست تماس",
-    "noRecallsThisMonth": "این ماه چکاپ دوره‌ای در انتظاری وجود ندارد",
+    "noMatchingRecalls": "چکاپ دوره‌ای مطابقی وجود ندارد",
     "showingRange": "نمایش {from} تا {to} از {total}",
     "filters": {
       "month": "ماه",
@@ -11,6 +12,8 @@
       "status": "وضعیت",
       "priority": "اولویت",
       "overdue": "نمایش موارد عقب‌افتاده",
+      "toCall": "برای تماس",
+      "allMonths": "همه ماه‌ها",
       "any": "همه",
       "thisMonth": "این ماه"
     },
@@ -98,6 +101,7 @@
       "submit": "ثبت تماس"
     },
     "attempts": {
+      "last": "آخرین تماس",
       "toggle": "تماس‌ها ({count})",
       "empty": "هنوز تماسی ثبت نشده است.",
       "loadError": "تماس‌ها بارگیری نشد.",
@@ -135,6 +139,7 @@
       "body": "پس از این درمان، یک چکاپ دوره‌ای در {month} پیشنهاد می‌کنیم ({reason}).",
       "create": "ایجاد چکاپ دوره‌ای",
       "dismiss": "بستن"
-    }
+    },
+    "pendingCounter": "تماس‌های لازم"
   }
 }

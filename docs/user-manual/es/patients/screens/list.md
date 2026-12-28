@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: e53c3a3b
 screenshots:
   - patients.png
 ---
@@ -41,6 +41,7 @@ buscar, filtrar, abrir la ficha de un paciente o crear uno nuevo.
 
 1. Escribe nombre, apellido, teléfono o número de documento en la caja
    de búsqueda. La consulta filtra por coincidencias exactas y parciales.
+   Puedes escribir `munoz` para encontrar a Muñoz.
    Un teléfono se encuentra igual que se guardara: a partir de 6 dígitos
    se ignoran espacios, guiones, paréntesis y el prefijo de país ("+34").
    La búsqueda también mira los teléfonos secundarios del paciente (casa,

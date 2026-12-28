@@ -502,7 +502,10 @@
         "imagingStudy": "Imaging study",
         "orthoCaseCreated": "Orthodontic case opened",
         "orthoStatusChanged": "Orthodontic status updated",
-        "orthoControl": "Orthodontic check-up"
+        "orthoControl": "Orthodontic check-up",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "All",
@@ -597,7 +600,20 @@
       "addressPlaceholder": "Guardian's address",
       "notes": "Notes",
       "notesPlaceholder": "Additional remarks...",
-      "remove": "Remove guardian"
+      "remove": "Remove guardian",
+      "lookup": {
+        "label": "Search registered guardian",
+        "placeholder": "Name, ID number, or phone...",
+        "searching": "Searching...",
+        "noResults": "No results found. You can enter the details manually.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Guardian",
+        "copiedFrom": "Details copied from {name}. Review and save",
+        "confirmTitle": "Replace current details?",
+        "confirmBody": "Guardian details are already filled in. Replace them with {name}'s details?",
+        "confirmAction": "Replace details",
+        "cancelAction": "Cancel"
+      }
     }
   },
   "patientDetail": {
@@ -927,6 +943,15 @@
         "sameArchRequired": "Teeth must be in the same dental arch"
       },
       "sectionLabel": "Multi-tooth treatments"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1325,15 +1350,7 @@
     "pending": {
       "title": "Pending",
       "allCaughtUp": "All caught up",
-      "partialError": "Some counters could not be loaded",
-      "sources": {
-        "calls": "Calls to make",
-        "budgets": "Unanswered quotes",
-        "plans": "Plans without appointment",
-        "onlineRequests": "Online requests",
-        "failedMessages": "Failed messages",
-        "openTasks": "Open tasks"
-      }
+      "partialError": "Some counters could not be loaded"
     }
   },
   "search": {
@@ -1675,6 +1692,8 @@
     "deleteFailed": "Failed to delete"
   },
   "common": {
+    "viewPdf": "View PDF",
+    "pdfLoadError": "Could not load the PDF. Try again.",
     "andMore": "+{count} more",
     "save": "Save",
     "add": "Add",
@@ -1975,6 +1994,7 @@
     "categoryOrder": "Order",
     "noCategories": "No categories. Create one or load the default catalog.",
     "inactiveCategories": "Inactive categories",
+    "inactiveCategoryGroup": "Treatments in deleted categories",
     "reactivate": "Reactivate",
     "deleteCategoryConfirm": "The category will be deactivated; its treatments are kept. Continue?",
     "systemCategoryNote": "System categories cannot be edited or deleted.",
@@ -2116,6 +2136,15 @@
     },
     "filters": {
       "allStatuses": "All statuses"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Delete this treatment plan?",
@@ -2345,7 +2374,8 @@
         "toggleDescription": "Applies to all users of this clinic who can read treatment plans.",
         "saved": "Single odontogram setting updated"
       }
-    }
+    },
+    "pendingCounter": "Plans without appointment"
   },
   "pipeline": {
     "title": "Plans pipeline",
@@ -2445,6 +2475,7 @@
     "actions": {
       "send": "Send to patient",
       "accept": "Accept quote",
+      "sendAgain": "Send again",
       "acceptPartial": "Accept selected",
       "reject": "Reject",
       "cancel": "Cancel quote",
@@ -2612,7 +2643,8 @@
     },
     "validity": {
       "expired": "Expired",
-      "expiresIn": "Expires in {days}d"
+      "expiresIn": "Expires in {days}d",
+      "expiresToday": "Expires today"
     },
     "pdf": {
       "generating": "Generating PDF...",
@@ -2756,7 +2788,8 @@
         "save": "Save"
       },
       "saved": "Settings saved"
-    }
+    },
+    "pendingCounter": "Unanswered quotes"
   },
   "notifications": {
     "messageDetail": {
@@ -2866,8 +2899,11 @@
     "missingSchedules": "Schedules is inactive. Reminders use hours before the visit.",
     "missingHours": "No weekly shifts are set. Reminders use hours until you configure clinic opening hours.",
     "reminderMode": "Reminder timing",
+    "recallOnCreation": "Send when created",
+    "recallDaysBefore": "{count} day before | {count} days before",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
+    "openDaysHint": "Days when the clinic is closed don’t count. With 1 day’s notice, a Monday appointment triggers a reminder on Friday if the clinic is open that day.",
     "atClinicTime": "at",
     "calendarRange": "Enter 1 to 30 days and a valid time.",
     "hoursBefore": "h before",

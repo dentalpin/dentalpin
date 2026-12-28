@@ -65,6 +65,9 @@ None.
   (#1527). The default moves only by setting `is_default: true` on another
   active type. A row already left default+inactive can be repaired with
   `is_active: true` or `is_default: false`.
+- **`PUT /vat-types/{id}` replaces `names`** — like categories and items,
+  the service stores the dict as sent; the Settings > VAT types edit
+  dialog merges the current-language name into the stored names (#1940).
 - **`VatType.legal_note`** — statutory clause the invoice PDF prints
   when a line uses the type (e.g. the Spanish dental exemption,
   art. 20.Uno.5º LIVA — seeded by the `es` preset, backfilled by
@@ -72,9 +75,13 @@ None.
   `is_default`, #237 precedent). Billing reads it via
   `vat_legal_notes_for_invoice` (#204).
 - **Name search matches values only** — `_names_contain` in `service.py`
-  runs `EXISTS (… jsonb_each_text(names) … ILIKE)`. Never search
+  runs `EXISTS (… jsonb_each_text(names) … fold_contains)`. Never search
   `cast(names AS text)`: it also matches the locale keys, so "es" listed
-  every item (#1374).
+  every item (#1374). Both search paths fold the code and localized names.
+- **Deleting a category only deactivates it** — its treatments stay active and
+  every picker (`/items`, `/items/search`, `/odontogram-treatments`) keeps
+  offering them. Settings → Catalog lists them under a "Treatments in deleted
+  categories" group so they stay editable (#1932).
 - **Pricing rules live in `pricing.py`** — keep service code thin and
   delegate calculations there.
 - **Seed data** is shipped via `seed.py` and idempotent — re-running it

@@ -15,6 +15,7 @@
     "empty": "Noch keine Verknüpfungen. Mit „Verbrauchsmaterial verknüpfen“ ordnen Sie einer Behandlung einen Artikel zu.",
     "noMatches": "Keine Treffer",
     "duplicate": "Diese Behandlung verbraucht diesen Artikel bereits.",
-    "editTitle": "Verbrauchsmaterial bearbeiten"
+    "editTitle": "Verbrauchsmaterial bearbeiten",
+    "itemInactive": "Inaktiv"
   }
 }

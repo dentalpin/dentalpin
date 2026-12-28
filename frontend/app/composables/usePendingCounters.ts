@@ -1,40 +1,17 @@
-import { PERMISSIONS, type PermissionValue } from '~/config/permissions'
+import type { PermissionValue } from '~/config/permissions'
 import type { ActiveModule, ApiResponse, PaginatedResponse } from '~/types'
-import { clinicNow, toISODate } from '~/utils/wallClock'
+import {
+  listPendingCounters,
+  type PendingCounterQuery,
+  type PendingCounterSpec,
+  type PendingCounterTone,
+  type PendingQueryContext
+} from '~/composables/usePendingRegistry'
 
-export type PendingSourceId
-  = | 'calls'
-    | 'budgets'
-    | 'plans'
-    | 'onlineRequests'
-    | 'failedMessages'
-    | 'openTasks'
-
-export type PendingCounterTone = 'default' | 'warning' | 'danger'
-
-export interface PendingQueryContext {
-  timeZone?: string | null
-  now?: Date
-}
-
-export interface PendingSourceQuery {
-  to: string
-  apiUrls: readonly string[]
-  responseShape: 'paginated' | 'count'
-}
-
-export interface PendingSourceSpec {
-  id: PendingSourceId
-  module: string
-  permission: PermissionValue
-  labelKey: string
-  icon: string
-  tone: PendingCounterTone
-  buildQuery: (ctx?: PendingQueryContext) => PendingSourceQuery
-}
+export type { PendingCounterQuery, PendingCounterSpec, PendingCounterTone, PendingQueryContext }
 
 export interface PendingCounterItem {
-  id: PendingSourceId
+  id: string
   module: string
   permission: PermissionValue
   labelKey: string
@@ -44,148 +21,13 @@ export interface PendingCounterItem {
   count: number
 }
 
-export const FAILED_MESSAGES_LOOKBACK_DAYS = 7
-
-export function failedMessagesDateFrom(timeZone?: string | null, now?: Date): string {
-  const base = now ? new Date(now.getTime()) : clinicNow(timeZone)
-  base.setDate(base.getDate() - FAILED_MESSAGES_LOOKBACK_DAYS)
-  return toISODate(base)
-}
-
-export const PENDING_SOURCES: readonly PendingSourceSpec[] = [
-  {
-    id: 'calls',
-    module: 'recalls',
-    permission: PERMISSIONS.recalls.read,
-    labelKey: 'dashboard.pending.sources.calls',
-    icon: 'i-lucide-phone-call',
-    tone: 'default',
-    buildQuery: () => {
-      const overdue = 'true'
-      // PR #1957 introduces status=to_call on /recalls and GET /api/v1/recalls/.
-      // Until #1957 is merged into main, keep status=__any__ in the link and sum
-      // pending + contacted_no_answer for the count.
-      const linkParams = new URLSearchParams({
-        overdue,
-        month: '',
-        status: '__any__'
-      })
-      const countStatuses = ['pending', 'contacted_no_answer'] as const
-      return {
-        to: `/recalls?${linkParams.toString()}`,
-        apiUrls: countStatuses.map((status) => {
-          const params = new URLSearchParams({
-            status,
-            overdue,
-            page_size: '1'
-          })
-          return `/api/v1/recalls/?${params.toString()}`
-        }),
-        responseShape: 'paginated'
-      }
-    }
-  },
-  {
-    id: 'budgets',
-    module: 'budget',
-    permission: PERMISSIONS.budget.read,
-    labelKey: 'dashboard.pending.sources.budgets',
-    icon: 'i-lucide-file-clock',
-    tone: 'warning',
-    buildQuery: () => {
-      const filters = { status: 'sent' }
-      return {
-        to: `/budgets?${new URLSearchParams(filters).toString()}`,
-        apiUrls: [
-          `/api/v1/budget/budgets?${new URLSearchParams({ ...filters, page_size: '1' }).toString()}`
-        ],
-        responseShape: 'paginated'
-      }
-    }
-  },
-  {
-    id: 'plans',
-    module: 'treatment_plan',
-    permission: PERMISSIONS.treatmentPlans.read,
-    labelKey: 'dashboard.pending.sources.plans',
-    icon: 'i-lucide-clipboard-list',
-    tone: 'default',
-    buildQuery: () => {
-      const filters = { tab: 'sin_cita' }
-      return {
-        to: `/treatment-plans?${new URLSearchParams(filters).toString()}`,
-        apiUrls: [
-          `/api/v1/treatment_plan/treatment-plans/pipeline?${new URLSearchParams({ ...filters, page_size: '1' }).toString()}`
-        ],
-        responseShape: 'paginated'
-      }
-    }
-  },
-  {
-    id: 'onlineRequests',
-    module: 'online_booking',
-    permission: PERMISSIONS.onlineBooking.read,
-    labelKey: 'dashboard.pending.sources.onlineRequests',
-    icon: 'i-lucide-calendar-clock',
-    tone: 'warning',
-    buildQuery: () => ({
-      to: '/online-booking',
-      apiUrls: ['/api/v1/online_booking/requests/count'],
-      responseShape: 'count'
-    })
-  },
-  {
-    id: 'failedMessages',
-    module: 'notifications',
-    permission: PERMISSIONS.notifications.logsRead,
-    labelKey: 'dashboard.pending.sources.failedMessages',
-    icon: 'i-lucide-mail-warning',
-    tone: 'danger',
-    buildQuery: (ctx) => {
-      const filters = {
-        status: 'failed',
-        date_from: failedMessagesDateFrom(ctx?.timeZone, ctx?.now)
-      }
-      return {
-        to: `/messages?${new URLSearchParams(filters).toString()}`,
-        apiUrls: [
-          `/api/v1/notifications/logs?${new URLSearchParams({
-            ...filters,
-            direction: 'outbound',
-            page_size: '1'
-          }).toString()}`
-        ],
-        responseShape: 'paginated'
-      }
-    }
-  },
-  {
-    id: 'openTasks',
-    module: 'staff_tasks',
-    permission: PERMISSIONS.staffTasks.read,
-    labelKey: 'dashboard.pending.sources.openTasks',
-    icon: 'i-lucide-check-square',
-    tone: 'default',
-    buildQuery: () => {
-      const status = 'open'
-      return {
-        to: `/tasks?${new URLSearchParams({ status }).toString()}`,
-        apiUrls: [
-          `/api/v1/staff_tasks/?${new URLSearchParams({ task_status: status, page_size: '1' }).toString()}`
-        ],
-        responseShape: 'paginated'
-      }
-    }
-  }
-] as const
-
 export function hasAnyPendingSource(
   can: (permission: string) => boolean,
   activeModules: ActiveModule[] | null | undefined
 ): boolean {
   if (!activeModules?.length) return false
   const installed = new Set(activeModules.map(m => m.name))
-  return PENDING_SOURCES.some(src => installed.has(src.module) && can(src.permission))
+  return listPendingCounters().some(src => installed.has(src.module) && can(src.permission))
 }
 
 function toCount(value: unknown): number {
@@ -198,7 +40,7 @@ function toCount(value: unknown): number {
 
 async function fetchSourceCount(
   api: ReturnType<typeof useApi>,
-  query: PendingSourceQuery
+  query: PendingCounterQuery
 ): Promise<number> {
   if (query.responseShape === 'count') {
     const res = await api.get<ApiResponse<number>>(query.apiUrls[0]!, { errorToast: false })
@@ -223,11 +65,11 @@ export function usePendingCounters() {
   const loaded = ref(false)
   let revision = 0
 
-  const eligibleSources = computed<PendingSourceSpec[]>(() => {
+  const eligibleSources = computed<PendingCounterSpec[]>(() => {
     const activeList = active.value
     if (!activeList?.length) return []
     const installed = new Set(activeList.map(m => m.name))
-    return PENDING_SOURCES.filter(src => installed.has(src.module) && can(src.permission))
+    return listPendingCounters().filter(src => installed.has(src.module) && can(src.permission))
   })
 
   const hasErrors = computed(() => loaded.value && failedCount.value > 0)

@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Reconvocações",
+    "appointmentLinked": "Consulta associada",
     "callList": "Lista de chamadas",
-    "noRecallsThisMonth": "Sem reconvocações pendentes este mês",
+    "noMatchingRecalls": "Não há reconvocações que correspondam aos filtros",
     "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
       "month": "Mês",
@@ -11,7 +12,9 @@
       "status": "Estado",
       "priority": "Prioridade",
       "overdue": "Mostrar em atraso",
+      "toCall": "A ligar",
       "any": "Qualquer",
+      "allMonths": "Todos os meses",
       "thisMonth": "Este mês"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "Registar tentativa"
     },
     "attempts": {
+      "last": "Última tentativa",
       "toggle": "Tentativas ({count})",
       "empty": "Ainda não há tentativas registadas.",
       "loadError": "Não foi possível carregar as tentativas.",
@@ -135,6 +139,7 @@
       "body": "Após este tratamento sugerimos uma reconvocação em {month} ({reason}).",
       "create": "Criar reconvocação",
       "dismiss": "Dispensar"
-    }
+    },
+    "pendingCounter": "Chamadas por fazer"
   }
 }

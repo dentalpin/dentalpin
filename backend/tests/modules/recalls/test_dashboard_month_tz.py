@@ -78,10 +78,10 @@ async def test_completed_this_month_follows_the_clinic_month_on_any_host(
         )
         answers.append((zone, stats["completed_this_month"], stats["conversion_rate"]))
 
-    # Two June completions and one June cancellation, whatever the host zone.
+    # Two June completions and no recorded contacts, whatever the host zone.
     assert answers == [
-        ("UTC", 2, 0.6667),
-        ("Europe/Madrid", 2, 0.6667),
-        ("America/New_York", 2, 0.6667),
-        ("Asia/Tokyo", 2, 0.6667),
+        ("UTC", 2, None),
+        ("Europe/Madrid", 2, None),
+        ("America/New_York", 2, None),
+        ("Asia/Tokyo", 2, None),
     ]

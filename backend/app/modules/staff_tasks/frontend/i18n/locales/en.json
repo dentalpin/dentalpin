@@ -26,7 +26,8 @@
       "low": "Low",
       "normal": "Normal",
       "high": "High"
-    }
+    },
+    "pendingCounter": "Open tasks"
   },
   "nav": {
     "staffTasks": "Staff tasks"

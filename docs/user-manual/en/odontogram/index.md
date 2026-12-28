@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -35,7 +35,11 @@ Click any chip to open a popover showing the treatment name, status badge (**Pla
 
 ## Screens
 
-This module ships no Nuxt pages of its own.
+This module provides controls within the patient record.
+
+## Changing the professional on a performed treatment
+
+This module provides controls within the patient record.
 
 ## Marking a treatment performed
 
@@ -43,6 +47,14 @@ In the treatment edit modal, **Mark as performed** has a **Performed by**
 selector, pre-filled with you when you are a professional. Choose another
 professional when someone else did the work; the history then shows
 "Performed by X (Recorded by Y)".
+
+## Changing the surfaces of a planned treatment
+
+When you change the surfaces of a planned treatment in the edit modal, its
+price is recalculated. If the treatment is on a treatment plan, the plan and
+its draft quote take the new surfaces and price. Once the quote has been sent
+or accepted, the plan is locked and the change is refused. Correcting the
+surfaces of a performed treatment does not touch the plan or the quote.
 
 ## Single odontogram (trial)
 
@@ -63,6 +75,7 @@ Bridges and splints are not in this view yet. Turning the option off immediately
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Technical references
 

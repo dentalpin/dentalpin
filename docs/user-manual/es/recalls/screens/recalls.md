@@ -27,7 +27,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 2fff8fb8
+last_verified_commit: f2621ecd
 ---
 
 # Lista de llamadas
@@ -39,21 +39,28 @@ registrar el intento, mover el recall al siguiente estado.
 
 ## De un vistazo
 
-- **Filtro por mes** — el selector arranca en el mes actual. La cola
-  muestra los recalls cuyo `due_month` cae en el mes elegido.
-- **Cuatro contadores arriba** — *Vencen esta semana*, *Vencidos*,
-  *Programadas este mes*, *Tasa de conversión*. Se recalculan al
-  cambiar cualquier filtro. La conversión es citas programadas /
-  recalls vencidos del mes. *Vencen esta semana* cuenta los recalls
-  abiertos con fecha exacta dentro de la semana actual, de lunes a
-  domingo (hora de la clínica); los recalls solo con mes cuentan en el
-  mes, no en la semana.
-- **Filtros adicionales** — motivo, estado, prioridad y un
-  conmutador *Vencidos*. Los filtros van en la URL: puedes guardar o
-  compartir el enlace.
-- **Estado por defecto:** *pendiente*. Los recalls *hechos*,
-  *cancelados* o *necesita revisión* solo aparecen al cambiar el
-  filtro de estado.
+- **Por llamar** es la vista inicial. Incluye *Pendiente* y *No contesta*.
+  Si apuntaste *Cita agendada* y venció el recordatorio sin cita
+  enlazada, vuelve a aparecer aquí. Elige *Rechazado* en **Estado** para consultar las negativas. Usa
+  *Todos* para ver todos los estados.
+- **Mes** empieza en el mes actual. Elige **Todos los meses** para
+  quitar el filtro. **Mostrar atrasados** ignora el mes elegido y
+  muestra **Todos los meses** y reúne las llamadas vencidas.
+  Al apagarlo recuperas el mes que tenías seleccionado.
+- **Vencen esta semana** cuenta las llamadas por hacer con vencimiento
+  entre lunes y domingo en la zona horaria de la clínica. Si el
+  recordatorio carece de día exacto, cuenta en la semana del día 1
+  de su mes, aunque ese lunes sea del mes anterior.
+- **Atrasados** cuenta las llamadas por hacer de meses anteriores y las fechas exactas ya pasadas del mes actual.
+  Con **Mostrar atrasados** activo, muestra el total de la lista filtrada.
+- **Citados este mes** cuenta los recordatorios en estado *Citado* del
+  mes actual. Los citados vencidos sin enlace vuelven a **Por llamar**
+  y cuentan como contactos sin conversión. **Conversión** divide los citados o hechos entre los
+  recordatorios contactados del mes seleccionado. Con todos los meses
+  o atrasados se usa el mes actual. Cada recordatorio cuenta una sola vez.
+  Un cierre manual cuenta si hubo un intento o una cita enlazada.
+- **Motivo**, **Estado** y **Prioridad** permiten acotar la lista.
+  Los filtros se guardan en la URL para compartirla.
 - **Exclusiones automáticas:** pacientes archivados o con
   `do_not_contact = true` no salen en la cola activa; sus recalls
   pasan a la cola **Necesita revisión**.
@@ -64,7 +71,7 @@ registrar el intento, mover el recall al siguiente estado.
   prioridad y estado salen en el idioma de la interfaz, como en
   pantalla. El archivo se abre en Excel con las tildes correctas.
 - **Páginas de 50** — bajo la lista, *Mostrando X–Y de N* da el total
-  del mes y un paginador cambia de página. Al cambiar un filtro o el
+  de la lista y un paginador cambia de página. Al cambiar un filtro o el
   mes se vuelve a la página 1; una acción sobre una fila vuelve a leer
   la página actual, para que un recall que sale del filtro no oculte
   el siguiente.
@@ -73,15 +80,19 @@ registrar el intento, mover el recall al siguiente estado.
 
 > Requiere `recalls.write`.
 
-1. Pulsa **Llamar** en la fila. Se abre un mini-popover con los
-   teléfonos del paciente y los botones de resultado.
-2. Selecciona el resultado: *No contesta*, *Programada*, *Rechaza*,
-   *Hecho*. Cada uno registra un intento y mueve el recall al estado
-   correspondiente.
-3. Si el paciente acepta una cita, pulsa **Agendar cita** en la fila.
-   La agenda se abre con el paciente preseleccionado y, al guardar,
-   el recall se enlaza automáticamente y pasa a
-   *contactado/programado*.
+1. Pulsa **Llamar** para abrir el teléfono del dispositivo. Usa el
+   botón **No contesta** para registrar ese resultado en un toque.
+2. En **Registrar intento**, elige el canal y el resultado. Si has
+   acordado una cita, puedes anotar **Cita agendada** antes o después
+   de crearla. La fila muestra la fecha y el resultado del último intento.
+3. Pulsa **Agendar cita** para abrir la agenda con el paciente y el
+   recordatorio seleccionados. Al guardar verás **Cita enlazada**. Si ya
+   anotaste *Cita agendada*, puedes encontrarla con el filtro *Citado*.
+4. Si creas la cita directamente en la agenda, el enlace automático
+   requiere un único recordatorio compatible sin cita, incluido uno
+   marcado como *Citado*. El motivo de la cita puede ser distinto.
+   Al completar la cita pasa a *Hecho*. Si la
+   cancelas, vuelve a *Pendiente* y aparece en **Por llamar**.
 
 ## Consultar intentos anteriores
 
@@ -121,10 +132,10 @@ nuevo desde la fila, el registro abierto se actualiza.
   que no se sugiere recall para ese motivo.
 - **Un paciente con cita ya creada sigue en pendiente.** El auto-enlace
   solo dispara cuando hay **un único** recall activo que coincida. Si
-  hay dos o más, enlázalo a mano desde la fila con **Agendar cita**.
+  hay dos o más, selecciona el recordatorio antes de crear la cita.
 - **Un paciente no aparece y debería.** Comprueba que no esté
   archivado o marcado con *No contactar* en su ficha — en ese caso su
   recall se ha movido a **Necesita revisión** (filtro de estado).
   Al restaurar un paciente archivado, esos recalls vuelven a la cola.
-- **La conversión sale en cero.** El mes elegido aún no tiene recalls
-  vencidos, o todos están aún pendientes.
+- **Conversión muestra «–».** En ese mes todavía no hay recordatorios
+  contactados. Si hubo intentos sin citas ni cierres, verás **0 %**.

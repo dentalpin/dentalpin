@@ -1,6 +1,7 @@
 # Changelog — staff_tasks module
 
 ## Unreleased
+- feat(#1948): register the "open tasks" counter of the Home Pending card from the module (`registerPendingCounter`); `/tasks` reads `?status=`.
 
 - feat(tasks): read and sync `?status=` query parameter on `/tasks` so links can open the board pre-filtered (e.g. `?status=open`).
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.

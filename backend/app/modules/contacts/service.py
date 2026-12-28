@@ -8,6 +8,8 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.text_search import fold_contains
+
 from .models import Contact
 from .schemas import ContactCreate, ContactUpdate
 
@@ -47,7 +49,7 @@ class ContactService:
         if search:
             stmt = stmt.where(
                 or_(
-                    Contact.name.icontains(search, autoescape=True),
+                    fold_contains(Contact.name, search),
                     Contact.notes.icontains(search, autoescape=True),
                 )
             )

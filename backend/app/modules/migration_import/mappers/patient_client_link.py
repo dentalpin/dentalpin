@@ -45,12 +45,15 @@ class PatientClientLinkMapper:
         source_id: str,
         source_system: str,
     ) -> UUID | None:
-        existing = await ctx.resolver.get("patient_client_link", canonical_uuid)
-        if existing is not None:
-            return existing
-
         patient_uuid = payload.get("patient_uuid")
         client_uuid = payload.get("client_uuid")
+        existing = await ctx.resolver.get("patient_client_link", canonical_uuid)
+        if existing is not None:
+            # The index lives for one run: a resumed import needs it too (#1784).
+            if client_uuid:
+                ctx.client_to_patients.setdefault(str(client_uuid), []).append(existing)
+            return existing
+
         if not patient_uuid or not client_uuid:
             return None
 

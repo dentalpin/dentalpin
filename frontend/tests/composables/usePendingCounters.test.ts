@@ -1,14 +1,14 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { PERMISSIONS } from '~/config/permissions'
+import { hasAnyPendingSource, usePendingCounters } from '~/composables/usePendingCounters'
 import {
-  PENDING_SOURCES,
-  failedMessagesDateFrom,
-  hasAnyPendingSource,
-  usePendingCounters,
-  type PendingSourceId
-} from '~/composables/usePendingCounters'
+  clearPendingCounters,
+  listPendingCounters,
+  registerPendingCounter,
+  unregisterPendingCounter,
+  type PendingCounterSpec
+} from '~/composables/usePendingRegistry'
 import { clearSlots, resolveSlot } from '~/composables/useModuleSlots'
 import registerPendingSlot from '~/plugins/pending.slots.client'
 import type { ActiveModule } from '~/types'
@@ -57,230 +57,156 @@ function makeActiveModules(names: string[]): ActiveModule[] {
   }))
 }
 
-const ALL_MODULES = [
-  'recalls',
-  'budget',
-  'treatment_plan',
-  'online_booking',
-  'notifications',
-  'staff_tasks'
-]
-
-const ALL_PERMISSIONS = [
-  PERMISSIONS.recalls.read,
-  PERMISSIONS.budget.read,
-  PERMISSIONS.treatmentPlans.read,
-  PERMISSIONS.onlineBooking.read,
-  PERMISSIONS.notifications.logsRead,
-  PERMISSIONS.staffTasks.read
-]
-
-function expectedLinks(): Record<PendingSourceId, string> {
-  const dateFrom = failedMessagesDateFrom('Europe/Madrid')
+// The host knows no module: it only sees whatever modules registered.
+function fake(id: string, module: string, permission: string, order: number, shape: 'paginated' | 'count' = 'paginated'): PendingCounterSpec {
   return {
-    calls: '/recalls?overdue=true&month=&status=__any__',
-    budgets: '/budgets?status=sent',
-    plans: '/treatment-plans?tab=sin_cita',
-    onlineRequests: '/online-booking',
-    failedMessages: `/messages?status=failed&date_from=${dateFrom}`,
-    openTasks: '/tasks?status=open'
+    id,
+    module,
+    permission: permission as PendingCounterSpec['permission'],
+    labelKey: `fake.${id}`,
+    icon: 'i-lucide-circle',
+    tone: 'default',
+    order,
+    buildQuery: () => ({
+      to: `/${id}?status=x`,
+      apiUrls: [`/api/${id}?status=x&page_size=1`],
+      responseShape: shape
+    })
   }
 }
 
-const SAMPLE_COUNTS: Record<PendingSourceId, number> = {
-  calls: 5, // 3 pending + 2 contacted_no_answer
-  budgets: 4,
-  plans: 2,
-  onlineRequests: 3,
-  failedMessages: 1,
-  openTasks: 6
-}
+const A = fake('alpha', 'mod_a', 'alpha.read', 10)
+const B = fake('beta', 'mod_b', 'beta.read', 20)
+const C = fake('gamma', 'mod_c', 'gamma.read', 30, 'count')
+const COUNTS: Record<string, number> = { alpha: 4, beta: 2, gamma: 7 }
 
-function mockAllEndpoints(overrides: Partial<Record<PendingSourceId, () => Promise<unknown>>> = {}) {
+function mockEndpoints(overrides: Record<string, () => Promise<unknown>> = {}) {
   apiGet.mockImplementation((url: string) => {
-    if (url.startsWith('/api/v1/recalls/?status=pending&overdue=true&page_size=1')) {
-      return overrides.calls
-        ? overrides.calls()
-        : Promise.resolve({ data: [], total: 3, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/recalls/?status=contacted_no_answer&overdue=true&page_size=1')) {
-      return overrides.calls
-        ? overrides.calls()
-        : Promise.resolve({ data: [], total: 2, page: 1, page_size: 1 })
-    }
-    if (url === '/api/v1/budget/budgets?status=sent&page_size=1') {
-      return overrides.budgets
-        ? overrides.budgets()
-        : Promise.resolve({ data: [], total: 4, page: 1, page_size: 1 })
-    }
-    if (url === '/api/v1/treatment_plan/treatment-plans/pipeline?tab=sin_cita&page_size=1') {
-      return overrides.plans
-        ? overrides.plans()
-        : Promise.resolve({ data: [], total: 2, page: 1, page_size: 1 })
-    }
-    if (url === '/api/v1/online_booking/requests/count') {
-      return overrides.onlineRequests
-        ? overrides.onlineRequests()
-        : Promise.resolve({ data: 3 })
-    }
-    if (url.startsWith('/api/v1/notifications/logs?status=failed&date_from=')) {
-      return overrides.failedMessages
-        ? overrides.failedMessages()
-        : Promise.resolve({ data: [], total: 1, page: 1, page_size: 1 })
-    }
-    if (url === '/api/v1/staff_tasks/?task_status=open&page_size=1') {
-      return overrides.openTasks
-        ? overrides.openTasks()
-        : Promise.resolve({ data: [], total: 6, page: 1, page_size: 1 })
-    }
-    return Promise.reject(new Error(`Unexpected URL: ${url}`))
+    const id = url.replace(/^\/api\//, '').split('?')[0]!
+    if (overrides[id]) return overrides[id]()
+    if (!(id in COUNTS)) return Promise.reject(new Error(`Unexpected URL: ${url}`))
+    return Promise.resolve(id === 'gamma' ? { data: COUNTS[id] } : { data: [], total: COUNTS[id], page: 1, page_size: 1 })
   })
 }
 
 beforeEach(() => {
   apiGet.mockReset()
-  grantedPermissions.current = new Set(ALL_PERMISSIONS)
-  activeModules.current = ref<ActiveModule[] | null>(makeActiveModules(ALL_MODULES))
+  grantedPermissions.current = new Set(['alpha.read', 'beta.read', 'gamma.read'])
+  activeModules.current = ref<ActiveModule[] | null>(makeActiveModules(['mod_a', 'mod_b', 'mod_c']))
+  clearPendingCounters()
+  registerPendingCounter(C)
+  registerPendingCounter(A)
+  registerPendingCounter(B)
   clearSlots()
 })
 
-describe('usePendingCounters', () => {
-  it('exposes the six sources with exact target routes', () => {
-    const links = expectedLinks()
-    expect(PENDING_SOURCES.map(s => s.id)).toEqual([
-      'calls',
-      'budgets',
-      'plans',
-      'onlineRequests',
-      'failedMessages',
-      'openTasks'
-    ])
-    for (const src of PENDING_SOURCES) {
-      expect(src.buildQuery({ timeZone: 'Europe/Madrid' }).to).toBe(links[src.id])
-    }
+describe('pending counter registry', () => {
+  it('lists registered counters by order, and replaces an entry registered twice', () => {
+    expect(listPendingCounters().map(c => c.id)).toEqual(['alpha', 'beta', 'gamma'])
+    registerPendingCounter({ ...A, order: 50 })
+    expect(listPendingCounters().map(c => c.id)).toEqual(['beta', 'gamma', 'alpha'])
+    unregisterPendingCounter('beta')
+    expect(listPendingCounters().map(c => c.id)).toEqual(['gamma', 'alpha'])
   })
+})
 
-  it.each(PENDING_SOURCES)('source "$id": renders count with permission and installed module', async (src) => {
-    const links = expectedLinks()
-    grantedPermissions.current = new Set([src.permission])
-    activeModules.current!.value = makeActiveModules([src.module])
-    mockAllEndpoints()
-
+describe('usePendingCounters', () => {
+  it('renders each registered counter with its own link and count, in order', async () => {
+    mockEndpoints()
     const { counters, refresh } = usePendingCounters()
     await refresh()
-
-    expect(counters.value).toHaveLength(1)
-    expect(counters.value[0]?.id).toBe(src.id)
-    expect(counters.value[0]?.count).toBe(SAMPLE_COUNTS[src.id])
-    expect(counters.value[0]?.to).toBe(links[src.id])
+    expect(counters.value.map(c => [c.id, c.count, c.to])).toEqual([
+      ['alpha', 4, '/alpha?status=x'],
+      ['beta', 2, '/beta?status=x'],
+      ['gamma', 7, '/gamma?status=x']
+    ])
     for (const call of apiGet.mock.calls) {
       expect(call[1]).toEqual({ errorToast: false })
     }
   })
 
-  it.each(PENDING_SOURCES)('source "$id": omitted and never fetched without permission', async (src) => {
-    grantedPermissions.current = new Set(ALL_PERMISSIONS.filter(p => p !== src.permission))
-    mockAllEndpoints()
-
+  it('omits and never fetches a counter without its permission', async () => {
+    grantedPermissions.current = new Set(['alpha.read', 'gamma.read'])
+    mockEndpoints()
     const { counters, refresh } = usePendingCounters()
     await refresh()
-
-    expect(counters.value.map(c => c.id)).not.toContain(src.id)
-    expect(counters.value).toHaveLength(5)
+    expect(counters.value.map(c => c.id)).toEqual(['alpha', 'gamma'])
+    expect(apiGet.mock.calls.some(c => String(c[0]).startsWith('/api/beta'))).toBe(false)
   })
 
-  it.each(PENDING_SOURCES)('source "$id": omitted when its module is not installed', async (src) => {
-    activeModules.current!.value = makeActiveModules(ALL_MODULES.filter(m => m !== src.module))
-    mockAllEndpoints()
-
+  it('omits a counter whose module is not installed', async () => {
+    activeModules.current!.value = makeActiveModules(['mod_a', 'mod_c'])
+    mockEndpoints()
     const { counters, refresh } = usePendingCounters()
     await refresh()
-
-    expect(counters.value.map(c => c.id)).not.toContain(src.id)
-    expect(counters.value).toHaveLength(5)
+    expect(counters.value.map(c => c.id)).toEqual(['alpha', 'gamma'])
   })
 
-  it.each(PENDING_SOURCES)('source "$id": 404 hides only that counter while the other five still load', async (src) => {
-    const err404 = Object.assign(new Error('Not Found'), { statusCode: 404 })
-    mockAllEndpoints({ [src.id]: () => Promise.reject(err404) })
-
+  it('a module that never registered simply has no counter', async () => {
+    unregisterPendingCounter('beta')
+    mockEndpoints()
     const { counters, refresh } = usePendingCounters()
     await refresh()
+    expect(counters.value.map(c => c.id)).toEqual(['alpha', 'gamma'])
+  })
 
-    expect(counters.value.map(c => c.id)).not.toContain(src.id)
-    expect(counters.value).toHaveLength(5)
-    for (const item of counters.value) {
-      expect(item.count).toBe(SAMPLE_COUNTS[item.id])
-    }
+  it('a failing counter is reported and hides only that counter', async () => {
+    mockEndpoints({ beta: () => Promise.reject(Object.assign(new Error('Not Found'), { statusCode: 404 })) })
+    const { counters, failedCount, hasErrors, refresh } = usePendingCounters()
+    await refresh()
+    expect(counters.value.map(c => c.id)).toEqual(['alpha', 'gamma'])
+    expect(failedCount.value).toBe(1)
+    expect(hasErrors.value).toBe(true)
   })
 
   it('sets allZero when every visible counter is 0 and none failed', async () => {
-    mockAllEndpoints({
-      calls: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      budgets: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      plans: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      onlineRequests: () => Promise.resolve({ data: 0 }),
-      failedMessages: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      openTasks: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 })
+    mockEndpoints({
+      alpha: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
+      beta: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
+      gamma: () => Promise.resolve({ data: 0 })
     })
-
     const { counters, allZero, hasErrors, refresh } = usePendingCounters()
     await refresh()
-
-    expect(counters.value).toHaveLength(6)
+    expect(counters.value).toHaveLength(3)
     expect(allZero.value).toBe(true)
     expect(hasErrors.value).toBe(false)
   })
 
-  it('keeps allZero false and sets hasErrors when one source fails and the rest are 0', async () => {
-    mockAllEndpoints({
-      calls: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      budgets: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      plans: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
-      onlineRequests: () => Promise.resolve({ data: 0 }),
-      failedMessages: () => Promise.reject(Object.assign(new Error('Server Error'), { statusCode: 500 })),
-      openTasks: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 })
+  it('keeps allZero false and sets hasErrors when one counter fails and the rest are 0', async () => {
+    mockEndpoints({
+      alpha: () => Promise.resolve({ data: [], total: 0, page: 1, page_size: 1 }),
+      beta: () => Promise.reject(Object.assign(new Error('Server Error'), { statusCode: 500 })),
+      gamma: () => Promise.resolve({ data: 0 })
     })
-
-    const { counters, allZero, hasErrors, failedCount, refresh } = usePendingCounters()
+    const { counters, allZero, hasErrors, refresh } = usePendingCounters()
     await refresh()
-
-    expect(counters.value).toHaveLength(5)
-    expect(failedCount.value).toBe(1)
+    expect(counters.value).toHaveLength(2)
     expect(allZero.value).toBe(false)
     expect(hasErrors.value).toBe(true)
   })
 
   it('refetches fresh values on subsequent calls without stale caching (#1561)', async () => {
-    let taskCount = 2
-    grantedPermissions.current = new Set([PERMISSIONS.staffTasks.read])
-    activeModules.current!.value = makeActiveModules(['staff_tasks'])
-    mockAllEndpoints({
-      openTasks: () => Promise.resolve({ data: [], total: taskCount, page: 1, page_size: 1 })
-    })
-
+    let alpha = 2
+    mockEndpoints({ alpha: () => Promise.resolve({ data: [], total: alpha, page: 1, page_size: 1 }) })
     const first = usePendingCounters()
     await first.refresh()
     expect(first.counters.value[0]?.count).toBe(2)
-
-    taskCount = 7
+    alpha = 9
     const second = usePendingCounters()
     await second.refresh()
-    expect(second.counters.value[0]?.count).toBe(7)
+    expect(second.counters.value[0]?.count).toBe(9)
   })
 
-  it('gates the dashboard.attention slot on having at least one permitted active source', async () => {
+  it('gates the dashboard.attention slot on having at least one permitted active counter', async () => {
     await registerPendingSlot(useNuxtApp())
-
     expect(hasAnyPendingSource(p => grantedPermissions.current.has(p), activeModules.current!.value)).toBe(true)
     const withAccess = resolveSlot('dashboard.attention', {}, { can: () => true })
-    expect(withAccess.map(e => e.id)).toContain('host.dashboard.pending')
     expect(withAccess.find(e => e.id === 'host.dashboard.pending')?.labelKey).toBe('dashboard.pending.title')
 
     grantedPermissions.current = new Set()
     expect(resolveSlot('dashboard.attention', {}, { can: () => true })).toEqual([])
 
-    grantedPermissions.current = new Set(ALL_PERMISSIONS)
+    grantedPermissions.current = new Set(['alpha.read'])
     activeModules.current!.value = []
     expect(resolveSlot('dashboard.attention', {}, { can: () => true })).toEqual([])
   })

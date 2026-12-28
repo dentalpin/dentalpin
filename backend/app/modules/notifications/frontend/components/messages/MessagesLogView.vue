@@ -188,6 +188,15 @@ function applyShortcut(mode: 'all' | 'failed' | 'pending' | 'consent') {
   }
 }
 
+// A header counter opens the rows it counted: the 30-day counters set the
+// date filter to the summary's window (`since`, a clinic day, open-ended),
+// "Pending now" has no window and clears it.
+function applyCounter(mode: 'failed' | 'pending' | 'consent') {
+  applyShortcut(mode)
+  dateFrom.value = mode === 'pending' ? '' : (summary.value?.since ?? '')
+  dateTo.value = ''
+}
+
 function clearFilters() {
   channel.value = ALL_SENTINEL
   statusFilter.value = ALL_SENTINEL
@@ -390,7 +399,7 @@ function canCancelRow(item: MessageLogItem): boolean {
           ? 'border-error bg-error/5'
           : 'border-default bg-surface hover:bg-surface-muted'"
         data-testid="counter-failed"
-        @click="applyShortcut('failed')"
+        @click="applyCounter('failed')"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-muted">
@@ -413,7 +422,7 @@ function canCancelRow(item: MessageLogItem): boolean {
           ? 'border-warning bg-warning/5'
           : 'border-default bg-surface hover:bg-surface-muted'"
         data-testid="counter-pending"
-        @click="applyShortcut('pending')"
+        @click="applyCounter('pending')"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-muted">
@@ -436,7 +445,7 @@ function canCancelRow(item: MessageLogItem): boolean {
           ? 'border-primary bg-primary/5'
           : 'border-default bg-surface hover:bg-surface-muted'"
         data-testid="counter-consent"
-        @click="applyShortcut('consent')"
+        @click="applyCounter('consent')"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-muted">

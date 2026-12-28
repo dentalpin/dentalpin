@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "O logótipo já inclui o nome da clínica",
+    "logoIncludesNameHelp": "Será mostrado apenas o logótipo, sem repetir o nome ao lado.",
     "rules": "Regras",
     "appearance": "Aparência",
     "perDay": "Limite diário",
@@ -251,7 +253,28 @@
       "changeButton": "Pedir esta hora",
       "conflict": "Essa hora já não está disponível. Escolha outra.",
       "rateLimited": "Demasiadas tentativas. Tente mais tarde.",
-      "error": "Algo correu mal. Tente de novo ou ligue para a clínica."
-    }
+      "error": "Algo correu mal. Tente de novo ou ligue para a clínica.",
+      "calendarTitle": "Adicionar ao meu calendário",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Transferir (.ics) · Apple / Outlook",
+      "calendarNote": "Apenas data, hora e clínica. Sem dados clínicos."
+    },
+    "latestStart": {
+      "title": "Hora limite de início para marcações online",
+      "help": "Online não serão oferecidas consultas que comecem depois desta hora. A clínica pode continuar a marcar a qualquer hora.",
+      "unlimited": "Sem limite",
+      "example": "Com 18:30, a última vaga online começa às 18:30, mesmo para uma consulta longa.",
+      "description": "Minutos desde a meia-noite no fuso horário da clínica.",
+      "days": {
+        "monday": "Segunda-feira",
+        "tuesday": "Terça-feira",
+        "wednesday": "Quarta-feira",
+        "thursday": "Quinta-feira",
+        "friday": "Sexta-feira",
+        "saturday": "Sábado",
+        "sunday": "Domingo"
+      }
+    },
+    "pendingCounter": "Pedidos online"
   }
 }

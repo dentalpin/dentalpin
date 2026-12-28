@@ -26,7 +26,8 @@
       "low": "Baixa",
       "normal": "Normal",
       "high": "Alta"
-    }
+    },
+    "pendingCounter": "Tarefas abertas"
   },
   "nav": {
     "staffTasks": "Tarefas da equipe"

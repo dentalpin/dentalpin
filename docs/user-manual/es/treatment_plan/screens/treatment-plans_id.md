@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/[id].vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: 672c1ee
+last_verified_commit: 3da239a6
 ---
 
 # Detalle del plan de tratamiento

@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Rappels",
+    "appointmentLinked": "Rendez-vous lié",
     "callList": "Liste d'appels",
-    "noRecallsThisMonth": "Aucun rappel en attente ce mois-ci",
+    "noMatchingRecalls": "Aucun rappel correspondant aux filtres",
     "showingRange": "{from}–{to} sur {total}",
     "filters": {
       "month": "Mois",
@@ -11,7 +12,9 @@
       "status": "Statut",
       "priority": "Priorité",
       "overdue": "Afficher les en retard",
+      "toCall": "À appeler",
       "any": "Tous",
+      "allMonths": "Tous les mois",
       "thisMonth": "Ce mois-ci"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "Enregistrer la tentative"
     },
     "attempts": {
+      "last": "Dernière tentative",
       "toggle": "Tentatives ({count})",
       "empty": "Aucune tentative enregistrée pour l’instant.",
       "loadError": "Impossible de charger les tentatives.",
@@ -135,6 +139,7 @@
       "body": "Après ce traitement, nous suggérons un rappel dans {month} ({reason}).",
       "create": "Créer le rappel",
       "dismiss": "Ignorer"
-    }
+    },
+    "pendingCounter": "Appels à passer"
   }
 }

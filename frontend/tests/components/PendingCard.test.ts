@@ -3,8 +3,11 @@ import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import PendingCard from '~/components/home/PendingCard.vue'
-import { failedMessagesDateFrom } from '~/composables/usePendingCounters'
-import { PERMISSIONS } from '~/config/permissions'
+import {
+  clearPendingCounters,
+  registerPendingCounter,
+  type PendingCounterSpec
+} from '~/composables/usePendingRegistry'
 import type { ActiveModule } from '~/types'
 
 const { apiGet, grantedPermissions, activeModules, currentClinic } = vi.hoisted(() => ({
@@ -56,65 +59,37 @@ function makeActiveModules(names: string[]): ActiveModule[] {
   }))
 }
 
-const ALL_MODULES = [
-  'recalls',
-  'budget',
-  'treatment_plan',
-  'online_booking',
-  'notifications',
-  'staff_tasks'
-]
+const IDS = ['calls', 'budgets', 'plans', 'onlineRequests', 'failedMessages', 'openTasks']
+const ALL_MODULES = IDS.map(id => `mod_${id}`)
+const ALL_PERMISSIONS = IDS.map(id => `${id}.read`)
 
-const ALL_PERMISSIONS = [
-  PERMISSIONS.recalls.read,
-  PERMISSIONS.budget.read,
-  PERMISSIONS.treatmentPlans.read,
-  PERMISSIONS.onlineBooking.read,
-  PERMISSIONS.notifications.logsRead,
-  PERMISSIONS.staffTasks.read
-]
+function fakeCounter(id: string, order: number): PendingCounterSpec {
+  return {
+    id,
+    module: `mod_${id}`,
+    permission: `${id}.read` as PendingCounterSpec['permission'],
+    labelKey: `fake.${id}`,
+    icon: 'i-lucide-circle',
+    tone: id === 'failedMessages' ? 'danger' : 'default',
+    order,
+    buildQuery: () => ({ to: `/${id}?x=1`, apiUrls: [`/api/${id}?page_size=1`], responseShape: 'paginated' })
+  }
+}
 
-function mockCounts(counts: {
-  pendingRecalls?: number
-  noAnswerRecalls?: number
-  budgets?: number
-  plans?: number
-  onlineRequests?: number
-  failedMessages?: number
-  openTasks?: number
-  failUrl?: string
-} = {}) {
+function mockCounts(counts: Record<string, number> = {}, failId?: string) {
   apiGet.mockImplementation((url: string) => {
-    if (counts.failUrl && url.startsWith(counts.failUrl)) {
+    const id = url.replace(/^\/api\//, '').split('?')[0]!
+    if (failId && id === failId) {
       return Promise.reject(Object.assign(new Error('Not Found'), { statusCode: 404 }))
     }
-    if (url.startsWith('/api/v1/recalls/?status=pending')) {
-      return Promise.resolve({ data: [], total: counts.pendingRecalls ?? 2, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/recalls/?status=contacted_no_answer')) {
-      return Promise.resolve({ data: [], total: counts.noAnswerRecalls ?? 1, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/budget/budgets')) {
-      return Promise.resolve({ data: [], total: counts.budgets ?? 4, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/treatment_plan/treatment-plans/pipeline')) {
-      return Promise.resolve({ data: [], total: counts.plans ?? 2, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/online_booking/requests/count')) {
-      return Promise.resolve({ data: counts.onlineRequests ?? 3 })
-    }
-    if (url.startsWith('/api/v1/notifications/logs')) {
-      return Promise.resolve({ data: [], total: counts.failedMessages ?? 1, page: 1, page_size: 1 })
-    }
-    if (url.startsWith('/api/v1/staff_tasks/')) {
-      return Promise.resolve({ data: [], total: counts.openTasks ?? 5, page: 1, page_size: 1 })
-    }
-    return Promise.reject(new Error(`Unexpected URL: ${url}`))
+    return Promise.resolve({ data: [], total: counts[id] ?? 1, page: 1, page_size: 1 })
   })
 }
 
 beforeEach(() => {
   apiGet.mockReset()
+  clearPendingCounters()
+  IDS.forEach((id, i) => registerPendingCounter(fakeCounter(id, i)))
   grantedPermissions.current = new Set(ALL_PERMISSIONS)
   activeModules.current = ref<ActiveModule[] | null>(makeActiveModules(ALL_MODULES))
   currentClinic.current = ref<{ id: string } | null>({ id: 'clinic-1' })
@@ -126,15 +101,7 @@ describe('PendingCard', () => {
     const wrapper = await mountSuspended(PendingCard)
     await flushPromises()
     try {
-      const dateFrom = failedMessagesDateFrom()
-      const expected: Array<[string, string, string]> = [
-        ['calls', '3', '/recalls?overdue=true&month=&status=__any__'],
-        ['budgets', '4', '/budgets?status=sent'],
-        ['plans', '2', '/treatment-plans?tab=sin_cita'],
-        ['onlineRequests', '3', '/online-booking'],
-        ['failedMessages', '1', `/messages?status=failed&date_from=${dateFrom}`],
-        ['openTasks', '5', '/tasks?status=open']
-      ]
+      const expected: Array<[string, string, string]> = IDS.map(id => [id, '1', `/${id}?x=1`])
       for (const [id, count, href] of expected) {
         const tile = wrapper.find(`[data-testid="pending-counter-${id}"]`)
         expect(tile.exists()).toBe(true)
@@ -149,15 +116,7 @@ describe('PendingCard', () => {
   })
 
   it('shows the "All caught up" state and dims zero tiles when every counter is 0', async () => {
-    mockCounts({
-      pendingRecalls: 0,
-      noAnswerRecalls: 0,
-      budgets: 0,
-      plans: 0,
-      onlineRequests: 0,
-      failedMessages: 0,
-      openTasks: 0
-    })
+    mockCounts(Object.fromEntries(IDS.map(id => [id, 0])))
     const wrapper = await mountSuspended(PendingCard)
     await flushPromises()
     try {
@@ -175,7 +134,7 @@ describe('PendingCard', () => {
   })
 
   it('hides a failing source (404) while keeping the remaining counters visible', async () => {
-    mockCounts({ failUrl: '/api/v1/notifications/logs' })
+    mockCounts({}, 'failedMessages')
     const wrapper = await mountSuspended(PendingCard)
     await flushPromises()
     try {
@@ -191,15 +150,7 @@ describe('PendingCard', () => {
   })
 
   it('does not show "All caught up" when remaining counters are 0 but one source fails, showing a subtle notice instead', async () => {
-    mockCounts({
-      pendingRecalls: 0,
-      noAnswerRecalls: 0,
-      budgets: 0,
-      plans: 0,
-      onlineRequests: 0,
-      openTasks: 0,
-      failUrl: '/api/v1/notifications/logs'
-    })
+    mockCounts(Object.fromEntries(IDS.map(id => [id, 0])), 'failedMessages')
     const wrapper = await mountSuspended(PendingCard)
     await flushPromises()
     try {

@@ -36,7 +36,8 @@ async def test_publish_commit_persists_row(db_session: AsyncSession, test_clinic
         {
             "clinic_id": str(test_clinic.id),
             "patient_id": str(uuid4()),
-            "user_id": str(uuid4()),
+            # The shape PatientService.create_patient publishes.
+            "created_by": str(uuid4()),
         },
         db=db_session,
     )
@@ -97,7 +98,7 @@ async def test_occurred_at_and_actor_attribution(db_session: AsyncSession, test_
         {
             "clinic_id": str(test_clinic.id),
             "appointment_id": str(uuid4()),
-            "actor_id": str(uuid4()),
+            "created_by": str(uuid4()),
             # ``start_time`` on this payload is a *future* visit time and is
             # deliberately NOT used as the journal timestamp; an explicit
             # occurred_at wins, else the handler stamps now().
@@ -159,7 +160,7 @@ async def test_malformed_ids_degrade_to_null_not_crash(
         {
             "clinic_id": str(test_clinic.id),
             "patient_id": "not-a-uuid",
-            "user_id": "system",
+            "created_by": "system",
         },
         db=db_session,
     )

@@ -26,7 +26,8 @@
       "low": "Alacsony",
       "normal": "Normál",
       "high": "Magas"
-    }
+    },
+    "pendingCounter": "Nyitott feladatok"
   },
   "nav": {
     "staffTasks": "Csapatfeladatok"

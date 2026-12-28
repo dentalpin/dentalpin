@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Recalls",
+    "appointmentLinked": "Appointment linked",
     "callList": "Call list",
-    "noRecallsThisMonth": "No pending recalls this month",
+    "noMatchingRecalls": "No matching recalls",
     "showingRange": "Showing {from}–{to} of {total}",
     "filters": {
       "month": "Month",
@@ -11,7 +12,9 @@
       "status": "Status",
       "priority": "Priority",
       "overdue": "Show overdue",
+      "toCall": "To call",
       "any": "Any",
+      "allMonths": "All months",
       "thisMonth": "This month"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "Log attempt"
     },
     "attempts": {
+      "last": "Last attempt",
       "toggle": "Attempts ({count})",
       "empty": "No attempts logged yet.",
       "loadError": "Could not load the attempts.",
@@ -135,6 +139,7 @@
       "body": "After this treatment we suggest a recall in {month} ({reason}).",
       "create": "Create recall",
       "dismiss": "Dismiss"
-    }
+    },
+    "pendingCounter": "Calls to make"
   }
 }

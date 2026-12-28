@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "The logo already includes the clinic name",
+    "logoIncludesNameHelp": "Only the logo will be shown, without repeating the name beside it.",
     "rules": "Rules",
     "appearance": "Appearance",
     "perDay": "Daily limit",
@@ -251,7 +253,28 @@
       "changeButton": "Request this time",
       "conflict": "That time is no longer available. Please choose another.",
       "rateLimited": "Too many attempts. Please try again later.",
-      "error": "Something went wrong. Please try again or call the clinic."
-    }
+      "error": "Something went wrong. Please try again or call the clinic.",
+      "calendarTitle": "Add to my calendar",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Download (.ics) · Apple / Outlook",
+      "calendarNote": "Date, time and clinic only. No clinical data."
+    },
+    "latestStart": {
+      "title": "Latest start time for online booking",
+      "help": "Online appointments starting after this time will not be offered. The clinic can still book at any time.",
+      "unlimited": "No limit",
+      "example": "For example, with 18:30, the last online slot starts at 18:30. A long appointment starting then is still offered.",
+      "description": "Minutes since midnight in the clinic’s time zone.",
+      "days": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      }
+    },
+    "pendingCounter": "Online requests"
   }
 }

@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Das Logo enthält bereits den Namen der Klinik",
+    "logoIncludesNameHelp": "Es wird nur das Logo angezeigt, ohne den Namen daneben zu wiederholen.",
     "rules": "Regeln",
     "appearance": "Darstellung",
     "perDay": "Tageslimit",
@@ -251,7 +253,28 @@
       "changeButton": "Diese Zeit anfragen",
       "conflict": "Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere.",
       "rateLimited": "Zu viele Versuche. Bitte später erneut versuchen.",
-      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen."
-    }
+      "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder die Praxis anrufen.",
+      "calendarTitle": "Zu meinem Kalender hinzufügen",
+      "calendarGoogle": "Google Kalender",
+      "calendarIcs": "Herunterladen (.ics) · Apple / Outlook",
+      "calendarNote": "Nur Datum, Uhrzeit und Klinik. Keine klinischen Daten."
+    },
+    "latestStart": {
+      "title": "Späteste Startzeit für Online-Buchungen",
+      "help": "Online werden keine Termine mit einem späteren Beginn angeboten. Die Praxis kann weiterhin zu jeder Zeit Termine vergeben.",
+      "unlimited": "Keine Begrenzung",
+      "example": "Bei 18:30 beginnt der letzte Online-Termin um 18:30, auch wenn er länger dauert.",
+      "description": "Minuten seit Mitternacht in der Zeitzone der Praxis.",
+      "days": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      }
+    },
+    "pendingCounter": "Online-Anfragen"
   }
 }

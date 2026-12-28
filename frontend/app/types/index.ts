@@ -309,6 +309,7 @@ export interface Appointment {
 
 export interface AppointmentCreate {
   patient_id: string
+  recall_id?: string
   professional_id: string
   cabinet?: string | null
   cabinet_id?: string | null
@@ -319,7 +320,7 @@ export interface AppointmentCreate {
   color?: string
 }
 
-export interface AppointmentUpdate extends Partial<AppointmentCreate> {
+export interface AppointmentUpdate extends Partial<Omit<AppointmentCreate, 'recall_id'>> {
   status?: Appointment['status']
 }
 
@@ -1203,6 +1204,8 @@ export interface NotificationTypeSettings {
   auto_send: boolean
   enabled: boolean
   hours_before?: number
+  recall_mode?: 'created' | 'before_due'
+  days_before?: number
   reminder_mode?: 'hours' | 'open_days'
   open_days_before?: number
   send_at?: string
