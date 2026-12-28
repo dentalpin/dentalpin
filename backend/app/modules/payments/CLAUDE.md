@@ -233,3 +233,7 @@ the public endpoints.
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Performer correction (#1818)
+
+On `odontogram.treatment.performer_changed`, lock the matching clinic, patient and treatment entry with a null session and update only its professional. A missing standalone entry is valid. The request owns the transaction.

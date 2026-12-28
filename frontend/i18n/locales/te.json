@@ -502,7 +502,10 @@
         "imagingStudy": "ఇమేజింగ్ అధ్యయనం",
         "orthoCaseCreated": "ఆర్థోడాంటిక్ కేసు తెరవబడింది",
         "orthoStatusChanged": "ఆర్థోడాంటిక్ స్థితి నవీకరించబడింది",
-        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ"
+        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "అన్నీ",
@@ -927,6 +930,15 @@
         "sameArchRequired": "దంతాలు ఒకే దవడలో ఉండాలి"
       },
       "sectionLabel": "అనేక దంతాల చికిత్సలు"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "తొలగించడం విఫలమైంది"
   },
   "common": {
+    "viewPdf": "PDF చూడండి",
+    "pdfLoadError": "PDF లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
     "andMore": "+{count} మరిన్ని",
     "save": "సేవ్ చేయండి",
     "add": "జోడించండి",
@@ -2432,6 +2446,7 @@
     "actions": {
       "send": "రోగికి పంపండి",
       "accept": "అంచనాను అంగీకరించండి",
+      "sendAgain": "మళ్లీ పంపండి",
       "acceptPartial": "ఎంచుకున్నవి అంగీకరించండి",
       "reject": "తిరస్కరించండి",
       "cancel": "అంచనా రద్దు చేయండి",
