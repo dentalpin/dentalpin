@@ -1,5 +1,7 @@
 # integrations module
 
+Public patient lookup uses `fold_contains` on first and last names. Phone, email and document filters use exact normalized values.
+
 Webhook subscriptions (REST Hooks) for third-party automations — issue
 #65. Phase 1: subscription CRUD, outbox-backed delivery with
 retry/backoff/auto-disable, Stripe-style HMAC signing, eight working

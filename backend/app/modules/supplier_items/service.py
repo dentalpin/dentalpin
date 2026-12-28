@@ -32,7 +32,7 @@ class SupplierItemService:
         # pass a Contact-only check and then fail the FK as a misleading 409.
         supplier_row = (
             await db.execute(
-                select(Supplier, Contact.name)
+                select(Supplier, Contact.name, Contact.is_active)
                 .join(Contact, Contact.id == Supplier.id)
                 .where(Supplier.id == payload.supplier_id, Supplier.clinic_id == clinic_id)
             )
@@ -40,6 +40,12 @@ class SupplierItemService:
         if not supplier_row:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Supplier not found")
         supplier_name: str = supplier_row[1]
+        # A deleted supplier is a soft-deleted Contact: it stays resolvable
+        # for history but must not take new prices.
+        if not supplier_row[2]:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Supplier is inactive"
+            )
 
         item = (
             await db.execute(
@@ -52,6 +58,11 @@ class SupplierItemService:
         if not item:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Inventory item not found"
+            )
+        if not item.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Inventory item is inactive",
             )
 
         # A soft-deleted link for the same pair is revived with the new
@@ -123,13 +134,21 @@ class SupplierItemService:
         page: int = 1,
         page_size: int = 20,
     ) -> tuple[list[tuple[SupplierItem, str, str]], int]:
-        """List active links with multi-tenancy, optional filters and pagination."""
+        """List active links with multi-tenancy, optional filters and pagination.
+
+        Links whose supplier was deleted (soft-deleted Contact) or whose
+        inventory item was deactivated are left out, as the reorder engine
+        does: neither end can be ordered from any more. ``get_link`` still
+        resolves them by id for historical references.
+        """
         stmt = (
             select(SupplierItem, Contact, InventoryItem)
             .join(Contact, Contact.id == SupplierItem.supplier_id)
             .join(InventoryItem, InventoryItem.id == SupplierItem.inventory_item_id)
             .where(SupplierItem.clinic_id == clinic_id)
             .where(SupplierItem.is_active.is_(True))
+            .where(Contact.is_active.is_(True))
+            .where(InventoryItem.is_active.is_(True))
         )
 
         if supplier_id is not None:

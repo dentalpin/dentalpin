@@ -40,7 +40,7 @@ depending on `contacts@con_0001`.
 - `create_supplier`: Creates `Contact(contact_type='supplier')` + `Supplier`
   in one transaction.
 - `list_suppliers`: Paginated join query with search filtering across
-  contact name/phone/email and `is_preferred` boolean filter.
+  contact name/phone/email and `is_preferred` boolean filter. Name matching ignores accents.
 - `get_supplier`: Retrieves the composite `(Contact, Supplier)` tuple,
   clinic-scoped.
 - `update_supplier`: Updates both rows atomically.

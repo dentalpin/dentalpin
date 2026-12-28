@@ -200,7 +200,7 @@ See [docs/user-manual/en/demo.md](docs/user-manual/en/demo.md) for full details 
 
 ### User Experience
 - **Visual Selectors** — Smart dropdowns showing recent patients and popular treatments
-- **Twelve-Language Interface** — English, Spanish, French, Portuguese (Portugal + Brazilian overlay), Tamil, Telugu, Hindi, German, Hungarian, Polish, Italian and Arabic — core app and every module
+- **Thirteen-Language Interface** — English, Spanish, French, Portuguese (Portugal + Brazilian overlay), Tamil, Telugu, Hindi, German, Hungarian, Polish, Italian, Arabic and Persian — core app and every module
 - **Dark Mode** — System-aware theme switching
 - **Responsive Design** — Works on desktop and tablet
 
@@ -212,13 +212,13 @@ See [docs/user-manual/en/demo.md](docs/user-manual/en/demo.md) for full details 
 
 ## Languages
 
-The interface ships in **twelve languages** — English, Español, Français, Português (Portugal and Brazilian),
-தமிழ் (Tamil), తెలుగు (Telugu), हिन्दी (Hindi), Deutsch, Magyar, Polski, Italiano and العربية (Arabic) — covering the core app **and
+The interface ships in **thirteen languages** — English, Español, Français, Português (Portugal and Brazilian),
+தமிழ் (Tamil), తెలుగు (Telugu), हिन्दी (Hindi), Deutsch, Magyar, Polski, Italiano, العربية (Arabic) and فارسی (Persian) — covering the core app **and
 every module layer**, with a CI-enforced key-parity test so locales can't silently
 drift. Polish uses its full three-form plural rules.
 
 Patient-facing communications (email templates, PDFs) currently render in
-every UI language, plus
+every UI language (Persian email templates are in progress, #1329), plus
 `pt-BR` as an overlay that only ships the templates whose wording differs from `pt`;
 each clinic picks its communication language independently of the staff UI language.
 

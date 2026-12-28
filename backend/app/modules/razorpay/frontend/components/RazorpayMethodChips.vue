@@ -29,7 +29,7 @@ interface Ctx {
 const props = defineProps<{ ctx: Ctx }>()
 
 const { t } = useI18n()
-const { getSettings } = useRazorpay()
+const { getAvailability } = useRazorpay()
 
 const RAILS: { id: string, method: GatewayMethod, icon: string, labelKey: string }[] = [
   { id: 'razorpay.qr', method: 'qr', icon: 'i-lucide-qr-code', labelKey: 'razorpay.collect.railUpiQr' },
@@ -38,12 +38,13 @@ const RAILS: { id: string, method: GatewayMethod, icon: string, labelKey: string
 ]
 
 // Only an active, keyed settings row offers the rails; until we know,
-// the chips render enabled so the row doesn't jump.
+// the chips render enabled so the row doesn't jump. Asks the
+// availability endpoint (payments.record.write), not the admin-only
+// settings, so every role that can collect gets usable chips.
 const configured = ref(true)
 onMounted(async () => {
   try {
-    const s = await getSettings()
-    configured.value = s.is_active && s.has_key_secret
+    configured.value = (await getAvailability()).available
   } catch {
     configured.value = false
   }

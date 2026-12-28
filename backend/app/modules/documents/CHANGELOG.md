@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(consents): phase 1 — explicit practitioner (`professional_id` column on `generated_documents`, migration `doc_0005`, reversible), pre-signature missing-data readiness check (`consent_readiness`, `missing_variables`, `POST /documents/consents/{id}/complete` with optional `patients.write`-gated patient save and link invalidation), and dedicated informed-consent PDF renderer (`consent_pdf.py`) with letterhead logo, single title, patient/practitioner metadata strip, flowing body, unbroken patient+practitioner signature block, and `@page` pagination across all `PDF_LOCALES` (including RTL and CJK). Prescriptions, certificates, referrals, radiology requests and already-signed consent PDFs are unchanged.
 - feat(#1871): the public signing page shows the patient's identity document and date of birth under their name, formatted like the signed PDF. When the patient signs, the signer ID field is prefilled with the ID on record (only if it passes the signer check); choosing guardian or representative clears it. The public payload gains `patient_id_document`, `patient_birth` and `signer_id_proposal`; nothing is exposed beyond what the PDF prints.
 - fix(security): PDFs render through `app.core.pdf_render`, which only loads `data:` images.

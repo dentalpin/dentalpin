@@ -45,6 +45,9 @@ class ConsumableLinkDetailed(ConsumableLinkResponse):
     treatment_code: str | None = None
     item_name: str
     item_unit: str | None = None
+    # False for a deactivated inventory item: the link is kept, but
+    # performing the treatment no longer deducts it.
+    item_is_active: bool = True
 
 
 class LinkOptionsTreatment(BaseModel):
