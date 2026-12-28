@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Termine per E-Mail zum Kalender hinzufügen",
     "appointmentCalendarHelp": "Bestätigungen und Erinnerungen enthalten eine .ics-Datei und einen Google-Kalender-Link. Absagen enthalten eine Stornierungsdatei.",
+    "budgetPublicLink": "Online-Link beim Versand von Kostenvoranschlägen einfügen",
+    "budgetPublicLinkHelp": "Fügt neben dem PDF den Link zum Online-Prüfen und -Unterschreiben des Kostenvoranschlags in E-Mails, Erinnerungen und WhatsApp-Nachrichten hinzu. Deaktivieren Sie dies, wenn die Adresse der Praxis von außen nicht erreichbar ist.",
     "conversation": {
       "awaitingManual": "Manueller Versand ausstehend",
       "manuallySent": "Versand vom Personal bestätigt",

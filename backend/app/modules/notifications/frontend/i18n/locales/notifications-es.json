@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Añadir la cita al calendario desde el correo",
     "appointmentCalendarHelp": "Adjunta un archivo .ics y ofrece un enlace a Google Calendar en confirmaciones y recordatorios. Las cancelaciones incluyen el archivo de cancelación.",
+    "budgetPublicLink": "Incluir el enlace en línea al enviar presupuestos",
+    "budgetPublicLinkHelp": "Incluye el enlace para revisar y firmar el presupuesto en línea junto al PDF en correos, recordatorios y mensajes de WhatsApp. Desactívalo si la dirección de la clínica no se abre desde fuera.",
     "conversation": {
       "awaitingManual": "Pendiente de envío manual",
       "manuallySent": "Envío declarado por el personal",
