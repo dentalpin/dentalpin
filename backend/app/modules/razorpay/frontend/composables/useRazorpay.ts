@@ -23,6 +23,12 @@ export interface RazorpaySettingsUpdate {
   is_active?: boolean
 }
 
+// GET /razorpay/availability — readable with payments.record.write, so
+// the "Record payment" chips work for every role allowed to collect.
+export interface RazorpayAvailability {
+  available: boolean
+}
+
 export type GatewayMethod = 'upi' | 'qr' | 'card' | 'payment_link'
 
 // Mirrors payment_gateways.constants.PaymentRequestState.
@@ -103,6 +109,11 @@ export function useRazorpay() {
     return res.data
   }
 
+  async function getAvailability() {
+    const res = await api.get<ApiResponse<RazorpayAvailability>>('/api/v1/razorpay/availability')
+    return res.data
+  }
+
   async function updateSettings(payload: RazorpaySettingsUpdate) {
     const res = await api.put<ApiResponse<RazorpaySettings>>('/api/v1/razorpay/settings', payload)
     return res.data
@@ -171,6 +182,7 @@ export function useRazorpay() {
 
   return {
     getSettings,
+    getAvailability,
     updateSettings,
     createPaymentRequest,
     getPaymentRequest,

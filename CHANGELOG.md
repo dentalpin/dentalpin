@@ -13,8 +13,12 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
+- **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
 - **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+- **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
+- **Razorpay:** dentists, assistants and receptionists can use the UPI QR, Checkout and payment-link options in "Record payment"; they were disabled with an "Access denied" message for everyone but admins (#1909).
 
 ### Added
 
@@ -31,7 +35,14 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Home:** the today tiles and timeline show the clinic's day when the device is set to another time zone (#1893).
+- **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
+- **Agenda:** when the browser is in a different time zone from the clinic, the agenda opens on the clinic's today and shows every appointment of the day, instead of missing the evening or morning ones (#1899).
+- **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
+- **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
+- **Notifications:** automatic appointment reminders also go out for a clinic that never opened the notification settings; before, it got confirmations but no reminders (#1911).
+- **Notifications:** the reminder timing in Settings → Notifications ("Send 24 hours before", "1 open day before at 10:00", the fallback hours) is translated again in Arabic, Chinese, French, German, Hindi, Hungarian, Italian, Polish, Portuguese, Tamil and Telugu; it was shown in English (#1913).
 
 ## [2.14.0] - 2026-12-23
 
@@ -106,6 +117,8 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Fixed
 
+- **Verifactu:** on a rejected invoice, staff no longer get a "Fix my fiscal data" button that opens a locked settings page, and hygienists no longer get an "Edit customer data" button they cannot save; the alert says to ask an administrator (#1903).
+- **Billing:** the Invoice from quote page shows the totals of the invoice it creates; with several lines carrying half a cent of VAT, its total was a few cents off (#1907).
 - **Treatment plans:** cancelling every session cancels the item, removes its unused planned odontogram treatment, and creates no earned payment. Active plans complete when all items are completed or cancelled; non-active plans reject last-session cancellation. Cancelled items remain visible, do not inflate plan totals, and leave accepted quotes unchanged (#1118, #1199, thanks @Ashwandhika-R).
 - **Patients:** the list filtered by debt loads when hundreds of patients match (#1477, thanks @ricksesp).
 - **Patient intake:** sending a first-visit form no longer stops the patient's reminders; communication choices apply once reception reviews them (#1524, thanks @ricksesp).

@@ -43,6 +43,8 @@ Authenticated with `Authorization: Bearer dp_...` against the token's
 Response: `PublicPatientResponse` — curated PII subset (id, names, contact,
 national_id, date_of_birth, status; no billing fields, no notes).
 
+The public patient search folds first and last names with `fold_contains` within the token’s clinic.
+
 ## Supported webhook triggers (8)
 
 | Event | Publisher | db= |

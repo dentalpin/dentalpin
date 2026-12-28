@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "Az AEAT elutasította ezt a Verifactu-rekordot",
       "rejectedBody": "Javítsa az alábbi adatokat, és automatikusan újraküldjük Subsanaciónként.",
+      "clinicDataAdminOnly": "A klinika adózási adatait csak adminisztrátor módosíthatja.",
       "pdfStaleTitle": "A letöltött PDF elavult lehet",
       "pdfStaleBody": "A QR-kód a javítás és az újraküldés után megváltozik. Töltse le újra a PDF-et, ha már elküldte a páciensnek.",
       "downloadAgain": "Friss PDF letöltése"

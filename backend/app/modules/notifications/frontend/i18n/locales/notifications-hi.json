@@ -2,6 +2,8 @@
  "notifications": {
   "appointmentCalendar": "ईमेल से कैलेंडर में अपॉइंटमेंट जोड़ें",
   "appointmentCalendarHelp": "पुष्टि और रिमाइंडर में .ics फ़ाइल और Google Calendar लिंक जोड़ें। रद्द करने पर रद्दीकरण फ़ाइल भेजें।",
+  "budgetPublicLink": "अनुमान भेजते समय ऑनलाइन लिंक शामिल करें",
+  "budgetPublicLinkHelp": "अनुमान ईमेल, रिमाइंडर और WhatsApp संदेशों में PDF के साथ ऑनलाइन समीक्षा और हस्ताक्षर का लिंक शामिल करें। यदि क्लिनिक का पता बाहर से नहीं खुलता है, तो इसे बंद कर दें।",
   "conversation": {
    "awaitingManual": "मैन्युअल रूप से भेजना बाकी है",
    "manuallySent": "स्टाफ़ ने भेजने की पुष्टि दर्ज की",

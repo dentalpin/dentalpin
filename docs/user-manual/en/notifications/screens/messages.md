@@ -21,7 +21,7 @@ related_paths:
   - backend/app/modules/notifications/frontend/components/messages/PatientConsentStatusCard.vue
   - backend/app/modules/notifications/frontend/components/messages/MessagesRolePermissionsCard.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
-last_verified_commit: f0bf8b93
+last_verified_commit: e53c3a3b
 ---
 
 # Messages
@@ -36,6 +36,7 @@ The **Messages** screen (`/messages`) lists outbound communications across email
 ## Filters and table
 
 - Filter by channel, status (with quick shortcuts **Failed**, **Pending**, and **Skipped by consent**), date range, message type (template), and patient or recipient search.
+  Type `rodriguez` to find messages for Rodríguez.
 - Active filters are synced to the URL query string so filtered views can be bookmarked or reloaded.
 - Each row displays date, channel icon, patient link, recipient address, message type, color-coded status badge (plus concrete skip reason when skipped), attempts, and origin (automatic event or manual).
 
