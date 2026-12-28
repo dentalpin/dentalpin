@@ -38,6 +38,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 - **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
+- **Notifications:** automatic appointment reminders also go out for a clinic that never opened the notification settings; before, it got confirmations but no reminders (#1911).
 
 ## [2.14.0] - 2026-12-23
 

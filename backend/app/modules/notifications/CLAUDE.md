@@ -222,6 +222,10 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   `null`, a bool, non-numeric or below 1, and caps it at a year. Clinics run
   in `clinic_id` order, each in its own savepoint, so one clinic's failure is
   logged and the others still get their reminders.
+- **The sweep walks every clinic** (#1911): `clinic_notification_settings` is
+  created lazily (first `GET /settings`), so a clinic without a row is
+  reminded with the defaults (enabled, auto_send, 24 h), like
+  `should_send`. The sweep never creates the row.
 
 - **No outbound network calls during a request.** Sending is queued via
   `tasks.py` (APScheduler) so the request transaction can commit
