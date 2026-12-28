@@ -95,7 +95,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
 
     expect(apiGet).toHaveBeenCalledWith(
       '/api/v1/patients_clinical/legal-guardian-candidates',
-      { q: 'Lucía', exclude_patient_id: 'child-99' }
+      { query: { q: 'Lucía', exclude_patient_id: 'child-99' } }
     )
 
     // Results show masked DNI, never raw DNI

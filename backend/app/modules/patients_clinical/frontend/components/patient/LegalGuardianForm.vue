@@ -139,7 +139,7 @@ async function runLookup(q: string) {
     if (props.excludePatientId) params.exclude_patient_id = props.excludePatientId
     const response = await api.get<ApiResponse<GuardianCandidateSummary[]>>(
       '/api/v1/patients_clinical/legal-guardian-candidates',
-      params
+      { query: params }
     )
     if (current !== lookupGeneration) return
     lookupResults.value = response.data ?? []
