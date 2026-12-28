@@ -187,3 +187,20 @@ async def test_expired_bookings_return_to_queue_only_without_a_link(
     assert stats["overdue"] == 2
     assert stats["scheduled_this_month"] == 4
     assert stats["conversion_rate"] == 0.8
+
+
+@pytest.mark.asyncio
+async def test_conversion_includes_attempted_cancelled_recall(
+    db_session, test_clinic, test_patient
+):
+    month = date(2026, 11, 1)
+    completed = _recall(test_clinic, test_patient, month, None, "done")
+    cancelled = _recall(test_clinic, test_patient, month, None, "cancelled")
+    completed.contact_attempt_count = 1
+    cancelled.contact_attempt_count = 1
+    db_session.add_all([completed, cancelled])
+    await db_session.commit()
+    stats = await RecallService.dashboard_stats(
+        db_session, test_clinic.id, today=date(2026, 11, 24), month=month
+    )
+    assert stats["conversion_rate"] == 0.5

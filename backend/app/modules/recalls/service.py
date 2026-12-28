@@ -783,10 +783,8 @@ class RecallService:
         target_month = _normalize_due_month(month or today)
         contacted = or_(
             Recall.status.in_(("contacted_no_answer", "contacted_declined", "contacted_scheduled")),
-            and_(
-                Recall.status == "done",
-                or_(Recall.contact_attempt_count > 0, Recall.linked_appointment_id.is_not(None)),
-            ),
+            Recall.contact_attempt_count > 0,
+            Recall.linked_appointment_id.is_not(None),
         )
         denominator = await count_where(Recall.due_month == target_month, contacted)
         converted = await count_where(
