@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "accountingExport": "خروجی برای حسابدار"
+  },
+  "accountingExport": {
+    "title": "خروجی برای حسابدار",
+    "subtitle": "فاکتورها و پرداخت‌های دوره را برای تحویل به حسابدار خود دانلود کنید.",
+    "period": "دوره",
+    "from": "از",
+    "to": "تا",
+    "presets": {
+      "currentMonth": "ماه جاری",
+      "previousMonth": "ماه قبل",
+      "currentQuarter": "فصل جاری",
+      "previousQuarter": "فصل قبل",
+      "yearToDate": "از ابتدای سال تاکنون",
+      "custom": "دلخواه"
+    },
+    "actions": {
+      "preview": "پیش‌نمایش",
+      "download": "دانلود (.zip)"
+    },
+    "counters": {
+      "invoices": "فاکتورها",
+      "payments": "پرداخت‌ها",
+      "base": "مبلغ پیش از مالیات",
+      "total": "جمع کل"
+    },
+    "cols": {
+      "numero": "شماره",
+      "fecha_emision": "تاریخ",
+      "cliente": "مشتری",
+      "nif": "شناسه مالیاتی",
+      "base": "مبلغ پیش از مالیات",
+      "cuota_iva": "مالیات بر ارزش افزوده",
+      "total": "جمع کل",
+      "estado": "وضعیت"
+    }
+  }
+}

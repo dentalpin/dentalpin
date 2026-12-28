@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(#1606): the actor of `odontogram.treatment.performed` is `recorded_by` (who logged it) when present, before `performed_by` (who did the work).
 
 - feat(#1595): Record unsigned consent deletions with the acting user, document and time.

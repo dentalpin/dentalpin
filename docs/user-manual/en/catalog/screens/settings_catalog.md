@@ -49,6 +49,7 @@ It is the price source for budgets, plans and invoices.
 
 - **Search and filter** treatments by text or category; the grouped view
   collapses/expands per category.
+  Search by code or name in any language. `extraccion` finds “Extracción”.
 - **New treatment** — the modal requires code, name and **category**;
   without categories nothing can be saved.
 - **Categories** (header button, `catalog.admin` only) — create, rename,

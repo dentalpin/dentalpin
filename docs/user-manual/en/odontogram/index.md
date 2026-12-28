@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -35,7 +35,11 @@ Click any chip to open a popover showing the treatment name, status badge (**Pla
 
 ## Screens
 
-This module ships no Nuxt pages of its own.
+This module provides controls within the patient record.
+
+## Changing the professional on a performed treatment
+
+This module provides controls within the patient record.
 
 ## Marking a treatment performed
 
@@ -63,6 +67,7 @@ Bridges and splints are not in this view yet. Turning the option off immediately
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Technical references
 

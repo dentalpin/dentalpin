@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(#1588): Expose a read-only clinic calendar through the active module registry.
 - fix(#1737): `find_free_slots` reads every page of the professional's bookings. It made one `list_appointments` call, which caps at 500 rows, so the bookings past the 500th were offered as free.
 

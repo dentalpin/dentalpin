@@ -18,6 +18,7 @@ Routes at `/api/v1/razorpay/`:
 | Method | Path | Auth |
 |---|---|---|
 | GET/PUT | `/settings` | `razorpay.settings.read` / `.write` |
+| GET | `/availability` | `payments.record.write` — `{available: bool}` only, for the collect chips (#1909) |
 | POST | `/webhook/{clinic_id}` | **PUBLIC** — per-clinic HMAC signature |
 
 Gateway collection/refund/status endpoints live in `payment_gateways`

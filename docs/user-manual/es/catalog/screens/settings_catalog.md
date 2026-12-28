@@ -49,6 +49,7 @@ categorías. Es la fuente de precios de presupuestos, planes y facturas.
 
 - **Buscar y filtrar** tratamientos por texto o categoría; la vista agrupada
   se pliega/despliega por categoría.
+  Puedes buscar por código o nombre en cualquier idioma. `extraccion` encuentra «Extracción».
 - **Nuevo tratamiento** — el modal exige código, nombre y **categoría**;
   sin categorías no se puede guardar.
 - **Categorías** (botón de cabecera, solo `catalog.admin`) — crear,

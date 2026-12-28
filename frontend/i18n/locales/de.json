@@ -502,7 +502,10 @@
         "imagingStudy": "Bildgebungsstudie",
         "orthoCaseCreated": "Kieferorthopädischer Fall eröffnet",
         "orthoStatusChanged": "Kieferorthopädischer Status aktualisiert",
-        "orthoControl": "Kieferorthopädische Kontrolle"
+        "orthoControl": "Kieferorthopädische Kontrolle",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Alle",
@@ -927,6 +930,15 @@
         "sameArchRequired": "Die Zähne müssen im selben Kiefer liegen"
       },
       "sectionLabel": "Behandlungen über mehrere Zähne"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1488,7 +1500,7 @@
     "userActive": "Benutzer aktiv",
     "isProfessional": "Ist behandelnd tätig",
     "isProfessionalHelp": "Erscheint im Terminkalender, hat Arbeitszeiten und kann Behandlungen zugewiesen bekommen. Auch ein Administrator kann behandeln.",
-    "professionalId": "Kammer-/Zulassungsnummer (Colegiado)",
+    "professionalId": "Kammer-/Zulassungsnummer",
     "professionalIdHelp": "Optional. Wird auf den Einwilligungserklärungen gedruckt.",
     "userInactiveNote": "(Kann sich nicht anmelden)",
     "saveChanges": "Änderungen speichern",
@@ -1662,6 +1674,8 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "common": {
+    "viewPdf": "PDF ansehen",
+    "pdfLoadError": "Die PDF-Datei konnte nicht geladen werden. Bitte erneut versuchen.",
     "andMore": "+{count} weitere",
     "save": "Speichern",
     "add": "Hinzufügen",
@@ -2433,6 +2447,7 @@
     "actions": {
       "send": "An Patienten senden",
       "accept": "Kostenvoranschlag annehmen",
+      "sendAgain": "Erneut senden",
       "acceptPartial": "Ausgewählte annehmen",
       "reject": "Ablehnen",
       "cancel": "Kostenvoranschlag stornieren",
@@ -2600,7 +2615,8 @@
     },
     "validity": {
       "expired": "Abgelaufen",
-      "expiresIn": "Läuft in {days} T. ab"
+      "expiresIn": "Läuft in {days} T. ab",
+      "expiresToday": "Läuft heute ab"
     },
     "pdf": {
       "generating": "PDF wird erzeugt...",
@@ -2854,15 +2870,15 @@
     "missingSchedules": "Die Zeitplanung ist inaktiv. Erinnerungen erfolgen nach Stunden.",
     "missingHours": "Keine wöchentlichen Öffnungszeiten. Bis zur Einrichtung gelten Stunden.",
     "reminderMode": "Erinnerungszeit",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "byHours": "Stunde vorher | Stunden vorher",
+    "byOpenDays": "Öffnungstag vorher | Öffnungstage vorher",
+    "atClinicTime": "um",
     "calendarRange": "1 bis 30 Tage und eine gültige Uhrzeit eingeben.",
     "hoursBefore": "Std. vorher",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Senden",
+    "atClinicTimeLabel": "Sendezeit (Praxiszeit)",
+    "fallbackToggle": "Ersatzwert: {hours} Std.",
+    "fallbackIntro": "Fehlt der Kalender, senden",
     "hoursBeforeRange": "Geben Sie eine ganze Stundenzahl von 1 bis 168 ein.",
     "testConnection": "Verbindung testen",
     "testEmailTitle": "Test-E-Mail senden",

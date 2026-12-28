@@ -432,6 +432,13 @@ class TreatmentPerform(BaseModel):
     price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
 
 
+class TreatmentPerformerUpdate(BaseModel):
+    """Only whole treatments can be changed here. Reject stale session requests."""
+
+    model_config = ConfigDict(extra="forbid")
+    performed_by: UUID
+
+
 class TreatmentListFilter(BaseModel):
     """Filter parameters for listing treatments."""
 
