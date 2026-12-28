@@ -11,7 +11,7 @@ import type { FreeSlotEntry } from '../../composables/useFreeSlots'
 import { findNextFreeSlotInRange } from '../../composables/useFreeSlots'
 import { useScheduleAvailability } from '../../composables/useScheduleAvailability'
 import { clinicNow } from '~~/app/utils/wallClock'
-import { formatLocalDate } from '../../utils/date'
+import { formatLocalDate, toWallClockIso } from '../../utils/date'
 
 interface ProfessionalWithColor extends Professional {
   color: string
@@ -80,8 +80,9 @@ async function fetchAppointmentsBatch(start: Date, end: Date): Promise<Appointme
   const byId = new Map<string, Appointment>()
   for (let page = 1; page <= MAX_PAGES; page++) {
     const params = new URLSearchParams({
-      start_date: start.toISOString(),
-      end_date: end.toISOString(),
+      // Clinic wall-clock bounds, read in the clinic's zone (#1899).
+      start_date: toWallClockIso(start),
+      end_date: toWallClockIso(end),
       page: String(page),
       page_size: String(PAGE_SIZE)
     })

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.schemas import ApiResponse
 from app.database import get_db
+from app.modules.notifications.documents import document_id, validate_document
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.models import ClinicChannelSettings, CommunicationMessage
 from app.modules.patients.models import Patient
@@ -46,6 +47,8 @@ class TrayItem(BaseModel):
     text: str
     created_at: datetime
     appointment_start_at: datetime | None
+    budget_id: UUID | None = None
+    invoice_id: UUID | None = None
 
 
 class Tray(BaseModel):
@@ -93,6 +96,8 @@ async def list_tray(
             text=row.body_text or "",
             created_at=row.created_at,
             appointment_start_at=appointment_start(row),
+            budget_id=document_id(row) if row.template_key == "budget_sent" else None,
+            invoice_id=document_id(row) if row.template_key == "invoice_sent" else None,
         )
         for row in rows
     ]
@@ -162,6 +167,8 @@ async def open_draft(message_id: UUID, ctx: Context, db: Db, _: Write) -> ApiRes
     reason = await unavailable_reason(db, row, datetime.now(UTC))
     if reason:
         raise HTTPException(409, reason)
+    if document_id(row) and not await validate_document(db, row):
+        raise HTTPException(409, "document_unavailable")
     return ApiResponse(
         data=f"https://wa.me/{row.to_address[1:]}?{urlencode({'text': row.body_text}, quote_via=quote)}"
     )

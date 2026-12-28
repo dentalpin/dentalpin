@@ -40,30 +40,6 @@ class OnlineBookingModule(BaseModule):
         },
     }
 
-    def get_settings(self) -> list[SettingSpec]:
-        return [
-            SettingSpec(
-                key=f"latest_start_{day}_minutes",
-                type="integer",
-                default=None,
-                nullable=True,
-                min_value=0,
-                max_value=1439,
-                permission="online_booking.settings",
-                label_key=f"onlineBooking.latestStart.days.{day}",
-                description_key="onlineBooking.latestStart.description",
-            )
-            for day in (
-                "monday",
-                "tuesday",
-                "wednesday",
-                "thursday",
-                "friday",
-                "saturday",
-                "sunday",
-            )
-        ]
-
     def get_models(self) -> list:
         return [BookingSettings, BookingRequest, BookingRateLimit]
 
@@ -87,6 +63,40 @@ class OnlineBookingModule(BaseModule):
 
     def get_permissions(self) -> list[str]:
         return ["read", "write", "settings"]
+
+    def get_settings(self) -> list[SettingSpec]:
+        return [
+            SettingSpec(
+                key="logo_includes_name",
+                type="boolean",
+                default=False,
+                permission="online_booking.settings",
+                label_key="onlineBooking.logoIncludesName",
+                description_key="onlineBooking.logoIncludesNameHelp",
+            ),
+            *(
+                SettingSpec(
+                    key=f"latest_start_{day}_minutes",
+                    type="integer",
+                    default=None,
+                    nullable=True,
+                    min_value=0,
+                    max_value=1439,
+                    permission="online_booking.settings",
+                    label_key=f"onlineBooking.latestStart.days.{day}",
+                    description_key="onlineBooking.latestStart.description",
+                )
+                for day in (
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday",
+                )
+            ),
+        ]
 
     def get_erasure_contributors(self) -> list[ErasureContributor]:
         from .erasure import OnlineBookingErasureContributor

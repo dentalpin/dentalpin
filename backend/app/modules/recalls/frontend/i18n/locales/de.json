@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Recalls",
+    "appointmentLinked": "Termin verknüpft",
     "callList": "Anrufliste",
-    "noRecallsThisMonth": "Keine ausstehenden Recalls in diesem Monat",
+    "noMatchingRecalls": "Keine passenden Rückrufe",
     "showingRange": "{from}–{to} von {total}",
     "filters": {
       "month": "Monat",
@@ -11,7 +12,9 @@
       "status": "Status",
       "priority": "Priorität",
       "overdue": "Überfällige anzeigen",
+      "toCall": "Anzurufen",
       "any": "Alle",
+      "allMonths": "Alle Monate",
       "thisMonth": "Dieser Monat"
     },
     "counters": {
@@ -94,6 +97,7 @@
       "submit": "Versuch protokollieren"
     },
     "attempts": {
+      "last": "Letzter Versuch",
       "toggle": "Versuche ({count})",
       "empty": "Noch keine Versuche erfasst.",
       "loadError": "Die Versuche konnten nicht geladen werden.",

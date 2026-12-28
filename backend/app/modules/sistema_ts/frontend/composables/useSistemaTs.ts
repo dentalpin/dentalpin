@@ -48,6 +48,7 @@ export interface TsDocument {
   created_at: string
   sent_at: string | null
   finished_at: string | null
+  can_retry: boolean
 }
 
 export interface Opposition {
@@ -66,6 +67,12 @@ export interface ItemType {
 
 export const TS_STATES = ['pending', 'sending', 'accepted', 'accepted_with_warnings', 'rejected', 'failed'] as const
 export const TIPI_SPESA = ['SR', 'IC', 'AD', 'PI', 'SP', 'AA', 'TK', 'FC', 'AS', 'CT'] as const
+
+/** What the service said about a document it accepted with warnings. */
+export function warningText(d: TsDocument): string {
+  if (d.state !== 'accepted_with_warnings') return ''
+  return (d.messages ?? []).map(m => `${m.codice}: ${m.descrizione}`).join('; ')
+}
 
 /** ISO timestamp → the viewer's locale, short. */
 export function fmtWhen(iso: string | null | undefined): string {

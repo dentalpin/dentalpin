@@ -209,6 +209,9 @@ class TreatmentConsumablesService:
                     "treatment_code": t.internal_code if t else None,
                     "item_name": i.name if i else "—",
                     "item_unit": i.unit if i else None,
+                    # Deactivated items keep their links but are not
+                    # deducted when the treatment is performed.
+                    "item_is_active": bool(i.is_active) if i else False,
                 }
             )
         return detailed

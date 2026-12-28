@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- feat(#1949): show "Add to my calendar" on `/p/booking/manage/{clinicId}` for open and late appointments when the clinic enables `appointment_calendar.enabled`. The existing `meta` endpoint returns the Google Calendar link and the email event as `calendar.google_url` and `calendar.content` in the selected language. The browser downloads the content as `appointment.ics`. The event includes the clinic's contact details and visit times, with the same UID, organizer and revision as the attachment. No clinical or patient data, migration, new route or permission.
+- feat(#1959): add clinic setting `logo_includes_name` (boolean, default `False`, declared via the ADR 0042 module settings registry under `online_booking.settings`, no migration). `GET /public/{clinic_id}/config` returns `branding.logo_includes_name` (`False` when no logo is uploaded) without exposing other `clinics.settings` keys. The settings form in `/online-booking` adds a checkbox under the logo (disabled without a logo, saved with the Save button) in all twelve module locales. When enabled with an uploaded logo, `/p/booking/manage/{clinicId}` hides the clinic name beside the logo, moves it into the image `alt`, and falls back to showing the name if the image fails to load.
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(i18n): on phones the public booking page shows one-letter weekday names in Persian and Arabic. These languages have no short names, and the full ones overlapped in the week row.
 
 - Allow clinics to set an optional latest online booking start for each weekday without restricting staff scheduling.
 - feat(#1728): make the `booking_confirmation` and `booking_rejection` requester email templates editable from Settings → Communications → Templates (email-only, using the variables passed by `_queue_email`). Clinic overrides take precedence at dispatch time and can be restored to the `ob_0003` system defaults.

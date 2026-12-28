@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#570 follow-up): the patient picker on the AI queue page now
   debounces its search 250 ms instead of firing an API call on every
   keystroke; a trailing timer is cleared on unmount.

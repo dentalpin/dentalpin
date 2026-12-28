@@ -59,6 +59,7 @@ type Limits = Record<LimitKey, number | null>
 const limitKey = (day: Weekday): LimitKey => `latest_start_${day}_minutes`
 const limits = ref<Limits>({} as Limits)
 const savedLimits = ref<Limits>({} as Limits)
+const limitsLoaded = ref(false)
 const timeLabel = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 function timeOptions(day: Weekday) {
   const step = Number(settingsData.value.slot_minutes)
@@ -86,6 +87,11 @@ const logoFile = ref<File | null>(null)
 const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
+const logoIncludesName = ref(false)
+const logoIncludesNameInitial = ref(false)
+const logoSettingLoaded = ref(false)
+const hasLogo = computed(() => Boolean(logoPreview.value || savedLogoUrl.value))
+const canEditLogoIncludesName = computed(() => hasLogo.value && logoSettingLoaded.value)
 const runtimeConfig = useRuntimeConfig()
 // Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
 const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
@@ -167,6 +173,7 @@ async function removeLogo() {
     logoPreview.value = ''
     if (savedLogoUrl.value) URL.revokeObjectURL(savedLogoUrl.value)
     savedLogoUrl.value = ''
+    logoIncludesName.value = false
     success.value = t('onlineBooking.logoRemoved')
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
@@ -184,17 +191,27 @@ async function openSettings() {
   settingsOpen.value = true
   settingsReady.value = false
   settingsError.value = ''
+  logoIncludesName.value = false
+  logoIncludesNameInitial.value = false
+  logoSettingLoaded.value = false
   try {
-    const { manage_links_signing_configured: canSign = true, ...received } = (await api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings')).data
-    const registry = (await api.get<ApiResponse<{ values: Limits }>>('/api/v1/settings/online_booking', { errorToast: false })).data.values
-    for (const day of weekdays) {
-      const value = registry[limitKey(day)]
-      if (value !== null && (!Number.isInteger(value) || value < 0 || value > 1439)) throw new Error('Invalid booking limit')
-    }
-    limits.value = { ...registry }
-    savedLimits.value = { ...registry }
+    const [{ manage_links_signing_configured: canSign = true, ...received }, staff, registry] = await Promise.all([
+      api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings').then(response => response.data),
+      api.get<{ data: Resource[] }>('/api/v1/auth/professionals').then(response => response.data),
+      api.get<ApiResponse<{ values?: Partial<Limits> & { logo_includes_name?: boolean } }>>('/api/v1/settings/online_booking', { errorToast: false }).then(response => response.data).catch(() => null)
+    ])
     manageLinksSigningConfigured.value = canSign
-    professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
+    professionals.value = staff
+    const loadedLimits = {} as Limits
+    for (const day of weekdays) loadedLimits[limitKey(day)] = registry?.values?.[limitKey(day)] ?? null
+    limits.value = { ...loadedLimits }
+    savedLimits.value = { ...loadedLimits }
+    limitsLoaded.value = !!registry?.values
+    if (typeof registry?.values?.logo_includes_name === 'boolean') {
+      logoSettingLoaded.value = true
+      logoIncludesName.value = registry.values.logo_includes_name
+      logoIncludesNameInitial.value = registry.values.logo_includes_name
+    }
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
     void loadIntegration()
@@ -247,14 +264,12 @@ async function saveSettings() {
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
     data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
-    const changed: Partial<Limits> = {}
+    const shouldPatchLogoSetting = logoSettingLoaded.value
+    const nextLogoIncludesName = logoIncludesName.value
+    const changed: Partial<Limits> & { logo_includes_name?: boolean } = {}
     for (const day of weekdays) {
       const key = limitKey(day)
       if (limits.value[key] !== savedLimits.value[key]) changed[key] = limits.value[key]
-    }
-    if (Object.keys(changed).length) {
-      await api.patch('/api/v1/settings/online_booking', { values: changed }, { errorToast: false })
-      savedLimits.value = { ...limits.value }
     }
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
@@ -262,6 +277,12 @@ async function saveSettings() {
       logoFile.value = null
       if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
       logoPreview.value = ''
+    }
+    if (shouldPatchLogoSetting && nextLogoIncludesName !== logoIncludesNameInitial.value) changed.logo_includes_name = nextLogoIncludesName
+    if (Object.keys(changed).length) {
+      await api.patch('/api/v1/settings/online_booking', { values: changed }, { errorToast: false })
+      savedLimits.value = { ...limits.value }
+      logoIncludesNameInitial.value = nextLogoIncludesName
     }
     settingsOpen.value = false
     success.value = t('onlineBooking.settingsSaved')
@@ -592,7 +613,10 @@ onMounted(load)
         v-if="settingsReady"
         class="space-y-4"
       >
-        <section class="space-y-3 rounded-lg border border-default p-4">
+        <section
+          v-if="limitsLoaded"
+          class="space-y-3 rounded-lg border border-default p-4"
+        >
           <h3 class="font-semibold">
             {{ t('onlineBooking.latestStart.title') }}
           </h3>
@@ -1007,6 +1031,23 @@ onMounted(load)
           >
             {{ t('onlineBooking.removeLogo') }}
           </UButton>
+          <div class="mt-2 space-y-1">
+            <label
+              class="flex items-center gap-2 text-sm"
+              :class="{ 'opacity-60': !canEditLogoIncludesName }"
+            >
+              <input
+                v-model="logoIncludesName"
+                type="checkbox"
+                :disabled="!canEditLogoIncludesName"
+                data-testid="booking-logo-includes-name"
+              >
+              <span>{{ t('onlineBooking.logoIncludesName') }}</span>
+            </label>
+            <p class="text-xs text-muted">
+              {{ t('onlineBooking.logoIncludesNameHelp') }}
+            </p>
+          </div>
         </UFormField>
         <UFormField :label="t('onlineBooking.accentColor')">
           <input

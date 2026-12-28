@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Il logo include già il nome della clinica",
+    "logoIncludesNameHelp": "Verrà mostrato solo il logo, senza ripetere il nome accanto.",
     "rules": "Regole",
     "appearance": "Aspetto",
     "perDay": "Limite giornaliero",
@@ -251,7 +253,11 @@
       "changeButton": "Richiedi questo orario",
       "conflict": "Questo orario non è più disponibile. Scegline un altro.",
       "rateLimited": "Troppi tentativi. Riprova più tardi.",
-      "error": "Qualcosa è andato storto. Riprova o chiama lo studio."
+      "error": "Qualcosa è andato storto. Riprova o chiama lo studio.",
+      "calendarTitle": "Aggiungi al mio calendario",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Scarica (.ics) · Apple / Outlook",
+      "calendarNote": "Solo data, ora e clinica. Nessun dato clinico."
     },
     "latestStart": {
       "title": "Ultimo orario di inizio per le prenotazioni online",

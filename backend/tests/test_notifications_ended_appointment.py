@@ -217,6 +217,41 @@ async def test_back_entered_visit_gets_no_confirmation(
 
 
 @pytest.mark.asyncio
+async def test_cancelling_a_past_visit_sends_no_notice(
+    client, auth_headers, test_clinic, test_patient, db_session, flaky_email
+):
+    """#1311: reception tidies up a visit from three days ago."""
+    start = (datetime.now(UTC) - timedelta(days=3)).replace(microsecond=0)
+    apt_id = await _create_appointment(
+        client, auth_headers, db_session, test_clinic, test_patient, start=start
+    )
+
+    response = await client.delete(f"/api/v1/agenda/appointments/{apt_id}", headers=auth_headers)
+    assert response.status_code == 204
+    await db_session.commit()
+
+    assert "appointment_cancelled" not in await _rows(db_session)
+
+
+@pytest.mark.asyncio
+async def test_cancelling_a_checked_in_patient_sends_no_notice(
+    client, auth_headers, test_clinic, test_patient, db_session, flaky_email
+):
+    """#1311: the patient came early and is at the desk."""
+    apt_id = await _create_appointment(client, auth_headers, db_session, test_clinic, test_patient)
+    for to_status in ("checked_in", "cancelled"):
+        response = await client.post(
+            f"/api/v1/agenda/appointments/{apt_id}/transitions",
+            headers=auth_headers,
+            json={"to_status": to_status},
+        )
+        assert response.status_code == 200, response.text
+    await db_session.commit()
+
+    assert "appointment_cancelled" not in await _rows(db_session)
+
+
+@pytest.mark.asyncio
 async def test_queued_confirmation_is_skipped_once_the_visit_is_completed(
     client, auth_headers, test_clinic, test_patient, db_session, flaky_email
 ):

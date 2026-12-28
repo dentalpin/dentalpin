@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "The logo already includes the clinic name",
+    "logoIncludesNameHelp": "Only the logo will be shown, without repeating the name beside it.",
     "rules": "Rules",
     "appearance": "Appearance",
     "perDay": "Daily limit",
@@ -251,7 +253,11 @@
       "changeButton": "Request this time",
       "conflict": "That time is no longer available. Please choose another.",
       "rateLimited": "Too many attempts. Please try again later.",
-      "error": "Something went wrong. Please try again or call the clinic."
+      "error": "Something went wrong. Please try again or call the clinic.",
+      "calendarTitle": "Add to my calendar",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Download (.ics) · Apple / Outlook",
+      "calendarNote": "Date, time and clinic only. No clinical data."
     },
     "latestStart": {
       "title": "Latest start time for online booking",

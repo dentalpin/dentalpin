@@ -424,6 +424,7 @@
       "title": "Sessões (faturamento fracionado)"
     },
     "manageCategories": "Gerenciar categorias",
+    "inactiveCategoryGroup": "Tratamentos de categorias excluídas",
     "deleteItemConfirm": "Tem certeza de que deseja excluir o tratamento \"{name}\"?",
     "deleteItemNote": "Esta ação não pode ser desfeita.",
     "onboarding": {
@@ -456,6 +457,15 @@
     },
     "fields": {
       "internalNotesPlaceholder": "Notas visíveis apenas para a equipe..."
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "cancelDescription": "O plano passará ao estado cancelado e os tratamentos planejados não realizados serão removidos do odontograma. O histórico do plano é mantido.",
@@ -1110,7 +1120,7 @@
   },
   "recalls": {
     "title": "Reagendamentos",
-    "noRecallsThisMonth": "Sem reagendamentos pendentes este mês",
+    "noMatchingRecalls": "Nenhum reagendamento corresponde aos filtros",
     "setRecall": "Definir reagendamento",
     "setRecallShort": "Reagendamento",
     "history": "Histórico de reagendamentos",

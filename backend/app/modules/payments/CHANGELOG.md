@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1915): Payment list searches ignore case and accents in patient names.
+- feat(#1963): Handle `treatment_plan.plan_deleted` in the same transaction, removing only the approved session entries for the patient and clinic.
+
 - fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
+- feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
+
+- fix(#1905): `BudgetPaymentsCard` rounds the pending amount to cents and the shared `CollectAmountModal` prefills and compares amounts in cents. `total - collected` was passed as a float (120.3 − 100.1 = 20.200000000000003), so Collect prefilled `20.200000000000003` and typing the pending 20.20 said "pending after 0,00 €" instead of fully settled (or an excess of 0,00 €). The stored payment was already rounded; frontend only.
 - feat(#1835): expose a production report action on the payments report through the reports module slot.
 - feat: the patient name on `/payments` (desktop table and mobile cards) is a link to `/patients/{id}?tab=administration&adminMode=payments`, shown only with `patients.read`; frontend only.
 - fix: `POST /summary/by-patients` returns a new `credit` per patient (`max(0, net paid − performed work)`, the patient card's figure) and the patients list shows it next to the name. It showed `on_account_balance` (gross on-account allocations), so a patient whose money was already used by performed work or applied to an invoice appeared with credit. `on_account_balance` itself is unchanged.

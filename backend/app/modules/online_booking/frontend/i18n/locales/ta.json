@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "லோகோவில் மருத்துவமனையின் பெயர் ஏற்கனவே உள்ளது",
+    "logoIncludesNameHelp": "பெயரை அருகில் மீண்டும் காட்டாமல் லோகோ மட்டும் காட்டப்படும்.",
     "rules": "விதிகள்",
     "appearance": "தோற்றம்",
     "perDay": "தினசரி வரம்பு",
@@ -251,7 +253,11 @@
       "changeButton": "இந்த நேரத்தைக் கோரு",
       "conflict": "அந்த நேரம் இனி கிடைக்காது. வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
       "rateLimited": "அதிக முயற்சிகள். பின்னர் முயற்சிக்கவும்.",
-      "error": "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும் அல்லது மருத்துவமனையை அழைக்கவும்."
+      "error": "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும் அல்லது மருத்துவமனையை அழைக்கவும்.",
+      "calendarTitle": "எனது காலெண்டரில் சேர்",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "பதிவிறக்கு (.ics) · Apple / Outlook",
+      "calendarNote": "தேதி, நேரம் மற்றும் மருத்துவமனை மட்டும். மருத்துவ விவரங்கள் இல்லை."
     },
     "latestStart": {
       "title": "ஆன்லைன் முன்பதிவின் கடைசி தொடக்க நேரம்",

@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "L'AEAT ha respinto questa registrazione Verifactu",
       "rejectedBody": "Correggi i dati qui sotto e la reinvieremo automaticamente come Subsanación.",
+      "clinicDataAdminOnly": "Solo un amministratore può modificare i dati fiscali della clinica.",
       "pdfStaleTitle": "Il PDF scaricato potrebbe non essere aggiornato",
       "pdfStaleBody": "Dopo la correzione e il reinvio il codice QR cambia. Scarica di nuovo il PDF se lo hai già inviato al paziente.",
       "downloadAgain": "Scarica il PDF aggiornato"

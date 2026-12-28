@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: 02474f65
+last_verified_commit: 3da239a6
 ---
 
 # Treatment Plan — technical overview
@@ -20,6 +20,7 @@ the scaffold could not infer.
 - `GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}/unplanned-treatments`
 - `GET /api/v1/treatment_plan/treatment-plans/pipeline`
 - `GET /api/v1/treatment_plan/treatment-plans/{plan_id}`
+- `GET /api/v1/treatment_plan/treatment-plans/{plan_id}/deletion-preview`
 - `PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder`
 - `PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/complete`
 - `PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/status`
@@ -51,7 +52,7 @@ See [`./permissions.md`](./permissions.md) for the full role mapping.
 
 ## Events
 
-- **Emits:** `treatment_plan.budget_sync_requested`, `treatment_plan.created`, `treatment_plan.status_changed`, `treatment_plan.treatment_added`, `treatment_plan.treatment_completed`, `treatment_plan.treatment_removed`
+- **Emits:** `treatment_plan.budget_sync_requested`, `treatment_plan.created`, `treatment_plan.plan_deleted`, `treatment_plan.status_changed`, `treatment_plan.treatment_added`, `treatment_plan.treatment_completed`, `treatment_plan.treatment_removed`
 - **Subscribes:** `appointment.completed`, `budget.accepted`, `budget.rejected`, `budget.renegotiated`, `odontogram.treatment.performed`
 
 See [`./events.md`](./events.md) for the per-event detail (when the

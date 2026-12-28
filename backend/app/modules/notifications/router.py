@@ -421,8 +421,10 @@ async def list_email_logs(
     template_key: str | None = Query(default=None, max_length=100),
     channel: str | None = Query(default=None, max_length=20),
     direction: Literal["outbound", "inbound", "all"] = Query(default="outbound"),
-    date_from: datetime | date | None = Query(default=None),
-    date_to: datetime | date | None = Query(default=None),
+    # ``date`` first: pydantic's union would read "2026-11-27" as a naive
+    # UTC-midnight datetime and skip the clinic-day bounds in _date_bounds.
+    date_from: date | datetime | None = Query(default=None),
+    date_to: date | datetime | None = Query(default=None),
     patient_search: str | None = Query(default=None, max_length=100),
     skip_category: Literal["consent"] | None = Query(default=None),
 ) -> PaginatedApiResponse[EmailLogResponse]:

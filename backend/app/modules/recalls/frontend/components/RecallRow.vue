@@ -100,7 +100,7 @@ async function quickNoAnswer() {
 
 async function bookAppointment() {
   await navigateTo(
-    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}`
+    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}&new=1`
   )
 }
 
@@ -210,6 +210,20 @@ async function onAttemptLogged() {
         </div>
         <div class="text-caption text-subtle mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
           <span>{{ monthLabel }}</span>
+          <span
+            v-if="recall.linked_appointment_id"
+            class="inline-flex items-center gap-1"
+          >
+            <UIcon
+              name="i-lucide-calendar-check"
+              class="size-3"
+            />
+            {{ t('recalls.appointmentLinked') }}
+          </span>
+          <span v-if="recall.last_attempt">
+            {{ t('recalls.attempts.last') }} · {{ attemptFormatter.format(new Date(recall.last_attempt.attempted_at)) }}
+            · {{ t(`recalls.outcome.${recall.last_attempt.outcome}`) }}
+          </span>
           <span v-if="patient?.phone">📞 <span dir="ltr">{{ patient.phone }}</span></span>
           <button
             v-if="recall.contact_attempt_count > 0"
@@ -268,6 +282,7 @@ async function onAttemptLogged() {
           @click="logOpen = true"
         />
         <UButton
+          v-if="!recall.linked_appointment_id"
           icon="i-lucide-calendar-plus"
           :aria-label="t('recalls.actions.book')"
           size="sm"

@@ -11,6 +11,7 @@ from app.core.auth.rbac import has_permission_for
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
+from app.modules.billing.earned_entries import EarnedEntriesPreview
 from app.modules.odontogram.service import InvalidPerformerError
 
 from .schemas import (
@@ -431,16 +432,34 @@ async def log_plan_contact(
     await db.flush()
 
 
+@router.get(
+    "/treatment-plans/{plan_id}/deletion-preview", response_model=ApiResponse[EarnedEntriesPreview]
+)
+async def get_deletion_preview(
+    plan_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[EarnedEntriesPreview]:
+    preview = await TreatmentPlanService.deletion_preview(db, ctx.clinic_id, plan_id)
+    if preview is None:
+        raise HTTPException(status_code=404, detail="Treatment plan not found")
+    return ApiResponse(data=preview)
+
+
 @router.delete("/treatment-plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_treatment_plan(
     plan_id: UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
+    remove_earned_entries: bool = False,
 ) -> None:
     """Soft delete a draft treatment plan; any other status answers 409."""
     try:
-        deleted = await TreatmentPlanService.delete(db, ctx.clinic_id, plan_id, ctx.user_id)
+        deleted = await TreatmentPlanService.delete(
+            db, ctx.clinic_id, plan_id, ctx.user_id, remove_earned_entries=remove_earned_entries
+        )
     except PlanNotDeletableError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not deleted:
@@ -461,7 +480,9 @@ async def add_plan_items(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[list[PlannedTreatmentItemResponse]]:
     try:
-        items = await TreatmentPlanService.add_items(db, ctx.clinic_id, plan_id, data.treatment_ids)
+        items = await TreatmentPlanService.add_items(
+            db, ctx.clinic_id, plan_id, data.treatment_ids, user_id=ctx.user_id
+        )
     except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
@@ -489,7 +510,9 @@ async def add_plan_item(
             status_code=403, detail="Permission denied: odontogram.treatments.price_override"
         )
     try:
-        item = await TreatmentPlanService.add_item(db, ctx.clinic_id, plan_id, data.model_dump())
+        item = await TreatmentPlanService.add_item(
+            db, ctx.clinic_id, plan_id, data.model_dump(), user_id=ctx.user_id
+        )
         return ApiResponse(data=PlannedTreatmentItemResponse.model_validate(item))
     except (PlanLockedError, TreatmentAlreadyPlannedError) as e:
         # TreatmentAlreadyPlannedError's detail is the machine-stable
@@ -831,7 +854,9 @@ async def sync_plan_with_budget(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[dict]:
     """Request synchronization of plan items with linked budget."""
-    success = await TreatmentPlanService.request_budget_sync(db, ctx.clinic_id, plan_id)
+    success = await TreatmentPlanService.request_budget_sync(
+        db, ctx.clinic_id, plan_id, user_id=ctx.user_id
+    )
     if not success:
         raise HTTPException(
             status_code=400,
