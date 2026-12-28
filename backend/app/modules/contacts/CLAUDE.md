@@ -1,5 +1,7 @@
 # Contacts module
 
+Contact search uses `fold_contains` for names and escaped `icontains` for notes.
+
 Directory of external labs, suppliers, and other providers. Standalone,
 no dependency on any other module. Foundation for a future lab-work-order
 module (`lab_orders`): an order links to a contact created here.

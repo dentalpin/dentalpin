@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: 9d65f70c
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -36,7 +36,11 @@ Al hacer clic en cualquier pastilla se abre un panel emergente con el nombre del
 
 ## Pantallas
 
-Este módulo no aporta páginas Nuxt propias.
+Este módulo integra sus controles en la ficha del paciente.
+
+## Cambiar el profesional de un tratamiento realizado
+
+Este módulo integra sus controles en la ficha del paciente.
 
 ## Marcar un tratamiento como realizado
 
@@ -73,6 +77,7 @@ Los puentes y las férulas todavía no están en esta vista. Desactivar el ajust
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Recursos técnicos
 

@@ -1,9 +1,15 @@
 # Changelog — notifications module
 
 ## Unreleased
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1911): the reminder sweep walks every clinic and reads a missing `clinic_notification_settings` row as the defaults. A clinic whose staff never opened a screen loading the notification settings got confirmations but no automatic reminders.
+- fix(#1913): the reminder timing sentence on the settings page (`sendPrefix`, `byHours`, `byOpenDays`, `atClinicTime`, `atClinicTimeLabel`, `fallbackToggle`, `fallbackIntro`) is translated in the eleven locales that still held English since #1588; the user manual says reminders go to scheduled or confirmed appointments.
+- fix(#1915): Match patient names in the message log regardless of case and accents.
+- fix(#1946): `/logs/summary` counts its `days` window from the clinic's midnight `days` days ago and returns that day as `since`; the Messages header counters set `date_from=since` (and clear `date_to`) on click, "Pending now" clears the dates. `GET /logs` reads a date-only `date_from` / `date_to` as a clinic day (pydantic read `YYYY-MM-DD` as UTC midnight, so `date_to=<today>` dropped today's rows).
 - fix(#1788): a message whose channel has no active adapter spends an attempt on every try. It used to retry for ever, take a place in every outbox batch, and go out, outdated, when the channel was reconnected.
 - feat(#1727): optional `appointment_cancel_url` and `appointment_change_url` variables (email only, never WhatsApp) for appointment confirmation and reminder, built at delivery through the `online_booking` module when active (`manage_links.py`); system templates in all locales show the buttons only when present.
 
+- feat(#1714): Attach a freshly rendered PDF to quote and invoice event emails while keeping the online quote link by default across bundled email templates and WhatsApp. Add clinic setting `settings.budget_public_link.enabled` (default `true`, no migration) with a toggle in Notification settings to blank `public_url` on quote sends, reminders, WhatsApp drafts and retries for private-network clinics.
 - feat(#1588): Schedule appointment reminders by local opening days with an hours fallback for missing calendars. The sweep reads only the calendar keys, so a legacy stored `hours_before` no longer stops an open-days clinic's reminders, and the page shows the reminder as one sentence, with the fallback hours folded away but opened automatically when the stored value is invalid.
 - feat(#1728): expose `booking_confirmation` and `booking_rejection` in the email template editor when `online_booking` is active, with their event variables (`confirm_url`, `expires_minutes`, `rejection_message`, clinic contact fields and appointment date/time). Both keys are email-only (non-email channels return 422 `email_only`) and stay outside patient preferences, auto-send switches and manual sends. DB-seeded system email templates that extend `base.html` or wrap plain text in `{% autoescape false %}` are unwrapped into editor-compatible fragments on selection, and custom plain-text templates render without HTML autoescaping.
 

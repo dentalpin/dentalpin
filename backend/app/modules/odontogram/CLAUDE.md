@@ -97,7 +97,13 @@ See `./CHANGELOG.md`.
   `InvalidPerformerError` -> 422); otherwise `performer_fallbacks` (passed by
   treatment_plan: assigned professional, appointment professional), then the
   current user if a professional, then the current user.
-- Re-marking a performed treatment is still refused (#891): the performer
-  cannot be changed afterwards.
+- Re-marking a performed treatment is still refused (#891). The edit modal uses
+  `PATCH /treatments/{id}/performer` with `performed_by` alone. Only admin
+  gets `odontogram.treatments.reassign_performer` by default (#1818).
+- After locking the treatment, a real change publishes
+  `odontogram.treatment.performer_changed` with `db=db` and the payload
+  `{clinic_id, treatment_id, patient_id, old_performed_by, new_performed_by,
+  old_performed_by_name, new_performed_by_name, changed_by, changed_by_name,
+  occurred_at}`. The recorder and price remain intact.
 - No agent tool in this module marks treatments performed, so there is no tool
   parameter to add.

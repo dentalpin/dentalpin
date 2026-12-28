@@ -1,5 +1,7 @@
 # Suppliers module
 
+Supplier search uses `fold_contains` for names and escaped `icontains` for phone and email.
+
 Procurement vendor directory — a 1:1 extension on top of `contacts` for
 suppliers, adding sourcing-specific attributes like `website`, `payment_terms`,
 `lead_time_days`, and `is_preferred`. Foundation for the procurement suite

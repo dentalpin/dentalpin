@@ -95,3 +95,7 @@ The performed-treatment entry uses the publisher’s session. The timeline savep
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Performer correction (#1818)
+
+On `odontogram.treatment.performer_changed`, record the actor and both professionals in the publisher transaction. The localized title uses `patients.timeline.titles.unassignedPerformer` for a missing previous name.

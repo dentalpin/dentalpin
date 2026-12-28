@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1903): the rejected-invoice alert shows "Edit customer data" only with `billing.write` and "Fix my fiscal data" only with `admin.clinic.read` + `admin.clinic.write`, otherwise a line saying an administrator has to change the clinic's fiscal data; the AEAT queue's `edit_clinic` link has the same gate. Dentists, assistants and receptionists landed on a locked settings page, and hygienists got "Access denied" on save.
 - fix(#1810): the invoice panel drops the previous invoice's live record when the invoice changes, so a draft opened after a rejected invoice no longer shows that invoice's rejected banner, and Regenerate and retry no longer posts the other invoice's record id.
 - fix(#1789): when a resend is answered with error 3000 (duplicate) and AEAT reports the stored record as `Correcta` or `AceptadaConErrores`, the record becomes accepted. It was marked rejected, which blocked issuing every new invoice, after an answer lost to a timeout. The message for 3000 says the invoice is already registered instead of describing a broken hash chain.
 - fix(#1627): the 400 € cap on invoices without recipient NIF applies also when Verifactu is disabled or not configured (RD 1619/2012, art. 4). Credit notes stay exempt.

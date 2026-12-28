@@ -1,0 +1,34 @@
+{
+  "staffTasks": {
+    "title": "وظایف کارکنان",
+    "add": "وظیفه جدید",
+    "taskTitle": "وظیفه",
+    "details": "جزئیات",
+    "priority": "اولویت",
+    "dueDate": "مهلت انجام",
+    "status": "وضعیت",
+    "assignee": "مسئول انجام",
+    "filterByStatus": "فیلتر بر اساس وضعیت",
+    "all": "همه",
+    "delete": "حذف",
+    "deleteTitle": "حذف وظیفه",
+    "deleteMessage": "این وظیفه حذف شود؟ این کار قابل بازگشت نیست.",
+    "updateFailed": "به‌روزرسانی وظیفه ممکن نشد.",
+    "saveFailed": "ذخیره وظیفه ممکن نشد.",
+    "deleteFailed": "حذف وظیفه ممکن نشد.",
+    "statuses": {
+      "open": "باز",
+      "claimed": "در دست انجام",
+      "done": "انجام‌شده",
+      "cancelled": "لغوشده"
+    },
+    "priorities": {
+      "low": "کم",
+      "normal": "عادی",
+      "high": "بالا"
+    }
+  },
+  "nav": {
+    "staffTasks": "وظایف کارکنان"
+  }
+}

@@ -175,7 +175,7 @@ migration — future ALTERs live on the ``tp`` Alembic branch.
 ## Gotchas
 
 - **Both searches match term by term** (#1038) on number, title and
-  patient name, so "Juan Pérez" works. Keep `list` and `list_pipeline` alike.
+  patient name, so "Juan Pérez" works. The plan list folds patient names and titles.
 - **The pipeline skips archived patients** (#1646): it is reception's call
   list, so `list_pipeline` filters `pat.status <> 'archived'` in the shared
   WHERE (rows and total). `list` (the plan search) still shows them.

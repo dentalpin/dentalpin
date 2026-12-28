@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1915): Plan list searches ignore case and accents in patient names and plan titles.
 - fix(#1951): a surface edit on a planned treatment in the classic odontogram (`odontogram.treatment.surfaces_changed`) reprices the plan item's pending sessions and replaces the draft quote line with the new surfaces and price; on a locked plan it is refused with 409 `Plan is locked by an active budget`.
 - fix(#1839): distinguish loose treatments from confirmed plan lines in the unified odontogram. Only loose planned treatments without a budget item can be removed, through the existing treatment DELETE and a confirmation focused on Cancel. Existing/performed treatments remain read-only. Hide the empty message when loose planned or existing treatments are listed.
 - feat(#1778): register `UnifiedOdontogramView` on `patients`' `patient.diagnosis.view` slot (`id: treatment_plan.patient.diagnosis.view`, preloaded without flicker under `plans.read`), move the clinic toggle to **Settings › Clinical › Single odontogram** (`registerSettingsPage`, `admin.clinic.write`), align "Mark as performed" with the #1813 confirmation modal (`PerformedTreatmentFields`, `useVisitProfessional`, editable amount with `odontogram.treatments.price_override`), and translate all `treatmentPlans.unifiedOdontogram.*` keys across 13 locales.
