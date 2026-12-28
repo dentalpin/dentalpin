@@ -34,6 +34,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Home:** the today tiles and timeline show the clinic's day when the device is set to another time zone (#1893).
 - **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
 - **Agenda:** when the browser is in a different time zone from the clinic, the agenda opens on the clinic's today and shows every appointment of the day, instead of missing the evening or morning ones (#1899).
+- **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 
 ## [2.14.0] - 2026-12-23
