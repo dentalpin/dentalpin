@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Rappels",
     "appointmentLinked": "Rendez-vous lié",
-    "callList": "Liste d'appels",
+    "callList": "Patients à contacter",
     "noMatchingRecalls": "Aucun rappel correspondant aux filtres",
     "showingRange": "{from}–{to} sur {total}",
     "filters": {
@@ -12,7 +12,7 @@
       "status": "Statut",
       "priority": "Priorité",
       "overdue": "Afficher les en retard",
-      "toCall": "À appeler",
+      "toCall": "À contacter",
       "any": "Tous",
       "allMonths": "Tous les mois",
       "thisMonth": "Ce mois-ci",
@@ -64,7 +64,7 @@
     },
     "actions": {
       "call": "Appeler",
-      "logAttempt": "Enregistrer la tentative",
+      "logAttempt": "Enregistrer un contact",
       "noAnswer": "Pas de réponse",
       "book": "Prendre rendez-vous",
       "snooze": "Reporter",
@@ -75,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Planifier un rappel ?",
-      "subtitle": "Le patient vient de terminer — quand devons-nous le rappeler ?",
+      "subtitle": "Le patient vient de terminer son rendez-vous : quand devons-nous le contacter ?",
       "skip": "Pas maintenant"
     },
     "modal": {
       "title": "Planifier un rappel",
-      "subtitle": "Marquer le patient pour un rappel futur",
+      "subtitle": "Prévoir un futur contact avec le patient",
       "patient": "Patient",
       "reason": "Motif",
       "when": "Quand",
@@ -102,7 +102,7 @@
       "channel": "Canal",
       "outcome": "Résultat",
       "note": "Note",
-      "submit": "Enregistrer la tentative"
+      "submit": "Enregistrer un contact"
     },
     "attempts": {
       "last": "Dernière tentative",

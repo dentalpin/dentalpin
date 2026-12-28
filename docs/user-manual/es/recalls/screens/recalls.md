@@ -27,38 +27,34 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: f2621ecd
+last_verified_commit: 0000000
 ---
 
-# Lista de llamadas
+# Pacientes por contactar
 
 Cola mensual de pacientes a contactar. Cada fila es un recall: a quién
-llamar, por qué motivo, cuándo vence y en qué estado va. Está pensada
+contactar, por qué motivo, cuándo vence y en qué estado va. Está pensada
 para que recepción la trabaje de arriba abajo: pulsar **Llamar**,
-registrar el intento, mover el recall al siguiente estado.
+registrar el contacto, mover el recall al siguiente estado.
 
 ## De un vistazo
 
-- **Por llamar** es la vista inicial. Incluye *Pendiente* y *No contesta*.
+- **Por contactar** es la vista inicial. Incluye *Pendiente* y *No contesta*.
   Si apuntaste *Cita agendada* y venció el recordatorio sin cita
   enlazada, vuelve a aparecer aquí. Elige *Rechazado* en **Estado** para consultar las negativas. Usa
   *Todos* para ver todos los estados.
 - **Mes** empieza en el mes actual. Elige **Todos los meses** para
   quitar el filtro. **Mostrar atrasados** ignora el mes elegido y
-  muestra **Todos los meses** y reúne las llamadas vencidas.
+  muestra **Todos los meses** y reúne los contactos vencidos.
   Al apagarlo recuperas el mes que tenías seleccionado.
-- **Vencen esta semana** cuenta las llamadas por hacer con vencimiento
-  entre lunes y domingo en la zona horaria de la clínica. Si el
-  recordatorio carece de día exacto, cuenta en la semana del día 1
-  de su mes, aunque ese lunes sea del mes anterior.
-- **Atrasados** cuenta las llamadas por hacer de meses anteriores y las fechas exactas ya pasadas del mes actual.
-  Con **Mostrar atrasados** activo, muestra el total de la lista filtrada.
-- **Citados este mes** cuenta los recordatorios en estado *Citado* del
-  mes actual. Los citados vencidos sin enlace vuelven a **Por llamar**
-  y cuentan como contactos sin conversión. **Conversión** divide los citados o hechos entre los
-  recordatorios contactados del mes seleccionado. Con todos los meses
-  o atrasados se usa el mes actual. Cada recordatorio cuenta una sola vez.
-  Un cierre manual cuenta si hubo un intento o una cita enlazada.
+- Las cuatro tarjetas son botones: **Esta semana**, **Este mes**, **Atrasados** y **Próximo mes**. Puedes activarlas con Tab y Enter o Espacio. La seleccionada queda marcada. Cada número es el total de la lista que abre, siempre **Por contactar**. Al pulsarlas se limpian motivo, prioridad, paciente y cualquier filtro incompatible; cambiar un filtro a mano desmarca la tarjeta.
+- **Esta semana**, con subtítulo **con día concreto**, usa solo fechas exactas de lunes a domingo en la zona horaria de la clínica. Puede cruzar de mes y de año. Un registro sin día nunca entra aquí.
+- **Este mes**, con subtítulo **incluye sin día**, reúne el mes actual completo. **Próximo mes** usa el siguiente mes. Las filas sin fecha exacta dicen, por ejemplo, **ene, sin día**.
+- **Atrasados** mantiene la regla anterior: meses ya terminados o una fecha exacta anterior a hoy, también del mes actual.
+- **Conversión de <mes>: 33 %** aparece bajo las tarjetas; **–** significa que no hay contactos en ese mes. Divide los citados o completados entre los recordatorios contactados del mes seleccionado, o del mes actual si no hay mes o se muestran atrasados. Cada recordatorio cuenta una vez. Un cierre manual necesita un contacto registrado o una cita enlazada. Los citados vencidos sin enlace siguen contando como contactos sin conversión.
+- Para consultar **Citados este mes**, elige el estado **Citado** y el mes actual.
+- **Mostrar completados** está junto a **Estado**, apagado al entrar. Solo se puede usar con **Todos**: apagado oculta *Completado* y *Cancelado*, pero conserva *Rechazado*. Un estado concreto manda y desactiva el interruptor. La URL guarda `closed=1` cuando está encendido.
+- Desde **Ver todos** en la ficha se abre el historial de ese paciente: todos los meses, todos los estados y completados visibles, también si está archivado o tiene **No contactar**. Esto permite consultar el historial; sus botones de contacto siguen bloqueados cuando corresponde.
 - **Motivo**, **Estado** y **Prioridad** permiten acotar la lista.
   Los filtros se guardan en la URL para compartirla.
 - **Exclusiones automáticas:** pacientes archivados o con
@@ -82,7 +78,7 @@ registrar el intento, mover el recall al siguiente estado.
 
 1. Pulsa **Llamar** para abrir el teléfono del dispositivo. Usa el
    botón **No contesta** para registrar ese resultado en un toque.
-2. En **Registrar intento**, elige el canal y el resultado. Si has
+2. En **Registrar contacto**, elige el canal y el resultado. Si has
    acordado una cita, puedes anotar **Cita agendada** antes o después
    de crearla. La fila muestra la fecha y el resultado del último intento.
 3. Pulsa **Agendar cita** para abrir la agenda con el paciente y el
@@ -92,7 +88,7 @@ registrar el intento, mover el recall al siguiente estado.
    requiere un único recordatorio compatible sin cita, incluido uno
    marcado como *Citado*. El motivo de la cita puede ser distinto.
    Al completar la cita pasa a *Hecho*. Si la
-   cancelas, vuelve a *Pendiente* y aparece en **Por llamar**.
+   cancelas, vuelve a *Pendiente* y aparece en **Por contactar**.
 
 ## Consultar intentos anteriores
 

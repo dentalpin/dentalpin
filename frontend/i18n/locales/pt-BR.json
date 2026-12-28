@@ -136,7 +136,7 @@
     "copyPassword": "Copiar senha"
   },
   "nav": {
-    "recalls": "Reagendamentos",
+    "recalls": "Por contatar",
     "contacts": "Contatos",
     "journal": "Registro de atividades",
     "settings": "Configurações",
@@ -284,7 +284,8 @@
     },
     "doNotContact": {
       "label": "Não contatar",
-      "badge": "Não contatar"
+      "badge": "Não contatar",
+      "hint": "O paciente não aparecerá em Pacientes por contatar nem nos envios automáticos"
     }
   },
   "patientDetail": {

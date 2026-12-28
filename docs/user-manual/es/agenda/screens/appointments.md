@@ -141,7 +141,7 @@ Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado p
 
 ## Crear una cita
 
-Al abrir la agenda con **Agendar cita** desde la lista de llamadas,
+Al abrir la agenda con **Agendar cita** desde la Pacientes por contactar,
 la cita se enlaza al recordatorio al guardarla para el mismo paciente.
 
 > Requiere `agenda.appointments.write`.

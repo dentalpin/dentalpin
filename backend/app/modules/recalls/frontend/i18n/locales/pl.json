@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Wizyty kontrolne",
     "appointmentLinked": "Powiązano wizytę",
-    "callList": "Lista do obdzwonienia",
+    "callList": "Pacjenci do kontaktu",
     "noMatchingRecalls": "Brak przypomnień spełniających kryteria",
     "showingRange": "{from}–{to} z {total}",
     "filters": {
@@ -60,7 +60,7 @@
     },
     "actions": {
       "call": "Zadzwoń",
-      "logAttempt": "Zapisz próbę",
+      "logAttempt": "Zapisz kontakt",
       "noAnswer": "Brak odpowiedzi",
       "book": "Umów wizytę",
       "snooze": "Odłóż",
@@ -71,12 +71,12 @@
     },
     "closeoutPrompt": {
       "title": "Zaplanować wizytę kontrolną?",
-      "subtitle": "Pacjent właśnie zakończył wizytę — kiedy mamy się z nim skontaktować?",
+      "subtitle": "Pacjent zakończył wizytę: kiedy należy się z nim skontaktować?",
       "skip": "Nie teraz"
     },
     "modal": {
       "title": "Zaplanuj wizytę kontrolną",
-      "subtitle": "Oznacz pacjenta do przyszłego kontaktu",
+      "subtitle": "Zaplanuj przyszły kontakt z pacjentem",
       "patient": "Pacjent",
       "reason": "Powód",
       "when": "Kiedy",
@@ -98,7 +98,7 @@
       "channel": "Kanał",
       "outcome": "Rezultat",
       "note": "Notatka",
-      "submit": "Zapisz próbę"
+      "submit": "Zapisz kontakt"
     },
     "attempts": {
       "last": "Ostatnia próba",

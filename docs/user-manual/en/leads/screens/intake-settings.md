@@ -46,7 +46,7 @@ this clinic.
 
 Next to the limit you see the gauge: **"37 of 200 today"**. It counts every
 enquiry that reached the intake endpoint today, including the ones that turned
-into a call-back in Recalls and the ones blocked by the limit itself — so after
+into a contact in Patients to contact and the ones blocked by the limit itself — so after
 a flood the number keeps growing even though the form is answering *too many
 requests*. When the limit is reached a warning replaces it: intake is paused
 until tomorrow.
@@ -86,7 +86,7 @@ The key is not tied to the website. A phone assistant, a chat or a call centre
 you trust can use the same intake URL and the same key to leave an enquiry —
 typically a caller who wants to be called back. It follows the same rule as the
 form: somebody new becomes a card in **Leads**, an existing patient becomes a
-call-back in **Recalls**.
+call-back in **Patients to contact**.
 
 Three optional fields exist for them:
 
@@ -117,7 +117,7 @@ Before you hand the key to a provider:
   from one network address, which a provider serving several clinics on the
   same installation shares.
 - If the clinic uses automatic recall reminders, a call from an existing
-  patient creates a call-back like any other, and that can send the patient the
+  patient creates a contact like any other, and that can send the patient the
   automatic reminder message. Review or switch off those reminders before you
   start; a phone number shared by a family can match several patients.
 
@@ -181,5 +181,5 @@ Notes for whoever builds the form:
   arrive in a day.
 - Remember the routing rule when you write the confirmation message on your
   site: an enquiry whose phone or email already belongs to a patient does not
-  create a lead, it adds a call-back in **Recalls**. Do not promise "we created
+  create a lead, it adds a contact in **Patients to contact**. Do not promise "we created
   your enquiry" to someone who is already a patient.

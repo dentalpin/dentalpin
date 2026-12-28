@@ -6,7 +6,7 @@
     "title": "Anfragen",
     "subtitle": "Anfragen aus dem Website-Formular",
     "empty": "Keine neuen Anfragen",
-    "emptyHint": "Anfragen von Personen, die bereits Patienten sind, gehen direkt an Recalls — prüfen Sie dort nach, bevor Sie annehmen, dass das Formular nicht funktioniert.",
+    "emptyHint": "Anfragen bestehender Patienten stehen unter „Zu kontaktierende Patienten“. Bitte dort nachsehen.",
     "emptyAction": "Anfrage manuell hinzufügen",
     "searchPlaceholder": "Nach Name, Telefon oder E-Mail suchen",
     "filterStatus": "Status",
@@ -35,7 +35,7 @@
       "description": "Beschreibung",
       "availability": "Verfügbarkeit",
       "status": "Status",
-      "availabilityHint": "An welchen Tagen können wir anrufen?"
+      "availabilityHint": "An welchen Tagen können wir Kontakt aufnehmen?"
     },
     "actions": {
       "edit": "Bearbeiten",
@@ -69,8 +69,8 @@
       "evening": "Abends"
     },
     "routing": {
-      "recallQueued": "{name} ist bereits Patient — ein Rückruf wurde in Recalls eingetragen.",
-      "openRecalls": "Recalls öffnen"
+      "recallQueued": "{name} ist bereits Patient: ein Kontakt wurde zu „Zu kontaktierende Patienten“ hinzugefügt.",
+      "openRecalls": "„Zu kontaktierende Patienten“ öffnen"
     },
     "settings": {
       "title": "Website-Formular",
@@ -101,7 +101,7 @@
       "activate": "Eingang aktivieren",
       "intakeUrl": "Eingangs-URL",
       "example": "Beispielanfrage",
-      "routingNote": "Anfragen, deren Telefonnummer oder E-Mail bereits zu einem Patienten gehören, werden nicht als neue Anfrage angelegt — sie werden in Recalls für einen Rückruf eingetragen.",
+      "routingNote": "Gehört die Telefonnummer oder E-Mail bereits zu einem Patienten, wird die Anfrage unter „Zu kontaktierende Patienten“ zur Kontaktaufnahme gespeichert.",
       "readOnly": "Sie haben keine Berechtigung, diese Einstellungen zu ändern.",
       "noPermission": "Sie haben keine Berechtigung, diese Einstellungen einzusehen.",
       "copy": "Kopieren"

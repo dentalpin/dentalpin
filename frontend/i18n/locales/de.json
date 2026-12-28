@@ -18,7 +18,7 @@
     "staffTasks": "Team-Aufgaben",
     "patients": "Patienten",
     "appointments": "Terminkalender",
-    "recalls": "Recalls",
+    "recalls": "Zu kontaktieren",
     "expenses": "Ausgaben",
     "inventory": "Inventar",
     "treatmentConsumables": "Verbrauchsmaterial je Behandlung",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nicht kontaktieren",
-      "hint": "Der Patient wird von der Anrufliste und automatischen Benachrichtigungen ausgeschlossen",
+      "hint": "Der Patient erscheint weder unter Zu kontaktierende Patienten noch in automatisierten Nachrichten",
       "badge": "Nicht kontaktieren"
     },
     "gender": {

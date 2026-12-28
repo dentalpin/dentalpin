@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Richiami",
     "appointmentLinked": "Appuntamento collegato",
-    "callList": "Lista chiamate",
+    "callList": "Pazienti da contattare",
     "noMatchingRecalls": "Nessun richiamo corrisponde ai filtri",
     "showingRange": "{from}–{to} di {total}",
     "filters": {
@@ -12,7 +12,7 @@
       "status": "Stato",
       "priority": "Priorità",
       "overdue": "Mostra scaduti",
-      "toCall": "Da chiamare",
+      "toCall": "Da contattare",
       "any": "Qualsiasi",
       "allMonths": "Tutti i mesi",
       "thisMonth": "Questo mese",
@@ -60,7 +60,7 @@
     },
     "actions": {
       "call": "Chiama",
-      "logAttempt": "Registra tentativo",
+      "logAttempt": "Registra contatto",
       "noAnswer": "Nessuna risposta",
       "book": "Prenota appuntamento",
       "snooze": "Rimanda",
@@ -71,12 +71,12 @@
     },
     "closeoutPrompt": {
       "title": "Programmare un richiamo?",
-      "subtitle": "Il paziente ha appena terminato — quando dovremmo richiamarlo?",
+      "subtitle": "Il paziente ha appena terminato la visita: quando dovremmo contattarlo?",
       "skip": "Non ora"
     },
     "modal": {
       "title": "Imposta richiamo",
-      "subtitle": "Segnala il paziente per una futura chiamata",
+      "subtitle": "Segnala il paziente per un contatto futuro",
       "patient": "Paziente",
       "reason": "Motivo",
       "when": "Quando",
@@ -98,7 +98,7 @@
       "channel": "Canale",
       "outcome": "Esito",
       "note": "Nota",
-      "submit": "Registra tentativo"
+      "submit": "Registra contatto"
     },
     "attempts": {
       "last": "Ultimo tentativo",

@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Visszahívások",
     "appointmentLinked": "Időpont összekapcsolva",
-    "callList": "Hívási lista",
+    "callList": "Kapcsolatfelvételre váró páciensek",
     "noMatchingRecalls": "Nincs a szűrőknek megfelelő visszahívás",
     "showingRange": "{from}–{to} / {total}",
     "filters": {
@@ -12,7 +12,7 @@
       "status": "Állapot",
       "priority": "Prioritás",
       "overdue": "Lejártak mutatása",
-      "toCall": "Felhívandó",
+      "toCall": "Kapcsolatfelvételre vár",
       "any": "Bármelyik",
       "allMonths": "Minden hónap",
       "thisMonth": "Ez a hónap",
@@ -64,7 +64,7 @@
     },
     "actions": {
       "call": "Hívás",
-      "logAttempt": "Próbálkozás rögzítése",
+      "logAttempt": "Kapcsolat rögzítése",
       "noAnswer": "Nem vette fel",
       "book": "Időpont foglalása",
       "snooze": "Elhalasztás",
@@ -75,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Ütemezzünk visszahívást?",
-      "subtitle": "A páciens épp végzett — mikor hívjuk vissza?",
+      "subtitle": "A páciens végzett az időpontjával: mikor vegyük fel vele a kapcsolatot?",
       "skip": "Most nem"
     },
     "modal": {
       "title": "Visszahívás beállítása",
-      "subtitle": "Jelölje meg a pácienst egy későbbi visszahíváshoz",
+      "subtitle": "Páciens megjelölése későbbi kapcsolatfelvételhez",
       "patient": "Páciens",
       "reason": "Ok",
       "when": "Mikor",
@@ -102,7 +102,7 @@
       "channel": "Csatorna",
       "outcome": "Eredmény",
       "note": "Jegyzet",
-      "submit": "Próbálkozás rögzítése"
+      "submit": "Kapcsolat rögzítése"
     },
     "attempts": {
       "last": "Utolsó próbálkozás",

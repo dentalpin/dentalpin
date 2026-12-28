@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Reconvocações",
     "appointmentLinked": "Consulta associada",
-    "callList": "Lista de chamadas",
+    "callList": "Pacientes por contactar",
     "noMatchingRecalls": "Não há reconvocações que correspondam aos filtros",
     "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
@@ -12,7 +12,7 @@
       "status": "Estado",
       "priority": "Prioridade",
       "overdue": "Mostrar em atraso",
-      "toCall": "A ligar",
+      "toCall": "Por contactar",
       "any": "Qualquer",
       "allMonths": "Todos os meses",
       "thisMonth": "Este mês",
@@ -64,7 +64,7 @@
     },
     "actions": {
       "call": "Telefonar",
-      "logAttempt": "Registar tentativa",
+      "logAttempt": "Registar contacto",
       "noAnswer": "Sem resposta",
       "book": "Marcar consulta",
       "snooze": "Adiar",
@@ -75,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Agendar uma reconvocação?",
-      "subtitle": "O paciente acabou de terminar — quando devemos voltar a contactá-lo?",
+      "subtitle": "O paciente acabou a consulta: quando devemos contactá-lo?",
       "skip": "Agora não"
     },
     "modal": {
       "title": "Definir reconvocação",
-      "subtitle": "Sinalize o paciente para um contacto futuro",
+      "subtitle": "Marcar o paciente para um contacto futuro",
       "patient": "Paciente",
       "reason": "Motivo",
       "when": "Quando",
@@ -102,7 +102,7 @@
       "channel": "Canal",
       "outcome": "Resultado",
       "note": "Nota",
-      "submit": "Registar tentativa"
+      "submit": "Registar contacto"
     },
     "attempts": {
       "last": "Última tentativa",

@@ -13,6 +13,8 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Recalls:** make Patients to contact cards open matching lists, add exact-date and closed-item filters, preserve full patient history, and localize contact wording.
+
 - **Recalls:** old scheduled recalls without a linked appointment return to the call list when overdue.
 
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).

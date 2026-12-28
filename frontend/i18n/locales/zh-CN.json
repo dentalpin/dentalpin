@@ -18,7 +18,7 @@
     "staffTasks": "员工任务",
     "patients": "患者",
     "appointments": "预约日程",
-    "recalls": "复诊提醒",
+    "recalls": "待联系",
     "inventory": "库存",
     "treatmentConsumables": "治疗耗材",
     "expenses": "支出",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "请勿联系",
-      "hint": "该患者将从呼叫列表和自动触达中排除",
+      "hint": "患者不会出现在待联系患者列表或自动消息发送名单中",
       "badge": "请勿联系"
     },
     "gender": {

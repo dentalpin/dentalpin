@@ -47,7 +47,7 @@ esta clínica.
 
 Junto al límite ves el indicador: **«37 de 200 hoy»**. Cuenta todas las
 consultas que han llegado hoy al formulario, incluidas las que han acabado como
-llamada en Recordatorios y las que ha bloqueado el propio límite — por eso
+llamada en Pacientes por contactar y las que ha bloqueado el propio límite — por eso
 durante una inundación el número sigue subiendo aunque el formulario esté
 respondiendo *demasiadas peticiones*. Cuando se alcanza el límite, el indicador
 se sustituye por un aviso: la entrada queda en pausa hasta mañana.
@@ -89,8 +89,8 @@ La clave no está ligada a la web. Un asistente telefónico, un chat o un centro
 de llamadas de tu confianza puede usar la misma URL y la misma clave para dejar
 una consulta — normalmente alguien que llama y quiere que le devuelvan la
 llamada. Sigue la misma regla que el formulario: una persona nueva es una
-tarjeta en **Solicitudes entrantes** y un paciente que ya existe es una llamada
-en **Recordatorios**.
+tarjeta en **Solicitudes entrantes** y un paciente que ya existe es un contacto
+en **Pacientes por contactar**.
 
 Para ellos hay tres campos opcionales:
 
@@ -123,7 +123,7 @@ Antes de entregar la clave a un proveedor:
   clave y 30 por hora desde una misma dirección de red, que un proveedor que
   atienda a varias clínicas en la misma instalación comparte entre ellas.
 - Si la clínica usa recordatorios automáticos, la llamada de un paciente que ya
-  existe crea una llamada pendiente como cualquier otra, y eso puede enviarle
+  existe crea un contacto pendiente como cualquier otra, y eso puede enviarle
   el mensaje automático de recordatorio. Revisa o desactiva esos recordatorios
   antes de empezar; un teléfono compartido por una familia puede coincidir con
   varios pacientes.
@@ -191,5 +191,5 @@ Notas para quien construya el formulario:
   te parezca razonable ver llegar en un día.
 - Recuerda la regla de enrutado al escribir el mensaje de confirmación de tu
   web: una consulta cuyo teléfono o email ya pertenece a un paciente no crea una
-  solicitud, añade una llamada en **Recordatorios**. No prometas «hemos creado
+  solicitud, añade un contacto en **Pacientes por contactar**. No prometas «hemos creado
   tu solicitud» a quien ya es paciente.

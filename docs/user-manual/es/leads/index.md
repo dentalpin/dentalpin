@@ -11,8 +11,8 @@ mano — y que **no** coinciden con ningún paciente que ya tengas.
 
 > **Las consultas de pacientes que ya existen no aparecen aquí.** Cuando el
 > teléfono o el email ya pertenece a uno de tus pacientes, DentalPin añade una
-> llamada a **Recordatorios** con el texto de la consulta en la nota del
-> recordatorio. Comprueba Recordatorios antes de dar por hecho que el
+> llamada a **Pacientes por contactar** con el texto de la consulta en la nota del
+> recordatorio. Comprueba Pacientes por contactar antes de dar por hecho que el
 > formulario no funciona.
 
 Es un módulo opcional: un administrador lo activa desde **Ajustes → Módulos**.
@@ -48,4 +48,4 @@ también pueden trabajarla; solo los administradores ven la página de ajustes.
   en medio, y una solicitud *convertida* conserva el enlace con el paciente que
   generó.
 - Cuando una consulta coincide con un paciente que ya existe no se pierde nada:
-  la llamada está esperando en Recordatorios.
+  la llamada está esperando en Pacientes por contactar.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: share card/list/export predicates; exclude undated recalls from the clinic week; add next-month counts and optional closed-item filtering, keyboard-accessible contact cards and full patient history.
+
 - fix: count all contacted recalls, allow explicit booking from declined or review, and expose the call queue filter to the agent.
 
 - fix(#1922, #1923, #1925): return overdue bookings without an appointment to the call queue and its counters. Show all months while filtering overdue calls.

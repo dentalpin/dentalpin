@@ -18,7 +18,7 @@
     "staffTasks": "Tareas del equipo",
     "patients": "Pacientes",
     "appointments": "Agenda",
-    "recalls": "Recordatorios",
+    "recalls": "Por contactar",
     "inventory": "Inventario",
     "treatmentConsumables": "Consumibles por tratamiento",
     "expenses": "Gastos",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "No contactar",
-      "hint": "El paciente no aparecerá en la lista de llamadas ni en envíos automatizados",
+      "hint": "El paciente no aparecerá en Pacientes por contactar ni en envíos automatizados",
       "badge": "No contactar"
     },
     "gender": {

@@ -6,7 +6,7 @@
     "title": "Demandes",
     "subtitle": "Demandes reçues depuis le formulaire web",
     "empty": "Aucune nouvelle demande",
-    "emptyHint": "Les demandes de personnes qui sont déjà patients partent directement dans Rappels — vérifiez-y avant de penser que le formulaire ne fonctionne pas.",
+    "emptyHint": "Les demandes de patients existants vont dans « Patients à contacter » : consultez cette liste.",
     "emptyAction": "Ajouter une demande manuellement",
     "searchPlaceholder": "Rechercher par nom, téléphone ou e-mail",
     "filterStatus": "Statut",
@@ -35,7 +35,7 @@
       "description": "Description",
       "availability": "Disponibilité",
       "status": "Statut",
-      "availabilityHint": "Quels jours pouvons-nous l'appeler ?"
+      "availabilityHint": "Quels jours pouvons-nous le contacter ?"
     },
     "actions": {
       "edit": "Modifier",
@@ -69,8 +69,8 @@
       "evening": "Soirées"
     },
     "routing": {
-      "recallQueued": "{name} est déjà patient — un appel a été ajouté aux Rappels.",
-      "openRecalls": "Ouvrir les Rappels"
+      "recallQueued": "{name} est déjà patient : un contact a été ajouté dans « Patients à contacter ».",
+      "openRecalls": "Ouvrir « Patients à contacter »"
     },
     "settings": {
       "title": "Formulaire web",
@@ -101,7 +101,7 @@
       "activate": "Activer l'entrée",
       "intakeUrl": "URL d'entrée",
       "example": "Exemple de requête",
-      "routingNote": "Les demandes dont le téléphone ou l'e-mail appartient déjà à un patient ne créent pas de nouvelle demande — elles sont ajoutées aux Rappels pour un appel à effectuer.",
+      "routingNote": "Si le téléphone ou l’e-mail appartient déjà à un patient, la demande va dans « Patients à contacter » pour le contacter.",
       "readOnly": "Vous n'avez pas la permission de modifier ces paramètres.",
       "noPermission": "Vous n'avez pas la permission de consulter ces paramètres.",
       "copy": "Copier"

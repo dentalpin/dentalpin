@@ -11,8 +11,8 @@ patient you already have.
 
 > **Enquiries from existing patients do not appear here.** When the phone or
 > the email already belongs to one of your patients, DentalPin adds a
-> call-back to **Recalls** instead, with the enquiry text in the recall note.
-> Check Recalls before assuming the form is not working.
+> call-back to **Patients to contact** instead, with the enquiry text in the recall note.
+> Check Patients to contact before assuming the form is not working.
 
 It is an optional module: an administrator activates it from
 **Settings → Modules**. Once active, **Leads** appears in the sidebar for
@@ -46,4 +46,4 @@ work it; only administrators see the settings page.
 - **Leads are never deleted.** *Discarded* is the way to take one out of the
   way, and a *converted* lead keeps the link to the patient it produced.
 - When an enquiry matches an existing patient nothing is lost: the call-back is
-  waiting in Recalls.
+  waiting in Patients to contact.

@@ -8,7 +8,7 @@ last_verified_commit: 0f9f9430
 The recalls module runs the **call-the-patient-back** workflow:
 hygiene visits, checkups, orthodontic reviews, post-treatment
 follow-ups, and so on. The front desk flags who to call in month
-*X*, works a monthly call list, logs each attempt, and auto-links
+*X*, works a monthly contact queue, logs each attempt, and auto-links
 the appointment the patient accepts.
 
 Recalls **never sends messages** on its own — it only organizes the
@@ -17,7 +17,7 @@ queue and publishes `recall.*` events. A future outreach module
 
 ## Screens
 
-- [Call list](./screens/recalls.md) — monthly list with filters,
+- [Patients to contact](./screens/recalls.md) — monthly list with filters,
   counters, and per-row quick actions.
 
 ## Quick reference
@@ -42,7 +42,7 @@ queue and publishes `recall.*` events. A future outreach module
   has a single pending recall, the recall is auto-linked. Completing
   the appointment marks the recall as *done*. If the appointment is
   cancelled or the patient does not show up, the recall goes back to
-  *pending* on the call list so the patient is called again.
+  *pending* on the Patients to contact so the patient is called again.
 - **Treatment plans** — the `treatment_plan.treatment_completed`
   event drives a recall suggestion tied to the treatment (visible in
   *Next suggestions* on the list).
