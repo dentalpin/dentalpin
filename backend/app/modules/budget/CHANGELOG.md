@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.
+- fix(#1897): the quotes list marks a quote *Expired* only after its `valid_until` day, counted in calendar days from the clinic's today (`clinicToday`), as the server's `expired` filter does. It showed *Expired* during the whole last valid day and "Expires in 0d" the day before; the last day now reads *Expires today*. The *Expiring soon* filter sends the clinic's today and today+7 instead of the browser's.
 - fix(#1915): Budget list searches ignore case and accents in patient names.
 - fix(#1782): sending a quote resolves the public link's verification method (ADR 0006), so a quote created or duplicated by hand follows the clinic's "no verification" setting and asks a patient without a phone for the birth date. A manual code already set by staff is kept.
 - feat(#1875): contributes a provider to the global record search (`budget/search.py`).

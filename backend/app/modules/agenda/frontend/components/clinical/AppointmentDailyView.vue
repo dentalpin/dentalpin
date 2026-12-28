@@ -18,6 +18,7 @@ import {
   getSlotRowBorderClass,
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
@@ -69,6 +70,7 @@ watch(() => props.highlightedAppointmentId, (newId) => {
 }, { immediate: true })
 
 const { t, locale } = useI18n()
+const { currentClinic } = useClinicState()
 
 // Time slots configuration. Narrowed to actual clinic hours via
 // schedules module; 8–21 fallback when that module is uninstalled.
@@ -219,7 +221,7 @@ function nextDay() {
 }
 
 function goToToday() {
-  emit('date-change', new Date())
+  emit('date-change', clinicNow(currentClinic.value?.timezone))
 }
 
 // Calculate slot index from time string

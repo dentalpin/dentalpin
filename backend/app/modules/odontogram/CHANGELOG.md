@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- feat(#1818): change the professional of a performed treatment via `PATCH /treatments/{id}/performer` and the edit modal. Only admin gets `odontogram.treatments.reassign_performer` by default. Dentist now has five explicit grants (`read`, `write`, `treatments.read`, `treatments.write`, `treatments.price_override`) instead of `odontogram.*`. The transactional event updates standalone production and patient history.
+
+- fix(#1818): the "Change professional" panel in the treatment detail starts empty ("Select professional") when the recorded performer is not a professional, instead of showing a raw user id, and saving requires choosing one. When the recorded performer is a professional they stay pre-selected.
+
 - feat(#1778): `PATCH /treatments/{id}/perform` (and `useTreatments.performTreatment`) accept an optional `price` override gated on `odontogram.treatments.price_override`, matching the #1813 standalone recording flow.
 - feat(#1778): `OdontogramChart` gets a `unified` mode. It creates nothing: it emits `unifiedApply` (catalog item or type, tooth, surfaces) and `unifiedSelect` (pill clicked) and lets the parent decide. `odontogram` knows nothing about `treatment_plan`.
 - fix(#1804): `PerformedTreatmentFields` now sends `status: 'planned'` to `/treatments/price-preview` instead of forwarding the UI-only `'existing'` status, preventing 422 errors when loading the price preview.

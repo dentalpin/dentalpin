@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1915): Ignore case and accents when searching contact names.
 - fix(#1404): the directory page pages through every contact (20 per page, using the list `total`); it loaded only the first 100. A new search or type filter starts again from page 1.
 - fix(#1245): the contact search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every row, and `ana_lopez` also matched `ana.lopez`.

@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+
 ### Fixed
 
 - fix(#1460): the period detail page pages through the period's entries (50 per page, pager over `total`) and steps back a page when the last entry of the last page is deleted; entries past the first 50 were never shown.

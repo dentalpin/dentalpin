@@ -62,7 +62,10 @@ detalle para trabajar sobre cada uno.
   desaparece sin romper nada.
 - **Validez** — *Vigentes*, *A punto de expirar* (próximos 7 días),
   *Expirados*. Si elijes *A punto de expirar* se setean
-  `valid_until_after=hoy` y `valid_until_before=hoy+7`.
+  `valid_until_after=hoy` y `valid_until_before=hoy+7`, con *hoy* la
+  fecha de la clínica. Un presupuesto caduca el día siguiente a su
+  fecha de validez: ese último día la fila muestra *Vence hoy* y
+  después *Vencido*.
 - **Buscar** — caja `?search=` aplica al número de presupuesto y al
   paciente (nombre y apellidos en cualquier orden). Los filtros viven en la URL: enlace compartido =
   filtros compartidos.

@@ -4,6 +4,10 @@ The invoice list uses `fold_contains` for patient names and escaped `icontains` 
 
 Invoices, payments, credit notes, PDF generation.
 
+## Document delivery (#1714)
+
+Use `InvoicePDFService.render` for staff previews, downloads and email attachments. It applies the clinic compliance hook, VAT notices and payment summary before rendering. Keep patient-access logging on the HTTP routes. The send action requires `billing.write` and an issued, partial or paid non-historical invoice.
+
 ## Public API
 
 Routes mounted at `/api/v1/billing/`.
@@ -152,7 +156,8 @@ that event was never published.
   (#1032). It mirrors `InvoiceService.calculate_item_totals`: discount
   (absolute capped at the line) before VAT, each line amount rounded to
   cents on its own, invoice totals summed from the rounded lines. The New
-  invoice page and both item modals use it; don't inline another copy.
+  invoice page, the Invoice from quote page (#1907) and both item modals
+  use it; don't inline another copy.
 - **Credit notes** are issued via the same workflow as invoices,
   flagged via the document type. Don't introduce a parallel pipeline.
 - **"Overdue" is one predicate: `service.overdue_invoice_conditions`.**
