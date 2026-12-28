@@ -2614,7 +2614,8 @@
     },
     "validity": {
       "expired": "Expiré",
-      "expiresIn": "Expire dans {days}j"
+      "expiresIn": "Expire dans {days}j",
+      "expiresToday": "Expire aujourd'hui"
     },
     "pdf": {
       "generating": "Génération du PDF...",

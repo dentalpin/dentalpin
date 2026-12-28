@@ -2,7 +2,7 @@
 import type { BudgetListItem, BudgetStatus, ApiResponse, PaginatedResponse } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
-import { parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { clinicToday, parseDateOnly, toISODate } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 /**
@@ -42,6 +42,7 @@ const toast = useToast()
 const api = useApi()
 const { can } = usePermissions()
 const { downloadPDF, deleteBudget } = useBudgets()
+const { currentClinic } = useClinic()
 
 // --- Filters --------------------------------------------------------------
 interface BudgetListFilters {
@@ -66,14 +67,22 @@ const defaults: BudgetListFilters = {
 
 const summaries = ref<Record<string, BudgetPaymentSummary | null>>({})
 
+// Validity is a calendar-day rule on the server: a quote is expired once
+// ``valid_until < clinic today``, so its last valid day still counts. Work
+// on the clinic's calendar day, not the browser's clock or instants.
 function todayIso(): string {
-  return toISODate(new Date())
+  return clinicToday(currentClinic.value?.timezone)
+}
+
+function isoDayNumber(iso: string): number {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+  return Date.UTC(y!, m! - 1, d!) / (24 * 3600 * 1000)
 }
 
 function inDaysIso(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + days)
-  return toISODate(d)
+  const [y, m, d] = todayIso().split('-').map(Number)
+  // Local noon, so a DST change cannot move the date across midnight.
+  return toISODate(new Date(y!, m! - 1, d! + days, 12))
 }
 
 // Search, validity and date-range params, shared by the list query and the
@@ -293,10 +302,9 @@ function patientName(p: PatientBrief | undefined): string {
 
 function validityBadge(b: BudgetListItem): { label: string, color: 'success' | 'warning' | 'error' | 'neutral' } | null {
   if (!b.valid_until) return null
-  const today = new Date()
-  const until = parseDateOnly(b.valid_until)
-  const diff = Math.floor((until.getTime() - today.getTime()) / (24 * 3600 * 1000))
+  const diff = isoDayNumber(b.valid_until) - isoDayNumber(todayIso())
   if (diff < 0) return { label: t('budget.validity.expired'), color: 'error' }
+  if (diff === 0) return { label: t('budget.validity.expiresToday'), color: 'warning' }
   if (diff <= 7) return { label: t('budget.validity.expiresIn', { days: diff }), color: 'warning' }
   return null
 }

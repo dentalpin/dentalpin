@@ -2614,7 +2614,8 @@
     },
     "validity": {
       "expired": "గడువు ముగిసింది",
-      "expiresIn": "{days} రోజుల్లో గడువు"
+      "expiresIn": "{days} రోజుల్లో గడువు",
+      "expiresToday": "ఈరోజు గడువు ముగుస్తుంది"
     },
     "pdf": {
       "generating": "PDF రూపొందిస్తోంది...",

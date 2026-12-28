@@ -2614,7 +2614,8 @@
     },
     "validity": {
       "expired": "समाप्त",
-      "expiresIn": "{days} दिन में समाप्त"
+      "expiresIn": "{days} दिन में समाप्त",
+      "expiresToday": "आज समाप्त होगा"
     },
     "pdf": {
       "generating": "PDF बन रहा है...",

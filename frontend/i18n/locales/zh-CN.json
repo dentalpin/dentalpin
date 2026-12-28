@@ -2614,7 +2614,8 @@
     },
     "validity": {
       "expired": "已过期",
-      "expiresIn": "{days}天后到期"
+      "expiresIn": "{days}天后到期",
+      "expiresToday": "今天到期"
     },
     "pdf": {
       "generating": "正在生成 PDF...",

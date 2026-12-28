@@ -2614,7 +2614,8 @@
     },
     "validity": {
       "expired": "منتهي الصلاحية",
-      "expiresIn": "ينتهي خلال {days} يوم"
+      "expiresIn": "ينتهي خلال {days} يوم",
+      "expiresToday": "تنتهي اليوم"
     },
     "pdf": {
       "generating": "جارٍ توليد PDF...",
