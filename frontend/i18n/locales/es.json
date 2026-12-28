@@ -370,6 +370,19 @@
         "grandparent": "Abuelo/a",
         "legal_tutor": "Tutor legal designado",
         "other": "Otro"
+      },
+      "lookup": {
+        "label": "Buscar tutor ya registrado",
+        "placeholder": "Nombre, DNI o teléfono...",
+        "searching": "Buscando...",
+        "noResults": "No se encontraron resultados. Puedes escribir los datos manualmente.",
+        "sourcePatient": "Paciente",
+        "sourceGuardian": "Tutor",
+        "copiedFrom": "Datos copiados de {name}. Revísalos y guarda",
+        "confirmTitle": "¿Sustituir los datos actuales?",
+        "confirmBody": "Ya hay datos escritos para el tutor. ¿Quieres sustituirlos por los de {name}?",
+        "confirmAction": "Sustituir datos",
+        "cancelAction": "Cancelar"
       }
     },
     "medicalHistory": {

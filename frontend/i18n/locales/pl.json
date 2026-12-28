@@ -597,7 +597,20 @@
       "addressPlaceholder": "Adres opiekuna",
       "notes": "Notatki",
       "notesPlaceholder": "Dodatkowe uwagi...",
-      "remove": "Usuń opiekuna"
+      "remove": "Usuń opiekuna",
+      "lookup": {
+        "label": "Szukaj zarejestrowanego opiekuna",
+        "placeholder": "Imię i nazwisko, dokument lub telefon...",
+        "searching": "Wyszukiwanie...",
+        "noResults": "Nie znaleziono wyników. Możesz wpisać dane ręcznie.",
+        "sourcePatient": "Pacjent",
+        "sourceGuardian": "Opiekun",
+        "copiedFrom": "Skopiowano dane osoby {name}. Sprawdź i zapisz",
+        "confirmTitle": "Zastąpić obecne dane?",
+        "confirmBody": "Dane opiekuna są już wpisane. Czy zastąpić je danymi osoby {name}?",
+        "confirmAction": "Zastąp dane",
+        "cancelAction": "Anuluj"
+      }
     }
   },
   "patientDetail": {

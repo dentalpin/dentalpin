@@ -597,7 +597,20 @@
       "addressPlaceholder": "Guardian's address",
       "notes": "Notes",
       "notesPlaceholder": "Additional remarks...",
-      "remove": "Remove guardian"
+      "remove": "Remove guardian",
+      "lookup": {
+        "label": "Search registered guardian",
+        "placeholder": "Name, ID number, or phone...",
+        "searching": "Searching...",
+        "noResults": "No results found. You can enter the details manually.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Guardian",
+        "copiedFrom": "Details copied from {name}. Review and save",
+        "confirmTitle": "Replace current details?",
+        "confirmBody": "Guardian details are already filled in. Replace them with {name}'s details?",
+        "confirmAction": "Replace details",
+        "cancelAction": "Cancel"
+      }
     }
   },
   "patientDetail": {

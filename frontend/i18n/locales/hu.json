@@ -597,7 +597,20 @@
       "addressPlaceholder": "A gondviselő címe",
       "notes": "Megjegyzések",
       "notesPlaceholder": "További megjegyzések...",
-      "remove": "Gondviselő eltávolítása"
+      "remove": "Gondviselő eltávolítása",
+      "lookup": {
+        "label": "Már regisztrált gondviselő keresése",
+        "placeholder": "Név, okmányszám vagy telefon...",
+        "searching": "Keresés...",
+        "noResults": "Nincs találat. Az adatokat kézzel is megadhatja.",
+        "sourcePatient": "Páciens",
+        "sourceGuardian": "Gondviselő",
+        "copiedFrom": "Adatok átmásolva innen: {name}. Ellenőrizze és mentse",
+        "confirmTitle": "Lecseréli a jelenlegi adatokat?",
+        "confirmBody": "A gondviselő adatai már ki vannak töltve. Lecseréli {name} adataira?",
+        "confirmAction": "Adatok cseréje",
+        "cancelAction": "Mégse"
+      }
     }
   },
   "patientDetail": {

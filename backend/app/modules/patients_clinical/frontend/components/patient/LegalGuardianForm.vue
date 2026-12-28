@@ -1,13 +1,34 @@
 <script setup lang="ts">
-import type { LegalGuardian } from '~~/app/types'
+import type { ApiResponse, LegalGuardian } from '~~/app/types'
+import { PERMISSIONS } from '~~/app/config/permissions'
+
+interface GuardianCandidateSummary {
+  source: 'patient' | 'guardian'
+  source_id: string
+  name: string
+  dni_masked?: string | null
+  phone?: string | null
+}
+
+interface GuardianCandidateDetail {
+  source: 'patient' | 'guardian'
+  source_id: string
+  name: string
+  dni?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+}
 
 interface Props {
   modelValue: LegalGuardian | null | undefined
   readonly?: boolean
+  excludePatientId?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  readonly: false
+  readonly: false,
+  excludePatientId: undefined
 })
 
 const emit = defineEmits<{
@@ -15,6 +36,15 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const api = useApi()
+const { can } = usePermissions()
+
+const canLookup = computed(() =>
+  !props.readonly
+  && can(PERMISSIONS.emergencyContact.write)
+  && can(PERMISSIONS.emergencyContact.read)
+  && can(PERMISSIONS.patients.read)
+)
 
 // Default empty guardian
 const emptyGuardian: LegalGuardian = {
@@ -31,6 +61,19 @@ const emptyGuardian: LegalGuardian = {
 const localGuardian = ref<LegalGuardian>({ ...emptyGuardian })
 const hasGuardian = ref(!!props.modelValue)
 const isUpdatingFromProps = ref(false)
+
+// Lookup state
+const lookupQuery = ref('')
+const lookupResults = ref<GuardianCandidateSummary[]>([])
+const lookupOpen = ref(false)
+const lookupLoading = ref(false)
+const lookupSearched = ref(false)
+const activeIndex = ref(-1)
+const copiedFromName = ref<string | null>(null)
+const pendingCandidate = ref<GuardianCandidateSummary | null>(null)
+const lookupListboxId = useId()
+let debounceTimer: ReturnType<typeof setTimeout> | null = null
+let lookupGeneration = 0
 
 // Initialize from props
 watch(() => props.modelValue, (newVal) => {
@@ -55,6 +98,134 @@ watch([hasGuardian, localGuardian], () => {
   emit('update:modelValue', hasGuardian.value ? { ...localGuardian.value } : null)
 }, { deep: true })
 
+onBeforeUnmount(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+})
+
+function hasExistingGuardianData(): boolean {
+  if (!hasGuardian.value) return false
+  const g = localGuardian.value
+  return Boolean(
+    g.name?.trim()
+    || g.dni?.trim()
+    || g.phone?.trim()
+    || g.email?.trim()
+    || g.address?.trim()
+  )
+}
+
+watch(lookupQuery, (raw) => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  const q = raw.trim()
+  activeIndex.value = -1
+  if (q.length < 2) {
+    lookupResults.value = []
+    lookupOpen.value = false
+    lookupSearched.value = false
+    lookupLoading.value = false
+    return
+  }
+  lookupLoading.value = true
+  lookupOpen.value = true
+  debounceTimer = setTimeout(() => {
+    void runLookup(q)
+  }, 250)
+})
+
+async function runLookup(q: string) {
+  const current = ++lookupGeneration
+  try {
+    const params: Record<string, string> = { q }
+    if (props.excludePatientId) params.exclude_patient_id = props.excludePatientId
+    const response = await api.get<ApiResponse<GuardianCandidateSummary[]>>(
+      '/api/v1/patients_clinical/legal-guardian-candidates',
+      params
+    )
+    if (current !== lookupGeneration) return
+    lookupResults.value = response.data ?? []
+    lookupSearched.value = true
+    lookupOpen.value = true
+    activeIndex.value = lookupResults.value.length > 0 ? 0 : -1
+  } catch {
+    if (current !== lookupGeneration) return
+    lookupResults.value = []
+    lookupSearched.value = true
+  } finally {
+    if (current === lookupGeneration) lookupLoading.value = false
+  }
+}
+
+function requestSelectCandidate(candidate: GuardianCandidateSummary) {
+  lookupOpen.value = false
+  if (hasExistingGuardianData()) {
+    pendingCandidate.value = candidate
+    return
+  }
+  void applyCandidate(candidate)
+}
+
+function cancelReplace() {
+  pendingCandidate.value = null
+}
+
+async function confirmReplace() {
+  const candidate = pendingCandidate.value
+  pendingCandidate.value = null
+  if (candidate) await applyCandidate(candidate)
+}
+
+async function applyCandidate(candidate: GuardianCandidateSummary) {
+  lookupLoading.value = true
+  try {
+    const response = await api.get<ApiResponse<GuardianCandidateDetail>>(
+      `/api/v1/patients_clinical/legal-guardian-candidates/${candidate.source}/${candidate.source_id}`
+    )
+    const detail = response.data
+    if (!detail) return
+    hasGuardian.value = true
+    localGuardian.value = {
+      ...localGuardian.value,
+      name: detail.name,
+      dni: detail.dni ?? undefined,
+      phone: detail.phone ?? '',
+      email: detail.email ?? undefined,
+      address: detail.address ?? undefined
+    }
+    copiedFromName.value = detail.name
+    lookupQuery.value = ''
+    lookupResults.value = []
+    lookupOpen.value = false
+    lookupSearched.value = false
+  } finally {
+    lookupLoading.value = false
+  }
+}
+
+function onLookupFocus() {
+  if (lookupResults.value.length > 0 || lookupSearched.value) {
+    lookupOpen.value = true
+  }
+}
+
+function onLookupKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    lookupOpen.value = false
+    return
+  }
+  if (!lookupOpen.value || lookupResults.value.length === 0) return
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    activeIndex.value = (activeIndex.value + 1) % lookupResults.value.length
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    activeIndex.value = (activeIndex.value - 1 + lookupResults.value.length) % lookupResults.value.length
+  } else if (event.key === 'Enter' && activeIndex.value >= 0) {
+    event.preventDefault()
+    const item = lookupResults.value[activeIndex.value]
+    if (item) requestSelectCandidate(item)
+  }
+}
+
 // Relationship options
 const relationshipOptions = computed(() => [
   { label: t('patients.legalGuardian.relationships.parent'), value: 'parent' },
@@ -71,6 +242,8 @@ function getRelationshipLabel(value: string): string {
 function clearGuardian() {
   localGuardian.value = { ...emptyGuardian }
   hasGuardian.value = false
+  copiedFromName.value = null
+  pendingCandidate.value = null
 }
 </script>
 
@@ -84,6 +257,126 @@ function clearGuardian() {
         v-model="hasGuardian"
         :label="t('patients.legalGuardian.hasGuardian')"
       />
+    </div>
+
+    <div
+      v-if="canLookup"
+      class="mb-4 space-y-2"
+    >
+      <UFormField :label="t('patients.legalGuardian.lookup.label')">
+        <div class="relative">
+          <UInput
+            v-model="lookupQuery"
+            data-test="guardian-lookup-input"
+            icon="i-lucide-search"
+            role="combobox"
+            aria-autocomplete="list"
+            :aria-expanded="lookupOpen"
+            :aria-controls="lookupListboxId"
+            :aria-activedescendant="activeIndex >= 0 ? `${lookupListboxId}-opt-${activeIndex}` : undefined"
+            :placeholder="t('patients.legalGuardian.lookup.placeholder')"
+            autocomplete="off"
+            class="w-full"
+            @focus="onLookupFocus"
+            @keydown="onLookupKeydown"
+          />
+
+          <div
+            v-if="lookupOpen"
+            :id="lookupListboxId"
+            role="listbox"
+            class="absolute z-20 mt-1 w-full rounded-md border border-default bg-default shadow-lg max-h-60 overflow-y-auto"
+          >
+            <p
+              v-if="lookupLoading"
+              class="px-3 py-2 text-sm text-muted"
+            >
+              {{ t('patients.legalGuardian.lookup.searching') }}
+            </p>
+            <p
+              v-else-if="lookupSearched && lookupResults.length === 0"
+              class="px-3 py-2 text-sm text-muted"
+            >
+              {{ t('patients.legalGuardian.lookup.noResults') }}
+            </p>
+            <button
+              v-for="(item, idx) in lookupResults"
+              v-else
+              :id="`${lookupListboxId}-opt-${idx}`"
+              :key="`${item.source}-${item.source_id}`"
+              type="button"
+              role="option"
+              :aria-selected="idx === activeIndex"
+              class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-elevated focus:outline-none"
+              :class="idx === activeIndex ? 'bg-elevated' : ''"
+              @mousedown.prevent
+              @click="requestSelectCandidate(item)"
+            >
+              <div class="min-w-0">
+                <p class="font-medium text-default truncate">
+                  {{ item.name }}
+                </p>
+                <p class="text-xs text-muted truncate">
+                  <span v-if="item.dni_masked">{{ item.dni_masked }}</span>
+                  <span v-if="item.dni_masked && item.phone"> · </span>
+                  <span
+                    v-if="item.phone"
+                    dir="ltr"
+                  >{{ item.phone }}</span>
+                </p>
+              </div>
+              <UBadge
+                color="neutral"
+                variant="subtle"
+                size="xs"
+              >
+                {{ item.source === 'patient' ? t('patients.legalGuardian.lookup.sourcePatient') : t('patients.legalGuardian.lookup.sourceGuardian') }}
+              </UBadge>
+            </button>
+          </div>
+        </div>
+      </UFormField>
+
+      <div
+        v-if="pendingCandidate"
+        role="alertdialog"
+        aria-modal="false"
+        class="rounded-md border border-warning/40 bg-warning/10 p-3 space-y-2"
+      >
+        <p class="text-sm font-medium text-default">
+          {{ t('patients.legalGuardian.lookup.confirmTitle') }}
+        </p>
+        <p class="text-sm text-muted">
+          {{ t('patients.legalGuardian.lookup.confirmBody', { name: pendingCandidate.name }) }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            size="xs"
+            color="warning"
+            data-test="guardian-lookup-confirm"
+            @click="confirmReplace"
+          >
+            {{ t('patients.legalGuardian.lookup.confirmAction') }}
+          </UButton>
+          <UButton
+            size="xs"
+            color="neutral"
+            variant="outline"
+            data-test="guardian-lookup-cancel"
+            @click="cancelReplace"
+          >
+            {{ t('patients.legalGuardian.lookup.cancelAction') }}
+          </UButton>
+        </div>
+      </div>
+
+      <p
+        v-if="copiedFromName"
+        role="status"
+        class="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-default"
+      >
+        {{ t('patients.legalGuardian.lookup.copiedFrom', { name: copiedFromName }) }}
+      </p>
     </div>
 
     <div
