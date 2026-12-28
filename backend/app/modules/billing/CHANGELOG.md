@@ -2,12 +2,13 @@
 
 ## Unreleased
 
+- feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
+- fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1841, #1844): net live credit notes on the original invoice's derived `balance_due` (`max(total - credited_total - net_paid, 0)`), expose `credited_total` and `is_fully_credited` on `InvoiceResponse` and `InvoiceListResponse`, exclude fully credited originals from `open_receivable_conditions` / `overdue_invoice_conditions` (shared with `reports` via `credited_totals_subquery` and `open_receivables`), keep fiscal `status` driven by payments only (`recalc_invoice_status` uses `total - total_paid`), reject payments (`POST /invoices/{id}/payments`, `POST /invoices/{id}/apply-on-account`, and `payment_bridge`) on fully credited originals and cap partial ones to the net balance, and render "Credited" / "Partially credited" badges while hiding payment actions when fully credited.
 
 - fix(#1631): the new invoice page preselects the patient given in `?patient_id=` (the patient billing card links with it), as the new quote page does.
 - feat(#1875): contributes a provider to the global record search (`billing/search.py`).
 - feat(#1885): the patient file's invoice table sorts by any column (number, date, status, total, pending) from its header, across every page. `GET /invoices?sort=` accepts three new fields: `date` (the date shown: issue date, or creation date for drafts), `status` (workflow order) and `balance_due`, which is computed server-side and only together with `patient_id` (422 otherwise). Ties fall back to the newest invoice, so migrated rows that share a creation date keep a stable order. The patient table defaults to the date, newest first, and "Ver factura" no longer wraps onto two lines.
-
 - fix(#1810): opening an invoice right after another one shows the skeleton, then the invoice or "not found", instead of the previous invoice (`fetchInvoice` drops a different invoice from the shared `invoices:current` state; the detail and edit pages render only the invoice whose id is the route's).
 - fix(security): item, recipient and note text is escaped in the invoice PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - fix(#1836): issuing an invoice created from a quote that already had a payment (`POST /invoices/{id}/issue`) answered 500 (`MissingGreenlet` serialising `patient`/`budget`) although the invoice was issued and the payment linked. The anticipo sweep leaves the invoice's relations unloaded; the endpoint now reloads the invoice after the commit and returns its real `total_paid` / `balance_due` (it returned 0 before).

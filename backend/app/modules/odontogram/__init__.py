@@ -28,7 +28,13 @@ class OdontogramModule(BaseModule):
         "removable": False,
         "role_permissions": {
             "admin": ["*"],
-            "dentist": ["*"],
+            "dentist": [
+                "read",
+                "write",
+                "treatments.read",
+                "treatments.write",
+                "treatments.price_override",
+            ],
             "hygienist": ["read", "write"],
             "assistant": ["read"],
             "receptionist": [],
@@ -51,6 +57,7 @@ class OdontogramModule(BaseModule):
             "treatments.read",
             "treatments.write",
             "treatments.price_override",
+            "treatments.reassign_performer",
         ]
 
     def get_event_handlers(self) -> dict:
