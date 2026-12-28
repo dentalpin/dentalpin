@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: c02ce645
 ---
 
 # Notification settings
@@ -83,6 +83,12 @@ For a custom HTML email, wrap the whole link and attachment hint in a condition.
 ```
 
 Send another confirmation after moving an appointment. Cancellation emails include a cancellation file. Patients may need to edit or delete imported copies and Google events manually.
+
+### Include the online link when sending quotes
+
+Under **Channels**, **Include the online link when sending quotes** is enabled by default. When on, quote emails keep the button to review and sign the quote online alongside the PDF attachment, quote reminders include the link, and WhatsApp templates receive `public_url`.
+
+Turn this off and save if the clinic address is not reachable from outside (for example, on a private network). While off, `public_url` is blanked in quote emails, quote reminders, WhatsApp messages, manual drafts and retries so no broken link reaches patients regardless of whether the clinic uses system or custom templates.
 
 ### Email design
 

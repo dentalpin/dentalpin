@@ -43,9 +43,26 @@ class EmailAdapter:
 
     async def send(self, db: AsyncSession, msg: OutboundMessage) -> AdapterResult:
         from ..appointment_calendar import prepare_calendar
+        from ..documents import pdf_attachment
         from ..manage_links import prepare_manage_links
 
         attachments = []
+        if pdf_id := msg.metadata.get("pdf_id"):
+            try:
+                async with db.begin_nested():
+                    attachment = await pdf_attachment(db, msg, pdf_id)
+            except Exception:
+                # A renderer error can contain document data. Store a safe
+                # retry reason and never deliver the body on its own.
+                return AdapterResult(
+                    SendStatus.FAILED, self.adapter_name, error_message="pdf_generation_failed"
+                )
+            if attachment is None:
+                return AdapterResult(
+                    SendStatus.SKIPPED, self.adapter_name, error_message="document_unavailable"
+                )
+            attachments.append(attachment)
+
         context = dict(msg.context)
         try:
             # Savepoint: a database error while preparing the calendar must not

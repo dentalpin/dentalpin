@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Appointment, AppointmentStatus } from '~~/app/types'
-import { parseWallClock } from '~~/app/utils/wallClock'
+import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { errorDetail } from '~~/app/utils/error'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
@@ -34,6 +34,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const toast = useToast()
+const { currentClinic } = useClinicState()
 const { fetchAppointments, transition, assignCabinet } = useAppointments()
 const completionFollowup = useCompletionFollowup()
 const { canTransition, statusColour, statusLabel } = useAppointmentStatus()
@@ -434,7 +435,7 @@ function prevDay() {
   emit('date-change', d)
 }
 function goToday() {
-  const d = new Date()
+  const d = clinicNow(currentClinic.value?.timezone)
   d.setHours(0, 0, 0, 0)
   emit('date-change', d)
 }

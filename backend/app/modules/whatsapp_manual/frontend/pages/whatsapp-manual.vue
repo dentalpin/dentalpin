@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ManualWhatsAppPdf from '../components/ManualWhatsAppPdf.vue'
 import { useDraftSequence } from '../composables/useDraftSequence'
 import { errorDetail } from '~~/app/utils/error'
 import { PERMISSIONS } from '~~/app/config/permissions'
@@ -6,7 +7,7 @@ import {
   MANUAL_WHATSAPP_PATH,
   useManualWhatsApp
 } from '../composables/useManualWhatsApp'
-import type { ManualWhatsAppTray } from '../composables/useManualWhatsApp'
+import type { ManualWhatsAppDraft, ManualWhatsAppTray } from '../composables/useManualWhatsApp'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
@@ -18,6 +19,7 @@ const toast = useToast()
 const badges = useNavigationBadges()
 const { currentClinic } = useClinicState()
 const tray = ref<ManualWhatsAppTray | null>(null)
+const pdfDraft = ref<ManualWhatsAppDraft>()
 const page = ref(1)
 const selected = ref<string[]>([])
 const loading = ref(true)
@@ -64,7 +66,7 @@ let refreshTimer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   void load()
   refreshTimer = setInterval(() => {
-    if (!busy.value && !loading.value && !failed.value) void load(false)
+    if (!busy.value && !pdfDraft.value && !loading.value && !failed.value) void load(false)
   }, 15_000)
 })
 onUnmounted(() => clearInterval(refreshTimer))
@@ -79,13 +81,24 @@ function toggle(id: string, checked: boolean | 'indeterminate') {
     : selected.value.filter(value => value !== id)
 }
 
-async function openDraft(id: string) {
+function canOpen(row: ManualWhatsAppDraft) {
+  if (row.budget_id) return can(PERMISSIONS.budget.read)
+  if (row.invoice_id) return can(PERMISSIONS.billing.read)
+  return true
+}
+
+async function openDraft(row: ManualWhatsAppDraft) {
+  if (!canOpen(row)) return
+  if (row.budget_id || row.invoice_id) {
+    pdfDraft.value = row
+    return
+  }
   if (busy.value) return
   const popup = window.open('about:blank', '_blank')
   if (popup) popup.opener = null
   working.value = true
   try {
-    const { data: url } = await api.open(id)
+    const { data: url } = await api.open(row.id)
     if (popup) popup.location.replace(url)
     else window.location.assign(url)
   } catch (error: unknown) {
@@ -134,6 +147,11 @@ async function configure(enabled: boolean) {
 
 <template>
   <div class="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+    <ManualWhatsAppPdf
+      v-if="pdfDraft"
+      :row="pdfDraft"
+      @close="pdfDraft = undefined"
+    />
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-h1 text-default">
@@ -305,9 +323,9 @@ async function configure(enabled: boolean) {
                   size="sm"
                   variant="soft"
                   icon="i-lucide-external-link"
-                  :label="t('whatsapp_manual.open')"
-                  :disabled="busy"
-                  @click="openDraft(row.id)"
+                  :label="row.budget_id || row.invoice_id ? t('whatsapp_manual.openPdf') : t('whatsapp_manual.open')"
+                  :disabled="busy || !canOpen(row)"
+                  @click="openDraft(row)"
                 />
                 <UButton
                   color="neutral"
