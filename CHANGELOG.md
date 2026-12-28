@@ -14,9 +14,11 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+- **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
 
 ### Added
 
+- **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too.
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
 - **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).
@@ -29,6 +31,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Home:** the today tiles and timeline show the clinic's day when the device is set to another time zone (#1893).
+- **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
+- **Agenda:** when the browser is in a different time zone from the clinic, the agenda opens on the clinic's today and shows every appointment of the day, instead of missing the evening or morning ones (#1899).
+- **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 - **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
 
@@ -105,6 +111,7 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Fixed
 
+- **Verifactu:** on a rejected invoice, staff no longer get a "Fix my fiscal data" button that opens a locked settings page, and hygienists no longer get an "Edit customer data" button they cannot save; the alert says to ask an administrator (#1903).
 - **Treatment plans:** cancelling every session cancels the item, removes its unused planned odontogram treatment, and creates no earned payment. Active plans complete when all items are completed or cancelled; non-active plans reject last-session cancellation. Cancelled items remain visible, do not inflate plan totals, and leave accepted quotes unchanged (#1118, #1199, thanks @Ashwandhika-R).
 - **Patients:** the list filtered by debt loads when hundreds of patients match (#1477, thanks @ricksesp).
 - **Patient intake:** sending a first-visit form no longer stops the patient's reminders; communication choices apply once reception reviews them (#1524, thanks @ricksesp).

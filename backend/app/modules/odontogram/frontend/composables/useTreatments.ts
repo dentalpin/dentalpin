@@ -283,6 +283,41 @@ export function useTreatments() {
     }
   }
 
+  async function reassignPerformer(
+    treatmentId: string,
+    performedBy: string,
+    options?: { silent?: boolean }
+  ): Promise<Treatment | null> {
+    try {
+      const response = await api.patch<ApiResponse<Treatment>>(
+        `/api/v1/odontogram/treatments/${treatmentId}/performer`,
+        {
+          performed_by: performedBy
+        } as Record<string, unknown>,
+        { errorToast: false }
+      )
+      const normalized = normalizeTreatment(response.data)
+      updateLocalTreatment(normalized)
+      if (!options?.silent) {
+        toast.add({
+          title: t('odontogram.reassignPerformer.updated'),
+          color: 'success'
+        })
+      }
+      return normalized
+    } catch (err) {
+      if (!options?.silent) {
+        toast.add({
+          title: t('common.error'),
+          description: t('odontogram.reassignPerformer.error'),
+          color: 'error'
+        })
+      }
+      console.error('Error reassigning performer:', err)
+      return null
+    }
+  }
+
   function reset(): void {
     treatments.value = []
   }
@@ -302,6 +337,7 @@ export function useTreatments() {
     updateTreatment,
     deleteTreatment,
     performTreatment,
+    reassignPerformer,
     fetchToothWithTreatments,
     reset
   }

@@ -37,7 +37,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/index.vue
   - backend/app/modules/budget/router.py
-last_verified_commit: dac768d
+last_verified_commit: 672c1ee
 ---
 
 # Budget list
@@ -63,7 +63,9 @@ budget.
   column disappears without breaking anything.
 - **Validity** — *Valid*, *Expiring soon* (next 7 days), *Expired*.
   Picking *Expiring soon* sets `valid_until_after=today` and
-  `valid_until_before=today+7`.
+  `valid_until_before=today+7`, with *today* the clinic's date.
+  A quote counts as expired from the day after its valid-until date:
+  on that last day the row shows *Expires today*, then *Expired*.
 - **Search** — the search box maps to `?search=` and matches budget
   number and patient (first and last name in either order). Filters live in the URL: a shared link is a
   shared filter.
