@@ -43,7 +43,9 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   `checked_in` / `in_treatment` / `completed`) is `skipped` with
   `appointment_started`; `on_appointment_scheduled` queues no confirmation
   for an appointment booked after its start (#1656).
-  `appointment_cancelled` itself is not rechecked.
+  `appointment_cancelled` itself is not rechecked; `on_appointment_cancelled`
+  queues none for an appointment that has already started or whose patient
+  was checked in or in the chair (#1311).
   `check_dispatch_eligibility` runs before each send and on manual retry:
   in addition to verified consent and WhatsApp opt-in, it now also skips
   rows when the patient is marked `do_not_contact`, has opted out of that

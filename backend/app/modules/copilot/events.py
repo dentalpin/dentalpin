@@ -37,10 +37,13 @@ async def _end_of_local_day(db, clinic_id: UUID, now_utc: datetime) -> datetime:
 async def on_appointment_cancelled(data: dict) -> None:
     """A cancellation frees a slot — nudge staff to fill it from recalls.
 
+    Only a slot later today: the nudge says "a slot just opened up" with the
+    hour and no date. It expires when the slot begins (#1311).
+
     own-session (issue #183): payload-only, and deliberately not
     transactional — a nudge is advisory, it must never be able to fail the
     cancellation. Worst case a rolled-back cancellation leaves a nudge that
-    expires at midnight anyway.
+    expires the same day anyway.
     """
     appointment_id = data.get("appointment_id")
     clinic_id = data.get("clinic_id")
@@ -50,6 +53,11 @@ async def on_appointment_cancelled(data: dict) -> None:
         try:
             cid = UUID(str(clinic_id))
             now_utc = datetime.now(UTC)
+            end_of_day = await _end_of_local_day(db, cid, now_utc)
+            start_time = data.get("start_time")
+            slot = datetime.fromisoformat(str(start_time)) if start_time else None
+            if slot and not now_utc < slot < end_of_day:
+                return
             await NudgeService.create(
                 db,
                 clinic_id=cid,
@@ -60,10 +68,11 @@ async def on_appointment_cancelled(data: dict) -> None:
                 payload={
                     "appointment_id": str(appointment_id),
                     "patient_id": data.get("patient_id"),
-                    "start_time": data.get("start_time"),
+                    "start_time": start_time,
                     "professional_id": data.get("professional_id"),
                 },
-                expires_at=await _end_of_local_day(db, cid, now_utc),
+                # Nothing to fill once the slot has begun.
+                expires_at=slot or end_of_day,
             )
             await db.commit()
         except Exception as exc:  # never break the publisher

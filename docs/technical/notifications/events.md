@@ -36,7 +36,7 @@ the erasure transaction (ADR 0038, #546).
 | Event | Handler | Effect |
 |-------|---------|--------|
 | `appointment.scheduled` | `handlers.on_appointment_scheduled` | Enqueue `appointment_confirmation` unless `send_patient_notification` is explicitly false or the appointment has already started (a visit entered after it happened gets no confirmation). |
-| `appointment.cancelled` | `handlers.on_appointment_cancelled` | Enqueue `appointment_cancelled`. |
+| `appointment.cancelled` | `handlers.on_appointment_cancelled` | Enqueue `appointment_cancelled` unless the appointment has already started or its patient was checked in or in the chair. |
 | `patient.created` | `handlers.on_patient_created` | Enqueue `welcome`. |
 | `patient.updated` | `handlers.on_patient_updated` | Transactional (ADR 0019). When `do_not_contact` is set, cancel the patient's pending WhatsApp drafts (`awaiting_manual` → `skipped`). |
 | `budget.sent` | `handlers.on_budget_sent` | Enqueue `budget_sent` (only when `send_method` is `email` or `whatsapp`; staff pick is honoured exactly). |
