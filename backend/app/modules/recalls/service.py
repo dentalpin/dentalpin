@@ -653,7 +653,9 @@ class RecallService:
         else:
             stmt = stmt.where(Recall.due_month <= _normalize_due_month(appointment_date))
         # Two candidates are enough to detect ambiguity.
-        result = await db.execute(stmt.limit(2).with_for_update())
+        result = await db.execute(
+            stmt.limit(2).with_for_update().execution_options(populate_existing=True)
+        )
         candidates = list(result.scalars().all())
         if len(candidates) != 1:
             # Zero candidates: nothing to do.
