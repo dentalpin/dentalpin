@@ -2854,7 +2854,7 @@
     "missingHours": "لم يتم تحديد ساعات العمل الأسبوعية. تُحسب التذكيرات بالساعات حتى يتم ضبط الجدول.",
     "reminderMode": "موعد التذكير",
     "recallOnCreation": "إرسال عند الإنشاء",
-    "recallDaysBefore": "قبل يوم واحد | قبل يومين | قبل {count} أيام | قبل {count} يومًا",
+    "recallDaysBefore": "قبل {count} يوم | قبل {count} أيام",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "لا تُحتسب الأيام التي تكون فيها العيادة مغلقة. إذا اخترتم يومًا واحدًا، يُرسل تذكير بموعد يوم الاثنين يوم الجمعة إذا كانت العيادة مفتوحة يوم الجمعة.",
