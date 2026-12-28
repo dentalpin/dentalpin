@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "AEAT odrzuciła ten rekord Verifactu",
       "rejectedBody": "Popraw poniższe dane, a wyślemy go ponownie automatycznie jako Subsanación.",
+      "clinicDataAdminOnly": "Tylko administrator może zmienić dane podatkowe kliniki.",
       "pdfStaleTitle": "Pobrany plik PDF może być nieaktualny",
       "pdfStaleBody": "Po poprawieniu i ponownej wysyłce kod QR się zmienia. Pobierz PDF ponownie, jeśli plik został już wysłany pacjentowi.",
       "downloadAgain": "Pobierz aktualny PDF"
