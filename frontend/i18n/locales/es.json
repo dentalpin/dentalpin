@@ -2119,6 +2119,15 @@
     "filters": {
       "allStatuses": "Todos los estados"
     },
+    "deletion": {
+      "summary": "El plan tiene {count} apunte de producción por {total}. | El plan tiene {count} apuntes de producción por {total}.",
+      "protection": "Los apuntes vinculados a una factura se conservan siempre. Los pagos no cambian.",
+      "protected": "{count} apunte vinculado a una factura. | {count} apuntes vinculados a una factura.",
+      "removable": "Se puede quitar {count} apunte por {total}. | Se pueden quitar {count} apuntes por {total}.",
+      "unlinked": "Este paciente tiene facturas que no se pueden relacionar con un tratamiento concreto. Comprueba que estas cuotas no estén facturadas antes de quitar los apuntes",
+      "keep": "Borrar plan y conservar apuntes",
+      "remove": "Borrar plan y quitar los apuntes sin vínculo"
+    },
     "confirmations": {
       "delete": "¿Eliminar este plan de tratamiento?",
       "completeItem": "¿Marcar tratamiento como completado?",

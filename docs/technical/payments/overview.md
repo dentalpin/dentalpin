@@ -1,6 +1,6 @@
 ---
 module: payments
-last_verified_commit: 0000000
+last_verified_commit: 3da239a6
 ---
 
 # Payments — technical overview
@@ -45,7 +45,7 @@ See [`./permissions.md`](./permissions.md) for the full role mapping.
 ## Events
 
 - **Emits:** _(none)_
-- **Subscribes:** `odontogram.treatment.performed`, `treatment_plan.treatment_completed`
+- **Subscribes:** `odontogram.treatment.performed`, `treatment_plan.item_session_completed`, `treatment_plan.plan_deleted`
 
 See [`./events.md`](./events.md) for the per-event detail.
 

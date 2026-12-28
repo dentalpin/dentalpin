@@ -35,7 +35,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -274,6 +274,22 @@ async def on_treatment_status_changed(data: dict[str, Any], *, db: AsyncSession)
     """Handler for ``odontogram.treatment.status_changed``: un-book on leaving ``performed``."""
     if data.get("old_status") == "performed" and data.get("new_status") != "performed":
         await _unbook_performed_entry(data, db=db)
+
+
+async def on_plan_deleted(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Remove only the completed, unprotected session pairs approved by the publisher."""
+    if not data["remove_earned_entries"] or not data["sessions"]:
+        return
+    pairs = [(UUID(s["session_id"]), UUID(s["treatment_id"])) for s in data["sessions"]]
+    await db.execute(
+        delete(PatientEarnedEntry).where(
+            PatientEarnedEntry.clinic_id == UUID(data["clinic_id"]),
+            PatientEarnedEntry.patient_id == UUID(data["patient_id"]),
+            tuple_(PatientEarnedEntry.source_session_id, PatientEarnedEntry.treatment_id).in_(
+                pairs
+            ),
+        )
+    )
 
 
 async def on_session_completed(data: dict[str, Any], *, db: AsyncSession) -> None:

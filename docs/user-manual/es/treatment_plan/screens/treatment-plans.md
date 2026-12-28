@@ -9,6 +9,7 @@ related_endpoints:
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
+  - GET /api/v1/treatment_plan/treatment-plans/{plan_id}/deletion-preview
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/complete
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/status
@@ -32,8 +33,9 @@ related_permissions:
   - treatment_plan.plans.reactivate
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
+  - backend/app/modules/treatment_plan/frontend/components/treatment-plans/PlansListPanel.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: e53c3a3b
+last_verified_commit: 3da239a6
 ---
 
 # Bandeja de planes
@@ -89,6 +91,22 @@ se cierra en lugar de borrarse. Si el borrador ya tenía un presupuesto
 sin aceptar, al borrar el plan ese presupuesto se cancela y el paciente
 ya no puede firmarlo. Un borrador cuyo presupuesto ya se aceptó (un plan
 reactivado) no se puede borrar; ciérralo en su lugar.
+
+En **Listado**, pulsa la papelera del borrador. Si el plan no tiene
+apuntes de producción, confirma el borrado como de costumbre. Si los
+tiene, revisa el número de apuntes y el importe total.
+
+- **Borrar plan y conservar apuntes** es la opción inicial. Úsala si se
+  hizo el trabajo.
+- **Borrar plan y quitar los apuntes sin vínculo** retira los apuntes
+  indicados si el plan se creó por error. Revisa antes el importe que
+  se quitará. Los pagos se mantienen en ambos casos.
+
+Una factura vinculada al tratamiento protege todas sus cuotas, incluso
+si es parcial o está en borrador. El vínculo identifica el tratamiento
+completo. Si aparece el aviso de facturas sin vínculo, comprueba las
+cuotas en las facturas manuales o importadas antes de quitar apuntes.
+El sistema vuelve a comprobar los vínculos al borrar.
 
 ## Registrar un contacto
 

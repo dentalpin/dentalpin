@@ -22,6 +22,7 @@ from app.core.events import EventType
 from app.core.plugins import BaseModule
 
 from .events import (
+    on_plan_deleted,
     on_session_completed,
     on_treatment_deleted,
     on_treatment_performed,
@@ -107,5 +108,6 @@ class PaymentsModule(BaseModule):
             # Single-session items publish this once too — the legacy
             # ``treatment_plan.treatment_completed`` handler was removed
             # to avoid double-booking the same treatment.
+            EventType.TREATMENT_PLAN_PLAN_DELETED: on_plan_deleted,
             EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED: on_session_completed,
         }

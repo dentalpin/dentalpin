@@ -2119,6 +2119,15 @@
     "filters": {
       "allStatuses": "सभी स्थितियाँ"
     },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
+    },
     "confirmations": {
       "delete": "यह उपचार योजना हटाएँ?",
       "completeItem": "उपचार को पूर्ण चिह्नित करें?",

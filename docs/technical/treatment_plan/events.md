@@ -1,6 +1,6 @@
 ---
 module: treatment_plan
-last_verified_commit: 27442250
+last_verified_commit: 3da239a6
 ---
 
 # Treatment Plan — events
@@ -12,6 +12,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 
 | Event | When | Payload |
 |-------|------|---------|
+| `treatment_plan.plan_deleted` | Plan soft-deleted | Transactional (`db=db`). Payload `{clinic_id, patient_id, plan_id, remove_earned_entries, sessions: [{session_id, treatment_id}]}`. The server rechecks invoice links and sends only eligible completed pairs on opt-in. The default sends an empty list. Subscriber: `payments`. |
 | `treatment_plan.created` | Plan created | Consumed by `patient_timeline`. |
 | `treatment_plan.status_changed` | Status transition | Currently no subscribers. |
 | `treatment_plan.confirmed` | draft → pending | Snapshot payload (items, totals, patient). Subscriber: `patient_timeline`. |
