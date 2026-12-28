@@ -1,6 +1,6 @@
 """Notifications module Pydantic schemas."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -273,6 +273,8 @@ class MessageLogsSummaryResponse(BaseModel):
     """Summary counters for outbound/inbound communication messages."""
 
     days: int
+    # Clinic-local first day of the ``days`` window; the list's ``date_from``.
+    since: date
     failed: int
     failed_last_7_days: int
     pending: int

@@ -302,3 +302,56 @@ async def test_list_endpoint_returns_names(client, auth_headers, db_session, tes
     row = response.json()["data"][0]
     assert row["supplier_name"] == "Acme Supplies"
     assert row["item_name"] == "Composite A2"
+
+
+@pytest.mark.asyncio
+async def test_inactive_supplier_or_item_is_hidden_and_refused(
+    db_session: AsyncSession, test_clinic: Clinic
+):
+    """A deleted supplier (soft-deleted Contact) or a deactivated item drops
+    out of the list and takes no new link; get_link still resolves it."""
+    gone_contact, gone = await _make_supplier(db_session, test_clinic.id, name="Gone Dental")
+    _, live = await _make_supplier(db_session, test_clinic.id, name="Live Dental")
+    gloves = await _make_item(db_session, test_clinic.id, name="Gloves")
+    masks = await _make_item(db_session, test_clinic.id, name="Masks")
+
+    gone_link, _, _ = await SupplierItemService.create_link(
+        db_session,
+        test_clinic.id,
+        SupplierItemCreate(supplier_id=gone.id, inventory_item_id=gloves.id),
+    )
+    await SupplierItemService.create_link(
+        db_session,
+        test_clinic.id,
+        SupplierItemCreate(supplier_id=live.id, inventory_item_id=masks.id),
+    )
+
+    await SupplierService.delete_supplier(db_session, gone_contact)
+    masks.is_active = False
+    await db_session.commit()
+
+    rows, total = await SupplierItemService.list_links(db_session, test_clinic.id)
+    assert (total, rows) == (0, [])
+    _, total = await SupplierItemService.list_links(
+        db_session, test_clinic.id, inventory_item_id=gloves.id
+    )
+    assert total == 0
+
+    # Historical reference by id still resolves.
+    assert await SupplierItemService.get_link(db_session, test_clinic.id, gone_link.id)
+
+    with pytest.raises(HTTPException) as exc:
+        await SupplierItemService.create_link(
+            db_session,
+            test_clinic.id,
+            SupplierItemCreate(supplier_id=gone.id, inventory_item_id=masks.id),
+        )
+    assert (exc.value.status_code, exc.value.detail) == (422, "Supplier is inactive")
+
+    with pytest.raises(HTTPException) as exc:
+        await SupplierItemService.create_link(
+            db_session,
+            test_clinic.id,
+            SupplierItemCreate(supplier_id=live.id, inventory_item_id=masks.id),
+        )
+    assert (exc.value.status_code, exc.value.detail) == (422, "Inventory item is inactive")

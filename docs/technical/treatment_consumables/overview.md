@@ -18,6 +18,11 @@ When a catalog-linked treatment is marked performed, this module handles the tre
   API answers 409 on duplicates.
 - Quantities are positive decimals with a unit shown from the linked
   inventory item ("2 vials").
+- A deactivated inventory item keeps its links, but auto-deduction
+  skips it; list rows and the copilot tool carry `item_is_active` so
+  the UI can badge it (#1930). Deactivation does not remove links: the
+  alternative (dropping them on deactivate) would lose the mapping if
+  the item is reactivated.
 
 ## Frontend
 

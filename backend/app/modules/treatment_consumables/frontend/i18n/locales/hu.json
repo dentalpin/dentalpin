@@ -15,6 +15,7 @@
     "empty": "Még nincs hozzárendelés. A „Fogyóeszköz hozzárendelése” gombbal társíthat kezelést egy cikkhez.",
     "noMatches": "Nincs találat",
     "duplicate": "Ez a kezelés már fogyasztja ezt a cikket.",
-    "editTitle": "Fogyóeszköz szerkesztése"
+    "editTitle": "Fogyóeszköz szerkesztése",
+    "itemInactive": "Inaktív"
   }
 }

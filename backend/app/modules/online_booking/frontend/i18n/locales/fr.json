@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Le logo inclut déjà le nom de la clinique",
+    "logoIncludesNameHelp": "Seul le logo s'affichera, sans répéter le nom à côté.",
     "rules": "Règles",
     "appearance": "Apparence",
     "perDay": "Limite quotidienne",
@@ -251,7 +253,11 @@
       "changeButton": "Demander cet horaire",
       "conflict": "Cet horaire n'est plus disponible. Veuillez en choisir un autre.",
       "rateLimited": "Trop de tentatives. Réessayez plus tard.",
-      "error": "Une erreur est survenue. Réessayez ou appelez la clinique."
+      "error": "Une erreur est survenue. Réessayez ou appelez la clinique.",
+      "calendarTitle": "Ajouter à mon agenda",
+      "calendarGoogle": "Google Agenda",
+      "calendarIcs": "Télécharger (.ics) · Apple / Outlook",
+      "calendarNote": "Date, heure et clinique uniquement. Aucune donnée clinique."
     }
   }
 }

@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "AEAT rejected this Verifactu record",
       "rejectedBody": "Fix the data below and we'll resubmit it as Subsanación automatically.",
+      "clinicDataAdminOnly": "Only an administrator can change the clinic's fiscal data.",
       "pdfStaleTitle": "Downloaded PDF may be outdated",
       "pdfStaleBody": "The QR changes after correcting and resubmitting. Re-download the PDF if you already sent it to the patient.",
       "downloadAgain": "Download fresh PDF"

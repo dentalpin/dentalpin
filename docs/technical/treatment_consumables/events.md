@@ -24,7 +24,9 @@ than inventory reading this module's table) avoids both a dependency
 cycle and raw cross-module SQL that CI cannot see. Inventory has no
 knowledge of treatment_consumables; it just applies pre-resolved
 deductions, clamped at zero, idempotent per treatment (see
-`docs/technical/inventory/events.md` and `overview.md`).
+`docs/technical/inventory/events.md` and `overview.md`). Links to a
+deactivated inventory item (`InventoryItem.is_active = false`) are
+skipped and logged, not deducted; the links themselves are kept (#1930).
 
 ### `odontogram.treatment.deleted` / `odontogram.treatment.status_changed`
 

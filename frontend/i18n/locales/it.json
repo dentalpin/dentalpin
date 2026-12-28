@@ -502,7 +502,10 @@
         "imagingStudy": "Studio di imaging",
         "orthoCaseCreated": "Caso ortodontico aperto",
         "orthoStatusChanged": "Stato ortodontico aggiornato",
-        "orthoControl": "Controllo ortodontico"
+        "orthoControl": "Controllo ortodontico",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Tutte",
@@ -927,6 +930,15 @@
         "sameArchRequired": "I denti devono trovarsi nella stessa arcata"
       },
       "sectionLabel": "Trattamenti su più denti"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "Impossibile eliminare"
   },
   "common": {
+    "viewPdf": "Visualizza PDF",
+    "pdfLoadError": "Impossibile caricare il PDF. Riprova.",
     "andMore": "+{count} altri",
     "save": "Salva",
     "add": "Aggiungi",
@@ -1962,6 +1976,7 @@
     "categoryOrder": "Ordine",
     "noCategories": "Nessuna categoria. Creane una o carica il listino predefinito.",
     "inactiveCategories": "Categorie inattive",
+    "inactiveCategoryGroup": "Trattamenti di categorie eliminate",
     "reactivate": "Riattiva",
     "deleteCategoryConfirm": "La categoria sarà disattivata; i suoi trattamenti restano. Continuare?",
     "systemCategoryNote": "Le categorie di sistema non possono essere modificate o eliminate.",
@@ -2432,6 +2447,7 @@
     "actions": {
       "send": "Invia al paziente",
       "accept": "Accetta preventivo",
+      "sendAgain": "Invia di nuovo",
       "acceptPartial": "Accetta selezionati",
       "reject": "Rifiuta",
       "cancel": "Annulla preventivo",
@@ -2599,7 +2615,8 @@
     },
     "validity": {
       "expired": "Scaduto",
-      "expiresIn": "Scade tra {days} g"
+      "expiresIn": "Scade tra {days} g",
+      "expiresToday": "Scade oggi"
     },
     "pdf": {
       "generating": "Generazione del PDF...",
@@ -2855,16 +2872,16 @@
     "reminderMode": "Orario promemoria",
     "recallOnCreation": "Invia alla creazione",
     "recallDaysBefore": "{count} giorno prima | {count} giorni prima",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
+    "byHours": "ora prima | ore prima",
+    "byOpenDays": "giorno di apertura prima | giorni di apertura prima",
     "openDaysHint": "I giorni di chiusura dello studio non contano. Se scegli 1 giorno, il promemoria per un appuntamento di lunedì viene inviato il venerdì, se lo studio è aperto quel giorno.",
-    "atClinicTime": "at",
+    "atClinicTime": "alle",
     "calendarRange": "Inserisci da 1 a 30 giorni e un orario valido.",
     "hoursBefore": "h prima",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Invia",
+    "atClinicTimeLabel": "Ora di invio (ora della clinica)",
+    "fallbackToggle": "Riserva: {hours} h",
+    "fallbackIntro": "Se manca il calendario, invia",
     "hoursBeforeRange": "Inserisci un numero intero di ore da 1 a 168.",
     "testConnection": "Prova connessione",
     "testEmailTitle": "Invia e-mail di prova",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Document } from '~~/app/types'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import { mediaCategoryLabel, mediaKindLabel, mediaSubtypeLabel } from '../../utils/mediaLabels'
 
 interface Props {
@@ -18,6 +19,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { pairPhotos, unpair } = usePhotos()
+const { can } = usePermissions()
+// Pair / Unpair call routes gated by media.documents.write; readers keep Compare.
+const canEditPairs = computed(() => can(PERMISSIONS.documents.write))
 
 const api = useApi()
 
@@ -399,6 +403,7 @@ function toggleCompare() {
                   : t('photoGallery.pair.compare', 'Comparar') }}
               </button>
               <button
+                v-if="canEditPairs"
                 type="button"
                 class="rounded bg-error/80 px-2 py-1 text-white hover:bg-error"
                 :disabled="pairBusy"
@@ -408,7 +413,7 @@ function toggleCompare() {
               </button>
             </template>
             <button
-              v-else
+              v-else-if="canEditPairs"
               type="button"
               class="rounded bg-primary px-2 py-1 font-medium text-inverted hover:bg-primary/90"
               :disabled="pairBusy"

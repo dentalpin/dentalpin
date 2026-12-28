@@ -115,7 +115,10 @@ function ctaLabel(cta: string | null): string | null {
 function ctaTarget(item: VerifactuQueueItem): string | null {
   switch (item.aeat_error_cta) {
     case 'edit_clinic':
-      return '/settings/general/clinic'
+      // The clinic page needs admin.clinic.read to open, .write to save.
+      return can(PERMISSIONS.admin.clinicRead) && can(PERMISSIONS.admin.clinicWrite)
+        ? '/settings/general/clinic'
+        : null
     case 'edit_producer':
       return '/settings/verifactu/producer'
     case 'edit_billing_party':
