@@ -12,7 +12,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/budgets.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: 5103972f
+last_verified_commit: 5103972fc
 ---
 
 # Informes de presupuestos
@@ -35,6 +35,10 @@ mejor.
   rango elegido.
 - **Por profesional** — tasa de aceptación (misma fórmula que la
   tarjeta de resumen) y volumen monetario por profesional. Útil para benchmarking interno y formación.
+  Cada presupuesto cuenta para el profesional asignado (el mismo campo
+  que usa el filtro de profesional del listado de presupuestos), no
+  para quien lo creó; los presupuestos sin profesional asignado
+  comparten una fila *Sin doctor asignado*.
 - **Por tratamiento** — qué ítems del catálogo aparecen con más
   frecuencia y cuáles tienen peor conversión. El total de cada
   tratamiento es lo que cobran por él los presupuestos, tras el
@@ -63,9 +67,10 @@ mejor.
 
 - **Conversión 0%.** En el rango aún no hay presupuestos en
   `accepted`. Amplía el rango o revisa el pipeline de aceptaciones.
-- **Por profesional no aparece nadie.** El presupuesto no tiene
-  `assigned_professional_id` informado. Es opcional; asigna
-  profesional al crear/editar el presupuesto para verlos aquí.
+- **Todo aparece en *Sin doctor asignado* en *Por profesional*.**
+  Los presupuestos no tienen profesional asignado. Es opcional;
+  asigna profesional al crear/editar el presupuesto para verlos
+  bajo ese profesional.
 - **Una tarjeta abre el listado vacío.** El filtro del drill-down
   combina rango + estado/profesional, y la combinación quizá no
   tiene presupuestos. Quita un filtro.

@@ -27,8 +27,9 @@ export interface BudgetSummary {
 }
 
 export interface BudgetByProfessional {
+  // null on the row of quotes with no assigned professional
   professional_id: string | null
-  professional_name: string
+  professional_name: string | null
   budget_count: number
   total_amount: string
   accepted_count: number

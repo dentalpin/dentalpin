@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1936): dashboard drill-downs keep what was clicked. A "Collections over time" point opens `/payments` for that day and a payment-method slice opens `/payments?method=` with the dashboard period (both count every payment; the billing report counts only invoice-imputed money). The Cash collected, Aging, New patients and Appointment funnel tiles forward the period as `?date_from=&date_to=`, which the billing, budgets and scheduling reports now read on open (`composables/reportPeriod.ts`).
+- fix(#1944): the Budgets report "By professional" card (`/reports/budgets/by-professional`) groups on `Budget.assigned_professional_id`, the field the budget list filter uses, instead of `created_by`; quotes with no assigned professional form one row with `professional_id` and `professional_name` null, labelled "Unassigned" on the page.
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.
 - feat(#1835): sort production entries by date, patient or amount within each professional, including CSV and print.
 - feat(#1835): add the clinic-admin production-by-professional report with earned ledger detail, subtotals, CSV and print.
