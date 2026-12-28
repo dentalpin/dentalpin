@@ -17,6 +17,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Added
 
+- **Patients clinical:** legal guardian lookup in the patient edit modal searches existing non-archived patients and previously entered guardians by name, ID number or phone (with masked IDs in the list, full details fetched and audited on selection, and overwrite confirmation when fields are already filled).
 - **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too.
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.

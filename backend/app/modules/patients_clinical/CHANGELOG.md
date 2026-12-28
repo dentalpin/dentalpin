@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: add legal guardian candidate lookup (`GET /api/v1/patients_clinical/legal-guardian-candidates` and `GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}`) across non-archived patients and active guardians on other records, with masked DNI in search results, deduplication preferring patient records, access logging on detail fetch, and keyboard-accessible autocomplete in `LegalGuardianForm.vue` with overwrite confirmation.
 - fix(#1780): `GET /medical-history` returns a `version` and `PUT` answers 409 when the history changed after that version was loaded. Saving from an outdated page used to archive allergies, medications and diseases someone else had just added. The editor explains it and loads the current history; API clients that send no `version` keep the previous behaviour.
 - fix(#1754): the medical-history editor's allergy rows and the summary card's allergy list label severity and type with `patients.medicalHistory.severity.*` / `allergyTypes.*` instead of printing the stored code; a value outside those keys is shown as stored.
 - fix(#1676): patient alerts return `params` (name, week, medication, INR) next to the Spanish `title`, and the header chips and alerts banner label them in the UI language instead of printing the Spanish title.

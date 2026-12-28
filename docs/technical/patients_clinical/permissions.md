@@ -1,25 +1,23 @@
 ---
 module: patients_clinical
-last_verified_commit: 0000000
+last_verified_commit: 38df168e7
 ---
 
 # Patients Clinical — permissions
-
-> _Scaffolded stub — replace with proper documentation when this module is next touched._
 
 Returned by `PatientsClinicalModule.get_permissions()`
 (relative names; the registry namespaces them as `patients_clinical.<name>`).
 
 | Permission | Allows | Required by |
 |------------|--------|-------------|
-| `patients_clinical.medical.read` | _Describe what this allows._ | _List the endpoints._ |
-| `patients_clinical.medical.write` | _Describe what this allows._ | _List the endpoints._ |
-| `patients_clinical.emergency.read` | _Describe what this allows._ | _List the endpoints._ |
-| `patients_clinical.emergency.write` | _Describe what this allows._ | _List the endpoints._ |
+| `patients_clinical.medical.read` | Read medical context, allergies, medications, systemic diseases, surgical history, aggregated medical history, and computed patient alerts. | `GET /api/v1/patients_clinical/patients/{patient_id}/medical-context`, `GET .../allergies`, `GET .../medications`, `GET .../systemic-diseases`, `GET .../surgical-history`, `GET .../medical-history`, `GET .../alerts` |
+| `patients_clinical.medical.write` | Create, update, archive, or bulk-replace medical history records. | `PUT /api/v1/patients_clinical/patients/{patient_id}/medical-context`, `POST/PUT/DELETE .../allergies`, `POST/PUT/DELETE .../medications`, `POST/PUT/DELETE .../systemic-diseases`, `POST/PUT/DELETE .../surgical-history`, `PUT .../medical-history` |
+| `patients_clinical.emergency.read` | Read a patient's emergency contact and legal guardian, and look up existing legal guardian candidates (which also requires `patients.read`). | `GET /api/v1/patients_clinical/patients/{patient_id}/emergency-contact`, `GET /api/v1/patients_clinical/patients/{patient_id}/legal-guardian`, `GET /api/v1/patients_clinical/legal-guardian-candidates` (+ `patients.read`), `GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}` (+ `patients.read`) |
+| `patients_clinical.emergency.write` | Create, update, or archive a patient's emergency contact or legal guardian. | `PUT/DELETE /api/v1/patients_clinical/patients/{patient_id}/emergency-contact`, `PUT/DELETE /api/v1/patients_clinical/patients/{patient_id}/legal-guardian` |
 
 ## Role assignment
 
-See `backend/app/core/auth/permissions.py` for the canonical role table.
+See `backend/app/core/auth/permissions.py` and `PatientsClinicalModule.manifest["role_permissions"]` for the canonical role table.
 
 ## Adding a new permission
 
