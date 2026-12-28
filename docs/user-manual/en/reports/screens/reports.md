@@ -13,7 +13,7 @@ related_paths:
   - backend/app/modules/reports/frontend/pages/reports/index.vue
   - backend/app/modules/reports/frontend/composables/useDashboardSnapshot.ts
   - backend/app/modules/reports/frontend/components/dashboard/
-last_verified_commit: 2195ad0e
+last_verified_commit: 5103972f
 ---
 
 # Clinic dashboard
@@ -43,6 +43,9 @@ range — except the metrics marked as *point-in-time*.
   year.
 - The range is persisted in the URL (`?from=…&to=…`) so a manager
   can bookmark a period.
+- Clicking a tile opens its detail report on the same period. A
+  point of the collections chart opens the payments list for that
+  day; a payment-method slice opens it for that method and period.
 
 ## Point-in-time metrics
 

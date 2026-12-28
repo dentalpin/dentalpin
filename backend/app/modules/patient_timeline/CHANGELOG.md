@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): subscribe to `odontogram.treatment.performer_changed` (`on_treatment_performer_changed`) to log professional reassignments ("Profesional cambiado de X a Y por Z") inside the publisher's transaction savepoint, with i18n title reconstruction in `timelineTitle.ts`.
+
 - fix(#1953): `appointment.scheduled`, `budget.sent` and `budget.rejected` entries are created by the payload's `created_by` / `sent_by` / `rejected_by` (were always empty).
 - fix: write the performed-treatment entry in the treatment transaction so a failed registration leaves no history row.
 - fix(#1750): the timeline entries for `prescription.issued` / `prescription.cancelled` are created by the payload's `user_id` (was always empty).
