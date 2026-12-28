@@ -214,7 +214,7 @@ async def test_search_masks_dni_and_detail_returns_full_and_logs_access(
     assert "Calle Sol 12" in (data["address"] or "")
     assert "Madrid" in (data["address"] or "")
 
-    # Access log recorded
+    # Access log recorded as patient_record for source == "patient"
     logs = (
         (
             await db_session.execute(
@@ -227,7 +227,8 @@ async def test_search_masks_dni_and_detail_returns_full_and_logs_access(
         .scalars()
         .all()
     )
-    assert len(logs) >= 1
+    assert len(logs) == 1
+    assert logs[0].resource == "patient_record"
 
 
 @pytest.mark.asyncio
@@ -391,3 +392,19 @@ async def test_deduplication_prefers_patient_and_excludes_archived_and_self(
     assert det_g.status_code == 200
     assert det_g.json()["data"]["dni"] == "77889900M"
     assert det_g.json()["data"]["address"] == "Avda Norte 5"
+
+    # Access log recorded as medical_history for source == "guardian"
+    guardian_logs = (
+        (
+            await db_session.execute(
+                select(PatientAccessLog).where(
+                    PatientAccessLog.clinic_id == test_clinic.id,
+                    PatientAccessLog.patient_id == child3.id,
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert len(guardian_logs) == 1
+    assert guardian_logs[0].resource == "medical_history"

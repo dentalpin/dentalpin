@@ -622,7 +622,8 @@ async def get_legal_guardian_candidate(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Guardian candidate not found",
         )
-    await record_access(source_id, "medical_history")
+    access_resource = "patient_record" if source == "patient" else "medical_history"
+    await record_access(source_id, access_resource)
     return ApiResponse(data=GuardianCandidateDetail(**detail))
 
 
