@@ -8,7 +8,7 @@ import AppointmentModal from '../../module_layers/agenda/frontend/components/cli
 // appointment modal kept the previous patient's items, and the save sent
 // them with the new patient_id (backend 400 "does not belong to patient").
 
-const { get, put } = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }))
+const { get, put, post } = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }))
 
 const catalogA = { id: 'cat-A', names: { es: 'Endodoncia Ana', en: 'Root canal Ana' }, default_duration_minutes: 60 }
 const itemA = {
@@ -25,11 +25,13 @@ function pendingFor(path: string) {
   return path.includes('patient-A') ? [itemA] : []
 }
 
-mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), patch: vi.fn(), put, del: vi.fn(), raw: vi.fn() }))
+mockNuxtImport('useApi', () => () => ({ get, post, patch: vi.fn(), put, del: vi.fn(), raw: vi.fn() }))
 
 beforeEach(() => {
   get.mockReset()
   put.mockReset()
+  post.mockReset()
+  post.mockImplementation(async (_path: string, body: Record<string, unknown>) => ({ data: { id: 'apt', ...body } }))
   put.mockImplementation(async (_path: string, body: Record<string, unknown>) => ({ data: { id: 'apt', ...body } }))
   get.mockImplementation(async (path: string) => {
     if (path.startsWith('/api/v1/patients/patient-A')) return { data: patientA }
@@ -49,7 +51,7 @@ beforeEach(() => {
   }))
   vi.stubGlobal('useCatalog', () => ({ formatPrice: (v: number) => String(v) }))
   vi.stubGlobal('useAppointments', () => ({
-    createAppointment: vi.fn(),
+    createAppointment: async (data: Record<string, unknown>) => (await post('/api/v1/agenda/appointments', data)).data,
     // Same wire call as the real composable, so one assertion covers both.
     updateAppointment: async (id: string, data: Record<string, unknown>) => (await put(`/api/v1/agenda/appointments/${id}`, data)).data,
     cancelAppointment: vi.fn()
@@ -105,6 +107,23 @@ function editOf(patient: { id: string }, itemId: string) {
 const ids = (vm: Record<string, unknown>) => (vm.selectedTreatments as Array<{ id: string }>).map(t => t.id)
 
 describe('AppointmentModal patient switch (#1234)', () => {
+  it.each([patientA, patientB])('sends the recall only for its original patient ($id)', async (patient) => {
+    const wrapper = await openModal({
+      initialPatientId: patientA.id,
+      initialRecallId: 'recall-A',
+      initialProfessionalId: 'dentist-1'
+    })
+    const vm = wrapper.vm as unknown as Record<string, unknown>
+    await set(vm, 'selectedPatient', patient)
+    await (vm.handleSave as () => Promise<void>)()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(post.mock.calls[0]![1]).toMatchObject({
+      patient_id: patient.id,
+      recall_id: patient === patientA ? 'recall-A' : undefined
+    })
+    wrapper.unmount()
+  })
+
   it('drops the previous patient\'s treatments when a different patient is picked', async () => {
     const vm = (await openModal({})).vm as unknown as Record<string, unknown>
     await set(vm, 'selectedPatient', patientA)

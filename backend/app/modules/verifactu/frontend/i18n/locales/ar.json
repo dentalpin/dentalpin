@@ -203,6 +203,7 @@
     "invoiceBanner": {
       "rejectedTitle": "رفضت AEAT سجل Verifactu هذا",
       "rejectedBody": "أصلح البيانات أدناه وسنعيد إرسالها كتصحيح (Subsanación) تلقائيًا.",
+      "clinicDataAdminOnly": "يمكن للمسؤول فقط تغيير البيانات الضريبية للعيادة.",
       "pdfStaleTitle": "قد يكون PDF الذي نُزّل قديمًا",
       "pdfStaleBody": "يتغير رمز QR بعد التصحيح وإعادة الإرسال. أعد تنزيل PDF إذا كنت أرسلته بالفعل إلى المريض.",
       "downloadAgain": "تنزيل PDF محدّث"

@@ -9,8 +9,10 @@ related_endpoints:
 related_permissions: []
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/p/booking/manage/[clinicId].vue
+  - backend/app/modules/online_booking/frontend/composables/usePublicBooking.ts
+  - backend/app/modules/agenda/ics.py
   - backend/app/modules/online_booking/manage.py
-last_verified_commit: 0000000
+last_verified_commit: 06fcc14e
 ---
 # Manage your appointment (patient link)
 
@@ -20,7 +22,8 @@ The address is `https://<your-dentalpin-address>/p/booking/manage/<clinic id>#t=
 
 ## What the patient sees
 
-- Only the **date, time and clinic name**. Never the treatment, professional, cabinet, notes or any patient data.
+- Only the **date, time, clinic name, address and phone**. Never the treatment, professional, cabinet, notes or any patient data. If you upload a horizontal logo that already contains the name and tick **The logo already includes the clinic name** in settings, only the logo is displayed with the clinic name as its `alt` text; without a logo or if the image fails to load, the clinic name is shown.
+- **Add to my calendar** appears when the clinic enables appointment calendars in **Settings › Communications**. Patients can open **Google Calendar** or download `appointment.ics` for Apple Calendar or Outlook. Changing the page language updates the event title. The file identifies the same event as the email attachment so the calendar can recognize a later cancellation. The block stays available inside the minimum notice window and is hidden for invalid links and cancelled or past appointments.
 - **Cancel:** opening the link never cancels anything. The patient must press **Yes, cancel my appointment**. The appointment is cancelled, the usual cancellation email is sent (and removes the entry from their calendar if you use calendar attachments) and the appointment history notes "cancelled by the patient from the link".
 - **Choose another time:** shows your free times (same rules as the booking page). The patient picks one and presses **Request this time**. The current appointment **stays as it is** until reception accepts the new one.
 - If the appointment is closer than the **minimum notice** (24 hours by default) the page shows the clinic phone number instead. The same happens to "Change" when the visit is with a professional other than the one configured for online booking.

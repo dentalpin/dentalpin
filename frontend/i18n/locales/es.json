@@ -370,6 +370,19 @@
         "grandparent": "Abuelo/a",
         "legal_tutor": "Tutor legal designado",
         "other": "Otro"
+      },
+      "lookup": {
+        "label": "Buscar tutor ya registrado",
+        "placeholder": "Nombre, DNI o teléfono...",
+        "searching": "Buscando...",
+        "noResults": "No se encontraron resultados. Puedes escribir los datos manualmente.",
+        "sourcePatient": "Paciente",
+        "sourceGuardian": "Tutor",
+        "copiedFrom": "Datos copiados de {name}. Revísalos y guarda",
+        "confirmTitle": "¿Sustituir los datos actuales?",
+        "confirmBody": "Ya hay datos escritos para el tutor. ¿Quieres sustituirlos por los de {name}?",
+        "confirmAction": "Sustituir datos",
+        "cancelAction": "Cancelar"
       }
     },
     "medicalHistory": {
@@ -1674,6 +1687,8 @@
     "deleteFailed": "Error al eliminar"
   },
   "common": {
+    "viewPdf": "Ver PDF",
+    "pdfLoadError": "No se pudo cargar el PDF. Inténtalo de nuevo.",
     "andMore": "+{count} más",
     "default": "Predeterminado",
     "save": "Guardar",
@@ -1974,6 +1989,7 @@
     "categoryOrder": "Orden",
     "noCategories": "No hay categorías. Crea una o carga el catálogo por defecto.",
     "inactiveCategories": "Categorías inactivas",
+    "inactiveCategoryGroup": "Tratamientos de categorías eliminadas",
     "reactivate": "Reactivar",
     "deleteCategoryConfirm": "La categoría se desactivará; sus tratamientos se mantienen. ¿Continuar?",
     "systemCategoryNote": "Las categorías del sistema no se pueden editar ni eliminar.",
@@ -2115,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "Todos los estados"
+    },
+    "deletion": {
+      "summary": "El plan tiene {count} apunte de producción por {total}. | El plan tiene {count} apuntes de producción por {total}.",
+      "protection": "Los apuntes vinculados a una factura se conservan siempre. Los pagos no cambian.",
+      "protected": "{count} apunte vinculado a una factura. | {count} apuntes vinculados a una factura.",
+      "removable": "Se puede quitar {count} apunte por {total}. | Se pueden quitar {count} apuntes por {total}.",
+      "unlinked": "Este paciente tiene facturas que no se pueden relacionar con un tratamiento concreto. Comprueba que estas cuotas no estén facturadas antes de quitar los apuntes",
+      "keep": "Borrar plan y conservar apuntes",
+      "remove": "Borrar plan y quitar los apuntes sin vínculo"
     },
     "confirmations": {
       "delete": "¿Eliminar este plan de tratamiento?",
@@ -2444,6 +2469,7 @@
     "actions": {
       "send": "Enviar al paciente",
       "accept": "Aceptar presupuesto",
+      "sendAgain": "Enviar de nuevo",
       "acceptPartial": "Aceptar seleccionados",
       "reject": "Rechazar",
       "cancel": "Cancelar presupuesto",
@@ -2611,7 +2637,8 @@
     },
     "validity": {
       "expired": "Vencido",
-      "expiresIn": "Vence en {days}d"
+      "expiresIn": "Vence en {days}d",
+      "expiresToday": "Vence hoy"
     },
     "pdf": {
       "generating": "Generando PDF...",
@@ -3452,8 +3479,11 @@
     "missingSchedules": "Horarios no está activo. Se usa la antelación en horas.",
     "missingHours": "La clínica no tiene turnos semanales. Se usa la antelación en horas hasta que configures el horario.",
     "reminderMode": "Antelación del recordatorio",
+    "recallOnCreation": "Enviar al crearlo",
+    "recallDaysBefore": "{count} día antes | {count} días antes",
     "byHours": "hora antes | horas antes",
     "byOpenDays": "día de apertura antes | días de apertura antes",
+    "openDaysHint": "No cuentan los días que la clínica está cerrada. Con 1 día, una cita del lunes avisa el viernes, si ese día abrís.",
     "atClinicTime": "a las",
     "calendarRange": "Indica entre 1 y 30 días y una hora válida.",
     "hoursBefore": "h antes",

@@ -600,7 +600,20 @@
       "addressPlaceholder": "Adres opiekuna",
       "notes": "Notatki",
       "notesPlaceholder": "Dodatkowe uwagi...",
-      "remove": "Usuń opiekuna"
+      "remove": "Usuń opiekuna",
+      "lookup": {
+        "label": "Szukaj zarejestrowanego opiekuna",
+        "placeholder": "Imię i nazwisko, dokument lub telefon...",
+        "searching": "Wyszukiwanie...",
+        "noResults": "Nie znaleziono wyników. Możesz wpisać dane ręcznie.",
+        "sourcePatient": "Pacjent",
+        "sourceGuardian": "Opiekun",
+        "copiedFrom": "Skopiowano dane osoby {name}. Sprawdź i zapisz",
+        "confirmTitle": "Zastąpić obecne dane?",
+        "confirmBody": "Dane opiekuna są już wpisane. Czy zastąpić je danymi osoby {name}?",
+        "confirmAction": "Zastąp dane",
+        "cancelAction": "Anuluj"
+      }
     }
   },
   "patientDetail": {
@@ -1500,7 +1513,7 @@
     "userActive": "Użytkownik aktywny",
     "isProfessional": "Przyjmuje pacjentów",
     "isProfessionalHelp": "Pojawia się w terminarzu, ma godziny pracy i można mu przypisywać zabiegi. Administrator też może przyjmować pacjentów.",
-    "professionalId": "Numer prawa wykonywania zawodu (colegiado)",
+    "professionalId": "Numer prawa wykonywania zawodu",
     "professionalIdHelp": "Opcjonalne. Drukowany na świadomych zgodach.",
     "userInactiveNote": "(Nie może się zalogować)",
     "saveChanges": "Zapisz zmiany",
@@ -1674,6 +1687,8 @@
     "deleteFailed": "Nie udało się usunąć"
   },
   "common": {
+    "viewPdf": "Wyświetl PDF",
+    "pdfLoadError": "Nie udało się wczytać pliku PDF. Spróbuj ponownie.",
     "andMore": "+{count} więcej",
     "save": "Zapisz",
     "add": "Dodaj",
@@ -1974,6 +1989,7 @@
     "categoryOrder": "Kolejność",
     "noCategories": "Brak kategorii. Utwórz jedną lub wczytaj domyślny katalog.",
     "inactiveCategories": "Nieaktywne kategorie",
+    "inactiveCategoryGroup": "Zabiegi z usuniętych kategorii",
     "reactivate": "Aktywuj ponownie",
     "deleteCategoryConfirm": "Kategoria zostanie dezaktywowana; jej zabiegi pozostaną. Kontynuować?",
     "systemCategoryNote": "Kategorii systemowych nie można edytować ani usuwać.",
@@ -2115,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "Wszystkie statusy"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Usunąć ten plan leczenia?",
@@ -2444,6 +2469,7 @@
     "actions": {
       "send": "Wyślij do pacjenta",
       "accept": "Zaakceptuj kosztorys",
+      "sendAgain": "Wyślij ponownie",
       "acceptPartial": "Zaakceptuj wybrane",
       "reject": "Odrzuć",
       "cancel": "Anuluj kosztorys",
@@ -2611,7 +2637,8 @@
     },
     "validity": {
       "expired": "Wygasły",
-      "expiresIn": "Wygasa za {days} dni"
+      "expiresIn": "Wygasa za {days} dni",
+      "expiresToday": "Wygasa dziś"
     },
     "pdf": {
       "generating": "Generowanie PDF...",
@@ -2865,15 +2892,18 @@
     "missingSchedules": "Moduł harmonogramów jest nieaktywny. Przypomnienia są liczone w godzinach.",
     "missingHours": "Brak tygodniowego grafiku. Do czasu jego ustawienia przypomnienia są liczone w godzinach.",
     "reminderMode": "Termin przypomnienia",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "Wyślij przy tworzeniu",
+    "recallDaysBefore": "{count} dzień wcześniej | {count} dni wcześniej",
+    "byHours": "godzinę wcześniej | godziny wcześniej | godzin wcześniej",
+    "byOpenDays": "dzień pracy wcześniej | dni pracy wcześniej | dni pracy wcześniej",
+    "openDaysHint": "Dni, w których gabinet jest zamknięty, nie liczą się. Jeśli wybierzesz 1 dzień, przypomnienie o poniedziałkowej wizycie zostanie wysłane w piątek, o ile gabinet jest wtedy otwarty.",
+    "atClinicTime": "o",
     "calendarRange": "Podaj od 1 do 30 dni i poprawną godzinę.",
     "hoursBefore": "godz. wcześniej",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Wyślij",
+    "atClinicTimeLabel": "Godzina wysyłki (czas kliniki)",
+    "fallbackToggle": "Zapasowo: {hours} godz.",
+    "fallbackIntro": "Bez kalendarza wyślij",
     "hoursBeforeRange": "Wpisz liczbę całkowitą godzin od 1 do 168.",
     "testConnection": "Testuj połączenie",
     "testEmailTitle": "Wyślij testowy e-mail",

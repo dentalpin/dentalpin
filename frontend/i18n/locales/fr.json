@@ -600,7 +600,20 @@
       "addressPlaceholder": "Adresse du tuteur",
       "notes": "Notes",
       "notesPlaceholder": "Remarques supplémentaires...",
-      "remove": "Supprimer le tuteur"
+      "remove": "Supprimer le tuteur",
+      "lookup": {
+        "label": "Rechercher un tuteur déjà enregistré",
+        "placeholder": "Nom, pièce d'identité ou téléphone...",
+        "searching": "Recherche...",
+        "noResults": "Aucun résultat trouvé. Vous pouvez saisir les données manuellement.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Tuteur",
+        "copiedFrom": "Données copiées depuis {name}. Vérifiez et enregistrez",
+        "confirmTitle": "Remplacer les données actuelles ?",
+        "confirmBody": "Des données de tuteur sont déjà saisies. Les remplacer par celles de {name} ?",
+        "confirmAction": "Remplacer",
+        "cancelAction": "Annuler"
+      }
     }
   },
   "patientDetail": {
@@ -1500,7 +1513,7 @@
     "userActive": "Utilisateur actif",
     "isProfessional": "Exerce comme professionnel",
     "isProfessionalHelp": "Apparaît dans l'agenda, a des horaires et peut se voir attribuer des traitements. Un administrateur peut aussi exercer.",
-    "professionalId": "Numéro d'ordre (colegiado)",
+    "professionalId": "Numéro d'ordre",
     "professionalIdHelp": "Facultatif. Imprimé sur les consentements éclairés.",
     "userInactiveNote": "(Ne peut pas se connecter)",
     "saveChanges": "Enregistrer les modifications",
@@ -1674,6 +1687,8 @@
     "deleteFailed": "Échec de la suppression"
   },
   "common": {
+    "viewPdf": "Voir le PDF",
+    "pdfLoadError": "Impossible de charger le PDF. Réessayez.",
     "andMore": "+{count} de plus",
     "save": "Enregistrer",
     "add": "Ajouter",
@@ -1974,6 +1989,7 @@
     "categoryOrder": "Ordre",
     "noCategories": "Aucune catégorie. Créez-en une ou chargez le catalogue par défaut.",
     "inactiveCategories": "Catégories inactives",
+    "inactiveCategoryGroup": "Traitements des catégories supprimées",
     "reactivate": "Réactiver",
     "deleteCategoryConfirm": "La catégorie sera désactivée ; ses traitements sont conservés. Continuer ?",
     "systemCategoryNote": "Les catégories système ne peuvent pas être modifiées ni supprimées.",
@@ -2115,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "Tous les statuts"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Supprimer ce plan de traitement ?",
@@ -2444,6 +2469,7 @@
     "actions": {
       "send": "Envoyer au patient",
       "accept": "Accepter le devis",
+      "sendAgain": "Envoyer à nouveau",
       "acceptPartial": "Accepter la sélection",
       "reject": "Refuser",
       "cancel": "Annuler le devis",
@@ -2611,7 +2637,8 @@
     },
     "validity": {
       "expired": "Expiré",
-      "expiresIn": "Expire dans {days}j"
+      "expiresIn": "Expire dans {days}j",
+      "expiresToday": "Expire aujourd'hui"
     },
     "pdf": {
       "generating": "Génération du PDF...",
@@ -2865,15 +2892,18 @@
     "missingSchedules": "Le module Horaires est inactif. Les rappels sont calculés en heures.",
     "missingHours": "Aucun horaire hebdomadaire. Les rappels restent en heures jusqu’à la configuration des horaires.",
     "reminderMode": "Délai de rappel",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "Envoyer à la création",
+    "recallDaysBefore": "{count} jour avant | {count} jours avant",
+    "byHours": "heure avant | heures avant",
+    "byOpenDays": "jour d'ouverture avant | jours d'ouverture avant",
+    "openDaysHint": "Les jours de fermeture du cabinet ne comptent pas. Si vous choisissez 1 jour, le rappel pour un rendez-vous le lundi est envoyé le vendredi, si le cabinet est ouvert ce jour-là.",
+    "atClinicTime": "à",
     "calendarRange": "Indiquez 1 à 30 jours et une heure valide.",
     "hoursBefore": "h avant",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Envoyer",
+    "atClinicTimeLabel": "Heure d'envoi (heure du cabinet)",
+    "fallbackToggle": "Secours : {hours} h",
+    "fallbackIntro": "Sans calendrier, envoyer",
     "hoursBeforeRange": "Saisissez un nombre entier d'heures entre 1 et 168.",
     "testConnection": "Tester la connexion",
     "testEmailTitle": "Envoyer un email de test",

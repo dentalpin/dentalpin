@@ -36,7 +36,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `migration_import` | 0.1.0 | official | patients, patients_clinical, clinical_notes, agenda, schedules, recalls, catalog, budget, odontogram, treatment_plan, billing, payments, media | manual | yes | 4 | 5 | 0 | yes |
 | `nav_online` | 0.1.0 | official | billing | manual | yes | 4 | 0 | 0 | yes |
 | `notifications` | 0.1.0 | official | patients, agenda, budget, billing, catalog | auto | no | 11 | 7 | 8 | yes |
-| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 6 | 8 | 0 | yes |
+| `odontogram` | 0.3.0 | official | patients, catalog | auto | no | 6 | 9 | 0 | yes |
 | `online_booking` | 0.1.0 | official | agenda, schedules, patients, notifications | manual | yes | 3 | 0 | 0 | yes |
 | `orthodontics` | 0.1.0 | official | patients, agenda, media, recalls, treatment_plan | manual | yes | 4 | 3 | 0 | yes |
 | `patient_intake` | 0.1.0 | community | patients, patients_clinical, gdpr, notifications | manual | no | 5 | 1 | 0 | no |
@@ -46,7 +46,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `patients` | 0.1.0 | official | — | auto | no | 2 | 4 | 0 | yes |
 | `patients_clinical` | 0.1.0 | official | patients | auto | no | 4 | 1 | 0 | yes |
 | `payment_gateways` | 0.1.0 | official | patients, budget, payments | manual | yes | 0 | 0 | 0 | no |
-| `payments` | 0.1.0 | official | patients, budget | auto | no | 4 | 4 | 5 | yes |
+| `payments` | 0.1.0 | official | patients, budget | auto | no | 4 | 4 | 6 | yes |
 | `payroll` | 0.1.0 | official | — | manual | yes | 3 | 2 | 0 | yes |
 | `periodontogram` | 0.1.0 | official | patients, odontogram | manual | yes | 2 | 1 | 2 | yes |
 | `prescriptions` | 0.1.0 | official | patients, patients_clinical, medical_reference | manual | yes | 3 | 2 | 0 | yes |
@@ -67,7 +67,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `telephony` | 0.1.0 | community | patients | manual | yes | 4 | 5 | 0 | yes |
 | `treasury` | 0.1.0 | community | — | manual | yes | 2 | 2 | 0 | yes |
 | `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 3 | yes |
-| `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media | auto | no | 5 | 13 | 7 | yes |
+| `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media, billing | auto | no | 5 | 14 | 8 | yes |
 | `verifactu` | 0.1.0 | official | billing, catalog | manual | yes | 5 | 1 | 2 | yes |
 | `whatsapp_evolution` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_kapso` | 0.1.0 | community | notifications, patients | manual | yes | 2 | 0 | 0 | yes |
@@ -712,6 +712,7 @@ Dental charting, tooth state, clinical treatments.
   - `odontogram.treatment.performed`
   - `odontogram.treatment.performer_changed`
   - `odontogram.treatment.status_changed`
+  - `odontogram.treatment.surfaces_changed`
 - **Events consumed:** —
 - **Module CLAUDE.md:** [`backend/app/modules/odontogram/CLAUDE.md`](../backend/app/modules/odontogram/CLAUDE.md)
 
@@ -953,6 +954,7 @@ Patient-centric collections, allocations to budgets / on-account, refunds, patie
   - `odontogram.treatment.performer_changed`
   - `odontogram.treatment.status_changed`
   - `treatment_plan.item_session_completed`
+  - `treatment_plan.plan_deleted`
 - **Module CLAUDE.md:** [`backend/app/modules/payments/CLAUDE.md`](../backend/app/modules/payments/CLAUDE.md)
 
 ### `payroll` — v0.1.0
@@ -1054,7 +1056,7 @@ Razorpay payment gateway — UPI, QR, cards, and payment links for India clinics
 
 ### `recall_reminders` — v0.1.0
 
-Connects recalls to the notifications gateway — auto-reminds patients when a recall is created.
+Queues recall reminders on creation or before the due date.
 
 - **Author:** DentalPin Core Team
 - **License:** BSL-1.1
@@ -1363,7 +1365,7 @@ Patient treatment plans with budget + odontogram sync.
 - **License:** BSL-1.1
 - **Category:** official
 - **Install policy:** installable=True · auto_install=True · removable=False
-- **Depends:** `patients`, `agenda`, `odontogram`, `catalog`, `budget`, `media`
+- **Depends:** `patients`, `agenda`, `odontogram`, `catalog`, `budget`, `media`, `billing`
 - **Frontend layer:** `frontend`
 - **Permissions:**
   - `treatment_plan.plans.close`
@@ -1379,6 +1381,7 @@ Patient treatment plans with budget + odontogram sync.
   - `treatment_plan.item_completed_without_note`
   - `treatment_plan.item_session_completed`
   - `treatment_plan.items_reordered`
+  - `treatment_plan.plan_deleted`
   - `treatment_plan.reactivated`
   - `treatment_plan.status_changed`
   - `treatment_plan.treatment_added`
@@ -1392,6 +1395,7 @@ Patient treatment plans with budget + odontogram sync.
   - `budget.renegotiated`
   - `budget.superseded`
   - `odontogram.treatment.performed`
+  - `odontogram.treatment.surfaces_changed`
 - **Module CLAUDE.md:** [`backend/app/modules/treatment_plan/CLAUDE.md`](../backend/app/modules/treatment_plan/CLAUDE.md)
 
 ### `verifactu` — v0.1.0

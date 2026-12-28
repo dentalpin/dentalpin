@@ -190,6 +190,7 @@ async def on_appointment_scheduled(data: dict, *, db: AsyncSession) -> None:
             "start_time": data.get("start_time"),
         },
         occurred_at_key="start_time",
+        created_by_key="created_by",
         db=db,
     )
 
@@ -431,6 +432,7 @@ async def on_budget_sent(data: dict) -> None:
             "total": data.get("total"),
             "send_method": data.get("send_method"),
         },
+        created_by_key="sent_by",
     )
 
 
@@ -465,6 +467,7 @@ async def on_budget_rejected(data: dict) -> None:
             "rejection_reason": data.get("rejection_reason"),
             "rejection_note": data.get("rejection_note"),
         },
+        created_by_key="rejected_by",
     )
 
 

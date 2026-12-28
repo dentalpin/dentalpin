@@ -1,30 +1,23 @@
 # recall_reminders module
 
-Pure event glue connecting two upstream modules that already exist but
-don't talk to each other: `recalls` (builds the call-back list, publishes
-`RECALL_CREATED`, but "never sends" by its own design) and `notifications`
-(a full delivery gateway with consent/template/channel resolution, but
-nothing was calling it for recalls).
-
-This module has no models, no API routes, no UI. It's one subscriber
-function.
+The module connects recalls to notifications. It has no models, routes or UI.
+The clinic chooses the timing in the notifications settings.
 
 ## What it does
 
-Subscribes to `EventType.RECALL_CREATED`. When a recall is created, calls
-`NotificationGateway.enqueue(notification_type="recall_reminder", ...)`
-for that patient. All consent checking, channel selection (email / SMS /
-WhatsApp, whichever the patient has opted into and the clinic has
-configured), and template rendering happens inside the existing gateway,
-unchanged — this module makes zero delivery decisions itself.
+`settings.recall_reminder.recall_mode` defaults to `created`. The
+`recall.created` handler calls `NotificationGateway.enqueue` on the
+publisher's session in a savepoint (ADR 0019). A rollback also rolls
+back the message. The key is `recall_reminder:{recall_id}`.
 
-Transactional (ADR 0019): the handler declares a `db` parameter, so it
-runs inside `recalls`' own publish transaction (`recalls/service.py`
-passes `db=db` to `event_bus.publish`), inside a savepoint. A recall
-that never actually commits enqueues no reminder — no confirmation for
-something that was never booked (issue #183). Nothing is sent inside
-the transaction either; `NotificationGateway.dispatch_outbox` (the
-scheduler tick) owns the network I/O.
+In `before_due` mode the handler returns early. The hourly
+`send_recall_reminders` job processes each clinic during its local
+09:00 hour, with a separate transaction for each clinic. It checks
+`enabled` and `auto_send`, then locks eligible recalls and enqueues
+through the same gateway. The gateway handles patient preferences,
+consent, channel choice and delivery. The job publishes no recall
+event. Any recent edit, including postponement, reopens the seven-day
+catch-up window; the monthly key prevents a repeated send. See the [timing rules](../../../../docs/technical/recall_reminders/overview.md).
 
 ## Template
 
@@ -35,8 +28,7 @@ wants custom wording); the shipped file is the system default,
 resolved automatically by `EmailService._render_template`'s
 file-fallback when no DB row exists.
 
-Available template variables (from the event payload, resolved inside
-the handler): `patient_name`, `clinic_name`, `clinic_phone`,
+Available template variables (resolved by the shared enqueue helper): `patient_name`, `clinic_name`, `clinic_phone`,
 `clinic_address` (the clinic row's JSONB dict; the email send path flattens
 it to one line; both feed the `tel:` button and the footer, #1154), `reason`,
 `due_month` (humanized in the message's locale, e.g. `"September 2026"`
@@ -49,7 +41,8 @@ review" / "Revisión ortodoncia", #1135), from `reason_labels.py`: a
 backend copy of the recalls UI's `recalls.reasons` strings, kept equal by
 a test. `pt-BR` uses the `pt` labels, an unknown locale the `en` ones,
 and an unknown code gives `None` so the template's `{% if reason %}`
-leaves it out. The `RECALL_CREATED` payload still carries the code.
+leaves it out. The creation path uses the event code. Scheduled reminders set `reason` to
+an empty string and omit clinical notes. Put any booking URL in the editable template.
 
 ## Dependencies
 
@@ -68,8 +61,7 @@ declared.
   `removable=True` has a self-contained branch to validate against —
   see `app/core/plugins/manifest_validator.py`'s
   `module_branch_is_isolated` check.
-- Event subscription re-attaches on every boot (`__init__`), unregisters
-  on uninstall. Same pattern as `verifactu`'s and `tasks`' event handlers.
+- The loader registers the handler and the hourly job for installed modules.
 
 ## CHANGELOG
 

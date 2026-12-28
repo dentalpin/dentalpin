@@ -600,7 +600,20 @@
       "addressPlaceholder": "अभिभावक का पता",
       "notes": "टिप्पणियाँ",
       "notesPlaceholder": "अतिरिक्त टिप्पणियाँ...",
-      "remove": "अभिभावक हटाएँ"
+      "remove": "अभिभावक हटाएँ",
+      "lookup": {
+        "label": "पंजीकृत अभिभावक खोजें",
+        "placeholder": "नाम, पहचान संख्या या फ़ोन...",
+        "searching": "खोजा जा रहा है...",
+        "noResults": "कोई परिणाम नहीं मिला। आप विवरण मैन्युअल रूप से दर्ज कर सकते हैं।",
+        "sourcePatient": "रोगी",
+        "sourceGuardian": "अभिभावक",
+        "copiedFrom": "{name} से विवरण कॉपी किए गए। समीक्षा करें और सहेजें",
+        "confirmTitle": "वर्तमान विवरण बदलें?",
+        "confirmBody": "अभिभावक के विवरण पहले से भरे हुए हैं। क्या इन्हें {name} के विवरण से बदलें?",
+        "confirmAction": "विवरण बदलें",
+        "cancelAction": "रद्द करें"
+      }
     }
   },
   "patientDetail": {
@@ -1500,7 +1513,7 @@
     "userActive": "उपयोगकर्ता सक्रिय",
     "isProfessional": "चिकित्सक के रूप में काम करते हैं",
     "isProfessionalHelp": "शेड्यूल में दिखते हैं, कार्य-समय होता है और उपचार सौंपे जा सकते हैं। व्यवस्थापक भी चिकित्सक हो सकते हैं।",
-    "professionalId": "लाइसेंस नंबर (colegiado)",
+    "professionalId": "लाइसेंस नंबर",
     "professionalIdHelp": "वैकल्पिक। सूचित सहमति पत्रों पर छपता है।",
     "userInactiveNote": "(लॉग इन नहीं कर सकते)",
     "saveChanges": "परिवर्तन सहेजें",
@@ -1674,6 +1687,8 @@
     "deleteFailed": "हटाने में विफल"
   },
   "common": {
+    "viewPdf": "PDF देखें",
+    "pdfLoadError": "PDF लोड नहीं हो सका। फिर से कोशिश करें।",
     "andMore": "+{count} और",
     "save": "सहेजें",
     "add": "जोड़ें",
@@ -1974,6 +1989,7 @@
     "categoryOrder": "क्रम",
     "noCategories": "कोई श्रेणी नहीं। एक बनाएँ या डिफ़ॉल्ट कैटलॉग लोड करें।",
     "inactiveCategories": "निष्क्रिय श्रेणियाँ",
+    "inactiveCategoryGroup": "हटाई गई श्रेणियों के उपचार",
     "reactivate": "फिर से सक्रिय करें",
     "deleteCategoryConfirm": "श्रेणी निष्क्रिय कर दी जाएगी; उसके उपचार बने रहेंगे। जारी रखें?",
     "systemCategoryNote": "सिस्टम श्रेणियाँ संपादित या हटाई नहीं जा सकतीं।",
@@ -2115,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "सभी स्थितियाँ"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "यह उपचार योजना हटाएँ?",
@@ -2444,6 +2469,7 @@
     "actions": {
       "send": "मरीज़ को भेजें",
       "accept": "उपचार अनुमान स्वीकार करें",
+      "sendAgain": "फिर से भेजें",
       "acceptPartial": "चुने हुए स्वीकार करें",
       "reject": "अस्वीकार करें",
       "cancel": "उपचार अनुमान रद्द करें",
@@ -2611,7 +2637,8 @@
     },
     "validity": {
       "expired": "समाप्त",
-      "expiresIn": "{days} दिन में समाप्त"
+      "expiresIn": "{days} दिन में समाप्त",
+      "expiresToday": "आज समाप्त होगा"
     },
     "pdf": {
       "generating": "PDF बन रहा है...",
@@ -2865,15 +2892,18 @@
     "missingSchedules": "शेड्यूल निष्क्रिय है। रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
     "missingHours": "साप्ताहिक समय तय नहीं है। समय तय होने तक रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
     "reminderMode": "रिमाइंडर का समय",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "बनाते समय भेजें",
+    "recallDaysBefore": "{count} दिन पहले | {count} दिन पहले",
+    "byHours": "घंटा पहले | घंटे पहले",
+    "byOpenDays": "कार्य दिवस पहले | कार्य दिवस पहले",
+    "openDaysHint": "जिन दिनों क्लिनिक बंद रहता है, वे दिन नहीं गिने जाते। अगर आप 1 दिन चुनते हैं, तो सोमवार की अपॉइंटमेंट का रिमाइंडर शुक्रवार को भेजा जाएगा, बशर्ते उस दिन क्लिनिक खुला हो।",
+    "atClinicTime": "समय",
     "calendarRange": "1 से 30 दिन और मान्य समय दर्ज करें।",
     "hoursBefore": "घंटे पहले",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "भेजें",
+    "atClinicTimeLabel": "भेजने का समय (क्लिनिक का समय)",
+    "fallbackToggle": "वैकल्पिक: {hours} घंटे",
+    "fallbackIntro": "कैलेंडर न होने पर भेजें",
     "hoursBeforeRange": "1 से 168 के बीच घंटों की पूर्ण संख्या दर्ज करें।",
     "testConnection": "कनेक्शन जाँचें",
     "testEmailTitle": "परीक्षण ईमेल भेजें",

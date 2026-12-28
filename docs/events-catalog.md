@@ -101,6 +101,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `odontogram.treatment.performed` | `EventType.ODONTOGRAM_TREATMENT_PERFORMED` | `odontogram` | `activity_journal`, `patient_timeline`, `payments`, `periodontogram`, `treatment_consumables`, `treatment_plan` |
 | `odontogram.treatment.performer_changed` | `EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED` | `odontogram` | `patient_timeline`, `payments` |
 | `odontogram.treatment.status_changed` | `EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED` | `odontogram` | `payments`, `treatment_consumables` |
+| `odontogram.treatment.surfaces_changed` | `EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED` | `odontogram` | `treatment_plan` |
 | `orthodontics.case_created` | `EventType.ORTHODONTICS_CASE_CREATED` | `orthodontics` | `patient_timeline` |
 | `orthodontics.case_status_changed` | `EventType.ORTHODONTICS_CASE_STATUS_CHANGED` | `orthodontics` | `patient_timeline` |
 | `orthodontics.control_registered` | `EventType.ORTHODONTICS_CONTROL_REGISTERED` | `orthodontics` | `patient_timeline` |
@@ -141,6 +142,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `treatment_plan.item_completed_without_note` | `EventType.TREATMENT_PLAN_ITEM_COMPLETED_WITHOUT_NOTE` | `treatment_plan` | `patient_timeline` |
 | `treatment_plan.item_session_completed` | `EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED` | `treatment_plan` | `activity_journal`, `payments` |
 | `treatment_plan.items_reordered` | `EventType.TREATMENT_PLAN_ITEMS_REORDERED` | `treatment_plan` | — |
+| `treatment_plan.plan_deleted` | `EventType.TREATMENT_PLAN_PLAN_DELETED` | `treatment_plan` | `payments` |
 | `treatment_plan.reactivated` | `EventType.TREATMENT_PLAN_REACTIVATED` | `treatment_plan` | `patient_timeline` |
 | `treatment_plan.status_changed` | `EventType.TREATMENT_PLAN_STATUS_CHANGED` | `treatment_plan` | — |
 | `treatment_plan.treatment_added` | `EventType.TREATMENT_PLAN_TREATMENT_ADDED` | `treatment_plan` | `activity_journal`, `budget` |
@@ -874,6 +876,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `payments`
   - `treatment_consumables`
 
+### `odontogram.treatment.surfaces_changed`
+
+- **Constant:** `EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED`
+- **Publishers:**
+  - `odontogram` — `backend/app/modules/odontogram/service.py`
+- **Subscribers:**
+  - `treatment_plan`
+
 ### `orthodontics.case_created`
 
 - **Constant:** `EventType.ORTHODONTICS_CASE_CREATED`
@@ -1188,6 +1198,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Publishers:**
   - `treatment_plan` — `backend/app/modules/treatment_plan/service.py`
 - **Subscribers:** —
+
+### `treatment_plan.plan_deleted`
+
+- **Constant:** `EventType.TREATMENT_PLAN_PLAN_DELETED`
+- **Publishers:**
+  - `treatment_plan` — `backend/app/modules/treatment_plan/service.py`
+- **Subscribers:**
+  - `payments`
 
 ### `treatment_plan.reactivated`
 

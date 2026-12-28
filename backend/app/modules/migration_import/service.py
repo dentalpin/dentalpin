@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -30,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.plugins import module_registry
-from app.database import async_session_maker
+from app.database import async_session_maker, engine
 
 from .dpmf import DpmfHandle, open_dpmf
 from .dpmf.crypto import DpmeError
@@ -42,12 +43,14 @@ from .events import (
     publish_job_started,
 )
 from .mappers import (
-    FALLBACK_MAPPER,
-    MAPPERS,
     MapperContext,
     MappingResolver,
     ProfessionalFilterOptions,
+    RawEntityMapper,
+    build_mappers,
 )
+from .mappers.base import unfinished_job_ids
+from .mappers.budget_line import BudgetLineMapper
 from .models import EntityMapping, FileStaging, ImportJob, ImportWarning
 from .schemas import (
     EntityPreview,
@@ -71,6 +74,46 @@ _PREVIEW_SAMPLE_SIZE = 5
 # stopped. Mappers are idempotent so larger batches just waste rework
 # on resume, not consistency.
 _COMMIT_BATCH = 500
+
+
+_INTERRUPTED = "The import was interrupted by a server restart. Run it again to continue."
+
+
+def _job_lock_key(job_id: UUID) -> Any:
+    return func.hashtextextended(f"import_job:{job_id}", 0)
+
+
+@asynccontextmanager
+async def _job_session(job_id: UUID) -> AsyncIterator[AsyncSession | None]:
+    """A session that holds the job's advisory lock on its own connection.
+
+    Postgres drops the lock when that connection ends, so a job nobody has
+    locked has no live import (``fail_interrupted_jobs``, #1784). Yields
+    ``None`` when another import holds the lock.
+    """
+    async with engine.connect() as conn:
+        locked: bool | None = None  # None: stopped before the answer arrived
+        try:
+            locked = await conn.scalar(select(func.pg_try_advisory_lock(_job_lock_key(job_id))))
+            # The lock belongs to the connection, not to this transaction; the
+            # session below must start its own to be able to commit.
+            await conn.commit()
+            if locked:
+                async with async_session_maker(bind=conn) as session:
+                    yield session
+            else:
+                yield None
+        finally:
+            if locked is not False:
+                try:
+                    await conn.rollback()
+                    await conn.execute(select(func.pg_advisory_unlock(_job_lock_key(job_id))))
+                    await conn.commit()
+                except BaseException:
+                    # Also on a cancelled task: never give a connection that
+                    # may still hold the lock back to the pool.
+                    await conn.invalidate()
+                    raise
 
 
 class ImportJobService:
@@ -303,7 +346,10 @@ class ImportJobService:
         and publish ``migration.job.failed`` — they never bubble to the
         client (we are detached from the request).
         """
-        async with async_session_maker() as session:
+        async with _job_session(job_id) as session:
+            if session is None:
+                logger.error("execute: job %s is already running", job_id)
+                return
             try:
                 # Row-level lock: blocks a concurrent BackgroundTask from
                 # transitioning the same job to ``executing`` twice. The
@@ -360,6 +406,9 @@ class ImportJobService:
                 await session.execute(delete(ImportWarning).where(ImportWarning.job_id == job.id))
                 await session.commit()
 
+                # The run this one resumes may still say ``executing``: its rows
+                # are only finished here once it is ``failed``.
+                await ImportJobService.fail_interrupted_jobs()
                 await publish_job_started(job.id, job.clinic_id)
                 await ImportJobService._run_pipeline(session, job, passphrase=passphrase)
 
@@ -386,6 +435,38 @@ class ImportJobService:
                         await publish_job_failed(job.id, job.clinic_id, str(exc))
 
     @staticmethod
+    async def fail_interrupted_jobs() -> int:
+        """Mark ``executing`` jobs whose process died as ``failed`` (#1784).
+
+        The import runs as an in-process task, so a restart leaves the job
+        in a state nobody can leave. ``failed`` lets the operator resume; the
+        passphrase is never stored, so it cannot resume by itself.
+        """
+        async with async_session_maker() as session:
+            jobs = (
+                await session.execute(
+                    select(ImportJob.id, ImportJob.clinic_id).where(ImportJob.status == "executing")
+                )
+            ).all()
+        failed = 0
+        for job_id, clinic_id in jobs:
+            async with async_session_maker() as session:
+                if not await session.scalar(
+                    select(func.pg_try_advisory_xact_lock(_job_lock_key(job_id)))
+                ):
+                    continue  # a live import holds it
+                result = await session.execute(
+                    update(ImportJob)
+                    .where(ImportJob.id == job_id, ImportJob.status == "executing")
+                    .values(status="failed", error=_INTERRUPTED)
+                )
+                await session.commit()
+            if result.rowcount:
+                failed += 1
+                await publish_job_failed(job_id, clinic_id, _INTERRUPTED)
+        return failed
+
+    @staticmethod
     async def get_job_unscoped(db: AsyncSession, job_id: UUID) -> ImportJob | None:
         result = await db.execute(select(ImportJob).where(ImportJob.id == job_id))
         return result.scalar_one_or_none()
@@ -408,6 +489,9 @@ class ImportJobService:
             len(resolver._cache),
             len(resolver._skipped_cache),
         )
+        line_mapper = BudgetLineMapper()
+        mappers = build_mappers(line_mapper)
+        fallback = RawEntityMapper()
         ctx = MapperContext(
             db=db,
             clinic_id=job.clinic_id,
@@ -426,7 +510,7 @@ class ImportJobService:
             entity_types = ordered_entity_types(list(handle.entity_counts().keys()))
 
             for entity_type in entity_types:
-                mapper = MAPPERS.get(entity_type, FALLBACK_MAPPER)
+                mapper = mappers.get(entity_type, fallback)
                 processed_in_batch = 0
                 for row in _pipeline_rows(handle, entity_type):
                     canonical_uuid, source_id, source_system, payload_json, raw_json, _ts = row
@@ -531,7 +615,7 @@ class ImportJobService:
             # of lines instead of N times during ingest (O(N²) per
             # budget). Same idea would apply to other aggregates if
             # they get added.
-            await ImportJobService._finalise_migrated_budgets(db, job)
+            await ImportJobService._finalise_migrated_budgets(db, job, line_mapper)
             # Pending plan items need a session to be completable;
             # runs after every ``applied_treatment_phase`` has landed.
             await ImportJobService._finalise_migrated_plan_sessions(db, job)
@@ -582,7 +666,9 @@ class ImportJobService:
                 )
 
     @staticmethod
-    async def _finalise_migrated_budgets(db: AsyncSession, job: ImportJob) -> None:
+    async def _finalise_migrated_budgets(
+        db: AsyncSession, job: ImportJob, line_mapper: BudgetLineMapper
+    ) -> None:
         """Apply deferred budget post-processing once the pipeline is done.
 
         - **Status promotion**: the ``budget_line`` mapper accumulates
@@ -596,7 +682,7 @@ class ImportJobService:
           ``Budget.subtotal``/``discount``/``tax``/``total`` are stale
           until this pass runs. We restrict the recalc to budgets whose
           ``BudgetItem`` rows resolve back to a migration-import
-          ``entity_mappings`` row from this job.
+          ``entity_mappings`` row from this job or a failed one.
         """
         from app.modules.budget.models import Budget, BudgetItem
         from app.modules.budget.service import BudgetService
@@ -605,8 +691,7 @@ class ImportJobService:
         # walks BudgetItem regardless of Budget.status, so order is
         # irrelevant for arithmetic, but doing the UPDATE first keeps
         # the SELECT for recalc cheap (no extra status read needed).
-        line_mapper = MAPPERS.get("budget_line")
-        accept_pending: set = getattr(line_mapper, "_budgets_to_accept", set())
+        accept_pending = line_mapper._budgets_to_accept
         if accept_pending:
             pending = list(accept_pending)
             for batch_start in range(0, len(pending), 500):
@@ -620,7 +705,8 @@ class ImportJobService:
                     )
                     .values(status="accepted", accepted_via="manual")
                 )
-            await db.commit()
+            # Committed with the links below: a draft tells a resumed run that
+            # neither was done.
             logger.info(
                 "post-pipeline: promoted %d budgets to accepted (job %s)",
                 len(pending),
@@ -633,7 +719,7 @@ class ImportJobService:
         # (``payload.applied_treatment_uuid``), so we collect those
         # pairs during budget_line ingest and resolve them here once
         # the applied_treatment mappings exist.
-        pending_links: list = getattr(line_mapper, "_pending_treatment_links", [])
+        pending_links = line_mapper._pending_treatment_links
         if pending_links:
             from app.modules.odontogram.models import Treatment as _Treatment
             from app.modules.treatment_plan.models import PlannedTreatmentItem
@@ -704,7 +790,7 @@ class ImportJobService:
                 & (EntityMapping.entity_type == "budget_line"),
             )
             .where(
-                EntityMapping.job_id == job.id,
+                EntityMapping.job_id.in_(unfinished_job_ids(job.clinic_id, job.id)),
                 EntityMapping.clinic_id == job.clinic_id,
             )
             .distinct()
@@ -811,7 +897,8 @@ class ImportJobService:
         disappear from the dropdown — so the migrated appointments
         render to nobody and the operator perceives them as "missing".
 
-        Fix: after the pipeline runs, any user that this job mapped AND
+        Fix: after the pipeline runs, any user that this job (or a failed
+        one before it) mapped AND
         that now owns at least one ``Appointment`` or ``Treatment``
         (i.e. shows up as the responsible clinician) is promoted to
         ``dentist`` in this clinic's ``ClinicMembership``. Admins still
@@ -825,10 +912,10 @@ class ImportJobService:
         from app.modules.agenda.models import Appointment
         from app.modules.odontogram.models import Treatment
 
-        # Users mapped by this job.
+        # Users mapped by this job or by a failed one.
         user_ids_q = await db.execute(
             select(EntityMapping.dentalpin_id).where(
-                EntityMapping.job_id == job.id,
+                EntityMapping.job_id.in_(unfinished_job_ids(job.clinic_id, job.id)),
                 EntityMapping.entity_type.in_(("user", "professional")),
             )
         )

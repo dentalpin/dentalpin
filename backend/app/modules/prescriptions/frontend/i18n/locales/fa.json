@@ -1,0 +1,49 @@
+{
+  "prescriptions": {
+    "nav": {
+      "title": "نسخه‌ها"
+    },
+    "title": "نسخه‌ها",
+    "openAll": "مشاهده همه",
+    "emptyHint": "هنوز نسخه‌ای وجود ندارد.",
+    "items": "قلم",
+    "newPrescription": "نسخه جدید",
+    "safetyTitle": "پیش از صدور بررسی کنید",
+    "edit": "ویرایش",
+    "issue": "صدور",
+    "cancel": "لغو",
+    "downloadPdf": "PDF",
+    "editorTitle": "پیش‌نویس نسخه",
+    "medicationName": "دارو",
+    "dosage": "دوز",
+    "unit": "واحد",
+    "frequency": "دفعات مصرف",
+    "duration": "مدت",
+    "instructions": "دستور مصرف",
+    "removeLine": "حذف ردیف",
+    "notes": "یادداشت‌ها",
+    "templateName": "نام الگو",
+    "saveTemplate": "ذخیره به‌عنوان الگو",
+    "save": "ذخیره",
+    "noTemplates": "هنوز الگویی وجود ندارد. یکی را از یک پیش‌نویس ذخیره کنید.",
+    "rename": "تغییر نام",
+    "deleteTemplate": "حذف الگو",
+    "addLine": "افزودن ردیف",
+    "pickPatient": "برای دیدن نسخه‌های یک بیمار، صفحه را با انتخاب آن بیمار باز کنید.",
+    "settingsLabel": "الگوهای نسخه",
+    "settingsDescription": "ترکیب‌های دارویی پرکاربرد برای ساخت پیش‌نویس نسخه با یک کلیک.",
+    "status": {
+      "draft": "پیش‌نویس",
+      "issued": "صادرشده",
+      "cancelled": "لغوشده"
+    },
+    "profileLabel": "مشخصات پزشک تجویزکننده",
+    "profileDescription": "شماره نظام پزشکی و امضای شما برای نسخه‌ها.",
+    "licenseLabel": "شماره نظام پزشکی",
+    "issueConfirm": "این نسخه صادر شود؟ این کار قابل بازگشت نیست.",
+    "cancelConfirm": "این نسخه لغو شود؟ این کار قابل بازگشت نیست.",
+    "noLicenseWarning": "شما بدون شماره نظام پزشکی روی PDF نسخه صادر می‌کنید. می‌توانید آن را در تنظیمات اضافه کنید.",
+    "emptyDraft": "پیش از ذخیره دست‌کم یک ردیف اضافه کنید.",
+    "route": "راه مصرف"
+  }
+}

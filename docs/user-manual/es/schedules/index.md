@@ -1,6 +1,6 @@
 ---
 module: schedules
-last_verified_commit: 0e9a0ac
+last_verified_commit: 46fe3638a
 ---
 
 # Agenda y horarios
@@ -31,16 +31,22 @@ de 08:00 a 21:00.
 1. Ve a **Ajustes → Espacio de trabajo → Horario de la clínica**.
 2. La tarjeta **Horario semanal** muestra una fila por día. Activa
    *Cerrado* o ajusta las horas de apertura y cierre.
-3. La tarjeta **Excepciones** lista las próximas excepciones. Pulsa
-   **Nueva excepción** para añadir una — elige fecha(s), define
-   horario o marca como cerrado, y guarda.
+3. La tarjeta **Fechas especiales** muestra por defecto solo las fechas
+   vigentes y próximas (`end_date >= hoy`), ordenadas de la más cercana a la
+   más lejana. Las fechas ya pasadas quedan agrupadas bajo el botón
+   **Ver pasadas (N)** (ordenadas de la más reciente a la más antigua) y
+   pueden seguir editándose o eliminándose desde ahí. Pulsa **Añadir** para
+   crear una nueva — elige fecha(s), define horario o marca como cerrado, y
+   guarda.
 
 ## Horarios de profesionales
 
 1. Ve a **Ajustes → Espacio de trabajo → Horarios de profesionales**.
 2. Elige un profesional en el desplegable. Si tu rol solo permite ver
    tu *propio* horario, el desplegable queda fijado a ti.
-3. Edita horarios semanales y excepciones igual que para la clínica.
+3. Edita horarios semanales y fechas especiales igual que para la clínica.
+   Al cambiar de profesional, la sección de fechas pasadas vuelve a mostrarse
+   contraída.
 
 Un profesional sin horario propio sigue el de la clínica. Deja todos los días
 vacíos y guarda para volver a seguirlo. Para ausencias, añade una ausencia.

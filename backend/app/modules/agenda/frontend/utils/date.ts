@@ -11,6 +11,22 @@ export function formatLocalDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+/**
+ * A browser-local ``Date`` holding clinic wall-clock fields (the frame the
+ * grid is drawn in, see ``parseWallClock``) as an offset-less
+ * ``YYYY-MM-DDTHH:mm:ss.SSS``. The appointments API reads a naive bound in
+ * the clinic's zone (#161), so the fetch window is the clinic day the grid
+ * shows. ``toISOString()`` would send the browser's midnight instead and
+ * shift the window by the browser↔clinic offset (#1899).
+ */
+export function toWallClockIso(date: Date): string {
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mi = String(date.getMinutes()).padStart(2, '0')
+  const ss = String(date.getSeconds()).padStart(2, '0')
+  const ms = String(date.getMilliseconds()).padStart(3, '0')
+  return `${formatLocalDate(date)}T${hh}:${mi}:${ss}.${ms}`
+}
+
 export interface IsoParts {
   year: number
   month: number

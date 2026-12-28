@@ -40,7 +40,7 @@ sparklines place points by index. A range over `MAX_TREND_BUCKETS`
 (`?method=cash&method=card`, OR'd; a single value still works),
 `search` is split on whitespace and every term must match the
 patient's `first_name`, `last_name` or the `reference`, so "first last"
-and "last first" both work (ILIKE, LIKE wildcards escaped via
+and "last first" both work (patient names use `fold_contains`, references use
 `icontains(autoescape=True)`) (#1033, #1372).
 
 The detailed [production report](../../../../docs/technical/reports/production-by-professional.md)
@@ -95,6 +95,7 @@ returning. Enforced by tests in `tests/test_module_tools.py`.
 | `odontogram.treatment.performed` | `on_treatment_performed` | Upsert `PatientEarnedEntry` (single-session row, `source_session_id=NULL`) |
 | `odontogram.treatment.deleted` | `on_treatment_deleted` | Delete the treatment's NULL-session row (#896). Session rows stay. |
 | `odontogram.treatment.status_changed` | `on_treatment_status_changed` | Same, when `old_status` is `performed` and `new_status` isn't (#896). |
+| `treatment_plan.plan_deleted` | `on_plan_deleted` | Transactional opt-in removal by clinic, patient and eligible session/treatment pair. The publisher checks invoice links. Payments and NULL-session rows stay. |
 | `treatment_plan.item_session_completed` | `on_session_completed` | Upsert per-session `PatientEarnedEntry` keyed on `(treatment_id, source_session_id)`. Replaces the legacy `treatment_plan.treatment_completed` subscription since the multi-session feature — see ADR/changelog. |
 
 Both handlers require `unit_price`/`price_snapshot` in the payload. If

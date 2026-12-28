@@ -22,6 +22,7 @@ the legacy surface/tooth update path).
 | `odontogram.treatment.added` | Treatment added to a tooth | — |
 | `odontogram.treatment.status_changed` | Treatment status transition (published transactionally) | payments |
 | `odontogram.treatment.deleted` | Treatment removed (published transactionally; payload carries `old_status`) | payments |
+| `odontogram.treatment.surfaces_changed` | `PUT /treatments/{id}` changed the surfaces of a `planned` treatment (published transactionally; payload `{clinic_id, patient_id, treatment_id, surfaces, price_snapshot, changed_by}`) | treatment_plan (reprices the plan item and the draft quote line, refuses the edit with 409 on a locked plan, #1951) |
 | `odontogram.surface.updated` | A tooth surface condition changes | — |
 | `odontogram.tooth.updated` | A whole-tooth condition changes | — |
 | `odontogram.condition.changed` | A tooth condition is (re)assigned | — |

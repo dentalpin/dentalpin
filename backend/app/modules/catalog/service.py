@@ -7,6 +7,8 @@ from sqlalchemy import ColumnElement, exists, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
+from app.core.text_search import fold_contains
+
 from .models import (
     CatalogItemSession,
     TreatmentCatalogItem,
@@ -35,7 +37,7 @@ def _names_contain(term: str) -> ColumnElement[bool]:
     punctuation, so "es" or "en" listed every item (#1374).
     """
     names = func.jsonb_each_text(TreatmentCatalogItem.names).table_valued("key", "value")
-    return exists().where(names.c.value.icontains(term, autoescape=True))
+    return exists().where(fold_contains(names.c.value, term))
 
 
 # Nullable item columns a client can clear by sending ``null``. The modal
@@ -399,7 +401,7 @@ class CatalogService:
         if search_query:
             conditions.append(
                 or_(
-                    TreatmentCatalogItem.internal_code.icontains(search_query, autoescape=True),
+                    fold_contains(TreatmentCatalogItem.internal_code, search_query),
                     _names_contain(search_query),
                 )
             )
@@ -617,7 +619,7 @@ class CatalogService:
                 TreatmentCatalogItem.is_active.is_(True),
                 TreatmentCatalogItem.deleted_at.is_(None),
                 or_(
-                    TreatmentCatalogItem.internal_code.icontains(query, autoescape=True),
+                    fold_contains(TreatmentCatalogItem.internal_code, query),
                     _names_contain(query),
                 ),
             )

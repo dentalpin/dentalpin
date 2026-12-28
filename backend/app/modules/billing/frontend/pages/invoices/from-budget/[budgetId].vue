@@ -2,6 +2,7 @@
 import type { ApiResponse, BudgetDetail, BudgetItem, InvoiceItemFromBudget, Patient, VatType } from '~~/app/types'
 import { useRecipientTaxIdRequired } from '../../../composables/useRecipientTaxIdRequired'
 import { errorMessage } from '~~/app/utils/error'
+import { cents, lineAmounts, sumLineAmounts, type LineAmounts } from '../../../utils/lineAmounts'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -139,48 +140,31 @@ function getVatType(vatTypeId?: string): VatType | undefined {
   return vatTypes.value.find(v => v.id === vatTypeId)
 }
 
-// Ex-tax discount for `quantity` units: the quote's line discount plus its
-// prorated global-discount share (both come computed from the API), scaled by
-// the invoiced fraction — mirrors InvoiceService.create_from_budget.
-function lineDiscountFor(item: BudgetItem, quantity: number): number {
+// Line amounts for `quantity` units as InvoiceService.create_from_budget
+// builds the invoice line, rounded per line by the shared helper (#1032):
+// a quote line whose only discount is a percentage keeps it; otherwise the
+// quote's line discount plus its prorated global-discount share (both come
+// computed from the API) is scaled by the invoiced fraction and billed as
+// an absolute amount in cents.
+function itemAmounts(item: BudgetItem, quantity: number): LineAmounts {
   const share = Number(item.global_discount_share || 0)
-  return (Number(item.line_discount || 0) + share) * (quantity / item.quantity)
+  const line = { unit_price: Number(item.unit_price), quantity }
+  if (!share && item.discount_type === 'percentage') {
+    return lineAmounts({ ...line, discount_type: 'percentage', discount_value: Number(item.discount_value || 0) }, Number(item.vat_rate))
+  }
+  const discount = (Number(item.line_discount || 0) + share) * (quantity / item.quantity)
+  return lineAmounts({ ...line, discount_type: 'absolute', discount_value: cents(discount) }, Number(item.vat_rate))
 }
 
-// Calculate item line total (for preview)
-function calculateItemTotal(item: BudgetItem, quantity: number): number {
-  const subtotal = item.unit_price * quantity
-  const taxableAmount = subtotal - lineDiscountFor(item, quantity)
-  const tax = taxableAmount * (item.vat_rate / 100)
-  return taxableAmount + tax
-}
-
-// Calculate totals for selected items
+// Totals for the selected items: the sums of the rounded line amounts,
+// as the backend totals the invoice.
 const totals = computed(() => {
-  let subtotal = 0
-  let totalDiscount = 0
-  let totalTax = 0
-
+  const lines: LineAmounts[] = []
   selectedItems.value.forEach((quantity, itemId) => {
     const item = budget.value?.items.find(i => i.id === itemId)
-    if (!item) return
-
-    const lineSubtotal = item.unit_price * quantity
-    const lineDiscount = lineDiscountFor(item, quantity)
-    const lineTaxable = lineSubtotal - lineDiscount
-    const lineTax = lineTaxable * (item.vat_rate / 100)
-
-    subtotal += lineSubtotal
-    totalDiscount += lineDiscount
-    totalTax += lineTax
+    if (item) lines.push(itemAmounts(item, quantity))
   })
-
-  return {
-    subtotal,
-    totalDiscount,
-    totalTax,
-    total: subtotal - totalDiscount + totalTax
-  }
+  return sumLineAmounts(lines)
 })
 
 // Format currency — clinic-wide.
@@ -343,8 +327,8 @@ function goBack() {
 
                   <div class="mt-1 flex flex-wrap items-center gap-4 text-caption text-subtle">
                     <span>{{ formatCurrency(item.unit_price) }} x {{ item.quantity }}</span>
-                    <span v-if="lineDiscountFor(item, selectedItems.get(item.id) ?? item.quantity) > 0">
-                      {{ t('invoice.discount') }}: -{{ formatCurrency(lineDiscountFor(item, selectedItems.get(item.id) ?? item.quantity)) }}
+                    <span v-if="itemAmounts(item, selectedItems.get(item.id) ?? item.quantity).discount > 0">
+                      {{ t('invoice.discount') }}: -{{ formatCurrency(itemAmounts(item, selectedItems.get(item.id) ?? item.quantity).discount) }}
                     </span>
                     <span>{{ getVatType(item.vat_type_id)?.names[locale] || 'IVA' }} {{ item.vat_rate }}%</span>
                   </div>
@@ -391,7 +375,7 @@ function goBack() {
                     v-if="selectedItems.has(item.id)"
                     class="font-semibold text-default"
                   >
-                    {{ formatCurrency(calculateItemTotal(item, selectedItems.get(item.id) || 0)) }}
+                    {{ formatCurrency(itemAmounts(item, selectedItems.get(item.id) || 0).total) }}
                   </span>
                   <span
                     v-else
@@ -566,16 +550,16 @@ function goBack() {
             </div>
 
             <div
-              v-if="totals.totalDiscount > 0"
+              v-if="totals.discount > 0"
               class="flex justify-between"
             >
               <span class="text-subtle">{{ t('invoice.discount') }}</span>
-              <span class="font-medium text-success-accent">-{{ formatCurrency(totals.totalDiscount) }}</span>
+              <span class="font-medium text-success-accent">-{{ formatCurrency(totals.discount) }}</span>
             </div>
 
             <div class="flex justify-between">
               <span class="text-subtle">{{ t('invoice.tax') }}</span>
-              <span class="font-medium">{{ formatCurrency(totals.totalTax) }}</span>
+              <span class="font-medium">{{ formatCurrency(totals.tax) }}</span>
             </div>
 
             <div class="flex justify-between pt-3 border-t border-default">
