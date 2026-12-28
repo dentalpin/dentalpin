@@ -502,7 +502,10 @@
         "imagingStudy": "படிம ஆய்வு",
         "orthoCaseCreated": "பல் சீரமைப்பு வழக்கு திறக்கப்பட்டது",
         "orthoStatusChanged": "பல் சீரமைப்பு நிலை புதுப்பிக்கப்பட்டது",
-        "orthoControl": "பல் சீரமைப்பு பரிசோதனை"
+        "orthoControl": "பல் சீரமைப்பு பரிசோதனை",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "அனைத்தும்",
@@ -927,6 +930,15 @@
         "sameArchRequired": "பற்கள் ஒரே வளைவில் இருக்க வேண்டும்"
       },
       "sectionLabel": "பல-பல் சிகிச்சைகள்"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1488,7 +1500,7 @@
     "userActive": "பயனர் செயலில் உள்ளார்",
     "isProfessional": "நிபுணராகப் பணிபுரிகிறார்",
     "isProfessionalHelp": "அட்டவணையில் காட்டப்படுவார், பணி நேரங்கள் உள்ளன, சிகிச்சைகள் ஒதுக்கப்படலாம். ஒரு நிர்வாகியும் நிபுணராகப் பணியாற்றலாம்.",
-    "professionalId": "உரிம எண் (colegiado)",
+    "professionalId": "உரிம எண்",
     "professionalIdHelp": "விருப்பத்திற்குரியது. தகவலறிந்த ஒப்புதல்களில் அச்சிடப்படும்.",
     "userInactiveNote": "(உள்நுழைய முடியாது)",
     "saveChanges": "மாற்றங்களைச் சேமி",
@@ -1662,6 +1674,8 @@
     "deleteFailed": "நீக்க முடியவில்லை"
   },
   "common": {
+    "viewPdf": "PDF பார்க்கவும்",
+    "pdfLoadError": "PDF கோப்பை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.",
     "andMore": "+{count} மேலும்",
     "save": "சேமி",
     "add": "சேர்",
@@ -2432,6 +2446,7 @@
     "actions": {
       "send": "நோயாளிக்கு அனுப்பு",
       "accept": "மதிப்பீட்டை ஏற்று",
+      "sendAgain": "மீண்டும் அனுப்பு",
       "acceptPartial": "தேர்ந்தெடுக்கப்பட்டவற்றை ஏற்று",
       "reject": "நிராகரி",
       "cancel": "மதிப்பீட்டை ரத்து செய்",
@@ -2599,7 +2614,8 @@
     },
     "validity": {
       "expired": "காலாவதியானது",
-      "expiresIn": "{days} நாட்களில் காலாவதியாகும்"
+      "expiresIn": "{days} நாட்களில் காலாவதியாகும்",
+      "expiresToday": "இன்று காலாவதியாகும்"
     },
     "pdf": {
       "generating": "PDF உருவாக்கப்படுகிறது...",

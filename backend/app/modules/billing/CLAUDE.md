@@ -2,6 +2,10 @@
 
 Invoices, payments, credit notes, PDF generation.
 
+## Document delivery (#1714)
+
+Use `InvoicePDFService.render` for staff previews, downloads and email attachments. It applies the clinic compliance hook, VAT notices and payment summary before rendering. Keep patient-access logging on the HTTP routes. The send action requires `billing.write` and an issued, partial or paid non-historical invoice.
+
 ## Public API
 
 Routes mounted at `/api/v1/billing/`.

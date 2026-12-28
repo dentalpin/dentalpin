@@ -1,6 +1,6 @@
 ---
 module: notifications
-last_verified_commit: 8887633
+last_verified_commit: c02ce645
 ---
 
 # Notifications — technical overview
@@ -155,3 +155,9 @@ The local cutoff starts eligibility. A future scheduled appointment booked after
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
 
 With the switch enabled, confirmation and reminder templates receive `calendar_google_url` and SMTP sends a `text/calendar` PUBLISH attachment alongside the alternative body. Cancellation uses CANCEL and the same UID without a link. The filename is `appointment.ics` in every language. If calendar preparation fails, the email adapter logs the exception and sends the message without the attachment or link. No new public endpoint, subscription or automatic email on edit. The link opens a separate copy on Google Calendar.
+
+## Quote online link setting (#1716)
+
+`settings.budget_public_link.enabled` in the clinic notification JSON defaults to on (`true`, no migration). When enabled, `budget_sent` and `budget_reminder` keep the real `public_url` so patients can review and sign quotes online alongside the PDF attachment in email and WhatsApp.
+
+When explicitly set to `false`, a single policy helper (`apply_budget_public_link_policy` / `budget_public_link_enabled` in `service.py`) blanks `public_url` at enqueue, at dispatch (covering every channel, manual WhatsApp drafts and outbox retries) and when rerendering message detail, so neither system nor custom templates render a link.
