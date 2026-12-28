@@ -34,7 +34,11 @@ vi.stubGlobal('useRecalls', () => ({
   dashboardStats: () => get('/api/v1/recalls/stats/dashboard'),
   exportCsvUrl: () => '/api/v1/recalls/export.csv'
 }))
-afterAll(() => vi.unstubAllGlobals())
+afterAll(async () => {
+  vi.unstubAllGlobals()
+  // Allow the router progress animation to finish before the DOM is torn down.
+  await new Promise(resolve => setTimeout(resolve, 600))
+})
 
 const TOTAL = 120
 
