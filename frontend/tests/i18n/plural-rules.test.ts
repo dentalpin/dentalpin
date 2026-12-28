@@ -48,7 +48,6 @@ describe('plPluralRule', () => {
   })
 })
 
-
 describe('recall reminder lead in Arabic', () => {
   it('uses the singular form for one day', () => {
     const ar = JSON.parse(readFileSync(new URL('../../i18n/locales/ar.json', import.meta.url), 'utf8'))
