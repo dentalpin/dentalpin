@@ -1,0 +1,55 @@
+{
+  "whatsapp_kapso": {
+    "settings": {
+      "title": "WhatsApp (Kapso)",
+      "description": "شماره WhatsApp کلینیک را از طریق Kapso متصل کنید تا پیام ارسال و دریافت شود."
+    },
+    "connection": "اتصال",
+    "verified": "تأییدشده",
+    "notVerified": "تأییدنشده",
+    "apiKey": "کلید API در Kapso",
+    "phoneNumberId": "شناسه شماره تلفن",
+    "businessAccountId": "شناسه حساب کسب‌وکار",
+    "businessAccountHelp": "برای همگام‌سازی الگوهای تأییدشده لازم است.",
+    "displayPhone": "شماره نمایشی",
+    "webhookSecret": "کلید وب‌هوک",
+    "secretStored": "ذخیره شده است. برای حفظ بدون تغییر، خالی بگذارید.",
+    "webhook": "وب‌هوک",
+    "webhookHelp": "این نشانی را در تنظیمات وب‌هوک Kapso وارد کنید تا وضعیت‌ها و پاسخ‌ها را دریافت کنید.",
+    "copy": "کپی",
+    "copied": "نشانی کپی شد",
+    "templates": "الگوها",
+    "sync": "همگام‌سازی",
+    "noTemplates": "الگوی تأییدشده‌ای وجود ندارد. برای دریافت آن‌ها از Kapso همگام‌سازی کنید.",
+    "notificationType": "نوع اعلان",
+    "template": "الگو",
+    "map": "مرتبط کردن",
+    "mapped": "الگو مرتبط شد",
+    "mappedFor": "برای بیمارانی که زبانشان {locale} است استفاده می‌شود.",
+    "mappedNotApproved": "الگو مرتبط شده، اما هنوز تأیید نشده است: WhatsApp آن را ارسال نمی‌کند.",
+    "mapError": "مرتبط کردن الگو ممکن نشد",
+    "test": "آزمایش ارسال",
+    "sendTest": "ارسال آزمایشی",
+    "testOk": "پیام آزمایشی ارسال شد",
+    "testFail": "ارسال پیام آزمایشی ناموفق بود",
+    "saved": "تنظیمات ذخیره شد",
+    "saveError": "ذخیره ممکن نشد",
+    "synced": "{n} الگو همگام شد",
+    "syncError": "همگام‌سازی ممکن نشد",
+    "types": {
+      "appointment_confirmation": "تأیید نوبت",
+      "appointment_reminder": "یادآوری نوبت",
+      "appointment_cancelled": "لغو نوبت",
+      "budget_sent": "ارسال برآورد هزینه",
+      "budget_accepted": "پذیرش برآورد هزینه",
+      "budget_reminder": "یادآوری برآورد هزینه",
+      "invoice_sent": "ارسال فاکتور",
+      "recall_reminder": "یادآوری چکاپ دوره‌ای",
+      "welcome": "خوش‌آمدگویی"
+    },
+    "onboarding": {
+      "label": "ارسال WhatsApp",
+      "description": "WhatsApp کانال ترجیحی کلینیک است اما Kapso هنوز متصل نشده است. آن را متصل کنید تا پیام‌های خودکار ارسال شوند."
+    }
+  }
+}

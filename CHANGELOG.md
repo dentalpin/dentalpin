@@ -11,16 +11,26 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
+
 ### Added
 
+- **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too.
 - **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
 - **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
+- **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).
 - Global record search (#1875): one box on the home screen, plus a header button and the `/` shortcut, finds patients, appointments, quotes, invoices and payments. Each module contributes through `BaseModule.get_search_providers()`, gated by the permission of its own list; no clinical content; the typed text travels in the request body, not the URL. See `docs/technical/global-search.md`.
 
 ### Changed
 
 - **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text.
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
+
+### Fixed
+
+- **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 
 ## [2.14.0] - 2026-12-23
 
