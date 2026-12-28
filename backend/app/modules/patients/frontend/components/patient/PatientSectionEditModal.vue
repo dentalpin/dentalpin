@@ -120,10 +120,17 @@ const nationalIdTypeOptions = computed(() => [
   { label: t('patients.passport'), value: 'passport' }
 ])
 
+// What the form held when it opened. The patient prop can be older than
+// the record (the consent wizard saves ID, birth date and phone without
+// the page reloading it), so a save sends only the fields the user
+// changed; resending the rest would write the old values back.
+let openedWith: Partial<PatientExtendedUpdate> | null = null
+
 // Initialize form data when modal opens
 watch(() => props.open, (isOpen) => {
   if (isOpen && props.patient) {
     initializeForm()
+    openedWith = props.section === 'demographics' ? JSON.parse(JSON.stringify(demographicsPayload())) : null
   }
 }, { immediate: true })
 
@@ -165,6 +172,35 @@ function initializeForm() {
   }
 }
 
+// The PUT body a demographics save would send for the form as it is.
+function demographicsPayload(): Partial<PatientExtendedUpdate> {
+  const address = addressPayload(demographicsForm.address)
+    || (props.patient.address?.country && demographicsForm.address.country?.trim() ? { ...demographicsForm.address } : null)
+  return {
+    first_name: demographicsForm.first_name,
+    last_name: demographicsForm.last_name,
+    phone: demographicsForm.phone || null,
+    ...(props.patient.secondary_phones !== undefined || demographicsForm.secondary_phones.length > 0 ? { secondary_phones: demographicsForm.secondary_phones.filter(item => item.number.trim() && item.label.trim()) } : {}),
+    email: demographicsForm.email || null,
+    date_of_birth: demographicsForm.date_of_birth || null,
+    notes: demographicsForm.notes || null,
+    do_not_contact: demographicsForm.do_not_contact,
+    gender: demographicsForm.gender || null,
+    national_id: demographicsForm.national_id || null,
+    national_id_type: demographicsForm.national_id_type || null,
+    profession: demographicsForm.profession || null,
+    workplace: demographicsForm.workplace || null,
+    preferred_language: demographicsForm.preferred_language || 'es',
+    address
+  }
+}
+
+function changedFields(current: Record<string, unknown>, initial: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(current).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(initial[key]))
+  ) as Partial<PatientExtendedUpdate>
+}
+
 function closeModal() {
   emit('update:open', false)
 }
@@ -188,25 +224,7 @@ async function handleSave() {
     let method: 'put' | 'del' = 'put'
 
     if (props.section === 'demographics') {
-      const address = addressPayload(demographicsForm.address)
-        || (props.patient.address?.country && demographicsForm.address.country?.trim() ? { ...demographicsForm.address } : null)
-      updateData = {
-        first_name: demographicsForm.first_name,
-        last_name: demographicsForm.last_name,
-        phone: demographicsForm.phone || null,
-        ...(props.patient.secondary_phones !== undefined || demographicsForm.secondary_phones.length > 0 ? { secondary_phones: demographicsForm.secondary_phones.filter(item => item.number.trim() && item.label.trim()) } : {}),
-        email: demographicsForm.email || null,
-        date_of_birth: demographicsForm.date_of_birth || null,
-        notes: demographicsForm.notes || null,
-        do_not_contact: demographicsForm.do_not_contact,
-        gender: demographicsForm.gender || null,
-        national_id: demographicsForm.national_id || null,
-        national_id_type: demographicsForm.national_id_type || null,
-        profession: demographicsForm.profession || null,
-        workplace: demographicsForm.workplace || null,
-        preferred_language: demographicsForm.preferred_language || 'es',
-        address
-      }
+      updateData = changedFields(demographicsPayload(), openedWith ?? {})
     } else if (props.section === 'emergency') {
       endpoint = `/api/v1/patients_clinical/patients/${props.patient.id}/emergency-contact`
       if (emergencyForm.value) {

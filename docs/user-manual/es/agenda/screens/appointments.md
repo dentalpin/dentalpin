@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 672c1eeb
+last_verified_commit: fb1fb5e1
 ---
 
 # Citas
@@ -140,6 +140,9 @@ Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado p
 ![Ejemplo sintético de disponibilidad semanal](../../../../screenshots/agenda/availability-week.png)
 
 ## Crear una cita
+
+Al abrir la agenda con **Agendar cita** desde la lista de llamadas,
+la cita se enlaza al recordatorio al guardarla para el mismo paciente.
 
 > Requiere `agenda.appointments.write`.
 

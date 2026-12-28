@@ -75,6 +75,9 @@ class PatientTimelineModule(BaseModule):
             EventType.APPOINTMENT_NO_SHOW: events.on_appointment_no_show,
             # Treatments
             EventType.ODONTOGRAM_TREATMENT_PERFORMED: events.on_tooth_treatment_performed,
+            EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED: (
+                events.on_treatment_performer_changed
+            ),
             EventType.TREATMENT_PLAN_CREATED: events.on_plan_created,
             EventType.TREATMENT_PLAN_TREATMENT_COMPLETED: events.on_plan_item_completed,
             # Financial

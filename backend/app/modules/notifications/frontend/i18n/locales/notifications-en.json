@@ -2,6 +2,8 @@
  "notifications": {
   "appointmentCalendar": "Add appointments to calendars from email",
   "appointmentCalendarHelp": "Attach an .ics file and offer a Google Calendar link in confirmations and reminders. Cancellations include a cancellation file.",
+  "budgetPublicLink": "Include the online link when sending quotes",
+  "budgetPublicLinkHelp": "Include the link to review and sign the quote online alongside the PDF in quote emails, reminders and WhatsApp messages. Turn this off if the clinic address is not reachable from outside.",
   "conversation": {
    "awaitingManual": "Awaiting manual delivery",
    "manuallySent": "Sent as declared by staff",

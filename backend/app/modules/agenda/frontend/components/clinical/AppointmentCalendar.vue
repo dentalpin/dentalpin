@@ -20,6 +20,7 @@ import {
   getSlotRowBorderClass,
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
@@ -73,6 +74,7 @@ watch(() => props.highlightedAppointmentId, (newId) => {
 }, { immediate: true })
 
 const { t, locale } = useI18n()
+const { currentClinic } = useClinicState()
 
 // Time slots configuration. START_HOUR/END_HOUR default to 8–21 and
 // get narrowed to the actual clinic opening hours when the schedules
@@ -247,7 +249,7 @@ function nextWeek() {
 }
 
 function goToToday() {
-  const today = new Date()
+  const today = clinicNow(currentClinic.value?.timezone)
   const dayOfWeek = today.getDay()
   const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek // Monday as start
   const monday = new Date(today)

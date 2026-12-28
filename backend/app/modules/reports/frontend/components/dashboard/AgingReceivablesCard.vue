@@ -2,6 +2,7 @@
 import SummaryCard from '~~/app/components/shared/SummaryCard.vue'
 import BarRow from '~~/app/components/charts/BarRow.vue'
 import type { PaymentsAgingBuckets } from '../../composables/useReports'
+import { periodLink, type ReportPeriod } from '../../composables/reportPeriod'
 
 type Tone = 'primary' | 'success' | 'danger' | 'info' | 'warning' | 'neutral'
 
@@ -25,6 +26,8 @@ interface Props {
     error: boolean
     data: PaymentsAgingBuckets | null
   }
+  /** Dashboard period, forwarded to the detail report. */
+  period?: ReportPeriod
 }
 
 const props = defineProps<Props>()
@@ -44,6 +47,7 @@ const total = computed(() =>
 const isEmpty = computed(() =>
   !props.state.loading && (buckets.value.length === 0 || total.value === 0)
 )
+const detailLink = computed(() => periodLink('/reports/billing', props.period))
 </script>
 
 <template>
@@ -51,7 +55,7 @@ const isEmpty = computed(() =>
     :title="t('reports.dashboard.kpi.aging')"
     icon="i-lucide-alert-circle"
     severity="warning"
-    to="/reports/billing"
+    :to="detailLink"
     :loading="state.loading"
     :empty="isEmpty"
   >

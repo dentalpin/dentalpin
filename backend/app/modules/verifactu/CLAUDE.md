@@ -54,7 +54,11 @@ See `hook.py` and `README.md` for the architecture.
   `/records` only with `verifactu.records.read` and otherwise renders from
   `compliance_data`. In the slot's rejected alert, Regenerate (`/queue/{id}/retry`)
   shows only with `verifactu.queue.manage` and the NIF blur check
-  (`/nif-check`) runs only with `verifactu.settings.read`.
+  (`/nif-check`) runs only with `verifactu.settings.read`. Its "Edit
+  customer data" (`PATCH /billing-party`) needs `billing.write`; "Fix my
+  fiscal data" there and the queue's `edit_clinic` link need
+  `admin.clinic.read` + `admin.clinic.write` (the clinic settings page),
+  otherwise the alert says only an administrator can change it.
 - **Rectifying an invoice without NIF means R5, not R1** (#1049): decide
   from the rectified invoice, not the note. AEAT only accepts
   a record without Destinatarios for F2 and R5. A rejected R1 blocked the

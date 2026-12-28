@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: dc249aa
 ---
 
 # Notification settings
@@ -83,6 +83,12 @@ For a custom HTML email, wrap the whole link and attachment hint in a condition.
 ```
 
 Send another confirmation after moving an appointment. Cancellation emails include a cancellation file. Patients may need to edit or delete imported copies and Google events manually.
+
+### Include the online link when sending quotes
+
+Under **Channels**, **Include the online link when sending quotes** is enabled by default. When on, quote emails keep the button to review and sign the quote online alongside the PDF attachment, quote reminders include the link, and WhatsApp templates receive `public_url`.
+
+Turn this off and save if the clinic address is not reachable from outside (for example, on a private network). While off, `public_url` is blanked in quote emails, quote reminders, WhatsApp messages, manual drafts and retries so no broken link reaches patients regardless of whether the clinic uses system or custom templates.
 
 ### Email design
 
@@ -148,6 +154,33 @@ For **Appointment reminder**, **Hours before** remains the default.
 The reminder reads as one sentence: **Send [number] [hour(s) before / open day(s) before] at [time]**. To count openings, choose **open days before**, enter 1 to 30 and a clinic-local time from the list (24 h, every 30 minutes), then save. In this mode a **Fallback: N h** link below the sentence opens the lead time in hours that is used if the calendar becomes unavailable. It opens by itself when the stored value is invalid, so it can be corrected.
 With one day's notice and a closed weekend, Monday reminders are prepared on Friday. Closures and special openings count.
 
-If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.
+If an appointment is booked after the cutoff, the scheduler prepares its reminder on the next sweep, **even at night**, provided the appointment is still scheduled or confirmed and has not started. For example, a Monday visit booked on Saturday night is processed that night. Manual WhatsApp creates a draft for staff to send.
 
 If Schedules is inactive or the clinic has no weekly shifts, the selector hides open days. Existing open-day reminders use the hours lead time and the system logs a warning. Restoring the calendar resumes the saved mode unless you saved the change to hours.
+
+## Recall reminder
+
+In **Communications → Notifications**, find **Recall reminder**.
+Under **Options**, the default is **Send when created**. To remind
+patients closer to the review, select **14 days before** or another
+lead of 1 to 60 calendar days. Turn on **Enabled** and **Auto-send**
+and save.
+
+The lead counts back from the review date or the first day of the
+month if there is no exact date. For a June recall with no exact date,
+14 days' notice means May 18. The job runs at 09:00 clinic time. If
+you add a recall after its planned reminder day, the next run prepares
+the reminder while the recall is still current.
+
+The job skips overdue recalls. It can catch up for seven days after
+the planned reminder day, or after creation if the recall was added later.
+Any recent edit, including postponement, reopens that seven-day window.
+It only covers pending or unanswered recalls without a linked visit.
+Moving a recall to another month can trigger another reminder.
+To let patients book online, paste the booking link in the
+[template](notification_templates.md). With manual WhatsApp, staff
+send the draft from the tray. For approved WhatsApp templates, use one
+that does not require the reason for scheduled reminders.
+
+If you switch back to **Send when created**, recalls added while scheduled
+mode was active do not receive a creation notice retroactively.

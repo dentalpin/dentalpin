@@ -3,6 +3,7 @@ import SummaryCard from '~~/app/components/shared/SummaryCard.vue'
 import DonutChart from '~~/app/components/charts/DonutChart.vue'
 import { paymentMethodLabel } from '~~/app/utils/paymentMethod'
 import type { PaymentsMethodBreakdown } from '../../composables/useReports'
+import type { ReportPeriod } from '../../composables/reportPeriod'
 
 type Tone = 'primary' | 'success' | 'danger' | 'info' | 'warning' | 'neutral'
 
@@ -21,6 +22,8 @@ interface Props {
     error: boolean
     data: PaymentsMethodBreakdown[] | null
   }
+  /** Dashboard period, forwarded to the payments list. */
+  period?: ReportPeriod
 }
 
 const props = defineProps<Props>()
@@ -43,7 +46,12 @@ const isEmpty = computed(() =>
 )
 
 function onSlice(key: string) {
-  navigateTo({ path: '/reports/billing', query: { method: key } })
+  const query: Record<string, string> = { method: key }
+  if (props.period) {
+    query.date_from = props.period.from
+    query.date_to = props.period.to
+  }
+  navigateTo({ path: '/payments', query })
 }
 </script>
 

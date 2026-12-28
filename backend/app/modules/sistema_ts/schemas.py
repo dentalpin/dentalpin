@@ -81,6 +81,7 @@ class TsDocumentResponse(BaseModel):
     created_at: datetime
     sent_at: datetime | None
     finished_at: datetime | None
+    can_retry: bool = False
 
 
 class OppositionResponse(BaseModel):

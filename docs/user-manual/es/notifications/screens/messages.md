@@ -21,7 +21,7 @@ related_paths:
   - backend/app/modules/notifications/frontend/components/messages/PatientConsentStatusCard.vue
   - backend/app/modules/notifications/frontend/components/messages/MessagesRolePermissionsCard.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
-last_verified_commit: f0bf8b93
+last_verified_commit: 5103972fc
 ---
 
 # Mensajes
@@ -32,10 +32,12 @@ La pantalla **Mensajes** (`/messages`) centraliza el historial de mensajes salie
 
 - La barra lateral muestra una insignia numérica con los mensajes **fallidos** de los últimos 7 días.
 - La cabecera muestra tres contadores clicables: **Fallidos (últimos 30 días)**, **Pendientes ahora** (`queued`, `sending`, `awaiting_manual` y `failed` a los que aún les quedan reintentos automáticos) y **Omitidos por consentimiento (30 días)**.
+- El periodo de 30 días empieza a la medianoche de la clínica de hace 30 días. Al pulsar **Fallidos (últimos 30 días)** u **Omitidos por consentimiento (30 días)** la lista se filtra por ese estado y **Desde** toma el primer día del periodo (y **Hasta** se vacía), de modo que la lista muestra los mensajes que cuenta el contador. Al pulsar **Pendientes ahora** se vacía el rango de fechas, porque ese contador no tiene periodo. Los botones de atajo **Fallidos** / **Pendientes** / **Omitidos por consentimiento** solo cambian el filtro de estado.
 
 ## Filtros y tabla
 
 - Filtra por canal, estado (con atajos **Fallidos**, **Pendientes** y **Omitidos por consentimiento**), rango de fechas, tipo de mensaje (plantilla) y búsqueda por paciente o destinatario.
+  Escribe `rodriguez` para encontrar los mensajes de Rodríguez.
 - Los filtros activos se reflejan en la URL para poder compartir o recargar la vista.
 - Cada fila muestra fecha, canal, paciente (enlace a su ficha), destinatario, plantilla, estado con insignia, intentos y origen (evento automático o manual).
 

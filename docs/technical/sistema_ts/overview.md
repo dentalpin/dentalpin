@@ -38,7 +38,14 @@ test/prod `DocumentoSpesa730pPort` endpoint and parses `esitoChiamata`,
 `services/submission_queue.process_clinic` drains one clinic (rows
 locked `FOR UPDATE SKIP LOCKED`, commit before every network call,
 backoff 2 min → 1 h over eight attempts, credential failure pauses the
-clinic ten minutes); `tasks.py` schedules it every 120 s.
+clinic ten minutes; rows left in `sending` for ten minutes by a crash are
+requeued); `tasks.py` schedules it every 120 s.
+
+Sync, send, `variazione` and the year counts only see documents of
+`settings.environment`. After the switch from test to production every
+paid invoice since `sync_from` gets a new `inserimento`; the test rows
+stay as they are. If the service answers that the document is already
+present (S017, or S023 for a refund), the row is accepted.
 
 ## Data
 

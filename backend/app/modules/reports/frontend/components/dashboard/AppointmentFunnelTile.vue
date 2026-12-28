@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import KpiTile from './KpiTile.vue'
 import type { AppointmentFunnel } from '../../composables/useReports'
+import { periodLink, type ReportPeriod } from '../../composables/reportPeriod'
 
 interface Props {
   state: {
@@ -9,6 +10,8 @@ interface Props {
     data: AppointmentFunnel | null
     delta: number | null
   }
+  /** Dashboard period, forwarded to the detail report. */
+  period?: ReportPeriod
 }
 
 const props = defineProps<Props>()
@@ -36,6 +39,7 @@ const severity = computed(() => {
 })
 
 const isEmpty = computed(() => !props.state.loading && !props.state.data)
+const detailLink = computed(() => periodLink('/reports/scheduling', props.period))
 </script>
 
 <template>
@@ -43,7 +47,7 @@ const isEmpty = computed(() => !props.state.loading && !props.state.data)
     :title="t('reports.dashboard.kpi.appointmentFunnel')"
     icon="i-lucide-calendar-x"
     :severity="severity"
-    to="/reports/scheduling"
+    :to="detailLink"
     :loading="state.loading"
     :empty="isEmpty"
     :value="value"
