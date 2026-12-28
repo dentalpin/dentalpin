@@ -502,7 +502,10 @@
         "imagingStudy": "دراسة تصوير",
         "orthoCaseCreated": "تم فتح حالة تقويم",
         "orthoStatusChanged": "تم تحديث حالة التقويم",
-        "orthoControl": "مراجعة تقويم"
+        "orthoControl": "مراجعة تقويم",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "الكل",
@@ -927,6 +930,15 @@
         "sameArchRequired": "يجب أن تكون الأسنان في الفك نفسه"
       },
       "sectionLabel": "علاجات متعددة الأسنان"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "فشل الحذف"
   },
   "common": {
+    "viewPdf": "عرض PDF",
+    "pdfLoadError": "تعذر تحميل ملف PDF. حاول مرة أخرى.",
     "andMore": "+{count} أخرى",
     "save": "حفظ",
     "add": "إضافة",
@@ -2432,6 +2446,7 @@
     "actions": {
       "send": "إرسال إلى المريض",
       "accept": "قبول عرض السعر",
+      "sendAgain": "إرسال مرة أخرى",
       "acceptPartial": "قبول المحدد",
       "reject": "رفض",
       "cancel": "إلغاء عرض السعر",

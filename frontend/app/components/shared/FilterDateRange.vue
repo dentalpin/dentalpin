@@ -8,8 +8,12 @@
  * instead of an enum).
  *
  * v-model returns ``{ from: string | null, to: string | null }``.
+ *
+ * Presets count from the *clinic's* today, not the device's: the API cuts
+ * ``date_from`` / ``date_to`` on the clinic day, so a browser in another
+ * zone would otherwise ask for the clinic's tomorrow (or next month).
  */
-import { toISODate } from '~/utils/wallClock'
+import { clinicNow, toISODate } from '~/utils/wallClock'
 
 interface Range {
   from: string | null
@@ -30,6 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { currentClinic } = useClinicState()
 
 const isOpen = ref(false)
 const draft = ref<Range>({ ...props.modelValue })
@@ -59,7 +64,8 @@ watch(
 )
 
 function applyPreset(preset: 'today' | 'last7' | 'last30' | 'thisMonth' | 'thisQuarter' | 'thisYear') {
-  const now = new Date()
+  // Clinic wall-clock in local frame; the Y-M-D math below stays local.
+  const now = clinicNow(currentClinic.value?.timezone)
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   let from = new Date(today)
   const to = new Date(today)

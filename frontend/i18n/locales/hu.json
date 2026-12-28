@@ -502,7 +502,10 @@
         "imagingStudy": "Képalkotó vizsgálat",
         "orthoCaseCreated": "Fogszabályozási eset megnyitva",
         "orthoStatusChanged": "Fogszabályozási állapot frissítve",
-        "orthoControl": "Fogszabályozási kontroll"
+        "orthoControl": "Fogszabályozási kontroll",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Összes",
@@ -927,6 +930,15 @@
         "sameArchRequired": "A fogaknak ugyanazon a fogíven kell lenniük"
       },
       "sectionLabel": "Több fogat érintő kezelések"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1674,8 @@
     "deleteFailed": "Nem sikerült törölni"
   },
   "common": {
+    "viewPdf": "PDF megtekintése",
+    "pdfLoadError": "A PDF betöltése nem sikerült. Próbálja újra.",
     "andMore": "+{count} további",
     "save": "Mentés",
     "add": "Hozzáadás",
@@ -2432,6 +2446,7 @@
     "actions": {
       "send": "Küldés a páciensnek",
       "accept": "Árajánlat elfogadása",
+      "sendAgain": "Újraküldés",
       "acceptPartial": "Kijelöltek elfogadása",
       "reject": "Elutasítás",
       "cancel": "Árajánlat törlése",
