@@ -18,12 +18,15 @@
       "thisMonth": "ఈ నెల"
     },
     "counters": {
-      "due_this_week": "ఈ వారం గడువు",
-      "due_this_month": "ఈ నెల గడువు",
+      "due_this_week": "ఈ వారం",
+      "due_this_month": "ఈ నెల",
       "overdue": "గడువు దాటినవి",
       "scheduled_this_month": "ఈ నెల షెడ్యూల్ అయినవి",
       "completed_this_month": "ఈ నెల పూర్తయినవి",
-      "conversion_rate": "మార్పిడి రేటు"
+      "conversion_rate": "మార్పిడి రేటు",
+      "due_next_month": "వచ్చే నెల",
+      "exactDay": "ఖచ్చితమైన రోజుతో",
+      "includesUndated": "రోజు లేనివి కూడా"
     },
     "setRecall": "రీకాల్ సెట్ చేయండి",
     "setRecallShort": "రీకాల్",
@@ -139,6 +142,7 @@
       "body": "ఈ చికిత్స తర్వాత {month} లో రీకాల్ సూచిస్తున్నాము ({reason}).",
       "create": "రీకాల్ సృష్టించండి",
       "dismiss": "విస్మరించండి"
-    }
+    },
+    "monthWithoutDay": "{month}, రోజు లేదు"
   }
 }

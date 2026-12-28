@@ -18,12 +18,15 @@
       "thisMonth": "Dieser Monat"
     },
     "counters": {
-      "due_this_week": "Diese Woche fällig",
-      "due_this_month": "Diesen Monat fällig",
+      "due_this_week": "Diese Woche",
+      "due_this_month": "Dieser Monat",
       "overdue": "Überfällig",
       "scheduled_this_month": "Diesen Monat terminiert",
       "completed_this_month": "Diesen Monat abgeschlossen",
-      "conversion_rate": "Konversion"
+      "conversion_rate": "Konversion",
+      "due_next_month": "Nächster Monat",
+      "exactDay": "mit genauem Tag",
+      "includesUndated": "einschließlich ohne Tag"
     },
     "setRecall": "Recall anlegen",
     "setRecallShort": "Recall",
@@ -139,6 +142,7 @@
     "confirms": {
       "cancel": "Erinnerung für {name} abbrechen? Dies kann nicht rückgängig gemacht werden.",
       "done": "Erinnerung für {name} als erledigt markieren? Dies schließt sie für diesen Zyklus."
-    }
+    },
+    "monthWithoutDay": "{month}, ohne Tag"
   }
 }

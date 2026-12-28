@@ -18,12 +18,15 @@
       "thisMonth": "این ماه"
     },
     "counters": {
-      "due_this_week": "موعد این هفته",
-      "due_this_month": "موعد این ماه",
+      "due_this_week": "این هفته",
+      "due_this_month": "این ماه",
       "overdue": "عقب‌افتاده",
       "scheduled_this_month": "نوبت‌داده‌شده در این ماه",
       "completed_this_month": "انجام‌شده در این ماه",
-      "conversion_rate": "نرخ تبدیل"
+      "conversion_rate": "نرخ تبدیل",
+      "due_next_month": "ماه آینده",
+      "exactDay": "با روز مشخص",
+      "includesUndated": "شامل موارد بدون روز"
     },
     "setRecall": "تنظیم چکاپ دوره‌ای",
     "setRecallShort": "چکاپ دوره‌ای",
@@ -139,6 +142,7 @@
       "body": "پس از این درمان، یک چکاپ دوره‌ای در {month} پیشنهاد می‌کنیم ({reason}).",
       "create": "ایجاد چکاپ دوره‌ای",
       "dismiss": "بستن"
-    }
+    },
+    "monthWithoutDay": "{month}، بدون روز"
   }
 }

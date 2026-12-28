@@ -18,12 +18,15 @@
       "thisMonth": "هذا الشهر"
     },
     "counters": {
-      "due_this_week": "مستحقة هذا الأسبوع",
-      "due_this_month": "مستحقة هذا الشهر",
+      "due_this_week": "هذا الأسبوع",
+      "due_this_month": "هذا الشهر",
       "overdue": "متأخرة",
       "scheduled_this_month": "مجدولة هذا الشهر",
       "completed_this_month": "مكتملة هذا الشهر",
-      "conversion_rate": "نسبة التحويل"
+      "conversion_rate": "نسبة التحويل",
+      "due_next_month": "الشهر القادم",
+      "exactDay": "بيوم محدد",
+      "includesUndated": "يشمل ما ليس له يوم محدد"
     },
     "setRecall": "ضبط استدعاء",
     "setRecallShort": "استدعاء",
@@ -139,6 +142,7 @@
       "body": "بعد هذا العلاج نقترح استدعاءً في {month} ({reason}).",
       "create": "إنشاء استدعاء",
       "dismiss": "تجاهل"
-    }
+    },
+    "monthWithoutDay": "{month}، دون يوم محدد"
   }
 }

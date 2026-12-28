@@ -110,6 +110,35 @@ describe('Recalls call list paging (#1456)', () => {
   })
   afterEach(() => wrapper?.unmount())
 
+  it('applies each card and clears incompatible filters', async () => {
+    wrapper = await mountPage()
+    const selects = wrapper.findAllComponents({ name: 'USelectMenu' })
+    selects[0]!.vm.$emit('update:modelValue', 'hygiene')
+    selects[1]!.vm.$emit('update:modelValue', 'done')
+    selects[2]!.vm.$emit('update:modelValue', 'high')
+    await flushPromises()
+    const cards = wrapper.findAll('button[data-recall-card]')
+    expect(cards).toHaveLength(4)
+    for (const [index, card] of cards.entries()) {
+      await card.trigger('click')
+      await flushPromises()
+      expect(card.attributes('aria-pressed')).toBe('true')
+      expect(cards.filter(c => c.attributes('aria-pressed') === 'true')).toHaveLength(1)
+      const query = lastListQuery()
+      expect(query.get('status')).toBe('to_call')
+      expect(query.has('reason')).toBe(false)
+      expect(query.has('priority')).toBe(false)
+      expect(query.has('patient_id')).toBe(false)
+      expect(query.has('due_from')).toBe(index === 0)
+      expect(query.has('due_to')).toBe(index === 0)
+      expect(query.has('month')).toBe(index === 1 || index === 3)
+      expect(query.has('overdue')).toBe(index === 2)
+    }
+    selects[0]!.vm.$emit('update:modelValue', 'checkup')
+    await flushPromises()
+    expect(cards.every(c => c.attributes('aria-pressed') === 'false')).toBe(true)
+  })
+
   it('distinguishes no data from zero conversions', () => {
     expect(formatConversion(null)).toBe('–')
     expect(formatConversion(0)).toBe('0%')

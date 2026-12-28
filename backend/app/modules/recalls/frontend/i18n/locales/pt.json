@@ -18,12 +18,15 @@
       "thisMonth": "Este mês"
     },
     "counters": {
-      "due_this_week": "A vencer esta semana",
-      "due_this_month": "A vencer este mês",
+      "due_this_week": "Esta semana",
+      "due_this_month": "Este mês",
       "overdue": "Em atraso",
       "scheduled_this_month": "Agendadas este mês",
       "completed_this_month": "Concluídas este mês",
-      "conversion_rate": "Conversão"
+      "conversion_rate": "Conversão",
+      "due_next_month": "Próximo mês",
+      "exactDay": "com dia definido",
+      "includesUndated": "inclui sem dia"
     },
     "setRecall": "Definir reconvocação",
     "setRecallShort": "Reconvocação",
@@ -139,6 +142,7 @@
       "body": "Após este tratamento sugerimos uma reconvocação em {month} ({reason}).",
       "create": "Criar reconvocação",
       "dismiss": "Dispensar"
-    }
+    },
+    "monthWithoutDay": "{month}, sem dia"
   }
 }

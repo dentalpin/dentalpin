@@ -18,12 +18,15 @@
       "thisMonth": "Ez a hónap"
     },
     "counters": {
-      "due_this_week": "Ezen a héten esedékes",
-      "due_this_month": "Ebben a hónapban esedékes",
+      "due_this_week": "Ezen a héten",
+      "due_this_month": "Ebben a hónapban",
       "overdue": "Lejárt",
       "scheduled_this_month": "Beütemezve ebben a hónapban",
       "completed_this_month": "Befejezve ebben a hónapban",
-      "conversion_rate": "Konverzió"
+      "conversion_rate": "Konverzió",
+      "due_next_month": "Következő hónap",
+      "exactDay": "pontos nappal",
+      "includesUndated": "nap nélkülieket is tartalmaz"
     },
     "setRecall": "Visszahívás beállítása",
     "setRecallShort": "Visszahívás",
@@ -139,6 +142,7 @@
       "body": "E kezelés után visszahívást javaslunk ekkor: {month} ({reason}).",
       "create": "Visszahívás létrehozása",
       "dismiss": "Elvetés"
-    }
+    },
+    "monthWithoutDay": "{month}, nap nélkül"
   }
 }

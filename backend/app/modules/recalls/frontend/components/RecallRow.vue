@@ -38,11 +38,13 @@ const phoneHref = computed(() =>
 )
 
 const monthLabel = computed(() => {
-  const date = parseDateOnly(props.recall.due_month)
-  return new Intl.DateTimeFormat(intlLocale(locale.value), {
-    year: 'numeric',
-    month: 'long'
+  const recall = props.recall
+  const date = parseDateOnly(recall.due_date || recall.due_month)
+  const label = new Intl.DateTimeFormat(intlLocale(locale.value), {
+    month: 'short',
+    ...(recall.due_date ? { day: 'numeric' as const } : {})
   }).format(date)
+  return recall.due_date ? label : t('recalls.monthWithoutDay', { month: label.replace(/\.$/, '') })
 })
 
 // Logged attempts (#1427): read each time the row is expanded (others may

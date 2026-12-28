@@ -18,12 +18,15 @@
       "thisMonth": "इस महीने"
     },
     "counters": {
-      "due_this_week": "इस सप्ताह देय",
-      "due_this_month": "इस महीने देय",
+      "due_this_week": "इस सप्ताह",
+      "due_this_month": "इस महीने",
       "overdue": "विलंबित",
       "scheduled_this_month": "इस महीने निर्धारित",
       "completed_this_month": "इस महीने पूर्ण",
-      "conversion_rate": "रूपांतरण"
+      "conversion_rate": "रूपांतरण",
+      "due_next_month": "अगले महीने",
+      "exactDay": "निश्चित दिन वाले",
+      "includesUndated": "बिना दिन वाले भी शामिल"
     },
     "setRecall": "रिकॉल सेट करें",
     "setRecallShort": "रिकॉल",
@@ -139,6 +142,7 @@
       "body": "इस उपचार के बाद हम {month} में रिकॉल का सुझाव देते हैं ({reason})।",
       "create": "रिकॉल बनाएँ",
       "dismiss": "बंद करें"
-    }
+    },
+    "monthWithoutDay": "{month}, दिन तय नहीं"
   }
 }

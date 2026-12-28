@@ -18,12 +18,15 @@
       "thisMonth": "Questo mese"
     },
     "counters": {
-      "due_this_week": "In scadenza questa settimana",
-      "due_this_month": "In scadenza questo mese",
+      "due_this_week": "Questa settimana",
+      "due_this_month": "Questo mese",
       "overdue": "Scaduti",
       "scheduled_this_month": "Programmati questo mese",
       "completed_this_month": "Completati questo mese",
-      "conversion_rate": "Conversione"
+      "conversion_rate": "Conversione",
+      "due_next_month": "Prossimo mese",
+      "exactDay": "con giorno preciso",
+      "includesUndated": "include senza giorno"
     },
     "setRecall": "Imposta richiamo",
     "setRecallShort": "Richiamo",
@@ -139,6 +142,7 @@
     "confirms": {
       "cancel": "Annullare il richiamo per {name}? L'azione non può essere annullata.",
       "done": "Segnare il richiamo per {name} come completato? Questo lo chiude per questo ciclo."
-    }
+    },
+    "monthWithoutDay": "{month}, senza giorno"
   }
 }

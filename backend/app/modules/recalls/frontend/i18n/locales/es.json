@@ -18,12 +18,15 @@
       "thisMonth": "Mes actual"
     },
     "counters": {
-      "due_this_week": "Vencen esta semana",
-      "due_this_month": "Vencen este mes",
+      "due_this_week": "Esta semana",
+      "due_this_month": "Este mes",
       "overdue": "Atrasados",
       "scheduled_this_month": "Citados este mes",
       "completed_this_month": "Completados este mes",
-      "conversion_rate": "Conversión"
+      "conversion_rate": "Conversión",
+      "due_next_month": "Próximo mes",
+      "exactDay": "con día concreto",
+      "includesUndated": "incluye sin día"
     },
     "setRecall": "Programar recordatorio",
     "setRecallShort": "Recordatorio",
@@ -139,6 +142,7 @@
       "body": "Tras este tratamiento sugerimos un recordatorio en {month} ({reason}).",
       "create": "Crear recordatorio",
       "dismiss": "Descartar"
-    }
+    },
+    "monthWithoutDay": "{month}, sin día"
   }
 }

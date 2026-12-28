@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { formatConversion } from '../../composables/useRecalls'
 import type { Recall, RecallDashboardStats, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
 import { PERMISSIONS } from '~~/app/config/permissions'
-import { clinicToday } from '~~/app/utils/wallClock'
+import { clinicToday, parseDateOnly, toISODate } from '~~/app/utils/wallClock'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -26,14 +26,57 @@ if (!can(PERMISSIONS.recalls.read)) {
 const ANY = '__any__'
 
 // Filters from query string.
-const month = ref<string>(String(route.query.month ?? defaultMonthIso()))
+const month = ref<string>(String(route.query.month ?? (route.query.patient_id ? '' : defaultMonthIso())))
 const reason = ref<RecallReason | typeof ANY>((route.query.reason as RecallReason) ?? ANY)
 const status = ref<RecallStatus | 'to_call' | typeof ANY>(
-  (route.query.status as RecallStatus | 'to_call') ?? 'to_call'
+  (route.query.status as RecallStatus | 'to_call') ?? (route.query.patient_id ? ANY : 'to_call')
 )
 const priority = ref<RecallPriority | typeof ANY>((route.query.priority as RecallPriority) ?? ANY)
 const overdue = ref<boolean>(route.query.overdue === 'true')
 const patientId = ref<string | undefined>((route.query.patient_id as string) || undefined)
+
+const dueFrom = ref<string | undefined>((route.query.due_from as string) || undefined)
+const dueTo = ref<string | undefined>((route.query.due_to as string) || undefined)
+type ContactCard = 'week' | 'month' | 'overdue' | 'next'
+const selectedCard = ref<ContactCard | null>(null)
+let cardFilters = ''
+
+const cards = computed(() => [
+  { id: 'week' as const, count: stats.value?.due_this_week, label: 'due_this_week', subtitle: 'exactDay' },
+  { id: 'month' as const, count: stats.value?.due_this_month, label: 'due_this_month', subtitle: 'includesUndated' },
+  { id: 'overdue' as const, count: stats.value?.overdue, label: 'overdue' },
+  { id: 'next' as const, count: stats.value?.due_next_month, label: 'due_next_month' }
+])
+
+function applyCard(card: ContactCard) {
+  const today = parseDateOnly(clinicToday(currentClinic.value?.timezone))
+  reason.value = ANY
+  priority.value = ANY
+  patientId.value = undefined
+  status.value = 'to_call'
+  overdue.value = card === 'overdue'
+  dueFrom.value = undefined
+  dueTo.value = undefined
+  month.value = ''
+  if (card === 'week') {
+    const monday = new Date(today)
+    monday.setDate(today.getDate() - (today.getDay() + 6) % 7)
+    const sunday = new Date(monday)
+    sunday.setDate(monday.getDate() + 6)
+    dueFrom.value = toISODate(monday)
+    dueTo.value = toISODate(sunday)
+  } else if (card !== 'overdue') {
+    month.value = toISODate(new Date(today.getFullYear(), today.getMonth() + (card === 'next' ? 1 : 0), 1))
+  }
+  selectedCard.value = card
+  cardFilters = JSON.stringify(filterParams())
+}
+
+function changeMonth(value: string) {
+  dueFrom.value = undefined
+  dueTo.value = undefined
+  month.value = value
+}
 
 const stats = ref<RecallDashboardStats | null>(null)
 
@@ -76,7 +119,9 @@ const priorityOptions = computed(() => [
 // the rows on screen (#1551: the export dropped ``patient_id``).
 function filterParams(): Record<string, unknown> {
   return {
-    month: overdue.value ? undefined : month.value || undefined,
+    month: overdue.value || dueFrom.value || dueTo.value ? undefined : month.value || undefined,
+    due_from: dueFrom.value,
+    due_to: dueTo.value,
     reason: reason.value === ANY ? undefined : reason.value || undefined,
     status: status.value === ANY ? undefined : status.value || undefined,
     priority: priority.value === ANY ? undefined : priority.value || undefined,
@@ -118,7 +163,8 @@ const rangeFrom = computed(() => (total.value ? (page.value - 1) * pageSize.valu
 const rangeTo = computed(() => (page.value - 1) * pageSize.value + items.value.length)
 
 // A new filter starts from page 1; the page watcher reloads when it moves.
-watch([month, reason, status, priority, overdue, patientId], () => {
+watch([month, reason, status, priority, overdue, patientId, dueFrom, dueTo], () => {
+  if (JSON.stringify(filterParams()) !== cardFilters) selectedCard.value = null
   router.replace({
     query: {
       month: month.value,
@@ -126,7 +172,9 @@ watch([month, reason, status, priority, overdue, patientId], () => {
       status: status.value,
       ...(priority.value && priority.value !== ANY ? { priority: priority.value } : {}),
       ...(overdue.value ? { overdue: 'true' } : {}),
-      ...(patientId.value ? { patient_id: patientId.value } : {})
+      ...(patientId.value ? { patient_id: patientId.value } : {}),
+      ...(dueFrom.value ? { due_from: dueFrom.value } : {}),
+      ...(dueTo.value ? { due_to: dueTo.value } : {})
     }
   })
   if (page.value === 1) load()
@@ -191,37 +239,23 @@ async function downloadCsv() {
       v-if="stats"
       class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"
     >
+      <button
+        v-for="card in cards"
+        :key="card.id"
+        type="button"
+        :data-recall-card="card.id"
+        :aria-pressed="selectedCard === card.id"
+        class="rounded-lg border p-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        :class="selectedCard === card.id ? 'border-primary bg-primary/10' : 'border-default bg-default hover:bg-elevated'"
+        @click="applyCard(card.id)"
+      >
+        <span class="block text-h2 tnum">{{ card.count }}</span>
+        <span class="block text-caption">{{ t(`recalls.counters.${card.label}`) }}</span>
+        <span v-if="card.subtitle" class="block text-caption text-subtle">{{ t(`recalls.counters.${card.subtitle}`) }}</span>
+      </button>
       <UCard :ui="{ body: 'p-2' }">
-        <div class="text-h2 tnum">
-          {{ stats.due_this_week }}
-        </div>
-        <div class="text-caption text-subtle">
-          {{ t('recalls.counters.due_this_week') }}
-        </div>
-      </UCard>
-      <UCard :ui="{ body: 'p-2' }">
-        <div class="text-h2 tnum">
-          {{ overdue ? total : stats.overdue }}
-        </div>
-        <div class="text-caption text-subtle">
-          {{ t('recalls.counters.overdue') }}
-        </div>
-      </UCard>
-      <UCard :ui="{ body: 'p-2' }">
-        <div class="text-h2 tnum">
-          {{ stats.scheduled_this_month }}
-        </div>
-        <div class="text-caption text-subtle">
-          {{ t('recalls.counters.scheduled_this_month') }}
-        </div>
-      </UCard>
-      <UCard :ui="{ body: 'p-2' }">
-        <div class="text-h2 tnum">
-          {{ formatConversion(stats.conversion_rate) }}
-        </div>
-        <div class="text-caption text-subtle">
-          {{ t('recalls.counters.conversion_rate') }}
-        </div>
+        {{ formatConversion(stats.conversion_rate) }}
+        {{ t('recalls.counters.conversion_rate') }}
       </UCard>
     </section>
 
@@ -234,7 +268,7 @@ async function downloadCsv() {
           :model-value="overdue ? '' : month"
           clearable
           :disabled="overdue"
-          @update:model-value="month = $event"
+          @update:model-value="changeMonth($event)"
         />
       </UFormField>
       <UFormField :label="t('recalls.filters.reason')">
@@ -265,6 +299,10 @@ async function downloadCsv() {
         <USwitch v-model="overdue" />
       </UFormField>
     </section>
+
+    <p v-if="dueFrom || dueTo" class="text-caption text-subtle">
+      {{ dueFrom }} – {{ dueTo }}
+    </p>
 
     <RecallList
       :items="items"

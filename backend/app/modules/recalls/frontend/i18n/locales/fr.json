@@ -18,12 +18,15 @@
       "thisMonth": "Ce mois-ci"
     },
     "counters": {
-      "due_this_week": "Échéance cette semaine",
-      "due_this_month": "Échéance ce mois-ci",
+      "due_this_week": "Cette semaine",
+      "due_this_month": "Ce mois-ci",
       "overdue": "En retard",
       "scheduled_this_month": "Planifiés ce mois-ci",
       "completed_this_month": "Terminés ce mois-ci",
-      "conversion_rate": "Taux de conversion"
+      "conversion_rate": "Taux de conversion",
+      "due_next_month": "Mois prochain",
+      "exactDay": "avec un jour précis",
+      "includesUndated": "inclut les jours non définis"
     },
     "setRecall": "Planifier un rappel",
     "setRecallShort": "Rappel",
@@ -139,6 +142,7 @@
       "body": "Après ce traitement, nous suggérons un rappel dans {month} ({reason}).",
       "create": "Créer le rappel",
       "dismiss": "Ignorer"
-    }
+    },
+    "monthWithoutDay": "{month}, sans jour"
   }
 }

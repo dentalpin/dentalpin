@@ -18,12 +18,15 @@
       "thisMonth": "This month"
     },
     "counters": {
-      "due_this_week": "Due this week",
-      "due_this_month": "Due this month",
+      "due_this_week": "This week",
+      "due_this_month": "This month",
       "overdue": "Overdue",
       "scheduled_this_month": "Scheduled this month",
       "completed_this_month": "Completed this month",
-      "conversion_rate": "Conversion"
+      "conversion_rate": "Conversion",
+      "due_next_month": "Next month",
+      "exactDay": "with an exact day",
+      "includesUndated": "includes undated"
     },
     "setRecall": "Set recall",
     "setRecallShort": "Recall",
@@ -139,6 +142,7 @@
       "body": "After this treatment we suggest a recall in {month} ({reason}).",
       "create": "Create recall",
       "dismiss": "Dismiss"
-    }
+    },
+    "monthWithoutDay": "{month}, no day"
   }
 }
