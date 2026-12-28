@@ -35,7 +35,7 @@ screenshots:
 related_paths:
   - backend/app/modules/notifications/frontend/components/settings/EmailBranding.vue
   - backend/app/modules/notifications/frontend/pages/settings/notifications.vue
-last_verified_commit: 0f9f943
+last_verified_commit: c02ce645
 ---
 
 # Ajustes de notificaciones
@@ -83,6 +83,12 @@ Si usas una plantilla propia, añade el enlace en el cuerpo HTML y protege todo 
 ```
 
 Al cambiar la hora, envía una nueva confirmación. El correo de cancelación incluye un archivo de cancelación. Las copias importadas y los eventos creados en Google pueden requerir una edición o eliminación manual.
+
+### Incluir el enlace en línea al enviar presupuestos
+
+En **Canales**, **Incluir el enlace en línea al enviar presupuestos** está activado por defecto. Mientras está encendido, los correos de presupuesto conservan el botón para revisar y firmar el presupuesto en línea junto al PDF adjunto, los recordatorios incluyen el enlace y las plantillas de WhatsApp reciben `public_url`.
+
+Desactívalo y guarda los cambios si la dirección de la clínica no se abre desde fuera (por ejemplo, en una red privada). Con el ajuste apagado, `public_url` va vacío en correos de presupuesto, recordatorios, mensajes de WhatsApp, borradores manuales y reintentos, de modo que no llegue ningún enlace roto al paciente tanto con plantillas del sistema como con plantillas propias.
 
 ### Diseño de los correos
 

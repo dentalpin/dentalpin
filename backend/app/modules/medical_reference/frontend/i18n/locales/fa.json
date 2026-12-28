@@ -1,0 +1,36 @@
+{
+  "medicalReference": {
+    "settingsLabel": "فهرست‌های مرجع پزشکی",
+    "settingsDescription": "فهرست‌های حساسیت، دارو و بیماری را که در پرونده بیماران استفاده می‌شوند مدیریت کنید.",
+    "title": "فهرست‌های مرجع پزشکی",
+    "description": "این فهرست‌ها گزینه‌های قابل جستجو در سوابق پزشکی بیمار را می‌سازند. غیرفعال کردن یک مورد، آن را از جستجوهای بعدی حذف می‌کند و بر پرونده‌های موجود بیماران اثری ندارد.",
+    "tabs": {
+      "allergies": "حساسیت‌ها",
+      "medications": "داروها",
+      "diseases": "بیماری‌ها",
+      "surgeries": "جراحی‌ها",
+      "interactions": "تداخل‌ها",
+      "contraindications": "موارد منع مصرف"
+    },
+    "name": "نام",
+    "status": "وضعیت",
+    "active": "فعال",
+    "inactive": "غیرفعال",
+    "showInactive": "نمایش موارد غیرفعال",
+    "newItemPlaceholder": "نام مورد جدید…",
+    "addSuccess": "افزوده شد",
+    "addError": "افزودن مورد ممکن نشد",
+    "updateError": "به‌روزرسانی مورد ممکن نشد",
+    "deactivate": "غیرفعال کردن",
+    "deactivateError": "غیرفعال کردن مورد ممکن نشد",
+    "itemCount": "{count} مورد",
+    "medicationA": "داروی اول",
+    "medicationB": "داروی دوم",
+    "riskNote": "خطر",
+    "riskNotePlaceholder": "خطر را شرح دهید…",
+    "flags": {
+      "interaction": "تداخل {a} + {b}",
+      "contraindication": "{a}: منع مصرف در صورت {b}"
+    }
+  }
+}
