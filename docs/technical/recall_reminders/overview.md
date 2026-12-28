@@ -18,8 +18,9 @@ The clinic selects a mode in **Settings → Communications → Notifications**.
   its local 09:00 hour when both `enabled` and `auto_send` are on.
   `days_before` is a whole number from 1 to 60 and defaults to 14.
 - Subtract the lead from `due_date` or, for a month-only recall, from the
-  first day of `due_month`. Use the later of this day and the creation
-  day in the clinic timezone. The job accepts that effective day and the
+  first day of `due_month`. Use the latest of this day, the creation day,
+  and the last edit day in the clinic timezone. Any edit reopens the window.
+  The job accepts that effective day and the
   seven days that follow. It excludes exact dates before today and months
   that have ended.
 - Only `pending` and `contacted_no_answer` qualify, with no linked

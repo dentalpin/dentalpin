@@ -16,7 +16,8 @@ In `before_due` mode the handler returns early. The hourly
 `enabled` and `auto_send`, then locks eligible recalls and enqueues
 through the same gateway. The gateway handles patient preferences,
 consent, channel choice and delivery. The job publishes no recall
-event. See the [timing rules](../../../../docs/technical/recall_reminders/overview.md).
+event. Any recent edit, including postponement, reopens the seven-day
+catch-up window; the monthly key prevents a repeated send. See the [timing rules](../../../../docs/technical/recall_reminders/overview.md).
 
 ## Template
 
@@ -41,7 +42,7 @@ backend copy of the recalls UI's `recalls.reasons` strings, kept equal by
 a test. `pt-BR` uses the `pt` labels, an unknown locale the `en` ones,
 and an unknown code gives `None` so the template's `{% if reason %}`
 leaves it out. The creation path uses the event code. Scheduled reminders set `reason` to
-`None` and omit clinical notes. Put any booking URL in the editable template.
+an empty string and omit clinical notes. Put any booking URL in the editable template.
 
 ## Dependencies
 

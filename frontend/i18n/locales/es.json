@@ -3402,7 +3402,7 @@
     "recallOnCreation": "Enviar al crearlo",
     "recallDaysBefore": "{count} día antes | {count} días antes",
     "byHours": "hora antes | horas antes",
-    "byOpenDays": "día laborable antes | días laborables antes",
+    "byOpenDays": "día de apertura antes | días de apertura antes",
     "openDaysHint": "No cuentan los días que la clínica está cerrada. Con 1 día, una cita del lunes avisa el viernes, si ese día abrís.",
     "atClinicTime": "a las",
     "calendarRange": "Indica entre 1 y 30 días y una hora válida.",

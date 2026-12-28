@@ -168,8 +168,13 @@ the reminder while the recall is still current.
 
 The job skips overdue recalls. It can catch up for seven days after
 the planned reminder day, or after creation if the recall was added later.
+Any recent edit, including postponement, reopens that seven-day window.
 It only covers pending or unanswered recalls without a linked visit.
 Moving a recall to another month can trigger another reminder.
 To let patients book online, paste the booking link in the
 [template](notification_templates.md). With manual WhatsApp, staff
-send the draft from the tray.
+send the draft from the tray. For approved WhatsApp templates, use one
+that does not require the reason for scheduled reminders.
+
+If you switch back to **Send when created**, recalls added while scheduled
+mode was active do not receive a creation notice retroactively.

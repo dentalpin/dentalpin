@@ -13,6 +13,8 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Recall reminders:** recent edits reopen the catch-up window and scheduled reminders render an absent reason as empty.
+
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 
 ### Added

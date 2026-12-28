@@ -171,10 +171,16 @@ del día previsto, se prepara en la siguiente pasada mientras siga vigente.
 
 El sistema omite las revisiones vencidas. Si el día de aviso ya pasó,
 puede prepararlo hasta siete días después. Para una revisión creada
-más tarde, los siete días cuentan desde su creación.
+más tarde, los siete días cuentan desde su creación. Cualquier edición reciente,
+también un aplazamiento, abre de nuevo esa ventana durante siete días.
 
 Solo avisa por revisiones pendientes o sin respuesta,
 sin cita enlazada. Si aplazas la revisión a otro mes, puede volver a avisar.
 Para que el paciente reserve por su cuenta, pega el enlace de reservas
 en el texto de la [plantilla](notification_templates.md). En WhatsApp
-manual, el personal envía el borrador desde la bandeja.
+manual, el personal envía el borrador desde la bandeja. Para WhatsApp con
+plantilla aprobada, usa una plantilla que no necesite el motivo en los
+recordatorios programados.
+
+Si vuelves a **Enviar al crearlo**, las revisiones añadidas durante el
+modo programado no reciben retroactivamente un aviso de creación.
