@@ -326,6 +326,11 @@ async def slots(
     )
     if await limit_reached(db, clinic_id, config, reason, day, zone, now):
         return []
+    limits = await ClinicSettingsService.get_values(db, clinic_id, "online_booking")
+    weekday = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[
+        day.weekday()
+    ]
+    latest_start = limits[f"latest_start_{weekday}_minutes"]
     duration = timedelta(minutes=duration_minutes or config.slot_minutes)
     step = timedelta(minutes=config.slot_minutes)
     before = timedelta(minutes=(reason or {}).get("buffer_before", 0))
@@ -386,9 +391,14 @@ async def slots(
         cursor = window.start.astimezone(UTC)
         stop = window.end.astimezone(UTC)
         while cursor + duration <= stop:
-            if cursor >= now + timedelta(minutes=config.min_notice_minutes) and not any(
-                begin < cursor + duration + after and finish > cursor - before
-                for begin, finish in busy
+            local_start = cursor.astimezone(zone)
+            if (
+                (latest_start is None or local_start.hour * 60 + local_start.minute <= latest_start)
+                and cursor >= now + timedelta(minutes=config.min_notice_minutes)
+                and not any(
+                    begin < cursor + duration + after and finish > cursor - before
+                    for begin, finish in busy
+                )
             ):
                 result.append(cursor)
             cursor += step

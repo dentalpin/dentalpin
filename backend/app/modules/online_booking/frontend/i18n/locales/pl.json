@@ -258,6 +258,22 @@
       "calendarGoogle": "Kalendarz Google",
       "calendarIcs": "Pobierz (.ics) · Apple / Outlook",
       "calendarNote": "Tylko data, godzina i klinika. Bez danych klinicznych."
+    },
+    "latestStart": {
+      "title": "Ostatnia godzina rozpoczęcia rezerwacji online",
+      "help": "Online nie będą oferowane wizyty rozpoczynające się po tej godzinie. Klinika może nadal umawiać wizyty o dowolnej porze.",
+      "unlimited": "Bez limitu",
+      "example": "Dla 18:30 ostatnia wizyta online zaczyna się o 18:30, także gdy jest długa.",
+      "description": "Minuty od północy w strefie czasowej kliniki.",
+      "days": {
+        "monday": "Poniedziałek",
+        "tuesday": "Wtorek",
+        "wednesday": "Środa",
+        "thursday": "Czwartek",
+        "friday": "Piątek",
+        "saturday": "Sobota",
+        "sunday": "Niedziela"
+      }
     }
   }
 }

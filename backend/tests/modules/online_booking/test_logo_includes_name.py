@@ -73,11 +73,11 @@ async def test_logo_includes_name_default_off_and_toggle_on(
     assert declared.status_code == 200, declared.text
     payload = declared.json()["data"]
     assert payload["module"] == "online_booking"
-    assert [spec["key"] for spec in payload["settings"]] == ["logo_includes_name"]
-    assert payload["settings"][0]["type"] == "boolean"
-    assert payload["settings"][0]["default"] is False
-    assert payload["settings"][0]["writable"] is True
-    assert payload["values"] == {"logo_includes_name": False}
+    spec = next(s for s in payload["settings"] if s["key"] == "logo_includes_name")
+    assert spec["type"] == "boolean"
+    assert spec["default"] is False
+    assert spec["writable"] is True
+    assert payload["values"]["logo_includes_name"] is False
 
     public_default = await client.get(f"/api/v1/online_booking/public/{test_clinic.id}/config")
     assert public_default.status_code == 200
@@ -91,7 +91,7 @@ async def test_logo_includes_name_default_off_and_toggle_on(
         json={"values": {"logo_includes_name": True}},
     )
     assert enabled.status_code == 200, enabled.text
-    assert enabled.json()["data"]["values"] == {"logo_includes_name": True}
+    assert enabled.json()["data"]["values"]["logo_includes_name"] is True
 
     public_on = await client.get(f"/api/v1/online_booking/public/{test_clinic.id}/config")
     assert public_on.status_code == 200
@@ -193,7 +193,7 @@ async def test_logo_includes_name_is_clinic_isolated(
 
     settings_b = await client.get("/api/v1/settings/online_booking", headers=headers_b)
     assert settings_b.status_code == 200
-    assert settings_b.json()["data"]["values"] == {"logo_includes_name": False}
+    assert settings_b.json()["data"]["values"]["logo_includes_name"] is False
 
     public_a = await client.get(f"/api/v1/online_booking/public/{test_clinic.id}/config")
     public_b = await client.get(f"/api/v1/online_booking/public/{other_clinic.id}/config")

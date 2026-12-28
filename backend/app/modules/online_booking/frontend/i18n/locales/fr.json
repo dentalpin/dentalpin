@@ -258,6 +258,22 @@
       "calendarGoogle": "Google Agenda",
       "calendarIcs": "Télécharger (.ics) · Apple / Outlook",
       "calendarNote": "Date, heure et clinique uniquement. Aucune donnée clinique."
+    },
+    "latestStart": {
+      "title": "Heure limite de début des réservations en ligne",
+      "help": "Les rendez-vous commençant après cette heure ne sont pas proposés en ligne. La clinique peut toujours prendre rendez-vous à toute heure.",
+      "unlimited": "Sans limite",
+      "example": "Par exemple, avec 18:30, le dernier créneau commence à 18:30, même pour un rendez-vous long.",
+      "description": "Minutes depuis minuit dans le fuseau horaire de la clinique.",
+      "days": {
+        "monday": "Lundi",
+        "tuesday": "Mardi",
+        "wednesday": "Mercredi",
+        "thursday": "Jeudi",
+        "friday": "Vendredi",
+        "saturday": "Samedi",
+        "sunday": "Dimanche"
+      }
     }
   }
 }

@@ -258,6 +258,22 @@
       "calendarGoogle": "Google Kalender",
       "calendarIcs": "Herunterladen (.ics) · Apple / Outlook",
       "calendarNote": "Nur Datum, Uhrzeit und Klinik. Keine klinischen Daten."
+    },
+    "latestStart": {
+      "title": "Späteste Startzeit für Online-Buchungen",
+      "help": "Online werden keine Termine mit einem späteren Beginn angeboten. Die Praxis kann weiterhin zu jeder Zeit Termine vergeben.",
+      "unlimited": "Keine Begrenzung",
+      "example": "Bei 18:30 beginnt der letzte Online-Termin um 18:30, auch wenn er länger dauert.",
+      "description": "Minuten seit Mitternacht in der Zeitzone der Praxis.",
+      "days": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      }
     }
   }
 }

@@ -9,6 +9,8 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/settings/{module}
+  - PATCH /api/v1/settings/{module}
   - GET /api/v1/online_booking/settings/integration
   - POST /api/v1/online_booking/settings/integration/secret
   - DELETE /api/v1/online_booking/settings/integration/secret
@@ -24,7 +26,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 06fcc14e
+last_verified_commit: e49386379
 ---
 # Online requests
 
@@ -77,3 +79,6 @@ To connect an integration, an administrator opens **Public page settings**, save
 These requests do not go through the public page or its privacy link. Agree with the integration provider that it tells the person, during the call or chat, who is collecting their data and why.
 
 The form also shows a month calendar with the free times of the chosen professional: days with free times are green, closed days are dimmed. Pick a day and a time to fill the date and time fields (they stay editable).
+
+
+In online booking settings, **Latest start time for online booking** lets you set an optional limit for each weekday. Online slots starting at the limit remain available, including long appointments. The clinic can still schedule appointments later. Choose **No limit** to remove a limit, then save.
