@@ -40,6 +40,7 @@ async def _recall(db: AsyncSession, patient: Patient, **changes) -> Recall:
         "reason": "ortho_review",
         "reason_note": "Private",
         "created_at": NOW - timedelta(days=90),
+        "updated_at": changes.get("created_at", NOW - timedelta(days=90)),
         **changes,
     }
     recall = Recall(**values)
@@ -110,7 +111,7 @@ async def test_local_day_and_dedup(db_session, test_clinic, test_patient, exact)
     assert msg.dedup_key == f"recall_reminder_due:{recall.id}:2026-06-01"
     assert msg.triggered_by_event is None
     assert msg.context_data["due_month"] == "junio de 2026"
-    assert msg.context_data.get("reason") is None
+    assert msg.context_data.get("reason") == ""
     assert "Private" not in str(msg.context_data)
 
 
@@ -229,13 +230,14 @@ async def test_snooze(db_session, test_clinic, test_patient):
     }
 
 
-async def test_snooze_past_window(db_session, test_clinic, test_patient):
+async def test_snooze_reopens_past_window(db_session, test_clinic, test_patient):
     await _configure(db_session, test_clinic)
     recall = await _recall(db_session, test_patient, due_month=date(2026, 4, 1))
     await RecallService.snooze(db_session, test_clinic.id, recall.id, 1, None, None)
+    recall.updated_at = NOW
     await db_session.commit()
     await send_recall_reminders(NOW)
-    assert await _messages(db_session, test_clinic) == []
+    assert len(await _messages(db_session, test_clinic)) == 1
 
 
 @pytest.mark.parametrize("age, sent, expected", [(30, None, 1), (31, None, 2), (45, 2, 1)])
