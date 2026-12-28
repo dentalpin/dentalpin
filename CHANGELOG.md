@@ -55,6 +55,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Media:** the photo viewer no longer offers *Pair* / *Unpair* for before/after photos to roles that can only view photos; they got "Access denied". *Compare* stays available (#1901).
 - **Sistema TS:** paid invoices accepted by the test service are now filed after the switch to production, and a submission interrupted by a restart is sent again instead of staying in "sending" (#1792).
 - **Billing:** a draft invoice can no longer be edited, deleted or voided by a request that runs while it is being issued, and issuing uses the lines and totals saved last (#1793).
+- **Sistema TS:** a document still in the queue when a patient records the opposition is sent without the codice fiscale, and one already filed with it by mistake is corrected (#1791).
 - **Users:** trim surrounding whitespace on `professional_id` before enforcing the 50-character limit on create and update, and remove the Spanish "(colegiado)" suffix from non-Spanish `settings.professionalId` labels (#1917).
 - **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
 - **Notifications:** automatic appointment reminders also go out for a clinic that never opened the notification settings; before, it got confirmations but no reminders (#1911).
