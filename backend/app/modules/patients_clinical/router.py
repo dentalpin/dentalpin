@@ -29,6 +29,8 @@ from .schemas import (
     EmergencyContactUpsert,
     GuardianCandidateDetail,
     GuardianCandidateSummary,
+    LegalGuardianBulkApplyRequest,
+    LegalGuardianBulkApplyResponse,
     LegalGuardianResponse,
     LegalGuardianUpsert,
     MedicalContextResponse,
@@ -39,6 +41,7 @@ from .schemas import (
     MedicationResponse,
     MedicationUpdate,
     PatientAlertsResponse,
+    PatientFamilyResponse,
     SurgicalHistoryCreate,
     SurgicalHistoryResponse,
     SurgicalHistoryUpdate,
@@ -625,6 +628,46 @@ async def get_legal_guardian_candidate(
     access_resource = "patient_record" if source == "patient" else "medical_history"
     await record_access(source_id, access_resource)
     return ApiResponse(data=GuardianCandidateDetail(**detail))
+
+
+# --- Family bulk legal-guardian apply + derived family -----------------
+
+
+@router.post(
+    "/legal-guardians/apply",
+    response_model=ApiResponse[LegalGuardianBulkApplyResponse],
+)
+async def apply_legal_guardian_bulk(
+    data: LegalGuardianBulkApplyRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("patients_clinical.emergency.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[LegalGuardianBulkApplyResponse]:
+    guardian_data = data.model_dump(exclude={"patient_ids"})
+    summary = await PatientsClinicalService.apply_legal_guardian_bulk(
+        db, ctx.clinic_id, data.patient_ids, guardian_data
+    )
+    await db.commit()
+    return ApiResponse(data=LegalGuardianBulkApplyResponse(**summary))
+
+
+@router.get(
+    "/patients/{patient_id}/family",
+    response_model=ApiResponse[PatientFamilyResponse],
+)
+async def get_patient_family(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _emergency: Annotated[None, Depends(require_permission("patients_clinical.emergency.read"))],
+    _patients: Annotated[None, Depends(require_permission("patients.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    record_access: RecordPatientAccess,
+) -> ApiResponse[PatientFamilyResponse]:
+    family = await PatientsClinicalService.get_patient_family(db, ctx.clinic_id, patient_id)
+    if family is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
+    await record_access(patient_id, "medical_history")
+    return ApiResponse(data=PatientFamilyResponse(**family))
 
 
 # --- Aggregated medical history + alerts -------------------------------

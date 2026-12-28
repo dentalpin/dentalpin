@@ -608,6 +608,391 @@ class PatientsClinicalService:
             "address": guardian.address,
         }
 
+    # --- Family bulk legal-guardian apply (A) + derived family (C0) ----
+
+    @staticmethod
+    def _is_same_guardian(existing: LegalGuardian, data: dict[str, Any]) -> bool:
+        """Determine whether ``existing`` represents the same person as ``data``.
+
+        Normalized DNI takes precedence when both sides provide one. When at
+        least one side has no DNI, normalized name + normalized phone match.
+        """
+        ex_dni = PatientsClinicalService._normalize_dni(existing.dni)
+        new_dni = PatientsClinicalService._normalize_dni(data.get("dni"))
+        if ex_dni and new_dni:
+            return ex_dni == new_dni
+
+        ex_name = PatientsClinicalService._normalize_name(existing.name)
+        new_name = PatientsClinicalService._normalize_name(data.get("name"))
+        ex_phone = PatientsClinicalService._normalize_phone(existing.phone)
+        new_phone = PatientsClinicalService._normalize_phone(data.get("phone"))
+        return bool(
+            ex_name
+            and new_name
+            and ex_phone
+            and new_phone
+            and ex_name == new_name
+            and ex_phone == new_phone
+        )
+
+    @staticmethod
+    def _normalize_address_key(address: dict | None) -> tuple[str, str] | None:
+        """Return (normalized_street, normalized_postal_or_city) for suggestion matching."""
+        if not isinstance(address, dict):
+            return None
+        street = PatientsClinicalService._normalize_name(address.get("street"))
+        if not street:
+            return None
+        postal = re.sub(r"\s+", "", str(address.get("postal_code") or "")).lower()
+        city = PatientsClinicalService._normalize_name(address.get("city"))
+        return (street, postal or city)
+
+    @staticmethod
+    def _patient_normalized_phones(patient: Patient) -> set[str]:
+        phones: set[str] = set()
+        main = PatientsClinicalService._normalize_phone(patient.phone)
+        if main:
+            phones.add(main)
+        if isinstance(patient.secondary_phones, list):
+            for entry in patient.secondary_phones:
+                if isinstance(entry, dict) and entry.get("number"):
+                    sec = PatientsClinicalService._normalize_phone(str(entry["number"]))
+                    if sec:
+                        phones.add(sec)
+        return phones
+
+    @staticmethod
+    async def apply_legal_guardian_bulk(
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient_ids: list[UUID],
+        guardian_data: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Apply a legal guardian to up to 10 clinic patients in one transaction.
+
+        - Missing or archived or other-clinic patient -> ``not_found``.
+        - No guardian or archived guardian -> creates / revives -> ``applied``.
+        - Active guardian matching the same person -> untouched -> ``same``.
+        - Active guardian for a different person -> untouched -> ``has_other``.
+        """
+        # Deduplicate while preserving caller order
+        ordered_ids: list[UUID] = list(dict.fromkeys(patient_ids))
+
+        # Lock clinic patients in deterministic ID order to avoid concurrent races
+        locked_rows = (
+            (
+                await db.execute(
+                    select(Patient)
+                    .where(
+                        Patient.clinic_id == clinic_id,
+                        Patient.id.in_(ordered_ids),
+                        Patient.status != "archived",
+                    )
+                    .order_by(Patient.id)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .all()
+        )
+        valid_ids = {p.id for p in locked_rows}
+
+        guardians_by_pid: dict[UUID, LegalGuardian] = {}
+        if valid_ids:
+            existing_guardians = (
+                (
+                    await db.execute(
+                        select(LegalGuardian).where(
+                            LegalGuardian.clinic_id == clinic_id,
+                            LegalGuardian.patient_id.in_(valid_ids),
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            guardians_by_pid = {g.patient_id: g for g in existing_guardians}
+
+        results: list[dict[str, Any]] = []
+        applied_count = 0
+        same_count = 0
+        skipped_count = 0
+        not_found_count = 0
+
+        for pid in ordered_ids:
+            if pid not in valid_ids:
+                not_found_count += 1
+                results.append(
+                    {
+                        "patient_id": pid,
+                        "status": "not_found",
+                        "existing_guardian_name": None,
+                    }
+                )
+                continue
+
+            existing = guardians_by_pid.get(pid)
+            if existing is None:
+                row = LegalGuardian(
+                    patient_id=pid,
+                    clinic_id=clinic_id,
+                    status="active",
+                    **guardian_data,
+                )
+                db.add(row)
+                applied_count += 1
+                results.append(
+                    {
+                        "patient_id": pid,
+                        "status": "applied",
+                        "existing_guardian_name": None,
+                    }
+                )
+            elif existing.status != "active":
+                for k, v in guardian_data.items():
+                    setattr(existing, k, v)
+                existing.status = "active"
+                applied_count += 1
+                results.append(
+                    {
+                        "patient_id": pid,
+                        "status": "applied",
+                        "existing_guardian_name": None,
+                    }
+                )
+            elif PatientsClinicalService._is_same_guardian(existing, guardian_data):
+                same_count += 1
+                results.append(
+                    {
+                        "patient_id": pid,
+                        "status": "same",
+                        "existing_guardian_name": None,
+                    }
+                )
+            else:
+                skipped_count += 1
+                results.append(
+                    {
+                        "patient_id": pid,
+                        "status": "has_other",
+                        "existing_guardian_name": existing.name,
+                    }
+                )
+
+        await db.flush()
+        return {
+            "results": results,
+            "applied_count": applied_count,
+            "same_count": same_count,
+            "skipped_count": skipped_count,
+            "not_found_count": not_found_count,
+        }
+
+    @staticmethod
+    async def get_patient_family(
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient_id: UUID,
+    ) -> dict[str, Any] | None:
+        """Return derived siblings (same normalized guardian DNI) and phone/address suggestions.
+
+        All queries are strictly filtered by ``clinic_id`` and DNIs are masked.
+        """
+        origin = (
+            await db.execute(
+                select(Patient).where(
+                    Patient.clinic_id == clinic_id,
+                    Patient.id == patient_id,
+                    Patient.status != "archived",
+                )
+            )
+        ).scalar_one_or_none()
+        if origin is None:
+            return None
+
+        origin_guardian = await PatientsClinicalService.get_legal_guardian(
+            db, clinic_id, patient_id
+        )
+        if origin_guardian is not None and origin_guardian.status != "active":
+            origin_guardian = None
+
+        current_guardian_summary: dict[str, Any] | None = None
+        norm_origin_guardian_dni = ""
+        if origin_guardian is not None:
+            norm_origin_guardian_dni = PatientsClinicalService._normalize_dni(origin_guardian.dni)
+            # Check if the current guardian also matches a patient record in this clinic
+            matched_patient_id: UUID | None = None
+            if norm_origin_guardian_dni:
+                norm_pat_dni = func.upper(
+                    func.regexp_replace(func.coalesce(Patient.national_id, ""), r"[\s\-.]", "", "g")
+                )
+                matched_patient_id = (
+                    await db.execute(
+                        select(Patient.id)
+                        .where(
+                            Patient.clinic_id == clinic_id,
+                            Patient.status != "archived",
+                            Patient.id != patient_id,
+                            norm_pat_dni == norm_origin_guardian_dni,
+                        )
+                        .limit(1)
+                    )
+                ).scalar_one_or_none()
+            current_guardian_summary = {
+                "name": origin_guardian.name,
+                "relationship": origin_guardian.relationship,
+                "dni_masked": PatientsClinicalService._mask_dni(origin_guardian.dni),
+                "phone": origin_guardian.phone,
+                "email": origin_guardian.email,
+                "address": origin_guardian.address,
+                "matched_patient_id": matched_patient_id,
+            }
+
+        # 1. Derived siblings: other non-archived patients in the clinic with the
+        #    same normalized guardian DNI.
+        derived_siblings: list[dict[str, Any]] = []
+        derived_ids: set[UUID] = set()
+        if norm_origin_guardian_dni:
+            norm_g_dni = func.upper(
+                func.regexp_replace(func.coalesce(LegalGuardian.dni, ""), r"[\s\-.]", "", "g")
+            )
+            derived_rows = (
+                await db.execute(
+                    select(Patient, LegalGuardian)
+                    .join(LegalGuardian, LegalGuardian.patient_id == Patient.id)
+                    .where(
+                        Patient.clinic_id == clinic_id,
+                        Patient.status != "archived",
+                        Patient.id != patient_id,
+                        LegalGuardian.clinic_id == clinic_id,
+                        LegalGuardian.status == "active",
+                        norm_g_dni == norm_origin_guardian_dni,
+                    )
+                    .order_by(Patient.last_name.asc(), Patient.first_name.asc())
+                    .limit(20)
+                )
+            ).all()
+            for sibling, guardian in derived_rows:
+                derived_ids.add(sibling.id)
+                derived_siblings.append(
+                    {
+                        "patient_id": sibling.id,
+                        "first_name": sibling.first_name,
+                        "last_name": sibling.last_name,
+                        "full_name": sibling.full_name.strip(),
+                        "date_of_birth": sibling.date_of_birth,
+                        "phone": sibling.phone,
+                        "guardian_name": guardian.name,
+                        "guardian_dni_masked": PatientsClinicalService._mask_dni(guardian.dni),
+                        "guardian_relationship": guardian.relationship,
+                        "match_reason": "same_guardian_dni",
+                        "is_suggestion": False,
+                    }
+                )
+
+        # 2. Suggestions by same normalized phone or same normalized address
+        origin_phones = PatientsClinicalService._patient_normalized_phones(origin)
+        origin_addr_key = PatientsClinicalService._normalize_address_key(origin.address)
+
+        suggestions: list[dict[str, Any]] = []
+        if origin_phones or origin_addr_key is not None:
+            candidate_clauses = []
+            for ph in origin_phones:
+                norm_pat_phone = func.right(
+                    func.regexp_replace(func.coalesce(Patient.phone, ""), r"\D", "", "g"),
+                    PHONE_KEY_LENGTH,
+                )
+                candidate_clauses.append(norm_pat_phone == ph)
+                candidate_clauses.append(secondary_phone_match(ph))
+
+            if origin_addr_key is not None:
+                candidate_clauses.append(Patient.address.is_not(None))
+
+            cand_query = (
+                select(Patient)
+                .where(
+                    Patient.clinic_id == clinic_id,
+                    Patient.status != "archived",
+                    Patient.id != patient_id,
+                    or_(*candidate_clauses),
+                )
+                .order_by(Patient.last_name.asc(), Patient.first_name.asc())
+                .limit(50)
+            )
+            if derived_ids:
+                cand_query = cand_query.where(Patient.id.notin_(derived_ids))
+
+            candidates = list((await db.execute(cand_query)).scalars().all())
+            matched_candidates: list[
+                tuple[Patient, list[Literal["same_phone", "same_address"]]]
+            ] = []
+            for cand in candidates:
+                reasons: list[Literal["same_phone", "same_address"]] = []
+                if origin_phones and (
+                    origin_phones & PatientsClinicalService._patient_normalized_phones(cand)
+                ):
+                    reasons.append("same_phone")
+                if origin_addr_key is not None:
+                    cand_addr = PatientsClinicalService._normalize_address_key(cand.address)
+                    if (
+                        cand_addr is not None
+                        and cand_addr[0] == origin_addr_key[0]
+                        and (
+                            not origin_addr_key[1]
+                            or not cand_addr[1]
+                            or cand_addr[1] == origin_addr_key[1]
+                        )
+                    ):
+                        reasons.append("same_address")
+                if reasons:
+                    matched_candidates.append((cand, reasons))
+                if len(matched_candidates) >= 20:
+                    break
+
+            if matched_candidates:
+                cand_ids = [c.id for c, _ in matched_candidates]
+                cand_guardians = {
+                    g.patient_id: g
+                    for g in (
+                        await db.execute(
+                            select(LegalGuardian).where(
+                                LegalGuardian.clinic_id == clinic_id,
+                                LegalGuardian.patient_id.in_(cand_ids),
+                                LegalGuardian.status == "active",
+                            )
+                        )
+                    )
+                    .scalars()
+                    .all()
+                }
+                for cand, reasons in matched_candidates:
+                    g = cand_guardians.get(cand.id)
+                    suggestions.append(
+                        {
+                            "patient_id": cand.id,
+                            "first_name": cand.first_name,
+                            "last_name": cand.last_name,
+                            "full_name": cand.full_name.strip(),
+                            "date_of_birth": cand.date_of_birth,
+                            "phone": cand.phone,
+                            "guardian_name": g.name if g else None,
+                            "guardian_dni_masked": (
+                                PatientsClinicalService._mask_dni(g.dni) if g else None
+                            ),
+                            "guardian_phone": g.phone if g else None,
+                            "guardian_relationship": g.relationship if g else None,
+                            "match_reasons": reasons,
+                            "is_suggestion": True,
+                        }
+                    )
+
+        return {
+            "patient_id": origin.id,
+            "current_guardian": current_guardian_summary,
+            "derived_siblings": derived_siblings,
+            "suggestions": suggestions,
+        }
+
     # --- Aggregated views ----------------------------------------------
 
     @staticmethod
