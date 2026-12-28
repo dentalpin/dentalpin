@@ -39,9 +39,6 @@ related_paths:
 last_verified_commit: fb1fb5e1
 ---
 
-
-Al abrir la agenda con **Agendar cita** desde la lista de llamadas,
-la cita se enlaza al recordatorio al guardarla para el mismo paciente.
 # Citas
 
 Calendario operativo de la clínica. Desde aquí ves las citas de la
@@ -143,6 +140,9 @@ Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado p
 ![Ejemplo sintético de disponibilidad semanal](../../../../screenshots/agenda/availability-week.png)
 
 ## Crear una cita
+
+Al abrir la agenda con **Agendar cita** desde la lista de llamadas,
+la cita se enlaza al recordatorio al guardarla para el mismo paciente.
 
 > Requiere `agenda.appointments.write`.
 

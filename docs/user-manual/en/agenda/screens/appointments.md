@@ -39,9 +39,6 @@ related_paths:
 last_verified_commit: fb1fb5e1
 ---
 
-
-When you open the agenda with **Book appointment** from the call list,
-saving for the same patient links the appointment to the selected recall.
 # Appointments
 
 The clinic's operational calendar. Browse the week or the day,
@@ -141,6 +138,9 @@ When you open the patient file from an appointment, the performed-treatment conf
 ![Synthetic example of weekly availability](../../../../screenshots/agenda/availability-week.png)
 
 ## Create an appointment
+
+When you open the agenda with **Book appointment** from the call list,
+saving for the same patient links the appointment to the selected recall.
 
 > Requires `agenda.appointments.write`.
 

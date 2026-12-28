@@ -60,7 +60,7 @@ Agent tools in `tools.py` (wrap `RecallService`, no logic duplicated).
 | `snooze_recall` | WRITE | `RecallService.snooze` | `recalls.write` |
 | `complete_recall` | WRITE | `RecallService.mark_done` | `recalls.write` |
 
-`list_due_recalls` keeps the service defaults (archived + do_not_contact
+`list_due_recalls` accepts `to_call` as the call queue status and keeps the service defaults (archived + do_not_contact
 excluded) and omits `reason_note`, so it stays cloud-eligible under
 redaction. `get_recall` returns the free-text notes and attempt log —
 flagged `exposes_free_text=True`, the bridge drops it from the tool list

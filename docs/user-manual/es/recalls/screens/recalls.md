@@ -51,7 +51,7 @@ registrar el intento, mover el recall al siguiente estado.
   entre lunes y domingo en la zona horaria de la clínica. Si el
   recordatorio carece de día exacto, cuenta en la semana del día 1
   de su mes, aunque ese lunes sea del mes anterior.
-- **Atrasados** cuenta las llamadas por hacer de meses anteriores.
+- **Atrasados** cuenta las llamadas por hacer de meses anteriores y las fechas exactas ya pasadas del mes actual.
   Con **Mostrar atrasados** activo, muestra el total de la lista filtrada.
 - **Citados este mes** cuenta los recordatorios en estado *Citado* del
   mes actual. Los citados vencidos sin enlace vuelven a **Por llamar**

@@ -51,7 +51,7 @@ move the recall to its next state.
   clinic’s time zone. With no exact date, a recall counts in the week
   containing day 1 of its target month, even if Monday falls in the
   previous month.
-- **Overdue** counts calls still due from earlier months. With
+- **Overdue** counts calls still due from earlier months and exact dates already past in the current month. With
   **Show overdue** on, it shows the total for the filtered list.
 - **Scheduled this month** counts scheduled recalls for the current
   month. Overdue bookings without a link return to **To call** and
