@@ -119,6 +119,7 @@ watch(lookupQuery, (raw) => {
   const q = raw.trim()
   activeIndex.value = -1
   if (q.length < 2) {
+    lookupGeneration++
     lookupResults.value = []
     lookupOpen.value = false
     lookupSearched.value = false
@@ -175,6 +176,8 @@ async function confirmReplace() {
 }
 
 async function applyCandidate(candidate: GuardianCandidateSummary) {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  lookupGeneration++
   lookupLoading.value = true
   try {
     const response = await api.get<ApiResponse<GuardianCandidateDetail>>(
@@ -264,7 +267,7 @@ function clearGuardian() {
       class="mb-4 space-y-2"
     >
       <UFormField :label="t('patients.legalGuardian.lookup.label')">
-        <div class="relative">
+        <div>
           <UInput
             v-model="lookupQuery"
             data-test="guardian-lookup-input"
@@ -285,7 +288,7 @@ function clearGuardian() {
             v-if="lookupOpen"
             :id="lookupListboxId"
             role="listbox"
-            class="absolute z-20 mt-1 w-full rounded-md border border-default bg-default shadow-lg max-h-60 overflow-y-auto"
+            class="mt-1 w-full rounded-md border border-default bg-default shadow-sm max-h-60 overflow-y-auto"
           >
             <p
               v-if="lookupLoading"

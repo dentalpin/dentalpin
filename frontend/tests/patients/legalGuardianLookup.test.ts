@@ -98,6 +98,13 @@ describe('LegalGuardianForm lookup (FC)', () => {
       { query: { q: 'Lucía', exclude_patient_id: 'child-99' } }
     )
 
+    // Results render in normal document flow (not absolute) so modal grows to show rows
+    const listbox = wrapper.find('[role="listbox"]')
+    expect(listbox.exists()).toBe(true)
+    expect(listbox.classes()).not.toContain('absolute')
+    expect(listbox.classes()).toContain('max-h-60')
+    expect(listbox.classes()).toContain('overflow-y-auto')
+
     // Results show masked DNI, never raw DNI
     const options = wrapper.findAll('[role="option"]')
     expect(options).toHaveLength(1)
@@ -221,5 +228,120 @@ describe('LegalGuardianForm lookup (FC)', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('patients.legalGuardian.lookup.noResults')
+  })
+
+  it('ignores stale in-flight lookup responses after selecting a candidate or clearing the query', async () => {
+    let resolveSlowSearch: ((value: unknown) => void) | null = null
+    let searchCount = 0
+
+    apiGet.mockImplementation(async (url: string, opts?: { query?: { q?: string } }) => {
+      if (url === '/api/v1/patients_clinical/legal-guardian-candidates') {
+        searchCount++
+        if (searchCount === 1) {
+          return {
+            data: [
+              {
+                source: 'patient',
+                source_id: 'pat-1',
+                name: 'Lucía Mendoza',
+                dni_masked: '*****678A',
+                phone: '+34612345678'
+              }
+            ]
+          }
+        }
+        return new Promise((resolve) => {
+          resolveSlowSearch = resolve
+        })
+      }
+      if (url === '/api/v1/patients_clinical/legal-guardian-candidates/patient/pat-1') {
+        return {
+          data: {
+            source: 'patient',
+            source_id: 'pat-1',
+            name: 'Lucía Mendoza',
+            dni: '12345678A',
+            phone: '+34612345678',
+            email: 'lucia@example.test',
+            address: 'Calle Sol 12'
+          }
+        }
+      }
+      throw new Error(`Unexpected GET ${url} (${JSON.stringify(opts)})`)
+    })
+
+    const wrapper = await mountSuspended(LegalGuardianForm, {
+      props: {
+        modelValue: {
+          name: 'Ana Previa',
+          relationship: 'parent',
+          dni: '99999999R',
+          phone: '600000001'
+        }
+      } as never
+    })
+    await flushPromises()
+
+    const searchInput = wrapper.find('input[data-test="guardian-lookup-input"]')
+
+    // 1. Fast search -> open replace confirmation for Lucía
+    await searchInput.setValue('Lucía')
+    vi.advanceTimersByTime(300)
+    await flushPromises()
+
+    await wrapper.find('[role="option"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(true)
+
+    // 2. Start a slow search while confirmation is pending
+    await searchInput.setValue('Carlos')
+    vi.advanceTimersByTime(300)
+    await flushPromises()
+    expect(resolveSlowSearch).not.toBeNull()
+
+    // 3. Confirm selecting Lucía -> applies candidate and closes list
+    await wrapper.find('[data-test="guardian-lookup-confirm"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+
+    // 4. Slow search resolves afterwards -> must NOT reopen listbox with stale results
+    resolveSlowSearch!({
+      data: [
+        {
+          source: 'guardian',
+          source_id: 'child-9',
+          name: 'Carlos Viejo',
+          dni_masked: '*****999Z',
+          phone: '+34699999999'
+        }
+      ]
+    })
+    await flushPromises()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+
+    // 5. Slow search followed by clearing query to < 2 chars -> must NOT reopen listbox
+    resolveSlowSearch = null
+    await searchInput.setValue('Marta')
+    vi.advanceTimersByTime(300)
+    await flushPromises()
+    expect(resolveSlowSearch).not.toBeNull()
+
+    await searchInput.setValue('M')
+    await flushPromises()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+
+    resolveSlowSearch!({
+      data: [
+        {
+          source: 'guardian',
+          source_id: 'child-10',
+          name: 'Marta Vieja',
+          dni_masked: '*****111M',
+          phone: '+34611111111'
+        }
+      ]
+    })
+    await flushPromises()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
   })
 })
