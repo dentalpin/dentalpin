@@ -14,7 +14,6 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Recalls:** make Patients to contact cards open matching lists, add exact-date and closed-item filters, preserve full patient history, and localize contact wording.
-
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
 - **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
 - **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
