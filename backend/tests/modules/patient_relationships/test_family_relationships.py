@@ -195,6 +195,34 @@ async def test_family_excluded_child_gets_no_sibling_links_but_gets_parent_link(
 
 
 @pytest.mark.asyncio
+async def test_family_parent_ticked_as_child_is_never_a_sibling(
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, test_clinic: Clinic
+):
+    mother = await _make_patient(db_session, test_clinic.id, "Madre")
+    c1 = await _make_patient(db_session, test_clinic.id, "A")
+    c2 = await _make_patient(db_session, test_clinic.id, "B")
+    await db_session.commit()
+
+    res = await client.post(
+        FAMILY_REL_URL,
+        json={
+            "child_ids": [str(c1.id), str(c2.id), str(mother.id)],
+            "parent_patient_id": str(mother.id),
+            "link_siblings": True,
+        },
+        headers=auth_headers,
+    )
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["rejected_count"] == 1  # the mother as her own parent
+    rels = await PatientRelationshipsService.list_relationships_for_patient(
+        db_session, test_clinic.id, mother.id
+    )
+    assert {r["relationship_type"] for r in rels} == {"child"}
+    assert {r["related_patient_id"] for r in rels} == {c1.id, c2.id}
+
+
+@pytest.mark.asyncio
 async def test_family_non_patient_parent_is_rejected(
     client: AsyncClient, auth_headers: dict, db_session: AsyncSession, test_clinic: Clinic
 ):

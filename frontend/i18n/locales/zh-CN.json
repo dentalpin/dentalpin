@@ -644,7 +644,9 @@
         "statusNewPending": "保存时创建档案",
         "openRecord": "打开档案",
         "searchLabel": "添加其他子女",
-        "searchPlaceholder": "按姓名或电话搜索患者..."
+        "searchPlaceholder": "按姓名或电话搜索患者...",
+        "adultIsChild": "{name} 是第 1 步选择的成年人，不能同时作为孩子。请从列表中移除。",
+        "adultAgeWarning": "此人 {age} 岁。仅当其为年长的兄弟姐妹而非父母时才添加。"
       },
       "suggestions": {
         "heading": "可能的兄弟姐妹（建议）",

@@ -644,7 +644,9 @@
         "statusNewPending": "Le dossier sera créé lors de l'enregistrement",
         "openRecord": "Ouvrir le dossier",
         "searchLabel": "Ajouter un autre enfant",
-        "searchPlaceholder": "Rechercher un patient par nom ou téléphone..."
+        "searchPlaceholder": "Rechercher un patient par nom ou téléphone...",
+        "adultIsChild": "{name} est l'adulte choisi à l'étape 1 et ne peut pas être aussi un enfant. Retirez-le de la liste.",
+        "adultAgeWarning": "Cette personne a {age} ans. Ajoutez-la seulement s'il s'agit d'un frère ou d'une sœur aîné(e), pas du parent."
       },
       "suggestions": {
         "heading": "Frères et sœurs possibles (suggestions)",

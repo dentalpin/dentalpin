@@ -644,7 +644,9 @@
         "statusNewPending": "Se creará la ficha al guardar",
         "openRecord": "Abrir ficha",
         "searchLabel": "Añadir otro hijo",
-        "searchPlaceholder": "Buscar paciente por nombre o teléfono..."
+        "searchPlaceholder": "Buscar paciente por nombre o teléfono...",
+        "adultIsChild": "{name} es el adulto elegido en el paso 1 y no puede ser también un hijo. Quítalo de la lista.",
+        "adultAgeWarning": "Esta persona tiene {age} años. Añádela solo si es un hermano mayor, no el padre ni la madre."
       },
       "suggestions": {
         "heading": "Posibles hermanos (sugerencias)",

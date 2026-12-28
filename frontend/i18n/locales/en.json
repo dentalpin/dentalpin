@@ -644,7 +644,9 @@
         "statusNewPending": "Record will be created on save",
         "openRecord": "Open record",
         "searchLabel": "Add another child",
-        "searchPlaceholder": "Search patient by name or phone..."
+        "searchPlaceholder": "Search patient by name or phone...",
+        "adultIsChild": "{name} is the adult chosen in step 1 and cannot also be a child. Remove them from the list.",
+        "adultAgeWarning": "This person is {age} years old. Add them only if they are an older sibling, not the parent."
       },
       "suggestions": {
         "heading": "Possible siblings (suggestions)",

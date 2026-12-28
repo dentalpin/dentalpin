@@ -10,7 +10,8 @@
  * APCI is now a computed flag off systemic-disease reference data, which
  * will surface elsewhere once the reference-data work lands.
  */
-import type { PatientExtended, Patient, PaginatedResponse } from '~~/app/types'
+import type { ApiResponse, PatientExtended, Patient, PaginatedResponse } from '~~/app/types'
+import type { PatientRelationship } from '../../composables/usePatientRelationships'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
 interface Ctx {
@@ -105,6 +106,62 @@ async function handleAddRelationship() {
   }
 }
 
+// Removing a sibling link can leave the same person linked to the other siblings (a parent
+// ticked as a "sibling" by mistake ends up linked to every child). Ask before touching them.
+interface OtherSiblingLink { patientId: string, name: string, relationshipId: string }
+const pendingRemoval = ref<{ link: PatientRelationship, others: OtherSiblingLink[] } | null>(null)
+const removalOpen = computed({
+  get: () => pendingRemoval.value !== null,
+  set: (v: boolean) => {
+    if (!v) pendingRemoval.value = null
+  }
+})
+const removing = ref(false)
+
+async function askRemove(link: PatientRelationship) {
+  if (link.relationship_type !== 'sibling') return void removeRelationship(link.id)
+  const mine = new Set(
+    relationships.value
+      .filter(x => x.relationship_type === 'sibling' && x.related_patient_id !== link.related_patient_id)
+      .map(x => x.related_patient_id)
+  )
+  if (!mine.size) return void removeRelationship(link.id)
+  try {
+    const theirs = (await api.get<ApiResponse<PatientRelationship[]>>(
+      `/api/v1/patient_relationships/patients/${link.related_patient_id}/relationships`,
+      { errorToast: false }
+    )).data ?? []
+    const others = theirs
+      .filter(x => x.relationship_type === 'sibling' && mine.has(x.related_patient_id))
+      .map(x => ({ patientId: x.related_patient_id, name: x.related_patient_name, relationshipId: x.id }))
+    if (!others.length) return void removeRelationship(link.id)
+    pendingRemoval.value = { link, others }
+  } catch {
+    await removeRelationship(link.id)
+  }
+}
+
+async function confirmRemoval(alsoOthers: boolean) {
+  const pending = pendingRemoval.value
+  if (!pending) return
+  removing.value = true
+  try {
+    if (alsoOthers) {
+      for (const other of pending.others) {
+        await api.del(
+          `/api/v1/patient_relationships/patients/${pending.link.related_patient_id}/relationships/${other.relationshipId}`,
+          { errorToast: false }
+        ).catch(() => {})
+      }
+    }
+    await removeRelationship(pending.link.id)
+    await fetchAll()
+  } finally {
+    removing.value = false
+    pendingRemoval.value = null
+  }
+}
+
 const visibleRelationships = computed(() => relationships.value.slice(0, 3))
 const extraRelationshipsCount = computed(() =>
   Math.max(0, relationships.value.length - visibleRelationships.value.length)
@@ -194,7 +251,7 @@ const extraRelationshipsCount = computed(() =>
             variant="ghost"
             color="neutral"
             size="xs"
-            @click="removeRelationship(r.id)"
+            @click="askRemove(r)"
           />
         </li>
       </ul>
@@ -231,5 +288,47 @@ const extraRelationshipsCount = computed(() =>
         </div>
       </div>
     </div>
+    <UModal
+      v-model:open="removalOpen"
+      :title="t('patientRelationships.relationships.removeSibling.title')"
+    >
+      <template #body>
+        <p
+          v-if="pendingRemoval"
+          class="text-sm"
+        >
+          {{ t('patientRelationships.relationships.removeSibling.body', { name: pendingRemoval.link.related_patient_name, patient: `${ctx.patient.first_name} ${ctx.patient.last_name}`.trim(), others: pendingRemoval.others.map(o => o.name).join(', ') }) }}
+        </p>
+      </template>
+      <template #footer>
+        <div class="flex w-full flex-wrap justify-end gap-2">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            :disabled="removing"
+            @click="removalOpen = false"
+          >
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton
+            color="neutral"
+            variant="outline"
+            :loading="removing"
+            data-test="remove-only-this"
+            @click="confirmRemoval(false)"
+          >
+            {{ t('patientRelationships.relationships.removeSibling.onlyThis', { patient: `${ctx.patient.first_name} ${ctx.patient.last_name}`.trim() }) }}
+          </UButton>
+          <UButton
+            color="primary"
+            :loading="removing"
+            data-test="remove-also-others"
+            @click="confirmRemoval(true)"
+          >
+            {{ t('patientRelationships.relationships.removeSibling.alsoOthers') }}
+          </UButton>
+        </div>
+      </template>
+    </UModal>
   </SummaryCard>
 </template>

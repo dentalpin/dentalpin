@@ -644,7 +644,9 @@
         "statusNewPending": "La scheda sarà creata al salvataggio",
         "openRecord": "Apri scheda",
         "searchLabel": "Aggiungi un altro figlio",
-        "searchPlaceholder": "Cerca paziente per nome o telefono..."
+        "searchPlaceholder": "Cerca paziente per nome o telefono...",
+        "adultIsChild": "{name} è l'adulto scelto al passo 1 e non può essere anche un figlio. Toglilo dall'elenco.",
+        "adultAgeWarning": "Questa persona ha {age} anni. Aggiungila solo se è un fratello maggiore, non il genitore."
       },
       "suggestions": {
         "heading": "Possibili fratelli (suggerimenti)",

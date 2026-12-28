@@ -16,6 +16,12 @@
         "guardian": "Tuteur/Tutrice",
         "ward": "Pupille",
         "other": "Autre"
+      },
+      "removeSibling": {
+        "title": "Supprimer le lien de fratrie",
+        "body": "{name} est aussi lié(e) comme frère/sœur à : {others}. Retirer {name} seulement de {patient}, ou aussi de ceux-ci ?",
+        "onlyThis": "Seulement de {patient}",
+        "alsoOthers": "Aussi des autres frères et sœurs"
       }
     }
   }

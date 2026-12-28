@@ -644,7 +644,9 @@
         "statusNewPending": "A karton mentéskor jön létre",
         "openRecord": "Karton megnyitása",
         "searchLabel": "További gyermek hozzáadása",
-        "searchPlaceholder": "Páciens keresése név vagy telefon alapján..."
+        "searchPlaceholder": "Páciens keresése név vagy telefon alapján...",
+        "adultIsChild": "{name} az 1. lépésben választott felnőtt, nem lehet egyben gyermek is. Vedd ki a listából.",
+        "adultAgeWarning": "Ez a személy {age} éves. Csak akkor add hozzá, ha idősebb testvér, nem a szülő."
       },
       "suggestions": {
         "heading": "Lehetséges testvérek (javaslatok)",

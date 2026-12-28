@@ -217,6 +217,67 @@ describe('FamilyWindowModal (FD)', () => {
     expect(suggestions.length).toBeGreaterThanOrEqual(2)
   })
 
+  it('never offers the adult of step 1 as a child, not even when she is found by name', async () => {
+    const baseGet = apiGet.getMockImplementation()!
+    apiGet.mockImplementation(async (url: string, opts?: { query?: Record<string, string> }) => {
+      const res = await baseGet(url, opts)
+      if (url === '/api/v1/patients_clinical/patients/child-origin/family') {
+        res.data.current_guardian.matched_patient_id = null
+      }
+      if (url.startsWith('/api/v1/patients') && (opts?.query?.search || '').toLowerCase().includes('elena')) {
+        return {
+          data: [
+            { id: 'mother-as-patient', first_name: 'Elena', last_name: 'Vega', phone: '+34600111222', date_of_birth: '1985-04-01' },
+            { id: 'homonym-minor', first_name: 'Elena', last_name: 'Vega', phone: '+34600111222', date_of_birth: '2015-06-01' }
+          ],
+          total: 2,
+          page: 1,
+          page_size: 10
+        }
+      }
+      return res
+    })
+    const wrapper = await mountModal()
+    await wrapper.find('[data-test="family-step-next"]').trigger('click')
+    await flushPromises()
+    await wrapper.find('input[data-test="family-child-search-input"]').setValue('Elena')
+    await new Promise(resolve => setTimeout(resolve, 400))
+    await flushPromises()
+
+    const offered = wrapper.findAll('button').filter(b => b.text().includes('Elena Vega'))
+    // Only the minor with the same name can be offered; the adult (born 1985) cannot.
+    expect(offered).toHaveLength(1)
+    await offered[0]!.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="family-adult-as-child"]').exists()).toBe(false)
+  })
+
+  it('warns, without forbidding, when a selected child is an adult', async () => {
+    const baseGet = apiGet.getMockImplementation()!
+    apiGet.mockImplementation(async (url: string, opts?: { query?: Record<string, string> }) => {
+      if (url.startsWith('/api/v1/patients') && !url.includes('/patients_clinical') && (opts?.query?.search || '').toLowerCase().includes('pablo')) {
+        return {
+          data: [{ id: 'older-brother', first_name: 'Pablo', last_name: 'Vega Ruiz', phone: '+34600999888', date_of_birth: '2000-01-01' }],
+          total: 1,
+          page: 1,
+          page_size: 10
+        }
+      }
+      return baseGet(url, opts)
+    })
+    const wrapper = await mountModal()
+    await wrapper.find('[data-test="family-step-next"]').trigger('click')
+    await flushPromises()
+    await wrapper.find('input[data-test="family-child-search-input"]').setValue('Pablo')
+    await new Promise(resolve => setTimeout(resolve, 400))
+    await flushPromises()
+    await wrapper.findAll('button').find(b => b.text().includes('Pablo Vega Ruiz'))!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="family-adult-age-warning"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="family-step-next"]').attributes('disabled')).toBeUndefined()
+  })
+
   it('hides + New child button when user lacks patients.write permission', async () => {
     canMock.mockImplementation((perm: string) => perm !== 'patients.write')
     const wrapper = await mountModal()

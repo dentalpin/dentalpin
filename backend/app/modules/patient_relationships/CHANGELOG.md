@@ -1,6 +1,7 @@
 # Changelog — patient_relationships module
 
 ## Unreleased
+- fix: the family endpoint never links the adult chosen as parent as a sibling, even if she was ticked as a child; removing a sibling link now offers to remove the same person from the other siblings too, naming them, and never touches other links.
 
 - feat: add idempotent bulk family relationships endpoint (`POST /api/v1/patient_relationships/relationships/family`) that creates missing sibling-sibling and child-parent links with ordered patient row locking (#870), bidirectional deduplication without 409, sibling exclusions, and per-child notes; `PatientRelationshipsCard.vue` refreshes on `patient_relationships` data-bus ticks.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.

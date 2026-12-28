@@ -644,7 +644,9 @@
         "statusNewPending": "Akte wird beim Speichern erstellt",
         "openRecord": "Akte öffnen",
         "searchLabel": "Weiteres Kind hinzufügen",
-        "searchPlaceholder": "Patient nach Name oder Telefon suchen..."
+        "searchPlaceholder": "Patient nach Name oder Telefon suchen...",
+        "adultIsChild": "{name} ist die in Schritt 1 gewählte erwachsene Person und kann nicht auch ein Kind sein. Aus der Liste entfernen.",
+        "adultAgeWarning": "Diese Person ist {age} Jahre alt. Nur hinzufügen, wenn sie ein älteres Geschwister ist, nicht das Elternteil."
       },
       "suggestions": {
         "heading": "Mögliche Geschwister (Vorschläge)",

@@ -317,11 +317,42 @@ const visibleSuggestions = computed(() => {
       .filter((id): id is string => Boolean(id))
   )
   return rawSuggestions.value.filter(
-    s => !selectedIds.has(s.patientId) && s.patientId !== adultPatientId.value
+    s => !selectedIds.has(s.patientId) && s.patientId !== adultPatientId.value && !isTheAdult(s)
   )
 })
 
 const canAddMoreChildren = computed(() => selectedChildren.value.length < MAX_CHILDREN)
+
+// The adult chosen in step 1 can never be one of the children: it would give her a guardian
+// record about herself and link her as a sibling of every child (real case, 28/12).
+function isTheAdult(c: { patientId?: string | null, createdPatientId?: string | null, fullName: string, phone?: string | null, dateOfBirth?: string | null }): boolean {
+  const id = c.patientId || c.createdPatientId
+  if (adultPatientId.value && id && id === adultPatientId.value) return true
+  // Same name and phone: a minor with the parent's own name (father and son) is not the adult.
+  const minor = ageOf(c.dateOfBirth)
+  if (minor !== null && minor < 18) return false
+  const name = normalizeName(adultForm.value.name)
+  if (!name || normalizeName(c.fullName) !== name) return false
+  const a = normalizePhone(adultForm.value.phone)
+  const b = normalizePhone(c.phone)
+  return !a || !b || a === b
+}
+const adultsAsChildren = computed(() => selectedChildren.value.filter(c => isTheAdult(c)))
+
+// An adult may be an older sibling: warn, never forbid.
+function ageOf(dob?: string | null): number | null {
+  if (!dob) return null
+  const d = new Date(dob)
+  if (Number.isNaN(d.getTime())) return null
+  const now = new Date()
+  let years = now.getFullYear() - d.getFullYear()
+  if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) years--
+  return years
+}
+function adultAge(c: { dateOfBirth?: string | null }): number | null {
+  const age = ageOf(c.dateOfBirth)
+  return age !== null && age >= 18 ? age : null
+}
 
 const isStep1Valid = computed(() => {
   if (!applyGuardianOption.value && adultPatientId.value) return true
@@ -636,7 +667,7 @@ async function runChildSearch(q: string) {
     if (current !== childSearchGen) return
     const selectedIds = new Set(selectedChildren.value.map(c => c.patientId).filter(Boolean))
     childSearchResults.value = (resp.data || []).filter(
-      p => !selectedIds.has(p.id) && p.id !== adultPatientId.value
+      p => !selectedIds.has(p.id) && p.id !== adultPatientId.value && !isTheAdult({ patientId: p.id, fullName: `${p.first_name} ${p.last_name}`.trim(), phone: p.phone, dateOfBirth: p.date_of_birth })
     )
   } catch {
     if (current !== childSearchGen) return
@@ -1205,6 +1236,15 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
             </UButton>
           </div>
 
+          <UAlert
+            v-if="adultsAsChildren.length"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            data-test="family-adult-as-child"
+            :description="t('patients.family.children.adultIsChild', { name: adultsAsChildren.map(c => c.fullName).join(', ') })"
+          />
+
           <!-- Selected children list -->
           <ul class="space-y-2">
             <li
@@ -1241,6 +1281,14 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
                     {{ t('patients.family.children.alreadySibling') }}
                   </UBadge>
                 </div>
+
+                <p
+                  v-if="adultAge(child) !== null && !isTheAdult(child)"
+                  class="text-xs text-warning"
+                  data-test="family-adult-age-warning"
+                >
+                  {{ t('patients.family.children.adultAgeWarning', { age: adultAge(child) }) }}
+                </p>
 
                 <!-- Guardian status badge -->
                 <div class="text-xs flex flex-wrap items-center gap-2">
@@ -1838,7 +1886,7 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
             v-if="step < 4"
             color="primary"
             data-test="family-step-next"
-            :disabled="step === 1 && !isStep1Valid"
+            :disabled="(step === 1 && !isStep1Valid) || (step > 1 && adultsAsChildren.length > 0)"
             @click="nextStep"
           >
             {{ t('common.next') }}
@@ -1849,6 +1897,7 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
             color="primary"
             :loading="isSaving"
             data-test="family-save"
+            :disabled="adultsAsChildren.length > 0"
             @click="executeSave"
           >
             {{ t('common.save') }}

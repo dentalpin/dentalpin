@@ -236,7 +236,12 @@ class PatientRelationshipsService:
 
         # 1. Sibling-sibling pairs (all combinations among non-excluded children)
         if link_siblings:
-            sibling_pool = [cid for cid in ordered_children if cid not in excluded_set]
+            # The adult chosen as parent is never a sibling, even if she was ticked as a child by mistake.
+            sibling_pool = [
+                cid
+                for cid in ordered_children
+                if cid not in excluded_set and cid != parent_patient_id
+            ]
             for i in range(len(sibling_pool)):
                 for j in range(i + 1, len(sibling_pool)):
                     a, b = sibling_pool[i], sibling_pool[j]

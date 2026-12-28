@@ -644,7 +644,9 @@
         "statusNewPending": "Kartoteka zostanie utworzona przy zapisie",
         "openRecord": "Otwórz kartotekę",
         "searchLabel": "Dodaj kolejne dziecko",
-        "searchPlaceholder": "Szukaj pacjenta po nazwisku lub telefonie..."
+        "searchPlaceholder": "Szukaj pacjenta po nazwisku lub telefonie...",
+        "adultIsChild": "{name} to osoba dorosła wybrana w kroku 1 i nie może być jednocześnie dzieckiem. Usuń ją z listy.",
+        "adultAgeWarning": "Ta osoba ma {age} lat. Dodaj ją tylko, jeśli jest starszym rodzeństwem, a nie rodzicem."
       },
       "suggestions": {
         "heading": "Możliwe rodzeństwo (sugestie)",

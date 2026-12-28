@@ -16,6 +16,12 @@
         "guardian": "Opiekun",
         "ward": "Podopieczny",
         "other": "Inne"
+      },
+      "removeSibling": {
+        "title": "Usuń powiązanie rodzeństwa",
+        "body": "{name} jest też powiązany/a jako rodzeństwo z: {others}. Usunąć {name} tylko z {patient}, czy także z nich?",
+        "onlyThis": "Tylko z {patient}",
+        "alsoOthers": "Także z pozostałego rodzeństwa"
       }
     }
   }
