@@ -276,3 +276,36 @@ async def test_clinic_isolation(db_session, test_clinic, test_patient):
     await send_recall_reminders(NOW + timedelta(hours=14))
     [msg] = await _messages(db_session, other)
     assert msg.patient_id == other_patient.id
+
+
+async def test_recent_edit_reopens_once_but_not_for_future_or_overdue(
+    db_session, test_clinic, test_patient
+):
+    await _configure(db_session, test_clinic)
+    recall = await _recall(
+        db_session,
+        test_patient,
+        due_month=TODAY.replace(day=1),
+        due_date=JUNE,
+        updated_at=NOW - timedelta(days=90),
+    )
+    recall.due_date = TODAY + timedelta(days=5)
+    recall.updated_at = NOW
+    await db_session.commit()
+    await send_recall_reminders(NOW)
+    assert len(await _messages(db_session, test_clinic)) == 1
+    recall.updated_at = NOW + timedelta(hours=1)
+    await db_session.commit()
+    await send_recall_reminders(NOW + timedelta(days=1))
+    assert len(await _messages(db_session, test_clinic)) == 1
+    distant = await _recall(db_session, test_patient, due_month=date(2026, 8, 1), updated_at=NOW)
+    expired = await _recall(
+        db_session,
+        test_patient,
+        due_month=TODAY.replace(day=1),
+        due_date=TODAY - timedelta(days=1),
+        updated_at=NOW,
+    )
+    await send_recall_reminders(NOW)
+    messages = await _messages(db_session, test_clinic)
+    assert all(str(item.id) not in msg.dedup_key for item in (distant, expired) for msg in messages)

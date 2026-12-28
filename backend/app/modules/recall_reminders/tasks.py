@@ -61,7 +61,7 @@ async def _remind_clinic(db: AsyncSession, clinic_id: UUID, local_now: datetime)
     last_due = today + timedelta(days=days)
     earliest = today - timedelta(days=CATCH_UP_DAYS)
     due = func.coalesce(Recall.due_date, Recall.due_month)
-    # max(send day, creation day) >= earliest iff at least one is in range.
+    # A recent creation or edit also reopens the catch-up window.
     # Compare creation instants against local midnight, including DST changes.
     cutoff = datetime.combine(earliest, datetime.min.time(), tzinfo=local_now.tzinfo)
     candidates = await db.execute(
@@ -81,7 +81,11 @@ async def _remind_clinic(db: AsyncSession, clinic_id: UUID, local_now: datetime)
                     Recall.due_month.between(today.replace(day=1), last_due),
                 ),
             ),
-            or_(due >= earliest + timedelta(days=days), Recall.created_at >= cutoff),
+            or_(
+                due >= earliest + timedelta(days=days),
+                Recall.created_at >= cutoff,
+                Recall.updated_at >= cutoff,
+            ),
         )
         .with_for_update(of=Recall, skip_locked=True)
         .execution_options(populate_existing=True)
