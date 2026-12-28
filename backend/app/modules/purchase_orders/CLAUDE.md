@@ -11,7 +11,7 @@ Routes mounted at `/api/v1/purchase_orders/`.
 
 - `GET    /purchase_orders`           — list, filterable by `order_status` / `supplier_id`, paginated; `purchase_orders.read`
 - `GET    /purchase_orders/{id}`      — order + lines + supplier/item names; `purchase_orders.read`
-- `POST   /purchase_orders`           — create a `draft` order (201); `purchase_orders.write`
+- `POST   /purchase_orders`           — create a `draft` order (201); a deleted supplier or a deactivated item answers 422, existing orders to them still load; `purchase_orders.write`
 - `PATCH  /purchase_orders/{id}`      — edit `expected_date` / `notes` (lock: 409 once received); `purchase_orders.write`
 - `POST   /purchase_orders/{id}/status` — explicit transition; 409 on invalid moves; `purchase_orders.write`
 - `POST   /purchase_orders/{id}/receive` — batch receive; only `good` lines move stock; `purchase_orders.write`
