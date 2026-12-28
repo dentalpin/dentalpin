@@ -1662,6 +1662,8 @@
     "deleteFailed": "Error al eliminar"
   },
   "common": {
+    "viewPdf": "Ver PDF",
+    "pdfLoadError": "No se pudo cargar el PDF. Inténtalo de nuevo.",
     "andMore": "+{count} más",
     "default": "Predeterminado",
     "save": "Guardar",
@@ -2432,6 +2434,7 @@
     "actions": {
       "send": "Enviar al paciente",
       "accept": "Aceptar presupuesto",
+      "sendAgain": "Enviar de nuevo",
       "acceptPartial": "Aceptar seleccionados",
       "reject": "Rechazar",
       "cancel": "Cancelar presupuesto",
