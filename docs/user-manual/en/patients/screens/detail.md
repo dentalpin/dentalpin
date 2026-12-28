@@ -24,6 +24,9 @@ related_endpoints:
   - DELETE /api/v1/odontogram/treatments/{treatment_id}
   - GET /api/v1/patients_clinical/legal-guardian-candidates
   - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
+  - POST /api/v1/patients_clinical/legal-guardians/apply
+  - GET /api/v1/patients_clinical/patients/{patient_id}/family
+  - POST /api/v1/patient_relationships/relationships/family
 related_permissions:
   - patients.read
   - patients.write
@@ -41,6 +44,8 @@ related_paths:
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/patients_clinical/router.py
   - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
+  - backend/app/modules/patients_clinical/frontend/components/patient/FamilyWindowModal.vue
+  - backend/app/modules/patient_relationships/router.py
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
@@ -49,7 +54,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 38df168e7
+last_verified_commit: 2231c9a52
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -74,6 +79,15 @@ On the **Info** tab, the *Personal info* and *Contact* cards always show gender,
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
 In **Edit → Legal guardian**, users who can edit legal guardians and read patients can use the **Search registered guardian** box (by name, ID number, or phone, keyboard-accessible). Results mask the ID number and deduplicate active patients against guardians already entered on other records. Selecting a candidate copies name, ID number, phone, email, and address without changing the relationship or saving automatically; if fields already contain data, it asks for confirmation before replacing them. When there are no results, you can enter details manually as before.
+
+## Family window
+
+From a child's record — via the **Family** button in the *Legal guardian* card or the **Family** item in the header **Actions** menu — reception can assign one legal guardian to up to 10 siblings at once and, when the **Relationships** module is installed, create sibling-to-sibling and parent-to-child links in a single guided flow:
+
+1. **Adult**: search existing patients or guardians (prefilled when the current record already has a guardian) or enter a new adult. Non-patient adults can be copied as legal guardians only.
+2. **Children**: the current record is pre-selected; add more children by searching or from **Possible siblings (suggestions)** (same guardian ID, phone, or address — never auto-selected). Each child shows their guardian status; records with a different guardian are locked and never overwritten. Users with patient-creation permission can also use **+ New child** (prefilling surname and contact details only, never ID number, medical data, notes, or consents) with a duplicate check before saving.
+3. **Options**: choose the guardian relationship and, when **Relationships** is installed and writable, toggle sibling links, parent links (when the adult is a patient), per-child sibling exclusions, and optional notes.
+4. **Summary & result**: shows exact counts before saving, runs guardian apply and relationship creation as two idempotent steps with independent retry, and displays per-child results.
 
 In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
 

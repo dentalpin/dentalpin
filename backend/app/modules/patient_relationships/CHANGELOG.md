@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: add idempotent bulk family relationships endpoint (`POST /api/v1/patient_relationships/relationships/family`) that creates missing sibling-sibling and child-parent links with ordered patient row locking (#870), bidirectional deduplication without 409, sibling exclusions, and per-child notes; `PatientRelationshipsCard.vue` refreshes on `patient_relationships` data-bus ticks.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#870): two concurrent link requests for the same pair stored it twice (A→B + B→A, since the unique key covers one direction only) or returned a 500 (A→B twice). `create_relationship` now locks both patient rows in id order before the "already linked" check, and the router maps an `IntegrityError` on commit to the same 409.
 

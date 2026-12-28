@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
 - feat(#1778): `ClinicalTab` exposes the `patient.diagnosis.view` slot (ctx `{ patientId, readonly? }`) so modules can replace the Diagnosis mode without `patients` importing them; when no entry matches, the classic `DiagnosisModeContainer` renders unchanged.
 - fix(#1866): the patient record's Personal info and Contact cards always show gender, document, profession, workplace, notes and address, with an em dash when empty, instead of hiding the row.
 - feat(#1875): contributes a provider to the global record search (`patients/search.py`) and the shared `name_match` helper the other providers use.
