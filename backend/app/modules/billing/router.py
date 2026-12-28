@@ -465,7 +465,12 @@ async def update_invoice(
     Draft invoices can have patient changed. Billing data comes from patient.
     """
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -511,7 +516,12 @@ async def update_billing_party(
     """
 
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -549,7 +559,12 @@ async def delete_invoice(
 ) -> None:
     """Soft delete an invoice (only drafts)."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -580,7 +595,12 @@ async def add_invoice_item(
 ) -> ApiResponse[InvoiceItemResponse]:
     """Add an item to an invoice."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -610,7 +630,12 @@ async def update_invoice_item(
 ) -> ApiResponse[InvoiceItemResponse]:
     """Update an invoice item."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -642,7 +667,12 @@ async def delete_invoice_item(
 ) -> None:
     """Delete an invoice item."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -672,28 +702,23 @@ async def issue_invoice(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[InvoiceResponse]:
     """Issue an invoice or credit note (transition from draft to issued)."""
-    from sqlalchemy import select
-
+    # Serialize with draft edits and with another issue of the same draft
+    # (audit S3/C4, #97; #1793): the second request sees the committed
+    # "issued" state and is refused, and the fiscal record is built from the
+    # committed lines.
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     if invoice.is_historical:
         raise HTTPException(status_code=400, detail="Historical invoices cannot be issued")
-
-    # Serialize concurrent issue of the same draft (audit S3/C4, #97): lock
-    # the row and refresh status, so a second request sees the committed
-    # "issued" state and the workflow's draft-only guard rejects it —
-    # instead of both burning a sequential number + chaining a duplicate
-    # AEAT record.
-    await db.execute(
-        select(Invoice.id)
-        .where(Invoice.id == invoice_id, Invoice.clinic_id == ctx.clinic_id)
-        .with_for_update()
-    )
-    await db.refresh(invoice, attribute_names=["status"])
 
     # If this is a credit note, load the original invoice for the hook
     original_invoice = None
@@ -860,7 +885,12 @@ async def void_invoice(
 ) -> ApiResponse[InvoiceResponse]:
     """Void an invoice (only drafts)."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")

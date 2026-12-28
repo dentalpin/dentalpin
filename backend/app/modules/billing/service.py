@@ -1216,8 +1216,14 @@ class InvoiceService:
         invoice_id: UUID,
         include_items: bool = True,
         include_payments: bool = True,
+        for_update: bool = False,
     ) -> Invoice | None:
-        """Get an invoice by ID with optional related data."""
+        """Get an invoice by ID with optional related data.
+
+        ``for_update`` locks the row until the transaction ends. Everything
+        that changes a draft or issues it needs that lock, otherwise an edit
+        can land after the fiscal record was built (#1793).
+        """
         query = select(Invoice).where(
             Invoice.id == invoice_id,
             Invoice.clinic_id == clinic_id,
@@ -1243,6 +1249,16 @@ class InvoiceService:
             )
 
         query = query.options(*options)
+
+        if for_update:
+            # Lock the bare id first: an outer join cannot be locked, and the
+            # read below then sees what the previous holder committed.
+            await db.execute(
+                select(Invoice.id)
+                .where(Invoice.id == invoice_id, Invoice.clinic_id == clinic_id)
+                .with_for_update()
+            )
+            query = query.execution_options(populate_existing=True)
 
         result = await db.execute(query)
         return result.scalar_one_or_none()

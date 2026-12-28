@@ -6,6 +6,8 @@
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.
 - fix(#1953): `invoice.sent` carries `sent_by` (the acting user), so the activity journal names who sent the invoice.
+- fix(#1793): editing, deleting or voiding a draft, and editing its lines, lock the invoice row (`get_invoice(for_update=True)`), so a change that races with issuing is refused with 400 instead of landing on an issued invoice. Issuing reads the lines and totals after taking the lock (it re-read only `status`).
+
 - fix(#1841, #1844): net live credit notes on the original invoice's derived `balance_due` (`max(total - credited_total - net_paid, 0)`), expose `credited_total` and `is_fully_credited` on `InvoiceResponse` and `InvoiceListResponse`, exclude fully credited originals from `open_receivable_conditions` / `overdue_invoice_conditions` (shared with `reports` via `credited_totals_subquery` and `open_receivables`), keep fiscal `status` driven by payments only (`recalc_invoice_status` uses `total - total_paid`), reject payments (`POST /invoices/{id}/payments`, `POST /invoices/{id}/apply-on-account`, and `payment_bridge`) on fully credited originals and cap partial ones to the net balance, and render "Credited" / "Partially credited" badges while hiding payment actions when fully credited.
 
 - fix(#1631): the new invoice page preselects the patient given in `?patient_id=` (the patient billing card links with it), as the new quote page does.
