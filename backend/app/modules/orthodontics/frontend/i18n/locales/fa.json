@@ -1,0 +1,128 @@
+{
+  "orthodontics": {
+    "tab": {
+      "label": "ارتودنسی"
+    },
+    "nav": {
+      "title": "ارتودنسی"
+    },
+    "appliance": {
+      "brackets_metal": "براکت فلزی",
+      "brackets_esthetic": "براکت هم‌رنگ دندان",
+      "self_ligating": "سلف‌لیگیتینگ",
+      "aligners": "الاینر",
+      "functional": "فانکشنال",
+      "retention": "ریتنشن"
+    },
+    "status": {
+      "active": "فعال",
+      "paused": "متوقف‌شده",
+      "finished": "پایان‌یافته",
+      "transferred_out": "منتقل‌شده به مرکز دیگر",
+      "session_pending": "در انتظار",
+      "session_completed": "انجام‌شده"
+    },
+    "inbox": {
+      "title": "ارتودنسی",
+      "active": "فعال",
+      "overdue": "ویزیت کنترل عقب‌افتاده",
+      "unscheduled": "بدون ویزیت کنترل بعدی",
+      "finished": "پایان‌یافته",
+      "new": "پرونده جدید",
+      "empty": "پرونده‌ای در این نما وجود ندارد",
+      "nextDue": "ویزیت کنترل بعدی",
+      "monthOf": "ماه {x} از حدود {n}"
+    },
+    "case": {
+      "new": "پرونده ارتودنسی جدید",
+      "appliance": "دستگاه ارتودنسی",
+      "professional": "ارتودنتیست",
+      "startDate": "تاریخ شروع",
+      "estimatedMonths": "مدت تقریبی (ماه)",
+      "notes": "تشخیص / اهداف درمان",
+      "create": "باز کردن پرونده",
+      "inMouthNow": "الان در دهان",
+      "upper": "فک بالا",
+      "lower": "فک پایین",
+      "noWire": "آرچ‌وایری ثبت نشده است",
+      "changeStatus": "تغییر وضعیت",
+      "statusNote": "دلیل (اختیاری)",
+      "statusReason": "دلیل",
+      "save": "ذخیره",
+      "none": "هنوز پرونده ارتودنسی وجود ندارد"
+    },
+    "control": {
+      "new": "ثبت ویزیت کنترل",
+      "wires": "آرچ‌وایرها (به‌طور پیش‌فرض بدون تغییر)",
+      "procedures": "اقدامات",
+      "proceduresOther": "اقدامات دیگر",
+      "hygiene": "بهداشت دهان",
+      "hygiene_good": "خوب",
+      "hygiene_fair": "متوسط",
+      "hygiene_poor": "ضعیف",
+      "alignerNumber": "شماره الاینر",
+      "notes": "مشاهدات / توصیه‌ها",
+      "nextControl": "ویزیت کنترل بعدی",
+      "weeks": "{n} هفته",
+      "noNext": "بدون ویزیت کنترل بعدی",
+      "save": "ذخیره ویزیت کنترل",
+      "history": "ویزیت‌های کنترل",
+      "empty": "هنوز ویزیت کنترلی ثبت نشده است",
+      "appointment": "نوبت",
+      "session": "جلسه مرتبط",
+      "sessionHint": "فقط برای اطلاع؛ دریافت وجه در بخش پرداخت‌ها انجام می‌شود."
+    },
+    "card": {
+      "title": "ارتودنسی",
+      "noCase": "پرونده فعالی وجود ندارد",
+      "view": "باز کردن"
+    },
+    "photos": {
+      "title": "عکس‌ها ({n})",
+      "upload": "افزودن عکس"
+    },
+    "procedures": {
+      "power_chain": "پاور چین",
+      "elastics_class_2": "الاستیک کلاس II",
+      "elastics_class_3": "الاستیک کلاس III",
+      "niti_open_coil": "اوپن کویل NiTi",
+      "metal_ligature": "لیگاچور فلزی",
+      "ligature_change": "تعویض لیگاچور",
+      "button_attachment": "باتن / اتچمنت",
+      "ipr": "IPR",
+      "bite_turbos": "توربو بایت",
+      "bracket_rebonding": "چسباندن مجدد براکت",
+      "expander_activation": "فعال‌سازی اکسپندر",
+      "band_placement": "نصب بند",
+      "bracket_removal": "برداشتن براکت",
+      "retainer_placement": "نصب ریتینر"
+    },
+    "errors": {
+      "saveFailed": "ذخیره نشد. لطفاً دوباره تلاش کنید.",
+      "loadFailed": "داده‌های ارتودنسی بارگیری نشد."
+    },
+    "plan": {
+      "title": "طرح درمان",
+      "link": "مرتبط کردن طرح",
+      "unlink": "قطع ارتباط طرح",
+      "noLink": "طرحی مرتبط نشده است (بیماران منتقل‌شده بدون طرح هم قابل پیگیری‌اند)",
+      "completed": "{n} انجام‌شده",
+      "pending": "{n} در انتظار",
+      "generate": "ایجاد اقساط",
+      "collect": "دریافت قسط",
+      "confirmUnlink": "ارتباط طرح درمان قطع شود؟",
+      "downPayment": "پیش‌پرداخت",
+      "installmentN": "قسط {n}",
+      "months": "تعداد ماه‌ها",
+      "monthlyAmount": "مبلغ ماهانه",
+      "pendingTotal": "جمع پرداخت‌نشده: {n}",
+      "closeSuggested": "پرونده منتقل شده و هنوز طرح مرتبط دارد؛ بهتر است طرح را ببندید."
+    },
+    "settings": {
+      "title": "فهرست گزینه‌های آماده",
+      "wires": "آرچ‌وایرها (هر کدام در یک خط)",
+      "procedures": "اقدامات (هر کدام در یک خط)",
+      "save": "ذخیره فهرست‌ها"
+    }
+  }
+}
