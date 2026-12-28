@@ -31,7 +31,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/catalog/frontend/pages/settings/catalog/index.vue
   - backend/app/modules/catalog/frontend/components/catalog/CatalogCategoriesModal.vue
-last_verified_commit: 6b3eb82
+last_verified_commit: 5103972
 ---
 
 # /settings/catalog
@@ -49,12 +49,17 @@ categorías. Es la fuente de precios de presupuestos, planes y facturas.
 
 - **Buscar y filtrar** tratamientos por texto o categoría; la vista agrupada
   se pliega/despliega por categoría.
+  Puedes buscar por código o nombre en cualquier idioma. `extraccion` encuentra «Extracción».
 - **Nuevo tratamiento** — el modal exige código, nombre y **categoría**;
   sin categorías no se puede guardar.
 - **Categorías** (botón de cabecera, solo `catalog.admin`) — crear,
   renombrar, ordenar y desactivar/reactivar categorías. Las categorías del
   sistema (semilla) están bloqueadas: se muestran con candado y el servidor
   rechaza editarlas o borrarlas.
+  Desactivar una categoría conserva sus tratamientos: siguen activos y se
+  siguen ofreciendo en presupuestos, planes y odontograma. La vista agrupada
+  los muestra en **Tratamientos de categorías eliminadas**, donde se pueden
+  editar, mover a otra categoría o desactivar.
 - **Tratamientos del sistema** (insignia *Sistema*) — se pueden editar
   precio, coste, IVA, nombres, duración, sesiones y activar/desactivar. Código,
   categoría, estrategia de precio y ámbito quedan bloqueados y no se pueden

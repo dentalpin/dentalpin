@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Adicionar consultas ao calendário por email",
     "appointmentCalendarHelp": "Anexar um ficheiro .ics e incluir um link para o Calendário Google nas confirmações e lembretes. Os cancelamentos incluem um ficheiro de cancelamento.",
+    "budgetPublicLink": "Incluir a ligação online ao enviar orçamentos",
+    "budgetPublicLinkHelp": "Inclui a ligação para consultar e assinar o orçamento online junto ao PDF nos emails, lembretes e mensagens de WhatsApp. Desative esta opção se o endereço da clínica não estiver acessível a partir do exterior.",
     "conversation": {
       "awaitingManual": "A aguardar envio manual",
       "manuallySent": "Envio declarado pela equipa",

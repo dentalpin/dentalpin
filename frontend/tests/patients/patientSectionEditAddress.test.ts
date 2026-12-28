@@ -83,7 +83,8 @@ describe('PatientSectionEditModal addresses (#1092)', () => {
     const [url, body] = await save(wrapper)
     expect(url).toBe('/api/v1/patients/p1/extended')
     expect(body.phone).toBe('611111111')
-    expect(body.address).toMatchObject({ postal_code: '28013', country: 'ES' })
+    // Unchanged, so not sent: the server keeps the stored address (#1942).
+    expect(body).not.toHaveProperty('address')
   })
 
   it('sends a billing address entered without a street', async () => {
@@ -132,8 +133,9 @@ describe('PatientSectionEditModal addresses (#1092)', () => {
 
   it('preserves a country-only imported address on unrelated edits', async () => {
     const wrapper = mountModal('demographics', patient({ address: { country: 'FR' } }))
+    await input(wrapper, 'patients.phone').setValue('611111111')
     const [, body] = await save(wrapper)
-    expect(body.address).toMatchObject({ country: 'FR' })
+    expect(body).not.toHaveProperty('address')
   })
 
   it('drops the address when every line, country included, is cleared', async () => {

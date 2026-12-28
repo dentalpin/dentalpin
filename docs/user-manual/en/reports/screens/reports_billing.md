@@ -17,7 +17,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/reports/frontend/pages/reports/billing.vue
   - backend/app/modules/reports/router.py
-last_verified_commit: b9a93100
+last_verified_commit: 5103972f
 ---
 
 # Billing reports
@@ -61,6 +61,8 @@ reconciliation, and VAT filing.
 
 ## Drill-downs
 
+- Opened from a dashboard tile, the page starts on the dashboard's
+  period (the range menu shows *Custom range*).
 - Any section representing individual invoices (overdue, gaps) has
   *Open in /invoices* that takes you to the filtered list.
 - To audit a specific professional or payment method, use the
