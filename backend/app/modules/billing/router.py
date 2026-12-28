@@ -826,6 +826,7 @@ async def send_invoice_email(
             "send_method": send_method,
             "recipient_email": recipient_email,
             "custom_message": data.custom_message,
+            "sent_by": str(ctx.user_id),
         },
         db=db,
     )

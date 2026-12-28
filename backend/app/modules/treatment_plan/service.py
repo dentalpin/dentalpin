@@ -313,7 +313,9 @@ async def _plan_number_holding(db: AsyncSession, clinic_id: UUID, treatment_id: 
     return None if row is None else (row[0] or "")
 
 
-def _treatment_added_payload(plan: TreatmentPlan, item: PlannedTreatmentItem) -> dict:
+def _treatment_added_payload(
+    plan: TreatmentPlan, item: PlannedTreatmentItem, user_id: UUID | None
+) -> dict:
     """Snapshot payload of ``treatment_plan.treatment_added`` — see ADR 0003.
 
     The budget module subscribes without importing treatment_plan/odontogram
@@ -340,6 +342,7 @@ def _treatment_added_payload(plan: TreatmentPlan, item: PlannedTreatmentItem) ->
         "assigned_professional_id": (
             str(item.assigned_professional_id) if item.assigned_professional_id else None
         ),
+        "user_id": str(user_id) if user_id else None,
     }
 
 
@@ -845,7 +848,11 @@ class TreatmentPlanService:
 
     @staticmethod
     async def add_items(
-        db: AsyncSession, clinic_id: UUID, plan_id: UUID, treatment_ids: list[UUID]
+        db: AsyncSession,
+        clinic_id: UUID,
+        plan_id: UUID,
+        treatment_ids: list[UUID],
+        user_id: UUID | None = None,
     ) -> list[PlannedTreatmentItem]:
         """Keep the whole selection, sessions and draft quote lines atomic."""
         async with db.begin_nested():
@@ -866,7 +873,7 @@ class TreatmentPlanService:
 
             return [
                 await TreatmentPlanService.add_item(
-                    db, clinic_id, plan_id, {"treatment_id": treatment_id}
+                    db, clinic_id, plan_id, {"treatment_id": treatment_id}, user_id=user_id
                 )
                 for treatment_id in treatment_ids
             ]
@@ -877,6 +884,7 @@ class TreatmentPlanService:
         clinic_id: UUID,
         plan_id: UUID,
         data: dict,
+        user_id: UUID | None = None,
     ) -> PlannedTreatmentItem:
         """Add a Treatment to the plan as a new item."""
         plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
@@ -1024,7 +1032,7 @@ class TreatmentPlanService:
 
         await event_bus.publish(
             EventType.TREATMENT_PLAN_TREATMENT_ADDED,
-            _treatment_added_payload(plan, item),
+            _treatment_added_payload(plan, item, user_id),
             db=db,
         )
 
@@ -1230,6 +1238,7 @@ class TreatmentPlanService:
                 "treatment_id": str(treatment_id),
                 "clinic_id": str(clinic_id),
                 "budget_id": str(plan.budget_id) if plan.budget_id else None,
+                "user_id": str(user_id) if user_id else None,
             },
             db=db,
         )
@@ -1238,7 +1247,7 @@ class TreatmentPlanService:
 
     @staticmethod
     async def follow_treatment_surfaces(
-        db: AsyncSession, clinic_id: UUID, treatment_id: UUID
+        db: AsyncSession, clinic_id: UUID, treatment_id: UUID, user_id: UUID | None = None
     ) -> None:
         """Follow a surface edit made on the odontogram (classic chart).
 
@@ -1291,12 +1300,13 @@ class TreatmentPlanService:
                 "treatment_id": str(treatment_id),
                 "clinic_id": str(clinic_id),
                 "budget_id": str(plan.budget_id),
+                "user_id": str(user_id) if user_id else None,
             },
             db=db,
         )
         await event_bus.publish(
             EventType.TREATMENT_PLAN_TREATMENT_ADDED,
-            _treatment_added_payload(plan, item),
+            _treatment_added_payload(plan, item, user_id),
             db=db,
         )
 
@@ -1876,7 +1886,7 @@ class TreatmentPlanService:
                 )
 
         if plan.budget_id is not None:
-            await TreatmentPlanService.request_budget_sync(db, clinic_id, plan_id)
+            await TreatmentPlanService.request_budget_sync(db, clinic_id, plan_id, user_id)
 
         return await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
 
@@ -1967,6 +1977,7 @@ class TreatmentPlanService:
         db: AsyncSession,
         clinic_id: UUID,
         plan_id: UUID,
+        user_id: UUID | None = None,
     ) -> bool:
         """Request budget module to sync items.
 
@@ -2027,6 +2038,7 @@ class TreatmentPlanService:
                 "budget_id": str(plan.budget_id),
                 "clinic_id": str(clinic_id),
                 "items": items_payload,
+                "user_id": str(user_id) if user_id else None,
             },
             db=db,
         )

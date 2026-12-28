@@ -371,9 +371,10 @@ async def on_treatment_surfaces_changed(data: dict[str, Any], *, db: AsyncSessio
 
     from .service import PlanLockedError, TreatmentPlanService
 
+    changed_by = data.get("changed_by")
     try:
         await TreatmentPlanService.follow_treatment_surfaces(
-            db, UUID(clinic_id), UUID(treatment_id)
+            db, UUID(clinic_id), UUID(treatment_id), UUID(changed_by) if changed_by else None
         )
     except PlanLockedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
