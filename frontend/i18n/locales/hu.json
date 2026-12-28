@@ -2854,7 +2854,7 @@
     "missingHours": "Nincs heti rendelési idő. Beállításáig az emlékeztető órákban számol.",
     "reminderMode": "Emlékeztető időzítése",
     "recallOnCreation": "Küldés létrehozáskor",
-    "recallDaysBefore": "{count} nappal előtte",
+    "recallDaysBefore": "{count} nappal előtte | {count} nappal előtte",
     "byHours": "hour before | hours before",
     "byOpenDays": "open day before | open days before",
     "openDaysHint": "Azok a napok, amikor a rendelő zárva tart, nem számítanak bele. Ha 1 napot választ, a hétfői időpont emlékeztetőjét pénteken küldi el a rendszer, ha aznap nyitva van a rendelő.",
