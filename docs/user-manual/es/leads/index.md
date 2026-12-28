@@ -1,6 +1,6 @@
 ---
 module: leads
-last_verified_commit: ecda1519
+last_verified_commit: 0000000
 ---
 
 # Solicitudes entrantes

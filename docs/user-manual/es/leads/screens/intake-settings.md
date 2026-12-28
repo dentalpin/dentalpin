@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/leads/router.py
   - backend/app/modules/leads/frontend/components/settings/LeadsIntakeSettingsPage.vue
-last_verified_commit: 5e89d9b3
+last_verified_commit: 0000000
 screenshots:
   - leads/leads-intake-settings-es.png
 ---

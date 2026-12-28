@@ -127,3 +127,34 @@ async def test_week_uses_clinic_date_at_utc_year_boundary(
             )
         )[1]
     )
+
+
+@pytest.mark.asyncio
+async def test_exact_bounds_ignore_month_in_list_and_csv(
+    client, auth_headers, db_session, test_clinic, test_patient
+):
+    import csv
+    import io
+
+    december, january = date(2026, 12, 1), date(2027, 1, 1)
+    db_session.add_all(
+        [
+            row(test_clinic, test_patient, december, date(2026, 12, 28)),
+            row(test_clinic, test_patient, january, date(2027, 1, 3)),
+            row(test_clinic, test_patient, january, date(2027, 1, 4)),
+            row(test_clinic, test_patient, december),
+            row(test_clinic, test_patient, january),
+        ]
+    )
+    await db_session.commit()
+    params = {
+        "month": "2026-11-01",
+        "due_from": "2026-12-28",
+        "due_to": "2027-01-03",
+        "status": "to_call",
+    }
+    listed = await client.get("/api/v1/recalls/", headers=auth_headers, params=params)
+    exported = await client.get("/api/v1/recalls/export.csv", headers=auth_headers, params=params)
+    assert listed.status_code == exported.status_code == 200
+    assert listed.json()["total"] == len(list(csv.DictReader(io.StringIO(exported.text)))) == 2
+    assert all(r["due_date"] for r in listed.json()["data"])

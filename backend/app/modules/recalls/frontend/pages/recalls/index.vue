@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { formatConversion } from '../../composables/useRecalls'
 import type { Recall, RecallDashboardStats, RecallStatus, RecallReason, RecallPriority } from '../../composables/useRecalls'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { clinicToday, parseDateOnly, toISODate } from '~~/app/utils/wallClock'
+import { intlLocale } from '~~/app/utils/intlLocale'
 
 definePageMeta({ middleware: ['auth'] })
 
@@ -92,9 +92,13 @@ function defaultMonthIso(): string {
   return `${clinicToday(currentClinic.value?.timezone).slice(0, 7)}-01`
 }
 
-const conversionMonthLabel = computed(() => new Intl.DateTimeFormat(locale.value, {
+const conversionMonthLabel = computed(() => new Intl.DateTimeFormat(intlLocale(locale.value), {
   month: 'long', year: 'numeric'
 }).format(parseDateOnly((!overdue.value && month.value) || defaultMonthIso())))
+
+const conversionRateLabel = computed(() => stats.value?.conversion_rate == null
+  ? '–'
+  : new Intl.NumberFormat(intlLocale(locale.value), { style: 'percent', maximumFractionDigits: 0 }).format(stats.value.conversion_rate))
 
 const reasonOptions = computed(() => [
   { value: ANY, label: t('recalls.filters.any') },
@@ -261,12 +265,19 @@ async function downloadCsv() {
       >
         <span class="block text-h2 tnum">{{ card.count }}</span>
         <span class="block text-caption">{{ t(`recalls.counters.${card.label}`) }}</span>
-        <span v-if="card.subtitle" class="block text-caption text-subtle">{{ t(`recalls.counters.${card.subtitle}`) }}</span>
+        <span
+          v-if="card.subtitle"
+          class="block text-caption text-subtle"
+        >{{ t(`recalls.counters.${card.subtitle}`) }}</span>
       </button>
     </section>
 
-    <p v-if="stats" class="text-caption text-subtle" data-recall-conversion>
-      {{ t('recalls.conversionMonth', { month: conversionMonthLabel, rate: formatConversion(stats.conversion_rate) }) }}
+    <p
+      v-if="stats"
+      class="text-caption text-subtle"
+      data-recall-conversion
+    >
+      {{ t('recalls.conversionMonth', { month: conversionMonthLabel, rate: conversionRateLabel }) }}
     </p>
 
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -289,21 +300,24 @@ async function downloadCsv() {
           label-key="label"
         />
       </UFormField>
-      <UFormField :label="t('recalls.filters.status')">
-        <USelectMenu
-          v-model="status"
-          :items="statusOptions"
-          value-key="value"
-          label-key="label"
-        />
+      <div>
+        <UFormField :label="t('recalls.filters.status')">
+          <USelectMenu
+            v-model="status"
+            :items="statusOptions"
+            value-key="value"
+            label-key="label"
+          />
+        </UFormField>
         <USwitch
           :model-value="status === ANY && showClosed"
           :disabled="status !== ANY"
           :label="t('recalls.filters.showClosed')"
+          :aria-label="t('recalls.filters.showClosed')"
           class="mt-2"
           @update:model-value="showClosed = $event"
         />
-      </UFormField>
+      </div>
       <UFormField :label="t('recalls.filters.priority')">
         <USelectMenu
           v-model="priority"
@@ -317,7 +331,10 @@ async function downloadCsv() {
       </UFormField>
     </section>
 
-    <p v-if="dueFrom || dueTo" class="text-caption text-subtle">
+    <p
+      v-if="dueFrom || dueTo"
+      class="text-caption text-subtle"
+    >
       {{ dueFrom }} – {{ dueTo }}
     </p>
 

@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: 0f9f9430
+last_verified_commit: 0000000
 ---
 
 # Recalls

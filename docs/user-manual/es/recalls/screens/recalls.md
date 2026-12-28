@@ -37,6 +37,11 @@ contactar, por qué motivo, cuándo vence y en qué estado va. Está pensada
 para que recepción la trabaje de arriba abajo: pulsar **Llamar**,
 registrar el contacto, mover el recall al siguiente estado.
 
+
+![Tarjetas y semana entre meses, con datos ficticios](../../../../screenshots/recalls/contact-cards-desktop.png)
+
+![Vista móvil con datos ficticios](../../../../screenshots/recalls/contact-cards-mobile.png)
+
 ## De un vistazo
 
 - **Por contactar** es la vista inicial. Incluye *Pendiente* y *No contesta*.

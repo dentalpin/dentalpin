@@ -37,6 +37,11 @@ contact, why, when it's due, and what state it's in. Designed for the
 front desk to work top-down: press **Call**, log the attempt, and
 move the recall to its next state.
 
+
+![Contact cards across a month boundary, synthetic data](../../../../screenshots/recalls/contact-cards-desktop.png)
+
+![Mobile view with synthetic data](../../../../screenshots/recalls/contact-cards-mobile.png)
+
 ## At a glance
 
 - **To contact** is the default view. It includes *Pending* and *No answer*.

@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/leads/router.py
   - backend/app/modules/leads/frontend/pages/leads/index.vue
-last_verified_commit: f70d47ff
+last_verified_commit: 0000000
 screenshots:
   - leads/leads-list.png
 ---
