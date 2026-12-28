@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1915): Match public patient searches by first or last name regardless of case and accents.
 - fix(#1826): a GDPR `email` erasure now sets `recipient_email` to `null` in the patient's webhook deliveries (new `integrations` erasure contributor and coverage row). A delivery still queued is sent without the address instead of being cancelled. The address used to stay in `webhook_deliveries.payload` and a queued delivery still sent it.
 - fix(#1445): `appointment.scheduled` webhooks drop the internal `send_patient_notification` flag, as `patient.created` already drops `send_welcome`.
 

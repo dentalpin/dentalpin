@@ -14,7 +14,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/contacts/router.py
   - backend/app/modules/contacts/frontend/pages/contacts/index.vue
-last_verified_commit: 0a0651a
+last_verified_commit: e53c3a3b
 screenshots:
   - contacts/contacts-list.png
 ---
@@ -29,6 +29,7 @@ search, filter by type, add a new contact, edit one, or deactivate one.
 ## At a glance
 
 - **Search** matches the contact's name and notes.
+  You can omit accents in the name.
 - **Type filter** narrows the list to labs, suppliers, delegates, or
   other; *All types* clears it.
 - The table shows name, type, phone, email, and a one-line preview of

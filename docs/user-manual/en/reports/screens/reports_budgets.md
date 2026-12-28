@@ -44,6 +44,8 @@ understand which treatments convert best.
 
 ## Drill-downs
 
+- Opened from a dashboard tile, the page starts on the dashboard's
+  period (the range menu shows *Custom range*).
 - Every bar or row links to the budget list
   ([/budgets](../../budget/screens/budgets.md)) filtered by status,
   professional, or closure reason.

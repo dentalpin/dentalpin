@@ -507,6 +507,15 @@ if (!isAdmin.value) {
             @update:model-value="updateLocalSetting('appointment_calendar', 'enabled', $event)"
           />
 
+          <USwitch
+            :model-value="localSettings.budget_public_link?.enabled !== false"
+            :label="t('notifications.budgetPublicLink')"
+            :description="t('notifications.budgetPublicLinkHelp')"
+            :disabled="!can(PERMISSIONS.notifications.settingsWrite)"
+            data-testid="budget-public-link-switch"
+            @update:model-value="updateLocalSetting('budget_public_link', 'enabled', $event)"
+          />
+
           <!-- SMS daily budget -->
           <UFormField
             :label="t('notifications.channels.smsDailyLimitLabel')"

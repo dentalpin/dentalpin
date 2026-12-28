@@ -111,8 +111,9 @@ async def test_names_come_from_the_locale_dict(
     assert not hasattr(TreatmentCatalogItem, "name")
 
     budget_id = await _budget_with_items(db_session, test_clinic, 3)
-    treatments = await budget_treatments_context(db_session, budget_id, MONEY)
+    treatments = await budget_treatments_context(db_session, test_clinic.id, budget_id, MONEY)
 
+    assert await budget_treatments_context(db_session, uuid4(), budget_id, MONEY) == []
     assert len(treatments) == 3
     assert sorted(t["name"] for t in treatments) == ["Corona 0", "Corona 1", "Corona 2"]
     assert all(t["price"] == "100,00\xa0€" for t in treatments)
@@ -172,9 +173,9 @@ async def test_query_count_does_not_grow_with_the_number_of_lines(
 
     seen, stop = _count_statements(db_session)
     try:
-        await budget_treatments_context(db_session, small, MONEY)
+        await budget_treatments_context(db_session, test_clinic.id, small, MONEY)
         after_small = len(seen)
-        await budget_treatments_context(db_session, large, MONEY)
+        await budget_treatments_context(db_session, test_clinic.id, large, MONEY)
         after_large = len(seen) - after_small
     finally:
         stop()
@@ -193,7 +194,7 @@ async def test_empty_budget_issues_no_name_lookup(
 
     seen, stop = _count_statements(db_session)
     try:
-        assert await budget_treatments_context(db_session, budget_id, MONEY) == []
+        assert await budget_treatments_context(db_session, test_clinic.id, budget_id, MONEY) == []
     finally:
         stop()
 
@@ -209,12 +210,12 @@ async def test_names_follow_the_message_locale(
     budget_id = await _budget_with_items(db_session, test_clinic, 2)
 
     english = await budget_treatments_context(
-        db_session, budget_id, money_formatter(None, "en"), "en"
+        db_session, test_clinic.id, budget_id, money_formatter(None, "en"), "en"
     )
-    spanish = await budget_treatments_context(db_session, budget_id, MONEY, "es")
+    spanish = await budget_treatments_context(db_session, test_clinic.id, budget_id, MONEY, "es")
     # A language the catalog has no name in falls back to the shared order.
     german = await budget_treatments_context(
-        db_session, budget_id, money_formatter(None, "de"), "de"
+        db_session, test_clinic.id, budget_id, money_formatter(None, "de"), "de"
     )
 
     assert sorted(t["name"] for t in english) == ["Crown 0", "Crown 1"]

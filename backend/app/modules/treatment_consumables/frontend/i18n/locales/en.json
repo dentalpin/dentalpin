@@ -15,6 +15,7 @@
     "empty": "No links yet. Use “Link consumable” to map a treatment to an inventory item.",
     "noMatches": "No matches",
     "duplicate": "This treatment already consumes this item.",
-    "editTitle": "Edit consumable"
+    "editTitle": "Edit consumable",
+    "itemInactive": "Inactive"
   }
 }
