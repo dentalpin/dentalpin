@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/index.vue
-last_verified_commit: 698c75eb
+last_verified_commit: e53c3a3b
 screenshots:
   - patients.png
 ---
@@ -41,7 +41,8 @@ filter, open a patient's detail page, or create a new patient.
 
 1. Type a name, surname, phone or ID number into the search box at the
    top of the list. The query filters by exact and partial matches across
-   identity fields. A phone number matches however it was saved: spaces,
+   identity fields. Type `munoz` to find Muñoz. A phone number matches however
+   it was saved: spaces,
    dashes, brackets and a country prefix ("+34") are ignored once you type
    at least 6 digits. The search also looks at the patient's secondary
    numbers (home, work, other) the same way.

@@ -59,6 +59,10 @@ several steps:
 
 You only see chips for actions your role allows.
 
+When an appointment for later today is cancelled, the assistant also
+shows a notice with the freed time and offers to find a patient for it.
+The notice expires at that time.
+
 ## To do (Pendientes)
 
 The **To do** tab lists open work you can act on: overdue recalls and

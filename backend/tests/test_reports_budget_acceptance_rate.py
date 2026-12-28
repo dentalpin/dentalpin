@@ -32,7 +32,9 @@ async def _user(db: AsyncSession, first_name: str) -> User:
     return user
 
 
-async def _budgets(db, clinic_id, patient_id, creator_id, statuses: list[str]) -> None:
+async def _budgets(db, clinic_id, patient_id, professional_id, statuses: list[str]) -> None:
+    # Rows are grouped by the assigned professional (#1944); the creator is
+    # the same user here, which this file does not depend on.
     for status in statuses:
         db.add(
             Budget(
@@ -41,7 +43,8 @@ async def _budgets(db, clinic_id, patient_id, creator_id, statuses: list[str]) -
                 budget_number=f"PRES-{uuid4().hex[:8]}",
                 status=status,
                 valid_from=date(2024, 1, 1),
-                created_by=creator_id,
+                created_by=professional_id,
+                assigned_professional_id=professional_id,
             )
         )
     await db.commit()

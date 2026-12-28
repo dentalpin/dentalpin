@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "استدعاءات الفحص",
+    "appointmentLinked": "تم ربط الموعد",
     "callList": "قائمة الاتصال",
-    "noRecallsThisMonth": "لا توجد استدعاءات معلقة هذا الشهر",
+    "noMatchingRecalls": "لا توجد استدعاءات مطابقة لعوامل التصفية",
     "showingRange": "{from}–{to} من {total}",
     "filters": {
       "month": "الشهر",
@@ -11,7 +12,9 @@
       "status": "الحالة",
       "priority": "الأولوية",
       "overdue": "عرض المتأخرة",
+      "toCall": "بانتظار الاتصال",
       "any": "أي",
+      "allMonths": "كل الأشهر",
       "thisMonth": "هذا الشهر"
     },
     "counters": {
@@ -98,6 +101,7 @@
       "submit": "تسجيل محاولة"
     },
     "attempts": {
+      "last": "آخر محاولة",
       "toggle": "المحاولات ({count})",
       "empty": "لم تُسجَّل أي محاولات بعد.",
       "loadError": "تعذّر تحميل المحاولات.",

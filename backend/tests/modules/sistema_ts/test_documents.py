@@ -49,7 +49,13 @@ async def test_b2b_unpaid_and_cash_rules(db_session):
     )
     cash = await make_invoice(db_session, clinic, user, patient, number="CASH/1", method="cash")
     counters = await sync_clinic(db_session, settings)
-    assert counters == {"inserimento": 1, "rimborso": 0, "cancellazione": 0, "skipped": 1}
+    assert counters == {
+        "inserimento": 1,
+        "rimborso": 0,
+        "cancellazione": 0,
+        "variazione": 0,
+        "skipped": 1,
+    }
     doc = (await db_session.execute(select(SistemaTsDocument))).scalar_one()
     assert doc.invoice_id == cash.id and doc.pagamento_tracciato == "NO"
 

@@ -502,7 +502,10 @@
         "imagingStudy": "ఇమేజింగ్ అధ్యయనం",
         "orthoCaseCreated": "ఆర్థోడాంటిక్ కేసు తెరవబడింది",
         "orthoStatusChanged": "ఆర్థోడాంటిక్ స్థితి నవీకరించబడింది",
-        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ"
+        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "అన్నీ",
@@ -940,6 +943,15 @@
         "sameArchRequired": "దంతాలు ఒకే దవడలో ఉండాలి"
       },
       "sectionLabel": "అనేక దంతాల చికిత్సలు"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1675,6 +1687,8 @@
     "deleteFailed": "తొలగించడం విఫలమైంది"
   },
   "common": {
+    "viewPdf": "PDF చూడండి",
+    "pdfLoadError": "PDF లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
     "andMore": "+{count} మరిన్ని",
     "save": "సేవ్ చేయండి",
     "add": "జోడించండి",
@@ -1975,6 +1989,7 @@
     "categoryOrder": "క్రమం",
     "noCategories": "వర్గాలు లేవు. ఒకటి సృష్టించండి లేదా డిఫాల్ట్ క్యాటలాగ్ లోడ్ చేయండి.",
     "inactiveCategories": "నిష్క్రియ వర్గాలు",
+    "inactiveCategoryGroup": "తొలగించిన వర్గాల చికిత్సలు",
     "reactivate": "మళ్ళీ సక్రియం చేయండి",
     "deleteCategoryConfirm": "వర్గం నిష్క్రియం అవుతుంది; దాని చికిత్సలు అలాగే ఉంటాయి. కొనసాగించాలా?",
     "systemCategoryNote": "సిస్టమ్ వర్గాలను సవరించలేరు లేదా తొలగించలేరు.",
@@ -2116,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "అన్ని స్థితులు"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "ఈ చికిత్స ప్రణాళికను తొలగించాలా?",
@@ -2445,6 +2469,7 @@
     "actions": {
       "send": "రోగికి పంపండి",
       "accept": "అంచనాను అంగీకరించండి",
+      "sendAgain": "మళ్లీ పంపండి",
       "acceptPartial": "ఎంచుకున్నవి అంగీకరించండి",
       "reject": "తిరస్కరించండి",
       "cancel": "అంచనా రద్దు చేయండి",
@@ -2612,7 +2637,8 @@
     },
     "validity": {
       "expired": "గడువు ముగిసింది",
-      "expiresIn": "{days} రోజుల్లో గడువు"
+      "expiresIn": "{days} రోజుల్లో గడువు",
+      "expiresToday": "ఈరోజు గడువు ముగుస్తుంది"
     },
     "pdf": {
       "generating": "PDF రూపొందిస్తోంది...",
@@ -2866,15 +2892,18 @@
     "missingSchedules": "షెడ్యూల్‌లు సక్రియంగా లేవు. రిమైండర్‌లు గంటల ఆధారంగా పనిచేస్తాయి.",
     "missingHours": "వారపు పనివేళలు లేవు. వాటిని సెట్ చేసే వరకు గంటల ఆధారంగా రిమైండర్‌లు పంపుతాము.",
     "reminderMode": "రిమైండర్ సమయం",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "సృష్టించినప్పుడు పంపండి",
+    "recallDaysBefore": "{count} రోజుల ముందు | {count} రోజుల ముందు",
+    "byHours": "గంట ముందు | గంటల ముందు",
+    "byOpenDays": "పని రోజు ముందు | పని రోజుల ముందు",
+    "openDaysHint": "క్లినిక్ మూసి ఉన్న రోజులను లెక్కించరు. 1 రోజును ఎంచుకుంటే, శుక్రవారం క్లినిక్ తెరిచి ఉంటే సోమవారం అపాయింట్‌మెంట్‌కు రిమైండర్ శుక్రవారం పంపబడుతుంది.",
+    "atClinicTime": "సమయం",
     "calendarRange": "1 నుండి 30 రోజులు మరియు సరైన సమయం నమోదు చేయండి.",
     "hoursBefore": "గం. ముందు",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "పంపు",
+    "atClinicTimeLabel": "పంపే సమయం (క్లినిక్ సమయం)",
+    "fallbackToggle": "ప్రత్యామ్నాయం: {hours} గం.",
+    "fallbackIntro": "క్యాలెండర్ లేకపోతే, పంపు",
     "hoursBeforeRange": "1 నుండి 168 మధ్య పూర్ణ సంఖ్యలో గంటలను నమోదు చేయండి.",
     "testConnection": "కనెక్షన్ పరీక్షించండి",
     "testEmailTitle": "పరీక్ష ఈమెయిల్ పంపండి",

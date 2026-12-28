@@ -39,6 +39,15 @@ export function itemCatalogPrice(item: PlannedTreatmentItem): number | undefined
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+interface EarnedEntriesPreview {
+  count: number
+  total: string
+  protected_count: number
+  removable_count: number
+  removable_total: string
+  has_unlinked_invoices: boolean
+}
+
 export function useTreatmentPlans() {
   const api = useApi()
   const toast = useToast()
@@ -202,11 +211,19 @@ export function useTreatmentPlans() {
     }
   }
 
-  // Delete plan
-  async function deletePlan(planId: string) {
+  async function getDeletionPreview(planId: string) {
+    const response = await api.get<ApiResponse<EarnedEntriesPreview>>(
+      `/api/v1/treatment_plan/treatment-plans/${planId}/deletion-preview`,
+      { errorToast: false }
+    )
+    return response.data
+  }
+
+  async function deletePlan(planId: string, removeEarnedEntries = false) {
     loading.value = true
     try {
-      await api.del(`/api/v1/treatment_plan/treatment-plans/${planId}`, { errorToast: false })
+      const query = removeEarnedEntries ? '?remove_earned_entries=true' : ''
+      await api.del(`/api/v1/treatment_plan/treatment-plans/${planId}${query}`, { errorToast: false })
       plans.value = plans.value.filter(p => p.id !== planId)
       if (currentPlan.value?.id === planId) {
         currentPlan.value = null
@@ -770,6 +787,7 @@ export function useTreatmentPlans() {
     createPlan,
     updatePlan,
     updatePlanStatus,
+    getDeletionPreview,
     deletePlan,
 
     // Item operations

@@ -24,8 +24,11 @@ every worker tick and is idempotent:
    IVA) → `inserimento`;
 2. credit notes whose original was accepted → `rimborso`;
 3. voided invoices with an accepted `inserimento` → `cancellazione`;
-4. `PUT /opposition/{patient}` → `variazione` of the patient's accepted
-   documents (`queue_variazioni_for_patient`).
+4. the last accepted document has another opposition than the patient has
+   now → `variazione`. `PUT /opposition/{patient}` queues it at once
+   (`queue_variazioni_for_patient`); the sync catches the rest.
+
+The opposition is read when the request is built, not when the row is queued.
 
 `services/documents.build_request` renders a row into the SOAP request
 (`services/xml_builder`, element order from the kit's SoapUI samples,
@@ -38,7 +41,14 @@ test/prod `DocumentoSpesa730pPort` endpoint and parses `esitoChiamata`,
 `services/submission_queue.process_clinic` drains one clinic (rows
 locked `FOR UPDATE SKIP LOCKED`, commit before every network call,
 backoff 2 min → 1 h over eight attempts, credential failure pauses the
-clinic ten minutes); `tasks.py` schedules it every 120 s.
+clinic ten minutes; rows left in `sending` for ten minutes by a crash are
+requeued); `tasks.py` schedules it every 120 s.
+
+Sync, send, `variazione` and the year counts only see documents of
+`settings.environment`. After the switch from test to production every
+paid invoice since `sync_from` gets a new `inserimento`; the test rows
+stay as they are. If the service answers that the document is already
+present (S017, or S023 for a refund), the row is accepted.
 
 ## Data
 

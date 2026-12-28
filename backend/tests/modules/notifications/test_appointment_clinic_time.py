@@ -87,12 +87,12 @@ async def test_confirmation_uses_clinic_time(
 async def test_cancellation_uses_clinic_time(
     db_session: AsyncSession, test_clinic: Clinic, test_patient: Patient
 ):
-    appointment = await _setup(db_session, test_clinic, test_patient, "cancelled")
+    appointment = await _setup(db_session, test_clinic, test_patient, "cancelled", UPCOMING_UTC)
     await NotificationHandlers.on_appointment_cancelled(
         {"clinic_id": str(test_clinic.id), "appointment_id": str(appointment.id)}, db=db_session
     )
     context = await _context(db_session, test_clinic.id, "appointment_cancelled")
-    assert (context["appointment_date"], context["appointment_time"]) == (LOCAL_DATE, LOCAL_TIME)
+    assert (context["appointment_date"], context["appointment_time"]) == ("14/01/2099", LOCAL_TIME)
 
 
 @pytest.mark.asyncio

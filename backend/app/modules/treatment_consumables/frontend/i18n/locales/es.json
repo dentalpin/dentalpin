@@ -15,6 +15,7 @@
     "empty": "Aún no hay vínculos. Usa «Vincular consumible» para asociar un tratamiento con un artículo.",
     "noMatches": "Sin coincidencias",
     "duplicate": "Este tratamiento ya consume este artículo.",
-    "editTitle": "Editar consumible"
+    "editTitle": "Editar consumible",
+    "itemInactive": "Inactivo"
   }
 }

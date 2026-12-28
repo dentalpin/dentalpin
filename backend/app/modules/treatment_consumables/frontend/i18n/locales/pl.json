@@ -15,6 +15,7 @@
     "empty": "Brak powiązań. Użyj „Powiąż materiał”, aby przypisać leczeniu pozycję magazynową.",
     "noMatches": "Brak wyników",
     "duplicate": "To leczenie już zużywa tę pozycję.",
-    "editTitle": "Edytuj materiał"
+    "editTitle": "Edytuj materiał",
+    "itemInactive": "Nieaktywny"
   }
 }
