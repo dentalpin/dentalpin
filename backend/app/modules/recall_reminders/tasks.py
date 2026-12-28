@@ -84,6 +84,7 @@ async def _remind_clinic(db: AsyncSession, clinic_id: UUID, local_now: datetime)
             or_(due >= earliest + timedelta(days=days), Recall.created_at >= cutoff),
         )
         .with_for_update(of=Recall, skip_locked=True)
+        .execution_options(populate_existing=True)
     )
     clinic = await db.scalar(select(Clinic).where(Clinic.id == clinic_id))
     if clinic is None:
