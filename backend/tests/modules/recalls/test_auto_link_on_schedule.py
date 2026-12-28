@@ -278,3 +278,29 @@ async def test_invalid_explicit_recall_never_links_or_falls_back(
         assert invalid.status == (
             invalid_reason if invalid_reason in ("done", "cancelled") else "pending"
         )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["contacted_declined", "needs_review"])
+@pytest.mark.parametrize("explicit", [True, False])
+async def test_link_declined_or_review_only_when_explicit(
+    status, explicit, client, auth_headers, test_clinic, test_patient, db_session, dentist_id
+):
+    from datetime import date
+
+    recall = Recall(
+        clinic_id=test_clinic.id,
+        patient_id=test_patient.id,
+        due_month=date(2026, 8, 1),
+        reason="hygiene",
+        status=status,
+    )
+    db_session.add(recall)
+    await db_session.commit()
+    response = await _schedule(
+        client, auth_headers, str(test_patient.id), dentist_id, str(recall.id) if explicit else None
+    )
+    assert response.status_code == 201
+    await db_session.refresh(recall)
+    assert (str(recall.linked_appointment_id) == response.json()["data"]["id"]) is explicit
+    assert recall.status == ("contacted_scheduled" if explicit else status)

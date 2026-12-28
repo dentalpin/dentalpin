@@ -644,7 +644,11 @@ class RecallService:
         stmt = select(Recall).where(
             Recall.clinic_id == clinic_id,
             Recall.patient_id == patient_id,
-            Recall.status.in_(ACTIVE_STATUSES),
+            Recall.status.in_(
+                (*ACTIVE_STATUSES, "contacted_declined", "needs_review")
+                if recall_id is not None
+                else ACTIVE_STATUSES
+            ),
             Recall.linked_appointment_id.is_(None),
         )
         if recall_id is not None:
