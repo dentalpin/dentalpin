@@ -134,6 +134,25 @@ async def test_scheduling_an_appointment_links_the_recall(
             "/api/v1/recalls/", headers=auth_headers, params={"status": "to_call"}
         )
         assert [row["id"] for row in queue.json()["data"]] == [recall_id]
+        # A called recall whose appointment was cancelled remains in the cohort.
+        from datetime import date
+
+        from app.modules.recalls.service import RecallService
+
+        completed = Recall(
+            clinic_id=test_clinic.id,
+            patient_id=test_patient.id,
+            due_month=date(2026, 8, 1),
+            reason="checkup",
+            status="done",
+            contact_attempt_count=1,
+        )
+        db_session.add(completed)
+        await db_session.commit()
+        stats = await RecallService.dashboard_stats(
+            db_session, test_clinic.id, today=date(2026, 8, 15), month=date(2026, 8, 1)
+        )
+        assert stats["conversion_rate"] == 0.5
 
 
 @pytest.mark.asyncio
