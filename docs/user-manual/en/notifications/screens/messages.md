@@ -21,7 +21,7 @@ related_paths:
   - backend/app/modules/notifications/frontend/components/messages/PatientConsentStatusCard.vue
   - backend/app/modules/notifications/frontend/components/messages/MessagesRolePermissionsCard.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
-last_verified_commit: e53c3a3b
+last_verified_commit: 5103972fc
 ---
 
 # Messages
@@ -32,6 +32,7 @@ The **Messages** screen (`/messages`) lists outbound communications across email
 
 - The sidebar entry displays a numeric badge with the count of **failed** outbound messages from the last 7 days.
 - The header shows three clickable counters: **Failed (last 30 days)**, **Pending now** (`queued`, `sending`, `awaiting_manual`, plus `failed` messages that still have automatic retries remaining), and **Skipped by consent (30 days)**.
+- The 30-day window starts at the clinic's midnight 30 days before today. Clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** filters the list by that status and sets **From date** to the window's first day (and clears **To date**), so the list shows the messages the counter counted. Clicking **Pending now** clears the date range, as that counter has no window. The **Failed** / **Pending** / **Skipped by consent** shortcut buttons only change the status filter.
 
 ## Filters and table
 
