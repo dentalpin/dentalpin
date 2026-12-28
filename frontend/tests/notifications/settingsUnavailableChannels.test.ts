@@ -272,7 +272,7 @@ describe('recall timing', () => {
     respond({ settings: { appointment_reminder: { hours_before: 48 } } })
     const wrapper = await mountPage()
     const select = wrapper.findAllComponents({ name: 'USelect' })
-      .find(c => c.attributes('aria-label') === 'Recall')!
+      .find(c => ['Recall', 'notifications.types.recall_reminder'].includes(c.attributes('aria-label')))!
     expect(select.props('modelValue')).toBe(0)
     const options = select.props('items').flat()
     expect(options[1].value).toBe(14)
