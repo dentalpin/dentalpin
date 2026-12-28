@@ -111,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Il logo include già il nome della clinica",
+    "logoIncludesNameHelp": "Verrà mostrato solo il logo, senza ripetere il nome accanto.",
     "rules": "Regole",
     "appearance": "Aspetto",
     "perDay": "Limite giornaliero",
@@ -251,7 +253,27 @@
       "changeButton": "Richiedi questo orario",
       "conflict": "Questo orario non è più disponibile. Scegline un altro.",
       "rateLimited": "Troppi tentativi. Riprova più tardi.",
-      "error": "Qualcosa è andato storto. Riprova o chiama lo studio."
+      "error": "Qualcosa è andato storto. Riprova o chiama lo studio.",
+      "calendarTitle": "Aggiungi al mio calendario",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "Scarica (.ics) · Apple / Outlook",
+      "calendarNote": "Solo data, ora e clinica. Nessun dato clinico."
+    },
+    "latestStart": {
+      "title": "Ultimo orario di inizio per le prenotazioni online",
+      "help": "Online non saranno proposti appuntamenti che iniziano dopo questo orario. La clinica può continuare a prenotare a qualsiasi ora.",
+      "unlimited": "Senza limite",
+      "example": "Con 18:30, l’ultimo appuntamento online inizia alle 18:30, anche se è lungo.",
+      "description": "Minuti dalla mezzanotte nel fuso orario della clinica.",
+      "days": {
+        "monday": "Lunedì",
+        "tuesday": "Martedì",
+        "wednesday": "Mercoledì",
+        "thursday": "Giovedì",
+        "friday": "Venerdì",
+        "saturday": "Sabato",
+        "sunday": "Domenica"
+      }
     }
   }
 }

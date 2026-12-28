@@ -9,6 +9,8 @@ related_endpoints:
   - GET /api/v1/online_booking/requests/{request_id}/free-slots
   - POST /api/v1/online_booking/requests/{request_id}/accept
   - POST /api/v1/online_booking/requests/{request_id}/reject
+  - GET /api/v1/settings/{module}
+  - PATCH /api/v1/settings/{module}
   - GET /api/v1/online_booking/settings/integration
   - POST /api/v1/online_booking/settings/integration/secret
   - DELETE /api/v1/online_booking/settings/integration/secret
@@ -24,7 +26,7 @@ related_permissions:
   - agenda.cabinets.read
 related_paths:
   - backend/app/modules/online_booking/frontend/pages/online-booking/index.vue
-last_verified_commit: 0000000
+last_verified_commit: e49386379
 ---
 # Solicitudes online
 
@@ -40,7 +42,7 @@ Al crear un paciente nuevo, el nombre y los apellidos son obligatorios, igual qu
 
 Al crear y confirmar una solicitud se comprueban las citas y retenciones del profesional configurado; al aceptarla, las del profesional y el gabinete que elijas. La agenda permite crear o mover citas solapadas; si una cita posterior ocupa el hueco, la siguiente decisión de reserva rechazará el conflicto.
 
-Los administradores pueden abrir **Ajustes de la página pública** para activar la reserva y configurar el profesional responsable, la URL, el intervalo de inicio, la ventana, el aviso mínimo y los motivos con nombre en español e inglés, duración, estado y orden. Desactiva los motivos que ya no ofreces para conservar las solicitudes antiguas. Sube un logo PNG, JPG o WebP de hasta 512 KB y 1024 × 1024 píxeles, sin animación. Se eliminan sus metadatos al guardarlo. Indica la URL de la política de privacidad (https) y, si incrustas la página en tu web, las webs autorizadas; la dirección de la página aparece bajo esos campos (más detalles en [Página pública de reserva](booking-page.md)). Guarda antes de pulsar **Ver página pública**. Los festivos y cierres se gestionan en Horarios de la clínica, en Fechas especiales.
+Los administradores pueden abrir **Ajustes de la página pública** para activar la reserva y configurar el profesional responsable, la URL, el intervalo de inicio, la ventana, el aviso mínimo y los motivos con nombre en español e inglés, duración, estado y orden. Desactiva los motivos que ya no ofreces para conservar las solicitudes antiguas. Sube un logo PNG, JPG o WebP de hasta 512 KB y 1024 × 1024 píxeles, sin animación. Se eliminan sus metadatos al guardarlo. Debajo del logo puedes marcar **El logo ya incluye el nombre de la clínica** (apagada de serie y desactivada si no hay logo) para que la página de gestión de cita muestre solo el logo, sin repetir el nombre al lado, y se guarda al pulsar **Guardar**. Indica la URL de la política de privacidad (https) y, si incrustas la página en tu web, las webs autorizadas; la dirección de la página aparece bajo esos campos (más detalles en [Página pública de reserva](booking-page.md)). Guarda antes de pulsar **Ver página pública**. Los festivos y cierres se gestionan en Horarios de la clínica, en Fechas especiales.
 
 En Ajustes, configura las reglas, los márgenes por motivo y los límites diarios, semanales y por contacto. Los límites vacíos no restringen. Los límites y márgenes solo cuentan las solicitudes y citas del profesional responsable. Una reserva aceptada cuenta en el día de su cita: si mueves la visita cuenta en el nuevo día, y si la cancelas o la marcas como no presentada libera la plaza. Elige si preguntar si ya es paciente y si permitir un comentario; el formulario pide no incluir datos médicos. La URL opcional de redirección debe utilizar HTTPS.
 
@@ -77,3 +79,6 @@ Para conectar una integración, un administrador abre **Ajustes de la página p�
 Estas solicitudes no pasan por la página pública ni por su enlace de privacidad. Acuerda con el proveedor de la integración que informe a la persona, durante la llamada o el chat, de quién recoge sus datos y para qué.
 
 El formulario también muestra un calendario mensual con las horas libres del profesional elegido: los días con huecos salen en verde y los cerrados, apagados. Elige un día y una hora para rellenar Fecha y Hora (siguen siendo editables).
+
+
+En los ajustes de reservas online, **Hora límite para reservar online** permite fijar un límite opcional para cada día. Los huecos que empiezan exactamente a esa hora siguen disponibles, incluso para citas largas. La clínica puede seguir citando más tarde. Elige **Sin límite** para quitar un límite y guarda los cambios.

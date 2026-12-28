@@ -22,6 +22,8 @@ related_endpoints:
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
   - DELETE /api/v1/odontogram/treatments/{treatment_id}
+  - GET /api/v1/patients_clinical/legal-guardian-candidates
+  - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -29,12 +31,16 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - patients_clinical.emergency.read
+  - patients_clinical.emergency.write
   - notifications.logs.read
   - odontogram.treatments.write
   - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
+  - backend/app/modules/patients_clinical/router.py
+  - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
@@ -43,7 +49,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 672c1eeb
+last_verified_commit: 38df168e7
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -66,6 +72,8 @@ one click reaches the detail.
 On the **Info** tab, the *Personal info* and *Contact* cards always show gender, document, profession, workplace, notes and address; a missing value appears as an em dash (—), so incomplete records are easy to spot and fix with **Edit**.
 
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
+
+In **Edit → Legal guardian**, users who can edit legal guardians and read patients can use the **Search registered guardian** box (by name, ID number, or phone, keyboard-accessible). Results mask the ID number and deduplicate active patients against guardians already entered on other records. Selecting a candidate copies name, ID number, phone, email, and address without changing the relationship or saving automatically; if fields already contain data, it asks for confirmation before replacing them. When there are no results, you can enter details manually as before.
 
 In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
 

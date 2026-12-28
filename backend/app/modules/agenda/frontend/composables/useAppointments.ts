@@ -1,3 +1,4 @@
+import { toWallClockIso } from '../utils/date'
 import type { Appointment, AppointmentCreate, AppointmentStatus, AppointmentUpdate, PaginatedResponse, ApiResponse } from '~~/app/types'
 
 export function useAppointments() {
@@ -43,8 +44,9 @@ export function useAppointments() {
       const byId = new Map<string, Appointment>()
       for (let page = 1; page <= MAX_PAGES; page++) {
         const params = new URLSearchParams({
-          start_date: startDate.toISOString(),
-          end_date: endDate.toISOString(),
+          // Clinic wall-clock bounds, read in the clinic's zone (#1899).
+          start_date: toWallClockIso(startDate),
+          end_date: toWallClockIso(endDate),
           page: String(page),
           page_size: String(PAGE_SIZE)
         })

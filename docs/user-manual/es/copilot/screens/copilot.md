@@ -59,6 +59,10 @@ primeras encadenan varios pasos:
 
 Solo ves los chips de las acciones que tu rol permite.
 
+Cuando se cancela una cita de hoy que aún no ha empezado, el asistente
+muestra además un aviso con la hora liberada y ofrece buscar un paciente
+para ese hueco. El aviso caduca a esa hora.
+
 ## Pendientes
 
 La pestaña **Pendientes** reúne el trabajo abierto sobre el que puedes

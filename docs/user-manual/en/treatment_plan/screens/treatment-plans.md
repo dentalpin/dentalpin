@@ -9,6 +9,7 @@ related_endpoints:
   - GET /api/v1/treatment_plan/treatment-plans/patient/{patient_id}
   - GET /api/v1/treatment_plan/treatment-plans/pipeline
   - GET /api/v1/treatment_plan/treatment-plans/{plan_id}
+  - GET /api/v1/treatment_plan/treatment-plans/{plan_id}/deletion-preview
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/reorder
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/items/{item_id}/complete
   - PATCH /api/v1/treatment_plan/treatment-plans/{plan_id}/status
@@ -32,8 +33,9 @@ related_permissions:
   - treatment_plan.plans.reactivate
 related_paths:
   - backend/app/modules/treatment_plan/frontend/pages/treatment-plans/index.vue
+  - backend/app/modules/treatment_plan/frontend/components/treatment-plans/PlansListPanel.vue
   - backend/app/modules/treatment_plan/router.py
-last_verified_commit: f5a2f2cf
+last_verified_commit: 3da239a6
 ---
 
 # Plans inbox
@@ -56,6 +58,7 @@ surfaces the follow-up queue.
   WhatsApp buttons.
 - **Search and filters.** Search by patient, title or plan number; filter
   by assigned professional, creation date, and closure reason.
+  You can omit accents in the name or title.
 - **Budget sync.** Each plan has a linked budget (or creates one on
   confirm). Plan changes propagate to the budget via snapshot
   events — no need to edit the budget by hand.
@@ -85,6 +88,20 @@ closed instead of deleted. If the draft already had a quote that was
 not yet accepted, deleting the plan cancels that quote, so the patient
 can no longer sign it. A draft whose quote was already accepted (a
 reactivated plan) cannot be deleted; close it instead.
+
+In **List**, select the bin on the draft. If the plan has no production
+entries, confirm deletion as usual. Otherwise check the count and total.
+
+- **Delete plan and keep entries** is the default for work performed.
+- **Delete plan and remove unlinked entries** removes the indicated entries
+  for a plan created by mistake. Check the amount first. Both options
+  preserve payments.
+
+A linked invoice protects every instalment of the treatment, including
+partial invoices and drafts. The link identifies the treatment as a whole.
+If you see the warning about unlinked invoices, check manual or imported
+invoices before removing entries. The system checks the links again at
+deletion.
 
 ## Log a contact
 

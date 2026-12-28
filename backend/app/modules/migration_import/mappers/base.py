@@ -12,8 +12,9 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from ..models import EntityMapping
+from ..models import EntityMapping, ImportJob
 
 if TYPE_CHECKING:
     from ..dpmf import DpmfHandle
@@ -22,6 +23,30 @@ if TYPE_CHECKING:
 _SKIP_SUFFIX = ".__skipped__"
 _SKIP_SENTINEL_TABLE = "__skipped__"
 _SKIP_SENTINEL_ID = UUID("00000000-0000-0000-0000-000000000000")
+
+
+def unfinished_job_ids(clinic_id: UUID, job_id: UUID) -> Any:
+    """This job and the failed ones no later run has completed (#1784).
+
+    A failed job did not finish the post-pipeline passes, and what it
+    imported stays mapped under its own id when the file is uploaded again.
+    Once a later run completed, that is done: doing it again would undo what
+    staff changed since, such as a role.
+    """
+    later = aliased(ImportJob)
+    finished_by_a_later_run = (
+        select(later.id)
+        .where(
+            later.clinic_id == ImportJob.clinic_id,
+            later.status == "completed",
+            later.completed_at > ImportJob.started_at,
+        )
+        .exists()
+    )
+    return select(ImportJob.id).where(
+        ImportJob.clinic_id == clinic_id,
+        (ImportJob.id == job_id) | ((ImportJob.status == "failed") & ~finished_by_a_later_run),
+    )
 
 
 class MappingResolver:

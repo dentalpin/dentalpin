@@ -48,7 +48,7 @@ async def _member_user_id(db: AsyncSession, clinic: Clinic) -> UUID:
 
 async def _appointment(db: AsyncSession, clinic: Clinic) -> UUID:
     patient = await _patient(db, clinic)
-    start = datetime(2026, 10, 20, 9, 0, tzinfo=UTC)
+    start = datetime(2099, 10, 20, 9, 0, tzinfo=UTC)
     appointment = Appointment(
         id=uuid4(),
         clinic_id=clinic.id,
@@ -115,7 +115,7 @@ async def test_appointment_cancelled_enqueues_for_the_owning_clinic(
     assert len(calls) == 1
     assert calls[0]["clinic_id"] == test_clinic.id
     assert calls[0]["notification_type"] == "appointment_cancelled"
-    assert calls[0]["context"]["appointment_start_at"] == "2026-10-20T09:00:00+00:00"
+    assert calls[0]["context"]["appointment_start_at"] == "2099-10-20T09:00:00+00:00"
 
 
 @pytest.mark.asyncio

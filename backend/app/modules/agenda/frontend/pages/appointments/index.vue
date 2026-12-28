@@ -2,6 +2,7 @@
 import type { Appointment } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { defineAsyncComponent } from 'vue'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { countAppointmentOverlaps } from '../../composables/countAppointmentOverlaps'
 import { createAppointmentDate } from '../../utils/createDate'
@@ -54,11 +55,16 @@ const initialPlanId = ref<string | undefined>(
 // View mode state
 const viewMode = ref<'week' | 'day' | 'kanban'>('week')
 
+// The clinic's today: the grid is drawn on its wall-clock, so the
+// browser's own date would open on the wrong day when the zones differ
+// (#1899).
+const clinicTodayDate = () => clinicNow(clinic.currentClinic.value?.timezone)
+
 // Week state (for weekly view)
-const currentWeekStart = ref<Date>(getMonday(new Date()))
+const currentWeekStart = ref<Date>(getMonday(clinicTodayDate()))
 
 // Day state (for daily view)
-const currentDate = ref<Date>(new Date())
+const currentDate = ref<Date>(clinicTodayDate())
 
 // Cabinet filter state
 const selectedCabinets = ref<string[]>([])
@@ -606,7 +612,7 @@ async function handleAppointmentResize(appointmentId: string, newEndTime: string
 // Open create modal from header button
 function openCreateModal(requested?: Date) {
   selectedAppointment.value = null
-  initialDate.value = createAppointmentDate(viewMode.value, currentDate.value, new Date(), requested)
+  initialDate.value = createAppointmentDate(viewMode.value, currentDate.value, clinicTodayDate(), requested)
   initialTime.value = '09:00'
   initialEndTime.value = undefined
   initialProfessionalId.value = undefined

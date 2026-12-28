@@ -1,6 +1,6 @@
 ---
 module: schedules
-last_verified_commit: 0e9a0ac
+last_verified_commit: 46fe3638a
 ---
 
 # Schedules
@@ -30,16 +30,20 @@ the agenda keeps working with a default 08:00–21:00 fallback.
 1. Go to **Settings → Workspace → Clinic hours**.
 2. The **Weekly schedule** card shows one row per weekday. Toggle
    *Closed* or set the open / close times.
-3. The **Overrides** card lists upcoming exceptions. Click **New
-   override** to add one — pick the date(s), set hours or mark as
-   closed, and save.
+3. The **Special dates** card shows only active and upcoming overrides by
+   default (`end_date >= today`), ordered from nearest to furthest. Past
+   overrides are collapsed behind the **Show past (N)** button (ordered most
+   recent first) and can still be edited or deleted from there. Click
+   **Add** to create one — pick the date(s), set hours or mark as closed,
+   and save.
 
 ## Professional schedules
 
 1. Go to **Settings → Workspace → Professional schedules**.
 2. Pick a professional from the dropdown. If your role is gated to
    *own* hours only, the dropdown is fixed to you.
-3. Edit weekly hours and overrides the same way as for the clinic.
+3. Edit weekly hours and special dates the same way as for the clinic.
+   Switching professionals collapses the past overrides section again.
 
 A professional with no hours of their own follows the clinic's. Leave every
 day empty and save to go back to that. For time off, add an absence.

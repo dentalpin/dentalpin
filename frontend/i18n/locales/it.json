@@ -502,7 +502,10 @@
         "imagingStudy": "Studio di imaging",
         "orthoCaseCreated": "Caso ortodontico aperto",
         "orthoStatusChanged": "Stato ortodontico aggiornato",
-        "orthoControl": "Controllo ortodontico"
+        "orthoControl": "Controllo ortodontico",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Tutte",
@@ -597,7 +600,20 @@
       "addressPlaceholder": "Indirizzo del tutore",
       "notes": "Note",
       "notesPlaceholder": "Osservazioni aggiuntive...",
-      "remove": "Rimuovi tutore"
+      "remove": "Rimuovi tutore",
+      "lookup": {
+        "label": "Cerca tutore già registrato",
+        "placeholder": "Nome, documento o telefono...",
+        "searching": "Ricerca in corso...",
+        "noResults": "Nessun risultato trovato. Puoi inserire i dati manualmente.",
+        "sourcePatient": "Paziente",
+        "sourceGuardian": "Tutore",
+        "copiedFrom": "Dati copiati da {name}. Controllali e salva",
+        "confirmTitle": "Sostituire i dati attuali?",
+        "confirmBody": "Ci sono già dati inseriti per il tutore. Sostituirli con quelli di {name}?",
+        "confirmAction": "Sostituisci dati",
+        "cancelAction": "Annulla"
+      }
     }
   },
   "patientDetail": {
@@ -927,6 +943,15 @@
         "sameArchRequired": "I denti devono trovarsi nella stessa arcata"
       },
       "sectionLabel": "Trattamenti su più denti"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1662,6 +1687,8 @@
     "deleteFailed": "Impossibile eliminare"
   },
   "common": {
+    "viewPdf": "Visualizza PDF",
+    "pdfLoadError": "Impossibile caricare il PDF. Riprova.",
     "andMore": "+{count} altri",
     "save": "Salva",
     "add": "Aggiungi",
@@ -1962,6 +1989,7 @@
     "categoryOrder": "Ordine",
     "noCategories": "Nessuna categoria. Creane una o carica il listino predefinito.",
     "inactiveCategories": "Categorie inattive",
+    "inactiveCategoryGroup": "Trattamenti di categorie eliminate",
     "reactivate": "Riattiva",
     "deleteCategoryConfirm": "La categoria sarà disattivata; i suoi trattamenti restano. Continuare?",
     "systemCategoryNote": "Le categorie di sistema non possono essere modificate o eliminate.",
@@ -2103,6 +2131,15 @@
     },
     "filters": {
       "allStatuses": "Tutti gli stati"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Eliminare questo piano di cura?",
@@ -2432,6 +2469,7 @@
     "actions": {
       "send": "Invia al paziente",
       "accept": "Accetta preventivo",
+      "sendAgain": "Invia di nuovo",
       "acceptPartial": "Accetta selezionati",
       "reject": "Rifiuta",
       "cancel": "Annulla preventivo",
@@ -2599,7 +2637,8 @@
     },
     "validity": {
       "expired": "Scaduto",
-      "expiresIn": "Scade tra {days} g"
+      "expiresIn": "Scade tra {days} g",
+      "expiresToday": "Scade oggi"
     },
     "pdf": {
       "generating": "Generazione del PDF...",
@@ -2853,15 +2892,18 @@
     "missingSchedules": "Il modulo Orari è inattivo. I promemoria usano le ore.",
     "missingHours": "Nessun orario settimanale. I promemoria usano le ore finché non imposti gli orari.",
     "reminderMode": "Orario promemoria",
-    "byHours": "hour before | hours before",
-    "byOpenDays": "open day before | open days before",
-    "atClinicTime": "at",
+    "recallOnCreation": "Invia alla creazione",
+    "recallDaysBefore": "{count} giorno prima | {count} giorni prima",
+    "byHours": "ora prima | ore prima",
+    "byOpenDays": "giorno di apertura prima | giorni di apertura prima",
+    "openDaysHint": "I giorni di chiusura dello studio non contano. Se scegli 1 giorno, il promemoria per un appuntamento di lunedì viene inviato il venerdì, se lo studio è aperto quel giorno.",
+    "atClinicTime": "alle",
     "calendarRange": "Inserisci da 1 a 30 giorni e un orario valido.",
     "hoursBefore": "h prima",
-    "sendPrefix": "Send",
-    "atClinicTimeLabel": "Send time (clinic time)",
-    "fallbackToggle": "Fallback: {hours} h",
-    "fallbackIntro": "If the calendar is missing, send",
+    "sendPrefix": "Invia",
+    "atClinicTimeLabel": "Ora di invio (ora della clinica)",
+    "fallbackToggle": "Riserva: {hours} h",
+    "fallbackIntro": "Se manca il calendario, invia",
     "hoursBeforeRange": "Inserisci un numero intero di ore da 1 a 168.",
     "testConnection": "Prova connessione",
     "testEmailTitle": "Invia e-mail di prova",

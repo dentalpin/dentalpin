@@ -162,6 +162,7 @@ def _build_event_payload(recall: Recall) -> dict[str, Any]:
         "due_month": recall.due_month.isoformat(),
         "priority": recall.priority,
         "status": recall.status,
+        "recommended_by": str(recall.recommended_by) if recall.recommended_by else None,
     }
 
 
