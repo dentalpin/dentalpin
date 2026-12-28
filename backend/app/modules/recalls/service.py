@@ -782,7 +782,7 @@ class RecallService:
         # closure without a call or a linked visit is not a conversion.
         target_month = _normalize_due_month(month or today)
         contacted = or_(
-            Recall.status.in_(("contacted_no_answer", "contacted_declined", "contacted_scheduled")),
+            Recall.status.startswith("contacted_", autoescape=True),
             Recall.contact_attempt_count > 0,
             Recall.linked_appointment_id.is_not(None),
         )

@@ -204,3 +204,17 @@ async def test_conversion_includes_attempted_cancelled_recall(
         db_session, test_clinic.id, today=date(2026, 11, 24), month=month
     )
     assert stats["conversion_rate"] == 0.5
+
+
+@pytest.mark.asyncio
+async def test_conversion_recognizes_contacted_status_prefix(db_session, test_clinic, test_patient):
+    month = date(2026, 11, 1)
+    done = _recall(test_clinic, test_patient, month, None, "done")
+    done.contact_attempt_count = 1
+    contacted = _recall(test_clinic, test_patient, month, None, "contacted_other")
+    db_session.add_all([done, contacted])
+    await db_session.commit()
+    stats = await RecallService.dashboard_stats(
+        db_session, test_clinic.id, today=date(2026, 11, 24), month=month
+    )
+    assert stats["conversion_rate"] == 0.5
