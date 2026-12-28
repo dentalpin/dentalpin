@@ -600,7 +600,20 @@
       "addressPlaceholder": "Indirizzo del tutore",
       "notes": "Note",
       "notesPlaceholder": "Osservazioni aggiuntive...",
-      "remove": "Rimuovi tutore"
+      "remove": "Rimuovi tutore",
+      "lookup": {
+        "label": "Cerca tutore già registrato",
+        "placeholder": "Nome, documento o telefono...",
+        "searching": "Ricerca in corso...",
+        "noResults": "Nessun risultato trovato. Puoi inserire i dati manualmente.",
+        "sourcePatient": "Paziente",
+        "sourceGuardian": "Tutore",
+        "copiedFrom": "Dati copiati da {name}. Controllali e salva",
+        "confirmTitle": "Sostituire i dati attuali?",
+        "confirmBody": "Ci sono già dati inseriti per il tutore. Sostituirli con quelli di {name}?",
+        "confirmAction": "Sostituisci dati",
+        "cancelAction": "Annulla"
+      }
     }
   },
   "patientDetail": {

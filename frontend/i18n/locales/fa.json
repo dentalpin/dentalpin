@@ -600,7 +600,20 @@
       "addressPlaceholder": "نشانی سرپرست",
       "notes": "یادداشت‌ها",
       "notesPlaceholder": "توضیحات بیشتر...",
-      "remove": "حذف سرپرست"
+      "remove": "حذف سرپرست",
+      "lookup": {
+        "label": "جستجوی سرپرست ثبت‌شده",
+        "placeholder": "نام، شماره شناسایی یا تلفن...",
+        "searching": "در حال جستجو...",
+        "noResults": "نتیجه‌ای یافت نشد. می‌توانید اطلاعات را به صورت دستی وارد کنید.",
+        "sourcePatient": "بیمار",
+        "sourceGuardian": "سرپرست",
+        "copiedFrom": "اطلاعات از {name} کپی شد. بررسی و ذخیره کنید",
+        "confirmTitle": "جایگزینی اطلاعات فعلی؟",
+        "confirmBody": "اطلاعات سرپرست قبلاً وارد شده است. با اطلاعات {name} جایگزین شود؟",
+        "confirmAction": "جایگزینی اطلاعات",
+        "cancelAction": "انصراف"
+      }
     }
   },
   "patientDetail": {

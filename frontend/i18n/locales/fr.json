@@ -600,7 +600,20 @@
       "addressPlaceholder": "Adresse du tuteur",
       "notes": "Notes",
       "notesPlaceholder": "Remarques supplémentaires...",
-      "remove": "Supprimer le tuteur"
+      "remove": "Supprimer le tuteur",
+      "lookup": {
+        "label": "Rechercher un tuteur déjà enregistré",
+        "placeholder": "Nom, pièce d'identité ou téléphone...",
+        "searching": "Recherche...",
+        "noResults": "Aucun résultat trouvé. Vous pouvez saisir les données manuellement.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Tuteur",
+        "copiedFrom": "Données copiées depuis {name}. Vérifiez et enregistrez",
+        "confirmTitle": "Remplacer les données actuelles ?",
+        "confirmBody": "Des données de tuteur sont déjà saisies. Les remplacer par celles de {name} ?",
+        "confirmAction": "Remplacer",
+        "cancelAction": "Annuler"
+      }
     }
   },
   "patientDetail": {

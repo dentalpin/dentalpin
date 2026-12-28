@@ -235,6 +235,24 @@ class LegalGuardianResponse(LegalGuardianBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class GuardianCandidateSummary(BaseModel):
+    source: Literal["patient", "guardian"]
+    source_id: UUID
+    name: str
+    dni_masked: str | None = None
+    phone: str | None = None
+
+
+class GuardianCandidateDetail(BaseModel):
+    source: Literal["patient", "guardian"]
+    source_id: UUID
+    name: str
+    dni: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    address: str | None = None
+
+
 # --- Aggregate medical history (legacy-shaped payload for the form) -----
 
 

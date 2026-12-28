@@ -599,7 +599,20 @@
       "addressPlaceholder": "عنوان الولي",
       "notes": "ملاحظات",
       "notesPlaceholder": "ملاحظات إضافية...",
-      "remove": "إزالة الولي"
+      "remove": "إزالة الولي",
+      "lookup": {
+        "label": "البحث عن ولي أمر مسجل",
+        "placeholder": "الاسم أو رقم الهوية أو الهاتف...",
+        "searching": "جارٍ البحث...",
+        "noResults": "لم يتم العثور على نتائج. يمكنك إدخال البيانات يدويًا.",
+        "sourcePatient": "مريض",
+        "sourceGuardian": "ولي أمر",
+        "copiedFrom": "تم نسخ البيانات من {name}. راجعها واحفظ",
+        "confirmTitle": "استبدال البيانات الحالية؟",
+        "confirmBody": "توجد بيانات مسجلة مسبقًا لولي الأمر. هل تريد استبدالها ببيانات {name}؟",
+        "confirmAction": "استبدال البيانات",
+        "cancelAction": "إلغاء"
+      }
     },
     "editLegalGuardian": "تعديل الولي الشرعي"
   },

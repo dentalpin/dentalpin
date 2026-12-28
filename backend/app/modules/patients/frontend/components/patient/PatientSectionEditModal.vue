@@ -513,7 +513,10 @@ const canSave = computed(() => {
           v-else-if="section === 'guardian'"
           class="space-y-4 max-h-[65vh] overflow-y-auto pe-1"
         >
-          <LegalGuardianForm v-model="guardianForm" />
+          <LegalGuardianForm
+            v-model="guardianForm"
+            :exclude-patient-id="patient?.id"
+          />
         </div>
 
         <!-- Billing Form -->

@@ -600,7 +600,20 @@
       "addressPlaceholder": "अभिभावक का पता",
       "notes": "टिप्पणियाँ",
       "notesPlaceholder": "अतिरिक्त टिप्पणियाँ...",
-      "remove": "अभिभावक हटाएँ"
+      "remove": "अभिभावक हटाएँ",
+      "lookup": {
+        "label": "पंजीकृत अभिभावक खोजें",
+        "placeholder": "नाम, पहचान संख्या या फ़ोन...",
+        "searching": "खोजा जा रहा है...",
+        "noResults": "कोई परिणाम नहीं मिला। आप विवरण मैन्युअल रूप से दर्ज कर सकते हैं।",
+        "sourcePatient": "रोगी",
+        "sourceGuardian": "अभिभावक",
+        "copiedFrom": "{name} से विवरण कॉपी किए गए। समीक्षा करें और सहेजें",
+        "confirmTitle": "वर्तमान विवरण बदलें?",
+        "confirmBody": "अभिभावक के विवरण पहले से भरे हुए हैं। क्या इन्हें {name} के विवरण से बदलें?",
+        "confirmAction": "विवरण बदलें",
+        "cancelAction": "रद्द करें"
+      }
     }
   },
   "patientDetail": {

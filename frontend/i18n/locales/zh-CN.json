@@ -600,7 +600,20 @@
       "addressPlaceholder": "监护人地址",
       "notes": "备注",
       "notesPlaceholder": "补充说明...",
-      "remove": "移除监护人"
+      "remove": "移除监护人",
+      "lookup": {
+        "label": "搜索已登记的监护人",
+        "placeholder": "姓名、证件号或电话...",
+        "searching": "搜索中...",
+        "noResults": "未找到结果。您可以手动输入信息。",
+        "sourcePatient": "患者",
+        "sourceGuardian": "监护人",
+        "copiedFrom": "已从 {name} 复制信息。请核对并保存",
+        "confirmTitle": "替换当前信息？",
+        "confirmBody": "已填写监护人信息。是否替换为 {name} 的信息？",
+        "confirmAction": "替换信息",
+        "cancelAction": "取消"
+      }
     }
   },
   "patientDetail": {

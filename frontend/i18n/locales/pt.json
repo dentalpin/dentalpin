@@ -600,7 +600,20 @@
       "addressPlaceholder": "Endereço do responsável",
       "notes": "Notas",
       "notesPlaceholder": "Observações adicionais...",
-      "remove": "Remover responsável"
+      "remove": "Remover responsável",
+      "lookup": {
+        "label": "Pesquisar tutor já registado",
+        "placeholder": "Nome, documento ou telefone...",
+        "searching": "A pesquisar...",
+        "noResults": "Nenhum resultado encontrado. Pode introduzir os dados manualmente.",
+        "sourcePatient": "Paciente",
+        "sourceGuardian": "Tutor",
+        "copiedFrom": "Dados copiados de {name}. Reveja e guarde",
+        "confirmTitle": "Substituir os dados atuais?",
+        "confirmBody": "Já existem dados preenchidos para o tutor. Substituí-los pelos de {name}?",
+        "confirmAction": "Substituir dados",
+        "cancelAction": "Cancelar"
+      }
     }
   },
   "patientDetail": {

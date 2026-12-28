@@ -22,6 +22,8 @@ related_endpoints:
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
   - DELETE /api/v1/odontogram/treatments/{treatment_id}
+  - GET /api/v1/patients_clinical/legal-guardian-candidates
+  - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
 related_permissions:
   - patients.read
   - patients.write
@@ -29,12 +31,16 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - patients_clinical.emergency.read
+  - patients_clinical.emergency.write
   - notifications.logs.read
   - odontogram.treatments.write
   - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
+  - backend/app/modules/patients_clinical/router.py
+  - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
@@ -43,7 +49,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 672c1eeb
+last_verified_commit: 38df168e7
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -66,6 +72,8 @@ En **Editar → Datos demográficos** también editas la **Dirección** del paci
 En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran siempre género, documento, profesión, lugar de trabajo, notas y dirección; si falta un dato aparece un guion largo (—), así que los registros incompletos se detectan y se completan fácilmente con **Editar**.
 
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
+
+En **Editar → Tutor legal**, quienes tienen permiso para editar el tutor y consultar pacientes pueden usar la caja **Buscar tutor ya registrado** (por nombre, DNI o teléfono, navegable con teclado). La lista muestra el DNI enmascarado y unifica pacientes activos con tutores ya anotados en otras fichas. Al elegir una persona se copian nombre, DNI, teléfono, email y dirección sin cambiar la relación ni guardar automáticamente; si ya había datos escritos, pide confirmación antes de sustituirlos. Si no hay resultados, los datos se siguen escribiendo a mano como siempre.
 
 En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
 
