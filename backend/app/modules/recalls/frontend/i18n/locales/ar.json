@@ -15,7 +15,8 @@
       "toCall": "بانتظار الاتصال",
       "any": "أي",
       "allMonths": "كل الأشهر",
-      "thisMonth": "هذا الشهر"
+      "thisMonth": "هذا الشهر",
+      "showClosed": "إظهار المكتمل"
     },
     "counters": {
       "due_this_week": "هذا الأسبوع",

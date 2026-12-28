@@ -15,7 +15,8 @@
       "toCall": "Felhívandó",
       "any": "Bármelyik",
       "allMonths": "Minden hónap",
-      "thisMonth": "Ez a hónap"
+      "thisMonth": "Ez a hónap",
+      "showClosed": "Befejezettek megjelenítése"
     },
     "counters": {
       "due_this_week": "Ezen a héten",

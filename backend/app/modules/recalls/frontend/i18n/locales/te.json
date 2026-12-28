@@ -15,7 +15,8 @@
       "toCall": "కాల్ చేయాల్సినవి",
       "any": "ఏదైనా",
       "allMonths": "అన్ని నెలలు",
-      "thisMonth": "ఈ నెల"
+      "thisMonth": "ఈ నెల",
+      "showClosed": "పూర్తయినవి చూపించు"
     },
     "counters": {
       "due_this_week": "ఈ వారం",

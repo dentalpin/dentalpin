@@ -15,7 +15,8 @@
       "toCall": "Do kontaktu",
       "any": "Dowolny",
       "allMonths": "Wszystkie miesiące",
-      "thisMonth": "Ten miesiąc"
+      "thisMonth": "Ten miesiąc",
+      "showClosed": "Pokaż zakończone"
     },
     "counters": {
       "due_this_week": "Ten tydzień",

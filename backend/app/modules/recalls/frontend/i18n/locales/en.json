@@ -15,7 +15,8 @@
       "toCall": "To call",
       "any": "Any",
       "allMonths": "All months",
-      "thisMonth": "This month"
+      "thisMonth": "This month",
+      "showClosed": "Show completed"
     },
     "counters": {
       "due_this_week": "This week",

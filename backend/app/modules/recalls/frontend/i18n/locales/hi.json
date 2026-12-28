@@ -15,7 +15,8 @@
       "toCall": "फ़ोन करना है",
       "any": "कोई भी",
       "allMonths": "सभी महीने",
-      "thisMonth": "इस महीने"
+      "thisMonth": "इस महीने",
+      "showClosed": "पूरे हुए दिखाएँ"
     },
     "counters": {
       "due_this_week": "इस सप्ताह",

@@ -15,7 +15,8 @@
       "toCall": "برای تماس",
       "allMonths": "همه ماه‌ها",
       "any": "همه",
-      "thisMonth": "این ماه"
+      "thisMonth": "این ماه",
+      "showClosed": "نمایش موارد تکمیل‌شده"
     },
     "counters": {
       "due_this_week": "این هفته",

@@ -147,6 +147,25 @@ describe('Recalls call list paging (#1456)', () => {
     expect(wrapper.findComponent({ name: 'UCard' }).exists()).toBe(false)
   })
 
+  it('shows closed only for All', async () => {
+    wrapper = await mountPage()
+    const status = wrapper.findAllComponents({ name: 'USelectMenu' })[1]!
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[0]!
+    expect(toggle.props('disabled')).toBe(true)
+    status.vm.$emit('update:modelValue', '__any__')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(false)
+    expect(lastListQuery().get('exclude_closed')).toBe('true')
+    toggle.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+    status.vm.$emit('update:modelValue', 'done')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(true)
+    expect(lastListQuery().get('status')).toBe('done')
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+  })
+
   it('distinguishes no data from zero conversions', () => {
     expect(formatConversion(null)).toBe('–')
     expect(formatConversion(0)).toBe('0%')
@@ -169,7 +188,7 @@ describe('Recalls call list paging (#1456)', () => {
   it('ignores the month while showing overdue calls and allows clearing it', async () => {
     wrapper = await mountPage()
     const month = wrapper.findComponent({ name: 'MonthPickerDropdown' })
-    const toggle = wrapper.findComponent({ name: 'USwitch' })
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[1]!
     const initial = lastListQuery().get('month')
     expect(initial).toBeTruthy()
     toggle.vm.$emit('update:modelValue', true)

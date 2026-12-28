@@ -15,7 +15,8 @@
       "toCall": "Por llamar",
       "any": "Todos",
       "allMonths": "Todos los meses",
-      "thisMonth": "Mes actual"
+      "thisMonth": "Mes actual",
+      "showClosed": "Mostrar completados"
     },
     "counters": {
       "due_this_week": "Esta semana",

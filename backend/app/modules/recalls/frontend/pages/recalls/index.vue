@@ -35,6 +35,7 @@ const priority = ref<RecallPriority | typeof ANY>((route.query.priority as Recal
 const overdue = ref<boolean>(route.query.overdue === 'true')
 const patientId = ref<string | undefined>((route.query.patient_id as string) || undefined)
 
+const showClosed = ref(route.query.closed === '1' || (!!route.query.patient_id && !route.query.status))
 const dueFrom = ref<string | undefined>((route.query.due_from as string) || undefined)
 const dueTo = ref<string | undefined>((route.query.due_to as string) || undefined)
 type ContactCard = 'week' | 'month' | 'overdue' | 'next'
@@ -54,6 +55,7 @@ function applyCard(card: ContactCard) {
   priority.value = ANY
   patientId.value = undefined
   status.value = 'to_call'
+  showClosed.value = false
   overdue.value = card === 'overdue'
   dueFrom.value = undefined
   dueTo.value = undefined
@@ -130,7 +132,10 @@ function filterParams(): Record<string, unknown> {
     status: status.value === ANY ? undefined : status.value || undefined,
     priority: priority.value === ANY ? undefined : priority.value || undefined,
     overdue: overdue.value || undefined,
-    patient_id: patientId.value
+    patient_id: patientId.value,
+    exclude_closed: status.value === ANY && !showClosed.value ? true : undefined,
+    include_archived_patients: patientId.value ? true : undefined,
+    include_do_not_contact: patientId.value ? true : undefined
   }
 }
 
@@ -167,7 +172,7 @@ const rangeFrom = computed(() => (total.value ? (page.value - 1) * pageSize.valu
 const rangeTo = computed(() => (page.value - 1) * pageSize.value + items.value.length)
 
 // A new filter starts from page 1; the page watcher reloads when it moves.
-watch([month, reason, status, priority, overdue, patientId, dueFrom, dueTo], () => {
+watch([month, reason, status, priority, overdue, patientId, dueFrom, dueTo, showClosed], () => {
   if (JSON.stringify(filterParams()) !== cardFilters) selectedCard.value = null
   router.replace({
     query: {
@@ -178,7 +183,8 @@ watch([month, reason, status, priority, overdue, patientId, dueFrom, dueTo], () 
       ...(overdue.value ? { overdue: 'true' } : {}),
       ...(patientId.value ? { patient_id: patientId.value } : {}),
       ...(dueFrom.value ? { due_from: dueFrom.value } : {}),
-      ...(dueTo.value ? { due_to: dueTo.value } : {})
+      ...(dueTo.value ? { due_to: dueTo.value } : {}),
+      ...(status.value === ANY && showClosed.value ? { closed: '1' } : {})
     }
   })
   if (page.value === 1) load()
@@ -289,6 +295,13 @@ async function downloadCsv() {
           :items="statusOptions"
           value-key="value"
           label-key="label"
+        />
+        <USwitch
+          :model-value="status === ANY && showClosed"
+          :disabled="status !== ANY"
+          :label="t('recalls.filters.showClosed')"
+          class="mt-2"
+          @update:model-value="showClosed = $event"
         />
       </UFormField>
       <UFormField :label="t('recalls.filters.priority')">

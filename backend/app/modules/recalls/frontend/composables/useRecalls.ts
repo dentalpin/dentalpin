@@ -150,6 +150,9 @@ export interface RecallListFilters {
   professional_id?: string
   status?: RecallStatus | 'to_call'
   priority?: RecallPriority
+  exclude_closed?: boolean
+  include_archived_patients?: boolean
+  include_do_not_contact?: boolean
   overdue?: boolean
   patient_id?: string
   page?: number

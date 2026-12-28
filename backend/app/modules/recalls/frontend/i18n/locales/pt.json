@@ -15,7 +15,8 @@
       "toCall": "A ligar",
       "any": "Qualquer",
       "allMonths": "Todos os meses",
-      "thisMonth": "Este mês"
+      "thisMonth": "Este mês",
+      "showClosed": "Mostrar concluídos"
     },
     "counters": {
       "due_this_week": "Esta semana",

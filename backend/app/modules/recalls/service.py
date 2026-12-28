@@ -174,6 +174,7 @@ class RecallFilters:
     professional_id: UUID | None = None
     status: str | None = None
     priority: str | None = None
+    exclude_closed: bool = False
     overdue: bool = False  # still to call + deadline has passed
     patient_id: UUID | None = None
     include_archived_patients: bool = False  # surfaces needs_review bucket
@@ -225,6 +226,8 @@ class RecallService:
             conditions.append(Recall.assigned_professional_id == filters.professional_id)
         if filters.patient_id:
             conditions.append(Recall.patient_id == filters.patient_id)
+        if filters.exclude_closed and not filters.status:
+            conditions.append(Recall.status.not_in(TERMINAL_STATUSES))
         if filters.status and filters.status != "to_call":
             conditions.append(Recall.status == filters.status)
         if filters.status == "to_call" or filters.overdue:
@@ -781,7 +784,9 @@ class RecallService:
         due_this_week = await count_where(
             filters=RecallFilters(status="to_call", due_from=week_start, due_to=week_end)
         )
-        due_this_month = await count_where(filters=RecallFilters(status="to_call", month=month_start))
+        due_this_month = await count_where(
+            filters=RecallFilters(status="to_call", month=month_start)
+        )
         due_next_month = await count_where(filters=RecallFilters(status="to_call", month=month_end))
         overdue = await count_where(filters=RecallFilters(status="to_call", overdue=True))
         scheduled = and_(Recall.status == "contacted_scheduled", ~to_call)
