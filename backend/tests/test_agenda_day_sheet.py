@@ -399,7 +399,6 @@ def _fake_sheet(count: int):
             duration_minutes=25,
             patient_name=f"Paciente Inventado {i}",
             age=30 + i % 9,
-            cabinet="1",
             treatments=["Obturación 36"],
             extras={
                 "notes": [{"text": "Nota de prueba", "approximate": False}],
@@ -447,4 +446,56 @@ def test_long_day_flows_to_a_second_page_with_header_and_footer():
     pages = HTML(string=html, url_fetcher=URLFetcher(allowed_protocols=("data",))).render().pages
     assert len(pages) >= 2
     assert html.count("CONFIDENCIAL · datos de salud") >= 2  # page header rule + closing note
+    # Not an invoice: letterhead is the clinic name only, no fiscal/contact data anywhere.
+    for fiscal in ("Ejemplo S.L.", "B00000000", "Calle Falsa", "900", "a@b.c", "NIF"):
+        assert fiscal not in html
+    assert "Clínica Ejemplo" in html
     assert "Dato migrado del programa anterior" in html
+
+
+@pytest.mark.asyncio
+async def test_scheduled_treatment_can_be_left_out(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, db_session: AsyncSession
+):
+    pro = await _user(db_session, "Marta", "Ejemplo")
+    ana = await _patient(db_session, test_clinic, "Ana", "Prueba", date(1992, 6, 1))
+    await _appt(db_session, test_clinic, pro, ana, local(8, 30), 45, treatment_type="Revisión")
+    await db_session.commit()
+
+    shown = (await client.get(_url(pro), headers=auth_headers)).json()["data"]
+    assert shown["show_treatment"] is True
+    assert shown["professionals"][0]["rows"][0]["treatments"] == ["Revisión"]
+
+    r = await client.get(_url(pro) + "&treatment=false", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    hidden = r.json()["data"]
+    assert hidden["show_treatment"] is False
+    assert hidden["professionals"][0]["rows"][0]["treatments"] == []
+    assert "Revisión" not in r.text
+
+    pdf = await client.get(
+        f"/api/v1/agenda/day-sheet.pdf?date={DAY}&professional_id={pro.id}&treatment=false",
+        headers=auth_headers,
+    )
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+
+
+def test_pdf_without_treatment_column_and_without_footer_data():
+    from types import SimpleNamespace
+
+    clinic = SimpleNamespace(
+        name="Clínica Ejemplo",
+        legal_name="Ejemplo S.L.",
+        tax_id="B00000000",
+        address={"street": "Calle Falsa 1"},
+        phone="900",
+        email="a@b.c",
+        settings={},
+    )
+    sheet = _fake_sheet(3).model_copy(update={"show_treatment": False})
+    html = DaySheetPDFService.generate_html(
+        clinic, sheet, locale="es", printed_by="X", printed_at=datetime(2027, 1, 4, 18, 42)
+    )
+    assert "Tratamiento programado" not in html
+    assert "Gab." not in html  # the room is never printed
+    assert 'class="footer"' not in html and "B00000000" not in html

@@ -1,7 +1,7 @@
 """Printable daily sheet of one professional's appointments.
 
-The sheet always carries time, patient, cabinet and the scheduled
-treatment. Three optional blocks add data for the consultation:
+The sheet always carries time and patient, plus the scheduled
+treatment (switchable). Three optional blocks add data for the consultation:
 
 * ``notes``: appointment notes (clinical_notes),
 * ``last_treatment``: the patient's latest performed treatment (odontogram),
@@ -205,7 +205,6 @@ class DaySheetRow(BaseModel):
     appointment_id: UUID | None = None
     patient_name: str | None = None
     age: int | None = None
-    cabinet: str | None = None
     status: str | None = None
     treatments: list[str] = []
     extras: dict[str, list[dict[str, Any]]] = {}
@@ -228,6 +227,8 @@ class DaySheetFieldInfo(BaseModel):
 class DaySheet(BaseModel):
     date: date
     fields: list[str]
+    # False when the caller left the scheduled-treatment column out of the sheet.
+    show_treatment: bool = True
     # True when the activity journal is installed, i.e. who printed is stored.
     print_recorded: bool = False
     professionals: list[DaySheetProfessional]
@@ -275,6 +276,7 @@ class DaySheetService:
         professional_id: UUID | None,
         fields: Sequence[str],
         lang: str,
+        show_treatment: bool = True,
     ) -> DaySheet:
         wanted = [k for k in OPTIONAL_FIELDS if k in set(fields)]
         unknown = set(fields) - set(OPTIONAL_FIELDS)
@@ -352,9 +354,8 @@ class DaySheetService:
                             f"{patient.first_name} {patient.last_name}".strip() if patient else None
                         ),
                         age=_age(patient.date_of_birth, day) if patient else None,
-                        cabinet=appointment.cabinet,
                         status=appointment.status,
-                        treatments=names,
+                        treatments=names if show_treatment else [],
                         extras={
                             key: [
                                 {"text": line.text, "approximate": line.approximate}
@@ -376,6 +377,7 @@ class DaySheetService:
         return DaySheet(
             date=day,
             fields=wanted,
+            show_treatment=show_treatment,
             print_recorded=module_registry.is_active("activity_journal"),
             professionals=sheets,
         )

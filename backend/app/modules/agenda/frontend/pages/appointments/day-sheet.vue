@@ -13,7 +13,6 @@ interface SheetRow {
   duration_minutes: number
   patient_name: string | null
   age: number | null
-  cabinet: string | null
   treatments: string[]
   extras: Record<string, SheetLine[]>
 }
@@ -23,7 +22,7 @@ interface SheetProfessional {
   appointment_count: number
   rows: SheetRow[]
 }
-interface Sheet { date: string, fields: string[], print_recorded: boolean, professionals: SheetProfessional[] }
+interface Sheet { date: string, fields: string[], show_treatment: boolean, print_recorded: boolean, professionals: SheetProfessional[] }
 interface FieldInfo { key: string, available: boolean, allowed: boolean, permission: string }
 
 const endpoint = '/api/v1/agenda/day-sheet'
@@ -38,6 +37,7 @@ const day = ref<string>(typeof route.query.date === 'string' ? route.query.date 
 const professionalId = ref<string>(typeof route.query.professional === 'string' ? route.query.professional : 'all')
 const fieldInfo = ref<FieldInfo[]>([])
 const chosen = ref<string[]>([])
+const showTreatment = ref(true)
 const sheet = ref<Sheet | null>(null)
 const loading = ref(false)
 const loadFailed = ref(false)
@@ -59,6 +59,7 @@ function query(extra: Record<string, string> = {}): string {
     date: day.value,
     lang: locale.value,
     fields: chosen.value.join(','),
+    treatment: String(showTreatment.value),
     ...extra
   })
   if (professionalId.value !== 'all') params.set('professional_id', professionalId.value)
@@ -80,6 +81,7 @@ async function load() {
 
 function setPreset(value: string) {
   chosen.value = value === 'prep' ? [...usableFields.value] : []
+  showTreatment.value = true
 }
 
 function toggleField(key: string, on: boolean | 'indeterminate') {
@@ -136,7 +138,7 @@ onMounted(async () => {
     fieldInfo.value = []
   }
 })
-watch([day, professionalId, chosen], load, { immediate: true, deep: true })
+watch([day, professionalId, chosen, showTreatment], load, { immediate: true, deep: true })
 </script>
 
 <template>
@@ -208,6 +210,11 @@ watch([day, professionalId, chosen], load, { immediate: true, deep: true })
 
     <div class="flex flex-wrap gap-x-6 gap-y-2">
       <UCheckbox
+        v-model="showTreatment"
+        :label="t('appointments.daySheet.showTreatment')"
+        data-testid="day-sheet-field-treatment"
+      />
+      <UCheckbox
         v-for="f in visibleFields"
         :key="f.key"
         :model-value="chosen.includes(f.key)"
@@ -270,7 +277,10 @@ watch([day, professionalId, chosen], load, { immediate: true, deep: true })
             <th class="px-2 py-2">
               {{ t('appointments.daySheet.patient') }}
             </th>
-            <th class="px-2 py-2">
+            <th
+              v-if="sheet?.show_treatment !== false"
+              class="px-2 py-2"
+            >
               {{ t('appointments.daySheet.treatment') }}
             </th>
             <th
@@ -294,7 +304,7 @@ watch([day, professionalId, chosen], load, { immediate: true, deep: true })
                 {{ clock(row.start) }}
               </td>
               <td
-                :colspan="sheet && sheet.fields.length ? 3 : 2"
+                :colspan="(sheet?.show_treatment !== false ? 1 : 0) + (sheet && sheet.fields.length ? 1 : 0) + 1"
                 class="px-2 py-1.5"
               >
                 {{ t('appointments.daySheet.gap', { minutes: row.duration_minutes }) }}
@@ -316,10 +326,12 @@ watch([day, professionalId, chosen], load, { immediate: true, deep: true })
                 </div>
                 <div class="text-caption text-subtle">
                   <span v-if="row.age !== null">{{ t('appointments.daySheet.years', { count: row.age }) }}</span>
-                  <span v-if="row.cabinet"> · {{ row.cabinet }}</span>
                 </div>
               </td>
-              <td class="px-2 py-2">
+              <td
+                v-if="sheet?.show_treatment !== false"
+                class="px-2 py-2"
+              >
                 <span v-if="row.treatments.length">{{ row.treatments.join(' · ') }}</span>
                 <span
                   v-else

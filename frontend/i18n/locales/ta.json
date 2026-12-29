@@ -1399,6 +1399,7 @@
       "content": "Content",
       "presetSimple": "Agenda only",
       "presetPrep": "Preparation",
+      "showTreatment": "Scheduled treatment",
       "fields": {
         "notes": "Appointment notes",
         "last_treatment": "Last treatment",

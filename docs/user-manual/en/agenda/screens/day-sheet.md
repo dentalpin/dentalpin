@@ -26,7 +26,7 @@ A printable sheet with the appointments of one professional for one day, to hand
 ## How to use it
 
 1. Pick the **professional** (or *All*, one sheet per professional) and the **day**; the arrows move one day.
-2. Choose the **content**: *Agenda only* (time, patient, scheduled treatment) or *Preparation*, or tick the optional blocks one by one: appointment notes, last treatment, orthodontic instalment.
+2. Choose the **content**: *Agenda only* (time, patient, scheduled treatment) or *Preparation*, or tick the blocks one by one: scheduled treatment (ticked by default, untick it to leave the column out), appointment notes, last treatment, orthodontic instalment.
 3. Check the preview and press **Print / save PDF**.
 
 ## What each block shows
@@ -36,6 +36,10 @@ A printable sheet with the appointments of one professional for one day, to hand
 - **Orthodontic instalment** — e.g. *9 of 18 done (the 10th is due)*, only when the orthodontic case is linked to its plan line.
 
 A block is disabled, with the reason, when your role lacks its permission. Cancelled appointments are left out and gaps of 15 minutes or more are shown.
+
+## Header
+
+The sheet is not an invoice: the header carries only the clinic logo (or its name when there is no logo), with the professional and the day. No tax, address or contact data, and the room is not printed.
 
 ## Privacy
 

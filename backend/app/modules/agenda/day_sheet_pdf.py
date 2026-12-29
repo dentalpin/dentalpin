@@ -17,7 +17,6 @@ from app.core.pdf_sheet import (
     SEA,
     clinic_issuer,
     sheet_css,
-    sheet_footer_html,
     sheet_header_html,
 )
 
@@ -41,7 +40,6 @@ _LABELS: dict[str, dict[str, str]] = {
         "gap": "Hueco",
         "min": "min",
         "years": "años",
-        "cabinet": "Gab.",
         "appointments": "citas",
         "appointment": "cita",
         "no_cancelled": "No incluye citas canceladas.",
@@ -70,7 +68,6 @@ _LABELS: dict[str, dict[str, str]] = {
         "gap": "Free",
         "min": "min",
         "years": "years",
-        "cabinet": "Room",
         "appointments": "appointments",
         "appointment": "appointment",
         "no_cancelled": "Cancelled appointments are not included.",
@@ -135,8 +132,14 @@ class DaySheetPDFService:
         )
 
     @staticmethod
-    def _row(row: DaySheetRow, labels: dict[str, str], fields: list[str], has_extra: bool) -> str:
-        span = 3 + (1 if has_extra else 0)
+    def _row(
+        row: DaySheetRow,
+        labels: dict[str, str],
+        fields: list[str],
+        has_extra: bool,
+        show_treatment: bool,
+    ) -> str:
+        span = 2 + (1 if show_treatment else 0) + (1 if has_extra else 0)
         if row.kind == "gap":
             return (
                 f'<tr class="gap"><td class="time">{_clock(row.start)}</td>'
@@ -145,14 +148,15 @@ class DaySheetPDFService:
         sub = []
         if row.age is not None:
             sub.append(f"{row.age} {labels['years']}")
-        if row.cabinet:
-            sub.append(f"{labels['cabinet']} {escape(row.cabinet)}")
         patient = escape(row.patient_name) if row.patient_name else labels["no_patient"]
-        treatment = (
-            escape(" · ".join(row.treatments))
-            if row.treatments
-            else f'<span class="empty">— {labels["none"].lower()} —</span>'
-        )
+        treatment_cell = ""
+        if show_treatment:
+            treatment = (
+                escape(" · ".join(row.treatments))
+                if row.treatments
+                else f'<span class="empty">— {labels["none"].lower()} —</span>'
+            )
+            treatment_cell = f"<td>{treatment}</td>"
         extra_cell = ""
         if has_extra:
             items = []
@@ -165,7 +169,7 @@ class DaySheetPDFService:
             "<tr>"
             f'<td class="time">{_clock(row.start)}<div class="sub">{row.duration_minutes} {labels["min"]}</div></td>'
             f'<td><div class="pname">{patient}</div><div class="sub">{" · ".join(sub)}</div></td>'
-            f"<td>{treatment}</td>{extra_cell}</tr>"
+            f"{treatment_cell}{extra_cell}</tr>"
         )
 
     @staticmethod
@@ -192,11 +196,13 @@ class DaySheetPDFService:
         count_word = labels["appointment"] if len(appointments) == 1 else labels["appointments"]
         span_text = f" · {_clock(starts)} – {_clock(ends)}" if starts and ends else ""
         head = (
-            f"<th>{labels['time']}</th><th>{labels['patient']}</th><th>{labels['treatment']}</th>"
+            f"<th>{labels['time']}</th><th>{labels['patient']}</th>"
+            + (f"<th>{labels['treatment']}</th>" if sheet.show_treatment else "")
             + (f"<th>{labels['extra']}</th>" if has_extra else "")
         )
         body = "".join(
-            DaySheetPDFService._row(r, labels, sheet.fields, has_extra) for r in professional.rows
+            DaySheetPDFService._row(r, labels, sheet.fields, has_extra, sheet.show_treatment)
+            for r in professional.rows
         )
         approx = any(
             line["approximate"]
@@ -227,9 +233,15 @@ class DaySheetPDFService:
     ) -> str:
         lang = _lang(locale)
         labels = _LABELS.get(lang, _LABELS["en"])
-        issuer = clinic_issuer(
-            clinic, tax_id_label=labels["tax_id"], registration_label=labels["registration"]
-        )
+        # Not an invoice: the header carries only the clinic logo (or its name when
+        # there is no logo) - no legal name, tax id, address or contact, and no
+        # page footer with them.
+        issuer = {
+            **clinic_issuer(
+                clinic, tax_id_label=labels["tax_id"], registration_label=labels["registration"]
+            ),
+            "details": "",
+        }
         printed_line = labels["printed"].format(
             who=printed_by,
             when=f"{format_pdf_date(printed_at, lang)} {printed_at.strftime('%H:%M')}",
@@ -267,6 +279,5 @@ class DaySheetPDFService:
 </head>
 <body>
 {"".join(sections)}
-{sheet_footer_html(issuer)}
 </body>
 </html>"""

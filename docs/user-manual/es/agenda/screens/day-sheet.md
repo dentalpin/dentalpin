@@ -26,7 +26,7 @@ Hoja imprimible con las citas de un profesional en un día, para entregarla ante
 ## Cómo usarlo
 
 1. Elige el **profesional** (o *Todos*, una hoja por profesional) y el **día**; las flechas mueven de día en día.
-2. Elige el **contenido**: *Solo agenda* (hora, paciente, tratamiento programado) o *Preparación*, o marca los bloques opcionales uno a uno: notas de la cita, último tratamiento, cuota de ortodoncia.
+2. Elige el **contenido**: *Solo agenda* (hora, paciente, tratamiento programado) o *Preparación*, o marca los bloques uno a uno: tratamiento programado (marcado por defecto; desmárcalo para quitar la columna), notas de la cita, último tratamiento, cuota de ortodoncia.
 3. Revisa la vista previa y pulsa **Imprimir / guardar PDF**.
 
 ## Qué muestra cada bloque
@@ -36,6 +36,10 @@ Hoja imprimible con las citas de un profesional en un día, para entregarla ante
 - **Cuota de ortodoncia** — p. ej. *9 de 18 hechas (toca la 10)*, solo si el caso de ortodoncia está vinculado a su línea del plan.
 
 Un bloque aparece desactivado, con el motivo, si tu rol no tiene su permiso. Las citas canceladas no salen y se muestran los huecos de 15 minutos o más.
+
+## Cabecera
+
+La hoja no es una factura: la cabecera lleva solo el logo de la clínica (o su nombre si no hay logo), con el profesional y el día. Sin datos fiscales, dirección ni contacto, y no se imprime el gabinete.
 
 ## Privacidad
 

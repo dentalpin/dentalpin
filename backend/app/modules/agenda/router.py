@@ -114,6 +114,7 @@ async def _build_day_sheet(
     professional_id: UUID | None,
     fields: str | None,
     lang: str,
+    show_treatment: bool = True,
 ) -> DaySheet:
     try:
         return await DaySheetService.build(
@@ -123,6 +124,7 @@ async def _build_day_sheet(
             professional_id=professional_id,
             fields=_parse_sheet_fields(fields),
             lang=lang,
+            show_treatment=show_treatment,
         )
     except DaySheetPermissionError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
@@ -148,10 +150,13 @@ async def get_day_sheet(
     day: date_type = Query(..., alias="date"),
     professional_id: UUID | None = None,
     fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
+    treatment: bool = Query(default=True, description="Include the scheduled treatment column"),
     lang: str = Query(default="es", max_length=10),
 ) -> ApiResponse[DaySheet]:
     """Appointments of one day (clinic calendar) per professional, for the screen preview."""
-    return ApiResponse(data=await _build_day_sheet(ctx, db, day, professional_id, fields, lang))
+    return ApiResponse(
+        data=await _build_day_sheet(ctx, db, day, professional_id, fields, lang, treatment)
+    )
 
 
 @router.get("/day-sheet.pdf")
@@ -162,6 +167,7 @@ async def get_day_sheet_pdf(
     day: date_type = Query(..., alias="date"),
     professional_id: UUID | None = None,
     fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
+    treatment: bool = Query(default=True, description="Include the scheduled treatment column"),
     lang: str = Query(default="es", max_length=10),
 ) -> Response:
     """The same sheet as a PDF; printing it is recorded (who, day, blocks, count)."""
@@ -169,7 +175,7 @@ async def get_day_sheet_pdf(
 
     from app.core.events import EventType, event_bus
 
-    sheet = await _build_day_sheet(ctx, db, day, professional_id, fields, lang)
+    sheet = await _build_day_sheet(ctx, db, day, professional_id, fields, lang, treatment)
     printed_at = datetime.now(safe_zone(ctx.clinic.timezone))
     try:
         pdf = DaySheetPDFService.generate_pdf(
@@ -191,6 +197,7 @@ async def get_day_sheet_pdf(
             "date": day.isoformat(),
             "professional_ids": [str(p.professional_id) for p in sheet.professionals],
             "fields": sheet.fields,
+            "show_treatment": sheet.show_treatment,
             "appointment_count": sum(p.appointment_count for p in sheet.professionals),
             "occurred_at": datetime.now(UTC).isoformat(),
         },

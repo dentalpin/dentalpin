@@ -1399,6 +1399,7 @@
       "content": "Contenido",
       "presetSimple": "Solo agenda",
       "presetPrep": "Preparación",
+      "showTreatment": "Tratamiento programado",
       "fields": {
         "notes": "Notas de la cita",
         "last_treatment": "Último tratamiento",
