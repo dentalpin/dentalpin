@@ -519,7 +519,7 @@ async def test_digest_reports_real_totals_and_skips_cancelled_appointments(
     from datetime import date
     from uuid import UUID, uuid4
 
-    from app.core.auth.models import User
+    from app.core.auth.models import ClinicMembership, User
     from app.modules.agenda.service import AppointmentService
     from app.modules.budget.models import Budget
     from app.modules.copilot import tasks
@@ -549,6 +549,12 @@ async def test_digest_reports_real_totals_and_skips_cancelled_appointments(
                 created_by=user.id,
             )
         )
+    membership = await db_session.scalar(
+        select(ClinicMembership).where(
+            ClinicMembership.clinic_id == test_clinic.id, ClinicMembership.user_id == user.id
+        )
+    )
+    membership.is_professional = True
     for hour, status in ((9, "scheduled"), (10, "cancelled"), (11, "no_show")):
         appt = await AppointmentService.create_appointment(
             db_session,
