@@ -1181,6 +1181,18 @@
     "week": "Tydzień",
     "prevWeek": "Poprzedni tydzień",
     "nextWeek": "Następny tydzień",
+    "jump": {
+      "open": "Przejdź do innej daty",
+      "title": "Przejdź do…",
+      "in2Weeks": "Za 2 tygodnie",
+      "in1Month": "Za 1 miesiąc",
+      "in3Months": "Za 3 miesiące",
+      "in6Months": "Za 6 miesięcy",
+      "prevMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "legend": "Kropki oznaczają dni z umówionymi wizytami",
+      "withAppointments": "z wizytami"
+    },
     "selectPatient": "Wybierz pacjenta",
     "selectProfessional": "Wybierz lekarza",
     "openPatientFile": "Otwórz kartę pacjenta",

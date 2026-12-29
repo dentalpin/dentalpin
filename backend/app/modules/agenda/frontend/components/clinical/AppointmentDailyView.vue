@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dateFromKey } from '../../utils/dateJump'
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { VisitBadge } from '../../composables/useProfessionalVisits'
@@ -55,6 +56,7 @@ const emit = defineEmits<{
   'slot-drag-create': [professionalId: string, startTime: string, endTime: string]
   'appointment-click': [appointment: Appointment]
   'date-change': [date: Date]
+  'jump-to-date': [date: Date]
   'appointment-move': [appointmentId: string, newProfessionalId: string, newStartTime: string, newEndTime: string]
   'appointment-resize': [appointmentId: string, newEndTime: string]
   'highlight-cleared': []
@@ -611,12 +613,16 @@ const appointmentsByProfIndex = computed(() => {
         />
       </div>
 
-      <h2
-        class="text-h2 capitalize"
+      <AgendaDateJump
+        :label="formattedDate"
+        :today="dateFromKey(nowLine.todayDateKey.value)"
+        :range-start="currentDate"
+        :range-end="currentDate"
+        :professional-ids="displayedProfessionals.map(p => p.id)"
+        label-class="text-h2 capitalize"
         :class="isToday ? 'text-[var(--color-primary-soft-text)]' : 'text-default'"
-      >
-        {{ formattedDate }}
-      </h2>
+        @jump="emit('jump-to-date', $event)"
+      />
 
       <AgendaZoomControl />
     </div>

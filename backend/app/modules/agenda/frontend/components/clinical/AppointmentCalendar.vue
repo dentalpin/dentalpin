@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addDays, dateFromKey } from '../../utils/dateJump'
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
@@ -58,6 +59,7 @@ const emit = defineEmits<{
   'slot-drag-create': [date: Date, startTime: string, endTime: string]
   'appointment-click': [appointment: Appointment]
   'week-change': [weekStart: Date]
+  'jump-to-date': [date: Date]
   'day-select': [date: Date]
   'appointment-move': [appointmentId: string, newDate: string, newStartTime: string, newEndTime: string]
   'appointment-resize': [appointmentId: string, newEndTime: string]
@@ -676,9 +678,15 @@ function openDay(day: Date): void {
         />
       </div>
 
-      <h2 class="text-h2 text-default">
-        {{ weekRangeText }}
-      </h2>
+      <AgendaDateJump
+        :label="weekRangeText"
+        :today="dateFromKey(nowLine.todayDateKey.value)"
+        :range-start="currentWeekStart"
+        :range-end="addDays(currentWeekStart, 6)"
+        :professional-ids="visibleProfessionals?.map(p => p.id)"
+        label-class="text-h2 text-default"
+        @jump="emit('jump-to-date', $event)"
+      />
 
       <AgendaZoomControl />
     </div>

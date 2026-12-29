@@ -1181,6 +1181,18 @@
     "week": "Week",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
+    "jump": {
+      "open": "Go to another date",
+      "title": "Go to…",
+      "in2Weeks": "In 2 weeks",
+      "in1Month": "In 1 month",
+      "in3Months": "In 3 months",
+      "in6Months": "In 6 months",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "legend": "Dots mark days that already have appointments",
+      "withAppointments": "has appointments"
+    },
     "selectPatient": "Select patient",
     "selectProfessional": "Select professional",
     "openPatientFile": "Open patient file",

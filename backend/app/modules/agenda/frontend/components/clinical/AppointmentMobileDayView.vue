@@ -27,6 +27,7 @@ import type { AvailabilityChip } from '../../composables/useWeekAvailability'
 import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import AgendaDateJump from './AgendaDateJump.vue'
 import { formatMobileHeaderDate } from '../../utils/date'
 import { evaluateSwipeGesture, freeSlotKey } from '../../utils/mobileAgenda'
 
@@ -50,6 +51,7 @@ const emit = defineEmits<{
   'appointment-click': [appointment: Appointment]
   'appointment-updated': []
   'date-change': [date: Date]
+  'jump-to-date': [date: Date]
   'create-at': [date: Date]
   'free-slot-tap': [payload: { slot: FreeSlotEntry, resource: ResourceRef }]
   'highlight-cleared': []
@@ -446,12 +448,18 @@ const hasAnyEntry = computed(() => entries.value.length > 0)
             :aria-label="t('common.previous', 'Anterior')"
             @click="shiftDay(-1)"
           />
-          <span
-            data-testid="mobile-header-date"
-            class="text-ui font-semibold text-default whitespace-nowrap truncate text-center flex-1 min-w-0"
-          >
-            {{ formatHeaderDate(currentDate) }}
-          </span>
+          <AgendaDateJump
+            mobile
+            test-id="mobile-header-date"
+            class="flex-1 min-w-0"
+            :label="formatHeaderDate(currentDate)"
+            :today="todayDate()"
+            :range-start="currentDate"
+            :range-end="currentDate"
+            :professional-ids="visibleProfessionals?.map(p => p.id)"
+            label-class="text-ui font-semibold text-default whitespace-nowrap"
+            @jump="emit('jump-to-date', $event)"
+          />
           <UButton
             variant="ghost"
             color="neutral"

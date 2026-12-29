@@ -1181,6 +1181,18 @@
     "week": "Hét",
     "prevWeek": "Előző hét",
     "nextWeek": "Következő hét",
+    "jump": {
+      "open": "Ugrás másik dátumra",
+      "title": "Ugrás…",
+      "in2Weeks": "2 hét múlva",
+      "in1Month": "1 hónap múlva",
+      "in3Months": "3 hónap múlva",
+      "in6Months": "6 hónap múlva",
+      "prevMonth": "Előző hónap",
+      "nextMonth": "Következő hónap",
+      "legend": "A pontok a már foglalt időpontokkal rendelkező napokat jelölik",
+      "withAppointments": "van időpont"
+    },
     "selectPatient": "Válasszon pácienst",
     "selectProfessional": "Válasszon kezelőorvost",
     "openPatientFile": "Páciens kartonjának megnyitása",

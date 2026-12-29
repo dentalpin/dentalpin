@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
   - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-appointment-days
   - GET /api/v1/agenda/professional-visits
   - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
@@ -33,10 +34,11 @@ related_permissions:
   - agenda.cabinets.write
 related_paths:
   - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
+  - backend/app/modules/agenda/frontend/components/clinical/AgendaDateJump.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 0000000
+last_verified_commit: c3c9593e
 ---
 
 # Appointments
@@ -47,6 +49,8 @@ professionals and rooms, and walk them through their workflow
 (scheduled → confirmed → in-room → completed → billed).
 
 When you open the patient file from an appointment, the performed-treatment confirmation can suggest the professional from that visit.
+
+**Go to a date.** Click the date in the header (week, day, kanban, or the mobile date bar) to open a calendar with shortcuts — *In 2 weeks*, *In 1 month*, *In 3 months*, *In 6 months*, counted from today — and a month grid starting on Monday. A dot marks days that already have appointments (for the professionals currently shown). Picking a day opens that date in the view you are in; the week view shows the week that contains it.
 
 ## At a glance
 

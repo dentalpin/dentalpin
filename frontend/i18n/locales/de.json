@@ -1181,6 +1181,18 @@
     "week": "Woche",
     "prevWeek": "Vorherige Woche",
     "nextWeek": "Nächste Woche",
+    "jump": {
+      "open": "Zu anderem Datum springen",
+      "title": "Springen zu…",
+      "in2Weeks": "In 2 Wochen",
+      "in1Month": "In 1 Monat",
+      "in3Months": "In 3 Monaten",
+      "in6Months": "In 6 Monaten",
+      "prevMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "legend": "Punkte markieren Tage mit Terminen",
+      "withAppointments": "mit Terminen"
+    },
     "selectPatient": "Patient auswählen",
     "selectProfessional": "Behandler auswählen",
     "openPatientFile": "Patientenakte öffnen",

@@ -1181,6 +1181,18 @@
     "week": "الأسبوع",
     "prevWeek": "الأسبوع السابق",
     "nextWeek": "الأسبوع التالي",
+    "jump": {
+      "open": "الانتقال إلى تاريخ آخر",
+      "title": "الانتقال إلى…",
+      "in2Weeks": "بعد أسبوعين",
+      "in1Month": "بعد شهر",
+      "in3Months": "بعد 3 أشهر",
+      "in6Months": "بعد 6 أشهر",
+      "prevMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "legend": "تشير النقاط إلى الأيام التي لديها مواعيد",
+      "withAppointments": "لديه مواعيد"
+    },
     "selectPatient": "اختر المريض",
     "selectProfessional": "اختر الطبيب",
     "openPatientFile": "فتح ملف المريض",

@@ -7,6 +7,7 @@ related_endpoints:
   - DELETE /api/v1/agenda/cabinets/{cabinet_id}
   - DELETE /api/v1/agenda/professional-visits/{visit_id}
   - GET /api/v1/agenda/appointments
+  - GET /api/v1/agenda/professional-appointment-days
   - GET /api/v1/agenda/professional-visits
   - GET /api/v1/schedules/availability
   - GET /api/v1/agenda/appointments/{appointment_id}
@@ -33,10 +34,11 @@ related_permissions:
   - agenda.cabinets.write
 related_paths:
   - backend/app/modules/agenda/frontend/components/home/UnconfirmedPanel.vue
+  - backend/app/modules/agenda/frontend/components/clinical/AgendaDateJump.vue
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: 0000000
+last_verified_commit: c3c9593e
 ---
 
 # Citas
@@ -47,6 +49,8 @@ mueves a otro profesional o gabinete y las haces avanzar por su
 flujo (programada → confirmada → en sala → completada → cobrada).
 
 Al abrir la ficha desde una cita, la confirmación de un tratamiento realizado puede sugerir al profesional de esa visita.
+
+**Ir a una fecha.** Pulsa la fecha de la cabecera (semana, día, kanban o la barra de fecha del móvil) para abrir un calendario con atajos —*En 2 semanas*, *En 1 mes*, *En 3 meses*, *En 6 meses*, contados desde hoy— y un mes que empieza en lunes. Un punto marca los días que ya tienen citas (de los profesionales que se están mostrando). Al elegir un día se abre esa fecha en la vista en la que estás; la vista semana muestra la semana que la contiene.
 
 ## De un vistazo
 
