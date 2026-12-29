@@ -13,6 +13,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
 - **Users:** for someone who works in several clinics, only an administrator of all of them can change their account (name, email, licence number, active) or create an access link. Role and "attends patients" stay per clinic.
 - **Migration import:** a staff email that is already registered in another clinic is imported as a separate account with a placeholder email and a warning.
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).

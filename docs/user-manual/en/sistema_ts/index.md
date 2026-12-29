@@ -26,7 +26,9 @@ Both pages live under **Settings → Billing and taxes**:
   overview with the **31 January** deadline and the counts, and the
   expense type (`tipoSpesa`) per treatment in your catalog.
 - **Sistema TS submissions** — every document sent, with its state,
-  protocollo and messages; retry after a rejection; send now.
+  protocollo and messages; retry after a rejection; send now. If a run
+  is already sending, **Send now** reports zeros; what that run does not
+  send goes with the next one.
 
 On the patient page, the **Sistema TS opposition** card records the
 patient's objection: documents are still sent, but without the codice
