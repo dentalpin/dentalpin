@@ -1094,6 +1094,18 @@
     "week": "Semana",
     "prevWeek": "Semana anterior",
     "nextWeek": "Semana seguinte",
+    "jump": {
+      "open": "Ir para outra data",
+      "title": "Ir para…",
+      "in2Weeks": "Daqui a 2 semanas",
+      "in1Month": "Daqui a 1 mês",
+      "in3Months": "Daqui a 3 meses",
+      "in6Months": "Daqui a 6 meses",
+      "prevMonth": "Mês anterior",
+      "nextMonth": "Mês seguinte",
+      "legend": "Os pontos marcam os dias que já têm consultas",
+      "withAppointments": "com consultas"
+    },
     "selectPatient": "Selecionar paciente",
     "selectProfessional": "Selecionar profissional",
     "openPatientFile": "Abrir ficha do paciente",

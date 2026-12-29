@@ -106,4 +106,6 @@ Informative specialist visit-day marks are stored in `agenda_professional_visits
 
 The monthly picker also loads `GET /api/v1/agenda/professional-appointment-days?start=YYYY-MM-DD&end=YYYY-MM-DD[&professional_id=…]` in parallel with the visit marks. The endpoint requires `agenda.appointments.read`. The inclusive range accepts up to 62 dates and returns HTTP 400 for a longer or reversed range. PostgreSQL groups non-cancelled appointments by professional and start date in the active clinic's time zone. Each row contains only `professional_id`, `date` and `count`.
 
+The same endpoint feeds the dots of the agenda's "go to a date" panel (`AgendaDateJumpPanel.vue`): one request per displayed month grid (42 days, under the 62-date cap), filtered client-side to the professionals shown in the agenda; if it fails the panel simply shows no dots.
+
 A filled dot denotes a marked visit and a bar denotes appointments. The cell shows up to four marks and a count of the remaining marks. Its tooltip includes all marks and appointment counts. If the appointment request fails, the picker shows a notice and the visit editor stays available.

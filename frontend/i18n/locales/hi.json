@@ -1094,6 +1094,18 @@
     "week": "सप्ताह",
     "prevWeek": "पिछला सप्ताह",
     "nextWeek": "अगला सप्ताह",
+    "jump": {
+      "open": "दूसरी तारीख पर जाएँ",
+      "title": "यहाँ जाएँ…",
+      "in2Weeks": "2 सप्ताह में",
+      "in1Month": "1 महीने में",
+      "in3Months": "3 महीने में",
+      "in6Months": "6 महीने में",
+      "prevMonth": "पिछला महीना",
+      "nextMonth": "अगला महीना",
+      "legend": "बिंदु उन दिनों को दर्शाते हैं जिनमें पहले से अपॉइंटमेंट हैं",
+      "withAppointments": "अपॉइंटमेंट हैं"
+    },
     "selectPatient": "मरीज़ चुनें",
     "selectProfessional": "चिकित्सक चुनें",
     "openPatientFile": "मरीज़ की फ़ाइल खोलें",

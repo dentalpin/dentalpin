@@ -1094,6 +1094,18 @@
     "week": "هفته",
     "prevWeek": "هفته قبل",
     "nextWeek": "هفته بعد",
+    "jump": {
+      "open": "رفتن به تاریخ دیگر",
+      "title": "رفتن به…",
+      "in2Weeks": "۲ هفته دیگر",
+      "in1Month": "۱ ماه دیگر",
+      "in3Months": "۳ ماه دیگر",
+      "in6Months": "۶ ماه دیگر",
+      "prevMonth": "ماه قبل",
+      "nextMonth": "ماه بعد",
+      "legend": "نقطه‌ها روزهایی را نشان می‌دهند که نوبت دارند",
+      "withAppointments": "دارای نوبت"
+    },
     "selectPatient": "انتخاب بیمار",
     "selectProfessional": "انتخاب پزشک",
     "openPatientFile": "باز کردن پرونده بیمار",

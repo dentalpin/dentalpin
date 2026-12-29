@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { startOfDay } from '../../utils/dateJump'
 import type { Appointment, AppointmentStatus } from '~~/app/types'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { errorDetail } from '~~/app/utils/error'
@@ -29,6 +30,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'appointment-click': [appointment: Appointment]
   'date-change': [date: Date]
+  'jump-to-date': [date: Date]
   'professional-filter': [professionalId: string | null]
 }>()
 
@@ -481,9 +483,15 @@ function isInvalidHint(col: ColumnDef): boolean {
           @click="nextDay"
         />
       </div>
-      <h2 class="text-h2 text-default capitalize truncate ms-4">
-        {{ formattedDate() }}
-      </h2>
+      <AgendaDateJump
+        class="ms-4"
+        :label="formattedDate()"
+        :today="startOfDay(new Date())"
+        :range-start="currentDate"
+        :range-end="currentDate"
+        label-class="text-h2 text-default capitalize"
+        @jump="emit('jump-to-date', $event)"
+      />
     </div>
 
     <!-- Professionals strip (#51): one pill per working pro today, live

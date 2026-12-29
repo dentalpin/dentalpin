@@ -1094,6 +1094,18 @@
     "week": "周",
     "prevWeek": "上一周",
     "nextWeek": "下一周",
+    "jump": {
+      "open": "跳转到其他日期",
+      "title": "跳转到…",
+      "in2Weeks": "2 周后",
+      "in1Month": "1 个月后",
+      "in3Months": "3 个月后",
+      "in6Months": "6 个月后",
+      "prevMonth": "上个月",
+      "nextMonth": "下个月",
+      "legend": "圆点表示已有预约的日期",
+      "withAppointments": "有预约"
+    },
     "selectPatient": "选择患者",
     "selectProfessional": "选择专业人员",
     "openPatientFile": "打开患者档案",

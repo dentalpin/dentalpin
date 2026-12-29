@@ -286,6 +286,20 @@ async function handleWeekChange(newStart: Date) {
   await loadWeekAppointments()
 }
 
+// "Go to a date" control (every view): move both the week and the day
+// anchors so switching between week / day keeps the chosen date, then
+// load the window the active view shows.
+async function handleJumpToDate(date: Date) {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  currentDate.value = day
+  currentWeekStart.value = getMonday(day)
+  if (!isMobile.value && viewMode.value === 'week') {
+    await loadWeekAppointments()
+  } else {
+    await loadDayAppointments()
+  }
+}
+
 // Week → day shortcut: clicking a day header opens that day in day view
 function handleDaySelect(date: Date) {
   currentDate.value = new Date(date)
@@ -800,6 +814,7 @@ watch(isMobile, async (mobile) => {
           @appointment-click="handleAppointmentClick"
           @appointment-updated="reloadActiveView"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @create-at="(d) => { currentDate = d; openCreateModal(d) }"
           @free-slot-tap="handleFreeSlotTap"
           @highlight-cleared="clearHighlight"
@@ -823,6 +838,7 @@ watch(isMobile, async (mobile) => {
           @slot-drag-create="handleSlotDragCreate"
           @appointment-click="handleAppointmentClick"
           @week-change="handleWeekChange"
+          @jump-to-date="handleJumpToDate"
           @day-select="handleDaySelect"
           @appointment-move="handleAppointmentMove"
           @appointment-resize="handleAppointmentResize"
@@ -844,6 +860,7 @@ watch(isMobile, async (mobile) => {
           @slot-drag-create="handleDailySlotDragCreate"
           @appointment-click="handleAppointmentClick"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @appointment-move="handleDailyAppointmentMove"
           @appointment-resize="handleDailyAppointmentResize"
           @highlight-cleared="clearHighlight"
@@ -860,6 +877,7 @@ watch(isMobile, async (mobile) => {
           :is-loading="isLoading"
           @appointment-click="handleAppointmentClick"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @professional-filter="handleProfessionalFilter"
         />
 
