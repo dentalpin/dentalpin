@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.http_headers import content_disposition
 from app.core.patient_access import RecordPatientAccess
 from app.core.pdf_locales import PDF_LOCALE_PATTERN
@@ -49,6 +50,9 @@ from .schemas import (
     InvoiceSeriesResponse,
     InvoiceSeriesUpdate,
     InvoiceUpdate,
+    LinkInvoiceToBudgetRequest,
+    MatchingBudgetCandidate,
+    MatchingBudgetsRequest,
     OnAccountPaymentCandidate,
     PatientBillingSummary,
     SeriesResetRequest,
@@ -63,8 +67,10 @@ from .service import (
     compute_credited_totals,
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
+    find_matching_budgets_for_items,
     imputed_link_amounts,
     is_invoice_fully_credited,
+    link_draft_invoice_to_budget,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 
@@ -327,6 +333,22 @@ async def get_issue_requirements(
     )
 
 
+@router.post(
+    "/invoices/matching-budgets",
+    response_model=ApiResponse[list[MatchingBudgetCandidate]],
+)
+async def find_matching_budgets(
+    data: MatchingBudgetsRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("billing.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[MatchingBudgetCandidate]]:
+    """Find live quotes of the patient matching items of a manual invoice (D2/D4)."""
+    probes = [(it.catalog_item_id, it.quantity, it.unit_price) for it in data.items]
+    matches = await find_matching_budgets_for_items(db, ctx.clinic_id, data.patient_id, probes)
+    return ApiResponse(data=[MatchingBudgetCandidate(**m) for m in matches])
+
+
 @router.get("/invoices/{invoice_id}", response_model=ApiResponse[InvoiceDetailResponse])
 async def get_invoice(
     invoice_id: UUID,
@@ -383,6 +405,7 @@ async def create_invoice(
             payment_term_days=data.payment_term_days,
             due_date=data.due_date,
             notes=notes,
+            budget_id=data.budget_id,
         )
 
         # Add items if provided
@@ -1135,6 +1158,38 @@ async def apply_payment_to_invoice(
     return ApiResponse(data=InvoicePaymentResponse.model_validate(link))
 
 
+@router.post(
+    "/invoices/{invoice_id}/link-budget",
+    response_model=ApiResponse[InvoiceResponse],
+)
+async def link_invoice_to_budget(
+    invoice_id: UUID,
+    payload: LinkInvoiceToBudgetRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("billing.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[InvoiceResponse]:
+    """Attach a manual draft invoice to a live quote of the same patient (D2/D4)."""
+    try:
+        await link_draft_invoice_to_budget(
+            db,
+            ctx.clinic_id,
+            invoice_id,
+            payload.budget_id,
+            link_items=payload.link_items,
+        )
+        await db.commit()
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except OnAccountApplyConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    invoice = await InvoiceService.get_invoice(
+        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+    )
+    return ApiResponse(data=InvoiceResponse.model_validate(invoice))
+
+
 @router.get(
     "/invoices/{invoice_id}/on-account-candidates",
     response_model=ApiResponse[list[OnAccountPaymentCandidate]],
@@ -1145,10 +1200,16 @@ async def list_invoice_on_account_candidates(
     _: Annotated[None, Depends(require_permission("billing.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[list[OnAccountPaymentCandidate]]:
-    """List existing on-account payments of the patient with available balance."""
+    """List existing unlinked on-account (and budget-held when permitted) payments."""
+    can_use_budget_payments = await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "billing.write"
+    ) and await has_permission_for(db, ctx.clinic_id, ctx.role, "payments.record.write")
     try:
         candidates = await InvoicePaymentService.list_on_account_candidates(
-            db, ctx.clinic_id, invoice_id
+            db,
+            ctx.clinic_id,
+            invoice_id,
+            include_budget_held=can_use_budget_payments,
         )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -1167,7 +1228,19 @@ async def apply_on_account_payments_to_invoice(
     db: Annotated[AsyncSession, Depends(get_db)],
     payload: ApplyOnAccountRequest | None = Body(default=None),
 ) -> ApiResponse[ApplyOnAccountResponse]:
-    """Link existing on-account payments of the patient to a manual invoice."""
+    """Link existing on-account or budget-held payments of the patient to a manual invoice."""
+    raw_actions = (
+        [(a.payment_id, a.mode) for a in payload.budget_actions]
+        if payload and payload.budget_actions
+        else None
+    )
+    if raw_actions:
+        if not await has_permission_for(db, ctx.clinic_id, ctx.role, "payments.record.write"):
+            raise HTTPException(
+                status_code=403,
+                detail="Permission 'payments.record.write' is required to apply quote-held payments",
+            )
+
     try:
         (
             created_links,
@@ -1175,7 +1248,10 @@ async def apply_on_account_payments_to_invoice(
             total_paid,
             balance_due,
             applied_amount,
-        ) = await InvoicePaymentService.apply_on_account(
+            linked_budget_id,
+            unmatched_line_count,
+            warnings,
+        ) = await InvoicePaymentService.apply_on_account_with_budget_actions(
             db,
             ctx.clinic_id,
             invoice_id,
@@ -1183,6 +1259,7 @@ async def apply_on_account_payments_to_invoice(
             payment_id=payload.payment_id if payload else None,
             payment_ids=payload.payment_ids if payload else None,
             amount=payload.amount if payload else None,
+            budget_actions=raw_actions,
         )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -1202,6 +1279,9 @@ async def apply_on_account_payments_to_invoice(
             total_paid=total_paid,
             balance_due=balance_due,
             applied_amount=applied_amount,
+            linked_budget_id=linked_budget_id,
+            unmatched_line_count=unmatched_line_count,
+            warnings=warnings,
         )
     )
 

@@ -3243,7 +3243,26 @@
       "willApply": "Será aplicado",
       "remainingAfter": "Em dívida após aplicar",
       "confirm": "Aplicar {amount}",
-      "empty": "Não há pagamentos em conta corrente disponíveis para este paciente."
+      "empty": "Não há pagamentos em conta corrente disponíveis para este paciente.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "Cobrado sem fatura",
+      "budgetSectionTitle": "Cobrados em orçamentos sem fatura",
+      "budgetChoiceNone": "Não aplicar este pagamento",
+      "budgetChoiceLink": "Esta fatura pertence ao orçamento {number}",
+      "budgetChoiceLinkHint": "Liga a fatura ao orçamento; o valor cobrado do orçamento não muda.",
+      "budgetChoiceMove": "Passar o pagamento para esta fatura",
+      "budgetChoiceMoveHint": "Move apenas o valor necessário do orçamento para esta fatura.",
+      "budgetMoveWarning": "O orçamento {number} ficará com {amount} menos cobrados.",
+      "unmatchedLinesNoticeTitle": "Linhas não ligadas ao orçamento",
+      "unmatchedLinesNotice": "{count} linha(s) não coincidem com nenhuma linha do orçamento; o orçamento poderá continuar a propor faturá-las."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "Erro ao aplicar os pagamentos em conta"
     },
     "newItemsPending": "Novas linhas por guardar",
-    "linkedPlan": "Plano de tratamento"
+    "linkedPlan": "Plano de tratamento",
+    "matchingBudget": {
+      "title": "Orçamento correspondente",
+      "questionSingle": "Esta fatura pertence ao orçamento {number}?",
+      "questionMultiple": "Esta fatura coincide com vários orçamentos do paciente. A qual corresponde?",
+      "explanation": "Se a ligar ao orçamento, os pagamentos já registados nesse orçamento serão aplicados automaticamente ao emitir.",
+      "installmentNote": "Como o valor corresponde a uma prestação, a fatura será ligada ao orçamento sem marcar toda a linha como faturada.",
+      "keepStandalone": "Não, criar como fatura avulsa",
+      "confirmLink": "Sim, ligar a {number}",
+      "confirmStandalone": "Criar fatura avulsa",
+      "linkAndIssue": "Ligar ao orçamento e emitir"
+    }
   },
   "reports": {
     "reassignPerformer": {

@@ -3243,7 +3243,26 @@
       "willApply": "سيُطبَّق",
       "remainingAfter": "المتبقي بعد التطبيق",
       "confirm": "تطبيق {amount}",
-      "empty": "لا توجد دفعات متاحة في رصيد هذا المريض."
+      "empty": "لا توجد دفعات متاحة في رصيد هذا المريض.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "محصّل بدون فاتورة",
+      "budgetSectionTitle": "محصّل في عروض أسعار بدون فاتورة",
+      "budgetChoiceNone": "عدم تطبيق هذه الدفعة",
+      "budgetChoiceLink": "هذه الفاتورة تابعة لعرض السعر {number}",
+      "budgetChoiceLinkHint": "يربط الفاتورة بعرض السعر؛ يبقى المبلغ المحصّل في عرض السعر دون تغيير.",
+      "budgetChoiceMove": "نقل الدفعة إلى هذه الفاتورة",
+      "budgetChoiceMoveHint": "ينقل المبلغ المطلوب فقط من عرض السعر إلى هذه الفاتورة.",
+      "budgetMoveWarning": "سيبقى عرض السعر {number} بمبلغ محصّل أقل بـ {amount}.",
+      "unmatchedLinesNoticeTitle": "بنود غير مرتبطة بعرض السعر",
+      "unmatchedLinesNotice": "{count} بند(بنود) لم تتطابق مع عرض السعر؛ قد يستمر عرض السعر في اقتراح فوترتها."
     },
     "tooth": "السن",
     "vat": "ضريبة القيمة المضافة",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "خطأ في تطبيق الدفعات من الرصيد"
     },
     "newItemsPending": "بنود جديدة بانتظار الحفظ",
-    "linkedPlan": "خطة العلاج"
+    "linkedPlan": "خطة العلاج",
+    "matchingBudget": {
+      "title": "Matching quote",
+      "questionSingle": "Does this invoice belong to quote {number}?",
+      "questionMultiple": "This invoice matches several quotes for this patient. Which one does it belong to?",
+      "explanation": "Linking it to the quote lets payments already collected on that quote apply automatically when issued.",
+      "installmentNote": "Because the amount is an installment, the invoice will link to the quote without marking the full quote line as invoiced.",
+      "keepStandalone": "No, keep as standalone invoice",
+      "confirmLink": "Yes, link to {number}",
+      "confirmStandalone": "Create standalone invoice",
+      "linkAndIssue": "Link to quote and issue"
+    }
   },
   "reports": {
     "reassignPerformer": {

@@ -1554,12 +1554,25 @@ export interface OnAccountPaymentCandidate {
   available: number
   reference?: string | null
   notes?: string | null
+  source_type?: 'on_account' | 'budget'
+  budget_id?: string | null
+  budget_number?: string | null
+  budget_status?: string | null
+  can_link_invoice?: boolean
+  line_match_warning?: boolean
+  unmatched_line_count?: number
+}
+
+export interface BudgetPaymentAction {
+  payment_id: string
+  mode: 'link_invoice' | 'reallocate'
 }
 
 export interface ApplyOnAccountRequest {
   payment_id?: string
   payment_ids?: string[]
   amount?: number
+  budget_actions?: BudgetPaymentAction[]
 }
 
 export interface ApplyOnAccountResponse {
@@ -1568,6 +1581,32 @@ export interface ApplyOnAccountResponse {
   total_paid: number
   balance_due: number
   applied_amount: number
+  linked_budget_id?: string | null
+  unmatched_line_count?: number
+  warnings?: string[]
+}
+
+export interface MatchingBudgetItemProbe {
+  catalog_item_id?: string | null
+  quantity: number
+  unit_price: number
+}
+
+export interface MatchingBudgetLineMatch {
+  item_index: number
+  budget_item_id?: string | null
+  exact_price_match: boolean
+  is_installment_match: boolean
+}
+
+export interface MatchingBudgetCandidate {
+  budget_id: string
+  budget_number: string
+  status: string
+  total: number
+  matches: MatchingBudgetLineMatch[]
+  has_installment_match: boolean
+  unmatched_count: number
 }
 
 export type SeriesType = 'invoice' | 'credit_note'
@@ -1658,6 +1697,7 @@ export interface InvoiceItemCreate {
   tooth_number?: number
   surfaces?: string[]
   display_order?: number
+  budget_item_id?: string
 }
 
 export interface InvoiceItemFromBudget {
@@ -1809,6 +1849,7 @@ export interface InvoiceCreate {
   due_date?: string
   internal_notes?: string
   public_notes?: string
+  budget_id?: string
   items?: InvoiceItemCreate[]
 }
 

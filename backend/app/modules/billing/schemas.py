@@ -190,6 +190,9 @@ class InvoiceItemCreate(BaseModel):
     # Display
     display_order: int = 0
 
+    # Optional budget line link (when creating a manual invoice linked to a live budget)
+    budget_item_id: UUID | None = None
+
     @model_validator(mode="after")
     def _percentage_at_most_100(self) -> Self:
         check_percentage_cap(self.discount_type, self.discount_value)
@@ -342,7 +345,7 @@ class InvoicePaymentDetailResponse(InvoicePaymentResponse):
 
 
 class OnAccountPaymentCandidate(BaseModel):
-    """An existing on-account payment with unlinked balance available for a manual invoice."""
+    """An existing unlinked payment (on-account or held on a quote) available for a manual invoice."""
 
     id: UUID
     payment_date: date
@@ -351,6 +354,20 @@ class OnAccountPaymentCandidate(BaseModel):
     available: Decimal
     reference: str | None = None
     notes: str | None = None
+    source_type: Literal["on_account", "budget"] = "on_account"
+    budget_id: UUID | None = None
+    budget_number: str | None = None
+    budget_status: str | None = None
+    can_link_invoice: bool = False
+    line_match_warning: bool = False
+    unmatched_line_count: int = 0
+
+
+class BudgetPaymentAction(BaseModel):
+    """Explicit action chosen by staff for a payment held on a quote."""
+
+    payment_id: UUID
+    mode: Literal["link_invoice", "reallocate"]
 
 
 class ApplyOnAccountRequest(BaseModel):
@@ -359,6 +376,7 @@ class ApplyOnAccountRequest(BaseModel):
     payment_id: UUID | None = None
     payment_ids: list[UUID] | None = None
     amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
+    budget_actions: list[BudgetPaymentAction] | None = None
 
     @model_validator(mode="after")
     def _exclusive_payment_selectors(self) -> Self:
@@ -368,13 +386,59 @@ class ApplyOnAccountRequest(BaseModel):
 
 
 class ApplyOnAccountResponse(BaseModel):
-    """Result of applying existing on-account payments to a manual invoice."""
+    """Result of applying existing on-account or budget-held payments to a manual invoice."""
 
     links: list[InvoicePaymentResponse]
     invoice_status: InvoiceStatus
     total_paid: Decimal
     balance_due: Decimal
     applied_amount: Decimal
+    linked_budget_id: UUID | None = None
+    unmatched_line_count: int = 0
+    warnings: list[str] = Field(default_factory=list)
+
+
+class MatchingBudgetItemProbe(BaseModel):
+    """Line item descriptor used to detect matching live quotes before creating/issuing a manual invoice."""
+
+    catalog_item_id: UUID | None = None
+    quantity: int = Field(default=1, ge=1)
+    unit_price: Decimal = Field(default=Decimal("0.00"), ge=0)
+
+
+class MatchingBudgetsRequest(BaseModel):
+    """Probe payload for ``POST /invoices/matching-budgets``."""
+
+    patient_id: UUID
+    items: list[MatchingBudgetItemProbe] = Field(default_factory=list)
+
+
+class MatchingBudgetLineMatch(BaseModel):
+    """Per-line match outcome against a candidate live quote."""
+
+    item_index: int
+    budget_item_id: UUID | None = None
+    exact_price_match: bool = False
+    is_installment_match: bool = False
+
+
+class MatchingBudgetCandidate(BaseModel):
+    """A live quote of the patient that matches one or more lines of a manual invoice."""
+
+    budget_id: UUID
+    budget_number: str
+    status: str
+    total: Decimal
+    matches: list[MatchingBudgetLineMatch] = Field(default_factory=list)
+    has_installment_match: bool = False
+    unmatched_count: int = 0
+
+
+class LinkInvoiceToBudgetRequest(BaseModel):
+    """Payload for linking a manual draft invoice to a live quote."""
+
+    budget_id: UUID
+    link_items: bool = True
 
 
 # ============================================================================
@@ -434,6 +498,9 @@ class InvoiceCreate(BaseModel):
     # Notes
     internal_notes: str | None = None
     public_notes: str | None = None
+
+    # Optional live quote link (D2/D4: when user confirms a manual invoice belongs to a quote)
+    budget_id: UUID | None = None
 
     # Items (optional, can be added later)
     items: list[InvoiceItemCreate] = Field(default_factory=list)

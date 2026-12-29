@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import PdfPreviewModal from '~~/app/components/shared/PdfPreviewModal.vue'
-import type { DocumentSendMethod, OnAccountPaymentCandidate } from '~~/app/types'
+import type {
+  DocumentSendMethod,
+  MatchingBudgetCandidate,
+  OnAccountPaymentCandidate
+} from '~~/app/types'
 import { INVOICE_STATUS_ROLE } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
@@ -24,6 +28,8 @@ const {
   isLoading,
   fetchInvoice,
   fetchOnAccountCandidates,
+  findMatchingBudgets,
+  linkInvoiceToBudget,
   issueInvoice,
   voidInvoice,
   sendInvoice,
@@ -63,9 +69,13 @@ const showSendModal = ref(false)
 const showIssueConfirm = ref(false)
 const isCheckingIssueBalance = ref(false)
 const issueOnAccount = ref<{ available: number, amount: number } | null>(null)
+const issueMatchingBudgets = ref<MatchingBudgetCandidate[]>([])
+const issueSelectedBudgetId = ref<string | null>(null)
 watch(invoiceId, () => {
   showIssueConfirm.value = false
   issueOnAccount.value = null
+  issueMatchingBudgets.value = []
+  issueSelectedBudgetId.value = null
 })
 const isProcessing = ref(false)
 const isDownloadingPdf = ref(false)
@@ -217,12 +227,22 @@ async function requestIssue() {
   }
 
   issueOnAccount.value = null
+  issueMatchingBudgets.value = []
+  issueSelectedBudgetId.value = null
   const totalCents = Math.round(Number(invoice.total) * 100)
   if (invoice.status === 'draft' && !invoice.budget_id && !invoice.credit_note_for_id
     && !invoice.is_historical && totalCents > 0) {
     isCheckingIssueBalance.value = true
     try {
-      const candidates = await fetchOnAccountCandidates(invoice.id)
+      const itemProbes = (invoice.items ?? []).map(it => ({
+        catalog_item_id: it.catalog_item?.id ?? null,
+        quantity: it.quantity,
+        unit_price: Number(it.unit_price)
+      }))
+      const [candidates, matching] = await Promise.all([
+        fetchOnAccountCandidates(invoice.id),
+        findMatchingBudgets(invoice.patient_id, itemProbes)
+      ])
       if (invoice.id !== invoiceId.value) return
       const availableCents = sumOnAccountCents(candidates)
       if (availableCents > 0) {
@@ -231,6 +251,8 @@ async function requestIssue() {
           amount: Math.min(availableCents, totalCents) / 100
         }
       }
+      issueMatchingBudgets.value = matching
+      issueSelectedBudgetId.value = matching.length === 1 ? matching[0]!.budget_id : null
     } catch (e: unknown) {
       toast.add({
         title: t('common.error'),
@@ -250,13 +272,18 @@ async function handleIssue(applyOnAccount: boolean) {
 
   isProcessing.value = true
   try {
-    const selection = issueOnAccount.value
-    if (selection) {
-      await issueInvoice(invoiceId.value, applyOnAccount
-        ? { apply_on_account: true, on_account_amount: selection.amount.toFixed(2) }
-        : { apply_on_account: false })
-    } else {
+    if (issueSelectedBudgetId.value) {
+      await linkInvoiceToBudget(invoiceId.value, issueSelectedBudgetId.value, true)
       await issueInvoice(invoiceId.value)
+    } else {
+      const selection = issueOnAccount.value
+      if (selection) {
+        await issueInvoice(invoiceId.value, applyOnAccount
+          ? { apply_on_account: true, on_account_amount: selection.amount.toFixed(2) }
+          : { apply_on_account: false })
+      } else {
+        await issueInvoice(invoiceId.value)
+      }
     }
     toast.add({
       title: t('common.success'),
@@ -1136,8 +1163,47 @@ function goToCreditNoteFor() {
               <p class="text-caption text-subtle">
                 {{ t('invoice.confirmations.issueDescription') }}
               </p>
+              <div
+                v-if="issueMatchingBudgets.length"
+                class="rounded-md border border-info-accent/30 bg-info-50 p-3 text-sm text-info-900 dark:bg-info-950 dark:text-info-100 space-y-2"
+              >
+                <p class="font-medium">
+                  {{ issueMatchingBudgets.length === 1
+                    ? t('invoice.matchingBudget.questionSingle', { number: issueMatchingBudgets[0]!.budget_number })
+                    : t('invoice.matchingBudget.questionMultiple') }}
+                </p>
+                <div class="space-y-1 text-xs">
+                  <label
+                    v-for="match in issueMatchingBudgets"
+                    :key="match.budget_id"
+                    class="flex cursor-pointer items-center gap-2"
+                  >
+                    <input
+                      type="radio"
+                      name="issue-matching-budget"
+                      :checked="issueSelectedBudgetId === match.budget_id"
+                      :disabled="isProcessing"
+                      @change="issueSelectedBudgetId = match.budget_id"
+                    >
+                    <span>
+                      <strong>{{ match.budget_number }}</strong>
+                      ({{ t(`budget.status.${match.status}`) }} · {{ formatCurrency(match.total) }})
+                    </span>
+                  </label>
+                  <label class="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      name="issue-matching-budget"
+                      :checked="issueSelectedBudgetId === null"
+                      :disabled="isProcessing"
+                      @change="issueSelectedBudgetId = null"
+                    >
+                    <span>{{ t('invoice.matchingBudget.keepStandalone') }}</span>
+                  </label>
+                </div>
+              </div>
               <p
-                v-if="issueOnAccount"
+                v-if="issueOnAccount && !issueSelectedBudgetId"
                 class="text-default font-medium"
               >
                 {{ t('invoice.issueOnAccount.prompt', {
@@ -1166,7 +1232,7 @@ function goToCreditNoteFor() {
             {{ t('common.cancel') }}
           </UButton>
           <UButton
-            v-if="issueOnAccount"
+            v-if="issueOnAccount && !issueSelectedBudgetId"
             color="neutral"
             variant="outline"
             :disabled="isProcessing"
@@ -1178,11 +1244,13 @@ function goToCreditNoteFor() {
             color="primary"
             icon="i-lucide-send"
             :loading="isProcessing"
-            @click="handleIssue(Boolean(issueOnAccount))"
+            @click="handleIssue(Boolean(issueOnAccount && !issueSelectedBudgetId))"
           >
-            {{ issueOnAccount
-              ? t('invoice.issueOnAccount.apply', { amount: formatCurrency(issueOnAccount.amount) })
-              : t('invoice.actions.issue') }}
+            {{ issueSelectedBudgetId
+              ? t('invoice.matchingBudget.linkAndIssue')
+              : issueOnAccount
+                ? t('invoice.issueOnAccount.apply', { amount: formatCurrency(issueOnAccount.amount) })
+                : t('invoice.actions.issue') }}
           </UButton>
         </div>
       </template>

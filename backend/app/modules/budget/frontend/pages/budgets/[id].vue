@@ -936,7 +936,11 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
         <div class="space-y-6">
           <ModuleSlot
             name="budget.detail.sidebar"
-            :ctx="{ budget: currentBudget }"
+            :ctx="{
+              budget: currentBudget,
+              canAccept: Boolean(currentBudget && canAccept(currentBudget) && can(PERMISSIONS.budget.write)),
+              onAccept: () => openSignatureModal('accept')
+            }"
           />
 
           <EntityTotalsCard

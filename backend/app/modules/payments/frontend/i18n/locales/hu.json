@@ -145,7 +145,8 @@
       "settled": "Az árajánlat teljes egészében beszedve",
       "history": "Befizetési előzmények",
       "payment": "Befizetés",
-      "emptyDetailed": "Még nincs beszedett befizetés. Az első rögzítéséhez használja a „Beszedés” gombot."
+      "emptyDetailed": "Még nincs beszedett befizetés. Az első rögzítéséhez használja a „Beszedés” gombot.",
+      "acceptToCollectHint": "Fogadja el az árajánlatot az itteni fizetéshez, vagy állítson ki számlát és azon rögzítse a fizetést."
     },
     "budgetCollect": {
       "title": "Árajánlat beszedése",

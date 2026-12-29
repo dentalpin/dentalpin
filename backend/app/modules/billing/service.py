@@ -7,7 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import Date, Subquery, case, cast, desc, exists, func, inspect, or_, select
+from sqlalchemy import Date, String, Subquery, case, cast, desc, exists, func, inspect, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, joinedload, selectinload
 
@@ -60,7 +60,9 @@ _BALANCE_SORT = "balance_due"
 
 _ZERO = Decimal("0.00")
 _CENT = Decimal("0.01")
+_PRICE_TOLERANCE = Decimal("0.005")
 _LIVE_CREDIT_NOTE_EXCLUDED_STATUSES = ("draft", "cancelled", "voided")
+_TERMINAL_BUDGET_STATUSES = frozenset({"cancelled", "rejected", "expired"})
 
 
 def credited_totals_subquery(clinic_id: UUID | None = None) -> Subquery:
@@ -829,9 +831,33 @@ class InvoiceItemService:
         if data.get("catalog_item_id"):
             await _check_clinic_catalog_item(db, clinic_id, data["catalog_item_id"])
 
+        budget_item_id = data.get("budget_item_id")
+        if budget_item_id is not None:
+            if invoice.budget_id is None:
+                raise ValueError(
+                    "Cannot link an item to a budget line on an invoice without a budget"
+                )
+            from app.modules.budget.models import BudgetItem
+
+            bi = (
+                await db.execute(
+                    select(BudgetItem).where(
+                        BudgetItem.id == budget_item_id,
+                        BudgetItem.budget_id == invoice.budget_id,
+                        BudgetItem.clinic_id == clinic_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if bi is None:
+                raise ValueError("Budget item not found for this invoice's budget")
+            qty = data.get("quantity", 1)
+            if (bi.quantity - (bi.invoiced_quantity or 0)) < qty:
+                raise ValueError("Budget item does not have enough remaining quantity to invoice")
+
         item = InvoiceItem(
             clinic_id=clinic_id,
             invoice_id=invoice.id,
+            budget_item_id=budget_item_id,
             catalog_item_id=data.get("catalog_item_id"),
             description=data["description"],
             internal_code=data.get("internal_code"),
@@ -857,6 +883,9 @@ class InvoiceItemService:
 
         # Recalculate invoice totals
         await InvoiceService.recalculate_totals(db, invoice)
+
+        if budget_item_id is not None:
+            await resync_invoiced_quantities(db, clinic_id, [budget_item_id])
 
         return item
 
@@ -1273,6 +1302,7 @@ class InvoiceService:
         payment_term_days: int = 30,
         due_date: date | None = None,
         notes: dict | None = None,
+        budget_id: UUID | None = None,
     ) -> Invoice:
         """Create a new invoice as a draft.
 
@@ -1306,10 +1336,31 @@ class InvoiceService:
             if series is None:
                 raise ValueError("Invoice series not found")
 
+        if budget_id is not None:
+            from app.modules.budget.models import Budget
+
+            budget = (
+                await db.execute(
+                    select(Budget).where(
+                        Budget.id == budget_id,
+                        Budget.clinic_id == clinic_id,
+                        Budget.patient_id == patient_id,
+                        Budget.deleted_at.is_(None),
+                    )
+                )
+            ).scalar_one_or_none()
+            if budget is None:
+                raise ValueError("Budget not found for this patient")
+            if budget.status in _TERMINAL_BUDGET_STATUSES:
+                raise ValueError(
+                    f"Cannot link an invoice to a budget with status '{budget.status}'"
+                )
+
         # Draft invoices don't store billing data - it comes from patient dynamically
         invoice = Invoice(
             clinic_id=clinic_id,
             patient_id=patient_id,
+            budget_id=budget_id,
             invoice_number=None,  # Assigned when issued
             series_id=series_id,  # Can be pre-selected, but number generated on issue
             sequential_number=None,  # Assigned when issued
@@ -1774,6 +1825,66 @@ class _OnAccountCandidateState:
     refunds: list[tuple[UUID, Decimal]]
 
 
+@dataclass(frozen=True)
+class _BudgetHeldCandidateState:
+    payment: PaymentModel
+    budget_id: UUID
+    budget_number: str
+    budget_status: str
+    budget_total: Decimal
+    available: Decimal
+    can_link_invoice: bool
+
+
+def _match_lines_to_budget_items(
+    probe_items: Sequence[tuple[UUID | None, int, Decimal]],
+    budget_items: Sequence[object],
+) -> tuple[dict[int, UUID], set[int], int]:
+    """Match invoice line probes ``(catalog_item_id, quantity, unit_price)`` to budget lines.
+
+    Mirrors ``unir_factura_a_presupuesto.py`` v4: a line links unambiguously only when
+    exactly ONE budget item has the same ``catalog_item_id``, enough remaining
+    ``quantity - invoiced_quantity``, and the same ``unit_price`` (within 0.005).
+    When ``catalog_item_id`` and remaining quantity match a line whose ``unit_price``
+    differs (e.g. a 120 EUR installment against a 1 x 2160 EUR quote line), the line
+    is flagged in ``installment_indices`` and NOT linked, so ``invoiced_quantity`` is
+    not prematurely exhausted.
+
+    Returns ``(matched_map, installment_indices, unmatched_count)``.
+    """
+    remaining_qty: dict[UUID, int] = {
+        bi.id: max(0, int(bi.quantity) - int(bi.invoiced_quantity or 0)) for bi in budget_items
+    }
+    matched: dict[int, UUID] = {}
+    installment_indices: set[int] = set()
+    unmatched_count = 0
+
+    for idx, (cat_id, qty, unit_price) in enumerate(probe_items):
+        if cat_id is None:
+            unmatched_count += 1
+            continue
+        catalog_matches = [
+            bi
+            for bi in budget_items
+            if bi.catalog_item_id == cat_id and remaining_qty.get(bi.id, 0) >= qty
+        ]
+        exact = [
+            bi
+            for bi in catalog_matches
+            if abs(Decimal(str(bi.unit_price)) - Decimal(str(unit_price))) < _PRICE_TOLERANCE
+        ]
+        if len(exact) == 1:
+            chosen = exact[0]
+            matched[idx] = chosen.id
+            remaining_qty[chosen.id] -= qty
+        else:
+            unmatched_count += 1
+            if not exact and catalog_matches:
+                installment_indices.add(idx)
+
+    return matched, installment_indices, unmatched_count
+
+
 def _validate_manual_invoice_for_on_account(invoice: Invoice) -> None:
     """Enforce that ``invoice`` can receive existing on-account payments."""
     if invoice.is_historical:
@@ -1967,6 +2078,153 @@ async def _load_on_account_candidates(
     return candidates
 
 
+async def _load_budget_held_candidates(
+    db: AsyncSession,
+    clinic_id: UUID,
+    patient_id: UUID,
+    *,
+    payment_ids: set[UUID] | None = None,
+    live_only: bool = False,
+) -> list[_BudgetHeldCandidateState]:
+    """Load patient payments held on a single quote, with no invoice links and no refunds.
+
+    FIFO order by ``payment_date``, ``created_at``, ``id``.
+    Never includes payments already linked to any invoice or with any refund.
+    """
+    from app.modules.budget.models import Budget
+
+    if payment_ids is not None and not payment_ids:
+        return []
+
+    budget_alloc_subq = (
+        select(
+            PaymentAllocationModel.payment_id.label("payment_id"),
+            func.sum(
+                case(
+                    (PaymentAllocationModel.target_type == "budget", PaymentAllocationModel.amount),
+                    else_=_ZERO,
+                )
+            ).label("budget_amount"),
+            func.sum(PaymentAllocationModel.amount).label("total_allocated"),
+            func.count(
+                func.distinct(
+                    case(
+                        (
+                            PaymentAllocationModel.target_type == "budget",
+                            PaymentAllocationModel.budget_id,
+                        ),
+                        else_=None,
+                    )
+                )
+            ).label("n_budgets"),
+            func.min(
+                case(
+                    (
+                        PaymentAllocationModel.target_type == "budget",
+                        cast(PaymentAllocationModel.budget_id, String),
+                    ),
+                    else_=None,
+                )
+            ).label("budget_id_str"),
+        )
+        .where(PaymentAllocationModel.clinic_id == clinic_id)
+        .group_by(PaymentAllocationModel.payment_id)
+        .subquery()
+    )
+
+    has_links = exists(
+        select(InvoicePayment.id).where(
+            InvoicePayment.clinic_id == clinic_id,
+            InvoicePayment.payment_id == PaymentModel.id,
+        )
+    )
+    has_refunds = exists(
+        select(RefundModel.id).where(
+            RefundModel.clinic_id == clinic_id,
+            RefundModel.payment_id == PaymentModel.id,
+        )
+    )
+
+    stmt = (
+        select(PaymentModel, budget_alloc_subq.c.budget_id_str)
+        .join(budget_alloc_subq, budget_alloc_subq.c.payment_id == PaymentModel.id)
+        .options(selectinload(PaymentModel.allocations))
+        .where(
+            PaymentModel.clinic_id == clinic_id,
+            PaymentModel.patient_id == patient_id,
+            budget_alloc_subq.c.n_budgets == 1,
+            budget_alloc_subq.c.budget_amount == PaymentModel.amount,
+            budget_alloc_subq.c.total_allocated == PaymentModel.amount,
+            ~has_links,
+            ~has_refunds,
+        )
+        .order_by(PaymentModel.payment_date.asc(), PaymentModel.created_at.asc(), PaymentModel.id)
+        .execution_options(populate_existing=True)
+    )
+    if payment_ids is not None:
+        stmt = stmt.where(PaymentModel.id.in_(payment_ids))
+
+    rows = (await db.execute(stmt)).all()
+    if not rows:
+        return []
+
+    budget_ids = {UUID(bid_str) for _, bid_str in rows if bid_str}
+    budget_stmt = select(Budget).where(
+        Budget.clinic_id == clinic_id,
+        Budget.patient_id == patient_id,
+        Budget.deleted_at.is_(None),
+        Budget.id.in_(budget_ids),
+    )
+    if live_only:
+        budget_stmt = budget_stmt.where(Budget.status.notin_(_TERMINAL_BUDGET_STATUSES))
+    budgets = {b.id: b for b in (await db.execute(budget_stmt)).scalars().all()}
+    if not budgets:
+        return []
+
+    # Total collected per budget (for overpayment surplus check: when other payments
+    # already cover the full budget total, this payment is pure surplus → Option B only).
+    collected_rows = (
+        await db.execute(
+            select(
+                PaymentAllocationModel.budget_id,
+                func.coalesce(func.sum(PaymentAllocationModel.amount), _ZERO),
+            )
+            .where(
+                PaymentAllocationModel.clinic_id == clinic_id,
+                PaymentAllocationModel.target_type == "budget",
+                PaymentAllocationModel.budget_id.in_(list(budgets.keys())),
+            )
+            .group_by(PaymentAllocationModel.budget_id)
+        )
+    ).all()
+    total_collected_by_budget = {bid: Decimal(str(tot)) for bid, tot in collected_rows}
+
+    candidates: list[_BudgetHeldCandidateState] = []
+    for payment, bid_str in rows:
+        if not bid_str:
+            continue
+        bid = UUID(bid_str)
+        budget = budgets.get(bid)
+        if budget is None:
+            continue
+        is_live = budget.status not in _TERMINAL_BUDGET_STATUSES
+        other_collected = total_collected_by_budget.get(bid, _ZERO) - payment.amount
+        is_pure_surplus = other_collected >= budget.total and budget.total > _ZERO
+        can_link = is_live and not is_pure_surplus
+        candidates.append(
+            _BudgetHeldCandidateState(
+                payment=payment,
+                budget_id=budget.id,
+                budget_number=budget.budget_number,
+                budget_status=budget.status,
+                budget_total=budget.total,
+                available=payment.amount.quantize(_CENT, rounding=ROUND_HALF_UP),
+                can_link_invoice=can_link,
+            )
+        )
+    return candidates
+
+
 class InvoicePaymentService:
     """Operations on the ``invoice_payments`` link table."""
 
@@ -1994,12 +2252,18 @@ class InvoicePaymentService:
 
     @staticmethod
     async def list_on_account_candidates(
-        db: AsyncSession, clinic_id: UUID, invoice_id: UUID
+        db: AsyncSession,
+        clinic_id: UUID,
+        invoice_id: UUID,
+        *,
+        include_budget_held: bool = False,
     ) -> list[dict]:
-        """List available on-account payments of the invoice's patient (FIFO).
+        """List available on-account (and optionally budget-held) payments of the invoice's patient.
 
         Returns an empty list for invoices that cannot receive on-account
         payments (historical, credit note, budget-linked, or not draft/issued/partial).
+        Budget-held candidates are only included when ``include_budget_held=True`` and
+        the invoice is already ``issued`` or ``partial``.
         """
         invoice = (
             await db.execute(
@@ -2037,7 +2301,7 @@ class InvoicePaymentService:
             return []
 
         candidates = await _load_on_account_candidates(db, clinic_id, invoice.patient_id)
-        return [
+        result: list[dict] = [
             {
                 "id": c.payment.id,
                 "payment_date": c.payment.payment_date,
@@ -2046,9 +2310,83 @@ class InvoicePaymentService:
                 "available": c.available,
                 "reference": c.payment.reference,
                 "notes": c.payment.notes,
+                "source_type": "on_account",
+                "budget_id": None,
+                "budget_number": None,
+                "budget_status": None,
+                "can_link_invoice": False,
+                "line_match_warning": False,
+                "unmatched_line_count": 0,
             }
             for c in candidates
         ]
+
+        if include_budget_held and invoice.status in ("issued", "partial"):
+            budget_cands = await _load_budget_held_candidates(db, clinic_id, invoice.patient_id)
+            if budget_cands:
+                from app.modules.budget.models import BudgetItem
+
+                inv_items = list(
+                    (
+                        await db.execute(
+                            select(InvoiceItem)
+                            .where(
+                                InvoiceItem.clinic_id == clinic_id,
+                                InvoiceItem.invoice_id == invoice.id,
+                            )
+                            .order_by(InvoiceItem.display_order, InvoiceItem.id)
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+                probes = [(it.catalog_item_id, it.quantity, it.unit_price) for it in inv_items]
+                linkable_budget_ids = {c.budget_id for c in budget_cands if c.can_link_invoice}
+                bitems_by_budget: dict[UUID, list[BudgetItem]] = {}
+                if linkable_budget_ids:
+                    all_bitems = (
+                        (
+                            await db.execute(
+                                select(BudgetItem)
+                                .where(
+                                    BudgetItem.clinic_id == clinic_id,
+                                    BudgetItem.budget_id.in_(list(linkable_budget_ids)),
+                                )
+                                .order_by(BudgetItem.display_order, BudgetItem.id)
+                            )
+                        )
+                        .scalars()
+                        .all()
+                    )
+                    for bi in all_bitems:
+                        bitems_by_budget.setdefault(bi.budget_id, []).append(bi)
+
+                for bc in budget_cands:
+                    unmatched = 0
+                    if bc.can_link_invoice and probes:
+                        _, _, unmatched = _match_lines_to_budget_items(
+                            probes, bitems_by_budget.get(bc.budget_id, [])
+                        )
+                    result.append(
+                        {
+                            "id": bc.payment.id,
+                            "payment_date": bc.payment.payment_date,
+                            "method": bc.payment.method,
+                            "amount": bc.payment.amount,
+                            "available": bc.available,
+                            "reference": bc.payment.reference,
+                            "notes": bc.payment.notes,
+                            "source_type": "budget",
+                            "budget_id": bc.budget_id,
+                            "budget_number": bc.budget_number,
+                            "budget_status": bc.budget_status,
+                            "can_link_invoice": bc.can_link_invoice,
+                            "line_match_warning": bc.can_link_invoice and unmatched > 0,
+                            "unmatched_line_count": unmatched,
+                        }
+                    )
+
+        return result
 
     @staticmethod
     async def apply_on_account(
@@ -2183,3 +2521,583 @@ class InvoicePaymentService:
         total_paid_after, balance_due_after = await compute_paid_summary(db, clinic_id, invoice_id)
         applied_amount = max(_ZERO, total_paid_after - total_paid_before)
         return created_links, invoice.status, total_paid_after, balance_due_after, applied_amount
+
+    @staticmethod
+    async def apply_on_account_with_budget_actions(
+        db: AsyncSession,
+        clinic_id: UUID,
+        invoice_id: UUID,
+        actor_id: UUID,
+        *,
+        payment_id: UUID | None = None,
+        payment_ids: list[UUID] | None = None,
+        amount: Decimal | None = None,
+        budget_actions: list[tuple[UUID, str]] | None = None,
+    ) -> tuple[list[InvoicePayment], str, Decimal, Decimal, Decimal, UUID | None, int, list[str]]:
+        """Apply on-account payments and/or explicit budget-held payment actions in one transaction.
+
+        Lock order: ``Payment`` (ordered by id) → ``Budget`` (ordered by id) → ``Invoice``.
+        """
+        if not budget_actions:
+            links, st, paid, due, applied = await InvoicePaymentService.apply_on_account(
+                db,
+                clinic_id,
+                invoice_id,
+                actor_id,
+                payment_id=payment_id,
+                payment_ids=payment_ids,
+                amount=amount,
+            )
+            return links, st, paid, due, applied, None, 0, []
+
+        from app.modules.budget.models import Budget, BudgetItem
+        from app.modules.payments.workflow import PaymentWorkflowError, reallocate_payment
+
+        from .payment_bridge import lock_budget, reconcile_payment
+        from .workflow import InvoiceWorkflowService
+
+        invoice = (
+            await db.execute(
+                select(Invoice).where(
+                    Invoice.id == invoice_id,
+                    Invoice.clinic_id == clinic_id,
+                    Invoice.deleted_at.is_(None),
+                )
+            )
+        ).scalar_one_or_none()
+        if invoice is None:
+            raise LookupError("Invoice not found")
+
+        seen_action_pids: set[UUID] = set()
+        for pid, mode in budget_actions:
+            if pid in seen_action_pids:
+                raise OnAccountApplyConflictError("Duplicate payment_id in budget_actions")
+            if mode not in ("link_invoice", "reallocate"):
+                raise OnAccountApplyConflictError(f"Unsupported budget action mode '{mode}'")
+            seen_action_pids.add(pid)
+
+        on_account_selected_ids: set[UUID] = set()
+        if payment_id is not None:
+            on_account_selected_ids = {payment_id}
+        elif payment_ids is not None:
+            on_account_selected_ids = set(payment_ids)
+        on_account_selected_ids -= seen_action_pids
+
+        all_target_pids = seen_action_pids | on_account_selected_ids
+
+        # 1. Lock all involved Payments in stable id order.
+        locked_pids = set(
+            await db.scalars(
+                select(PaymentModel.id)
+                .where(
+                    PaymentModel.clinic_id == clinic_id,
+                    PaymentModel.patient_id == invoice.patient_id,
+                    PaymentModel.id.in_(all_target_pids),
+                )
+                .order_by(PaymentModel.id)
+                .with_for_update()
+            )
+        )
+        if locked_pids != all_target_pids:
+            raise LookupError("Payment not found")
+
+        # Discover budgets referenced by budget_actions so we lock them BEFORE Invoice.
+        alloc_budget_rows = (
+            await db.execute(
+                select(PaymentAllocationModel.payment_id, PaymentAllocationModel.budget_id).where(
+                    PaymentAllocationModel.clinic_id == clinic_id,
+                    PaymentAllocationModel.payment_id.in_(seen_action_pids),
+                    PaymentAllocationModel.target_type == "budget",
+                    PaymentAllocationModel.budget_id.is_not(None),
+                )
+            )
+        ).all()
+        budgets_by_payment: dict[UUID, set[UUID]] = {}
+        for pid, bid in alloc_budget_rows:
+            if bid is not None:
+                budgets_by_payment.setdefault(pid, set()).add(bid)
+
+        all_budget_ids = sorted({bid for bids in budgets_by_payment.values() for bid in bids})
+        # 2. Lock Budgets in stable id order.
+        for bid in all_budget_ids:
+            await lock_budget(db, clinic_id, bid)
+
+        # 3. Lock Invoice and refresh columns.
+        await db.execute(
+            select(Invoice.id)
+            .where(Invoice.id == invoice_id, Invoice.clinic_id == clinic_id)
+            .with_for_update()
+        )
+        columns = [attr.key for attr in inspect(Invoice).column_attrs]
+        await db.refresh(invoice, attribute_names=columns)
+
+        total_paid_before, balance_due = await compute_paid_summary(db, clinic_id, invoice_id)
+
+        # Idempotent repeat check for Option A: if this invoice is already linked to the
+        # target budget and already settled with the exact payment(s), return no-op.
+        link_actions = [(pid, mode) for pid, mode in budget_actions if mode == "link_invoice"]
+        reallocate_actions = [(pid, mode) for pid, mode in budget_actions if mode == "reallocate"]
+        if (
+            link_actions
+            and not reallocate_actions
+            and not on_account_selected_ids
+            and invoice.budget_id is not None
+            and balance_due <= _ZERO
+        ):
+            target_bids = {
+                next(iter(budgets_by_payment.get(pid, set())), None) for pid, _ in link_actions
+            }
+            if target_bids == {invoice.budget_id}:
+                existing_for_inv = set(
+                    await db.scalars(
+                        select(InvoicePayment.payment_id).where(
+                            InvoicePayment.clinic_id == clinic_id,
+                            InvoicePayment.invoice_id == invoice_id,
+                            InvoicePayment.payment_id.in_([pid for pid, _ in link_actions]),
+                        )
+                    )
+                )
+                if existing_for_inv == {pid for pid, _ in link_actions}:
+                    return (
+                        [],
+                        invoice.status,
+                        total_paid_before,
+                        balance_due,
+                        _ZERO,
+                        invoice.budget_id,
+                        0,
+                        [],
+                    )
+
+        _validate_manual_invoice_for_on_account(invoice)
+        await _assert_not_fully_credited_for_on_account(db, clinic_id, invoice)
+
+        if balance_due <= _ZERO:
+            return [], invoice.status, total_paid_before, balance_due, _ZERO, None, 0, []
+
+        # Validate budget-held candidates post-lock (guards against concurrent apply/refund).
+        budget_cands_list = await _load_budget_held_candidates(
+            db, clinic_id, invoice.patient_id, payment_ids=seen_action_pids
+        )
+        budget_cands = {c.payment.id: c for c in budget_cands_list}
+
+        # Validate Option A consistency (at most one live linkable budget).
+        link_budget_ids: set[UUID] = set()
+        for pid, _ in link_actions:
+            cand = budget_cands.get(pid)
+            if cand is None:
+                continue  # already used by a concurrent call; idempotent skip below
+            if not cand.can_link_invoice:
+                raise OnAccountApplyConflictError(
+                    f"Quote {cand.budget_number} ({cand.budget_status}) cannot be linked to this invoice; move the payment instead"
+                )
+            link_budget_ids.add(cand.budget_id)
+        if len(link_budget_ids) > 1:
+            raise OnAccountApplyConflictError(
+                "Cannot link an invoice to more than one quote at the same time"
+            )
+
+        remaining = min(balance_due, amount) if amount is not None else balance_due
+        created_links: list[InvoicePayment] = []
+        warnings: list[str] = []
+        linked_budget_id: UUID | None = None
+        unmatched_line_count = 0
+
+        # Step A: Apply any explicitly selected on_account payments first.
+        if on_account_selected_ids and remaining > _ZERO:
+            oa_cands = await _load_on_account_candidates(
+                db, clinic_id, invoice.patient_id, payment_ids=on_account_selected_ids
+            )
+            for cand in oa_cands:
+                if remaining <= _ZERO:
+                    break
+                wanted = min(cand.available, remaining)
+                if wanted <= _ZERO:
+                    continue
+                take = _gross_for_net_with_links(
+                    payment_amount=cand.payment.amount,
+                    refunds=cand.refunds,
+                    existing_links=cand.existing_link_pairs,
+                    wanted=wanted,
+                    cap=cand.gross_cap,
+                )
+                if take <= _ZERO:
+                    continue
+                link = InvoicePayment(
+                    clinic_id=clinic_id,
+                    invoice_id=invoice_id,
+                    payment_id=cand.payment.id,
+                    amount=take,
+                    created_by=actor_id,
+                )
+                db.add(link)
+                created_links.append(link)
+                if not cand.refunds:
+                    applied_net = take
+                else:
+                    sentinel = uuid4()
+                    shares = allocate_refunds(
+                        cand.refunds,
+                        cand.payment.amount,
+                        [*cand.existing_link_pairs, (sentinel, take)],
+                    )
+                    applied_net = take - sum(shares[sentinel].values(), _ZERO)
+                remaining -= applied_net
+
+        # Step B: Option B (reallocate needed amount from budget -> on_account, then link).
+        for pid, _ in reallocate_actions:
+            if remaining <= _ZERO:
+                break
+            cand = budget_cands.get(pid)
+            if cand is None:
+                continue
+            needed = min(cand.available, remaining).quantize(_CENT, rounding=ROUND_HALF_UP)
+            if needed <= _ZERO:
+                continue
+            leftover_on_budget = (cand.payment.amount - needed).quantize(
+                _CENT, rounding=ROUND_HALF_UP
+            )
+            new_allocs: list[dict] = []
+            if leftover_on_budget > _ZERO:
+                new_allocs.append(
+                    {
+                        "target_type": "budget",
+                        "target_id": cand.budget_id,
+                        "amount": leftover_on_budget,
+                    }
+                )
+            new_allocs.append({"target_type": "on_account", "target_id": None, "amount": needed})
+            try:
+                await reallocate_payment(
+                    db,
+                    clinic_id=clinic_id,
+                    payment=cand.payment,
+                    new_allocations=new_allocs,
+                    changed_by=actor_id,
+                )
+            except PaymentWorkflowError as exc:
+                raise OnAccountApplyConflictError(str(exc)) from exc
+
+            link = InvoicePayment(
+                clinic_id=clinic_id,
+                invoice_id=invoice_id,
+                payment_id=cand.payment.id,
+                amount=needed,
+                created_by=actor_id,
+            )
+            db.add(link)
+            created_links.append(link)
+            remaining -= needed
+
+        if created_links:
+            await db.flush()
+            await InvoiceWorkflowService.recalc_invoice_status(db, invoice, actor_id=actor_id)
+
+        # Step C: Option A (link invoice + matching lines to live quote, then reconcile_payment).
+        active_link_cands = [budget_cands[pid] for pid, _ in link_actions if pid in budget_cands]
+        if active_link_cands and remaining > _ZERO:
+            target_budget_id = active_link_cands[0].budget_id
+            budget = (
+                await db.execute(
+                    select(Budget).where(
+                        Budget.id == target_budget_id,
+                        Budget.clinic_id == clinic_id,
+                        Budget.patient_id == invoice.patient_id,
+                        Budget.deleted_at.is_(None),
+                    )
+                )
+            ).scalar_one_or_none()
+            if budget is None or budget.status in _TERMINAL_BUDGET_STATUSES:
+                raise OnAccountApplyConflictError("Target quote is not available to link")
+
+            existing_link_ids_before = set(
+                await db.scalars(
+                    select(InvoicePayment.id).where(
+                        InvoicePayment.clinic_id == clinic_id,
+                        InvoicePayment.invoice_id == invoice_id,
+                    )
+                )
+            )
+
+            invoice.budget_id = budget.id
+            linked_budget_id = budget.id
+
+            inv_items = list(
+                (
+                    await db.execute(
+                        select(InvoiceItem)
+                        .where(
+                            InvoiceItem.clinic_id == clinic_id,
+                            InvoiceItem.invoice_id == invoice.id,
+                        )
+                        .order_by(InvoiceItem.display_order, InvoiceItem.id)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            bitems = list(
+                (
+                    await db.execute(
+                        select(BudgetItem)
+                        .where(
+                            BudgetItem.clinic_id == clinic_id,
+                            BudgetItem.budget_id == budget.id,
+                        )
+                        .order_by(BudgetItem.display_order, BudgetItem.id)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            probes = [(it.catalog_item_id, it.quantity, it.unit_price) for it in inv_items]
+            matched_map, _, unmatched_line_count = _match_lines_to_budget_items(probes, bitems)
+            matched_bitem_ids: list[UUID] = []
+            for idx, bitem_id in matched_map.items():
+                if inv_items[idx].budget_item_id is None:
+                    inv_items[idx].budget_item_id = bitem_id
+                    matched_bitem_ids.append(bitem_id)
+
+            await db.flush()
+            if matched_bitem_ids:
+                await resync_invoiced_quantities(db, clinic_id, matched_bitem_ids)
+            if unmatched_line_count > 0:
+                warnings.append(
+                    f"{unmatched_line_count} invoice line(s) did not match a quote line; "
+                    f"quote {budget.budget_number} may still offer to invoice them."
+                )
+
+            for cand in active_link_cands:
+                await reconcile_payment(
+                    db,
+                    clinic_id=clinic_id,
+                    payment_id=cand.payment.id,
+                    actor_id=actor_id,
+                    prefer_invoice_id=invoice.id,
+                )
+
+            new_reconcile_links = list(
+                (
+                    await db.execute(
+                        select(InvoicePayment).where(
+                            InvoicePayment.clinic_id == clinic_id,
+                            InvoicePayment.invoice_id == invoice_id,
+                            InvoicePayment.id.notin_(existing_link_ids_before)
+                            if existing_link_ids_before
+                            else True,
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            for lnk in new_reconcile_links:
+                if lnk not in created_links:
+                    created_links.append(lnk)
+
+        await db.refresh(invoice, attribute_names=["status", "budget_id"])
+        total_paid_after, balance_due_after = await compute_paid_summary(db, clinic_id, invoice_id)
+        applied_amount = max(_ZERO, total_paid_after - total_paid_before)
+        return (
+            created_links,
+            invoice.status,
+            total_paid_after,
+            balance_due_after,
+            applied_amount,
+            linked_budget_id,
+            unmatched_line_count,
+            warnings,
+        )
+
+
+async def find_matching_budgets_for_items(
+    db: AsyncSession,
+    clinic_id: UUID,
+    patient_id: UUID,
+    items: Sequence[tuple[UUID | None, int, Decimal]],
+) -> list[dict]:
+    """Find live quotes of ``patient_id`` with uninvoiced lines matching ``items`` (D2/D4).
+
+    A quote qualifies when at least one probe item matches a quote line on
+    ``catalog_item_id`` with sufficient remaining ``quantity - invoiced_quantity``.
+    Exact unit-price matches propose linking ``budget_item_id``; installment matches
+    (same catalog item + available quantity, different unit price) propose linking only
+    ``budget_id`` so ``invoiced_quantity`` is not prematurely exhausted.
+    """
+    from app.modules.budget.models import Budget, BudgetItem
+
+    if not items or all(cat_id is None for cat_id, _, _ in items):
+        return []
+
+    budgets = list(
+        (
+            await db.execute(
+                select(Budget)
+                .where(
+                    Budget.clinic_id == clinic_id,
+                    Budget.patient_id == patient_id,
+                    Budget.deleted_at.is_(None),
+                    Budget.status.notin_(_TERMINAL_BUDGET_STATUSES),
+                )
+                .order_by(desc(Budget.created_at), Budget.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not budgets:
+        return []
+
+    budget_ids = [b.id for b in budgets]
+    all_bitems = (
+        (
+            await db.execute(
+                select(BudgetItem)
+                .where(
+                    BudgetItem.clinic_id == clinic_id,
+                    BudgetItem.budget_id.in_(budget_ids),
+                )
+                .order_by(BudgetItem.display_order, BudgetItem.id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    bitems_by_budget: dict[UUID, list[BudgetItem]] = {}
+    for bi in all_bitems:
+        bitems_by_budget.setdefault(bi.budget_id, []).append(bi)
+
+    results: list[dict] = []
+    for budget in budgets:
+        bitems = bitems_by_budget.get(budget.id, [])
+        if not bitems:
+            continue
+        matched_map, installment_indices, unmatched_count = _match_lines_to_budget_items(
+            items, bitems
+        )
+        if not matched_map and not installment_indices:
+            continue
+        matches = [
+            {
+                "item_index": idx,
+                "budget_item_id": matched_map.get(idx),
+                "exact_price_match": idx in matched_map,
+                "is_installment_match": idx in installment_indices,
+            }
+            for idx in range(len(items))
+            if idx in matched_map or idx in installment_indices
+        ]
+        results.append(
+            {
+                "budget_id": budget.id,
+                "budget_number": budget.budget_number,
+                "status": budget.status,
+                "total": budget.total,
+                "matches": matches,
+                "has_installment_match": bool(installment_indices),
+                "unmatched_count": unmatched_count,
+            }
+        )
+    return results
+
+
+async def link_draft_invoice_to_budget(
+    db: AsyncSession,
+    clinic_id: UUID,
+    invoice_id: UUID,
+    budget_id: UUID,
+    *,
+    link_items: bool = True,
+) -> tuple[Invoice, int]:
+    """Attach a manual draft invoice to a live quote of the same patient (D2/D4)."""
+    from app.modules.budget.models import Budget, BudgetItem
+
+    from .payment_bridge import lock_budget
+
+    invoice = (
+        await db.execute(
+            select(Invoice).where(
+                Invoice.id == invoice_id,
+                Invoice.clinic_id == clinic_id,
+                Invoice.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if invoice is None:
+        raise LookupError("Invoice not found")
+    if invoice.status != "draft":
+        raise OnAccountApplyConflictError("Only draft invoices can be linked to a quote here")
+    if invoice.budget_id is not None:
+        raise OnAccountApplyConflictError("Invoice is already linked to a quote")
+    if invoice.credit_note_for_id is not None or invoice.is_historical:
+        raise OnAccountApplyConflictError("Credit notes and historical invoices cannot be linked")
+
+    await lock_budget(db, clinic_id, budget_id)
+    await db.execute(
+        select(Invoice.id)
+        .where(Invoice.id == invoice_id, Invoice.clinic_id == clinic_id)
+        .with_for_update()
+    )
+
+    budget = (
+        await db.execute(
+            select(Budget).where(
+                Budget.id == budget_id,
+                Budget.clinic_id == clinic_id,
+                Budget.patient_id == invoice.patient_id,
+                Budget.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if budget is None:
+        raise LookupError("Budget not found for this patient")
+    if budget.status in _TERMINAL_BUDGET_STATUSES:
+        raise OnAccountApplyConflictError(
+            f"Cannot link an invoice to a budget with status '{budget.status}'"
+        )
+
+    invoice.budget_id = budget.id
+    unmatched = 0
+    if link_items:
+        inv_items = list(
+            (
+                await db.execute(
+                    select(InvoiceItem)
+                    .where(
+                        InvoiceItem.clinic_id == clinic_id,
+                        InvoiceItem.invoice_id == invoice.id,
+                    )
+                    .order_by(InvoiceItem.display_order, InvoiceItem.id)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        bitems = list(
+            (
+                await db.execute(
+                    select(BudgetItem)
+                    .where(
+                        BudgetItem.clinic_id == clinic_id,
+                        BudgetItem.budget_id == budget.id,
+                    )
+                    .order_by(BudgetItem.display_order, BudgetItem.id)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        probes = [(it.catalog_item_id, it.quantity, it.unit_price) for it in inv_items]
+        matched_map, _, unmatched = _match_lines_to_budget_items(probes, bitems)
+        matched_bitem_ids: list[UUID] = []
+        for idx, bitem_id in matched_map.items():
+            if inv_items[idx].budget_item_id is None:
+                inv_items[idx].budget_item_id = bitem_id
+                matched_bitem_ids.append(bitem_id)
+        await db.flush()
+        if matched_bitem_ids:
+            await resync_invoiced_quantities(db, clinic_id, matched_bitem_ids)
+    else:
+        await db.flush()
+
+    return invoice, unmatched

@@ -13,6 +13,7 @@ import type { PaymentAllocation, PaymentMethod } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { intlLocale } from '~~/app/utils/intlLocale'
 import { allocationNet, netCollected, toCents } from '../utils/money'
+import { isBudgetAwaitingAcceptance, isBudgetCollectable } from '../utils/budgetCollectable'
 
 interface BudgetCtx {
   budget: {
@@ -23,6 +24,8 @@ interface BudgetCtx {
     status: string
     patient?: { id: string, first_name: string, last_name: string } | null
   } | null
+  canAccept?: boolean
+  onAccept?: () => void
 }
 
 const props = defineProps<{ ctx: BudgetCtx }>()
@@ -36,6 +39,14 @@ const { format: formatCurrency } = useCurrency()
 const allocations = ref<PaymentAllocation[]>([])
 const isLoading = ref(false)
 const showCreate = ref(false)
+
+const canCollectBudget = computed(() =>
+  isBudgetCollectable(props.ctx?.budget?.status)
+)
+
+const isAwaitingAcceptance = computed(() =>
+  isBudgetAwaitingAcceptance(props.ctx?.budget?.status)
+)
 
 const budgetTotal = computed(() => Number(props.ctx?.budget?.total ?? 0))
 
@@ -116,7 +127,7 @@ function handleCreated() {
           {{ t('payments.budgetCard.title') }}
         </h3>
         <UButton
-          v-if="pending > 0 && can(PERMISSIONS.payments.recordWrite)"
+          v-if="canCollectBudget && pending > 0 && can(PERMISSIONS.payments.recordWrite)"
           icon="i-lucide-wallet"
           size="sm"
           @click="showCreate = true"
@@ -124,6 +135,7 @@ function handleCreated() {
           {{ t('payments.budgetCard.collect') }}
         </UButton>
         <ModuleSlot
+          v-if="canCollectBudget"
           name="payments.collect.actions"
           :ctx="{ budget: ctx.budget, patient: ctx.budget?.patient ?? null }"
         />
@@ -192,12 +204,30 @@ function handleCreated() {
         </span>
       </div>
 
+      <!-- Unaccepted quote hint (D1): explain why Collect is hidden -->
+      <div
+        v-if="isAwaitingAcceptance"
+        class="rounded-md border border-default bg-elevated px-3 py-2.5 text-xs text-subtle space-y-2"
+      >
+        <p>{{ t('payments.budgetCard.acceptToCollectHint') }}</p>
+        <UButton
+          v-if="ctx.canAccept && ctx.onAccept"
+          size="xs"
+          color="primary"
+          variant="soft"
+          icon="i-lucide-check"
+          @click="ctx.onAccept()"
+        >
+          {{ t('budget.actions.accept') }}
+        </UButton>
+      </div>
+
       <!-- Empty state (compact) -->
       <p
         v-if="allocations.length === 0"
         class="text-caption text-subtle text-center border-t border-default pt-3"
       >
-        {{ t('payments.budgetCard.emptyDetailed') }}
+        {{ canCollectBudget && can(PERMISSIONS.payments.recordWrite) ? t('payments.budgetCard.emptyDetailed') : t('payments.budgetCard.empty') }}
       </p>
 
       <!-- Allocations history -->

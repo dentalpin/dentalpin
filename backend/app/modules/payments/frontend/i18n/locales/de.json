@@ -145,7 +145,8 @@
       "settled": "Kostenvoranschlag vollständig kassiert",
       "history": "Zahlungsverlauf",
       "payment": "Zahlung",
-      "emptyDetailed": "Noch keine Zahlungen kassiert. Verwenden Sie „Kassieren“, um die erste zu erfassen."
+      "emptyDetailed": "Noch keine Zahlungen kassiert. Verwenden Sie „Kassieren“, um die erste zu erfassen.",
+      "acceptToCollectHint": "Nehmen Sie den Kostenvoranschlag an, um hier zu kassieren, oder stellen Sie die Rechnung aus und kassieren Sie dort."
     },
     "budgetCollect": {
       "title": "Kostenvoranschlag kassieren",

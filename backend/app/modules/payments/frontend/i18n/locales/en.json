@@ -145,7 +145,8 @@
       "settled": "Budget fully collected",
       "history": "Payment history",
       "payment": "Payment",
-      "emptyDetailed": "No payments collected yet. Use \"Collect\" to record the first one."
+      "emptyDetailed": "No payments collected yet. Use \"Collect\" to record the first one.",
+      "acceptToCollectHint": "Accept the quote to collect from here, or issue the invoice and collect from the invoice."
     },
     "budgetCollect": {
       "title": "Collect budget",

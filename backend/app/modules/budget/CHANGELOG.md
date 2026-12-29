@@ -1,6 +1,8 @@
 # Changelog — budget module
 
 ## Unreleased
+- fix(#1985): block deleting a draft quote (409) when it already has recorded payments or linked invoices; pass accept capability to `budget.detail.sidebar` so the payments card can guide staff to accept unaccepted quotes before collecting.
+
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.

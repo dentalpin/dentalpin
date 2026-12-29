@@ -3243,7 +3243,26 @@
       "willApply": "اعمال می‌شود",
       "remainingAfter": "مانده پس از اعمال",
       "confirm": "اعمال {amount}",
-      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد."
+      "empty": "برای این بیمار پرداخت علی‌الحساب موجودی وجود ندارد.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "دریافت‌شده بدون فاکتور",
+      "budgetSectionTitle": "دریافت‌شده در پیش‌فاکتورها بدون فاکتور",
+      "budgetChoiceNone": "این پرداخت اعمال نشود",
+      "budgetChoiceLink": "این فاکتور مربوط به پیش‌فاکتور {number} است",
+      "budgetChoiceLinkHint": "فاکتور را به پیش‌فاکتور متصل می‌کند؛ مبلغ دریافتی پیش‌فاکتور تغییر نمی‌کند.",
+      "budgetChoiceMove": "انتقال پرداخت به این فاکتور",
+      "budgetChoiceMoveHint": "فقط مبلغ لازم را از پیش‌فاکتور به این فاکتور منتقل می‌کند.",
+      "budgetMoveWarning": "مبلغ دریافتی پیش‌فاکتور {number} به میزان {amount} کمتر خواهد شد.",
+      "unmatchedLinesNoticeTitle": "ردیف‌های متصل‌نشده به پیش‌فاکتور",
+      "unmatchedLinesNotice": "{count} ردیف با پیش‌فاکتور مطابقت نداشت؛ پیش‌فاکتور ممکن است همچنان صدور فاکتور آن‌ها را پیشنهاد دهد."
     },
     "tooth": "دندان",
     "vat": "مالیات بر ارزش افزوده",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "خطا در اعمال پرداخت‌های علی‌الحساب"
     },
     "newItemsPending": "اقلام جدید در انتظار ذخیره",
-    "linkedPlan": "طرح درمان"
+    "linkedPlan": "طرح درمان",
+    "matchingBudget": {
+      "title": "Matching quote",
+      "questionSingle": "Does this invoice belong to quote {number}?",
+      "questionMultiple": "This invoice matches several quotes for this patient. Which one does it belong to?",
+      "explanation": "Linking it to the quote lets payments already collected on that quote apply automatically when issued.",
+      "installmentNote": "Because the amount is an installment, the invoice will link to the quote without marking the full quote line as invoiced.",
+      "keepStandalone": "No, keep as standalone invoice",
+      "confirmLink": "Yes, link to {number}",
+      "confirmStandalone": "Create standalone invoice",
+      "linkAndIssue": "Link to quote and issue"
+    }
   },
   "reports": {
     "reassignPerformer": {

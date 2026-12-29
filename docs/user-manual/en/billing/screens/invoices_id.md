@@ -20,6 +20,7 @@ related_endpoints:
   - POST /api/v1/billing/invoices/{invoice_id}/credit-note
   - POST /api/v1/billing/invoices/{invoice_id}/issue
   - POST /api/v1/billing/invoices/{invoice_id}/items
+  - POST /api/v1/billing/invoices/{invoice_id}/link-budget
   - POST /api/v1/billing/invoices/{invoice_id}/payments
   - POST /api/v1/billing/invoices/{invoice_id}/send-email
   - POST /api/v1/billing/invoices/{invoice_id}/void
@@ -50,8 +51,11 @@ or issue a credit note.
   fiscal address, series + number (on `issued`). If the payer is
   not the patient, a *Different payer* chip is shown.
 - **Linked payments.** A list of `invoice_payments` with amount and
-  method, plus the **Collect** button (`issued`/`partial` invoices).
-  The payment is recorded in the `payments` module and linked here in
+  method, plus the **Collect** button (`issued`/`partial` invoices). On a
+  manual invoice, **Apply on-account payments** also lists payments held
+  on a live quote and lets staff explicitly link the invoice to that quote
+  or move only the needed amount to the invoice. The payment is
+  recorded in the `payments` module and linked here in
   the same operation. If the invoice was created from a quote, the
   payment is allocated to that quote: the quote's *Paid* card and the
   patient record reflect it immediately. The reverse holds too:
