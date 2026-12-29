@@ -55,6 +55,8 @@ El icono de enlace en cualquier fila de usuario genera un enlace nuevo, útil cu
 
 Para volver a dar de alta a alguien que quitaste de la clínica, crea el usuario de nuevo con el mismo email. DentalPin recupera su cuenta con el rol nuevo y su historial sigue enlazado. Su contraseña y sesiones anteriores dejan de funcionar: pon una contraseña nueva o envíale un enlace de acceso nuevo. Un email que ya pertenece al personal de otra clínica no se puede añadir así.
 
+Si alguien trabaja en varias clínicas de la misma instalación, solo un administrador de todas ellas puede crear su enlace de acceso o cambiar su nombre, email, número de colegiado o estado activo. Su rol y si atiende pacientes se definen en cada clínica.
+
 > Trátalo como una contraseña: quien tenga el enlace puede entrar con esa cuenta hasta que se use.
 
 ## Autenticación en dos pasos del personal

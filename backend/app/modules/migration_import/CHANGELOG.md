@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix: a `professional` / `user` whose email belongs to staff of another clinic gets its own account with a placeholder email and a `<entity>.email_already_registered` warning; like `POST /auth/users`, the import never attaches such an account (#95). A person removed from every clinic is restored with a disabled password until a new access link is used, as in #1068.
 - refactor: the appointment mapper passes `historical_import=True` (renamed from `allow_inactive_cabinet`) to `AppointmentService.create_appointment`.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1784): resuming an import, or importing a newer file of the same clinic, keeps the invoices and the family payments. The client → patients index is filled for links mapped by an earlier run too; it stayed empty, so invoices identified by `client_uuid` were skipped and a family payment went to one patient. The rest of an interrupted run is completed too: quotes are accepted, linked to their treatments and totalled, a planned row whose performed twin was already imported resolves to it, a tooth keeps the state of its latest imported treatment, plan items continue their order, and clinicians imported by the interrupted run get the dentist role.
