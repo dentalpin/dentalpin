@@ -158,3 +158,54 @@ async def test_regenerate_after_party_change_noop_when_no_record(
     hook = VerifactuHook()
     result = await hook.regenerate_after_party_change(invoice, db_session)
     assert result == {}
+
+
+@pytest.mark.asyncio
+async def test_can_edit_billing_party_blocked_when_rejected_has_successor(
+    db_session: AsyncSession,
+) -> None:
+    clinic, user, patient, inv1, rec1 = await _setup(db_session)
+    inv2 = Invoice(
+        id=uuid4(),
+        clinic_id=clinic.id,
+        patient_id=patient.id,
+        invoice_number="FAC-2026-0002",
+        sequential_number=2,
+        status="issued",
+        issue_date=date.today(),
+        billing_name="Cliente 2",
+        subtotal=Decimal("50"),
+        total=Decimal("50"),
+        created_by=user.id,
+        issued_by=user.id,
+    )
+    db_session.add(inv2)
+    await db_session.flush()
+    db_session.add(
+        InvoiceItem(
+            id=uuid4(),
+            clinic_id=clinic.id,
+            invoice_id=inv2.id,
+            description="Servicio 2",
+            unit_price=Decimal("50"),
+            quantity=1,
+            vat_rate=0.0,
+            line_subtotal=Decimal("50"),
+            line_tax=Decimal("0"),
+            line_total=Decimal("50"),
+            display_order=0,
+        )
+    )
+    await db_session.flush()
+    await db_session.refresh(inv2, attribute_names=["items"])
+
+    hook = VerifactuHook()
+    await hook.on_invoice_issued(inv2, db_session)
+
+    rec1.state = "rejected"
+    rec1.aeat_estado_registro = "Incorrecto"
+    await db_session.flush()
+
+    allowed, reason = await hook.can_edit_billing_party(inv1, db_session)
+    assert allowed is False
+    assert reason and "cadena" in reason.lower()

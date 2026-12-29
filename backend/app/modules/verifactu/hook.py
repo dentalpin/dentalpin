@@ -35,9 +35,11 @@ chain hash invariant is preserved because:
 
 - ``huella_anterior`` is NOT recomputed (still points to the previous
   accepted/produced record).
-- ``settings.last_huella`` is updated to the new huella IF the record
-  is the chain head — guaranteed by ``validate_before_issue`` which
-  blocks issuing new invoices while a rejected record exists.
+- Regeneration is refused if any later record already references the
+  record's huella (or if the clinic's chain head has moved past it),
+  so rewriting a non-head rejected record cannot break the chain.
+- ``settings.last_huella`` is updated to the new huella for the chain
+  head record.
 """
 
 from __future__ import annotations
@@ -74,6 +76,41 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _TZ = ZoneInfo("Europe/Madrid")
+
+_NON_HEAD_REGEN_ERROR = (
+    "No se puede regenerar este registro porque ya existen registros posteriores "
+    "encadenados a su huella. Regenerarlo rompería la cadena de huellas Verifactu."
+)
+
+
+async def _record_has_chained_successor(
+    db: AsyncSession,
+    record: VerifactuRecord,
+    settings: VerifactuSettings | None = None,
+) -> bool:
+    """Return True when rewriting ``record.huella`` would break the hash chain.
+
+    A record cannot be regenerated in place once another record in the
+    clinic references its huella as ``huella_anterior``, or once the
+    clinic's chain head (``settings.last_record_id`` / ``last_huella``)
+    has moved past it.
+    """
+
+    successor_q = await db.execute(
+        select(VerifactuRecord.id)
+        .where(
+            VerifactuRecord.clinic_id == record.clinic_id,
+            VerifactuRecord.huella_anterior == record.huella,
+            VerifactuRecord.id != record.id,
+        )
+        .limit(1)
+    )
+    if successor_q.scalar_one_or_none() is not None:
+        return True
+    if settings is not None and settings.last_record_id is not None:
+        if settings.last_record_id != record.id or settings.last_huella != record.huella:
+            return True
+    return False
 
 
 @dataclass
@@ -391,9 +428,14 @@ async def regenerate_record(
     Sends ``Subsanacion=S`` + ``RechazoPrevio=X`` per AEAT spec.
 
     Preconditions:
-        - ``record.state`` in ``{"rejected", "failed_validation"}``
-        - Record is the chain head for its clinic. Enforced by the
-          rejected-pending block in :meth:`validate_before_issue`.
+        - ``record.state`` in ``{"rejected", "failed_validation"}`` (or
+          ``failed_transient`` with a business error code).
+        - Record is the chain head for its clinic and has no successor
+          records referencing its ``huella`` as ``huella_anterior``.
+          Enforced here before mutating the record or snapshotting an
+          attempt, because asynchronous AEAT submissions allow later
+          invoices to chain onto a pending record before a rejection
+          arrives.
 
     Side effects:
         - Snapshots the previous ``xml_payload`` / ``huella`` to
@@ -432,6 +474,9 @@ async def regenerate_record(
     settings = await _get_or_create_settings(db, record.clinic_id)
     if not settings.enabled:
         raise ValueError("El módulo Verifactu está desactivado para esta clínica.")
+
+    if await _record_has_chained_successor(db, record, settings):
+        raise ValueError(_NON_HEAD_REGEN_ERROR)
 
     # Snapshot previous attempt for art. 8 trazabilidad. ``attempt_no``
     # debe derivarse del histórico — NO de ``record.submission_attempt``,
@@ -635,6 +680,12 @@ class VerifactuHook(BillingComplianceHook):
         code = record.aeat_codigo_error or 0
         is_business_transient = record.state == "failed_transient" and (code == -2 or code >= 1000)
         if record.state in ("rejected", "failed_validation") or is_business_transient:
+            settings_q = await db.execute(
+                select(VerifactuSettings).where(VerifactuSettings.clinic_id == record.clinic_id)
+            )
+            settings = settings_q.scalar_one_or_none()
+            if await _record_has_chained_successor(db, record, settings):
+                return False, _NON_HEAD_REGEN_ERROR
             return True, None
         return (
             False,

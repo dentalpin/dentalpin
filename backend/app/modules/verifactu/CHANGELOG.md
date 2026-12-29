@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1790): `regenerate_record` (and `POST /queue/retry-all` / `can_edit_billing_party`) refuses to rewrite a rejected record when later records already chain off its `huella` or the clinic's chain head has moved past it, preventing hash-chain corruption while still allowing regeneration of chain-head rejected records.
 - fix(#1987): the invoice list shows one Verifactu severity chip alongside the problems-only shortcut.
 - fix(#1903): the rejected-invoice alert shows "Edit customer data" only with `billing.write` and "Fix my fiscal data" only with `admin.clinic.read` + `admin.clinic.write`, otherwise a line saying an administrator has to change the clinic's fiscal data; the AEAT queue's `edit_clinic` link has the same gate. Dentists, assistants and receptionists landed on a locked settings page, and hygienists got "Access denied" on save.
 - fix(#1810): the invoice panel drops the previous invoice's live record when the invoice changes, so a draft opened after a rejected invoice no longer shows that invoice's rejected banner, and Regenerate and retry no longer posts the other invoice's record id.

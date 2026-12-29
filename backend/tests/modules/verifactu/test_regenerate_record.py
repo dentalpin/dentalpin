@@ -12,6 +12,8 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership, User
@@ -330,3 +332,168 @@ async def test_the_rectified_invoice_decides_the_type(
     record = await db_session.get(VerifactuRecord, payload["ES"]["record_id"])
     assert record.tipo_factura == tipo
     assert ("<Destinatarios>" in record.xml_payload) is has_destinatario
+
+
+@pytest.mark.asyncio
+async def test_regenerate_refuses_non_head_record_with_successor(
+    db_session: AsyncSession,
+) -> None:
+    """Regenerating a rejected record that already has a chained successor must fail (#1790)."""
+    clinic = await _seed_clinic(db_session, tax_id="B98765431")
+    user = await _seed_user(db_session, clinic)
+    patient = await _seed_patient(db_session, clinic)
+    settings = await _seed_settings(db_session, clinic)
+
+    inv1 = await _seed_invoice(db_session, clinic, user, patient, invoice_number="FAC-2026-0001")
+    inv2 = await _seed_invoice(db_session, clinic, user, patient, invoice_number="FAC-2026-0002")
+    inv2.sequential_number = 2
+    await db_session.flush()
+
+    hook = VerifactuHook()
+    rec1 = await _issue_record(db_session, hook, inv1)
+    rec2 = await _issue_record(db_session, hook, inv2)
+    assert rec2.huella_anterior == rec1.huella
+
+    original_huella1 = rec1.huella
+    original_xml1 = rec1.xml_payload
+
+    # AEAT rejects record 1 after record 2 was already chained onto it.
+    rec1.state = "rejected"
+    rec1.aeat_estado_registro = "Incorrecto"
+    rec1.aeat_codigo_error = 4116
+    rec2.state = "accepted"
+    clinic.tax_id = "A28000000"
+    await db_session.flush()
+
+    with pytest.raises(ValueError, match="cadena|posteriores|encadenad"):
+        await regenerate_record(db_session, rec1)
+
+    # Record 1 must remain untouched and record 2's chain link stays intact.
+    assert rec1.huella == original_huella1
+    assert rec1.xml_payload == original_xml1
+    assert rec1.state == "rejected"
+    assert rec2.huella_anterior == rec1.huella
+    assert settings.last_huella == rec2.huella
+
+    # No attempt snapshot was written for the refused regeneration.
+    attempts = list(
+        (
+            await db_session.execute(
+                select(VerifactuRecordAttempt).where(VerifactuRecordAttempt.record_id == rec1.id)
+            )
+        ).scalars()
+    )
+    assert attempts == []
+
+
+@pytest.mark.asyncio
+async def test_regenerate_allows_chain_head_when_prior_records_exist(
+    db_session: AsyncSession,
+) -> None:
+    """Regenerating the chain-head rejected record still works when earlier records exist (#1790)."""
+    clinic = await _seed_clinic(db_session, tax_id="B98765431")
+    user = await _seed_user(db_session, clinic)
+    patient = await _seed_patient(db_session, clinic)
+    settings = await _seed_settings(db_session, clinic)
+
+    inv1 = await _seed_invoice(db_session, clinic, user, patient, invoice_number="FAC-2026-0001")
+    inv2 = await _seed_invoice(db_session, clinic, user, patient, invoice_number="FAC-2026-0002")
+    inv2.sequential_number = 2
+    await db_session.flush()
+
+    hook = VerifactuHook()
+    rec1 = await _issue_record(db_session, hook, inv1)
+    rec2 = await _issue_record(db_session, hook, inv2)
+    original_huella2 = rec2.huella
+
+    rec1.state = "accepted"
+    rec2.state = "rejected"
+    rec2.aeat_estado_registro = "Incorrecto"
+    rec2.aeat_codigo_error = 4116
+    clinic.tax_id = "A28000000"
+    await db_session.flush()
+
+    regenerated = await regenerate_record(db_session, rec2)
+
+    assert regenerated.state == "pending"
+    assert regenerated.huella != original_huella2
+    assert regenerated.huella_anterior == rec1.huella
+    assert settings.last_huella == regenerated.huella
+    assert settings.last_record_id == rec2.id
+
+
+@pytest.mark.asyncio
+async def test_retry_and_retry_all_preserve_chain_when_non_head_rejected(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+) -> None:
+    """Single retry returns 422 and retry-all skips non-head rejected records (#1790)."""
+    user_q = await db_session.execute(select(User).limit(1))
+    user = user_q.scalar_one()
+
+    test_clinic.settings = {**(test_clinic.settings or {}), "country": "ES"}
+    settings = await _seed_settings(db_session, test_clinic)
+
+    inv1 = await _seed_invoice(
+        db_session, test_clinic, user, test_patient, invoice_number="FAC-2026-0001"
+    )
+    inv2 = await _seed_invoice(
+        db_session, test_clinic, user, test_patient, invoice_number="FAC-2026-0002"
+    )
+    inv2.sequential_number = 2
+    await db_session.flush()
+
+    hook = VerifactuHook()
+    rec1 = await _issue_record(db_session, hook, inv1)
+    rec2 = await _issue_record(db_session, hook, inv2)
+    original_huella1 = rec1.huella
+    original_huella2 = rec2.huella
+
+    # Both records rejected in the same batch; rec2 chains off rec1.
+    rec1.state = "rejected"
+    rec1.aeat_estado_registro = "Incorrecto"
+    rec1.aeat_codigo_error = 4116
+    rec2.state = "rejected"
+    rec2.aeat_estado_registro = "Incorrecto"
+    rec2.aeat_codigo_error = 4116
+    test_clinic.tax_id = "A28000000"
+    await db_session.commit()
+
+    headers = {**auth_headers, "X-Clinic-Id": str(test_clinic.id)}
+
+    # Single retry on non-head record must refuse with 422.
+    single_resp = await client.post(
+        f"/api/v1/verifactu/queue/{rec1.id}/retry",
+        headers=headers,
+    )
+    assert single_resp.status_code == 422
+
+    # Bulk retry-all skips non-head rec1 and regenerates only chain-head rec2.
+    bulk_resp = await client.post(
+        "/api/v1/verifactu/queue/retry-all",
+        headers=headers,
+    )
+    assert bulk_resp.status_code == 200
+    body = bulk_resp.json()["data"]
+    assert body["regenerated"] == 1
+    assert body["remaining"] == 1
+    assert len(body["failed"]) == 1
+    assert body["failed"][0]["record_id"] == str(rec1.id)
+
+    rec1_id = rec1.id
+    rec2_id = rec2.id
+    settings_id = settings.id
+    db_session.expire_all()
+    rec1_after = await db_session.get(VerifactuRecord, rec1_id)
+    rec2_after = await db_session.get(VerifactuRecord, rec2_id)
+    settings_after = await db_session.get(VerifactuSettings, settings_id)
+    assert rec1_after is not None and rec2_after is not None and settings_after is not None
+    assert rec1_after.state == "rejected"
+    assert rec1_after.huella == original_huella1
+    assert rec2_after.state == "pending"
+    assert rec2_after.huella != original_huella2
+    assert rec2_after.huella_anterior == rec1_after.huella
+    assert settings_after.last_huella == rec2_after.huella
