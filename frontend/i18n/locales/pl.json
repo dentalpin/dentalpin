@@ -1346,6 +1346,11 @@
       "completed": "Zakończone",
       "invoiced": "Zafakturowano",
       "empty": "Brak danych w tym tygodniu"
+    },
+    "pending": {
+      "title": "Oczekujące",
+      "allCaughtUp": "Wszystko na bieżąco",
+      "partialError": "Nie udało się wczytać niektórych liczników"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Dotyczy wszystkich użytkowników tej kliniki mających uprawnienia do odczytu planów leczenia.",
         "saved": "Zaktualizowano ustawienie ujednoliconego diagramu zębowego"
       }
-    }
+    },
+    "pendingCounter": "Plany bez wizyty"
   },
   "pipeline": {
     "title": "Pipeline planów",
@@ -2782,7 +2788,8 @@
         "save": "Zapisz"
       },
       "saved": "Ustawienia zapisane"
-    }
+    },
+    "pendingCounter": "Kosztorysy bez odpowiedzi"
   },
   "notifications": {
     "messageDetail": {

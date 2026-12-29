@@ -274,6 +274,7 @@
         "saturday": "Saturday",
         "sunday": "Sunday"
       }
-    }
+    },
+    "pendingCounter": "Online requests"
   }
 }

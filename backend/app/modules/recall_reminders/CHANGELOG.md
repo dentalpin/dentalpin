@@ -1,6 +1,8 @@
 # Changelog — recall_reminders module
 
 ## Unreleased
+- feat(i18n): Chinese (`zh-CN`) recall reason labels, the same words the recalls screens show.
+
 - fix: reopen the scheduled reminder window after recent edits and render absent reasons empty.
 - feat(#1958): Queue eligible recalls at 09:00 clinic time when the clinic opts into advance reminders. Deduplicate by recall and due month, with a seven-day catch-up window.
 

@@ -1346,6 +1346,11 @@
       "completed": "Abgeschlossen",
       "invoiced": "In Rechnung gestellt",
       "empty": "Keine Daten diese Woche"
+    },
+    "pending": {
+      "title": "Ausstehend",
+      "allCaughtUp": "Alles erledigt",
+      "partialError": "Einige Zähler konnten nicht geladen werden"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Gilt für alle Benutzer dieser Praxis mit Leserecht für Behandlungspläne.",
         "saved": "Einstellung für das einheitliche Zahnschema aktualisiert"
       }
-    }
+    },
+    "pendingCounter": "Pläne ohne Termin"
   },
   "pipeline": {
     "title": "Plan-Pipeline",
@@ -2782,7 +2788,8 @@
         "save": "Speichern"
       },
       "saved": "Einstellungen gespeichert"
-    }
+    },
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
   },
   "notifications": {
     "messageDetail": {

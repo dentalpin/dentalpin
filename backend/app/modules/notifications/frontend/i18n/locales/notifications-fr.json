@@ -282,6 +282,7 @@
           "logsManage": "Réessayer / annuler"
         }
       }
-    }
+    },
+    "pendingCounter": "Messages en échec"
   }
 }

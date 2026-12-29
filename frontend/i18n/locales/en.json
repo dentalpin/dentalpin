@@ -1346,6 +1346,11 @@
       "completed": "Completed",
       "invoiced": "Invoiced",
       "empty": "No data this week"
+    },
+    "pending": {
+      "title": "Pending",
+      "allCaughtUp": "All caught up",
+      "partialError": "Some counters could not be loaded"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Applies to all users of this clinic who can read treatment plans.",
         "saved": "Single odontogram setting updated"
       }
-    }
+    },
+    "pendingCounter": "Plans without appointment"
   },
   "pipeline": {
     "title": "Plans pipeline",
@@ -2782,7 +2788,8 @@
         "save": "Save"
       },
       "saved": "Settings saved"
-    }
+    },
+    "pendingCounter": "Unanswered quotes"
   },
   "notifications": {
     "messageDetail": {

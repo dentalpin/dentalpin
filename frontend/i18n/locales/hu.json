@@ -1346,6 +1346,11 @@
       "completed": "Befejezve",
       "invoiced": "Számlázva",
       "empty": "Nincs adat ezen a héten"
+    },
+    "pending": {
+      "title": "Függőben",
+      "allCaughtUp": "Minden naprakész",
+      "partialError": "Néhány számlálót nem sikerült betölteni"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "A rendelő minden olyan felhasználójára érvényes, aki jogosult a kezelési tervek megtekintésére.",
         "saved": "Az egységes fogtérkép beállítása frissült"
       }
-    }
+    },
+    "pendingCounter": "Időpont nélküli tervek"
   },
   "pipeline": {
     "title": "Terv-pipeline",
@@ -2782,7 +2788,8 @@
         "save": "Mentés"
       },
       "saved": "Beállítások elmentve"
-    }
+    },
+    "pendingCounter": "Megválaszolatlan árajánlatok"
   },
   "notifications": {
     "messageDetail": {

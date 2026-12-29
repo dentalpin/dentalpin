@@ -1346,6 +1346,11 @@
       "completed": "Completadas",
       "invoiced": "Facturado",
       "empty": "Sin datos esta semana"
+    },
+    "pending": {
+      "title": "Pendientes",
+      "allCaughtUp": "Todo al día",
+      "partialError": "Algunos contadores no se pudieron cargar"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Se aplica a todos los usuarios de esta clínica con permiso para ver planes de tratamiento.",
         "saved": "Ajuste del odontograma único actualizado"
       }
-    }
+    },
+    "pendingCounter": "Planes sin cita"
   },
   "pipeline": {
     "title": "Bandeja de planes",
@@ -2782,7 +2788,8 @@
         "save": "Guardar"
       },
       "saved": "Ajustes guardados"
-    }
+    },
+    "pendingCounter": "Presupuestos sin respuesta"
   },
   "invoice": {
     "issueOnAccount": {

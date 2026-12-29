@@ -1007,16 +1007,16 @@
     "receivedDate": "Data de recebimento"
   },
   "leads": {
-    "emptyHint": "Os pedidos de pessoas que já são pacientes vão diretamente para Reagendamentos — veja lá antes de assumir que o formulário não está funcionando.",
+    "emptyHint": "Os pedidos de pacientes existentes vão para «Pacientes por contatar»: consulte essa lista.",
     "actions": {
       "save": "Salvar"
     },
     "routing": {
-      "recallQueued": "{name} já é paciente — foi adicionada uma chamada de retorno aos Reagendamentos.",
-      "openRecalls": "Abrir Reagendamentos"
+      "recallQueued": "{name} já é paciente: foi adicionado um contato a «Pacientes por contatar».",
+      "openRecalls": "Abrir «Pacientes por contatar»"
     },
     "settings": {
-      "routingNote": "Os pedidos cujo telefone ou email já pertence a um paciente não criam um pedido novo — são adicionados aos Reagendamentos para uma chamada de retorno.",
+      "routingNote": "Se o telefone ou email já pertence a um paciente, o pedido vai para «Pacientes por contatar» para contato.",
       "capSave": "Salvar limite",
       "capSaved": "Limite diário salvo",
       "description": "Chave de integração e limite diário para as solicitações que seu site envia ao DentalPin.",
@@ -1037,6 +1037,9 @@
       "save": "Não foi possível salvar o pedido",
       "settingsSave": "Não foi possível salvar as configurações",
       "settingsLoad": "Não foi possível carregar as configurações"
+    },
+    "fields": {
+      "availabilityHint": "Em que dias podemos contatar?"
     }
   },
   "migrationImport": {
@@ -1145,7 +1148,8 @@
     },
     "activeRecallHint": "Reagendamento ativo · toque para gerenciar",
     "actions": {
-      "save": "Salvar"
+      "save": "Salvar",
+      "logAttempt": "Registrar contato"
     },
     "settings": {
       "title": "Reagendamentos",
@@ -1165,6 +1169,13 @@
     },
     "attempts": {
       "unknownUser": "Usuário desconhecido"
+    },
+    "callList": "Pacientes por contatar",
+    "filters": {
+      "toCall": "Por contatar"
+    },
+    "logAttempt": {
+      "submit": "Registrar contato"
     }
   },
   "sdi_it": {

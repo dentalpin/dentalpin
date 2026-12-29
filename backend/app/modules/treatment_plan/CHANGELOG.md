@@ -1,6 +1,7 @@
 # Changelog — treatment_plan module
 
 ## Unreleased
+- feat(#1948): register the "plans without an appointment" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - fix(#1915): Plan list searches ignore case and accents in patient names and plan titles.
 - fix(#1951): a surface edit on a planned treatment in the classic odontogram (`odontogram.treatment.surfaces_changed`) reprices the plan item's pending sessions and replaces the draft quote line with the new surfaces and price; on a locked plan it is refused with 409 `Plan is locked by an active budget`.

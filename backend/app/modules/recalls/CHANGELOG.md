@@ -1,6 +1,7 @@
 # Changelog — recalls module
 
 ## Unreleased
+- feat(#1948): register the "calls to make" counter of the Home Pending card from the module (`registerPendingCounter`, `status=to_call`).
 
 - fix: share card/list/export predicates; exclude undated recalls from the clinic week; add next-month counts and optional closed-item filtering, keyboard-accessible contact cards and full patient history.
 

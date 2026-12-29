@@ -32,8 +32,10 @@ from .service import (
     AppointmentService,
     CabinetRequiredError,
     CabinetService,
+    InvalidProfessionalError,
     InvalidTimeRangeError,
     InvalidTransitionError,
+    PatientNotFoundError,
 )
 from .tz import get_clinic_tz
 
@@ -49,6 +51,17 @@ class GetAppointmentArgs(BaseModel):
 _INVALID_TIME_RANGE = {
     "error": "invalid_time_range",
     "detail": "La hora de fin debe ser posterior a la de inicio.",
+}
+
+
+_PATIENT_NOT_FOUND = {
+    "error": "patient_not_found",
+    "detail": "El paciente no existe o está archivado.",
+}
+
+_INVALID_PROFESSIONAL = {
+    "error": "invalid_professional",
+    "detail": "El profesional debe ser un dentista o higienista de la clínica.",
 }
 
 
@@ -147,6 +160,10 @@ async def _book_appointment(ctx: AgentContext, params: BookAppointmentArgs) -> d
             params.model_dump(exclude_none=True),
             created_by=ctx.supervisor_id,
         )
+    except PatientNotFoundError:
+        return dict(_PATIENT_NOT_FOUND)
+    except InvalidProfessionalError:
+        return dict(_INVALID_PROFESSIONAL)
     except InvalidTimeRangeError:
         return dict(_INVALID_TIME_RANGE)
     except IntegrityError:
@@ -169,6 +186,8 @@ async def _reschedule_appointment(ctx: AgentContext, params: RescheduleAppointme
         appt = await AppointmentService.update_appointment(
             ctx.db, appt, data, changed_by=ctx.supervisor_id
         )
+    except InvalidProfessionalError:
+        return dict(_INVALID_PROFESSIONAL)
     except InvalidTimeRangeError:
         return dict(_INVALID_TIME_RANGE)
     except IntegrityError:

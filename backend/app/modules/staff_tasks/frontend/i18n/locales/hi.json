@@ -26,7 +26,8 @@
       "low": "कम",
       "normal": "सामान्य",
       "high": "अधिक"
-    }
+    },
+    "pendingCounter": "खुले कार्य"
   },
   "nav": {
     "staffTasks": "स्टाफ़ कार्य"

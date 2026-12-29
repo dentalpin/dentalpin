@@ -1,7 +1,8 @@
 """Worker: sync new documents, then send due ``pending`` rows one by one to
-the Sistema TS synchronous service. Rows are locked ``FOR UPDATE SKIP
-LOCKED`` and the session commits before every network call (the
-nav_online/sdi_it posture). Transport errors back off
+the Sistema TS synchronous service. One run per clinic at a time
+(``_clinic_lock``); each row is claimed ``FOR UPDATE SKIP LOCKED`` right
+before it is sent, and the session commits before the network call.
+Transport errors back off
 ``min(120·2^(attempts-1), 3600)`` s up to ``max_attempts``; a credential
 failure pauses the clinic ten minutes. Business rejections (esito 1) are
 terminal ``rejected`` with the E messages for the admin, except the ones that
@@ -11,13 +12,16 @@ requeues rows a crash left in ``sending``."""
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email.encryption import decrypt_password
+from app.database import engine
 
 from ..models import SistemaTsDocument, SistemaTsSettings
 from . import ts_client
@@ -48,6 +52,36 @@ def _backoff(attempts: int) -> timedelta:
     return timedelta(seconds=min(120 * (2 ** max(attempts - 1, 0)), 3600))
 
 
+@asynccontextmanager
+async def _clinic_lock(clinic_id: UUID) -> AsyncIterator[bool]:
+    """Yield whether this run is the only one for the clinic (#1972).
+
+    The run commits between documents, so a transaction-level lock would be
+    gone after the first one. This lock belongs to a connection of its own;
+    Postgres drops it when that connection ends.
+    """
+    key = func.hashtextextended(f"sistema_ts:{clinic_id}", 0)
+    async with engine.connect() as conn:
+        # No transaction stays open while the documents are being sent.
+        await conn.execution_options(isolation_level="AUTOCOMMIT")
+        locked: bool | None = None  # None: stopped before the answer arrived
+        try:
+            locked = await conn.scalar(select(func.pg_try_advisory_lock(key)))
+            yield bool(locked)
+        finally:
+            if locked is not False:
+                try:
+                    await conn.execute(select(func.pg_advisory_unlock(key)))
+                except BaseException as exc:
+                    # Never give a connection that may still hold the lock
+                    # back to the pool. A lost one has no lock any more, and
+                    # the documents are already stored.
+                    await conn.invalidate()
+                    if not isinstance(exc, Exception):
+                        raise
+                    logger.warning("sistema_ts: lock connection lost for clinic %s", clinic_id)
+
+
 async def _requeue_stuck(db: AsyncSession, clinic_id: UUID) -> None:
     """Put back documents a worker left in ``sending`` when it died between
     committing the state and storing the answer (#1792)."""
@@ -65,8 +99,12 @@ async def _requeue_stuck(db: AsyncSession, clinic_id: UUID) -> None:
         logger.warning("sistema_ts: requeued %d documents stuck in 'sending'", result.rowcount)
 
 
-async def _due(db: AsyncSession, clinic_id: UUID, environment: str) -> list[SistemaTsDocument]:
-    now = datetime.now(UTC)
+async def _next_due(
+    db: AsyncSession, clinic_id: UUID, environment: str, started: datetime
+) -> SistemaTsDocument | None:
+    """Claim the oldest document that was due when the run started, so one that
+    times out is not tried again before the others had their turn. Its row
+    stays locked until the next commit."""
     stmt = (
         select(SistemaTsDocument)
         .where(
@@ -74,14 +112,14 @@ async def _due(db: AsyncSession, clinic_id: UUID, environment: str) -> list[Sist
             SistemaTsDocument.environment == environment,
             SistemaTsDocument.state == "pending",
             (SistemaTsDocument.next_attempt_at.is_(None))
-            | (SistemaTsDocument.next_attempt_at <= now),
+            | (SistemaTsDocument.next_attempt_at <= started),
         )
-        .order_by(SistemaTsDocument.created_at)
-        .limit(_BATCH)
+        .order_by(SistemaTsDocument.created_at, SistemaTsDocument.id)
+        .limit(1)
         .with_for_update(skip_locked=True)
         .execution_options(populate_existing=True)
     )
-    return list((await db.execute(stmt)).scalars().all())
+    return (await db.execute(stmt)).scalar_one_or_none()
 
 
 # "Identificativo documento fiscale / documento di rimborso già presente" in
@@ -121,6 +159,14 @@ def _apply_response(doc: SistemaTsDocument, resp: ts_client.TsResponse) -> str:
 
 
 async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
+    async with _clinic_lock(clinic_id) as locked:
+        if not locked:
+            logger.debug("sistema_ts: clinic %s busy, skip", clinic_id)
+            return {"queued": 0, "accepted": 0, "rejected": 0, "failed": 0}
+        return await _process_locked(db, clinic_id)
+
+
+async def _process_locked(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
     counters = {"queued": 0, "accepted": 0, "rejected": 0, "failed": 0}
     settings = (
         await db.execute(select(SistemaTsSettings).where(SistemaTsSettings.clinic_id == clinic_id))
@@ -141,7 +187,11 @@ async def process_clinic(db: AsyncSession, clinic_id: UUID) -> dict[str, int]:
         return counters
 
     password = decrypt_password(settings.password_encrypted)
-    for doc in await _due(db, clinic_id, settings.environment):
+    started = datetime.now(UTC)
+    for _ in range(_BATCH):
+        doc = await _next_due(db, clinic_id, settings.environment, started)
+        if doc is None:
+            break
         doc.attempts += 1
         doc.state = "sending"
         try:

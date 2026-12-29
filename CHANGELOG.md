@@ -13,6 +13,10 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Fixed
 
+- **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
+- **Users:** for someone who works in several clinics, only an administrator of all of them can change their account (name, email, licence number, active) or create an access link. Role and "attends patients" stay per clinic.
+- **Migration import:** a staff email that is already registered in another clinic is imported as a separate account with a placeholder email and a warning.
+- **Agenda and payments:** patient and professional validation for bookings and payments now lives in the shared services.
 - **Recalls:** make Patients to contact cards open matching lists, add exact-date and closed-item filters, preserve full patient history, and localize contact wording.
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
 - **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
@@ -35,6 +39,7 @@ frontend as a Nuxt layer under its own Python package.
 
 ### Added
 
+- **Home:** add a **Pending** card in `dashboard.attention` (`host.dashboard.pending`) whose counters are registered by each module from a plugin in its own layer with `registerPendingCounter` (permission, endpoint, filters, link and label are the module's; a module that is not installed registers nothing). Count and link share one filter definition per counter (overdue calls to make via `status=to_call`, unanswered quotes, plans without appointment, confirmed online booking requests, failed messages in the last 7 days with matching `date_from`, and open staff tasks via `/tasks?status=open`). Shows counts and labels only, hides failing sources while showing a subtle notice instead of "All caught up", dims zero counters, and refreshes on every visit to Home.
 - **Online booking:** patients can add an appointment to Google Calendar or download the same calendar event as the email attachment from the manage page when the clinic enables appointment calendars (#1949).
 - **Online booking:** option **"The logo already includes the clinic name"** (`logo_includes_name`, off by default, declared through the ADR 0042 module settings registry without a migration) under the logo in Public page settings. When enabled with an uploaded logo, the patient appointment management page (`/p/booking/manage/{clinicId}`) shows only the logo with the clinic name as its `alt` text, and falls back to displaying the clinic name if the image fails to load (#1959).
 - **Patients clinical:** legal guardian lookup in the patient edit modal searches existing non-archived patients and previously entered guardians by name, ID number or phone (with masked IDs in the list, full details fetched and audited on selection, and overwrite confirmation when fields are already filled).

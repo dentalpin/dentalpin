@@ -325,8 +325,9 @@ edit modal's phone check until a new number is typed.
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
 ## Contact queue wording
 
 Matched-patient outcomes and links name the destination “Patients to contact”.
 UI copy is channel-neutral; API values and routing events are unchanged.
-All fifteen UI locales, including fa, pt-BR and zh-CN, provide translated copy.
+Every module locale carries the copy; pt-BR wording lives in the host overlay.

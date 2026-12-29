@@ -1346,6 +1346,11 @@
       "completed": "Completati",
       "invoiced": "Fatturato",
       "empty": "Nessun dato questa settimana"
+    },
+    "pending": {
+      "title": "In sospeso",
+      "allCaughtUp": "Tutto aggiornato",
+      "partialError": "Non è stato possibile caricare alcuni contatori"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Si applica a tutti gli utenti dello studio autorizzati a consultare i piani di cura.",
         "saved": "Impostazione dell’odontogramma unico aggiornata"
       }
-    }
+    },
+    "pendingCounter": "Piani senza appuntamento"
   },
   "pipeline": {
     "title": "Pipeline dei piani",
@@ -2782,7 +2788,8 @@
         "save": "Salva"
       },
       "saved": "Impostazioni salvate"
-    }
+    },
+    "pendingCounter": "Preventivi senza risposta"
   },
   "notifications": {
     "messageDetail": {

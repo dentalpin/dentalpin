@@ -296,6 +296,33 @@ async def test_change_keeps_the_old_visit_until_reception_accepts(
 
 
 @pytest.mark.asyncio
+async def test_change_for_a_patient_archived_meanwhile_is_not_accepted(
+    client, db_session, auth_headers, test_clinic, test_patient, open_hours
+):
+    pro, _, visit = await setup(db_session, test_clinic, test_patient)
+    response = await client.post(
+        url(test_clinic, "change"),
+        json={"token": token_for(visit), "start_time": tomorrow_at(15).isoformat()},
+    )
+    assert response.status_code == 200, response.text
+    request = await db_session.scalar(
+        select(BookingRequest).where(BookingRequest.clinic_id == test_clinic.id)
+    )
+    test_patient.status = "archived"
+    await db_session.commit()
+
+    accepted = await client.post(
+        f"/api/v1/online_booking/requests/{request.id}/accept",
+        headers={**auth_headers, "X-Clinic-ID": str(test_clinic.id)},
+        json={"professional_id": str(pro.id), "duration_minutes": 30},
+    )
+
+    assert accepted.status_code == 404, accepted.text
+    await db_session.refresh(visit)
+    assert visit.status == "scheduled"
+
+
+@pytest.mark.asyncio
 async def test_cancel_replaced_rereads_an_appointment_cached_before_a_status_change(
     db_session, test_clinic, test_patient, monkeypatch
 ):

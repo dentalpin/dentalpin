@@ -11,6 +11,9 @@
   billing events are published before the request commits, so a handler on
   its own session cannot see the invoice. `services/documents.sync_clinic`
   runs every tick and is idempotent (one `inserimento` per invoice).
+- **One run per clinic** (#1972): `process_clinic` commits between documents,
+  so it holds a session-level advisory lock on a separate connection
+  (`_clinic_lock`). Claim documents one at a time, right before the send.
 - **Each environment has its own queue** (#1792): filter
   `SistemaTsDocument.environment` by `settings.environment` in every read
   that decides what to send. A test acceptance is not a filing.

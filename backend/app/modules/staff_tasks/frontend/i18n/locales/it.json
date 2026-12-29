@@ -26,7 +26,8 @@
       "low": "Bassa",
       "normal": "Normale",
       "high": "Alta"
-    }
+    },
+    "pendingCounter": "Compiti aperti"
   },
   "nav": {
     "staffTasks": "Attività del personale"

@@ -1346,6 +1346,11 @@
       "completed": "Concluídas",
       "invoiced": "Faturado",
       "empty": "Sem dados esta semana"
+    },
+    "pending": {
+      "title": "Pendentes",
+      "allCaughtUp": "Tudo em dia",
+      "partialError": "Não foi possível carregar alguns contadores"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "Aplica-se a todos os utilizadores desta clínica com permissão para consultar planos de tratamento.",
         "saved": "Definição do odontograma único atualizada"
       }
-    }
+    },
+    "pendingCounter": "Planos sem consulta"
   },
   "pipeline": {
     "title": "Pipeline de planos",
@@ -2782,7 +2788,8 @@
         "save": "Guardar"
       },
       "saved": "Definições guardadas"
-    }
+    },
+    "pendingCounter": "Orçamentos sem resposta"
   },
   "notifications": {
     "messageDetail": {

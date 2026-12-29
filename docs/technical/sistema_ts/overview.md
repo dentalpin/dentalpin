@@ -38,8 +38,11 @@ vendored `certs/SanitelCF.cer` (`services/crypto`; a clinic can upload a
 replacement). `services/ts_client.send` posts with basic auth to the
 test/prod `DocumentoSpesa730pPort` endpoint and parses `esitoChiamata`,
 `protocollo` and `listaMessaggi` by local name.
-`services/submission_queue.process_clinic` drains one clinic (rows
-locked `FOR UPDATE SKIP LOCKED`, commit before every network call,
+`services/submission_queue.process_clinic` drains one clinic. An advisory
+lock per clinic, held on a connection of its own for the whole run, lets
+only one run in; a second one ("send now" during the scheduled job)
+returns zero counts at once. Each row is claimed `FOR UPDATE SKIP LOCKED`
+right before it is sent (commit before every network call,
 backoff 2 min → 1 h over eight attempts, credential failure pauses the
 clinic ten minutes; rows left in `sending` for ten minutes by a crash are
 requeued); `tasks.py` schedules it every 120 s.

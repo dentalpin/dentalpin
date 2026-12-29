@@ -17,9 +17,11 @@ from app.modules.agenda.service import AppointmentService
 @pytest.mark.parametrize("operation", ["create", "update", "assign_cabinet"])
 async def test_agenda_write_waits_for_clinic_lock(db_session, test_clinic, test_patient, operation):
     clinic_id = test_clinic.id
-    professional_id = await db_session.scalar(
-        select(ClinicMembership.user_id).where(ClinicMembership.clinic_id == clinic_id)
+    member = await db_session.scalar(
+        select(ClinicMembership).where(ClinicMembership.clinic_id == clinic_id)
     )
+    member.is_professional = True
+    professional_id = member.user_id
     cabinet_id = await db_session.scalar(select(Cabinet.id).where(Cabinet.clinic_id == clinic_id))
     start = datetime(2026, 12, 10, 12, tzinfo=UTC)
     data = {
