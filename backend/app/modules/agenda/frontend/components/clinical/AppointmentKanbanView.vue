@@ -486,7 +486,7 @@ function isInvalidHint(col: ColumnDef): boolean {
       <AgendaDateJump
         class="ms-4"
         :label="formattedDate()"
-        :today="startOfDay(new Date())"
+        :today="startOfDay(clinicNow(currentClinic?.timezone))"
         :range-start="currentDate"
         :range-end="currentDate"
         label-class="text-h2 text-default capitalize"

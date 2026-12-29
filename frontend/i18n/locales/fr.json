@@ -18,7 +18,7 @@
     "staffTasks": "Tâches de l'équipe",
     "patients": "Patients",
     "appointments": "Agenda",
-    "recalls": "Rappels",
+    "recalls": "À contacter",
     "inventory": "Inventaire",
     "treatmentConsumables": "Consommables par traitement",
     "expenses": "Dépenses",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Ne pas contacter",
-      "hint": "Le patient sera exclu de la liste d'appels et des communications automatisées",
+      "hint": "Le patient sera exclu de Patients à contacter et des envois automatiques",
       "badge": "Ne pas contacter"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Remplacer",
         "cancelAction": "Annuler"
       }
+    },
+    "family": {
+      "action": "Famille",
+      "title": "Famille",
+      "subtitle": "Attribuez un même tuteur légal et liez frères, sœurs et parents en une seule étape.",
+      "steps": {
+        "step1": "Adulte",
+        "step2": "Enfants",
+        "step3": "Options",
+        "step4": "Résumé"
+      },
+      "adult": {
+        "heading": "Adulte responsable / tuteur légal",
+        "searchTab": "Rechercher",
+        "newTab": "Nouveau",
+        "unnamed": "cet adulte",
+        "isPatientHint": "Cet adulte dispose d'un dossier patient et peut aussi être lié comme parent.",
+        "notPatientHint": "Cet adulte n'est pas patient : il sera uniquement copié comme tuteur légal ; Relations ne lie que des dossiers patients."
+      },
+      "children": {
+        "heading": "Enfants sélectionnés ({count}/{max})",
+        "originBadge": "Dossier actuel",
+        "newBadge": "Nouveau",
+        "alreadySibling": "Déjà lié comme frère/sœur",
+        "statusNoGuardian": "Sans tuteur",
+        "statusSameGuardian": "A déjà ce tuteur",
+        "statusOtherGuardian": "A déjà un autre tuteur : {name} (verrouillé, non remplacé)",
+        "statusNewPending": "Le dossier sera créé lors de l'enregistrement",
+        "openRecord": "Ouvrir le dossier",
+        "searchLabel": "Ajouter un autre enfant",
+        "searchPlaceholder": "Rechercher un patient par nom ou téléphone...",
+        "adultIsChild": "{name} est l'adulte choisi à l'étape 1 et ne peut pas être aussi un enfant. Retirez-le de la liste.",
+        "adultAgeWarning": "Cette personne a {age} ans. Ajoutez-la seulement s'il s'agit d'un frère ou d'une sœur aîné(e), pas du parent."
+      },
+      "suggestions": {
+        "heading": "Frères et sœurs possibles (suggestions)",
+        "hint": "Jamais sélectionnés automatiquement : cliquez sur Ajouter pour chaque membre.",
+        "reasons": {
+          "same_guardian_dni": "Même tuteur",
+          "same_phone": "Même téléphone",
+          "same_address": "Même adresse"
+        }
+      },
+      "newChild": {
+        "button": "+ Nouvel enfant",
+        "title": "Créer un nouveau dossier enfant",
+        "privacyHint": "Le nom de famille et les coordonnées sont préremplis. La pièce d'identité, les données médicales, les notes et les consentements ne sont jamais copiés.",
+        "nameRequired": "Saisissez le prénom et le nom.",
+        "similarTitle": "Est-ce l'un de ces dossiers ?",
+        "useExisting": "Utiliser ce dossier",
+        "createAnyway": "Créer un nouveau dossier quand même",
+        "addToFamily": "Ajouter à la famille"
+      },
+      "options": {
+        "applyGuardian": "Définir {name} comme tuteur légal",
+        "linkSiblings": "Lier les enfants comme frères et sœurs entre eux",
+        "linkParent": "Lier {name} comme parent de chaque enfant",
+        "perChildHeading": "Paramètres par enfant",
+        "excludeFromSiblings": "Exclure du lien de fratrie",
+        "childNotePlaceholder": "Note facultative pour cet enfant..."
+      },
+      "relationshipsModuleInactive": "Pour lier des frères et sœurs, activez le module Relations.",
+      "summary": {
+        "heading": "Résumé avant enregistrement",
+        "newChildren": "{count} nouveau(x) dossier(s) seront créés",
+        "guardianApply": "Tuteur sur {count} dossier(s)",
+        "guardianSame": "{count} dossier(s) ont déjà ce tuteur",
+        "guardianSkipped": "{count} dossier(s) ignoré(s) (autre tuteur)",
+        "siblingLinks": "{count} lien(s) de fratrie",
+        "parentLinks": "{count} lien(s) parent-enfant"
+      },
+      "result": {
+        "success": "Modifications familiales enregistrées.",
+        "createdNew": "Dossier créé",
+        "statusApplied": "Tuteur appliqué",
+        "statusSame": "Avait déjà ce tuteur",
+        "statusHasOther": "Ignoré (autre tuteur : {name})",
+        "statusNotFound": "Dossier introuvable",
+        "relationshipsSummary": "Relations : {created} créées, {existing} déjà existantes, {rejected} rejetées."
+      },
+      "errors": {
+        "createChild": "Impossible de créer le dossier du nouvel enfant.",
+        "applyGuardian": "Impossible d'appliquer le tuteur légal.",
+        "linkRelationships": "Impossible de créer les liens familiaux."
+      },
+      "retry": "Réessayer",
+      "retryRelationships": "Réessayer les liens"
     }
   },
   "patientDetail": {
@@ -1358,6 +1445,11 @@
       "completed": "Terminés",
       "invoiced": "Facturés",
       "empty": "Aucune donnée cette semaine"
+    },
+    "pending": {
+      "title": "En attente",
+      "allCaughtUp": "Tout est à jour",
+      "partialError": "Certains compteurs n’ont pas pu être chargés"
     }
   },
   "search": {
@@ -2381,7 +2473,8 @@
         "toggleDescription": "S’applique à tous les utilisateurs de cette clinique autorisés à consulter les plans de traitement.",
         "saved": "Paramètre de l’odontogramme unifié mis à jour"
       }
-    }
+    },
+    "pendingCounter": "Plans sans rendez-vous"
   },
   "pipeline": {
     "title": "Pipeline des plans",
@@ -2794,7 +2887,8 @@
         "save": "Enregistrer"
       },
       "saved": "Paramètres enregistrés"
-    }
+    },
+    "pendingCounter": "Devis sans réponse"
   },
   "notifications": {
     "messageDetail": {
@@ -3383,6 +3477,47 @@
     "linkedPlan": "Plan de traitement"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Rapports",
     "subtitle": "Analyses et statistiques de la clinique",
     "viewReports": "Voir les rapports",

@@ -104,6 +104,6 @@ See `./CHANGELOG.md`.
   `odontogram.treatment.performer_changed` with `db=db` and the payload
   `{clinic_id, treatment_id, patient_id, old_performed_by, new_performed_by,
   old_performed_by_name, new_performed_by_name, changed_by, changed_by_name,
-  occurred_at}`. The recorder and price remain intact.
+  batch_id, occurred_at}`. The batch ID is optional. The recorder and price remain intact.
 - No agent tool in this module marks treatments performed, so there is no tool
   parameter to add.

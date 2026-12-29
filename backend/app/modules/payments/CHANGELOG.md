@@ -2,10 +2,11 @@
 
 ## Unreleased
 
+- refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
+- feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1915): Payment list searches ignore case and accents in patient names.
 - feat(#1963): Handle `treatment_plan.plan_deleted` in the same transaction, removing only the approved session entries for the patient and clinic.
-
 - fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
 - feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
 

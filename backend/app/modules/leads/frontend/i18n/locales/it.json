@@ -6,7 +6,7 @@
     "title": "Richieste ricevute",
     "subtitle": "Richieste ricevute dal modulo del sito",
     "empty": "Nessuna nuova richiesta",
-    "emptyHint": "Le richieste di persone che sono già pazienti vanno direttamente in Richiami — controlla lì prima di pensare che il modulo non funzioni.",
+    "emptyHint": "Le richieste di pazienti esistenti vanno in «Pazienti da contattare»: controlla lì.",
     "emptyAction": "Aggiungi una richiesta manualmente",
     "searchPlaceholder": "Cerca per nome, telefono o e-mail",
     "filterStatus": "Stato",
@@ -35,7 +35,7 @@
       "description": "Descrizione",
       "availability": "Disponibilità",
       "status": "Stato",
-      "availabilityHint": "In quali giorni possiamo chiamare?"
+      "availabilityHint": "In quali giorni possiamo contattarlo?"
     },
     "actions": {
       "edit": "Modifica",
@@ -69,8 +69,8 @@
       "evening": "Sere"
     },
     "routing": {
-      "recallQueued": "{name} è già un paziente — è stata aggiunta una richiamata ai Richiami.",
-      "openRecalls": "Apri Richiami"
+      "recallQueued": "{name} è già paziente: è stato aggiunto un contatto a «Pazienti da contattare».",
+      "openRecalls": "Apri «Pazienti da contattare»"
     },
     "settings": {
       "title": "Modulo web",
@@ -101,7 +101,7 @@
       "activate": "Attiva ricezione",
       "intakeUrl": "URL di ricezione",
       "example": "Richiesta di esempio",
-      "routingNote": "Le richieste il cui telefono o e-mail appartiene già a un paziente non creano una nuova richiesta — vengono aggiunte ai Richiami per una richiamata.",
+      "routingNote": "Se telefono o email appartengono già a un paziente, la richiesta va in «Pazienti da contattare» per contattarlo.",
       "readOnly": "Non hai il permesso di modificare queste impostazioni.",
       "noPermission": "Non hai il permesso di vedere queste impostazioni.",
       "copy": "Copia"

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Literal
 from uuid import UUID
@@ -21,7 +21,8 @@ from sqlalchemy import and_, case, desc, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
-from app.core.auth.models import User
+from app.core.auth.models import ClinicMembership, User
+from app.core.events import EventType, event_bus
 from app.core.i18n_names import catalog_name
 from app.core.list_query import parse_sort
 from app.core.text_search import fold_contains
@@ -577,6 +578,65 @@ class PaymentReadService:
 
 class LedgerService:
     """Patient-level KPIs + chronological timeline."""
+
+    @staticmethod
+    async def reassign_session_performer(
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient_id: UUID,
+        treatment_id: UUID,
+        source_session_id: UUID,
+        new_performed_by: UUID,
+        changed_by: UUID,
+        batch_id: UUID,
+    ) -> bool | None:
+        """Correct one session for a validated professional. None means missing, False means unchanged."""
+        entry = await db.scalar(
+            select(PatientEarnedEntry)
+            .where(
+                PatientEarnedEntry.clinic_id == clinic_id,
+                PatientEarnedEntry.patient_id == patient_id,
+                PatientEarnedEntry.treatment_id == treatment_id,
+                PatientEarnedEntry.source_session_id == source_session_id,
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if entry is None:
+            return None
+        previous = entry.professional_id
+        if previous == new_performed_by:
+            return False
+        entry.professional_id = new_performed_by
+        await db.flush()
+        users = await db.scalars(
+            select(User)
+            .join(ClinicMembership, ClinicMembership.user_id == User.id)
+            .where(
+                ClinicMembership.clinic_id == clinic_id,
+                User.id.in_([previous, new_performed_by, changed_by]),
+            )
+        )
+        names = {user.id: user.full_name.strip() for user in users}
+        await event_bus.publish(
+            EventType.PAYMENTS_SESSION_PERFORMER_CHANGED,
+            {
+                "clinic_id": str(clinic_id),
+                "patient_id": str(patient_id),
+                "treatment_id": str(treatment_id),
+                "source_session_id": str(source_session_id),
+                "batch_id": str(batch_id),
+                "old_performed_by": str(previous) if previous else None,
+                "new_performed_by": str(new_performed_by),
+                "old_performed_by_name": names.get(previous),
+                "new_performed_by_name": names.get(new_performed_by),
+                "changed_by": str(changed_by),
+                "changed_by_name": names.get(changed_by),
+                "occurred_at": datetime.now(UTC).isoformat(),
+            },
+            db=db,
+        )
+        return True
 
     @staticmethod
     async def get_patient_ledger(

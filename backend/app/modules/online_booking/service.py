@@ -35,6 +35,7 @@ from app.modules.agenda.service import (
     AppointmentService,
     CabinetService,
     InvalidTransitionError,
+    PatientNotFoundError,
 )
 from app.modules.notifications.gateway import NotificationGateway
 from app.modules.notifications.models import ClinicNotificationSettings
@@ -1326,6 +1327,9 @@ class BookingService:
                 },
                 created_by=ctx.user_id,
             )
+        except PatientNotFoundError as exc:
+            # A change request whose patient was archived in the meantime.
+            raise BookingNotFoundError(str(exc)) from exc
         except IntegrityError as exc:
             raise BookingConflictError(SLOT_OCCUPIED) from exc
         if row.replaces_appointment_id:

@@ -16,6 +16,12 @@
         "guardian": "Guardian",
         "ward": "Ward",
         "other": "Other"
+      },
+      "removeSibling": {
+        "title": "Remove sibling link",
+        "body": "{name} is also linked as a sibling to: {others}. Remove {name} only from {patient}, or from them as well?",
+        "onlyThis": "Only from {patient}",
+        "alsoOthers": "Also from the other siblings"
       }
     }
   }

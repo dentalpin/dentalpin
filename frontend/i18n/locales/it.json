@@ -18,7 +18,7 @@
     "staffTasks": "Compiti del team",
     "patients": "Pazienti",
     "appointments": "Agenda",
-    "recalls": "Richiami",
+    "recalls": "Da contattare",
     "inventory": "Magazzino",
     "treatmentConsumables": "Consumi per trattamento",
     "expenses": "Spese",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Non contattare",
-      "hint": "Il paziente sarà escluso dalla lista chiamate e dalle comunicazioni automatiche",
+      "hint": "Il paziente non comparirà in Pazienti da contattare né negli invii automatici",
       "badge": "Non contattare"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Sostituisci dati",
         "cancelAction": "Annulla"
       }
+    },
+    "family": {
+      "action": "Famiglia",
+      "title": "Famiglia",
+      "subtitle": "Assegna lo stesso tutore legale e collega fratelli e genitori in un solo passaggio.",
+      "steps": {
+        "step1": "Adulto",
+        "step2": "Figli",
+        "step3": "Opzioni",
+        "step4": "Riepilogo"
+      },
+      "adult": {
+        "heading": "Adulto responsabile / tutore legale",
+        "searchTab": "Cerca esistente",
+        "newTab": "Nuovo",
+        "unnamed": "questo adulto",
+        "isPatientHint": "Questo adulto ha una scheda paziente e può essere collegato anche come genitore.",
+        "notPatientHint": "Questo adulto non è un paziente: sarà copiato solo come tutore legale; Relazioni collega solo schede paziente."
+      },
+      "children": {
+        "heading": "Figli selezionati ({count}/{max})",
+        "originBadge": "Scheda attuale",
+        "newBadge": "Nuovo",
+        "alreadySibling": "Già collegato come fratello/sorella",
+        "statusNoGuardian": "Senza tutore",
+        "statusSameGuardian": "Ha già questo tutore",
+        "statusOtherGuardian": "Ha già un altro tutore: {name} (bloccato, non sovrascritto)",
+        "statusNewPending": "La scheda sarà creata al salvataggio",
+        "openRecord": "Apri scheda",
+        "searchLabel": "Aggiungi un altro figlio",
+        "searchPlaceholder": "Cerca paziente per nome o telefono...",
+        "adultIsChild": "{name} è l'adulto scelto al passo 1 e non può essere anche un figlio. Toglilo dall'elenco.",
+        "adultAgeWarning": "Questa persona ha {age} anni. Aggiungila solo se è un fratello maggiore, non il genitore."
+      },
+      "suggestions": {
+        "heading": "Possibili fratelli (suggerimenti)",
+        "hint": "Non vengono mai selezionati automaticamente: clicca Aggiungi per ogni familiare.",
+        "reasons": {
+          "same_guardian_dni": "Stesso tutore",
+          "same_phone": "Stesso telefono",
+          "same_address": "Stesso indirizzo"
+        }
+      },
+      "newChild": {
+        "button": "+ Nuovo figlio",
+        "title": "Crea nuova scheda figlio",
+        "privacyHint": "Cognome e contatti sono precompilati dalla scheda attuale. Documento, dati medici, note e consensi non vengono mai copiati.",
+        "nameRequired": "Inserisci nome e cognome.",
+        "similarTitle": "È uno di questi?",
+        "useExisting": "Usa questa scheda",
+        "createAnyway": "Crea comunque nuova scheda",
+        "addToFamily": "Aggiungi alla famiglia"
+      },
+      "options": {
+        "applyGuardian": "Imposta {name} come tutore legale",
+        "linkSiblings": "Collega i figli come fratelli tra loro",
+        "linkParent": "Collega {name} come genitore di ogni figlio",
+        "perChildHeading": "Impostazioni per figlio",
+        "excludeFromSiblings": "Escludi dal collegamento fratelli",
+        "childNotePlaceholder": "Nota facoltativa per questo figlio..."
+      },
+      "relationshipsModuleInactive": "Per collegare i fratelli attiva il modulo Relazioni.",
+      "summary": {
+        "heading": "Riepilogo prima di salvare",
+        "newChildren": "Verranno create {count} nuove schede",
+        "guardianApply": "Tutore a {count} schede",
+        "guardianSame": "{count} schede hanno già questo tutore",
+        "guardianSkipped": "{count} schede saltate (altro tutore)",
+        "siblingLinks": "{count} collegamenti tra fratelli",
+        "parentLinks": "{count} collegamenti genitore-figlio"
+      },
+      "result": {
+        "success": "Modifiche famiglia salvate correttamente.",
+        "createdNew": "Scheda creata",
+        "statusApplied": "Tutore applicato",
+        "statusSame": "Aveva già questo tutore",
+        "statusHasOther": "Saltato (altro tutore: {name})",
+        "statusNotFound": "Scheda non trovata",
+        "relationshipsSummary": "Relazioni: {created} create, {existing} già esistenti, {rejected} rifiutate."
+      },
+      "errors": {
+        "createChild": "Impossibile creare la scheda del nuovo figlio.",
+        "applyGuardian": "Impossibile applicare il tutore legale.",
+        "linkRelationships": "Impossibile creare i collegamenti familiari."
+      },
+      "retry": "Riprova",
+      "retryRelationships": "Riprova collegamenti"
     }
   },
   "patientDetail": {
@@ -1358,6 +1445,11 @@
       "completed": "Completati",
       "invoiced": "Fatturato",
       "empty": "Nessun dato questa settimana"
+    },
+    "pending": {
+      "title": "In sospeso",
+      "allCaughtUp": "Tutto aggiornato",
+      "partialError": "Non è stato possibile caricare alcuni contatori"
     }
   },
   "search": {
@@ -2381,7 +2473,8 @@
         "toggleDescription": "Si applica a tutti gli utenti dello studio autorizzati a consultare i piani di cura.",
         "saved": "Impostazione dell’odontogramma unico aggiornata"
       }
-    }
+    },
+    "pendingCounter": "Piani senza appuntamento"
   },
   "pipeline": {
     "title": "Pipeline dei piani",
@@ -2794,7 +2887,8 @@
         "save": "Salva"
       },
       "saved": "Impostazioni salvate"
-    }
+    },
+    "pendingCounter": "Preventivi senza risposta"
   },
   "notifications": {
     "messageDetail": {
@@ -3383,6 +3477,47 @@
     "linkedPlan": "Piano di cura"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Report",
     "subtitle": "Analisi e statistiche dello studio",
     "viewReports": "Vedi report",

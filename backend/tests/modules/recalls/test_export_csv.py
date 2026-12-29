@@ -122,13 +122,13 @@ async def test_export_opens_in_excel_and_speaks_the_users_language(
         "Pendiente",
     )
 
-    # A language the module has no words for reads English; an unknown
-    # code (none exist today) would print as itself.
+    # Chinese now has genuine UI/CSV translations. Unknown codes still
+    # fall back to their stored value.
     res = await client.get(
         "/api/v1/recalls/export.csv", params={"locale": "zh-CN"}, headers=auth_headers
     )
     row = next(csv.DictReader(io.StringIO(res.content.decode("utf-8-sig"))))
-    assert (row["reason"], row["priority"], row["status"]) == ("Ortho review", "High", "Pending")
+    assert (row["reason"], row["priority"], row["status"]) == ("正畸复查", "高", "待处理")
 
 
 def test_csv_labels_cover_every_code_in_every_recalls_locale():

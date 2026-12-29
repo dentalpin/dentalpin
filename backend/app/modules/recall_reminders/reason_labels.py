@@ -128,6 +128,15 @@ REASON_LABELS: dict[str, dict[str, str]] = {
         "treatment_followup": "చికిత్స ఫాలో-అప్",
         "other": "ఇతర",
     },
+    "zh-CN": {
+        "hygiene": "洁牙",
+        "checkup": "检查",
+        "ortho_review": "正畸复查",
+        "implant_review": "种植复查",
+        "post_op": "术后复查",
+        "treatment_followup": "治疗随访",
+        "other": "其他",
+    },
 }
 
 

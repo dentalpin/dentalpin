@@ -11,8 +11,9 @@ source PMS, where these people are actively working in the clinic).
 The inactive flag is reserved for users an admin has explicitly
 disabled — not for "needs password reset".
 
-Email collisions across clinics resolve to the existing User —
-DentalPin's User table is global, ClinicMembership is per-clinic.
+An email that already belongs to staff of this clinic resolves to the
+existing User. One that belongs to another clinic does not: the row gets
+its own account with a placeholder email (``_accounts.py``).
 
 Soft filtering (``ctx.professional_filters``): rows that match any of
 the four operator-enabled signals (source-marked inactive, agenda-orphan,
@@ -25,17 +26,17 @@ later from Settings → Users.
 
 from __future__ import annotations
 
-import secrets
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.core.auth.models import ClinicMembership, User
 from app.core.auth.rbac import resolve_role_id
 
 from ..models import ImportWarning
+from ._accounts import disabled_password_hash, resolve_account
 from .base import MapperContext, ProfessionalFilterOptions
 
 # Map DPMF's canonical `role` string (see dental-bridge's
@@ -158,22 +159,14 @@ class ProfessionalMapper:
         is_active = filter_reason is None
 
         # Re-use an existing User if email already known.
-        # Addresses written before #840 can carry capitals; match them, or the
-        # import mints a second, unusable account for the same mailbox.
-        existing_user = await ctx.db.execute(
-            select(User)
-            .where(func.lower(User.email) == email)
-            .order_by(User.created_at, User.id)
-            .limit(1)
+        user, email = await resolve_account(
+            ctx, email=email, entity_type="professional", source_id=source_id
         )
-        user = existing_user.scalar_one_or_none()
         if user is None:
             user = User(
                 id=uuid4(),
                 email=email,
-                # Sentinel hash bcrypt cannot match; login stays blocked
-                # until an admin sends a password reset.
-                password_hash=f"!migration_disabled:{secrets.token_urlsafe(32)}",
+                password_hash=disabled_password_hash(),
                 first_name=first_name,
                 last_name=last_name,
                 is_active=is_active,

@@ -5,6 +5,8 @@
  * mobile slot finder). Emits `jump` with the chosen day; each view then
  * decides how to show it (week, day, kanban, mobile day).
  */
+import AgendaDateJumpPanel from './AgendaDateJumpPanel.vue'
+
 defineProps<{
   label: string
   today: Date
@@ -38,7 +40,7 @@ function onSelect(date: Date) {
     <button
       type="button"
       :data-testid="testId ?? 'date-jump-trigger'"
-      :aria-label="t('appointments.jump.open')"
+      :aria-label="`${label}. ${t('appointments.jump.open')}`"
       class="flex items-center justify-center gap-1.5 min-w-0 rounded-token-md px-2 min-h-11 hover:bg-surface-muted"
       :class="labelClass"
     >
@@ -66,7 +68,7 @@ function onSelect(date: Date) {
     <button
       type="button"
       :data-testid="testId ?? 'date-jump-trigger'"
-      :aria-label="t('appointments.jump.open')"
+      :aria-label="`${label}. ${t('appointments.jump.open')}`"
       class="inline-flex items-center gap-2 min-w-0 rounded-token-md px-2 py-1 hover:bg-surface-muted cursor-pointer"
       :class="labelClass"
     >

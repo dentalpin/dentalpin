@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/leads/router.py
   - backend/app/modules/leads/frontend/pages/leads/index.vue
-last_verified_commit: f70d47ff
+last_verified_commit: 0000000
 screenshots:
   - leads/leads-list-es.png
 ---
@@ -105,7 +105,7 @@ Guardar tiene **dos resultados posibles**, y el mensaje te dice cuál ha sido:
 - **La persona es nueva** — la tarjeta se guarda y aparece arriba del listado.
 - **El teléfono o el email ya pertenece a un paciente** — no se añade nada a
   Solicitudes entrantes. Recibes otro mensaje, con el nombre del paciente, que
-  te dice que se ha añadido una llamada a **Recordatorios**. Búscala allí: la
+  te dice que se ha añadido un contacto a **Pacientes por contactar**. Búscala allí: la
   consulta no aparecerá nunca en esta lista.
 
 Un teléfono compartido por una familia puede coincidir con varios pacientes;

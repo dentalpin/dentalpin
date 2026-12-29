@@ -16,7 +16,7 @@
     "dashboard": "الرئيسية",
     "patients": "المرضى",
     "appointments": "المواعيد",
-    "recalls": "استدعاءات الفحص",
+    "recalls": "بانتظار التواصل",
     "expenses": "المصروفات",
     "labOrdersForm": "طلب مختبر جديد",
     "labOrdersStatus": "طلبات المختبر",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "عدم الاتصال",
-      "hint": "سيُستثنى المريض من قوائم الاتصال والتواصل الآلي",
+      "hint": "لن يظهر المريض ضمن مرضى للتواصل معهم أو في الإرسال الآلي",
       "badge": "عدم الاتصال"
     },
     "gender": {
@@ -614,7 +614,94 @@
         "cancelAction": "إلغاء"
       }
     },
-    "editLegalGuardian": "تعديل الولي الشرعي"
+    "editLegalGuardian": "تعديل الولي الشرعي",
+    "family": {
+      "action": "العائلة",
+      "title": "العائلة",
+      "subtitle": "تعيين وصي قانوني واحد وربط الإخوة والوالدين في خطوة واحدة.",
+      "steps": {
+        "step1": "البالغ",
+        "step2": "الأبناء",
+        "step3": "الخيارات",
+        "step4": "الملخص"
+      },
+      "adult": {
+        "heading": "الشخص البالغ المسؤول / الوصي القانوني",
+        "searchTab": "بحث عن موجود",
+        "newTab": "جديد",
+        "unnamed": "هذا البالغ",
+        "isPatientHint": "لهذا البالغ ملف مريض ويمكن ربطه أيضاً كوالد/والدة.",
+        "notPatientHint": "هذا البالغ ليس مريضاً: سيتم نسخه كوصي قانوني فقط؛ العلاقات تربط ملفات المرضى فقط."
+      },
+      "children": {
+        "heading": "الأبناء المحددون ({count}/{max})",
+        "originBadge": "الملف الحالي",
+        "newBadge": "جديد",
+        "alreadySibling": "مرتبط كشقيق بالفعل",
+        "statusNoGuardian": "بدون وصي",
+        "statusSameGuardian": "لديه هذا الوصي بالفعل",
+        "statusOtherGuardian": "لديه وصي آخر: {name} (مقفل، لن يتم استبداله)",
+        "statusNewPending": "سيتم إنشاء الملف عند الحفظ",
+        "openRecord": "فتح الملف",
+        "searchLabel": "إضافة ابن آخر",
+        "searchPlaceholder": "ابحث عن مريض بالاسم أو الهاتف...",
+        "adultIsChild": "{name} هو البالغ الذي اخترته في الخطوة 1 ولا يمكن أن يكون طفلًا أيضًا. أزله من القائمة.",
+        "adultAgeWarning": "عمر هذا الشخص {age} سنة. أضفه فقط إذا كان أخًا أكبر وليس أحد الوالدين."
+      },
+      "suggestions": {
+        "heading": "إخوة محتملون (اقتراحات)",
+        "hint": "لا يتم تحديدهم تلقائياً أبداً: اضغط إضافة لكل فرد من العائلة.",
+        "reasons": {
+          "same_guardian_dni": "نفس الوصي",
+          "same_phone": "نفس الهاتف",
+          "same_address": "نفس العنوان"
+        }
+      },
+      "newChild": {
+        "button": "+ ابن جديد",
+        "title": "إنشاء ملف لابن جديد",
+        "privacyHint": "يتم اقتراح اللقب وبيانات الاتصال من الملف الحالي. لا يتم نسخ الهوية أو البيانات الطبية أو الملاحظات أو الموافقات.",
+        "nameRequired": "أدخل الاسم واللقب.",
+        "similarTitle": "هل هو أحد هؤلاء؟",
+        "useExisting": "استخدام هذا الملف",
+        "createAnyway": "إنشاء ملف جديد على أي حال",
+        "addToFamily": "إضافة إلى العائلة"
+      },
+      "options": {
+        "applyGuardian": "تعيين {name} كوصي قانوني",
+        "linkSiblings": "ربط الأبناء كإخوة فيما بينهم",
+        "linkParent": "ربط {name} كوالد/والدة لكل ابن",
+        "perChildHeading": "إعدادات لكل ابن",
+        "excludeFromSiblings": "استبعاد من رابط الإخوة",
+        "childNotePlaceholder": "ملاحظة اختيارية لهذا الابن..."
+      },
+      "relationshipsModuleInactive": "لربط الإخوة، فعّل وحدة العلاقات.",
+      "summary": {
+        "heading": "الملخص قبل الحفظ",
+        "newChildren": "سيتم إنشاء {count} ملف جديد",
+        "guardianApply": "وصي لـ {count} ملف",
+        "guardianSame": "{count} ملف لديه هذا الوصي بالفعل",
+        "guardianSkipped": "تم تخطي {count} ملف (وصي آخر)",
+        "siblingLinks": "{count} رابط إخوة",
+        "parentLinks": "{count} رابط والد-ابن"
+      },
+      "result": {
+        "success": "تم حفظ تغييرات العائلة بنجاح.",
+        "createdNew": "تم إنشاء الملف",
+        "statusApplied": "تم تطبيق الوصي",
+        "statusSame": "لديه هذا الوصي بالفعل",
+        "statusHasOther": "تم التخطي (وصي آخر: {name})",
+        "statusNotFound": "الملف غير موجود",
+        "relationshipsSummary": "العلاقات: {created} تم إنشاؤها، {existing} موجودة مسبقاً، {rejected} مرفوضة."
+      },
+      "errors": {
+        "createChild": "تعذر إنشاء ملف الابن الجديد.",
+        "applyGuardian": "تعذر تطبيق الوصي القانوني.",
+        "linkRelationships": "تعذر إنشاء الروابط العائلية."
+      },
+      "retry": "إعادة المحاولة",
+      "retryRelationships": "إعادة محاولة الروابط"
+    }
   },
   "patientDetail": {
     "tabs": {
@@ -1358,6 +1445,11 @@
       "completed": "منجزة",
       "invoiced": "المفوتر",
       "empty": "لا بيانات هذا الأسبوع"
+    },
+    "pending": {
+      "title": "المعلّقات",
+      "allCaughtUp": "كل شيء محدّث",
+      "partialError": "تعذّر تحميل بعض العدادات"
     }
   },
   "search": {
@@ -2381,7 +2473,8 @@
         "toggleDescription": "ينطبق على جميع مستخدمي هذه العيادة الذين لديهم صلاحية عرض خطط العلاج.",
         "saved": "تم تحديث إعداد مخطط الأسنان الموحّد"
       }
-    }
+    },
+    "pendingCounter": "خطط بدون موعد"
   },
   "pipeline": {
     "title": "مسار الخطط",
@@ -2794,7 +2887,8 @@
         "save": "حفظ"
       },
       "saved": "حُفظت الإعدادات"
-    }
+    },
+    "pendingCounter": "عروض سعر بدون رد"
   },
   "notifications": {
     "messageDetail": {
@@ -3383,6 +3477,47 @@
     "linkedPlan": "خطة العلاج"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "التقارير",
     "subtitle": "تحليلات وإحصاءات العيادة",
     "viewReports": "عرض التقارير",

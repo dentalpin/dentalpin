@@ -253,6 +253,72 @@ class GuardianCandidateDetail(BaseModel):
     address: str | None = None
 
 
+class LegalGuardianBulkApplyRequest(LegalGuardianBase):
+    """Apply the same legal guardian to up to 10 patients in one transaction."""
+
+    patient_ids: list[UUID] = Field(min_length=1, max_length=10)
+
+
+class LegalGuardianApplyItemResult(BaseModel):
+    patient_id: UUID
+    status: Literal["applied", "same", "has_other", "not_found"]
+    existing_guardian_name: str | None = None
+
+
+class LegalGuardianBulkApplyResponse(BaseModel):
+    results: list[LegalGuardianApplyItemResult]
+    applied_count: int
+    same_count: int
+    skipped_count: int
+    not_found_count: int
+
+
+class FamilyGuardianSummary(BaseModel):
+    name: str
+    relationship: str
+    dni_masked: str | None = None
+    phone: str
+    email: str | None = None
+    address: str | None = None
+    matched_patient_id: UUID | None = None
+
+
+class FamilyDerivedSibling(BaseModel):
+    patient_id: UUID
+    first_name: str
+    last_name: str
+    full_name: str
+    date_of_birth: date | None = None
+    phone: str | None = None
+    guardian_name: str | None = None
+    guardian_dni_masked: str | None = None
+    guardian_relationship: str | None = None
+    match_reason: Literal["same_guardian_dni"] = "same_guardian_dni"
+    is_suggestion: bool = False
+
+
+class FamilySuggestion(BaseModel):
+    patient_id: UUID
+    first_name: str
+    last_name: str
+    full_name: str
+    date_of_birth: date | None = None
+    phone: str | None = None
+    guardian_name: str | None = None
+    guardian_dni_masked: str | None = None
+    guardian_phone: str | None = None
+    guardian_relationship: str | None = None
+    match_reasons: list[Literal["same_phone", "same_address"]]
+    is_suggestion: bool = True
+
+
+class PatientFamilyResponse(BaseModel):
+    patient_id: UUID
+    current_guardian: FamilyGuardianSummary | None = None
+    derived_siblings: list[FamilyDerivedSibling] = Field(default_factory=list)
+    suggestions: list[FamilySuggestion] = Field(default_factory=list)
+
+
 # --- Aggregate medical history (legacy-shaped payload for the form) -----
 
 

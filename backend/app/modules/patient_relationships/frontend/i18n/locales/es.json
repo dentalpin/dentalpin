@@ -16,6 +16,12 @@
         "guardian": "Tutor/a",
         "ward": "Tutelado/a",
         "other": "Otro"
+      },
+      "removeSibling": {
+        "title": "Quitar vínculo de hermano",
+        "body": "{name} también tiene el vínculo de hermano con: {others}. ¿Quitar el vínculo de {name} solo con {patient}, o también con ellos?",
+        "onlyThis": "Solo con {patient}",
+        "alsoOthers": "También con los otros hermanos"
       }
     }
   }

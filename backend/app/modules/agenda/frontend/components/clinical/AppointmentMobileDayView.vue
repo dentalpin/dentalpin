@@ -27,6 +27,7 @@ import type { AvailabilityChip } from '../../composables/useWeekAvailability'
 import type { VisitBadge } from '../../composables/useProfessionalVisits'
 import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
+import AgendaDateJump from './AgendaDateJump.vue'
 import { formatMobileHeaderDate } from '../../utils/date'
 import { evaluateSwipeGesture, freeSlotKey } from '../../utils/mobileAgenda'
 

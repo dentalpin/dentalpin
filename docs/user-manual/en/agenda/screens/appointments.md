@@ -143,7 +143,7 @@ When you open the patient file from an appointment, the performed-treatment conf
 
 ## Create an appointment
 
-When you open the agenda with **Book appointment** from the call list,
+When you open the agenda with **Book appointment** from the Patients to contact,
 saving for the same patient links the appointment to the selected recall.
 
 > Requires `agenda.appointments.write`.

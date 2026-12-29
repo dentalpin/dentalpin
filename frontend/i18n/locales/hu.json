@@ -18,7 +18,7 @@
     "staffTasks": "Csapatfeladatok",
     "patients": "Páciensek",
     "appointments": "Időpontnaptár",
-    "recalls": "Visszahívások",
+    "recalls": "Kapcsolatfelvételre vár",
     "expenses": "Kiadások",
     "inventory": "Készlet",
     "treatmentConsumables": "Kezelési fogyóeszközök",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nem kereshető",
-      "hint": "A páciens kimarad a hívólistából és az automatikus értesítésekből",
+      "hint": "A páciens nem jelenik meg a Kapcsolatfelvételre váró páciensek között és az automatikus üzenetküldésben",
       "badge": "Nem kereshető"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Adatok cseréje",
         "cancelAction": "Mégse"
       }
+    },
+    "family": {
+      "action": "Család",
+      "title": "Család",
+      "subtitle": "Rendeljen hozzá közös törvényes képviselőt, és kapcsolja össze a testvéreket és szülőket egy lépésben.",
+      "steps": {
+        "step1": "Felnőtt",
+        "step2": "Gyermekek",
+        "step3": "Beállítások",
+        "step4": "Összegzés"
+      },
+      "adult": {
+        "heading": "Felelős felnőtt / törvényes képviselő",
+        "searchTab": "Meglévő keresése",
+        "newTab": "Új",
+        "unnamed": "ez a felnőtt",
+        "isPatientHint": "Ennek a felnőttnek van pácienskartonja, így szülőként is összekapcsolható.",
+        "notPatientHint": "Ez a felnőtt nem páciens: csak törvényes képviselőként kerül másolásra; a Kapcsolatok csak pácienskartonokat köt össze."
+      },
+      "children": {
+        "heading": "Kiválasztott gyermekek ({count}/{max})",
+        "originBadge": "Jelenlegi karton",
+        "newBadge": "Új",
+        "alreadySibling": "Már testvérként összekapcsolva",
+        "statusNoGuardian": "Nincs képviselő",
+        "statusSameGuardian": "Már ez a képviselője",
+        "statusOtherGuardian": "Már más képviselője van: {name} (zárolva, nem íródik felül)",
+        "statusNewPending": "A karton mentéskor jön létre",
+        "openRecord": "Karton megnyitása",
+        "searchLabel": "További gyermek hozzáadása",
+        "searchPlaceholder": "Páciens keresése név vagy telefon alapján...",
+        "adultIsChild": "{name} az 1. lépésben választott felnőtt, nem lehet egyben gyermek is. Vedd ki a listából.",
+        "adultAgeWarning": "Ez a személy {age} éves. Csak akkor add hozzá, ha idősebb testvér, nem a szülő."
+      },
+      "suggestions": {
+        "heading": "Lehetséges testvérek (javaslatok)",
+        "hint": "Soha nem kerülnek automatikusan kijelölésre: kattintson a Hozzáadás gombra.",
+        "reasons": {
+          "same_guardian_dni": "Azonos képviselő",
+          "same_phone": "Azonos telefon",
+          "same_address": "Azonos cím"
+        }
+      },
+      "newChild": {
+        "button": "+ Új gyermek",
+        "title": "Új gyermekkarton létrehozása",
+        "privacyHint": "A vezetéknév és elérhetőségek előtöltve. Okmányszám, egészségügyi adatok, megjegyzések és beleegyezések nem másolódnak.",
+        "nameRequired": "Adja meg a kereszt- és vezetéknevet.",
+        "similarTitle": "Valamelyikük az?",
+        "useExisting": "Ezt a kartont használom",
+        "createAnyway": "Új karton létrehozása mégis",
+        "addToFamily": "Hozzáadás a családhoz"
+      },
+      "options": {
+        "applyGuardian": "{name} beállítása törvényes képviselőnek",
+        "linkSiblings": "Gyermekek összekapcsolása testvérként",
+        "linkParent": "{name} összekapcsolása minden gyermek szülőjeként",
+        "perChildHeading": "Gyermekenkénti beállítások",
+        "excludeFromSiblings": "Kizárás a testvérkapcsolatból",
+        "childNotePlaceholder": "Opcionális megjegyzés..."
+      },
+      "relationshipsModuleInactive": "A testvérek összekapcsolásához aktiválja a Kapcsolatok modult.",
+      "summary": {
+        "heading": "Összegzés mentés előtt",
+        "newChildren": "{count} új karton jön létre",
+        "guardianApply": "Képviselő {count} kartonhoz",
+        "guardianSame": "{count} kartonnál már ez a képviselő",
+        "guardianSkipped": "{count} karton kihagyva (más képviselő)",
+        "siblingLinks": "{count} testvérkapcsolat",
+        "parentLinks": "{count} szülő-gyermek kapcsolat"
+      },
+      "result": {
+        "success": "Családi módosítások mentve.",
+        "createdNew": "Karton létrehozva",
+        "statusApplied": "Képviselő alkalmazva",
+        "statusSame": "Már ez a képviselője volt",
+        "statusHasOther": "Kihagyva (más képviselő: {name})",
+        "statusNotFound": "Karton nem található",
+        "relationshipsSummary": "Kapcsolatok: {created} létrehozva, {existing} már létezett, {rejected} elutasítva."
+      },
+      "errors": {
+        "createChild": "Nem sikerült létrehozni az új gyermekkartonját.",
+        "applyGuardian": "Nem sikerült alkalmazni a törvényes képviselőt.",
+        "linkRelationships": "Nem sikerült létrehozni a családi kapcsolatokat."
+      },
+      "retry": "Újrapróbálás",
+      "retryRelationships": "Kapcsolatok újrapróbálása"
     }
   },
   "patientDetail": {
@@ -1358,6 +1445,11 @@
       "completed": "Befejezve",
       "invoiced": "Számlázva",
       "empty": "Nincs adat ezen a héten"
+    },
+    "pending": {
+      "title": "Függőben",
+      "allCaughtUp": "Minden naprakész",
+      "partialError": "Néhány számlálót nem sikerült betölteni"
     }
   },
   "search": {
@@ -2381,7 +2473,8 @@
         "toggleDescription": "A rendelő minden olyan felhasználójára érvényes, aki jogosult a kezelési tervek megtekintésére.",
         "saved": "Az egységes fogtérkép beállítása frissült"
       }
-    }
+    },
+    "pendingCounter": "Időpont nélküli tervek"
   },
   "pipeline": {
     "title": "Terv-pipeline",
@@ -2794,7 +2887,8 @@
         "save": "Mentés"
       },
       "saved": "Beállítások elmentve"
-    }
+    },
+    "pendingCounter": "Megválaszolatlan árajánlatok"
   },
   "notifications": {
     "messageDetail": {
@@ -3383,6 +3477,47 @@
     "linkedPlan": "Kezelési terv"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Riportok",
     "subtitle": "A rendelő elemzései és statisztikái",
     "viewReports": "Riportok megtekintése",

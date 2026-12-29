@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1818): add `/reports/reassign-performer` and the admin-only default grant `reports.production.reassign_performer`. Review earned rows and confirm up to 200 corrections in a single transaction, including suggestions for different professionals.
 - fix(#1936): dashboard drill-downs keep what was clicked. A "Collections over time" point opens `/payments` for that day and a payment-method slice opens `/payments?method=` with the dashboard period (both count every payment; the billing report counts only invoice-imputed money). The Cash collected, Aging, New patients and Appointment funnel tiles forward the period as `?date_from=&date_to=`, which the billing, budgets and scheduling reports now read on open (`composables/reportPeriod.ts`).
 - fix(#1944): the Budgets report "By professional" card (`/reports/budgets/by-professional`) groups on `Budget.assigned_professional_id`, the field the budget list filter uses, instead of `created_by`; quotes with no assigned professional form one row with `professional_id` and `professional_name` null, labelled "Unassigned" on the page.
 - fix(#1835): read production from the earned ledger and authorize it with a dedicated, grantable report permission.

@@ -117,6 +117,7 @@ export interface RecallSettings {
 
 export interface RecallDashboardStats {
   due_this_week: number
+  due_next_month: number
   due_this_month: number
   overdue: number
   scheduled_this_month: number
@@ -142,11 +143,16 @@ interface ApiOk<T> { data: T }
 interface ApiPaged<T> { data: T[], total: number, page: number, page_size: number }
 
 export interface RecallListFilters {
+  due_from?: string
+  due_to?: string
   month?: string // ISO date (any day)
   reason?: RecallReason
   professional_id?: string
   status?: RecallStatus | 'to_call'
   priority?: RecallPriority
+  exclude_closed?: boolean
+  include_archived_patients?: boolean
+  include_do_not_contact?: boolean
   overdue?: boolean
   patient_id?: string
   page?: number

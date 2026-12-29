@@ -18,7 +18,7 @@
     "staffTasks": "Zadania zespołu",
     "patients": "Pacjenci",
     "appointments": "Terminarz",
-    "recalls": "Wizyty kontrolne",
+    "recalls": "Do kontaktu",
     "inventory": "Magazyn",
     "treatmentConsumables": "Materiały wg zabiegu",
     "expenses": "Wydatki",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nie kontaktować",
-      "hint": "Pacjent zostanie wykluczony z listy telefonicznej i automatycznych powiadomień",
+      "hint": "Pacjent nie pojawi się na liście Pacjenci do kontaktu ani w automatycznych wysyłkach",
       "badge": "Nie kontaktować"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Zastąp dane",
         "cancelAction": "Anuluj"
       }
+    },
+    "family": {
+      "action": "Rodzina",
+      "title": "Rodzina",
+      "subtitle": "Przypisz jednego opiekuna prawnego oraz połącz rodzeństwo i rodziców w jednym kroku.",
+      "steps": {
+        "step1": "Dorosły",
+        "step2": "Dzieci",
+        "step3": "Opcje",
+        "step4": "Podsumowanie"
+      },
+      "adult": {
+        "heading": "Odpowiedzialny dorosły / opiekun prawny",
+        "searchTab": "Szukaj istniejącego",
+        "newTab": "Nowy",
+        "unnamed": "ta osoba",
+        "isPatientHint": "Ta osoba ma kartotekę pacjenta i może zostać połączona także jako rodzic.",
+        "notPatientHint": "Ta osoba nie jest pacjentem: zostanie skopiowana tylko jako opiekun prawny; Relacje łączą tylko kartoteki pacjentów."
+      },
+      "children": {
+        "heading": "Wybrane dzieci ({count}/{max})",
+        "originBadge": "Bieżąca karta",
+        "newBadge": "Nowy",
+        "alreadySibling": "Już połączone jako rodzeństwo",
+        "statusNoGuardian": "Brak opiekuna",
+        "statusSameGuardian": "Ma już tego opiekuna",
+        "statusOtherGuardian": "Ma już innego opiekuna: {name} (zablokowane, bez nadpisania)",
+        "statusNewPending": "Kartoteka zostanie utworzona przy zapisie",
+        "openRecord": "Otwórz kartotekę",
+        "searchLabel": "Dodaj kolejne dziecko",
+        "searchPlaceholder": "Szukaj pacjenta po nazwisku lub telefonie...",
+        "adultIsChild": "{name} to osoba dorosła wybrana w kroku 1 i nie może być jednocześnie dzieckiem. Usuń ją z listy.",
+        "adultAgeWarning": "Ta osoba ma {age} lat. Dodaj ją tylko, jeśli jest starszym rodzeństwem, a nie rodzicem."
+      },
+      "suggestions": {
+        "heading": "Możliwe rodzeństwo (sugestie)",
+        "hint": "Nigdy nie zaznaczane automatycznie: kliknij Dodaj przy członkach rodziny.",
+        "reasons": {
+          "same_guardian_dni": "Ten sam opiekun",
+          "same_phone": "Ten sam telefon",
+          "same_address": "Ten sam adres"
+        }
+      },
+      "newChild": {
+        "button": "+ Nowe dziecko",
+        "title": "Utwórz kartotekę nowego dziecka",
+        "privacyHint": "Nazwisko i dane kontaktowe są podpowiadane z bieżącej kartoteki. Dokument, dane medyczne, notatki i zgody nie są kopiowane.",
+        "nameRequired": "Podaj imię i nazwisko.",
+        "similarTitle": "Czy to jedna z tych osób?",
+        "useExisting": "Użyj tej kartoteki",
+        "createAnyway": "Utwórz nową kartotekę mimo to",
+        "addToFamily": "Dodaj do rodziny"
+      },
+      "options": {
+        "applyGuardian": "Ustaw {name} jako opiekuna prawnego",
+        "linkSiblings": "Połącz dzieci jako rodzeństwo",
+        "linkParent": "Połącz {name} jako rodzica każdego dziecka",
+        "perChildHeading": "Ustawienia dla dziecka",
+        "excludeFromSiblings": "Wyklucz z powiązania rodzeństwa",
+        "childNotePlaceholder": "Opcjonalna notatka dla tego dziecka..."
+      },
+      "relationshipsModuleInactive": "Aby połączyć rodzeństwo, włącz moduł Relacje.",
+      "summary": {
+        "heading": "Podsumowanie przed zapisaniem",
+        "newChildren": "Zostanie utworzonych {count} nowych kartotek",
+        "guardianApply": "Opiekun dla {count} kartotek",
+        "guardianSame": "{count} kartotek ma już tego opiekuna",
+        "guardianSkipped": "{count} kartotek pominiętych (inny opiekun)",
+        "siblingLinks": "{count} powiązań rodzeństwa",
+        "parentLinks": "{count} powiązań rodzic-dziecko"
+      },
+      "result": {
+        "success": "Zmiany rodzinne zostały zapisane.",
+        "createdNew": "Kartoteka utworzona",
+        "statusApplied": "Opiekun przypisany",
+        "statusSame": "Już miał tego opiekuna",
+        "statusHasOther": "Pominięto (inny opiekun: {name})",
+        "statusNotFound": "Nie znaleziono kartoteki",
+        "relationshipsSummary": "Relacje: {created} utworzonych, {existing} już istniało, {rejected} odrzuconych."
+      },
+      "errors": {
+        "createChild": "Nie udało się utworzyć kartoteki nowego dziecka.",
+        "applyGuardian": "Nie udało się przypisać opiekuna prawnego.",
+        "linkRelationships": "Nie udało się utworzyć powiązań rodzinnych."
+      },
+      "retry": "Ponów",
+      "retryRelationships": "Ponów powiązania"
     }
   },
   "patientDetail": {
@@ -1358,6 +1445,11 @@
       "completed": "Zakończone",
       "invoiced": "Zafakturowano",
       "empty": "Brak danych w tym tygodniu"
+    },
+    "pending": {
+      "title": "Oczekujące",
+      "allCaughtUp": "Wszystko na bieżąco",
+      "partialError": "Nie udało się wczytać niektórych liczników"
     }
   },
   "search": {
@@ -2381,7 +2473,8 @@
         "toggleDescription": "Dotyczy wszystkich użytkowników tej kliniki mających uprawnienia do odczytu planów leczenia.",
         "saved": "Zaktualizowano ustawienie ujednoliconego diagramu zębowego"
       }
-    }
+    },
+    "pendingCounter": "Plany bez wizyty"
   },
   "pipeline": {
     "title": "Pipeline planów",
@@ -2794,7 +2887,8 @@
         "save": "Zapisz"
       },
       "saved": "Ustawienia zapisane"
-    }
+    },
+    "pendingCounter": "Kosztorysy bez odpowiedzi"
   },
   "notifications": {
     "messageDetail": {
@@ -3383,6 +3477,47 @@
     "linkedPlan": "Plan leczenia"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Raporty",
     "subtitle": "Analizy i statystyki gabinetu",
     "viewReports": "Zobacz raporty",

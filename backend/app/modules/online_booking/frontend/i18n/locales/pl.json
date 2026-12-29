@@ -274,6 +274,7 @@
         "saturday": "Sobota",
         "sunday": "Niedziela"
       }
-    }
+    },
+    "pendingCounter": "Zgłoszenia online"
   }
 }
