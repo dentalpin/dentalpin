@@ -67,6 +67,7 @@ from .service import (
     CabinetService,
     CheckinWindowError,
     InvalidTransitionError,
+    PatientNotFoundError,
 )
 from .tz import safe_zone
 from .visit_service import (
@@ -222,21 +223,6 @@ async def create_appointment(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[AppointmentResponse]:
     """Create a new appointment."""
-    if data.patient_id:
-        if not await AppointmentService.validate_patient_access(db, ctx.clinic_id, data.patient_id):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Patient not found",
-            )
-
-    if not await AppointmentService.validate_professional_access(
-        db, ctx.clinic_id, data.professional_id
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid professional: must be a dentist or hygienist in this clinic",
-        )
-
     try:
         appointment = await AppointmentService.create_appointment(
             db,
@@ -244,6 +230,8 @@ async def create_appointment(
             data.model_dump(exclude_unset=True),
             created_by=ctx.user_id,
         )
+    except PatientNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -324,22 +312,6 @@ async def update_appointment(
             detail="Appointment not found",
         )
 
-    if data.patient_id:
-        if not await AppointmentService.validate_patient_access(db, ctx.clinic_id, data.patient_id):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Patient not found",
-            )
-
-    if data.professional_id:
-        if not await AppointmentService.validate_professional_access(
-            db, ctx.clinic_id, data.professional_id
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid professional: must be a dentist or hygienist in this clinic",
-            )
-
     try:
         appointment = await AppointmentService.update_appointment(
             db,
@@ -347,6 +319,8 @@ async def update_appointment(
             data.model_dump(exclude_unset=True),
             changed_by=ctx.user_id,
         )
+    except PatientNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

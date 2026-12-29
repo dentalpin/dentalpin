@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1915): Payment list searches ignore case and accents in patient names.
 - feat(#1963): Handle `treatment_plan.plan_deleted` in the same transaction, removing only the approved session entries for the patient and clinic.
