@@ -2,7 +2,7 @@
 module: documents
 screen: p_consent
 route: /p/consent
-last_verified_commit: ba06534
+last_verified_commit: 5aa0effc
 related_endpoints:
   - GET /api/v1/documents/public/consents/current
   - POST /api/v1/documents/public/consents/current/sign

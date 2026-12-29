@@ -158,6 +158,7 @@ class AppointmentTreatmentBrief(BaseModel):
 
 class AppointmentCreate(BaseModel):
     patient_id: UUID | None = None
+    recall_id: UUID | None = None  # Optional context for appointment.scheduled only.
     professional_id: UUID
     # Callers may send either cabinet_id (preferred) or cabinet name;
     # the service resolves the other side.
@@ -397,6 +398,12 @@ class KanbanDaySnapshot(BaseModel):
 
 
 # --- Professional visit days -------------------------------------------
+
+
+class ProfessionalAppointmentDay(BaseModel):
+    professional_id: UUID
+    date: date
+    count: int
 
 
 class ProfessionalVisitBatchUpdate(BaseModel):

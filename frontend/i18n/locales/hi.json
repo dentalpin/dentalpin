@@ -18,7 +18,7 @@
     "staffTasks": "स्टाफ़ कार्य",
     "patients": "मरीज़",
     "appointments": "शेड्यूल",
-    "recalls": "रिकॉल",
+    "recalls": "संपर्क करना है",
     "inventory": "इन्वेंटरी",
     "treatmentConsumables": "उपचार सामग्री",
     "expenses": "खर्च",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "संपर्क न करें",
-      "hint": "मरीज़ को कॉल सूची और स्वचालित संपर्क से बाहर रखा जाएगा",
+      "hint": "मरीज़ संपर्क करने वाले मरीज़ों और स्वचालित संदेशों में शामिल नहीं होगा",
       "badge": "संपर्क न करें"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "इमेजिंग अध्ययन",
         "orthoCaseCreated": "ऑर्थोडॉन्टिक केस खोला गया",
         "orthoStatusChanged": "ऑर्थोडॉन्टिक स्थिति अपडेट की गई",
-        "orthoControl": "ऑर्थोडॉन्टिक जाँच"
+        "orthoControl": "ऑर्थोडॉन्टिक जाँच",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "सभी",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "अभिभावक का पता",
       "notes": "टिप्पणियाँ",
       "notesPlaceholder": "अतिरिक्त टिप्पणियाँ...",
-      "remove": "अभिभावक हटाएँ"
+      "remove": "अभिभावक हटाएँ",
+      "lookup": {
+        "label": "पंजीकृत अभिभावक खोजें",
+        "placeholder": "नाम, पहचान संख्या या फ़ोन...",
+        "searching": "खोजा जा रहा है...",
+        "noResults": "कोई परिणाम नहीं मिला। आप विवरण मैन्युअल रूप से दर्ज कर सकते हैं।",
+        "sourcePatient": "रोगी",
+        "sourceGuardian": "अभिभावक",
+        "copiedFrom": "{name} से विवरण कॉपी किए गए। समीक्षा करें और सहेजें",
+        "confirmTitle": "वर्तमान विवरण बदलें?",
+        "confirmBody": "अभिभावक के विवरण पहले से भरे हुए हैं। क्या इन्हें {name} के विवरण से बदलें?",
+        "confirmAction": "विवरण बदलें",
+        "cancelAction": "रद्द करें"
+      }
+    },
+    "family": {
+      "action": "परिवार",
+      "title": "परिवार",
+      "subtitle": "एक ही चरण में कानूनी अभिभावक जोड़ें और भाई-बहनों व माता-पिता को लिंक करें।",
+      "steps": {
+        "step1": "वयस्क",
+        "step2": "बच्चे",
+        "step3": "विकल्प",
+        "step4": "सारांश"
+      },
+      "adult": {
+        "heading": "जिम्मेदार वयस्क / कानूनी अभिभावक",
+        "searchTab": "मौजूदा खोजें",
+        "newTab": "नया",
+        "unnamed": "यह वयस्क",
+        "isPatientHint": "इस वयस्क का रोगी रिकॉर्ड है और इसे माता-पिता के रूप में भी लिंक किया जा सकता है।",
+        "notPatientHint": "यह वयस्क रोगी नहीं है: केवल अभिभावक के रूप में कॉपी होगा; संबंध केवल रोगी रिकॉर्ड को लिंक करते हैं।"
+      },
+      "children": {
+        "heading": "चयनित बच्चे ({count}/{max})",
+        "originBadge": "वर्तमान रिकॉर्ड",
+        "newBadge": "नया",
+        "alreadySibling": "पहले से भाई/बहन के रूप में लिंक",
+        "statusNoGuardian": "कोई अभिभावक नहीं",
+        "statusSameGuardian": "पहले से यही अभिभावक है",
+        "statusOtherGuardian": "पहले से अन्य अभिभावक है: {name} (लॉक, बदला नहीं जाएगा)",
+        "statusNewPending": "सहेजने पर रिकॉर्ड बनेगा",
+        "openRecord": "रिकॉर्ड खोलें",
+        "searchLabel": "एक और बच्चा जोड़ें",
+        "searchPlaceholder": "नाम या फोन से रोगी खोजें...",
+        "adultIsChild": "{name} चरण 1 में चुना गया वयस्क है और बच्चा भी नहीं हो सकता। इसे सूची से हटाएँ।",
+        "adultAgeWarning": "इस व्यक्ति की उम्र {age} वर्ष है। इसे केवल तभी जोड़ें जब यह बड़ा भाई/बहन हो, माता-पिता नहीं।"
+      },
+      "suggestions": {
+        "heading": "संभावित भाई-बहन (सुझाव)",
+        "hint": "कभी अपने-आप चयनित नहीं होते: परिवार के सदस्यों के लिए जोड़ें पर क्लिक करें।",
+        "reasons": {
+          "same_guardian_dni": "समान अभिभावक",
+          "same_phone": "समान फोन",
+          "same_address": "समान पता"
+        }
+      },
+      "newChild": {
+        "button": "+ नया बच्चा",
+        "title": "नए बच्चे का रिकॉर्ड बनाएं",
+        "privacyHint": "उपनाम और संपर्क वर्तमान रिकॉर्ड से प्रस्तावित हैं। पहचान पत्र, चिकित्सा डेटा, नोट्स और सहमति कभी कॉपी नहीं होते।",
+        "nameRequired": "नाम और उपनाम दर्ज करें।",
+        "similarTitle": "क्या यह इनमें से कोई है?",
+        "useExisting": "इस रिकॉर्ड का उपयोग करें",
+        "createAnyway": "फिर भी नया रिकॉर्ड बनाएं",
+        "addToFamily": "परिवार में जोड़ें"
+      },
+      "options": {
+        "applyGuardian": "{name} को कानूनी अभिभावक बनाएं",
+        "linkSiblings": "बच्चों को आपस में भाई-बहन के रूप में लिंक करें",
+        "linkParent": "{name} को प्रत्येक बच्चे के माता-पिता के रूप में लिंक करें",
+        "perChildHeading": "प्रत्येक बच्चे के लिए सेटिंग्स",
+        "excludeFromSiblings": "भाई-बहन लिंक से बाहर रखें",
+        "childNotePlaceholder": "इस बच्चे के लिए वैकल्पिक नोट..."
+      },
+      "relationshipsModuleInactive": "भाई-बहनों को लिंक करने के लिए संबंध मॉड्यूल सक्रिय करें।",
+      "summary": {
+        "heading": "सहेजने से पहले सारांश",
+        "newChildren": "{count} नए रिकॉर्ड बनाए जाएंगे",
+        "guardianApply": "{count} रिकॉर्ड पर अभिभावक",
+        "guardianSame": "{count} रिकॉर्ड में पहले से यही अभिभावक है",
+        "guardianSkipped": "{count} रिकॉर्ड छोड़े गए (अन्य अभिभावक)",
+        "siblingLinks": "{count} भाई-बहन लिंक",
+        "parentLinks": "{count} माता-पिता लिंक"
+      },
+      "result": {
+        "success": "परिवार के बदलाव सफलतापूर्वक सहेजे गए।",
+        "createdNew": "रिकॉर्ड बनाया गया",
+        "statusApplied": "अभिभावक लागू हुआ",
+        "statusSame": "पहले से यही अभिभावक था",
+        "statusHasOther": "छोड़ा गया (अन्य अभिभावक: {name})",
+        "statusNotFound": "रिकॉर्ड नहीं मिला",
+        "relationshipsSummary": "संबंध: {created} बनाए गए, {existing} पहले से थे, {rejected} अस्वीकृत।"
+      },
+      "errors": {
+        "createChild": "नए बच्चे का रिकॉर्ड नहीं बन सका।",
+        "applyGuardian": "कानूनी अभिभावक लागू नहीं हो सका।",
+        "linkRelationships": "पारिवारिक लिंक नहीं बन सके।"
+      },
+      "retry": "पुनः प्रयास करें",
+      "retryRelationships": "लिंक पुनः प्रयास करें"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "अपॉइंटमेंट तय करें",
     "noBudgets": "इस मरीज़ का कोई उपचार अनुमान नहीं है",
     "createBudget": "उपचार अनुमान बनाएँ",
-    "viewAllBudgets": "सभी उपचार अनुमान देखें",
     "activePlan": "सक्रिय योजना",
     "noActivePlan": "कोई सक्रिय योजना नहीं",
     "viewPlan": "योजना खोलें",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "दाँत एक ही जबड़े में होने चाहिए"
       },
       "sectionLabel": "कई दाँतों वाले उपचार"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "{name} को इस योजना से हटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "सप्ताह",
     "prevWeek": "पिछला सप्ताह",
     "nextWeek": "अगला सप्ताह",
+    "jump": {
+      "open": "दूसरी तारीख पर जाएँ",
+      "title": "यहाँ जाएँ…",
+      "in2Weeks": "2 सप्ताह में",
+      "in1Month": "1 महीने में",
+      "in3Months": "3 महीने में",
+      "in6Months": "6 महीने में",
+      "prevMonth": "पिछला महीना",
+      "nextMonth": "अगला महीना",
+      "legend": "बिंदु उन दिनों को दर्शाते हैं जिनमें पहले से अपॉइंटमेंट हैं",
+      "withAppointments": "अपॉइंटमेंट हैं"
+    },
     "selectPatient": "मरीज़ चुनें",
     "selectProfessional": "चिकित्सक चुनें",
     "openPatientFile": "मरीज़ की फ़ाइल खोलें",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "चिह्नित दौरा",
+      "legendAppointments": "दर्ज अपॉइंटमेंट",
+      "appointmentDaysError": "अपॉइंटमेंट की संख्या लोड नहीं हुई। आप अब भी दौरे के दिन बदल सकते हैं।",
+      "appointmentCount": "{name} के अपॉइंटमेंट: {count}",
+      "visitMark": "{name}: चिह्नित दौरा",
       "button": "विज़िट के दिन",
       "modalTitle": "विशेषज्ञ के विज़िट दिन",
       "modalSubtitle": "वे दिन चुनें जब यह विशेषज्ञ क्लिनिक आएंगे। केवल जानकारी के लिए — स्लॉट ब्लॉक या ओपन नहीं करता।",
       "badgeLabel": "विज़िट",
-      "hint": "दिन चुनने या हटाने के लिए टैप करें। रंगीन बिंदु उस दिन आने वाले अन्य विशेषज्ञों को दिखाते हैं।",
+      "hint": "दिन चुनने या हटाने के लिए टैप करें।",
       "allDay": "पूरा दिन",
       "startTime": "शुरू का समय",
       "endTime": "समाप्ति का समय",
@@ -1315,6 +1445,32 @@
       "completed": "पूर्ण",
       "invoiced": "चालान बने",
       "empty": "इस सप्ताह कोई डेटा नहीं"
+    },
+    "pending": {
+      "title": "लंबित",
+      "allCaughtUp": "सब कुछ अद्यतन है",
+      "partialError": "कुछ काउंटर लोड नहीं हो सके"
+    }
+  },
+  "search": {
+    "placeholder": "मरीज़, अपॉइंटमेंट, कोटेशन, चालान, भुगतान खोजें…",
+    "label": "खोजें",
+    "hint": "कम से कम 2 अक्षर लिखें: नाम, फ़ोन, पहचान पत्र या दस्तावेज़ संख्या।",
+    "button": "खोजें",
+    "open": "खोज खोलें",
+    "clear": "खोज साफ़ करें",
+    "empty": "कुछ नहीं मिला। उपनाम, फ़ोन या दस्तावेज़ संख्या से कोशिश करें।",
+    "error": "खोज विफल रही। फिर से कोशिश करें।",
+    "more": "और परिणाम हैं। खोज को सीमित करें।",
+    "all": "सभी",
+    "filterLabel": "प्रकार के अनुसार फ़िल्टर करें",
+    "showMore": "{type} और दिखाएं",
+    "groups": {
+      "patients": "मरीज़",
+      "appointments": "अपॉइंटमेंट",
+      "budgets": "कोटेशन",
+      "invoices": "चालान",
+      "payments": "भुगतान"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "उपयोगकर्ता सक्रिय",
     "isProfessional": "चिकित्सक के रूप में काम करते हैं",
     "isProfessionalHelp": "शेड्यूल में दिखते हैं, कार्य-समय होता है और उपचार सौंपे जा सकते हैं। व्यवस्थापक भी चिकित्सक हो सकते हैं।",
+    "professionalId": "लाइसेंस नंबर",
+    "professionalIdHelp": "वैकल्पिक। सूचित सहमति पत्रों पर छपता है।",
     "userInactiveNote": "(लॉग इन नहीं कर सकते)",
     "saveChanges": "परिवर्तन सहेजें",
     "noCabinets": "कोई कक्ष कॉन्फ़िगर नहीं",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "हटाने में विफल"
   },
   "common": {
+    "viewPdf": "PDF देखें",
+    "pdfLoadError": "PDF लोड नहीं हो सका। फिर से कोशिश करें।",
     "andMore": "+{count} और",
     "save": "सहेजें",
     "add": "जोड़ें",
@@ -1933,6 +2093,7 @@
     "categoryOrder": "क्रम",
     "noCategories": "कोई श्रेणी नहीं। एक बनाएँ या डिफ़ॉल्ट कैटलॉग लोड करें।",
     "inactiveCategories": "निष्क्रिय श्रेणियाँ",
+    "inactiveCategoryGroup": "हटाई गई श्रेणियों के उपचार",
     "reactivate": "फिर से सक्रिय करें",
     "deleteCategoryConfirm": "श्रेणी निष्क्रिय कर दी जाएगी; उसके उपचार बने रहेंगे। जारी रखें?",
     "systemCategoryNote": "सिस्टम श्रेणियाँ संपादित या हटाई नहीं जा सकतीं।",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "सभी स्थितियाँ"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "यह उपचार योजना हटाएँ?",
@@ -2221,12 +2391,90 @@
       "cta": "योजना खोलें"
     },
     "viewDraftBudget": "उपचार अनुमान {number} (मसौदा)",
+    "nextSession": {
+      "instalment": "अगली किस्त: {total} में से {n}",
+      "session": "अगला सत्र: {total} में से {n}",
+      "itemTotal": "उपचार का कुल: {amount}"
+    },
     "followup": {
       "subtitle": "इस विज़िट के ये नियोजित उपचार किए गए के रूप में चिह्नित नहीं हुए:",
       "markPerformed": "किया गया चिह्नित करें",
       "performedBy": "किसने किया",
       "marked": "किया गया चिह्नित: {count}।"
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "परिवर्तन पूर्ववत नहीं किया जा सका। कृपया दाँत {tooth} से उपचार {id} को मैन्युअल रूप से हटाएँ।",
+      "removeUnverified": "पिछले उपचार के हटने की पुष्टि नहीं हो सकी। नया उपचार {id} हटाने से पहले दंत चार्ट पुनः लोड करें और दाँत {tooth} की जाँच करें।",
+      "title": "एकीकृत दंत चार्ट",
+      "intentPlan": "योजना में जोड़ें",
+      "intentExisting": "पहले से मौजूद",
+      "intentDiagnosis": "निदान",
+      "outsideTitle": "योजना के बिना",
+      "outsideExisting": "पहले से मौजूद (योजना में नहीं)",
+      "outsidePlanned": "बिना योजना के दर्ज",
+      "banner": {
+        "existing": "पहले से किए गए उपचार दर्ज किए जा रहे हैं: ये योजना में शामिल नहीं होते",
+        "plan": "प्रस्तावित उपचार दर्ज किए जा रहे हैं: उपचार अनुमान यहीं से तैयार होता है"
+      },
+      "legend": {
+        "existing": "पहले से मौजूद या पूर्ण",
+        "planned": "लंबित («P» चिह्नित)",
+        "finding": "निदान निष्कर्ष (कैरीज़, फ्रैक्चर…): निदान में"
+      },
+      "hint": {
+        "diagnosis": "रोगी की वर्तमान स्थिति: कैरीज़, घाव",
+        "existing": "पहले से किया गया उपचार; यह योजना में शामिल नहीं होता",
+        "plan": "किए जाने वाले उपचार; उपचार अनुमान यहीं से बनता है"
+      },
+      "planLines": "आवश्यक उपचार",
+      "emptyPlan": "अभी कुछ भी दर्ज नहीं है। कोई उपचार चुनें और दाँत पर क्लिक करें।",
+      "total": "कुल",
+      "draftPlan": "ड्राफ़्ट योजना",
+      "changeFaces": "सतहें बदलें",
+      "saveFaces": "सतहें सहेजें",
+      "remove": "हटाएँ",
+      "markPerformed": "किया गया चिह्नित करें",
+      "performedBy": "द्वारा किया गया",
+      "existingNote": "यह उपचार पहले ही पूरा हो चुका है और योजना का हिस्सा नहीं है।",
+      "reload": "पुनः लोड करें",
+      "multiToothUnavailable": "एकीकृत दंत चार्ट में ब्रिज और स्प्लिंट अभी उपलब्ध नहीं हैं।",
+      "added": "जोड़ा गया",
+      "performed": "किया गया के रूप में चिह्नित",
+      "pickProfessional": "उपचार करने वाले चिकित्सक को चुनें",
+      "noRights": "आपकी भूमिका केवल दंत चार्ट देखने की अनुमति देती है।",
+      "selected": "दाँत {tooth}",
+      "enableSwitch": "एकीकृत दंत चार्ट (परीक्षण)",
+      "done": "पूर्ण",
+      "budgetTitle": "उपचार अनुमान",
+      "confirmPlan": "योजना की पुष्टि करें",
+      "confirmWaiting": "दंत चिकित्सक द्वारा योजना की पुष्टि करते ही उपचार अनुमान तैयार हो जाएगा।",
+      "confirmHint": "केवल दंत चिकित्सक ही योजना की पुष्टि कर सकते हैं।",
+      "presentBudget": "अनुमान प्रस्तुत करें",
+      "presented": "अनुमान प्रस्तुत किया गया",
+      "editAmounts": "राशियाँ संपादित करें",
+      "acceptInClinic": "स्वीकृति दर्ज करें",
+      "goCollect": "भुगतान पर जाएँ",
+      "confirmedToast": "योजना की पुष्टि हुई",
+      "confirmedPlan": "पुष्ट योजना",
+      "confirmedLineNote": "यह योजना पहले से पुष्ट है: यहाँ केवल इसे किया गया चिह्नित किया जा सकता है। बदलाव के लिए इसे उपचार योजनाओं से पुनः खोलें।",
+      "looseNote": "यह उपचार किसी भी योजना में नहीं है।",
+      "removeLooseTitle": "दंत चार्ट से उपचार हटाएँ",
+      "removeLooseDescription": "यह उपचार दंत चार्ट से हटा दिया जाएगा। क्या आप जारी रखना चाहते हैं?",
+      "settings": {
+        "title": "एकीकृत दंत चार्ट",
+        "description": "रोगी के नैदानिक रिकॉर्ड में एक ही दंत चार्ट पर निदान, नियोजित उपचार और पूर्ण कार्य को एक साथ दिखाता है।",
+        "intro": "सक्षम होने पर, रोगी › नैदानिक › निदान में पारंपरिक निदान स्क्रीन के बजाय एकीकृत दंत चार्ट खुलता है।",
+        "changesHeading": "क्या बदलता है",
+        "changePlan": "आवश्यक के रूप में दर्ज उपचार सीधे रोगी की ड्राफ़्ट योजना में जुड़ते हैं और पुष्टि के बाद उपचार अनुमान बनाते हैं।",
+        "changeExisting": "पूर्व उपचार और निदान निष्कर्ष योजना तथा अनुमान से अलग रहते हैं।",
+        "changeReversible": "इसे बंद करने पर बिना किसी डेटा हानि के तुरंत पारंपरिक निदान दृश्य लौट आता है।",
+        "limitations": "इस दृश्य में ब्रिज और स्प्लिंट अभी उपलब्ध नहीं हैं।",
+        "toggleLabel": "इस क्लिनिक के लिए एकीकृत दंत चार्ट सक्षम करें",
+        "toggleDescription": "इस क्लिनिक के उन सभी उपयोगकर्ताओं पर लागू होता है जिन्हें उपचार योजनाएँ देखने की अनुमति है।",
+        "saved": "एकीकृत दंत चार्ट सेटिंग अपडेट की गई"
+      }
+    },
+    "pendingCounter": "अपॉइंटमेंट के बिना योजनाएँ"
   },
   "pipeline": {
     "title": "योजना पाइपलाइन",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "मरीज़ को भेजें",
       "accept": "उपचार अनुमान स्वीकार करें",
+      "sendAgain": "फिर से भेजें",
       "acceptPartial": "चुने हुए स्वीकार करें",
       "reject": "अस्वीकार करें",
       "cancel": "उपचार अनुमान रद्द करें",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "समाप्त",
-      "expiresIn": "{days} दिन में समाप्त"
+      "expiresIn": "{days} दिन में समाप्त",
+      "expiresToday": "आज समाप्त होगा"
     },
     "pdf": {
       "generating": "PDF बन रहा है...",
@@ -2637,7 +2887,8 @@
         "save": "सहेजें"
       },
       "saved": "सेटिंग्स सहेजी गईं"
-    }
+    },
+    "pendingCounter": "अनुत्तरित अनुमान"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "सक्षम",
     "autoSend": "स्वतः भेजें",
     "options": "विकल्प",
+    "missingSchedules": "शेड्यूल निष्क्रिय है। रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
+    "missingHours": "साप्ताहिक समय तय नहीं है। समय तय होने तक रिमाइंडर घंटों के अनुसार भेजे जाते हैं।",
+    "reminderMode": "रिमाइंडर का समय",
+    "recallOnCreation": "बनाते समय भेजें",
+    "recallDaysBefore": "{count} दिन पहले | {count} दिन पहले",
+    "byHours": "घंटा पहले | घंटे पहले",
+    "byOpenDays": "कार्य दिवस पहले | कार्य दिवस पहले",
+    "openDaysHint": "जिन दिनों क्लिनिक बंद रहता है, वे दिन नहीं गिने जाते। अगर आप 1 दिन चुनते हैं, तो सोमवार की अपॉइंटमेंट का रिमाइंडर शुक्रवार को भेजा जाएगा, बशर्ते उस दिन क्लिनिक खुला हो।",
+    "atClinicTime": "समय",
+    "calendarRange": "1 से 30 दिन और मान्य समय दर्ज करें।",
     "hoursBefore": "घंटे पहले",
+    "sendPrefix": "भेजें",
+    "atClinicTimeLabel": "भेजने का समय (क्लिनिक का समय)",
+    "fallbackToggle": "वैकल्पिक: {hours} घंटे",
+    "fallbackIntro": "कैलेंडर न होने पर भेजें",
     "hoursBeforeRange": "1 से 168 के बीच घंटों की पूर्ण संख्या दर्ज करें।",
     "testConnection": "कनेक्शन जाँचें",
     "testEmailTitle": "परीक्षण ईमेल भेजें",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "संख्या या मरीज़ से खोजें...",
     "notFound": "चालान नहीं मिला",
     "historical": "ऐतिहासिक",
+    "credited": "क्रेडिट की गई",
+    "partiallyCredited": "आंशिक रूप से क्रेडिट ({amount})",
+    "creditedAmount": "क्रेडिट राशि",
     "draftNoNumber": "मसौदा",
     "details": "विवरण",
     "invoiceNumber": "चालान संख्या",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "उपचार योजना"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "रिपोर्ट",
     "subtitle": "क्लिनिक विश्लेषण और आँकड़े",
     "viewReports": "रिपोर्ट देखें",
@@ -3655,5 +3964,34 @@
     "phone": "फ़ोन",
     "mail": "ईमेल",
     "optedIn": "सहमति सहित WhatsApp"
+  },
+  "productionReport": {
+    "title": "पेशेवर के अनुसार किया गया उपचार",
+    "sortBy": "क्रमबद्ध करें",
+    "ascending": "आरोही",
+    "descending": "अवरोही",
+    "sortedBy": "क्रमबद्ध: {field} ({direction})",
+    "allProfessionals": "सभी पेशेवर",
+    "unassigned": "कोई पेशेवर नहीं",
+    "unknownProfessional": "पेशेवर का नाम उपलब्ध नहीं",
+    "unknownTreatment": "बिना नाम का उपचार",
+    "professional": "पेशेवर",
+    "from": "से",
+    "to": "तक",
+    "apply": "रिपोर्ट देखें",
+    "date": "तारीख",
+    "patient": "मरीज़",
+    "treatment": "उपचार",
+    "tooth": "दाँत",
+    "amount": "राशि",
+    "subtotal": "उप-योग",
+    "treatmentSubtotals": "उपचार के अनुसार उप-योग",
+    "periodTotal": "अवधि का कुल योग",
+    "export": "CSV निर्यात करें",
+    "print": "प्रिंट करें",
+    "invalidRange": "मान्य तारीख सीमा चुनें।",
+    "loadError": "रिपोर्ट लोड नहीं हो सकी।",
+    "exportError": "CSV निर्यात नहीं हो सका।",
+    "empty": "इन फ़िल्टर से मेल खाने वाला कोई उपचार नहीं है।"
   }
 }

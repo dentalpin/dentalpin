@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Recalls",
-    "callList": "Call list",
-    "noRecallsThisMonth": "No pending recalls this month",
+    "appointmentLinked": "Appointment linked",
+    "callList": "Patients to contact",
+    "noMatchingRecalls": "No matching recalls",
     "showingRange": "Showing {from}–{to} of {total}",
     "filters": {
       "month": "Month",
@@ -11,16 +12,22 @@
       "status": "Status",
       "priority": "Priority",
       "overdue": "Show overdue",
+      "toCall": "To contact",
       "any": "Any",
-      "thisMonth": "This month"
+      "allMonths": "All months",
+      "thisMonth": "This month",
+      "showClosed": "Show completed"
     },
     "counters": {
-      "due_this_week": "Due this week",
-      "due_this_month": "Due this month",
+      "due_this_week": "This week",
+      "due_this_month": "This month",
       "overdue": "Overdue",
       "scheduled_this_month": "Scheduled this month",
       "completed_this_month": "Completed this month",
-      "conversion_rate": "Conversion"
+      "conversion_rate": "Conversion",
+      "due_next_month": "Next month",
+      "exactDay": "with an exact day",
+      "includesUndated": "includes undated"
     },
     "setRecall": "Set recall",
     "setRecallShort": "Recall",
@@ -57,7 +64,7 @@
     },
     "actions": {
       "call": "Call",
-      "logAttempt": "Log attempt",
+      "logAttempt": "Log contact",
       "noAnswer": "No answer",
       "book": "Book appointment",
       "snooze": "Snooze",
@@ -68,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Schedule a recall?",
-      "subtitle": "The patient just finished — when should we call them back?",
+      "subtitle": "The patient just finished their appointment: when should we contact them?",
       "skip": "Not now"
     },
     "modal": {
       "title": "Set recall",
-      "subtitle": "Flag the patient for a future call-back",
+      "subtitle": "Flag the patient for future contact",
       "patient": "Patient",
       "reason": "Reason",
       "when": "When",
@@ -95,9 +102,10 @@
       "channel": "Channel",
       "outcome": "Outcome",
       "note": "Note",
-      "submit": "Log attempt"
+      "submit": "Log contact"
     },
     "attempts": {
+      "last": "Last attempt",
       "toggle": "Attempts ({count})",
       "empty": "No attempts logged yet.",
       "loadError": "Could not load the attempts.",
@@ -135,6 +143,8 @@
       "body": "After this treatment we suggest a recall in {month} ({reason}).",
       "create": "Create recall",
       "dismiss": "Dismiss"
-    }
+    },
+    "monthWithoutDay": "{month}, no day",
+    "conversionMonth": "Conversion for {month}: {rate}"
   }
 }

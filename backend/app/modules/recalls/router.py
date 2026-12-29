@@ -46,7 +46,7 @@ from .schemas import (
     RecallUpdate,
 )
 from .schemas import (
-    Status as RecallStatusLiteral,
+    StatusFilter as RecallStatusLiteral,
 )
 from .service import (
     RecallClosedError,
@@ -79,10 +79,13 @@ async def list_recalls(
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     month: date | None = Query(default=None, description="Any day in target month"),
+    due_from: date | None = None,
+    due_to: date | None = None,
     reason: str | None = None,
     professional_id: UUID | None = None,
     status_filter: RecallStatusLiteral | None = Query(default=None, alias="status"),
     priority: str | None = None,
+    exclude_closed: bool = False,
     overdue: bool = False,
     patient_id: UUID | None = None,
     include_archived_patients: bool = False,
@@ -92,10 +95,13 @@ async def list_recalls(
 ) -> PaginatedApiResponse[RecallResponse]:
     filters = RecallFilters(
         month=month,
+        due_from=due_from,
+        due_to=due_to,
         reason=reason,
         professional_id=professional_id,
         status=status_filter,
         priority=priority,
+        exclude_closed=exclude_closed,
         overdue=overdue,
         patient_id=patient_id,
         include_archived_patients=include_archived_patients,
@@ -143,8 +149,9 @@ async def get_dashboard_stats(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
+    month: date | None = Query(default=None, description="Target month for conversion"),
 ) -> ApiResponse[RecallDashboardStats]:
-    stats = await RecallService.dashboard_stats(db, ctx.clinic_id)
+    stats = await RecallService.dashboard_stats(db, ctx.clinic_id, month=month)
     return ApiResponse(data=RecallDashboardStats(**stats))
 
 
@@ -200,9 +207,12 @@ async def export_csv(
     _: Annotated[None, Depends(require_permission("recalls.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     month: date | None = Query(default=None),
+    due_from: date | None = None,
+    due_to: date | None = None,
     reason: str | None = None,
     status_filter: RecallStatusLiteral | None = Query(default=None, alias="status"),
     priority: str | None = None,
+    exclude_closed: bool = False,
     overdue: bool = False,
     professional_id: UUID | None = None,
     patient_id: UUID | None = None,
@@ -216,9 +226,12 @@ async def export_csv(
     # started from (#1551).
     filters = RecallFilters(
         month=month,
+        due_from=due_from,
+        due_to=due_to,
         reason=reason,
         status=status_filter,
         priority=priority,
+        exclude_closed=exclude_closed,
         overdue=overdue,
         professional_id=professional_id,
         patient_id=patient_id,

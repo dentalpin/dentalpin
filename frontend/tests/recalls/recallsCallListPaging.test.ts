@@ -2,6 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { formatConversion } from '../../module_layers/recalls/frontend/composables/useRecalls'
 import RecallsPage from '../../module_layers/recalls/frontend/pages/recalls/index.vue'
 
 /**
@@ -15,7 +16,8 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }))
 mockNuxtImport('useI18n', () => () => ({
   t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key}:${JSON.stringify(params)}` : key
+    params ? `${key}:${JSON.stringify(params)}` : key,
+  locale: { value: 'en' }
 }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 
@@ -33,7 +35,11 @@ vi.stubGlobal('useRecalls', () => ({
   dashboardStats: () => get('/api/v1/recalls/stats/dashboard'),
   exportCsvUrl: () => '/api/v1/recalls/export.csv'
 }))
-afterAll(() => vi.unstubAllGlobals())
+afterAll(async () => {
+  vi.unstubAllGlobals()
+  // Allow the router progress animation to finish before the DOM is torn down.
+  await new Promise(resolve => setTimeout(resolve, 600))
+})
 
 const TOTAL = 120
 
@@ -46,7 +52,7 @@ function respond(url: string) {
         overdue: 0,
         scheduled_this_month: 0,
         completed_this_month: 0,
-        conversion_rate: 0
+        conversion_rate: null
       }
     })
   }
@@ -79,7 +85,7 @@ const ListStub = defineComponent({
   emits: ['changed'],
   setup: () => () => h('div')
 })
-const MonthStub = defineComponent({ name: 'MonthPickerDropdown', setup: () => () => h('div') })
+const MonthStub = defineComponent({ name: 'MonthPickerDropdown', props: { modelValue: String, disabled: Boolean }, setup: () => () => h('div') })
 // Shallow stubs drop slots; the filter selects live in UFormField's slot.
 const FieldStub = defineComponent({ name: 'UFormField', setup: (_, { slots }) => () => h('div', slots.default?.()) })
 
@@ -104,6 +110,101 @@ describe('Recalls call list paging (#1456)', () => {
     get.mockImplementation(respond)
   })
   afterEach(() => wrapper?.unmount())
+
+  it('applies each card and clears incompatible filters', async () => {
+    wrapper = await mountPage()
+    const selects = wrapper.findAllComponents({ name: 'USelectMenu' })
+    selects[0]!.vm.$emit('update:modelValue', 'hygiene')
+    selects[1]!.vm.$emit('update:modelValue', 'done')
+    selects[2]!.vm.$emit('update:modelValue', 'high')
+    await flushPromises()
+    const cards = wrapper.findAll('button[data-recall-card]')
+    expect(cards).toHaveLength(4)
+    for (const [index, card] of cards.entries()) {
+      await card.trigger('click')
+      await flushPromises()
+      expect(card.attributes('aria-pressed')).toBe('true')
+      expect(cards.filter(c => c.attributes('aria-pressed') === 'true')).toHaveLength(1)
+      const query = lastListQuery()
+      expect(query.get('status')).toBe('to_call')
+      expect(query.has('reason')).toBe(false)
+      expect(query.has('priority')).toBe(false)
+      expect(query.has('patient_id')).toBe(false)
+      expect(query.has('due_from')).toBe(index === 0)
+      expect(query.has('due_to')).toBe(index === 0)
+      expect(query.has('month')).toBe(index === 1 || index === 3)
+      expect(query.has('overdue')).toBe(index === 2)
+    }
+    selects[0]!.vm.$emit('update:modelValue', 'checkup')
+    await flushPromises()
+    expect(cards.every(c => c.attributes('aria-pressed') === 'false')).toBe(true)
+  })
+
+  it('keeps conversion below the four contact cards', async () => {
+    wrapper = await mountPage()
+    expect(wrapper.findAll('button[data-recall-card]')).toHaveLength(4)
+    expect(wrapper.find('[data-recall-conversion]').text()).toContain('recalls.conversionMonth')
+    expect(wrapper.findComponent({ name: 'UCard' }).exists()).toBe(false)
+  })
+
+  it('shows closed only for All', async () => {
+    wrapper = await mountPage()
+    const status = wrapper.findAllComponents({ name: 'USelectMenu' })[1]!
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[0]!
+    expect(toggle.props('disabled')).toBe(true)
+    status.vm.$emit('update:modelValue', '__any__')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(false)
+    expect(lastListQuery().get('exclude_closed')).toBe('true')
+    toggle.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+    status.vm.$emit('update:modelValue', 'done')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(true)
+    expect(lastListQuery().get('status')).toBe('done')
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+  })
+
+  it('distinguishes no data from zero conversions', () => {
+    expect(formatConversion(null)).toBe('–')
+    expect(formatConversion(0)).toBe('0%')
+    expect(formatConversion(0.6667)).toBe('67%')
+  })
+
+  it('starts with the call queue and keeps individual filters available', async () => {
+    wrapper = await mountPage()
+    const status = wrapper.findAllComponents({ name: 'USelectMenu' })[1]!
+    expect(status.props('modelValue')).toBe('to_call')
+    expect(lastListQuery().get('status')).toBe('to_call')
+    status.vm.$emit('update:modelValue', 'contacted_declined')
+    await flushPromises()
+    expect(lastListQuery().get('status')).toBe('contacted_declined')
+    status.vm.$emit('update:modelValue', '__any__')
+    await flushPromises()
+    expect(lastListQuery().has('status')).toBe(false)
+  })
+
+  it('ignores the month while showing overdue calls and allows clearing it', async () => {
+    wrapper = await mountPage()
+    const month = wrapper.findComponent({ name: 'MonthPickerDropdown' })
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[1]!
+    const initial = lastListQuery().get('month')
+    expect(initial).toBeTruthy()
+    toggle.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(lastListQuery().get('overdue')).toBe('true')
+    expect(month.props('modelValue')).toBe('')
+    expect(month.props('disabled')).toBe(true)
+    expect(lastListQuery().has('month')).toBe(false)
+    toggle.vm.$emit('update:modelValue', false)
+    await flushPromises()
+    expect(lastListQuery().get('month')).toBe(initial)
+    expect(month.props('modelValue')).toBe(initial)
+    month.vm.$emit('update:modelValue', '')
+    await flushPromises()
+    expect(lastListQuery().has('month')).toBe(false)
+  })
 
   it('shows a pager and the total, and reaches the last recall of the month', async () => {
     wrapper = await mountPage()
@@ -147,7 +248,7 @@ describe('Recalls call list paging (#1456)', () => {
     wrapper = await mountPage()
     const list = () => wrapper!.findComponent({ name: 'RecallList' })
 
-    // Page 1: the row left the "pending" filter, so the list is re-read.
+    // Page 1: the row stays in the queue and the last attempt is refreshed.
     let before = get.mock.calls.length
     list().vm.$emit('changed', { id: 'r-0', status: 'contacted_no_answer' })
     await flushPromises()

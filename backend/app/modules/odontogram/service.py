@@ -498,6 +498,10 @@ class TreatmentAlreadyPerformedError(ValueError):
     """``perform`` on a treatment that is already performed."""
 
 
+class TreatmentNotPerformedError(ValueError):
+    """Performer reassignment on a treatment that is not performed (409)."""
+
+
 class InvalidPerformerError(ValueError):
     """``performed_by`` is not an active professional of this clinic (422)."""
 
@@ -933,6 +937,13 @@ class TreatmentService:
         if notes is not None:
             treatment.notes = notes
 
+        # Only planned work follows the plan: correcting a performed
+        # treatment's surfaces is a clinical record fix and stays local.
+        surfaces_changed = (
+            surfaces is not None
+            and treatment.status == TreatmentStatus.PLANNED.value
+            and any(sorted(t.surfaces or []) != sorted(surfaces) for t in treatment.teeth)
+        )
         if surfaces is not None:
             for tooth in treatment.teeth:
                 tooth.surfaces = list(surfaces)
@@ -948,6 +959,24 @@ class TreatmentService:
                 )
 
         await db.flush()
+        if surfaces_changed:
+            # Transactional: treatment_plan reprices the plan item and
+            # replaces the draft quote line in this transaction, and refuses
+            # the edit (rolling it back) while the plan is locked.
+            await event_bus.publish(
+                EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED,
+                {
+                    "clinic_id": str(clinic_id),
+                    "patient_id": str(treatment.patient_id),
+                    "treatment_id": str(treatment_id),
+                    "surfaces": list(surfaces or []),
+                    "price_snapshot": str(treatment.price_snapshot)
+                    if treatment.price_snapshot is not None
+                    else None,
+                    "changed_by": str(user_id),
+                },
+                db=db,
+            )
         await db.refresh(treatment, ["performer", "recorder"])
         return treatment
 
@@ -1034,8 +1063,7 @@ class TreatmentService:
                 "recorded_by": str(user_id),
                 "performed_at": now.isoformat(),
                 "previous_status": old_status,
-                # Snapshot price so subscribers (e.g. payments earned
-                # ledger) can attribute revenue without importing
+                # Snapshot price so subscribers can attribute revenue without importing
                 # odontogram models. `Treatment.price_snapshot` is the
                 # frozen price of the whole treatment, every tooth included
                 # (``compute_price_snapshot``): never multiply it again (#1014).
@@ -1070,7 +1098,7 @@ class TreatmentService:
         event_data["old_status"] = treatment.status
         treatment.deleted_at = datetime.now(UTC)
         await db.flush()
-        # Transactional: payments un-books the treatment's earned row in this
+        # Transactional: un-book the treatment's earned row in this
         # same transaction (#896).
         await event_bus.publish(EventType.ODONTOGRAM_TREATMENT_DELETED, event_data, db=db)
         return True
@@ -1099,3 +1127,64 @@ class TreatmentService:
             .values(deleted_at=None)
             .execution_options(synchronize_session="fetch")
         )
+
+    @staticmethod
+    async def reassign_performer(
+        db: AsyncSession,
+        clinic_id: UUID,
+        treatment_id: UUID,
+        new_performed_by: UUID,
+        changed_by: UUID,
+        *,
+        batch_id: UUID | None = None,
+    ) -> tuple[Treatment | None, bool]:
+        """Serialize corrections and publish only real changes in the caller's transaction."""
+        await resolve_performer(db, clinic_id, changed_by, new_performed_by)
+        treatment = await db.scalar(
+            TreatmentService._select_with_relations()
+            .where(
+                Treatment.clinic_id == clinic_id,
+                Treatment.id == treatment_id,
+                Treatment.deleted_at.is_(None),
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if treatment is None:
+            return None, False
+        if treatment.status != TreatmentStatus.PERFORMED.value:
+            raise TreatmentNotPerformedError("Treatment is not performed")
+        previous = treatment.performed_by
+        if previous == new_performed_by:
+            return treatment, False
+
+        treatment.performed_by = new_performed_by
+        await db.flush()
+        await db.refresh(treatment, ["performer"])
+        users = await db.execute(
+            select(User.id, User.first_name, User.last_name)
+            .join(ClinicMembership, ClinicMembership.user_id == User.id)
+            .where(
+                ClinicMembership.clinic_id == clinic_id,
+                User.id.in_([previous, new_performed_by, changed_by]),
+            )
+        )
+        names = {uid: f"{first} {last}".strip() for uid, first, last in users}
+        await event_bus.publish(
+            EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED,
+            {
+                "clinic_id": str(clinic_id),
+                "treatment_id": str(treatment.id),
+                "patient_id": str(treatment.patient_id),
+                "batch_id": str(batch_id) if batch_id else None,
+                "old_performed_by": str(previous) if previous else None,
+                "new_performed_by": str(new_performed_by),
+                "old_performed_by_name": names.get(previous),
+                "new_performed_by_name": names.get(new_performed_by),
+                "changed_by": str(changed_by),
+                "changed_by_name": names.get(changed_by),
+                "occurred_at": datetime.now(UTC).isoformat(),
+            },
+            db=db,
+        )
+        return treatment, True

@@ -23,6 +23,12 @@ Routes mounted at `/api/v1/odontogram/`.
 - `odontogram.treatment.status_changed`
 - `odontogram.treatment.performed` (`performed_by` = who did the work, `recorded_by` = who logged it; see below)
 - `odontogram.treatment.deleted`
+- `odontogram.treatment.surfaces_changed` (transactional, `db=db`): `update`
+  changed the surfaces of a `planned` treatment (a performed one's surfaces
+  are corrected without it). Payload `{clinic_id, patient_id, treatment_id,
+  surfaces, price_snapshot, changed_by}`. treatment_plan follows it on the
+  plan item and the draft quote, or raises a 409 on a locked plan, which
+  rolls the edit back (#1951).
 
 (Surface/tooth update events `odontogram.surface.updated`,
 `odontogram.tooth.updated`, `odontogram.condition.changed` are declared
@@ -53,7 +59,7 @@ None.
   finalization passes `refuse_if_performed=False` (it publishes with no
   price): the edit modal can mark the treatment performed before the
   item's last session (#897).
-- **Record as performed.** The odontogram asks for confirmation after the selection is complete. The patient treatments POST accepts a `performed_request_id` for direct, standalone recording. It creates `planned` and performs in the same transaction. The ID is the treatment UUID and is reused if the confirmation is retried. A client-supplied `price` requires `treatments.price_override`. Otherwise the catalog quote applies, and `quoted_price` can guard against a change between preview and recording.
+- **Record as performed.** The odontogram asks for confirmation after the selection is complete. The patient treatments POST accepts a `performed_request_id` for direct, standalone recording. It creates `planned` and performs in the same transaction. The ID is the treatment UUID and is reused if the confirmation is retried. A client-supplied `price` (on `POST /patients/{id}/treatments` or `PATCH /treatments/{id}/perform`) requires `treatments.price_override`. Otherwise the catalog quote applies, and `quoted_price` can guard against a change between preview and recording.
 - **Charted history.** A POST with just `status: performed` remains the UI’s “Existing” action. It publishes only `treatment.added` and does not book revenue. The visit suggestion is loaded through Agenda’s public HTTP API. The odontogram still verifies that the selected performer is active in the clinic.
 - **`treatment.deleted` and `treatment.status_changed` are published
   transactionally** (`db=db`): payments deletes the treatment's
@@ -91,7 +97,13 @@ See `./CHANGELOG.md`.
   `InvalidPerformerError` -> 422); otherwise `performer_fallbacks` (passed by
   treatment_plan: assigned professional, appointment professional), then the
   current user if a professional, then the current user.
-- Re-marking a performed treatment is still refused (#891): the performer
-  cannot be changed afterwards.
+- Re-marking a performed treatment is still refused (#891). The edit modal uses
+  `PATCH /treatments/{id}/performer` with `performed_by` alone. Only admin
+  gets `odontogram.treatments.reassign_performer` by default (#1818).
+- After locking the treatment, a real change publishes
+  `odontogram.treatment.performer_changed` with `db=db` and the payload
+  `{clinic_id, treatment_id, patient_id, old_performed_by, new_performed_by,
+  old_performed_by_name, new_performed_by_name, changed_by, changed_by_name,
+  batch_id, occurred_at}`. The batch ID is optional. The recorder and price remain intact.
 - No agent tool in this module marks treatments performed, so there is no tool
   parameter to add.

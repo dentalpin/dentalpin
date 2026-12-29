@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Reconvocações",
-    "callList": "Lista de chamadas",
-    "noRecallsThisMonth": "Sem reconvocações pendentes este mês",
+    "appointmentLinked": "Consulta associada",
+    "callList": "Pacientes por contactar",
+    "noMatchingRecalls": "Não há reconvocações que correspondam aos filtros",
     "showingRange": "A mostrar {from}–{to} de {total}",
     "filters": {
       "month": "Mês",
@@ -11,16 +12,22 @@
       "status": "Estado",
       "priority": "Prioridade",
       "overdue": "Mostrar em atraso",
+      "toCall": "Por contactar",
       "any": "Qualquer",
-      "thisMonth": "Este mês"
+      "allMonths": "Todos os meses",
+      "thisMonth": "Este mês",
+      "showClosed": "Mostrar concluídos"
     },
     "counters": {
-      "due_this_week": "A vencer esta semana",
-      "due_this_month": "A vencer este mês",
+      "due_this_week": "Esta semana",
+      "due_this_month": "Este mês",
       "overdue": "Em atraso",
       "scheduled_this_month": "Agendadas este mês",
       "completed_this_month": "Concluídas este mês",
-      "conversion_rate": "Conversão"
+      "conversion_rate": "Conversão",
+      "due_next_month": "Próximo mês",
+      "exactDay": "com dia definido",
+      "includesUndated": "inclui sem dia"
     },
     "setRecall": "Definir reconvocação",
     "setRecallShort": "Reconvocação",
@@ -57,7 +64,7 @@
     },
     "actions": {
       "call": "Telefonar",
-      "logAttempt": "Registar tentativa",
+      "logAttempt": "Registar contacto",
       "noAnswer": "Sem resposta",
       "book": "Marcar consulta",
       "snooze": "Adiar",
@@ -68,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Agendar uma reconvocação?",
-      "subtitle": "O paciente acabou de terminar — quando devemos voltar a contactá-lo?",
+      "subtitle": "O paciente acabou a consulta: quando devemos contactá-lo?",
       "skip": "Agora não"
     },
     "modal": {
       "title": "Definir reconvocação",
-      "subtitle": "Sinalize o paciente para um contacto futuro",
+      "subtitle": "Marcar o paciente para um contacto futuro",
       "patient": "Paciente",
       "reason": "Motivo",
       "when": "Quando",
@@ -95,9 +102,10 @@
       "channel": "Canal",
       "outcome": "Resultado",
       "note": "Nota",
-      "submit": "Registar tentativa"
+      "submit": "Registar contacto"
     },
     "attempts": {
+      "last": "Última tentativa",
       "toggle": "Tentativas ({count})",
       "empty": "Ainda não há tentativas registadas.",
       "loadError": "Não foi possível carregar as tentativas.",
@@ -135,6 +143,8 @@
       "body": "Após este tratamento sugerimos uma reconvocação em {month} ({reason}).",
       "create": "Criar reconvocação",
       "dismiss": "Dispensar"
-    }
+    },
+    "monthWithoutDay": "{month}, sem dia",
+    "conversionMonth": "Conversão de {month}: {rate}"
   }
 }

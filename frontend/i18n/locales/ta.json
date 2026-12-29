@@ -18,7 +18,7 @@
     "staffTasks": "ஊழியர் பணிகள்",
     "patients": "நோயாளிகள்",
     "appointments": "அட்டவணை",
-    "recalls": "நினைவூட்டல்கள்",
+    "recalls": "தொடர்புகொள்ள வேண்டும்",
     "inventory": "சரக்கு",
     "treatmentConsumables": "சிகிச்சை நுகர்பொருட்கள்",
     "expenses": "செலவுகள்",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "தொடர்பு கொள்ள வேண்டாம்",
-      "hint": "நோயாளி அழைப்புப் பட்டியல் மற்றும் தானியங்கு தொடர்புகளில் இருந்து விலக்கப்படுவார்",
+      "hint": "நோயாளி தொடர்புகொள்ள வேண்டிய நோயாளிகள் பட்டியலிலும் தானியங்கி செய்திகளிலும் சேர்க்கப்படமாட்டார்",
       "badge": "தொடர்பு கொள்ள வேண்டாம்"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "படிம ஆய்வு",
         "orthoCaseCreated": "பல் சீரமைப்பு வழக்கு திறக்கப்பட்டது",
         "orthoStatusChanged": "பல் சீரமைப்பு நிலை புதுப்பிக்கப்பட்டது",
-        "orthoControl": "பல் சீரமைப்பு பரிசோதனை"
+        "orthoControl": "பல் சீரமைப்பு பரிசோதனை",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "அனைத்தும்",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "பாதுகாவலரின் முகவரி",
       "notes": "குறிப்புகள்",
       "notesPlaceholder": "கூடுதல் குறிப்புகள்...",
-      "remove": "பாதுகாவலரை அகற்று"
+      "remove": "பாதுகாவலரை அகற்று",
+      "lookup": {
+        "label": "பதிவுசெய்யப்பட்ட பாதுகாவலரைத் தேடு",
+        "placeholder": "பெயர், அடையாள எண் அல்லது தொலைபேசி...",
+        "searching": "தேடுகிறது...",
+        "noResults": "முடிவுகள் இல்லை. விவரங்களை கைமுறையாக உள்ளிடலாம்.",
+        "sourcePatient": "நோயாளி",
+        "sourceGuardian": "பாதுகாவலர்",
+        "copiedFrom": "{name} இலிருந்து விவரங்கள் நகலெடுக்கப்பட்டன. சரிபார்த்து சேமிக்கவும்",
+        "confirmTitle": "தற்போதைய விவரங்களை மாற்றவா?",
+        "confirmBody": "பாதுகாவலர் விவரங்கள் ஏற்கனவே உள்ளன. {name} விவரங்களுடன் மாற்றவா?",
+        "confirmAction": "விவரங்களை மாற்று",
+        "cancelAction": "ரத்துசெய்"
+      }
+    },
+    "family": {
+      "action": "குடும்பம்",
+      "title": "குடும்பம்",
+      "subtitle": "ஒரே படியில் சட்டப் பாதுகாவலரை நியமித்து சகோதரர்கள் மற்றும் பெற்றோரை இணைக்கவும்.",
+      "steps": {
+        "step1": "பெரியவர்",
+        "step2": "குழந்தைகள்",
+        "step3": "விருப்பங்கள்",
+        "step4": "சுருக்கம்"
+      },
+      "adult": {
+        "heading": "பொறுப்பான பெரியவர் / சட்டப் பாதுகாவலர்",
+        "searchTab": "உள்ளதைத் தேடு",
+        "newTab": "புதியது",
+        "unnamed": "இந்த பெரியவர்",
+        "isPatientHint": "இந்த பெரியவருக்கு நோயாளி பதிவு உள்ளது; பெற்றோராகவும் இணைக்கலாம்.",
+        "notPatientHint": "இந்த பெரியவர் நோயாளி அல்ல: பாதுகாவலராக மட்டுமே நகலெடுக்கப்படுவார்; உறவுகள் நோயாளி பதிவுகளை மட்டுமே இணைக்கும்."
+      },
+      "children": {
+        "heading": "தேர்ந்தெடுக்கப்பட்ட குழந்தைகள் ({count}/{max})",
+        "originBadge": "தற்போதைய பதிவு",
+        "newBadge": "புதியது",
+        "alreadySibling": "ஏற்கனவே சகோதரராக இணைக்கப்பட்டது",
+        "statusNoGuardian": "பாதுகாவலர் இல்லை",
+        "statusSameGuardian": "ஏற்கனவே இந்தப் பாதுகாவலர் உள்ளார்",
+        "statusOtherGuardian": "வேறொரு பாதுகாவலர் உள்ளார்: {name} (பூட்டப்பட்டது, மாற்றப்படாது)",
+        "statusNewPending": "சேமிக்கும்போது பதிவு உருவாக்கப்படும்",
+        "openRecord": "பதிவைத் திற",
+        "searchLabel": "மற்றொரு குழந்தையைச் சேர்",
+        "searchPlaceholder": "பெயர் அல்லது தொலைபேசி மூலம் தேடு...",
+        "adultIsChild": "{name} படி 1 இல் தேர்ந்தெடுத்த வயது வந்தவர்; குழந்தையாகவும் இருக்க முடியாது. பட்டியலிலிருந்து நீக்கவும்.",
+        "adultAgeWarning": "இவருக்கு {age} வயது. மூத்த சகோதரராக இருந்தால் மட்டும் சேர்க்கவும், பெற்றோராக அல்ல."
+      },
+      "suggestions": {
+        "heading": "சாத்தியமான சகோதரர்கள் (பரிந்துரைகள்)",
+        "hint": "தானாக தேர்ந்தெடுக்கப்படாது: குடும்ப உறுப்பினர்களுக்கு சேர் என்பதை அழுத்தவும்.",
+        "reasons": {
+          "same_guardian_dni": "ஒரே பாதுகாவலர்",
+          "same_phone": "ஒரே தொலைபேசி",
+          "same_address": "ஒரே முகவரி"
+        }
+      },
+      "newChild": {
+        "button": "+ புதிய குழந்தை",
+        "title": "புதிய குழந்தை பதிவை உருவாக்கு",
+        "privacyHint": "குடும்பப்பெயர் மற்றும் தொடர்பு விவரங்கள் நிரப்பப்படும். அடையாள எண், மருத்துவத் தரவு, குறிப்புகள் மற்றும் சம்மதங்கள் நகலெடுக்கப்படாது.",
+        "nameRequired": "முதல் மற்றும் கடைசி பெயரை உள்ளிடவும்.",
+        "similarTitle": "இவர்களில் ஒருவரா?",
+        "useExisting": "இந்தப் பதிவைப் பயன்படுத்து",
+        "createAnyway": "புதிய பதிவை உருவாக்கு",
+        "addToFamily": "குடும்பத்தில் சேர்"
+      },
+      "options": {
+        "applyGuardian": "{name} அவர்களை பாதுகாவலராக அமை",
+        "linkSiblings": "குழந்தைகளை சகோதரர்களாக இணை",
+        "linkParent": "{name} அவர்களை ஒவ்வொரு குழந்தைக்கும் பெற்றோராக இணை",
+        "perChildHeading": "குழந்தை வாரியான அமைப்புகள்",
+        "excludeFromSiblings": "சகோதரர் இணைப்பிலிருந்து விலக்கு",
+        "childNotePlaceholder": "விருப்பக் குறிப்பு..."
+      },
+      "relationshipsModuleInactive": "சகோதரர்களை இணைக்க உறவுகள் தொகுதியை இயக்கவும்.",
+      "summary": {
+        "heading": "சேமிப்பதற்கு முன் சுருக்கம்",
+        "newChildren": "{count} புதிய பதிவுகள் உருவாக்கப்படும்",
+        "guardianApply": "{count} பதிவுகளுக்கு பாதுகாவலர்",
+        "guardianSame": "{count} பதிவுகளில் ஏற்கனவே இந்தப் பாதுகாவலர் உள்ளார்",
+        "guardianSkipped": "{count} பதிவுகள் தவிர்க்கப்பட்டன (வேறொரு பாதுகாவலர்)",
+        "siblingLinks": "{count} சகோதரர் இணைப்புகள்",
+        "parentLinks": "{count} பெற்றோர் இணைப்புகள்"
+      },
+      "result": {
+        "success": "குடும்ப மாற்றங்கள் வெற்றிகரமாக சேமிக்கப்பட்டன.",
+        "createdNew": "பதிவு உருவாக்கப்பட்டது",
+        "statusApplied": "பாதுகாவலர் சேர்க்கப்பட்டது",
+        "statusSame": "ஏற்கனவே இந்தப் பாதுகாவலர் உள்ளார்",
+        "statusHasOther": "தவிர்க்கப்பட்டது (வேறொரு பாதுகாவலர்: {name})",
+        "statusNotFound": "பதிவு கிடைக்கவில்லை",
+        "relationshipsSummary": "உறவுகள்: {created} உருவாக்கப்பட்டது, {existing} ஏற்கனவே உள்ளது, {rejected} நிராகரிக்கப்பட்டது."
+      },
+      "errors": {
+        "createChild": "புதிய குழந்தை பதிவை உருவாக்க முடியவில்லை.",
+        "applyGuardian": "பாதுகாவலரைப் பயன்படுத்த முடியவில்லை.",
+        "linkRelationships": "குடும்ப இணைப்புகளை உருவாக்க முடியவில்லை."
+      },
+      "retry": "மீண்டும் முயற்சி",
+      "retryRelationships": "இணைப்புகளை மீண்டும் முயற்சி"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "சந்திப்பை திட்டமிடு",
     "noBudgets": "இந்த நோயாளிக்கு மதிப்பீடுகள் எதுவும் இல்லை",
     "createBudget": "மதிப்பீட்டை உருவாக்கு",
-    "viewAllBudgets": "அனைத்து மதிப்பீடுகளையும் காண்க",
     "activePlan": "செயலில் உள்ள திட்டம்",
     "noActivePlan": "செயலில் உள்ள திட்டம் இல்லை",
     "viewPlan": "திட்டத்தைத் திற",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "பற்கள் ஒரே வளைவில் இருக்க வேண்டும்"
       },
       "sectionLabel": "பல-பல் சிகிச்சைகள்"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "இந்தத் திட்டத்திலிருந்து {name} அகற்றவா? இந்தச் செயலை மீட்டெடுக்க முடியாது.",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "வாரம்",
     "prevWeek": "முந்தைய வாரம்",
     "nextWeek": "அடுத்த வாரம்",
+    "jump": {
+      "open": "வேறு தேதிக்குச் செல்",
+      "title": "செல்ல…",
+      "in2Weeks": "2 வாரங்களில்",
+      "in1Month": "1 மாதத்தில்",
+      "in3Months": "3 மாதங்களில்",
+      "in6Months": "6 மாதங்களில்",
+      "prevMonth": "முந்தைய மாதம்",
+      "nextMonth": "அடுத்த மாதம்",
+      "legend": "புள்ளிகள் ஏற்கனவே சந்திப்புகள் உள்ள நாட்களைக் குறிக்கின்றன",
+      "withAppointments": "சந்திப்புகள் உள்ளன"
+    },
     "selectPatient": "நோயாளியைத் தேர்ந்தெடுக்கவும்",
     "selectProfessional": "நிபுணரைத் தேர்ந்தெடுக்கவும்",
     "openPatientFile": "நோயாளி கோப்பைத் திற",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "குறிக்கப்பட்ட வருகை",
+      "legendAppointments": "பதிவு செய்த சந்திப்புகள்",
+      "appointmentDaysError": "சந்திப்பு எண்ணிக்கையை ஏற்ற முடியவில்லை. வருகை நாட்களைத் தொடர்ந்து மாற்றலாம்.",
+      "appointmentCount": "{name}, சந்திப்புகள்: {count}",
+      "visitMark": "{name}: குறிக்கப்பட்ட வருகை",
       "button": "வருகை நாட்கள்",
       "modalTitle": "நிபுணர் வருகை நாட்கள்",
       "modalSubtitle": "இந்த நிபுணர் கிளினிக்கிற்கு வரும் நாட்களைக் குறிக்கவும். தகவலுக்கு மட்டுமே — நேரங்களைத் தடுக்கவோ திறக்கவோ மாட்டாது.",
       "badgeLabel": "வருகை",
-      "hint": "நாட்களைக் குறிக்க அல்லது நீக்க தட்டவும். வண்ணப் புள்ளிகள் அன்று வரும் மற்ற நிபுணர்களைக் காட்டும்.",
+      "hint": "நாட்களைக் குறிக்க அல்லது நீக்க தட்டவும்.",
       "allDay": "முழு நாள்",
       "startTime": "தொடக்க நேரம்",
       "endTime": "முடிவு நேரம்",
@@ -1315,6 +1445,32 @@
       "completed": "முடிந்தது",
       "invoiced": "விலைப்பட்டியல் செய்யப்பட்டது",
       "empty": "இந்த வாரம் தரவு இல்லை"
+    },
+    "pending": {
+      "title": "நிலுவையில் உள்ளவை",
+      "allCaughtUp": "அனைத்தும் புதுப்பிப்பில் உள்ளன",
+      "partialError": "சில எண்ணிக்கைகள் ஏற்றப்படவில்லை"
+    }
+  },
+  "search": {
+    "placeholder": "நோயாளிகள், சந்திப்புகள், மதிப்பீடுகள், விலைப்பட்டியல்கள், கட்டணங்களைத் தேடுங்கள்…",
+    "label": "தேடு",
+    "hint": "குறைந்தது 2 எழுத்துகளை உள்ளிடுங்கள்: பெயர், தொலைபேசி, அடையாள எண் அல்லது ஆவண எண்.",
+    "button": "தேடு",
+    "open": "தேடலைத் திற",
+    "clear": "தேடலை அழி",
+    "empty": "எதுவும் கிடைக்கவில்லை. குடும்பப் பெயர், தொலைபேசி அல்லது ஆவண எண்ணை முயற்சிக்கவும்.",
+    "error": "தேடல் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
+    "more": "மேலும் முடிவுகள் உள்ளன. தேடலைச் சுருக்கவும்.",
+    "all": "அனைத்தும்",
+    "filterLabel": "வகை வாரியாக வடிகட்டு",
+    "showMore": "மேலும் {type} காட்டு",
+    "groups": {
+      "patients": "நோயாளிகள்",
+      "appointments": "சந்திப்புகள்",
+      "budgets": "மதிப்பீடுகள்",
+      "invoices": "விலைப்பட்டியல்கள்",
+      "payments": "கட்டணங்கள்"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "பயனர் செயலில் உள்ளார்",
     "isProfessional": "நிபுணராகப் பணிபுரிகிறார்",
     "isProfessionalHelp": "அட்டவணையில் காட்டப்படுவார், பணி நேரங்கள் உள்ளன, சிகிச்சைகள் ஒதுக்கப்படலாம். ஒரு நிர்வாகியும் நிபுணராகப் பணியாற்றலாம்.",
+    "professionalId": "உரிம எண்",
+    "professionalIdHelp": "விருப்பத்திற்குரியது. தகவலறிந்த ஒப்புதல்களில் அச்சிடப்படும்.",
     "userInactiveNote": "(உள்நுழைய முடியாது)",
     "saveChanges": "மாற்றங்களைச் சேமி",
     "noCabinets": "அறைகள் எதுவும் கட்டமைக்கப்படவில்லை",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "நீக்க முடியவில்லை"
   },
   "common": {
+    "viewPdf": "PDF பார்க்கவும்",
+    "pdfLoadError": "PDF கோப்பை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.",
     "andMore": "+{count} மேலும்",
     "save": "சேமி",
     "add": "சேர்",
@@ -1932,6 +2092,7 @@
     "categoryOrder": "வரிசை",
     "noCategories": "வகைகள் இல்லை. ஒன்றை உருவாக்கவும் அல்லது இயல்புநிலை பட்டியலை ஏற்றவும்.",
     "inactiveCategories": "செயலற்ற வகைகள்",
+    "inactiveCategoryGroup": "நீக்கப்பட்ட வகைகளின் சிகிச்சைகள்",
     "reactivate": "மீண்டும் செயல்படுத்து",
     "deleteCategoryConfirm": "வகை செயலிழக்கச் செய்யப்படும்; அதன் சிகிச்சைகள் அப்படியே இருக்கும். தொடரவா?",
     "systemCategoryNote": "கணினி வகைகளைத் திருத்தவோ நீக்கவோ முடியாது.",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "அனைத்து நிலைகளும்"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "இந்த சிகிச்சை திட்டத்தை நீக்கவா?",
@@ -2221,12 +2391,90 @@
       "cta": "திட்டத்தைத் திறக்கவும்"
     },
     "viewDraftBudget": "மதிப்பீடு {number} (வரைவு)",
+    "nextSession": {
+      "instalment": "அடுத்த தவணை: {total}-ல் {n}",
+      "session": "அடுத்த அமர்வு: {total}-ல் {n}",
+      "itemTotal": "சிகிச்சையின் மொத்தம்: {amount}"
+    },
     "followup": {
       "subtitle": "இந்த வருகையின் திட்டமிடப்பட்ட சிகிச்சைகள் செய்யப்பட்டதாகக் குறிக்கப்படவில்லை:",
       "markPerformed": "செய்யப்பட்டதாகக் குறி",
       "performedBy": "செய்தவர்",
       "marked": "செய்யப்பட்டதாகக் குறிக்கப்பட்டவை: {count}."
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "மாற்றத்தைத் திரும்பப் பெற முடியவில்லை. பல் {tooth} இல் உள்ள சிகிச்சை {id} ஐக் கைமுறையாக அகற்றவும்.",
+      "removeUnverified": "முந்தைய சிகிச்சை அகற்றப்பட்டதை உறுதிப்படுத்த முடியவில்லை. புதிய சிகிச்சை {id} ஐ அகற்றுவதற்கு முன் பல் வரைபடத்தை மீண்டும் ஏற்றி பல் {tooth} ஐச் சரிபார்க்கவும்.",
+      "title": "ஒருங்கிணைந்த பல் வரைபடம்",
+      "intentPlan": "திட்டத்தில் சேர்",
+      "intentExisting": "ஏற்கனவே உள்ளது",
+      "intentDiagnosis": "நோயறிதல்",
+      "outsideTitle": "திட்டத்திற்கு வெளியே",
+      "outsideExisting": "ஏற்கனவே உள்ளது (திட்டத்தில் இல்லை)",
+      "outsidePlanned": "திட்டமின்றிப் பதிவு செய்யப்பட்டது",
+      "banner": {
+        "existing": "ஏற்கனவே செய்யப்பட்ட சிகிச்சைகள் பதிவு செய்யப்படுகின்றன: இது திட்டத்தில் சேராது",
+        "plan": "செய்ய வேண்டிய சிகிச்சைகள் பதிவு செய்யப்படுகின்றன: மதிப்பீடு இதிலிருந்து உருவாகிறது"
+      },
+      "legend": {
+        "existing": "ஏற்கனவே உள்ளது அல்லது செய்யப்பட்டது",
+        "planned": "நிலுவையில் («P» குறி)",
+        "finding": "கண்டறிதல்கள் (சொத்தை, முறிவுகள்…): நோயறிதல் பகுதியில்"
+      },
+      "hint": {
+        "diagnosis": "நோயாளியின் தற்போதைய நிலை: சொத்தை, புண்கள்",
+        "existing": "முன்பே செய்யப்பட்ட சிகிச்சைகள்; இது திட்டத்தில் சேராது",
+        "plan": "செய்ய வேண்டிய சிகிச்சைகள்; மதிப்பீடு இதிலிருந்து உருவாகிறது"
+      },
+      "planLines": "தேவைப்படும் சிகிச்சைகள்",
+      "emptyPlan": "இன்னும் எதுவும் பதிவு செய்யப்படவில்லை. சிகிச்சையைத் தேர்ந்தெடுத்து பல்லைக் கிளிக் செய்யவும்.",
+      "total": "மொத்தம்",
+      "draftPlan": "வரைவு திட்டம்",
+      "changeFaces": "பரப்புகளை மாற்று",
+      "saveFaces": "பரப்புகளைச் சேமி",
+      "remove": "அகற்று",
+      "markPerformed": "செய்யப்பட்டதாகக் குறி",
+      "performedBy": "செய்தவர்",
+      "existingNote": "இந்த சிகிச்சை ஏற்கனவே செய்யப்பட்டது மற்றும் திட்டத்தின் பகுதி அல்ல.",
+      "reload": "மீண்டும் ஏற்று",
+      "multiToothUnavailable": "ஒருங்கிணைந்த பல் வரைபடத்தில் பாலங்கள் மற்றும் சிம்பள்கள் இன்னும் கிடைக்கவில்லை.",
+      "added": "சேர்க்கப்பட்டது",
+      "performed": "செய்யப்பட்டதாகக் குறிக்கப்பட்டது",
+      "pickProfessional": "செய்த மருத்துவரைத் தேர்ந்தெடுக்கவும்",
+      "noRights": "உங்கள் பங்கு பல் வரைபடத்தைப் பார்க்க மட்டுமே அனுமதிக்கிறது.",
+      "selected": "பல் {tooth}",
+      "enableSwitch": "ஒருங்கிணைந்த பல் வரைபடம் (சோதனை)",
+      "done": "முடிந்தது",
+      "budgetTitle": "மதிப்பீடு",
+      "confirmPlan": "திட்டத்தை உறுதி செய்",
+      "confirmWaiting": "பல் மருத்துவர் திட்டத்தை உறுதிப்படுத்தியவுடன் மதிப்பீடு உருவாக்கப்படும்.",
+      "confirmHint": "பல் மருத்துவர் மட்டுமே திட்டத்தை உறுதிப்படுத்த முடியும்.",
+      "presentBudget": "மதிப்பீட்டை வழங்கு",
+      "presented": "மதிப்பீடு வழங்கப்பட்டது",
+      "editAmounts": "தொகைகளைத் திருத்து",
+      "acceptInClinic": "ஒப்புதலைப் பதிவு செய்",
+      "goCollect": "கட்டணத்திற்குச் செல்",
+      "confirmedToast": "திட்டம் உறுதிப்படுத்தப்பட்டது",
+      "confirmedPlan": "உறுதிப்படுத்தப்பட்ட திட்டம்",
+      "confirmedLineNote": "இந்த திட்டம் ஏற்கனவே உறுதிப்படுத்தப்பட்டுள்ளது: இங்கே செய்யப்பட்டதாக மட்டுமே குறிக்க முடியும். மாற்ற சிகிச்சை திட்டங்களிலிருந்து மீண்டும் திறக்கவும்.",
+      "looseNote": "இந்த சிகிச்சை எந்தத் திட்டத்திலும் இல்லை.",
+      "removeLooseTitle": "பல் வரைபடத்திலிருந்து சிகிச்சையை நீக்கு",
+      "removeLooseDescription": "இந்த சிகிச்சை பல் வரைபடத்திலிருந்து நீக்கப்படும். தொடர விரும்புகிறீர்களா?",
+      "settings": {
+        "title": "ஒருங்கிணைந்த பல் வரைபடம்",
+        "description": "நோயாளியின் மருத்துவப் பதிவில் கண்டறிதல்கள், திட்டமிட்ட சிகிச்சைகள் மற்றும் செய்த பணிகளை ஒரே பல் வரைபடத்தில் ஒருங்கிணைக்கிறது.",
+        "intro": "இயக்கப்பட்டால், நோயாளி › மருத்துவம் › நோயறிதல் பகுதியில் பாரம்பரிய நோயறிதல் திரைக்குப் பதிலாக ஒருங்கிணைந்த பல் வரைபடம் திறக்கும்.",
+        "changesHeading": "என்ன மாறுகிறது",
+        "changePlan": "தேவை எனப் பதிவு செய்யப்பட்ட சிகிச்சைகள் நோயாளியின் வரைவு திட்டத்தில் நேரடியாகச் சேர்க்கப்பட்டு, உறுதிப்படுத்தியவுடன் மதிப்பீட்டை உருவாக்கும்.",
+        "changeExisting": "முந்தைய சிகிச்சைகள் மற்றும் நோயறிதல் கண்டறிதல்கள் திட்டம் மற்றும் மதிப்பீட்டிலிருந்து தனித்தனியாக இருக்கும்.",
+        "changeReversible": "இதை முடக்கினால் எந்தத் தரவும் இழப்பின்றி உடனடியாகப் பாரம்பரிய நோயறிதல் காட்சி திரும்பும்.",
+        "limitations": "பாலங்கள் மற்றும் சிம்பள்கள் இந்தக் காட்சியில் இன்னும் கிடைக்கவில்லை.",
+        "toggleLabel": "இந்த மருத்துவமனைக்கு ஒருங்கிணைந்த பல் வரைபடத்தை இயக்கு",
+        "toggleDescription": "சிகிச்சை திட்டங்களைப் பார்க்க அனுமதியுள்ள இந்த மருத்துவமனையின் அனைத்துப் பயனர்களுக்கும் பொருந்தும்.",
+        "saved": "ஒருங்கிணைந்த பல் வரைபட அமைப்பு புதுப்பிக்கப்பட்டது"
+      }
+    },
+    "pendingCounter": "நேர ஒதுக்கீடு இல்லாத திட்டங்கள்"
   },
   "pipeline": {
     "title": "திட்டங்களின் செயல்பாட்டு நிலை",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "நோயாளிக்கு அனுப்பு",
       "accept": "மதிப்பீட்டை ஏற்று",
+      "sendAgain": "மீண்டும் அனுப்பு",
       "acceptPartial": "தேர்ந்தெடுக்கப்பட்டவற்றை ஏற்று",
       "reject": "நிராகரி",
       "cancel": "மதிப்பீட்டை ரத்து செய்",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "காலாவதியானது",
-      "expiresIn": "{days} நாட்களில் காலாவதியாகும்"
+      "expiresIn": "{days} நாட்களில் காலாவதியாகும்",
+      "expiresToday": "இன்று காலாவதியாகும்"
     },
     "pdf": {
       "generating": "PDF உருவாக்கப்படுகிறது...",
@@ -2637,7 +2887,8 @@
         "save": "சேமி"
       },
       "saved": "அமைப்புகள் சேமிக்கப்பட்டன"
-    }
+    },
+    "pendingCounter": "பதில் இல்லாத மதிப்பீடுகள்"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "இயக்கப்பட்டது",
     "autoSend": "தானாக அனுப்பு",
     "options": "விருப்பங்கள்",
+    "missingSchedules": "அட்டவணை செயலற்றது. நினைவூட்டல்கள் மணிநேர அடிப்படையில் இயங்கும்.",
+    "missingHours": "வார நேரம் அமைக்கப்படவில்லை. அமைக்கும் வரை மணிநேர அடிப்படையில் நினைவூட்டப்படும்.",
+    "reminderMode": "நினைவூட்டல் நேரம்",
+    "recallOnCreation": "உருவாக்கும்போது அனுப்பவும்",
+    "recallDaysBefore": "{count} நாட்களுக்கு முன் | {count} நாட்களுக்கு முன்",
+    "byHours": "மணி நேரத்திற்கு முன் | மணி நேரத்திற்கு முன்",
+    "byOpenDays": "வேலை நாளுக்கு முன் | வேலை நாட்களுக்கு முன்",
+    "openDaysHint": "மருத்துவமனை மூடியிருக்கும் நாட்கள் கணக்கில் சேராது. 1 நாளைத் தேர்ந்தெடுத்தால், திங்கள்கிழமை சந்திப்புக்கான நினைவூட்டல் வெள்ளிக்கிழமை அனுப்பப்படும், அன்றைக்கு மருத்துவமனை திறந்திருந்தால்.",
+    "atClinicTime": "நேரம்",
+    "calendarRange": "1 முதல் 30 நாட்களும் சரியான நேரமும் உள்ளிடவும்.",
     "hoursBefore": "மணி நேரத்திற்கு முன்",
+    "sendPrefix": "அனுப்பு",
+    "atClinicTimeLabel": "அனுப்பும் நேரம் (மருத்துவமனை நேரம்)",
+    "fallbackToggle": "மாற்று: {hours} மணி நேரம்",
+    "fallbackIntro": "நாட்காட்டி இல்லையெனில், அனுப்பு",
     "hoursBeforeRange": "1 முதல் 168 வரையிலான முழு மணிநேர எண்ணை உள்ளிடவும்.",
     "testConnection": "இணைப்பைச் சோதி",
     "testEmailTitle": "சோதனை மின்னஞ்சல் அனுப்பு",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "எண் அல்லது நோயாளி மூலம் தேடு...",
     "notFound": "விலைப்பட்டியல் கிடைக்கவில்லை",
     "historical": "வரலாற்றுப் பதிவு",
+    "credited": "கடன் வழங்கப்பட்டது",
+    "partiallyCredited": "பகுதியாக கடன் வழங்கப்பட்டது ({amount})",
+    "creditedAmount": "கடன் தொகை",
     "draftNoNumber": "வரைவு",
     "details": "விவரங்கள்",
     "invoiceNumber": "விலைப்பட்டியல் எண்",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "சிகிச்சைத் திட்டம்"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "அறிக்கைகள்",
     "subtitle": "மருத்துவமனை பகுப்பாய்வு மற்றும் புள்ளிவிவரங்கள்",
     "viewReports": "அறிக்கைகளைப் பார்",
@@ -3655,5 +3964,34 @@
     "phone": "தொலைபேசி",
     "mail": "மின்னஞ்சல்",
     "optedIn": "ஒப்புதலுடன் WhatsApp"
+  },
+  "productionReport": {
+    "title": "மருத்துவர் வாரியாகச் செய்த சிகிச்சைகள்",
+    "sortBy": "வரிசைப்படுத்தும் புலம்",
+    "ascending": "ஏறுவரிசை",
+    "descending": "இறங்குவரிசை",
+    "sortedBy": "வரிசை: {field} ({direction})",
+    "allProfessionals": "அனைத்து மருத்துவர்களும்",
+    "unassigned": "மருத்துவர் ஒதுக்கப்படவில்லை",
+    "unknownProfessional": "மருத்துவரின் பெயர் கிடைக்கவில்லை",
+    "unknownTreatment": "பெயரிடாத சிகிச்சை",
+    "professional": "மருத்துவர்",
+    "from": "தொடக்கம்",
+    "to": "முடிவு",
+    "apply": "அறிக்கையைக் காண்க",
+    "date": "தேதி",
+    "patient": "நோயாளர்",
+    "treatment": "சிகிச்சை",
+    "tooth": "பல்",
+    "amount": "தொகை",
+    "subtotal": "துணை மொத்தம்",
+    "treatmentSubtotals": "சிகிச்சை வாரியாகத் துணை மொத்தம்",
+    "periodTotal": "காலத்தின் மொத்தம்",
+    "export": "CSV ஏற்றுமதி",
+    "print": "அச்சிடு",
+    "invalidRange": "சரியான தேதிக் காலத்தைத் தேர்ந்தெடுக்கவும்.",
+    "loadError": "அறிக்கையை ஏற்ற முடியவில்லை.",
+    "exportError": "CSV கோப்பை ஏற்றுமதி செய்ய முடியவில்லை.",
+    "empty": "இந்த வடிகட்டிகளுக்குப் பொருந்தும் சிகிச்சைகள் இல்லை."
   }
 }

@@ -2,6 +2,7 @@
 import type { Appointment } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { defineAsyncComponent } from 'vue'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { countAppointmentOverlaps } from '../../composables/countAppointmentOverlaps'
 import { createAppointmentDate } from '../../utils/createDate'
@@ -42,6 +43,9 @@ const professionalVisits = ref<ProfessionalVisit[]>([])
 const initialPatientId = ref<string | undefined>(
   typeof route.query.patient_id === 'string' ? route.query.patient_id : undefined
 )
+const initialRecallId = ref<string | undefined>(
+  typeof route.query.recall_id === 'string' ? route.query.recall_id : undefined
+)
 // Set by the treatment-plan flow: preselect this plan's pending
 // treatments in the create modal (#207).
 const initialPlanId = ref<string | undefined>(
@@ -51,11 +55,16 @@ const initialPlanId = ref<string | undefined>(
 // View mode state
 const viewMode = ref<'week' | 'day' | 'kanban'>('week')
 
+// The clinic's today: the grid is drawn on its wall-clock, so the
+// browser's own date would open on the wrong day when the zones differ
+// (#1899).
+const clinicTodayDate = () => clinicNow(clinic.currentClinic.value?.timezone)
+
 // Week state (for weekly view)
-const currentWeekStart = ref<Date>(getMonday(new Date()))
+const currentWeekStart = ref<Date>(getMonday(clinicTodayDate()))
 
 // Day state (for daily view)
-const currentDate = ref<Date>(new Date())
+const currentDate = ref<Date>(clinicTodayDate())
 
 // Cabinet filter state
 const selectedCabinets = ref<string[]>([])
@@ -275,6 +284,20 @@ useDataBus().on('agenda', reloadActiveView)
 async function handleWeekChange(newStart: Date) {
   currentWeekStart.value = newStart
   await loadWeekAppointments()
+}
+
+// "Go to a date" control (every view): move both the week and the day
+// anchors so switching between week / day keeps the chosen date, then
+// load the window the active view shows.
+async function handleJumpToDate(date: Date) {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  currentDate.value = day
+  currentWeekStart.value = getMonday(day)
+  if (!isMobile.value && viewMode.value === 'week') {
+    await loadWeekAppointments()
+  } else {
+    await loadDayAppointments()
+  }
 }
 
 // Week → day shortcut: clicking a day header opens that day in day view
@@ -499,6 +522,7 @@ function handleAppointmentClick(appointment: Appointment) {
   initialProfessionalId.value = undefined
   initialCabinet.value = undefined
   initialPatientId.value = undefined
+  initialRecallId.value = undefined
   isModalOpen.value = true
 }
 
@@ -507,6 +531,7 @@ async function handleSaved() {
   // Clear initial patient and URL params so it doesn't pre-select on next open
   if (initialPatientId.value) {
     initialPatientId.value = undefined
+    initialRecallId.value = undefined
     router.replace({ query: {} })
   }
   await reloadActiveView()
@@ -517,6 +542,7 @@ async function handleCancelled() {
   // Clear initial patient and URL params
   if (initialPatientId.value) {
     initialPatientId.value = undefined
+    initialRecallId.value = undefined
     router.replace({ query: {} })
   }
   await reloadActiveView()
@@ -600,7 +626,7 @@ async function handleAppointmentResize(appointmentId: string, newEndTime: string
 // Open create modal from header button
 function openCreateModal(requested?: Date) {
   selectedAppointment.value = null
-  initialDate.value = createAppointmentDate(viewMode.value, currentDate.value, new Date(), requested)
+  initialDate.value = createAppointmentDate(viewMode.value, currentDate.value, clinicTodayDate(), requested)
   initialTime.value = '09:00'
   initialEndTime.value = undefined
   initialProfessionalId.value = undefined
@@ -788,6 +814,7 @@ watch(isMobile, async (mobile) => {
           @appointment-click="handleAppointmentClick"
           @appointment-updated="reloadActiveView"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @create-at="(d) => { currentDate = d; openCreateModal(d) }"
           @free-slot-tap="handleFreeSlotTap"
           @highlight-cleared="clearHighlight"
@@ -811,6 +838,7 @@ watch(isMobile, async (mobile) => {
           @slot-drag-create="handleSlotDragCreate"
           @appointment-click="handleAppointmentClick"
           @week-change="handleWeekChange"
+          @jump-to-date="handleJumpToDate"
           @day-select="handleDaySelect"
           @appointment-move="handleAppointmentMove"
           @appointment-resize="handleAppointmentResize"
@@ -832,6 +860,7 @@ watch(isMobile, async (mobile) => {
           @slot-drag-create="handleDailySlotDragCreate"
           @appointment-click="handleAppointmentClick"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @appointment-move="handleDailyAppointmentMove"
           @appointment-resize="handleDailyAppointmentResize"
           @highlight-cleared="clearHighlight"
@@ -848,6 +877,7 @@ watch(isMobile, async (mobile) => {
           :is-loading="isLoading"
           @appointment-click="handleAppointmentClick"
           @date-change="handleDateChange"
+          @jump-to-date="handleJumpToDate"
           @professional-filter="handleProfessionalFilter"
         />
 
@@ -873,6 +903,7 @@ watch(isMobile, async (mobile) => {
       :initial-professional-id="initialProfessionalId"
       :initial-cabinet="initialCabinet"
       :initial-patient-id="initialPatientId"
+      :initial-recall-id="initialRecallId"
       :initial-plan-id="initialPlanId"
       :existing-appointments="appointments"
       @saved="handleSaved"

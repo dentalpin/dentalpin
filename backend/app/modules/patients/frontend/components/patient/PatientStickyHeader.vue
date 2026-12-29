@@ -23,9 +23,12 @@ import { genderLabelKey } from '../../utils/genderLabelKey'
 
 interface Props {
   patient: PatientExtended
+  canOpenFamily?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  canOpenFamily: false
+})
 
 const emit = defineEmits<{
   edit: []
@@ -34,6 +37,7 @@ const emit = defineEmits<{
   newAppointment: []
   newNote: []
   collect: []
+  openFamily: []
 }>()
 
 const { t } = useI18n()
@@ -79,6 +83,13 @@ const actionItems = computed(() => [
     icon: 'i-lucide-edit',
     onSelect: () => emit('newNote')
   },
+  ...(props.canOpenFamily
+    ? [{
+        label: t('patients.family.action'),
+        icon: 'i-lucide-users',
+        onSelect: () => emit('openFamily')
+      }]
+    : []),
   {
     type: 'separator' as const
   },

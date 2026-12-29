@@ -1,10 +1,10 @@
 """Report schemas for all report types."""
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.core.schemas import ApiResponse
 
@@ -179,7 +179,7 @@ class BudgetByProfessional(BaseModel):
     """Budget breakdown by professional."""
 
     professional_id: UUID | None
-    professional_name: str
+    professional_name: str | None
     budget_count: int
     total_amount: Decimal
     accepted_count: int
@@ -394,3 +394,92 @@ class Productivity(BaseModel):
     by_professional: list[ProductivityProfessional]
     by_cabinet: list[ProductivityCabinet]
     plan_pipeline: list[PlanPipelineItem]
+
+
+class ProductionEntry(BaseModel):
+    id: UUID
+    performed_date: date
+    patient_reference: UUID | None
+    patient_name: str | None
+    treatment_name: str | None
+    session_description: str | None
+    teeth: list[int]
+    amount: Decimal
+
+
+class ProductionTreatmentSubtotal(BaseModel):
+    catalog_item_id: UUID | None
+    treatment_name: str | None
+    total: Decimal = Decimal("0")
+
+
+class ProfessionalProduction(BaseModel):
+    professional_id: UUID | None
+    professional_name: str | None
+    total: Decimal
+    treatments: list[ProductionTreatmentSubtotal]
+    entries: list[ProductionEntry]
+
+
+class ProductionReport(BaseModel):
+    date_from: date
+    date_to: date
+    total: Decimal
+    professionals: list[ProfessionalProduction]
+
+
+class ReassignPerformerItem(BaseModel):
+    """Target ledger row (treatment_id + optional source_session_id) for bulk reassignment."""
+
+    treatment_id: UUID
+    source_session_id: UUID | None = None
+    performed_by: UUID | None = None
+
+
+class BulkReassignPerformerRequest(BaseModel):
+    """Atomic bulk reassignment request (max 200 items, no duplicates)."""
+
+    items: list[ReassignPerformerItem] = Field(..., min_length=1, max_length=200)
+    performed_by: UUID | None = None
+
+    @model_validator(mode="after")
+    def validate_unique_items(self) -> "BulkReassignPerformerRequest":
+        if any((item.performed_by is None) == (self.performed_by is None) for item in self.items):
+            raise ValueError("Provide one professional for the batch or one per row")
+        seen: set[tuple[UUID, UUID | None]] = set()
+        for item in self.items:
+            key = (item.treatment_id, item.source_session_id)
+            if key in seen:
+                raise ValueError(
+                    "Duplicate (treatment_id, source_session_id) pairs are not allowed"
+                )
+            seen.add(key)
+        return self
+
+
+class BulkReassignPerformerResponse(BaseModel):
+    """Result summary for an atomic bulk performer reassignment."""
+
+    batch_id: UUID
+    updated_count: int
+    skipped_count: int
+    total: int
+
+
+class PerformedTreatmentRow(BaseModel):
+    """One row from the earned production ledger for bulk performer review."""
+
+    earned_entry_id: UUID
+    treatment_id: UUID
+    source_session_id: UUID | None = None
+    patient_id: UUID
+    patient_name: str
+    treatment_name: str
+    clinical_type: str
+    session_description: str | None = None
+    performed_at: datetime
+    performed_by: UUID | None = None
+    performed_by_name: str | None = None
+    performed_by_is_professional: bool = False
+    suggested_professional_id: UUID | None = None
+    suggested_professional_name: str | None = None

@@ -18,7 +18,7 @@
     "staffTasks": "సిబ్బంది పనులు",
     "patients": "రోగులు",
     "appointments": "షెడ్యూల్",
-    "recalls": "రీకాల్స్",
+    "recalls": "సంప్రదించాలి",
     "inventory": "ఇన్వెంటరీ",
     "treatmentConsumables": "చికిత్స వినియోగ వస్తువులు",
     "expenses": "ఖర్చులు",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "సంప్రదించవద్దు",
-      "hint": "రోగి కాల్ జాబితా మరియు ఆటోమేటిక్ సంప్రదింపుల నుండి మినహాయించబడతారు",
+      "hint": "రోగి సంప్రదించాల్సిన రోగుల జాబితాలో లేదా స్వయంచాలక సందేశాలలో కనిపించరు",
       "badge": "సంప్రదించవద్దు"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "ఇమేజింగ్ అధ్యయనం",
         "orthoCaseCreated": "ఆర్థోడాంటిక్ కేసు తెరవబడింది",
         "orthoStatusChanged": "ఆర్థోడాంటిక్ స్థితి నవీకరించబడింది",
-        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ"
+        "orthoControl": "ఆర్థోడాంటిక్ తనిఖీ",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "అన్నీ",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "సంరక్షకుని చిరునామా",
       "notes": "గమనికలు",
       "notesPlaceholder": "అదనపు వ్యాఖ్యలు...",
-      "remove": "సంరక్షకుడిని తొలగించండి"
+      "remove": "సంరక్షకుడిని తొలగించండి",
+      "lookup": {
+        "label": "నమోదైన సంరక్షకుడిని శోధించండి",
+        "placeholder": "పేరు, గుర్తింపు సంఖ్య లేదా ఫోన్...",
+        "searching": "శోధిస్తోంది...",
+        "noResults": "ఫలితాలు కనబడలేదు. మీరు వివరాలను మాన్యువల్‌గా నమోదు చేయవచ్చు.",
+        "sourcePatient": "రోగి",
+        "sourceGuardian": "సంరక్షకుడు",
+        "copiedFrom": "{name} నుండి వివరాలు కాపీ చేయబడ్డాయి. సమీక్షించి సేవ్ చేయండి",
+        "confirmTitle": "ప్రస్తుత వివరాలను భర్తీ చేయాలా?",
+        "confirmBody": "సంరక్షకుని వివరాలు ఇప్పటికే నమోదు చేయబడ్డాయి. వాటిని {name} వివరాలతో భర్తీ చేయాలా?",
+        "confirmAction": "వివరాలను భర్తీ చేయి",
+        "cancelAction": "రద్దు చేయి"
+      }
+    },
+    "family": {
+      "action": "కుటుంబం",
+      "title": "కుటుంబం",
+      "subtitle": "ఒకే దశలో చట్టపరమైన సంరక్షకుడిని కేటాయించి తోబుట్టువులు మరియు తల్లిదండ్రులను లింక్ చేయండి.",
+      "steps": {
+        "step1": "పెద్దవారు",
+        "step2": "పిల్లలు",
+        "step3": "ఎంపికలు",
+        "step4": "సారాంశం"
+      },
+      "adult": {
+        "heading": "బాధ్యతగల పెద్దవారు / చట్టపరమైన సంరక్షకుడు",
+        "searchTab": "ఉన్నవారిని వెతకండి",
+        "newTab": "కొత్తది",
+        "unnamed": "ఈ పెద్దవారు",
+        "isPatientHint": "ఈ పెద్దవారికి రోగి రికార్డు ఉంది మరియు తల్లిదండ్రులుగా కూడా లింక్ చేయవచ్చు.",
+        "notPatientHint": "ఈ పెద్దవారు రోగి కాదు: సంరక్షకుడిగా మాత్రమే కాపీ చేయబడతారు; సంబంధాలు రోగి రికార్డులను మాత్రమే లింక్ చేస్తాయి."
+      },
+      "children": {
+        "heading": "ఎంచుకున్న పిల్లలు ({count}/{max})",
+        "originBadge": "ప్రస్తుత రికార్డు",
+        "newBadge": "కొత్తది",
+        "alreadySibling": "ఇప్పటికే తోబుట్టువుగా లింక్ చేయబడింది",
+        "statusNoGuardian": "సంరక్షకుడు లేరు",
+        "statusSameGuardian": "ఇప్పటికే ఈ సంరక్షకుడు ఉన్నారు",
+        "statusOtherGuardian": "మరొక సంరక్షకుడు ఉన్నారు: {name} (లాక్ చేయబడింది, మార్చబడదు)",
+        "statusNewPending": "సేవ్ చేసినప్పుడు రికార్డు సృష్టించబడుతుంది",
+        "openRecord": "రికార్డు తెరవండి",
+        "searchLabel": "మరొక పిల్లను జోడించండి",
+        "searchPlaceholder": "పేరు లేదా ఫోన్ ద్వారా వెతకండి...",
+        "adultIsChild": "{name} దశ 1లో ఎంచుకున్న పెద్దవారు; పిల్లవాడు కూడా కాలేరు. జాబితా నుండి తొలగించండి.",
+        "adultAgeWarning": "ఈ వ్యక్తికి {age} సంవత్సరాలు. పెద్ద సోదరులైతేనే జోడించండి, తల్లిదండ్రులను కాదు."
+      },
+      "suggestions": {
+        "heading": "సాధ్యమయ్యే తోబుట్టువులు (సూచనలు)",
+        "hint": "స్వయంచాలకంగా ఎంచుకోబడవు: కుటుంబ సభ్యుల కోసం జోడించు క్లిక్ చేయండి.",
+        "reasons": {
+          "same_guardian_dni": "అదే సంరక్షకుడు",
+          "same_phone": "అదే ఫోన్",
+          "same_address": "అదే చిరునామా"
+        }
+      },
+      "newChild": {
+        "button": "+ కొత్త పిల్లవాడు",
+        "title": "కొత్త పిల్లల రికార్డు సృష్టించండి",
+        "privacyHint": "ఇంటిపేరు మరియు సంప్రదింపు వివరాలు సూచించబడతాయి. గుర్తింపు సంఖ్య, వైద్య డేటా, గమనికలు మరియు సమ్మతులు కాపీ చేయబడవు.",
+        "nameRequired": "మొదటి మరియు చివరి పేరు నమోదు చేయండి.",
+        "similarTitle": "వీరిలో ఎవరైనానా?",
+        "useExisting": "ఈ రికార్డు ఉపయోగించండి",
+        "createAnyway": "ఏమైనప్పటికీ కొత్త రికార్డు సృష్టించండి",
+        "addToFamily": "కుటుంబంలో జోడించండి"
+      },
+      "options": {
+        "applyGuardian": "{name} ను సంరక్షకుడిగా సెట్ చేయండి",
+        "linkSiblings": "పిల్లలను తోబుట్టువులుగా లింక్ చేయండి",
+        "linkParent": "{name} ను ప్రతి పిల్లకు తల్లి/తండ్రిగా లింక్ చేయండి",
+        "perChildHeading": "ప్రతి పిల్లల సెట్టింగ్‌లు",
+        "excludeFromSiblings": "తోబుట్టువుల లింక్ నుండి మినహాయించండి",
+        "childNotePlaceholder": "ఐచ్ఛిక గమనిక..."
+      },
+      "relationshipsModuleInactive": "తోబుట్టువులను లింక్ చేయడానికి సంబంధాల మాడ్యూల్‌ను ప్రారంభించండి.",
+      "summary": {
+        "heading": "సేవ్ చేయడానికి ముందు సారాంశం",
+        "newChildren": "{count} కొత్త రికార్డు(లు) సృష్టించబడతాయి",
+        "guardianApply": "{count} రికార్డు(ల)కు సంరక్షకుడు",
+        "guardianSame": "{count} రికార్డు(ల)లో ఇప్పటికే ఈ సంరక్షకుడు ఉన్నారు",
+        "guardianSkipped": "{count} రికార్డు(లు) దాటవేయబడ్డాయి (మరొక సంరక్షకుడు)",
+        "siblingLinks": "{count} తోబుట్టువుల లింక్(లు)",
+        "parentLinks": "{count} తల్లిదండ్రుల లింక్(లు)"
+      },
+      "result": {
+        "success": "కుటుంబ మార్పులు విజయవంతంగా సేవ్ చేయబడ్డాయి.",
+        "createdNew": "రికార్డు సృష్టించబడింది",
+        "statusApplied": "సంరక్షకుడు వర్తింపజేయబడింది",
+        "statusSame": "ఇప్పటికే ఈ సంరక్షకుడు ఉన్నారు",
+        "statusHasOther": "దాటవేయబడింది (మరొక సంరక్షకుడు: {name})",
+        "statusNotFound": "రికార్డు కనుగొనబడలేదు",
+        "relationshipsSummary": "సంబంధాలు: {created} సృష్టించబడ్డాయి, {existing} ఇప్పటికే ఉన్నాయి, {rejected} తిరస్కరించబడ్డాయి."
+      },
+      "errors": {
+        "createChild": "కొత్త పిల్లల రికార్డును సృష్టించలేకపోయాము.",
+        "applyGuardian": "చట్టపరమైన సంరక్షకుడిని వర్తింపజేయలేకపోయాము.",
+        "linkRelationships": "కుటుంబ లింక్‌లను సృష్టించలేకపోయాము."
+      },
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "retryRelationships": "లింక్‌లను మళ్లీ ప్రయత్నించండి"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "అపాయింట్‌మెంట్ షెడ్యూల్ చేయండి",
     "noBudgets": "ఈ రోగికి అంచనాలు లేవు",
     "createBudget": "అంచనా సృష్టించండి",
-    "viewAllBudgets": "అన్ని అంచనాలు చూడండి",
     "activePlan": "సక్రియ ప్రణాళిక",
     "noActivePlan": "సక్రియ ప్రణాళిక లేదు",
     "viewPlan": "ప్రణాళిక తెరవండి",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "దంతాలు ఒకే దవడలో ఉండాలి"
       },
       "sectionLabel": "అనేక దంతాల చికిత్సలు"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "{name} ను ఈ ప్రణాళిక నుండి తొలగించాలా? దీన్ని రద్దు చేయలేరు.",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "వారం",
     "prevWeek": "గత వారం",
     "nextWeek": "తదుపరి వారం",
+    "jump": {
+      "open": "మరో తేదీకి వెళ్ళండి",
+      "title": "వెళ్ళండి…",
+      "in2Weeks": "2 వారాల్లో",
+      "in1Month": "1 నెలలో",
+      "in3Months": "3 నెలల్లో",
+      "in6Months": "6 నెలల్లో",
+      "prevMonth": "మునుపటి నెల",
+      "nextMonth": "తదుపరి నెల",
+      "legend": "చుక్కలు ఇప్పటికే అపాయింట్‌మెంట్లు ఉన్న రోజులను సూచిస్తాయి",
+      "withAppointments": "అపాయింట్‌మెంట్లు ఉన్నాయి"
+    },
     "selectPatient": "రోగిని ఎంచుకోండి",
     "selectProfessional": "వైద్యుడిని ఎంచుకోండి",
     "openPatientFile": "రోగి ఫైల్ తెరవండి",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "గుర్తించిన సందర్శన",
+      "legendAppointments": "నమోదైన అపాయింట్‌మెంట్‌లు",
+      "appointmentDaysError": "అపాయింట్‌మెంట్‌ల సంఖ్యను లోడ్ చేయలేకపోయాము. సందర్శన రోజులను ఇంకా మార్చవచ్చు.",
+      "appointmentCount": "{name}, అపాయింట్‌మెంట్‌ల సంఖ్య: {count}",
+      "visitMark": "{name}: గుర్తించిన సందర్శన",
       "button": "సందర్శన రోజులు",
       "modalTitle": "నిపుణుల సందర్శన రోజులు",
       "modalSubtitle": "ఈ నిపుణులు క్లినిక్‌కు వచ్చే రోజులను గుర్తించండి. సమాచారం కోసం మాత్రమే — స్లాట్‌లను బ్లాక్ లేదా ఓపెన్ చేయదు.",
       "badgeLabel": "సందర్శన",
-      "hint": "రోజులను ఎంచుకోవడానికి లేదా తొలగించడానికి ట్యాప్ చేయండి. రంగు చుక్కలు ఆ రోజు వచ్చే ఇతర నిపుణులను చూపుతాయి.",
+      "hint": "రోజులను ఎంచుకోవడానికి లేదా తొలగించడానికి ట్యాప్ చేయండి.",
       "allDay": "రోజంతా",
       "startTime": "ప్రారంభ సమయం",
       "endTime": "ముగింపు సమయం",
@@ -1315,6 +1445,32 @@
       "completed": "పూర్తయినవి",
       "invoiced": "ఇన్‌వాయిస్ చేసినవి",
       "empty": "ఈ వారం డేటా లేదు"
+    },
+    "pending": {
+      "title": "పెండింగ్‌లో ఉన్నవి",
+      "allCaughtUp": "అన్నీ తాజాగా ఉన్నాయి",
+      "partialError": "కొన్ని కౌంటర్లు లోడ్ కాలేదు"
+    }
+  },
+  "search": {
+    "placeholder": "రోగులు, అపాయింట్‌మెంట్లు, కోట్‌లు, ఇన్‌వాయిస్‌లు, చెల్లింపులను వెతకండి…",
+    "label": "వెతకండి",
+    "hint": "కనీసం 2 అక్షరాలు టైప్ చేయండి: పేరు, ఫోన్, గుర్తింపు సంఖ్య లేదా పత్రం సంఖ్య.",
+    "button": "వెతకండి",
+    "open": "శోధనను తెరవండి",
+    "clear": "శోధనను తొలగించండి",
+    "empty": "ఏమీ దొరకలేదు. ఇంటి పేరు, ఫోన్ లేదా పత్రం సంఖ్యతో ప్రయత్నించండి.",
+    "error": "శోధన విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
+    "more": "మరిన్ని ఫలితాలు ఉన్నాయి. శోధనను మరింత స్పష్టంగా చేయండి.",
+    "all": "అన్నీ",
+    "filterLabel": "రకం ఆధారంగా ఫిల్టర్ చేయండి",
+    "showMore": "మరిన్ని {type} చూపించు",
+    "groups": {
+      "patients": "రోగులు",
+      "appointments": "అపాయింట్‌మెంట్లు",
+      "budgets": "కోట్‌లు",
+      "invoices": "ఇన్‌వాయిస్‌లు",
+      "payments": "చెల్లింపులు"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "యూజర్ సక్రియం",
     "isProfessional": "వైద్యుడిగా సేవలు అందిస్తారు",
     "isProfessionalHelp": "అజెండాలో కనిపిస్తారు, పని సమయాలు ఉంటాయి మరియు చికిత్సలు కేటాయించవచ్చు. అడ్మినిస్ట్రేటర్ కూడా వైద్యుడిగా సేవలు అందించవచ్చు.",
+    "professionalId": "లైసెన్స్ నంబర్",
+    "professionalIdHelp": "ఐచ్ఛికం. సమాచారంతో కూడిన సమ్మతి పత్రాలపై ముద్రించబడుతుంది.",
     "userInactiveNote": "(లాగిన్ చేయలేరు)",
     "saveChanges": "మార్పులు సేవ్ చేయండి",
     "noCabinets": "క్యాబినెట్లు కాన్ఫిగర్ కాలేదు",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "తొలగించడం విఫలమైంది"
   },
   "common": {
+    "viewPdf": "PDF చూడండి",
+    "pdfLoadError": "PDF లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
     "andMore": "+{count} మరిన్ని",
     "save": "సేవ్ చేయండి",
     "add": "జోడించండి",
@@ -1933,6 +2093,7 @@
     "categoryOrder": "క్రమం",
     "noCategories": "వర్గాలు లేవు. ఒకటి సృష్టించండి లేదా డిఫాల్ట్ క్యాటలాగ్ లోడ్ చేయండి.",
     "inactiveCategories": "నిష్క్రియ వర్గాలు",
+    "inactiveCategoryGroup": "తొలగించిన వర్గాల చికిత్సలు",
     "reactivate": "మళ్ళీ సక్రియం చేయండి",
     "deleteCategoryConfirm": "వర్గం నిష్క్రియం అవుతుంది; దాని చికిత్సలు అలాగే ఉంటాయి. కొనసాగించాలా?",
     "systemCategoryNote": "సిస్టమ్ వర్గాలను సవరించలేరు లేదా తొలగించలేరు.",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "అన్ని స్థితులు"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "ఈ చికిత్స ప్రణాళికను తొలగించాలా?",
@@ -2221,12 +2391,90 @@
       "cta": "ప్రణాళిక తెరవండి"
     },
     "viewDraftBudget": "అంచనా {number} (డ్రాఫ్ట్)",
+    "nextSession": {
+      "instalment": "తదుపరి వాయిదా: {total}లో {n}",
+      "session": "తదుపరి సెషన్: {total}లో {n}",
+      "itemTotal": "చికిత్స మొత్తం: {amount}"
+    },
     "followup": {
       "subtitle": "ఈ సందర్శనలోని ఈ ప్రణాళికాబద్ధ చికిత్సలు చేసినట్లు గుర్తించబడలేదు:",
       "markPerformed": "చేసినట్లు గుర్తించండి",
       "performedBy": "చేసినవారు",
       "marked": "చేసినట్లు గుర్తించబడ్డాయి: {count}."
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "మార్పును రద్దు చేయడం సాధ్యం కాలేదు. దయచేసి దంతం {tooth} పై ఉన్న చికిత్స {id} ను మాన్యువల్‌గా తొలగించండి.",
+      "removeUnverified": "మునుపటి చికిత్స తొలగింపును నిర్ధారించలేకపోయాము. కొత్త చికిత్స {id} ను తొలగించే ముందు దంత చార్ట్‌ను మళ్లీ లోడ్ చేసి దంతం {tooth} ను తనిఖీ చేయండి.",
+      "title": "ఏకీకృత దంత చార్ట్",
+      "intentPlan": "ప్రణాళికలో చేర్చండి",
+      "intentExisting": "ముందే చేసినది",
+      "intentDiagnosis": "రోగ నిర్ధారణ",
+      "outsideTitle": "ప్రణాళిక వెలుపల",
+      "outsideExisting": "ముందే ఉన్నది (ప్రణాళికలో లేదు)",
+      "outsidePlanned": "ప్రణాళిక లేకుండా నమోదు చేసినది",
+      "banner": {
+        "existing": "ముందే చేసిన చికిత్సలను నమోదు చేస్తున్నారు: ఇవి ప్రణాళికలో చేరవు",
+        "plan": "చేయవలసిన చికిత్సలను నమోదు చేస్తున్నారు: అంచనా ఇక్కడి నుండే రూపొందుతుంది"
+      },
+      "legend": {
+        "existing": "ముందే ఉన్నది లేదా చేసినది",
+        "planned": "పెండింగ్ («P» గుర్తుతో)",
+        "finding": "నిర్ధారణలు (క్షయం, పగుళ్లు…): రోగ నిర్ధారణలో"
+      },
+      "hint": {
+        "diagnosis": "రోగి ప్రస్తుత స్థితి: క్షయం, గాయాలు",
+        "existing": "గతంలో చేసిన చికిత్సలు; ఇవి ప్రణాళికలో చేరవు",
+        "plan": "చేయవలసిన చికిత్సలు; అంచనా ఇక్కడి నుండే రూపొందుతుంది"
+      },
+      "planLines": "అవసరమైన చికిత్సలు",
+      "emptyPlan": "ఇంకా ఏమీ నమోదు చేయలేదు. చికిత్సను ఎంచుకుని దంతంపై క్లిక్ చేయండి.",
+      "total": "మొత్తం",
+      "draftPlan": "డ్రాఫ్ట్ ప్రణాళిక",
+      "changeFaces": "ఉపరితలాలను మార్చండి",
+      "saveFaces": "ఉపరితలాలను సేవ్ చేయండి",
+      "remove": "తొలగించు",
+      "markPerformed": "చేసినట్లుగా గుర్తించు",
+      "performedBy": "చేసిన వారు",
+      "existingNote": "ఈ చికిత్స ఇప్పటికే పూర్తయింది మరియు ప్రణాళికలో భాగం కాదు.",
+      "reload": "మళ్లీ లోడ్ చేయి",
+      "multiToothUnavailable": "ఏకీకృత దంత చార్ట్‌లో బ్రిడ్జ్‌లు మరియు స్ప్లింట్‌లు ఇంకా అందుబాటులో లేవు.",
+      "added": "చేర్చబడింది",
+      "performed": "చేసినట్లుగా గుర్తించబడింది",
+      "pickProfessional": "చికిత్స చేసిన వైద్యుడిని ఎంచుకోండి",
+      "noRights": "మీ పాత్ర దంత చార్ట్‌ను చూడటానికి మాత్రమే అనుమతిస్తుంది.",
+      "selected": "దంతం {tooth}",
+      "enableSwitch": "ఏకీకృత దంత చార్ట్ (ప్రయోగాత్మకం)",
+      "done": "పూర్తయింది",
+      "budgetTitle": "అంచనా",
+      "confirmPlan": "ప్రణాళికను నిర్ధారించు",
+      "confirmWaiting": "దంత వైద్యుడు ప్రణాళికను నిర్ధారించిన తర్వాత అంచనా రూపొందించబడుతుంది.",
+      "confirmHint": "దంత వైద్యుడు మాత్రమే ప్రణాళికను నిర్ధారించగలరు.",
+      "presentBudget": "అంచనాను అందించు",
+      "presented": "అంచనా అందించబడింది",
+      "editAmounts": "మొత్తాలను సవరించు",
+      "acceptInClinic": "ఆమోదాన్ని నమోదు చేయి",
+      "goCollect": "చెల్లింపుకు వెళ్లు",
+      "confirmedToast": "ప్రణాళిక నిర్ధారించబడింది",
+      "confirmedPlan": "నిర్ధారించిన ప్రణాళిక",
+      "confirmedLineNote": "ఈ ప్రణాళిక ఇప్పటికే నిర్ధారించబడింది: ఇక్కడ దీనిని చేసినట్లుగా మాత్రమే గుర్తించగలరు. మార్చడానికి చికిత్స ప్రణాళికల నుండి మళ్లీ తెరవండి.",
+      "looseNote": "ఈ చికిత్స ఏ ప్రణాళికలోనూ లేదు.",
+      "removeLooseTitle": "దంత చార్ట్ నుండి చికిత్సను తొలగించండి",
+      "removeLooseDescription": "ఈ చికిత్స దంత చార్ట్ నుండి తొలగించబడుతుంది. మీరు కొనసాగించాలనుకుంటున్నారా?",
+      "settings": {
+        "title": "ఏకీకృత దంత చార్ట్",
+        "description": "రోగి క్లినికల్ రికార్డ్‌లో రోగ నిర్ధారణలు, ప్రణాళికాబద్ధ చికిత్సలు మరియు చేసిన పనులను ఒకే దంత చార్ట్‌లో ఏకీకృతం చేస్తుంది.",
+        "intro": "ప్రారంభించినప్పుడు, రోగి › క్లినికల్ › రోగ నిర్ధారణ సంప్రదాయ రోగ నిర్ధారణ స్క్రీన్‌కు బదులుగా ఏకీకృత దంత చార్ట్‌ను తెరుస్తుంది.",
+        "changesHeading": "ఏమి మారుతుంది",
+        "changePlan": "అవసరమని నమోదు చేసిన చికిత్సలు నేరుగా రోగి డ్రాఫ్ట్ ప్రణాళికలో చేర్చబడి, నిర్ధారించిన తర్వాత అంచనాను రూపొందిస్తాయి.",
+        "changeExisting": "మునుపటి చికిత్సలు మరియు రోగ నిర్ధారణలు ప్రణాళిక మరియు అంచనా నుండి వేరుగా ఉంటాయి.",
+        "changeReversible": "దీనిని ఆఫ్ చేస్తే ఎటువంటి డేటా కోల్పోకుండా వెంటనే సంప్రదాయ రోగ నిర్ధారణ వీక్షణ పునరుద్ధరించబడుతుంది.",
+        "limitations": "ఈ వీక్షణలో బ్రిడ్జ్‌లు మరియు స్ప్లింట్‌లు ఇంకా అందుబాటులో లేవు.",
+        "toggleLabel": "ఈ క్లినిక్ కోసం ఏకీకృత దంత చార్ట్‌ను ప్రారంభించు",
+        "toggleDescription": "చికిత్స ప్రణాళికలను చూసే అనుమతి ఉన్న ఈ క్లినిక్ వినియోగదారులందరికీ వర్తిస్తుంది.",
+        "saved": "ఏకీకృత దంత చార్ట్ సెట్టింగ్ నవీకరించబడింది"
+      }
+    },
+    "pendingCounter": "అపాయింట్‌మెంట్ లేని ప్రణాళికలు"
   },
   "pipeline": {
     "title": "ప్రణాళికల పైప్‌లైన్",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "రోగికి పంపండి",
       "accept": "అంచనాను అంగీకరించండి",
+      "sendAgain": "మళ్లీ పంపండి",
       "acceptPartial": "ఎంచుకున్నవి అంగీకరించండి",
       "reject": "తిరస్కరించండి",
       "cancel": "అంచనా రద్దు చేయండి",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "గడువు ముగిసింది",
-      "expiresIn": "{days} రోజుల్లో గడువు"
+      "expiresIn": "{days} రోజుల్లో గడువు",
+      "expiresToday": "ఈరోజు గడువు ముగుస్తుంది"
     },
     "pdf": {
       "generating": "PDF రూపొందిస్తోంది...",
@@ -2637,7 +2887,8 @@
         "save": "సేవ్ చేయండి"
       },
       "saved": "సెట్టింగ్‌లు సేవ్ అయ్యాయి"
-    }
+    },
+    "pendingCounter": "సమాధానం లేని అంచనాలు"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "ప్రారంభించబడింది",
     "autoSend": "స్వయంచాలకంగా పంపండి",
     "options": "ఎంపికలు",
+    "missingSchedules": "షెడ్యూల్‌లు సక్రియంగా లేవు. రిమైండర్‌లు గంటల ఆధారంగా పనిచేస్తాయి.",
+    "missingHours": "వారపు పనివేళలు లేవు. వాటిని సెట్ చేసే వరకు గంటల ఆధారంగా రిమైండర్‌లు పంపుతాము.",
+    "reminderMode": "రిమైండర్ సమయం",
+    "recallOnCreation": "సృష్టించినప్పుడు పంపండి",
+    "recallDaysBefore": "{count} రోజుల ముందు | {count} రోజుల ముందు",
+    "byHours": "గంట ముందు | గంటల ముందు",
+    "byOpenDays": "పని రోజు ముందు | పని రోజుల ముందు",
+    "openDaysHint": "క్లినిక్ మూసి ఉన్న రోజులను లెక్కించరు. 1 రోజును ఎంచుకుంటే, శుక్రవారం క్లినిక్ తెరిచి ఉంటే సోమవారం అపాయింట్‌మెంట్‌కు రిమైండర్ శుక్రవారం పంపబడుతుంది.",
+    "atClinicTime": "సమయం",
+    "calendarRange": "1 నుండి 30 రోజులు మరియు సరైన సమయం నమోదు చేయండి.",
     "hoursBefore": "గం. ముందు",
+    "sendPrefix": "పంపు",
+    "atClinicTimeLabel": "పంపే సమయం (క్లినిక్ సమయం)",
+    "fallbackToggle": "ప్రత్యామ్నాయం: {hours} గం.",
+    "fallbackIntro": "క్యాలెండర్ లేకపోతే, పంపు",
     "hoursBeforeRange": "1 నుండి 168 మధ్య పూర్ణ సంఖ్యలో గంటలను నమోదు చేయండి.",
     "testConnection": "కనెక్షన్ పరీక్షించండి",
     "testEmailTitle": "పరీక్ష ఈమెయిల్ పంపండి",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "సంఖ్య లేదా రోగి ద్వారా వెతకండి...",
     "notFound": "ఇన్‌వాయిస్ కనుగొనబడలేదు",
     "historical": "చారిత్రక",
+    "credited": "క్రెడిట్ చేయబడింది",
+    "partiallyCredited": "పాక్షికంగా క్రెడిట్ చేయబడింది ({amount})",
+    "creditedAmount": "క్రెడిట్ మొత్తం",
     "draftNoNumber": "డ్రాఫ్ట్",
     "details": "వివరాలు",
     "invoiceNumber": "ఇన్‌వాయిస్ సంఖ్య",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "చికిత్స ప్రణాళిక"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "నివేదికలు",
     "subtitle": "క్లినిక్ విశ్లేషణలు మరియు గణాంకాలు",
     "viewReports": "నివేదికలు చూడండి",
@@ -3655,5 +3964,34 @@
     "phone": "ఫోన్",
     "mail": "ఇమెయిల్",
     "optedIn": "సమ్మతితో WhatsApp"
+  },
+  "productionReport": {
+    "title": "నిపుణుల వారీగా చేసిన చికిత్సలు",
+    "sortBy": "దీని ప్రకారం క్రమబద్ధీకరించు",
+    "ascending": "ఆరోహణ",
+    "descending": "అవరోహణ",
+    "sortedBy": "క్రమం: {field} ({direction})",
+    "allProfessionals": "అందరు నిపుణులు",
+    "unassigned": "నిపుణుడు కేటాయించలేదు",
+    "unknownProfessional": "నిపుణుడి పేరు అందుబాటులో లేదు",
+    "unknownTreatment": "పేరు లేని చికిత్స",
+    "professional": "నిపుణుడు",
+    "from": "నుండి",
+    "to": "వరకు",
+    "apply": "నివేదిక చూపించు",
+    "date": "తేదీ",
+    "patient": "రోగి",
+    "treatment": "చికిత్స",
+    "tooth": "దంతం",
+    "amount": "మొత్తం",
+    "subtotal": "ఉపమొత్తం",
+    "treatmentSubtotals": "చికిత్స వారీ ఉపమొత్తాలు",
+    "periodTotal": "వ్యవధి మొత్తం",
+    "export": "CSV ఎగుమతి",
+    "print": "ముద్రించు",
+    "invalidRange": "చెల్లుబాటు అయ్యే తేదీల పరిధిని ఎంచుకోండి.",
+    "loadError": "నివేదికను లోడ్ చేయలేకపోయాము.",
+    "exportError": "CSV ఎగుమతి చేయలేకపోయాము.",
+    "empty": "ఈ ఫిల్టర్‌లకు సరిపడే చికిత్సలు లేవు."
   }
 }

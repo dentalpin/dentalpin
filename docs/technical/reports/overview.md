@@ -1,15 +1,13 @@
 ---
 module: reports
-last_verified_commit: 0000000
+last_verified_commit: acdbe92ac
 ---
 
 # Reports — technical overview
 
-Read-only analytics over billing, budgets, scheduling, and (roadmap
-#230) financial, patient-stats, and operational families. Every
-endpoint is a `GET` gated by its family's `reports.<family>.read`
-permission; list endpoints accept `?format=csv` for export. No events
-published or consumed; no mutations.
+Reports aggregates billing, budgets, scheduling, production and operational
+data. Production corrections use a separate permission. The reports module
+delegates all writes to the owners of the records.
 
 ## Families
 
@@ -28,6 +26,8 @@ published or consumed; no mutations.
   (per-professional completed visits, cabinets, plan pipeline counts),
   under `reports.operational.read`, plus the `operational_report`
   copilot tool. Reads agenda + treatment_plan.
+- **production** — [earned ledger detail by professional](./production-by-professional.md),
+  with CSV export. Uses `reports.production.read`, granted to administrators by default.
 
 ## API surface
 
@@ -43,6 +43,7 @@ published or consumed; no mutations.
 - `GET /api/v1/reports/budgets/by-status`
 - `GET /api/v1/reports/budgets/by-treatment`
 - `GET /api/v1/reports/budgets/summary`
+- `GET /api/v1/reports/payments/production-by-professional`
 - `GET /api/v1/reports/scheduling/by-cabinet`
 - `GET /api/v1/reports/scheduling/by-day-of-week`
 - `GET /api/v1/reports/scheduling/by-professional`
@@ -53,12 +54,18 @@ published or consumed; no mutations.
 - `GET /api/v1/reports/scheduling/summary`
 - `GET /api/v1/reports/scheduling/waiting-times`
 
+- `GET /api/v1/reports/performed-treatments` lists clinic production by patient, date and current professional.
+- `POST /api/v1/reports/treatments/reassign-performer` accepts up to 200 unique treatment and session pairs. Supply `performed_by` once for the batch or on every item. The result includes the batch ID and updated and skipped counts.
+
 ## Frontend
+
+- `/reports/reassign-performer` → review and confirm corrections with `reports.production.reassign_performer`.
 
 - `backend/app/modules/reports/frontend/pages/reports/index.vue` → `/reports`
 - `backend/app/modules/reports/frontend/pages/reports/billing.vue` → `/reports/billing`
 - `backend/app/modules/reports/frontend/pages/reports/budgets.vue` → `/reports/budgets`
 - `backend/app/modules/reports/frontend/pages/reports/scheduling.vue` → `/reports/scheduling`
+- `/reports/payments/production-by-professional` → production detail for users with the production permission.
 
 ## Permissions
 

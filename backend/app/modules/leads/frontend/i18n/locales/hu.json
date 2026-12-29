@@ -6,7 +6,7 @@
     "title": "Érdeklődések",
     "subtitle": "A weboldali űrlapon beérkezett érdeklődések",
     "empty": "Nincs új érdeklődés",
-    "emptyHint": "A már páciensként szereplő személyek érdeklődései egyenesen a Visszahívások közé kerülnek — ott nézze meg, mielőtt arra gondolna, hogy az űrlap nem működik.",
+    "emptyHint": "A meglévő páciensek megkeresései ide kerülnek: „Kapcsolatfelvételre váró páciensek”. Ellenőrizze ezt a listát.",
     "emptyAction": "Érdeklődés felvétele kézzel",
     "searchPlaceholder": "Keresés név, telefonszám vagy e-mail alapján",
     "filterStatus": "Állapot",
@@ -35,7 +35,7 @@
       "description": "Leírás",
       "availability": "Elérhetőség",
       "status": "Állapot",
-      "availabilityHint": "Mely napokon hívhatjuk?"
+      "availabilityHint": "Mely napokon vehetjük fel vele a kapcsolatot?"
     },
     "actions": {
       "edit": "Szerkesztés",
@@ -69,8 +69,8 @@
       "evening": "Este"
     },
     "routing": {
-      "recallQueued": "{name} már páciens — egy visszahívás bekerült a Visszahívások közé.",
-      "openRecalls": "Visszahívások megnyitása"
+      "recallQueued": "{name} már páciens: új kapcsolatfelvétel került ide: „Kapcsolatfelvételre váró páciensek”.",
+      "openRecalls": "„Kapcsolatfelvételre váró páciensek” megnyitása"
     },
     "settings": {
       "title": "Weboldali űrlap",
@@ -101,7 +101,7 @@
       "activate": "Beküldés engedélyezése",
       "intakeUrl": "Beküldési URL",
       "example": "Példakérés",
-      "routingNote": "Ha egy érdeklődés telefonszáma vagy e-mail-címe már egy pácienshez tartozik, nem jön létre új érdeklődés — visszahívásként bekerül a Visszahívások közé.",
+      "routingNote": "Ha a telefonszám vagy e-mail már egy pácienshez tartozik, a megkeresés ide kerül kapcsolatfelvételhez: „Kapcsolatfelvételre váró páciensek”.",
       "readOnly": "Nincs jogosultsága e beállítások módosításához.",
       "noPermission": "Nincs jogosultsága e beállítások megtekintéséhez.",
       "copy": "Másolás"

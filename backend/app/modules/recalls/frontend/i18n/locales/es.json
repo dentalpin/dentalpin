@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Recordatorios",
-    "callList": "Lista de llamadas",
-    "noRecallsThisMonth": "No hay recordatorios pendientes este mes",
+    "appointmentLinked": "Cita enlazada",
+    "callList": "Pacientes por contactar",
+    "noMatchingRecalls": "No hay recordatorios que coincidan con los filtros",
     "showingRange": "Mostrando {from}–{to} de {total}",
     "filters": {
       "month": "Mes",
@@ -11,16 +12,22 @@
       "status": "Estado",
       "priority": "Prioridad",
       "overdue": "Mostrar atrasados",
+      "toCall": "Por contactar",
       "any": "Todos",
-      "thisMonth": "Mes actual"
+      "allMonths": "Todos los meses",
+      "thisMonth": "Mes actual",
+      "showClosed": "Mostrar completados"
     },
     "counters": {
-      "due_this_week": "Vencen esta semana",
-      "due_this_month": "Vencen este mes",
+      "due_this_week": "Esta semana",
+      "due_this_month": "Este mes",
       "overdue": "Atrasados",
       "scheduled_this_month": "Citados este mes",
       "completed_this_month": "Completados este mes",
-      "conversion_rate": "Conversión"
+      "conversion_rate": "Conversión",
+      "due_next_month": "Próximo mes",
+      "exactDay": "con día concreto",
+      "includesUndated": "incluye sin día"
     },
     "setRecall": "Programar recordatorio",
     "setRecallShort": "Recordatorio",
@@ -57,7 +64,7 @@
     },
     "actions": {
       "call": "Llamar",
-      "logAttempt": "Registrar intento",
+      "logAttempt": "Registrar contacto",
       "noAnswer": "No contesta",
       "book": "Agendar cita",
       "snooze": "Posponer",
@@ -68,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "¿Programar un recordatorio?",
-      "subtitle": "El paciente acaba de finalizar la cita — ¿cuándo deberíamos llamarle?",
+      "subtitle": "El paciente acaba de finalizar la cita: ¿cuándo deberíamos contactar con él?",
       "skip": "Ahora no"
     },
     "modal": {
       "title": "Programar recordatorio",
-      "subtitle": "Marca al paciente para una llamada futura",
+      "subtitle": "Marca al paciente para un contacto futuro",
       "patient": "Paciente",
       "reason": "Motivo",
       "when": "Cuándo",
@@ -95,9 +102,10 @@
       "channel": "Canal",
       "outcome": "Resultado",
       "note": "Nota",
-      "submit": "Registrar intento"
+      "submit": "Registrar contacto"
     },
     "attempts": {
+      "last": "Último intento",
       "toggle": "Intentos ({count})",
       "empty": "Aún no hay intentos registrados.",
       "loadError": "No se pudieron cargar los intentos.",
@@ -135,6 +143,8 @@
       "body": "Tras este tratamiento sugerimos un recordatorio en {month} ({reason}).",
       "create": "Crear recordatorio",
       "dismiss": "Descartar"
-    }
+    },
+    "monthWithoutDay": "{month}, sin día",
+    "conversionMonth": "Conversión de {month}: {rate}"
   }
 }

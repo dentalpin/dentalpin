@@ -1,6 +1,12 @@
 # Changelog — recall_reminders module
 
 ## Unreleased
+- feat(i18n): Chinese (`zh-CN`) recall reason labels, the same words the recalls screens show.
+
+- fix: reopen the scheduled reminder window after recent edits and render absent reasons empty.
+- feat(#1958): Queue eligible recalls at 09:00 clinic time when the clinic opts into advance reminders. Deduplicate by recall and due month, with a seven-day catch-up window.
+
+- feat(#1329): recall reason labels in Persian (`fa`), the same words the recalls screens show.
 
 - fix(#1154): the reminder context carries `clinic_phone` and `clinic_address`, so the email shows its `tel:` booking button and footer contact.
 

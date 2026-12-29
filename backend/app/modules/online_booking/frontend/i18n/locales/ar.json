@@ -64,6 +64,13 @@
     "duration": "Duration (minutes)",
     "acceptDate": "Date",
     "acceptTime": "Time",
+    "calendarTitle": "Pick on the calendar",
+    "calendarChooseProfessional": "Choose a professional to see their free times.",
+    "calendarFreeTimes": "Free times (from the professional's hours and agenda)",
+    "calendarNoFreeTimes": "No free times that day; pick another green day.",
+    "calendarLoading": "Looking for free times…",
+    "calendarPrev": "Previous month",
+    "calendarNext": "Next month",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
     "requestedTimePassed": "انقضى الوقت المطلوب",
@@ -85,6 +92,8 @@
     "publicUrl": "Public page URL",
     "assignedProfessional": "Responsible professional",
     "slotInterval": "Start interval (minutes)",
+    "requireEmailConfirmation": "Require email confirmation",
+    "confirmationMinutes": "Confirmation window (10–1440 minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
     "logo": "Logo",
@@ -102,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "يتضمن الشعار اسم العيادة بالفعل",
+    "logoIncludesNameHelp": "سيتم عرض الشعار فقط دون تكرار الاسم بجانبه.",
     "rules": "القواعد",
     "appearance": "المظهر",
     "perDay": "الحد اليومي",
@@ -117,7 +128,7 @@
     "days": "أيام",
     "public": {
       "title": "طلب موعد",
-      "intro": "اختر وقتًا وأدخل بيانات التواصل الخاصة بك. سنرسل إليك رابطًا عبر البريد الإلكتروني لتأكيد طلبك.",
+      "intro": "اختر وقتًا وأدخل بيانات التواصل الخاصة بك.",
       "language": "اللغة",
       "chooseTitle": "اختر التاريخ ونوع الزيارة",
       "reason": "سبب الزيارة",
@@ -150,8 +161,14 @@
       "confirmButton": "تأكيد الطلب",
       "receivedTitle": "تم استلام طلبك!",
       "receivedBody": "سنتواصل معك لتأكيد موعدك يوم {day} في الساعة {hour}.",
+      "directIntro": "تلقينا طلبك للموعد التالي: {time}.",
+      "directPending": "لم يتم تأكيد موعدك بعد.",
+      "directReview": "ستراجع العيادة جدول المواعيد وتراسلك عبر البريد الإلكتروني لتأكيد الموعد أو اقتراح وقت آخر.",
+      "directSummary": "إذا لم تجد رسالة ملخص الطلب، فتحقق من مجلد البريد العشوائي.",
+      "directPhone": "إذا كان لديك أي سؤال، فاتصل بنا على الرقم {phone}.",
+      "directRestart": "إرسال طلب آخر",
       "queuedTitle": "تحقق من بريدك الإلكتروني",
-      "queuedBody": "إذا كانت البيانات صحيحة، فستتلقى رابطًا لتأكيد طلبك. تنتهي صلاحيته خلال 10 دقائق. الوقت المطلوب: {day}، {hour}.",
+      "queuedBody": "إذا كانت البيانات صحيحة، فستتلقى رابطًا لتأكيد طلبك. مدة صلاحية الرابط: {duration}. الوقت المطلوب: {day}، {hour}.",
       "unavailable": "الحجز عبر الإنترنت غير متاح حاليًا.",
       "error": "تعذّر إكمال الطلب. يُرجى المحاولة مرة أخرى.",
       "conflict": "لم يعد هذا الوقت متاحًا. يُرجى اختيار وقت آخر.",
@@ -236,7 +253,28 @@
       "changeButton": "اطلب هذا الوقت",
       "conflict": "لم يعد هذا الوقت متاحًا. يرجى اختيار وقت آخر.",
       "rateLimited": "محاولات كثيرة. يرجى المحاولة لاحقًا.",
-      "error": "حدث خطأ. حاول مرة أخرى أو اتصل بالعيادة."
-    }
+      "error": "حدث خطأ. حاول مرة أخرى أو اتصل بالعيادة.",
+      "calendarTitle": "إضافة إلى تقويمي",
+      "calendarGoogle": "تقويم Google",
+      "calendarIcs": "تنزيل ‎(.ics) · Apple / Outlook",
+      "calendarNote": "التاريخ والوقت والعيادة فقط. بدون بيانات طبية."
+    },
+    "latestStart": {
+      "title": "آخر وقت لبدء الحجز عبر الإنترنت",
+      "help": "لن تُعرض المواعيد التي تبدأ بعد هذا الوقت عبر الإنترنت. يمكن للعيادة متابعة الحجز في أي وقت.",
+      "unlimited": "بلا حد",
+      "example": "عند اختيار 18:30 يبدأ آخر موعد عبر الإنترنت في 18:30، حتى إذا كان طويلاً.",
+      "description": "الدقائق منذ منتصف الليل في المنطقة الزمنية للعيادة.",
+      "days": {
+        "monday": "الاثنين",
+        "tuesday": "الثلاثاء",
+        "wednesday": "الأربعاء",
+        "thursday": "الخميس",
+        "friday": "الجمعة",
+        "saturday": "السبت",
+        "sunday": "الأحد"
+      }
+    },
+    "pendingCounter": "طلبات الحجز عبر الإنترنت"
   }
 }

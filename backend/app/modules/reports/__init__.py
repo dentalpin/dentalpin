@@ -28,6 +28,7 @@ class ReportsModule(BaseModule):
             "patients",
             "agenda",
             "catalog",
+            "odontogram",
             "budget",
             "billing",
             "payments",
@@ -80,6 +81,8 @@ class ReportsModule(BaseModule):
         return [
             "billing.read",  # View billing reports
             "budgets.read",  # View budget reports
+            "production.reassign_performer",
+            "production.read",  # View production reports
             "scheduling.read",  # View scheduling reports
             "financial.read",  # Outstanding aging + issued trend (invoice axis)
             "patient_stats.read",  # Patient demographics family (next)

@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { readFileSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 
 /**
  * Load Nuxt Layer paths from `modules.json`.
@@ -156,6 +158,33 @@ export default defineNuxtConfig({
       include: localLayers.map(layer => join('..', layer, '**/*')),
       // Layer nuxt.config files belong to the node tsconfig, not the app one.
       exclude: localLayers.map(layer => join('..', layer, 'nuxt.config.*'))
+    }
+  },
+
+  hooks: {
+    // Production build memory (issue #322). The client and server Rollup
+    // graphs (~3 GB) stay reachable after Vite finishes: errors cached by Vue
+    // and Tailwind's resolver hold them through their stack frames, and the
+    // Tailwind plugin holds its last plugin context. So: no stack frames
+    // during the Vite step (messages and code frames are kept), drop the
+    // plugins before Nitro bundles, and collect after each step, because V8
+    // otherwise lets garbage pile up. Twice: the second pass is what returns
+    // the memory (peak RSS 6.2 GB with one pass, 5.2 GB with two).
+    'vite:extend': ({ nuxt, config }) => {
+      if (nuxt.options.dev) return
+      setFlagsFromString('--expose-gc')
+      const gc: () => void = runInNewContext('gc')
+      const stackTraceLimit = Error.stackTraceLimit
+      Error.stackTraceLimit = 0
+      nuxt.hook('vite:compiled', () => {
+        gc()
+        gc()
+      })
+      nuxt.hook('nitro:build:before', () => {
+        Error.stackTraceLimit = stackTraceLimit
+        config.plugins = []
+        gc()
+      })
     }
   },
 

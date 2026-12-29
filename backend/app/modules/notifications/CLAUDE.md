@@ -1,11 +1,16 @@
 # Notifications module
 
+The message log folds the full patient name with `fold_contains` and matches the destination literally with escaped `ILIKE`.
+
 Multi-channel notification **gateway**: our own communications logic
 (channel resolution, consent, templates, outbox, logging) with pluggable
 adapters that put a rendered message on the wire. Email ships built-in;
 WhatsApp arrives via the `whatsapp_kapso` community module (Phase 2).
 Heavy subscriber + now a publisher. See ADR 0016.
 
+## Document delivery (#1714)
+
+The `budget.sent` and `invoice.sent` handlers enqueue `_pdf_id` as a UUID string. Only the matching event and template pair can promote it to adapter metadata. Keep it out of provider template variables. The email adapter resolves the document by clinic and checks patient, address and status at each attempt. Missing or stale documents are skipped. Rendering failures retry through the outbox without storing the PDF or sending an incomplete email. Bundled quote emails and WhatsApp defaults keep `public_url` by default alongside the PDF; `settings.budget_public_link.enabled` (default `true`, no migration) blanks `public_url` in one place (`apply_budget_public_link_policy`) across quote sends, reminders, WhatsApp drafts, retries and message-detail rerenders when turned off.
 ## Appointment calendars (#1724)
 
 `settings.appointment_calendar.enabled` in the clinic notification JSON defaults to off. The email adapter reads the clinic and patient-scoped visit at delivery, including retries. Keep calendar bytes and links out of the outbox and other channels. If calendar preparation fails, the email adapter logs the exception and sends the email without the attachment or link. The editor uses synthetic examples independently of delivery settings. An imported file or Google Calendar copy may require manual changes.
@@ -38,7 +43,9 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   `checked_in` / `in_treatment` / `completed`) is `skipped` with
   `appointment_started`; `on_appointment_scheduled` queues no confirmation
   for an appointment booked after its start (#1656).
-  `appointment_cancelled` itself is not rechecked.
+  `appointment_cancelled` itself is not rechecked; `on_appointment_cancelled`
+  queues none for an appointment that has already started or whose patient
+  was checked in or in the chair (#1311).
   `check_dispatch_eligibility` runs before each send and on manual retry:
   in addition to verified consent and WhatsApp opt-in, it now also skips
   rows when the patient is marked `do_not_contact`, has opted out of that
@@ -68,6 +75,7 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   per-clinic `sms_daily_limit` (default 100/day, skips log
   `sms_rate_limited`).
 - Verified intake choices are applied through `set_verified_consents` during administrative review; issuing an intake must not enroll a patient.
+- Organizational appointment care notices (`CARE_NOTIFICATION_TYPES`: `appointment_confirmation`, `appointment_reminder`, `appointment_cancelled`) can bypass signed verified-consent and WhatsApp opt-in gates when the clinic enables `care_without_consent` (off by default); explicit patient opt-outs (`do_not_contact`, per-type, per-channel), inactive patients, missing contacts and recipient address matching always remain enforced, and commercial types are unaffected.
 - The dispatch boundary normalizes structured clinic addresses on a copy of the message context. Manual text rendering and editor examples reuse the email formatter, including for previously queued messages.
 - `service.py` — CRUD for templates/preferences/settings/SMTP + the
   `should_send_notification` consent check. No send path here anymore.
@@ -102,6 +110,8 @@ The appointment-reminders preview returns contact flags only. The send endpoint 
   WhatsApp preference, a transactional `patient.updated` event setting
   `do_not_contact`, or erasure cancels an outstanding draft.
 
+The email editor supports `booking_received` for online booking. This transactional receipt has no confirmation token. Guard the entire call sentence with `{% if clinic_phone %}` in both bodies. Keep it separate from notification preferences and manual sends.
+
 ## Public API
 
 Type descriptions name the event only. Automatic channel selection and fallback still operate at clinic level and are resolved for each recipient.
@@ -134,11 +144,11 @@ read-only. The editor validates the supported Jinja subset and optional
 variables. Keep `template_variables.py` aligned with the event producers.
 Manual WhatsApp restore validates and saves the system text or a plain-text default built from the localized bundled title. Appointments include date and time. Quote links are optional. Only explicit restoration writes this fallback. A missing or invalid default leaves the saved row untouched.
 
-The email editor includes `booking_staff_alert` when online booking is active. Keep this staff-only key out of patient notification preferences and manual sends. Its field list is restricted to appointment date, time, professional, catalog reason and inbox URL.
+The email editor includes `booking_confirmation`, `booking_rejection`, and `booking_staff_alert` when online booking is active (#1589, #1728). All three are email-only (`EMAIL_ONLY_KEYS`, 422 `email_only` on other channels) and must stay out of patient notification preferences, auto-send switches, and manual sends. `booking_staff_alert` is restricted to appointment date, time, professional, catalog reason and inbox URL; `booking_confirmation` and `booking_rejection` expose the requester variables queued by `online_booking/service.py`. DB-seeded system email templates extending `base.html` or wrapping plain text in `{% autoescape false %}` are unwrapped into editable fragments on selection.
 
 ## Dependencies
 
-`manifest.depends = ["patients", "agenda", "budget", "billing"]`.
+`manifest.depends = ["patients", "agenda", "budget", "billing", "catalog"]`.
 
 ## Permissions
 
@@ -216,6 +226,10 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   `null`, a bool, non-numeric or below 1, and caps it at a year. Clinics run
   in `clinic_id` order, each in its own savepoint, so one clinic's failure is
   logged and the others still get their reminders.
+- **The sweep walks every clinic** (#1911): `clinic_notification_settings` is
+  created lazily (first `GET /settings`), so a clinic without a row is
+  reminded with the defaults (enabled, auto_send, 24 h), like
+  `should_send`. The sweep never creates the row.
 
 - **No outbound network calls during a request.** Sending is queued via
   `tasks.py` (APScheduler) so the request transaction can commit
@@ -226,16 +240,13 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
   claims delivery.
 - **Templates are i18n-aware** (Spanish UI strings). Never hardcode
   copy in handlers — use a template.
-- **A context key one locale renders, every locale renders.** `budget_sent`
-  dropped `custom_message` in 8 locales and `public_url` in all 13
-  (#1205, #1206); `tests/test_budget_sent_email_template.py` renders it in
-  every locale dir. Guard optional keys with `{% if key %}`.
+- All bundled `budget_sent` locales show the optional custom message and the `{% if public_url %}` online-link button (suppressed when `settings.budget_public_link.enabled` is false). See `tests/test_budget_sent_email_template.py`.
 - **An email subject comes from a template, never from the key** (#1204).
   A `notification_templates` row's `subject` wins; without one the email
   adapter passes `None` and `EmailService` uses the file template's
   localized `{% block title %}`. A new email template needs that block.
 - **Template context that needs a query lives in `service.py`, once.**
-  `budget_treatments_context(db, budget_id, money)` builds the `treatments`
+  `budget_treatments_context(db, clinic_id, budget_id, money, locale)` builds the `treatments`
   table `budget_sent.html` renders. It used to exist twice — in
   `handlers.py` for the event-driven enqueue and in `router.py` for the
   manual send — and the copies diverged: one read `catalog_item.name`,
@@ -285,3 +296,19 @@ and `appointment_*` / `budget_sent` / `budget_accepted` require
 ## CHANGELOG
 
 See `./CHANGELOG.md`.
+
+## Recall timing (#1958)
+
+The settings PUT merges `settings.recall_reminder` with the existing
+entry. `recall_mode` accepts `created` (default) or `before_due`.
+`days_before` is a strict integer from 1 to 60, default 14. The
+`recall_reminders` module reads these keys and uses the normal gateway
+for both modes. The appointment calendar has no effect on this lead.
+
+## Calendar reminders (#1588)
+
+Read the optional calendar through the active module registry as described in `docs/technical/creating-modules.md` and ADR 0020. The notifications module never queries schedules tables or imports the optional module.
+
+The settings API reports `open_days_status` as `available`, `schedules_unavailable` or `no_weekly_hours`. A PUT requesting `reminder_mode=open_days` without a usable calendar returns 422. If the calendar becomes unavailable later, the sweep logs a warning and uses the saved `hours_before` without overwriting the selected mode.
+
+The local cutoff starts eligibility. A future scheduled appointment booked after that cutoff is picked up on the next sweep, even at night. The existing per-appointment and start-time deduplication key still applies.

@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "Richiami",
-    "callList": "Lista chiamate",
-    "noRecallsThisMonth": "Nessun richiamo in sospeso questo mese",
+    "appointmentLinked": "Appuntamento collegato",
+    "callList": "Pazienti da contattare",
+    "noMatchingRecalls": "Nessun richiamo corrisponde ai filtri",
     "showingRange": "{from}–{to} di {total}",
     "filters": {
       "month": "Mese",
@@ -11,16 +12,22 @@
       "status": "Stato",
       "priority": "Priorità",
       "overdue": "Mostra scaduti",
+      "toCall": "Da contattare",
       "any": "Qualsiasi",
-      "thisMonth": "Questo mese"
+      "allMonths": "Tutti i mesi",
+      "thisMonth": "Questo mese",
+      "showClosed": "Mostra completati"
     },
     "counters": {
-      "due_this_week": "In scadenza questa settimana",
-      "due_this_month": "In scadenza questo mese",
+      "due_this_week": "Questa settimana",
+      "due_this_month": "Questo mese",
       "overdue": "Scaduti",
       "scheduled_this_month": "Programmati questo mese",
       "completed_this_month": "Completati questo mese",
-      "conversion_rate": "Conversione"
+      "conversion_rate": "Conversione",
+      "due_next_month": "Prossimo mese",
+      "exactDay": "con giorno preciso",
+      "includesUndated": "include senza giorno"
     },
     "setRecall": "Imposta richiamo",
     "setRecallShort": "Richiamo",
@@ -53,7 +60,7 @@
     },
     "actions": {
       "call": "Chiama",
-      "logAttempt": "Registra tentativo",
+      "logAttempt": "Registra contatto",
       "noAnswer": "Nessuna risposta",
       "book": "Prenota appuntamento",
       "snooze": "Rimanda",
@@ -64,12 +71,12 @@
     },
     "closeoutPrompt": {
       "title": "Programmare un richiamo?",
-      "subtitle": "Il paziente ha appena terminato — quando dovremmo richiamarlo?",
+      "subtitle": "Il paziente ha appena terminato la visita: quando dovremmo contattarlo?",
       "skip": "Non ora"
     },
     "modal": {
       "title": "Imposta richiamo",
-      "subtitle": "Segnala il paziente per una futura chiamata",
+      "subtitle": "Segnala il paziente per un contatto futuro",
       "patient": "Paziente",
       "reason": "Motivo",
       "when": "Quando",
@@ -91,9 +98,10 @@
       "channel": "Canale",
       "outcome": "Esito",
       "note": "Nota",
-      "submit": "Registra tentativo"
+      "submit": "Registra contatto"
     },
     "attempts": {
+      "last": "Ultimo tentativo",
       "toggle": "Tentativi ({count})",
       "empty": "Nessun tentativo registrato.",
       "loadError": "Impossibile caricare i tentativi.",
@@ -135,6 +143,8 @@
     "confirms": {
       "cancel": "Annullare il richiamo per {name}? L'azione non può essere annullata.",
       "done": "Segnare il richiamo per {name} come completato? Questo lo chiude per questo ciclo."
-    }
+    },
+    "monthWithoutDay": "{month}, senza giorno",
+    "conversionMonth": "Conversione di {month}: {rate}"
   }
 }

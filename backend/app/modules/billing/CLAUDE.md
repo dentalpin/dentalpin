@@ -1,6 +1,12 @@
 # Billing module
 
+The invoice list uses `fold_contains` for patient names and escaped `icontains` for invoice numbers.
+
 Invoices, payments, credit notes, PDF generation.
+
+## Document delivery (#1714)
+
+Use `InvoicePDFService.render` for staff previews, downloads and email attachments. It applies the clinic compliance hook, VAT notices and payment summary before rendering. Keep patient-access logging on the HTTP routes. The send action requires `billing.write` and an issued, partial or paid non-historical invoice.
 
 ## Public API
 
@@ -10,6 +16,12 @@ Routes mounted at `/api/v1/billing/`.
 
 `manifest.depends = ["patients", "catalog", "budget", "payments"]`
 (billing → payments only; see ADR 0010).
+
+`earned_entries.py` provides the plan deletion preview and invoice check.
+The invoice line links to a treatment through its budget item. Any live
+line, including a partial invoice or draft, protects all sessions of that
+treatment. A missing link only raises a warning because manual or imported
+lines cannot be assigned reliably to a session.
 
 ## Permissions
 
@@ -150,22 +162,32 @@ that event was never published.
   (#1032). It mirrors `InvoiceService.calculate_item_totals`: discount
   (absolute capped at the line) before VAT, each line amount rounded to
   cents on its own, invoice totals summed from the rounded lines. The New
-  invoice page and both item modals use it; don't inline another copy.
+  invoice page, the Invoice from quote page (#1907) and both item modals
+  use it; don't inline another copy.
 - **Credit notes** are issued via the same workflow as invoices,
   flagged via the document type. Don't introduce a parallel pipeline.
 - **"Overdue" is one predicate: `service.overdue_invoice_conditions`.**
   An issued credit note stays `issued` with a negative total and a
-  0-day term, so a bare `issued/partial` + `due_date < today` filter
-  lists it as overdue forever (#1090). The list filter and the reports'
-  overdue count and list all use the helper; any new overdue surface
-  must too. It builds on `service.open_receivable_conditions` (issued or
-  partial, not history, not a credit note, no due-date cut), which the
-  reports' aging buckets use because they include not-yet-due invoices
-  (#1201); any new outstanding/receivable surface uses that one. The
-  rectified invoice stays `issued` next to its credit note, so a surface
-  that sums amounts must also net each invoice with its live credit
-  notes (the aging buckets do); the overdue list does not yet, so a
-  fully credited unpaid invoice still lists as overdue.
+  0-day term, and a rectified original stays `issued` in the DB for
+  fiscal fidelity, so a bare `issued/partial` + `due_date < today`
+  filter would list both as overdue forever (#1090, #1844). The list
+  filter and the reports' overdue count, list and totals all use
+  `overdue_invoice_conditions`; any new overdue surface must too. It
+  builds on `service.open_receivable_conditions` (issued or partial,
+  not history, not a credit note, and not fully covered by live credit
+  notes via `credited_totals_subquery`), which `service.open_receivables`
+  and the reports' aging buckets share (#1201, #1312, #1844).
+  `compute_credited_totals` uses the same subquery; `compute_paid_summaries_for_invoices`
+  returns `balance_due = max(total - credited_total - net_paid, 0)` for
+  original invoices (leaving credit notes unchanged), while
+  `recalc_invoice_status` still computes fiscal status from
+  `total - total_paid` alone so credit notes never flip an unpaid
+  invoice to `paid`. Both `POST /invoices/{id}/payments`,
+  `apply_on_account` and `payment_bridge` enforce the net balance cap
+  and reject fully credited originals (#1841).
+- **Writes to a draft lock it**: load it with
+  `InvoiceService.get_invoice(..., for_update=True)`, then check the status
+  (#1793). Issuing takes the same lock.
 - **Budget ↔ invoice bridge (`payment_bridge.py`, issue #178).** One
   rule: money allocated to a budget is money for that budget's
   invoices. Three entry points, all in-tx: the `payment.allocated`

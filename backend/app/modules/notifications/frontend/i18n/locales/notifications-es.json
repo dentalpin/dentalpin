@@ -2,6 +2,8 @@
   "notifications": {
     "appointmentCalendar": "Añadir la cita al calendario desde el correo",
     "appointmentCalendarHelp": "Adjunta un archivo .ics y ofrece un enlace a Google Calendar en confirmaciones y recordatorios. Las cancelaciones incluyen el archivo de cancelación.",
+    "budgetPublicLink": "Incluir el enlace en línea al enviar presupuestos",
+    "budgetPublicLinkHelp": "Incluye el enlace para revisar y firmar el presupuesto en línea junto al PDF en correos, recordatorios y mensajes de WhatsApp. Desactívalo si la dirección de la clínica no se abre desde fuera.",
     "conversation": {
       "awaitingManual": "Pendiente de envío manual",
       "manuallySent": "Envío declarado por el personal",
@@ -25,7 +27,10 @@
       "error": "No se pudieron activar las notificaciones. Inténtelo de nuevo."
     },
     "templateEditor": {
+      "bookingConfirmation": "Solicitud online: confirmar por email",
+      "bookingRejection": "Solicitud online: rechazada",
       "bookingStaffAlert": "Solicitud online confirmada (personal)",
+      "bookingReceived": "Solicitud online recibida",
       "title": "Plantillas",
       "description": "Edita los mensajes de notificación de tu clínica.",
       "type": "Tipo de mensaje",
@@ -117,11 +122,20 @@
         "balance_due": "Importe pendiente",
         "billing_name": "Nombre de facturación",
         "reason": "Motivo de la revisión",
-        "due_month": "Mes de la revisión"
+        "due_month": "Mes de la revisión",
+        "confirm_url": "Enlace de confirmación",
+        "expires_minutes": "Minutos para confirmar",
+        "expires_hours": "Horas para confirmar",
+        "rejection_message": "Mensaje de la clínica"
       }
+    },
+    "careWithoutConsent": {
+      "label": "Enviar avisos de cita sin consentimiento firmado",
+      "help": "Permite enviar confirmación, recordatorio y cancelación de cita (solo fecha, hora y cómo cancelar) a pacientes sin consentimiento firmado. Los avisos comerciales siguen exigiéndolo. Respeta siempre “No contactar” y las bajas del paciente. Confirma con tu DPD antes de activarlo."
     },
     "messages": {
       "nav": "Mensajes",
+      "tabTitle": "Mensajes",
       "title": "Mensajes",
       "description": "Registro de mensajes salientes por correo electrónico, WhatsApp, SMS y notificaciones push.",
       "loadError": "No se pudieron cargar los mensajes.",
@@ -237,7 +251,38 @@
         "appointment_started": "La cita ya había empezado o se había realizado",
         "cancelledBy": "Cancelado por {user}",
         "cancelledByUser": "Cancelado por el personal"
+      },
+      "consent": {
+        "title": "Estado de consentimientos del paciente",
+        "editLink": "Editar preferencias",
+        "loadError": "No se pudo cargar el estado de consentimientos.",
+        "doNotContact": "El paciente tiene activado «No contactar».",
+        "optInAt": "Alta el {date}",
+        "notConfigured": "Canal sin configurar",
+        "blockedTypes": "Tipos de mensaje desactivados",
+        "states": {
+          "allowed": "Permitido",
+          "blockedByPatient": "Bloqueado por el paciente",
+          "unverifiedConsent": "Sin autorización verificada",
+          "missingContact": "Sin dato de contacto"
+        }
+      },
+      "permissions": {
+        "title": "Quién puede qué",
+        "description": "Permisos efectivos de mensajería por rol en esta clínica (solo lectura).",
+        "manageRolesLink": "Gestionar usuarios y roles",
+        "loadError": "No se pudieron cargar los permisos por rol.",
+        "allowed": "Permitido",
+        "denied": "Sin permiso",
+        "columns": {
+          "role": "Rol",
+          "logsRead": "Ver mensajes",
+          "preferencesRead": "Ver consentimientos",
+          "send": "Enviar manual",
+          "logsManage": "Reintentar / cancelar"
+        }
       }
-    }
+    },
+    "pendingCounter": "Mensajes fallidos"
   }
 }

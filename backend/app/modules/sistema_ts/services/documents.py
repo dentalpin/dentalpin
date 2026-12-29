@@ -10,8 +10,8 @@ Which invoices:
   the patient's codice fiscale known) → ``inserimento``;
 * credit notes whose original was accepted → ``rimborso``;
 * voided invoices whose ``inserimento`` was accepted → ``cancellazione``;
-* an opposition change after acceptance → ``variazione`` (the same document
-  without / with the codice fiscale).
+* an opposition other than the one in the last accepted document →
+  ``variazione`` (the same document without / with the codice fiscale).
 """
 
 from __future__ import annotations
@@ -75,20 +75,17 @@ async def clinic_identity(db: AsyncSession, settings: SistemaTsSettings) -> Clin
     return ClinicIdentity(p_iva=tax, cf_proprietario=cf, dispositivo=settings.dispositivo or "1")
 
 
-async def is_opposed(
-    db: AsyncSession, clinic_id: UUID, patient_id: UUID, on: date | None = None
-) -> bool:
-    row = (
-        await db.execute(
-            select(SistemaTsPatientOpposition).where(
-                SistemaTsPatientOpposition.clinic_id == clinic_id,
-                SistemaTsPatientOpposition.patient_id == patient_id,
-            )
+async def is_opposed(db: AsyncSession, clinic_id: UUID, patient_id: UUID) -> bool:
+    # Selects the id, not the row: a row already in the session keeps the
+    # values it was loaded with, and the worker's session lives for a whole batch.
+    current = await db.scalar(
+        select(SistemaTsPatientOpposition.id).where(
+            SistemaTsPatientOpposition.clinic_id == clinic_id,
+            SistemaTsPatientOpposition.patient_id == patient_id,
+            SistemaTsPatientOpposition.revoked_at.is_(None),
         )
-    ).scalar_one_or_none()
-    if row is None:
-        return False
-    return row.revoked_at is None
+    )
+    return current is not None
 
 
 async def _item_types(db: AsyncSession, clinic_id: UUID) -> dict[UUID, tuple[str, str | None]]:
@@ -185,7 +182,11 @@ async def _new_document(
     return doc
 
 
-async def _latest(db: AsyncSession, invoice_id: UUID, operation: str) -> SistemaTsDocument | None:
+async def _latest(
+    db: AsyncSession, settings: SistemaTsSettings, invoice_id: UUID, operation: str
+) -> SistemaTsDocument | None:
+    """Newest document of the clinic's current environment: what the test
+    service accepted was never filed, so production starts from zero (#1792)."""
     return (
         (
             await db.execute(
@@ -193,6 +194,7 @@ async def _latest(db: AsyncSession, invoice_id: UUID, operation: str) -> Sistema
                 .where(
                     SistemaTsDocument.invoice_id == invoice_id,
                     SistemaTsDocument.operation == operation,
+                    SistemaTsDocument.environment == settings.environment,
                 )
                 .order_by(SistemaTsDocument.created_at.desc())
                 .limit(1)
@@ -209,7 +211,7 @@ def _is_patient_invoice(invoice: Invoice) -> bool:
 
 async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str, int]:
     """Create pending documents for everything new. Returns counters."""
-    counters = {"inserimento": 0, "rimborso": 0, "cancellazione": 0, "skipped": 0}
+    counters = {"inserimento": 0, "rimborso": 0, "cancellazione": 0, "variazione": 0, "skipped": 0}
     ident = await clinic_identity(db, settings)
     since = settings.sync_from
     base = (
@@ -234,7 +236,7 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         if not _is_patient_invoice(inv) or not inv.issue_date or not inv.invoice_number:
             counters["skipped"] += 1
             continue
-        if await _latest(db, inv.id, "inserimento") is not None:
+        if await _latest(db, settings, inv.id, "inserimento") is not None:
             continue
         await _new_document(db, settings, ident, inv, "inserimento")
         counters["inserimento"] += 1
@@ -252,9 +254,9 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         .all()
     )
     for note in notes:
-        if await _latest(db, note.id, "rimborso") is not None:
+        if await _latest(db, settings, note.id, "rimborso") is not None:
             continue
-        original = await _latest(db, note.credit_note_for_id, "inserimento")
+        original = await _latest(db, settings, note.credit_note_for_id, "inserimento")
         if original is None or not original.state.startswith("accepted"):
             continue
         await _new_document(db, settings, ident, note, "rimborso", refers_to=original)
@@ -271,15 +273,73 @@ async def sync_clinic(db: AsyncSession, settings: SistemaTsSettings) -> dict[str
         .all()
     )
     for inv in voided:
-        original = await _latest(db, inv.id, "inserimento")
+        original = await _latest(db, settings, inv.id, "inserimento")
         if original is None or not original.state.startswith("accepted"):
             continue
-        if await _latest(db, inv.id, "cancellazione") is not None:
+        if await _latest(db, settings, inv.id, "cancellazione") is not None:
             continue
         await _new_document(db, settings, ident, inv, "cancellazione", refers_to=original)
         counters["cancellazione"] += 1
+
+    # 4. accepted with an opposition that is no longer the current one → variazione
+    counters["variazione"] = await _correct_stale_oppositions(db, settings, ident)
     await db.flush()
     return counters
+
+
+async def _correct_stale_oppositions(
+    db: AsyncSession, settings: SistemaTsSettings, ident: ClinicIdentity
+) -> int:
+    """Queue a ``variazione`` for each invoice whose last filed document has
+    another opposition than the patient has now (#1791): it changed while the
+    document was being sent, or the document went out with an old flag.
+
+    Only patients with an opposition row can differ. When the last document is
+    still queued ``build_request`` refreshes it; when it was refused, staff
+    retry it, so nothing is queued again on every tick.
+    """
+    rows = await db.execute(
+        select(
+            SistemaTsDocument.id,
+            SistemaTsDocument.invoice_id,
+            SistemaTsDocument.operation,
+            SistemaTsDocument.state,
+            SistemaTsDocument.flag_opposizione,
+            SistemaTsPatientOpposition.revoked_at.is_(None).label("opposed"),
+        )
+        .join(
+            SistemaTsPatientOpposition,
+            (SistemaTsPatientOpposition.clinic_id == SistemaTsDocument.clinic_id)
+            & (SistemaTsPatientOpposition.patient_id == SistemaTsDocument.patient_id),
+        )
+        .where(
+            SistemaTsDocument.clinic_id == settings.clinic_id,
+            SistemaTsDocument.environment == settings.environment,
+            SistemaTsDocument.operation.in_(("inserimento", "variazione")),
+        )
+        .order_by(SistemaTsDocument.created_at)
+    )
+    filed: dict[UUID, UUID] = {}
+    last = {}
+    for row in rows:
+        last[row.invoice_id] = row
+        if row.operation == "inserimento":
+            filed[row.invoice_id] = row.id
+    n = 0
+    for invoice_id, row in last.items():
+        if not row.state.startswith("accepted") or row.flag_opposizione == row.opposed:
+            continue
+        invoice = (
+            await db.execute(
+                select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == invoice_id)
+            )
+        ).scalar_one_or_none()
+        if invoice is None or invoice.status == "voided" or invoice_id not in filed:
+            continue
+        original = await db.get(SistemaTsDocument, filed[invoice_id])
+        await _new_document(db, settings, ident, invoice, "variazione", refers_to=original)
+        n += 1
+    return n
 
 
 async def queue_variazioni_for_patient(
@@ -294,6 +354,7 @@ async def queue_variazioni_for_patient(
                     SistemaTsDocument.clinic_id == settings.clinic_id,
                     SistemaTsDocument.patient_id == patient_id,
                     SistemaTsDocument.operation == "inserimento",
+                    SistemaTsDocument.environment == settings.environment,
                     SistemaTsDocument.state.in_(("accepted", "accepted_with_warnings")),
                 )
             )
@@ -303,22 +364,35 @@ async def queue_variazioni_for_patient(
     )
     n = 0
     for doc in accepted:
-        invoice = (
-            await db.execute(
-                select(Invoice)
-                .options(selectinload(Invoice.items))
-                .where(Invoice.id == doc.invoice_id)
-            )
-        ).scalar_one_or_none()
-        if invoice is None or invoice.status == "voided":
-            continue
-        pending = await _latest(db, invoice.id, "variazione")
-        if pending is not None and pending.state == "pending":
-            continue
-        await _new_document(db, settings, ident, invoice, "variazione", refers_to=doc)
-        n += 1
+        n += await _queue_variazione(db, settings, ident, doc)
     await db.flush()
     return n
+
+
+async def queue_variazione_if_opposed(
+    db: AsyncSession, settings: SistemaTsSettings, doc: SistemaTsDocument
+) -> None:
+    """The service already had ``doc``, perhaps from before the opposition, so
+    with the codice fiscale (#1792)."""
+    if await is_opposed(db, doc.clinic_id, doc.patient_id):
+        await _queue_variazione(db, settings, await clinic_identity(db, settings), doc)
+
+
+async def _queue_variazione(
+    db: AsyncSession, settings: SistemaTsSettings, ident: ClinicIdentity, doc: SistemaTsDocument
+) -> bool:
+    invoice = (
+        await db.execute(
+            select(Invoice).options(selectinload(Invoice.items)).where(Invoice.id == doc.invoice_id)
+        )
+    ).scalar_one_or_none()
+    if invoice is None or invoice.status == "voided":
+        return False
+    pending = await _latest(db, settings, invoice.id, "variazione")
+    if pending is not None and pending.state == "pending":
+        return False
+    await _new_document(db, settings, ident, invoice, "variazione", refers_to=doc)
+    return True
 
 
 def _cert_bytes(settings: SistemaTsSettings) -> bytes | None:
@@ -348,6 +422,8 @@ async def build_request(
     if doc.operation == "cancellazione":
         return xml_builder.build_cancellazione(pincode, prop, *ident).xml
 
+    # The opposition may have changed since the document was queued (#1791).
+    doc.flag_opposizione = await is_opposed(db, doc.clinic_id, doc.patient_id)
     cf_encrypted: str | None = None
     if not doc.flag_opposizione:
         patient = (

@@ -214,7 +214,7 @@ async def test_signed_pdf_immutable_representative_and_revocation(
     assert signed_download.status_code == 200 and signed_download.content == pdf.content
     if shutil.which("pdftotext"):
         text = subprocess.run(
-            ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+            ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
         ).stdout.decode()
         assert "Synthetic treatment text" in text
         assert "Synthetic guardian" in text
@@ -872,7 +872,7 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert heading in text and guardian in text and local_time in text
     assert "· guardian ·" not in text
@@ -894,7 +894,7 @@ async def test_signed_pdf_uses_link_locale_and_clinic_time(
         f"/api/v1/documents/consents/{doc}/evidence/revoke/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert revocation in " ".join(text.split())
 
@@ -933,7 +933,7 @@ async def test_signed_pdf_signature_time_follows_link_locale(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert f"{format_pdf_datetime(local, locale)} {local.strftime('%Z')}" in text
     assert local.strftime("%d/%m/%Y") not in text
@@ -1319,7 +1319,7 @@ async def test_pdf_without_id_document_omits_the_label(
         f"/api/v1/documents/consents/{doc}/evidence/sign/download", headers=auth_headers
     )
     text = subprocess.run(
-        ["pdftotext", "-", "-"], input=pdf.content, capture_output=True, check=True
+        ["pdftotext", "-raw", "-", "-"], input=pdf.content, capture_output=True, check=True
     ).stdout.decode()
     assert "ID document" not in text and "Documento de identidad" not in text
 
@@ -1482,3 +1482,57 @@ async def test_delete_kills_the_pending_link_and_keeps_signed_ones(
     assert (
         await client.delete(f"{base}/consents/{signed}", headers=auth_headers)
     ).status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_public_consent_shows_patient_id_birth_and_signer_proposal(
+    client, auth_headers, test_patient, db_session
+):
+    from datetime import date
+
+    test_patient.national_id = "1234 5678 z"
+    test_patient.national_id_type = "dni"
+    test_patient.date_of_birth = date(1980, 3, 5)
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    data = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).json()["data"]
+    assert data["patient_id_document"] == "DNI 1234 5678 z"
+    assert data["patient_birth"]
+    assert data["signer_id_proposal"] == "12345678Z"
+
+
+@pytest.mark.asyncio
+async def test_public_consent_without_id_or_birth_and_invalid_id_has_no_proposal(
+    client, auth_headers, test_patient, db_session
+):
+    test_patient.national_id = None
+    test_patient.date_of_birth = None
+    await db_session.commit()
+    doc = await new_consent(client, auth_headers, test_patient)
+    token = await make_link(client, auth_headers, doc)
+    data = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    ).json()["data"]
+    assert data["patient_id_document"] == ""
+    assert data["patient_birth"] == ""
+    assert data["signer_id_proposal"] is None
+    test_patient.national_id = "bad id ß!"
+    await db_session.commit()
+    doc2 = await new_consent(client, auth_headers, test_patient)
+    token2 = await make_link(client, auth_headers, doc2)
+    data2 = (
+        await client.get(
+            "/api/v1/documents/public/consents/current",
+            headers={"Authorization": f"Bearer {token2}"},
+        )
+    ).json()["data"]
+    assert data2["signer_id_proposal"] is None

@@ -2,17 +2,20 @@
 
 import csv
 import io
+from collections.abc import Iterable
 from datetime import date
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.csv_safety import csv_row
-from app.core.schemas import ApiResponse
+from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
+from app.modules.odontogram.service import InvalidPerformerError, TreatmentNotPerformedError
 
 from .schemas import (
     AgeBand,
@@ -25,6 +28,8 @@ from .schemas import (
     BudgetByStatus,
     BudgetByTreatment,
     BudgetSummary,
+    BulkReassignPerformerRequest,
+    BulkReassignPerformerResponse,
     CabinetUtilization,
     DayOfWeekStats,
     Demographics,
@@ -37,7 +42,9 @@ from .schemas import (
     OverdueInvoice,
     OverdueInvoiceList,
     PaymentMethodSummary,
+    PerformedTreatmentRow,
     PlanPipelineItem,
+    ProductionReport,
     Productivity,
     ProductivityCabinet,
     ProductivityProfessional,
@@ -58,6 +65,8 @@ from .services import (
     PatientStatsService,
     SchedulingReportService,
 )
+from .services.production import ProductionOrder, ProductionReportService, ProductionSort
+from .services.reassignment import PerformerReassignmentService, ReassignmentTargetNotFoundError
 
 router = APIRouter(tags=["reports"])
 
@@ -172,24 +181,100 @@ async def get_numbering_gaps(
     return ApiResponse(data=[NumberingGap(**item) for item in data])
 
 
-# ============================================================================
-# Financial family (invoice axis only — off-books rule is structural)
-# ============================================================================
-
-
-def _csv_response(filename: str, header: list[str], rows: list[list]) -> Response:
+def _csv_response(
+    filename: str,
+    header: list[str],
+    rows: Iterable[list],
+    *,
+    separator: Literal[",", ";"] = ",",
+    decimal_separator: Literal[".", ","] = ".",
+) -> Response:
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    writer = csv.writer(buf, delimiter=separator)
     writer.writerow(header)
     # Professional names and address areas reach these rows from user data
     # (#611). csv_row only touches strings, so Decimal totals and counts —
     # including a legitimately negative one — pass through as numbers.
-    writer.writerows(csv_row(row) for row in rows)
+    for row in rows:
+        writer.writerow(
+            format(value, "f").replace(".", ",")
+            if decimal_separator == "," and isinstance(value, Decimal)
+            else value
+            for value in csv_row(row)
+        )
     return Response(
         content=buf.getvalue(),
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@router.get(
+    "/payments/production-by-professional",
+    response_model=ApiResponse[ProductionReport],
+    responses={200: {"content": {"text/csv": {}}}},
+)
+async def get_production_by_professional(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("reports.production.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    response: Response,
+    date_from: date,
+    date_to: date,
+    professional_id: UUID | Literal["unassigned"] | None = None,
+    response_format: Annotated[Literal["json", "csv"], Query(alias="format")] = "json",
+    separator: Literal[",", ";"] = ",",
+    decimal_separator: Literal[".", ","] = ".",
+    locale: Annotated[str | None, Query(max_length=16)] = None,
+    sort: ProductionSort = "date",
+    order: ProductionOrder | None = None,
+) -> ApiResponse[ProductionReport] | Response:
+    """List earned ledger entries, in inclusive clinic-local calendar days."""
+    if date_from > date_to or date_from == date.min or date_to == date.max:
+        raise HTTPException(status_code=422, detail="Invalid report date range")
+
+    report = await ProductionReportService.by_professional(
+        db, ctx.clinic_id, date_from, date_to, professional_id, locale, sort=sort, order=order
+    )
+    if response_format == "csv":
+        csv_response = _csv_response(
+            f"production-by-professional-{date_from}_{date_to}.csv",
+            [
+                "professional_id",
+                "professional",
+                "date",
+                "patient_reference",
+                "treatment",
+                "session",
+                "teeth",
+                "amount",
+            ],
+            (
+                [
+                    group.professional_id or "unassigned",
+                    group.professional_name,
+                    entry.performed_date,
+                    entry.patient_reference,
+                    entry.treatment_name,
+                    entry.session_description,
+                    ", ".join(map(str, entry.teeth)),
+                    entry.amount,
+                ]
+                for group in report.professionals
+                for entry in group.entries
+            ),
+            separator=separator,
+            decimal_separator=decimal_separator,
+        )
+        csv_response.headers["Cache-Control"] = "no-store"
+        return csv_response
+    response.headers["Cache-Control"] = "no-store"
+    return ApiResponse(data=report)
+
+
+# ============================================================================
+# Financial family (invoice axis only — off-books rule is structural)
+# ============================================================================
 
 
 @router.get("/billing/aging", response_model=ApiResponse[AgingReport])
@@ -610,5 +695,80 @@ async def get_productivity(
             by_professional=[ProductivityProfessional(**p) for p in data["by_professional"]],
             by_cabinet=[ProductivityCabinet(**c) for c in data["by_cabinet"]],
             plan_pipeline=[PlanPipelineItem(**p) for p in data["plan_pipeline"]],
+        )
+    )
+
+
+@router.get(
+    "/performed-treatments",
+    response_model=PaginatedApiResponse[PerformedTreatmentRow],
+)
+async def list_performed_treatments(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("reports.production.reassign_performer"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    performed_by: str | None = Query(default=None),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
+    patient_id: UUID | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+) -> PaginatedApiResponse[PerformedTreatmentRow]:
+    """List performed production rows (one per session) with appointment suggestions."""
+    try:
+        items, total = await PerformerReassignmentService.list_performed_treatments(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            performed_by=performed_by,
+            date_from=date_from,
+            date_to=date_to,
+            patient_id=patient_id,
+            page=page,
+            page_size=page_size,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return PaginatedApiResponse(
+        data=[PerformedTreatmentRow.model_validate(item) for item in items],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.post(
+    "/treatments/reassign-performer",
+    response_model=ApiResponse[BulkReassignPerformerResponse],
+)
+async def bulk_reassign_treatment_performer(
+    data: BulkReassignPerformerRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("reports.production.reassign_performer"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[BulkReassignPerformerResponse]:
+    """Atomically reassign the performer for a batch of performed rows (max 200)."""
+    try:
+        (
+            batch_id,
+            updated_count,
+            skipped_count,
+        ) = await PerformerReassignmentService.bulk_reassign_performer(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            data=data,
+            changed_by=ctx.user_id,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TreatmentNotPerformedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ReassignmentTargetNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return ApiResponse(
+        data=BulkReassignPerformerResponse(
+            batch_id=batch_id,
+            updated_count=updated_count,
+            skipped_count=skipped_count,
+            total=len(data.items),
         )
     )

@@ -92,6 +92,15 @@ REASON_LABELS: dict[str, dict[str, str]] = {
         "treatment_followup": "متابعة العلاج",
         "other": "أخرى",
     },
+    "fa": {
+        "hygiene": "جرم‌گیری و بهداشت دهان",
+        "checkup": "معاینه",
+        "ortho_review": "بررسی ارتودنسی",
+        "implant_review": "بررسی ایمپلنت",
+        "post_op": "کنترل پس از جراحی",
+        "treatment_followup": "پیگیری درمان",
+        "other": "سایر",
+    },
     "hi": {
         "hygiene": "स्वच्छता",
         "checkup": "जाँच",
@@ -118,6 +127,15 @@ REASON_LABELS: dict[str, dict[str, str]] = {
         "post_op": "శస్త్రచికిత్స తర్వాత",
         "treatment_followup": "చికిత్స ఫాలో-అప్",
         "other": "ఇతర",
+    },
+    "zh-CN": {
+        "hygiene": "洁牙",
+        "checkup": "检查",
+        "ortho_review": "正畸复查",
+        "implant_review": "种植复查",
+        "post_op": "术后复查",
+        "treatment_followup": "治疗随访",
+        "other": "其他",
     },
 }
 

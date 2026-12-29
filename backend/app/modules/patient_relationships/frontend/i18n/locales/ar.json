@@ -16,6 +16,12 @@
         "guardian": "الولي",
         "ward": "القاصر",
         "other": "أخرى"
+      },
+      "removeSibling": {
+        "title": "إزالة رابط الأخوّة",
+        "body": "{name} مرتبط أيضًا كأخ/أخت مع: {others}. هل تريد إزالة {name} من {patient} فقط أم منهم أيضًا؟",
+        "onlyThis": "من {patient} فقط",
+        "alsoOthers": "ومن بقية الإخوة أيضًا"
       }
     }
   }

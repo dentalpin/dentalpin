@@ -1,7 +1,10 @@
 {
  "notifications": {
+   "pendingCounter": "విఫలమైన సందేశాలు",
   "appointmentCalendar": "ఇమెయిల్ నుండి క్యాలెండర్‌కు అపాయింట్‌మెంట్ జోడించండి",
   "appointmentCalendarHelp": "నిర్ధారణలు, రిమైండర్‌లలో .ics ఫైల్ మరియు Google Calendar లింక్‌ను జోడించండి. రద్దు సందేశంలో రద్దు ఫైల్ ఉంటుంది.",
+  "budgetPublicLink": "అంచనాలను పంపేటప్పుడు ఆన్‌లైన్ లింక్‌ను చేర్చండి",
+  "budgetPublicLinkHelp": "అంచనా ఇమెయిల్‌లు, రిమైండర్‌లు మరియు WhatsApp సందేశాలలో PDFతో పాటు ఆన్‌లైన్‌లో సమీక్షించి సంతకం చేసే లింక్‌ను చేర్చండి. క్లినిక్ చిరునామా బయటి నుండి తెరుచుకోకపోతే దీనిని ఆఫ్ చేయండి.",
   "conversation": {
    "awaitingManual": "మాన్యువల్‌గా పంపాల్సి ఉంది",
    "manuallySent": "పంపినట్లు సిబ్బంది నమోదు చేశారు",
@@ -25,7 +28,10 @@
    "error": "నోటిఫికేషన్లను ప్రారంభించలేకపోయాము. మళ్ళీ ప్రయత్నించండి."
   },
   "templateEditor": {
+   "bookingConfirmation": "Online request: confirm by email",
+   "bookingRejection": "Online request: declined",
    "bookingStaffAlert": "Confirmed online request (staff)",
+   "bookingReceived": "Online request received",
    "title": "టెంప్లేట్‌లు",
    "description": "మీ క్లినిక్ నోటిఫికేషన్ సందేశాలను సవరించండి.",
    "type": "సందేశం రకం",
@@ -117,11 +123,20 @@
     "balance_due": "చెల్లించాల్సిన మొత్తం",
     "billing_name": "బిల్లింగ్ పేరు",
     "reason": "తదుపరి పరీక్షకు కారణం",
-    "due_month": "తదుపరి పరీక్ష నెల"
+    "due_month": "తదుపరి పరీక్ష నెల",
+    "confirm_url": "Confirmation link",
+    "expires_minutes": "Minutes to confirm",
+    "expires_hours": "Hours to confirm",
+    "rejection_message": "Message from the clinic"
    }
+  },
+  "careWithoutConsent": {
+   "label": "Send appointment notices without signed consent",
+   "help": "Allows sending appointment confirmation, reminder, and cancellation notices (date, time, and how to cancel only) to patients without signed consent. Commercial messages still require consent. Always respects Do Not Contact and patient opt-outs. Confirm with your DPO before enabling."
   },
   "messages": {
    "nav": "Messages",
+   "tabTitle": "Messages",
    "title": "Messages",
    "description": "Outbound communications log across email, WhatsApp, SMS, and push.",
    "loadError": "Could not load messages.",
@@ -237,6 +252,36 @@
     "appointment_started": "Appointment already started or completed",
     "cancelledBy": "Cancelled by {user}",
     "cancelledByUser": "సిబ్బంది ద్వారా రద్దు చేయబడింది"
+   },
+   "consent": {
+    "title": "Patient communication consent",
+    "editLink": "Edit preferences",
+    "loadError": "Could not load consent status.",
+    "doNotContact": "Do not contact is active for this patient.",
+    "optInAt": "Opted in on {date}",
+    "notConfigured": "Channel not configured",
+    "blockedTypes": "Opted-out message types",
+    "states": {
+     "allowed": "Allowed",
+     "blockedByPatient": "Blocked by patient",
+     "unverifiedConsent": "Unverified consent",
+     "missingContact": "No contact details"
+    }
+   },
+   "permissions": {
+    "title": "Who can do what",
+    "description": "Effective messaging permissions per role in this clinic (read-only).",
+    "manageRolesLink": "Manage users and roles",
+    "loadError": "Could not load role permissions.",
+    "allowed": "Allowed",
+    "denied": "Not allowed",
+    "columns": {
+     "role": "Role",
+     "logsRead": "View messages",
+     "preferencesRead": "View consent",
+     "send": "Manual send",
+     "logsManage": "Retry / cancel"
+    }
    }
   }
  }

@@ -1,6 +1,6 @@
 ---
 module: odontogram
-last_verified_commit: f0bf8b93
+last_verified_commit: 0000000
 ---
 
 # Odontogram
@@ -35,7 +35,11 @@ Click any chip to open a popover showing the treatment name, status badge (**Pla
 
 ## Screens
 
-This module ships no Nuxt pages of its own.
+This module provides controls within the patient record.
+
+## Changing the professional on a performed treatment
+
+This module provides controls within the patient record.
 
 ## Marking a treatment performed
 
@@ -44,6 +48,26 @@ selector, pre-filled with you when you are a professional. Choose another
 professional when someone else did the work; the history then shows
 "Performed by X (Recorded by Y)".
 
+## Changing the surfaces of a planned treatment
+
+When you change the surfaces of a planned treatment in the edit modal, its
+price is recalculated. If the treatment is on a treatment plan, the plan and
+its draft quote take the new surfaces and price. Once the quote has been sent
+or accepted, the plan is locked and the change is refused. Correcting the
+surfaces of a performed treatment does not touch the plan or the quote.
+
+## Single odontogram (trial)
+
+An administrator can switch on **Single odontogram** under **Settings › Clinical › [Single odontogram](../treatment_plan/screens/settings_unified-odontogram.md)** (`admin.clinic.write`). With it on, **Patient › Clinical › Diagnosis** opens one chart to note findings, existing work, and planned treatments:
+
+1. Pick the treatment and click the tooth (with surfaces if needed). The line is added to the patient's draft plan; if there is none, it is created with the first line.
+2. **Already had it** records finished work without creating a plan.
+3. Under "What the patient needs", click a line to change its surfaces, remove it, or click **Mark as performed** to open the same confirmation used by the classic odontogram (suggesting today's appointment professional and allowing an amount override with `odontogram.treatments.price_override`; **Enter** confirms and **Esc** cancels).
+
+When the plan is ready, the dentist presses **Confirm plan** (the quote is created) and reception presses **Present quote**. **Edit amounts** and **Accepted in clinic** open the quote, where each line's price is changed and the signature is taken. **Go to payment** opens the patient's payments.
+
+Bridges and splints are not in this view yet. Turning the option off immediately restores the classic Diagnosis screen without losing data.
+
 ## Permissions
 
 - `odontogram.read`
@@ -51,6 +75,7 @@ professional when someone else did the work; the history then shows
 - `odontogram.treatments.read`
 - `odontogram.treatments.write`
 - `odontogram.treatments.price_override`
+- `odontogram.treatments.reassign_performer`
 
 ## Technical references
 

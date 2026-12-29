@@ -32,6 +32,62 @@ from .models import (
 # project's primary user base (Spain).
 DEFAULT_COMMUNICATION_LOCALE = "es"
 
+# Purely organizational appointment notices (date, time, how to cancel; no
+# clinical data). When a clinic enables ``care_without_consent``, these types
+# bypass signed verified-consent and WhatsApp opt-in gates while still
+# honouring explicit patient opt-outs (do_not_contact, per-type, per-channel).
+CARE_NOTIFICATION_TYPES: tuple[str, ...] = (
+    "appointment_confirmation",
+    "appointment_reminder",
+    "appointment_cancelled",
+)
+
+
+def is_care_type(notification_type: str) -> bool:
+    """Return True when ``notification_type`` is an organizational care notice."""
+    return notification_type in CARE_NOTIFICATION_TYPES
+
+
+# Quote notification types whose template context carries ``public_url``.
+BUDGET_PUBLIC_LINK_TYPES: frozenset[str] = frozenset({"budget_sent", "budget_reminder"})
+
+
+async def budget_public_link_enabled(db: AsyncSession, clinic_id: UUID) -> bool:
+    """Whether quote notifications include the online link (default on).
+
+    Stored under ``clinic_notification_settings.settings["budget_public_link"]``
+    with no migration: missing row or missing key keeps the official default
+    (``True``), while an explicit ``{"enabled": False}`` suppresses the link.
+    """
+    raw = await db.scalar(
+        select(ClinicNotificationSettings.settings).where(
+            ClinicNotificationSettings.clinic_id == clinic_id
+        )
+    )
+    if not isinstance(raw, dict):
+        return True
+    entry = raw.get("budget_public_link")
+    return not (isinstance(entry, dict) and entry.get("enabled") is False)
+
+
+async def apply_budget_public_link_policy(
+    db: AsyncSession,
+    clinic_id: UUID,
+    template_key: str,
+    context: dict,
+) -> dict:
+    """Single decision point for ``public_url`` on quote notifications.
+
+    When the clinic turns ``settings.budget_public_link.enabled`` off, blank
+    ``public_url`` so neither bundled nor custom templates (email or WhatsApp)
+    render a link.
+    """
+    if template_key not in BUDGET_PUBLIC_LINK_TYPES:
+        return context
+    if await budget_public_link_enabled(db, clinic_id):
+        return context
+    return {**context, "public_url": ""}
+
 
 async def resolve_clinic_communication_locale(
     db: AsyncSession,
@@ -437,7 +493,17 @@ class NotificationService:
         patient,
         channel: str,
         notification_type: str,
+        *,
+        care_without_consent: bool = False,
     ) -> bool:
+        if (
+            care_without_consent
+            and is_care_type(notification_type)
+            and channel in ("email", "sms", "whatsapp")
+        ):
+            if patient is None or patient.status != "active":
+                return False
+            return bool(patient.email if channel == "email" else patient.phone)
         if prefs is None or prefs.verified_consents is None:
             return True
         if patient is None or patient.status != "active":
@@ -585,7 +651,7 @@ class NotificationService:
             return settings
 
         # Create default settings
-        settings = ClinicNotificationSettings(clinic_id=clinic_id)
+        settings = ClinicNotificationSettings(clinic_id=clinic_id, care_without_consent=False)
         db.add(settings)
         await db.commit()
         await db.refresh(settings)
@@ -622,6 +688,7 @@ class NotificationService:
             "fallback_enabled",
             "manual_channels",
             "sms_daily_limit",
+            "care_without_consent",
         ):
             if data.get(field) is not None:
                 setattr(settings, field, data[field])
@@ -955,7 +1022,7 @@ def clinic_date_label(instant: datetime, clinic, locale: str) -> str:
 
 
 async def budget_treatments_context(
-    db: AsyncSession, budget_id: UUID, money: Money, locale: str | None = None
+    db: AsyncSession, clinic_id: UUID, budget_id: UUID, money: Money, locale: str | None = None
 ) -> list[dict]:
     """The ``treatments`` table every locale's ``budget_sent.html`` renders.
 
@@ -980,7 +1047,7 @@ async def budget_treatments_context(
         (
             await db.execute(
                 select(BudgetItem)
-                .where(BudgetItem.budget_id == budget_id)
+                .where(BudgetItem.clinic_id == clinic_id, BudgetItem.budget_id == budget_id)
                 .order_by(BudgetItem.display_order)
             )
         )
@@ -997,7 +1064,8 @@ async def budget_treatments_context(
             (
                 await db.execute(
                     select(TreatmentCatalogItem.id, TreatmentCatalogItem.names).where(
-                        TreatmentCatalogItem.id.in_(catalog_ids)
+                        TreatmentCatalogItem.clinic_id == clinic_id,
+                        TreatmentCatalogItem.id.in_(catalog_ids),
                     )
                 )
             )
@@ -1180,6 +1248,8 @@ async def build_manual_send_context(
             context["accepted_date"] = clinic_date_label(budget.updated_at, clinic, locale)
 
         if notification_type == "budget_sent":
-            context["treatments"] = await budget_treatments_context(db, budget.id, money, locale)
+            context["treatments"] = await budget_treatments_context(
+                db, clinic_id, budget.id, money, locale
+            )
 
     return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)

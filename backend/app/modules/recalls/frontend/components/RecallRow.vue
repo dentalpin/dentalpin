@@ -38,11 +38,15 @@ const phoneHref = computed(() =>
 )
 
 const monthLabel = computed(() => {
-  const date = parseDateOnly(props.recall.due_month)
-  return new Intl.DateTimeFormat(intlLocale(locale.value), {
-    year: 'numeric',
-    month: 'long'
+  const recall = props.recall
+  const date = parseDateOnly(recall.due_date || recall.due_month)
+  const label = new Intl.DateTimeFormat(intlLocale(locale.value), {
+    month: 'short',
+    // The patient history mixes years: "Jan" alone would be ambiguous.
+    ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
+    ...(recall.due_date ? { day: 'numeric' as const } : {})
   }).format(date)
+  return recall.due_date ? label : t('recalls.monthWithoutDay', { month: label.replace(/\.$/, '') })
 })
 
 // Logged attempts (#1427): read each time the row is expanded (others may
@@ -100,7 +104,7 @@ async function quickNoAnswer() {
 
 async function bookAppointment() {
   await navigateTo(
-    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}`
+    `/appointments?patient_id=${props.recall.patient_id}&recall_id=${props.recall.id}&new=1`
   )
 }
 
@@ -210,6 +214,20 @@ async function onAttemptLogged() {
         </div>
         <div class="text-caption text-subtle mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
           <span>{{ monthLabel }}</span>
+          <span
+            v-if="recall.linked_appointment_id"
+            class="inline-flex items-center gap-1"
+          >
+            <UIcon
+              name="i-lucide-calendar-check"
+              class="size-3"
+            />
+            {{ t('recalls.appointmentLinked') }}
+          </span>
+          <span v-if="recall.last_attempt">
+            {{ t('recalls.attempts.last') }} · {{ attemptFormatter.format(new Date(recall.last_attempt.attempted_at)) }}
+            · {{ t(`recalls.outcome.${recall.last_attempt.outcome}`) }}
+          </span>
           <span v-if="patient?.phone">📞 <span dir="ltr">{{ patient.phone }}</span></span>
           <button
             v-if="recall.contact_attempt_count > 0"
@@ -268,6 +286,7 @@ async function onAttemptLogged() {
           @click="logOpen = true"
         />
         <UButton
+          v-if="!recall.linked_appointment_id"
           icon="i-lucide-calendar-plus"
           :aria-label="t('recalls.actions.book')"
           size="sm"

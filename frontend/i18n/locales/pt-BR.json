@@ -136,7 +136,7 @@
     "copyPassword": "Copiar senha"
   },
   "nav": {
-    "recalls": "Reagendamentos",
+    "recalls": "Por contatar",
     "contacts": "Contatos",
     "journal": "Registro de atividades",
     "settings": "Configurações",
@@ -284,7 +284,8 @@
     },
     "doNotContact": {
       "label": "Não contatar",
-      "badge": "Não contatar"
+      "badge": "Não contatar",
+      "hint": "O paciente não aparecerá em Pacientes por contatar nem nos envios automáticos"
     }
   },
   "patientDetail": {
@@ -424,6 +425,7 @@
       "title": "Sessões (faturamento fracionado)"
     },
     "manageCategories": "Gerenciar categorias",
+    "inactiveCategoryGroup": "Tratamentos de categorias excluídas",
     "deleteItemConfirm": "Tem certeza de que deseja excluir o tratamento \"{name}\"?",
     "deleteItemNote": "Esta ação não pode ser desfeita.",
     "onboarding": {
@@ -457,6 +459,15 @@
     "fields": {
       "internalNotesPlaceholder": "Notas visíveis apenas para a equipe..."
     },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
+    },
     "confirmations": {
       "cancelDescription": "O plano passará ao estado cancelado e os tratamentos planejados não realizados serão removidos do odontograma. O histórico do plano é mantido.",
       "completeItemDescription": "Esta ação não pode ser desfeita.",
@@ -478,6 +489,78 @@
     },
     "newBudgetHint": {
       "text": "Este paciente tem o plano {plan} sem orçamento. Gere o orçamento a partir do plano para mantê-los vinculados."
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "Não foi possível desfazer a alteração. Remova manualmente o tratamento {id} no dente {tooth}.",
+      "removeUnverified": "Não foi possível verificar a remoção do tratamento anterior. Recarregue o odontograma e confira o dente {tooth} antes de remover o novo tratamento {id}.",
+      "title": "Odontograma único",
+      "intentPlan": "Adicionar ao plano",
+      "intentExisting": "Já realizado",
+      "intentDiagnosis": "Diagnóstico",
+      "outsideTitle": "Sem plano",
+      "outsideExisting": "Já existente (fora do plano)",
+      "outsidePlanned": "Anotado sem plano",
+      "banner": {
+        "existing": "Registrando procedimentos já realizados: não entram no plano",
+        "plan": "Registrando o que será feito: o orçamento é gerado a partir daqui"
+      },
+      "legend": {
+        "existing": "Já existente ou realizado",
+        "planned": "Pendente (com «P»)",
+        "finding": "Achados (cáries, fraturas…): em Diagnóstico"
+      },
+      "hint": {
+        "diagnosis": "O que o paciente apresenta: cáries, lesões",
+        "existing": "Procedimentos feitos anteriormente; não entram no plano",
+        "plan": "Procedimentos planejados; o orçamento é gerado a partir daqui"
+      },
+      "planLines": "O que o paciente precisa",
+      "emptyPlan": "Nada anotado ainda. Selecione um tratamento e clique no dente.",
+      "total": "Total",
+      "draftPlan": "Plano em rascunho",
+      "changeFaces": "Alterar faces",
+      "saveFaces": "Salvar faces",
+      "remove": "Remover",
+      "markPerformed": "Marcar como realizado",
+      "performedBy": "Realizado por",
+      "existingNote": "Este tratamento já foi realizado e não faz parte do plano.",
+      "reload": "Recarregar",
+      "multiToothUnavailable": "Pontes e contenções ainda não estão disponíveis no odontograma único.",
+      "added": "Adicionado",
+      "performed": "Marcado como realizado",
+      "pickProfessional": "Selecione quem realizou o procedimento",
+      "noRights": "Seu perfil permite apenas visualizar o odontograma.",
+      "selected": "Dente {tooth}",
+      "enableSwitch": "Odontograma único (experimental)",
+      "done": "Realizado",
+      "budgetTitle": "Orçamento",
+      "confirmPlan": "Confirmar plano",
+      "confirmWaiting": "O orçamento é criado assim que o dentista confirmar o plano.",
+      "confirmHint": "Somente o dentista pode confirmar o plano.",
+      "presentBudget": "Apresentar orçamento",
+      "presented": "Orçamento apresentado",
+      "editAmounts": "Editar valores",
+      "acceptInClinic": "Registrar aprovação",
+      "goCollect": "Ir para cobrança",
+      "confirmedToast": "Plano confirmado",
+      "confirmedPlan": "Plano confirmado",
+      "confirmedLineNote": "Este plano já está confirmado: aqui é possível apenas marcá-lo como realizado. Para alterá-lo, reabra em Planos de tratamento.",
+      "looseNote": "Este tratamento não está em nenhum plano.",
+      "removeLooseTitle": "Remover tratamento do odontograma",
+      "removeLooseDescription": "Este tratamento será excluído do odontograma. Deseja continuar?",
+      "settings": {
+        "title": "Odontograma único",
+        "description": "Reúne achados, tratamentos planejados e procedimentos realizados em um único odontograma no prontuário clínico do paciente.",
+        "intro": "Quando ativado, Paciente › Clínico › Diagnóstico abre o odontograma único em vez da tela clássica de Diagnóstico.",
+        "changesHeading": "O que muda",
+        "changePlan": "Os tratamentos anotados como necessários são adicionados diretamente ao plano em rascunho do paciente e confirmados para gerar o orçamento.",
+        "changeExisting": "Procedimentos prévios e achados diagnósticos permanecem separados do plano e do orçamento.",
+        "changeReversible": "Desativar restaura imediatamente a visualização clássica de Diagnóstico sem perder nenhum dado.",
+        "limitations": "Pontes e contenções ainda não estão disponíveis nesta visualização.",
+        "toggleLabel": "Ativar o odontograma único para esta clínica",
+        "toggleDescription": "Aplica-se a todos os usuários desta clínica com permissão para visualizar planos de tratamento.",
+        "saved": "Configuração do odontograma único atualizada"
+      }
     }
   },
   "budget": {
@@ -729,7 +812,10 @@
     "errors": {
       "void": "Erro ao cancelar a fatura",
       "voidPayment": "Erro ao cancelar o pagamento"
-    }
+    },
+    "credited": "Estornada",
+    "partiallyCredited": "Parcialmente estornada ({amount})",
+    "creditedAmount": "Estornado"
   },
   "reports": {
     "billing": {
@@ -921,16 +1007,16 @@
     "receivedDate": "Data de recebimento"
   },
   "leads": {
-    "emptyHint": "Os pedidos de pessoas que já são pacientes vão diretamente para Reagendamentos — veja lá antes de assumir que o formulário não está funcionando.",
+    "emptyHint": "Os pedidos de pacientes existentes vão para «Pacientes por contatar»: consulte essa lista.",
     "actions": {
       "save": "Salvar"
     },
     "routing": {
-      "recallQueued": "{name} já é paciente — foi adicionada uma chamada de retorno aos Reagendamentos.",
-      "openRecalls": "Abrir Reagendamentos"
+      "recallQueued": "{name} já é paciente: foi adicionado um contato a «Pacientes por contatar».",
+      "openRecalls": "Abrir «Pacientes por contatar»"
     },
     "settings": {
-      "routingNote": "Os pedidos cujo telefone ou email já pertence a um paciente não criam um pedido novo — são adicionados aos Reagendamentos para uma chamada de retorno.",
+      "routingNote": "Se o telefone ou email já pertence a um paciente, o pedido vai para «Pacientes por contatar» para contato.",
       "capSave": "Salvar limite",
       "capSaved": "Limite diário salvo",
       "description": "Chave de integração e limite diário para as solicitações que seu site envia ao DentalPin.",
@@ -951,6 +1037,9 @@
       "save": "Não foi possível salvar o pedido",
       "settingsSave": "Não foi possível salvar as configurações",
       "settingsLoad": "Não foi possível carregar as configurações"
+    },
+    "fields": {
+      "availabilityHint": "Em que dias podemos contatar?"
     }
   },
   "migrationImport": {
@@ -1035,7 +1124,7 @@
   },
   "recalls": {
     "title": "Reagendamentos",
-    "noRecallsThisMonth": "Sem reagendamentos pendentes este mês",
+    "noMatchingRecalls": "Nenhum reagendamento corresponde aos filtros",
     "setRecall": "Definir reagendamento",
     "setRecallShort": "Reagendamento",
     "history": "Histórico de reagendamentos",
@@ -1059,7 +1148,8 @@
     },
     "activeRecallHint": "Reagendamento ativo · toque para gerenciar",
     "actions": {
-      "save": "Salvar"
+      "save": "Salvar",
+      "logAttempt": "Registrar contato"
     },
     "settings": {
       "title": "Reagendamentos",
@@ -1079,6 +1169,13 @@
     },
     "attempts": {
       "unknownUser": "Usuário desconhecido"
+    },
+    "callList": "Pacientes por contatar",
+    "filters": {
+      "toCall": "Por contatar"
+    },
+    "logAttempt": {
+      "submit": "Registrar contato"
     }
   },
   "sdi_it": {
@@ -1402,5 +1499,55 @@
   "consumables": {
     "deleteMessage": "Remover este vínculo? O tratamento não listará mais este item como consumível.",
     "empty": "Nenhum vínculo ainda. Use “Vincular consumível” para associar um tratamento a um item do estoque."
+  },
+  "productionReport": {
+    "title": "Produção por profissional",
+    "sortBy": "Ordenar por",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "sortedBy": "Ordenado por: {field} ({direction})",
+    "allProfessionals": "Todos os profissionais",
+    "unassigned": "Sem profissional",
+    "unknownProfessional": "Nome do profissional indisponível",
+    "unknownTreatment": "Tratamento sem nome",
+    "professional": "Profissional",
+    "from": "De",
+    "to": "Até",
+    "apply": "Consultar",
+    "date": "Data",
+    "patient": "Paciente",
+    "treatment": "Tratamento",
+    "tooth": "Dente",
+    "amount": "Valor",
+    "subtotal": "Subtotal",
+    "treatmentSubtotals": "Subtotais por tratamento",
+    "periodTotal": "Total do período",
+    "export": "Exportar CSV",
+    "print": "Imprimir",
+    "invalidRange": "Selecione um período válido.",
+    "loadError": "Não foi possível carregar o relatório.",
+    "exportError": "Não foi possível exportar o CSV.",
+    "empty": "Nenhuma produção corresponde a esses filtros."
+  },
+  "search": {
+    "placeholder": "Buscar pacientes, consultas, orçamentos, faturas, pagamentos…",
+    "label": "Buscar",
+    "hint": "Digite pelo menos 2 letras: um nome, telefone, documento de identificação ou número de documento.",
+    "button": "Buscar",
+    "open": "Abrir a busca",
+    "clear": "Limpar a busca",
+    "empty": "Nada encontrado. Tente o sobrenome, o telefone ou o número do documento.",
+    "error": "A busca falhou. Tente novamente.",
+    "more": "Há mais resultados. Refine a busca.",
+    "all": "Tudo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver mais {type}",
+    "groups": {
+      "patients": "Pacientes",
+      "appointments": "Consultas",
+      "budgets": "Orçamentos",
+      "invoices": "Faturas",
+      "payments": "Pagamentos"
+    }
   }
 }

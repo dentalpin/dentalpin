@@ -13,7 +13,7 @@ related_permissions:
   - treatment_consumables.write
 related_paths:
   - backend/app/modules/treatment_consumables/frontend/pages/treatment-consumables/index.vue
-last_verified_commit: 6db5f3eb
+last_verified_commit: 5103972f
 ---
 
 # Treatment consumables
@@ -33,6 +33,9 @@ many of them (e.g. root canal → 2 anesthetic vials). When a linked catalog tre
 - The history table shows every link with resolved names from both
   modules, the quantity with the item's own unit, and the note.
   Newest first, paginated.
+- An item deactivated in inventory keeps its links and shows an
+  **Inactive** badge. Performing the treatment does not deduct it;
+  reactivate the item to deduct it again, or unlink it.
 
 ## Who can use it
 

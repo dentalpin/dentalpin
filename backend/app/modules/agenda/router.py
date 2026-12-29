@@ -56,6 +56,7 @@ from .schemas import (
     CheckinResultResponse,
     CheckinTokenResponse,
     KanbanDaySnapshot,
+    ProfessionalAppointmentDay,
     ProfessionalVisitBatchUpdate,
     ProfessionalVisitResponse,
 )
@@ -66,6 +67,7 @@ from .service import (
     CabinetService,
     CheckinWindowError,
     InvalidTransitionError,
+    PatientNotFoundError,
 )
 from .tz import safe_zone
 from .visit_service import (
@@ -221,21 +223,6 @@ async def create_appointment(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[AppointmentResponse]:
     """Create a new appointment."""
-    if data.patient_id:
-        if not await AppointmentService.validate_patient_access(db, ctx.clinic_id, data.patient_id):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Patient not found",
-            )
-
-    if not await AppointmentService.validate_professional_access(
-        db, ctx.clinic_id, data.professional_id
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid professional: must be a dentist or hygienist in this clinic",
-        )
-
     try:
         appointment = await AppointmentService.create_appointment(
             db,
@@ -243,6 +230,8 @@ async def create_appointment(
             data.model_dump(exclude_unset=True),
             created_by=ctx.user_id,
         )
+    except PatientNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -323,22 +312,6 @@ async def update_appointment(
             detail="Appointment not found",
         )
 
-    if data.patient_id:
-        if not await AppointmentService.validate_patient_access(db, ctx.clinic_id, data.patient_id):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Patient not found",
-            )
-
-    if data.professional_id:
-        if not await AppointmentService.validate_professional_access(
-            db, ctx.clinic_id, data.professional_id
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid professional: must be a dentist or hygienist in this clinic",
-            )
-
     try:
         appointment = await AppointmentService.update_appointment(
             db,
@@ -346,6 +319,8 @@ async def update_appointment(
             data.model_dump(exclude_unset=True),
             changed_by=ctx.user_id,
         )
+    except PatientNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -823,6 +798,41 @@ async def public_appointment_checkin(
 
 
 # --- Professional visit days -------------------------------------------
+
+
+@router.get(
+    "/professional-appointment-days",
+    response_model=ApiResponse[list[ProfessionalAppointmentDay]],
+)
+async def list_professional_appointment_days(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    start: date_type = Query(...),
+    end: date_type = Query(...),
+    professional_id: UUID | None = Query(default=None),
+) -> ApiResponse[list[ProfessionalAppointmentDay]]:
+    """List clinic-local appointment counts for up to 62 inclusive dates."""
+    if not 0 <= (end - start).days < 62:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Expected start <= end and at most 62 dates",
+        )
+
+    rows = await AppointmentService.list_professional_appointment_days(
+        db,
+        ctx.clinic_id,
+        start=start,
+        end=end,
+        clinic_tz=safe_zone(ctx.clinic.timezone),
+        professional_id=professional_id,
+    )
+    return ApiResponse(
+        data=[
+            ProfessionalAppointmentDay(professional_id=professional, date=day, count=count)
+            for professional, day, count in rows
+        ]
+    )
 
 
 @router.get(

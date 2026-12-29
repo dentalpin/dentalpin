@@ -39,4 +39,10 @@ describe('invoice overdue', () => {
   it('a credit note is never overdue', () => {
     expect(isInvoiceOverdue({ ...issued('2020-01-01'), credit_note_for_id: 'x' }, new Date(2026, 0, 1))).toBe(false)
   })
+
+  it('a fully credited invoice is never overdue, while a partially credited one still is', () => {
+    const today = new Date(2026, 0, 10)
+    expect(isInvoiceOverdue({ ...issued('2026-01-01'), is_fully_credited: true }, today)).toBe(false)
+    expect(isInvoiceOverdue({ ...issued('2026-01-01'), is_fully_credited: false }, today)).toBe(true)
+  })
 })

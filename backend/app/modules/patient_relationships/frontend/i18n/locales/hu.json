@@ -16,6 +16,12 @@
         "guardian": "Gondviselő",
         "ward": "Gondozott",
         "other": "Egyéb"
+      },
+      "removeSibling": {
+        "title": "Testvérkapcsolat törlése",
+        "body": "{name} testvérként össze van kapcsolva velük is: {others}. {name} törlése csak {patient} mellől, vagy róluk is?",
+        "onlyThis": "Csak {patient} mellől",
+        "alsoOthers": "A többi testvér mellől is"
       }
     }
   }

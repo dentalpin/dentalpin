@@ -34,7 +34,7 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 
 const route = useRoute()
 const { t, locale, locales, loadLocaleMessages } = useI18n()
-const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar']
+const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar', 'fa']
 
 const clinicId = computed(() => String(route.params.clinicId || ''))
 const validClinic = validClinicId(clinicId.value)
@@ -46,6 +46,7 @@ const mode = ref<'cancel' | 'change'>('cancel')
 const token = ref('')
 const meta = ref<ManageMeta | null>(null)
 const config = ref<PublicBookingConfig | null>(null)
+const logoFailed = ref(false)
 const busy = ref(false)
 const errorKey = ref('')
 
@@ -57,6 +58,12 @@ const loadingSlots = ref(false)
 const accent = computed(() => {
   const value = config.value?.branding.accent_color || ''
   return /^#[0-9a-f]{6}$/i.test(value) ? value : '#127f83'
+})
+const clinicName = computed(() => config.value?.clinic_name || meta.value?.clinic_name || '')
+const showLogo = computed(() => Boolean(config.value?.branding.logo_url) && !logoFailed.value)
+const hideClinicName = computed(() => showLogo.value && Boolean(config.value?.branding.logo_includes_name))
+watch(() => config.value?.branding.logo_url, () => {
+  logoFailed.value = false
 })
 const textDir = computed(() => {
   const active = (locales.value as { code: string, dir?: string }[]).find(item => item.code === locale.value)
@@ -80,6 +87,22 @@ const when = computed(() => meta.value
   ? format(meta.value.start_time, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
   : '')
 const phoneHref = computed(() => meta.value?.clinic_phone ? `tel:${meta.value.clinic_phone.replace(/[^\d+]/g, '')}` : '')
+
+const secondaryAccentStyle = computed(() => accentForeground(accent.value) === '#ffffff'
+  ? { borderColor: accent.value, color: accent.value }
+  : {})
+
+function downloadIcs() {
+  const content = meta.value?.calendar?.content
+  if (!content) return
+  const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'appointment.ics'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
 
 function fail(error: unknown) {
   const status = error instanceof PublicBookingError ? error.status : 0
@@ -150,16 +173,34 @@ onMounted(async () => {
     stage.value = 'invalid'
     return
   }
+  mode.value = taken.intent
   token.value = taken.token
+  config.value = await api.config().catch(() => null)
+})
+
+watch([token, locale], async ([signedToken, language], _, onCleanup) => {
+  if (!signedToken || (stage.value !== 'loading' && stage.value !== 'open')) return
+  // Hide the previous language's download and ignore out-of-order replies.
+  if (meta.value) meta.value.calendar = null
+  let superseded = false
+  onCleanup(() => {
+    superseded = true
+  })
   try {
-    const [info, settings] = await Promise.all([api.manageMeta(taken.token), api.config().catch(() => null)])
+    const info = await api.manageMeta(signedToken, language)
+    if (superseded || (stage.value !== 'loading' && stage.value !== 'open')) return
+    const initial = stage.value === 'loading'
     meta.value = info
-    config.value = settings
     stage.value = 'open'
-    mode.value = taken.intent === 'change' && info.can_change ? 'change' : 'cancel'
-    if (mode.value === 'change') await loadSlots()
-  } catch {
-    stage.value = 'invalid'
+    if (!info.can_change) mode.value = 'cancel'
+    if (initial && mode.value === 'change') await loadSlots()
+  } catch (error) {
+    if (superseded || (stage.value !== 'loading' && stage.value !== 'open')) return
+    if (stage.value === 'loading' || (error instanceof PublicBookingError && error.status === 410)) {
+      stage.value = 'invalid'
+    } else {
+      fail(error)
+    }
   }
 })
 
@@ -175,12 +216,18 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
     <header class="flex items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-3">
         <img
-          v-if="config?.branding.logo_url"
-          :src="config.branding.logo_url"
-          alt=""
+          v-if="showLogo"
+          :src="config!.branding.logo_url!"
+          :alt="hideClinicName ? clinicName : ''"
           class="max-h-12 max-w-40 object-contain"
+          data-testid="manage-logo"
+          @error="logoFailed = true"
         >
-        <span class="truncate font-semibold">{{ config?.clinic_name || meta?.clinic_name }}</span>
+        <span
+          v-if="!hideClinicName"
+          class="truncate font-semibold"
+          data-testid="manage-clinic-name"
+        >{{ clinicName }}</span>
       </div>
       <label class="flex items-center gap-2 text-sm">
         <span class="sr-only">{{ t('onlineBooking.public.language') }}</span>
@@ -252,6 +299,41 @@ useHead({ title: () => config.value?.clinic_name || meta.value?.clinic_name || t
         </p>
         <p class="text-lg font-semibold">
           {{ when }}
+        </p>
+      </div>
+
+      <div
+        v-if="meta.calendar"
+        data-testid="manage-calendar"
+        class="space-y-3 rounded-md border border-[var(--ui-border)] p-4"
+      >
+        <h2 class="font-semibold">
+          {{ t('onlineBooking.manage.calendarTitle') }}
+        </h2>
+        <div class="flex flex-col gap-2.5">
+          <a
+            v-if="meta.calendar.google_url"
+            :href="meta.calendar.google_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="manage-calendar-google"
+            class="block w-full rounded-md px-4 py-2.5 text-center font-medium"
+            :style="{ backgroundColor: accent, color: accentForeground(accent) }"
+          >
+            {{ t('onlineBooking.manage.calendarGoogle') }}
+          </a>
+          <button
+            type="button"
+            data-testid="manage-calendar-ics"
+            class="w-full rounded-md border border-[var(--ui-border)] px-4 py-2.5 text-center font-medium"
+            :style="secondaryAccentStyle"
+            @click="downloadIcs"
+          >
+            {{ t('onlineBooking.manage.calendarIcs') }}
+          </button>
+        </div>
+        <p class="text-xs text-[var(--ui-text-muted)]">
+          {{ t('onlineBooking.manage.calendarNote') }}
         </p>
       </div>
 

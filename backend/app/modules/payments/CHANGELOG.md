@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
+- feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1915): Payment list searches ignore case and accents in patient names.
+- feat(#1963): Handle `treatment_plan.plan_deleted` in the same transaction, removing only the approved session entries for the patient and clinic.
+- fix(#1774): GET /reports/refunds is registered before GET /{payment_id}/refunds; the per-payment route matched first and answered 422 for "reports".
+- feat(#1818): lock the standalone earned entry on `odontogram.treatment.performer_changed` and update its professional in the same transaction. Session entries and amounts are preserved.
+
+- fix(#1905): `BudgetPaymentsCard` rounds the pending amount to cents and the shared `CollectAmountModal` prefills and compares amounts in cents. `total - collected` was passed as a float (120.3 − 100.1 = 20.200000000000003), so Collect prefilled `20.200000000000003` and typing the pending 20.20 said "pending after 0,00 €" instead of fully settled (or an excess of 0,00 €). The stored payment was already rounded; frontend only.
+- feat(#1835): expose a production report action on the payments report through the reports module slot.
+- feat: the patient name on `/payments` (desktop table and mobile cards) is a link to `/patients/{id}?tab=administration&adminMode=payments`, shown only with `patients.read`; frontend only.
+- fix: `POST /summary/by-patients` returns a new `credit` per patient (`max(0, net paid − performed work)`, the patient card's figure) and the patients list shows it next to the name. It showed `on_account_balance` (gross on-account allocations), so a patient whose money was already used by performed work or applied to an invoice appeared with credit. `on_account_balance` itself is unchanged.
+- feat(#1875): contributes a provider to the global record search (`payments/search.py`).
 - feat(#1688): set browser tab title for `/payments` (`Payments · DentalPin` / `Cobros · DentalPin`).
 - fix(#1542): `GET /filters/budgets-by-status` takes the budget list's `search`, `expired`, `valid_until_before`, `valid_until_after`, `date_from` and `date_to` (same meaning as `GET /budget/budgets`, via `BudgetService.list_filter_conditions`) and narrows the set by them before the 1000-id cap. The budget list applied them only after intersecting with the capped set, so with more than 1000 budgets of a payment status an older matching quote went missing.
 - fix(#1487): `GET /filters/budgets-by-status` takes an optional repeatable `budget_status` (the budget's workflow status) and narrows the set by it before the 1000-id cap, like `patient_id` / `assigned_professional_id`. The budget list intersected the capped set with its Status filter afterwards, so with more than 1000 unpaid budgets (drafts included) older accepted quotes went missing.

@@ -27,30 +27,41 @@ related_permissions:
 related_paths:
   - backend/app/modules/recalls/frontend/pages/recalls/index.vue
   - backend/app/modules/recalls/router.py
-last_verified_commit: 2fff8fb8
+last_verified_commit: 0000000
 ---
 
-# Call list
+# Patients to contact
 
 Monthly queue of patients to contact. Each row is a recall — who to
-call, why, when it's due, and what state it's in. Designed for the
+contact, why, when it's due, and what state it's in. Designed for the
 front desk to work top-down: press **Call**, log the attempt, and
 move the recall to its next state.
 
+
+![Contact cards across a month boundary, synthetic data](../../../../screenshots/recalls/contact-cards-desktop.png)
+
+![Mobile view with synthetic data](../../../../screenshots/recalls/contact-cards-mobile.png)
+
 ## At a glance
 
-- **Month filter** — defaults to the current month. The queue shows
-  recalls whose `due_month` falls inside the selected month.
-- **Four counters at the top** — *Due this week*, *Overdue*,
-  *Scheduled this month*, *Conversion rate*. They recompute as
-  filters change. Conversion is scheduled appointments / overdue
-  recalls for the month. *Due this week* counts open recalls with an
-  exact due date in the current Monday-to-Sunday week (clinic time);
-  month-only recalls count under the month, not the week.
-- **Extra filters** — reason, status, priority, plus an *Overdue*
-  toggle. Filter state lives in the URL so links are shareable.
-- **Default status:** *pending*. *Done*, *cancelled*, and *needs
-  review* rows only appear when you switch the status filter.
+- **To contact** is the default view. It includes *Pending* and *No answer*.
+  A scheduled recall returns here when its deadline passes without a
+  linked appointment. Select *Declined* under **Status** to review refusals. Select *All*
+  to see every status.
+- **Month** defaults to the current month. Choose **All months** to
+  clear the filter. **Show overdue** ignores the selected month and
+  displays **All months** and lists overdue calls. Turn it off
+  to restore the previous month selection.
+- The four cards are buttons: **This week**, **This month**, **Overdue**, and **Next month**. Use Tab and Enter or Space to activate them. The selected card stays marked. Every number equals the total of the list it opens, always **To contact**. Selecting a card clears reason, priority, patient and incompatible filters; changing a filter manually clears the selection.
+- **This week**, subtitled **with an exact day**, includes exact dates only, Monday through Sunday in the clinic timezone, across month and year boundaries. Month-only rows never appear here.
+- **This month**, subtitled **includes undated**, covers the whole current target month. **Next month** covers the following month. A month-only row reads, for example, **Jan, no day**.
+- **Overdue** keeps the existing rule: earlier target months or an exact date before today, including the current month.
+- **Conversion for &lt;month&gt;: 33%** appears below the cards; **–** means there are no contacted recalls in that month. Scheduled or completed recalls are divided by contacted recalls in the selected month, or the current month for all months and overdue. Each recall counts once. Manual completion requires a logged contact or linked appointment. Overdue scheduled recalls without a link still count as contacts without conversion.
+- To see **Scheduled this month**, select **Scheduled** and the current month.
+- **Show completed** sits beside **Status** and starts off. It only works with **All**: off hides *Done* and *Cancelled*, while retaining *Declined*. An individual status takes precedence and disables the switch. The URL stores `closed=1` when enabled.
+- **View all** from the patient summary opens their history: all months, all statuses and completed records visible, even for an archived or do-not-contact patient. Contact actions remain blocked where applicable.
+- Use **Reason**, **Status** and **Priority** to narrow the list.
+  The URL stores the filters for sharing.
 - **Automatic exclusions:** archived patients or patients with
   `do_not_contact = true` are kept out of the active queue; their
   recalls land in the **Needs review** bucket.
@@ -61,7 +72,7 @@ move the recall to its next state.
   your interface language, as on screen. The file opens in Excel with
   accents intact.
 - **Pages of 50** — under the list, *Showing X–Y of N* gives the
-  month's total and a pager moves between pages. Changing a filter or
+  filtered total and a pager moves between pages. Changing a filter or
   the month goes back to page 1; acting on a row re-reads the page you
   are on, so a recall that left the filter does not hide the next one.
 
@@ -69,15 +80,19 @@ move the recall to its next state.
 
 > Requires `recalls.write`.
 
-1. Click **Call** on the row. A small popover opens with the patient
-   phones and the outcome buttons.
-2. Pick the outcome: *No answer*, *Scheduled*, *Declined*, *Done*.
-   Each one logs an attempt and moves the recall to the matching
-   state.
-3. If the patient accepts an appointment, click **Schedule
-   appointment** on the row. The agenda opens with the patient
-   pre-selected; on save the recall is linked automatically and
-   moves to *contacted/scheduled*.
+1. Click **Call** to open the device's phone app. Use **No answer** to
+   log that outcome in one click.
+2. In **Log contact**, choose the channel and outcome. You can record
+   **Scheduled** before or after creating the appointment. The row
+   shows the date and outcome of the last attempt.
+3. Click **Book appointment** to open the agenda with the patient and
+   recall selected. Saving displays **Appointment linked**. If you already logged the
+   booking, use the *Scheduled* filter to find it.
+4. When you book directly in the agenda, automatic linking requires
+   exactly one eligible unlinked recall, including a scheduled one.
+   The appointment may have a different reason. Completing it marks
+   the recall *Done*. Cancelling it returns
+   it to *Pending* in **To contact**.
 
 ## Read past attempts
 
@@ -117,11 +132,10 @@ note. Logging a new attempt from the row refreshes the open log.
   recall is suggested for that reason.
 - **A patient with an already-booked appointment is still pending.**
   Auto-link only fires when **exactly one** active recall matches. If
-  two or more match, link it manually with **Schedule appointment**
-  on the row.
+  two or more match, select the recall before creating the appointment.
 - **A patient is missing from the queue.** Check whether the patient
   is archived or flagged *Do not contact* on their record — in either
   case the recall has moved to **Needs review** (status filter).
   Restoring an archived patient brings those recalls back to the queue.
-- **Conversion shows zero.** Either the selected month has no overdue
-  recalls yet, or none of them have been scheduled.
+- **Conversion shows “–”.** There are no contacted recalls in that
+  month. Attempts without bookings or completions give **0%**.

@@ -21,9 +21,11 @@ from .message_logs import (
     cancel_pending_message,
     count_recent_failed_messages,
     get_logs_summary,
+    get_patient_consent_status,
     retry_failed_message,
 )
 from .models import NotificationPreference
+from .open_days import CalendarStatus, clinic_calendar
 from .schemas import (
     ChannelAvailabilityResponse,
     ClinicNotificationSettingsResponse,
@@ -40,6 +42,7 @@ from .schemas import (
     MessageLogsSummaryResponse,
     NotificationPreferenceResponse,
     NotificationPreferenceUpdate,
+    PatientConsentStatusResponse,
     PushSubscribeTokenCreate,
     PushSubscribeTokenResponse,
     PushSubscriptionCreate,
@@ -299,7 +302,7 @@ async def update_patient_preferences(
 
 
 def _settings_response(
-    settings, available_channels: list[str]
+    settings, available_channels: list[str], open_days_status: CalendarStatus
 ) -> ClinicNotificationSettingsResponse:
     """Serialize clinic settings + the computed available_channels list."""
     return ClinicNotificationSettingsResponse(
@@ -309,8 +312,10 @@ def _settings_response(
         fallback_enabled=settings.fallback_enabled,
         sms_daily_limit=settings.sms_daily_limit,
         manual_channels=list(settings.manual_channels or []),
+        care_without_consent=bool(settings.care_without_consent),
         settings=settings.settings,
         available_channels=available_channels,
+        open_days_status=open_days_status,
         created_at=settings.created_at,
         updated_at=settings.updated_at,
     )
@@ -331,7 +336,8 @@ async def get_clinic_settings(
     """
     settings = await NotificationService.get_or_create_clinic_settings(db, ctx.clinic_id)
     available = await NotificationService.available_channels(db, ctx.clinic_id)
-    return ApiResponse(data=_settings_response(settings, available))
+    calendar_status, _ = await clinic_calendar(db, ctx.clinic_id)
+    return ApiResponse(data=_settings_response(settings, available, calendar_status))
 
 
 @router.put("/settings", response_model=ApiResponse[ClinicNotificationSettingsResponse])
@@ -349,6 +355,17 @@ async def update_clinic_settings(
     be available to this clinic (422 otherwise).
     """
     payload = data.model_dump(exclude_unset=True)
+    calendar_status, _ = await clinic_calendar(db, ctx.clinic_id)
+    reminder = (payload.get("settings") or {}).get("appointment_reminder", {})
+    if reminder.get("reminder_mode") == "open_days" and calendar_status != "available":
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Open-day reminders require the Schedules module to be installed and active."
+                if calendar_status == "schedules_unavailable"
+                else "Set weekly clinic opening hours before enabling open-day reminders."
+            ),
+        )
     current = await NotificationService.get_or_create_clinic_settings(db, ctx.clinic_id)
     available = await NotificationService.available_channels(db, ctx.clinic_id)
 
@@ -384,7 +401,7 @@ async def update_clinic_settings(
         payload["manual_channels"] = [preferred, *effective_manual]
 
     settings = await NotificationService.update_clinic_settings(db, ctx.clinic_id, payload)
-    return ApiResponse(data=_settings_response(settings, available))
+    return ApiResponse(data=_settings_response(settings, available, calendar_status))
 
 
 # ============================================================================
@@ -404,8 +421,10 @@ async def list_email_logs(
     template_key: str | None = Query(default=None, max_length=100),
     channel: str | None = Query(default=None, max_length=20),
     direction: Literal["outbound", "inbound", "all"] = Query(default="outbound"),
-    date_from: datetime | date | None = Query(default=None),
-    date_to: datetime | date | None = Query(default=None),
+    # ``date`` first: pydantic's union would read "2026-11-27" as a naive
+    # UTC-midnight datetime and skip the clinic-day bounds in _date_bounds.
+    date_from: date | datetime | None = Query(default=None),
+    date_to: date | datetime | None = Query(default=None),
     patient_search: str | None = Query(default=None, max_length=100),
     skip_category: Literal["consent"] | None = Query(default=None),
 ) -> PaginatedApiResponse[EmailLogResponse]:
@@ -512,6 +531,23 @@ async def cancel_message(
     except MessageActionError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return ApiResponse(data=updated)
+
+
+@router.get(
+    "/patients/{patient_id}/consent-status",
+    response_model=ApiResponse[PatientConsentStatusResponse],
+)
+async def get_patient_communication_consent_status(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("notifications.preferences.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[PatientConsentStatusResponse]:
+    """Read-only per-channel communication consent status for a patient."""
+    consent = await get_patient_consent_status(db, ctx.clinic_id, patient_id)
+    if consent is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
+    return ApiResponse(data=consent)
 
 
 # ============================================================================

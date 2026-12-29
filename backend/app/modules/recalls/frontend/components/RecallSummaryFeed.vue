@@ -111,7 +111,7 @@ function statusColour(status: Recall['status']): 'success' | 'info' | 'warning' 
     </ul>
     <div class="pt-2">
       <NuxtLink
-        :to="`/recalls?patient_id=${props.ctx.patient.id}`"
+        :to="`/recalls?patient_id=${props.ctx.patient.id}&month=&status=__any__&closed=1`"
         class="text-primary-accent hover:underline text-caption"
       >
         {{ t('recalls.viewAll') }} →

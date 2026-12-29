@@ -6,14 +6,18 @@ interface Props {
   patient: PatientExtended
   isMinor: boolean
   canEdit: boolean
+  canOpenFamily?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  canOpenFamily: false
+})
 
 const emit = defineEmits<{
   editContact: []
   editEmergency: []
   editGuardian: []
+  openFamily: []
 }>()
 
 const { t, te } = useI18n()
@@ -107,10 +111,7 @@ const guardianRelationshipLabel = computed(() => {
         :copy-aria-label="t('patients.contactInfo.copyEmail')"
       />
 
-      <div
-        v-if="formattedAddress"
-        class="flex items-start gap-3 py-2"
-      >
+      <div class="flex items-start gap-3 py-2">
         <UIcon
           name="i-lucide-map-pin"
           class="w-4 h-4 text-subtle shrink-0 mt-1"
@@ -122,7 +123,7 @@ const guardianRelationshipLabel = computed(() => {
           </dt>
           <dd class="text-body text-default break-words">
             <span
-              v-for="(line, idx) in formattedAddress"
+              v-for="(line, idx) in formattedAddress ?? ['—']"
               :key="idx"
               class="block"
             >{{ line }}</span>
@@ -224,15 +225,28 @@ const guardianRelationshipLabel = computed(() => {
           />
           {{ t('patients.legalGuardian.title') }}
         </h3>
-        <UButton
-          v-if="canEdit && patient.legal_guardian"
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-pencil"
-          size="sm"
-          :aria-label="t('patients.editLegalGuardian')"
-          @click="emit('editGuardian')"
-        />
+        <div class="flex items-center gap-1">
+          <UButton
+            v-if="canOpenFamily"
+            variant="soft"
+            color="primary"
+            icon="i-lucide-users"
+            size="xs"
+            data-test="open-family-from-guardian-card"
+            @click="emit('openFamily')"
+          >
+            {{ t('patients.family.action') }}
+          </UButton>
+          <UButton
+            v-if="canEdit && patient.legal_guardian"
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-pencil"
+            size="sm"
+            :aria-label="t('patients.editLegalGuardian')"
+            @click="emit('editGuardian')"
+          />
+        </div>
       </div>
 
       <div v-if="patient.legal_guardian">

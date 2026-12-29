@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
+- fix(#1909): the UPI QR / Checkout / payment-link chips in "Record payment" were disabled with an "Access denied" toast for every role but admin, because they read the admin-only settings. They now read `GET /razorpay/availability` (`payments.record.write`, answers only `available`).
 - fix(#1005): a failed first attempt on a UPI or card order no longer marks the request failed. Checkout lets the customer retry on the same order, and that retry's payment is now booked instead of being left for manual reconciliation.
 - refactor(#1329): dates, times and amounts in the frontend pass the UI language through `intlLocale()`, so a language can pin its calendar and digits; no change for any shipped language.
 - fix(#1132): a `refund.processed` webhook for a refund already marked failed answers 200 and is recorded in the webhook error health fields, instead of a 500 that Razorpay retried forever. The refund stays failed.

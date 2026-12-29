@@ -111,6 +111,15 @@ async function mountRow() {
 }
 
 describe('RecallRow attempt log (#1427)', () => {
+  it('makes month-only rows explicit and shows exact due days', async () => {
+    const w = await mountRow()
+    expect(w.text()).toContain('recalls.monthWithoutDay:')
+    await w.setProps({ recall: { ...recall, due_date: '2026-12-29' } } as never)
+    expect(w.text()).not.toContain('recalls.monthWithoutDay:')
+    expect(w.text()).toContain('Dec 29')
+    w.unmount()
+  })
+
   it('loads the attempts only when the row is expanded and lists them', async () => {
     const w = await mountRow()
     await flushPromises()

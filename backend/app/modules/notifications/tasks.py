@@ -135,7 +135,9 @@ def _reminder_hours_before(config: dict) -> float | None:
     return min(value, _REMINDER_HOURS_JOB_CAP)
 
 
-async def _remind_clinic(db: AsyncSession, clinic_id: UUID, hours_before: float) -> tuple[int, int]:
+async def _remind_clinic(
+    db: AsyncSession, clinic_id: UUID, hours_before: float, *, open_days: dict | None = None
+) -> tuple[int, int]:
     """Enqueue the due reminders for one clinic. Returns (sent, skipped)."""
     from app.core.auth.models import Clinic
     from app.modules.agenda.models import Appointment
@@ -146,7 +148,23 @@ async def _remind_clinic(db: AsyncSession, clinic_id: UUID, hours_before: float)
 
     # Calculate the reminder window
     now = datetime.now(UTC)
-    window_end = now + timedelta(hours=hours_before)
+    if open_days is None:
+        window_end = now + timedelta(hours=hours_before)
+    else:
+        from .open_days import reminder_window_end
+        from .schemas import OpenDaysReminderConfig
+
+        config = OpenDaysReminderConfig.model_validate(open_days)
+        window_end = await reminder_window_end(
+            db, clinic_id, now, config.open_days_before, config.send_at
+        )
+        if window_end is None:
+            logger.warning(
+                "Open-day calendar unavailable for clinic %s, falling back to hours_before=%s",
+                clinic_id,
+                hours_before,
+            )
+            window_end = now + timedelta(hours=hours_before)
 
     # Find appointments in the window that are still to come. Confirming a
     # visit doesn't turn its reminder off: the check-in link accepts
@@ -257,17 +275,19 @@ async def process_appointment_reminders() -> None:
     """Process and send appointment reminders.
 
     This job runs periodically and:
-    1. Gets all clinics with reminder enabled and auto_send=True
+    1. Gets all clinics with reminder enabled and auto_send=True (a clinic
+       without a settings row uses the defaults: enabled, auto_send, 24 h)
     2. For each clinic, finds appointments in the reminder window
     3. Checks if reminder was already sent (via email_logs)
     4. Sends reminder if not already sent
 
-    The reminder window is: now < start_time <= now + hours_before
+    The default reminder window is: now < start_time <= now + hours_before
 
     Each clinic runs in its own savepoint: a clinic whose stored settings or
     data make it fail is logged and skipped, and the other clinics still get
     their reminders (#1243).
     """
+    from app.core.auth.models import Clinic
     from app.modules.notifications.models import ClinicNotificationSettings
 
     logger.debug("Processing appointment reminders...")
@@ -276,13 +296,17 @@ async def process_appointment_reminders() -> None:
 
     try:
         async with async_session_maker() as db:
-            # Get all clinics with notification settings. Read the plain
-            # values up front: a rolled-back savepoint expires ORM objects.
-            # A fixed order keeps runs reproducible.
+            # Get every clinic with its notification settings. The settings
+            # row is created lazily (first GET /settings), so a clinic without
+            # one runs on the defaults, as confirmations already do (#1911).
+            # Read the plain values up front: a rolled-back savepoint expires
+            # ORM objects. A fixed order keeps runs reproducible.
             result = await db.execute(
-                select(
-                    ClinicNotificationSettings.clinic_id, ClinicNotificationSettings.settings
-                ).order_by(ClinicNotificationSettings.clinic_id)
+                select(Clinic.id, ClinicNotificationSettings.settings)
+                .outerjoin(
+                    ClinicNotificationSettings, ClinicNotificationSettings.clinic_id == Clinic.id
+                )
+                .order_by(Clinic.id)
             )
             all_settings = list(result.all())
 
@@ -312,7 +336,12 @@ async def process_appointment_reminders() -> None:
 
                 try:
                     async with db.begin_nested():
-                        sent, skipped = await _remind_clinic(db, clinic_id, hours_before)
+                        if reminder_config.get("reminder_mode") == "open_days":
+                            sent, skipped = await _remind_clinic(
+                                db, clinic_id, hours_before, open_days=reminder_config
+                            )
+                        else:
+                            sent, skipped = await _remind_clinic(db, clinic_id, hours_before)
                 except Exception:  # noqa: BLE001 — isolate one clinic's failure
                     logger.error(
                         "Error processing appointment reminders for clinic %s",

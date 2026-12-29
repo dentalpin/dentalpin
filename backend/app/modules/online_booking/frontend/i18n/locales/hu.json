@@ -64,6 +64,13 @@
     "duration": "Duration (minutes)",
     "acceptDate": "Date",
     "acceptTime": "Time",
+    "calendarTitle": "Pick on the calendar",
+    "calendarChooseProfessional": "Choose a professional to see their free times.",
+    "calendarFreeTimes": "Free times (from the professional's hours and agenda)",
+    "calendarNoFreeTimes": "No free times that day; pick another green day.",
+    "calendarLoading": "Looking for free times…",
+    "calendarPrev": "Previous month",
+    "calendarNext": "Next month",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
     "requestedTimePassed": "A kért időpont elmúlt",
@@ -85,6 +92,8 @@
     "publicUrl": "Public page URL",
     "assignedProfessional": "Responsible professional",
     "slotInterval": "Start interval (minutes)",
+    "requireEmailConfirmation": "Require email confirmation",
+    "confirmationMinutes": "Confirmation window (10–1440 minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
     "logo": "Logo",
@@ -102,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "A logó már tartalmazza a klinika nevét",
+    "logoIncludesNameHelp": "Csak a logó jelenik meg, anélkül hogy mellette megismételnénk a nevet.",
     "rules": "Szabályok",
     "appearance": "Megjelenés",
     "perDay": "Napi korlát",
@@ -117,7 +128,7 @@
     "days": "Nap",
     "public": {
       "title": "Időpontkérés",
-      "intro": "Válasszon időpontot, és adja meg elérhetőségeit. E-mailben küldünk Önnek egy hivatkozást a kérés megerősítéséhez.",
+      "intro": "Válasszon időpontot, és adja meg elérhetőségeit.",
       "language": "Nyelv",
       "chooseTitle": "Válasszon dátumot és a látogatás okát",
       "reason": "A látogatás oka",
@@ -150,8 +161,14 @@
       "confirmButton": "Kérés megerősítése",
       "receivedTitle": "Kérését megkaptuk!",
       "receivedBody": "Felvesszük Önnel a kapcsolatot a(z) {day} {hour} órai időpont megerősítése érdekében.",
+      "directIntro": "Megkaptuk időpontkérését a következő időpontra: {time}.",
+      "directPending": "Az időpontot még nem erősítettük meg.",
+      "directReview": "A rendelő ellenőrzi a naptárat, majd e-mailben megerősíti az időpontot vagy másikat javasol.",
+      "directSummary": "Ha nem találja az összefoglaló e-mailt, nézze meg a levélszemét mappát.",
+      "directPhone": "Kérdés esetén hívjon minket ezen a számon: {phone}.",
+      "directRestart": "Másik időpont kérése",
       "queuedTitle": "Ellenőrizze e-mailjeit",
-      "queuedBody": "Ha az adatok érvényesek, e-mailben kap egy hivatkozást a kérés megerősítéséhez. A hivatkozás 10 percig érvényes. Kért időpont: {day}, {hour}.",
+      "queuedBody": "Ha az adatok érvényesek, e-mailben kap egy hivatkozást a kérés megerősítéséhez. A hivatkozás érvényességi ideje: {duration}. Kért időpont: {day}, {hour}.",
       "unavailable": "Az online időpontfoglalás jelenleg nem érhető el.",
       "error": "A kérést nem sikerült befejezni. Kérjük, próbálja újra.",
       "conflict": "Ez az időpont már nem szabad. Kérjük, válasszon másikat.",
@@ -236,7 +253,28 @@
       "changeButton": "Időpont kérése",
       "conflict": "Ez az időpont már nem elérhető. Válasszon másikat.",
       "rateLimited": "Túl sok próbálkozás. Próbálja később.",
-      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt."
-    }
+      "error": "Hiba történt. Próbálja újra, vagy hívja a rendelőt.",
+      "calendarTitle": "Hozzáadás a naptáramhoz",
+      "calendarGoogle": "Google Naptár",
+      "calendarIcs": "Letöltés (.ics) · Apple / Outlook",
+      "calendarNote": "Csak a dátum, az időpont és a rendelő adatai. Egészségügyi adatok nélkül."
+    },
+    "latestStart": {
+      "title": "Online foglalás legkésőbbi kezdése",
+      "help": "Az online felületen nem jelennek meg az ennél később kezdődő időpontok. A rendelő továbbra is bármikor foglalhat.",
+      "unlimited": "Nincs korlát",
+      "example": "18:30 esetén az utolsó online időpont 18:30-kor kezdődik, hosszú kezelés esetén is.",
+      "description": "Éjfél óta eltelt percek a rendelő időzónájában.",
+      "days": {
+        "monday": "Hétfő",
+        "tuesday": "Kedd",
+        "wednesday": "Szerda",
+        "thursday": "Csütörtök",
+        "friday": "Péntek",
+        "saturday": "Szombat",
+        "sunday": "Vasárnap"
+      }
+    },
+    "pendingCounter": "Online kérések"
   }
 }

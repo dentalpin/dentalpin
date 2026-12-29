@@ -9,7 +9,7 @@ its state machine.
 
 ## Home reminders (#1587)
 
-Home queries seven local dates through useScheduleAvailability and falls back to tomorrow. The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
+Home queries seven clinic dates through useScheduleAvailability and falls back to tomorrow. Both the "today" list and the reminder day are the clinic's calendar day (`clinicNow`), sent as naive wall-clock bounds the API reads in the clinic zone (#1893). The optional notifications preview returns channel flags for the whole panel. A missing endpoint or send permission leaves confirmation independent. Bulk confirmation reuses the appointment transition per row for its authorization, audit trail and individual errors.
 
 ## Public API
 
@@ -102,7 +102,8 @@ duration-only edit uses the saved start instant to compute the new end.
 
 ## Events emitted
 
-- `appointment.scheduled` — new appointment; `send_patient_notification=false` opts out of patient confirmation without suppressing the event
+- `appointment.scheduled` — new appointment; `created_by` is the user who booked it (or accepted the online request, or ran the import). Optional `recall_id` is forwarded only on creation for subscribers to validate.
+  `send_patient_notification=false` opts out of patient confirmation without suppressing the event
 - `appointment.updated` — generic update
 - `appointment.status_changed` — published alongside specific status events; payload carries `from_status`/`to_status`/`changed_at`/`changed_by`
 - `appointment.cabinet_changed` — cabinet (re)assignment, payload includes `from_cabinet_id`/`to_cabinet_id` (nullable)
@@ -143,6 +144,9 @@ None.
   instant in the *device's* timezone (mobile showed 13:00 for a 12:00
   appointment on a phone one hour ahead of the clinic). Instant math
   (sorting, overlap, "starts in N min", timers) keeps using `new Date`.
+  The same goes the other way: a day window sent as a filter is the
+  clinic day, as naive bounds (`toWallClockIso()` in `utils/date.ts`),
+  and "today" is `clinicNow()`, not `new Date()` (#1899).
 
 - **Schedules must NOT be a dependency.** The `schedules` module depends
   on agenda; the data flow is one-way. Never declare
@@ -156,8 +160,12 @@ None.
   and `assign_cabinet` answer 400 for an inactive target; an appointment
   already in one keeps it on unrelated edits (the modal resends the
   cabinet). Frontend pickers go through `frontend/utils/activeCabinets.ts`.
-  The only bypass is `create_appointment(..., allow_inactive_cabinet=True)`,
+  The only bypass is `create_appointment(..., historical_import=True)`,
   used by `migration_import` to replay history; live paths never pass it.
+- **The service validates patient and professional.** `create_appointment`
+  and `update_appointment` raise `PatientNotFoundError` (other clinic or
+  archived) and `InvalidProfessionalError`; callers only map them. The same
+  `historical_import=True` skips it.
 - **Mobile free-slot computation is client-side** (#61). The composable
   `frontend/composables/useFreeSlots.ts` derives gaps from already-loaded
   appointments + the optional `schedules` availability payload. Do not

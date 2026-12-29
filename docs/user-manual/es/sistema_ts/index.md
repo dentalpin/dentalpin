@@ -27,7 +27,9 @@ Ambas páginas están en **Ajustes → Facturación e impuestos**:
   año con el plazo del **31 de enero** y los recuentos, y el tipo de gasto
   (`tipoSpesa`) por tratamiento del catálogo.
 - **Envíos al Sistema TS** — cada documento enviado, con su estado,
-  protocollo y mensajes; reintentar tras un rechazo; enviar ahora.
+  protocollo y mensajes; reintentar tras un rechazo; enviar ahora. Si ya
+  hay un envío en marcha, **Enviar ahora** muestra ceros; lo que ese envío
+  no incluya sale en el siguiente.
 
 En la ficha del paciente, la tarjeta **Oposición Sistema TS** registra la
 objeción del paciente: los documentos se envían igualmente, pero sin el
@@ -44,12 +46,16 @@ factura, un panel muestra lo enviado para esa factura.
   sanitarias normales (p. ej. `IC` para estética, no deducible).
 - Prueba primero: el entorno **Pruebas** habla con el servicio de test del
   Sistema TS; pasa a **Producción** cuando las respuestas sean aceptadas.
+  Lo enviado al servicio de pruebas no cuenta como presentado: tras el
+  cambio, todas las facturas pagadas desde la fecha de *Comunicar facturas emitidas desde*
+  se envían de nuevo a producción. Los envíos de prueba siguen en la lista,
+  marcados como **Pruebas**.
 
 ## Estados
 
 | Estado | Significado | Qué hacer |
 |---|---|---|
 | Por enviar | en cola para el siguiente ciclo | nada |
-| Aceptado / Aceptado con avisos | el Sistema TS devolvió un protocollo | nada; los avisos se muestran |
+| Aceptado / Aceptado con avisos | el Sistema TS devolvió un protocollo, o respondió que el documento ya estaba presentado (S017, o S023 en un reembolso; en ese caso no hay protocollo) | nada; los avisos se muestran. Si nunca habías enviado esa factura, comprueba que otra clínica con tu misma partita IVA no use los mismos números |
 | Rechazado | error bloqueante (p. ej. un codice fiscale no válido) | corrige los datos y **Reintentar** |
 | Fallido | el servicio no respondió tras ocho intentos | revisa las credenciales y **Reintentar** |

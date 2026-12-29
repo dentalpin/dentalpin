@@ -1,6 +1,6 @@
 ---
 module: payments
-last_verified_commit: 9d3fac6
+last_verified_commit: 3da239a6
 ---
 
 # Payments — events
@@ -13,6 +13,7 @@ Per-module slice of [`docs/events-catalog.md`](../../events-catalog.md)
 | Event | When | Consumers |
 |-------|------|-----------|
 | `payment.recorded` | A payment is registered | — |
+| `payments.session_performer_changed` | A session entry changed professional within the batch transaction. | patient_timeline |
 | `payment.allocated` | An allocation is created or moved (create / reallocate). **Published transactionally** (`db=db`, ADR 0019). | billing (`payment_bridge.reconcile_payment` — mirrors budget allocations onto the budget's invoices) |
 | `payment.refunded` | A refund is registered against a payment. **Published transactionally**. | billing (invoice status recompute, in-tx) |
 
@@ -29,8 +30,10 @@ leave an orphan entry behind (issue #183).
 | Event | Handler | Effect |
 |-------|---------|--------|
 | `odontogram.treatment.performed` | `payments/events.py::on_treatment_performed` | Upserts one `PatientEarnedEntry` with `source_session_id = NULL` for the event's `unit_price` — or, when an `accepted` budget has a line for the treatment, that line's ex-tax amount after line + prorated global discount (the figure treatment_plan reprices the sessions to, #1334) — minus what the treatment's session rows already booked (#891). Skips when `unit_price` is `null` — that means the revenue was already attributed per-session (see below). |
+| `odontogram.treatment.performer_changed` | `payments/events.py::on_treatment_performer_changed` | Locks the matching clinic, patient and treatment row with `source_session_id IS NULL` and updates only its professional. |
 | `odontogram.treatment.deleted` | `payments/events.py::on_treatment_deleted` | Deletes the treatment's NULL-session `PatientEarnedEntry`: a deleted treatment was not earned, and the row made the patient owe its price (#896). Per-session rows stay — they record sessions treatment_plan completed. |
 | `odontogram.treatment.status_changed` | `payments/events.py::on_treatment_status_changed` | Same as above when `old_status` is `performed` and `new_status` is not (the edit modal can set a performed treatment back to planned). |
+| `treatment_plan.plan_deleted` | `payments/events.py::on_plan_deleted` | With explicit opt-in, delete the listed session/treatment pairs for this clinic and patient in the publisher's transaction. The publisher excludes invoice-linked treatments. NULL-session rows, payments and allocations stay. |
 | `treatment_plan.item_session_completed` | `payments/events.py::on_session_completed` | Upserts one `PatientEarnedEntry` per session, keyed on `(treatment_id, source_session_id)`. Replaced the legacy `treatment_plan.treatment_completed` subscription with the multi-session feature. |
 
 **Exactly-once booking.** A treatment's price lands in the earned

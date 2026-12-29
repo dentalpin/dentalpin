@@ -57,7 +57,7 @@ rather than emitting per-call events.)
 
 | Event | Handler | Effect |
 |---|---|---|
-| `appointment.cancelled` | `events.on_appointment_cancelled` | create a `copilot_nudges` row ("fill the freed slot from recalls?"), deduped per appointment, same-day TTL |
+| `appointment.cancelled` | `events.on_appointment_cancelled` | create a `copilot_nudges` row ("fill the freed slot from recalls?"), deduped per appointment, only for a slot later today; expires when it begins (#1311) |
 
 Subscription only — copilot never imports the publisher (ADR 0003), so
 `depends = []` holds.
@@ -126,7 +126,7 @@ Subscription only — copilot never imports the publisher (ADR 0003), so
   writes a `copilot_nudges` row; the drawer (`CopilotNudges.vue`) renders
   the localized text + chat prompt from `kind` + `payload` (the row
   stores no copy, so it stays locale-correct). Deduped per clinic on
-  `dedupe_key`; `expires_at` is the next clinic-local midnight and expired
+  `dedupe_key`; `expires_at` is the start of the freed slot and expired
   rows are filtered out (no purge needed). `required_permission` gates
   visibility per viewer. Acting on a nudge sends its prompt as a chat
   turn and dismisses it.

@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: b40a1d2
+last_verified_commit: e53c3a3b
 ---
 
 # Invoice list
@@ -57,6 +57,7 @@ open invoices to issue, email, or void them.
 - **Search and filters.** Search by number or patient (first and
   last name in either order, e.g. "García Daniel").
   Filters: status, issue date range, series, and *with budget*.
+  You can omit accents in the name.
 - **Compliance.** When the `verifactu` module is installed,
   issuing an invoice queues the AEAT submission through the
   `invoice.issued` hook. The submission state is visible on the
@@ -65,6 +66,8 @@ open invoices to issue, email, or void them.
 The **Historical** badge identifies imported invoices. Their totals remain available in the list and in billing reports on the original issue date. Historical invoices do not appear in overdue results.
 
 An issued credit note is never overdue: it has no overdue marker and stays out of the overdue filter, even though its status stays *issued*.
+
+Original invoices covered by issued credit notes keep their real fiscal status (for example, *Issued*) next to the **Credited** badge (or **Partially credited** with the credited amount). Their balance due reflects the net remainder after live credit notes; once fully credited, the balance due is 0 and the invoice is excluded from overdue markers and the overdue filter.
 
 ## Find an invoice
 

@@ -60,6 +60,56 @@ async def test_create_then_duplicate_guard_updates_existing(
 
 
 @pytest.mark.asyncio
+async def test_call_queue_keeps_no_answer_and_filters_declined(
+    client: AsyncClient, auth_headers: dict, test_patient: Patient
+):
+    async def create(reason: str) -> str:
+        response = await client.post(
+            "/api/v1/recalls/",
+            headers=auth_headers,
+            json={"patient_id": str(test_patient.id), "due_month": "2026-08-01", "reason": reason},
+        )
+        assert response.status_code == 201
+        return response.json()["data"]["id"]
+
+    pending = await create("hygiene")
+    unanswered = await create("checkup")
+    declined = await create("post_op")
+    for recall_id, outcome in (
+        (unanswered, "voicemail"),
+        (unanswered, "no_answer"),
+        (declined, "declined"),
+    ):
+        result = await client.post(
+            f"/api/v1/recalls/{recall_id}/attempts",
+            headers=auth_headers,
+            json={"channel": "phone", "outcome": outcome},
+        )
+        assert result.status_code == 201
+        if outcome == "no_answer":
+            last = result.json()["data"]
+
+    async def fetch(status: str) -> dict:
+        response = await client.get(
+            "/api/v1/recalls/", headers=auth_headers, params={"status": status}
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    queue = await fetch("to_call")
+    assert queue["total"] == 2
+    rows = {r["id"]: r for r in queue["data"]}
+    assert set(rows) == {pending, unanswered}
+    assert rows[pending]["last_attempt"] is None
+    assert rows[unanswered]["last_attempt"] == {
+        "outcome": "no_answer",
+        "attempted_at": last["attempted_at"],
+    }
+    assert [r["id"] for r in (await fetch("contacted_declined"))["data"]] == [declined]
+    assert [r["id"] for r in (await fetch("pending"))["data"]] == [pending]
+
+
+@pytest.mark.asyncio
 async def test_create_recall_for_foreign_patient_rejected(
     client: AsyncClient,
     auth_headers: dict,
@@ -218,6 +268,45 @@ async def test_settings_lazy_create_and_update(
 
 
 @pytest.mark.asyncio
+async def test_overdue_ignores_month_and_matches_the_counter(
+    client: AsyncClient, auth_headers: dict, test_patient: Patient, db_session: AsyncSession
+):
+    from datetime import date
+
+    from app.modules.recalls.models import Recall
+
+    rows = [
+        Recall(
+            clinic_id=test_patient.clinic_id,
+            patient_id=test_patient.id,
+            reason="checkup",
+            due_month=month,
+            status=status,
+        )
+        for month, status in (
+            (date(2020, 1, 1), "pending"),
+            (date(2021, 2, 1), "contacted_no_answer"),
+            (date(2022, 3, 1), "contacted_declined"),
+            (date(2022, 4, 1), "contacted_scheduled"),
+            (date(2099, 1, 1), "pending"),
+        )
+    ]
+    db_session.add_all(rows)
+    await db_session.commit()
+    params = {"month": "2099-01-01", "status": "to_call", "overdue": True}
+    response = await client.get("/api/v1/recalls/", headers=auth_headers, params=params)
+    assert response.status_code == 200
+    body = response.json()
+    assert {r["id"] for r in body["data"]} == {str(rows[i].id) for i in (0, 1, 3)}
+    stats = await client.get("/api/v1/recalls/stats/dashboard", headers=auth_headers)
+    assert body["total"] == stats.json()["data"]["overdue"] == 3
+    csv = await client.get("/api/v1/recalls/export.csv", headers=auth_headers, params=params)
+    assert csv.status_code == 200
+    assert "2020-01-01" in csv.text and "2021-02-01" in csv.text
+    assert "2099-01-01" not in csv.text
+
+
+@pytest.mark.asyncio
 async def test_dashboard_stats_endpoint(
     client: AsyncClient, auth_headers: dict, test_patient: Patient
 ):
@@ -235,7 +324,7 @@ async def test_dashboard_stats_endpoint(
     assert res.status_code == 200
     stats = res.json()["data"]
     assert stats["overdue"] >= 1
-    assert isinstance(stats["conversion_rate"], float)
+    assert stats["conversion_rate"] is None
 
 
 @pytest.mark.asyncio

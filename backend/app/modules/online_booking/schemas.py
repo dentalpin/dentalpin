@@ -80,6 +80,8 @@ class _SettingsFields(BaseModel):
         default_factory=default_reasons, min_length=1, max_length=30, validate_default=True
     )
     enabled: bool = False
+    require_email_confirmation: bool = True
+    confirmation_minutes: int = Field(default=10, ge=10, le=1440)
     professional_id: UUID | None = None
     public_url: str | None = Field(default=None, max_length=500)
     accent_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
@@ -272,9 +274,20 @@ class ManageTokenInput(BaseModel):
     token: str = Field(min_length=30, max_length=1000)
 
 
+class ManageMetaInput(ManageTokenInput):
+    language: str | None = Field(
+        default=None, max_length=10, pattern=r"^[a-zA-Z]{2,3}(-[a-zA-Z]{2})?$"
+    )
+
+
 class ManageChangeInput(ManageTokenInput):
     start_time: datetime
     language: str | None = Field(default=None, max_length=10)
+
+
+class ManageCalendar(BaseModel):
+    content: str
+    google_url: str | None
 
 
 class ManageMeta(BaseModel):
@@ -290,6 +303,7 @@ class ManageMeta(BaseModel):
     can_change: bool
     reason: str | None = None
     slot_minutes: int | None = None
+    calendar: ManageCalendar | None = None
 
 
 class AcceptInput(BaseModel):
@@ -311,6 +325,16 @@ class RejectInput(BaseModel):
     message: str = Field(min_length=1, max_length=500)
 
 
+class PublicBranding(BaseModel):
+    logo_url: str | None = None
+    logo_includes_name: bool = False
+    accent_color: str | None = None
+    title_es: str | None = None
+    intro_es: str | None = None
+    title_en: str | None = None
+    intro_en: str | None = None
+
+
 class PublicConfig(BaseModel):
     clinic_name: str
     slot_minutes: int
@@ -320,7 +344,7 @@ class PublicConfig(BaseModel):
     redirect_url: str | None
     privacy_url: str | None
     embed_origins: list[str]
-    branding: dict[str, str | None]
+    branding: PublicBranding
     timezone: str
     reasons: list[ReasonInput]
 
@@ -344,8 +368,12 @@ class ConfirmOut(BaseModel):
     timezone: str
 
 
-class MessageOut(BaseModel):
+class RequestCreated(BaseModel):
     message: str
+    status: Literal["pending_confirmation", "confirmed"]
+    clinic_phone: str | None = None
+    confirmation_minutes: int | None = None
+    confirmation_hours: int | None = None
 
 
 class StatusOut(BaseModel):
@@ -355,6 +383,12 @@ class StatusOut(BaseModel):
 class AcceptOut(BaseModel):
     status: str
     appointment_id: UUID
+
+
+class StaffSlots(BaseModel):
+    """Free start times for the accept calendar (UTC instants, clinic-day grouping in the UI)."""
+
+    slots: list[datetime]
 
 
 class BookingRequestOut(BaseModel):

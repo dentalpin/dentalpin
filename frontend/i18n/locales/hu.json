@@ -18,7 +18,7 @@
     "staffTasks": "Csapatfeladatok",
     "patients": "Páciensek",
     "appointments": "Időpontnaptár",
-    "recalls": "Visszahívások",
+    "recalls": "Kapcsolatfelvételre vár",
     "expenses": "Kiadások",
     "inventory": "Készlet",
     "treatmentConsumables": "Kezelési fogyóeszközök",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nem kereshető",
-      "hint": "A páciens kimarad a hívólistából és az automatikus értesítésekből",
+      "hint": "A páciens nem jelenik meg a Kapcsolatfelvételre váró páciensek között és az automatikus üzenetküldésben",
       "badge": "Nem kereshető"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "Képalkotó vizsgálat",
         "orthoCaseCreated": "Fogszabályozási eset megnyitva",
         "orthoStatusChanged": "Fogszabályozási állapot frissítve",
-        "orthoControl": "Fogszabályozási kontroll"
+        "orthoControl": "Fogszabályozási kontroll",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Összes",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "A gondviselő címe",
       "notes": "Megjegyzések",
       "notesPlaceholder": "További megjegyzések...",
-      "remove": "Gondviselő eltávolítása"
+      "remove": "Gondviselő eltávolítása",
+      "lookup": {
+        "label": "Már regisztrált gondviselő keresése",
+        "placeholder": "Név, okmányszám vagy telefon...",
+        "searching": "Keresés...",
+        "noResults": "Nincs találat. Az adatokat kézzel is megadhatja.",
+        "sourcePatient": "Páciens",
+        "sourceGuardian": "Gondviselő",
+        "copiedFrom": "Adatok átmásolva innen: {name}. Ellenőrizze és mentse",
+        "confirmTitle": "Lecseréli a jelenlegi adatokat?",
+        "confirmBody": "A gondviselő adatai már ki vannak töltve. Lecseréli {name} adataira?",
+        "confirmAction": "Adatok cseréje",
+        "cancelAction": "Mégse"
+      }
+    },
+    "family": {
+      "action": "Család",
+      "title": "Család",
+      "subtitle": "Rendeljen hozzá közös törvényes képviselőt, és kapcsolja össze a testvéreket és szülőket egy lépésben.",
+      "steps": {
+        "step1": "Felnőtt",
+        "step2": "Gyermekek",
+        "step3": "Beállítások",
+        "step4": "Összegzés"
+      },
+      "adult": {
+        "heading": "Felelős felnőtt / törvényes képviselő",
+        "searchTab": "Meglévő keresése",
+        "newTab": "Új",
+        "unnamed": "ez a felnőtt",
+        "isPatientHint": "Ennek a felnőttnek van pácienskartonja, így szülőként is összekapcsolható.",
+        "notPatientHint": "Ez a felnőtt nem páciens: csak törvényes képviselőként kerül másolásra; a Kapcsolatok csak pácienskartonokat köt össze."
+      },
+      "children": {
+        "heading": "Kiválasztott gyermekek ({count}/{max})",
+        "originBadge": "Jelenlegi karton",
+        "newBadge": "Új",
+        "alreadySibling": "Már testvérként összekapcsolva",
+        "statusNoGuardian": "Nincs képviselő",
+        "statusSameGuardian": "Már ez a képviselője",
+        "statusOtherGuardian": "Már más képviselője van: {name} (zárolva, nem íródik felül)",
+        "statusNewPending": "A karton mentéskor jön létre",
+        "openRecord": "Karton megnyitása",
+        "searchLabel": "További gyermek hozzáadása",
+        "searchPlaceholder": "Páciens keresése név vagy telefon alapján...",
+        "adultIsChild": "{name} az 1. lépésben választott felnőtt, nem lehet egyben gyermek is. Vedd ki a listából.",
+        "adultAgeWarning": "Ez a személy {age} éves. Csak akkor add hozzá, ha idősebb testvér, nem a szülő."
+      },
+      "suggestions": {
+        "heading": "Lehetséges testvérek (javaslatok)",
+        "hint": "Soha nem kerülnek automatikusan kijelölésre: kattintson a Hozzáadás gombra.",
+        "reasons": {
+          "same_guardian_dni": "Azonos képviselő",
+          "same_phone": "Azonos telefon",
+          "same_address": "Azonos cím"
+        }
+      },
+      "newChild": {
+        "button": "+ Új gyermek",
+        "title": "Új gyermekkarton létrehozása",
+        "privacyHint": "A vezetéknév és elérhetőségek előtöltve. Okmányszám, egészségügyi adatok, megjegyzések és beleegyezések nem másolódnak.",
+        "nameRequired": "Adja meg a kereszt- és vezetéknevet.",
+        "similarTitle": "Valamelyikük az?",
+        "useExisting": "Ezt a kartont használom",
+        "createAnyway": "Új karton létrehozása mégis",
+        "addToFamily": "Hozzáadás a családhoz"
+      },
+      "options": {
+        "applyGuardian": "{name} beállítása törvényes képviselőnek",
+        "linkSiblings": "Gyermekek összekapcsolása testvérként",
+        "linkParent": "{name} összekapcsolása minden gyermek szülőjeként",
+        "perChildHeading": "Gyermekenkénti beállítások",
+        "excludeFromSiblings": "Kizárás a testvérkapcsolatból",
+        "childNotePlaceholder": "Opcionális megjegyzés..."
+      },
+      "relationshipsModuleInactive": "A testvérek összekapcsolásához aktiválja a Kapcsolatok modult.",
+      "summary": {
+        "heading": "Összegzés mentés előtt",
+        "newChildren": "{count} új karton jön létre",
+        "guardianApply": "Képviselő {count} kartonhoz",
+        "guardianSame": "{count} kartonnál már ez a képviselő",
+        "guardianSkipped": "{count} karton kihagyva (más képviselő)",
+        "siblingLinks": "{count} testvérkapcsolat",
+        "parentLinks": "{count} szülő-gyermek kapcsolat"
+      },
+      "result": {
+        "success": "Családi módosítások mentve.",
+        "createdNew": "Karton létrehozva",
+        "statusApplied": "Képviselő alkalmazva",
+        "statusSame": "Már ez a képviselője volt",
+        "statusHasOther": "Kihagyva (más képviselő: {name})",
+        "statusNotFound": "Karton nem található",
+        "relationshipsSummary": "Kapcsolatok: {created} létrehozva, {existing} már létezett, {rejected} elutasítva."
+      },
+      "errors": {
+        "createChild": "Nem sikerült létrehozni az új gyermekkartonját.",
+        "applyGuardian": "Nem sikerült alkalmazni a törvényes képviselőt.",
+        "linkRelationships": "Nem sikerült létrehozni a családi kapcsolatokat."
+      },
+      "retry": "Újrapróbálás",
+      "retryRelationships": "Kapcsolatok újrapróbálása"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "Időpont foglalása",
     "noBudgets": "A páciensnek nincs árajánlata",
     "createBudget": "Árajánlat készítése",
-    "viewAllBudgets": "Összes árajánlat megtekintése",
     "activePlan": "Aktív terv",
     "noActivePlan": "Nincs aktív terv",
     "viewPlan": "Terv megnyitása",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "A fogaknak ugyanazon a fogíven kell lenniük"
       },
       "sectionLabel": "Több fogat érintő kezelések"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "Eltávolítja a következőt a tervből: {name}? Ez a művelet nem vonható vissza.",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "Hét",
     "prevWeek": "Előző hét",
     "nextWeek": "Következő hét",
+    "jump": {
+      "open": "Ugrás másik dátumra",
+      "title": "Ugrás…",
+      "in2Weeks": "2 hét múlva",
+      "in1Month": "1 hónap múlva",
+      "in3Months": "3 hónap múlva",
+      "in6Months": "6 hónap múlva",
+      "prevMonth": "Előző hónap",
+      "nextMonth": "Következő hónap",
+      "legend": "A pontok a már foglalt időpontokkal rendelkező napokat jelölik",
+      "withAppointments": "van időpont"
+    },
     "selectPatient": "Válasszon pácienst",
     "selectProfessional": "Válasszon kezelőorvost",
     "openPatientFile": "Páciens kartonjának megnyitása",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Megjelölt rendelési nap",
+      "legendAppointments": "Foglalt időpontok",
+      "appointmentDaysError": "Az időpontok száma nem tölthető be. A rendelési napok továbbra is szerkeszthetők.",
+      "appointmentCount": "{name}: {count} időpont",
+      "visitMark": "{name}: megjelölt rendelési nap",
       "button": "Rendelési napok",
       "modalTitle": "Szakorvosok rendelési napjai",
       "modalSubtitle": "Jelölje meg, mely napokon jön a szakember a rendelőbe. Csak tájékoztató jellegű — nem nyit vagy zár időpontokat.",
       "badgeLabel": "Rendel",
-      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez. A színes pontok az adott napon érkező többi szakembert mutatják.",
+      "hint": "Kattintson a napokra a kijelöléshez vagy törléshez.",
       "allDay": "Egész nap",
       "startTime": "Kezdés",
       "endTime": "Befejezés",
@@ -1315,6 +1445,32 @@
       "completed": "Befejezve",
       "invoiced": "Számlázva",
       "empty": "Nincs adat ezen a héten"
+    },
+    "pending": {
+      "title": "Függőben",
+      "allCaughtUp": "Minden naprakész",
+      "partialError": "Néhány számlálót nem sikerült betölteni"
+    }
+  },
+  "search": {
+    "placeholder": "Betegek, időpontok, árajánlatok, számlák, befizetések keresése…",
+    "label": "Keresés",
+    "hint": "Írjon be legalább 2 betűt: nevet, telefonszámot, azonosítót vagy bizonylatszámot.",
+    "button": "Keresés",
+    "open": "Keresés megnyitása",
+    "clear": "Keresés törlése",
+    "empty": "Nincs találat. Próbálkozzon a vezetéknévvel, a telefonszámmal vagy a bizonylatszámmal.",
+    "error": "A keresés nem sikerült. Próbálja újra.",
+    "more": "További találatok vannak. Szűkítse a keresést.",
+    "all": "Mind",
+    "filterLabel": "Szűrés típus szerint",
+    "showMore": "További {type} megjelenítése",
+    "groups": {
+      "patients": "Betegek",
+      "appointments": "Időpontok",
+      "budgets": "Árajánlatok",
+      "invoices": "Számlák",
+      "payments": "Befizetések"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "Aktív felhasználó",
     "isProfessional": "Kezelőorvosként dolgozik",
     "isProfessionalHelp": "Megjelenik a naptárban, van munkarendje, és kezelések rendelhetők hozzá. Az adminisztrátor is dolgozhat kezelőként.",
+    "professionalId": "Kamarai nyilvántartási szám",
+    "professionalIdHelp": "Opcionális. Megjelenik a beleegyező nyilatkozatokon.",
     "userInactiveNote": "(Nem tud bejelentkezni)",
     "saveChanges": "Módosítások mentése",
     "noCabinets": "Nincs beállított kezelő",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "Nem sikerült törölni"
   },
   "common": {
+    "viewPdf": "PDF megtekintése",
+    "pdfLoadError": "A PDF betöltése nem sikerült. Próbálja újra.",
     "andMore": "+{count} további",
     "save": "Mentés",
     "add": "Hozzáadás",
@@ -1933,6 +2093,7 @@
     "categoryOrder": "Sorrend",
     "noCategories": "Nincs kategória. Hozzon létre egyet, vagy töltse be az alapkatalógust.",
     "inactiveCategories": "Inaktív kategóriák",
+    "inactiveCategoryGroup": "Törölt kategóriák kezelései",
     "reactivate": "Újraaktiválás",
     "deleteCategoryConfirm": "A kategória inaktiválódik; a kezelései megmaradnak. Folytatja?",
     "systemCategoryNote": "Rendszerkategóriák nem szerkeszthetők és nem törölhetők.",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "Minden állapot"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Törli ezt a kezelési tervet?",
@@ -2221,12 +2391,90 @@
       "cta": "Terv megnyitása"
     },
     "viewDraftBudget": "Árajánlat {number} (piszkozat)",
+    "nextSession": {
+      "instalment": "Következő részlet: {n}/{total}",
+      "session": "Következő alkalom: {n}/{total}",
+      "itemTotal": "A kezelés összesen: {amount}"
+    },
     "followup": {
       "subtitle": "A vizit alábbi tervezett kezelései nem lettek elvégzettként megjelölve:",
       "markPerformed": "Elvégzettként megjelöl",
       "performedBy": "Elvégezte",
       "marked": "Elvégzettként megjelölve: {count}."
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "A módosítást nem sikerült visszavonni. Kérjük, távolítsa el manuálisan a(z) {id} kezelést a(z) {tooth} fogról.",
+      "removeUnverified": "Az előző kezelés eltávolítása nem volt ellenőrizhető. Töltse újra a fogtérképet, és ellenőrizze a(z) {tooth} fogat, mielőtt eltávolítja a(z) {id} új kezelést.",
+      "title": "Egységes fogtérkép",
+      "intentPlan": "Hozzáadás a tervhez",
+      "intentExisting": "Meglévő ellátás",
+      "intentDiagnosis": "Diagnózis",
+      "outsideTitle": "Terv nélkül",
+      "outsideExisting": "Meglévő (nem része a tervnek)",
+      "outsidePlanned": "Terv nélkül rögzítve",
+      "banner": {
+        "existing": "Korábbi ellátások rögzítése: nem kerül bele a tervbe",
+        "plan": "Tervezett kezelések rögzítése: innen készül az árajánlat"
+      },
+      "legend": {
+        "existing": "Meglévő vagy elvégzett",
+        "planned": "Tervezett («P» jelzéssel)",
+        "finding": "Leletek (szuvasodás, törések…): a Diagnózis nézetben"
+      },
+      "hint": {
+        "diagnosis": "A páciens állapota: szuvasodás, elváltozások",
+        "existing": "Korábban elvégzett ellátások; nem kerülnek bele a tervbe",
+        "plan": "Elvégzendő kezelések; innen készül az árajánlat"
+      },
+      "planLines": "Szükséges kezelések",
+      "emptyPlan": "Még nincs rögzített tétel. Válasszon kezelést, majd kattintson a fogra.",
+      "total": "Összesen",
+      "draftPlan": "Terv piszkozat",
+      "changeFaces": "Felszínek módosítása",
+      "saveFaces": "Felszínek mentése",
+      "remove": "Eltávolítás",
+      "markPerformed": "Megjelölés elvégzettként",
+      "performedBy": "Elvégezte",
+      "existingNote": "Ez a kezelés már el lett végezve, és nem része a kezelési tervnek.",
+      "reload": "Újratöltés",
+      "multiToothUnavailable": "A hidak és sínek még nem érhetők el az egységes fogtérképen.",
+      "added": "Hozzáadva",
+      "performed": "Elvégzettként megjelölve",
+      "pickProfessional": "Válassza ki az ellátó szakembert",
+      "noRights": "Az Ön jogosultsága csak a fogtérkép megtekintését engedélyezi.",
+      "selected": "{tooth}. fog",
+      "enableSwitch": "Egységes fogtérkép (próba)",
+      "done": "Elvégezve",
+      "budgetTitle": "Árajánlat",
+      "confirmPlan": "Terv jóváhagyása",
+      "confirmWaiting": "Az árajánlat akkor jön létre, amint a fogorvos jóváhagyja a tervet.",
+      "confirmHint": "Csak a fogorvos hagyhatja jóvá a tervet.",
+      "presentBudget": "Árajánlat bemutatása",
+      "presented": "Árajánlat bemutatva",
+      "editAmounts": "Összegek szerkesztése",
+      "acceptInClinic": "Elfogadás rögzítése",
+      "goCollect": "Tovább a fizetéshez",
+      "confirmedToast": "Terv jóváhagyva",
+      "confirmedPlan": "Jóváhagyott terv",
+      "confirmedLineNote": "Ez a terv már jóvá van hagyva: itt csak elvégzettként jelölhető meg. Módosításhoz nyissa meg újra a Kezelési tervek menüpontban.",
+      "looseNote": "Ez a kezelés egyetlen tervben sem szerepel.",
+      "removeLooseTitle": "Kezelés eltávolítása az odontogramból",
+      "removeLooseDescription": "Ez a kezelés törlődik az odontogramból. Szeretné folytatni?",
+      "settings": {
+        "title": "Egységes fogtérkép",
+        "description": "Egyetlen fogtérképen egyesíti a leleteket, a tervezett kezeléseket és az elvégzett ellátásokat a páciens klinikai kartonján.",
+        "intro": "Bekapcsolva a Páciens › Klinikai › Diagnózis nézet a klasszikus Diagnózis képernyő helyett az egységes fogtérképet nyitja meg.",
+        "changesHeading": "Mi változik",
+        "changePlan": "A szükségesként rögzített kezelések közvetlenül a páciens piszkozattervébe kerülnek, és jóváhagyással árajánlat készül belőlük.",
+        "changeExisting": "A korábbi ellátások és a diagnosztikai leletek elkülönülnek a tervtől és az árajánlattól.",
+        "changeReversible": "Kikapcsolása adatvesztés nélkül azonnal visszaállítja a klasszikus Diagnózis nézetet.",
+        "limitations": "A hidak és sínek ebben a nézetben még nem érhetők el.",
+        "toggleLabel": "Egységes fogtérkép engedélyezése ebben a rendelőben",
+        "toggleDescription": "A rendelő minden olyan felhasználójára érvényes, aki jogosult a kezelési tervek megtekintésére.",
+        "saved": "Az egységes fogtérkép beállítása frissült"
+      }
+    },
+    "pendingCounter": "Időpont nélküli tervek"
   },
   "pipeline": {
     "title": "Terv-pipeline",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "Küldés a páciensnek",
       "accept": "Árajánlat elfogadása",
+      "sendAgain": "Újraküldés",
       "acceptPartial": "Kijelöltek elfogadása",
       "reject": "Elutasítás",
       "cancel": "Árajánlat törlése",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "Lejárt",
-      "expiresIn": "{days} nap múlva lejár"
+      "expiresIn": "{days} nap múlva lejár",
+      "expiresToday": "Ma jár le"
     },
     "pdf": {
       "generating": "PDF készítése...",
@@ -2637,7 +2887,8 @@
         "save": "Mentés"
       },
       "saved": "Beállítások elmentve"
-    }
+    },
+    "pendingCounter": "Megválaszolatlan árajánlatok"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "Engedélyezve",
     "autoSend": "Automatikus küldés",
     "options": "Beállítások",
+    "missingSchedules": "Az időbeosztás nem aktív. Az emlékeztető órákban számol.",
+    "missingHours": "Nincs heti rendelési idő. Beállításáig az emlékeztető órákban számol.",
+    "reminderMode": "Emlékeztető időzítése",
+    "recallOnCreation": "Küldés létrehozáskor",
+    "recallDaysBefore": "{count} nappal előtte | {count} nappal előtte",
+    "byHours": "órával előtte | órával előtte",
+    "byOpenDays": "rendelési nappal előtte | rendelési nappal előtte",
+    "openDaysHint": "Azok a napok, amikor a rendelő zárva tart, nem számítanak bele. Ha 1 napot választ, a hétfői időpont emlékeztetőjét pénteken küldi el a rendszer, ha aznap nyitva van a rendelő.",
+    "atClinicTime": "ekkor:",
+    "calendarRange": "Adjon meg 1–30 napot és érvényes időpontot.",
     "hoursBefore": "órával előtte",
+    "sendPrefix": "Küldés",
+    "atClinicTimeLabel": "Küldési időpont (a rendelő ideje szerint)",
+    "fallbackToggle": "Tartalék: {hours} óra",
+    "fallbackIntro": "Ha nincs naptár, küldés",
     "hoursBeforeRange": "Adjon meg egy egész óraszámot 1 és 168 között.",
     "testConnection": "Kapcsolat tesztelése",
     "testEmailTitle": "Teszt e-mail küldése",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "Keresés szám vagy páciens alapján...",
     "notFound": "A számla nem található",
     "historical": "Történeti",
+    "credited": "Jóváírva",
+    "partiallyCredited": "Részben jóváírva ({amount})",
+    "creditedAmount": "Jóváírt összeg",
     "draftNoNumber": "Piszkozat",
     "details": "Részletek",
     "invoiceNumber": "Számlaszám",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "Kezelési terv"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Riportok",
     "subtitle": "A rendelő elemzései és statisztikái",
     "viewReports": "Riportok megtekintése",
@@ -3655,5 +3964,34 @@
     "phone": "Telefon",
     "mail": "E-mail",
     "optedIn": "WhatsApp hozzájárulással"
+  },
+  "productionReport": {
+    "title": "Teljesítmény szakemberenként",
+    "sortBy": "Rendezés",
+    "ascending": "Növekvő",
+    "descending": "Csökkenő",
+    "sortedBy": "Rendezés alapja: {field} ({direction})",
+    "allProfessionals": "Minden szakember",
+    "unassigned": "Nincs hozzárendelve",
+    "unknownProfessional": "A szakember neve nem áll rendelkezésre",
+    "unknownTreatment": "Név nélküli kezelés",
+    "professional": "Szakember",
+    "from": "Kezdő dátum",
+    "to": "Záró dátum",
+    "apply": "Jelentés lekérése",
+    "date": "Dátum",
+    "patient": "Páciens",
+    "treatment": "Kezelés",
+    "tooth": "Fog",
+    "amount": "Összeg",
+    "subtotal": "Részösszeg",
+    "treatmentSubtotals": "Kezelésenkénti részösszegek",
+    "periodTotal": "Időszaki összesen",
+    "export": "CSV exportálása",
+    "print": "Nyomtatás",
+    "invalidRange": "Válasszon érvényes dátumtartományt.",
+    "loadError": "A jelentés betöltése nem sikerült.",
+    "exportError": "A CSV exportálása nem sikerült.",
+    "empty": "A szűrőknek megfelelő teljesítmény nem található."
   }
 }

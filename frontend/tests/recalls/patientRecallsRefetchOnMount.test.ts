@@ -57,6 +57,12 @@ describe('patient summary recall surfaces', () => {
     expect(card.text()).toContain('recalls.reasons.hygiene')
     expect(feed.text()).toContain('recalls.reasons.hygiene')
     expect(get).toHaveBeenCalledWith(`/api/v1/recalls/patients/${PID}`)
+    for (const surface of [card, feed]) {
+      const history = surface.findAllComponents({ name: 'NuxtLink' }).find(b => String(b.props('to')).includes('/recalls?'))
+      expect(history?.props('to')).toBe(`/recalls?patient_id=${PID}&month=&status=__any__&closed=1`)
+    }
+    card.unmount()
+    feed.unmount()
   })
 
   it('card and feed mounting together share one request', async () => {

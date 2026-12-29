@@ -151,35 +151,43 @@ class BudgetWorkflowService:
             sent_by: User ID who triggered the send.
             send_method: How it was sent ("manual" for printed/handed,
                 "email" / "whatsapp" for a gateway send on that channel).
-                WhatsApp follows the exact email path: status ``sent``,
-                the existing ``public_token`` link, and ``budget.sent``
-                published with ``send_method=whatsapp`` so the
-                notifications module queues the message (issue #287).
+                Another send of the same sent version records delivery
+                history and publishes ``budget.sent`` without a transition.
             recipient_email: Email address if sent by email.
         """
         if send_method not in ("manual", "email", "whatsapp"):
             raise BudgetWorkflowError(f"Invalid send_method '{send_method}'")
         await BudgetWorkflowService._lock_status(db, budget)
-        if not BudgetWorkflowService.can_transition(budget.status, "sent"):
+        if budget.status != "sent" and not BudgetWorkflowService.can_transition(
+            budget.status, "sent"
+        ):
             raise BudgetWorkflowError(f"Cannot send budget from status '{budget.status}'")
 
         # Check budget has items
         if not budget.items:
             raise BudgetWorkflowError("Cannot send empty budget")
 
-        previous_status = budget.status
-        budget.status = "sent"
+        # Resolve how the patient proves who they are on the public link
+        # (ADR 0006). A code reception already set and shared stays valid.
+        if budget.public_auth_secret_hash is None:
+            budget.public_auth_method = await BudgetWorkflowService.resolve_public_auth_method(
+                db, budget.clinic_id, budget.patient_id
+            )
 
-        # Add history
-        await BudgetHistoryService.add_entry(
-            db,
-            clinic_id=budget.clinic_id,
-            budget_id=budget.id,
-            action="status_changed",
-            changed_by=sent_by,
-            previous_state={"status": previous_status},
-            new_state={"status": "sent"},
-        )
+        if budget.status != "sent":
+            previous_status = budget.status
+            budget.status = "sent"
+
+            # Add history
+            await BudgetHistoryService.add_entry(
+                db,
+                clinic_id=budget.clinic_id,
+                budget_id=budget.id,
+                action="status_changed",
+                changed_by=sent_by,
+                previous_state={"status": previous_status},
+                new_state={"status": "sent"},
+            )
 
         await BudgetHistoryService.add_entry(
             db,
@@ -208,6 +216,7 @@ class BudgetWorkflowService:
                 "send_method": send_method,
                 "recipient_email": recipient_email,
                 "custom_message": custom_message,
+                "sent_by": str(sent_by) if sent_by else None,
             },
             db=db,
         )
@@ -429,6 +438,8 @@ class BudgetWorkflowService:
                 "plan_id": str(plan_id) if plan_id else None,
                 "rejection_reason": reason,
                 "rejection_note": note,
+                # Null on a public-link reject: the patient acted.
+                "rejected_by": str(rejected_by) if rejected_by else None,
                 "occurred_at": datetime.now(UTC).isoformat(),
             },
             db=db,

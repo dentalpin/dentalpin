@@ -12,6 +12,8 @@ import { intlLocale } from '~~/app/utils/intlLocale'
 definePageMeta({ middleware: ['auth'] })
 
 const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const { can } = usePermissions()
 const toast = useToast()
 const tasksApi = useStaffTasks()
@@ -31,8 +33,14 @@ const page = ref(1)
 const PAGE_SIZE = 20
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 
+function parseStatusQuery(value: unknown): TaskStatus | 'all' {
+  return typeof value === 'string' && (STATUSES as string[]).includes(value)
+    ? value as TaskStatus
+    : 'all'
+}
+
 // 'all' sentinel keeps the filter clearable (USelect has no empty state).
-const filterStatus = ref<TaskStatus | 'all'>('all')
+const filterStatus = ref<TaskStatus | 'all'>(parseStatusQuery(route.query.status))
 
 async function load() {
   loading.value = true
@@ -59,7 +67,14 @@ function onPage(p: number) {
   load()
 }
 
-watch(filterStatus, () => {
+watch(filterStatus, (next) => {
+  const query = { ...route.query }
+  if (next === 'all') {
+    delete query.status
+  } else {
+    query.status = next
+  }
+  void router.replace({ query })
   page.value = 1
   load()
 })

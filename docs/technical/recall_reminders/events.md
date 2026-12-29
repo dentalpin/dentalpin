@@ -1,6 +1,6 @@
 ---
 module: recall_reminders
-last_verified_commit: 0000000
+last_verified_commit: dc249aa
 ---
 
 # recall_reminders — events
@@ -16,7 +16,7 @@ _This module does not publish any events._
 
 | Event | Handler | Effect |
 |-------|---------|--------|
-| `recall.created` | `handlers._on_recall_created` | Enqueues a `recall_reminder` notification for the recall's patient. |
+| `recall.created` | `handlers._on_recall_created` | Enqueues a `recall_reminder` in creation mode. In advance mode the job handles timing. |
 
 **Transactional (ADR 0019):** the handler declares `db` and runs
 inside `recalls`' own publish transaction, in a savepoint. Queues on
@@ -24,6 +24,8 @@ the publisher's session; nothing is sent here — the outbox tick owns
 the network I/O — so a rolled-back recall queues no reminder.
 `recalls/service.py`'s `RECALL_CREATED` publish passes `db=db` for
 this reason.
+
+The hourly job calls the gateway directly. It does not publish `recall.due`.
 
 ## Adding a new event
 

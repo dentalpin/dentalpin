@@ -13,6 +13,7 @@ export default defineNuxtConfig({
       { code: 'es', file: 'es.json' },
       { code: 'fr', file: 'fr.json' },
       { code: 'pt', file: 'pt.json' },
+      { code: 'zh-CN', file: 'zh-CN.json' },
       { code: 'ta', file: 'ta.json' },
       { code: 'te', file: 'te.json' },
       { code: 'hi', file: 'hi.json' },
@@ -20,7 +21,8 @@ export default defineNuxtConfig({
       { code: 'pl', file: 'pl.json' },
       { code: 'it', file: 'it.json' },
       { code: 'hu', file: 'hu.json' },
-      { code: 'ar', file: 'ar.json' }
+      { code: 'ar', file: 'ar.json' },
+      { code: 'fa', file: 'fa.json' }
     ],
     langDir: 'locales'
   }

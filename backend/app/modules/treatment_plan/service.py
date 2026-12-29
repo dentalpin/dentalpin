@@ -17,8 +17,14 @@ from app.core.auth.models import ClinicMembership
 from app.core.events import event_bus
 from app.core.events.types import EventType
 from app.core.i18n_names import catalog_name
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_today_for
 from app.modules.agenda.models import Appointment
+from app.modules.billing.earned_entries import (
+    EarnedEntriesPreview,
+    invoice_treatment_links,
+    session_entries_preview,
+)
 from app.modules.odontogram.models import Treatment
 from app.modules.patients.models import Patient
 
@@ -312,6 +318,39 @@ async def _plan_number_holding(db: AsyncSession, clinic_id: UUID, treatment_id: 
     return None if row is None else (row[0] or "")
 
 
+def _treatment_added_payload(
+    plan: TreatmentPlan, item: PlannedTreatmentItem, user_id: UUID | None
+) -> dict:
+    """Snapshot payload of ``treatment_plan.treatment_added`` — see ADR 0003.
+
+    The budget module subscribes without importing treatment_plan/odontogram
+    models. ``item.treatment`` (with teeth) and ``item.sessions`` must be loaded.
+    """
+    treatment = item.treatment
+    primary_tooth = treatment.teeth[0].tooth_number if treatment and treatment.teeth else None
+    primary_surfaces = treatment.teeth[0].surfaces if treatment and treatment.teeth else None
+    budget_qty, budget_unit_price = _budget_line_pricing(item)
+    return {
+        "plan_id": str(plan.id),
+        "item_id": str(item.id),
+        "treatment_id": str(item.treatment_id),
+        "clinic_id": str(plan.clinic_id),
+        "patient_id": str(plan.patient_id),
+        "budget_id": str(plan.budget_id) if plan.budget_id else None,
+        "catalog_item_id": (
+            str(treatment.catalog_item_id) if treatment and treatment.catalog_item_id else None
+        ),
+        "tooth_number": primary_tooth,
+        "surfaces": primary_surfaces,
+        "quantity": budget_qty,
+        "unit_price": (str(budget_unit_price) if budget_unit_price is not None else None),
+        "assigned_professional_id": (
+            str(item.assigned_professional_id) if item.assigned_professional_id else None
+        ),
+        "user_id": str(user_id) if user_id else None,
+    }
+
+
 TERMINAL_BUDGET_STATUSES = frozenset({"cancelled", "rejected", "expired"})
 
 
@@ -337,6 +376,16 @@ def _is_plan_locked(plan: TreatmentPlan) -> bool:
     if not plan.budget_id or plan.budget is None:
         return False
     return plan.budget.status in ("sent", "accepted")
+
+
+def _completed_sessions(plan: TreatmentPlan) -> list[tuple[UUID, UUID]]:
+    return [
+        (session.id, item.treatment_id)
+        for item in plan.items
+        if item.clinic_id == plan.clinic_id
+        for session in item.sessions
+        if session.status == "completed"
+    ]
 
 
 class TreatmentPlanService:
@@ -402,13 +451,13 @@ class TreatmentPlanService:
             base_where.append(
                 or_(
                     TreatmentPlan.plan_number.icontains(term, autoescape=True),
-                    TreatmentPlan.title.icontains(term, autoescape=True),
+                    fold_contains(TreatmentPlan.title, term),
                     TreatmentPlan.patient_id.in_(
                         select(Patient.id).where(
                             Patient.clinic_id == clinic_id,
                             or_(
-                                Patient.first_name.icontains(term, autoescape=True),
-                                Patient.last_name.icontains(term, autoescape=True),
+                                fold_contains(Patient.first_name, term),
+                                fold_contains(Patient.last_name, term),
                             ),
                         )
                     ),
@@ -599,8 +648,12 @@ class TreatmentPlanService:
         if plan.budget_id is not None:
             from app.modules.budget.models import Budget
 
-            await db.execute(select(Budget.id).where(Budget.id == plan.budget_id).with_for_update())
-        await db.refresh(plan, attribute_names=["status"], with_for_update=True)
+            await db.execute(
+                select(Budget.id)
+                .where(Budget.id == plan.budget_id, Budget.clinic_id == clinic_id)
+                .with_for_update()
+            )
+        await db.refresh(plan, attribute_names=["status", "deleted_at"], with_for_update=True)
         return plan
 
     @staticmethod
@@ -657,11 +710,24 @@ class TreatmentPlanService:
         return plan
 
     @staticmethod
+    async def deletion_preview(
+        db: AsyncSession, clinic_id: UUID, plan_id: UUID
+    ) -> EarnedEntriesPreview | None:
+        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        if plan is None:
+            return None
+        return await session_entries_preview(
+            db, clinic_id, plan.patient_id, _completed_sessions(plan)
+        )
+
+    @staticmethod
     async def delete(
         db: AsyncSession,
         clinic_id: UUID,
         plan_id: UUID,
         user_id: UUID,
+        *,
+        remove_earned_entries: bool = False,
     ) -> bool:
         """Soft delete a ``draft`` treatment plan.
 
@@ -676,7 +742,7 @@ class TreatmentPlanService:
         Treatments are always preserved as clinical history.
         """
         plan = await TreatmentPlanService._get_locked(db, clinic_id, plan_id)
-        if not plan:
+        if not plan or plan.deleted_at is not None:
             return False
         if plan.status != "draft":
             raise PlanNotDeletableError(f"Cannot delete plan in status '{plan.status}'")
@@ -700,6 +766,26 @@ class TreatmentPlanService:
 
         await TreatmentPlanService._cleanup_orphan_planned_treatments(db, clinic_id, plan, user_id)
         plan.deleted_at = datetime.now(UTC)
+        sessions = _completed_sessions(plan)
+        if remove_earned_entries and sessions:
+            # Recheck in this transaction. The client never supplies the eligible IDs.
+            links = await invoice_treatment_links(db, clinic_id, plan.patient_id)
+            sessions = [(sid, tid) for sid, tid in sessions if tid not in links]
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_PLAN_DELETED,
+            {
+                "clinic_id": str(clinic_id),
+                "patient_id": str(plan.patient_id),
+                "plan_id": str(plan_id),
+                "remove_earned_entries": remove_earned_entries,
+                "sessions": [
+                    {"session_id": str(sid), "treatment_id": str(tid)} for sid, tid in sessions
+                ]
+                if remove_earned_entries
+                else [],
+            },
+            db=db,
+        )
         return True
 
     @staticmethod
@@ -814,7 +900,11 @@ class TreatmentPlanService:
 
     @staticmethod
     async def add_items(
-        db: AsyncSession, clinic_id: UUID, plan_id: UUID, treatment_ids: list[UUID]
+        db: AsyncSession,
+        clinic_id: UUID,
+        plan_id: UUID,
+        treatment_ids: list[UUID],
+        user_id: UUID | None = None,
     ) -> list[PlannedTreatmentItem]:
         """Keep the whole selection, sessions and draft quote lines atomic."""
         async with db.begin_nested():
@@ -835,7 +925,7 @@ class TreatmentPlanService:
 
             return [
                 await TreatmentPlanService.add_item(
-                    db, clinic_id, plan_id, {"treatment_id": treatment_id}
+                    db, clinic_id, plan_id, {"treatment_id": treatment_id}, user_id=user_id
                 )
                 for treatment_id in treatment_ids
             ]
@@ -846,6 +936,7 @@ class TreatmentPlanService:
         clinic_id: UUID,
         plan_id: UUID,
         data: dict,
+        user_id: UUID | None = None,
     ) -> PlannedTreatmentItem:
         """Add a Treatment to the plan as a new item."""
         plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
@@ -914,6 +1005,13 @@ class TreatmentPlanService:
                 raise ValueError("installment_labels must hold exactly one label per installment")
         elif installment_labels is not None:
             raise ValueError("installment_labels requires installments")
+        unit_price_override = data.get("installment_unit_price")
+        if unit_price_override is not None:
+            if installments is None:
+                raise ValueError("installment_unit_price requires installments")
+            unit_price_override = Decimal(str(unit_price_override))
+            if unit_price_override <= 0:
+                raise ValueError("installment_unit_price must be greater than zero")
         if installments is not None:
             await _ensure_recurring_catalog_item(db, treatment.catalog_item_id)
 
@@ -950,11 +1048,12 @@ class TreatmentPlanService:
         )
         treatment_loaded = treatment_full.scalar_one()
         if installments is not None:
-            unit_price = (
-                Decimal(str(treatment_loaded.price_snapshot))
-                if treatment_loaded.price_snapshot is not None
-                else Decimal("0.00")
-            )
+            if unit_price_override is not None:
+                unit_price = unit_price_override.quantize(Decimal("0.01"))
+            elif treatment_loaded.price_snapshot is not None:
+                unit_price = Decimal(str(treatment_loaded.price_snapshot))
+            else:
+                unit_price = Decimal("0.00")
             treatment_loaded.price_snapshot = (unit_price * installments).quantize(Decimal("0.01"))
             session_rows = build_installment_sessions(
                 installments, unit_price, installment_labels=installment_labels
@@ -983,34 +1082,9 @@ class TreatmentPlanService:
         )
         item = reloaded.scalar_one()
 
-        # Snapshot payload — see ADR 0003. The budget module subscribes
-        # without importing treatment_plan/odontogram models.
-        treatment = item.treatment
-        primary_tooth = treatment.teeth[0].tooth_number if treatment and treatment.teeth else None
-        primary_surfaces = treatment.teeth[0].surfaces if treatment and treatment.teeth else None
-        budget_qty, budget_unit_price = _budget_line_pricing(item)
         await event_bus.publish(
             EventType.TREATMENT_PLAN_TREATMENT_ADDED,
-            {
-                "plan_id": str(plan_id),
-                "item_id": str(item.id),
-                "treatment_id": str(treatment_id),
-                "clinic_id": str(clinic_id),
-                "patient_id": str(plan.patient_id),
-                "budget_id": str(plan.budget_id) if plan.budget_id else None,
-                "catalog_item_id": (
-                    str(treatment.catalog_item_id)
-                    if treatment and treatment.catalog_item_id
-                    else None
-                ),
-                "tooth_number": primary_tooth,
-                "surfaces": primary_surfaces,
-                "quantity": budget_qty,
-                "unit_price": (str(budget_unit_price) if budget_unit_price is not None else None),
-                "assigned_professional_id": (
-                    str(item.assigned_professional_id) if item.assigned_professional_id else None
-                ),
-            },
+            _treatment_added_payload(plan, item, user_id),
             db=db,
         )
 
@@ -1216,11 +1290,77 @@ class TreatmentPlanService:
                 "treatment_id": str(treatment_id),
                 "clinic_id": str(clinic_id),
                 "budget_id": str(plan.budget_id) if plan.budget_id else None,
+                "user_id": str(user_id) if user_id else None,
             },
             db=db,
         )
 
         return True
+
+    @staticmethod
+    async def follow_treatment_surfaces(
+        db: AsyncSession, clinic_id: UUID, treatment_id: UUID, user_id: UUID | None = None
+    ) -> None:
+        """Follow a surface edit made on the odontogram (classic chart).
+
+        The new surfaces change ``treatment.price_snapshot``. Like the
+        unified odontogram's replacement, the plan item takes the new price
+        (pending sessions rescaled, completed ones kept, as in
+        ``_reprice_sessions``) and the draft quote line is replaced through
+        ``treatment_removed`` + ``treatment_added`` (the budget handlers
+        no-op on a non-draft quote). A locked plan refuses the edit with
+        ``PlanLockedError``. A treatment on no plan is left alone.
+        """
+        plan_id = (
+            await db.execute(
+                select(PlannedTreatmentItem.treatment_plan_id).where(
+                    PlannedTreatmentItem.treatment_id == treatment_id,
+                    PlannedTreatmentItem.clinic_id == clinic_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if plan_id is None:
+            return
+        plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
+        if plan is None:
+            return
+        if _is_plan_locked(plan):
+            raise PlanLockedError("Plan is locked by an active budget")
+        item = next((i for i in plan.items if i.treatment_id == treatment_id), None)
+        if item is None or item.treatment is None:
+            return
+        if _budget_line_pricing(item)[0] > 1:
+            # Instalment line (N x P): its sessions were set from the
+            # instalment price, not from the surfaces. Leave it as before.
+            return
+
+        # ``item.treatment`` is the publisher's identity-map instance: it
+        # already holds the new surfaces and price.
+        if item.treatment.price_snapshot is not None:
+            TreatmentPlanService._reprice_sessions(
+                plan, {treatment_id: Decimal(str(item.treatment.price_snapshot))}
+            )
+        await db.flush()
+
+        if plan.budget_id is None:
+            return
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_TREATMENT_REMOVED,
+            {
+                "plan_id": str(plan.id),
+                "item_id": str(item.id),
+                "treatment_id": str(treatment_id),
+                "clinic_id": str(clinic_id),
+                "budget_id": str(plan.budget_id),
+                "user_id": str(user_id) if user_id else None,
+            },
+            db=db,
+        )
+        await event_bus.publish(
+            EventType.TREATMENT_PLAN_TREATMENT_ADDED,
+            _treatment_added_payload(plan, item, user_id),
+            db=db,
+        )
 
     @staticmethod
     async def _load_item_with_sessions(
@@ -1798,7 +1938,7 @@ class TreatmentPlanService:
                 )
 
         if plan.budget_id is not None:
-            await TreatmentPlanService.request_budget_sync(db, clinic_id, plan_id)
+            await TreatmentPlanService.request_budget_sync(db, clinic_id, plan_id, user_id)
 
         return await TreatmentPlanService._load_item_with_sessions(db, clinic_id, plan_id, item_id)
 
@@ -1889,6 +2029,7 @@ class TreatmentPlanService:
         db: AsyncSession,
         clinic_id: UUID,
         plan_id: UUID,
+        user_id: UUID | None = None,
     ) -> bool:
         """Request budget module to sync items.
 
@@ -1949,6 +2090,7 @@ class TreatmentPlanService:
                 "budget_id": str(plan.budget_id),
                 "clinic_id": str(clinic_id),
                 "items": items_payload,
+                "user_id": str(user_id) if user_id else None,
             },
             db=db,
         )

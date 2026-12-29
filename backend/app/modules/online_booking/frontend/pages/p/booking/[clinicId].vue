@@ -44,14 +44,14 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 const route = useRoute()
 const { t, locale, locales, loadLocaleMessages } = useI18n()
 
-const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar']
+const SUPPORTED = ['en', 'es', 'fr', 'pt', 'ta', 'te', 'hi', 'de', 'pl', 'it', 'hu', 'ar', 'fa']
 const ALTCHA_LANGUAGE: Record<string, string> = { pt: 'pt-pt' }
 
 const clinicId = computed(() => String(route.params.clinicId || ''))
 const validClinic = validClinicId(clinicId.value)
 const api = usePublicBooking(clinicId.value)
 
-type Stage = 'loading' | 'booking' | 'queued' | 'confirm' | 'confirmed' | 'unavailable'
+type Stage = 'loading' | 'booking' | 'queued' | 'received' | 'confirm' | 'confirmed' | 'unavailable'
 const stage = ref<Stage>(validClinic ? 'loading' : 'unavailable')
 const config = ref<PublicBookingConfig | null>(null)
 const timezone = ref('UTC')
@@ -60,6 +60,8 @@ const showRestart = ref(false)
 const submitting = ref(false)
 const confirmToken = ref<string | null>(null)
 const resultStart = ref('')
+const clinicPhone = ref('')
+const confirmationWindow = ref<{ amount: number, unit: 'hour' | 'minute' }>({ amount: 10, unit: 'minute' })
 const bookingRoot = ref<HTMLElement | null>(null)
 let heightObserver: ResizeObserver | null = null
 let parentOrigin = ''
@@ -189,13 +191,19 @@ async function refreshAvailability() {
 
 const weekDays = computed(() => {
   const list = []
+  const formatDay = (day: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale(locale.value), { ...options, timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
   for (let i = 0; i < 7 && weekOffset.value + i < maxDays.value; i++) {
     const day = offsetDay(firstDay.value, weekOffset.value + i)
     list.push({
       day,
       enabled: (days.value[day] || []).length > 0,
-      label: new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
-        .format(new Date(`${day}T12:00:00Z`))
+      label: formatDay(day, { weekday: 'short', day: 'numeric' }),
+      // Persian and Arabic have no short weekday names, and the full ones
+      // overlap in a phone-width column: show the one-letter name there.
+      compact: formatDay(day, { weekday: 'short' }) === formatDay(day, { weekday: 'long' })
+        ? formatDay(day, { weekday: 'narrow', day: 'numeric' })
+        : ''
     })
   }
   return list
@@ -325,8 +333,9 @@ async function submit() {
   }
   submitting.value = true
   try {
-    await api.createRequest({
-      start_time: selected.value,
+    const start = selected.value
+    const result = await api.createRequest({
+      start_time: start,
       contact_name: `${form.firstName.trim()} ${form.lastName.trim()}`,
       contact_first_name: form.firstName.trim(),
       contact_last_name: form.lastName.trim(),
@@ -339,7 +348,12 @@ async function submit() {
       website: form.website,
       altcha: proof
     })
-    stage.value = 'queued'
+    resultStart.value = start
+    confirmationWindow.value = result.confirmation_hours
+      ? { amount: result.confirmation_hours, unit: 'hour' }
+      : { amount: result.confirmation_minutes ?? 10, unit: 'minute' }
+    clinicPhone.value = result.clinic_phone?.trim() || ''
+    stage.value = result.status === 'confirmed' ? 'received' : 'queued'
     const target = safeUrl(config.value?.redirect_url)
     if (target) window.location.assign(target)
   } catch (error) {
@@ -419,9 +433,19 @@ onMounted(async () => {
   }
 })
 
+const requestedTime = computed(() => new Intl.DateTimeFormat(intlLocale(locale.value), {
+  timeZone: timezone.value, weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+}).format(new Date(resultStart.value)))
+
 const resultBodyValues = computed(() => {
-  const start = stage.value === 'confirmed' ? resultStart.value : selected.value
-  return start ? { day: formatDayOf(start), hour: formatTime(start) } : { day: '', hour: '' }
+  const start = resultStart.value
+  return {
+    day: start ? formatDayOf(start) : '',
+    hour: start ? formatTime(start) : '',
+    duration: new Intl.NumberFormat(intlLocale(locale.value), {
+      style: 'unit', unit: confirmationWindow.value.unit, unitDisplay: 'long'
+    }).format(confirmationWindow.value.amount)
+  }
 })
 </script>
 
@@ -513,22 +537,42 @@ const resultBodyValues = computed(() => {
       </div>
     </UCard>
 
-    <UCard v-else-if="stage === 'confirmed' || stage === 'queued'">
+    <UCard v-else-if="stage === 'received' || stage === 'confirmed' || stage === 'queued'">
       <div
         class="space-y-3"
         data-testid="booking-result"
       >
         <h1 class="text-xl font-semibold">
-          {{ t(stage === 'confirmed' ? 'onlineBooking.public.receivedTitle' : 'onlineBooking.public.queuedTitle') }}
+          {{ t(stage === 'queued' ? 'onlineBooking.public.queuedTitle' : 'onlineBooking.public.receivedTitle') }}
         </h1>
-        <p>
+        <template v-if="stage === 'received'">
+          <i18n-t
+            keypath="onlineBooking.public.directIntro"
+            tag="p"
+            scope="global"
+            :locale="locale"
+          >
+            <template #time>
+              <strong>{{ requestedTime }}</strong>
+            </template>
+          </i18n-t>
+          <p>
+            <strong>{{ t('onlineBooking.public.directPending') }}</strong>
+            {{ t('onlineBooking.public.directReview') }}
+          </p>
+          <p>{{ t('onlineBooking.public.directSummary') }}</p>
+          <p v-if="clinicPhone">
+            {{ t('onlineBooking.public.directPhone', { phone: clinicPhone }) }}
+          </p>
+        </template>
+        <p v-else>
           {{ t(stage === 'confirmed' ? 'onlineBooking.public.receivedBody' : 'onlineBooking.public.queuedBody', resultBodyValues) }}
         </p>
         <a
           href="#"
           class="underline text-sm"
           @click.prevent="restart"
-        >{{ t('onlineBooking.public.restart') }}</a>
+        >{{ t(stage === 'received' ? 'onlineBooking.public.directRestart' : 'onlineBooking.public.restart') }}</a>
       </div>
     </UCard>
 
@@ -605,13 +649,18 @@ const resultBodyValues = computed(() => {
               type="button"
               :disabled="!item.enabled"
               :aria-pressed="item.day === chosenDay"
+              :aria-label="item.label"
               class="rounded-md border px-1 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               :class="item.day === chosenDay ? 'text-white' : 'border-[var(--ui-border)]'"
               :style="item.day === chosenDay ? { backgroundColor: accent, borderColor: accent, color: accentForeground(accent) } : {}"
               data-testid="booking-day"
               @click="chooseDay(item.day)"
             >
-              {{ item.label }}
+              <span :class="{ 'hidden sm:inline': item.compact }">{{ item.label }}</span>
+              <span
+                v-if="item.compact"
+                class="sm:hidden"
+              >{{ item.compact }}</span>
             </button>
           </div>
 

@@ -16,6 +16,12 @@
         "guardian": "Vormund",
         "ward": "Mündel",
         "other": "Sonstiges"
+      },
+      "removeSibling": {
+        "title": "Geschwisterverknüpfung entfernen",
+        "body": "{name} ist auch verknüpft als Geschwister von: {others}. {name} nur von {patient} entfernen oder auch von diesen?",
+        "onlyThis": "Nur von {patient}",
+        "alsoOthers": "Auch von den anderen Geschwistern"
       }
     }
   }

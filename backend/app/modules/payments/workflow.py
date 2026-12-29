@@ -3,6 +3,7 @@
 Service-level invariants:
 - ``Σ allocation.amount == payment.amount``
 - ``Σ refund.amount ≤ payment.amount``
+- The patient belongs to the payment's ``clinic_id``.
 - Allocations to ``target_type='budget'`` must reference a budget in
   the same ``clinic_id``.
 """
@@ -20,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.events import EventType, event_bus
 from app.core.utils.dates import clinic_today_for
 from app.modules.budget.models import Budget
+from app.modules.patients.models import Patient
 
 from .models import Payment, PaymentAllocation, PaymentHistory, Refund
 
@@ -150,6 +152,13 @@ async def record_payment(
         raise PaymentWorkflowError(
             f"Allocations sum {allocated_total} does not match payment amount {amount}"
         )
+
+    # Archived patients stay payable: they can still settle a debt.
+    patient = await db.scalar(
+        select(Patient.id).where(Patient.id == patient_id, Patient.clinic_id == clinic_id)
+    )
+    if patient is None:
+        raise PaymentWorkflowError("Patient not found")
 
     await _validate_allocations_for_clinic(db, clinic_id, allocations)
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dateFromKey } from '../../utils/dateJump'
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { VisitBadge } from '../../composables/useProfessionalVisits'
@@ -18,6 +19,7 @@ import {
   getSlotRowBorderClass,
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
@@ -54,6 +56,7 @@ const emit = defineEmits<{
   'slot-drag-create': [professionalId: string, startTime: string, endTime: string]
   'appointment-click': [appointment: Appointment]
   'date-change': [date: Date]
+  'jump-to-date': [date: Date]
   'appointment-move': [appointmentId: string, newProfessionalId: string, newStartTime: string, newEndTime: string]
   'appointment-resize': [appointmentId: string, newEndTime: string]
   'highlight-cleared': []
@@ -69,6 +72,7 @@ watch(() => props.highlightedAppointmentId, (newId) => {
 }, { immediate: true })
 
 const { t, locale } = useI18n()
+const { currentClinic } = useClinicState()
 
 // Time slots configuration. Narrowed to actual clinic hours via
 // schedules module; 8–21 fallback when that module is uninstalled.
@@ -219,7 +223,7 @@ function nextDay() {
 }
 
 function goToToday() {
-  emit('date-change', new Date())
+  emit('date-change', clinicNow(currentClinic.value?.timezone))
 }
 
 // Calculate slot index from time string
@@ -609,12 +613,16 @@ const appointmentsByProfIndex = computed(() => {
         />
       </div>
 
-      <h2
-        class="text-h2 capitalize"
+      <AgendaDateJump
+        :label="formattedDate"
+        :today="dateFromKey(nowLine.todayDateKey.value)"
+        :range-start="currentDate"
+        :range-end="currentDate"
+        :professional-ids="displayedProfessionals.map(p => p.id)"
+        label-class="text-h2 capitalize"
         :class="isToday ? 'text-[var(--color-primary-soft-text)]' : 'text-default'"
-      >
-        {{ formattedDate }}
-      </h2>
+        @jump="emit('jump-to-date', $event)"
+      />
 
       <AgendaZoomControl />
     </div>

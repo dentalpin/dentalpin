@@ -75,8 +75,15 @@ const METHODS = computed<MethodOption[]>(() => [
 const { currentClinic } = useClinic()
 const todayIso = () => clinicToday(currentClinic.value?.timezone)
 
+// Amounts are compared in cents: a host that computes the pending amount
+// (120.3 - 100.1 = 20.200000000000003) would otherwise prefill float noise
+// and make "amount === pending" fail for the amount the user typed (#1905).
+function cents(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100
+}
+
 const buildInitial = () => ({
-  amount: Math.max(0, Number(props.pendingAmount || 0)),
+  amount: cents(Math.max(0, Number(props.pendingAmount || 0))),
   method: 'cash' as PaymentMethod,
   payment_date: todayIso(),
   reference: '',
@@ -93,8 +100,8 @@ watch(() => props.open, (isOpen) => {
   }
 })
 
-const pending = computed(() => Math.max(0, Number(props.pendingAmount || 0)))
-const amount = computed(() => Number(form.value.amount || 0))
+const pending = computed(() => cents(Math.max(0, Number(props.pendingAmount || 0))))
+const amount = computed(() => cents(Number(form.value.amount || 0)))
 const isValid = computed(() => amount.value > 0)
 const isToday = computed(() => form.value.payment_date === todayIso())
 

@@ -64,6 +64,13 @@
     "duration": "Duration (minutes)",
     "acceptDate": "Date",
     "acceptTime": "Time",
+    "calendarTitle": "Pick on the calendar",
+    "calendarChooseProfessional": "Choose a professional to see their free times.",
+    "calendarFreeTimes": "Free times (from the professional's hours and agenda)",
+    "calendarNoFreeTimes": "No free times that day; pick another green day.",
+    "calendarLoading": "Looking for free times…",
+    "calendarPrev": "Previous month",
+    "calendarNext": "Next month",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
     "requestedTimePassed": "L’horaire demandé est passé",
@@ -85,6 +92,8 @@
     "publicUrl": "Public page URL",
     "assignedProfessional": "Responsible professional",
     "slotInterval": "Start interval (minutes)",
+    "requireEmailConfirmation": "Require email confirmation",
+    "confirmationMinutes": "Confirmation window (10–1440 minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
     "logo": "Logo",
@@ -102,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Le logo inclut déjà le nom de la clinique",
+    "logoIncludesNameHelp": "Seul le logo s'affichera, sans répéter le nom à côté.",
     "rules": "Règles",
     "appearance": "Apparence",
     "perDay": "Limite quotidienne",
@@ -117,7 +128,7 @@
     "days": "Jours",
     "public": {
       "title": "Demander un rendez-vous",
-      "intro": "Choisissez un créneau et laissez-nous vos coordonnées. Nous vous enverrons par email un lien pour confirmer votre demande.",
+      "intro": "Choisissez un créneau et laissez-nous vos coordonnées.",
       "language": "Langue",
       "chooseTitle": "Choisissez une date et un motif de visite",
       "reason": "Motif de la visite",
@@ -150,8 +161,14 @@
       "confirmButton": "Confirmer la demande",
       "receivedTitle": "Demande reçue !",
       "receivedBody": "Nous vous contacterons pour confirmer votre rendez-vous du {day} à {hour}.",
+      "directIntro": "Nous avons reçu votre demande pour le {time}.",
+      "directPending": "Votre rendez-vous n’est pas encore confirmé.",
+      "directReview": "Le cabinet vérifiera son agenda et vous écrira pour confirmer le rendez-vous ou proposer un autre horaire.",
+      "directSummary": "Si vous ne trouvez pas le courriel récapitulatif, vérifiez vos courriers indésirables.",
+      "directPhone": "Pour toute question, appelez-nous au {phone}.",
+      "directRestart": "Faire une autre demande",
       "queuedTitle": "Consultez votre messagerie",
-      "queuedBody": "Si les informations sont valides, vous recevrez un lien pour confirmer votre demande. Il expire dans 10 minutes. Créneau demandé : {day}, {hour}.",
+      "queuedBody": "Si les informations sont valides, vous recevrez un lien pour confirmer votre demande. Il expire dans {duration}. Créneau demandé : {day}, {hour}.",
       "unavailable": "La réservation en ligne est momentanément indisponible.",
       "error": "Nous n'avons pas pu finaliser votre demande. Veuillez réessayer.",
       "conflict": "Ce créneau n'est plus disponible. Veuillez en choisir un autre.",
@@ -236,7 +253,28 @@
       "changeButton": "Demander cet horaire",
       "conflict": "Cet horaire n'est plus disponible. Veuillez en choisir un autre.",
       "rateLimited": "Trop de tentatives. Réessayez plus tard.",
-      "error": "Une erreur est survenue. Réessayez ou appelez la clinique."
-    }
+      "error": "Une erreur est survenue. Réessayez ou appelez la clinique.",
+      "calendarTitle": "Ajouter à mon agenda",
+      "calendarGoogle": "Google Agenda",
+      "calendarIcs": "Télécharger (.ics) · Apple / Outlook",
+      "calendarNote": "Date, heure et clinique uniquement. Aucune donnée clinique."
+    },
+    "latestStart": {
+      "title": "Heure limite de début des réservations en ligne",
+      "help": "Les rendez-vous commençant après cette heure ne sont pas proposés en ligne. La clinique peut toujours prendre rendez-vous à toute heure.",
+      "unlimited": "Sans limite",
+      "example": "Par exemple, avec 18:30, le dernier créneau commence à 18:30, même pour un rendez-vous long.",
+      "description": "Minutes depuis minuit dans le fuseau horaire de la clinique.",
+      "days": {
+        "monday": "Lundi",
+        "tuesday": "Mardi",
+        "wednesday": "Mercredi",
+        "thursday": "Jeudi",
+        "friday": "Vendredi",
+        "saturday": "Samedi",
+        "sunday": "Dimanche"
+      }
+    },
+    "pendingCounter": "Demandes en ligne"
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addDays, dateFromKey } from '../../utils/dateJump'
 import type { Appointment, Professional } from '~~/app/types'
 import type { BlockedSegment } from '../../composables/useBlockedSegments'
 import type { AvailabilityChip } from '../../composables/useWeekAvailability'
@@ -20,6 +21,7 @@ import {
   getSlotRowBorderClass,
   isCompactAppointmentCard
 } from '../../utils/agendaGrid'
+import { clinicNow } from '~~/app/utils/wallClock'
 import { formatLocalDate } from '../../utils/date'
 import { boundsCoveringAppointments, segmentsOnGrid } from '../../utils/calendarBounds'
 import { addMinutesToClockTime, appointmentDurationMinutes } from '../../utils/appointmentTiming'
@@ -57,6 +59,7 @@ const emit = defineEmits<{
   'slot-drag-create': [date: Date, startTime: string, endTime: string]
   'appointment-click': [appointment: Appointment]
   'week-change': [weekStart: Date]
+  'jump-to-date': [date: Date]
   'day-select': [date: Date]
   'appointment-move': [appointmentId: string, newDate: string, newStartTime: string, newEndTime: string]
   'appointment-resize': [appointmentId: string, newEndTime: string]
@@ -73,6 +76,7 @@ watch(() => props.highlightedAppointmentId, (newId) => {
 }, { immediate: true })
 
 const { t, locale } = useI18n()
+const { currentClinic } = useClinicState()
 
 // Time slots configuration. START_HOUR/END_HOUR default to 8–21 and
 // get narrowed to the actual clinic opening hours when the schedules
@@ -247,7 +251,7 @@ function nextWeek() {
 }
 
 function goToToday() {
-  const today = new Date()
+  const today = clinicNow(currentClinic.value?.timezone)
   const dayOfWeek = today.getDay()
   const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek // Monday as start
   const monday = new Date(today)
@@ -674,9 +678,15 @@ function openDay(day: Date): void {
         />
       </div>
 
-      <h2 class="text-h2 text-default">
-        {{ weekRangeText }}
-      </h2>
+      <AgendaDateJump
+        :label="weekRangeText"
+        :today="dateFromKey(nowLine.todayDateKey.value)"
+        :range-start="currentWeekStart"
+        :range-end="addDays(currentWeekStart, 6)"
+        :professional-ids="visibleProfessionals?.map(p => p.id)"
+        label-class="text-h2 text-default"
+        @jump="emit('jump-to-date', $event)"
+      />
 
       <AgendaZoomControl />
     </div>

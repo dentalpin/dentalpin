@@ -121,15 +121,19 @@ class BudgetReportService:
         date_from: date,
         date_to: date,
     ) -> list[dict[str, Any]]:
-        """Get budget breakdown by professional (creator or assigned).
+        """Get budget breakdown by the quote's assigned professional.
 
+        Groups on ``Budget.assigned_professional_id``, the field the budget
+        list's professional filter uses, not on who typed the quote up.
+        Quotes with no assigned professional form one row with
+        ``professional_id`` and ``professional_name`` set to ``None``
+        (the page labels it "Unassigned").
         ``acceptance_rate`` uses the same formula as ``get_summary``.
         """
         day_start, day_end = await _clinic_days(db, clinic_id, date_from, date_to)
-        # Use created_by as the professional
         result = await db.execute(
             select(
-                Budget.created_by,
+                Budget.assigned_professional_id,
                 func.count(Budget.id).label("budget_count"),
                 func.coalesce(func.sum(Budget.total), Decimal("0")).label("total_amount"),
                 func.coalesce(func.sum(case((Budget.status == "accepted", 1), else_=0)), 0).label(
@@ -145,12 +149,11 @@ class BudgetReportService:
                 Budget.created_at < day_end,
                 Budget.deleted_at.is_(None),
             )
-            .group_by(Budget.created_by)
+            .group_by(Budget.assigned_professional_id)
         )
         rows = result.all()
 
-        # Get user names
-        user_ids = [r.created_by for r in rows if r.created_by]
+        user_ids = [r.assigned_professional_id for r in rows if r.assigned_professional_id]
         user_names: dict[UUID, str] = {}
         if user_ids:
             result = await db.execute(select(User).where(User.id.in_(user_ids)))
@@ -159,8 +162,12 @@ class BudgetReportService:
 
         return [
             {
-                "professional_id": row.created_by,
-                "professional_name": user_names.get(row.created_by, "-"),
+                "professional_id": row.assigned_professional_id,
+                "professional_name": (
+                    user_names.get(row.assigned_professional_id, "-")
+                    if row.assigned_professional_id
+                    else None
+                ),
                 "budget_count": row.budget_count,
                 "total_amount": row.total_amount,
                 "accepted_count": row.accepted_count,

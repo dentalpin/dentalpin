@@ -66,8 +66,8 @@ publisher(s).
 `_ACTOR_KEYS`. Besides the generic `user_id`/`actor_id`/`created_by`,
 the list carries the `*_by` keys the subscribed publishers actually use
 (`changed_by`, `performed_by`, `completed_by`, `refunded_by`,
-`cancelled_by`, `resent_by`, `accepted_by`, `recommended_by`,
-`generated_by`) — each
+`cancelled_by`, `resent_by`, `accepted_by`, `rejected_by`, `sent_by`,
+`recommended_by`, `generated_by`) — each
 verified to hold a **user** id at its publish site (a `users.id` FK or
 `ctx.user_id`). Keys that may point at a non-user entity
 (`professional_id`) are deliberately excluded. When subscribing to a
@@ -86,14 +86,16 @@ link has no actor (#1409). `prescription.issued`,
 `prescription.cancelled` and `lab_order.status_changed` carry the
 acting user as `user_id` (#1750).
 
-Some payloads carry no user at all (`patient.created/archived`,
-`appointment.scheduled`, `invoice.sent`, `budget.sent`,
-`document.generated` from a public consent signature,
-`treatment_plan.treatment_added/removed/
-budget_sync_requested`) — those rows stay unattributed until their
-publishers start including one. Events no user performed stay
-unattributed on purpose: a quote the patient accepts on the public link
-publishes `budget.accepted` with `accepted_by: null` rather than the
-quote creator's id (#1420). All id parsing is fail-soft: a
+The staff-driven publishers of `appointment.scheduled` and
+`patient.created` send `created_by`, `patient.archived` and
+`treatment_plan.treatment_added/removed/budget_sync_requested` send
+`user_id`, `budget.sent` and `invoice.sent` send `sent_by`,
+`budget.rejected` sends `rejected_by` and `recall.created` sends
+`recommended_by` (#1953). Paths with no staff user (patient imports, online
+booking patient creation, system jobs) leave them null. Events no user performed stay
+unattributed on purpose: a quote the patient accepts or rejects on the
+public link publishes `accepted_by: null` / `rejected_by: null` rather
+than the quote creator's id (#1420, #1953), and a public consent
+signature publishes `document.generated` without `generated_by`. All id parsing is fail-soft: a
 malformed id degrades to `NULL` (the verbatim value is still in
 `payload`) rather than aborting the publisher's transaction.

@@ -22,10 +22,17 @@ const channels = computed(() => (['email', 'whatsapp', 'sms', 'push'] as const).
   { label: label(`channel.${value}`), value }
 )))
 const { modules } = useModules()
+// Online-booking emails answer the requester (or alert staff): email only, not patient notification types.
+const bookingTypes = [
+  ['booking_received', 'bookingReceived'],
+  ['booking_confirmation', 'bookingConfirmation'],
+  ['booking_rejection', 'bookingRejection'],
+  ['booking_staff_alert', 'bookingStaffAlert']
+] as const
 const types = computed(() => {
   const options = notificationTypes.value.map(type => ({ label: type.label, value: String(type.key) }))
   if (channel.value === 'email' && modules.value.some(module => module.name === 'online_booking')) {
-    options.push({ label: label('bookingStaffAlert'), value: 'booking_staff_alert' })
+    for (const [value, key] of bookingTypes) options.push({ label: label(key), value })
   }
   return options
 })
@@ -198,7 +205,7 @@ onMounted(load)
           :items="channels"
           :disabled="!!pending"
           class="w-full"
-          @update:model-value="value => choose(() => { channel = value; if (type === 'booking_staff_alert') type = 'appointment_confirmation' })"
+          @update:model-value="value => choose(() => { channel = value; if (bookingTypes.some(([value]) => value === type)) type = 'appointment_confirmation' })"
         />
       </UFormField>
       <UFormField :label="label('language')">

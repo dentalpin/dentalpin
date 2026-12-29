@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FilterDateRange from '~~/app/components/shared/FilterDateRange.vue'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import { useDashboardSnapshot } from '../../composables/useDashboardSnapshot'
 import CashCollectedTile from '../../components/dashboard/CashCollectedTile.vue'
 import PatientAdvanceCard from '../../components/dashboard/PatientAdvanceCard.vue'
@@ -83,6 +84,13 @@ const drilldownCards = computed(() => [
     icon: 'i-lucide-wallet',
     to: '/reports/payments',
     visible: canPayments.value
+  },
+  {
+    key: 'reassign-performer',
+    label: t('reports.reassignPerformer.nav'),
+    icon: 'i-lucide-user-cog',
+    to: '/reports/reassign-performer',
+    visible: can(PERMISSIONS.reports.productionReassignPerformer)
   }
 ])
 </script>
@@ -172,6 +180,7 @@ const drilldownCards = computed(() => [
         <CashCollectedTile
           v-if="canPayments"
           :state="state.paymentsCurrent"
+          :period="filters"
         />
         <PatientAdvanceCard
           v-if="canPayments"
@@ -193,7 +202,10 @@ const drilldownCards = computed(() => [
         class="grid grid-cols-1 lg:grid-cols-2 gap-4"
       >
         <CashCollectedChartCard :state="state.paymentsTrends" />
-        <PaymentMethodsTile :state="state.methods" />
+        <PaymentMethodsTile
+          :state="state.methods"
+          :period="filters"
+        />
       </section>
 
       <!-- Production by doctor: full width — the bar list breathes
@@ -208,14 +220,21 @@ const drilldownCards = computed(() => [
         v-if="canScheduling"
         class="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <NewPatientsTile :state="state.newPatients" />
-        <AppointmentFunnelTile :state="state.funnel" />
+        <NewPatientsTile
+          :state="state.newPatients"
+          :period="filters"
+        />
+        <AppointmentFunnelTile
+          :state="state.funnel"
+          :period="filters"
+        />
       </section>
 
       <!-- Attention row -->
       <AgingReceivablesCard
         v-if="canPayments"
         :state="state.aging"
+        :period="filters"
       />
 
       <!-- Extensibility: other modules can inject their own dashboard widgets. -->

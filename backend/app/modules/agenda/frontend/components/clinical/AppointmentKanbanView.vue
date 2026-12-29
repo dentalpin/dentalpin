@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { startOfDay } from '../../utils/dateJump'
 import type { Appointment, AppointmentStatus } from '~~/app/types'
-import { parseWallClock } from '~~/app/utils/wallClock'
+import { clinicNow, parseWallClock } from '~~/app/utils/wallClock'
 import { errorDetail } from '~~/app/utils/error'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
@@ -29,11 +30,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   'appointment-click': [appointment: Appointment]
   'date-change': [date: Date]
+  'jump-to-date': [date: Date]
   'professional-filter': [professionalId: string | null]
 }>()
 
 const { t, locale } = useI18n()
 const toast = useToast()
+const { currentClinic } = useClinicState()
 const { fetchAppointments, transition, assignCabinet } = useAppointments()
 const completionFollowup = useCompletionFollowup()
 const { canTransition, statusColour, statusLabel } = useAppointmentStatus()
@@ -434,7 +437,7 @@ function prevDay() {
   emit('date-change', d)
 }
 function goToday() {
-  const d = new Date()
+  const d = clinicNow(currentClinic.value?.timezone)
   d.setHours(0, 0, 0, 0)
   emit('date-change', d)
 }
@@ -480,9 +483,15 @@ function isInvalidHint(col: ColumnDef): boolean {
           @click="nextDay"
         />
       </div>
-      <h2 class="text-h2 text-default capitalize truncate ms-4">
-        {{ formattedDate() }}
-      </h2>
+      <AgendaDateJump
+        class="ms-4"
+        :label="formattedDate()"
+        :today="startOfDay(clinicNow(currentClinic?.timezone))"
+        :range-start="currentDate"
+        :range-end="currentDate"
+        label-class="text-h2 text-default capitalize"
+        @jump="emit('jump-to-date', $event)"
+      />
     </div>
 
     <!-- Professionals strip (#51): one pill per working pro today, live

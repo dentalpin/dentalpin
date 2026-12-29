@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -59,10 +60,11 @@ from .service import (
     InvoiceSeriesService,
     InvoiceService,
     OnAccountApplyConflictError,
+    compute_credited_totals,
     compute_paid_summaries_for_invoices,
     compute_paid_summary,
     imputed_link_amounts,
-    vat_legal_notes_for_invoice,
+    is_invoice_fully_credited,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 
@@ -70,11 +72,19 @@ from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 def _attach_paid_summary(
     response: InvoiceResponse | InvoiceListResponse | InvoiceDetailResponse,
     paid: tuple,
+    credited_total: Decimal = Decimal("0.00"),
 ) -> None:
-    """In-place set ``total_paid`` / ``balance_due`` on a response."""
+    """In-place set ``total_paid`` / ``balance_due`` and credit-note fields on a response."""
     total_paid, balance_due = paid
     response.total_paid = total_paid
     response.balance_due = balance_due
+    response.credited_total = credited_total
+    response.is_fully_credited = is_invoice_fully_credited(
+        total=response.total,
+        credited_total=credited_total,
+        is_historical=response.is_historical,
+        credit_note_for_id=response.credit_note_for_id,
+    )
 
 
 async def _attach_imputed_amounts(
@@ -284,11 +294,15 @@ async def list_invoices(
         sort=sort,
     )
     items = [InvoiceListResponse.model_validate(i) for i in invoices]
-    summaries = await compute_paid_summaries_for_invoices(
-        db, ctx.clinic_id, [i.id for i in invoices]
-    )
+    invoice_ids = [i.id for i in invoices]
+    summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, invoice_ids)
+    credited_totals = await compute_credited_totals(db, ctx.clinic_id, invoice_ids)
     for inv, resp in zip(invoices, items):
-        _attach_paid_summary(resp, summaries.get(inv.id, (0, inv.total)))
+        _attach_paid_summary(
+            resp,
+            summaries.get(inv.id, (Decimal("0.00"), inv.total)),
+            credited_totals.get(inv.id, Decimal("0.00")),
+        )
     return PaginatedApiResponse(
         data=items,
         total=total,
@@ -332,7 +346,12 @@ async def get_invoice(
     if invoice.budget_id:
         response.treatment_plan = await lookup_linked_plan(db, ctx.clinic_id, invoice.budget_id)
     summaries = await compute_paid_summaries_for_invoices(db, ctx.clinic_id, [invoice.id])
-    _attach_paid_summary(response, summaries.get(invoice.id, (0, invoice.total)))
+    credited_totals = await compute_credited_totals(db, ctx.clinic_id, [invoice.id])
+    _attach_paid_summary(
+        response,
+        summaries.get(invoice.id, (Decimal("0.00"), invoice.total)),
+        credited_totals.get(invoice.id, Decimal("0.00")),
+    )
     await _attach_imputed_amounts(db, ctx.clinic_id, response.invoice_payments)
     return ApiResponse(data=response)
 
@@ -446,7 +465,12 @@ async def update_invoice(
     Draft invoices can have patient changed. Billing data comes from patient.
     """
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -492,7 +516,12 @@ async def update_billing_party(
     """
 
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -530,7 +559,12 @@ async def delete_invoice(
 ) -> None:
     """Soft delete an invoice (only drafts)."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -561,7 +595,12 @@ async def add_invoice_item(
 ) -> ApiResponse[InvoiceItemResponse]:
     """Add an item to an invoice."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -591,7 +630,12 @@ async def update_invoice_item(
 ) -> ApiResponse[InvoiceItemResponse]:
     """Update an invoice item."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -623,7 +667,12 @@ async def delete_invoice_item(
 ) -> None:
     """Delete an invoice item."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -653,30 +702,23 @@ async def issue_invoice(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[InvoiceResponse]:
     """Issue an invoice or credit note (transition from draft to issued)."""
-    from sqlalchemy import select
-
-    from .models import Invoice
-
+    # Serialize with draft edits and with another issue of the same draft
+    # (audit S3/C4, #97; #1793): the second request sees the committed
+    # "issued" state and is refused, and the fiscal record is built from the
+    # committed lines.
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=True, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=True,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     if invoice.is_historical:
         raise HTTPException(status_code=400, detail="Historical invoices cannot be issued")
-
-    # Serialize concurrent issue of the same draft (audit S3/C4, #97): lock
-    # the row and refresh status, so a second request sees the committed
-    # "issued" state and the workflow's draft-only guard rejects it —
-    # instead of both burning a sequential number + chaining a duplicate
-    # AEAT record.
-    await db.execute(
-        select(Invoice.id)
-        .where(Invoice.id == invoice_id, Invoice.clinic_id == ctx.clinic_id)
-        .with_for_update()
-    )
-    await db.refresh(invoice, attribute_names=["status"])
 
     # If this is a credit note, load the original invoice for the hook
     original_invoice = None
@@ -809,6 +851,7 @@ async def send_invoice_email(
             "send_method": send_method,
             "recipient_email": recipient_email,
             "custom_message": data.custom_message,
+            "sent_by": str(ctx.user_id),
         },
         db=db,
     )
@@ -842,7 +885,12 @@ async def void_invoice(
 ) -> ApiResponse[InvoiceResponse]:
     """Void an invoice (only drafts)."""
     invoice = await InvoiceService.get_invoice(
-        db, ctx.clinic_id, invoice_id, include_items=False, include_payments=False
+        db,
+        ctx.clinic_id,
+        invoice_id,
+        include_items=False,
+        include_payments=False,
+        for_update=True,
     )
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
@@ -974,7 +1022,7 @@ async def apply_payment_to_invoice(
 
     from app.modules.payments.workflow import PaymentWorkflowError, record_payment
 
-    from .models import Invoice, InvoicePayment
+    from .models import InvoicePayment
     from .payment_bridge import lock_budget
 
     invoice = await InvoiceService.get_invoice(
@@ -984,6 +1032,8 @@ async def apply_payment_to_invoice(
         raise HTTPException(status_code=404, detail="Invoice not found")
     if invoice.is_historical:
         raise HTTPException(status_code=400, detail="Historical invoices cannot receive payments")
+    if invoice.credit_note_for_id is not None:
+        raise HTTPException(status_code=400, detail="Credit notes cannot receive payments")
     if not InvoiceWorkflowService.can_record_payment(invoice):
         raise HTTPException(
             status_code=400,
@@ -1001,6 +1051,26 @@ async def apply_payment_to_invoice(
         .where(Invoice.id == invoice_id, Invoice.clinic_id == ctx.clinic_id)
         .with_for_update()
     )
+    await db.refresh(invoice, attribute_names=["status", "total"])
+    if not InvoiceWorkflowService.can_record_payment(invoice):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot record payment for invoice with status '{invoice.status}'",
+        )
+
+    credited_total = (await compute_credited_totals(db, ctx.clinic_id, [invoice_id])).get(
+        invoice_id, Decimal("0.00")
+    )
+    if is_invoice_fully_credited(
+        total=invoice.total,
+        credited_total=credited_total,
+        is_historical=invoice.is_historical,
+        credit_note_for_id=invoice.credit_note_for_id,
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Esta factura está rectificada en su totalidad y no admite cobros.",
+        )
 
     total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice_id)
     if payload.amount > balance_due:
@@ -1167,26 +1237,6 @@ async def get_invoice_history(
 # ============================================================================
 
 
-async def _merge_vat_legal_notes(
-    db: AsyncSession,
-    clinic_id: UUID,
-    invoice: Invoice,
-    extra_pdf_data: dict | None,
-) -> dict | None:
-    """Prepend the lines' VAT statutory clauses to the legal-notices block.
-
-    E.g. the Spanish dental exemption (art. 20.Uno.5º LIVA) carried by
-    the exempt VAT type (#204). Hook-supplied notices keep their spot
-    after the VAT clauses.
-    """
-    notes = await vat_legal_notes_for_invoice(db, clinic_id, invoice)
-    if not notes:
-        return extra_pdf_data
-    merged = dict(extra_pdf_data or {})
-    merged["legal_notices"] = [*notes, *(merged.get("legal_notices") or [])]
-    return merged
-
-
 @router.get("/invoices/{invoice_id}/pdf")
 async def download_invoice_pdf(
     invoice_id: UUID,
@@ -1203,31 +1253,9 @@ async def download_invoice_pdf(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    # Get clinic for branding
-    from app.core.auth.models import Clinic
-
-    clinic = await db.get(Clinic, ctx.clinic_id)
-
-    from .hooks import BillingHookRegistry
     from .pdf import InvoicePDFService
 
-    # Country compliance modules (e.g. Veri*Factu) inject QR + legal
-    # notices via the registered hook. Billing stays country-agnostic
-    # — it only forwards the resulting dict to the PDF service.
-    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
-    extra_pdf_data = hook.enhance_pdf_data({}, invoice) if hook else None
-    extra_pdf_data = await _merge_vat_legal_notes(db, ctx.clinic_id, invoice, extra_pdf_data)
-
-    total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice.id)
-    pdf_bytes = await InvoicePDFService.generate_pdf(
-        invoice,
-        clinic,
-        is_preview=False,
-        locale=locale,
-        extra_pdf_data=extra_pdf_data,
-        total_paid=total_paid,
-        balance_due=balance_due,
-    )
+    pdf_bytes = await InvoicePDFService.render(db, invoice, locale, is_preview=False)
 
     # Generate filename
     if invoice.invoice_number:
@@ -1260,28 +1288,9 @@ async def preview_invoice_pdf(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    # Get clinic for branding
-    from app.core.auth.models import Clinic
-
-    clinic = await db.get(Clinic, ctx.clinic_id)
-
-    from .hooks import BillingHookRegistry
     from .pdf import InvoicePDFService
 
-    hook = BillingHookRegistry.get_for_clinic(clinic) if clinic else None
-    extra_pdf_data = hook.enhance_pdf_data({}, invoice) if hook else None
-    extra_pdf_data = await _merge_vat_legal_notes(db, ctx.clinic_id, invoice, extra_pdf_data)
-
-    total_paid, balance_due = await compute_paid_summary(db, ctx.clinic_id, invoice.id)
-    pdf_bytes = await InvoicePDFService.generate_pdf(
-        invoice,
-        clinic,
-        is_preview=True,
-        locale=locale,
-        extra_pdf_data=extra_pdf_data,
-        total_paid=total_paid,
-        balance_due=balance_due,
-    )
+    pdf_bytes = await InvoicePDFService.render(db, invoice, locale, is_preview=True)
 
     if invoice.patient_id is not None:
         await record_access(invoice.patient_id, "invoice_pdf")

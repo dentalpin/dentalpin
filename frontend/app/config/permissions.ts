@@ -48,7 +48,8 @@ export const PERMISSIONS = {
     write: 'odontogram.write',
     treatmentsRead: 'odontogram.treatments.read',
     treatmentsWrite: 'odontogram.treatments.write',
-    treatmentsPriceOverride: 'odontogram.treatments.price_override'
+    treatmentsPriceOverride: 'odontogram.treatments.price_override',
+    treatmentsReassignPerformer: 'odontogram.treatments.reassign_performer'
   },
   catalog: {
     read: 'catalog.read',
@@ -87,6 +88,8 @@ export const PERMISSIONS = {
   reports: {
     billingRead: 'reports.billing.read',
     budgetsRead: 'reports.budgets.read',
+    productionRead: 'reports.production.read',
+    productionReassignPerformer: 'reports.production.reassign_performer',
     schedulingRead: 'reports.scheduling.read',
     financialRead: 'reports.financial.read'
   },
@@ -331,6 +334,11 @@ export const PERMISSIONS = {
   },
   smsGateway: {
     settingsWrite: 'sms_gateway.settings.write'
+  },
+  onlineBooking: {
+    read: 'online_booking.read',
+    write: 'online_booking.write',
+    settings: 'online_booking.settings'
   }
 } as const
 

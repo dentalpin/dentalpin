@@ -18,7 +18,7 @@
     "staffTasks": "Tarefas da equipe",
     "patients": "Pacientes",
     "appointments": "Agenda",
-    "recalls": "Reconvocações",
+    "recalls": "Por contactar",
     "inventory": "Inventário",
     "treatmentConsumables": "Consumíveis por tratamento",
     "expenses": "Despesas",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Não contactar",
-      "hint": "O paciente será excluído da lista de chamadas e das comunicações automáticas",
+      "hint": "O paciente não aparecerá em Pacientes por contactar nem nos envios automáticos",
       "badge": "Não contactar"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "Estudo de imagem",
         "orthoCaseCreated": "Caso de ortodontia aberto",
         "orthoStatusChanged": "Estado de ortodontia atualizado",
-        "orthoControl": "Controlo de ortodontia"
+        "orthoControl": "Controlo de ortodontia",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Tudo",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "Endereço do responsável",
       "notes": "Notas",
       "notesPlaceholder": "Observações adicionais...",
-      "remove": "Remover responsável"
+      "remove": "Remover responsável",
+      "lookup": {
+        "label": "Pesquisar tutor já registado",
+        "placeholder": "Nome, documento ou telefone...",
+        "searching": "A pesquisar...",
+        "noResults": "Nenhum resultado encontrado. Pode introduzir os dados manualmente.",
+        "sourcePatient": "Paciente",
+        "sourceGuardian": "Tutor",
+        "copiedFrom": "Dados copiados de {name}. Reveja e guarde",
+        "confirmTitle": "Substituir os dados atuais?",
+        "confirmBody": "Já existem dados preenchidos para o tutor. Substituí-los pelos de {name}?",
+        "confirmAction": "Substituir dados",
+        "cancelAction": "Cancelar"
+      }
+    },
+    "family": {
+      "action": "Família",
+      "title": "Família",
+      "subtitle": "Atribua o mesmo tutor legal e associe irmãos e pais num só passo.",
+      "steps": {
+        "step1": "Adulto",
+        "step2": "Filhos",
+        "step3": "Opções",
+        "step4": "Resumo"
+      },
+      "adult": {
+        "heading": "Adulto responsável / tutor legal",
+        "searchTab": "Procurar existente",
+        "newTab": "Novo",
+        "unnamed": "este adulto",
+        "isPatientHint": "Este adulto tem ficha de paciente e também pode ser associado como pai/mãe.",
+        "notPatientHint": "Este adulto não é paciente: será apenas copiado como tutor legal; Relações associa apenas fichas de pacientes."
+      },
+      "children": {
+        "heading": "Filhos selecionados ({count}/{max})",
+        "originBadge": "Ficha atual",
+        "newBadge": "Novo",
+        "alreadySibling": "Já associado como irmão",
+        "statusNoGuardian": "Sem tutor",
+        "statusSameGuardian": "Já tem este tutor",
+        "statusOtherGuardian": "Já tem outro tutor: {name} (bloqueado, não é substituído)",
+        "statusNewPending": "A ficha será criada ao guardar",
+        "openRecord": "Abrir ficha",
+        "searchLabel": "Adicionar outro filho",
+        "searchPlaceholder": "Procurar paciente por nome ou telefone...",
+        "adultIsChild": "{name} é o adulto escolhido no passo 1 e não pode ser também um filho. Retire-o da lista.",
+        "adultAgeWarning": "Esta pessoa tem {age} anos. Adicione-a apenas se for um irmão mais velho, não o pai ou a mãe."
+      },
+      "suggestions": {
+        "heading": "Possíveis irmãos (sugestões)",
+        "hint": "Nunca são marcados automaticamente: clique em Adicionar para cada familiar.",
+        "reasons": {
+          "same_guardian_dni": "Mesmo tutor",
+          "same_phone": "Mesmo telefone",
+          "same_address": "Mesma morada"
+        }
+      },
+      "newChild": {
+        "button": "+ Novo filho",
+        "title": "Criar ficha de novo filho",
+        "privacyHint": "Os apelidos e contactos são preenchidos a partir da ficha atual. Nunca são copiados documento, dados médicos, notas nem consentimentos.",
+        "nameRequired": "Introduza nome e apelido.",
+        "similarTitle": "É algum destes?",
+        "useExisting": "Usar esta ficha",
+        "createAnyway": "Criar nova ficha mesmo assim",
+        "addToFamily": "Adicionar à família"
+      },
+      "options": {
+        "applyGuardian": "Definir {name} como tutor legal",
+        "linkSiblings": "Associar os filhos como irmãos entre si",
+        "linkParent": "Associar {name} como pai/mãe de cada filho",
+        "perChildHeading": "Definições por filho",
+        "excludeFromSiblings": "Excluir da associação de irmãos",
+        "childNotePlaceholder": "Nota opcional para este filho..."
+      },
+      "relationshipsModuleInactive": "Para associar irmãos ative o módulo Relações.",
+      "summary": {
+        "heading": "Resumo antes de guardar",
+        "newChildren": "Serão criadas {count} nova(s) ficha(s)",
+        "guardianApply": "Tutor em {count} ficha(s)",
+        "guardianSame": "{count} ficha(s) já têm este tutor",
+        "guardianSkipped": "{count} ficha(s) ignorada(s) por terem outro tutor",
+        "siblingLinks": "{count} ligação(ões) de irmãos",
+        "parentLinks": "{count} ligação(ões) de pai/mãe"
+      },
+      "result": {
+        "success": "Alterações da família guardadas com sucesso.",
+        "createdNew": "Ficha criada",
+        "statusApplied": "Tutor aplicado",
+        "statusSame": "Já tinha este tutor",
+        "statusHasOther": "Ignorado (outro tutor: {name})",
+        "statusNotFound": "Ficha não encontrada",
+        "relationshipsSummary": "Relações: {created} criadas, {existing} já existiam, {rejected} rejeitadas."
+      },
+      "errors": {
+        "createChild": "Não foi possível criar a ficha do novo filho.",
+        "applyGuardian": "Não foi possível aplicar o tutor legal.",
+        "linkRelationships": "Não foi possível criar as ligações familiares."
+      },
+      "retry": "Tentar novamente",
+      "retryRelationships": "Tentar ligações novamente"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "Agendar consulta",
     "noBudgets": "Este paciente não tem orçamentos",
     "createBudget": "Criar orçamento",
-    "viewAllBudgets": "Ver todos os orçamentos",
     "activePlan": "Plano ativo",
     "noActivePlan": "Sem plano ativo",
     "viewPlan": "Abrir plano",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "Os dentes devem estar na mesma arcada dentária"
       },
       "sectionLabel": "Tratamentos multidentários"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "Remover {name} deste plano? Esta ação não pode ser anulada.",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "Semana",
     "prevWeek": "Semana anterior",
     "nextWeek": "Semana seguinte",
+    "jump": {
+      "open": "Ir para outra data",
+      "title": "Ir para…",
+      "in2Weeks": "Daqui a 2 semanas",
+      "in1Month": "Daqui a 1 mês",
+      "in3Months": "Daqui a 3 meses",
+      "in6Months": "Daqui a 6 meses",
+      "prevMonth": "Mês anterior",
+      "nextMonth": "Mês seguinte",
+      "legend": "Os pontos marcam os dias que já têm consultas",
+      "withAppointments": "com consultas"
+    },
     "selectPatient": "Selecionar paciente",
     "selectProfessional": "Selecionar profissional",
     "openPatientFile": "Abrir ficha do paciente",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Visita marcada",
+      "legendAppointments": "Consultas agendadas",
+      "appointmentDaysError": "Não foi possível carregar o número de consultas. Pode continuar a editar os dias de visita.",
+      "appointmentCount": "Consultas de {name}: {count}",
+      "visitMark": "{name}: visita marcada",
       "button": "Dias de visita",
       "modalTitle": "Dias de visita de especialistas",
       "modalSubtitle": "Marque os dias em que este profissional vem à clínica. Apenas informativo — não bloqueia nem abre horários.",
       "badgeLabel": "Visita",
-      "hint": "Toque nos dias para marcar ou remover. Os pontos coloridos mostram outros profissionais presentes nesse dia.",
+      "hint": "Toque nos dias para marcar ou remover.",
       "allDay": "Todo o dia",
       "startTime": "Hora de início",
       "endTime": "Hora de fim",
@@ -1315,6 +1445,32 @@
       "completed": "Concluídas",
       "invoiced": "Faturado",
       "empty": "Sem dados esta semana"
+    },
+    "pending": {
+      "title": "Pendentes",
+      "allCaughtUp": "Tudo em dia",
+      "partialError": "Não foi possível carregar alguns contadores"
+    }
+  },
+  "search": {
+    "placeholder": "Pesquisar pacientes, consultas, orçamentos, faturas, pagamentos…",
+    "label": "Pesquisar",
+    "hint": "Escreva pelo menos 2 letras: um nome, telefone, documento de identificação ou número de documento.",
+    "button": "Pesquisar",
+    "open": "Abrir a pesquisa",
+    "clear": "Limpar a pesquisa",
+    "empty": "Nada encontrado. Experimente o apelido, o telefone ou o número do documento.",
+    "error": "A pesquisa falhou. Tente novamente.",
+    "more": "Há mais resultados. Refine a pesquisa.",
+    "all": "Tudo",
+    "filterLabel": "Filtrar por tipo",
+    "showMore": "Ver mais {type}",
+    "groups": {
+      "patients": "Pacientes",
+      "appointments": "Consultas",
+      "budgets": "Orçamentos",
+      "invoices": "Faturas",
+      "payments": "Pagamentos"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "Utilizador ativo",
     "isProfessional": "Exerce como profissional",
     "isProfessionalHelp": "Aparece na agenda, tem horário e pode receber tratamentos atribuídos. Um administrador também pode exercer.",
+    "professionalId": "Número da cédula profissional",
+    "professionalIdHelp": "Opcional. Impresso nos consentimentos informados.",
     "userInactiveNote": "(Não consegue iniciar sessão)",
     "saveChanges": "Guardar alterações",
     "noCabinets": "Nenhum gabinete configurado",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "Falha ao eliminar"
   },
   "common": {
+    "viewPdf": "Ver PDF",
+    "pdfLoadError": "Não foi possível carregar o PDF. Tente novamente.",
     "andMore": "+{count} mais",
     "save": "Guardar",
     "add": "Adicionar",
@@ -1933,6 +2093,7 @@
     "categoryOrder": "Ordem",
     "noCategories": "Não há categorias. Crie uma ou carregue o catálogo predefinido.",
     "inactiveCategories": "Categorias inativas",
+    "inactiveCategoryGroup": "Tratamentos de categorias eliminadas",
     "reactivate": "Reativar",
     "deleteCategoryConfirm": "A categoria será desativada; os seus tratamentos mantêm-se. Continuar?",
     "systemCategoryNote": "As categorias do sistema não podem ser editadas nem eliminadas.",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "Todos os estados"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Eliminar este plano de tratamento?",
@@ -2221,12 +2391,90 @@
       "cta": "Abrir plano"
     },
     "viewDraftBudget": "Orçamento {number} (rascunho)",
+    "nextSession": {
+      "instalment": "Próxima prestação: {n} de {total}",
+      "session": "Próxima sessão: {n} de {total}",
+      "itemTotal": "Total do tratamento: {amount}"
+    },
     "followup": {
       "subtitle": "Estes tratamentos do plano ficaram sem marcar como realizados:",
       "markPerformed": "Marcar como realizados",
       "performedBy": "Realizado por",
       "marked": "Marcados como realizados: {count}."
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "Não foi possível anular a alteração. Remova manualmente o tratamento {id} no dente {tooth}.",
+      "removeUnverified": "Não foi possível verificar a remoção do tratamento anterior. Recarregue o odontograma e verifique o dente {tooth} antes de remover o novo tratamento {id}.",
+      "title": "Odontograma único",
+      "intentPlan": "Adicionar ao plano",
+      "intentExisting": "Já existente",
+      "intentDiagnosis": "Diagnóstico",
+      "outsideTitle": "Sem plano",
+      "outsideExisting": "Já existente (fora do plano)",
+      "outsidePlanned": "Anotado sem plano",
+      "banner": {
+        "existing": "A registar trabalhos já efetuados: não entram no plano",
+        "plan": "A registar o que vai ser realizado: o orçamento é criado a partir daqui"
+      },
+      "legend": {
+        "existing": "Já existente ou realizado",
+        "planned": "Pendente (com «P»)",
+        "finding": "Achados (cáries, fraturas…): em Diagnóstico"
+      },
+      "hint": {
+        "diagnosis": "O que o paciente apresenta: cáries, lesões",
+        "existing": "Trabalhos realizados anteriormente; não entram no plano",
+        "plan": "Tratamentos a realizar; o orçamento é criado a partir daqui"
+      },
+      "planLines": "O que o paciente necessita",
+      "emptyPlan": "Ainda não há nada registado. Selecione um tratamento e clique no dente.",
+      "total": "Total",
+      "draftPlan": "Plano em rascunho",
+      "changeFaces": "Alterar faces",
+      "saveFaces": "Guardar faces",
+      "remove": "Remover",
+      "markPerformed": "Marcar como realizado",
+      "performedBy": "Realizado por",
+      "existingNote": "Este tratamento já foi realizado e não faz parte do plano.",
+      "reload": "Recarregar",
+      "multiToothUnavailable": "As pontes e goteiras ainda não estão disponíveis no odontograma único.",
+      "added": "Adicionado",
+      "performed": "Marcado como realizado",
+      "pickProfessional": "Selecione quem realizou o tratamento",
+      "noRights": "O seu perfil permite apenas consultar o odontograma.",
+      "selected": "Dente {tooth}",
+      "enableSwitch": "Odontograma único (experimental)",
+      "done": "Realizado",
+      "budgetTitle": "Orçamento",
+      "confirmPlan": "Confirmar plano",
+      "confirmWaiting": "O orçamento é criado assim que o médico dentista confirmar o plano.",
+      "confirmHint": "Apenas o médico dentista pode confirmar o plano.",
+      "presentBudget": "Apresentar orçamento",
+      "presented": "Orçamento apresentado",
+      "editAmounts": "Editar valores",
+      "acceptInClinic": "Registar aceitação",
+      "goCollect": "Ir para pagamentos",
+      "confirmedToast": "Plano confirmado",
+      "confirmedPlan": "Plano confirmado",
+      "confirmedLineNote": "Este plano já está confirmado: aqui só pode marcá-lo como realizado. Para o alterar, reabra-o em Planos de tratamento.",
+      "looseNote": "Este tratamento não está em nenhum plano.",
+      "removeLooseTitle": "Remover tratamento do odontograma",
+      "removeLooseDescription": "Este tratamento será eliminado do odontograma. Quer continuar?",
+      "settings": {
+        "title": "Odontograma único",
+        "description": "Reúne achados, tratamentos planeados e trabalhos realizados num único odontograma na ficha clínica do paciente.",
+        "intro": "Quando ativado, Paciente › Clínico › Diagnóstico abre o odontograma único em vez do ecrã clássico de Diagnóstico.",
+        "changesHeading": "O que muda",
+        "changePlan": "Os tratamentos registados como necessários são adicionados diretamente ao plano em rascunho do paciente e confirmados para gerar o orçamento.",
+        "changeExisting": "Os trabalhos prévios e os achados clínicos permanecem separados do plano e do orçamento.",
+        "changeReversible": "Desativá-lo repõe de imediato a vista clássica de Diagnóstico sem perder quaisquer dados.",
+        "limitations": "As pontes e goteiras ainda não estão disponíveis nesta vista.",
+        "toggleLabel": "Ativar o odontograma único nesta clínica",
+        "toggleDescription": "Aplica-se a todos os utilizadores desta clínica com permissão para consultar planos de tratamento.",
+        "saved": "Definição do odontograma único atualizada"
+      }
+    },
+    "pendingCounter": "Planos sem consulta"
   },
   "pipeline": {
     "title": "Pipeline de planos",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "Enviar ao paciente",
       "accept": "Aceitar orçamento",
+      "sendAgain": "Enviar novamente",
       "acceptPartial": "Aceitar selecionados",
       "reject": "Recusar",
       "cancel": "Anular orçamento",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "Expirado",
-      "expiresIn": "Expira em {days}d"
+      "expiresIn": "Expira em {days}d",
+      "expiresToday": "Expira hoje"
     },
     "pdf": {
       "generating": "A gerar o PDF...",
@@ -2637,7 +2887,8 @@
         "save": "Guardar"
       },
       "saved": "Definições guardadas"
-    }
+    },
+    "pendingCounter": "Orçamentos sem resposta"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "Ativada",
     "autoSend": "Envio automático",
     "options": "Opções",
+    "missingSchedules": "O módulo Horários está inativo. Os lembretes usam horas.",
+    "missingHours": "Sem horário semanal. Os lembretes usam horas até configurar o horário.",
+    "reminderMode": "Antecedência do lembrete",
+    "recallOnCreation": "Enviar ao criar",
+    "recallDaysBefore": "{count} dia antes | {count} dias antes",
+    "byHours": "hora antes | horas antes",
+    "byOpenDays": "dia de abertura antes | dias de abertura antes",
+    "openDaysHint": "Os dias em que a clínica está fechada não contam. Se escolher 1 dia, o lembrete de uma consulta de segunda-feira é enviado na sexta-feira, se a clínica estiver aberta nesse dia.",
+    "atClinicTime": "às",
+    "calendarRange": "Indique de 1 a 30 dias e uma hora válida.",
     "hoursBefore": "h antes",
+    "sendPrefix": "Enviar",
+    "atClinicTimeLabel": "Hora de envio (hora da clínica)",
+    "fallbackToggle": "Alternativa: {hours} h",
+    "fallbackIntro": "Se faltar o calendário, enviar",
     "hoursBeforeRange": "Introduza um número inteiro de horas entre 1 e 168.",
     "testConnection": "Testar ligação",
     "testEmailTitle": "Enviar email de teste",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "Procurar por número ou paciente...",
     "notFound": "Fatura não encontrada",
     "historical": "Histórica",
+    "credited": "Retificada",
+    "partiallyCredited": "Parcialmente retificada ({amount})",
+    "creditedAmount": "Retificado",
     "draftNoNumber": "Rascunho",
     "details": "Detalhes",
     "invoiceNumber": "Número da fatura",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "Plano de tratamento"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Relatórios",
     "subtitle": "Análises e estatísticas da clínica",
     "viewReports": "Ver relatórios",
@@ -3655,5 +3964,34 @@
     "phone": "Telefone",
     "mail": "Email",
     "optedIn": "WhatsApp com consentimento"
+  },
+  "productionReport": {
+    "title": "Produção por profissional",
+    "sortBy": "Ordenar por",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "sortedBy": "Ordenado por: {field} ({direction})",
+    "allProfessionals": "Todos os profissionais",
+    "unassigned": "Sem profissional",
+    "unknownProfessional": "Nome do profissional indisponível",
+    "unknownTreatment": "Tratamento sem nome",
+    "professional": "Profissional",
+    "from": "De",
+    "to": "Até",
+    "apply": "Consultar",
+    "date": "Data",
+    "patient": "Paciente",
+    "treatment": "Tratamento",
+    "tooth": "Dente",
+    "amount": "Valor",
+    "subtotal": "Subtotal",
+    "treatmentSubtotals": "Subtotais por tratamento",
+    "periodTotal": "Total do período",
+    "export": "Exportar CSV",
+    "print": "Imprimir",
+    "invalidRange": "Selecione um período válido.",
+    "loadError": "Não foi possível carregar o relatório.",
+    "exportError": "Não foi possível exportar o CSV.",
+    "empty": "Não há produção para estes filtros."
   }
 }

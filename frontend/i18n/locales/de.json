@@ -18,7 +18,7 @@
     "staffTasks": "Team-Aufgaben",
     "patients": "Patienten",
     "appointments": "Terminkalender",
-    "recalls": "Recalls",
+    "recalls": "Zu kontaktieren",
     "expenses": "Ausgaben",
     "inventory": "Inventar",
     "treatmentConsumables": "Verbrauchsmaterial je Behandlung",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nicht kontaktieren",
-      "hint": "Der Patient wird von der Anrufliste und automatischen Benachrichtigungen ausgeschlossen",
+      "hint": "Der Patient erscheint weder unter Zu kontaktierende Patienten noch in automatisierten Nachrichten",
       "badge": "Nicht kontaktieren"
     },
     "gender": {
@@ -502,7 +502,10 @@
         "imagingStudy": "Bildgebungsstudie",
         "orthoCaseCreated": "Kieferorthopädischer Fall eröffnet",
         "orthoStatusChanged": "Kieferorthopädischer Status aktualisiert",
-        "orthoControl": "Kieferorthopädische Kontrolle"
+        "orthoControl": "Kieferorthopädische Kontrolle",
+        "unassignedPerformer": "Unassigned",
+        "treatmentPerformerChanged": "Professional changed from {from} to {to}",
+        "treatmentPerformerChangedBy": "Professional changed from {from} to {to} by {by}"
       },
       "categories": {
         "all": "Alle",
@@ -597,7 +600,107 @@
       "addressPlaceholder": "Adresse der/des Erziehungsberechtigten",
       "notes": "Notizen",
       "notesPlaceholder": "Zusätzliche Anmerkungen...",
-      "remove": "Erziehungsberechtigte/n entfernen"
+      "remove": "Erziehungsberechtigte/n entfernen",
+      "lookup": {
+        "label": "Bereits registrierten Erziehungsberechtigten suchen",
+        "placeholder": "Name, Ausweisnummer oder Telefon...",
+        "searching": "Suche...",
+        "noResults": "Keine Ergebnisse gefunden. Sie können die Daten manuell eingeben.",
+        "sourcePatient": "Patient",
+        "sourceGuardian": "Erziehungsberechtigter",
+        "copiedFrom": "Daten von {name} kopiert. Bitte prüfen und speichern",
+        "confirmTitle": "Aktuelle Daten ersetzen?",
+        "confirmBody": "Es sind bereits Daten eingetragen. Durch die Daten von {name} ersetzen?",
+        "confirmAction": "Daten ersetzen",
+        "cancelAction": "Abbrechen"
+      }
+    },
+    "family": {
+      "action": "Familie",
+      "title": "Familie",
+      "subtitle": "Weisen Sie denselben Erziehungsberechtigten zu und verknüpfen Sie Geschwister und Eltern in einem Schritt.",
+      "steps": {
+        "step1": "Erwachsener",
+        "step2": "Kinder",
+        "step3": "Optionen",
+        "step4": "Übersicht"
+      },
+      "adult": {
+        "heading": "Verantwortlicher Erwachsener / Erziehungsberechtigter",
+        "searchTab": "Vorhandene suchen",
+        "newTab": "Neu",
+        "unnamed": "dieser Erwachsene",
+        "isPatientHint": "Dieser Erwachsene hat eine Patientenakte und kann auch als Elternteil verknüpft werden.",
+        "notPatientHint": "Dieser Erwachsene ist kein Patient: Er wird nur als Erziehungsberechtigter kopiert; Beziehungen verknüpft nur Patientenakten."
+      },
+      "children": {
+        "heading": "Ausgewählte Kinder ({count}/{max})",
+        "originBadge": "Aktuelle Akte",
+        "newBadge": "Neu",
+        "alreadySibling": "Bereits als Geschwister verknüpft",
+        "statusNoGuardian": "Kein Erziehungsberechtigter",
+        "statusSameGuardian": "Hat bereits diesen Erziehungsberechtigten",
+        "statusOtherGuardian": "Hat bereits einen anderen Erziehungsberechtigten: {name} (gesperrt, wird nicht überschrieben)",
+        "statusNewPending": "Akte wird beim Speichern erstellt",
+        "openRecord": "Akte öffnen",
+        "searchLabel": "Weiteres Kind hinzufügen",
+        "searchPlaceholder": "Patient nach Name oder Telefon suchen...",
+        "adultIsChild": "{name} ist die in Schritt 1 gewählte erwachsene Person und kann nicht auch ein Kind sein. Aus der Liste entfernen.",
+        "adultAgeWarning": "Diese Person ist {age} Jahre alt. Nur hinzufügen, wenn sie ein älteres Geschwister ist, nicht das Elternteil."
+      },
+      "suggestions": {
+        "heading": "Mögliche Geschwister (Vorschläge)",
+        "hint": "Werden nie automatisch ausgewählt: Klicken Sie bei jedem Familienmitglied auf Hinzufügen.",
+        "reasons": {
+          "same_guardian_dni": "Gleicher Erziehungsberechtigter",
+          "same_phone": "Gleiche Telefonnummer",
+          "same_address": "Gleiche Adresse"
+        }
+      },
+      "newChild": {
+        "button": "+ Neues Kind",
+        "title": "Neue Kinderakte erstellen",
+        "privacyHint": "Nachname und Kontaktdaten werden übernommen. Ausweisnummer, medizinische Daten, Notizen und Einwilligungen werden nie kopiert.",
+        "nameRequired": "Vor- und Nachname eingeben.",
+        "similarTitle": "Ist es einer davon?",
+        "useExisting": "Diese Akte verwenden",
+        "createAnyway": "Trotzdem neue Akte erstellen",
+        "addToFamily": "Zur Familie hinzufügen"
+      },
+      "options": {
+        "applyGuardian": "{name} als Erziehungsberechtigten festlegen",
+        "linkSiblings": "Kinder untereinander als Geschwister verknüpfen",
+        "linkParent": "{name} als Elternteil jedes Kindes verknüpfen",
+        "perChildHeading": "Einstellungen pro Kind",
+        "excludeFromSiblings": "Von Geschwister-Verknüpfung ausschließen",
+        "childNotePlaceholder": "Optionale Notiz für dieses Kind..."
+      },
+      "relationshipsModuleInactive": "Aktivieren Sie das Modul Beziehungen, um Geschwister zu verknüpfen.",
+      "summary": {
+        "heading": "Übersicht vor dem Speichern",
+        "newChildren": "{count} neue Akte(n) werden erstellt",
+        "guardianApply": "Erziehungsberechtigter für {count} Akte(n)",
+        "guardianSame": "{count} Akte(n) haben bereits diesen Erziehungsberechtigten",
+        "guardianSkipped": "{count} Akte(n) übersprungen (anderer Erziehungsberechtigter)",
+        "siblingLinks": "{count} Geschwister-Verknüpfung(en)",
+        "parentLinks": "{count} Eltern-Verknüpfung(en)"
+      },
+      "result": {
+        "success": "Familienänderungen erfolgreich gespeichert.",
+        "createdNew": "Akte erstellt",
+        "statusApplied": "Erziehungsberechtigter angewendet",
+        "statusSame": "Hatte bereits diesen Erziehungsberechtigten",
+        "statusHasOther": "Übersprungen (anderer Erziehungsberechtigter: {name})",
+        "statusNotFound": "Akte nicht gefunden",
+        "relationshipsSummary": "Beziehungen: {created} erstellt, {existing} bereits vorhanden, {rejected} abgelehnt."
+      },
+      "errors": {
+        "createChild": "Die neue Kinderakte konnte nicht erstellt werden.",
+        "applyGuardian": "Der Erziehungsberechtigte konnte nicht angewendet werden.",
+        "linkRelationships": "Die Familienverknüpfungen konnten nicht erstellt werden."
+      },
+      "retry": "Erneut versuchen",
+      "retryRelationships": "Verknüpfungen erneut versuchen"
     }
   },
   "patientDetail": {
@@ -621,7 +724,6 @@
     "scheduleAppointment": "Termin vereinbaren",
     "noBudgets": "Dieser Patient hat keine Kostenvoranschläge",
     "createBudget": "Kostenvoranschlag erstellen",
-    "viewAllBudgets": "Alle Kostenvoranschläge anzeigen",
     "activePlan": "Aktiver Plan",
     "noActivePlan": "Kein aktiver Plan",
     "viewPlan": "Plan öffnen",
@@ -928,6 +1030,15 @@
         "sameArchRequired": "Die Zähne müssen im selben Kiefer liegen"
       },
       "sectionLabel": "Behandlungen über mehrere Zähne"
+    },
+    "reassignPerformer": {
+      "changeButton": "Change professional",
+      "newProfessional": "New professional",
+      "confirmChange": "Save professional",
+      "unassigned": "Unassigned",
+      "updated": "Professional updated",
+      "error": "Could not change the professional",
+      "selectProfessional": "Select professional"
     }
   },
   "clinical": {
@@ -1020,6 +1131,8 @@
       "removeItemConfirm": "{name} aus diesem Plan entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "instalments": {
         "fieldLabel": "Number of instalments",
+        "unitPriceLabel": "Price per instalment",
+        "unitPriceInvalid": "The price must be an amount greater than 0 (e.g. 80 or 80.50)",
         "placeholder": "Optional (2-120)",
         "sessionLabel": "Instalment {n}/{total}",
         "changeAction": "Change number of instalments",
@@ -1068,6 +1181,18 @@
     "week": "Woche",
     "prevWeek": "Vorherige Woche",
     "nextWeek": "Nächste Woche",
+    "jump": {
+      "open": "Zu anderem Datum springen",
+      "title": "Springen zu…",
+      "in2Weeks": "In 2 Wochen",
+      "in1Month": "In 1 Monat",
+      "in3Months": "In 3 Monaten",
+      "in6Months": "In 6 Monaten",
+      "prevMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "legend": "Punkte markieren Tage mit Terminen",
+      "withAppointments": "mit Terminen"
+    },
     "selectPatient": "Patient auswählen",
     "selectProfessional": "Behandler auswählen",
     "openPatientFile": "Patientenakte öffnen",
@@ -1240,11 +1365,16 @@
       "open": "Open"
     },
     "visitDays": {
+      "legendVisit": "Markierter Besuch",
+      "legendAppointments": "Gebuchte Termine",
+      "appointmentDaysError": "Terminzahlen konnten nicht geladen werden. Besuchstage können weiterhin bearbeitet werden.",
+      "appointmentCount": "Termine für {name}: {count}",
+      "visitMark": "{name}: markierter Besuch",
       "button": "Besuchstage",
       "modalTitle": "Besuchstage der Spezialisten",
       "modalSubtitle": "Markieren Sie die Tage, an denen diese Fachkraft in der Klinik ist. Nur informativ — sperrt oder öffnet keine Termine.",
       "badgeLabel": "Besuch",
-      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen. Farbige Punkte zeigen andere Fachkräfte an diesem Tag.",
+      "hint": "Tippen Sie auf Tage, um sie zu markieren oder zu entfernen.",
       "allDay": "Ganztägig",
       "startTime": "Startzeit",
       "endTime": "Endzeit",
@@ -1315,6 +1445,32 @@
       "completed": "Abgeschlossen",
       "invoiced": "In Rechnung gestellt",
       "empty": "Keine Daten diese Woche"
+    },
+    "pending": {
+      "title": "Ausstehend",
+      "allCaughtUp": "Alles erledigt",
+      "partialError": "Einige Zähler konnten nicht geladen werden"
+    }
+  },
+  "search": {
+    "placeholder": "Patienten, Termine, Kostenvoranschläge, Rechnungen, Zahlungen suchen…",
+    "label": "Suchen",
+    "hint": "Mindestens 2 Buchstaben eingeben: Name, Telefonnummer, Ausweisnummer oder Belegnummer.",
+    "button": "Suchen",
+    "open": "Suche öffnen",
+    "clear": "Suche löschen",
+    "empty": "Nichts gefunden. Versuchen Sie es mit Nachname, Telefonnummer oder Belegnummer.",
+    "error": "Die Suche ist fehlgeschlagen. Bitte erneut versuchen.",
+    "more": "Es gibt weitere Treffer. Verfeinern Sie die Suche.",
+    "all": "Alle",
+    "filterLabel": "Nach Typ filtern",
+    "showMore": "Mehr {type} anzeigen",
+    "groups": {
+      "patients": "Patienten",
+      "appointments": "Termine",
+      "budgets": "Kostenvoranschläge",
+      "invoices": "Rechnungen",
+      "payments": "Zahlungen"
     }
   },
   "settings": {
@@ -1461,6 +1617,8 @@
     "userActive": "Benutzer aktiv",
     "isProfessional": "Ist behandelnd tätig",
     "isProfessionalHelp": "Erscheint im Terminkalender, hat Arbeitszeiten und kann Behandlungen zugewiesen bekommen. Auch ein Administrator kann behandeln.",
+    "professionalId": "Kammer-/Zulassungsnummer",
+    "professionalIdHelp": "Optional. Wird auf den Einwilligungserklärungen gedruckt.",
     "userInactiveNote": "(Kann sich nicht anmelden)",
     "saveChanges": "Änderungen speichern",
     "noCabinets": "Keine Behandlungszimmer eingerichtet",
@@ -1633,6 +1791,8 @@
     "deleteFailed": "Löschen fehlgeschlagen"
   },
   "common": {
+    "viewPdf": "PDF ansehen",
+    "pdfLoadError": "Die PDF-Datei konnte nicht geladen werden. Bitte erneut versuchen.",
     "andMore": "+{count} weitere",
     "save": "Speichern",
     "add": "Hinzufügen",
@@ -1933,6 +2093,7 @@
     "categoryOrder": "Reihenfolge",
     "noCategories": "Keine Kategorien. Legen Sie eine an oder laden Sie den Standardkatalog.",
     "inactiveCategories": "Inaktive Kategorien",
+    "inactiveCategoryGroup": "Behandlungen aus gelöschten Kategorien",
     "reactivate": "Reaktivieren",
     "deleteCategoryConfirm": "Die Kategorie wird deaktiviert; ihre Behandlungen bleiben erhalten. Fortfahren?",
     "systemCategoryNote": "Systemkategorien können nicht bearbeitet oder gelöscht werden.",
@@ -2074,6 +2235,15 @@
     },
     "filters": {
       "allStatuses": "Alle Status"
+    },
+    "deletion": {
+      "summary": "This plan has {count} production entry totalling {total}. | This plan has {count} production entries totalling {total}.",
+      "protection": "Entries linked to an invoice are always kept. Payments stay the same.",
+      "protected": "{count} entry linked to an invoice. | {count} entries linked to an invoice.",
+      "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
+      "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
+      "keep": "Delete plan and keep entries",
+      "remove": "Delete plan and remove unlinked entries"
     },
     "confirmations": {
       "delete": "Diesen Behandlungsplan löschen?",
@@ -2221,12 +2391,90 @@
       "cta": "Plan öffnen"
     },
     "viewDraftBudget": "Kostenvoranschlag {number} (Entwurf)",
+    "nextSession": {
+      "instalment": "Nächste Rate: {n} von {total}",
+      "session": "Nächste Sitzung: {n} von {total}",
+      "itemTotal": "Behandlung gesamt: {amount}"
+    },
     "followup": {
       "subtitle": "Diese geplanten Behandlungen des Termins wurden nicht als durchgeführt markiert:",
       "markPerformed": "Als durchgeführt markieren",
       "performedBy": "Durchgeführt von",
       "marked": "Als durchgeführt markiert: {count}."
-    }
+    },
+    "unifiedOdontogram": {
+      "rollbackFailed": "Die Änderung konnte nicht rückgängig gemacht werden. Bitte entfernen Sie die Behandlung {id} an Zahn {tooth} manuell.",
+      "removeUnverified": "Das Entfernen der vorherigen Behandlung konnte nicht überprüft werden. Laden Sie das Zahnschema neu und prüfen Sie Zahn {tooth}, bevor Sie die neue Behandlung {id} entfernen.",
+      "title": "Einheitliches Zahnschema",
+      "intentPlan": "Zum Plan hinzufügen",
+      "intentExisting": "Bereits vorhanden",
+      "intentDiagnosis": "Befund",
+      "outsideTitle": "Ohne Plan",
+      "outsideExisting": "Bestand (nicht im Plan)",
+      "outsidePlanned": "Ohne Plan erfasst",
+      "banner": {
+        "existing": "Erfassung bestehender Versorgungen: wird nicht in den Plan aufgenommen",
+        "plan": "Erfassung geplanter Behandlungen: hieraus entsteht der Kostenvoranschlag"
+      },
+      "legend": {
+        "existing": "Vorhanden oder durchgeführt",
+        "planned": "Geplant (mit «P» markiert)",
+        "finding": "Befunde (Karies, Frakturen…): unter Befund"
+      },
+      "hint": {
+        "diagnosis": "Befund des Patienten: Karies, Läsionen",
+        "existing": "Bereits früher durchgeführte Versorgungen; werden nicht in den Plan aufgenommen",
+        "plan": "Geplante Behandlungen; hieraus entsteht der Kostenvoranschlag"
+      },
+      "planLines": "Behandlungsbedarf",
+      "emptyPlan": "Noch nichts erfasst. Wählen Sie eine Behandlung und klicken Sie auf den Zahn.",
+      "total": "Gesamt",
+      "draftPlan": "Planentwurf",
+      "changeFaces": "Flächen ändern",
+      "saveFaces": "Flächen speichern",
+      "remove": "Entfernen",
+      "markPerformed": "Als durchgeführt markieren",
+      "performedBy": "Durchgeführt von",
+      "existingNote": "Diese Behandlung wurde bereits durchgeführt und ist nicht Teil des Plans.",
+      "reload": "Neu laden",
+      "multiToothUnavailable": "Brücken und Schienen sind im einheitlichen Zahnschema noch nicht verfügbar.",
+      "added": "Hinzugefügt",
+      "performed": "Als durchgeführt markiert",
+      "pickProfessional": "Behandler auswählen",
+      "noRights": "Ihre Rolle erlaubt nur die Ansicht des Zahnschemas.",
+      "selected": "Zahn {tooth}",
+      "enableSwitch": "Einheitliches Zahnschema (Test)",
+      "done": "Erledigt",
+      "budgetTitle": "Kostenvoranschlag",
+      "confirmPlan": "Plan bestätigen",
+      "confirmWaiting": "Der Kostenvoranschlag wird erstellt, sobald die Zahnärztin oder der Zahnarzt den Plan bestätigt.",
+      "confirmHint": "Nur die Zahnärztin oder der Zahnarzt kann den Plan bestätigen.",
+      "presentBudget": "Kostenvoranschlag vorlegen",
+      "presented": "Kostenvoranschlag vorgelegt",
+      "editAmounts": "Beträge bearbeiten",
+      "acceptInClinic": "Annahme erfassen",
+      "goCollect": "Zur Zahlung",
+      "confirmedToast": "Plan bestätigt",
+      "confirmedPlan": "Bestätigter Plan",
+      "confirmedLineNote": "Dieser Plan ist bereits bestätigt: Hier kann die Leistung nur noch als durchgeführt markiert werden. Zum Ändern öffnen Sie ihn erneut unter Behandlungspläne.",
+      "looseNote": "Diese Behandlung gehört zu keinem Plan.",
+      "removeLooseTitle": "Behandlung aus dem Odontogramm entfernen",
+      "removeLooseDescription": "Diese Behandlung wird aus dem Odontogramm gelöscht. Möchten Sie fortfahren?",
+      "settings": {
+        "title": "Einheitliches Zahnschema",
+        "description": "Vereint Befunde, geplante Behandlungen und durchgeführte Leistungen in einem einzigen Zahnschema in der Patientenakte.",
+        "intro": "Wenn aktiviert, öffnet Patient › Klinisch › Befund das einheitliche Zahnschema anstelle der klassischen Befundansicht.",
+        "changesHeading": "Was sich ändert",
+        "changePlan": "Als erforderlich markierte Behandlungen werden direkt zum Planentwurf des Patienten hinzugefügt und zur Erstellung des Kostenvoranschlags bestätigt.",
+        "changeExisting": "Bestehende Versorgungen und Befunde bleiben von Plan und Kostenvoranschlag getrennt.",
+        "changeReversible": "Beim Deaktivieren wird sofort wieder die klassische Befundansicht ohne Datenverlust angezeigt.",
+        "limitations": "Brücken und Schienen sind in dieser Ansicht noch nicht verfügbar.",
+        "toggleLabel": "Einheitliches Zahnschema für diese Praxis aktivieren",
+        "toggleDescription": "Gilt für alle Benutzer dieser Praxis mit Leserecht für Behandlungspläne.",
+        "saved": "Einstellung für das einheitliche Zahnschema aktualisiert"
+      }
+    },
+    "pendingCounter": "Pläne ohne Termin"
   },
   "pipeline": {
     "title": "Plan-Pipeline",
@@ -2326,6 +2574,7 @@
     "actions": {
       "send": "An Patienten senden",
       "accept": "Kostenvoranschlag annehmen",
+      "sendAgain": "Erneut senden",
       "acceptPartial": "Ausgewählte annehmen",
       "reject": "Ablehnen",
       "cancel": "Kostenvoranschlag stornieren",
@@ -2493,7 +2742,8 @@
     },
     "validity": {
       "expired": "Abgelaufen",
-      "expiresIn": "Läuft in {days} T. ab"
+      "expiresIn": "Läuft in {days} T. ab",
+      "expiresToday": "Läuft heute ab"
     },
     "pdf": {
       "generating": "PDF wird erzeugt...",
@@ -2637,7 +2887,8 @@
         "save": "Speichern"
       },
       "saved": "Einstellungen gespeichert"
-    }
+    },
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
   },
   "notifications": {
     "messageDetail": {
@@ -2744,7 +2995,21 @@
     "enabled": "Aktiviert",
     "autoSend": "Automatisch senden",
     "options": "Optionen",
+    "missingSchedules": "Die Zeitplanung ist inaktiv. Erinnerungen erfolgen nach Stunden.",
+    "missingHours": "Keine wöchentlichen Öffnungszeiten. Bis zur Einrichtung gelten Stunden.",
+    "reminderMode": "Erinnerungszeit",
+    "recallOnCreation": "Bei Erstellung senden",
+    "recallDaysBefore": "{count} Tag vorher | {count} Tage vorher",
+    "byHours": "Stunde vorher | Stunden vorher",
+    "byOpenDays": "Öffnungstag vorher | Öffnungstage vorher",
+    "openDaysHint": "Tage, an denen die Praxis geschlossen ist, zählen nicht. Bei 1 Tag Vorlauf geht die Erinnerung für einen Montagstermin am Freitag raus, wenn die Praxis dann geöffnet ist.",
+    "atClinicTime": "um",
+    "calendarRange": "1 bis 30 Tage und eine gültige Uhrzeit eingeben.",
     "hoursBefore": "Std. vorher",
+    "sendPrefix": "Senden",
+    "atClinicTimeLabel": "Sendezeit (Praxiszeit)",
+    "fallbackToggle": "Ersatzwert: {hours} Std.",
+    "fallbackIntro": "Fehlt der Kalender, senden",
     "hoursBeforeRange": "Geben Sie eine ganze Stundenzahl von 1 bis 168 ein.",
     "testConnection": "Verbindung testen",
     "testEmailTitle": "Test-E-Mail senden",
@@ -2889,6 +3154,9 @@
     "searchPlaceholder": "Nach Nummer oder Patient suchen...",
     "notFound": "Rechnung nicht gefunden",
     "historical": "Historisch",
+    "credited": "Storniert",
+    "partiallyCredited": "Teilstorniert ({amount})",
+    "creditedAmount": "Gutgeschrieben",
     "draftNoNumber": "Entwurf",
     "details": "Details",
     "invoiceNumber": "Rechnungsnummer",
@@ -3209,6 +3477,47 @@
     "linkedPlan": "Behandlungsplan"
   },
   "reports": {
+    "reassignPerformer": {
+      "nav": "Reassign professional",
+      "pageTitle": "Reassign professional on performed treatments",
+      "pageSubtitle": "Correct the professional assigned to each performed treatment or session. No professional is ever assigned without confirmation.",
+      "unassigned": "Unassigned",
+      "nonProfessionalBadge": "Non-professional",
+      "singleTreatment": "Single",
+      "error": "Could not change the professional",
+      "loadError": "Could not load performed treatments",
+      "noPermissionTitle": "Permission required",
+      "noPermissionDescription": "You do not have permission to reassign professionals on performed treatments.",
+      "selectedCount": "{count} selected",
+      "applySuggestions": "Apply suggestions ({count})",
+      "selectProfessional": "Select professional",
+      "assignButton": "Assign professional",
+      "selectAll": "Select all",
+      "empty": "No performed treatments match the current filters.",
+      "confirmTitle": "Confirm professional reassignment",
+      "confirmManualBody": "{professional} will be assigned to {count} selected row(s).",
+      "confirmSuggestionsBody": "The suggested professional from the day's appointment will be applied to {count} selected row(s).",
+      "confirmUntouchedNote": "{count} selected row(s) have no suggestion and will remain unchanged.",
+      "confirmAction": "Confirm reassignment",
+      "bulkSuccess": "Updated the professional on {count} row(s).",
+      "filters": {
+        "professionalLabel": "Current professional",
+        "nonProfessional": "Non-professionals / Unassigned",
+        "unassigned": "Unassigned",
+        "all": "All",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "apply": "Filter"
+      },
+      "columns": {
+        "patient": "Patient",
+        "treatment": "Treatment",
+        "session": "Session",
+        "date": "Date",
+        "currentProfessional": "Current professional",
+        "suggestion": "Suggestion (same-day appointment)"
+      }
+    },
     "title": "Berichte",
     "subtitle": "Analysen und Statistiken der Praxis",
     "viewReports": "Berichte anzeigen",
@@ -3655,5 +3964,34 @@
     "phone": "Telefon",
     "mail": "E-Mail",
     "optedIn": "WhatsApp mit Einwilligung"
+  },
+  "productionReport": {
+    "title": "Leistungen nach Fachkraft",
+    "sortBy": "Sortieren nach",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend",
+    "sortedBy": "Sortiert nach: {field} ({direction})",
+    "allProfessionals": "Alle Fachkräfte",
+    "unassigned": "Nicht zugeordnet",
+    "unknownProfessional": "Name der Fachkraft nicht verfügbar",
+    "unknownTreatment": "Behandlung ohne Namen",
+    "professional": "Fachkraft",
+    "from": "Von",
+    "to": "Bis",
+    "apply": "Bericht anzeigen",
+    "date": "Datum",
+    "patient": "Patient",
+    "treatment": "Behandlung",
+    "tooth": "Zahn",
+    "amount": "Betrag",
+    "subtotal": "Zwischensumme",
+    "treatmentSubtotals": "Zwischensummen je Behandlung",
+    "periodTotal": "Summe im Zeitraum",
+    "export": "CSV exportieren",
+    "print": "Drucken",
+    "invalidRange": "Wählen Sie einen gültigen Zeitraum.",
+    "loadError": "Der Bericht konnte nicht geladen werden.",
+    "exportError": "Die CSV-Datei konnte nicht exportiert werden.",
+    "empty": "Für diese Filter liegen keine Leistungen vor."
   }
 }

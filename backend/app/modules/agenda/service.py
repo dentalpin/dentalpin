@@ -6,10 +6,11 @@ Moved from ``app.modules.clinical.service`` in Fase B.2 chunk 1.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import Date, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -75,6 +76,20 @@ class AlreadyInStateError(ValueError):
 
 class InvalidTimeRangeError(ValueError):
     """Raised when an appointment would not end strictly after it starts (#1242)."""
+
+
+class PatientNotFoundError(ValueError):
+    """Raised when the patient is archived or not a patient of this clinic."""
+
+    def __init__(self) -> None:
+        super().__init__("Patient not found")
+
+
+class InvalidProfessionalError(ValueError):
+    """Raised when the user is not a professional of this clinic."""
+
+    def __init__(self) -> None:
+        super().__init__("Invalid professional: must be a dentist or hygienist in this clinic")
 
 
 def _check_time_range(start: datetime, end: datetime) -> None:
@@ -287,6 +302,34 @@ class AppointmentService:
         return list(result.scalars().all()), total
 
     @staticmethod
+    async def list_professional_appointment_days(
+        db: AsyncSession,
+        clinic_id: UUID,
+        *,
+        start: date,
+        end: date,
+        clinic_tz: ZoneInfo,
+        professional_id: UUID | None = None,
+    ) -> list[tuple[UUID, date, int]]:
+        """Count non-cancelled appointments by professional and local start day."""
+        local_date = cast(func.timezone(clinic_tz.key, Appointment.start_time), Date)
+        query = select(Appointment.professional_id, local_date, func.count()).where(
+            Appointment.clinic_id == clinic_id,
+            Appointment.status != "cancelled",
+            Appointment.start_time >= datetime.combine(start, time.min, tzinfo=clinic_tz),
+            Appointment.start_time <= datetime.combine(end, time.max, tzinfo=clinic_tz),
+        )
+        if professional_id is not None:
+            query = query.where(Appointment.professional_id == professional_id)
+
+        result = await db.execute(
+            query.group_by(local_date, Appointment.professional_id).order_by(
+                local_date, Appointment.professional_id
+            )
+        )
+        return [(professional, day, count) for professional, day, count in result]
+
+    @staticmethod
     async def list_status_events(
         db: AsyncSession, clinic_id: UUID, appointment_id: UUID
     ) -> list[AppointmentStatusEvent]:
@@ -371,6 +414,20 @@ class AppointmentService:
             .limit(1)
         )
         return result.scalar_one_or_none() is not None
+
+    @staticmethod
+    async def _validate_people(db: AsyncSession, clinic_id: UUID, data: dict) -> None:
+        """Check the patient and professional named in ``data``, when present."""
+        patient_id = data.get("patient_id")
+        if patient_id and not await AppointmentService.validate_patient_access(
+            db, clinic_id, patient_id
+        ):
+            raise PatientNotFoundError
+        professional_id = data.get("professional_id")
+        if professional_id and not await AppointmentService.validate_professional_access(
+            db, clinic_id, professional_id
+        ):
+            raise InvalidProfessionalError
 
     @staticmethod
     async def validate_planned_items(
@@ -465,14 +522,18 @@ class AppointmentService:
         clinic_id: UUID,
         data: dict,
         created_by: UUID | None = None,
-        allow_inactive_cabinet: bool = False,
+        historical_import: bool = False,
         send_patient_notification: bool = True,
     ) -> Appointment:
         """Create an appointment. Raises IntegrityError on slot conflict.
 
-        ``allow_inactive_cabinet`` lets a historical import keep an
-        appointment in a cabinet that is now inactive (#1237); every live
-        booking path leaves it ``False``.
+        Raises ``PatientNotFoundError`` / ``InvalidProfessionalError`` when
+        either is not of this clinic, so every caller gets the check.
+
+        ``historical_import`` lets an import keep past appointments of
+        patients now archived, staff who no longer practise and cabinets now
+        inactive (#1237); it skips the people check, so the importer resolves
+        both ids within the clinic. Every live booking path leaves it ``False``.
 
         Records the synthetic initial status event (``from_status=None``,
         ``to_status=<status>``) so downstream analytics can always count on
@@ -480,13 +541,17 @@ class AppointmentService:
         """
         await lock_clinic(db, clinic_id)
         planned_item_ids = data.pop("planned_item_ids", None)
+        recall_id = data.pop("recall_id", None)
+
+        if not historical_import:
+            await AppointmentService._validate_people(db, clinic_id, data)
 
         await AppointmentService._normalize_times(db, clinic_id, data)
         if data.get("start_time") is not None and data.get("end_time") is not None:
             _check_time_range(data["start_time"], data["end_time"])
 
         await AppointmentService._resolve_cabinet(
-            db, clinic_id, data, allow_inactive=allow_inactive_cabinet
+            db, clinic_id, data, allow_inactive=historical_import
         )
 
         if planned_item_ids and data.get("patient_id"):
@@ -555,6 +620,8 @@ class AppointmentService:
                 "end_time": appointment.end_time.isoformat(),
                 "treatment_type": appointment.treatment_type,
                 "cabinet": appointment.cabinet,
+                "created_by": str(created_by) if created_by else None,
+                **({"recall_id": str(recall_id)} if recall_id else {}),
                 **({"send_patient_notification": False} if not send_patient_notification else {}),
             },
             db=db,
@@ -587,6 +654,7 @@ class AppointmentService:
         await lock_clinic(db, appointment.clinic_id)
         # The caller may have loaded the appointment before we waited.
         await db.refresh(appointment)
+        await AppointmentService._validate_people(db, appointment.clinic_id, data)
         requested_status = data.pop("status", None)
 
         planned_item_ids = data.pop("planned_item_ids", None)

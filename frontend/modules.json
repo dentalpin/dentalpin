@@ -346,6 +346,8 @@
         "/reports/billing",
         "/reports/budgets",
         "/reports",
+        "/reports/payments/production-by-professional",
+        "/reports/reassign-performer",
         "/reports/scheduling"
       ]
     },

@@ -1,5 +1,7 @@
 # Patients module
 
+Patient searches use `fold_contains` with `search_fold(text)` from `pat_0005`. Escape LIKE characters after folding. See [search behavior](../../../../docs/technical/patients/overview.md#text-search).
+
 Secondary phone numbers are optional labelled demographic values; they are not emergency contacts. The list search matches them on digits like `phone` (`secondary_phone_match` in `service.py`). Telephony falls back to them when no main phone matches the caller; WhatsApp / SMS replies match `phone` only, because they are filed on the record unattended and a secondary number may be a relative's or a workplace.
 
 Patient identity: name, contact, demographics, status. Foundational
@@ -54,9 +56,9 @@ must never emit 1,000 PII rows as an argument).
 
 | Event | When | Payload keys |
 |---|---|---|
-| `patient.created` | `PatientService.create` succeeds | `patient_id`, `clinic_id`, `send_welcome` (optional boolean) |
+| `patient.created` | `PatientService.create` succeeds | `patient_id`, `clinic_id`, `created_by` (acting user, null from imports and patient-driven paths), `send_welcome` (optional boolean) |
 | `patient.updated` | `PatientService.update_patient` flushes a change inside the update transaction | `patient_id`, `clinic_id`, `changes` |
-| `patient.archived` | `PatientService.archive` (soft-delete) | `patient_id`, `clinic_id` |
+| `patient.archived` | `PatientService.archive` (soft-delete) | `patient_id`, `clinic_id`, `user_id` (acting user, nullable) |
 | `patient.restored` | `PatientService.restore` (status → active) | `patient_id`, `clinic_id` |
 
 See `service.py:113`, `service.py:131`, `service.py:142`.
@@ -99,6 +101,12 @@ None.
     drives the Cobros sub-mode in the Administración tab.
   - `patient.detail.sidebar` — deprecated, kept registered for
     community modules. Renders as a section at the bottom of Resumen.
+  - `patient.diagnosis.view` — optional replacement view for the
+    *Diagnosis* mode of `ClinicalTab`. Ctx `{ patientId, readonly? }`.
+    When an entry resolves, `ClinicalTab` renders it instead of
+    `DiagnosisModeContainer` and passes `:patient-id` and `:readonly`.
+    With zero matching entries `ClinicalTab` renders the classic
+    `DiagnosisModeContainer` unchanged.
   - `patient.diagnosis.subtabs` — optional sub-tabs rendered inside
     the *Diagnosis* mode of `ClinicalTab`, alongside the implicit
     "Odontograma" tab. Ctx `{ patientId, readonly? }`. Order

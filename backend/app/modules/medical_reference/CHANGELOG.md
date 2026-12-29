@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(security): a patient's warning flags also need `patients_clinical.medical.read`; they come from the medical history, which receptionists cannot open.
 - fix(#1245): the allergy, medication, surgery and disease pickers' search: a typed `%` or `_` now matches literally, as in payments (#1033). `%` used to list every item, and `Latex_A` also matched `Latex.B`.
 - fix(#1236): adding an interaction or contraindication that matches a deactivated pair reactivates it with the new risk note instead of answering 409.

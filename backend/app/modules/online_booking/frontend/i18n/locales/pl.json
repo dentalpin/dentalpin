@@ -64,6 +64,13 @@
     "duration": "Duration (minutes)",
     "acceptDate": "Date",
     "acceptTime": "Time",
+    "calendarTitle": "Pick on the calendar",
+    "calendarChooseProfessional": "Choose a professional to see their free times.",
+    "calendarFreeTimes": "Free times (from the professional's hours and agenda)",
+    "calendarNoFreeTimes": "No free times that day; pick another green day.",
+    "calendarLoading": "Looking for free times…",
+    "calendarPrev": "Previous month",
+    "calendarNext": "Next month",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
     "requestedTimePassed": "Wybrany termin już minął",
@@ -85,6 +92,8 @@
     "publicUrl": "Public page URL",
     "assignedProfessional": "Responsible professional",
     "slotInterval": "Start interval (minutes)",
+    "requireEmailConfirmation": "Require email confirmation",
+    "confirmationMinutes": "Confirmation window (10–1440 minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
     "logo": "Logo",
@@ -102,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "Logo zawiera już nazwę kliniki",
+    "logoIncludesNameHelp": "Wyświetlone zostanie samo logo, bez powtarzania nazwy obok.",
     "rules": "Zasady",
     "appearance": "Wygląd",
     "perDay": "Limit dzienny",
@@ -117,7 +128,7 @@
     "days": "Dni",
     "public": {
       "title": "Prośba o umówienie wizyty",
-      "intro": "Proszę wybrać termin i podać dane kontaktowe. Wyślemy wiadomość e-mail z linkiem do potwierdzenia zgłoszenia.",
+      "intro": "Proszę wybrać termin i podać dane kontaktowe.",
       "language": "Język",
       "chooseTitle": "Wybór daty i rodzaju wizyty",
       "reason": "Rodzaj wizyty",
@@ -150,8 +161,14 @@
       "confirmButton": "Potwierdź zgłoszenie",
       "receivedTitle": "Zgłoszenie przyjęte!",
       "receivedBody": "Skontaktujemy się z Panem/Panią, aby potwierdzić wizytę w dniu {day} o godzinie {hour}.",
+      "directIntro": "Otrzymaliśmy zgłoszenie na termin {time}.",
+      "directPending": "Wizyta nie jest jeszcze potwierdzona.",
+      "directReview": "Gabinet sprawdzi grafik i wyśle e-mail z potwierdzeniem wizyty lub propozycją innego terminu.",
+      "directSummary": "Jeśli wiadomość z podsumowaniem nie dotarła, sprawdź folder ze spamem.",
+      "directPhone": "W razie pytań zadzwoń pod numer {phone}.",
+      "directRestart": "Wyślij kolejne zgłoszenie",
       "queuedTitle": "Proszę sprawdzić pocztę e-mail",
-      "queuedBody": "Jeśli dane są prawidłowe, otrzyma Pan/Pani link do potwierdzenia zgłoszenia. Link wygasa po 10 minutach. Wybrany termin: {day}, {hour}.",
+      "queuedBody": "Jeśli dane są prawidłowe, otrzyma Pan/Pani link do potwierdzenia zgłoszenia. Ważność linku: {duration}. Wybrany termin: {day}, {hour}.",
       "unavailable": "Rezerwacja online jest obecnie niedostępna.",
       "error": "Nie udało się zrealizować zgłoszenia. Proszę spróbować ponownie.",
       "conflict": "Ten termin nie jest już dostępny. Proszę wybrać inny.",
@@ -236,7 +253,28 @@
       "changeButton": "Poproś o ten termin",
       "conflict": "Ten termin jest już niedostępny. Wybierz inny.",
       "rateLimited": "Zbyt wiele prób. Spróbuj później.",
-      "error": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń do gabinetu."
-    }
+      "error": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń do gabinetu.",
+      "calendarTitle": "Dodaj do mojego kalendarza",
+      "calendarGoogle": "Kalendarz Google",
+      "calendarIcs": "Pobierz (.ics) · Apple / Outlook",
+      "calendarNote": "Tylko data, godzina i klinika. Bez danych klinicznych."
+    },
+    "latestStart": {
+      "title": "Ostatnia godzina rozpoczęcia rezerwacji online",
+      "help": "Online nie będą oferowane wizyty rozpoczynające się po tej godzinie. Klinika może nadal umawiać wizyty o dowolnej porze.",
+      "unlimited": "Bez limitu",
+      "example": "Dla 18:30 ostatnia wizyta online zaczyna się o 18:30, także gdy jest długa.",
+      "description": "Minuty od północy w strefie czasowej kliniki.",
+      "days": {
+        "monday": "Poniedziałek",
+        "tuesday": "Wtorek",
+        "wednesday": "Środa",
+        "thursday": "Czwartek",
+        "friday": "Piątek",
+        "saturday": "Sobota",
+        "sunday": "Niedziela"
+      }
+    },
+    "pendingCounter": "Zgłoszenia online"
   }
 }

@@ -1,7 +1,10 @@
 {
  "notifications": {
+   "pendingCounter": "Failed messages",
   "appointmentCalendar": "Add appointments to calendars from email",
   "appointmentCalendarHelp": "Attach an .ics file and offer a Google Calendar link in confirmations and reminders. Cancellations include a cancellation file.",
+  "budgetPublicLink": "Include the online link when sending quotes",
+  "budgetPublicLinkHelp": "Include the link to review and sign the quote online alongside the PDF in quote emails, reminders and WhatsApp messages. Turn this off if the clinic address is not reachable from outside.",
   "conversation": {
    "awaitingManual": "Awaiting manual delivery",
    "manuallySent": "Sent as declared by staff",
@@ -25,7 +28,10 @@
    "error": "Could not enable notifications. Retry."
   },
   "templateEditor": {
+   "bookingConfirmation": "Online request: confirm by email",
+   "bookingRejection": "Online request: declined",
    "bookingStaffAlert": "Confirmed online request (staff)",
+   "bookingReceived": "Online request received",
    "title": "Templates",
    "description": "Manage the messages your clinic uses for notifications.",
    "type": "Message type",
@@ -117,11 +123,20 @@
     "balance_due": "Balance due",
     "billing_name": "Billing name",
     "reason": "Recall reason",
-    "due_month": "Recall month"
+    "due_month": "Recall month",
+    "confirm_url": "Confirmation link",
+    "expires_minutes": "Minutes to confirm",
+    "expires_hours": "Hours to confirm",
+    "rejection_message": "Message from the clinic"
    }
+  },
+  "careWithoutConsent": {
+   "label": "Send appointment notices without signed consent",
+   "help": "Allows sending appointment confirmation, reminder, and cancellation notices (date, time, and how to cancel only) to patients without signed consent. Commercial messages still require consent. Always respects Do Not Contact and patient opt-outs. Confirm with your DPO before enabling."
   },
   "messages": {
    "nav": "Messages",
+   "tabTitle": "Messages",
    "title": "Messages",
    "description": "Outbound communications log across email, WhatsApp, SMS, and push.",
    "loadError": "Could not load messages.",
@@ -237,6 +252,36 @@
     "appointment_started": "Appointment already started or completed",
     "cancelledBy": "Cancelled by {user}",
     "cancelledByUser": "Cancelled by staff"
+   },
+   "consent": {
+    "title": "Patient communication consent",
+    "editLink": "Edit preferences",
+    "loadError": "Could not load consent status.",
+    "doNotContact": "Do not contact is active for this patient.",
+    "optInAt": "Opted in on {date}",
+    "notConfigured": "Channel not configured",
+    "blockedTypes": "Opted-out message types",
+    "states": {
+     "allowed": "Allowed",
+     "blockedByPatient": "Blocked by patient",
+     "unverifiedConsent": "Unverified consent",
+     "missingContact": "No contact details"
+    }
+   },
+   "permissions": {
+    "title": "Who can do what",
+    "description": "Effective messaging permissions per role in this clinic (read-only).",
+    "manageRolesLink": "Manage users and roles",
+    "loadError": "Could not load role permissions.",
+    "allowed": "Allowed",
+    "denied": "Not allowed",
+    "columns": {
+     "role": "Role",
+     "logsRead": "View messages",
+     "preferencesRead": "View consent",
+     "send": "Manual send",
+     "logsManage": "Retry / cancel"
+    }
    }
   }
  }

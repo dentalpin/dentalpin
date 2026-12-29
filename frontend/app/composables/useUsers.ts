@@ -1,5 +1,5 @@
 import type { User, UserCreate, UserRole, UserUpdate, PaginatedResponse, ApiResponse } from '~/types'
-import { errorMessage } from '~/utils/error'
+import { errorMessage, errorStatus } from '~/utils/error'
 import { userValidationDetail } from '~/utils/userUpdate'
 
 export interface ClinicUser {
@@ -10,6 +10,7 @@ export interface ClinicUser {
   is_active: boolean
   role: UserRole
   is_professional: boolean
+  professional_id?: string | null
   mfa_enabled?: boolean
   created_at: string
 }
@@ -118,7 +119,7 @@ export function useUsers() {
           description: t('settings.errors.emailExists'),
           color: 'error'
         })
-      } else if (fetchError.statusCode === 400) {
+      } else if (fetchError.statusCode === 400 || fetchError.statusCode === 403) {
         error.value = errorMessage(e, t('settings.errors.operationNotAllowed'))
         toast.add({
           title: t('common.error'),
@@ -208,7 +209,9 @@ export function useUsers() {
     } catch (e) {
       toast.add({
         title: t('common.error'),
-        description: t('settings.errors.inviteLink'),
+        description: errorStatus(e) === 403
+          ? errorMessage(e, t('settings.errors.inviteLink'))
+          : t('settings.errors.inviteLink'),
         color: 'error'
       })
       console.error('Failed to create invite link:', e)

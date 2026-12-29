@@ -118,6 +118,22 @@ def _normalize_id_document(value: str | None, relationship: str) -> str | None:
     return normalized
 
 
+def _signer_id_proposal(patient, overrides: dict) -> str | None:
+    """The patient's ID number, to prefill the field when they sign themselves.
+
+    The recorded one, or the one staff typed for this consent.
+
+    ``None`` when there is none or it would not pass the signer check.
+    """
+    number = (patient.national_id or overrides.get("patient_id_document") or "").strip()
+    if not number:
+        return None
+    try:
+        return _normalize_id_document(number, "patient")
+    except ConsentValidationError:
+        return None
+
+
 def _signing_url(token: str) -> str:
     """Use the configured patient-facing origin, matching agenda check-in."""
     origins = settings.allowed_origins_list
@@ -823,38 +839,29 @@ class ConsentService:
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
         professional = await db.get(User, doc.professional_id) if doc.professional_id else None
-        stored = doc.content.get("overrides")
-        stored = stored if isinstance(stored, dict) else {}
-        pdf_locale = link.locale if link.locale in PDF_LOCALES else "en"
+        overrides = doc.content.get("overrides")
+        overrides = overrides if isinstance(overrides, dict) else {}
         payload = {
             "title": doc.title,
             "text": doc.content["text"],
             # The page renders this, never ``text`` (#1171). Same renderer as the PDF.
             "body_html": render_consent_body(doc.content["text"]),
             "patient": f"{patient.first_name} {patient.last_name}",
+            # Same values the signed PDF prints, so the page and the PDF agree (#1871).
+            "patient_id_document": patient_id_document(patient, overrides),
+            "patient_birth": patient_birth(patient, overrides, link.locale),
+            "signer_id_proposal": _signer_id_proposal(patient, overrides),
             "clinic": clinic.name,
             "purpose": link.purpose,
             "locale": link.locale,
-            # Same data as the signed PDF's strip. Only a valid, unused link gets here:
-            # an expired or used one is a 404 above and reveals nothing.
-            "patient_id_document": patient_id_document(patient, stored) or None,
-            "patient_birth_date": patient_birth(patient, stored, pdf_locale) or None,
-            "patient_national_id": (
-                (patient.national_id or "").strip()
-                or str(stored.get("patient_id_document") or "").strip()
-                or None
-            ),
         }
         if professional is not None:
             payload["professional"] = f"{professional.first_name} {professional.last_name}"
-            overrides = doc.content.get("overrides")
-            _, license_no = professional_info(
-                professional, overrides if isinstance(overrides, dict) else {}
-            )
+            _, license_no = professional_info(professional, overrides)
             if license_no:
                 payload["professional_license"] = license_no
         # Same letterhead logo as the PDF (inline ``data:image/`` only). The page shows
-        # no ID document or birth date: the link is a bearer credential.
+        # no extra patient data beyond the ID document and birth date above.
         logo = resolve_letterhead(clinic).get("logo") or ""
         if logo.startswith("data:image/"):
             payload["clinic_logo"] = logo

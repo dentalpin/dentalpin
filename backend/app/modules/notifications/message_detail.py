@@ -25,7 +25,7 @@ from .channels import Channel
 from .gateway import METADATA_ONLY_KEYS
 from .models import CommunicationMessage
 from .schemas import MessageContent, MessageDetailResponse
-from .service import NotificationService
+from .service import NotificationService, apply_budget_public_link_policy
 from .template_rendering import render_whatsapp_text, with_address_line
 
 # Stable codes the UI translates (``notifications.messageDetail.reasons.*``).
@@ -46,10 +46,13 @@ async def _render_email(
     template = await NotificationService.get_template(
         db, msg.clinic_id, msg.template_key, locale, channel=Channel.EMAIL.value
     )
+    context = await apply_budget_public_link_policy(
+        db, msg.clinic_id, msg.template_key, dict(msg.context_data or {})
+    )
     try:
         rendered = email_service.render_templated(
             template_key=msg.template_key,
-            context=dict(msg.context_data or {}),
+            context=context,
             subject=template.subject if template else msg.subject,
             locale=locale,
             template_html=template.body_html if template else None,
@@ -78,8 +81,11 @@ async def _render_text(
     )
     if template is None or not template.body_text:
         return None, REASON_TEMPLATE_NOT_FOUND
+    context = await apply_budget_public_link_policy(
+        db, msg.clinic_id, msg.template_key, dict(msg.context_data or {})
+    )
     try:
-        text = render_whatsapp_text(template.body_text, with_address_line(msg.context_data or {}))
+        text = render_whatsapp_text(template.body_text, with_address_line(context))
     except TemplateError:
         return None, REASON_RENDER_FAILED
     return MessageContent(kind="text", text=text, rerendered=True), None

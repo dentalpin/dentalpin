@@ -1,18 +1,28 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { changedUserFields } from '~/utils/userUpdate'
 import { useUsers } from '~/composables/useUsers'
 
-const { put, add } = vi.hoisted(() => ({ put: vi.fn(), add: vi.fn() }))
-mockNuxtImport('useApi', () => () => ({ put }))
+const { put, post, add } = vi.hoisted(() => ({ put: vi.fn(), post: vi.fn(), add: vi.fn() }))
+mockNuxtImport('useApi', () => () => ({ put, post }))
 mockNuxtImport('useToast', () => () => ({ add }))
 mockNuxtImport('useI18n', () => () => ({ t: (key: string) => key }))
 
 describe('editing users', () => {
+  beforeEach(() => add.mockClear())
+
   it('sends only changed fields from the loaded user', () => {
     const user = { id: '1', email: 'legacy@placeholder.local', first_name: 'Test', last_name: 'Old', role: 'dentist' as const, is_active: true, is_professional: true, created_at: '' }
     expect(changedUserFields(user, { ...user, last_name: 'New' })).toEqual({ last_name: 'New' })
     expect(changedUserFields(user, { ...user, email: 'test@example.org' })).toEqual({ email: 'test@example.org' })
+  })
+
+  it('sends the colegiado number only when it changed, and an empty string to clear it', () => {
+    const user = { id: '1', email: 'test@example.org', first_name: 'Test', last_name: 'User', role: 'dentist' as const, is_active: true, is_professional: true, professional_id: '28/1', created_at: '' }
+    expect(changedUserFields(user, { ...user, professional_id: '28/1' })).toEqual({})
+    expect(changedUserFields(user, { ...user, professional_id: '28/2' })).toEqual({ professional_id: '28/2' })
+    expect(changedUserFields(user, { ...user, professional_id: '' })).toEqual({ professional_id: '' })
+    expect(changedUserFields({ ...user, professional_id: null }, { ...user, professional_id: '' })).toEqual({})
   })
 
   it('preserves the explicit professional switch when the role changes', () => {
@@ -26,5 +36,15 @@ describe('editing users', () => {
     put.mockRejectedValueOnce({ statusCode: 422, data: { detail: [{ loc: ['body', 'email'], msg: 'Invalid email' }] } })
     await useUsers().updateUser('1', { email: 'invalid' })
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ description: 'email: Invalid email', color: 'error' }))
+  })
+  it('shows why the server refused a change or an access link (403)', async () => {
+    const refused = { statusCode: 403, data: { detail: 'Only an administrator of all clinics' } }
+    put.mockRejectedValueOnce(refused)
+    await useUsers().updateUser('1', { first_name: 'New' })
+    post.mockRejectedValueOnce(refused)
+    await useUsers().createInviteLink('1')
+    expect(add).toHaveBeenCalledTimes(2)
+    expect(add).toHaveBeenNthCalledWith(1, expect.objectContaining({ description: refused.data.detail, color: 'error' }))
+    expect(add).toHaveBeenNthCalledWith(2, expect.objectContaining({ description: refused.data.detail, color: 'error' }))
   })
 })

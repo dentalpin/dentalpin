@@ -8,10 +8,10 @@ The legacy ``/medical-history`` bulk endpoint stays — the form still
 submits the whole blob — but it now writes normalized rows atomically.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
@@ -27,6 +27,10 @@ from .schemas import (
     AllergyUpdate,
     EmergencyContactResponse,
     EmergencyContactUpsert,
+    GuardianCandidateDetail,
+    GuardianCandidateSummary,
+    LegalGuardianBulkApplyRequest,
+    LegalGuardianBulkApplyResponse,
     LegalGuardianResponse,
     LegalGuardianUpsert,
     MedicalContextResponse,
@@ -37,6 +41,7 @@ from .schemas import (
     MedicationResponse,
     MedicationUpdate,
     PatientAlertsResponse,
+    PatientFamilyResponse,
     SurgicalHistoryCreate,
     SurgicalHistoryResponse,
     SurgicalHistoryUpdate,
@@ -567,6 +572,104 @@ async def delete_legal_guardian(
         )
     await PatientsClinicalService.delete_legal_guardian(db, guardian)
     await db.commit()
+
+
+# --- Legal guardian lookup ---------------------------------------------
+
+
+@router.get(
+    "/legal-guardian-candidates",
+    response_model=ApiResponse[list[GuardianCandidateSummary]],
+)
+async def search_legal_guardian_candidates(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _emergency: Annotated[None, Depends(require_permission("patients_clinical.emergency.read"))],
+    _patients: Annotated[None, Depends(require_permission("patients.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    q: str = Query(..., min_length=2, max_length=100),
+    exclude_patient_id: UUID | None = Query(default=None),
+) -> ApiResponse[list[GuardianCandidateSummary]]:
+    if len(q.strip()) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Query must contain at least 2 characters",
+        )
+    items = await PatientsClinicalService.search_guardian_candidates(
+        db,
+        ctx.clinic_id,
+        q,
+        exclude_patient_id=exclude_patient_id,
+        limit=10,
+    )
+    return ApiResponse(data=[GuardianCandidateSummary(**item) for item in items])
+
+
+@router.get(
+    "/legal-guardian-candidates/{source}/{source_id}",
+    response_model=ApiResponse[GuardianCandidateDetail],
+)
+async def get_legal_guardian_candidate(
+    source: Literal["patient", "guardian"],
+    source_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _emergency: Annotated[None, Depends(require_permission("patients_clinical.emergency.read"))],
+    _patients: Annotated[None, Depends(require_permission("patients.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    record_access: RecordPatientAccess,
+) -> ApiResponse[GuardianCandidateDetail]:
+    detail = await PatientsClinicalService.get_guardian_candidate_detail(
+        db, ctx.clinic_id, source, source_id
+    )
+    if detail is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Guardian candidate not found",
+        )
+    access_resource = "patient_record" if source == "patient" else "medical_history"
+    await record_access(source_id, access_resource)
+    return ApiResponse(data=GuardianCandidateDetail(**detail))
+
+
+# --- Family bulk legal-guardian apply + derived family -----------------
+
+
+@router.post(
+    "/legal-guardians/apply",
+    response_model=ApiResponse[LegalGuardianBulkApplyResponse],
+)
+async def apply_legal_guardian_bulk(
+    data: LegalGuardianBulkApplyRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("patients_clinical.emergency.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[LegalGuardianBulkApplyResponse]:
+    guardian_data = data.model_dump(exclude={"patient_ids"})
+    summary = await PatientsClinicalService.apply_legal_guardian_bulk(
+        db, ctx.clinic_id, data.patient_ids, guardian_data
+    )
+    await db.commit()
+    return ApiResponse(data=LegalGuardianBulkApplyResponse(**summary))
+
+
+@router.get(
+    "/patients/{patient_id}/family",
+    response_model=ApiResponse[PatientFamilyResponse],
+)
+async def get_patient_family(
+    patient_id: UUID,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _emergency: Annotated[None, Depends(require_permission("patients_clinical.emergency.read"))],
+    _patients: Annotated[None, Depends(require_permission("patients.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    record_access: RecordPatientAccess,
+) -> ApiResponse[PatientFamilyResponse]:
+    family = await PatientsClinicalService.get_patient_family(db, ctx.clinic_id, patient_id)
+    if family is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patient not found")
+    await record_access(patient_id, "medical_history")
+    for item in family["derived_siblings"] + family["suggestions"]:
+        await record_access(item["patient_id"], "patient_record")
+    return ApiResponse(data=PatientFamilyResponse(**family))
 
 
 # --- Aggregated medical history + alerts -------------------------------

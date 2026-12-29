@@ -64,6 +64,13 @@
     "duration": "Duration (minutes)",
     "acceptDate": "Date",
     "acceptTime": "Time",
+    "calendarTitle": "Pick on the calendar",
+    "calendarChooseProfessional": "Choose a professional to see their free times.",
+    "calendarFreeTimes": "Free times (from the professional's hours and agenda)",
+    "calendarNoFreeTimes": "No free times that day; pick another green day.",
+    "calendarLoading": "Looking for free times…",
+    "calendarPrev": "Previous month",
+    "calendarNext": "Next month",
     "requestedSlot": "Requested: {when}",
     "startInPast": "Choose a date and time in the future.",
     "requestedTimePassed": "अनुरोधित समय बीत चुका है",
@@ -85,6 +92,8 @@
     "publicUrl": "Public page URL",
     "assignedProfessional": "Responsible professional",
     "slotInterval": "Start interval (minutes)",
+    "requireEmailConfirmation": "Require email confirmation",
+    "confirmationMinutes": "Confirmation window (10–1440 minutes)",
     "windowDays": "Booking window (days)",
     "minimumNotice": "Minimum notice (minutes)",
     "logo": "Logo",
@@ -102,6 +111,8 @@
     "previewPage": "View public page",
     "logoRemoved": "Uploaded logo removed.",
     "removeLogo": "Remove uploaded logo",
+    "logoIncludesName": "लोगो में क्लिनिक का नाम पहले से शामिल है",
+    "logoIncludesNameHelp": "केवल लोगो दिखाया जाएगा, उसके साथ नाम दोहराया नहीं जाएगा।",
     "rules": "नियम",
     "appearance": "रूप-रंग",
     "perDay": "दैनिक सीमा",
@@ -117,7 +128,7 @@
     "days": "दिन",
     "public": {
       "title": "अपॉइंटमेंट का अनुरोध करें",
-      "intro": "कृपया समय चुनें और अपना संपर्क विवरण दें। हम आपको अनुरोध की पुष्टि के लिए एक लिंक ईमेल करेंगे।",
+      "intro": "कृपया समय चुनें और अपना संपर्क विवरण दें।",
       "language": "भाषा",
       "chooseTitle": "तारीख़ और विज़िट का प्रकार चुनें",
       "reason": "विज़िट का कारण",
@@ -150,8 +161,14 @@
       "confirmButton": "अनुरोध की पुष्टि करें",
       "receivedTitle": "अनुरोध प्राप्त हो गया!",
       "receivedBody": "हम {day} को {hour} बजे के आपके अपॉइंटमेंट की पुष्टि के लिए आपसे संपर्क करेंगे।",
+      "directIntro": "हमें {time} के लिए आपका अनुरोध मिल गया है।",
+      "directPending": "आपके अपॉइंटमेंट की अभी पुष्टि नहीं हुई है।",
+      "directReview": "क्लिनिक समय की उपलब्धता जाँचकर ईमेल से अपॉइंटमेंट की पुष्टि करेगा या दूसरा समय सुझाएगा।",
+      "directSummary": "अगर अनुरोध के सारांश वाला ईमेल न मिले, तो स्पैम फ़ोल्डर देखें।",
+      "directPhone": "कोई सवाल हो तो हमें {phone} पर कॉल करें।",
+      "directRestart": "दूसरा अनुरोध भेजें",
       "queuedTitle": "अपना ईमेल देखें",
-      "queuedBody": "यदि विवरण मान्य हैं, तो आपको अनुरोध की पुष्टि के लिए एक लिंक मिलेगा। यह 10 मिनट में समाप्त हो जाता है। अनुरोधित समय: {day}, {hour}।",
+      "queuedBody": "यदि विवरण मान्य हैं, तो आपको अनुरोध की पुष्टि के लिए एक लिंक मिलेगा। लिंक की वैधता: {duration}। अनुरोधित समय: {day}, {hour}।",
       "unavailable": "ऑनलाइन बुकिंग इस समय उपलब्ध नहीं है।",
       "error": "हम आपका अनुरोध पूरा नहीं कर सके। कृपया फिर से प्रयास करें।",
       "conflict": "यह समय अब उपलब्ध नहीं है। कृपया कोई और चुनें।",
@@ -236,7 +253,28 @@
       "changeButton": "यह समय माँगें",
       "conflict": "यह समय अब उपलब्ध नहीं है। कृपया दूसरा चुनें।",
       "rateLimited": "बहुत अधिक प्रयास। कृपया बाद में पुनः प्रयास करें।",
-      "error": "कुछ गड़बड़ हो गई। फिर प्रयास करें या क्लिनिक को कॉल करें।"
-    }
+      "error": "कुछ गड़बड़ हो गई। फिर प्रयास करें या क्लिनिक को कॉल करें।",
+      "calendarTitle": "मेरे कैलेंडर में जोड़ें",
+      "calendarGoogle": "Google Calendar",
+      "calendarIcs": "डाउनलोड करें (.ics) · Apple / Outlook",
+      "calendarNote": "केवल दिनांक, समय और क्लिनिक। कोई नैदानिक जानकारी नहीं।"
+    },
+    "latestStart": {
+      "title": "ऑनलाइन बुकिंग के लिए अंतिम प्रारंभ समय",
+      "help": "इस समय के बाद शुरू होने वाली अपॉइंटमेंट ऑनलाइन नहीं दिखाई जाएंगी। क्लिनिक किसी भी समय अपॉइंटमेंट दे सकता है।",
+      "unlimited": "कोई सीमा नहीं",
+      "example": "18:30 चुनने पर अंतिम ऑनलाइन समय 18:30 होगा, चाहे अपॉइंटमेंट लंबी हो।",
+      "description": "क्लिनिक के समय क्षेत्र में आधी रात के बाद के मिनट।",
+      "days": {
+        "monday": "सोमवार",
+        "tuesday": "मंगलवार",
+        "wednesday": "बुधवार",
+        "thursday": "गुरुवार",
+        "friday": "शुक्रवार",
+        "saturday": "शनिवार",
+        "sunday": "रविवार"
+      }
+    },
+    "pendingCounter": "ऑनलाइन अनुरोध"
   }
 }

@@ -30,6 +30,7 @@ from .schemas import (
     ToothRecordWithTreatmentsResponse,
     TreatmentCreate,
     TreatmentPerform,
+    TreatmentPerformerUpdate,
     TreatmentPricePreview,
     TreatmentResponse,
     TreatmentUpdate,
@@ -38,6 +39,7 @@ from .service import (
     InvalidPerformerError,
     OdontogramService,
     TreatmentAlreadyPerformedError,
+    TreatmentNotPerformedError,
     TreatmentService,
     build_treatment_response,
 )
@@ -546,6 +548,12 @@ async def perform_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentResponse]:
+    if data.price is not None and not await has_permission_for(
+        db, ctx.clinic_id, ctx.role, "odontogram.treatments.price_override"
+    ):
+        raise HTTPException(
+            status_code=403, detail="Permission denied: odontogram.treatments.price_override"
+        )
     try:
         treatment = await TreatmentService.perform(
             db=db,
@@ -554,10 +562,40 @@ async def perform_treatment(
             user_id=ctx.user_id,
             notes=data.notes,
             performed_by=data.performed_by,
+            price=data.price,
         )
     except InvalidPerformerError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except TreatmentAlreadyPerformedError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if not treatment:
+        raise HTTPException(status_code=404, detail="Treatment not found")
+    return ApiResponse(data=TreatmentResponse.model_validate(build_treatment_response(treatment)))
+
+
+@router.patch(
+    "/treatments/{treatment_id}/performer",
+    response_model=ApiResponse[TreatmentResponse],
+)
+async def reassign_treatment_performer(
+    treatment_id: UUID,
+    data: TreatmentPerformerUpdate,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("odontogram.treatments.reassign_performer"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[TreatmentResponse]:
+    """Reassign the professional on a performed treatment."""
+    try:
+        treatment, _changed = await TreatmentService.reassign_performer(
+            db=db,
+            clinic_id=ctx.clinic_id,
+            treatment_id=treatment_id,
+            new_performed_by=data.performed_by,
+            changed_by=ctx.user_id,
+        )
+    except InvalidPerformerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TreatmentNotPerformedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not treatment:
         raise HTTPException(status_code=404, detail="Treatment not found")

@@ -160,6 +160,14 @@ function daysOverdue(inv: InvoiceListItem): number {
   return invoiceDaysOverdue(inv)
 }
 
+function creditedAmount(inv: InvoiceListItem): number {
+  return Number(inv.credited_total ?? 0)
+}
+
+function isPartiallyCredited(inv: InvoiceListItem): boolean {
+  return !inv.is_fully_credited && creditedAmount(inv) > 0
+}
+
 function createInvoice() {
   router.push('/invoices/new')
 }
@@ -300,6 +308,22 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
                   {{ t(`invoice.status.${invoice.status}`) }}
                 </UBadge>
                 <UBadge
+                  v-if="invoice.is_fully_credited"
+                  color="warning"
+                  variant="subtle"
+                  size="xs"
+                >
+                  {{ t('invoice.credited') }}
+                </UBadge>
+                <UBadge
+                  v-else-if="isPartiallyCredited(invoice)"
+                  color="warning"
+                  variant="subtle"
+                  size="xs"
+                >
+                  {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                </UBadge>
+                <UBadge
                   v-if="invoice.is_historical"
                   color="neutral"
                   variant="subtle"
@@ -341,7 +365,7 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
                 strong
               />
               <div
-                v-if="invoice.balance_due > 0 && invoice.status !== 'draft'"
+                v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
                 class="text-caption text-warning tnum"
               >
                 {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}
@@ -379,6 +403,22 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
                   {{ t(`invoice.status.${invoice.status}`) }}
                 </UBadge>
                 <UBadge
+                  v-if="invoice.is_fully_credited"
+                  color="warning"
+                  variant="subtle"
+                  size="xs"
+                >
+                  {{ t('invoice.credited') }}
+                </UBadge>
+                <UBadge
+                  v-else-if="isPartiallyCredited(invoice)"
+                  color="warning"
+                  variant="subtle"
+                  size="xs"
+                >
+                  {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                </UBadge>
+                <UBadge
                   v-if="invoice.is_historical"
                   color="neutral"
                   variant="subtle"
@@ -402,7 +442,7 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
                 strong
               />
               <div
-                v-if="invoice.balance_due > 0 && invoice.status !== 'draft'"
+                v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
                 class="text-caption text-warning tnum"
               >
                 {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}

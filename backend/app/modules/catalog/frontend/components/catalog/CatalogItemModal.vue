@@ -61,15 +61,21 @@ watch(open, (v) => {
 // Form state
 const formData = ref<TreatmentCatalogItemUpdate>({})
 
-const itemName = computed({
-  get: () => formData.value.names?.[locale.value] || '',
-  set: (value: string) => {
-    if (!formData.value.names) {
-      formData.value.names = {}
-    }
-    formData.value.names[locale.value] = value
+// The name input starts with the same es/en fallback as the list: the
+// seed ships names in a few languages only, and an empty field made the
+// form invalid in every other one. Like session labels (#1464), only an
+// edited (or new) name is written, under the current language; an
+// untouched fallback is not a name in it.
+const itemName = ref('')
+const shownName = ref('')
+
+function namesToPayload(): Record<string, string> {
+  const names = { ...formData.value.names }
+  if (itemName.value !== shownName.value) {
+    names[locale.value] = itemName.value
   }
-})
+  return names
+}
 
 // Odontogram mapping
 const odontogramType = ref<string | undefined>(undefined)
@@ -160,6 +166,8 @@ watch(
         material_notes: newItem.material_notes,
         is_active: newItem.is_active
       }
+      itemName.value = newItem.names?.[locale.value] || newItem.names?.es || newItem.names?.en || ''
+      shownName.value = itemName.value
       if (newItem.odontogram_mapping) {
         odontogramType.value = newItem.odontogram_mapping.odontogram_treatment_type
         clinicalCategory.value = newItem.odontogram_mapping.clinical_category
@@ -205,6 +213,8 @@ watch(
         is_recurring: false,
         is_active: true
       }
+      itemName.value = ''
+      shownName.value = ''
       odontogramType.value = undefined
       clinicalCategory.value = undefined
       sessionsEnabled.value = false
@@ -342,6 +352,7 @@ function handleSubmit() {
   // state is the payload as-is.
   const payload: TreatmentCatalogItemUpdate = {
     ...formData.value,
+    names: namesToPayload(),
     sessions: sessionsEnabled.value ? sessionsToPayload() : []
   }
   if (odontogramType.value && clinicalCategory.value) {

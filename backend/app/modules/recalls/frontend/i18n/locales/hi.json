@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "रिकॉल",
-    "callList": "कॉल सूची",
-    "noRecallsThisMonth": "इस महीने कोई लंबित रिकॉल नहीं",
+    "appointmentLinked": "अपॉइंटमेंट जोड़ दिया गया",
+    "callList": "संपर्क करने वाले मरीज़",
+    "noMatchingRecalls": "फ़िल्टर से मेल खाने वाला कोई रिकॉल नहीं है",
     "showingRange": "{total} में से {from}–{to}",
     "filters": {
       "month": "महीना",
@@ -11,16 +12,22 @@
       "status": "स्थिति",
       "priority": "प्राथमिकता",
       "overdue": "विलंबित दिखाएँ",
+      "toCall": "संपर्क करना है",
       "any": "कोई भी",
-      "thisMonth": "इस महीने"
+      "allMonths": "सभी महीने",
+      "thisMonth": "इस महीने",
+      "showClosed": "पूरे हुए दिखाएँ"
     },
     "counters": {
-      "due_this_week": "इस सप्ताह देय",
-      "due_this_month": "इस महीने देय",
+      "due_this_week": "इस सप्ताह",
+      "due_this_month": "इस महीने",
       "overdue": "विलंबित",
       "scheduled_this_month": "इस महीने निर्धारित",
       "completed_this_month": "इस महीने पूर्ण",
-      "conversion_rate": "रूपांतरण"
+      "conversion_rate": "रूपांतरण",
+      "due_next_month": "अगले महीने",
+      "exactDay": "निश्चित दिन वाले",
+      "includesUndated": "बिना दिन वाले भी शामिल"
     },
     "setRecall": "रिकॉल सेट करें",
     "setRecallShort": "रिकॉल",
@@ -57,7 +64,7 @@
     },
     "actions": {
       "call": "कॉल करें",
-      "logAttempt": "प्रयास दर्ज करें",
+      "logAttempt": "संपर्क दर्ज करें",
       "noAnswer": "उत्तर नहीं मिला",
       "book": "अपॉइंटमेंट बुक करें",
       "snooze": "टालें",
@@ -68,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "रिकॉल तय करें?",
-      "subtitle": "मरीज़ का उपचार अभी पूरा हुआ — हम उन्हें कब फिर से कॉल करें?",
+      "subtitle": "मरीज़ की मुलाकात पूरी हुई: हम उनसे कब संपर्क करें?",
       "skip": "अभी नहीं"
     },
     "modal": {
       "title": "रिकॉल सेट करें",
-      "subtitle": "मरीज़ को भविष्य में कॉल-बैक के लिए चिह्नित करें",
+      "subtitle": "मरीज़ को भविष्य में संपर्क के लिए चिह्नित करें",
       "patient": "मरीज़",
       "reason": "कारण",
       "when": "कब",
@@ -95,9 +102,10 @@
       "channel": "माध्यम",
       "outcome": "परिणाम",
       "note": "टिप्पणी",
-      "submit": "प्रयास दर्ज करें"
+      "submit": "संपर्क दर्ज करें"
     },
     "attempts": {
+      "last": "पिछला प्रयास",
       "toggle": "प्रयास ({count})",
       "empty": "अभी तक कोई प्रयास दर्ज नहीं किया गया।",
       "loadError": "प्रयास लोड नहीं हो सके।",
@@ -135,6 +143,8 @@
       "body": "इस उपचार के बाद हम {month} में रिकॉल का सुझाव देते हैं ({reason})।",
       "create": "रिकॉल बनाएँ",
       "dismiss": "बंद करें"
-    }
+    },
+    "monthWithoutDay": "{month}, दिन तय नहीं",
+    "conversionMonth": "{month} का रूपांतरण: {rate}"
   }
 }

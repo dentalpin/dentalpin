@@ -21,6 +21,12 @@ related_endpoints:
   - GET /api/v1/notifications/messages/{message_id}
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
+  - DELETE /api/v1/odontogram/treatments/{treatment_id}
+  - GET /api/v1/patients_clinical/legal-guardian-candidates
+  - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
+  - POST /api/v1/patients_clinical/legal-guardians/apply
+  - GET /api/v1/patients_clinical/patients/{patient_id}/family
+  - POST /api/v1/patient_relationships/relationships/family
 related_permissions:
   - patients.read
   - patients.write
@@ -28,21 +34,32 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - patients_clinical.emergency.read
+  - patients_clinical.emergency.write
   - notifications.logs.read
   - odontogram.treatments.write
   - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
+  - backend/app/modules/patients_clinical/router.py
+  - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
+  - backend/app/modules/patients_clinical/frontend/components/patient/FamilyWindowModal.vue
+  - backend/app/modules/patient_relationships/router.py
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 61af3af4
+  - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
+  - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
+last_verified_commit: 2231c9a52
 screenshots:
   - patients/document-type-after.png
+  - treatment_plan/06-suelto-planned.png
+  - treatment_plan/07-confirmacion-quitar.png
+  - treatment_plan/08-lista-sueltos.png
   - odontogram/confirmar-tratamiento-realizado.png
 ---
 
@@ -57,9 +74,41 @@ one click reaches the detail.
 
 **Edit → Demographics** also edits the patient's **Address** (street, city, postal code, province and country), the one shown on the *Contact* card. Invoices use it while the billing address is empty.
 
+On the **Info** tab, the *Personal info* and *Contact* cards always show gender, document, profession, workplace, notes and address; a missing value appears as an em dash (—), so incomplete records are easy to spot and fix with **Edit**.
+
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
+In **Edit → Legal guardian**, users who can edit legal guardians and read patients can use the **Search registered guardian** box (by name, ID number, or phone, keyboard-accessible). Results mask the ID number and deduplicate active patients against guardians already entered on other records. Selecting a candidate copies name, ID number, phone, email, and address without changing the relationship or saving automatically; if fields already contain data, it asks for confirmation before replacing them. When there are no results, you can enter details manually as before.
+
+## Family window
+
+From a child's record — via the **Family** button in the *Legal guardian* card or the **Family** item in the header **Actions** menu — reception can assign one legal guardian to up to 10 siblings at once and, when the **Relationships** module is installed, create sibling-to-sibling and parent-to-child links in a single guided flow:
+
+1. **Adult**: search existing patients or guardians (prefilled when the current record already has a guardian) or enter a new adult. Non-patient adults can be copied as legal guardians only.
+2. **Children**: the current record is pre-selected; add more children by searching or from **Possible siblings (suggestions)** (same guardian ID, phone, or address — never auto-selected). Each child shows their guardian status; records with a different guardian are locked and never overwritten. Users with patient-creation permission can also use **+ New child** (prefilling surname and contact details only, never ID number, medical data, notes, or consents) with a duplicate check before saving.
+3. **Options**: choose the guardian relationship and, when **Relationships** is installed and writable, toggle sibling links, parent links (when the adult is a patient), per-child sibling exclusions, and optional notes.
+4. **Summary & result**: shows exact counts before saving, runs guardian apply and relationship creation as two idempotent steps with independent retry, and displays per-child results.
+
 In the odontogram, **Record as performed** shows the professional and price after selecting the teeth or surfaces.
+
+## Loose treatments in the single odontogram
+
+In **Clinical › Diagnosis**, selecting a treatment under **Noted without a plan**
+or **Already had it** shows “This treatment is not in any plan.” Planned treatments
+without a budget item offer **Mark as performed** and **Remove**. Remove asks for
+confirmation to delete the treatment from the odontogram, with **Cancel** focused
+by default. Confirming refreshes the chart and clears the selection.
+Existing or performed treatments do not offer Remove. Confirmed plan lines keep
+their current note and only allow marking the treatment as performed.
+
+The empty message stays hidden while loose planned or existing treatments are listed,
+even when there are no plan lines.
+
+![Loose planned treatment](../../../../screenshots/treatment_plan/06-suelto-planned.png)
+
+![Confirmation to remove from the odontogram](../../../../screenshots/treatment_plan/07-confirmacion-quitar.png)
+
+![Loose treatments without an empty message](../../../../screenshots/treatment_plan/08-lista-sueltos.png)
 
 ## Access log
 
@@ -256,6 +305,8 @@ a **Pending to charge** card at the top.
   actions your role allows.
 
 Imported invoices marked **Historical** remain visible in the billing section of the patient record. They add no pending amount and do not change the patient ledger.
+
+The record's invoice table sorts by any column header (Number, Date, Status, Total, Pending); clicking again reverses the order. The newest invoices come first by default, and the order applies across every page, not just the visible one.
 
 ## Budgets tab
 

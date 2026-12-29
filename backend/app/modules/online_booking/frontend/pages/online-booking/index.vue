@@ -52,9 +52,26 @@ const settingsOpen = ref(false)
 const settingsLoading = ref(false)
 const settingsReady = ref(false)
 const settingsError = ref('')
+const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
+type Weekday = typeof weekdays[number]
+type LimitKey = `latest_start_${Weekday}_minutes`
+type Limits = Record<LimitKey, number | null>
+const limitKey = (day: Weekday): LimitKey => `latest_start_${day}_minutes`
+const limits = ref<Limits>({} as Limits)
+const savedLimits = ref<Limits>({} as Limits)
+const limitsLoaded = ref(false)
+const timeLabel = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+function timeOptions(day: Weekday) {
+  const step = Number(settingsData.value.slot_minutes)
+  const values = new Set<number>()
+  if (Number.isInteger(step) && step > 0) for (let n = 0; n < 1440; n += step) values.add(n)
+  const current = limits.value[limitKey(day)]
+  if (current != null) values.add(current)
+  return [{ label: t('onlineBooking.latestStart.unlimited'), value: '' }, ...[...values].sort((a, b) => a - b).map(n => ({ label: timeLabel(n), value: String(n) }))]
+}
 interface VisitReason { id: string, name_es: string, name_en: string, duration_minutes: number, active: boolean, buffer_before: number, buffer_after: number, daily_limit: number | null, weekly_limit: number | null }
-interface SettingsForm { enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
-const settingsData = ref<SettingsForm>({ enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
+interface SettingsForm { require_email_confirmation: boolean, confirmation_minutes: number, enabled: boolean, public_url: string, professional_id: string, slot_minutes: number, window_days: number, min_notice_minutes: number, daily_limit: number | null, weekly_limit: number | null, active_patient_limit: number | null, redirect_url: string, privacy_url: string, staff_emails: string[], embed_origins: string[], ask_existing_patient: boolean, allow_comment: boolean, manage_links_enabled: boolean, manage_min_notice_hours: number, reasons: VisitReason[], accent_color: string, title_es: string, intro_es: string, title_en: string, intro_en: string, first_visit_minutes: number | null, checkup_minutes: number | null }
+const settingsData = ref<SettingsForm>({ require_email_confirmation: true, confirmation_minutes: 10, enabled: false, public_url: '', professional_id: '', slot_minutes: 30, window_days: 30, min_notice_minutes: 60, daily_limit: null, weekly_limit: null, active_patient_limit: null, redirect_url: '', privacy_url: '', staff_emails: [], embed_origins: [], ask_existing_patient: false, allow_comment: false, manage_links_enabled: false, manage_min_notice_hours: 24, reasons: [], first_visit_minutes: null, checkup_minutes: null, accent_color: '', title_es: '', intro_es: '', title_en: '', intro_en: '' })
 const manageLinksSigningConfigured = ref(true)
 const embedOriginsText = computed({
   get: () => settingsData.value.embed_origins.join('\n'),
@@ -70,6 +87,11 @@ const logoFile = ref<File | null>(null)
 const logoInput = ref<HTMLInputElement | null>(null)
 const logoPreview = ref('')
 const savedLogoUrl = ref('')
+const logoIncludesName = ref(false)
+const logoIncludesNameInitial = ref(false)
+const logoSettingLoaded = ref(false)
+const hasLogo = computed(() => Boolean(logoPreview.value || savedLogoUrl.value))
+const canEditLogoIncludesName = computed(() => hasLogo.value && logoSettingLoaded.value)
 const runtimeConfig = useRuntimeConfig()
 // Entry for trusted integrations (phone assistant, chat): per-clinic signing secret, shown once.
 const INTEGRATION_URL = '/api/v1/online_booking/settings/integration'
@@ -151,6 +173,7 @@ async function removeLogo() {
     logoPreview.value = ''
     if (savedLogoUrl.value) URL.revokeObjectURL(savedLogoUrl.value)
     savedLogoUrl.value = ''
+    logoIncludesName.value = false
     success.value = t('onlineBooking.logoRemoved')
   } catch {
     settingsError.value = t('onlineBooking.settingsError')
@@ -168,10 +191,27 @@ async function openSettings() {
   settingsOpen.value = true
   settingsReady.value = false
   settingsError.value = ''
+  logoIncludesName.value = false
+  logoIncludesNameInitial.value = false
+  logoSettingLoaded.value = false
   try {
-    const { manage_links_signing_configured: canSign = true, ...received } = (await api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings')).data
+    const [{ manage_links_signing_configured: canSign = true, ...received }, staff, registry] = await Promise.all([
+      api.get<{ data: SettingsForm & { manage_links_signing_configured?: boolean } }>('/api/v1/online_booking/settings').then(response => response.data),
+      api.get<{ data: Resource[] }>('/api/v1/auth/professionals').then(response => response.data),
+      api.get<ApiResponse<{ values?: Partial<Limits> & { logo_includes_name?: boolean } }>>('/api/v1/settings/online_booking', { errorToast: false }).then(response => response.data).catch(() => null)
+    ])
     manageLinksSigningConfigured.value = canSign
-    professionals.value = (await api.get<{ data: Resource[] }>('/api/v1/auth/professionals')).data
+    professionals.value = staff
+    const loadedLimits = {} as Limits
+    for (const day of weekdays) loadedLimits[limitKey(day)] = registry?.values?.[limitKey(day)] ?? null
+    limits.value = { ...loadedLimits }
+    savedLimits.value = { ...loadedLimits }
+    limitsLoaded.value = !!registry?.values
+    if (typeof registry?.values?.logo_includes_name === 'boolean') {
+      logoSettingLoaded.value = true
+      logoIncludesName.value = registry.values.logo_includes_name
+      logoIncludesNameInitial.value = registry.values.logo_includes_name
+    }
     settingsReady.value = true
     void loadSavedLogo().catch(() => {})
     void loadIntegration()
@@ -187,6 +227,7 @@ function settingsValidationError(error: unknown): string {
     enabled: 'enabled', professional_id: 'assignedProfessional', public_url: 'publicUrl',
     accent_color: 'accentColor', title_es: 'titleEs', title_en: 'titleEn', intro_es: 'introEs', intro_en: 'introEn',
     slot_minutes: 'slotInterval', first_visit_minutes: 'reasonDuration', checkup_minutes: 'reasonDuration',
+    require_email_confirmation: 'requireEmailConfirmation', confirmation_minutes: 'confirmationMinutes',
     window_days: 'windowDays', min_notice_minutes: 'minimumNotice', daily_limit: 'perDay',
     weekly_limit: 'perWeek', active_patient_limit: 'perPatient', redirect_url: 'redirect', privacy_url: 'privacyUrl',
     staff_emails: 'staffEmails', embed_origins: 'embedOrigins', ask_existing_patient: 'askExisting', allow_comment: 'allowComment',
@@ -223,12 +264,25 @@ async function saveSettings() {
     for (const key of ['daily_limit', 'weekly_limit', 'active_patient_limit'] as const) if (!data[key]) data[key] = null
     for (const key of ['accent_color', 'title_es', 'intro_es', 'title_en', 'intro_en', 'public_url', 'professional_id', 'redirect_url', 'privacy_url'] as const) if (data[key] === '') (data as unknown as Record<string, unknown>)[key] = null
     data.staff_emails = [...new Set(data.staff_emails.map(email => email.trim().toLowerCase()).filter(Boolean))]
+    const shouldPatchLogoSetting = logoSettingLoaded.value
+    const nextLogoIncludesName = logoIncludesName.value
+    const changed: Partial<Limits> & { logo_includes_name?: boolean } = {}
+    for (const day of weekdays) {
+      const key = limitKey(day)
+      if (limits.value[key] !== savedLimits.value[key]) changed[key] = limits.value[key]
+    }
     await api.put('/api/v1/online_booking/settings', data, { errorToast: false })
     if (logoFile.value) {
       await api.put('/api/v1/online_booking/settings/logo', { filename: logoFile.value.name, data: await logoBase64(logoFile.value) })
       logoFile.value = null
       if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
       logoPreview.value = ''
+    }
+    if (shouldPatchLogoSetting && nextLogoIncludesName !== logoIncludesNameInitial.value) changed.logo_includes_name = nextLogoIncludesName
+    if (Object.keys(changed).length) {
+      await api.patch('/api/v1/settings/online_booking', { values: changed }, { errorToast: false })
+      savedLimits.value = { ...limits.value }
+      logoIncludesNameInitial.value = nextLogoIncludesName
     }
     settingsOpen.value = false
     success.value = t('onlineBooking.settingsSaved')
@@ -367,6 +421,39 @@ function close() {
   selected.value = null
   action.value = null
   searchVersion++
+}
+
+// Calendar of free times for the chosen professional (reception picks the new slot).
+const freeSlots = ref<string[]>([])
+const slotsLoading = ref(false)
+const calendarMonth = ref('')
+let slotsVersion = 0
+
+async function loadFreeSlots() {
+  const row = selected.value
+  if (action.value !== 'accept' || !row || !professionalId.value || !calendarMonth.value || !Number(duration.value)) {
+    freeSlots.value = []
+    return
+  }
+  const version = ++slotsVersion
+  slotsLoading.value = true
+  try {
+    const params = new URLSearchParams({ professional_id: professionalId.value, from_day: calendarMonth.value, days: '42', duration_minutes: String(Math.min(480, Math.max(5, Number(duration.value)))) })
+    if (cabinetId.value !== '__none__') params.set('cabinet_id', cabinetId.value)
+    const result = await api.get<ApiResponse<{ slots: string[] }>>(`/api/v1/online_booking/requests/${row.id}/free-slots?${params}`, { errorToast: false })
+    if (version === slotsVersion) freeSlots.value = result.data.slots
+  } catch {
+    if (version === slotsVersion) freeSlots.value = []
+  } finally {
+    if (version === slotsVersion) slotsLoading.value = false
+  }
+}
+watch([() => selected.value?.id, action, professionalId, cabinetId, duration, calendarMonth], () => {
+  void loadFreeSlots()
+})
+function pickFromCalendar(value: { date: string, time: string }) {
+  acceptDate.value = value.date
+  acceptTime.value = value.time
 }
 
 watch(patientQuery, () => {
@@ -526,6 +613,44 @@ onMounted(load)
         v-if="settingsReady"
         class="space-y-4"
       >
+        <section
+          v-if="limitsLoaded"
+          class="space-y-3 rounded-lg border border-default p-4"
+        >
+          <h3 class="font-semibold">
+            {{ t('onlineBooking.latestStart.title') }}
+          </h3>
+          <p class="text-sm text-muted">
+            {{ t('onlineBooking.latestStart.help') }}
+          </p>
+          <div
+            v-for="day in weekdays"
+            :key="day"
+            class="grid items-center gap-2 sm:grid-cols-2"
+          >
+            <label
+              :for="`latest-start-${day}`"
+              class="text-sm font-medium"
+            >{{ t(`onlineBooking.latestStart.days.${day}`) }}</label>
+            <select
+              :id="`latest-start-${day}`"
+              :value="limits[limitKey(day)] == null ? '' : String(limits[limitKey(day)])"
+              class="w-full rounded-md border border-default bg-default px-3 py-2 text-sm"
+              @change="limits[limitKey(day)] = ($event.target as HTMLSelectElement).value === '' ? null : Number(($event.target as HTMLSelectElement).value)"
+            >
+              <option
+                v-for="option in timeOptions(day)"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+          <p class="text-sm text-muted">
+            {{ t('onlineBooking.latestStart.example') }}
+          </p>
+        </section>
         <h3 class="font-semibold">
           {{ t('onlineBooking.rules') }}
         </h3>
@@ -611,6 +736,27 @@ onMounted(load)
               :min="5"
               :max="480"
               class="w-full"
+            />
+          </UFormField>
+          <label class="flex items-center gap-2">
+            <input
+              v-model="settingsData.require_email_confirmation"
+              type="checkbox"
+              data-testid="booking-require-email"
+            >
+            {{ t('onlineBooking.requireEmailConfirmation') }}
+          </label>
+          <UFormField
+            v-if="settingsData.require_email_confirmation"
+            :label="t('onlineBooking.confirmationMinutes')"
+          >
+            <UInput
+              v-model.number="settingsData.confirmation_minutes"
+              type="number"
+              :min="10"
+              :max="1440"
+              class="w-full"
+              data-testid="booking-confirmation-minutes"
             />
           </UFormField>
           <UFormField :label="t('onlineBooking.windowDays')">
@@ -885,6 +1031,23 @@ onMounted(load)
           >
             {{ t('onlineBooking.removeLogo') }}
           </UButton>
+          <div class="mt-2 space-y-1">
+            <label
+              class="flex items-center gap-2 text-sm"
+              :class="{ 'opacity-60': !canEditLogoIncludesName }"
+            >
+              <input
+                v-model="logoIncludesName"
+                type="checkbox"
+                :disabled="!canEditLogoIncludesName"
+                data-testid="booking-logo-includes-name"
+              >
+              <span>{{ t('onlineBooking.logoIncludesName') }}</span>
+            </label>
+            <p class="text-xs text-muted">
+              {{ t('onlineBooking.logoIncludesNameHelp') }}
+            </p>
+          </div>
         </UFormField>
         <UFormField :label="t('onlineBooking.accentColor')">
           <input
@@ -1199,6 +1362,27 @@ onMounted(load)
                   class="w-full"
                 />
               </UFormField>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium">
+                {{ t('onlineBooking.calendarTitle') }}
+              </p>
+              <AcceptCalendar
+                v-if="professionalId"
+                :slots="freeSlots"
+                :zone="clinicZone()"
+                :date="acceptDate"
+                :time="acceptTime"
+                :loading="slotsLoading"
+                @month="calendarMonth = $event"
+                @pick="pickFromCalendar"
+              />
+              <p
+                v-else
+                class="text-sm text-muted"
+              >
+                {{ t('onlineBooking.calendarChooseProfessional') }}
+              </p>
             </div>
             <fieldset class="space-y-2">
               <legend class="text-sm font-medium">

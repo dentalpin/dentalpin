@@ -21,6 +21,12 @@ related_endpoints:
   - GET /api/v1/notifications/messages/{message_id}
   - POST /api/v1/odontogram/patients/{patient_id}/treatments/price-preview
   - POST /api/v1/odontogram/patients/{patient_id}/treatments
+  - DELETE /api/v1/odontogram/treatments/{treatment_id}
+  - GET /api/v1/patients_clinical/legal-guardian-candidates
+  - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
+  - POST /api/v1/patients_clinical/legal-guardians/apply
+  - GET /api/v1/patients_clinical/patients/{patient_id}/family
+  - POST /api/v1/patient_relationships/relationships/family
 related_permissions:
   - patients.read
   - patients.write
@@ -28,21 +34,32 @@ related_permissions:
   - periodontogram.read
   - periodontogram.write
   - patients_clinical.medical.read
+  - patients_clinical.emergency.read
+  - patients_clinical.emergency.write
   - notifications.logs.read
   - odontogram.treatments.write
   - odontogram.treatments.price_override
 related_paths:
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
+  - backend/app/modules/patients_clinical/router.py
+  - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
+  - backend/app/modules/patients_clinical/frontend/components/patient/FamilyWindowModal.vue
+  - backend/app/modules/patient_relationships/router.py
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
   - backend/app/modules/patient_timeline/frontend/components/patient/PatientTimeline.vue
   - backend/app/modules/notifications/frontend/components/timeline/CommunicationMessageDetail.vue
   - backend/app/modules/notifications/message_detail.py
-last_verified_commit: 61af3af4
+  - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
+  - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
+last_verified_commit: 2231c9a52
 screenshots:
   - patients/document-type-after.png
+  - treatment_plan/06-suelto-planned.png
+  - treatment_plan/07-confirmacion-quitar.png
+  - treatment_plan/08-lista-sueltos.png
   - odontogram/confirmar-tratamiento-realizado.png
 ---
 
@@ -57,9 +74,41 @@ también deep-links — un click llega al detalle.
 
 En **Editar → Datos demográficos** también editas la **Dirección** del paciente (calle, ciudad, código postal, provincia y país), la que aparece en la tarjeta *Contacto*. Las facturas la usan cuando la dirección de facturación está vacía.
 
+En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran siempre género, documento, profesión, lugar de trabajo, notas y dirección; si falta un dato aparece un guion largo (—), así que los registros incompletos se detectan y se completan fácilmente con **Editar**.
+
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
+En **Editar → Tutor legal**, quienes tienen permiso para editar el tutor y consultar pacientes pueden usar la caja **Buscar tutor ya registrado** (por nombre, DNI o teléfono, navegable con teclado). La lista muestra el DNI enmascarado y unifica pacientes activos con tutores ya anotados en otras fichas. Al elegir una persona se copian nombre, DNI, teléfono, email y dirección sin cambiar la relación ni guardar automáticamente; si ya había datos escritos, pide confirmación antes de sustituirlos. Si no hay resultados, los datos se siguen escribiendo a mano como siempre.
+
+## Ventana «Familia»
+
+Desde la ficha de un hijo — mediante el botón **Familia** en la tarjeta de *Tutor legal* o la entrada **Familia** en el menú **Acciones** de la cabecera — recepción puede aplicar un mismo tutor legal hasta a 10 hermanos de una vez y, si el módulo **Relaciones** está instalado, crear los enlaces de hermanos y de padre/madre en un único flujo guiado:
+
+1. **Adulto**: busca pacientes o tutores ya registrados (viene preseleccionado si la ficha ya tiene tutor) o introduce uno nuevo. Un adulto sin ficha de paciente solo se copia como tutor legal.
+2. **Hijos**: la ficha actual viene marcada; permite añadir más buscando pacientes o desde **Posibles hermanos (sugerencias)** (mismo DNI de tutor, mismo teléfono o mismo domicilio — nunca se marcan solos). Cada hijo muestra su estado de tutor; las fichas con otro tutor quedan bloqueadas y nunca se sobrescriben. Con permiso de alta de pacientes está disponible **+ Nuevo hijo** (propone apellidos y contacto, nunca DNI, datos médicos, notas ni consentimientos) con aviso previo de fichas parecidas.
+3. **Opciones**: permite elegir la relación de tutoría y, si **Relaciones** está instalado y editable, activar enlaces de hermanos entre sí, enlaces padre/madre (cuando el adulto es paciente), exclusión por hijo y nota opcional.
+4. **Resumen y resultado**: muestra los recuentos exactos antes de guardar, ejecuta la asignación del tutor y la creación de enlaces como dos pasos idempotentes con reintento independiente y presenta el resultado por hijo.
+
 En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
+
+## Tratamientos sueltos en el odontograma único
+
+En **Clínica › Diagnóstico**, al seleccionar un tratamiento de **Apuntado sin plan**
+o **Ya lo tenía**, la ficha indica «Este tratamiento no está en ningún plan».
+Los tratamientos planificados sin línea de presupuesto ofrecen **Marcar como realizado**
+y **Quitar**. Quitar pide confirmación para eliminarlo del odontograma y abre con
+**Cancelar** seleccionado. Al confirmar, desaparece del gráfico y se cierra la selección.
+Los tratamientos existentes o realizados no ofrecen Quitar; las líneas de un plan
+confirmado conservan su aviso y solo permiten marcarlas como realizadas.
+
+La lista no muestra el mensaje de vacío mientras haya tratamientos sueltos planificados
+o existentes, aunque no haya líneas en ningún plan.
+
+![Tratamiento suelto planificado](../../../../screenshots/treatment_plan/06-suelto-planned.png)
+
+![Confirmación para quitar del odontograma](../../../../screenshots/treatment_plan/07-confirmacion-quitar.png)
+
+![Lista de tratamientos sueltos sin mensaje vacío](../../../../screenshots/treatment_plan/08-lista-sueltos.png)
 
 ## Accesos
 
@@ -260,6 +309,8 @@ tarjeta de **Pendiente de cobrar** al principio.
   solo las acciones que tu rol permite.
 
 Las facturas importadas con el distintivo **Histórica** siguen visibles en la sección de facturación de la ficha. Su importe pendiente es cero y el saldo del paciente se conserva.
+
+La tabla de facturas de la ficha se ordena pulsando cualquier cabecera (Número, Fecha, Estado, Total, Pendiente); pulsar de nuevo invierte el orden. Por defecto salen primero las más recientes, y el orden vale para todas las páginas, no solo para la visible.
 
 ## Pestaña Presupuestos
 

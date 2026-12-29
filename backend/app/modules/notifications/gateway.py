@@ -20,7 +20,12 @@ from app.core.events import EventType, event_bus
 
 from .channels import Channel, ChannelAdapter, OutboundMessage, SendStatus, channel_registry
 from .models import ClinicChannelSettings, CommunicationMessage, NotificationTemplate
-from .service import NotificationService, resolve_communication_locale
+from .service import (
+    NotificationService,
+    apply_budget_public_link_policy,
+    is_care_type,
+    resolve_communication_locale,
+)
 from .template_rendering import with_address_line
 
 logger = logging.getLogger(__name__)
@@ -207,6 +212,12 @@ class NotificationGateway:
         # Locale: clinic default → patient preference override.
         locale = await resolve_communication_locale(db, clinic_id, prefs)
 
+        # Read clinic care-without-consent setting once per enqueue.
+        care_without_consent = False
+        if message_kind != "session" and is_care_type(notification_type):
+            clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
+
         # Channel resolution: first viable channel from the ordered list.
         requested = channels or await NotificationGateway._clinic_channels(db, clinic_id)
         resolved, channel_reasons = await NotificationGateway._resolve_channel_with_reasons(
@@ -219,6 +230,7 @@ class NotificationGateway:
             requested,
             to_address,
             message_kind,
+            care_without_consent=care_without_consent,
         )
         if resolved is None:
             skip_detail = next(
@@ -261,6 +273,7 @@ class NotificationGateway:
                     rest,
                     to_address,
                     message_kind,
+                    care_without_consent=care_without_consent,
                 )
                 if rest
                 else None
@@ -286,6 +299,8 @@ class NotificationGateway:
                 db, clinic_id, notification_type, locale, channel=channel.value
             )
             subject = template.subject if template else None
+
+        context = await apply_budget_public_link_policy(db, clinic_id, notification_type, context)
 
         msg = CommunicationMessage(
             clinic_id=clinic_id,
@@ -464,6 +479,7 @@ class NotificationGateway:
         adapter: ChannelAdapter | None,
         *,
         check_visit: bool = True,
+        care_without_consent: bool | None = None,
     ) -> str | None:
         """Re-evaluate visit freshness and patient consent before dispatch or retry.
 
@@ -489,12 +505,25 @@ class NotificationGateway:
         if NotificationService.opted_out_of_type(prefs, msg.template_key):
             return f"patient_opted_out_of_{msg.template_key}"
 
-        if prefs is not None and prefs.verified_consents is not None:
+        if care_without_consent is None:
+            care_without_consent = False
+            if msg.message_kind != "session" and is_care_type(msg.template_key):
+                clinic_settings = await NotificationService.get_clinic_settings(db, msg.clinic_id)
+                care_without_consent = bool(
+                    clinic_settings and clinic_settings.care_without_consent
+                )
+        verify_care_recipient = care_without_consent and msg.channel in ("email", "sms", "whatsapp")
+
+        if verify_care_recipient or (prefs is not None and prefs.verified_consents is not None):
             allowed = (
                 patient is not None
                 and not patient.do_not_contact
                 and NotificationService.verified_consent_allows(
-                    prefs, patient, msg.channel, msg.template_key
+                    prefs,
+                    patient,
+                    msg.channel,
+                    msg.template_key,
+                    care_without_consent=care_without_consent,
                 )
                 and not NotificationService.opted_out_of_type(prefs, msg.template_key)
                 and getattr(prefs, f"{msg.channel}_enabled", True)
@@ -527,7 +556,11 @@ class NotificationGateway:
 
         requires_opt_in = getattr(adapter, "requires_whatsapp_opt_in", False) if adapter else False
         if requires_opt_in and not await NotificationGateway.has_whatsapp_consent(
-            db, msg.clinic_id, patient, msg.template_key
+            db,
+            msg.clinic_id,
+            patient,
+            msg.template_key,
+            care_without_consent=care_without_consent,
         ):
             return "whatsapp_consent_required"
 
@@ -566,11 +599,23 @@ class NotificationGateway:
             return
         adapter = await NotificationGateway._supporting_adapter(db, msg.clinic_id, msg.channel)
         if adapter is None:
+            # Spend an attempt, or the message is retried for ever and goes
+            # out, outdated, when the channel is reconnected.
+            msg.attempts += 1
             await NotificationGateway._mark_failed(db, msg, f"no adapter for channel {msg.channel}")
             return
 
+        care_without_consent = False
+        if msg.message_kind != "session" and is_care_type(msg.template_key):
+            clinic_settings = await NotificationService.get_clinic_settings(db, msg.clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
+
         eligibility_skip = await NotificationGateway.check_dispatch_eligibility(
-            db, msg, adapter, check_visit=False
+            db,
+            msg,
+            adapter,
+            check_visit=False,
+            care_without_consent=care_without_consent,
         )
         if eligibility_skip:
             msg.status = "skipped"
@@ -617,12 +662,24 @@ class NotificationGateway:
         context = dict(msg.context_data or {})
         for metadata_key in METADATA_ONLY_KEYS:
             context.pop(metadata_key, None)
+        context = await apply_budget_public_link_policy(
+            db, msg.clinic_id, msg.template_key, context
+        )
         if msg.channel != Channel.EMAIL:
             context = with_address_line(context)
         if provider_template:
             # Internal draft freshness metadata is not a provider variable.
             context.pop("appointment_start_at", None)
             context.pop("appointment_id", None)
+        # Never pass internal references as template variables. Only the two
+        # document events can request an attachment, never free-form context.
+        from .documents import document_id
+
+        context.pop("_pdf_id", None)
+        metadata: dict = {"literal_body": literal_body}
+        if pdf_id := document_id(msg):
+            if msg.channel == Channel.EMAIL or getattr(adapter, "manual_delivery", False):
+                metadata["pdf_id"] = pdf_id
         outbound = OutboundMessage(
             channel=Channel(msg.channel),
             to_address=msg.to_address,
@@ -637,7 +694,7 @@ class NotificationGateway:
             subject=template.subject if template else msg.subject,
             body_html=template.body_html if template else None,
             body_text=msg.body_text if literal_body else template_text,
-            metadata={"literal_body": literal_body},
+            metadata=metadata,
         )
 
         result = await adapter.send(db, outbound)
@@ -666,7 +723,11 @@ class NotificationGateway:
             if (patient is not None and patient.do_not_contact) or (
                 requires_opt_in
                 and not await NotificationGateway.has_whatsapp_consent(
-                    db, msg.clinic_id, patient, msg.template_key
+                    db,
+                    msg.clinic_id,
+                    patient,
+                    msg.template_key,
+                    care_without_consent=care_without_consent,
                 )
             ):
                 msg.status = "skipped"
@@ -878,18 +939,44 @@ class NotificationGateway:
 
     @staticmethod
     async def has_whatsapp_consent(
-        db: AsyncSession, clinic_id: UUID, patient, notification_type: str
+        db: AsyncSession,
+        clinic_id: UUID,
+        patient,
+        notification_type: str,
+        *,
+        care_without_consent: bool | None = None,
     ) -> bool:
         """Check the current affirmative WhatsApp consent and contact blocks."""
         if patient is None or patient.do_not_contact:
             return False
+        if care_without_consent is None and is_care_type(notification_type):
+            clinic_settings = await NotificationService.get_clinic_settings(db, clinic_id)
+            care_without_consent = bool(clinic_settings and clinic_settings.care_without_consent)
         prefs = await NotificationService.get_patient_preferences(db, clinic_id, patient.id)
+        if care_without_consent and is_care_type(notification_type):
+            return bool(
+                patient.status == "active"
+                and patient.phone
+                and (prefs is None or prefs.whatsapp_enabled)
+                and NotificationService.verified_consent_allows(
+                    prefs,
+                    patient,
+                    "whatsapp",
+                    notification_type,
+                    care_without_consent=True,
+                )
+                and not NotificationService.opted_out_of_type(prefs, notification_type)
+            )
         return bool(
             prefs
             and prefs.whatsapp_enabled
             and prefs.whatsapp_opt_in_at
             and NotificationService.verified_consent_allows(
-                prefs, patient, "whatsapp", notification_type
+                prefs,
+                patient,
+                "whatsapp",
+                notification_type,
+                care_without_consent=False,
             )
             and not NotificationService.opted_out_of_type(prefs, notification_type)
         )
@@ -929,6 +1016,8 @@ class NotificationGateway:
         requested,
         to_address,
         requested_kind=None,
+        *,
+        care_without_consent: bool = False,
     ):
         resolved, _ = await NotificationGateway._resolve_channel_with_reasons(
             db,
@@ -940,6 +1029,7 @@ class NotificationGateway:
             requested,
             to_address,
             requested_kind,
+            care_without_consent=care_without_consent,
         )
         return resolved
 
@@ -954,6 +1044,8 @@ class NotificationGateway:
         requested,
         to_address,
         requested_kind=None,
+        *,
+        care_without_consent: bool = False,
     ):
         reasons: dict[str, str] = {}
         for name in requested:
@@ -963,7 +1055,11 @@ class NotificationGateway:
                 reasons[name] = "channel_not_configured"
                 continue
             if not NotificationService.verified_consent_allows(
-                prefs, patient, channel, notification_type
+                prefs,
+                patient,
+                channel,
+                notification_type,
+                care_without_consent=care_without_consent,
             ):
                 reasons[name] = "verified_consent_required"
                 continue
@@ -987,8 +1083,11 @@ class NotificationGateway:
                 if not addr:
                     reasons[name] = "no_contact_address"
                     continue
-                if getattr(adapter, "requires_whatsapp_opt_in", False) and not (
-                    prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at
+                care_wa_bypass = care_without_consent and is_care_type(notification_type)
+                if (
+                    getattr(adapter, "requires_whatsapp_opt_in", False)
+                    and not care_wa_bypass
+                    and not (prefs and prefs.whatsapp_enabled and prefs.whatsapp_opt_in_at)
                 ):
                     reasons[name] = (
                         "patient_opted_out_whatsapp"

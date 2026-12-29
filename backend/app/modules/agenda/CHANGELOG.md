@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- refactor: patient and professional validation lives in `AppointmentService.create_appointment` / `update_appointment` (`PatientNotFoundError`, `InvalidProfessionalError`); the routes and tools map the errors. `allow_inactive_cabinet` is now `historical_import` and covers archived patients and former staff too (migration import only).
+- feat(#1990): the date label of the agenda header (week, day, kanban and mobile views) opens a "go to a date" panel — shortcuts for in 2 weeks / 1 / 3 / 6 months (from the clinic's today, month-end safe) and a Monday-first month calendar with a dot on days that already have appointments (reuses `GET /agenda/professional-appointment-days`, honouring the professional filter). Frontend only.
+- fix(#1893): Home "today" widgets request the clinic's calendar day as wall-clock bounds instead of the browser's local midnight, so they no longer shift or overlap "To confirm tomorrow" when the device and the clinic are in different time zones.
+- fix(#1899): the agenda opens on the clinic's today and fetches the clinic day it draws (naive wall-clock bounds instead of browser-local midnights as UTC), so with the browser in another time zone the day, week, kanban and mobile find-slot views no longer miss part of the day; the Today buttons and the create modal's fallback date use the clinic's today too.
+- fix(#1953): `appointment.scheduled` carries `created_by` (the booking user), so the activity journal and the patient timeline name who booked the visit.
+- fix(#1924): pass the optional booking context `recall_id` through `appointment.scheduled` when creating an appointment from a call.
+- feat(#1834): show clinic-local appointment counts by professional in the Visit days calendar, with separate markers for appointments and marked visits and updated badge contrast.
+- feat(#1875): contributes a provider to the global record search (`agenda/search.py`).
+- feat: the treatment selector of the appointment modal (create, edit and the picker) shows the amount of the next pending instalment/session of a multi-session treatment with a `Next instalment: 3 of 12` label and the treatment total in small print, instead of the total alone; single-session treatments look as before. Frontend only.
 - fix: the staff appointment `.ics` export folds long lines at 75 UTF-8 bytes without splitting a character. (#1797)
 - feat: add informative specialist visit-day marks (`agenda_professional_visits`, `GET`/`PUT`/`DELETE /api/v1/agenda/professional-visits`) with a multi-select monthly modal from the agenda toolbar and high-contrast colored badges in week, day, and mobile views. Independent of `schedules`.
 - feat: keep the appointment reference when opening a patient file so the performed-treatment confirmation can suggest the clinician from the visit.

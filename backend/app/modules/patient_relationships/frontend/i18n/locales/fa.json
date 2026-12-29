@@ -1,0 +1,28 @@
+{
+  "patientRelationships": {
+    "title": "خانواده",
+    "emptyHint": "ارتباط خانوادگی ثبت نشده است.",
+    "relationships": {
+      "title": "روابط خانوادگی",
+      "searchPatient": "جستجوی بیمار برای ایجاد ارتباط…",
+      "addSuccess": "رابطه افزوده شد",
+      "addError": "افزودن رابطه ممکن نشد",
+      "removeError": "حذف رابطه ممکن نشد",
+      "types": {
+        "parent": "پدر یا مادر",
+        "child": "فرزند",
+        "spouse": "همسر",
+        "sibling": "خواهر یا برادر",
+        "guardian": "سرپرست",
+        "ward": "تحت سرپرستی",
+        "other": "سایر"
+      },
+      "removeSibling": {
+        "title": "حذف پیوند خواهر یا برادر",
+        "body": "{name} به‌عنوان خواهر یا برادر با این افراد نیز پیوند دارد: {others}. پیوند {name} فقط با {patient} حذف شود یا با آن‌ها هم؟",
+        "onlyThis": "فقط با {patient}",
+        "alsoOthers": "با خواهر و برادرهای دیگر هم"
+      }
+    }
+  }
+}

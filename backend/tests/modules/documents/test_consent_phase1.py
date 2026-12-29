@@ -1026,8 +1026,8 @@ async def test_public_payload_carries_strip_data_only_while_the_link_is_valid(
     assert data["professional_license"] == "28/12345"
     assert data["clinic_logo"].startswith("data:image/png;base64,")
     assert data["patient_id_document"] == "DNI 12345678Z"
-    assert data["patient_national_id"] == "12345678Z"
-    assert "1990" in data["patient_birth_date"]
+    assert data["signer_id_proposal"] == "12345678Z"
+    assert "1990" in data["patient_birth"]
 
     # Once used, the same link is a 404 with no data at all.
     signed = await client.post(

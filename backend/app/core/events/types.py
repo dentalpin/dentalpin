@@ -119,6 +119,7 @@ class EventType:
     INVOICE_VOIDED = "invoice.voided"
 
     # Payment events
+    PAYMENTS_SESSION_PERFORMER_CHANGED = "payments.session_performer_changed"
     PAYMENT_RECORDED = "payment.recorded"
     # Published whenever an allocation is created or moved (initial create
     # of a Payment, reallocation across budget/on_account/invoice link).
@@ -145,8 +146,12 @@ class EventType:
     ODONTOGRAM_TREATMENT_ADDED = "odontogram.treatment.added"
     ODONTOGRAM_TREATMENT_STATUS_CHANGED = "odontogram.treatment.status_changed"
     ODONTOGRAM_TREATMENT_PERFORMED = "odontogram.treatment.performed"
+    ODONTOGRAM_TREATMENT_PERFORMER_CHANGED = "odontogram.treatment.performer_changed"
     ODONTOGRAM_TREATMENT_DELETED = "odontogram.treatment.deleted"
 
+    # Published (transactional) when ``PUT /treatments/{id}`` changes the
+    # surfaces; treatment_plan follows it or refuses it on a locked plan.
+    ODONTOGRAM_TREATMENT_SURFACES_CHANGED = "odontogram.treatment.surfaces_changed"
     # Document / media events
     DOCUMENT_UPLOADED = "document.uploaded"
     DOCUMENT_DELETED = "document.deleted"
@@ -193,6 +198,7 @@ class EventType:
     PRESCRIPTION_CANCELLED = "prescription.cancelled"
 
     # Treatment plan events
+    TREATMENT_PLAN_PLAN_DELETED = "treatment_plan.plan_deleted"
     TREATMENT_PLAN_CREATED = "treatment_plan.created"
     TREATMENT_PLAN_STATUS_CHANGED = "treatment_plan.status_changed"
     TREATMENT_PLAN_TREATMENT_ADDED = "treatment_plan.treatment_added"

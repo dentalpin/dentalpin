@@ -1,7 +1,14 @@
 # Changelog — budget module
 
 ## Unreleased
+- feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
+- feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.
+- fix(#1897): the quotes list marks a quote *Expired* only after its `valid_until` day, counted in calendar days from the clinic's today (`clinicToday`), as the server's `expired` filter does. It showed *Expired* during the whole last valid day and "Expires in 0d" the day before; the last day now reads *Expires today*. The *Expiring soon* filter sends the clinic's today and today+7 instead of the browser's.
+- fix(#1915): Budget list searches ignore case and accents in patient names.
+- fix(#1953): `budget.sent` carries `sent_by` and `budget.rejected` carries `rejected_by`, so the activity journal names who sent or rejected the quote. A reject on the public link sends `rejected_by: null` instead of the quote creator; its history row still falls back to the creator.
+- fix(#1782): sending a quote resolves the public link's verification method (ADR 0006), so a quote created or duplicated by hand follows the clinic's "no verification" setting and asks a patient without a phone for the birth date. A manual code already set by staff is kept.
+- feat(#1875): contributes a provider to the global record search (`budget/search.py`).
 - fix(#1830): a GDPR erasure of the patient's email clears `recipient_email` from the quote send history (`budget_history`), which `GET /budgets/{id}/history` returned after the erasure, quotes never signed included. The signer's email on signed quotes is still retained; the `budget` coverage row reports `erased` when nothing signed keeps an email and names both copies when one does.
 - fix(security): the signer name and signature image are escaped in the quote PDF, and PDFs render through `app.core.pdf_render`, which only loads `data:` images.
 - feat(#1703): cleaner quote PDF. Noto Sans first in the font stack (the image has no Helvetica/Arial, so Latin text fell back to the CJK face with no real bold); header with legal name and tax ID; patient/professional/date/valid-until band; tooth and discount columns only when used; totals no longer collide with the validity box; side-by-side signatures; page counter in the footer; user text escaped. Name, address, phone, email and logo follow the document letterhead when set (`app.core.pdf_letterhead`).

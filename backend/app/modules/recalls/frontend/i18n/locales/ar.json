@@ -1,8 +1,9 @@
 {
   "recalls": {
     "title": "استدعاءات الفحص",
-    "callList": "قائمة الاتصال",
-    "noRecallsThisMonth": "لا توجد استدعاءات معلقة هذا الشهر",
+    "appointmentLinked": "تم ربط الموعد",
+    "callList": "مرضى للتواصل معهم",
+    "noMatchingRecalls": "لا توجد استدعاءات مطابقة لعوامل التصفية",
     "showingRange": "{from}–{to} من {total}",
     "filters": {
       "month": "الشهر",
@@ -11,16 +12,22 @@
       "status": "الحالة",
       "priority": "الأولوية",
       "overdue": "عرض المتأخرة",
+      "toCall": "بانتظار التواصل",
       "any": "أي",
-      "thisMonth": "هذا الشهر"
+      "allMonths": "كل الأشهر",
+      "thisMonth": "هذا الشهر",
+      "showClosed": "إظهار المكتمل"
     },
     "counters": {
-      "due_this_week": "مستحقة هذا الأسبوع",
-      "due_this_month": "مستحقة هذا الشهر",
+      "due_this_week": "هذا الأسبوع",
+      "due_this_month": "هذا الشهر",
       "overdue": "متأخرة",
       "scheduled_this_month": "مجدولة هذا الشهر",
       "completed_this_month": "مكتملة هذا الشهر",
-      "conversion_rate": "نسبة التحويل"
+      "conversion_rate": "نسبة التحويل",
+      "due_next_month": "الشهر القادم",
+      "exactDay": "بيوم محدد",
+      "includesUndated": "يشمل ما ليس له يوم محدد"
     },
     "setRecall": "ضبط استدعاء",
     "setRecallShort": "استدعاء",
@@ -57,7 +64,7 @@
     },
     "actions": {
       "call": "اتصال",
-      "logAttempt": "تسجيل محاولة",
+      "logAttempt": "تسجيل تواصل",
       "noAnswer": "لا رد",
       "book": "حجز موعد",
       "snooze": "تأجيل",
@@ -68,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "جدولة استدعاء؟",
-      "subtitle": "انتهى المريض للتو — متى نستدعيه مجددًا؟",
+      "subtitle": "انتهى موعد المريض: متى ينبغي التواصل معه؟",
       "skip": "ليس الآن"
     },
     "modal": {
       "title": "ضبط استدعاء",
-      "subtitle": "علّم المريض لاستدعائه لاحقًا",
+      "subtitle": "تحديد المريض للتواصل معه لاحقًا",
       "patient": "المريض",
       "reason": "السبب",
       "when": "متى",
@@ -95,9 +102,10 @@
       "channel": "القناة",
       "outcome": "النتيجة",
       "note": "ملاحظة",
-      "submit": "تسجيل محاولة"
+      "submit": "تسجيل تواصل"
     },
     "attempts": {
+      "last": "آخر محاولة",
       "toggle": "المحاولات ({count})",
       "empty": "لم تُسجَّل أي محاولات بعد.",
       "loadError": "تعذّر تحميل المحاولات.",
@@ -135,6 +143,8 @@
       "body": "بعد هذا العلاج نقترح استدعاءً في {month} ({reason}).",
       "create": "إنشاء استدعاء",
       "dismiss": "تجاهل"
-    }
+    },
+    "monthWithoutDay": "{month}، دون يوم محدد",
+    "conversionMonth": "التحويل في {month}: {rate}"
   }
 }
