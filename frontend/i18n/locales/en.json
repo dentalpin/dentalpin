@@ -18,7 +18,7 @@
     "staffTasks": "Staff tasks",
     "patients": "Patients",
     "appointments": "Schedule",
-    "recalls": "Recalls",
+    "recalls": "To contact",
     "inventory": "Inventory",
     "treatmentConsumables": "Treatment consumables",
     "expenses": "Expenses",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Do not contact",
-      "hint": "Patient will be excluded from the call list and automated outreach",
+      "hint": "Patient will be excluded from Patients to contact and automated outreach",
       "badge": "Do not contact"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Replace details",
         "cancelAction": "Cancel"
       }
+    },
+    "family": {
+      "action": "Family",
+      "title": "Family",
+      "subtitle": "Assign one legal guardian and link siblings and parents in a single step.",
+      "steps": {
+        "step1": "Adult",
+        "step2": "Children",
+        "step3": "Options",
+        "step4": "Summary"
+      },
+      "adult": {
+        "heading": "Responsible adult / legal guardian",
+        "searchTab": "Search existing",
+        "newTab": "New",
+        "unnamed": "this adult",
+        "isPatientHint": "This adult has a patient record and can also be linked as a parent.",
+        "notPatientHint": "This adult is not a patient: they will only be copied as legal guardian; Relationships only links patient records."
+      },
+      "children": {
+        "heading": "Selected children ({count}/{max})",
+        "originBadge": "Current record",
+        "newBadge": "New",
+        "alreadySibling": "Already linked as sibling",
+        "statusNoGuardian": "No guardian",
+        "statusSameGuardian": "Already has this guardian",
+        "statusOtherGuardian": "Already has another guardian: {name} (locked, will not overwrite)",
+        "statusNewPending": "Record will be created on save",
+        "openRecord": "Open record",
+        "searchLabel": "Add another child",
+        "searchPlaceholder": "Search patient by name or phone...",
+        "adultIsChild": "{name} is the adult chosen in step 1 and cannot also be a child. Remove them from the list.",
+        "adultAgeWarning": "This person is {age} years old. Add them only if they are an older sibling, not the parent."
+      },
+      "suggestions": {
+        "heading": "Possible siblings (suggestions)",
+        "hint": "Never selected automatically: click Add for each person in the family.",
+        "reasons": {
+          "same_guardian_dni": "Same guardian",
+          "same_phone": "Same phone",
+          "same_address": "Same address"
+        }
+      },
+      "newChild": {
+        "button": "+ New child",
+        "title": "Create new child record",
+        "privacyHint": "Surname and contact details are prefilled from the current record. ID number, medical data, notes and consents are never copied.",
+        "nameRequired": "Enter first and last name.",
+        "similarTitle": "Is it one of these?",
+        "useExisting": "Use this record",
+        "createAnyway": "Create new record anyway",
+        "addToFamily": "Add to family"
+      },
+      "options": {
+        "applyGuardian": "Set {name} as legal guardian",
+        "linkSiblings": "Link children as siblings of each other",
+        "linkParent": "Link {name} as parent of each child",
+        "perChildHeading": "Per-child settings",
+        "excludeFromSiblings": "Exclude from sibling links",
+        "childNotePlaceholder": "Optional note for this child..."
+      },
+      "relationshipsModuleInactive": "To link siblings, enable the Relationships module.",
+      "summary": {
+        "heading": "Summary before saving",
+        "newChildren": "{count} new record(s) will be created",
+        "guardianApply": "Guardian to {count} record(s)",
+        "guardianSame": "{count} record(s) already have this guardian",
+        "guardianSkipped": "{count} record(s) skipped (different guardian)",
+        "siblingLinks": "{count} sibling link(s)",
+        "parentLinks": "{count} parent link(s)"
+      },
+      "result": {
+        "success": "Family changes saved successfully.",
+        "createdNew": "Record created",
+        "statusApplied": "Guardian applied",
+        "statusSame": "Already had this guardian",
+        "statusHasOther": "Skipped (other guardian: {name})",
+        "statusNotFound": "Record not found",
+        "relationshipsSummary": "Relationships: {created} created, {existing} already existed, {rejected} rejected."
+      },
+      "errors": {
+        "createChild": "Could not create the new child record.",
+        "applyGuardian": "Could not apply the legal guardian.",
+        "linkRelationships": "Could not create the family links."
+      },
+      "retry": "Retry",
+      "retryRelationships": "Retry links"
     }
   },
   "patientDetail": {
@@ -1346,6 +1433,11 @@
       "completed": "Completed",
       "invoiced": "Invoiced",
       "empty": "No data this week"
+    },
+    "pending": {
+      "title": "Pending",
+      "allCaughtUp": "All caught up",
+      "partialError": "Some counters could not be loaded"
     }
   },
   "search": {
@@ -2369,7 +2461,8 @@
         "toggleDescription": "Applies to all users of this clinic who can read treatment plans.",
         "saved": "Single odontogram setting updated"
       }
-    }
+    },
+    "pendingCounter": "Plans without appointment"
   },
   "pipeline": {
     "title": "Plans pipeline",
@@ -2782,7 +2875,8 @@
         "save": "Save"
       },
       "saved": "Settings saved"
-    }
+    },
+    "pendingCounter": "Unanswered quotes"
   },
   "notifications": {
     "messageDetail": {

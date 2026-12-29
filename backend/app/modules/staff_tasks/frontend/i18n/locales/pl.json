@@ -26,7 +26,8 @@
       "low": "Niski",
       "normal": "Normalny",
       "high": "Wysoki"
-    }
+    },
+    "pendingCounter": "Otwarte zadania"
   },
   "nav": {
     "staffTasks": "Zadania personelu"

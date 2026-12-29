@@ -1,4 +1,4 @@
-"""The clinic week uses the exact day or the first day of the target month."""
+"""The clinic week includes exact due days only."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ async def test_due_this_week_spans_the_month_boundary(
         db_session, test_clinic.id, today=date(2026, 12, 30)
     )
 
-    assert stats["due_this_week"] == 4
+    assert stats["due_this_week"] == 2
 
 
 @pytest.mark.asyncio

@@ -16,7 +16,7 @@ last_verified_commit: 0000000
 
 Pantalla para revisar y corregir el profesional asignado a cada tratamiento o sesión ya realizada. Solo es visible para usuarios con el permiso `reports.production.reassign_performer` (por defecto únicamente **Administrador**).
 
-Abre **Reasignar profesional** en la sección de gestión del menú lateral.
+Abre **Informes** y pulsa **Reasignar profesional**, junto al resto de informes, bajo la cabecera.
 
 ## Filtros y listado
 

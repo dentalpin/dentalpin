@@ -24,6 +24,9 @@ related_endpoints:
   - DELETE /api/v1/odontogram/treatments/{treatment_id}
   - GET /api/v1/patients_clinical/legal-guardian-candidates
   - GET /api/v1/patients_clinical/legal-guardian-candidates/{source}/{source_id}
+  - POST /api/v1/patients_clinical/legal-guardians/apply
+  - GET /api/v1/patients_clinical/patients/{patient_id}/family
+  - POST /api/v1/patient_relationships/relationships/family
 related_permissions:
   - patients.read
   - patients.write
@@ -41,6 +44,8 @@ related_paths:
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/patients_clinical/router.py
   - backend/app/modules/patients_clinical/frontend/components/patient/LegalGuardianForm.vue
+  - backend/app/modules/patients_clinical/frontend/components/patient/FamilyWindowModal.vue
+  - backend/app/modules/patient_relationships/router.py
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramView.vue
   - backend/app/modules/periodontogram/frontend/components/PeriodontogramChart.vue
   - backend/app/modules/periodontogram/router.py
@@ -49,7 +54,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 38df168e7
+last_verified_commit: 2231c9a52
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -74,6 +79,15 @@ En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran s
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
 En **Editar → Tutor legal**, quienes tienen permiso para editar el tutor y consultar pacientes pueden usar la caja **Buscar tutor ya registrado** (por nombre, DNI o teléfono, navegable con teclado). La lista muestra el DNI enmascarado y unifica pacientes activos con tutores ya anotados en otras fichas. Al elegir una persona se copian nombre, DNI, teléfono, email y dirección sin cambiar la relación ni guardar automáticamente; si ya había datos escritos, pide confirmación antes de sustituirlos. Si no hay resultados, los datos se siguen escribiendo a mano como siempre.
+
+## Ventana «Familia»
+
+Desde la ficha de un hijo — mediante el botón **Familia** en la tarjeta de *Tutor legal* o la entrada **Familia** en el menú **Acciones** de la cabecera — recepción puede aplicar un mismo tutor legal hasta a 10 hermanos de una vez y, si el módulo **Relaciones** está instalado, crear los enlaces de hermanos y de padre/madre en un único flujo guiado:
+
+1. **Adulto**: busca pacientes o tutores ya registrados (viene preseleccionado si la ficha ya tiene tutor) o introduce uno nuevo. Un adulto sin ficha de paciente solo se copia como tutor legal.
+2. **Hijos**: la ficha actual viene marcada; permite añadir más buscando pacientes o desde **Posibles hermanos (sugerencias)** (mismo DNI de tutor, mismo teléfono o mismo domicilio — nunca se marcan solos). Cada hijo muestra su estado de tutor; las fichas con otro tutor quedan bloqueadas y nunca se sobrescriben. Con permiso de alta de pacientes está disponible **+ Nuevo hijo** (propone apellidos y contacto, nunca DNI, datos médicos, notas ni consentimientos) con aviso previo de fichas parecidas.
+3. **Opciones**: permite elegir la relación de tutoría y, si **Relaciones** está instalado y editable, activar enlaces de hermanos entre sí, enlaces padre/madre (cuando el adulto es paciente), exclusión por hijo y nota opcional.
+4. **Resumen y resultado**: muestra los recuentos exactos antes de guardar, ejecuta la asignación del tutor y la creación de enlaces como dos pasos idempotentes con reintento independiente y presenta el resultado por hijo.
 
 En el odontograma, la confirmación de **Registrar como realizado** muestra el profesional y el importe tras seleccionar las piezas o superficies.
 

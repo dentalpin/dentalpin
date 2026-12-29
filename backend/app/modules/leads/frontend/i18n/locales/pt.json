@@ -6,7 +6,7 @@
     "title": "Pedidos recebidos",
     "subtitle": "Pedidos recebidos pelo formulário do site",
     "empty": "Sem pedidos novos",
-    "emptyHint": "Os pedidos de pessoas que já são pacientes vão diretamente para Reconvocações — veja aí antes de assumir que o formulário não está a funcionar.",
+    "emptyHint": "Os pedidos de pacientes existentes vão para «Pacientes por contactar»: consulte essa lista.",
     "emptyAction": "Adicionar um pedido manualmente",
     "searchPlaceholder": "Procurar por nome, telefone ou email",
     "filterStatus": "Estado",
@@ -35,7 +35,7 @@
       "description": "Descrição",
       "availability": "Disponibilidade",
       "status": "Estado",
-      "availabilityHint": "Em que dias podemos ligar?"
+      "availabilityHint": "Em que dias podemos contactar?"
     },
     "actions": {
       "edit": "Editar",
@@ -69,8 +69,8 @@
       "evening": "Noites"
     },
     "routing": {
-      "recallQueued": "{name} já é paciente — foi adicionada uma chamada de retorno às Reconvocações.",
-      "openRecalls": "Abrir Reconvocações"
+      "recallQueued": "{name} já é paciente: foi adicionado um contacto a «Pacientes por contactar».",
+      "openRecalls": "Abrir «Pacientes por contactar»"
     },
     "settings": {
       "title": "Formulário web",
@@ -101,7 +101,7 @@
       "activate": "Ativar receção de pedidos",
       "intakeUrl": "URL de receção",
       "example": "Exemplo de pedido",
-      "routingNote": "Os pedidos cujo telefone ou email já pertence a um paciente não criam um pedido novo — são adicionados às Reconvocações para uma chamada de retorno.",
+      "routingNote": "Se o telefone ou email já pertence a um paciente, o pedido vai para «Pacientes por contactar» para contacto.",
       "readOnly": "Não tem permissão para alterar estas definições.",
       "noPermission": "Não tem permissão para ver estas definições.",
       "copy": "Copiar"

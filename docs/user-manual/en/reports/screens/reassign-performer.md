@@ -16,7 +16,7 @@ last_verified_commit: 0000000
 
 Screen for reviewing and correcting the professional assigned to performed treatments and individual plan sessions. Only users holding `reports.production.reassign_performer` (granted to **Admin** by default) can access it.
 
-Open **Reassign professional** in the practice section of the sidebar.
+Open **Reports** and choose the **Reassign professional** chip under the header.
 
 ## Filters and table
 

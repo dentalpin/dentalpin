@@ -1,6 +1,7 @@
 # Changelog — budget module
 
 ## Unreleased
+- feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.
 - fix(#1897): the quotes list marks a quote *Expired* only after its `valid_until` day, counted in calendar days from the clinic's today (`clinicToday`), as the server's `expired` filter does. It showed *Expired* during the whole last valid day and "Expires in 0d" the day before; the last day now reads *Expires today*. The *Expiring soon* filter sends the clinic's today and today+7 instead of the browser's.

@@ -232,7 +232,7 @@ onMounted(async () => {
     <template v-else>
       <!-- Filters card -->
       <UCard>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
           <UFormField :label="t('reports.reassignPerformer.filters.professionalLabel')">
             <USelect
               v-model="performedByFilter"
@@ -343,7 +343,7 @@ onMounted(async () => {
         >
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-default text-left text-muted">
+              <tr class="border-b border-default text-muted [&_th]:text-start">
                 <th class="py-2.5 px-3 w-10">
                   <input
                     type="checkbox"
@@ -384,6 +384,7 @@ onMounted(async () => {
                   <input
                     type="checkbox"
                     :checked="selectedKeys.has(rowKey(row))"
+                    :aria-label="`${row.patient_name}, ${row.treatment_name}`"
                     class="rounded border-default"
                     @change="toggleRow(row)"
                   >

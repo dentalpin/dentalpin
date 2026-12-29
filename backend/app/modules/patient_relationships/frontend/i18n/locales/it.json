@@ -16,6 +16,12 @@
         "guardian": "Tutore",
         "ward": "Tutelato/a",
         "other": "Altro"
+      },
+      "removeSibling": {
+        "title": "Rimuovi il legame di fratellanza",
+        "body": "{name} è collegato/a anche come fratello/sorella di: {others}. Rimuovere {name} solo da {patient} o anche da loro?",
+        "onlyThis": "Solo da {patient}",
+        "alsoOthers": "Anche dagli altri fratelli"
       }
     }
   }

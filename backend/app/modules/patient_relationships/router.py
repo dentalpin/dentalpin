@@ -19,6 +19,8 @@ from app.modules.patients.service import PatientService
 
 from .schemas import (
     INVERSE_RELATIONSHIP_TYPE,
+    FamilyRelationshipsRequest,
+    FamilyRelationshipsResponse,
     PatientRelationshipCreate,
     PatientRelationshipResponse,
     PatientRelationshipUpdate,
@@ -152,3 +154,26 @@ async def delete_relationship(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Relationship not found")
     await PatientRelationshipsService.delete_relationship(db, row)
     await db.commit()
+
+
+@router.post(
+    "/relationships/family",
+    response_model=ApiResponse[FamilyRelationshipsResponse],
+)
+async def create_family_relationships(
+    data: FamilyRelationshipsRequest,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("patient_relationships.write"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[FamilyRelationshipsResponse]:
+    summary = await PatientRelationshipsService.create_family_relationships(
+        db,
+        ctx.clinic_id,
+        child_ids=data.child_ids,
+        parent_patient_id=data.parent_patient_id,
+        link_siblings=data.link_siblings,
+        excluded_sibling_ids=data.excluded_sibling_ids,
+        notes=data.notes,
+    )
+    await db.commit()
+    return ApiResponse(data=FamilyRelationshipsResponse(**summary))

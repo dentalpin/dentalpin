@@ -69,6 +69,9 @@ mappers. Used to bump `ImportJob.processed_entities`.
 
 ## Gotchas
 
+- **Staff accounts are looked up through `mappers/_accounts.py`.** An email
+  that belongs to staff of another clinic is never attached; the row gets a
+  placeholder address derived from clinic + email.
 - **Mapper instances belong to one pipeline run.** Build them inside
   `_run_pipeline`, including on retries. The treatment and refund indexes
   describe one DPMF file. Pass the same budget line mapper to finalisation

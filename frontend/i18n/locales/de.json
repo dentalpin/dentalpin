@@ -18,7 +18,7 @@
     "staffTasks": "Team-Aufgaben",
     "patients": "Patienten",
     "appointments": "Terminkalender",
-    "recalls": "Recalls",
+    "recalls": "Zu kontaktieren",
     "expenses": "Ausgaben",
     "inventory": "Inventar",
     "treatmentConsumables": "Verbrauchsmaterial je Behandlung",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nicht kontaktieren",
-      "hint": "Der Patient wird von der Anrufliste und automatischen Benachrichtigungen ausgeschlossen",
+      "hint": "Der Patient erscheint weder unter Zu kontaktierende Patienten noch in automatisierten Nachrichten",
       "badge": "Nicht kontaktieren"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Daten ersetzen",
         "cancelAction": "Abbrechen"
       }
+    },
+    "family": {
+      "action": "Familie",
+      "title": "Familie",
+      "subtitle": "Weisen Sie denselben Erziehungsberechtigten zu und verknüpfen Sie Geschwister und Eltern in einem Schritt.",
+      "steps": {
+        "step1": "Erwachsener",
+        "step2": "Kinder",
+        "step3": "Optionen",
+        "step4": "Übersicht"
+      },
+      "adult": {
+        "heading": "Verantwortlicher Erwachsener / Erziehungsberechtigter",
+        "searchTab": "Vorhandene suchen",
+        "newTab": "Neu",
+        "unnamed": "dieser Erwachsene",
+        "isPatientHint": "Dieser Erwachsene hat eine Patientenakte und kann auch als Elternteil verknüpft werden.",
+        "notPatientHint": "Dieser Erwachsene ist kein Patient: Er wird nur als Erziehungsberechtigter kopiert; Beziehungen verknüpft nur Patientenakten."
+      },
+      "children": {
+        "heading": "Ausgewählte Kinder ({count}/{max})",
+        "originBadge": "Aktuelle Akte",
+        "newBadge": "Neu",
+        "alreadySibling": "Bereits als Geschwister verknüpft",
+        "statusNoGuardian": "Kein Erziehungsberechtigter",
+        "statusSameGuardian": "Hat bereits diesen Erziehungsberechtigten",
+        "statusOtherGuardian": "Hat bereits einen anderen Erziehungsberechtigten: {name} (gesperrt, wird nicht überschrieben)",
+        "statusNewPending": "Akte wird beim Speichern erstellt",
+        "openRecord": "Akte öffnen",
+        "searchLabel": "Weiteres Kind hinzufügen",
+        "searchPlaceholder": "Patient nach Name oder Telefon suchen...",
+        "adultIsChild": "{name} ist die in Schritt 1 gewählte erwachsene Person und kann nicht auch ein Kind sein. Aus der Liste entfernen.",
+        "adultAgeWarning": "Diese Person ist {age} Jahre alt. Nur hinzufügen, wenn sie ein älteres Geschwister ist, nicht das Elternteil."
+      },
+      "suggestions": {
+        "heading": "Mögliche Geschwister (Vorschläge)",
+        "hint": "Werden nie automatisch ausgewählt: Klicken Sie bei jedem Familienmitglied auf Hinzufügen.",
+        "reasons": {
+          "same_guardian_dni": "Gleicher Erziehungsberechtigter",
+          "same_phone": "Gleiche Telefonnummer",
+          "same_address": "Gleiche Adresse"
+        }
+      },
+      "newChild": {
+        "button": "+ Neues Kind",
+        "title": "Neue Kinderakte erstellen",
+        "privacyHint": "Nachname und Kontaktdaten werden übernommen. Ausweisnummer, medizinische Daten, Notizen und Einwilligungen werden nie kopiert.",
+        "nameRequired": "Vor- und Nachname eingeben.",
+        "similarTitle": "Ist es einer davon?",
+        "useExisting": "Diese Akte verwenden",
+        "createAnyway": "Trotzdem neue Akte erstellen",
+        "addToFamily": "Zur Familie hinzufügen"
+      },
+      "options": {
+        "applyGuardian": "{name} als Erziehungsberechtigten festlegen",
+        "linkSiblings": "Kinder untereinander als Geschwister verknüpfen",
+        "linkParent": "{name} als Elternteil jedes Kindes verknüpfen",
+        "perChildHeading": "Einstellungen pro Kind",
+        "excludeFromSiblings": "Von Geschwister-Verknüpfung ausschließen",
+        "childNotePlaceholder": "Optionale Notiz für dieses Kind..."
+      },
+      "relationshipsModuleInactive": "Aktivieren Sie das Modul Beziehungen, um Geschwister zu verknüpfen.",
+      "summary": {
+        "heading": "Übersicht vor dem Speichern",
+        "newChildren": "{count} neue Akte(n) werden erstellt",
+        "guardianApply": "Erziehungsberechtigter für {count} Akte(n)",
+        "guardianSame": "{count} Akte(n) haben bereits diesen Erziehungsberechtigten",
+        "guardianSkipped": "{count} Akte(n) übersprungen (anderer Erziehungsberechtigter)",
+        "siblingLinks": "{count} Geschwister-Verknüpfung(en)",
+        "parentLinks": "{count} Eltern-Verknüpfung(en)"
+      },
+      "result": {
+        "success": "Familienänderungen erfolgreich gespeichert.",
+        "createdNew": "Akte erstellt",
+        "statusApplied": "Erziehungsberechtigter angewendet",
+        "statusSame": "Hatte bereits diesen Erziehungsberechtigten",
+        "statusHasOther": "Übersprungen (anderer Erziehungsberechtigter: {name})",
+        "statusNotFound": "Akte nicht gefunden",
+        "relationshipsSummary": "Beziehungen: {created} erstellt, {existing} bereits vorhanden, {rejected} abgelehnt."
+      },
+      "errors": {
+        "createChild": "Die neue Kinderakte konnte nicht erstellt werden.",
+        "applyGuardian": "Der Erziehungsberechtigte konnte nicht angewendet werden.",
+        "linkRelationships": "Die Familienverknüpfungen konnten nicht erstellt werden."
+      },
+      "retry": "Erneut versuchen",
+      "retryRelationships": "Verknüpfungen erneut versuchen"
     }
   },
   "patientDetail": {
@@ -1346,6 +1433,11 @@
       "completed": "Abgeschlossen",
       "invoiced": "In Rechnung gestellt",
       "empty": "Keine Daten diese Woche"
+    },
+    "pending": {
+      "title": "Ausstehend",
+      "allCaughtUp": "Alles erledigt",
+      "partialError": "Einige Zähler konnten nicht geladen werden"
     }
   },
   "search": {
@@ -2369,7 +2461,8 @@
         "toggleDescription": "Gilt für alle Benutzer dieser Praxis mit Leserecht für Behandlungspläne.",
         "saved": "Einstellung für das einheitliche Zahnschema aktualisiert"
       }
-    }
+    },
+    "pendingCounter": "Pläne ohne Termin"
   },
   "pipeline": {
     "title": "Plan-Pipeline",
@@ -2782,7 +2875,8 @@
         "save": "Speichern"
       },
       "saved": "Einstellungen gespeichert"
-    }
+    },
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
   },
   "notifications": {
     "messageDetail": {

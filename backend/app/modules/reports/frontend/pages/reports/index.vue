@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FilterDateRange from '~~/app/components/shared/FilterDateRange.vue'
+import { PERMISSIONS } from '~~/app/config/permissions'
 import { useDashboardSnapshot } from '../../composables/useDashboardSnapshot'
 import CashCollectedTile from '../../components/dashboard/CashCollectedTile.vue'
 import PatientAdvanceCard from '../../components/dashboard/PatientAdvanceCard.vue'
@@ -83,6 +84,13 @@ const drilldownCards = computed(() => [
     icon: 'i-lucide-wallet',
     to: '/reports/payments',
     visible: canPayments.value
+  },
+  {
+    key: 'reassign-performer',
+    label: t('reports.reassignPerformer.nav'),
+    icon: 'i-lucide-user-cog',
+    to: '/reports/reassign-performer',
+    visible: can(PERMISSIONS.reports.productionReassignPerformer)
   }
 ])
 </script>

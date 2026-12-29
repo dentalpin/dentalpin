@@ -59,14 +59,6 @@ class ReportsModule(BaseModule):
             "layer_path": "frontend",
             "navigation": [
                 {
-                    "label": "reports.reassignPerformer.nav",
-                    "section": "practice",
-                    "icon": "i-lucide-user-cog",
-                    "to": "/reports/reassign-performer",
-                    "permission": "reports.production.reassign_performer",
-                    "order": 61,
-                },
-                {
                     "label": "nav.reports",
                     "section": "practice",
                     "icon": "i-lucide-bar-chart-3",

@@ -18,7 +18,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.core.auth.models import Clinic, User
+from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.router import limiter
 from app.core.auth.service import create_access_token, hash_password
 from app.modules.agenda.checkin import (
@@ -256,6 +256,8 @@ async def _world_at(
     )
     patient = Patient(id=uuid4(), clinic_id=clinic.id, first_name="Juan", last_name="P")
     db_session.add_all([dentist, cabinet, patient])
+    await db_session.flush()
+    db_session.add(ClinicMembership(user_id=dentist.id, clinic_id=clinic.id, role="dentist"))
     await db_session.flush()
     apt = await AppointmentService.create_appointment(
         db_session,

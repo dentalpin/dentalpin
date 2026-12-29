@@ -1,0 +1,118 @@
+{
+  "leads": {
+    "nav": {
+      "leads": "咨询"
+    },
+    "title": "咨询",
+    "subtitle": "从网站表单收到的咨询",
+    "empty": "没有新咨询",
+    "emptyHint": "现有患者的咨询会进入“待联系患者”，请前往该列表查看。",
+    "emptyAction": "手动添加咨询",
+    "searchPlaceholder": "按姓名、电话或电子邮件搜索",
+    "filterStatus": "状态",
+    "filters": {
+      "showAll": "显示所有状态"
+    },
+    "receivedAt": "收到时间",
+    "newLead": "新咨询",
+    "websiteForm": "网站表单",
+    "status": {
+      "new": "新建",
+      "contacted": "已联系",
+      "converted": "已转为患者",
+      "discarded": "已忽略"
+    },
+    "source": {
+      "phone": "电话",
+      "chat": "聊天",
+      "other": "其他渠道"
+    },
+    "fields": {
+      "fullName": "姓名",
+      "phone": "电话",
+      "email": "电子邮件",
+      "motive": "原因",
+      "description": "说明",
+      "availability": "可用时间",
+      "status": "状态",
+      "availabilityHint": "我们可以在哪些日子联系？"
+    },
+    "actions": {
+      "edit": "编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "discard": "忽略",
+      "markContacted": "标记为已联系"
+    },
+    "convert": {
+      "title": "转为患者",
+      "enquiry": "咨询",
+      "patient": "患者",
+      "createPatient": "创建患者",
+      "created": "患者已创建",
+      "openPatient": "打开患者资料",
+      "alreadyConverted": "此咨询已转为患者。",
+      "duplicateWarning": "已有患者使用此电话号码",
+      "duplicateOpen": "打开该患者资料"
+    },
+    "validation": {
+      "required": "此项为必填项",
+      "email": "请输入有效的电子邮件地址，例如 name{'@'}example.com",
+      "phone": "请输入有效的电话号码（至少 6 位数字）",
+      "dateOfBirth": "出生日期不能晚于今天",
+      "fixErrors": "请检查标出的字段"
+    },
+    "slots": {
+      "any": "任何时间",
+      "morning": "上午",
+      "afternoon": "下午",
+      "evening": "晚上"
+    },
+    "routing": {
+      "recallQueued": "{name} 已是患者：已在“待联系患者”中添加联系事项。",
+      "openRecalls": "打开“待联系患者”"
+    },
+    "settings": {
+      "title": "网站表单",
+      "description": "配置网站向 DentalPin 发送咨询所需的接入密钥和每日限额。",
+      "capLabel": "每日限额",
+      "capHint": "每天最多接受的咨询数。0 表示不限量。",
+      "capSave": "保存限额",
+      "capSaved": "每日限额已保存",
+      "volume": "今日 {count} 条，上限 {cap} 条",
+      "unlimited": "今日 {count} 条（不限量）",
+      "atLimit": "今日已达到限额，接入暂停至明天。",
+      "capLoweredWarning": "将限额降至低于今日已接收数量会立即暂停接入。",
+      "keyTitle": "接入密钥",
+      "keyMissing": "尚无密钥，创建密钥前不接受咨询。",
+      "keyPrefix": "前缀",
+      "keyActive": "已启用",
+      "keyInactive": "已停用",
+      "lastUsed": "最近使用",
+      "never": "从未",
+      "rotate": "生成或轮换密钥",
+      "rotateWarning": "轮换会立即停用已泄露的密钥。请将新密钥粘贴到网站，否则表单将无法工作。",
+      "confirmRotate": {
+        "title": "轮换接入密钥？",
+        "message": "当前密钥会立即失效。仍使用旧密钥的网站将无法提交，直到替换为新密钥。"
+      },
+      "rotateCopyOnce": "请立即复制此密钥：它只显示一次。",
+      "copied": "已复制",
+      "activate": "启用接入",
+      "intakeUrl": "接入地址",
+      "example": "请求示例",
+      "routingNote": "如果电话或电子邮件已属于现有患者，咨询会进入“待联系患者”以便联系。",
+      "readOnly": "您没有修改这些设置的权限。",
+      "noPermission": "您没有查看这些设置的权限。",
+      "copy": "复制"
+    },
+    "errors": {
+      "save": "无法保存咨询",
+      "convert": "无法创建患者",
+      "settingsLoad": "无法加载设置",
+      "settingsSave": "无法保存设置",
+      "rotate": "无法轮换密钥",
+      "copy": "剪贴板不可用，请选择文本并手动复制"
+    }
+  }
+}

@@ -334,6 +334,11 @@ export const PERMISSIONS = {
   },
   smsGateway: {
     settingsWrite: 'sms_gateway.settings.write'
+  },
+  onlineBooking: {
+    read: 'online_booking.read',
+    write: 'online_booking.write',
+    settings: 'online_booking.settings'
   }
 } as const
 

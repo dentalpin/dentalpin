@@ -721,6 +721,28 @@ registerSlot('patient.detail.sidebar', {
 
 ---
 
+### Home "Pending" counters
+
+The Home **Pending** card is owned by the host, but it does not know any
+module. A module that has something to wait on registers one counter from a
+client plugin in its own layer, like `registerSettingsPage`:
+
+```ts
+// <module>/frontend/plugins/pending.client.ts
+import { registerPendingCounter } from '~~/app/composables/usePendingRegistry'
+import { myPendingCounter } from '../utils/pendingCounter'
+
+export default defineNuxtPlugin(() => registerPendingCounter(myPendingCounter))
+```
+
+The spec (`PendingCounterSpec`) carries the module name, the permission, an
+`order`, an icon, a tone, a `labelKey` that lives in the module's own i18n
+files and `buildQuery()`. Build the link (`to`) and the count request
+(`apiUrls`) from ONE filter definition so the number always matches the list
+it opens, and add a test that compares them. A module that is not installed
+registers nothing. The card, its loading and error states and "All caught up"
+stay in the host.
+
 ## 5. Lifecycle
 
 State machine tracked in `core_module`:

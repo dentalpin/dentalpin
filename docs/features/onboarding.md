@@ -63,7 +63,7 @@ Rules (owner → data):
 
 ### 5. Team invite links
 
-Creating a user with an empty password creates a locked account and shows a one-time **access link** (`/set-password?token=…`, 7-day JWT bound to the user's `token_version`, single use). Copy or "Send via WhatsApp". The same action on an existing user's row works as an admin-driven password reset. The invitee sets a password and lands logged in.
+Creating a user with an empty password creates a locked account and shows a one-time **access link** (`/set-password?token=…`, 7-day JWT bound to the user's `token_version`, single use). Copy or "Send via WhatsApp". The same action on an existing user's row works as an admin-driven password reset. The invitee sets a password and lands logged in. For a member of several clinics the caller must administer all of them (403 otherwise).
 
 ## Mobile
 

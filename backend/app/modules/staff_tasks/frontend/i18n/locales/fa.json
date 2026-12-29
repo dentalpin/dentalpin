@@ -26,7 +26,8 @@
       "low": "کم",
       "normal": "عادی",
       "high": "بالا"
-    }
+    },
+    "pendingCounter": "وظایف باز"
   },
   "nav": {
     "staffTasks": "وظایف کارکنان"

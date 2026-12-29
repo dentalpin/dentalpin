@@ -18,7 +18,7 @@
     "staffTasks": "Tarefas da equipe",
     "patients": "Pacientes",
     "appointments": "Agenda",
-    "recalls": "Reconvocações",
+    "recalls": "Por contactar",
     "inventory": "Inventário",
     "treatmentConsumables": "Consumíveis por tratamento",
     "expenses": "Despesas",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Não contactar",
-      "hint": "O paciente será excluído da lista de chamadas e das comunicações automáticas",
+      "hint": "O paciente não aparecerá em Pacientes por contactar nem nos envios automáticos",
       "badge": "Não contactar"
     },
     "gender": {
@@ -614,6 +614,93 @@
         "confirmAction": "Substituir dados",
         "cancelAction": "Cancelar"
       }
+    },
+    "family": {
+      "action": "Família",
+      "title": "Família",
+      "subtitle": "Atribua o mesmo tutor legal e associe irmãos e pais num só passo.",
+      "steps": {
+        "step1": "Adulto",
+        "step2": "Filhos",
+        "step3": "Opções",
+        "step4": "Resumo"
+      },
+      "adult": {
+        "heading": "Adulto responsável / tutor legal",
+        "searchTab": "Procurar existente",
+        "newTab": "Novo",
+        "unnamed": "este adulto",
+        "isPatientHint": "Este adulto tem ficha de paciente e também pode ser associado como pai/mãe.",
+        "notPatientHint": "Este adulto não é paciente: será apenas copiado como tutor legal; Relações associa apenas fichas de pacientes."
+      },
+      "children": {
+        "heading": "Filhos selecionados ({count}/{max})",
+        "originBadge": "Ficha atual",
+        "newBadge": "Novo",
+        "alreadySibling": "Já associado como irmão",
+        "statusNoGuardian": "Sem tutor",
+        "statusSameGuardian": "Já tem este tutor",
+        "statusOtherGuardian": "Já tem outro tutor: {name} (bloqueado, não é substituído)",
+        "statusNewPending": "A ficha será criada ao guardar",
+        "openRecord": "Abrir ficha",
+        "searchLabel": "Adicionar outro filho",
+        "searchPlaceholder": "Procurar paciente por nome ou telefone...",
+        "adultIsChild": "{name} é o adulto escolhido no passo 1 e não pode ser também um filho. Retire-o da lista.",
+        "adultAgeWarning": "Esta pessoa tem {age} anos. Adicione-a apenas se for um irmão mais velho, não o pai ou a mãe."
+      },
+      "suggestions": {
+        "heading": "Possíveis irmãos (sugestões)",
+        "hint": "Nunca são marcados automaticamente: clique em Adicionar para cada familiar.",
+        "reasons": {
+          "same_guardian_dni": "Mesmo tutor",
+          "same_phone": "Mesmo telefone",
+          "same_address": "Mesma morada"
+        }
+      },
+      "newChild": {
+        "button": "+ Novo filho",
+        "title": "Criar ficha de novo filho",
+        "privacyHint": "Os apelidos e contactos são preenchidos a partir da ficha atual. Nunca são copiados documento, dados médicos, notas nem consentimentos.",
+        "nameRequired": "Introduza nome e apelido.",
+        "similarTitle": "É algum destes?",
+        "useExisting": "Usar esta ficha",
+        "createAnyway": "Criar nova ficha mesmo assim",
+        "addToFamily": "Adicionar à família"
+      },
+      "options": {
+        "applyGuardian": "Definir {name} como tutor legal",
+        "linkSiblings": "Associar os filhos como irmãos entre si",
+        "linkParent": "Associar {name} como pai/mãe de cada filho",
+        "perChildHeading": "Definições por filho",
+        "excludeFromSiblings": "Excluir da associação de irmãos",
+        "childNotePlaceholder": "Nota opcional para este filho..."
+      },
+      "relationshipsModuleInactive": "Para associar irmãos ative o módulo Relações.",
+      "summary": {
+        "heading": "Resumo antes de guardar",
+        "newChildren": "Serão criadas {count} nova(s) ficha(s)",
+        "guardianApply": "Tutor em {count} ficha(s)",
+        "guardianSame": "{count} ficha(s) já têm este tutor",
+        "guardianSkipped": "{count} ficha(s) ignorada(s) por terem outro tutor",
+        "siblingLinks": "{count} ligação(ões) de irmãos",
+        "parentLinks": "{count} ligação(ões) de pai/mãe"
+      },
+      "result": {
+        "success": "Alterações da família guardadas com sucesso.",
+        "createdNew": "Ficha criada",
+        "statusApplied": "Tutor aplicado",
+        "statusSame": "Já tinha este tutor",
+        "statusHasOther": "Ignorado (outro tutor: {name})",
+        "statusNotFound": "Ficha não encontrada",
+        "relationshipsSummary": "Relações: {created} criadas, {existing} já existiam, {rejected} rejeitadas."
+      },
+      "errors": {
+        "createChild": "Não foi possível criar a ficha do novo filho.",
+        "applyGuardian": "Não foi possível aplicar o tutor legal.",
+        "linkRelationships": "Não foi possível criar as ligações familiares."
+      },
+      "retry": "Tentar novamente",
+      "retryRelationships": "Tentar ligações novamente"
     }
   },
   "patientDetail": {
@@ -1346,6 +1433,11 @@
       "completed": "Concluídas",
       "invoiced": "Faturado",
       "empty": "Sem dados esta semana"
+    },
+    "pending": {
+      "title": "Pendentes",
+      "allCaughtUp": "Tudo em dia",
+      "partialError": "Não foi possível carregar alguns contadores"
     }
   },
   "search": {
@@ -2369,7 +2461,8 @@
         "toggleDescription": "Aplica-se a todos os utilizadores desta clínica com permissão para consultar planos de tratamento.",
         "saved": "Definição do odontograma único atualizada"
       }
-    }
+    },
+    "pendingCounter": "Planos sem consulta"
   },
   "pipeline": {
     "title": "Pipeline de planos",
@@ -2782,7 +2875,8 @@
         "save": "Guardar"
       },
       "saved": "Definições guardadas"
-    }
+    },
+    "pendingCounter": "Orçamentos sem resposta"
   },
   "notifications": {
     "messageDetail": {

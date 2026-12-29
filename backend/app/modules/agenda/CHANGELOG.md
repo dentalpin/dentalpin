@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- refactor: patient and professional validation lives in `AppointmentService.create_appointment` / `update_appointment` (`PatientNotFoundError`, `InvalidProfessionalError`); the routes and tools map the errors. `allow_inactive_cabinet` is now `historical_import` and covers archived patients and former staff too (migration import only).
 - fix(#1893): Home "today" widgets request the clinic's calendar day as wall-clock bounds instead of the browser's local midnight, so they no longer shift or overlap "To confirm tomorrow" when the device and the clinic are in different time zones.
 - fix(#1899): the agenda opens on the clinic's today and fetches the clinic day it draws (naive wall-clock bounds instead of browser-local midnights as UTC), so with the browser in another time zone the day, week, kanban and mobile find-slot views no longer miss part of the day; the Today buttons and the create modal's fallback date use the clinic's today too.
 - fix(#1953): `appointment.scheduled` carries `created_by` (the booking user), so the activity journal and the patient timeline name who booked the visit.
