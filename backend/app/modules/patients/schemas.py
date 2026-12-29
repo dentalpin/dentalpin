@@ -96,6 +96,16 @@ class PatientResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PatientRecentResponse(PatientResponse):
+    """A recent patient plus the visit date the ranking used.
+
+    ``last_visit`` is the latest completed appointment or performed
+    treatment; ``None`` when the clinic has no visits yet.
+    """
+
+    last_visit: datetime | None = None
+
+
 class PatientBrief(BaseModel):
     """Brief patient info for lists and references across modules."""
 

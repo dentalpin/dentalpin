@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- fix: the home **Recent patients** widget shows the patient's **last visit** ("Last visit: today", "yesterday", "3 days ago") instead of the date the record was created, which read the same for every patient of an imported clinic. `GET /patients/recent` now returns `last_visit` (the date it already ranked by; `null` when nobody has a visit yet) via `PatientRecentResponse`; `PatientService.get_recent_patients` returns `(patient, last_visit)` pairs.
 - feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
 - fix(#1915): Escape LIKE metacharacters after folding so fullwidth percent, underscore and backslash stay literal.
 - fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.
