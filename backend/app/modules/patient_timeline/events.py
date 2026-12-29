@@ -339,6 +339,14 @@ async def on_tooth_treatment_performed(data: dict, *, db: AsyncSession) -> None:
 
 
 async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> None:
+    await _record_performer_change(data, EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED, db)
+
+
+async def on_session_performer_changed(data: dict, *, db: AsyncSession) -> None:
+    await _record_performer_change(data, EventType.PAYMENTS_SESSION_PERFORMER_CHANGED, db)
+
+
+async def _record_performer_change(data: dict, event_type: str, db: AsyncSession) -> None:
     old_name = data.get("old_performed_by_name") or "Sin profesional"
     new_name = data.get("new_performed_by_name") or str(data.get("new_performed_by") or "")
     changed_by_name = data.get("changed_by_name")
@@ -348,7 +356,7 @@ async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> Non
         else f"Profesional cambiado de {old_name} a {new_name}"
     )
     await _record(
-        event_type=EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED,
+        event_type=event_type,
         event_category="treatment",
         source_table="treatments",
         data=data,
@@ -356,6 +364,8 @@ async def on_treatment_performer_changed(data: dict, *, db: AsyncSession) -> Non
         title=title,
         event_data={
             "treatment_id": data.get("treatment_id"),
+            "batch_id": data.get("batch_id"),
+            "source_session_id": data.get("source_session_id"),
             "old_performed_by": data.get("old_performed_by"),
             "new_performed_by": data.get("new_performed_by"),
             "old_performed_by_name": data.get("old_performed_by_name"),

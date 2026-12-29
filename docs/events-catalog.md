@@ -114,6 +114,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `payment.recorded` | `EventType.PAYMENT_RECORDED` | `payments` | — |
 | `payment.refunded` | `EventType.PAYMENT_REFUNDED` | `payments` | `activity_journal`, `billing` |
 | `payment.voided` | `EventType.PAYMENT_VOIDED` | — | — |
+| `payments.session_performer_changed` | `EventType.PAYMENTS_SESSION_PERFORMER_CHANGED` | `payments` | `patient_timeline` |
 | `payroll.period.status_changed` | `EventType.PAYROLL_PERIOD_STATUS_CHANGED` | `payroll` | — |
 | `payroll.profile.updated` | `EventType.PAYROLL_PROFILE_UPDATED` | `payroll` | — |
 | `periodontogram.snapshot.closed` | `EventType.PERIODONTOGRAM_SNAPSHOT_CLOSED` | `periodontogram` | — |
@@ -986,6 +987,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Constant:** `EventType.PAYMENT_VOIDED`
 - **Publishers:** _none in tree — declared but unused_
 - **Subscribers:** —
+
+### `payments.session_performer_changed`
+
+- **Constant:** `EventType.PAYMENTS_SESSION_PERFORMER_CHANGED`
+- **Publishers:**
+  - `payments` — `backend/app/modules/payments/service.py`
+- **Subscribers:**
+  - `patient_timeline`
 
 ### `payroll.period.status_changed`
 

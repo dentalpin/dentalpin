@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): record session performer corrections and the shared batch identifier for both correction events.
+
 - feat(#1818): subscribe to `odontogram.treatment.performer_changed` (`on_treatment_performer_changed`) to log professional reassignments ("Profesional cambiado de X a Y por Z") inside the publisher's transaction savepoint, with i18n title reconstruction in `timelineTitle.ts`.
 
 - fix(#1953): `appointment.scheduled`, `budget.sent` and `budget.rejected` entries are created by the payload's `created_by` / `sent_by` / `rejected_by` (were always empty).

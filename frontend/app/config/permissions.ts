@@ -89,6 +89,7 @@ export const PERMISSIONS = {
     billingRead: 'reports.billing.read',
     budgetsRead: 'reports.budgets.read',
     productionRead: 'reports.production.read',
+    productionReassignPerformer: 'reports.production.reassign_performer',
     schedulingRead: 'reports.scheduling.read',
     financialRead: 'reports.financial.read'
   },

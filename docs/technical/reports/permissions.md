@@ -13,6 +13,7 @@ Returned by `ReportsModule.get_permissions()`
 | `reports.billing.read` | Billing summaries, overdue list, VAT, gaps | `GET /api/v1/reports/billing/summary`, `/billing/overdue`, `/billing/by-payment-method`, `/billing/by-professional`, `/billing/vat-summary`, `/billing/gaps` |
 | `reports.budgets.read` | Budget summaries and breakdowns | `GET /api/v1/reports/budgets/summary`, `/budgets/by-professional`, `/budgets/by-treatment`, `/budgets/by-status` |
 | `reports.production.read` | Read and export production by professional. Granted to administrators by default | `GET /api/v1/reports/payments/production-by-professional` (JSON and CSV) |
+| `reports.production.reassign_performer` | Review earned entries and correct up to 200 treatments or sessions. Admin only by default. | `GET /api/v1/reports/performed-treatments`, `POST /api/v1/reports/treatments/reassign-performer` |
 | `reports.scheduling.read` | Scheduling summaries and analytics | `GET /api/v1/reports/scheduling/*` |
 | `reports.financial.read` | Outstanding aging buckets + issued trend (invoice axis only) | `GET /api/v1/reports/billing/aging`, `/billing/issued-trend` |
 | `reports.patient_stats.read` | Patient demographics + visits | `GET /api/v1/reports/patients/demographics`, `/patients/visits` |

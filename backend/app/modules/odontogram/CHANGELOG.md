@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat(#1818): include the optional batch identifier in the treatment correction event for calls from reports.
+
 - feat(#1818): change the professional of a performed treatment via `PATCH /treatments/{id}/performer` and the edit modal. Only admin gets `odontogram.treatments.reassign_performer` by default. Dentist now has five explicit grants (`read`, `write`, `treatments.read`, `treatments.write`, `treatments.price_override`) instead of `odontogram.*`. The transactional event updates standalone production and patient history.
 
 - fix(#1818): the "Change professional" panel in the treatment detail starts empty ("Select professional") when the recorded performer is not a professional, instead of showing a raw user id, and saving requires choosing one. When the recorded performer is a professional they stay pre-selected.

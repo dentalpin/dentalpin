@@ -1135,6 +1135,8 @@ class TreatmentService:
         treatment_id: UUID,
         new_performed_by: UUID,
         changed_by: UUID,
+        *,
+        batch_id: UUID | None = None,
     ) -> tuple[Treatment | None, bool]:
         """Serialize corrections and publish only real changes in the caller's transaction."""
         await resolve_performer(db, clinic_id, changed_by, new_performed_by)
@@ -1174,6 +1176,7 @@ class TreatmentService:
                 "clinic_id": str(clinic_id),
                 "treatment_id": str(treatment.id),
                 "patient_id": str(treatment.patient_id),
+                "batch_id": str(batch_id) if batch_id else None,
                 "old_performed_by": str(previous) if previous else None,
                 "new_performed_by": str(new_performed_by),
                 "old_performed_by_name": names.get(previous),
