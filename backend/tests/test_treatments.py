@@ -954,3 +954,13 @@ async def test_performing_a_multi_tooth_treatment_books_its_price_once(
         )
     )
     assert booked == Decimal(total)
+
+
+def test_bridge_auto_roles_use_arch_order_across_midline():
+    """Auto pillars are the physical ends of the arch (33/43), not min/max FDI (31/43)."""
+    from app.modules.odontogram.service import TreatmentService
+
+    teeth = [{"tooth_number": n, "role": None, "surfaces": None} for n in (31, 32, 33, 41, 42, 43)]
+    out = TreatmentService._assign_roles(teeth, "bridge")
+    pillars = sorted(t["tooth_number"] for t in out if t["role"] == "pillar")
+    assert pillars == [33, 43]

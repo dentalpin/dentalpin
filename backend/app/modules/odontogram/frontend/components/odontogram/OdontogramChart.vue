@@ -19,7 +19,7 @@ import type {
   TreatmentStatus
 } from '~~/app/types'
 import { PERMANENT_TEETH, DECIDUOUS_TEETH, TREATMENT_SHORTCUTS } from '~~/app/constants/odontogram'
-import { calculateToothRange, getMultiToothConfig, isSameArch } from '~~/app/config/odontogramConstants'
+import { calculateToothRange, getMultiToothConfig, isSameArch, sortTeethByArch } from '~~/app/config/odontogramConstants'
 import { viewsForTooth } from '~~/app/utils/treatmentView'
 import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
@@ -491,7 +491,7 @@ async function confirmMultiToothSelection(
 ) {
   const cfg = multiToothConfig.value
   if (!cfg) return
-  const sortedTeeth = [...multiToothSelection.value.teeth].sort((a, b) => a - b)
+  const sortedTeeth = sortTeethByArch(multiToothSelection.value.teeth)
 
   let status: TreatmentStatus = selectedTreatmentStatus.value
   if (isDiagnosisMode.value) status = 'existing'
@@ -909,6 +909,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -932,6 +933,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -968,6 +970,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -991,6 +994,7 @@ defineExpose({
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
+                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"

@@ -23,6 +23,7 @@ from .constants import (
     ATOMIC_MULTI_TOOTH_TYPES,
     ToothCondition,
     TreatmentStatus,
+    arch_span_ends,
     get_tooth_type,
 )
 from .models import OdontogramHistory, ToothRecord, Treatment, TreatmentTooth
@@ -697,8 +698,7 @@ class TreatmentService:
                 if t.get("role") not in ("pillar", "pontic"):
                     t["role"] = "pontic"
         else:
-            first_n = sorted_teeth[0]["tooth_number"]
-            last_n = sorted_teeth[-1]["tooth_number"]
+            first_n, last_n = arch_span_ends([t["tooth_number"] for t in sorted_teeth])
             for t in sorted_teeth:
                 t["role"] = "pillar" if t["tooth_number"] in (first_n, last_n) else "pontic"
         if not any(t["role"] == "pillar" for t in sorted_teeth):

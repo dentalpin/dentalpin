@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- fix: bridge pillar defaults followed FDI number order, so a lower bridge
+  33-43 offered 31 as pillar and 41/42 as pónticos. They now follow the arch
+  order (`sortTeethByArch` / `arch_span_ends`). The tooth hover card is also
+  kept closed while the bridge confirmation dialog is open.
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,
