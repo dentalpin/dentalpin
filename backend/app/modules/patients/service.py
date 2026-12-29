@@ -21,6 +21,7 @@ from app.core.list_query import (
 )
 
 from .models import Patient
+from .names import normalize_person_name
 
 # Public field name → SQL column. Decouples the URL from internal naming
 # and prevents callers from sorting by arbitrary columns.
@@ -102,6 +103,8 @@ def last_visits(clinic_id: UUID):
         .subquery()
     )
 
+
+_NAME_FIELDS = ("first_name", "last_name")
 
 # Fields a free-text search term is matched against. Concatenated
 # ``first_name || ' ' || last_name`` is included so a single term can span
@@ -314,6 +317,17 @@ class PatientService:
     async def create_patient(
         db: AsyncSession, clinic_id: UUID, data: dict, *, send_welcome: bool = True
     ) -> Patient:
+        # Every creation path (form, CSV, intake, online booking, lead
+        # conversion, agent tools, importers) ends here, so names typed in
+        # capitals are tidied once, in one place.
+        data = {
+            **data,
+            **{
+                key: normalize_person_name(data[key])
+                for key in _NAME_FIELDS
+                if isinstance(data.get(key), str)
+            },
+        }
         patient = Patient(clinic_id=clinic_id, **data)
         db.add(patient)
         await db.flush()
@@ -339,6 +353,12 @@ class PatientService:
         NULL, so ``None`` leaves it unchanged.
         """
         fields = {key: value for key, value in data.items() if key != "status"}
+        for key in _NAME_FIELDS:
+            value = fields.get(key)
+            # A change that only alters the case ("Garcia" -> "GARCIA") is a
+            # deliberate choice (an acronym, a foreign surname): keep it.
+            if isinstance(value, str) and value.casefold() != getattr(patient, key).casefold():
+                fields[key] = normalize_person_name(value)
         for key, value in fields.items():
             setattr(patient, key, value)
 

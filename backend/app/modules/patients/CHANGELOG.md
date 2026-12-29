@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- feat: a first or last name that arrives entirely in capitals (`GARCÍA LÓPEZ`) is stored in name case (`García López`) by `PatientService.create_patient` / `update_patient`, so every path is covered (forms, CSV, intake, online booking, lead conversion, agent tools, importers). Conservative: mixed-case values, digits or symbols, non-Latin scripts, one or two letters, organisation words and `van`/`von`/`der`-style prefixes are left as typed; accents are never added. Retyping a stored name changing only its case on edit is kept (deliberate acronyms). See `app/modules/patients/names.py`.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.

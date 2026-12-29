@@ -13,6 +13,7 @@ from app.database import async_session_maker
 from app.modules.gdpr.service import ConsentService
 from app.modules.notifications.service import NotificationService
 from app.modules.patients.models import Patient
+from app.modules.patients.names import normalize_person_name
 from app.modules.patients.service import PatientService
 from app.modules.patients_clinical.service import PatientsClinicalService as Clinical
 
@@ -31,6 +32,23 @@ from .schemas import (
 
 def purpose_key(purpose: Purpose) -> str:
     return f"patient_intake:{purpose}"
+
+
+def tidied_contact(contact: dict | None) -> dict | None:
+    """``contact`` answers with names typed in capitals put in name case.
+
+    Patients often fill the form with caps lock on, but the patient record
+    keeps names tidied (``PatientService`` does it on every write). The
+    signed answers stay exactly as signed; only what is shown for review and
+    what is applied goes through here, so a tidied name is not reported as a
+    change against the stored one.
+    """
+    if not contact:
+        return contact
+    return {
+        key: normalize_person_name(value) if key in ("first_name", "last_name") else value
+        for key, value in contact.items()
+    }
 
 
 async def locked_patient(
@@ -255,6 +273,8 @@ async def review_admin(
     proposed = answers.contact.model_dump(exclude_none=True)
     if not review.fields <= proposed.keys():
         raise HTTPException(422, "Select only answered contact fields")
+    # The record keeps names tidied, so compare (and save) the tidied form.
+    proposed = tidied_contact(proposed) or {}
     changes = {
         field: proposed[field]
         for field in review.fields
