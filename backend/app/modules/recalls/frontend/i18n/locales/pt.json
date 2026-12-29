@@ -139,6 +139,7 @@
       "body": "Após este tratamento sugerimos uma reconvocação em {month} ({reason}).",
       "create": "Criar reconvocação",
       "dismiss": "Dispensar"
-    }
+    },
+    "pendingCounter": "Chamadas por fazer"
   }
 }

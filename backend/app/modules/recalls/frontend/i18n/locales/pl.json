@@ -139,6 +139,7 @@
     "confirms": {
       "cancel": "Anulować przypomnienie dla {name}? Tej operacji nie można cofnąć.",
       "done": "Oznaczyć przypomnienie dla {name} jako wykonane? Zamyka je na ten cykl."
-    }
+    },
+    "pendingCounter": "Telefony do wykonania"
   }
 }

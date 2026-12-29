@@ -1346,6 +1346,11 @@
       "completed": "Terminés",
       "invoiced": "Facturés",
       "empty": "Aucune donnée cette semaine"
+    },
+    "pending": {
+      "title": "En attente",
+      "allCaughtUp": "Tout est à jour",
+      "partialError": "Certains compteurs n’ont pas pu être chargés"
     }
   },
   "search": {
@@ -2369,7 +2374,8 @@
         "toggleDescription": "S’applique à tous les utilisateurs de cette clinique autorisés à consulter les plans de traitement.",
         "saved": "Paramètre de l’odontogramme unifié mis à jour"
       }
-    }
+    },
+    "pendingCounter": "Plans sans rendez-vous"
   },
   "pipeline": {
     "title": "Pipeline des plans",
@@ -2782,7 +2788,8 @@
         "save": "Enregistrer"
       },
       "saved": "Paramètres enregistrés"
-    }
+    },
+    "pendingCounter": "Devis sans réponse"
   },
   "notifications": {
     "messageDetail": {

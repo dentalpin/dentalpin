@@ -139,6 +139,7 @@
       "body": "Tras este tratamiento sugerimos un recordatorio en {month} ({reason}).",
       "create": "Crear recordatorio",
       "dismiss": "Descartar"
-    }
+    },
+    "pendingCounter": "Llamadas por hacer"
   }
 }

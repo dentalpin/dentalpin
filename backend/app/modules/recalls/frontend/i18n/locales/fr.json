@@ -139,6 +139,7 @@
       "body": "Après ce traitement, nous suggérons un rappel dans {month} ({reason}).",
       "create": "Créer le rappel",
       "dismiss": "Ignorer"
-    }
+    },
+    "pendingCounter": "Appels à passer"
   }
 }

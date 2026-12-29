@@ -282,6 +282,7 @@
           "logsManage": "Retry / cancel"
         }
       }
-    }
+    },
+    "pendingCounter": "Sikertelen üzenetek"
   }
 }

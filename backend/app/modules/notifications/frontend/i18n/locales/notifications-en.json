@@ -1,5 +1,6 @@
 {
  "notifications": {
+   "pendingCounter": "Failed messages",
   "appointmentCalendar": "Add appointments to calendars from email",
   "appointmentCalendarHelp": "Attach an .ics file and offer a Google Calendar link in confirmations and reminders. Cancellations include a cancellation file.",
   "budgetPublicLink": "Include the online link when sending quotes",

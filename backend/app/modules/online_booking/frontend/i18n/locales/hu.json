@@ -274,6 +274,7 @@
         "saturday": "Szombat",
         "sunday": "Vasárnap"
       }
-    }
+    },
+    "pendingCounter": "Online kérések"
   }
 }

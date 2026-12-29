@@ -26,7 +26,8 @@
       "low": "منخفضة",
       "normal": "عادية",
       "high": "عالية"
-    }
+    },
+    "pendingCounter": "مهام مفتوحة"
   },
   "nav": {
     "staffTasks": "مهام الفريق"

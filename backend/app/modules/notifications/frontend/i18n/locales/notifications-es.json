@@ -282,6 +282,7 @@
           "logsManage": "Reintentar / cancelar"
         }
       }
-    }
+    },
+    "pendingCounter": "Mensajes fallidos"
   }
 }

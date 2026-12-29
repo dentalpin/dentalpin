@@ -76,3 +76,16 @@ icono del escudo en **Ajustes → Personas → Usuarios**. El icono aparece cuan
 a iniciar sesión y configurará un segundo factor nuevo.
 
 Al editar un usuario, solo se guardan los campos modificados. Si se rechaza algún valor, el error muestra el detalle de validación del servidor.
+
+## La tarjeta «Pendientes» en Inicio
+
+La tarjeta **Pendientes** de la pantalla de Inicio resume el trabajo pendiente de la clínica con contadores que, al pulsarlos, abren directamente la pantalla correspondiente:
+
+- **Llamadas por hacer** — recordatorios de llamada pendientes o sin respuesta ya vencidos (`recalls.read`) → *Recordatorios*. Ten en cuenta que la tarjeta de Recordatorios de Inicio enseña su propio número de atrasados, que incluye los ya citados, por lo que puede no coincidir con este contador.
+- **Presupuestos sin respuesta** — presupuestos enviados y pendientes de respuesta (`budget.read`) → *Presupuestos* con filtro «Enviado».
+- **Planes sin cita** — planes de tratamiento aceptados sin cita programada (`treatment_plan.plans.read`) → *Planes de tratamiento* (pestaña «Sin cita»).
+- **Solicitudes online** — solicitudes entrantes de reserva online confirmadas y por atender (`online_booking.read`) → *Reservas online*. Las solicitudes que todavía esperan la confirmación por email no entran en el conteo.
+- **Mensajes fallidos** — mensajes salientes fallidos de los últimos 7 días (`notifications.logs.read`) → *Mensajes* con filtro «Fallidos» desde la misma fecha de inicio.
+- **Tareas abiertas** — tareas abiertas del equipo (`staff_tasks.read`) → *Tareas del equipo* filtradas por abiertas.
+
+Cada contador solo se muestra si tu rol tiene permiso para esa pantalla y el módulo está instalado; si no tienes permiso para ninguno, la tarjeta no aparece. Los contadores a `0` se muestran apagados y el aviso **Todo al día** solo aparece cuando todos los contadores visibles han cargado a `0`; si alguno falla al cargar, se muestra un aviso discreto en su lugar. Solo se muestran números y etiquetas, sin nombres de pacientes ni contenido clínico.

@@ -76,3 +76,16 @@ To reset another staff member’s factor, use the shield action under
 new factor.
 
 When editing a user, only changed fields are saved. If a value is rejected, the error shows the server’s validation message.
+
+## The "Pending" card on Home
+
+The **Pending** card on the Home screen summarizes pending work across the clinic as clickable counters that open the corresponding list:
+
+- **Calls to make** — overdue recalls waiting for a call or with no answer (`recalls.read`) → *Recalls*. Note that the separate Recalls card on Home shows its own overdue count, which includes recalls already scheduled, so the two numbers may differ.
+- **Unanswered quotes** — quotes sent and waiting for a patient reply (`budget.read`) → *Quotes* filtered by sent.
+- **Plans without appointment** — accepted treatment plans with no appointment scheduled (`treatment_plan.plans.read`) → *Treatment Plans* (*No appointment* tab).
+- **Online requests** — confirmed incoming online booking requests awaiting review (`online_booking.read`) → *Online booking*. Requests still waiting for email confirmation are not counted.
+- **Failed messages** — failed outbound messages from the last 7 days (`notifications.logs.read`) → *Messages* filtered by failed from the same start date.
+- **Open tasks** — open team tasks (`staff_tasks.read`) → *Staff tasks* filtered by open.
+
+Each counter is shown only when your role has permission for that screen and the module is installed; if a user has none of those permissions, the card stays hidden. Counters at `0` appear dimmed, and **All caught up** appears only when every visible counter has loaded at `0` — if any counter fails to load, a subtle notice is shown instead. Only counts and labels are displayed (never patient names or clinical notes).

@@ -282,6 +282,7 @@
           "logsManage": "Riprova / annulla"
         }
       }
-    }
+    },
+    "pendingCounter": "Messaggi non inviati"
   }
 }

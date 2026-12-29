@@ -139,6 +139,7 @@
       "body": "E kezelés után visszahívást javaslunk ekkor: {month} ({reason}).",
       "create": "Visszahívás létrehozása",
       "dismiss": "Elvetés"
-    }
+    },
+    "pendingCounter": "Elvégzendő hívások"
   }
 }
