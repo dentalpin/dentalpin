@@ -18,7 +18,7 @@
     "staffTasks": "Zadania zespołu",
     "patients": "Pacjenci",
     "appointments": "Terminarz",
-    "recalls": "Wizyty kontrolne",
+    "recalls": "Do kontaktu",
     "inventory": "Magazyn",
     "treatmentConsumables": "Materiały wg zabiegu",
     "expenses": "Wydatki",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nie kontaktować",
-      "hint": "Pacjent zostanie wykluczony z listy telefonicznej i automatycznych powiadomień",
+      "hint": "Pacjent nie pojawi się na liście Pacjenci do kontaktu ani w automatycznych wysyłkach",
       "badge": "Nie kontaktować"
     },
     "gender": {

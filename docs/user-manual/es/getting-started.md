@@ -81,7 +81,7 @@ Al editar un usuario, solo se guardan los campos modificados. Si se rechaza alg�
 
 La tarjeta **Pendientes** de la pantalla de Inicio resume el trabajo pendiente de la clínica con contadores que, al pulsarlos, abren directamente la pantalla correspondiente:
 
-- **Llamadas por hacer** — recordatorios de llamada pendientes o sin respuesta ya vencidos (`recalls.read`) → *Recordatorios*. Ten en cuenta que la tarjeta de Recordatorios de Inicio enseña su propio número de atrasados, que incluye los ya citados, por lo que puede no coincidir con este contador.
+- **Pacientes por contactar** — recordatorios ya vencidos, pendientes de contactar o sin respuesta (`recalls.read`) → *Recordatorios*. Ten en cuenta que la tarjeta de Recordatorios de Inicio enseña su propio número de atrasados, que incluye los ya citados, por lo que puede no coincidir con este contador.
 - **Presupuestos sin respuesta** — presupuestos enviados y pendientes de respuesta (`budget.read`) → *Presupuestos* con filtro «Enviado».
 - **Planes sin cita** — planes de tratamiento aceptados sin cita programada (`treatment_plan.plans.read`) → *Planes de tratamiento* (pestaña «Sin cita»).
 - **Solicitudes online** — solicitudes entrantes de reserva online confirmadas y por atender (`online_booking.read`) → *Reservas online*. Las solicitudes que todavía esperan la confirmación por email no entran en el conteo.

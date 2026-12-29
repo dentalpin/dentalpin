@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Rappels",
     "appointmentLinked": "Rendez-vous lié",
-    "callList": "Liste d'appels",
+    "callList": "Patients à contacter",
     "noMatchingRecalls": "Aucun rappel correspondant aux filtres",
     "showingRange": "{from}–{to} sur {total}",
     "filters": {
@@ -12,18 +12,22 @@
       "status": "Statut",
       "priority": "Priorité",
       "overdue": "Afficher les en retard",
-      "toCall": "À appeler",
+      "toCall": "À contacter",
       "any": "Tous",
       "allMonths": "Tous les mois",
-      "thisMonth": "Ce mois-ci"
+      "thisMonth": "Ce mois-ci",
+      "showClosed": "Afficher les terminés"
     },
     "counters": {
-      "due_this_week": "Échéance cette semaine",
-      "due_this_month": "Échéance ce mois-ci",
+      "due_this_week": "Cette semaine",
+      "due_this_month": "Ce mois-ci",
       "overdue": "En retard",
       "scheduled_this_month": "Planifiés ce mois-ci",
       "completed_this_month": "Terminés ce mois-ci",
-      "conversion_rate": "Taux de conversion"
+      "conversion_rate": "Taux de conversion",
+      "due_next_month": "Mois prochain",
+      "exactDay": "avec un jour précis",
+      "includesUndated": "inclut les jours non définis"
     },
     "setRecall": "Planifier un rappel",
     "setRecallShort": "Rappel",
@@ -60,7 +64,7 @@
     },
     "actions": {
       "call": "Appeler",
-      "logAttempt": "Enregistrer la tentative",
+      "logAttempt": "Enregistrer un contact",
       "noAnswer": "Pas de réponse",
       "book": "Prendre rendez-vous",
       "snooze": "Reporter",
@@ -71,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "Planifier un rappel ?",
-      "subtitle": "Le patient vient de terminer — quand devons-nous le rappeler ?",
+      "subtitle": "Le patient vient de terminer son rendez-vous : quand devons-nous le contacter ?",
       "skip": "Pas maintenant"
     },
     "modal": {
       "title": "Planifier un rappel",
-      "subtitle": "Marquer le patient pour un rappel futur",
+      "subtitle": "Prévoir un futur contact avec le patient",
       "patient": "Patient",
       "reason": "Motif",
       "when": "Quand",
@@ -98,7 +102,7 @@
       "channel": "Canal",
       "outcome": "Résultat",
       "note": "Note",
-      "submit": "Enregistrer la tentative"
+      "submit": "Enregistrer un contact"
     },
     "attempts": {
       "last": "Dernière tentative",
@@ -140,6 +144,7 @@
       "create": "Créer le rappel",
       "dismiss": "Ignorer"
     },
-    "pendingCounter": "Appels à passer"
+    "monthWithoutDay": "{month}, sans jour",
+    "conversionMonth": "Conversion de {month} : {rate}"
   }
 }

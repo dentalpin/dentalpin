@@ -18,7 +18,7 @@
     "staffTasks": "Staff tasks",
     "patients": "Patients",
     "appointments": "Schedule",
-    "recalls": "Recalls",
+    "recalls": "To contact",
     "inventory": "Inventory",
     "treatmentConsumables": "Treatment consumables",
     "expenses": "Expenses",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Do not contact",
-      "hint": "Patient will be excluded from the call list and automated outreach",
+      "hint": "Patient will be excluded from Patients to contact and automated outreach",
       "badge": "Do not contact"
     },
     "gender": {

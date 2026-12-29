@@ -1,0 +1,150 @@
+{
+  "recalls": {
+    "title": "复诊提醒",
+    "appointmentLinked": "已关联预约",
+    "callList": "待联系患者",
+    "noMatchingRecalls": "没有符合筛选条件的提醒",
+    "showingRange": "显示第 {from}–{to} 项，共 {total} 项",
+    "filters": {
+      "month": "月份",
+      "reason": "原因",
+      "professional": "医护人员",
+      "status": "状态",
+      "priority": "优先级",
+      "overdue": "显示逾期",
+      "toCall": "待联系",
+      "any": "全部",
+      "allMonths": "所有月份",
+      "thisMonth": "本月",
+      "showClosed": "显示已完成"
+    },
+    "counters": {
+      "due_this_week": "本周",
+      "due_this_month": "本月",
+      "overdue": "逾期",
+      "scheduled_this_month": "本月已预约",
+      "completed_this_month": "本月已完成",
+      "conversion_rate": "转化率",
+      "due_next_month": "下月",
+      "exactDay": "已指定日期",
+      "includesUndated": "包含未指定日期的提醒"
+    },
+    "setRecall": "设置提醒",
+    "setRecallShort": "提醒",
+    "history": "提醒历史",
+    "viewAll": "查看全部",
+    "pillNext": "下次提醒：{month} · {reason}",
+    "pillNone": "没有待处理提醒",
+    "reasons": {
+      "hygiene": "洁牙",
+      "checkup": "检查",
+      "ortho_review": "正畸复查",
+      "implant_review": "种植复查",
+      "post_op": "术后复查",
+      "treatment_followup": "治疗随访",
+      "other": "其他"
+    },
+    "priority": {
+      "low": "低",
+      "normal": "普通",
+      "high": "高"
+    },
+    "status": {
+      "pending": "待处理",
+      "contacted_no_answer": "未接听",
+      "contacted_scheduled": "已预约",
+      "contacted_declined": "已拒绝",
+      "done": "已完成",
+      "cancelled": "已取消",
+      "needs_review": "需要审核"
+    },
+    "confirms": {
+      "cancel": "取消 {name} 的提醒？此操作无法撤销。",
+      "done": "将 {name} 的提醒标记为完成？这将关闭本次提醒。"
+    },
+    "actions": {
+      "call": "拨打电话",
+      "logAttempt": "记录联系",
+      "noAnswer": "未接听",
+      "book": "安排预约",
+      "snooze": "推迟",
+      "cancel": "取消",
+      "markDone": "标记为完成",
+      "exportCsv": "导出 CSV",
+      "save": "保存"
+    },
+    "closeoutPrompt": {
+      "title": "设置提醒？",
+      "subtitle": "患者刚结束就诊：何时应再次联系？",
+      "skip": "暂不设置"
+    },
+    "modal": {
+      "title": "设置提醒",
+      "subtitle": "标记患者以便日后联系",
+      "patient": "患者",
+      "reason": "原因",
+      "when": "时间",
+      "month": "目标月份",
+      "targetMonth": "目标月份",
+      "preciseDate": "选择具体日期",
+      "priority": "优先级",
+      "assigned": "负责医护人员",
+      "note": "内部备注",
+      "notePlaceholder": "可选详情（例如：检查 47 号牙补牙情况）",
+      "optional": "可选",
+      "duplicateGuard": "此患者已有相同原因的待处理提醒，将更新现有提醒。"
+    },
+    "doNotContact": {
+      "cannotSchedule": "此患者已标记为“请勿联系”，无法设置提醒。如需恢复联系，请更新患者资料中的偏好设置。"
+    },
+    "activeRecallHint": "待处理提醒 · 点击管理",
+    "logAttempt": {
+      "channel": "渠道",
+      "outcome": "结果",
+      "note": "备注",
+      "submit": "记录联系"
+    },
+    "attempts": {
+      "last": "最近一次联系",
+      "toggle": "联系记录（{count}）",
+      "empty": "尚无联系记录。",
+      "loadError": "无法加载联系记录。",
+      "unknownUser": "未知用户"
+    },
+    "channel": {
+      "phone": "电话",
+      "whatsapp": "WhatsApp",
+      "sms": "短信",
+      "email": "电子邮件"
+    },
+    "outcome": {
+      "no_answer": "未接听",
+      "voicemail": "语音信箱",
+      "scheduled": "已安排预约",
+      "declined": "拒绝",
+      "wrong_number": "号码错误"
+    },
+    "snoozePrompt": "推迟几个月？",
+    "settings": {
+      "title": "复诊提醒",
+      "description": "各原因的间隔与治疗类别映射",
+      "intervals": "默认间隔（月）",
+      "categoryMap": "治疗 → 提醒原因",
+      "categoryKeyPlaceholder": "治疗目录类别键",
+      "autoSuggest": "治疗完成后建议提醒",
+      "autoLink": "安排预约时关联现有提醒",
+      "saved": "设置已保存"
+    },
+    "dashboard": {
+      "title": "复诊提醒"
+    },
+    "suggestion": {
+      "title": "建议提醒",
+      "body": "此治疗完成后，建议在 {month} 安排提醒（{reason}）。",
+      "create": "创建提醒",
+      "dismiss": "忽略"
+    },
+    "monthWithoutDay": "{month}，未指定日期",
+    "conversionMonth": "{month}转化率：{rate}"
+  }
+}

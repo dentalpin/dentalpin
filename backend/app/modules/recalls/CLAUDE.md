@@ -1,7 +1,7 @@
 # Recalls module
 
-Patient call-back workflow. Receptionists mark a patient to be called
-in month *X*, work a monthly call list, log attempts, auto-link
+Patient contact workflow (UI: Patients to contact / Pacientes por contactar). Receptionists mark a patient to be called
+in month *X*, work a monthly contact queue, log attempts, auto-link
 booked appointments. Foundation for a future outreach module that
 will subscribe to `recall.*` events with WhatsApp/SMS/email
 automation. Recalls itself never sends.
@@ -160,7 +160,7 @@ the call-list roles can't read `/auth/users`, which needs
   backfills it only for archived, contactable patients, with an inferred
   status; recalls an earlier restore left in `needs_review` are not
   touched (indistinguishable from hand-set ones).
-- **Dashboard:** the clinic week uses `due_date` or day 1 of `due_month` for calls still due. Conversion uses the chosen target month, defaults to the current clinic month and returns null for an empty denominator. A completed recall needs a logged attempt or a linked appointment to count.
+- **Dashboard:** the clinic week uses exact `due_date` only, Monday through Sunday in the clinic timezone. `_conditions` is shared by list, CSV and all four contact counters. `due_from`/`due_to` ignore `month`; `due_next_month` is additive. `exclude_closed` defaults false and only affects an unspecified status. Patient-history links explicitly open all months/statuses with `closed=1`. Conversion uses the chosen target month, defaults to the current clinic month and returns null for an empty denominator. A completed recall needs a logged attempt or a linked appointment to count.
 - **Auto-link is conservative — no-op when ambiguous.** Match policy:
   same patient + due_month ≤ appointment month + status active +
   no existing link. Reason match is not gated on agenda's free-text

@@ -1,6 +1,6 @@
 ---
 module: recalls
-last_verified_commit: 0f9f9430
+last_verified_commit: 0000000
 ---
 
 # Recordatorios (recalls)
@@ -8,7 +8,7 @@ last_verified_commit: 0f9f9430
 El módulo de recalls gestiona el flujo de **llamar al paciente para
 que vuelva**: limpiezas, revisiones, control de ortodoncia,
 seguimientos post-tratamiento, etc. Recepción marca a quién llamar
-en qué mes, trabaja una lista de llamadas mensual, registra cada
+en qué mes, trabaja una Pacientes por contactar mensual, registra cada
 intento y enlaza automáticamente la cita que el paciente acepta.
 
 Recalls **no envía mensajes** por sí solo: solo organiza la cola y
@@ -17,7 +17,7 @@ publica eventos `recall.*` que un módulo futuro de comunicación
 
 ## Pantallas
 
-- [Lista de llamadas](./screens/recalls.md) — listado mensual con
+- [Pacientes por contactar](./screens/recalls.md) — listado mensual con
   filtros, contadores y acciones rápidas por fila.
 
 ## Referencia rápida
@@ -42,7 +42,7 @@ publica eventos `recall.*` que un módulo futuro de comunicación
   pendientes se enlaza automáticamente el más antiguo (si solo hay
   uno). Al completar la cita el recall pasa a *hecho*. Si la cita se
   cancela o el paciente no acude, el recall vuelve a *pendiente* en la
-  lista de llamadas para volver a llamarle.
+  Pacientes por contactar para volver a llamarle.
 - **Planes de tratamiento** — el evento
   `treatment_plan.treatment_completed` activa una sugerencia de
   recall asociada al tratamiento (visible en *Próximas sugerencias*

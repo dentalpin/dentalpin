@@ -81,7 +81,7 @@ When editing a user, only changed fields are saved. If a value is rejected, the 
 
 The **Pending** card on the Home screen summarizes pending work across the clinic as clickable counters that open the corresponding list:
 
-- **Calls to make** — overdue recalls waiting for a call or with no answer (`recalls.read`) → *Recalls*. Note that the separate Recalls card on Home shows its own overdue count, which includes recalls already scheduled, so the two numbers may differ.
+- **Patients to contact** — overdue recalls waiting for a first contact or with no answer (`recalls.read`) → *Recalls*. Note that the separate Recalls card on Home shows its own overdue count, which includes recalls already scheduled, so the two numbers may differ.
 - **Unanswered quotes** — quotes sent and waiting for a patient reply (`budget.read`) → *Quotes* filtered by sent.
 - **Plans without appointment** — accepted treatment plans with no appointment scheduled (`treatment_plan.plans.read`) → *Treatment Plans* (*No appointment* tab).
 - **Online requests** — confirmed incoming online booking requests awaiting review (`online_booking.read`) → *Online booking*. Requests still waiting for email confirmation are not counted.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: use channel-neutral Patients to contact wording for matched-patient enquiries in every UI locale, including fa, zh-CN and pt-BR.
+
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1377): the lead search ignores case and diacritics through the shared `search_condition` (see the patients changelog).
 - feat(#1548): the intake accepts enquiries from senders other than the website form (a phone assistant, a chat, a call centre) with the same key. `email` is optional; the sender may declare a `source` (`web`/`phone`/`chat`/`other`), shown as a badge on the lead card and as the channel in the recall note (`Phone — submitted as: …`); and an `external_ref`, unique per clinic, makes a retry safe: the same reference creates no second lead and the answer stays the same 201. Migration `leads_0003` adds the two nullable columns (nothing is backfilled). A GDPR erasure also clears the reference. A website that sends what it sent before is unaffected.

@@ -2,7 +2,7 @@
   "recalls": {
     "title": "چکاپ‌های دوره‌ای",
     "appointmentLinked": "نوبت پیوند داده شد",
-    "callList": "فهرست تماس",
+    "callList": "بیماران نیازمند پیگیری",
     "noMatchingRecalls": "چکاپ دوره‌ای مطابقی وجود ندارد",
     "showingRange": "نمایش {from} تا {to} از {total}",
     "filters": {
@@ -12,18 +12,22 @@
       "status": "وضعیت",
       "priority": "اولویت",
       "overdue": "نمایش موارد عقب‌افتاده",
-      "toCall": "برای تماس",
+      "toCall": "نیازمند پیگیری",
       "allMonths": "همه ماه‌ها",
       "any": "همه",
-      "thisMonth": "این ماه"
+      "thisMonth": "این ماه",
+      "showClosed": "نمایش موارد تکمیل‌شده"
     },
     "counters": {
-      "due_this_week": "موعد این هفته",
-      "due_this_month": "موعد این ماه",
+      "due_this_week": "این هفته",
+      "due_this_month": "این ماه",
       "overdue": "عقب‌افتاده",
       "scheduled_this_month": "نوبت‌داده‌شده در این ماه",
       "completed_this_month": "انجام‌شده در این ماه",
-      "conversion_rate": "نرخ تبدیل"
+      "conversion_rate": "نرخ تبدیل",
+      "due_next_month": "ماه آینده",
+      "exactDay": "با روز مشخص",
+      "includesUndated": "شامل موارد بدون روز"
     },
     "setRecall": "تنظیم چکاپ دوره‌ای",
     "setRecallShort": "چکاپ دوره‌ای",
@@ -60,7 +64,7 @@
     },
     "actions": {
       "call": "تماس",
-      "logAttempt": "ثبت تماس",
+      "logAttempt": "ثبت ارتباط",
       "noAnswer": "بدون پاسخ",
       "book": "ثبت نوبت",
       "snooze": "به تعویق انداختن",
@@ -71,12 +75,12 @@
     },
     "closeoutPrompt": {
       "title": "چکاپ دوره‌ای تنظیم شود؟",
-      "subtitle": "کار بیمار همین حالا تمام شد؛ کی دوباره با او تماس بگیریم؟",
+      "subtitle": "نوبت بیمار تمام شد: چه زمانی با او ارتباط بگیریم؟",
       "skip": "الان نه"
     },
     "modal": {
       "title": "تنظیم چکاپ دوره‌ای",
-      "subtitle": "بیمار را برای تماس بعدی مشخص کنید",
+      "subtitle": "علامت‌گذاری بیمار برای ارتباط در آینده",
       "patient": "بیمار",
       "reason": "دلیل",
       "when": "زمان",
@@ -98,7 +102,7 @@
       "channel": "کانال",
       "outcome": "نتیجه",
       "note": "یادداشت",
-      "submit": "ثبت تماس"
+      "submit": "ثبت ارتباط"
     },
     "attempts": {
       "last": "آخرین تماس",
@@ -140,6 +144,7 @@
       "create": "ایجاد چکاپ دوره‌ای",
       "dismiss": "بستن"
     },
-    "pendingCounter": "تماس‌های لازم"
+    "monthWithoutDay": "{month}، بدون روز",
+    "conversionMonth": "نرخ تبدیل در {month}: {rate}"
   }
 }

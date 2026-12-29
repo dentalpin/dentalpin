@@ -6,7 +6,7 @@
     "title": "Zgłoszenia",
     "subtitle": "Zgłoszenia otrzymane przez formularz na stronie",
     "empty": "Brak nowych zgłoszeń",
-    "emptyHint": "Zgłoszenia od osób, które są już pacjentami, trafiają od razu do Wizyt kontrolnych — sprawdź je tam, zanim uznasz, że formularz nie działa.",
+    "emptyHint": "Zgłoszenia obecnych pacjentów trafiają do „Pacjenci do kontaktu”. Sprawdź tę listę.",
     "emptyAction": "Dodaj zgłoszenie ręcznie",
     "searchPlaceholder": "Szukaj po imieniu, telefonie lub e-mailu",
     "filterStatus": "Status",
@@ -35,7 +35,7 @@
       "description": "Opis",
       "availability": "Dostępność",
       "status": "Status",
-      "availabilityHint": "W których dniach możemy zadzwonić?"
+      "availabilityHint": "W jakie dni możemy się skontaktować?"
     },
     "actions": {
       "edit": "Edytuj",
@@ -69,8 +69,8 @@
       "evening": "Wieczory"
     },
     "routing": {
-      "recallQueued": "{name} jest już pacjentem — do Wizyt kontrolnych dodano telefon do wykonania.",
-      "openRecalls": "Otwórz Wizyty kontrolne"
+      "recallQueued": "{name} jest już pacjentem: dodano kontakt do „Pacjenci do kontaktu”.",
+      "openRecalls": "Otwórz „Pacjenci do kontaktu”"
     },
     "settings": {
       "title": "Formularz na stronie",
@@ -101,7 +101,7 @@
       "activate": "Włącz przyjmowanie zgłoszeń",
       "intakeUrl": "URL przyjmowania zgłoszeń",
       "example": "Przykładowe żądanie",
-      "routingNote": "Jeśli numer telefonu lub e-mail ze zgłoszenia należy już do pacjenta, nowe zgłoszenie nie powstaje — trafia ono do Wizyt kontrolnych jako telefon do wykonania.",
+      "routingNote": "Jeżeli telefon lub e-mail należy już do pacjenta, zgłoszenie trafia do „Pacjenci do kontaktu” w celu kontaktu.",
       "readOnly": "Nie masz uprawnień do zmiany tych ustawień.",
       "noPermission": "Nie masz uprawnień do przeglądania tych ustawień.",
       "copy": "Kopiuj"

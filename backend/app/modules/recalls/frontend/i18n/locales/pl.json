@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Wizyty kontrolne",
     "appointmentLinked": "Powiązano wizytę",
-    "callList": "Lista do obdzwonienia",
+    "callList": "Pacjenci do kontaktu",
     "noMatchingRecalls": "Brak przypomnień spełniających kryteria",
     "showingRange": "{from}–{to} z {total}",
     "filters": {
@@ -15,15 +15,19 @@
       "toCall": "Do kontaktu",
       "any": "Dowolny",
       "allMonths": "Wszystkie miesiące",
-      "thisMonth": "Ten miesiąc"
+      "thisMonth": "Ten miesiąc",
+      "showClosed": "Pokaż zakończone"
     },
     "counters": {
-      "due_this_week": "Na ten tydzień",
-      "due_this_month": "Na ten miesiąc",
+      "due_this_week": "Ten tydzień",
+      "due_this_month": "Ten miesiąc",
       "overdue": "Zaległe",
       "scheduled_this_month": "Umówione w tym miesiącu",
       "completed_this_month": "Zakończone w tym miesiącu",
-      "conversion_rate": "Konwersja"
+      "conversion_rate": "Konwersja",
+      "due_next_month": "Następny miesiąc",
+      "exactDay": "z konkretnym dniem",
+      "includesUndated": "także bez dnia"
     },
     "setRecall": "Zaplanuj wizytę kontrolną",
     "setRecallShort": "Kontrola",
@@ -56,7 +60,7 @@
     },
     "actions": {
       "call": "Zadzwoń",
-      "logAttempt": "Zapisz próbę",
+      "logAttempt": "Zapisz kontakt",
       "noAnswer": "Brak odpowiedzi",
       "book": "Umów wizytę",
       "snooze": "Odłóż",
@@ -67,12 +71,12 @@
     },
     "closeoutPrompt": {
       "title": "Zaplanować wizytę kontrolną?",
-      "subtitle": "Pacjent właśnie zakończył wizytę — kiedy mamy się z nim skontaktować?",
+      "subtitle": "Pacjent zakończył wizytę: kiedy należy się z nim skontaktować?",
       "skip": "Nie teraz"
     },
     "modal": {
       "title": "Zaplanuj wizytę kontrolną",
-      "subtitle": "Oznacz pacjenta do przyszłego kontaktu",
+      "subtitle": "Zaplanuj przyszły kontakt z pacjentem",
       "patient": "Pacjent",
       "reason": "Powód",
       "when": "Kiedy",
@@ -94,7 +98,7 @@
       "channel": "Kanał",
       "outcome": "Rezultat",
       "note": "Notatka",
-      "submit": "Zapisz próbę"
+      "submit": "Zapisz kontakt"
     },
     "attempts": {
       "last": "Ostatnia próba",
@@ -140,6 +144,7 @@
       "cancel": "Anulować przypomnienie dla {name}? Tej operacji nie można cofnąć.",
       "done": "Oznaczyć przypomnienie dla {name} jako wykonane? Zamyka je na ten cykl."
     },
-    "pendingCounter": "Telefony do wykonania"
+    "monthWithoutDay": "{month}, bez dnia",
+    "conversionMonth": "Konwersja w miesiącu {month}: {rate}"
   }
 }

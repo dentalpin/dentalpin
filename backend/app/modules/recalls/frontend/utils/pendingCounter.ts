@@ -1,5 +1,5 @@
 /**
- * Calls to make counter for the Home "Pending" card. The card and its states live
+ * "Patients to contact" counter for the Home "Pending" card. The card and its states live
  * in the host; this module registers its own counter (permission, endpoint,
  * filters, link) from its plugin. Count and link share ONE filter definition
  * so the number always matches the list it opens.
@@ -11,7 +11,7 @@ export const recallsPendingCounter: PendingCounterSpec = {
   id: 'calls',
   module: 'recalls',
   permission: PERMISSIONS.recalls.read,
-  labelKey: 'recalls.pendingCounter',
+  labelKey: 'recalls.callList',
   icon: 'i-lucide-phone-call',
   tone: 'default',
   order: 10,

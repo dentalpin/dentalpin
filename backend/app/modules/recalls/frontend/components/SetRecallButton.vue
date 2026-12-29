@@ -108,7 +108,7 @@ async function onSaved() {
            recall exists; otherwise the slot just shows the CTA. -->
       <NuxtLink
         v-if="nextRecall"
-        :to="`/recalls?patient_id=${patient.id}`"
+        :to="`/recalls?patient_id=${patient.id}&month=&status=__any__&closed=1`"
         class="block mt-2 rounded-token-md border border-default bg-default hover:bg-elevated px-3 py-2 transition-colors"
       >
         <div class="flex items-center gap-2">

@@ -16,7 +16,8 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 mockNuxtImport('useApi', () => () => ({ get, post: vi.fn(), put: vi.fn(), patch: vi.fn(), del: vi.fn() }))
 mockNuxtImport('useI18n', () => () => ({
   t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key}:${JSON.stringify(params)}` : key
+    params ? `${key}:${JSON.stringify(params)}` : key,
+  locale: { value: 'en' }
 }))
 mockNuxtImport('usePermissions', () => () => ({ can: () => true }))
 
@@ -110,6 +111,61 @@ describe('Recalls call list paging (#1456)', () => {
   })
   afterEach(() => wrapper?.unmount())
 
+  it('applies each card and clears incompatible filters', async () => {
+    wrapper = await mountPage()
+    const selects = wrapper.findAllComponents({ name: 'USelectMenu' })
+    selects[0]!.vm.$emit('update:modelValue', 'hygiene')
+    selects[1]!.vm.$emit('update:modelValue', 'done')
+    selects[2]!.vm.$emit('update:modelValue', 'high')
+    await flushPromises()
+    const cards = wrapper.findAll('button[data-recall-card]')
+    expect(cards).toHaveLength(4)
+    for (const [index, card] of cards.entries()) {
+      await card.trigger('click')
+      await flushPromises()
+      expect(card.attributes('aria-pressed')).toBe('true')
+      expect(cards.filter(c => c.attributes('aria-pressed') === 'true')).toHaveLength(1)
+      const query = lastListQuery()
+      expect(query.get('status')).toBe('to_call')
+      expect(query.has('reason')).toBe(false)
+      expect(query.has('priority')).toBe(false)
+      expect(query.has('patient_id')).toBe(false)
+      expect(query.has('due_from')).toBe(index === 0)
+      expect(query.has('due_to')).toBe(index === 0)
+      expect(query.has('month')).toBe(index === 1 || index === 3)
+      expect(query.has('overdue')).toBe(index === 2)
+    }
+    selects[0]!.vm.$emit('update:modelValue', 'checkup')
+    await flushPromises()
+    expect(cards.every(c => c.attributes('aria-pressed') === 'false')).toBe(true)
+  })
+
+  it('keeps conversion below the four contact cards', async () => {
+    wrapper = await mountPage()
+    expect(wrapper.findAll('button[data-recall-card]')).toHaveLength(4)
+    expect(wrapper.find('[data-recall-conversion]').text()).toContain('recalls.conversionMonth')
+    expect(wrapper.findComponent({ name: 'UCard' }).exists()).toBe(false)
+  })
+
+  it('shows closed only for All', async () => {
+    wrapper = await mountPage()
+    const status = wrapper.findAllComponents({ name: 'USelectMenu' })[1]!
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[0]!
+    expect(toggle.props('disabled')).toBe(true)
+    status.vm.$emit('update:modelValue', '__any__')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(false)
+    expect(lastListQuery().get('exclude_closed')).toBe('true')
+    toggle.vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+    status.vm.$emit('update:modelValue', 'done')
+    await flushPromises()
+    expect(toggle.props('disabled')).toBe(true)
+    expect(lastListQuery().get('status')).toBe('done')
+    expect(lastListQuery().has('exclude_closed')).toBe(false)
+  })
+
   it('distinguishes no data from zero conversions', () => {
     expect(formatConversion(null)).toBe('–')
     expect(formatConversion(0)).toBe('0%')
@@ -132,7 +188,7 @@ describe('Recalls call list paging (#1456)', () => {
   it('ignores the month while showing overdue calls and allows clearing it', async () => {
     wrapper = await mountPage()
     const month = wrapper.findComponent({ name: 'MonthPickerDropdown' })
-    const toggle = wrapper.findComponent({ name: 'USwitch' })
+    const toggle = wrapper.findAllComponents({ name: 'USwitch' })[1]!
     const initial = lastListQuery().get('month')
     expect(initial).toBeTruthy()
     toggle.vm.$emit('update:modelValue', true)
