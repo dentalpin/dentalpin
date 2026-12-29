@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#NNNN): add a quick View PDF preview action to every invoice list row and mobile card, reusing `PdfPreviewModal` (watermarked draft preview for drafts, real PDF for issued documents) without navigating away.
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.

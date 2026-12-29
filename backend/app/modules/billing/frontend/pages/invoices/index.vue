@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { InvoiceListItem, InvoiceStatus, PaginatedResponse } from '~~/app/types'
+import PdfPreviewModal from '~~/app/components/shared/PdfPreviewModal.vue'
 import { INVOICE_STATUS_ROLE, roleToUiColor } from '~~/app/config/severity'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { errorMessage } from '~~/app/utils/error'
@@ -170,6 +171,20 @@ function isPartiallyCredited(inv: InvoiceListItem): boolean {
 
 function createInvoice() {
   router.push('/invoices/new')
+}
+
+const pdfPreviewInvoice = ref<InvoiceListItem | null>(null)
+const showPdfPreview = computed({
+  get: () => pdfPreviewInvoice.value !== null,
+  set: (v: boolean) => {
+    if (!v) pdfPreviewInvoice.value = null
+  }
+})
+
+function openPdfPreview(inv: InvoiceListItem, ev: Event) {
+  ev.preventDefault()
+  ev.stopPropagation()
+  pdfPreviewInvoice.value = inv
 }
 
 async function handleDelete(inv: InvoiceListItem, ev: Event) {
@@ -374,6 +389,17 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
           </div>
           <div class="shrink-0 flex items-center gap-1">
             <UButton
+              v-if="can(PERMISSIONS.billing.read)"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-eye"
+              size="xs"
+              :aria-label="t('common.viewPdf')"
+              :title="t('common.viewPdf')"
+              data-testid="invoice-row-pdf-btn"
+              @click="openPdfPreview(invoice, $event)"
+            />
+            <UButton
               v-if="!invoice.is_historical && invoice.status === 'draft' && can(PERMISSIONS.billing.admin)"
               variant="ghost"
               color="error"
@@ -453,17 +479,38 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
             <span>
               {{ formatDate(invoice.issue_date) }}
             </span>
-            <span
-              v-if="!invoice.is_historical && invoice.due_date"
-              :class="isOverdue(invoice) ? 'text-danger font-medium' : ''"
-            >
-              {{ isOverdue(invoice)
-                ? t('invoice.overdueByDays', { days: daysOverdue(invoice) })
-                : formatDate(invoice.due_date) }}
-            </span>
+            <div class="flex items-center gap-2">
+              <span
+                v-if="!invoice.is_historical && invoice.due_date"
+                :class="isOverdue(invoice) ? 'text-danger font-medium' : ''"
+              >
+                {{ isOverdue(invoice)
+                  ? t('invoice.overdueByDays', { days: daysOverdue(invoice) })
+                  : formatDate(invoice.due_date) }}
+              </span>
+              <UButton
+                v-if="can(PERMISSIONS.billing.read)"
+                variant="ghost"
+                color="neutral"
+                icon="i-lucide-eye"
+                size="xs"
+                :aria-label="t('common.viewPdf')"
+                :title="t('common.viewPdf')"
+                data-testid="invoice-card-pdf-btn"
+                @click="openPdfPreview(invoice, $event)"
+              />
+            </div>
           </div>
         </template>
       </DataListItem>
     </template>
   </DataListLayout>
+
+  <PdfPreviewModal
+    v-if="pdfPreviewInvoice"
+    :id="pdfPreviewInvoice.id"
+    v-model:open="showPdfPreview"
+    kind="invoice"
+    :draft="pdfPreviewInvoice.status === 'draft'"
+  />
 </template>
