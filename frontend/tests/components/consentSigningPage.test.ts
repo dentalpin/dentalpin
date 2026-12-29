@@ -123,8 +123,8 @@ describe('public consent signing', () => {
         clinic: 'Example clinic',
         purpose: 'sign',
         patient_id_document: 'DNI 12345678Z',
-        patient_birth_date: '02/01/1990',
-        patient_national_id: '12345678Z'
+        patient_birth: '02/01/1990',
+        signer_id_proposal: '12345678Z'
       }
     })))
     window.history.replaceState(null, '', '/#synthetic-token')

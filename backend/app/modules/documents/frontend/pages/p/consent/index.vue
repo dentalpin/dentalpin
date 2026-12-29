@@ -170,7 +170,7 @@ async function submit() {
               v-if="item.patient_birth"
               class="consent-license"
               data-testid="consent-patient-birth"
-            >{{ t('documents.consent.patientBirth', { date: item.patient_birth }) }}</span>
+            >{{ item.patient_birth }}</span>
           </dd>
         </div>
         <div v-if="item.professional">
