@@ -614,6 +614,93 @@
         "confirmAction": "विवरण बदलें",
         "cancelAction": "रद्द करें"
       }
+    },
+    "family": {
+      "action": "परिवार",
+      "title": "परिवार",
+      "subtitle": "एक ही चरण में कानूनी अभिभावक जोड़ें और भाई-बहनों व माता-पिता को लिंक करें।",
+      "steps": {
+        "step1": "वयस्क",
+        "step2": "बच्चे",
+        "step3": "विकल्प",
+        "step4": "सारांश"
+      },
+      "adult": {
+        "heading": "जिम्मेदार वयस्क / कानूनी अभिभावक",
+        "searchTab": "मौजूदा खोजें",
+        "newTab": "नया",
+        "unnamed": "यह वयस्क",
+        "isPatientHint": "इस वयस्क का रोगी रिकॉर्ड है और इसे माता-पिता के रूप में भी लिंक किया जा सकता है।",
+        "notPatientHint": "यह वयस्क रोगी नहीं है: केवल अभिभावक के रूप में कॉपी होगा; संबंध केवल रोगी रिकॉर्ड को लिंक करते हैं।"
+      },
+      "children": {
+        "heading": "चयनित बच्चे ({count}/{max})",
+        "originBadge": "वर्तमान रिकॉर्ड",
+        "newBadge": "नया",
+        "alreadySibling": "पहले से भाई/बहन के रूप में लिंक",
+        "statusNoGuardian": "कोई अभिभावक नहीं",
+        "statusSameGuardian": "पहले से यही अभिभावक है",
+        "statusOtherGuardian": "पहले से अन्य अभिभावक है: {name} (लॉक, बदला नहीं जाएगा)",
+        "statusNewPending": "सहेजने पर रिकॉर्ड बनेगा",
+        "openRecord": "रिकॉर्ड खोलें",
+        "searchLabel": "एक और बच्चा जोड़ें",
+        "searchPlaceholder": "नाम या फोन से रोगी खोजें...",
+        "adultIsChild": "{name} चरण 1 में चुना गया वयस्क है और बच्चा भी नहीं हो सकता। इसे सूची से हटाएँ।",
+        "adultAgeWarning": "इस व्यक्ति की उम्र {age} वर्ष है। इसे केवल तभी जोड़ें जब यह बड़ा भाई/बहन हो, माता-पिता नहीं।"
+      },
+      "suggestions": {
+        "heading": "संभावित भाई-बहन (सुझाव)",
+        "hint": "कभी अपने-आप चयनित नहीं होते: परिवार के सदस्यों के लिए जोड़ें पर क्लिक करें।",
+        "reasons": {
+          "same_guardian_dni": "समान अभिभावक",
+          "same_phone": "समान फोन",
+          "same_address": "समान पता"
+        }
+      },
+      "newChild": {
+        "button": "+ नया बच्चा",
+        "title": "नए बच्चे का रिकॉर्ड बनाएं",
+        "privacyHint": "उपनाम और संपर्क वर्तमान रिकॉर्ड से प्रस्तावित हैं। पहचान पत्र, चिकित्सा डेटा, नोट्स और सहमति कभी कॉपी नहीं होते।",
+        "nameRequired": "नाम और उपनाम दर्ज करें।",
+        "similarTitle": "क्या यह इनमें से कोई है?",
+        "useExisting": "इस रिकॉर्ड का उपयोग करें",
+        "createAnyway": "फिर भी नया रिकॉर्ड बनाएं",
+        "addToFamily": "परिवार में जोड़ें"
+      },
+      "options": {
+        "applyGuardian": "{name} को कानूनी अभिभावक बनाएं",
+        "linkSiblings": "बच्चों को आपस में भाई-बहन के रूप में लिंक करें",
+        "linkParent": "{name} को प्रत्येक बच्चे के माता-पिता के रूप में लिंक करें",
+        "perChildHeading": "प्रत्येक बच्चे के लिए सेटिंग्स",
+        "excludeFromSiblings": "भाई-बहन लिंक से बाहर रखें",
+        "childNotePlaceholder": "इस बच्चे के लिए वैकल्पिक नोट..."
+      },
+      "relationshipsModuleInactive": "भाई-बहनों को लिंक करने के लिए संबंध मॉड्यूल सक्रिय करें।",
+      "summary": {
+        "heading": "सहेजने से पहले सारांश",
+        "newChildren": "{count} नए रिकॉर्ड बनाए जाएंगे",
+        "guardianApply": "{count} रिकॉर्ड पर अभिभावक",
+        "guardianSame": "{count} रिकॉर्ड में पहले से यही अभिभावक है",
+        "guardianSkipped": "{count} रिकॉर्ड छोड़े गए (अन्य अभिभावक)",
+        "siblingLinks": "{count} भाई-बहन लिंक",
+        "parentLinks": "{count} माता-पिता लिंक"
+      },
+      "result": {
+        "success": "परिवार के बदलाव सफलतापूर्वक सहेजे गए।",
+        "createdNew": "रिकॉर्ड बनाया गया",
+        "statusApplied": "अभिभावक लागू हुआ",
+        "statusSame": "पहले से यही अभिभावक था",
+        "statusHasOther": "छोड़ा गया (अन्य अभिभावक: {name})",
+        "statusNotFound": "रिकॉर्ड नहीं मिला",
+        "relationshipsSummary": "संबंध: {created} बनाए गए, {existing} पहले से थे, {rejected} अस्वीकृत।"
+      },
+      "errors": {
+        "createChild": "नए बच्चे का रिकॉर्ड नहीं बन सका।",
+        "applyGuardian": "कानूनी अभिभावक लागू नहीं हो सका।",
+        "linkRelationships": "पारिवारिक लिंक नहीं बन सके।"
+      },
+      "retry": "पुनः प्रयास करें",
+      "retryRelationships": "लिंक पुनः प्रयास करें"
     }
   },
   "patientDetail": {

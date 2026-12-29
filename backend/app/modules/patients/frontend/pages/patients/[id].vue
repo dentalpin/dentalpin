@@ -189,6 +189,13 @@ const tabs = computed(() => {
 // Permissions used by Datos tab + edit modals.
 const canEditMedicalHistory = computed(() => can(PERMISSIONS.medicalHistory.write))
 const canEditPatient = computed(() => can(PERMISSIONS.patients.write))
+const canOpenFamily = computed(() =>
+  can(PERMISSIONS.emergencyContact.write)
+  && can(PERMISSIONS.emergencyContact.read)
+  && can(PERMISSIONS.patients.read)
+)
+
+const familyModalOpen = ref(false)
 
 // Section edit modals state
 type SectionType = 'demographics' | 'emergency' | 'guardian' | 'billing' | 'medical'
@@ -344,11 +351,13 @@ function collect() {
       <!-- Persistent header — stays visible across all tabs. -->
       <PatientStickyHeader
         :patient="patient"
+        :can-open-family="canOpenFamily"
         @back="goBack"
         @edit="openEditPatient"
         @new-appointment="newAppointment"
         @new-note="newNote"
         @collect="collect"
+        @open-family="familyModalOpen = true"
         @archive="isArchiveModalOpen = true"
       />
 
@@ -442,9 +451,11 @@ function collect() {
                 :patient="patient"
                 :is-minor="isMinor"
                 :can-edit="canEditPatient"
+                :can-open-family="canOpenFamily"
                 @edit-contact="openSectionModal('demographics')"
                 @edit-emergency="openSectionModal('emergency')"
                 @edit-guardian="openSectionModal('guardian')"
+                @open-family="familyModalOpen = true"
               />
 
               <AdministrativeCard
@@ -538,6 +549,14 @@ function collect() {
       :is-saving-medical="isSavingMedical"
       @save="handleSectionSave"
       @save-medical="handleMedicalSave"
+    />
+
+    <!-- Family window modal (patients_clinical layer) -->
+    <FamilyWindowModal
+      v-if="patient && canOpenFamily"
+      v-model:open="familyModalOpen"
+      :origin-patient="patient"
+      @saved="refresh"
     />
 
     <!-- Archive confirmation modal -->

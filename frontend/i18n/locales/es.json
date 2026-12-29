@@ -614,6 +614,93 @@
     "onboarding": {
       "label": "Crea tu primer paciente",
       "description": "La forma más rápida de ver la ficha, la agenda y los presupuestos en acción."
+    },
+    "family": {
+      "action": "Familia",
+      "title": "Familia",
+      "subtitle": "Asigna un mismo tutor legal y enlaza hermanos y progenitores en un solo paso.",
+      "steps": {
+        "step1": "Adulto",
+        "step2": "Hijos",
+        "step3": "Opciones",
+        "step4": "Resumen"
+      },
+      "adult": {
+        "heading": "Adulto responsable / tutor legal",
+        "searchTab": "Buscar existente",
+        "newTab": "Nuevo",
+        "unnamed": "este adulto",
+        "isPatientHint": "Este adulto tiene ficha de paciente: también podrá enlazarse como padre/madre.",
+        "notPatientHint": "Este adulto no es paciente: solo se copiará como tutor legal; Relaciones solo enlaza fichas de pacientes."
+      },
+      "children": {
+        "heading": "Hijos seleccionados ({count}/{max})",
+        "originBadge": "Ficha actual",
+        "newBadge": "Nuevo",
+        "alreadySibling": "Ya enlazado como hermano",
+        "statusNoGuardian": "Sin tutor",
+        "statusSameGuardian": "Ya tiene este tutor",
+        "statusOtherGuardian": "Ya tiene otro tutor: {name} (bloqueado, no se sobrescribe)",
+        "statusNewPending": "Se creará la ficha al guardar",
+        "openRecord": "Abrir ficha",
+        "searchLabel": "Añadir otro hijo",
+        "searchPlaceholder": "Buscar paciente por nombre o teléfono...",
+        "adultIsChild": "{name} es el adulto elegido en el paso 1 y no puede ser también un hijo. Quítalo de la lista.",
+        "adultAgeWarning": "Esta persona tiene {age} años. Añádela solo si es un hermano mayor, no el padre ni la madre."
+      },
+      "suggestions": {
+        "heading": "Posibles hermanos (sugerencias)",
+        "hint": "Nunca se marcan solos: pulsa Añadir en quienes pertenezcan a la familia.",
+        "reasons": {
+          "same_guardian_dni": "Mismo tutor",
+          "same_phone": "Mismo teléfono",
+          "same_address": "Mismo domicilio"
+        }
+      },
+      "newChild": {
+        "button": "+ Nuevo hijo",
+        "title": "Crear ficha de nuevo hijo",
+        "privacyHint": "Se proponen apellidos y contacto de la ficha actual. Nunca se copian DNI, datos médicos, notas ni consentimientos.",
+        "nameRequired": "Introduce nombre y apellidos.",
+        "similarTitle": "¿Es alguno de estos?",
+        "useExisting": "Usar esta ficha",
+        "createAnyway": "Crear ficha nueva igualmente",
+        "addToFamily": "Añadir a la familia"
+      },
+      "options": {
+        "applyGuardian": "Poner a {name} como tutor/a",
+        "linkSiblings": "Enlazar a los hijos como hermanos entre sí",
+        "linkParent": "Enlazar a {name} como padre/madre de cada hijo",
+        "perChildHeading": "Ajustes por hijo",
+        "excludeFromSiblings": "Excluir del enlace de hermanos",
+        "childNotePlaceholder": "Nota opcional para este hijo..."
+      },
+      "relationshipsModuleInactive": "Para enlazar hermanos activa el módulo Relaciones.",
+      "summary": {
+        "heading": "Resumen antes de guardar",
+        "newChildren": "Se crearán {count} ficha(s) nueva(s)",
+        "guardianApply": "Tutor a {count} ficha(s)",
+        "guardianSame": "{count} ficha(s) ya tienen este tutor",
+        "guardianSkipped": "{count} ficha(s) omitida(s) por tener otro tutor",
+        "siblingLinks": "{count} enlace(s) de hermanos",
+        "parentLinks": "{count} enlace(s) de padre/madre"
+      },
+      "result": {
+        "success": "Cambios de familia guardados correctamente.",
+        "createdNew": "Ficha creada",
+        "statusApplied": "Tutor aplicado",
+        "statusSame": "Ya tenía este tutor",
+        "statusHasOther": "Omitido (otro tutor: {name})",
+        "statusNotFound": "Ficha no encontrada",
+        "relationshipsSummary": "Relaciones: {created} creadas, {existing} ya existían, {rejected} rechazadas."
+      },
+      "errors": {
+        "createChild": "No se pudo crear la ficha del nuevo hijo.",
+        "applyGuardian": "No se pudo aplicar el tutor legal.",
+        "linkRelationships": "No se pudieron crear los enlaces de familia."
+      },
+      "retry": "Reintentar",
+      "retryRelationships": "Reintentar enlaces"
     }
   },
   "patientDetail": {

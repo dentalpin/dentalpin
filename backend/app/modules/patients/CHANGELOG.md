@@ -1,6 +1,7 @@
 # Changelog — patients module
 
 ## Unreleased
+- feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
 - fix(#1915): Escape LIKE metacharacters after folding so fullwidth percent, underscore and backslash stay literal.
 - fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.
 - fix(#1953): `patient.created` carries `created_by` and `patient.archived` carries `user_id` (the acting user; the routes, the PUT archive path and the copilot tools pass it), so the activity journal names who created or archived the patient.
