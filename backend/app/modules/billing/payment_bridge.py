@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.budget.models import Budget
 from app.modules.payments.models import Payment, PaymentAllocation, Refund
+from app.modules.payments.workflow import PaymentWorkflowError
 
 from .models import Invoice, InvoicePayment
 from .service import allocate_refunds, compute_paid_summary, open_receivable_conditions
@@ -182,8 +183,35 @@ async def reconcile_payment(
     )
     objective: dict[UUID, Decimal] = {row[0]: row[1] for row in objective_rows.all()}
 
+    manual_linked = (
+        await db.execute(
+            select(func.coalesce(func.sum(InvoicePayment.amount), ZERO))
+            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
+            .where(
+                InvoicePayment.clinic_id == clinic_id,
+                InvoicePayment.payment_id == payment_id,
+                Invoice.budget_id.is_(None),
+            )
+        )
+    ).scalar_one()
+    if manual_linked > ZERO and objective:
+        on_account_total = (
+            await db.execute(
+                select(func.coalesce(func.sum(PaymentAllocation.amount), ZERO)).where(
+                    PaymentAllocation.clinic_id == clinic_id,
+                    PaymentAllocation.payment_id == payment_id,
+                    PaymentAllocation.target_type == "on_account",
+                )
+            )
+        ).scalar_one()
+        if on_account_total < manual_linked:
+            raise PaymentWorkflowError(
+                f"Cannot reallocate payment {payment_id}: "
+                f"{manual_linked} is already linked to manual invoice(s)"
+            )
+
     linked_rows = await db.execute(
-        select(InvoicePayment, Invoice.budget_id)
+        select(InvoicePayment, Invoice.budget_id, Invoice.status, Invoice.is_historical)
         .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
         .where(
             InvoicePayment.clinic_id == clinic_id,
@@ -192,16 +220,16 @@ async def reconcile_payment(
         )
         .order_by(InvoicePayment.created_at, InvoicePayment.id)
     )
-    linked: dict[UUID, list[InvoicePayment]] = defaultdict(list)
-    for link, budget_id in linked_rows.all():
-        linked[budget_id].append(link)
+    linked: dict[UUID, list[tuple[InvoicePayment, str, bool]]] = defaultdict(list)
+    for link, budget_id, inv_status, is_historical in linked_rows.all():
+        linked[budget_id].append((link, inv_status, bool(is_historical)))
 
     touched: set[UUID] = set()
     refund_state: tuple[Decimal, list[tuple[UUID, Decimal]]] | None = None
     for budget_id in sorted(objective.keys() | linked.keys()):  # stable lock order
         await lock_budget(db, clinic_id, budget_id)
         target = objective.get(budget_id, ZERO)
-        current = sum((link.amount for link in linked[budget_id]), ZERO)
+        current = sum((link.amount for link, _, _ in linked[budget_id]), ZERO)
 
         if target > current:
             remaining = target - current
@@ -242,9 +270,13 @@ async def reconcile_payment(
 
         elif target < current:
             excess = current - target
-            for link in reversed(linked[budget_id]):  # LIFO
+            for link, inv_status, is_historical in reversed(linked[budget_id]):  # LIFO
                 if excess <= ZERO:
                     break
+                if is_historical or inv_status in ("cancelled", "voided"):
+                    raise PaymentWorkflowError(
+                        f"Cannot unlink payment {payment_id} from locked invoice {link.invoice_id}"
+                    )
                 touched.add(link.invoice_id)
                 if link.amount <= excess:
                     excess -= link.amount
