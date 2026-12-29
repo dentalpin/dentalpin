@@ -36,7 +36,7 @@ related_paths:
   - backend/app/modules/agenda/frontend/pages/appointments/index.vue
   - backend/app/modules/agenda/frontend/pages/p/check-in/[token].vue
   - backend/app/modules/agenda/router.py
-last_verified_commit: fb1fb5e1
+last_verified_commit: 0000000
 ---
 
 # Appointments
@@ -139,7 +139,7 @@ When you open the patient file from an appointment, the performed-treatment conf
 
 ## Create an appointment
 
-When you open the agenda with **Book appointment** from the call list,
+When you open the agenda with **Book appointment** from the Patients to contact,
 saving for the same patient links the appointment to the selected recall.
 
 > Requires `agenda.appointments.write`.

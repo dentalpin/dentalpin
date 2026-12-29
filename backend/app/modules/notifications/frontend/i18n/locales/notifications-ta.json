@@ -282,6 +282,7 @@
           "logsManage": "Retry / cancel"
         }
       }
-    }
+    },
+    "pendingCounter": "தோல்வியடைந்த செய்திகள்"
   }
 }

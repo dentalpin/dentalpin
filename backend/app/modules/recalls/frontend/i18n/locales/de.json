@@ -2,7 +2,7 @@
   "recalls": {
     "title": "Recalls",
     "appointmentLinked": "Termin verknüpft",
-    "callList": "Anrufliste",
+    "callList": "Zu kontaktierende Patienten",
     "noMatchingRecalls": "Keine passenden Rückrufe",
     "showingRange": "{from}–{to} von {total}",
     "filters": {
@@ -12,18 +12,22 @@
       "status": "Status",
       "priority": "Priorität",
       "overdue": "Überfällige anzeigen",
-      "toCall": "Anzurufen",
+      "toCall": "Zu kontaktieren",
       "any": "Alle",
       "allMonths": "Alle Monate",
-      "thisMonth": "Dieser Monat"
+      "thisMonth": "Dieser Monat",
+      "showClosed": "Abgeschlossene anzeigen"
     },
     "counters": {
-      "due_this_week": "Diese Woche fällig",
-      "due_this_month": "Diesen Monat fällig",
+      "due_this_week": "Diese Woche",
+      "due_this_month": "Dieser Monat",
       "overdue": "Überfällig",
       "scheduled_this_month": "Diesen Monat terminiert",
       "completed_this_month": "Diesen Monat abgeschlossen",
-      "conversion_rate": "Konversion"
+      "conversion_rate": "Konversion",
+      "due_next_month": "Nächster Monat",
+      "exactDay": "mit genauem Tag",
+      "includesUndated": "einschließlich ohne Tag"
     },
     "setRecall": "Recall anlegen",
     "setRecallShort": "Recall",
@@ -56,7 +60,7 @@
     },
     "actions": {
       "call": "Anrufen",
-      "logAttempt": "Versuch protokollieren",
+      "logAttempt": "Kontakt erfassen",
       "noAnswer": "Nicht erreicht",
       "book": "Termin buchen",
       "snooze": "Zurückstellen",
@@ -67,12 +71,12 @@
     },
     "closeoutPrompt": {
       "title": "Recall planen?",
-      "subtitle": "Der Patient ist gerade fertig geworden — wann sollen wir ihn zurückrufen?",
+      "subtitle": "Der Patient hat den Termin beendet: wann sollen wir ihn kontaktieren?",
       "skip": "Jetzt nicht"
     },
     "modal": {
       "title": "Recall anlegen",
-      "subtitle": "Patienten für einen späteren Rückruf vormerken",
+      "subtitle": "Patienten für eine spätere Kontaktaufnahme vormerken",
       "patient": "Patient",
       "reason": "Grund",
       "when": "Wann",
@@ -94,7 +98,7 @@
       "channel": "Kanal",
       "outcome": "Ergebnis",
       "note": "Notiz",
-      "submit": "Versuch protokollieren"
+      "submit": "Kontakt erfassen"
     },
     "attempts": {
       "last": "Letzter Versuch",
@@ -139,6 +143,8 @@
     "confirms": {
       "cancel": "Erinnerung für {name} abbrechen? Dies kann nicht rückgängig gemacht werden.",
       "done": "Erinnerung für {name} als erledigt markieren? Dies schließt sie für diesen Zyklus."
-    }
+    },
+    "monthWithoutDay": "{month}, ohne Tag",
+    "conversionMonth": "Konversion im {month}: {rate}"
   }
 }

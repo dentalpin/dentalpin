@@ -13,7 +13,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/leads/router.py
   - backend/app/modules/leads/frontend/pages/leads/index.vue
-last_verified_commit: f70d47ff
+last_verified_commit: 0000000
 screenshots:
   - leads/leads-list.png
 ---
@@ -103,7 +103,7 @@ one happened:
 - **The person is new** — the card is saved and appears at the top of the list.
 - **The phone or email already belongs to a patient** — nothing is added to
   Leads. You get a different message naming the patient, telling you that a
-  call-back was added to **Recalls**. Look there: the enquiry will never appear
+  call-back was added to **Patients to contact**. Look there: the enquiry will never appear
   in the Leads list.
 
 A phone shared by a family can match several patients; each of them gets a

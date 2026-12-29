@@ -209,6 +209,7 @@ class RecallSettingsUpdate(BaseModel):
 
 class RecallDashboardStats(BaseModel):
     due_this_week: int
+    due_next_month: int
     due_this_month: int
     overdue: int
     scheduled_this_month: int

@@ -167,7 +167,11 @@ const dataBus = useDataBus()
 
 const isOpen = computed({
   get: () => props.open,
-  set: (val: boolean) => emit('update:open', val)
+  set: (val: boolean) => {
+    // Refresh the record however the result step is closed (button, X, Esc).
+    if (!val && step.value === 5) emit('saved')
+    emit('update:open', val)
+  }
 })
 
 // Permissions & module detection
@@ -878,9 +882,12 @@ function cancelModal() {
   isOpen.value = false
 }
 
-function closeAfterResult() {
-  emit('saved')
-  isOpen.value = false
+// Nothing about the family is saved yet when a child or the guardian is
+// rejected: go back to fix the data (children already created are kept).
+function backToFix() {
+  step.value = saveErrorStep.value === 'guardian' ? 1 : 2
+  saveErrorStep.value = null
+  saveErrorMessage.value = null
 }
 
 // Save execution (step 0: create pending new children -> step A -> step B)
@@ -907,8 +914,7 @@ async function executeSave() {
         if (child.address) {
           await api.put(
             `/api/v1/patients/${created.data.id}/extended`,
-            { address: child.address },
-            { errorToast: false }
+            { address: child.address }
           ).catch(() => {})
         }
       }
@@ -1148,6 +1154,7 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
                 data-test="family-adult-name"
                 :placeholder="t('patients.legalGuardian.namePlaceholder')"
                 class="w-full"
+                @update:model-value="adultPatientId = null"
               />
             </UFormField>
             <UFormField
@@ -1883,6 +1890,17 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
           </UButton>
 
           <UButton
+            v-if="step === 5 && (saveErrorStep === 'children' || saveErrorStep === 'guardian')"
+            variant="outline"
+            color="neutral"
+            :disabled="isSaving"
+            data-test="family-back-to-fix"
+            @click="backToFix"
+          >
+            {{ t('common.back') }}
+          </UButton>
+
+          <UButton
             v-if="step < 4"
             color="primary"
             data-test="family-step-next"
@@ -1907,7 +1925,7 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
             v-else
             color="primary"
             data-test="family-close-result"
-            @click="closeAfterResult"
+            @click="cancelModal"
           >
             {{ t('common.close') }}
           </UButton>

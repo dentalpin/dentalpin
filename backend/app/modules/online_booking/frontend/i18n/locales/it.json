@@ -274,6 +274,7 @@
         "saturday": "Sabato",
         "sunday": "Domenica"
       }
-    }
+    },
+    "pendingCounter": "Richieste online"
   }
 }

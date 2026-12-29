@@ -18,7 +18,7 @@
     "staffTasks": "员工任务",
     "patients": "患者",
     "appointments": "预约日程",
-    "recalls": "复诊提醒",
+    "recalls": "待联系",
     "inventory": "库存",
     "treatmentConsumables": "治疗耗材",
     "expenses": "支出",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "请勿联系",
-      "hint": "该患者将从呼叫列表和自动触达中排除",
+      "hint": "患者不会出现在待联系患者列表或自动消息发送名单中",
       "badge": "请勿联系"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "已完成",
       "invoiced": "已开票",
       "empty": "本周暂无数据"
+    },
+    "pending": {
+      "title": "待处理",
+      "allCaughtUp": "已全部处理",
+      "partialError": "部分计数器未能加载"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "适用于本诊所有权查看治疗计划的所有用户。",
         "saved": "统一牙位图设置已更新"
       }
-    }
+    },
+    "pendingCounter": "未预约治疗计划"
   },
   "pipeline": {
     "title": "治疗计划管道",
@@ -2869,7 +2875,8 @@
         "save": "保存"
       },
       "saved": "设置已保存"
-    }
+    },
+    "pendingCounter": "未回复报价单"
   },
   "notifications": {
     "messageDetail": {

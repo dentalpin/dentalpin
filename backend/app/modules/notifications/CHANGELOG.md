@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- feat(#1948): register the "failed messages" counter of the Home Pending card from the module (`registerPendingCounter`).
 - feat(#1958): Let clinics select creation or 1–60 calendar days before the recall in the notification settings. The suggested lead is 14 days.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1911): the reminder sweep walks every clinic and reads a missing `clinic_notification_settings` row as the defaults. A clinic whose staff never opened a screen loading the notification settings got confirmations but no automatic reminders.

@@ -18,7 +18,7 @@
     "staffTasks": "Csapatfeladatok",
     "patients": "Páciensek",
     "appointments": "Időpontnaptár",
-    "recalls": "Visszahívások",
+    "recalls": "Kapcsolatfelvételre vár",
     "expenses": "Kiadások",
     "inventory": "Készlet",
     "treatmentConsumables": "Kezelési fogyóeszközök",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nem kereshető",
-      "hint": "A páciens kimarad a hívólistából és az automatikus értesítésekből",
+      "hint": "A páciens nem jelenik meg a Kapcsolatfelvételre váró páciensek között és az automatikus üzenetküldésben",
       "badge": "Nem kereshető"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Befejezve",
       "invoiced": "Számlázva",
       "empty": "Nincs adat ezen a héten"
+    },
+    "pending": {
+      "title": "Függőben",
+      "allCaughtUp": "Minden naprakész",
+      "partialError": "Néhány számlálót nem sikerült betölteni"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "A rendelő minden olyan felhasználójára érvényes, aki jogosult a kezelési tervek megtekintésére.",
         "saved": "Az egységes fogtérkép beállítása frissült"
       }
-    }
+    },
+    "pendingCounter": "Időpont nélküli tervek"
   },
   "pipeline": {
     "title": "Terv-pipeline",
@@ -2869,7 +2875,8 @@
         "save": "Mentés"
       },
       "saved": "Beállítások elmentve"
-    }
+    },
+    "pendingCounter": "Megválaszolatlan árajánlatok"
   },
   "notifications": {
     "messageDetail": {

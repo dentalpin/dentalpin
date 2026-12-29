@@ -6,7 +6,7 @@
     "title": "Solicitudes entrantes",
     "subtitle": "Solicitudes recibidas desde el formulario web",
     "empty": "No hay solicitudes nuevas",
-    "emptyHint": "Las solicitudes de personas que ya son pacientes van directamente a Recordatorios: míralo ahí antes de pensar que el formulario no funciona.",
+    "emptyHint": "Las solicitudes de quienes ya son pacientes van a «Pacientes por contactar»: revísalo ahí.",
     "emptyAction": "Añadir una solicitud manualmente",
     "searchPlaceholder": "Buscar por nombre, teléfono o email",
     "filterStatus": "Estado",
@@ -35,7 +35,7 @@
       "description": "Descripción",
       "availability": "Disponibilidad",
       "status": "Estado",
-      "availabilityHint": "¿Qué días podemos llamarle?"
+      "availabilityHint": "¿Qué días podemos contactar?"
     },
     "actions": {
       "edit": "Editar",
@@ -69,8 +69,8 @@
       "evening": "Noches"
     },
     "routing": {
-      "recallQueued": "{name} ya es paciente — se ha añadido una llamada a Recordatorios.",
-      "openRecalls": "Abrir Recordatorios"
+      "recallQueued": "{name} ya es paciente: se ha añadido un contacto a «Pacientes por contactar».",
+      "openRecalls": "Abrir «Pacientes por contactar»"
     },
     "settings": {
       "title": "Formulario web",
@@ -101,7 +101,7 @@
       "activate": "Activar entrada",
       "intakeUrl": "URL de entrada",
       "example": "Ejemplo de petición",
-      "routingNote": "Las solicitudes cuyo teléfono o email ya pertenece a un paciente no crean una solicitud nueva: se añaden a Recordatorios para llamar.",
+      "routingNote": "Si el teléfono o email ya pertenece a un paciente, la solicitud se añade a «Pacientes por contactar» para contactar.",
       "readOnly": "No tienes permiso para cambiar esta configuración.",
       "noPermission": "No tienes permiso para ver esta configuración.",
       "copy": "Copiar"

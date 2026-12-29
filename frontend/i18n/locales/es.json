@@ -18,7 +18,7 @@
     "staffTasks": "Tareas del equipo",
     "patients": "Pacientes",
     "appointments": "Agenda",
-    "recalls": "Recordatorios",
+    "recalls": "Por contactar",
     "inventory": "Inventario",
     "treatmentConsumables": "Consumibles por tratamiento",
     "expenses": "Gastos",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "No contactar",
-      "hint": "El paciente no aparecerá en la lista de llamadas ni en envíos automatizados",
+      "hint": "El paciente no aparecerá en Pacientes por contactar ni en envíos automatizados",
       "badge": "No contactar"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Completadas",
       "invoiced": "Facturado",
       "empty": "Sin datos esta semana"
+    },
+    "pending": {
+      "title": "Pendientes",
+      "allCaughtUp": "Todo al día",
+      "partialError": "Algunos contadores no se pudieron cargar"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "Se aplica a todos los usuarios de esta clínica con permiso para ver planes de tratamiento.",
         "saved": "Ajuste del odontograma único actualizado"
       }
-    }
+    },
+    "pendingCounter": "Planes sin cita"
   },
   "pipeline": {
     "title": "Bandeja de planes",
@@ -2869,7 +2875,8 @@
         "save": "Guardar"
       },
       "saved": "Ajustes guardados"
-    }
+    },
+    "pendingCounter": "Presupuestos sin respuesta"
   },
   "invoice": {
     "issueOnAccount": {

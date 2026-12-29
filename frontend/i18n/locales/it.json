@@ -18,7 +18,7 @@
     "staffTasks": "Compiti del team",
     "patients": "Pazienti",
     "appointments": "Agenda",
-    "recalls": "Richiami",
+    "recalls": "Da contattare",
     "inventory": "Magazzino",
     "treatmentConsumables": "Consumi per trattamento",
     "expenses": "Spese",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Non contattare",
-      "hint": "Il paziente sarà escluso dalla lista chiamate e dalle comunicazioni automatiche",
+      "hint": "Il paziente non comparirà in Pazienti da contattare né negli invii automatici",
       "badge": "Non contattare"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Completati",
       "invoiced": "Fatturato",
       "empty": "Nessun dato questa settimana"
+    },
+    "pending": {
+      "title": "In sospeso",
+      "allCaughtUp": "Tutto aggiornato",
+      "partialError": "Non è stato possibile caricare alcuni contatori"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "Si applica a tutti gli utenti dello studio autorizzati a consultare i piani di cura.",
         "saved": "Impostazione dell’odontogramma unico aggiornata"
       }
-    }
+    },
+    "pendingCounter": "Piani senza appuntamento"
   },
   "pipeline": {
     "title": "Pipeline dei piani",
@@ -2869,7 +2875,8 @@
         "save": "Salva"
       },
       "saved": "Impostazioni salvate"
-    }
+    },
+    "pendingCounter": "Preventivi senza risposta"
   },
   "notifications": {
     "messageDetail": {

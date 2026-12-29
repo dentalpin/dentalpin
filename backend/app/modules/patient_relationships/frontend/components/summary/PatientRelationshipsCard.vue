@@ -11,7 +11,7 @@
  * will surface elsewhere once the reference-data work lands.
  */
 import type { ApiResponse, PatientExtended, Patient, PaginatedResponse } from '~~/app/types'
-import type { PatientRelationship } from '../../composables/usePatientRelationships'
+import { usePatientRelationships, type PatientRelationship } from '../../composables/usePatientRelationships'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
 interface Ctx {

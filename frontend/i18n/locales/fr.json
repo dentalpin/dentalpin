@@ -18,7 +18,7 @@
     "staffTasks": "Tâches de l'équipe",
     "patients": "Patients",
     "appointments": "Agenda",
-    "recalls": "Rappels",
+    "recalls": "À contacter",
     "inventory": "Inventaire",
     "treatmentConsumables": "Consommables par traitement",
     "expenses": "Dépenses",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Ne pas contacter",
-      "hint": "Le patient sera exclu de la liste d'appels et des communications automatisées",
+      "hint": "Le patient sera exclu de Patients à contacter et des envois automatiques",
       "badge": "Ne pas contacter"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Terminés",
       "invoiced": "Facturés",
       "empty": "Aucune donnée cette semaine"
+    },
+    "pending": {
+      "title": "En attente",
+      "allCaughtUp": "Tout est à jour",
+      "partialError": "Certains compteurs n’ont pas pu être chargés"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "S’applique à tous les utilisateurs de cette clinique autorisés à consulter les plans de traitement.",
         "saved": "Paramètre de l’odontogramme unifié mis à jour"
       }
-    }
+    },
+    "pendingCounter": "Plans sans rendez-vous"
   },
   "pipeline": {
     "title": "Pipeline des plans",
@@ -2869,7 +2875,8 @@
         "save": "Enregistrer"
       },
       "saved": "Paramètres enregistrés"
-    }
+    },
+    "pendingCounter": "Devis sans réponse"
   },
   "notifications": {
     "messageDetail": {

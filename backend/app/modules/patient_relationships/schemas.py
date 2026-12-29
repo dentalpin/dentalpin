@@ -52,8 +52,8 @@ class FamilyRelationshipsRequest(BaseModel):
     child_ids: list[UUID] = Field(min_length=1, max_length=10)
     parent_patient_id: UUID | None = None
     link_siblings: bool = True
-    excluded_sibling_ids: list[UUID] = Field(default_factory=list)
-    notes: dict[UUID, str] = Field(default_factory=dict)
+    excluded_sibling_ids: list[UUID] = Field(default_factory=list, max_length=10)
+    notes: dict[UUID, str] = Field(default_factory=dict, max_length=10)
 
 
 class FamilyRelationshipPairResult(BaseModel):

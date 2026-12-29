@@ -18,7 +18,7 @@
     "staffTasks": "Zadania zespołu",
     "patients": "Pacjenci",
     "appointments": "Terminarz",
-    "recalls": "Wizyty kontrolne",
+    "recalls": "Do kontaktu",
     "inventory": "Magazyn",
     "treatmentConsumables": "Materiały wg zabiegu",
     "expenses": "Wydatki",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nie kontaktować",
-      "hint": "Pacjent zostanie wykluczony z listy telefonicznej i automatycznych powiadomień",
+      "hint": "Pacjent nie pojawi się na liście Pacjenci do kontaktu ani w automatycznych wysyłkach",
       "badge": "Nie kontaktować"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Zakończone",
       "invoiced": "Zafakturowano",
       "empty": "Brak danych w tym tygodniu"
+    },
+    "pending": {
+      "title": "Oczekujące",
+      "allCaughtUp": "Wszystko na bieżąco",
+      "partialError": "Nie udało się wczytać niektórych liczników"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "Dotyczy wszystkich użytkowników tej kliniki mających uprawnienia do odczytu planów leczenia.",
         "saved": "Zaktualizowano ustawienie ujednoliconego diagramu zębowego"
       }
-    }
+    },
+    "pendingCounter": "Plany bez wizyty"
   },
   "pipeline": {
     "title": "Pipeline planów",
@@ -2869,7 +2875,8 @@
         "save": "Zapisz"
       },
       "saved": "Ustawienia zapisane"
-    }
+    },
+    "pendingCounter": "Kosztorysy bez odpowiedzi"
   },
   "notifications": {
     "messageDetail": {

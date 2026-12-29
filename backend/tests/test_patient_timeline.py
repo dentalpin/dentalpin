@@ -935,10 +935,15 @@ async def test_note_written_on_an_appointment_reaches_the_timeline(
 ):
     """Through the real route: the note's owner is the appointment, the
     timeline row lands on the appointment's patient."""
+    from app.core.auth.models import ClinicMembership
     from app.modules.agenda.service import AppointmentService
 
     me = await client.get("/api/v1/auth/me", headers=auth_headers)
     user_id = me.json()["data"]["user"]["id"]
+    membership = await db_session.scalar(
+        select(ClinicMembership).where(ClinicMembership.clinic_id == test_clinic.id)
+    )
+    membership.is_professional = True
     start = datetime(2026, 7, 1, 10, 0, tzinfo=UTC)
     apt = await AppointmentService.create_appointment(
         db_session,

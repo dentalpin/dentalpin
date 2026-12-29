@@ -679,10 +679,10 @@ class PatientsClinicalService:
         ordered_ids: list[UUID] = list(dict.fromkeys(patient_ids))
 
         # Lock clinic patients in deterministic ID order to avoid concurrent races
-        locked_rows = (
+        locked_ids = (
             (
                 await db.execute(
-                    select(Patient)
+                    select(Patient.id)
                     .where(
                         Patient.clinic_id == clinic_id,
                         Patient.id.in_(ordered_ids),
@@ -695,7 +695,7 @@ class PatientsClinicalService:
             .scalars()
             .all()
         )
-        valid_ids = {p.id for p in locked_rows}
+        valid_ids = set(locked_ids)
 
         guardians_by_pid: dict[UUID, LegalGuardian] = {}
         if valid_ids:

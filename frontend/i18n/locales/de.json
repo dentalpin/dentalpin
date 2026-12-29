@@ -18,7 +18,7 @@
     "staffTasks": "Team-Aufgaben",
     "patients": "Patienten",
     "appointments": "Terminkalender",
-    "recalls": "Recalls",
+    "recalls": "Zu kontaktieren",
     "expenses": "Ausgaben",
     "inventory": "Inventar",
     "treatmentConsumables": "Verbrauchsmaterial je Behandlung",
@@ -312,7 +312,7 @@
     },
     "doNotContact": {
       "label": "Nicht kontaktieren",
-      "hint": "Der Patient wird von der Anrufliste und automatischen Benachrichtigungen ausgeschlossen",
+      "hint": "Der Patient erscheint weder unter Zu kontaktierende Patienten noch in automatisierten Nachrichten",
       "badge": "Nicht kontaktieren"
     },
     "gender": {
@@ -1433,6 +1433,11 @@
       "completed": "Abgeschlossen",
       "invoiced": "In Rechnung gestellt",
       "empty": "Keine Daten diese Woche"
+    },
+    "pending": {
+      "title": "Ausstehend",
+      "allCaughtUp": "Alles erledigt",
+      "partialError": "Einige Zähler konnten nicht geladen werden"
     }
   },
   "search": {
@@ -2456,7 +2461,8 @@
         "toggleDescription": "Gilt für alle Benutzer dieser Praxis mit Leserecht für Behandlungspläne.",
         "saved": "Einstellung für das einheitliche Zahnschema aktualisiert"
       }
-    }
+    },
+    "pendingCounter": "Pläne ohne Termin"
   },
   "pipeline": {
     "title": "Plan-Pipeline",
@@ -2869,7 +2875,8 @@
         "save": "Speichern"
       },
       "saved": "Einstellungen gespeichert"
-    }
+    },
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
   },
   "notifications": {
     "messageDetail": {
