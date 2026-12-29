@@ -140,14 +140,14 @@ class AppointmentMapper:
         }
         data = {k: v for k, v in data.items() if v is not None}
 
-        # History replay: the chair may map to a cabinet that is inactive
-        # today; the appointment still belongs there (#1237).
+        # History replay: the patient may be archived, the professional gone and
+        # the cabinet inactive today; the appointment still belongs there (#1237).
         appointment = await AppointmentService.create_appointment(
             ctx.db,
             ctx.clinic_id,
             data,
             created_by=ctx.created_by,
-            allow_inactive_cabinet=True,
+            historical_import=True,
             send_patient_notification=False,
         )
         await ctx.resolver.set(

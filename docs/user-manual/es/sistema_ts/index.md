@@ -27,7 +27,9 @@ Ambas páginas están en **Ajustes → Facturación e impuestos**:
   año con el plazo del **31 de enero** y los recuentos, y el tipo de gasto
   (`tipoSpesa`) por tratamiento del catálogo.
 - **Envíos al Sistema TS** — cada documento enviado, con su estado,
-  protocollo y mensajes; reintentar tras un rechazo; enviar ahora.
+  protocollo y mensajes; reintentar tras un rechazo; enviar ahora. Si ya
+  hay un envío en marcha, **Enviar ahora** muestra ceros; lo que ese envío
+  no incluya sale en el siguiente.
 
 En la ficha del paciente, la tarjeta **Oposición Sistema TS** registra la
 objeción del paciente: los documentos se envían igualmente, pero sin el

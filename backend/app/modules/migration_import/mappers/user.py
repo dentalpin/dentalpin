@@ -21,6 +21,8 @@ Behaviour:
   the same person appears as both ``user`` and ``professional`` in
   the source — the professional mapper landed first and created the
   User).
+- An email that belongs to staff of another clinic is never attached: the
+  row gets its own account with a placeholder email (``_accounts.py``).
 - Create the User with a non-loginable password hash (matches
   ``professional.py`` pattern). The admin must send a reset link
   before the imported person can sign in.
@@ -34,15 +36,15 @@ Behaviour:
 
 from __future__ import annotations
 
-import secrets
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.core.auth.models import ClinicMembership, User
 from app.core.auth.rbac import resolve_role_id
 
+from ._accounts import disabled_password_hash, resolve_account
 from .base import MapperContext
 
 
@@ -69,20 +71,14 @@ class UserMapper:
         if not email:
             email = f"migrado+user-{canonical_uuid[:8]}@dental-bridge.local"
 
-        # Addresses written before #840 can carry capitals; match them, or the
-        # import mints a second, unusable account for the same mailbox.
-        existing_user = await ctx.db.execute(
-            select(User)
-            .where(func.lower(User.email) == email)
-            .order_by(User.created_at, User.id)
-            .limit(1)
+        user, email = await resolve_account(
+            ctx, email=email, entity_type="user", source_id=source_id
         )
-        user = existing_user.scalar_one_or_none()
         if user is None:
             user = User(
                 id=uuid4(),
                 email=email,
-                password_hash=f"!migration_disabled:{secrets.token_urlsafe(32)}",
+                password_hash=disabled_password_hash(),
                 first_name=first_name,
                 last_name=last_name,
                 is_active=not bool(payload.get("deactivated", False)),

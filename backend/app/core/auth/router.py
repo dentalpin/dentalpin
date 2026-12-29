@@ -664,7 +664,8 @@ async def create_user_invite_link(
 
     Works for brand-new accounts (created without a password) and as an
     admin-driven password reset for existing ones. The link is a bearer
-    secret: the client shows it once for the admin to copy / share.
+    secret: the client shows it once for the admin to copy / share. For a
+    member of several clinics the caller must administer all of them.
     """
     result = await db.execute(
         select(User)
@@ -674,6 +675,7 @@ async def create_user_invite_link(
     user = result.scalar_one_or_none()
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    await _refuse_unless_admin_of_all_clinics(db, ctx, user.id)
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is inactive")
 
@@ -730,6 +732,40 @@ async def set_password_from_invite(
     return await _finish_primary_auth(request, response, db, user)
 
 
+async def _refuse_unless_admin_of_all_clinics(
+    db: AsyncSession, ctx: ClinicContext, user_id: UUID
+) -> None:
+    """403 when a member of several clinics isn't administered in all of them.
+
+    The account (login, name, active flag, password) is shared by every clinic
+    the person works in, so one clinic can't change it alone: the caller must
+    be admin in each, like the MFA reset. For staff of this clinic only, the
+    route's permission is enough (custom roles, #556). Your own account is
+    always yours to edit.
+    """
+    if user_id == ctx.user_id:
+        return
+    clinics = set(
+        await db.scalars(
+            select(ClinicMembership.clinic_id).where(ClinicMembership.user_id == user_id)
+        )
+    )
+    if clinics == {ctx.clinic_id}:
+        return
+    administered = set(
+        await db.scalars(
+            select(ClinicMembership.clinic_id).where(
+                ClinicMembership.user_id == ctx.user_id, ClinicMembership.role == "admin"
+            )
+        )
+    )
+    if clinics - administered:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only an administrator of all this user's clinics can change their account",
+        )
+
+
 async def _refuse_if_last_admin(db: AsyncSession, clinic_id: UUID, user_id: UUID) -> None:
     """400 when ``user_id`` is the clinic's only active admin.
 
@@ -765,7 +801,12 @@ async def update_user(
     __: Annotated[None, Depends(block_in_demo)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[UserWithRoleResponse]:
-    """Update a user in the current clinic (admin only)."""
+    """Update a user in the current clinic (admin only).
+
+    Role and ``is_professional`` belong to this clinic's membership. The other
+    fields belong to the account: changing one on a member of several clinics
+    needs an admin of all of them.
+    """
     # Verify user belongs to this clinic
     result = await db.execute(
         select(ClinicMembership)
@@ -782,6 +823,24 @@ async def update_user(
         )
 
     user = membership.user
+
+    # Resending an unchanged value is not a change to the account.
+    account_changes = (
+        any(
+            getattr(data, field) is not None and getattr(data, field) != getattr(user, field)
+            for field in ("first_name", "last_name", "is_active")
+        )
+        or (
+            # Stored addresses can carry capitals (#840); the payload never does.
+            data.email is not None and data.email != user.email.lower()
+        )
+        or (
+            "professional_id" in data.model_fields_set
+            and data.professional_id != user.professional_id
+        )
+    )
+    if account_changes:
+        await _refuse_unless_admin_of_all_clinics(db, ctx, user.id)
 
     # Prevent admin from deactivating themselves
     if data.is_active is False and user.id == ctx.user_id:
