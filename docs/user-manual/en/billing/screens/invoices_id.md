@@ -50,7 +50,9 @@ or issue a credit note.
   fiscal address, series + number (on `issued`). If the payer is
   not the patient, a *Different payer* chip is shown.
 - **Linked payments.** A list of `invoice_payments` with amount and
-  method, plus the **Collect** button (`issued`/`partial` invoices).
+  method (refunded or partially refunded lines show the original amount
+  struck through next to the net amount and a status badge), plus the
+  **Collect** button (`issued`/`partial` invoices).
   The payment is recorded in the `payments` module and linked here in
   the same operation. If the invoice was created from a quote, the
   payment is allocated to that quote: the quote's *Paid* card and the

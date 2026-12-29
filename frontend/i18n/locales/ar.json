@@ -3318,7 +3318,9 @@
         "upi": "UPI",
         "netbanking": "تحويل إلكتروني",
         "other": "أخرى"
-      }
+      },
+      "refunded": "مسترد",
+      "partiallyRefunded": "مسترد جزئياً"
     },
     "creditNote": {
       "title": "إشعار دائن",

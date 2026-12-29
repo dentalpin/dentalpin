@@ -3078,7 +3078,9 @@
         "upi": "UPI",
         "netbanking": "Banca online",
         "other": "Otro"
-      }
+      },
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Reembolsado parcialmente"
     },
     "creditNote": {
       "title": "Nota de crédito",

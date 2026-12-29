@@ -815,7 +815,11 @@
     },
     "credited": "Estornada",
     "partiallyCredited": "Parcialmente estornada ({amount})",
-    "creditedAmount": "Estornado"
+    "creditedAmount": "Estornado",
+    "payments": {
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Parcialmente reembolsado"
+    }
   },
   "reports": {
     "billing": {
