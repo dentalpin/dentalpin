@@ -1385,6 +1385,41 @@
       "pendingRemove": "-{count} 天待移除 | -{count} 天待移除",
       "saved": "出诊日已保存",
       "saveError": "无法保存出诊日"
+    },
+    "daySheet": {
+      "title": "Daily sheet",
+      "button": "Daily sheet",
+      "back": "Back to the agenda",
+      "print": "Print / save PDF",
+      "professional": "Professional",
+      "allProfessionals": "All (one sheet per professional)",
+      "day": "Day",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "content": "Content",
+      "presetSimple": "Agenda only",
+      "presetPrep": "Preparation",
+      "fields": {
+        "notes": "Appointment notes",
+        "last_treatment": "Last treatment",
+        "ortho": "Orthodontic instalments"
+      },
+      "notAllowed": "Your role cannot see this data, so it is not printed either.",
+      "privacyNotice": "The sheet carries health data: it is printed with a confidentiality notice.",
+      "loadError": "The sheet could not be loaded.",
+      "printError": "The PDF could not be generated.",
+      "empty": "No appointments for this day.",
+      "count": "{count} appointments",
+      "time": "Time",
+      "patient": "Patient",
+      "treatment": "Scheduled treatment",
+      "extra": "Consultation notes",
+      "none": "— no treatment indicated —",
+      "noPatient": "No patient",
+      "years": "{count} years",
+      "gap": "Free · {minutes} min",
+      "approximate": "Migrated from the previous system: approximate.",
+      "privacyNoticeRecorded": "The sheet carries health data: it is printed with a confidentiality notice and the Activity log records who printed it and what it included."
     }
   },
   "dashboard": {

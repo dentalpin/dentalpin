@@ -10,6 +10,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 
 | Event | Constant | Publishers | Subscribers |
 |-------|----------|------------|-------------|
+| `agenda.day_sheet_printed` | `EventType.AGENDA_DAY_SHEET_PRINTED` | `agenda` | `activity_journal` |
 | `agenda.visit_note_updated` | `EventType.AGENDA_VISIT_NOTE_UPDATED` | `agenda` | `patient_timeline` |
 | `appointment.cabinet_changed` | `EventType.APPOINTMENT_CABINET_CHANGED` | `agenda` | — |
 | `appointment.cancelled` | `EventType.APPOINTMENT_CANCELLED` | `agenda` | `activity_journal`, `copilot`, `integrations`, `notifications`, `patient_timeline`, `recalls`, `schedules` |
@@ -151,6 +152,14 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `verifactu.record.rejected` | `EventType.VERIFACTU_RECORD_REJECTED` | `verifactu` | `verifactu` |
 
 ## Detail
+
+### `agenda.day_sheet_printed`
+
+- **Constant:** `EventType.AGENDA_DAY_SHEET_PRINTED`
+- **Publishers:**
+  - `agenda` — `backend/app/modules/agenda/router.py`
+- **Subscribers:**
+  - `activity_journal`
 
 ### `agenda.visit_note_updated`
 

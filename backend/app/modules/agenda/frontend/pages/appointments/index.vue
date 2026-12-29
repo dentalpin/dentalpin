@@ -36,6 +36,16 @@ const { can } = usePermissions()
 const { fetchVisits } = useProfessionalVisits()
 
 const canManageVisitDays = computed(() => can(PERMISSIONS.appointments.write))
+
+// Daily sheet to hand to a professional: opens on the day shown and, when
+// exactly one professional is selected, on that professional.
+const daySheetLink = computed(() => {
+  const query: Record<string, string> = { date: formatLocalDate(currentDate.value) }
+  if (selectedProfessionals.value.length === 1 && selectedProfessionals.value[0]) {
+    query.professional = selectedProfessionals.value[0]
+  }
+  return { path: '/appointments/day-sheet', query }
+})
 const isVisitDaysModalOpen = ref(false)
 const professionalVisits = ref<ProfessionalVisit[]>([])
 
@@ -701,6 +711,16 @@ watch(isMobile, async (mobile) => {
           @click="isVisitDaysModalOpen = true"
         >
           {{ t('appointments.visitDays.button') }}
+        </UButton>
+        <UButton
+          v-if="can(PERMISSIONS.appointments.read)"
+          data-testid="day-sheet-btn"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-printer"
+          :to="daySheetLink"
+        >
+          {{ t('appointments.daySheet.button') }}
         </UButton>
         <UButton
           color="primary"

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1993): registers a provider for the agenda daily sheet with the notes attached to each appointment (gated by `clinical_notes.notes.read`).
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1678): `PATCH /notes/{id}` takes `attachment_document_ids` (append-only) and links them to the note and its owner like create, so a file attached in the edit composer is no longer left unlinked in the patient's documents. The five note surfaces send them; the diagnosis sidebar hides "bind to tooth" while editing because the edit does not change the tooth.
 - fix(#1402): the treatment note popover (`TreatmentNoteButton`) passes the `author` returned by `GET /notes` to `NoteCard` instead of rebuilding it with `full_name: null`, so it no longer shows every author as "Unknown author".

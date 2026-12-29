@@ -46,6 +46,8 @@ SUBSCRIBED_EVENT_TYPES: list[str] = [
     EventType.APPOINTMENT_COMPLETED,
     EventType.APPOINTMENT_CANCELLED,
     EventType.APPOINTMENT_NO_SHOW,
+    # Daily sheet printed (publisher passes db=db): who, day, blocks included.
+    EventType.AGENDA_DAY_SHEET_PRINTED,
     # Budgets
     EventType.BUDGET_SENT,
     EventType.BUDGET_ACCEPTED,

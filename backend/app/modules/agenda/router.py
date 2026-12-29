@@ -38,6 +38,14 @@ from .checkin import (
     render_checkin_qr,
     verify_checkin_token,
 )
+from .day_sheet import (
+    DaySheet,
+    DaySheetFieldError,
+    DaySheetFieldInfo,
+    DaySheetPermissionError,
+    DaySheetService,
+)
+from .day_sheet_pdf import DaySheetPDFService
 from .kanban_service import KanbanDayService
 from .models import Appointment
 from .schemas import (
@@ -90,6 +98,113 @@ def _localize(response: AppointmentResponse, ctx: ClinicContext) -> AppointmentR
     response.start_time = response.start_time.astimezone(tz)
     response.end_time = response.end_time.astimezone(tz)
     return response
+
+
+# --- Daily sheet --------------------------------------------------------
+
+
+def _parse_sheet_fields(raw: str | None) -> list[str]:
+    return [part.strip() for part in (raw or "").split(",") if part.strip()]
+
+
+async def _build_day_sheet(
+    ctx: ClinicContext,
+    db: AsyncSession,
+    day: date_type,
+    professional_id: UUID | None,
+    fields: str | None,
+    lang: str,
+) -> DaySheet:
+    try:
+        return await DaySheetService.build(
+            db,
+            ctx,
+            day=day,
+            professional_id=professional_id,
+            fields=_parse_sheet_fields(fields),
+            lang=lang,
+        )
+    except DaySheetPermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except DaySheetFieldError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/day-sheet/fields", response_model=ApiResponse[list[DaySheetFieldInfo]])
+async def get_day_sheet_fields(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[list[DaySheetFieldInfo]]:
+    """Optional blocks of the daily sheet and which of them the caller may print."""
+    return ApiResponse(data=await DaySheetService.field_info(db, ctx))
+
+
+@router.get("/day-sheet", response_model=ApiResponse[DaySheet])
+async def get_day_sheet(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    day: date_type = Query(..., alias="date"),
+    professional_id: UUID | None = None,
+    fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
+    lang: str = Query(default="es", max_length=10),
+) -> ApiResponse[DaySheet]:
+    """Appointments of one day (clinic calendar) per professional, for the screen preview."""
+    return ApiResponse(data=await _build_day_sheet(ctx, db, day, professional_id, fields, lang))
+
+
+@router.get("/day-sheet.pdf")
+async def get_day_sheet_pdf(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    day: date_type = Query(..., alias="date"),
+    professional_id: UUID | None = None,
+    fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
+    lang: str = Query(default="es", max_length=10),
+) -> Response:
+    """The same sheet as a PDF; printing it is recorded (who, day, blocks, count)."""
+    from datetime import UTC, datetime
+
+    from app.core.events import EventType, event_bus
+
+    sheet = await _build_day_sheet(ctx, db, day, professional_id, fields, lang)
+    printed_at = datetime.now(safe_zone(ctx.clinic.timezone))
+    try:
+        pdf = DaySheetPDFService.generate_pdf(
+            ctx.clinic,
+            sheet,
+            locale=lang,
+            printed_by=f"{ctx.user.first_name} {ctx.user.last_name}".strip(),
+            printed_at=printed_at,
+        )
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="PDF generation unavailable"
+        ) from exc
+    await event_bus.publish(
+        EventType.AGENDA_DAY_SHEET_PRINTED,
+        {
+            "clinic_id": str(ctx.clinic_id),
+            "user_id": str(ctx.user_id),
+            "date": day.isoformat(),
+            "professional_ids": [str(p.professional_id) for p in sheet.professionals],
+            "fields": sheet.fields,
+            "appointment_count": sum(p.appointment_count for p in sheet.professionals),
+            "occurred_at": datetime.now(UTC).isoformat(),
+        },
+        db=db,
+    )
+    await db.commit()
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="day-sheet-{day.isoformat()}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 class LastVisitProfessional(BaseModel):
@@ -783,12 +898,12 @@ async def public_appointment_checkin(
         # precisely instead of failing silently).
         detail = e.code if e.code == "window_closed" else f"{e.code}:{e.local_start}"
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=detail,
         ) from e
     except (InvalidTransitionError, CabinetRequiredError) as e:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=str(e),
         ) from e
     await db.commit()

@@ -29,6 +29,7 @@ referenced in that file.
 | `appointment.no_show` | → no-show | patient_timeline |
 | `appointment.cabinet_changed` | Cabinet reassigned | — |
 | `agenda.visit_note_updated` | Visit note / completion flag edited on an appointment-treatment | patient_timeline |
+| `agenda.day_sheet_printed` | A daily sheet PDF was generated (payload: `user_id`, `date`, `professional_ids`, `fields`, `appointment_count`; no patient data) | activity_journal |
 
 Payloads carry `clinic_id`, `appointment_id`, and (where relevant)
 `patient_id` / `professional_id` / status fields. See the module
