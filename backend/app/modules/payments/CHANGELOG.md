@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1840): `on_treatment_deleted` refuses direct odontogram deletion (409) when the treatment has session earned entries (`source_session_id IS NOT NULL`); standalone NULL-session rows continue to be un-booked in the same transaction (#896).
+
 - refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
