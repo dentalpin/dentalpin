@@ -3243,7 +3243,26 @@
       "willApply": "Sera imputé",
       "remainingAfter": "Restant dû après imputation",
       "confirm": "Imputer {amount}",
-      "empty": "Aucun acompte disponible pour ce patient."
+      "empty": "Aucun acompte disponible pour ce patient.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "Encaissé sans facture",
+      "budgetSectionTitle": "Encaissés sur devis sans facture",
+      "budgetChoiceNone": "Ne pas appliquer ce paiement",
+      "budgetChoiceLink": "Cette facture appartient au devis {number}",
+      "budgetChoiceLinkHint": "Lie la facture au devis ; le montant encaissé du devis reste inchangé.",
+      "budgetChoiceMove": "Transférer ce paiement sur cette facture",
+      "budgetChoiceMoveHint": "Transfère uniquement le montant nécessaire du devis vers cette facture.",
+      "budgetMoveWarning": "Le devis {number} aura {amount} encaissés en moins.",
+      "unmatchedLinesNoticeTitle": "Lignes non liées au devis",
+      "unmatchedLinesNotice": "{count} ligne(s) ne correspondent à aucune ligne du devis ; le devis pourra encore proposer de les facturer."
     },
     "tooth": "Dent",
     "vat": "TVA",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "Erreur lors de l'imputation des acomptes"
     },
     "newItemsPending": "Nouvelles lignes en attente d'enregistrement",
-    "linkedPlan": "Plan de traitement"
+    "linkedPlan": "Plan de traitement",
+    "matchingBudget": {
+      "title": "Devis correspondant",
+      "questionSingle": "Cette facture appartient-elle au devis {number} ?",
+      "questionMultiple": "Cette facture correspond à plusieurs devis du patient. Auquel correspond-elle ?",
+      "explanation": "La lier au devis permet d'appliquer automatiquement les paiements déjà encaissés sur ce devis lors de l'émission.",
+      "installmentNote": "Comme le montant correspond à une mensualité, la facture sera liée au devis sans marquer toute la ligne comme facturée.",
+      "keepStandalone": "Non, créer comme facture indépendante",
+      "confirmLink": "Oui, lier à {number}",
+      "confirmStandalone": "Créer une facture indépendante",
+      "linkAndIssue": "Lier au devis et émettre"
+    }
   },
   "reports": {
     "reassignPerformer": {

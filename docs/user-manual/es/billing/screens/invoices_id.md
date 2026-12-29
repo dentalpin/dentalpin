@@ -22,6 +22,7 @@ related_endpoints:
   - POST /api/v1/billing/invoices/{invoice_id}/credit-note
   - POST /api/v1/billing/invoices/{invoice_id}/issue
   - POST /api/v1/billing/invoices/{invoice_id}/items
+  - POST /api/v1/billing/invoices/{invoice_id}/link-budget
   - POST /api/v1/billing/invoices/{invoice_id}/payments
   - POST /api/v1/billing/invoices/{invoice_id}/send-email
   - POST /api/v1/billing/invoices/{invoice_id}/void
@@ -56,7 +57,10 @@ se emite un abono.
   dirección fiscal y serie + número (en `issued`). Si el pagador no
   es el paciente se ve un chip *Pagador distinto*.
 - **Cobros enlazados.** Listado de `invoice_payments` con importe y
-  método, y el botón **Cobrar** (facturas `issued`/`partial`). El
+  método, y el botón **Cobrar** (facturas `issued`/`partial`). En facturas
+  sueltas, **Aplicar adelantos** también lista los cobros guardados en un
+  presupuesto vivo y permite elegir explícitamente entre ligar la factura
+  a ese presupuesto o pasar solo el importe necesario a la factura. El
   cobro se registra en el módulo `payments` y se enlaza aquí en la
   misma operación. Si la factura nació de un presupuesto, el cobro
   se asigna a ese presupuesto: la tarjeta *Cobrado* del presupuesto

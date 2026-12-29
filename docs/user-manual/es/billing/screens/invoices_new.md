@@ -6,6 +6,7 @@ related_endpoints:
   - GET /api/v1/billing/series
   - GET /api/v1/billing/issue-requirements
   - POST /api/v1/billing/invoices
+  - POST /api/v1/billing/invoices/matching-budgets
   - POST /api/v1/billing/invoices/{invoice_id}/items
 related_permissions:
   - billing.read
@@ -55,8 +56,12 @@ Para facturar a partir de un presupuesto aceptado usa la
 3. Revisa totales (subtotal, descuento, IVA, total). El descuento
    de cada línea se resta antes del IVA, así que los totales de las
    filas y el resumen coinciden con el borrador que se guarda.
-4. **Guardar**. La factura nace en `draft`. Para emitirla, abre el
-   [detalle](./invoices_id.md) y pulsa **Emitir**.
+4. **Guardar**. Si el paciente tiene presupuestos vivos con líneas
+   coincidentes sin facturar del catálogo, la pantalla pregunta si esta
+   factura pertenece a ese presupuesto (enlazando presupuesto y líneas
+   cuando coincide el precio, o solo el presupuesto en cuotas para no
+   agotar la línea completa). La factura nace en `draft`. Para emitirla,
+   abre el [detalle](./invoices_id.md) y pulsa **Emitir**.
 
 ## Permisos
 

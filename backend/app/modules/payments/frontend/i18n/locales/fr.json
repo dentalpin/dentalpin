@@ -145,7 +145,8 @@
       "settled": "Devis entièrement encaissé",
       "history": "Historique des paiements",
       "payment": "Paiement",
-      "emptyDetailed": "Aucun paiement enregistré pour le moment. Utilisez « Encaisser » pour enregistrer le premier."
+      "emptyDetailed": "Aucun paiement enregistré pour le moment. Utilisez « Encaisser » pour enregistrer le premier.",
+      "acceptToCollectHint": "Acceptez le devis pour encaisser ici, ou émettez la facture et encaissez depuis la facture."
     },
     "budgetCollect": {
       "title": "Encaisser le devis",

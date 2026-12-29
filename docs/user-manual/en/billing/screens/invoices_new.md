@@ -6,6 +6,7 @@ related_endpoints:
   - GET /api/v1/billing/series
   - GET /api/v1/billing/issue-requirements
   - POST /api/v1/billing/invoices
+  - POST /api/v1/billing/invoices/matching-budgets
   - POST /api/v1/billing/invoices/{invoice_id}/items
 related_permissions:
   - billing.read
@@ -55,7 +56,11 @@ entry errors.
 3. Review totals (subtotal, discount, VAT, total). Each line's
    discount comes off before VAT, so the row totals and the summary
    match the draft that gets saved.
-4. **Save**. The invoice is born in `draft`. To issue, open the
+4. **Save**. If the patient has live quotes with matching uninvoiced
+   catalog lines, the form asks whether this invoice belongs to that
+   quote (linking the quote and matching lines automatically, or linking
+   only the quote for installment amounts so the full quote line is not
+   exhausted). The invoice is born in `draft`. To issue, open the
    [detail](./invoices_id.md) and click **Issue**.
 
 ## Permissions

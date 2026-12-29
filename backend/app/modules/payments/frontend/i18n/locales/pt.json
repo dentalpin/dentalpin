@@ -145,7 +145,8 @@
       "settled": "Orçamento totalmente cobrado",
       "history": "Histórico de pagamentos",
       "payment": "Pagamento",
-      "emptyDetailed": "Ainda não foram cobrados pagamentos. Use \"Cobrar\" para registar o primeiro."
+      "emptyDetailed": "Ainda não foram cobrados pagamentos. Use \"Cobrar\" para registar o primeiro.",
+      "acceptToCollectHint": "Aceite o orçamento para cobrar a partir daqui, ou emita a fatura e cobre a partir da fatura."
     },
     "budgetCollect": {
       "title": "Cobrar orçamento",

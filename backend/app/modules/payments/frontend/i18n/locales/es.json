@@ -145,7 +145,8 @@
       "settled": "Cobrado completo",
       "history": "Historial de cobros",
       "payment": "Cobro",
-      "emptyDetailed": "Aún no hay cobros. Pulsa \"Cobrar\" para registrar el primero."
+      "emptyDetailed": "Aún no hay cobros. Pulsa \"Cobrar\" para registrar el primero.",
+      "acceptToCollectHint": "Acepta el presupuesto para cobrar desde aquí, o emite la factura y cobra desde la factura."
     },
     "budgetCollect": {
       "title": "Cobrar presupuesto",

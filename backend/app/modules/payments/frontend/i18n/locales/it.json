@@ -145,7 +145,8 @@
       "settled": "Preventivo incassato per intero",
       "history": "Storico pagamenti",
       "payment": "Pagamento",
-      "emptyDetailed": "Nessun pagamento incassato finora. Usa \"Incassa\" per registrare il primo."
+      "emptyDetailed": "Nessun pagamento incassato finora. Usa \"Incassa\" per registrare il primo.",
+      "acceptToCollectHint": "Accetta il preventivo per incassare da qui, oppure emetti la fattura e incassa dalla fattura."
     },
     "budgetCollect": {
       "title": "Incassa preventivo",

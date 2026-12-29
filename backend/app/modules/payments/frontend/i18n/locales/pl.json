@@ -145,7 +145,8 @@
       "settled": "Kosztorys w pełni opłacony",
       "history": "Historia płatności",
       "payment": "Płatność",
-      "emptyDetailed": "Nie pobrano jeszcze żadnych płatności. Użyj „Przyjmij płatność”, aby zarejestrować pierwszą."
+      "emptyDetailed": "Nie pobrano jeszcze żadnych płatności. Użyj „Przyjmij płatność”, aby zarejestrować pierwszą.",
+      "acceptToCollectHint": "Zaakceptuj kosztorys, aby pobrać płatność tutaj, lub wystaw fakturę i pobierz płatność na fakturze."
     },
     "budgetCollect": {
       "title": "Przyjmij płatność za kosztorys",

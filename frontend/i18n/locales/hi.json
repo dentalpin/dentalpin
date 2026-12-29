@@ -3243,7 +3243,26 @@
       "willApply": "लागू होगा",
       "remainingAfter": "लागू करने के बाद शेष",
       "confirm": "{amount} लागू करें",
-      "empty": "इस मरीज़ के लिए कोई अग्रिम भुगतान उपलब्ध नहीं है।"
+      "empty": "इस मरीज़ के लिए कोई अग्रिम भुगतान उपलब्ध नहीं है।",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "बिना चालान के एकत्रित",
+      "budgetSectionTitle": "बिना चालान के कोटेशन में एकत्रित",
+      "budgetChoiceNone": "यह भुगतान लागू न करें",
+      "budgetChoiceLink": "यह चालान कोटेशन {number} का है",
+      "budgetChoiceLinkHint": "चालान को कोटेशन से जोड़ता है; कोटेशन की एकत्रित राशि नहीं बदलती।",
+      "budgetChoiceMove": "भुगतान इस चालान पर स्थानांतरित करें",
+      "budgetChoiceMoveHint": "कोटेशन से केवल आवश्यक राशि इस चालान पर ले जाता है।",
+      "budgetMoveWarning": "कोटेशन {number} में {amount} कम एकत्रित रहेगा।",
+      "unmatchedLinesNoticeTitle": "कोटेशन से न जुड़ी पंक्तियाँ",
+      "unmatchedLinesNotice": "{count} पंक्ति(याँ) कोटेशन से मेल नहीं खातीं; कोटेशन उन्हें फिर से बिल करने का सुझाव दे सकता है।"
     },
     "tooth": "दाँत",
     "vat": "VAT",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "अग्रिम भुगतान लागू करने में त्रुटि"
     },
     "newItemsPending": "नई मदें सहेजना बाकी",
-    "linkedPlan": "उपचार योजना"
+    "linkedPlan": "उपचार योजना",
+    "matchingBudget": {
+      "title": "Matching quote",
+      "questionSingle": "Does this invoice belong to quote {number}?",
+      "questionMultiple": "This invoice matches several quotes for this patient. Which one does it belong to?",
+      "explanation": "Linking it to the quote lets payments already collected on that quote apply automatically when issued.",
+      "installmentNote": "Because the amount is an installment, the invoice will link to the quote without marking the full quote line as invoiced.",
+      "keepStandalone": "No, keep as standalone invoice",
+      "confirmLink": "Yes, link to {number}",
+      "confirmStandalone": "Create standalone invoice",
+      "linkAndIssue": "Link to quote and issue"
+    }
   },
   "reports": {
     "reassignPerformer": {

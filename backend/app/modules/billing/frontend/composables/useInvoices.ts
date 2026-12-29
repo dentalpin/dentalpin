@@ -19,6 +19,8 @@ import type {
   InvoiceSendRequest,
   InvoiceStatus,
   InvoiceUpdate,
+  MatchingBudgetCandidate,
+  MatchingBudgetItemProbe,
   OnAccountPaymentCandidate,
   PaginatedResponse,
   PatientBillingSummary,
@@ -472,6 +474,35 @@ export function useInvoices() {
     }
   }
 
+  async function findMatchingBudgets(
+    patientId: string,
+    items: MatchingBudgetItemProbe[]
+  ): Promise<MatchingBudgetCandidate[]> {
+    try {
+      const response = await api.post<ApiResponse<MatchingBudgetCandidate[]>>(
+        '/api/v1/billing/invoices/matching-budgets',
+        { patient_id: patientId, items },
+        { errorToast: false }
+      )
+      return response.data ?? []
+    } catch {
+      return []
+    }
+  }
+
+  async function linkInvoiceToBudget(
+    invoiceId: string,
+    budgetId: string,
+    linkItems: boolean = true
+  ): Promise<Invoice> {
+    const response = await api.post<ApiResponse<Invoice>>(
+      `/api/v1/billing/invoices/${invoiceId}/link-budget`,
+      { budget_id: budgetId, link_items: linkItems },
+      { errorToast: false }
+    )
+    return response.data
+  }
+
   // ============================================================================
   // PDF
   // ============================================================================
@@ -622,6 +653,8 @@ export function useInvoices() {
 
     // Patient Summary
     fetchPatientSummary,
+    findMatchingBudgets,
+    linkInvoiceToBudget,
 
     // PDF
     downloadPDF,

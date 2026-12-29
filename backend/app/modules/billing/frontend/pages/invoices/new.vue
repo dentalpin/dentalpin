@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { InvoiceItemCreate, Patient, VatType } from '~~/app/types'
+import type { InvoiceItemCreate, MatchingBudgetCandidate, Patient, VatType } from '~~/app/types'
 import { useRecipientTaxIdRequired } from '../../composables/useRecipientTaxIdRequired'
 import { errorMessage } from '~~/app/utils/error'
 import { lineAmounts, sumLineAmounts, type LineAmounts } from '../../utils/lineAmounts'
@@ -8,7 +8,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
-const { createInvoice } = useInvoices()
+const { createInvoice, findMatchingBudgets } = useInvoices()
 const { currentClinic, fetchClinic, defaultPaymentTermDays } = useClinic()
 const api = useApi()
 const recipientTaxIdRequired = useRecipientTaxIdRequired()
@@ -38,6 +38,14 @@ const items = ref<InvoiceItemCreate[]>([])
 
 // Item modal state
 const isItemModalOpen = ref(false)
+
+// Matching quote prompt (D2/D4)
+const showMatchingBudgetModal = ref(false)
+const matchingBudgets = ref<MatchingBudgetCandidate[]>([])
+const selectedMatchingBudgetId = ref<string | null>(null)
+const selectedMatchingBudget = computed(() =>
+  matchingBudgets.value.find(b => b.budget_id === selectedMatchingBudgetId.value) ?? null
+)
 
 function openAddItemModal() {
   isItemModalOpen.value = true
@@ -101,6 +109,53 @@ const totals = computed(() => sumLineAmounts(items.value.map(getItemAmounts)))
 const { format: formatCurrency } = useCurrency()
 
 // Submit
+async function submitInvoice(matchedBudget: MatchingBudgetCandidate | null) {
+  isLoading.value = true
+  try {
+    const matchByIndex = new Map<number, string>()
+    if (matchedBudget) {
+      for (const m of matchedBudget.matches) {
+        if (m.exact_price_match && m.budget_item_id) {
+          matchByIndex.set(m.item_index, m.budget_item_id)
+        }
+      }
+    }
+    const payloadItems = items.value.map((item, idx) => {
+      const budgetItemId = matchByIndex.get(idx)
+      return budgetItemId ? { ...item, budget_item_id: budgetItemId } : item
+    })
+    const invoice = await createInvoice({
+      patient_id: form.value.patient_id,
+      payment_term_days: form.value.payment_term_days,
+      due_date: form.value.due_date || undefined,
+      internal_notes: form.value.internal_notes || undefined,
+      public_notes: form.value.public_notes || undefined,
+      budget_id: matchedBudget?.budget_id,
+      items: payloadItems
+    })
+
+    toast.add({
+      title: t('common.success'),
+      description: t('invoice.messages.created'),
+      color: 'success'
+    })
+
+    showMatchingBudgetModal.value = false
+    const queryParams = comesFromPatient.value
+      ? `?from=patient&patientId=${route.query.patient_id}`
+      : ''
+    router.push(`/invoices/${invoice.id}${queryParams}`)
+  } catch (e) {
+    toast.add({
+      title: t('common.error'),
+      description: errorMessage(e, t('invoice.errors.create')),
+      color: 'error'
+    })
+  } finally {
+    isLoading.value = false
+  }
+}
+
 async function handleSubmit() {
   if (!form.value.patient_id) {
     toast.add({
@@ -120,38 +175,27 @@ async function handleSubmit() {
     return
   }
 
-  isLoading.value = true
-
-  try {
-    const invoice = await createInvoice({
-      patient_id: form.value.patient_id,
-      payment_term_days: form.value.payment_term_days,
-      due_date: form.value.due_date || undefined,
-      internal_notes: form.value.internal_notes || undefined,
-      public_notes: form.value.public_notes || undefined,
-      items: items.value
-    })
-
-    toast.add({
-      title: t('common.success'),
-      description: t('invoice.messages.created'),
-      color: 'success'
-    })
-
-    // Preserve patient context
-    const queryParams = comesFromPatient.value
-      ? `?from=patient&patientId=${route.query.patient_id}`
-      : ''
-    router.push(`/invoices/${invoice.id}${queryParams}`)
-  } catch (e) {
-    toast.add({
-      title: t('common.error'),
-      description: errorMessage(e, t('invoice.errors.create')),
-      color: 'error'
-    })
-  } finally {
-    isLoading.value = false
+  const probes = items.value.map(item => ({
+    catalog_item_id: item.catalog_item_id ?? null,
+    quantity: item.quantity ?? 1,
+    unit_price: Number(item.unit_price || 0)
+  }))
+  if (probes.some(p => p.catalog_item_id)) {
+    isLoading.value = true
+    try {
+      const matches = await findMatchingBudgets(form.value.patient_id, probes)
+      if (matches.length > 0) {
+        matchingBudgets.value = matches
+        selectedMatchingBudgetId.value = matches.length === 1 ? matches[0]!.budget_id : null
+        showMatchingBudgetModal.value = true
+        return
+      }
+    } finally {
+      isLoading.value = false
+    }
   }
+
+  await submitInvoice(null)
 }
 
 function goBack() {
@@ -448,5 +492,88 @@ function goBack() {
       v-model:open="isItemModalOpen"
       @added="handleItemAdded"
     />
+
+    <!-- Matching Quote Modal (D2/D4) -->
+    <UModal
+      v-model:open="showMatchingBudgetModal"
+      :title="t('invoice.matchingBudget.title')"
+      :dismissible="!isLoading"
+    >
+      <template #body>
+        <div class="space-y-3 p-4">
+          <p class="text-sm font-medium text-default">
+            {{ matchingBudgets.length === 1
+              ? t('invoice.matchingBudget.questionSingle', { number: matchingBudgets[0]!.budget_number })
+              : t('invoice.matchingBudget.questionMultiple') }}
+          </p>
+          <p class="text-xs text-subtle">
+            {{ t('invoice.matchingBudget.explanation') }}
+          </p>
+
+          <div class="space-y-2 text-sm">
+            <label
+              v-for="match in matchingBudgets"
+              :key="match.budget_id"
+              class="flex cursor-pointer items-start gap-2.5 rounded-md border border-default px-3 py-2 hover:bg-elevated"
+            >
+              <input
+                type="radio"
+                class="mt-1"
+                name="new-invoice-matching-budget"
+                :checked="selectedMatchingBudgetId === match.budget_id"
+                :disabled="isLoading"
+                @change="selectedMatchingBudgetId = match.budget_id"
+              >
+              <div class="min-w-0 flex-1">
+                <p class="font-medium text-default">
+                  {{ match.budget_number }}
+                  <span class="ms-1 text-xs font-normal text-subtle">
+                    ({{ t(`budget.status.${match.status}`) }} · {{ formatCurrency(match.total) }})
+                  </span>
+                </p>
+                <p
+                  v-if="match.has_installment_match"
+                  class="mt-0.5 text-xs text-subtle"
+                >
+                  {{ t('invoice.matchingBudget.installmentNote') }}
+                </p>
+              </div>
+            </label>
+
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-md border border-default px-3 py-2 hover:bg-elevated">
+              <input
+                type="radio"
+                name="new-invoice-matching-budget"
+                :checked="selectedMatchingBudgetId === null"
+                :disabled="isLoading"
+                @change="selectedMatchingBudgetId = null"
+              >
+              <span class="text-default">{{ t('invoice.matchingBudget.keepStandalone') }}</span>
+            </label>
+          </div>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex flex-wrap justify-end gap-2">
+          <UButton
+            variant="ghost"
+            color="neutral"
+            :disabled="isLoading"
+            @click="showMatchingBudgetModal = false"
+          >
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton
+            color="primary"
+            :loading="isLoading"
+            @click="submitInvoice(selectedMatchingBudget)"
+          >
+            {{ selectedMatchingBudget
+              ? t('invoice.matchingBudget.confirmLink', { number: selectedMatchingBudget.budget_number })
+              : t('invoice.matchingBudget.confirmStandalone') }}
+          </UButton>
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>

@@ -815,7 +815,30 @@
     },
     "credited": "Estornada",
     "partiallyCredited": "Parcialmente estornada ({amount})",
-    "creditedAmount": "Estornado"
+    "creditedAmount": "Estornado",
+    "onAccount": {
+      "onAccountSectionTitle": "Recebido sem fatura",
+      "budgetSectionTitle": "Recebidos em orçamentos sem fatura",
+      "budgetChoiceNone": "Não aplicar este pagamento",
+      "budgetChoiceLink": "Esta fatura pertence ao orçamento {number}",
+      "budgetChoiceLinkHint": "Vincula a fatura ao orçamento; o valor recebido do orçamento não muda.",
+      "budgetChoiceMove": "Mover o pagamento para esta fatura",
+      "budgetChoiceMoveHint": "Move apenas o valor necessário do orçamento para esta fatura.",
+      "budgetMoveWarning": "O orçamento {number} ficará com {amount} a menos recebidos.",
+      "unmatchedLinesNoticeTitle": "Itens não vinculados ao orçamento",
+      "unmatchedLinesNotice": "{count} item(ns) não correspondem a nenhum item do orçamento; o orçamento ainda poderá propor faturá-los."
+    },
+    "matchingBudget": {
+      "title": "Orçamento correspondente",
+      "questionSingle": "Esta fatura pertence ao orçamento {number}?",
+      "questionMultiple": "Esta fatura corresponde a vários orçamentos do paciente. A qual pertence?",
+      "explanation": "Ao vincular ao orçamento, os pagamentos já registrados nesse orçamento serão aplicados automaticamente ao emitir.",
+      "installmentNote": "Como o valor corresponde a uma parcela, a fatura será vinculada ao orçamento sem marcar o item inteiro como faturado.",
+      "keepStandalone": "Não, criar como fatura avulsa",
+      "confirmLink": "Sim, vincular a {number}",
+      "confirmStandalone": "Criar fatura avulsa",
+      "linkAndIssue": "Vincular ao orçamento e emitir"
+    }
   },
   "reports": {
     "billing": {

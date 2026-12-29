@@ -803,6 +803,36 @@ class BudgetService:
                 f"This quote belongs to plan {plan.plan_number}; reopen the plan instead"
             )
 
+        # Reject deleting a quote that already has payments or live invoices linked
+        # (raw SQL keeps budget decoupled from payments/billing; same pattern as lookup_linked_plan).
+        has_payment_alloc = (
+            await db.execute(
+                text(
+                    "SELECT 1 FROM payment_allocations "
+                    "WHERE clinic_id = :c AND target_type = 'budget' AND budget_id = :b LIMIT 1"
+                ),
+                {"c": budget.clinic_id, "b": budget.id},
+            )
+        ).first()
+        if has_payment_alloc is not None:
+            raise BudgetNotDeletableError(
+                "This quote has recorded payments and cannot be deleted; cancel it instead"
+            )
+
+        has_invoice = (
+            await db.execute(
+                text(
+                    "SELECT 1 FROM invoices "
+                    "WHERE clinic_id = :c AND budget_id = :b AND deleted_at IS NULL LIMIT 1"
+                ),
+                {"c": budget.clinic_id, "b": budget.id},
+            )
+        ).first()
+        if has_invoice is not None:
+            raise BudgetNotDeletableError(
+                "This quote has linked invoices and cannot be deleted; cancel it instead"
+            )
+
         budget.deleted_at = datetime.now(UTC)
 
         # Add history entry

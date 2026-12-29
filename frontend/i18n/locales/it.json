@@ -3243,7 +3243,26 @@
       "willApply": "Verrà imputato",
       "remainingAfter": "Residuo dopo l'imputazione",
       "confirm": "Imputa {amount}",
-      "empty": "Nessun acconto disponibile per questo paziente."
+      "empty": "Nessun acconto disponibile per questo paziente.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "Incassato senza fattura",
+      "budgetSectionTitle": "Incassati su preventivi senza fattura",
+      "budgetChoiceNone": "Non applicare questo pagamento",
+      "budgetChoiceLink": "Questa fattura è del preventivo {number}",
+      "budgetChoiceLinkHint": "Collega la fattura al preventivo; l'importo incassato del preventivo non cambia.",
+      "budgetChoiceMove": "Sposta il pagamento su questa fattura",
+      "budgetChoiceMoveHint": "Sposta solo l'importo necessario dal preventivo a questa fattura.",
+      "budgetMoveWarning": "Il preventivo {number} avrà {amount} incassati in meno.",
+      "unmatchedLinesNoticeTitle": "Righe non collegate al preventivo",
+      "unmatchedLinesNotice": "{count} riga/he non corrispondono a nessuna riga del preventivo; il preventivo potrà ancora proporre di fatturarle."
     },
     "tooth": "Dente",
     "vat": "IVA",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "Errore durante l'imputazione degli acconti"
     },
     "newItemsPending": "Nuove voci in attesa di salvataggio",
-    "linkedPlan": "Piano di cura"
+    "linkedPlan": "Piano di cura",
+    "matchingBudget": {
+      "title": "Preventivo corrispondente",
+      "questionSingle": "Questa fattura appartiene al preventivo {number}?",
+      "questionMultiple": "Questa fattura corrisponde a più preventivi del paziente. A quale appartiene?",
+      "explanation": "Collegandola al preventivo, i pagamenti già registrati su quel preventivo verranno applicati automaticamente all'emissione.",
+      "installmentNote": "Poiché l'importo corrisponde a una rata, la fattura sarà collegata al preventivo senza segnare l'intera riga come fatturata.",
+      "keepStandalone": "No, crea come fattura singola",
+      "confirmLink": "Sì, collega a {number}",
+      "confirmStandalone": "Crea fattura singola",
+      "linkAndIssue": "Collega al preventivo ed emetti"
+    }
   },
   "reports": {
     "reassignPerformer": {

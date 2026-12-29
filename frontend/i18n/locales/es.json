@@ -2998,7 +2998,17 @@
       "willApply": "Se aplicará",
       "remainingAfter": "Pendiente tras aplicar",
       "confirm": "Aplicar {amount}",
-      "empty": "No hay cobros a cuenta disponibles para este paciente."
+      "empty": "No hay cobros a cuenta disponibles para este paciente.",
+      "onAccountSectionTitle": "Cobrado sin factura",
+      "budgetSectionTitle": "Cobrados en presupuestos sin factura",
+      "budgetChoiceNone": "No aplicar este cobro",
+      "budgetChoiceLink": "Esta factura es del presupuesto {number}",
+      "budgetChoiceLinkHint": "Enlaza la factura al presupuesto; lo cobrado del presupuesto no cambia.",
+      "budgetChoiceMove": "Pasar el cobro a esta factura",
+      "budgetChoiceMoveHint": "Mueve solo el importe necesario del presupuesto a esta factura.",
+      "budgetMoveWarning": "El presupuesto {number} quedará con {amount} menos cobrados.",
+      "unmatchedLinesNoticeTitle": "Líneas sin enlazar al presupuesto",
+      "unmatchedLinesNotice": "{count} línea(s) no coinciden con ninguna línea del presupuesto; el presupuesto podrá seguir proponiendo facturarlas."
     },
     "tooth": "Diente",
     "vat": "IVA",
@@ -3228,7 +3238,18 @@
       "lastQuarter": "Trimestre anterior",
       "lastYear": "Año anterior"
     },
-    "linkedPlan": "Plan de tratamiento"
+    "linkedPlan": "Plan de tratamiento",
+    "matchingBudget": {
+      "title": "Presupuesto coincidente",
+      "questionSingle": "¿Esta factura es del presupuesto {number}?",
+      "questionMultiple": "Esta factura coincide con varios presupuestos del paciente. ¿A cuál corresponde?",
+      "explanation": "Si la ligas al presupuesto, los cobros ya guardados en ese presupuesto se unirán automáticamente al emitirla.",
+      "installmentNote": "Como el importe corresponde a una cuota, se ligará la factura al presupuesto sin marcar la línea entera como facturada.",
+      "keepStandalone": "No, crear como factura suelta",
+      "confirmLink": "Sí, ligar a {number}",
+      "confirmStandalone": "Crear factura suelta",
+      "linkAndIssue": "Ligar al presupuesto y emitir"
+    }
   },
   "reports": {
     "reassignPerformer": {

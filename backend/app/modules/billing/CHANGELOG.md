@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1985): list unlinked, unrefunded quote-held payments in the manual-invoice "Apply on-account payments" dialog with explicit per-payment choices (link the invoice and matching lines to the quote, or move the payment to the invoice); ask on a manual invoice whether it belongs to a matching live quote (`POST /invoices/matching-budgets`, `POST /invoices/{id}/link-budget`).
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.

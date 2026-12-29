@@ -3243,7 +3243,26 @@
       "willApply": "Wird angerechnet",
       "remainingAfter": "Danach noch offen",
       "confirm": "{amount} anrechnen",
-      "empty": "Für diesen Patienten ist kein Guthaben verfügbar."
+      "empty": "Für diesen Patienten ist kein Guthaben verfügbar.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "Ohne Rechnung bezahlt",
+      "budgetSectionTitle": "Auf Kostenvoranschläge ohne Rechnung bezahlt",
+      "budgetChoiceNone": "Diese Zahlung nicht anwenden",
+      "budgetChoiceLink": "Diese Rechnung gehört zum Kostenvoranschlag {number}",
+      "budgetChoiceLinkHint": "Verknüpft die Rechnung mit dem Kostenvoranschlag; der bezahlte Betrag bleibt unverändert.",
+      "budgetChoiceMove": "Zahlung auf diese Rechnung übertragen",
+      "budgetChoiceMoveHint": "Überträgt nur den benötigten Betrag vom Kostenvoranschlag auf diese Rechnung.",
+      "budgetMoveWarning": "Der Kostenvoranschlag {number} hat danach {amount} weniger bezahlt.",
+      "unmatchedLinesNoticeTitle": "Positionen nicht mit Kostenvoranschlag verknüpft",
+      "unmatchedLinesNotice": "{count} Position(en) passten zu keiner Position des Kostenvoranschlags; dieser kann sie weiterhin zur Abrechnung vorschlagen."
     },
     "tooth": "Zahn",
     "vat": "MwSt.",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "Fehler beim Anrechnen des Guthabens"
     },
     "newItemsPending": "Neue Positionen noch nicht gespeichert",
-    "linkedPlan": "Behandlungsplan"
+    "linkedPlan": "Behandlungsplan",
+    "matchingBudget": {
+      "title": "Passender Kostenvoranschlag",
+      "questionSingle": "Gehört diese Rechnung zum Kostenvoranschlag {number}?",
+      "questionMultiple": "Diese Rechnung passt zu mehreren Kostenvoranschlägen des Patienten. Zu welchem gehört sie?",
+      "explanation": "Durch die Verknüpfung werden bereits auf diesen Kostenvoranschlag erfasste Zahlungen beim Ausstellen automatisch zugeordnet.",
+      "installmentNote": "Da der Betrag einer Rate entspricht, wird die Rechnung verknüpft, ohne die gesamte Position als abgerechnet zu markieren.",
+      "keepStandalone": "Nein, als eigenständige Rechnung erstellen",
+      "confirmLink": "Ja, mit {number} verknüpfen",
+      "confirmStandalone": "Eigenständige Rechnung erstellen",
+      "linkAndIssue": "Mit Kostenvoranschlag verknüpfen und ausstellen"
+    }
   },
   "reports": {
     "reassignPerformer": {

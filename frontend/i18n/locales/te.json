@@ -3243,7 +3243,26 @@
       "willApply": "వర్తింపజేయబడుతుంది",
       "remainingAfter": "తర్వాత మిగిలేది",
       "confirm": "{amount} వర్తింపజేయండి",
-      "empty": "ఈ రోగికి అందుబాటులో ఉన్న ముందస్తు చెల్లింపులు లేవు."
+      "empty": "ఈ రోగికి అందుబాటులో ఉన్న ముందస్తు చెల్లింపులు లేవు.",
+      "modalTitle": "Apply payments on account",
+      "modalDescription": "Select existing on-account payments to link to this invoice. Oldest payments are preselected first up to the balance due.",
+      "totalPayment": "Total",
+      "available": "Available",
+      "balanceDue": "Balance due",
+      "willApply": "Will apply",
+      "remainingAfter": "Remaining after",
+      "confirm": "Apply {amount}",
+      "empty": "No available on-account payments for this patient.",
+      "onAccountSectionTitle": "బిల్లు లేకుండా వసూలు చేసినవి",
+      "budgetSectionTitle": "బిల్లు లేకుండా కోటేషన్లలో వసూలు చేసినవి",
+      "budgetChoiceNone": "ఈ చెల్లింపును వర్తింపజేయవద్దు",
+      "budgetChoiceLink": "ఈ బిల్లు కోటేషన్ {number} కు చెందినది",
+      "budgetChoiceLinkHint": "బిల్లును కోటేషన్‌కు లింక్ చేస్తుంది; కోటేషన్ వసూలు మొత్తం మారదు.",
+      "budgetChoiceMove": "చెల్లింపును ఈ బిల్లుకు మార్చండి",
+      "budgetChoiceMoveHint": "అవసరమైన మొత్తాన్ని మాత్రమే కోటేషన్ నుండి ఈ బిల్లుకు మారుస్తుంది.",
+      "budgetMoveWarning": "కోటేషన్ {number} లో {amount} తక్కువ వసూలు కనిపిస్తుంది.",
+      "unmatchedLinesNoticeTitle": "కోటేషన్‌కు లింక్ కాని లైన్లు",
+      "unmatchedLinesNotice": "{count} లైన్(లు) కోటేషన్‌తో సరిపోలలేదు; కోటేషన్ వాటిని మళ్లీ బిల్ చేయమని చూపించవచ్చు."
     },
     "tooth": "దంతం",
     "vat": "పన్ను",
@@ -3474,7 +3493,18 @@
       "applyOnAccount": "ముందస్తు చెల్లింపులను వర్తింపజేయడంలో లోపం"
     },
     "newItemsPending": "కొత్త అంశాలు సేవ్ చేయాల్సి ఉంది",
-    "linkedPlan": "చికిత్స ప్రణాళిక"
+    "linkedPlan": "చికిత్స ప్రణాళిక",
+    "matchingBudget": {
+      "title": "Matching quote",
+      "questionSingle": "Does this invoice belong to quote {number}?",
+      "questionMultiple": "This invoice matches several quotes for this patient. Which one does it belong to?",
+      "explanation": "Linking it to the quote lets payments already collected on that quote apply automatically when issued.",
+      "installmentNote": "Because the amount is an installment, the invoice will link to the quote without marking the full quote line as invoiced.",
+      "keepStandalone": "No, keep as standalone invoice",
+      "confirmLink": "Yes, link to {number}",
+      "confirmStandalone": "Create standalone invoice",
+      "linkAndIssue": "Link to quote and issue"
+    }
   },
   "reports": {
     "reassignPerformer": {
