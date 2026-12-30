@@ -35,6 +35,9 @@ resolves this module's links for the performed catalog item and calls
 `InventoryService.apply_consumption` with the `(item_id, quantity)`
 pairs, skipping links to a deactivated inventory item (#1930; the
 links stay, the list and the tool flag them with `item_is_active`).
+For `pricing_strategy=per_tooth`, multiply each link quantity by the
+length of `tooth_numbers` (#1363). Use one quantity when no teeth are
+present, the strategy is missing, or any other strategy applies.
 Subscription inversion (#226): this module already depends on
 inventory, so subscribing here avoids a dependency cycle and raw
 cross-module SQL. Payload keys read: `clinic_id`, `catalog_item_id`,

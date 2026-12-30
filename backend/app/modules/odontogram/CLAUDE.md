@@ -68,6 +68,8 @@ None.
   In planning mode remove items through the plan list, never the global chip.
 - **`price_snapshot` is the whole treatment's price** (#1014): per-tooth and
   per-role pricing are already applied, so `unit_price` carries it as is.
+  The performed event also carries the catalog's `pricing_strategy` (null
+  without a catalog item) for consumable quantities, not price calculation.
 - **`unit_price: null` on `treatment.performed` is a contract**, not a
   missing field: `perform(publish_price=False)` is how treatment_plan
   finalizes a sessioned item whose amounts were already booked
