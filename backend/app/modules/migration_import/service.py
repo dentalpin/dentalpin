@@ -51,6 +51,7 @@ from .mappers import (
 )
 from .mappers.base import unfinished_job_ids
 from .mappers.budget_line import BudgetLineMapper
+from .mappers.recall import finalise_recall_history
 from .models import EntityMapping, FileStaging, ImportJob, ImportWarning
 from .schemas import (
     EntityPreview,
@@ -511,6 +512,7 @@ class ImportJobService:
 
             for entity_type in entity_types:
                 mapper = mappers.get(entity_type, fallback)
+                recall_uuids: list[str] = []
                 processed_in_batch = 0
                 for row in _pipeline_rows(handle, entity_type):
                     canonical_uuid, source_id, source_system, payload_json, raw_json, _ts = row
@@ -538,7 +540,7 @@ class ImportJobService:
                     # releases it.
                     try:
                         async with db.begin_nested():
-                            await mapper.apply(
+                            mapped_id = await mapper.apply(
                                 ctx,
                                 entity_type=entity_type,
                                 payload=payload,
@@ -547,6 +549,8 @@ class ImportJobService:
                                 source_id=source_id,
                                 source_system=source_system,
                             )
+                        if entity_type == "recall" and mapped_id is not None:
+                            recall_uuids.append(canonical_uuid)
                     except Exception as exc:
                         # Savepoint already rolled back. One entity blowing
                         # up does not fail the whole job — surface it as a
@@ -593,6 +597,9 @@ class ImportJobService:
                 # progress event covering the trailing rows.
                 if processed_in_batch:
                     job.processed_entities = job.processed_entities + processed_in_batch
+                if recall_uuids:
+                    await db.flush()
+                    await finalise_recall_history(ctx, recall_uuids)
                 await db.commit()
                 if processed_in_batch:
                     await publish_entity_persisted(job.id, entity_type, processed_in_batch)

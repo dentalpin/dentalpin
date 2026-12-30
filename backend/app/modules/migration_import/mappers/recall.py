@@ -26,10 +26,14 @@ from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
-from app.modules.recalls.models import Recall
+from sqlalchemy import String, and_, any_, bindparam, func, select, update
+from sqlalchemy.dialects.postgresql import ARRAY
 
-from ..models import ImportWarning
-from .base import MapperContext
+from app.modules.recalls.models import Recall
+from app.modules.recalls.service import ACTIVE_STATUSES
+
+from ..models import EntityMapping, ImportWarning
+from .base import MapperContext, unfinished_job_ids
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +156,62 @@ class RecallMapper:
             dentalpin_id=recall.id,
         )
         return recall.id
+
+
+async def finalise_recall_history(ctx: MapperContext, source_uuids: list[str]) -> None:
+    """Keep one active recall per patient and reason from this import (#1451).
+
+    Rank persisted rows after the last batch so source order, failed rows and
+    resumed jobs do not affect the result. A linked appointment or an active
+    recall outside this import takes precedence over the incoming history.
+    """
+    # Unfinished jobs can include other files. Use one array parameter even
+    # for exports larger than asyncpg's bind parameter limit.
+    in_file = bindparam("recall_uuids", source_uuids, type_=ARRAY(String))
+    ranked = (
+        select(
+            Recall.id,
+            EntityMapping.source_canonical_uuid.label("source_uuid"),
+            func.row_number()
+            .over(
+                partition_by=(Recall.patient_id, Recall.reason),
+                order_by=(
+                    Recall.linked_appointment_id.is_not(None).desc(),
+                    EntityMapping.id.is_(None).desc(),
+                    Recall.due_date.desc().nulls_last(),
+                    EntityMapping.source_canonical_uuid,
+                ),
+            )
+            .label("position"),
+        )
+        .outerjoin(
+            EntityMapping,
+            and_(
+                EntityMapping.clinic_id == ctx.clinic_id,
+                EntityMapping.job_id.in_(unfinished_job_ids(ctx.clinic_id, ctx.job_id)),
+                EntityMapping.entity_type == "recall",
+                EntityMapping.source_canonical_uuid == any_(in_file),
+                EntityMapping.dentalpin_id == Recall.id,
+            ),
+        )
+        .where(
+            Recall.clinic_id == ctx.clinic_id,
+            Recall.reason == "other",
+            Recall.status.in_(ACTIVE_STATUSES),
+        )
+        .subquery()
+    )
+    superseded = select(ranked.c.id).where(ranked.c.source_uuid.is_not(None), ranked.c.position > 1)
+    await ctx.db.execute(
+        update(Recall)
+        .where(
+            Recall.clinic_id == ctx.clinic_id,
+            Recall.id.in_(superseded),
+            Recall.status.in_(ACTIVE_STATUSES),
+            Recall.linked_appointment_id.is_(None),
+        )
+        .values(status="cancelled")
+    )
 
 
 async def _warn(ctx: MapperContext, source_id: str, code: str, message: str) -> None:
