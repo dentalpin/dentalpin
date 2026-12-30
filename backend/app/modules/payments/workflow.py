@@ -25,6 +25,8 @@ from app.modules.patients.models import Patient
 
 from .models import Payment, PaymentAllocation, PaymentHistory, Refund
 
+CLOSED_BUDGET_STATUSES: frozenset[str] = frozenset({"cancelled", "rejected", "expired"})
+
 
 class PaymentWorkflowError(ValueError):
     """Raised when a payment workflow precondition fails (400/422)."""
@@ -38,8 +40,10 @@ async def _validate_allocations_for_clinic(
     db: AsyncSession,
     clinic_id: UUID,
     allocations: list[dict],
+    *,
+    patient_id: UUID | None = None,
 ) -> None:
-    """Confirm every budget target exists and belongs to ``clinic_id``."""
+    """Confirm every budget target exists, belongs to the clinic/patient, and is open."""
     budget_ids = {
         a["target_id"]
         for a in allocations
@@ -49,16 +53,32 @@ async def _validate_allocations_for_clinic(
         return
 
     result = await db.execute(
-        select(Budget.id, Budget.clinic_id, Budget.status).where(Budget.id.in_(budget_ids))
+        select(
+            Budget.id,
+            Budget.clinic_id,
+            Budget.patient_id,
+            Budget.status,
+            Budget.deleted_at,
+        ).where(Budget.id.in_(budget_ids))
     )
     rows = {row.id: row for row in result.all()}
 
     for bid in budget_ids:
         row = rows.get(bid)
-        if row is None:
+        if row is None or row.deleted_at is not None:
             raise PaymentWorkflowError(f"Budget {bid} not found")
         if row.clinic_id != clinic_id:
             raise PaymentWorkflowError(f"Budget {bid} belongs to another clinic")
+        if patient_id is not None and row.patient_id != patient_id:
+            raise PaymentWorkflowError(
+                f"Budget {bid} belongs to another patient. "
+                "Choose an active budget for this patient or keep the payment on account."
+            )
+        if row.status in CLOSED_BUDGET_STATUSES:
+            raise PaymentWorkflowError(
+                f"Budget {bid} is {row.status} and cannot receive payments. "
+                "Choose an active budget or keep the payment on account."
+            )
 
 
 def _allocations_sum(allocations: list[dict]) -> Decimal:
@@ -160,7 +180,7 @@ async def record_payment(
     if patient is None:
         raise PaymentWorkflowError("Patient not found")
 
-    await _validate_allocations_for_clinic(db, clinic_id, allocations)
+    await _validate_allocations_for_clinic(db, clinic_id, allocations, patient_id=patient_id)
 
     payment = Payment(
         clinic_id=clinic_id,
@@ -282,7 +302,9 @@ async def reallocate_payment(
     if _allocations_sum(new_allocations) != payment.amount:
         raise PaymentWorkflowError("New allocations must sum to payment.amount")
 
-    await _validate_allocations_for_clinic(db, clinic_id, new_allocations)
+    await _validate_allocations_for_clinic(
+        db, clinic_id, new_allocations, patient_id=payment.patient_id
+    )
 
     previous_state = [
         {

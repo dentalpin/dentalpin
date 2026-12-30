@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#2013): `record_payment` and `reallocate_payment` now reject budget allocations targeting another patient's budget or a closed budget (`cancelled`, `rejected`, `expired`) with a clear error message advising to choose an active budget or keep the payment on account. Draft, sent, accepted, and completed budgets remain allowed.
 - refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
