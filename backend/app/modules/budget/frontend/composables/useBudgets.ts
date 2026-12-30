@@ -15,8 +15,26 @@ import type {
   BudgetStatus,
   BudgetUpdate,
   BudgetVersionList,
-  PaginatedResponse
+  PaginatedResponse,
+  RelationshipToPatient
 } from '~~/app/types'
+
+export interface TabletSignLinkCreate {
+  relationship_to_patient: RelationshipToPatient
+  signer_name?: string | null
+  signer_id_document?: string | null
+  locale?: string | null
+}
+
+export interface TabletSignLinkResponse {
+  token: string
+  url: string
+  qr_data_url: string
+  expires_at: string
+  signer_name: string
+  relationship_to_patient: RelationshipToPatient
+  signer_id_document: string | null
+}
 
 export interface BudgetSignatureMeta {
   id: string
@@ -408,6 +426,17 @@ export function useBudgets() {
     }
   }
 
+  async function createTabletSignLink(
+    id: string,
+    payload: TabletSignLinkCreate
+  ): Promise<TabletSignLinkResponse> {
+    const response = await api.post<ApiResponse<TabletSignLinkResponse>>(
+      `/api/v1/budget/budgets/${id}/tablet-sign-link`,
+      payload
+    )
+    return response.data
+  }
+
   // ============================================================================
   // Helpers
   // ============================================================================
@@ -494,6 +523,7 @@ export function useBudgets() {
 
     // Signature
     fetchSignature,
+    createTabletSignLink,
 
     // Helpers
     getStatusColor,

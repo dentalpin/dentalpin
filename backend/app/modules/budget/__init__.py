@@ -14,7 +14,14 @@ from app.core.events.types import EventType
 from app.core.plugins import BaseModule
 from app.core.scheduling import ScheduledJob
 
-from .models import Budget, BudgetAccessLog, BudgetHistory, BudgetItem, BudgetSignature
+from .models import (
+    Budget,
+    BudgetAccessLog,
+    BudgetHistory,
+    BudgetItem,
+    BudgetSignature,
+    BudgetTabletSignLink,
+)
 from .public_router import public_router
 from .router import router
 
@@ -72,7 +79,14 @@ class BudgetModule(BaseModule):
     }
 
     def get_models(self) -> list:
-        return [Budget, BudgetItem, BudgetSignature, BudgetHistory, BudgetAccessLog]
+        return [
+            Budget,
+            BudgetItem,
+            BudgetSignature,
+            BudgetHistory,
+            BudgetAccessLog,
+            BudgetTabletSignLink,
+        ]
 
     def get_tools(self) -> list:
         from . import tools

@@ -2888,7 +2888,62 @@
       },
       "saved": "सेटिंग्स सहेजी गईं"
     },
-    "pendingCounter": "अनुत्तरित अनुमान"
+    "pendingCounter": "अनुत्तरित अनुमान",
+    "tabletSign": {
+      "button": "Sign on tablet",
+      "modalTitle": "Sign quote on tablet",
+      "modalDescription": "Create a single-use link valid for 30 minutes so the patient can sign at reception.",
+      "whoSigns": "Who is signing",
+      "signerName": "Signer full name",
+      "signerNamePlaceholder": "Full name",
+      "signerIdDocument": "ID document",
+      "signerIdRequiredHint": "Required when a legal guardian or representative signs.",
+      "signerIdOptionalHint": "Optional when the patient signs.",
+      "signerIdPlaceholder": "e.g. 12345678Z",
+      "minorTitle": "Minor patient",
+      "minorHint": "A legal guardian or representative must sign with their full name and ID document.",
+      "createLink": "Create link",
+      "createError": "Could not create the tablet signing link.",
+      "openOnThisTablet": "Open on this tablet",
+      "validUntilTime": "Single-use link valid until {time}",
+      "waitingForSignature": "Waiting for the patient's signature… This screen will refresh automatically.",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "generateAnother": "Create another link",
+      "signedToastTitle": "Quote signed",
+      "signedToastBody": "The patient signed the quote on the tablet.",
+      "relation": {
+        "patient": "Patient",
+        "guardian": "Legal guardian",
+        "representative": "Representative"
+      },
+      "public": {
+        "kicker": "Dental quote",
+        "loading": "Loading your quote…",
+        "validUntil": "Valid until {date}",
+        "patientLabel": "Patient",
+        "signerLabel": "Signed by",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Included treatments",
+        "tooth": "Tooth {number}",
+        "installmentBadge": "{count} installments of {amount}",
+        "installmentsNote": "Payment plan: includes installment payments as detailed above.",
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "Tax",
+        "total": "Total",
+        "acceptanceStatement": "By signing, you accept quote {number} for {total}.",
+        "signatureOf": "Signature of {name} ({relation})",
+        "drawHint": "Draw your signature with your finger inside the box.",
+        "clear": "Clear",
+        "acceptAndSign": "Accept and sign",
+        "submitFailed": "Could not submit your signature. Your drawing is preserved; please try again.",
+        "doneTitle": "Thank you!",
+        "doneBody": "Your quote has been signed. Please return the tablet to reception.",
+        "linkErrorTitle": "Link unavailable",
+        "linkErrorBody": "This link has expired or has already been used. Please ask reception for a new link."
+      }
+    }
   },
   "notifications": {
     "messageDetail": {

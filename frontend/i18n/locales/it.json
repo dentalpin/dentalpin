@@ -2888,7 +2888,62 @@
       },
       "saved": "Impostazioni salvate"
     },
-    "pendingCounter": "Preventivi senza risposta"
+    "pendingCounter": "Preventivi senza risposta",
+    "tabletSign": {
+      "button": "Firma su tablet",
+      "modalTitle": "Firma preventivo su tablet",
+      "modalDescription": "Crea un link monouso valido per 30 minuti per far firmare il paziente in reception.",
+      "whoSigns": "Chi firma",
+      "signerName": "Nome completo del firmatario",
+      "signerNamePlaceholder": "Nome e cognome",
+      "signerIdDocument": "Documento d'identità",
+      "signerIdRequiredHint": "Obbligatorio quando firma un tutore legale o rappresentante.",
+      "signerIdOptionalHint": "Facoltativo quando firma il paziente.",
+      "signerIdPlaceholder": "Es. 12345678Z",
+      "minorTitle": "Paziente minorenne",
+      "minorHint": "Deve firmare il tutore legale o rappresentante con nome completo e documento d'identità.",
+      "createLink": "Crea link",
+      "createError": "Impossibile creare il link per la firma su tablet.",
+      "openOnThisTablet": "Apri su questo tablet",
+      "validUntilTime": "Link monouso valido fino alle {time}",
+      "waitingForSignature": "In attesa della firma del paziente… Questa schermata si aggiornerà automaticamente.",
+      "copyLink": "Copia link",
+      "copied": "Link copiato",
+      "generateAnother": "Crea un altro link",
+      "signedToastTitle": "Preventivo firmato",
+      "signedToastBody": "Il paziente ha firmato il preventivo sul tablet.",
+      "relation": {
+        "patient": "Paziente",
+        "guardian": "Tutore legale",
+        "representative": "Rappresentante"
+      },
+      "public": {
+        "kicker": "Preventivo odontoiatrico",
+        "loading": "Caricamento del preventivo…",
+        "validUntil": "Valido fino al {date}",
+        "patientLabel": "Paziente",
+        "signerLabel": "Firmatario",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Trattamenti inclusi",
+        "tooth": "Dente {number}",
+        "installmentBadge": "{count} rate da {amount}",
+        "installmentsNote": "Piano di pagamento: include pagamenti rateali come indicato sopra.",
+        "subtotal": "Subtotale",
+        "discount": "Sconto",
+        "tax": "IVA",
+        "total": "Totale",
+        "acceptanceStatement": "Firmando accetti il preventivo {number} per {total}.",
+        "signatureOf": "Firma di {name} ({relation})",
+        "drawHint": "Disegna la tua firma con il dito nel riquadro.",
+        "clear": "Cancella",
+        "acceptAndSign": "Accetta e firma",
+        "submitFailed": "Impossibile inviare la firma. Il tuo tratto è stato conservato; riprova.",
+        "doneTitle": "Grazie!",
+        "doneBody": "Il tuo preventivo è stato firmato. Restituisci il tablet in reception.",
+        "linkErrorTitle": "Link non disponibile",
+        "linkErrorBody": "Questo link è scaduto o è già stato utilizzato. Chiedi un nuovo link in reception."
+      }
+    }
   },
   "notifications": {
     "messageDetail": {

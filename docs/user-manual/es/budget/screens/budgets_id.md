@@ -25,6 +25,7 @@ related_endpoints:
   - POST /api/v1/budget/budgets/{budget_id}/send
   - POST /api/v1/budget/budgets/{budget_id}/send-reminder
   - POST /api/v1/budget/budgets/{budget_id}/set-public-code
+  - POST /api/v1/budget/budgets/{budget_id}/tablet-sign-link
   - POST /api/v1/budget/budgets/{budget_id}/unlock-public
   - PUT /api/v1/budget/budgets/{budget_id}
   - PUT /api/v1/budget/budgets/{budget_id}/items/{item_id}
@@ -37,7 +38,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/budget/frontend/pages/budgets/[id].vue
   - backend/app/modules/budget/router.py
-last_verified_commit: c02ce645
+last_verified_commit: 1eaf1b86
 ---
 
 # Detalle del presupuesto

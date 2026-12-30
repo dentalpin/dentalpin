@@ -2888,7 +2888,62 @@
       },
       "saved": "Einstellungen gespeichert"
     },
-    "pendingCounter": "Unbeantwortete Kostenvoranschläge"
+    "pendingCounter": "Unbeantwortete Kostenvoranschläge",
+    "tabletSign": {
+      "button": "Auf Tablet unterschreiben",
+      "modalTitle": "Kostenvoranschlag auf Tablet unterschreiben",
+      "modalDescription": "Erstellen Sie einen 30 Minuten gültigen Einmal-Link für die Unterschrift am Empfang.",
+      "whoSigns": "Wer unterschreibt",
+      "signerName": "Vollständiger Name des Unterzeichners",
+      "signerNamePlaceholder": "Vor- und Nachname",
+      "signerIdDocument": "Ausweisnummer",
+      "signerIdRequiredHint": "Erforderlich bei Unterschrift durch Erziehungsberechtigten oder Vertreter.",
+      "signerIdOptionalHint": "Optional bei Unterschrift durch den Patienten.",
+      "signerIdPlaceholder": "z. B. 12345678Z",
+      "minorTitle": "Minderjähriger Patient",
+      "minorHint": "Ein Erziehungsberechtigter oder Vertreter muss mit Name und Ausweisnummer unterschreiben.",
+      "createLink": "Link erstellen",
+      "createError": "Der Tablet-Unterschriftslink konnte nicht erstellt werden.",
+      "openOnThisTablet": "Auf diesem Tablet öffnen",
+      "validUntilTime": "Einmal-Link gültig bis {time}",
+      "waitingForSignature": "Warte auf die Unterschrift des Patienten… Diese Ansicht aktualisiert sich automatisch.",
+      "copyLink": "Link kopieren",
+      "copied": "Link kopiert",
+      "generateAnother": "Neuen Link erstellen",
+      "signedToastTitle": "Kostenvoranschlag unterschrieben",
+      "signedToastBody": "Der Patient hat den Kostenvoranschlag auf dem Tablet unterschrieben.",
+      "relation": {
+        "patient": "Patient",
+        "guardian": "Erziehungsberechtigter",
+        "representative": "Vertreter"
+      },
+      "public": {
+        "kicker": "Kostenvoranschlag",
+        "loading": "Kostenvoranschlag wird geladen…",
+        "validUntil": "Gültig bis {date}",
+        "patientLabel": "Patient",
+        "signerLabel": "Unterzeichner",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Enthaltene Behandlungen",
+        "tooth": "Zahn {number}",
+        "installmentBadge": "{count} Raten à {amount}",
+        "installmentsNote": "Zahlungsplan: enthält Ratenzahlungen wie oben aufgeführt.",
+        "subtotal": "Zwischensumme",
+        "discount": "Rabatt",
+        "tax": "MwSt.",
+        "total": "Gesamt",
+        "acceptanceStatement": "Mit Ihrer Unterschrift akzeptieren Sie den Kostenvoranschlag {number} über {total}.",
+        "signatureOf": "Unterschrift von {name} ({relation})",
+        "drawHint": "Zeichnen Sie Ihre Unterschrift mit dem Finger in das Feld.",
+        "clear": "Löschen",
+        "acceptAndSign": "Akzeptieren und unterschreiben",
+        "submitFailed": "Ihre Unterschrift konnte nicht gesendet werden. Ihre Zeichnung bleibt erhalten; bitte erneut versuchen.",
+        "doneTitle": "Vielen Dank!",
+        "doneBody": "Ihr Kostenvoranschlag wurde unterschrieben. Bitte geben Sie das Tablet am Empfang zurück.",
+        "linkErrorTitle": "Link nicht verfügbar",
+        "linkErrorBody": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Bitte fragen Sie am Empfang nach einem neuen Link."
+      }
+    }
   },
   "notifications": {
     "messageDetail": {

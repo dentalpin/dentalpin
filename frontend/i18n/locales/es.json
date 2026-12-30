@@ -2888,7 +2888,62 @@
       },
       "saved": "Ajustes guardados"
     },
-    "pendingCounter": "Presupuestos sin respuesta"
+    "pendingCounter": "Presupuestos sin respuesta",
+    "tabletSign": {
+      "button": "Firmar en tablet",
+      "modalTitle": "Firmar presupuesto en tablet",
+      "modalDescription": "Crea un enlace de un solo uso válido durante 30 minutos para que el paciente firme en recepción.",
+      "whoSigns": "Quién firma",
+      "signerName": "Nombre completo del firmante",
+      "signerNamePlaceholder": "Nombre y apellidos",
+      "signerIdDocument": "DNI / NIE / documento",
+      "signerIdRequiredHint": "Obligatorio cuando firma un tutor legal o representante.",
+      "signerIdOptionalHint": "Opcional cuando firma el propio paciente.",
+      "signerIdPlaceholder": "Ej. 12345678Z",
+      "minorTitle": "Paciente menor de edad",
+      "minorHint": "Debe firmar el tutor legal o representante con su nombre y documento de identidad.",
+      "createLink": "Crear enlace",
+      "createError": "No se pudo crear el enlace para firmar en tablet.",
+      "openOnThisTablet": "Abrir en esta tablet",
+      "validUntilTime": "Enlace de un solo uso válido hasta las {time}",
+      "waitingForSignature": "Esperando la firma del paciente… Esta pantalla se actualizará automáticamente.",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "generateAnother": "Crear otro enlace",
+      "signedToastTitle": "Presupuesto firmado",
+      "signedToastBody": "El paciente ha firmado el presupuesto en la tablet.",
+      "relation": {
+        "patient": "Paciente",
+        "guardian": "Tutor legal",
+        "representative": "Representante"
+      },
+      "public": {
+        "kicker": "Presupuesto dental",
+        "loading": "Cargando tu presupuesto…",
+        "validUntil": "Válido hasta el {date}",
+        "patientLabel": "Paciente",
+        "signerLabel": "Firma de",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Tratamientos incluidos",
+        "tooth": "Pieza {number}",
+        "installmentBadge": "{count} cuotas de {amount}",
+        "installmentsNote": "Forma de pago: incluye pagos en cuotas según el detalle anterior.",
+        "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "tax": "IVA",
+        "total": "Total",
+        "acceptanceStatement": "Al firmar aceptas el presupuesto {number} por {total}.",
+        "signatureOf": "Firma de {name} ({relation})",
+        "drawHint": "Dibuja tu firma con el dedo dentro del recuadro.",
+        "clear": "Borrar",
+        "acceptAndSign": "Aceptar y firmar",
+        "submitFailed": "No se pudo enviar tu firma. Tu trazo sigue guardado; inténtalo de nuevo.",
+        "doneTitle": "¡Gracias!",
+        "doneBody": "Tu presupuesto ha quedado firmado. Devuelve la tablet a recepción.",
+        "linkErrorTitle": "Enlace no disponible",
+        "linkErrorBody": "Este enlace ha caducado o ya se ha utilizado. Pide otro enlace en recepción."
+      }
+    }
   },
   "invoice": {
     "issueOnAccount": {

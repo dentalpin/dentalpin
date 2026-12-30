@@ -2888,7 +2888,62 @@
       },
       "saved": "Definições guardadas"
     },
-    "pendingCounter": "Orçamentos sem resposta"
+    "pendingCounter": "Orçamentos sem resposta",
+    "tabletSign": {
+      "button": "Assinar no tablet",
+      "modalTitle": "Assinar orçamento no tablet",
+      "modalDescription": "Crie uma ligação de utilização única válida por 30 minutos para o paciente assinar na receção.",
+      "whoSigns": "Quem assina",
+      "signerName": "Nome completo do signatário",
+      "signerNamePlaceholder": "Nome completo",
+      "signerIdDocument": "Documento de identificação",
+      "signerIdRequiredHint": "Obrigatório quando assina um tutor legal ou representante.",
+      "signerIdOptionalHint": "Opcional quando o próprio paciente assina.",
+      "signerIdPlaceholder": "Ex. 12345678Z",
+      "minorTitle": "Paciente menor de idade",
+      "minorHint": "Deve assinar o tutor legal ou representante com o seu nome e documento de identificação.",
+      "createLink": "Criar ligação",
+      "createError": "Não foi possível criar a ligação para assinatura no tablet.",
+      "openOnThisTablet": "Abrir neste tablet",
+      "validUntilTime": "Ligação de utilização única válida até às {time}",
+      "waitingForSignature": "A aguardar a assinatura do paciente… Este ecrã será atualizado automaticamente.",
+      "copyLink": "Copiar ligação",
+      "copied": "Ligação copiada",
+      "generateAnother": "Criar outra ligação",
+      "signedToastTitle": "Orçamento assinado",
+      "signedToastBody": "O paciente assinou o orçamento no tablet.",
+      "relation": {
+        "patient": "Paciente",
+        "guardian": "Tutor legal",
+        "representative": "Representante"
+      },
+      "public": {
+        "kicker": "Orçamento dentário",
+        "loading": "A carregar o seu orçamento…",
+        "validUntil": "Válido até {date}",
+        "patientLabel": "Paciente",
+        "signerLabel": "Assinatura de",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Tratamentos incluídos",
+        "tooth": "Dente {number}",
+        "installmentBadge": "{count} prestações de {amount}",
+        "installmentsNote": "Plano de pagamento: inclui pagamentos em prestações conforme detalhado acima.",
+        "subtotal": "Subtotal",
+        "discount": "Desconto",
+        "tax": "IVA",
+        "total": "Total",
+        "acceptanceStatement": "Ao assinar aceita o orçamento {number} no valor de {total}.",
+        "signatureOf": "Assinatura de {name} ({relation})",
+        "drawHint": "Desenhe a sua assinatura com o dedo dentro da caixa.",
+        "clear": "Limpar",
+        "acceptAndSign": "Aceitar e assinar",
+        "submitFailed": "Não foi possível enviar a assinatura. O seu traço foi mantido; tente novamente.",
+        "doneTitle": "Obrigado!",
+        "doneBody": "O seu orçamento foi assinado. Devolva o tablet na receção.",
+        "linkErrorTitle": "Ligação indisponível",
+        "linkErrorBody": "Esta ligação expirou ou já foi utilizada. Peça uma nova ligação na receção."
+      }
+    }
   },
   "notifications": {
     "messageDetail": {
