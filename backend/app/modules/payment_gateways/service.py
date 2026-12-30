@@ -127,7 +127,7 @@ class PaymentRequestService:
                 await db.execute(
                     select(PaymentRequest)
                     .where(*filters)
-                    .order_by(PaymentRequest.created_at.desc())
+                    .order_by(PaymentRequest.created_at.desc(), PaymentRequest.id.desc())
                     .offset((page - 1) * page_size)
                     .limit(page_size)
                 )
