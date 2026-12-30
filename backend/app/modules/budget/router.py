@@ -35,7 +35,10 @@ from .schemas import (
     BudgetUpdate,
     BudgetVersionListResponse,
     BudgetVersionResponse,
+    RelationshipToPatient,
     SignatureMetaResponse,
+    TabletSignLinkCreate,
+    TabletSignLinkResponse,
 )
 from .service import (
     BudgetHistoryService,
@@ -44,6 +47,13 @@ from .service import (
     BudgetService,
     PlanOwnsLinesError,
     lookup_linked_plan,
+)
+from .tablet_sign import (
+    BudgetTabletSignService,
+    TabletSignConflictError,
+    TabletSignNotFoundError,
+    TabletSignValidationError,
+    normalize_id_document,
 )
 from .workflow import BudgetWorkflowError, BudgetWorkflowService
 
@@ -472,6 +482,8 @@ class _RenegotiateNoBody(BaseModel):
 
 class _AcceptInClinicBody(BaseModel):
     signer_name: str = Field(..., min_length=1, max_length=200)
+    relationship_to_patient: RelationshipToPatient = "patient"
+    signer_id_document: str | None = Field(default=None, max_length=64)
     signature_data: dict | None = Field(default=None)
 
 
@@ -521,11 +533,21 @@ async def accept_budget_in_clinic(
     budget = await BudgetService.get_budget(db, ctx.clinic_id, budget_id, include_items=True)
     if not budget:
         raise HTTPException(status_code=404, detail="Budget not found")
+    sig_data = dict(body.signature_data) if isinstance(body.signature_data, dict) else None
+    if body.signer_id_document is not None:
+        try:
+            normalized_doc = normalize_id_document(
+                body.signer_id_document, body.relationship_to_patient
+            )
+        except TabletSignValidationError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        if normalized_doc is not None:
+            sig_data = {**(sig_data or {}), "signer_id_document": normalized_doc}
     sig_payload = {
         "signed_by_name": body.signer_name,
-        "relationship_to_patient": "patient",
+        "relationship_to_patient": body.relationship_to_patient,
         "signature_method": "drawn" if body.signature_data else "click_accept",
-        "signature_data": body.signature_data,
+        "signature_data": sig_data,
     }
     try:
         budget = await BudgetWorkflowService.accept_budget(
@@ -540,6 +562,39 @@ async def accept_budget_in_clinic(
     except BudgetWorkflowError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return ApiResponse(data=BudgetResponse.model_validate(budget))
+
+
+@router.post(
+    "/budgets/{budget_id}/tablet-sign-link",
+    response_model=ApiResponse[TabletSignLinkResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_tablet_sign_link(
+    budget_id: UUID,
+    body: TabletSignLinkCreate,
+    response: Response,
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("budget.accept_in_clinic"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ApiResponse[TabletSignLinkResponse]:
+    """Issue a single-use 30-minute tablet signing link for a draft/sent budget."""
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    try:
+        link = await BudgetTabletSignService.create_link(
+            db,
+            clinic_id=ctx.clinic_id,
+            budget_id=budget_id,
+            created_by=ctx.user_id,
+            data=body,
+        )
+    except TabletSignNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except TabletSignConflictError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except TabletSignValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return ApiResponse(data=link)
 
 
 @router.post("/budgets/{budget_id}/resend", response_model=ApiResponse[BudgetResponse])

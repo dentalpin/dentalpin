@@ -33,7 +33,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from jose import JWTError, jwt
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,8 +46,19 @@ from app.core.utils.dates import clinic_today_for
 from app.database import get_db
 
 from .models import BudgetAccessLog
-from .schemas import BudgetDetailResponse
+from .schemas import (
+    BudgetDetailResponse,
+    PublicTabletSignBudget,
+    PublicTabletSignResult,
+    PublicTabletSignSubmit,
+)
 from .service import BudgetService
+from .tablet_sign import (
+    BudgetTabletSignService,
+    TabletSignConflictError,
+    TabletSignNotFoundError,
+    TabletSignValidationError,
+)
 from .workflow import (
     PUBLIC_AUTH_METHODS,
     PUBLIC_REJECTION_REASONS,
@@ -529,3 +540,75 @@ async def reject_public_budget(
             decided_status="rejected",
         )
     )
+
+
+# ---------------------------------------------------------------------------
+# In-clinic tablet signing (single-use Bearer token, no staff session)
+# ---------------------------------------------------------------------------
+
+
+def _tablet_bearer_token(authorization: Annotated[str | None, Header()] = None) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=404, detail="Link not found or expired")
+    token = authorization.removeprefix("Bearer ")
+    if not token or len(token) > 128:
+        raise HTTPException(status_code=404, detail="Link not found or expired")
+    return token
+
+
+def _set_tablet_private_headers(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+
+@public_router.get(
+    "/public/tablet-sign/current",
+    response_model=ApiResponse[PublicTabletSignBudget],
+)
+@limiter.limit("30/minute")
+async def get_tablet_sign_budget(
+    request: Request,
+    response: Response,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(_tablet_bearer_token)],
+) -> ApiResponse[PublicTabletSignBudget]:
+    """Return the closed allowlist of budget details for the clinic tablet."""
+    _set_tablet_private_headers(response)
+    try:
+        payload = await BudgetTabletSignService.get_public_budget(db, token)
+    except TabletSignNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except TabletSignConflictError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    return ApiResponse(data=payload)
+
+
+@public_router.post(
+    "/public/tablet-sign/current/sign",
+    response_model=ApiResponse[PublicTabletSignResult],
+)
+@limiter.limit("10/minute")
+async def sign_tablet_budget(
+    body: PublicTabletSignSubmit,
+    request: Request,
+    response: Response,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    token: Annotated[str, Depends(_tablet_bearer_token)],
+) -> ApiResponse[PublicTabletSignResult]:
+    """Accept the budget on the clinic tablet with a drawn PNG signature."""
+    _set_tablet_private_headers(response)
+    try:
+        result = await BudgetTabletSignService.sign_public_budget(
+            db,
+            token=token,
+            signature_png=body.signature,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent"),
+        )
+    except TabletSignNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except TabletSignConflictError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    except TabletSignValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return ApiResponse(data=result)

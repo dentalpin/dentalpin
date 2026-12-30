@@ -7,6 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.core.pdf_locales import PDF_LOCALE_PATTERN
+
 from .pricing import allocate_global_discount, check_percentage_cap, net_line_total
 
 # ============================================================================
@@ -45,6 +47,7 @@ class PatientBrief(BaseModel):
     last_name: str
     email: str | None = None
     phone: str | None = None
+    date_of_birth: date | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -546,3 +549,79 @@ class BudgetSearchParams(BaseModel):
     date_to: date | None = None
     expired: bool | None = None
     search: str | None = None  # budget_number or patient name
+
+
+# ============================================================================
+# Tablet Signing Link Schemas
+# ============================================================================
+
+
+class TabletSignLinkCreate(BaseModel):
+    """Staff request to create a single-use tablet signing link."""
+
+    relationship_to_patient: RelationshipToPatient = "patient"
+    signer_name: str | None = Field(default=None, max_length=200)
+    signer_id_document: str | None = Field(default=None, max_length=64)
+    locale: str | None = Field(default=None, pattern=PDF_LOCALE_PATTERN)
+
+
+class TabletSignLinkResponse(BaseModel):
+    """One-time response with the tablet signing URL, QR, and expiry."""
+
+    token: str
+    url: str
+    qr_data_url: str
+    expires_at: datetime
+    signer_name: str
+    relationship_to_patient: RelationshipToPatient
+    signer_id_document: str | None = None
+
+
+class PublicTabletSignItem(BaseModel):
+    """Closed allowlist of budget line fields exposed on the tablet page."""
+
+    treatment_name: str
+    tooth_number: int | None = None
+    quantity: int
+    unit_price: Decimal
+    line_total: Decimal
+    net_line_total: Decimal
+    is_recurring: bool = False
+
+
+class PublicTabletSignBudget(BaseModel):
+    """Closed allowlist of budget data exposed to the tablet signing page.
+
+    Excludes patient contact info, internal/patient notes, IDs, and other
+    budgets. Tested against an exact field-set assertion.
+    """
+
+    clinic_name: str
+    clinic_logo: str | None = None
+    clinic_currency: str = "EUR"
+    patient_name: str
+    budget_number: str
+    version: int
+    valid_until: date | None = None
+    items: list[PublicTabletSignItem]
+    subtotal: Decimal
+    total_discount: Decimal
+    total_tax: Decimal
+    total: Decimal
+    has_installments: bool = False
+    signer_name: str
+    relationship_to_patient: RelationshipToPatient
+    locale: str
+
+
+class PublicTabletSignSubmit(BaseModel):
+    """Patient-submitted drawn PNG signature from the tablet page."""
+
+    signature: str = Field(min_length=1, max_length=1_500_000)
+
+
+class PublicTabletSignResult(BaseModel):
+    """Minimal confirmation returned after tablet signing succeeds."""
+
+    signed: bool
+    budget_number: str
