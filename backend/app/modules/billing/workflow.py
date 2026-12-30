@@ -256,6 +256,8 @@ class InvoiceWorkflowService:
         if invoice.credit_note_for_id is not None:
             await InvoiceWorkflowService.assert_within_creditable(db, invoice)
 
+        effective_issue_date = issue_date or today or date.today()
+
         # Assign invoice number if not already assigned (drafts don't have numbers)
         if invoice.invoice_number is None:
             from .service import InvoiceNumberService, InvoiceSeriesService
@@ -272,14 +274,19 @@ class InvoiceWorkflowService:
                     raise InvoiceWorkflowError(f"No default {series_type} series configured")
                 series_id = series.id
 
-            # Generate number
-            (
-                invoice_number,
-                sequential_number,
-                fiscal_year,
-            ) = await InvoiceNumberService.generate_number(
-                db, invoice.clinic_id, series_id, today=today
-            )
+            # Generate number from the effective issue date so invoice_number,
+            # fiscal_year and issue_date always agree (and backdating into a
+            # closed yearly-reset year is refused, #689).
+            try:
+                (
+                    invoice_number,
+                    sequential_number,
+                    fiscal_year,
+                ) = await InvoiceNumberService.generate_number(
+                    db, invoice.clinic_id, series_id, today=effective_issue_date
+                )
+            except ValueError as exc:
+                raise InvoiceWorkflowError(str(exc)) from exc
             invoice.invoice_number = invoice_number
             invoice.sequential_number = sequential_number
             invoice.fiscal_year = fiscal_year
@@ -287,7 +294,7 @@ class InvoiceWorkflowService:
 
         previous_status = invoice.status
         invoice.status = "issued"
-        invoice.issue_date = issue_date or today or date.today()
+        invoice.issue_date = effective_issue_date
         invoice.issued_by = issued_by
 
         # Calculate due date if not set

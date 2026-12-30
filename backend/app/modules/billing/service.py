@@ -470,9 +470,15 @@ class InvoiceNumberService:
         current_year = (today or date.today()).year
 
         # Check for yearly reset
-        if series.reset_yearly and series.last_reset_year != current_year:
-            series.current_number = 0
-            series.last_reset_year = current_year
+        if series.reset_yearly:
+            if series.last_reset_year is not None and current_year < series.last_reset_year:
+                raise ValueError(
+                    f"Cannot issue invoice in fiscal year {current_year}: "
+                    f"series {series.prefix} is already in {series.last_reset_year}"
+                )
+            if series.last_reset_year != current_year:
+                series.current_number = 0
+                series.last_reset_year = current_year
 
         # Increment number
         series.current_number += 1
