@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.service import create_access_token, hash_password
 from app.core.events import event_bus
@@ -74,6 +75,12 @@ def _blank_signature_png() -> str:
     buf = BytesIO()
     img.save(buf, format="PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+@pytest.fixture(autouse=True)
+def _configure_allowed_origins(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep tablet-sign URL generation independent of host ALLOWED_ORIGINS env."""
+    monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "http://localhost:3000")
 
 
 @pytest.fixture
