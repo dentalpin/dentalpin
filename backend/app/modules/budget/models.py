@@ -395,3 +395,36 @@ class BudgetAccessLog(Base):
     __table_args__ = (
         Index("idx_budget_access_logs_budget_attempted", "budget_id", "attempted_at"),
     )
+
+
+class BudgetTabletSignLink(Base):
+    """Single-use, short-lived bearer link for in-clinic tablet signing.
+
+    Only the SHA-256 of the random token is stored. The raw token travels in
+    the URL fragment (``/p/budget-sign#<token>``) and is sent in the
+    ``Authorization: Bearer`` header, mirroring ``ConsentSigningLink``.
+    """
+
+    __tablename__ = "budget_tablet_sign_links"
+
+    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    clinic_id: Mapped[UUID] = mapped_column(ForeignKey("clinics.id"), nullable=False, index=True)
+    budget_id: Mapped[UUID] = mapped_column(
+        ForeignKey("budgets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    signer_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    relationship_to_patient: Mapped[str] = mapped_column(String(30), nullable=False)
+    signer_id_document: Mapped[str | None] = mapped_column(String(32), default=None)
+    locale: Mapped[str] = mapped_column(String(10), nullable=False, default="es")
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now()
+    )
+
+    __table_args__ = (
+        Index("idx_budget_tablet_sign_links_clinic", "clinic_id"),
+        Index("idx_budget_tablet_sign_links_budget", "budget_id"),
+    )
