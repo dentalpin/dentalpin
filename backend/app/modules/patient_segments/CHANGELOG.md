@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1400): exclude archived patients from `list_segments` member counts and `list_members` (preserving the link row so restoring a patient brings them back) and reject assigning a segment to an archived patient with 400.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1134): `PATCH /segments/{id}` with `name: null` is a 422, not the duplicate-name 409.
 
