@@ -382,6 +382,7 @@ async def release_budget_allocations(
         .order_by(Payment.id)
         .options(selectinload(Payment.allocations))
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     payments = list(result.scalars().all())
     if not payments:
