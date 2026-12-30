@@ -1,6 +1,7 @@
 # Changelog — budget module
 
 ## Unreleased
+- feat(#2006): add in-clinic tablet signing for quotes (`POST /budgets/{id}/tablet-sign-link`, `GET/POST /public/tablet-sign/current[/sign]`, migration `bud_0004` on the `budget` branch, "Sign on tablet" action and link modal in `/budgets/[id]`, and session-less `/p/budget-sign` signing page). Single-use 30-minute hashed bearer links mirror the informed-consent pattern; `accept-in-clinic` also accepts optional `relationship_to_patient` and `signer_id_document`.
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.

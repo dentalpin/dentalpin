@@ -16,7 +16,12 @@ Returned by `BudgetModule.get_permissions()`
 | `budget.write` | _Describe what this allows._ | _List the endpoints._ |
 | `budget.admin` | _Describe what this allows._ | _List the endpoints._ |
 | `budget.renegotiate` | _Describe what this allows._ | _List the endpoints._ |
-| `budget.accept_in_clinic` | _Describe what this allows._ | _List the endpoints._ |
+| `budget.accept_in_clinic` | Capture in-clinic quote acceptance and issue single-use tablet signing links. | `POST /api/v1/budget/budgets/{budget_id}/accept-in-clinic`, `POST /api/v1/budget/budgets/{budget_id}/tablet-sign-link` |
+
+### Public tablet-signing endpoints (Bearer token, no staff session)
+
+- `GET /api/v1/budget/public/tablet-sign/current` — returns a closed allowlist of quote data for the tablet signing page (`Authorization: Bearer <token>`, rate-limited, `Cache-Control: no-store`).
+- `POST /api/v1/budget/public/tablet-sign/current/sign` — consumes the single-use token under row locks and records in-clinic acceptance with the drawn PNG signature (`Authorization: Bearer <token>`, rate-limited, `Cache-Control: no-store`).
 
 ## Role assignment
 
