@@ -2243,7 +2243,13 @@
       "removable": "Se puede quitar {count} apunte por {total}. | Se pueden quitar {count} apuntes por {total}.",
       "unlinked": "Este paciente tiene facturas que no se pueden relacionar con un tratamiento concreto. Comprueba que estas cuotas no estén facturadas antes de quitar los apuntes",
       "keep": "Borrar plan y conservar apuntes",
-      "remove": "Borrar plan y quitar los apuntes sin vínculo"
+      "remove": "Borrar plan y quitar los apuntes sin vínculo",
+      "blockedTitle": "No se puede eliminar este plan",
+      "blockers": {
+        "status": "Un plan completado o archivado forma parte del historial clínico y no se elimina.",
+        "budget_accepted": "El presupuesto de este plan está aceptado por el paciente. Un presupuesto aceptado se conserva: cierra el plan si ya no se va a hacer.",
+        "booked": "Este plan tiene tratamientos con cita pendiente. Cancela o desvincula esas citas en la agenda y vuelve a intentarlo."
+      }
     },
     "confirmations": {
       "delete": "¿Eliminar este plan de tratamiento?",

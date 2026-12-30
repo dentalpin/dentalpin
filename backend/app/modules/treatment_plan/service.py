@@ -21,7 +21,6 @@ from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_today_for
 from app.modules.agenda.models import Appointment
 from app.modules.billing.earned_entries import (
-    EarnedEntriesPreview,
     invoice_treatment_links,
     session_entries_preview,
 )
@@ -34,6 +33,7 @@ from .models import (
     PlannedTreatmentItemSession,
     TreatmentPlan,
 )
+from .schemas import PlanDeletionPreview
 
 
 async def _validate_professional_in_clinic(
@@ -274,7 +274,16 @@ class DraftPlanCancellationError(ValueError):
 
 
 class PlanNotDeletableError(ValueError):
-    """Raised when deleting a plan that is no longer a draft."""
+    """Raised when a plan cannot be deleted; ``blockers`` names why."""
+
+    def __init__(self, message: str, blockers: list[str] | None = None) -> None:
+        super().__init__(message)
+        self.blockers = blockers or []
+
+
+# Statuses a plan can be deleted from. ``completed`` and ``archived`` plans
+# are finished clinical history.
+DELETABLE_PLAN_STATUSES = frozenset({"draft", "pending", "active", "closed"})
 
 
 class PlanItemBookedError(ValueError):
@@ -388,6 +397,35 @@ def _completed_sessions(plan: TreatmentPlan) -> list[tuple[UUID, UUID]]:
     ]
 
 
+async def _deletion_blockers(db: AsyncSession, clinic_id: UUID, plan: TreatmentPlan) -> list[str]:
+    """Reasons the plan cannot be deleted (empty list: it can).
+
+    ``status``: finished plan. ``budget_accepted``: a signed quote would be
+    left for a plan nobody can open. ``booked``: a live appointment is linked
+    to an item. Invoices never block: they keep their lines and the entries
+    they bill stay protected (see ``session_entries_preview``).
+    """
+    blockers: list[str] = []
+    if plan.status not in DELETABLE_PLAN_STATUSES:
+        blockers.append("status")
+    if plan.budget_id and plan.budget is not None and plan.budget.status == "accepted":
+        blockers.append("budget_accepted")
+    item_ids = [i.id for i in plan.items]
+    if item_ids:
+        booked = await db.scalar(
+            select(func.count(AppointmentTreatment.id))
+            .join(Appointment, Appointment.id == AppointmentTreatment.appointment_id)
+            .where(
+                Appointment.clinic_id == clinic_id,
+                Appointment.status != "cancelled",
+                AppointmentTreatment.planned_treatment_item_id.in_(item_ids),
+            )
+        )
+        if booked:
+            blockers.append("booked")
+    return blockers
+
+
 class TreatmentPlanService:
     """Service for treatment plan operations."""
 
@@ -488,7 +526,13 @@ class TreatmentPlanService:
                 ),
                 selectinload(TreatmentPlan.items).selectinload(PlannedTreatmentItem.sessions),
             )
-            .order_by(TreatmentPlan.created_at.desc(), TreatmentPlan.id)
+            # ``plan_number`` breaks ties: plans imported in one batch share
+            # ``created_at``, and a bare id tiebreak shuffled them.
+            .order_by(
+                TreatmentPlan.created_at.desc(),
+                TreatmentPlan.plan_number.desc(),
+                TreatmentPlan.id,
+            )
             .offset(offset)
             .limit(page_size)
         )
@@ -712,12 +756,15 @@ class TreatmentPlanService:
     @staticmethod
     async def deletion_preview(
         db: AsyncSession, clinic_id: UUID, plan_id: UUID
-    ) -> EarnedEntriesPreview | None:
+    ) -> PlanDeletionPreview | None:
         plan = await TreatmentPlanService.get(db, clinic_id, plan_id)
         if plan is None:
             return None
-        return await session_entries_preview(
+        entries = await session_entries_preview(
             db, clinic_id, plan.patient_id, _completed_sessions(plan)
+        )
+        return PlanDeletionPreview(
+            **entries.model_dump(), blockers=await _deletion_blockers(db, clinic_id, plan)
         )
 
     @staticmethod
@@ -729,11 +776,11 @@ class TreatmentPlanService:
         *,
         remove_earned_entries: bool = False,
     ) -> bool:
-        """Soft delete a ``draft`` treatment plan.
+        """Soft delete a draft, pending, active or closed treatment plan.
 
-        A confirmed, active or finished plan is closed, not deleted: it
-        raises ``PlanNotDeletableError``, as does a draft whose linked quote
-        was accepted (a reactivated plan). A quote still open (draft/sent)
+        ``_deletion_blockers`` refuses a finished plan, an accepted quote, a
+        live invoice or a live booking (``PlanNotDeletableError``): those
+        are closed, not deleted. A quote still open (draft/sent)
         is withdrawn first, as ``close()`` does (#1333), so the patient
         cannot sign it for a plan that is gone (#1565).
 
@@ -744,13 +791,11 @@ class TreatmentPlanService:
         plan = await TreatmentPlanService._get_locked(db, clinic_id, plan_id)
         if not plan or plan.deleted_at is not None:
             return False
-        if plan.status != "draft":
-            raise PlanNotDeletableError(f"Cannot delete plan in status '{plan.status}'")
-        # Unlike closing, deleting makes the plan disappear: an accepted
-        # quote would be left signed for a plan nobody can open.
-        if plan.budget_id and plan.budget is not None and plan.budget.status == "accepted":
+        blockers = await _deletion_blockers(db, clinic_id, plan)
+        if blockers:
             raise PlanNotDeletableError(
-                "Cannot delete a plan whose quote was accepted; close the plan instead"
+                f"Cannot delete this plan ({', '.join(blockers)}); close the plan instead",
+                blockers,
             )
 
         if plan.budget_id and plan.budget is not None and plan.budget.status in {"draft", "sent"}:

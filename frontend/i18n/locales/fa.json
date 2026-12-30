@@ -2243,7 +2243,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments with an upcoming appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "این طرح درمان حذف شود؟",

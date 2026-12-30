@@ -11,7 +11,6 @@ from app.core.auth.rbac import has_permission_for
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.core.utils.dates import clinic_today
 from app.database import get_db
-from app.modules.billing.earned_entries import EarnedEntriesPreview
 from app.modules.odontogram.service import InvalidPerformerError
 
 from .schemas import (
@@ -23,6 +22,7 @@ from .schemas import (
     GenerateBudgetResponse,
     LinkBudgetRequest,
     PipelineRow,
+    PlanDeletionPreview,
     PlannedTreatmentItemCreate,
     PlannedTreatmentItemResponse,
     PlannedTreatmentItemUpdate,
@@ -433,14 +433,14 @@ async def log_plan_contact(
 
 
 @router.get(
-    "/treatment-plans/{plan_id}/deletion-preview", response_model=ApiResponse[EarnedEntriesPreview]
+    "/treatment-plans/{plan_id}/deletion-preview", response_model=ApiResponse[PlanDeletionPreview]
 )
 async def get_deletion_preview(
     plan_id: UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> ApiResponse[EarnedEntriesPreview]:
+) -> ApiResponse[PlanDeletionPreview]:
     preview = await TreatmentPlanService.deletion_preview(db, ctx.clinic_id, plan_id)
     if preview is None:
         raise HTTPException(status_code=404, detail="Treatment plan not found")
@@ -455,7 +455,7 @@ async def delete_treatment_plan(
     db: Annotated[AsyncSession, Depends(get_db)],
     remove_earned_entries: bool = False,
 ) -> None:
-    """Soft delete a draft treatment plan; any other status answers 409."""
+    """Soft delete a plan; 409 when a blocker applies (see the deletion preview)."""
     try:
         deleted = await TreatmentPlanService.delete(
             db, ctx.clinic_id, plan_id, ctx.user_id, remove_earned_entries=remove_earned_entries

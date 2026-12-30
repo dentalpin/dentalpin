@@ -17,6 +17,7 @@ import UnplannedTreatments from './UnplannedTreatments.vue'
 import ConfirmPlanModal from './modals/ConfirmPlanModal.vue'
 import ReopenPlanModal from './modals/ReopenPlanModal.vue'
 import ClosePlanModal from './modals/ClosePlanModal.vue'
+import PlanDeletion from '../treatment-plans/PlanDeletion.vue'
 import ReactivatePlanModal from './modals/ReactivatePlanModal.vue'
 import ContactLogModal from './modals/ContactLogModal.vue'
 import ChangeInstallmentsModal from './modals/ChangeInstallmentsModal.vue'
@@ -531,8 +532,17 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
       onSelect: openCancelModal
     })
   }
+  if (mayWrite.value && ['draft', 'pending', 'active', 'closed'].includes(props.plan.status)) {
+    items.push({
+      label: t('treatmentPlans.delete'),
+      icon: 'i-lucide-trash-2',
+      color: 'error',
+      onSelect: () => planDeletion.value?.start(props.plan.id)
+    })
+  }
   return items
 })
+const planDeletion = ref<{ start: (planId: string) => Promise<void> }>()
 </script>
 
 <template>
@@ -894,6 +904,10 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => {
       @update:open="(v) => (showReopenModal = v)"
       @confirm="onReopenPlan"
       @cancel="showReopenModal = false"
+    />
+    <PlanDeletion
+      ref="planDeletion"
+      @deleted="emit('cancelled')"
     />
     <ClosePlanModal
       :open="showCloseModal"
