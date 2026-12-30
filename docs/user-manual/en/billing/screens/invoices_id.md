@@ -67,6 +67,8 @@ or issue a credit note.
   the existing payment without duplicating money). The **Record payment**
   modal also warns when on-account money is available and offers a
   shortcut to apply it instead.
+  Available on-account funds exclude each allocation's share of refunds
+  and the net amount already applied to manual invoices.
 - **PDF.** Two formats: draft (watermarked preview) and final (after issue). The draft PDF shows the patient's current billing
   details (billing name, else the patient's name; tax id; billing
   address), the same data issuing will freeze on the invoice. PDF generation uses WeasyPrint. When a line uses a

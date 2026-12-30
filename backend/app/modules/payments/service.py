@@ -11,10 +11,10 @@ module hosts:
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from typing import Literal
+from typing import ClassVar, Literal
 from uuid import UUID
 
 from sqlalchemy import and_, case, desc, func, literal, or_, select
@@ -259,6 +259,26 @@ class PaymentReadService:
     budget detail. Keep this surface minimal — additions need an ADR.
     """
 
+    # Billing supplies the link-aware reader when mounted. Payments can also
+    # run alone, where every net on-account allocation is available.
+    available_reader: ClassVar[
+        Callable[[AsyncSession, UUID, list[UUID]], Awaitable[dict[UUID, Decimal]]] | None
+    ] = None
+
+    @staticmethod
+    async def on_account_balances(
+        db: AsyncSession, clinic_id: UUID, patient_ids: list[UUID]
+    ) -> dict[UUID, Decimal]:
+        if PaymentReadService.available_reader is not None:
+            return await PaymentReadService.available_reader(db, clinic_id, patient_ids)
+        net = net_allocations(clinic_id, Payment.patient_id.in_(patient_ids))
+        rows = await db.execute(
+            select(net.c.patient_id, func.sum(net.c.net))
+            .where(net.c.target_type == "on_account")
+            .group_by(net.c.patient_id)
+        )
+        return dict(rows.all())
+
     @staticmethod
     async def get_allocations_for_budget(
         db: AsyncSession, clinic_id: UUID, budget_id: UUID
@@ -402,14 +422,9 @@ class PaymentReadService:
         )
         earned_per_patient: dict[UUID, Decimal] = dict(earned_rows.all())
 
-        # Net of refunds, like ``total_paid`` (#1030).
-        net = net_allocations(clinic_id, Payment.patient_id.in_(patient_ids))
-        on_account_rows = await db.execute(
-            select(net.c.patient_id, func.coalesce(func.sum(net.c.net), Decimal("0")))
-            .where(net.c.patient_id.in_(patient_ids), net.c.target_type == "on_account")
-            .group_by(net.c.patient_id)
+        on_account_per_patient = await PaymentReadService.on_account_balances(
+            db, clinic_id, patient_ids
         )
-        on_account_per_patient: dict[UUID, Decimal] = dict(on_account_rows.all())
 
         out: dict[UUID, PatientSummaryByIds] = {}
         for pid in patient_ids:
@@ -666,15 +681,8 @@ class LedgerService:
         )
         total_earned: Decimal = total_earned_row.scalar_one()
 
-        # Net of refunds, like ``total_paid`` (#1030).
-        net = net_allocations(clinic_id, Payment.patient_id == patient_id)
-        on_account_row = await db.execute(
-            select(func.coalesce(func.sum(net.c.net), Decimal("0"))).where(
-                net.c.patient_id == patient_id,
-                net.c.target_type == "on_account",
-            )
-        )
-        on_account_balance: Decimal = on_account_row.scalar_one()
+        balances = await PaymentReadService.on_account_balances(db, clinic_id, [patient_id])
+        on_account_balance = balances.get(patient_id, Decimal("0"))
 
         timeline = await LedgerService._build_timeline(db, clinic_id, patient_id)
 

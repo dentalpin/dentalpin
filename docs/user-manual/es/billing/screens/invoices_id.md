@@ -73,6 +73,8 @@ se emite un abono.
   (enlazando el cobro existente sin duplicar dinero). El diálogo de
   **Registrar pago** también avisa cuando existe saldo a cuenta y permite
   aplicarlo en su lugar.
+  El saldo a cuenta disponible descuenta la parte reembolsada de cada
+  asignación y el importe neto ya aplicado a facturas manuales.
 - **PDF.** Dos formatos: borrador (vista previa con marca de agua)
   y definitivo (solo desde `issued`). El PDF borrador muestra los datos de
   facturación actuales del paciente (nombre de facturación, o si no el

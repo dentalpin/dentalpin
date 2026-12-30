@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: Use net payment allocations and subtract net manual invoice links when listing and applying on-account funds.
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.

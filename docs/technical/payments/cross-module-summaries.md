@@ -104,7 +104,7 @@ Cap 100; same clinic-scoping as above.
       [patient_id: string]: {
         total_paid: string,           // net of refunds
         debt: string,                 // clinic_receivable = max(0, earned - net_paid)
-        on_account_balance: string,   // Σ allocations target_type='on_account', net of refunds (#1030); gross of work done / invoices
+        on_account_balance: string,   // net on-account allocations less net manual invoice links; gross of work done / invoices
         credit: string                // max(0, net_paid - earned): the patient card's advance; what the patients list shows
       }
     }

@@ -243,7 +243,7 @@ class PatientLedger(BaseModel):
     total_earned: Decimal  # Σ earned entries
     patient_credit: Decimal  # max(0, total_paid − total_earned)
     clinic_receivable: Decimal  # max(0, total_earned − total_paid)
-    on_account_balance: Decimal  # Σ on_account allocations not yet reassigned, net of refunds
+    on_account_balance: Decimal  # Net on-account allocations less net manual invoice links
     timeline: list[LedgerEntry] = []
 
 
@@ -345,9 +345,7 @@ class PatientSummaryByIds(BaseModel):
     debt: Decimal
     on_account_balance: Decimal
     # ``max(0, net_paid − earned)``: the same figure as the patient card's
-    # advance (``PatientLedger.patient_credit``). Unlike ``on_account_balance``
-    # (gross on-account allocations, which keep counting money already applied
-    # to an invoice) it is what the patients list shows next to the name.
+    # advance (``PatientLedger.patient_credit``), shown next to the patient's name.
     credit: Decimal = Decimal("0")
 
 
