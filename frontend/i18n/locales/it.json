@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Questa fattura ha incassato {amount}. Cosa facciamo?",
+    "creditKeep": "Lascia come acconto per un’altra fattura",
+    "creditLeave": "Decido dopo",
+    "creditRefundSkipped": "I pagamenti rimborsati non sono stati spostati.",
+    "creditRefundHelp": "Per restituire denaro usa Rimborsa."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Gestione dello studio dentistico"

@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "تم تحصيل {amount} لهذه الفاتورة. ماذا تريد أن تفعل؟",
+    "creditKeep": "إبقاء المبلغ رصيداً لفاتورة أخرى",
+    "creditLeave": "أقرر لاحقاً",
+    "creditRefundSkipped": "لم تُنقل الدفعات التي تتضمن استرداداً.",
+    "creditRefundHelp": "لإعادة المال استخدم الاسترداد."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "إدارة عيادات الأسنان"

@@ -61,6 +61,7 @@ export function useInvoices() {
   // State
   const invoices = useState<InvoiceListItem[]>('invoices:list', () => [])
   const currentInvoice = useState<InvoiceDetail | null>('invoices:current', () => null)
+  const creditDisposition = useState<'leave' | 'keep_on_account'>('billing:credit-disposition', () => 'leave')
   const isLoading = useState<boolean>('invoices:loading', () => false)
   const error = useState<string | null>('invoices:error', () => null)
   const total = useState<number>('invoices:total', () => 0)
@@ -332,11 +333,24 @@ export function useInvoices() {
   // ============================================================================
 
   async function issueInvoice(id: string, data: InvoiceIssueRequest = {}): Promise<Invoice> {
+    const originalId = currentInvoice.value?.id === id ? currentInvoice.value.credit_note_for_id : null
+    const disposition = data.payment_disposition ?? (originalId ? creditDisposition.value : 'leave')
     const response = await api.post<ApiResponse<Invoice>>(
       `/api/v1/billing/invoices/${id}/issue`,
-      data,
+      originalId ? { ...data, payment_disposition: disposition } : data,
       { errorToast: false }
     )
+
+    if (originalId && disposition === 'keep_on_account') {
+      let skippedRefund = true
+      try {
+        const links = await api.get<ApiResponse<InvoicePaymentDetail[]>>(`/api/v1/billing/invoices/${originalId}/payments`)
+        skippedRefund = links.data.some(link => Number(link.payment.refunded_total) > 0)
+      } catch {
+        // The invoice is already issued; warn conservatively if the links cannot be checked.
+      }
+      if (skippedRefund) useToast().add({ title: t('fu.creditRefundSkipped'), color: 'warning' })
+    }
 
     // Update local state
     updateInvoiceStatus(id, response.data.status)

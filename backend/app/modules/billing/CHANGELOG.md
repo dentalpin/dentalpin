@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: optionally release unrefunded invoice payments on credit note issue (#2014); when a budget closes, move only its unlinked, unrefunded money to on account (#2012).
+
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.

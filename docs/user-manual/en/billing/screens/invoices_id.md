@@ -28,11 +28,12 @@ related_endpoints:
 related_permissions:
   - billing.read
   - billing.write
+  - payments.record.write
   - billing.admin
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: acdbe92
+last_verified_commit: 1eaf1b8
 ---
 
 # Invoice detail
@@ -42,6 +43,8 @@ ID, address), line items, totals, and a sidebar with linked
 payments, history, and fiscal submission state (verifactu). From
 here you issue, send to the patient, and — when appropriate — void
 or issue a credit note.
+
+When issuing a credit note for an invoice with collections, choose **Keep on account** to make eligible unrefunded payments available for another invoice, or **Decide later** to leave them linked. Decide later is the default. Payments that have any refund stay linked. Keeping money on account requires `payments.record.write` as well as `billing.write`. To return money to the patient, use **Refund**.
 
 ## At a glance
 

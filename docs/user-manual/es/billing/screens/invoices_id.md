@@ -34,11 +34,12 @@ related_endpoints:
 related_permissions:
   - billing.read
   - billing.write
+  - payments.record.write
   - billing.admin
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/[id]/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: acdbe92
+last_verified_commit: 1eaf1b8
 ---
 
 # Detalle de factura
@@ -48,6 +49,8 @@ receptor, NIF, dirección), líneas, totales y panel lateral con
 cobros enlazados, historial y estado de envío fiscal (verifactu).
 Desde aquí se emite, se manda al paciente y, si procede, se anula o
 se emite un abono.
+
+Al emitir una rectificativa de una factura con cobros, elige **Dejarlos como cobrado sin factura** para poder aplicar los cobros sin devolución a otra factura, o **Lo decido luego** para dejarlos enlazados. La opción predeterminada es decidirlo después. Los cobros que tengan alguna devolución permanecen enlazados. Para dejar dinero como cobrado sin factura necesitas `payments.record.write`, además de `billing.write`. Para devolver dinero al paciente, usa **Reembolsar**.
 
 ## De un vistazo
 

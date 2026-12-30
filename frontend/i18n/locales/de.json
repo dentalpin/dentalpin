@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Für diese Rechnung wurden {amount} bezahlt. Was soll damit geschehen?",
+    "creditKeep": "Als Guthaben für eine andere Rechnung belassen",
+    "creditLeave": "Später entscheiden",
+    "creditRefundSkipped": "Zahlungen mit Erstattung wurden nicht verschoben.",
+    "creditRefundHelp": "Für eine Rückzahlung verwenden Sie Erstatten."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Praxisverwaltung für Zahnarztpraxen"

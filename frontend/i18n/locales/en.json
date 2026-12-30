@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "This invoice has {amount} collected. What should happen to it?",
+    "creditKeep": "Keep on account for another invoice",
+    "creditLeave": "Decide later",
+    "creditRefundSkipped": "Payments with refunds were not moved.",
+    "creditRefundHelp": "To return money, use Refund."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Dental clinic management"

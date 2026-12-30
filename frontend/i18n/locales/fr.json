@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Cette facture a reçu {amount}. Que faire de cette somme ?",
+    "creditKeep": "Garder en acompte pour une autre facture",
+    "creditLeave": "Décider plus tard",
+    "creditRefundSkipped": "Les paiements remboursés n’ont pas été déplacés.",
+    "creditRefundHelp": "Pour rendre de l’argent, utilisez Rembourser."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Gestion de clinique dentaire"

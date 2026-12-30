@@ -19,11 +19,13 @@ Own-session:
 from __future__ import annotations
 
 import logging
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.database import async_session_maker
 
@@ -32,6 +34,88 @@ from .service import InvoiceSeriesService
 from .workflow import InvoiceWorkflowService
 
 logger = logging.getLogger(__name__)
+
+
+async def on_budget_closed(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Release only money not linked to an issued invoice of the closed budget."""
+    from app.modules.budget.models import Budget
+    from app.modules.payments.models import Payment, PaymentAllocation, Refund
+    from app.modules.payments.workflow import reallocate_payment
+
+    clinic_id, budget_id = _uuid(data.get("clinic_id")), _uuid(data.get("budget_id"))
+    if clinic_id is None or budget_id is None:
+        raise ValueError("budget closure payload missing clinic_id/budget_id")
+    budget = await db.scalar(
+        select(Budget).where(Budget.id == budget_id, Budget.clinic_id == clinic_id)
+    )
+    if budget is None:
+        raise ValueError("Closed budget not found")
+    actor_id = _uuid(data.get("cancelled_by")) or budget.created_by
+    payments = (
+        (
+            await db.execute(
+                select(Payment)
+                .join(PaymentAllocation, PaymentAllocation.payment_id == Payment.id)
+                .where(
+                    Payment.clinic_id == clinic_id,
+                    PaymentAllocation.clinic_id == clinic_id,
+                    PaymentAllocation.budget_id == budget_id,
+                )
+                .options(selectinload(Payment.allocations))
+                .order_by(Payment.id)
+                .distinct()
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for payment in payments:
+        await db.execute(select(Payment.id).where(Payment.id == payment.id).with_for_update())
+        await db.refresh(payment, ["allocations"])
+        refunded = await db.scalar(
+            select(func.count(Refund.id)).where(
+                Refund.clinic_id == clinic_id, Refund.payment_id == payment.id
+            )
+        )
+        if refunded:
+            logger.info("Budget closure: refunded payment left unchanged")
+            continue
+        assigned = sum(
+            (a.amount for a in payment.allocations if a.budget_id == budget_id), Decimal("0")
+        )
+        invoiced = await db.scalar(
+            select(func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")))
+            .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
+            .where(
+                InvoicePayment.clinic_id == clinic_id,
+                Invoice.clinic_id == clinic_id,
+                InvoicePayment.payment_id == payment.id,
+                Invoice.budget_id == budget_id,
+                Invoice.issue_date.is_not(None),
+            )
+        )
+        free = max(Decimal("0"), assigned - invoiced)
+        if free <= 0:
+            continue
+        specs = [
+            {"target_type": a.target_type, "target_id": a.budget_id, "amount": a.amount}
+            for a in payment.allocations
+            if a.budget_id != budget_id
+        ]
+        if assigned > free:
+            specs.append(
+                {"target_type": "budget", "target_id": budget_id, "amount": assigned - free}
+            )
+        specs.append({"target_type": "on_account", "amount": free})
+        await reallocate_payment(
+            db,
+            clinic_id=clinic_id,
+            payment=payment,
+            new_allocations=specs,
+            changed_by=actor_id,
+            reason="budget closed",
+            preserve_closed_allocations=True,
+        )
 
 
 def _uuid(value: Any) -> UUID | None:

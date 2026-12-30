@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Na tę fakturę wpłacono {amount}. Co zrobić ze środkami?",
+    "creditKeep": "Pozostaw jako zaliczkę na inną fakturę",
+    "creditLeave": "Zdecyduję później",
+    "creditRefundSkipped": "Płatności ze zwrotem nie zostały przeniesione.",
+    "creditRefundHelp": "Aby oddać pieniądze, użyj opcji Zwrot."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Zarządzanie gabinetem stomatologicznym"
