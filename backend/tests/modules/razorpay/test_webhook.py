@@ -662,3 +662,96 @@ async def test_refund_processed_webhook_for_failed_refund_answers_200_and_stays_
     assert razorpay_settings.last_webhook_error is not None
     assert "rfnd_RFF1" in razorpay_settings.last_webhook_error
     assert "not applied" in razorpay_settings.last_webhook_error
+
+
+async def test_late_payment_link_paid_webhook_after_cancel_surfaces_for_reconciliation(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    razorpay_settings: RazorpaySettings,
+    test_clinic,
+    test_patient,
+    auth_headers,
+):
+    """#1781: if a patient pays a link after the request was cancelled,
+    no Payment is created (ADR 0029), but the late capture is surfaced
+    in the request API, the reconciliation list, and Razorpay webhook health."""
+    me = await client.get("/api/v1/auth/me", headers=auth_headers)
+    user_id = me.json()["data"]["user"]["id"]
+    clinic_id = test_clinic.id
+
+    request = PaymentRequest(
+        id=uuid4(),
+        clinic_id=clinic_id,
+        patient_id=test_patient.id,
+        provider_key="razorpay",
+        requested_amount=Decimal("500.00"),
+        currency="INR",
+        requested_method="payment_link",
+        state=PaymentRequestState.CANCELLED,
+        allocation_input=[{"target_type": "on_account", "target_id": None, "amount": "500.00"}],
+        context={},
+        idempotency_key=str(uuid4()),
+        provider_reference="plink_LATE1",
+        created_by=user_id,
+    )
+    db_session.add(request)
+    await db_session.commit()
+
+    payload = {
+        "event": "payment_link.paid",
+        "payload": {
+            "payment_link": {"entity": {"id": "plink_LATE1"}},
+            "payment": {
+                "entity": {
+                    "id": "pay_LATE1",
+                    "amount": 50000,
+                    "currency": "INR",
+                    "method": "upi",
+                    "created_at": 1700000000,
+                }
+            },
+        },
+    }
+    body, sig = sign(payload)
+    resp = await client.post(
+        f"/api/v1/razorpay/webhook/{clinic_id}",
+        content=body,
+        headers={"X-Razorpay-Signature": sig, "Content-Type": "application/json"},
+    )
+    assert resp.status_code == 200
+
+    await db_session.refresh(request)
+    assert request.state == PaymentRequestState.CANCELLED
+    assert request.payment_id is None
+    assert request.raw_status_snapshot["late_confirmation_after_terminal_state"] == "cancelled"
+    assert (
+        request.raw_status_snapshot["late_confirmation_provider_payment_reference"] == "pay_LATE1"
+    )
+
+    # No core Payment was created.
+    count = (
+        await db_session.execute(
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.reference == "razorpay:pay_LATE1")
+        )
+    ).scalar()
+    assert count == 0
+
+    # Visible in Razorpay webhook health for admins.
+    await db_session.refresh(razorpay_settings)
+    assert razorpay_settings.last_webhook_error is not None
+    assert "pay_LATE1" in razorpay_settings.last_webhook_error
+    assert "reconciliation" in razorpay_settings.last_webhook_error.lower()
+
+    # Visible via GET /payment_gateways/requests?needs_reconciliation=true.
+    list_resp = await client.get(
+        "/api/v1/payment_gateways/requests",
+        headers=auth_headers,
+        params={"clinic_id": str(clinic_id), "needs_reconciliation": "true"},
+    )
+    assert list_resp.status_code == 200
+    items = list_resp.json()["data"]
+    assert len(items) == 1
+    assert items[0]["id"] == str(request.id)
+    assert items[0]["late_confirmation"]["provider_payment_reference"] == "pay_LATE1"

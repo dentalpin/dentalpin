@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1781): `RazorpayAdapter.cancel_payment()` now cancels open payment links (`client.cancel_payment_link`) and closes open QR codes (`client.close_qr_code`) at Razorpay when a payment request is cancelled. A late capture webhook on an already-cancelled/expired/failed request is now also recorded in Razorpay webhook health (`last_webhook_error`) alongside `payment_gateways`'s reconciliation surface.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1909): the UPI QR / Checkout / payment-link chips in "Record payment" were disabled with an "Access denied" toast for every role but admin, because they read the admin-only settings. They now read `GET /razorpay/availability` (`payments.record.write`, answers only `available`).
 - fix(#1005): a failed first attempt on a UPI or card order no longer marks the request failed. Checkout lets the customer retry on the same order, and that retry's payment is now booked instead of being left for manual reconciliation.

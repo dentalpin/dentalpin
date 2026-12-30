@@ -14,11 +14,11 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
-from app.core.schemas import ApiResponse
+from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
 from app.modules.payments.service import PaymentService
 
@@ -40,6 +40,34 @@ def _bad_request(exc: Exception) -> HTTPException:
 
 
 # --- Payment requests --------------------------------------------------
+
+
+@router.get("/requests", response_model=PaginatedApiResponse[PaymentRequestResponse])
+async def list_requests(
+    ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
+    _: Annotated[None, Depends(require_permission("payments.record.read"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    state: str | None = Query(default=None),
+    patient_id: UUID | None = Query(default=None),
+    needs_reconciliation: bool | None = Query(default=None),
+) -> PaginatedApiResponse[PaymentRequestResponse]:
+    items, total = await PaymentRequestService.list(
+        db,
+        ctx.clinic_id,
+        page=page,
+        page_size=page_size,
+        state=state,
+        patient_id=patient_id,
+        needs_reconciliation=needs_reconciliation,
+    )
+    return PaginatedApiResponse(
+        data=[PaymentRequestResponse.from_model(r) for r in items],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.post("/requests", response_model=ApiResponse[PaymentRequestResponse], status_code=201)
@@ -125,6 +153,8 @@ async def refresh_request(
             )
         elif status_result.state == "expired":
             request = await PaymentRequestService.expire(db, request=request)
+        elif status_result.state == "cancelled":
+            request = await PaymentRequestService.cancel(db, request=request, notify_provider=False)
     except GatewayError as exc:
         raise _bad_request(exc)
     return ApiResponse(data=PaymentRequestResponse.from_model(request))
@@ -137,7 +167,7 @@ async def cancel_request(
     _: Annotated[None, Depends(require_permission("payments.record.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[PaymentRequestResponse]:
-    request = await PaymentRequestService.get(db, ctx.clinic_id, request_id)
+    request = await PaymentRequestService.get_locked(db, ctx.clinic_id, request_id)
     if request is None:
         raise HTTPException(status_code=404, detail="Payment request not found")
     try:
