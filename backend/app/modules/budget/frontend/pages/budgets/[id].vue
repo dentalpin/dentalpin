@@ -11,6 +11,7 @@ import type { InfoItem } from '~~/app/components/shared/EntityInfoCard.vue'
 import { errorMessage } from '~~/app/utils/error'
 import PublicBudgetLinkCard from '../../components/budget/PublicBudgetLinkCard.vue'
 import BudgetSignatureCard from '../../components/budget/BudgetSignatureCard.vue'
+import BudgetTabletSignModal from '../../components/budget/BudgetTabletSignModal.vue'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
 
@@ -121,6 +122,7 @@ const sendTitle = computed(() => currentBudget.value?.status === 'sent'
   : t('budget.actions.send'))
 const isShareLinkModalOpen = ref(false)
 const isSignatureViewModalOpen = ref(false)
+const isTabletSignModalOpen = ref(false)
 const signatureAction = ref<'accept' | 'reject'>('accept')
 
 // Send form — one option per clinic manual channel, plus "Mark as sent"
@@ -457,6 +459,27 @@ const primaryActions = computed<EntityAction[]>(() => {
   if (!budget) return []
   const actions: EntityAction[] = []
 
+  if (canAccept(budget) && can(PERMISSIONS.budget.acceptInClinic)) {
+    actions.push({
+      key: 'signOnTablet',
+      label: t('budget.tabletSign.button'),
+      icon: 'i-lucide-pen-tool',
+      color: 'primary',
+      variant: 'solid',
+      onClick: () => { isTabletSignModalOpen.value = true }
+    })
+  }
+
+  if (canAccept(budget) && can(PERMISSIONS.budget.write)) {
+    actions.push({
+      key: 'accept',
+      label: t('budget.actions.accept'),
+      icon: 'i-lucide-check',
+      color: 'success',
+      onClick: () => openSignatureModal('accept')
+    })
+  }
+
   if (canSend(budget) && can(PERMISSIONS.budget.write)) {
     actions.push({
       key: 'send',
@@ -511,13 +534,6 @@ const primaryActions = computed<EntityAction[]>(() => {
       color: 'error',
       variant: 'ghost',
       onClick: () => openSignatureModal('reject')
-    })
-    actions.push({
-      key: 'accept',
-      label: t('budget.actions.accept'),
-      icon: 'i-lucide-check',
-      color: 'success',
-      onClick: () => openSignatureModal('accept')
     })
   }
 
@@ -1151,6 +1167,14 @@ function getItemName(item: DeepReadonly<BudgetItem>): string {
         </div>
       </template>
     </UModal>
+
+    <!-- Tablet sign modal -->
+    <BudgetTabletSignModal
+      v-if="currentBudget"
+      v-model:open="isTabletSignModalOpen"
+      :budget="currentBudget"
+      @signed="loadBudget"
+    />
 
     <!-- Share public link modal -->
     <UModal v-model:open="isShareLinkModalOpen">

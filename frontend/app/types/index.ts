@@ -896,6 +896,7 @@ export interface PatientBrief {
   last_name: string
   phone?: string
   email?: string
+  date_of_birth?: string | null
 }
 
 export interface UserBrief {
