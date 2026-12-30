@@ -1,6 +1,7 @@
 # Changelog — budget module
 
 ## Unreleased
+- fix(#1029): quantize line totals, global discount shares, and PDF line discounts with `ROUND_HALF_UP` (matching billing and Postgres `NUMERIC(10,2)`), so half-cent VAT totals no longer differ by 0.01 from invoices built from the quote.
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.

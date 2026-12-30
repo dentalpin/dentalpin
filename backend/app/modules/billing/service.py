@@ -951,26 +951,34 @@ class InvoiceService:
     async def calculate_item_totals(item: InvoiceItem) -> None:
         """Calculate line totals for an item."""
         # Line subtotal = unit_price * quantity
-        item.line_subtotal = item.unit_price * item.quantity
+        item.line_subtotal = (item.unit_price * item.quantity).quantize(
+            _CENT, rounding=ROUND_HALF_UP
+        )
 
         # Calculate discount
         item.line_discount = Decimal("0.00")
         if item.discount_type and item.discount_value:
             if item.discount_type == "percentage":
-                item.line_discount = item.line_subtotal * item.discount_value / Decimal("100")
+                item.line_discount = (
+                    item.line_subtotal * item.discount_value / Decimal("100")
+                ).quantize(_CENT, rounding=ROUND_HALF_UP)
             else:  # absolute
                 capped = min(item.discount_value, abs(item.line_subtotal))
                 # A credit note's line is negative, and so is its discount (#1013).
-                item.line_discount = -capped if item.line_subtotal < 0 else capped
+                item.line_discount = (-capped if item.line_subtotal < 0 else capped).quantize(
+                    _CENT, rounding=ROUND_HALF_UP
+                )
 
         # Subtotal after discount
         taxable_amount = item.line_subtotal - item.line_discount
 
         # Calculate tax
-        item.line_tax = taxable_amount * Decimal(str(item.vat_rate)) / Decimal("100")
+        item.line_tax = (taxable_amount * Decimal(str(item.vat_rate)) / Decimal("100")).quantize(
+            _CENT, rounding=ROUND_HALF_UP
+        )
 
         # Line total
-        item.line_total = taxable_amount + item.line_tax
+        item.line_total = (taxable_amount + item.line_tax).quantize(_CENT, rounding=ROUND_HALF_UP)
 
     @staticmethod
     async def recalculate_totals(db: AsyncSession, invoice: Invoice) -> None:
@@ -1578,7 +1586,7 @@ class InvoiceService:
                 discount_value = (
                     remainder
                     if remainder is not None
-                    else (line_discount * ratio).quantize(Decimal("0.01"))
+                    else (line_discount * ratio).quantize(_CENT, rounding=ROUND_HALF_UP)
                 )
             else:
                 discount_type, discount_value = None, None
