@@ -2888,7 +2888,62 @@
       },
       "saved": "Paramètres enregistrés"
     },
-    "pendingCounter": "Devis sans réponse"
+    "pendingCounter": "Devis sans réponse",
+    "tabletSign": {
+      "button": "Signer sur tablette",
+      "modalTitle": "Signer le devis sur tablette",
+      "modalDescription": "Créez un lien à usage unique valable 30 minutes pour que le patient signe à l'accueil.",
+      "whoSigns": "Qui signe",
+      "signerName": "Nom complet du signataire",
+      "signerNamePlaceholder": "Nom et prénom",
+      "signerIdDocument": "Pièce d'identité",
+      "signerIdRequiredHint": "Obligatoire lorsqu'un tuteur légal ou un représentant signe.",
+      "signerIdOptionalHint": "Facultatif lorsque le patient signe.",
+      "signerIdPlaceholder": "Ex. 12345678Z",
+      "minorTitle": "Patient mineur",
+      "minorHint": "Un tuteur légal ou représentant doit signer avec son nom complet et sa pièce d'identité.",
+      "createLink": "Créer le lien",
+      "createError": "Impossible de créer le lien de signature sur tablette.",
+      "openOnThisTablet": "Ouvrir sur cette tablette",
+      "validUntilTime": "Lien à usage unique valable jusqu'à {time}",
+      "waitingForSignature": "En attente de la signature du patient… Cet écran s'actualisera automatiquement.",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "generateAnother": "Créer un autre lien",
+      "signedToastTitle": "Devis signé",
+      "signedToastBody": "Le patient a signé le devis sur la tablette.",
+      "relation": {
+        "patient": "Patient",
+        "guardian": "Tuteur légal",
+        "representative": "Représentant"
+      },
+      "public": {
+        "kicker": "Devis dentaire",
+        "loading": "Chargement de votre devis…",
+        "validUntil": "Valable jusqu'au {date}",
+        "patientLabel": "Patient",
+        "signerLabel": "Signataire",
+        "signerIdentity": "{name} ({relation})",
+        "treatmentsTitle": "Traitements inclus",
+        "tooth": "Dent {number}",
+        "installmentBadge": "{count} mensualités de {amount}",
+        "installmentsNote": "Modalités de paiement : inclut des paiements échelonnés selon le détail ci-dessus.",
+        "subtotal": "Sous-total",
+        "discount": "Remise",
+        "tax": "TVA",
+        "total": "Total",
+        "acceptanceStatement": "En signant, vous acceptez le devis {number} d'un montant de {total}.",
+        "signatureOf": "Signature de {name} ({relation})",
+        "drawHint": "Dessinez votre signature avec le doigt dans le cadre.",
+        "clear": "Effacer",
+        "acceptAndSign": "Accepter et signer",
+        "submitFailed": "Impossible d'envoyer votre signature. Votre tracé est conservé ; veuillez réessayer.",
+        "doneTitle": "Merci !",
+        "doneBody": "Votre devis a bien été signé. Veuillez rendre la tablette à l'accueil.",
+        "linkErrorTitle": "Lien indisponible",
+        "linkErrorBody": "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien à l'accueil."
+      }
+    }
   },
   "notifications": {
     "messageDetail": {
