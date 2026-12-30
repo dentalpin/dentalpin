@@ -22,6 +22,10 @@ from app.core.events import EventType
 from app.core.plugins import BaseModule
 
 from .events import (
+    on_budget_cancelled,
+    on_budget_expired,
+    on_budget_rejected,
+    on_budget_renegotiated,
     on_plan_deleted,
     on_session_completed,
     on_treatment_deleted,
@@ -110,4 +114,9 @@ class PaymentsModule(BaseModule):
             # to avoid double-booking the same treatment.
             EventType.TREATMENT_PLAN_PLAN_DELETED: on_plan_deleted,
             EventType.TREATMENT_PLAN_ITEM_SESSION_COMPLETED: on_session_completed,
+            # Closing a budget releases its payment allocations back to on_account (#2012).
+            EventType.BUDGET_CANCELLED: on_budget_cancelled,
+            EventType.BUDGET_REJECTED: on_budget_rejected,
+            EventType.BUDGET_EXPIRED: on_budget_expired,
+            EventType.BUDGET_RENEGOTIATED: on_budget_renegotiated,
         }

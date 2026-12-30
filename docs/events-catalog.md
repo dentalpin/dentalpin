@@ -26,12 +26,12 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `auth.2fa_failed` | `EventType.AUTH_2FA_FAILED` | `core:core` | — |
 | `auth.2fa_reset` | `EventType.AUTH_2FA_RESET` | `core:core` | — |
 | `budget.accepted` | `EventType.BUDGET_ACCEPTED` | `budget` | `activity_journal`, `integrations`, `notifications`, `patient_timeline`, `treatment_plan` |
-| `budget.cancelled` | `EventType.BUDGET_CANCELLED` | `budget` | `activity_journal`, `treatment_plan` |
+| `budget.cancelled` | `EventType.BUDGET_CANCELLED` | `budget` | `activity_journal`, `payments`, `treatment_plan` |
 | `budget.created` | `EventType.BUDGET_CREATED` | — | — |
-| `budget.expired` | `EventType.BUDGET_EXPIRED` | `budget` | `patient_timeline` |
-| `budget.rejected` | `EventType.BUDGET_REJECTED` | `budget` | `activity_journal`, `integrations`, `patient_timeline`, `treatment_plan` |
+| `budget.expired` | `EventType.BUDGET_EXPIRED` | `budget` | `patient_timeline`, `payments` |
+| `budget.rejected` | `EventType.BUDGET_REJECTED` | `budget` | `activity_journal`, `integrations`, `patient_timeline`, `payments`, `treatment_plan` |
 | `budget.reminder_sent` | `EventType.BUDGET_REMINDER_SENT` | `budget` | `notifications`, `patient_timeline` |
-| `budget.renegotiated` | `EventType.BUDGET_RENEGOTIATED` | `budget` | `activity_journal`, `patient_timeline`, `treatment_plan` |
+| `budget.renegotiated` | `EventType.BUDGET_RENEGOTIATED` | `budget` | `activity_journal`, `patient_timeline`, `payments`, `treatment_plan` |
 | `budget.sent` | `EventType.BUDGET_SENT` | `budget` | `activity_journal`, `integrations`, `notifications`, `patient_timeline` |
 | `budget.superseded` | `EventType.BUDGET_SUPERSEDED` | `budget` | `activity_journal`, `treatment_plan` |
 | `budget.viewed` | `EventType.BUDGET_VIEWED` | `budget` | `patient_timeline` |
@@ -306,6 +306,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `budget` — `backend/app/modules/budget/workflow.py`
 - **Subscribers:**
   - `activity_journal`
+  - `payments`
   - `treatment_plan`
 
 ### `budget.created`
@@ -321,6 +322,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `budget` — `backend/app/modules/budget/workflow.py`
 - **Subscribers:**
   - `patient_timeline`
+  - `payments`
 
 ### `budget.rejected`
 
@@ -331,6 +333,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
   - `activity_journal`
   - `integrations`
   - `patient_timeline`
+  - `payments`
   - `treatment_plan`
 
 ### `budget.reminder_sent`
@@ -350,6 +353,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Subscribers:**
   - `activity_journal`
   - `patient_timeline`
+  - `payments`
   - `treatment_plan`
 
 ### `budget.sent`

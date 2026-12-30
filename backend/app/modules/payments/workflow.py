@@ -17,6 +17,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.events import EventType, event_bus
 from app.core.utils.dates import clinic_today_for
@@ -269,6 +270,7 @@ async def reallocate_payment(
     payment: Payment,
     new_allocations: list[dict],
     changed_by: UUID,
+    notes: str | None = None,
 ) -> Payment:
     """Replace a payment's allocations atomically.
 
@@ -330,6 +332,7 @@ async def reallocate_payment(
                     for spec in new_allocations
                 ]
             },
+            notes=notes,
         )
     )
 
@@ -346,6 +349,78 @@ async def reallocate_payment(
         )
 
     return payment
+
+
+async def release_budget_allocations(
+    db: AsyncSession,
+    *,
+    clinic_id: UUID,
+    budget_id: UUID,
+    actor_id: UUID | None = None,
+    reason: str | None = None,
+) -> int:
+    """Move every allocation pointing at ``budget_id`` to ``on_account``.
+
+    Called transactionally when a budget enters a closed status
+    (cancelled, rejected, expired, renegotiated) so payments collected
+    against it are not stranded (#2012). Allocations to other budgets
+    on the same payment are preserved; released amounts are merged with
+    any existing ``on_account`` allocation on the payment.
+    """
+    payment_ids_subq = (
+        select(PaymentAllocation.payment_id)
+        .where(
+            PaymentAllocation.clinic_id == clinic_id,
+            PaymentAllocation.target_type == "budget",
+            PaymentAllocation.budget_id == budget_id,
+        )
+        .distinct()
+    )
+    result = await db.execute(
+        select(Payment)
+        .where(Payment.clinic_id == clinic_id, Payment.id.in_(payment_ids_subq))
+        .order_by(Payment.id)
+        .options(selectinload(Payment.allocations))
+        .with_for_update()
+    )
+    payments = list(result.scalars().all())
+    if not payments:
+        return 0
+
+    for payment in payments:
+        other_allocations: list[dict] = []
+        on_account_total = Decimal("0")
+        for alloc in payment.allocations:
+            if alloc.target_type == "budget" and alloc.budget_id == budget_id:
+                on_account_total += alloc.amount
+            elif alloc.target_type == "on_account":
+                on_account_total += alloc.amount
+            else:
+                other_allocations.append(
+                    {
+                        "target_type": alloc.target_type,
+                        "target_id": alloc.budget_id,
+                        "amount": alloc.amount,
+                    }
+                )
+        if on_account_total > 0:
+            other_allocations.append(
+                {
+                    "target_type": "on_account",
+                    "target_id": None,
+                    "amount": on_account_total,
+                }
+            )
+        await reallocate_payment(
+            db,
+            clinic_id=clinic_id,
+            payment=payment,
+            new_allocations=other_allocations,
+            changed_by=actor_id or payment.recorded_by,
+            notes=reason,
+        )
+
+    return len(payments)
 
 
 async def refund_payment(
@@ -434,5 +509,6 @@ __all__ = [
     "PaymentWorkflowError",
     "record_payment",
     "reallocate_payment",
+    "release_budget_allocations",
     "refund_payment",
 ]

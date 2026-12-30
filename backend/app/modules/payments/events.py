@@ -44,6 +44,7 @@ from app.modules.budget.models import Budget, BudgetItem
 from app.modules.budget.pricing import allocate_global_discount, net_line_amount
 
 from .models import PatientEarnedEntry
+from .workflow import release_budget_allocations
 
 logger = logging.getLogger(__name__)
 
@@ -330,3 +331,50 @@ async def on_treatment_performer_changed(data: dict[str, Any], *, db: AsyncSessi
     if entry is not None:
         entry.professional_id = UUID(data["new_performed_by"])
         await db.flush()
+
+
+async def _release_for_closed_budget(
+    data: dict[str, Any],
+    *,
+    closed_status: str,
+    db: AsyncSession,
+) -> None:
+    """Reallocate payments tied to a closed budget back to ``on_account`` (#2012)."""
+    clinic_id = _parse_uuid(data.get("clinic_id"))
+    budget_id = _parse_uuid(data.get("budget_id"))
+    if not (clinic_id and budget_id):
+        return
+    actor_id = _parse_uuid(data.get("cancelled_by") or data.get("rejected_by"))
+    budget_number = data.get("budget_number")
+    reason = (
+        f"Released from {closed_status} budget {budget_number}"
+        if budget_number
+        else f"Released from {closed_status} budget"
+    )
+    await release_budget_allocations(
+        db,
+        clinic_id=clinic_id,
+        budget_id=budget_id,
+        actor_id=actor_id,
+        reason=reason,
+    )
+
+
+async def on_budget_cancelled(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Transactional handler for ``budget.cancelled``."""
+    await _release_for_closed_budget(data, closed_status="cancelled", db=db)
+
+
+async def on_budget_rejected(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Transactional handler for ``budget.rejected``."""
+    await _release_for_closed_budget(data, closed_status="rejected", db=db)
+
+
+async def on_budget_expired(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Transactional handler for ``budget.expired``."""
+    await _release_for_closed_budget(data, closed_status="expired", db=db)
+
+
+async def on_budget_renegotiated(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Transactional handler for ``budget.renegotiated``."""
+    await _release_for_closed_budget(data, closed_status="renegotiated", db=db)
