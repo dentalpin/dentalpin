@@ -1,7 +1,7 @@
 # Changelog — treatment_plan module
 
 ## Unreleased
-- feat: delete draft, pending, active and closed plans, not only drafts. The deletion preview returns `blockers` (`status`, `budget_accepted`, `booked`) and the delete answers 409 while one applies; the screen explains them. The trash button is also in the plan's menu. A patient's plan list breaks `created_at` ties by `plan_number`, so imported plans no longer shuffle.
+- feat(#2034): delete draft, pending, active and closed plans, not only drafts. The deletion preview returns `blockers` (`status`, `budget_accepted`, `booked`) and the delete answers 409 while one applies; the screen explains them. The trash button is also in the plan's menu. A patient's plan list breaks `created_at` ties by `plan_number`, so imported plans no longer shuffle.
 - feat(#1948): register the "plans without an appointment" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - fix(#1915): Plan list searches ignore case and accents in patient names and plan titles.
