@@ -1,6 +1,8 @@
 # Changelog — patients_clinical module
 
 ## Unreleased
+
+- fix(#2033): The legal guardian dialog offers search and direct entry. It suggests a field for unambiguous queries, flags missing phone numbers and shows validation errors beside the affected fields.
 - fix: the Family window never offers or accepts the adult chosen in step 1 as a child (by id, or by name and phone when she is not linked) and warns, without forbidding, when a selected child is an adult.
 
 - feat: add Family window (`FamilyWindowModal.vue`) and two backend endpoints: `POST /api/v1/patients_clinical/legal-guardians/apply` (idempotent bulk legal guardian apply up to 10 patients, revives archived rows, never overwrites a different guardian) and `GET /api/v1/patients_clinical/patients/{patient_id}/family` (derived siblings by normalized guardian DNI plus masked phone/address suggestions, clinic-scoped).

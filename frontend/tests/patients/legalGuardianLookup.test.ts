@@ -47,7 +47,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
             {
               source: 'patient',
               source_id: 'pat-1',
-              name: 'Lucía Mendoza',
+              name: 'Lucía Demo Ejemplo',
               dni_masked: '*****678A',
               phone: '+34612345678'
             }
@@ -59,11 +59,11 @@ describe('LegalGuardianForm lookup (FC)', () => {
           data: {
             source: 'patient',
             source_id: 'pat-1',
-            name: 'Lucía Mendoza',
+            name: 'Lucía Demo Ejemplo',
             dni: '12345678A',
             phone: '+34612345678',
-            email: 'lucia@example.test',
-            address: 'Calle Sol 12, 28010, Madrid'
+            email: 'lucia@ejemplo.invalid',
+            address: 'Calle Ejemplo 12'
           }
         }
       }
@@ -86,6 +86,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     })
     await flushPromises()
 
+    await wrapper.get('[data-test="guardian-search"]').trigger('click')
     const searchInput = wrapper.find('input[data-test="guardian-lookup-input"]')
     expect(searchInput.exists()).toBe(true)
 
@@ -108,13 +109,14 @@ describe('LegalGuardianForm lookup (FC)', () => {
     // Results show masked DNI, never raw DNI
     const options = wrapper.findAll('[role="option"]')
     expect(options).toHaveLength(1)
-    expect(options[0]!.text()).toContain('Lucía Mendoza')
+    expect(options[0]!.text()).toContain('Lucía Demo Ejemplo')
     expect(options[0]!.text()).toContain('*****678A')
     expect(options[0]!.text()).not.toContain('12345678A')
 
     // Keyboard select: ArrowDown + Enter
     await searchInput.trigger('keydown', { key: 'ArrowDown' })
     await searchInput.trigger('keydown', { key: 'Enter' })
+    await wrapper.get('[data-test="guardian-lookup-confirm"]').trigger('click')
     await flushPromises()
 
     expect(apiGet).toHaveBeenCalledWith(
@@ -122,18 +124,18 @@ describe('LegalGuardianForm lookup (FC)', () => {
     )
 
     const emitted = wrapper.emitted('update:modelValue')!.at(-1)![0] as Record<string, unknown>
-    expect(emitted.name).toBe('Lucía Mendoza')
+    expect(emitted.name).toBe('Lucía Demo Ejemplo')
     expect(emitted.dni).toBe('12345678A')
     expect(emitted.phone).toBe('+34612345678')
-    expect(emitted.email).toBe('lucia@example.test')
-    expect(emitted.address).toBe('Calle Sol 12, 28010, Madrid')
+    expect(emitted.email).toBe('lucia@ejemplo.invalid')
+    expect(emitted.address).toBe('Calle Ejemplo 12')
     // Relationship and notes untouched
     expect(emitted.relationship).toBe('grandparent')
     expect(emitted.notes).toBe('Existing note')
 
     // Shows copied notice
     expect(wrapper.find('[role="status"]').text()).toContain('patients.legalGuardian.lookup.copiedFrom')
-    expect(wrapper.find('[role="status"]').text()).toContain('Lucía Mendoza')
+    expect(wrapper.find('[role="status"]').text()).toContain('Lucía Demo Ejemplo')
   })
 
   it('asks for confirmation before overwriting existing guardian data', async () => {
@@ -144,7 +146,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
             {
               source: 'guardian',
               source_id: 'child-2',
-              name: 'Carlos Navarro',
+              name: 'Carlos Demo Ejemplo',
               dni_masked: '*****677K',
               phone: '+34611222333'
             }
@@ -156,11 +158,11 @@ describe('LegalGuardianForm lookup (FC)', () => {
           data: {
             source: 'guardian',
             source_id: 'child-2',
-            name: 'Carlos Navarro',
+            name: 'Carlos Demo Ejemplo',
             dni: '44556677K',
             phone: '+34611222333',
-            email: 'carlos@example.test',
-            address: 'Avda Mayor 3'
+            email: 'carlos@ejemplo.invalid',
+            address: 'Avenida Ejemplo 3'
           }
         }
       }
@@ -170,7 +172,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     const wrapper = await mountSuspended(LegalGuardianForm, {
       props: {
         modelValue: {
-          name: 'Ana Previa',
+          name: 'Ana Demo Ejemplo',
           relationship: 'parent',
           dni: '99999999R',
           phone: '600000001'
@@ -179,6 +181,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     })
     await flushPromises()
 
+    await wrapper.get('[data-test="guardian-search"]').trigger('click')
     const searchInput = wrapper.find('input[data-test="guardian-lookup-input"]')
     await searchInput.setValue('Carlos')
     vi.advanceTimersByTime(300)
@@ -207,7 +210,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     await flushPromises()
 
     const emitted = wrapper.emitted('update:modelValue')!.at(-1)![0] as Record<string, unknown>
-    expect(emitted.name).toBe('Carlos Navarro')
+    expect(emitted.name).toBe('Carlos Demo Ejemplo')
     expect(emitted.dni).toBe('44556677K')
     expect(emitted.phone).toBe('+34611222333')
   })
@@ -222,12 +225,15 @@ describe('LegalGuardianForm lookup (FC)', () => {
     })
     await flushPromises()
 
+    await wrapper.get('[data-test="guardian-search"]').trigger('click')
     const searchInput = wrapper.find('input[data-test="guardian-lookup-input"]')
     await searchInput.setValue('Inexistente')
     vi.advanceTimersByTime(300)
     await flushPromises()
 
     expect(wrapper.text()).toContain('patients.legalGuardian.lookup.noResults')
+    await wrapper.get('[data-test="guardian-prefill"]').trigger('click')
+    expect(wrapper.get<HTMLInputElement>('[data-test="guardian-name"]').element.value).toBe('Inexistente')
   })
 
   it('ignores stale in-flight lookup responses after selecting a candidate or clearing the query', async () => {
@@ -243,7 +249,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
               {
                 source: 'patient',
                 source_id: 'pat-1',
-                name: 'Lucía Mendoza',
+                name: 'Lucía Demo Ejemplo',
                 dni_masked: '*****678A',
                 phone: '+34612345678'
               }
@@ -259,11 +265,11 @@ describe('LegalGuardianForm lookup (FC)', () => {
           data: {
             source: 'patient',
             source_id: 'pat-1',
-            name: 'Lucía Mendoza',
+            name: 'Lucía Demo Ejemplo',
             dni: '12345678A',
             phone: '+34612345678',
-            email: 'lucia@example.test',
-            address: 'Calle Sol 12'
+            email: 'lucia@ejemplo.invalid',
+            address: 'Calle Ejemplo 12'
           }
         }
       }
@@ -273,7 +279,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     const wrapper = await mountSuspended(LegalGuardianForm, {
       props: {
         modelValue: {
-          name: 'Ana Previa',
+          name: 'Ana Demo Ejemplo',
           relationship: 'parent',
           dni: '99999999R',
           phone: '600000001'
@@ -282,6 +288,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
     })
     await flushPromises()
 
+    await wrapper.get('[data-test="guardian-search"]').trigger('click')
     const searchInput = wrapper.find('input[data-test="guardian-lookup-input"]')
 
     // 1. Fast search -> open replace confirmation for Lucía
@@ -310,7 +317,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
         {
           source: 'guardian',
           source_id: 'child-9',
-          name: 'Carlos Viejo',
+          name: 'Carlos Demo Anterior',
           dni_masked: '*****999Z',
           phone: '+34699999999'
         }
@@ -319,14 +326,16 @@ describe('LegalGuardianForm lookup (FC)', () => {
     await flushPromises()
     expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
 
+    await wrapper.get('[data-test="guardian-search"]').trigger('click')
+    const nextSearch = wrapper.get('input[data-test="guardian-lookup-input"]')
     // 5. Slow search followed by clearing query to < 2 chars -> must NOT reopen listbox
     resolveSlowSearch = null
-    await searchInput.setValue('Marta')
+    await nextSearch.setValue('Marta')
     vi.advanceTimersByTime(300)
     await flushPromises()
     expect(resolveSlowSearch).not.toBeNull()
 
-    await searchInput.setValue('M')
+    await nextSearch.setValue('M')
     await flushPromises()
     expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
 
@@ -335,7 +344,7 @@ describe('LegalGuardianForm lookup (FC)', () => {
         {
           source: 'guardian',
           source_id: 'child-10',
-          name: 'Marta Vieja',
+          name: 'Marta Demo Anterior',
           dni_masked: '*****111M',
           phone: '+34611111111'
         }
