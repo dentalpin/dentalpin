@@ -13,6 +13,7 @@ Routes mounted at `/api/v1/schedules/`.
 - `GET  /schedules/professional/{id}`      — `schedules.professional.read` / `professional.own.read`
 - `PUT  /schedules/professional/{id}`      — `schedules.professional.write` / `professional.own.write`
 - `GET  /schedules/availability`           — `schedules.availability.read`. Consumed by agenda's frontend; **404-tolerant** (agenda falls back to legacy 08:00–21:00 bounds when the module is uninstalled).
+  Like `/analytics/*`, at most `MAX_RANGE_DAYS` (366) days per request.
 - `GET  /schedules/analytics/occupancy`    — `schedules.analytics.read`
 
 ## Dependencies
