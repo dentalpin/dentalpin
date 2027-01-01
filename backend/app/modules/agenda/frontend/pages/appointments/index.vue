@@ -664,7 +664,7 @@ watch(isMobile, async (mobile) => {
         <span class="text-caption text-subtle shrink-0">
           {{ t('appointments.professional') }}
         </span>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 [&>*]:shrink-0">
+        <div class="-m-1 flex items-center gap-2 overflow-x-auto p-1 no-scrollbar min-w-0 [&>*]:shrink-0">
           <FilterChip
             v-for="prof in professionalFilterOptions"
             :key="prof.value"
