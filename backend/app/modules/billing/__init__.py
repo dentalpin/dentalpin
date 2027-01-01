@@ -125,12 +125,7 @@ class BillingModule(BaseModule):
         # to budget lifecycle events again.
         from app.core.events import EventType
 
-        from .events import (
-            on_budget_closed,
-            on_clinic_created,
-            on_payment_allocated,
-            on_payment_refunded,
-        )
+        from .events import on_clinic_created, on_payment_allocated, on_payment_refunded
 
         return {
             # Transactional handlers (ADR 0019): run inside the payments
@@ -138,9 +133,6 @@ class BillingModule(BaseModule):
             # budget's invoices; refunds recompute invoice status.
             EventType.PAYMENT_ALLOCATED: on_payment_allocated,
             EventType.PAYMENT_REFUNDED: on_payment_refunded,
-            EventType.BUDGET_CANCELLED: on_budget_closed,
-            EventType.BUDGET_REJECTED: on_budget_closed,
-            EventType.BUDGET_EXPIRED: on_budget_closed,
             # Fresh clinic → default FAC/RECT series.
             EventType.CLINIC_CREATED: on_clinic_created,
         }

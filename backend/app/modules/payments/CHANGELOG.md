@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: reject allocations to a budget of another patient or to a cancelled, rejected or expired budget (#2013).
+- feat: `reallocate_payment` accepts an optional `reason` stored as the history note (#2014).
 
 - refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.

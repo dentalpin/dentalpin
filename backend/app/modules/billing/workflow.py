@@ -270,7 +270,6 @@ class InvoiceWorkflowService:
                         new_allocations=specs,
                         changed_by=actor_id,
                         reason="credit note issued",
-                        preserve_closed_allocations=True,
                     )
             remaining -= take
         await InvoiceWorkflowService.recalc_invoice_status(db, original, actor_id=actor_id)

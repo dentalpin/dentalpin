@@ -565,7 +565,6 @@ class BudgetWorkflowService:
                     "days_overdue": days_overdue,
                     "occurred_at": datetime.now(UTC).isoformat(),
                 },
-                db=db,
             )
 
         return expired_budgets

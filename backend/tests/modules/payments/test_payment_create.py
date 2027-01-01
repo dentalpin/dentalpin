@@ -338,10 +338,10 @@ async def test_idempotency_key_concurrent_race_adopts_winner(
     setup = await _setup_clinic(db_session, auth_headers, client)
     original = wf._validate_allocations_for_clinic
 
-    async def validate_then_race(db, clinic_id, patient_id, allocations):
+    async def validate_then_race(db, clinic_id, allocations):
         # Runs after the pre-check SELECT and before the INSERT — inject the
         # concurrent writer's row here so our INSERT collides.
-        await original(db, clinic_id, patient_id, allocations)
+        await original(db, clinic_id, allocations)
         await db.execute(
             text(
                 "INSERT INTO payments (id, clinic_id, patient_id, amount, currency, method, "

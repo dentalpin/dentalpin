@@ -29,7 +29,6 @@ The event's occurrence time marks issuance, before any paid transition.
 |-------|---------|--------|
 | `payment.allocated` | `events.py:on_payment_allocated` (**transactional**, ADR 0019) | Reconcile `invoice_payments` with the payment's budget allocations (`payment_bridge.reconcile_payment`): impute FIFO over the budget's open invoices / unlink on reallocation, then recompute status. Issue #178. |
 | `payment.refunded` | `events.py:on_payment_refunded` (**transactional**) | Recompute status of invoices whose `invoice_payments` link the refunded payment (`paid → partial`, `partial → issued`), then `reconcile_payment` so the unimputed rest of the payment covers a reopened invoice net of refunds (#1030), inside the refund's transaction. Locks the payment's budgets first. |
-| `budget.cancelled` / `budget.rejected` / `budget.expired` | `events.py:on_budget_closed` (**transactional**) | Move the money of the budget's payments that is not linked to an issued invoice of that budget to `on_account` (`reallocate_payment`, history reason `budget closed`); links to issued invoices are kept and payments with refunds are left untouched (#2012). |
 | `clinic.created` | `events.py:on_clinic_created` | Create the default `FAC` (invoice) and `RECT` (credit note) series when the clinic has none. |
 
 ## Adding a new event

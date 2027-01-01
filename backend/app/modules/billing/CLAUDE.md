@@ -54,7 +54,6 @@ by tests in `tests/test_module_tools.py`.
 |---|---|---|---|
 | `payment.allocated` | `events.py:on_payment_allocated` | transactional (ADR 0019) | `payment_bridge.reconcile_payment` — mirror the payment's budget allocations onto `invoice_payments` of that budget's open invoices (FIFO, preferred invoice first via `context.prefer_invoice_id`), unlink LIFO on reallocation, recompute status. Issue #178. |
 | `payment.refunded` | `events.py:on_payment_refunded` | transactional | Lock the payment's budgets, recompute status of invoices linked to the refunded payment, then `reconcile_payment` (#1030: the unimputed rest of the payment covers a reopened invoice). |
-| `budget.cancelled` / `budget.rejected` / `budget.expired` | `events.py:on_budget_closed` | transactional | Move the money of the budget's payments that is not linked to an issued invoice of that budget to `on_account` (`reallocate_payment`, history reason `budget closed`); links to issued invoices are kept and payments with refunds are left untouched (#2012). |
 | `clinic.created` | `events.py:on_clinic_created` | own session (published after setup commits) | Default `FAC` / `RECT` series. |
 
 The legacy ``budget.completed`` subscription was removed in 2026-04 —

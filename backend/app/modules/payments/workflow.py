@@ -37,10 +37,7 @@ def _now() -> datetime:
 async def _validate_allocations_for_clinic(
     db: AsyncSession,
     clinic_id: UUID,
-    patient_id: UUID,
     allocations: list[dict],
-    *,
-    retained_closed: dict[UUID, Decimal] | None = None,
 ) -> None:
     """Confirm every budget target exists and belongs to ``clinic_id``."""
     budget_ids = {
@@ -52,10 +49,7 @@ async def _validate_allocations_for_clinic(
         return
 
     result = await db.execute(
-        select(Budget.id, Budget.clinic_id, Budget.patient_id, Budget.status, Budget.total)
-        .where(Budget.id.in_(budget_ids))
-        .order_by(Budget.id)
-        .with_for_update()
+        select(Budget.id, Budget.clinic_id, Budget.status).where(Budget.id.in_(budget_ids))
     )
     rows = {row.id: row for row in result.all()}
 
@@ -65,23 +59,6 @@ async def _validate_allocations_for_clinic(
             raise PaymentWorkflowError(f"Budget {bid} not found")
         if row.clinic_id != clinic_id:
             raise PaymentWorkflowError(f"Budget {bid} belongs to another clinic")
-        if row.patient_id != patient_id:
-            raise PaymentWorkflowError(
-                "This budget belongs to another patient; choose their own budget"
-            )
-        if row.status in {"cancelled", "rejected", "expired"}:
-            proposed = sum(
-                (
-                    Decimal(str(a["amount"]))
-                    for a in allocations
-                    if a["target_type"] == "budget" and a.get("target_id") == bid
-                ),
-                Decimal("0"),
-            )
-            if not retained_closed or proposed > retained_closed.get(bid, Decimal("0")):
-                raise PaymentWorkflowError(
-                    f"This budget is {row.status}; choose an active budget or keep the money on account"
-                )
 
 
 def _allocations_sum(allocations: list[dict]) -> Decimal:
@@ -183,7 +160,7 @@ async def record_payment(
     if patient is None:
         raise PaymentWorkflowError("Patient not found")
 
-    await _validate_allocations_for_clinic(db, clinic_id, patient_id, allocations)
+    await _validate_allocations_for_clinic(db, clinic_id, allocations)
 
     payment = Payment(
         clinic_id=clinic_id,
@@ -293,7 +270,6 @@ async def reallocate_payment(
     new_allocations: list[dict],
     changed_by: UUID,
     reason: str | None = None,
-    preserve_closed_allocations: bool = False,
 ) -> Payment:
     """Replace a payment's allocations atomically.
 
@@ -302,31 +278,12 @@ async def reallocate_payment(
     event per new row carries the previous target so subscribers can
     reconcile budget/on_account/invoice balances.
     """
-    await db.execute(
-        select(Payment.id)
-        .where(Payment.id == payment.id, Payment.clinic_id == clinic_id)
-        .with_for_update()
-    )
-    await db.refresh(payment, ["allocations"])
     if not new_allocations:
         raise PaymentWorkflowError("At least one allocation required")
     if _allocations_sum(new_allocations) != payment.amount:
         raise PaymentWorkflowError("New allocations must sum to payment.amount")
 
-    retained_closed: dict[UUID, Decimal] = {}
-    if preserve_closed_allocations:
-        for allocation in payment.allocations:
-            if allocation.budget_id is not None:
-                retained_closed[allocation.budget_id] = (
-                    retained_closed.get(allocation.budget_id, Decimal("0")) + allocation.amount
-                )
-    await _validate_allocations_for_clinic(
-        db,
-        clinic_id,
-        payment.patient_id,
-        new_allocations,
-        retained_closed=retained_closed,
-    )
+    await _validate_allocations_for_clinic(db, clinic_id, new_allocations)
 
     previous_state = [
         {
