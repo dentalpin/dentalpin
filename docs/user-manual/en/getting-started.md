@@ -51,7 +51,7 @@ Two steps open ready to act: *Clinic details* lands directly on the edit form, a
 
 In *Your team* (or *Settings → People → Users*), create the user and **leave the password empty**. DentalPin shows a one-time **access link** you can **copy** or **send via WhatsApp**. Your colleague opens it, chooses a password, completes two-factor verification if required, and is signed in. The link works once and expires after seven days.
 
-The link icon on any user row generates a new access link — useful when someone forgot their password.
+The link icon on a user row generates a new access link — useful when someone forgot their password. For an administrator, the link, the email and the role are managed by another administrator.
 
 To bring back someone you removed from the clinic, create the user again with the same email. DentalPin restores their account with the new role and their past records stay linked. Their old password and sessions no longer work: set a new password or send them a new access link. An email that already belongs to staff of another clinic can't be added this way.
 

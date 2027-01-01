@@ -37,14 +37,17 @@ describe('editing users', () => {
     await useUsers().updateUser('1', { email: 'invalid' })
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ description: 'email: Invalid email', color: 'error' }))
   })
-  it('shows why the server refused a change or an access link (403)', async () => {
+  it('shows why the server refused a change, an access link or a new user (403)', async () => {
     const refused = { statusCode: 403, data: { detail: 'Only an administrator of all clinics' } }
     put.mockRejectedValueOnce(refused)
     await useUsers().updateUser('1', { first_name: 'New' })
     post.mockRejectedValueOnce(refused)
     await useUsers().createInviteLink('1')
-    expect(add).toHaveBeenCalledTimes(2)
+    post.mockRejectedValueOnce(refused)
+    await useUsers().createUser({ email: 'a@b.test', first_name: 'N', last_name: 'U', role: 'admin' })
+    expect(add).toHaveBeenCalledTimes(3)
     expect(add).toHaveBeenNthCalledWith(1, expect.objectContaining({ description: refused.data.detail, color: 'error' }))
     expect(add).toHaveBeenNthCalledWith(2, expect.objectContaining({ description: refused.data.detail, color: 'error' }))
+    expect(add).toHaveBeenNthCalledWith(3, expect.objectContaining({ description: refused.data.detail, color: 'error' }))
   })
 })

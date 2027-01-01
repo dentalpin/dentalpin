@@ -51,7 +51,7 @@ Dos pasos se abren listos para actuar: *Datos de la clínica* entra directamente
 
 En *Tu equipo* (o *Configuración → Personas → Usuarios*), crea el usuario y **deja la contraseña vacía**. DentalPin muestra un **enlace de acceso** de un solo uso que puedes **copiar** o **enviar por WhatsApp**. Tu compañero lo abre, elige su contraseña y entra directamente. El enlace sirve una vez y caduca a los siete días.
 
-El icono de enlace en cualquier fila de usuario genera un enlace nuevo, útil cuando alguien olvida su contraseña.
+El icono de enlace en la fila de un usuario genera un enlace nuevo, útil cuando alguien olvida su contraseña. Si es un administrador, su enlace, su email y su rol los gestiona otro administrador.
 
 Para volver a dar de alta a alguien que quitaste de la clínica, crea el usuario de nuevo con el mismo email. DentalPin recupera su cuenta con el rol nuevo y su historial sigue enlazado. Su contraseña y sesiones anteriores dejan de funcionar: pon una contraseña nueva o envíale un enlace de acceso nuevo. Un email que ya pertenece al personal de otra clínica no se puede añadir así.
 

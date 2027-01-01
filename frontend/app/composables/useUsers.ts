@@ -74,8 +74,10 @@ export function useUsers() {
           description: t('settings.errors.emailExists'),
           color: 'error'
         })
-      } else if (fetchError.statusCode === 422) {
-        error.value = errorMessage(e, t('settings.errors.invalidData'))
+      } else if (fetchError.statusCode === 403 || fetchError.statusCode === 422) {
+        error.value = errorMessage(e, t(fetchError.statusCode === 403
+          ? 'settings.errors.operationNotAllowed'
+          : 'settings.errors.invalidData'))
         toast.add({
           title: t('common.error'),
           description: error.value,

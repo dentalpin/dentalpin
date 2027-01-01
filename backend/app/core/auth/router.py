@@ -44,7 +44,7 @@ from .permissions import (
     ROLES,
     expand_permissions,
 )
-from .rbac import granted_permissions_for, resolve_role_id
+from .rbac import granted_permissions_for, has_permission_for, resolve_role_id
 from .schemas import (
     AuthResponse,
     ClinicMetadataResponse,
@@ -581,6 +581,11 @@ async def create_user(
             detail=f"Invalid role. Must be a system role ({', '.join(ROLES)}) or a custom role in this clinic.",
         )
 
+    if clinic_id == ctx.clinic_id:
+        await _refuse_admin_role_unless_admin(
+            db, ctx, data.role, "Only an administrator can give this role"
+        )
+
     # Validate password strength (when given). Without a password the
     # account gets an unusable random hash until an invite link is consumed.
     if data.password is not None:
@@ -668,14 +673,19 @@ async def create_user_invite_link(
     member of several clinics the caller must administer all of them.
     """
     result = await db.execute(
-        select(User)
+        select(User, ClinicMembership.role)
         .join(ClinicMembership, ClinicMembership.user_id == User.id)
         .where(User.id == user_id, ClinicMembership.clinic_id == ctx.clinic_id)
     )
-    user = result.scalar_one_or_none()
-    if user is None:
+    row = result.one_or_none()
+    if row is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    user, role = row
     await _refuse_unless_admin_of_all_clinics(db, ctx, user.id)
+    if user.id != ctx.user_id:
+        await _refuse_admin_role_unless_admin(
+            db, ctx, role, "Only an administrator can create an access link for this user"
+        )
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is inactive")
 
@@ -764,6 +774,28 @@ async def _refuse_unless_admin_of_all_clinics(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only an administrator of all this user's clinics can change their account",
         )
+
+
+async def _refuse_admin_role_unless_admin(
+    db: AsyncSession, ctx: ClinicContext, role: str, detail: str
+) -> None:
+    """403 when ``role`` is an administrator role and the caller isn't an admin.
+
+    A custom role counts as one when it holds every permission, or a user or
+    role management permission the caller doesn't have. Every other role can be
+    handed out with ``admin.users.write`` alone (#556).
+    """
+    if ctx.role == "admin":
+        return
+    is_admin_role = role == "admin" or "*" in await granted_permissions_for(db, ctx.clinic_id, role)
+    for permission in ("admin.users.write", "admin.roles.write"):
+        if is_admin_role:
+            break
+        is_admin_role = await has_permission_for(
+            db, ctx.clinic_id, role, permission
+        ) and not await has_permission_for(db, ctx.clinic_id, ctx.role, permission)
+    if is_admin_role:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
 
 
 async def _refuse_if_last_admin(db: AsyncSession, clinic_id: UUID, user_id: UUID) -> None:
@@ -856,6 +888,15 @@ async def update_user(
             detail=f"Invalid role. Must be a system role ({', '.join(ROLES)}) or a custom role in this clinic.",
         )
 
+    if data.role is not None and data.role != membership.role:
+        await _refuse_admin_role_unless_admin(
+            db, ctx, data.role, "Only an administrator can give this role"
+        )
+    if data.email is not None and data.email != user.email.lower() and user.id != ctx.user_id:
+        await _refuse_admin_role_unless_admin(
+            db, ctx, membership.role, "Only an administrator can change this user's email"
+        )
+
     # Check email uniqueness if changing email
     if data.email is not None and data.email != user.email:
         email_check = await db.execute(
@@ -895,6 +936,9 @@ async def update_user(
             )
         if membership.role == "admin":
             await _refuse_if_last_admin(db, ctx.clinic_id, user.id)
+        await _refuse_admin_role_unless_admin(
+            db, ctx, membership.role, "Only an administrator can change this user's role"
+        )
         membership.role = data.role
         membership.role_id = await resolve_role_id(db, membership.clinic_id, data.role)
 
