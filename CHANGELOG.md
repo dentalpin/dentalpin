@@ -14,6 +14,7 @@ frontend as a Nuxt layer under its own Python package.
 ### Fixed
 
 - **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
+- **Treatment plans:** the status endpoint completes a plan with nothing left to do or archives a completed one; the other steps use their own endpoints.
 - **Users:** for someone who works in several clinics, only an administrator of all of them can change their account (name, email, licence number, active) or create an access link. Role and "attends patients" stay per clinic.
 - **Migration import:** a staff email that is already registered in another clinic is imported as a separate account with a placeholder email and a warning.
 - **Agenda and payments:** patient and professional validation for bookings and payments now lives in the shared services.

@@ -1,6 +1,7 @@
 # Changelog — treatment_plan module
 
 ## Unreleased
+- fix: `PATCH /treatment-plans/{id}/status` only completes a plan whose items are all completed or cancelled, or archives a completed one. Confirm, reopen, close and reactivate answer 400 and name their own endpoint; a plan becomes active when its quote is accepted.
 - feat(#1948): register the "plans without an appointment" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - fix(#1915): Plan list searches ignore case and accents in patient names and plan titles.
