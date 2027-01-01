@@ -73,6 +73,7 @@ from .service import (
     revoke_all_for_user,
     revoke_family,
     rotate_refresh_token,
+    unused_password_hash,
     validate_password_strength,
     verify_password,
 )
@@ -296,7 +297,11 @@ async def login(
     )
     user = result.scalar_one_or_none()
 
-    if not user or not verify_password(form_data.password, user.password_hash):
+    # Imported accounts carry a marker instead of a bcrypt hash until their
+    # first access link.
+    has_password = user is not None and user.password_hash.startswith("$2")
+    password_hash = user.password_hash if has_password else unused_password_hash()
+    if not verify_password(form_data.password, password_hash) or user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
