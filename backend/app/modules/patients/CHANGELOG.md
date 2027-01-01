@@ -1,6 +1,8 @@
 # Changelog — patients module
 
 ## Unreleased
+
+- feat(#2036): Copy legal guardian details into a patient billing draft after review, without changing issued invoices.
 - feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
 - fix(#1915): Escape LIKE metacharacters after folding so fullwidth percent, underscore and backslash stay literal.
 - fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.

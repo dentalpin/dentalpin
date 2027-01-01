@@ -201,9 +201,11 @@ const familyModalOpen = ref(false)
 type SectionType = 'demographics' | 'emergency' | 'guardian' | 'billing' | 'medical'
 const editModalOpen = ref(false)
 const editModalSection = ref<SectionType>('demographics')
+const copyGuardianOnOpen = ref(false)
 const isSubmitting = ref(false)
 
-function openSectionModal(section: SectionType) {
+function openSectionModal(section: SectionType, copyGuardian = false) {
+  copyGuardianOnOpen.value = copyGuardian
   // A failed load is retried on open; the modal can't save without it (#1045).
   if (section === 'medical' && medicalHistoryError.value && !medicalHistoryLoaded.value) fetchMedicalHistory()
   editModalSection.value = section
@@ -461,7 +463,9 @@ function collect() {
               <AdministrativeCard
                 :patient="patient"
                 :can-edit="canEditPatient"
+                :is-minor="isMinor"
                 @edit="openSectionModal('billing')"
+                @use-guardian="openSectionModal('billing', true)"
               />
 
               <!-- Danger zone -->
@@ -544,9 +548,11 @@ function collect() {
       v-model:open="editModalOpen"
       :section="editModalSection"
       :patient="patient"
+      :copy-guardian-on-open="copyGuardianOnOpen"
       :medical-history="medicalHistoryLoaded ? medicalHistory : undefined"
       :medical-history-error="medicalHistoryError"
       :is-saving-medical="isSavingMedical"
+      @edit-guardian="editModalOpen = false; nextTick(() => openSectionModal('guardian'))"
       @save="handleSectionSave"
       @save-medical="handleMedicalSave"
     />

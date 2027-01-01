@@ -54,7 +54,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 2231c9a52
+last_verified_commit: 96091195
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -79,6 +79,14 @@ On the **Info** tab, the *Personal info* and *Contact* cards always show gender,
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
 In **Edit → Legal guardian**, users who can edit legal guardians and read patients can use the **Search registered guardian** box (by name, ID number, or phone, keyboard-accessible). Results mask the ID number and deduplicate active patients against guardians already entered on other records. Selecting a candidate copies name, ID number, phone, email, and address without changing the relationship or saving automatically; if fields already contain data, it asks for confirmation before replacing them. When there are no results, you can enter details manually as before.
+
+### Invoice the legal guardian
+
+In **Info → Administration**, open **Edit** and choose **Use guardian details** when a guardian is present. If billing details are empty, the card also offers a link. The copy is not saved until you press **Save**. If billing details already exist, review the comparison and confirm replacement; the old fields are cleared to avoid mixing recipients.
+
+The guardian needs a tax ID; if it is missing, open **Edit legal guardian** and add it. Their address is copied into the street line: review the city and postal code, or use the patient's if they share a home. If the guardian has no address, the patient's address is used; if they have no email, the patient's email is used if available. Previously issued invoices do not change. Later guardian edits do not update billing details automatically.
+
+
 
 ## Family window
 

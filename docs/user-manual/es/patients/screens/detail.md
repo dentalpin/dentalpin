@@ -54,7 +54,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 2231c9a52
+last_verified_commit: 96091195
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -79,6 +79,14 @@ En la pestaña **Info**, las tarjetas *Datos personales* y *Contacto* muestran s
 En **Editar → Datos demográficos**, abre **Tipo de documento** para ver las opciones completas, aunque todavía no hayas seleccionado ninguna.
 
 En **Editar → Tutor legal**, quienes tienen permiso para editar el tutor y consultar pacientes pueden usar la caja **Buscar tutor ya registrado** (por nombre, DNI o teléfono, navegable con teclado). La lista muestra el DNI enmascarado y unifica pacientes activos con tutores ya anotados en otras fichas. Al elegir una persona se copian nombre, DNI, teléfono, email y dirección sin cambiar la relación ni guardar automáticamente; si ya había datos escritos, pide confirmación antes de sustituirlos. Si no hay resultados, los datos se siguen escribiendo a mano como siempre.
+
+### Facturar al tutor legal
+
+En **Datos → Administración**, si la ficha tiene tutor, abre **Editar** y elige **Usar datos del tutor**. Si no hay datos de facturación también puedes usar el enlace de la tarjeta. La copia no se guarda hasta pulsar **Guardar**. Si ya había datos, revisa la comparación y confirma antes de sustituirlos. Para evitar mezclar destinatarios, la sustitución vacía los datos anteriores.
+
+El tutor debe tener DNI/NIE; si falta, abre **Editar tutor legal** y añádelo. Su dirección se copia en una sola línea en Calle: revisa ciudad y código postal, o usa los del paciente si comparten domicilio. Si no tiene dirección, se usa la del paciente; si no tiene correo, se usa el correo del paciente, si existe. Las facturas ya emitidas no cambian. Una edición posterior del tutor tampoco actualiza automáticamente los datos de facturación.
+
+
 
 ## Ventana «Familia»
 
