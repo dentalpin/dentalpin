@@ -28,6 +28,9 @@ export type GeneratedDocumentType
     | 'referral'
     | 'radiology_request'
     | 'informed_consent'
+    | 'treatment_report'
+    | 'treatment_summary'
+    | 'attendance_certificate'
 
 export type DocumentStatus = 'draft' | 'generated' | 'archived'
 
@@ -37,6 +40,12 @@ export interface MedicationDraft {
   frequency: string
   duration: string
   notes: string
+}
+
+export interface TreatmentSummaryItemDraft {
+  date: string
+  treatment: string
+  tooth: string
 }
 
 export interface DocumentListParams {

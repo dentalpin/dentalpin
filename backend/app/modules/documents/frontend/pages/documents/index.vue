@@ -11,7 +11,7 @@
         </p>
       </div>
       <UButton
-        v-if="can(PERMISSIONS.generatedDocuments.write)"
+        v-if="canCreateAny"
         icon="i-lucide-plus"
         @click="openCreateModal"
       >
@@ -88,36 +88,37 @@
           >
             {{ getStatusLabel(doc.status) }}
           </UBadge>
-          <div
-            v-if="can(PERMISSIONS.generatedDocuments.write)"
-            class="flex items-center gap-1"
-          >
+          <div class="flex items-center gap-1">
             <UButton
-              v-if="doc.status === 'draft' && doc.document_type !== 'informed_consent'"
+              v-if="canEditDoc(doc)"
               variant="ghost"
               size="sm"
               icon="i-lucide-pencil"
+              :aria-label="t('documents.actions.edit')"
               @click="openEditModal(doc)"
             />
             <UButton
-              v-if="doc.status === 'draft' && doc.document_type !== 'informed_consent'"
+              v-if="canGenerateDoc(doc)"
               variant="ghost"
               size="sm"
               icon="i-lucide-file-down"
+              :aria-label="t('documents.actions.generate')"
               @click="generateDocument(doc)"
             />
             <UButton
-              v-if="doc.status === 'generated'"
+              v-if="canDownloadDoc(doc)"
               variant="ghost"
               size="sm"
               icon="i-lucide-download"
+              :aria-label="t('documents.actions.download')"
               @click="downloadDocument(doc)"
             />
             <UButton
-              v-if="doc.document_type !== 'informed_consent'"
+              v-if="canArchiveDoc(doc)"
               variant="ghost"
               size="sm"
               icon="i-lucide-archive"
+              :aria-label="t('documents.actions.archive')"
               @click="archiveDocument(doc)"
             />
           </div>
@@ -170,17 +171,51 @@ const editingDocument = ref<ManagedDocument | null>(null)
 
 const totalPages = computed(() => Math.ceil(total.value / pageSize))
 
+const canReadAll = computed(() => can(PERMISSIONS.generatedDocuments.read))
+const canWriteAll = computed(() => can(PERMISSIONS.generatedDocuments.write))
+const canAttendanceWrite = computed(() => can(PERMISSIONS.generatedDocuments.attendanceWrite))
+const canCreateAny = computed(() => canWriteAll.value || canAttendanceWrite.value)
+
+function canEditDoc(doc: ManagedDocument): boolean {
+  if (doc.status !== 'draft' || doc.document_type === 'informed_consent') return false
+  return canWriteAll.value || (canAttendanceWrite.value && doc.document_type === 'attendance_certificate')
+}
+
+function canGenerateDoc(doc: ManagedDocument): boolean {
+  if (doc.status !== 'draft' || doc.document_type === 'informed_consent') return false
+  return canWriteAll.value || (canAttendanceWrite.value && doc.document_type === 'attendance_certificate')
+}
+
+function canDownloadDoc(doc: ManagedDocument): boolean {
+  if (doc.status !== 'generated') return false
+  return canReadAll.value || canWriteAll.value || (canAttendanceWrite.value && doc.document_type === 'attendance_certificate')
+}
+
+function canArchiveDoc(doc: ManagedDocument): boolean {
+  return canWriteAll.value && doc.document_type !== 'informed_consent'
+}
+
 // Options — the SelectItems use an explicit ``all`` sentinel (never the
 // empty string) so a "reset" selection is a distinct, well-defined value
 // that is simply dropped from the API query.
-const documentTypeOptions = computed(() => [
-  { label: t('documents.types.all'), value: 'all' },
-  { label: t('documents.types.prescription'), value: 'prescription' },
-  { label: t('documents.types.medical_certificate'), value: 'medical_certificate' },
-  { label: t('documents.types.referral'), value: 'referral' },
-  { label: t('documents.types.radiology_request'), value: 'radiology_request' },
-  { label: t('documents.types.informed_consent'), value: 'informed_consent' }
-])
+const documentTypeOptions = computed(() => {
+  if (!canReadAll.value && canAttendanceWrite.value) {
+    return [
+      { label: t('documents.types.attendance_certificate'), value: 'attendance_certificate' }
+    ]
+  }
+  return [
+    { label: t('documents.types.all'), value: 'all' },
+    { label: t('documents.types.prescription'), value: 'prescription' },
+    { label: t('documents.types.medical_certificate'), value: 'medical_certificate' },
+    { label: t('documents.types.referral'), value: 'referral' },
+    { label: t('documents.types.radiology_request'), value: 'radiology_request' },
+    { label: t('documents.types.treatment_report'), value: 'treatment_report' },
+    { label: t('documents.types.treatment_summary'), value: 'treatment_summary' },
+    { label: t('documents.types.attendance_certificate'), value: 'attendance_certificate' },
+    { label: t('documents.types.informed_consent'), value: 'informed_consent' }
+  ]
+})
 
 const statusOptions = computed(() => [
   { label: t('documents.status.all'), value: 'all' },
@@ -211,7 +246,10 @@ function getDocTypeIcon(type: string) {
     prescription: 'i-lucide-pill',
     medical_certificate: 'i-lucide-clipboard-check',
     referral: 'i-lucide-send',
-    radiology_request: 'i-lucide-scan'
+    radiology_request: 'i-lucide-scan',
+    treatment_report: 'i-lucide-stethoscope',
+    treatment_summary: 'i-lucide-list-checks',
+    attendance_certificate: 'i-lucide-calendar-check'
   }
   return icons[type] || 'i-lucide-file'
 }
@@ -302,6 +340,10 @@ watch([filterType, filterStatus], () => {
 
 // Initial load
 onMounted(() => {
-  fetchDocuments()
+  if (!canReadAll.value && canAttendanceWrite.value) {
+    filterType.value = 'attendance_certificate'
+  } else {
+    fetchDocuments()
+  }
 })
 </script>

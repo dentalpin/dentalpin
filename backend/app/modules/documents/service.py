@@ -27,7 +27,13 @@ from .exceptions import (
     ConsentConflictError,
     ConsentValidationError,
 )
-from .models import ConsentEvidence, ConsentSigningLink, DocumentStatus, GeneratedDocument
+from .models import (
+    ConsentEvidence,
+    ConsentSigningLink,
+    DocumentStatus,
+    DocumentType,
+    GeneratedDocument,
+)
 from .pdf import DocumentPDFService
 from .schemas import normalize_content, validation_detail
 
@@ -114,6 +120,7 @@ class DocumentService:
         *,
         patient_id: uuid.UUID | None = None,
         document_type: str | None = None,
+        allowed_types: tuple[str, ...] | set[str] | None = None,
         status: str | None = None,
         page: int = 1,
         page_size: int = 20,
@@ -127,6 +134,8 @@ class DocumentService:
             query = query.where(GeneratedDocument.patient_id == patient_id)
         if document_type is not None:
             query = query.where(GeneratedDocument.document_type == document_type)
+        if allowed_types is not None:
+            query = query.where(GeneratedDocument.document_type.in_(allowed_types))
         if status is not None:
             query = query.where(GeneratedDocument.status == status)
 
@@ -331,6 +340,13 @@ class DocumentService:
         )
         if doc.document_type == "informed_consent":
             await _require_unsigned_consent(db, doc)
+        if doc.document_type in (
+            DocumentType.TREATMENT_REPORT,
+            DocumentType.TREATMENT_SUMMARY,
+        ) and not bool((doc.content or {}).get("reviewed")):
+            raise ConsentValidationError(
+                "Document must be reviewed by the practitioner before generating the PDF"
+            )
 
         pdf_bytes = await DocumentService._render_bytes(db, clinic_id, doc, locale=locale)
 

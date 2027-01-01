@@ -3,6 +3,7 @@ export interface NavigationItem {
   icon: string
   to: string
   permission?: string
+  permissions_any?: string[]
   order?: number
   /**
    * Optional sidebar grouping key (issue #232). Items sharing a key

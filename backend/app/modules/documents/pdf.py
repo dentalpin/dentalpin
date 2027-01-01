@@ -9,12 +9,14 @@ offloaded to a worker thread via ``asyncio.to_thread``.
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import UTC, date, datetime
 from html import escape
 from io import BytesIO
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from app.core.pdf_letterhead import letterhead_logo_html, letterhead_overrides
 from app.core.pdf_locales import RTL_LOCALES, format_pdf_date, format_pdf_datetime
 
 from .consent_markdown import list_value_css, render_consent_body
@@ -624,6 +626,82 @@ _LABELS["zh-CN"] = {
     "consent_id_document": "身份证件",
 }
 
+_PATIENT_REPORT_TITLES = {
+    "es": {
+        "treatment_report": "Informe de necesidad de tratamiento",
+        "treatment_summary": "Informe de tratamientos realizados",
+        "attendance_certificate": "Justificante de asistencia",
+    },
+    "en": {
+        "treatment_report": "Treatment need report",
+        "treatment_summary": "Completed treatments summary",
+        "attendance_certificate": "Certificate of attendance",
+    },
+}
+
+for _loc, _lbls in _LABELS.items():
+    _titles = _PATIENT_REPORT_TITLES.get(_loc, _PATIENT_REPORT_TITLES["en"])
+    for _k, _v in _titles.items():
+        _lbls[_k] = _v
+
+_PATIENT_REPORT_LABELS = {
+    "es": {
+        "draft_pending_review": "BORRADOR · pendiente de revisión",
+        "date": "Fecha",
+        "addressee": "Dirigido a",
+        "id_document": "DNI",
+        "tooth_prefix": "pieza",
+        "reception_signature": "Recepción · sello de la clínica",
+        "closing_default": "Y para que conste, se expide el presente documento a petición del interesado.",
+        "closing_addressee": "Y para que conste, se expide el presente documento para su presentación ante: {addressee}.",
+        "ortho_clause": " y se encuentra actualmente en tratamiento de ortodoncia",
+        "report_with_tooth": "El/la paciente <strong>{patient}</strong> necesita el siguiente tratamiento: {treatment} (pieza <strong>{tooth}</strong>), debido a que {reason}{ortho}.",
+        "report_no_tooth": "El/la paciente <strong>{patient}</strong> necesita el siguiente tratamiento: {treatment}, debido a que {reason}{ortho}.",
+        "report_with_tooth_no_reason": "El/la paciente <strong>{patient}</strong> necesita el siguiente tratamiento: {treatment} (pieza <strong>{tooth}</strong>){ortho}.",
+        "report_no_tooth_no_reason": "El/la paciente <strong>{patient}</strong> necesita el siguiente tratamiento: {treatment}{ortho}.",
+        "summary_intro": "El/la paciente <strong>{patient}</strong> ha recibido en esta clínica los siguientes tratamientos:",
+        "summary_empty": "No se han incluido tratamientos en este resumen.",
+        "attendance_time_range": ", de {time_from} a {time_to} h",
+        "attendance_patient": "Se certifica que <strong>{patient}</strong> estuvo en esta clínica el {date}{time}.",
+        "attendance_companion": "Se certifica que <strong>{companion}</strong>, {relationship}, acompañó a <strong>{patient}</strong> a la clínica el {date}{time}.",
+    },
+    "en": {
+        "draft_pending_review": "DRAFT · pending review",
+        "date": "Date",
+        "addressee": "Addressed to",
+        "id_document": "ID",
+        "tooth_prefix": "tooth",
+        "reception_signature": "Reception · clinic stamp",
+        "closing_default": "This document is issued at the request of the interested party.",
+        "closing_addressee": "This document is issued for submission to: {addressee}.",
+        "ortho_clause": " and is currently undergoing orthodontic treatment",
+        "report_with_tooth": "Patient <strong>{patient}</strong> requires the following treatment: {treatment} (tooth <strong>{tooth}</strong>), because {reason}{ortho}.",
+        "report_no_tooth": "Patient <strong>{patient}</strong> requires the following treatment: {treatment}, because {reason}{ortho}.",
+        "report_with_tooth_no_reason": "Patient <strong>{patient}</strong> requires the following treatment: {treatment} (tooth <strong>{tooth}</strong>){ortho}.",
+        "report_no_tooth_no_reason": "Patient <strong>{patient}</strong> requires the following treatment: {treatment}{ortho}.",
+        "summary_intro": "Patient <strong>{patient}</strong> has received the following treatments at this clinic:",
+        "summary_empty": "No treatments were included in this summary.",
+        "attendance_time_range": ", from {time_from} to {time_to}",
+        "attendance_patient": "This certifies that <strong>{patient}</strong> attended this clinic on {date}{time}.",
+        "attendance_companion": "This certifies that <strong>{companion}</strong>, {relationship}, accompanied <strong>{patient}</strong> to the clinic on {date}{time}.",
+    },
+}
+
+_PATIENT_REPORT_TYPES = frozenset(
+    {"treatment_report", "treatment_summary", "attendance_certificate"}
+)
+
+
+def _lower_first(value: str) -> str:
+    """Lower-case the first letter of a catalog name used after a colon.
+
+    "Exodoncia" -> "exodoncia"; acronyms such as "TAC" or "RX" stay as they are.
+    Mirrors ``lowerFirstTreatment`` in ``DocumentCreateModal.vue``.
+    """
+    if len(value) > 1 and value[0].isupper() and value[1].islower():
+        return value[0].lower() + value[1:]
+    return value
+
 
 class DocumentPDFService:
     """Service for generating branded PDFs of clinical documents."""
@@ -751,6 +829,14 @@ class DocumentPDFService:
         locale: str,
         issued_by: str,
     ) -> str:
+        if document.document_type in _PATIENT_REPORT_TYPES:
+            return DocumentPDFService._generate_patient_report_html(
+                document,
+                clinic,
+                patient,
+                locale,
+                issued_by,
+            )
         labels = _LABELS.get(locale, _LABELS["en"])
         header = DocumentPDFService._letterhead(clinic)
 
@@ -913,6 +999,310 @@ class DocumentPDFService:
 
             <div class="footer">
                 {escape(labels["generated_by"])} | {escape(header["name"])}
+            </div>
+        </body>
+        </html>
+        """
+
+    @staticmethod
+    def _generate_patient_report_html(
+        document: GeneratedDocument,
+        clinic: Clinic,
+        patient: Patient,
+        locale: str,
+        issued_by: str,
+    ) -> str:
+        """Render treatment_report, treatment_summary, or attendance_certificate HTML."""
+        labels = _LABELS.get(locale, _LABELS["en"])
+        rl = _PATIENT_REPORT_LABELS.get(locale, _PATIENT_REPORT_LABELS["en"])
+        header = DocumentPDFService._letterhead(clinic)
+        doc_title = labels.get(document.document_type, document.document_type)
+
+        try:
+            clinic_tz = ZoneInfo(clinic.timezone or "UTC")
+        except (KeyError, ValueError):
+            clinic_tz = UTC
+        issued_date = format_pdf_date(datetime.now(clinic_tz).date(), locale)
+
+        patient_name = ""
+        patient_national_id = ""
+        if patient is not None:
+            patient_name = f"{patient.first_name} {patient.last_name}".strip()
+            patient_national_id = str(getattr(patient, "national_id", "") or "").strip()
+
+        content = document.content or {}
+        doc_type = document.document_type
+
+        def esc(value: object) -> str:
+            return escape("" if value is None else str(value))
+
+        # Same look as quotes and invoices: logo from the documents letterhead
+        # (data: URIs only, see app.core.pdf_letterhead), trade name only when
+        # there is no logo, then the legal holder, address and contact.
+        logo_html = letterhead_logo_html(letterhead_overrides(clinic))
+        has_logo = bool(logo_html)
+        legal_name = str(getattr(clinic, "legal_name", "") or "").strip()
+        # Clinic registration_number is intentionally omitted on patient reports
+        # and attendance certificates: doctor license comes from the signing
+        # practitioner's profile (types 1 & 2), and type 3 carries no license.
+        contact = " · ".join(part for part in (header["phone"], header["email"]) if part)
+        clinic_lines = [
+            esc(legal_name) if has_logo and legal_name and legal_name != header["name"] else "",
+            esc(header["address"]),
+            esc(contact),
+        ]
+        clinic_details_html = "".join(f"<div>{line}</div>" for line in clinic_lines if line)
+
+        addressee = str(content.get("addressee") or "").strip()
+        is_clinical = doc_type in ("treatment_report", "treatment_summary")
+        is_reviewed = bool(content.get("reviewed"))
+
+        draft_badge_html = ""
+        if is_clinical and not is_reviewed:
+            draft_badge_html = f'<span class="draft-badge">{esc(rl["draft_pending_review"])}</span>'
+
+        def info_cell(label: str, value: str) -> str:
+            return (
+                f'<td><div class="info-label">{esc(label)}</div>'
+                f'<div class="info-value">{value}</div></td>'
+            )
+
+        info_cells = [info_cell(rl["date"], esc(issued_date))]
+        if doc_type != "attendance_certificate" or content.get("attended_by") != "companion":
+            if patient_name:
+                pat_value = esc(patient_name)
+                if patient_national_id:
+                    pat_value += f" · {esc(rl['id_document'])} {esc(patient_national_id)}"
+                info_cells.append(info_cell(labels["patient"], pat_value))
+        if addressee:
+            info_cells.append(info_cell(rl["addressee"], esc(addressee)))
+        info_html = "".join(info_cells)
+
+        body_paragraphs: list[str] = []
+        if doc_type == "treatment_report":
+            treatment = _lower_first(str(content.get("treatment") or "").strip())
+            tooth = str(content.get("tooth") or "").strip()
+            reason = str(content.get("reason") or "").strip()
+            ortho = rl["ortho_clause"] if content.get("in_orthodontics") else ""
+            if tooth and reason:
+                sentence = rl["report_with_tooth"].format(
+                    patient=esc(patient_name),
+                    treatment=esc(treatment),
+                    tooth=esc(tooth),
+                    reason=esc(reason),
+                    ortho=esc(ortho),
+                )
+            elif tooth:
+                sentence = rl["report_with_tooth_no_reason"].format(
+                    patient=esc(patient_name),
+                    treatment=esc(treatment),
+                    tooth=esc(tooth),
+                    ortho=esc(ortho),
+                )
+            elif reason:
+                sentence = rl["report_no_tooth"].format(
+                    patient=esc(patient_name),
+                    treatment=esc(treatment),
+                    reason=esc(reason),
+                    ortho=esc(ortho),
+                )
+            else:
+                sentence = rl["report_no_tooth_no_reason"].format(
+                    patient=esc(patient_name),
+                    treatment=esc(treatment),
+                    ortho=esc(ortho),
+                )
+            body_paragraphs.append(f"<p>{sentence}</p>")
+        elif doc_type == "treatment_summary":
+            intro = rl["summary_intro"].format(patient=esc(patient_name))
+            body_paragraphs.append(f"<p>{intro}</p>")
+            items = content.get("items") or []
+            list_items: list[str] = []
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                item_parts: list[str] = []
+                raw_date = str(item.get("date") or "").strip()
+                if raw_date:
+                    item_parts.append(esc(_pdf_date_text(raw_date, locale)))
+                item_treatment = str(item.get("treatment") or "").strip()
+                if item_treatment:
+                    item_parts.append(esc(item_treatment))
+                item_tooth = str(item.get("tooth") or "").strip()
+                if item_tooth:
+                    item_parts.append(f"{esc(rl['tooth_prefix'])} {esc(item_tooth)}")
+                if item_parts:
+                    list_items.append(f"<li>{' · '.join(item_parts)}</li>")
+            if list_items:
+                body_paragraphs.append(f'<ul class="summary-list">{"".join(list_items)}</ul>')
+            else:
+                body_paragraphs.append(f"<p>{esc(rl['summary_empty'])}</p>")
+        elif doc_type == "attendance_certificate":
+            date_text = str(_pdf_date_text(content.get("date"), locale) or "")
+            time_from = str(content.get("time_from") or "").strip()
+            time_to = str(content.get("time_to") or "").strip()
+            time_text = (
+                rl["attendance_time_range"].format(
+                    time_from=esc(time_from),
+                    time_to=esc(time_to),
+                )
+                if time_from and time_to
+                else ""
+            )
+            if content.get("attended_by") == "companion":
+                comp_name = str(content.get("companion_name") or "").strip()
+                comp_rel = str(content.get("companion_relationship") or "").strip()
+                sentence = rl["attendance_companion"].format(
+                    companion=esc(comp_name),
+                    relationship=esc(comp_rel),
+                    patient=esc(patient_name),
+                    date=esc(date_text),
+                    time=time_text,
+                )
+            else:
+                sentence = rl["attendance_patient"].format(
+                    patient=esc(patient_name),
+                    date=esc(date_text),
+                    time=time_text,
+                )
+            body_paragraphs.append(f"<p>{sentence}</p>")
+
+        if is_clinical:
+            extra = str(content.get("extra") or "").strip()
+            if extra:
+                body_paragraphs.append(f"<p>{esc(extra)}</p>")
+
+        if addressee:
+            closing = rl["closing_addressee"].format(addressee=esc(addressee))
+        else:
+            closing = rl["closing_default"]
+        body_paragraphs.append(f"<p>{closing}</p>")
+
+        # Free text written by the user replaces the generated wording entirely.
+        free_body = str(content.get("body") or "").strip()
+        if free_body:
+            body_paragraphs = [
+                "<p>" + esc(block.strip()).replace("\n", "<br>") + "</p>"
+                for block in re.split(r"\n\s*\n", free_body.replace("\r\n", "\n"))
+                if block.strip()
+            ]
+
+        if doc_type == "attendance_certificate":
+            sign_lines = [esc(header["name"]), esc(rl["reception_signature"])]
+        else:
+            signer_name = str(content.get("doctor_name") or issued_by or "").strip()
+            doctor_license = str(content.get("doctor_license") or "").strip()
+            sign_lines = []
+            if signer_name:
+                sign_lines.append(esc(signer_name))
+            if doctor_license:
+                sign_lines.append(f"{esc(labels['registration_number'])}: {esc(doctor_license)}")
+        sign_html = "<br>".join(sign_lines)
+
+        rtl_attr = ' dir="rtl"' if locale in RTL_LOCALES else ""
+
+        # Title as in quotes and invoices: last word teal with a coral underline.
+        title_words = doc_title.split()
+        title_head = esc(" ".join(title_words[:-1]) + " ") if len(title_words) > 1 else ""
+        title_last = esc(title_words[-1]) if title_words else ""
+        accent = "#126d77"
+
+        return f"""<!DOCTYPE html>
+        <html lang="{locale}"{rtl_attr}>
+        <head>
+            <meta charset="UTF-8">
+            <title>{esc(doc_title)} — {esc(patient_name)}</title>
+            <style>
+                * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+                @page {{ size: A4; margin: 12mm 20mm 20mm 20mm; }}
+                body {{
+                    font-family: 'Noto Sans', 'Helvetica Neue', Arial, 'Noto Sans CJK SC', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Arabic', sans-serif;
+                    font-size: 10.5pt; line-height: 1.55; color: #172332;
+                }}
+                .header {{ width: 100%; border-collapse: collapse; margin-bottom: 26pt; }}
+                .header td {{
+                    vertical-align: top; padding: 0 0 10pt;
+                    border-bottom: 0.75pt solid #cfe2e5;
+                }}
+                .clinic-logo {{ display: block; max-height: 14mm; max-width: 55mm; margin-bottom: 5pt; }}
+                .clinic-name {{
+                    font-size: 16pt; font-weight: bold; color: {accent};
+                    line-height: 1.2; margin-bottom: 3pt;
+                }}
+                .clinic-details {{ font-size: 8.5pt; color: #516875; line-height: 1.5; }}
+                .doc-info {{ text-align: end; width: 40%; }}
+                .draft-badge {{
+                    display: inline-block; padding: 2pt 8pt; border-radius: 10pt;
+                    font-size: 7.5pt; font-weight: bold; text-transform: uppercase;
+                    letter-spacing: 0.5pt; background: #fdf1ec; color: #9a4a2f;
+                }}
+                .doc-heading {{
+                    font-size: 20pt; line-height: 1.1; font-weight: bold;
+                    letter-spacing: -0.03em; color: #172332; margin: 0 0 12pt;
+                }}
+                .doc-heading span {{
+                    color: #279ca9; padding-bottom: 2pt; border-bottom: 3pt solid #e8896a;
+                }}
+                .info {{
+                    width: 100%; border-collapse: separate; border-spacing: 0;
+                    background: #eaf8fa; border-radius: 14pt; margin-bottom: 22pt;
+                }}
+                .info td {{ padding: 8pt 12pt; vertical-align: top; }}
+                .info-label {{ font-size: 8.5pt; font-weight: bold; color: {accent}; }}
+                .info-value {{ font-size: 10pt; font-weight: 500; color: #172332; }}
+                .report-body p {{ margin-bottom: 12pt; overflow-wrap: anywhere; }}
+                .summary-list {{ margin: 0 0 14pt 20pt; }}
+                .summary-list li {{ margin-bottom: 5pt; }}
+                .signature-block {{ margin-top: 48pt; font-size: 10pt; color: #172332; }}
+                .signature-line {{
+                    border-top: 0.75pt solid #172332; width: 220pt; margin-bottom: 6pt;
+                }}
+                .footer {{
+                    position: fixed; bottom: -14mm; left: 0; right: 0;
+                    font-size: 8pt; color: #516875;
+                    border-top: 0.75pt solid #cfe2e5; padding-top: 5pt;
+                }}
+                .footer-row {{ display: flex; justify-content: space-between; margin-bottom: 1pt; }}
+                .footer-name {{ font-size: 9pt; font-weight: bold; color: {accent}; }}
+                .footer-contact {{ font-size: 9pt; font-weight: bold; color: #172332; }}
+            </style>
+        </head>
+        <body>
+            <table class="header">
+                <tr>
+                    <td>
+                        {logo_html}
+                        {"" if has_logo else f'<div class="clinic-name">{esc(header["name"])}</div>'}
+                        <div class="clinic-details">{clinic_details_html}</div>
+                    </td>
+                    <td class="doc-info">{draft_badge_html}</td>
+                </tr>
+            </table>
+
+            <h1 class="doc-heading">{title_head}<span>{title_last}</span></h1>
+
+            <table class="info">
+                <tr>{info_html}</tr>
+            </table>
+
+            <div class="report-body">
+                {"".join(body_paragraphs)}
+            </div>
+
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div>{sign_html}</div>
+            </div>
+
+            <div class="footer">
+                <div class="footer-row">
+                    <span class="footer-name">{esc(header["name"])}</span>
+                    <span class="footer-contact">{esc(contact)}</span>
+                </div>
+                <div class="footer-row">
+                    <span>{esc(header["address"])}</span>
+                    <span></span>
+                </div>
             </div>
         </body>
         </html>

@@ -19,6 +19,9 @@ class DocumentType(enum.StrEnum):
     REFERRAL = "referral"
     RADIOLOGY_REQUEST = "radiology_request"
     INFORMED_CONSENT = "informed_consent"
+    TREATMENT_REPORT = "treatment_report"
+    TREATMENT_SUMMARY = "treatment_summary"
+    ATTENDANCE_CERTIFICATE = "attendance_certificate"
 
 
 class DocumentStatus(enum.StrEnum):

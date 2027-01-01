@@ -127,6 +127,7 @@ export interface Professional {
   first_name: string
   last_name: string
   role: UserRole
+  professional_id?: string | null
 }
 
 export interface UserCreate {

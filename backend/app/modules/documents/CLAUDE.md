@@ -275,3 +275,15 @@ See `./CHANGELOG.md`.
 Staff evidence views and signed or revocation PDF downloads use the core
 `RecordPatientAccess` dependency from #903. The public bearer-link flow has
 no staff user; signing evidence records the signer, date, IP and user agent.
+
+## Patient reports and attendance certificates
+
+Three additional document types in `DocumentType` / `CONTENT_SCHEMAS` (no DB migration; `generated_documents.document_type` is `String(30)` without a check constraint):
+
+- `treatment_report`: treatment-need letter (`addressee`, `treatment`, `tooth`, `reason`, `in_orthodontics`, `extra`, `body`, `doctor_name`, `doctor_license`, `doctor_id`, `reviewed`). Requires `reviewed: true` before `POST /documents/generate` (422 otherwise).
+- `treatment_summary`: performed-treatments summary (`addressee`, `items: [{date, treatment, tooth}]`, `extra`, `body`, `doctor_name`, `doctor_license`, `doctor_id`, `reviewed`). Same review gate as `treatment_report`.
+- `attendance_certificate`: reception attendance certificate (`addressee`, `date`, `time_from`, `time_to`, `attended_by: patient|companion`, `companion_name`, `companion_relationship`, `body`). Uses `ConfigDict(extra="forbid")` so clinical/health data can never be stored or printed. Does not require practitioner review. On all three types a non-empty free-text `body` replaces the generated wording in the PDF; an empty one keeps it.
+
+Preloading from `agenda`, `odontogram`, `treatment_plan`, and `orthodontics` is performed exclusively on the frontend (`DocumentCreateModal.vue`) without adding backend module dependencies. The three new types are intentionally excluded from the copilot `generate_document` tool.
+
+Permission `documents.attendance.write` (granted by default to `receptionist` and `assistant` alongside `assistant`'s `read`) allows creating, editing while draft, generating, listing, viewing, and downloading only `attendance_certificate` documents; any other type returns 403. Navigation entry `/documents` uses `permissions_any: ["documents.read", "documents.attendance.write"]`.

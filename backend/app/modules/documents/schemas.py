@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
-_DATE_FIELDS = ("valid_from", "valid_until")
+_DATE_FIELDS = ("valid_from", "valid_until", "date")
+_HHMM_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 
 # ---------------------------------------------------------------------------
 # Create / Update schemas
@@ -69,11 +78,111 @@ class RadiologyRequestContent(BaseModel):
     notes: str = ""
 
 
+class TreatmentReportContent(BaseModel):
+    """Content payload for a patient treatment-need report."""
+
+    addressee: str = Field(default="", max_length=200)
+    treatment: str = Field(default="", max_length=500)
+    tooth: str = Field(default="", max_length=50)
+    reason: str = Field(default="", max_length=1000)
+    in_orthodontics: bool = False
+    extra: str = Field(default="", max_length=2000)
+    # Free-text body written/edited by the user. When non-empty the PDF prints it
+    # instead of the generated sentences, extra and closing line.
+    body: str = Field(default="", max_length=8000)
+    doctor_name: str = Field(default="", max_length=200)
+    doctor_license: str = Field(default="", max_length=50)
+    doctor_id: str | None = Field(default=None, max_length=64)
+    reviewed: bool = False
+
+
+class TreatmentSummaryItem(BaseModel):
+    """A single performed treatment line in a treatment summary."""
+
+    date: str = Field(default="", max_length=30)
+    treatment: str = Field(default="", max_length=500)
+    tooth: str = Field(default="", max_length=50)
+
+
+class TreatmentSummaryContent(BaseModel):
+    """Content payload for a performed-treatments summary report."""
+
+    addressee: str = Field(default="", max_length=200)
+    items: list[TreatmentSummaryItem] = Field(default_factory=list, max_length=200)
+    extra: str = Field(default="", max_length=2000)
+    # Free-text body written/edited by the user. When non-empty the PDF prints it
+    # instead of the generated sentences, extra and closing line.
+    body: str = Field(default="", max_length=8000)
+    doctor_name: str = Field(default="", max_length=200)
+    doctor_license: str = Field(default="", max_length=50)
+    doctor_id: str | None = Field(default=None, max_length=64)
+    reviewed: bool = False
+
+
+class AttendanceCertificateContent(BaseModel):
+    """Content payload for a clinic attendance certificate.
+
+    Forbids extra keys so clinical data (diagnosis, treatment, appointment
+    type, notes) can never be stored or printed on a reception certificate.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    addressee: str = Field(default="", max_length=200)
+    date: date
+    time_from: str | None = Field(default=None, max_length=5)
+    time_to: str | None = Field(default=None, max_length=5)
+    attended_by: Literal["patient", "companion"] = "patient"
+    companion_name: str | None = Field(default=None, max_length=200)
+    companion_relationship: str | None = Field(default=None, max_length=100)
+    body: str = Field(default="", max_length=8000)
+
+    @field_validator("time_from", "time_to", mode="before")
+    @classmethod
+    def _validate_time(cls, value: object) -> str | None:
+        if value is None or value == "":
+            return None
+        if not isinstance(value, str):
+            raise ValueError("Time must be formatted as HH:MM")
+        stripped = value.strip()
+        if not stripped:
+            return None
+        if not _HHMM_RE.match(stripped):
+            raise ValueError("Time must be formatted as HH:MM (00:00–23:59)")
+        return stripped
+
+    @model_validator(mode="after")
+    def _validate_cross_fields(self) -> AttendanceCertificateContent:
+        if (self.time_from is None) != (self.time_to is None):
+            raise ValueError("Both time_from and time_to must be provided together")
+        if self.time_from is not None and self.time_to is not None:
+            if self.time_to < self.time_from:
+                raise ValueError("time_to must be greater than or equal to time_from")
+        if self.attended_by == "companion":
+            name = (self.companion_name or "").strip()
+            rel = (self.companion_relationship or "").strip()
+            if not name:
+                raise ValueError("companion_name is required when attended_by is 'companion'")
+            if not rel:
+                raise ValueError(
+                    "companion_relationship is required when attended_by is 'companion'"
+                )
+            self.companion_name = name
+            self.companion_relationship = rel
+        else:
+            self.companion_name = None
+            self.companion_relationship = None
+        return self
+
+
 CONTENT_SCHEMAS: dict[str, type[BaseModel]] = {
     "prescription": PrescriptionContent,
     "medical_certificate": MedicalCertificateContent,
     "referral": ReferralContent,
     "radiology_request": RadiologyRequestContent,
+    "treatment_report": TreatmentReportContent,
+    "treatment_summary": TreatmentSummaryContent,
+    "attendance_certificate": AttendanceCertificateContent,
 }
 
 
@@ -122,6 +231,9 @@ class DocumentCreate(BaseModel):
         "medical_certificate",
         "referral",
         "radiology_request",
+        "treatment_report",
+        "treatment_summary",
+        "attendance_certificate",
     ]
     title: str = Field(..., max_length=200)
     content: dict = Field(default_factory=dict)

@@ -10,6 +10,7 @@ from __future__ import annotations
 from configparser import ConfigParser
 from pathlib import Path
 
+import pytest
 from fastapi import APIRouter
 
 from app.core.plugins.alembic_paths import alembic_cfg_path
@@ -196,6 +197,32 @@ def test_rejects_non_namespaced_nav_permission() -> None:
     )
     issues = validate_module(mod)
     assert any(i.code == "NAV_PERM_NOT_NAMESPACED" for i in issues)
+
+
+@pytest.mark.parametrize(
+    ("item", "expected"),
+    [
+        ({"permissions_any": ["stub.read", "stub.write"]}, []),
+        ({"permissions_any": ["stub.read", "bare"]}, ["NAV_PERM_NOT_NAMESPACED"]),
+        ({"permissions_any": []}, ["INVALID_NAV_PERMISSIONS_ANY"]),
+        ({"permissions_any": "stub.read"}, ["INVALID_NAV_PERMISSIONS_ANY"]),
+        ({"permissions_any": ["stub.read", None]}, ["INVALID_NAV_PERMISSIONS_ANY"]),
+        (
+            {"permissions_any": ["stub.read"], "permission": "stub.write"},
+            ["INVALID_NAV_PERMISSIONS_ANY"],
+        ),
+    ],
+)
+def test_navigation_permissions_any(item, expected) -> None:
+    mod = _StubModule.build(
+        manifest={
+            "name": "stub",
+            "version": "1.0.0",
+            "frontend": {"navigation": [{"label": "x", "to": "/x", **item}]},
+        },
+        permissions=["read", "write"],
+    )
+    assert [issue.code for issue in validate_module(mod)] == expected
 
 
 def test_flags_unknown_dependency_when_known_set_given() -> None:

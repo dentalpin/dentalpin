@@ -237,6 +237,7 @@ class ProfessionalResponse(BaseModel):
     first_name: str
     last_name: str
     role: str
+    professional_id: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -128,6 +128,10 @@ async def active_modules(
 
 
 def _nav_visible(item: dict[str, Any], granted: list[str]) -> bool:
+    if "permissions_any" in item:
+        return any(
+            permission_matches(perm, grant) for perm in item["permissions_any"] for grant in granted
+        )
     perm = item.get("permission")
     if not perm:
         return True

@@ -885,6 +885,7 @@ async def list_professionals(
             first_name=m.user.first_name,
             last_name=m.user.last_name,
             role=m.role,
+            professional_id=m.user.professional_id,
         )
         for m in memberships
         if m.user.is_active

@@ -130,8 +130,30 @@ def validate_module(
                 )
 
     for item in manifest.frontend.get("navigation") or []:
-        perm = item.get("permission")
-        if perm and "." not in perm:
+        if "permissions_any" in item:
+            permissions = item["permissions_any"]
+            if (
+                "permission" in item
+                or not isinstance(permissions, list)
+                or not permissions
+                or not all(isinstance(perm, str) and perm.strip() for perm in permissions)
+            ):
+                issues.append(
+                    ValidationIssue(
+                        module_name=name,
+                        code="INVALID_NAV_PERMISSIONS_ANY",
+                        message=(
+                            f"navigation to={item.get('to')} requires a non-empty list of "
+                            "permission strings without a separate permission"
+                        ),
+                    )
+                )
+                continue
+        else:
+            permissions = [item["permission"]] if item.get("permission") else []
+        for perm in permissions:
+            if "." in perm:
+                continue
             issues.append(
                 ValidationIssue(
                     module_name=name,

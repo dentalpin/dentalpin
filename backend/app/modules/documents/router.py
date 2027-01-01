@@ -19,6 +19,7 @@ from app.core.auth.dependencies import (
     get_clinic_context,
     require_permission,
 )
+from app.core.auth.rbac import has_permission_for
 from app.core.patient_access import RecordPatientAccess
 from app.core.pdf_locales import PDF_LOCALE_PATTERN
 from app.core.schemas import ApiResponse, PaginatedApiResponse
@@ -26,6 +27,7 @@ from app.database import get_db
 
 from . import service
 from .exceptions import ConsentRoute
+from .models import DocumentStatus, DocumentType
 from .schemas import (
     DocumentCreate,
     DocumentGenerateRequest,
@@ -35,6 +37,30 @@ from .schemas import (
 )
 
 router = APIRouter(route_class=ConsentRoute)
+
+
+async def _require_read_or_attendance(ctx: ClinicContext, db: AsyncSession) -> bool:
+    """Return True if caller has ``documents.read``; False if only ``documents.attendance.write``.
+
+    Raises 403 when the caller holds neither permission.
+    """
+    if await has_permission_for(db, ctx.clinic_id, ctx.role, "documents.read"):
+        return True
+    if await has_permission_for(db, ctx.clinic_id, ctx.role, "documents.attendance.write"):
+        return False
+    raise HTTPException(status_code=403, detail="Insufficient permissions")
+
+
+async def _require_write_or_attendance(ctx: ClinicContext, db: AsyncSession) -> bool:
+    """Return True if caller has ``documents.write``; False if only ``documents.attendance.write``.
+
+    Raises 403 when the caller holds neither permission.
+    """
+    if await has_permission_for(db, ctx.clinic_id, ctx.role, "documents.write"):
+        return True
+    if await has_permission_for(db, ctx.clinic_id, ctx.role, "documents.attendance.write"):
+        return False
+    raise HTTPException(status_code=403, detail="Insufficient permissions")
 
 
 @router.get(
@@ -94,7 +120,6 @@ async def set_letterhead_settings(
 )
 async def list_documents(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     record_access: RecordPatientAccess,
     patient_id: uuid.UUID | None = Query(default=None),
@@ -104,11 +129,19 @@ async def list_documents(
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> PaginatedApiResponse[DocumentResponse]:
     """List documents with optional filters."""
+    has_full_read = await _require_read_or_attendance(ctx, db)
+    allowed_types: tuple[str, ...] | None = None
+    if not has_full_read:
+        if document_type is not None and document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        allowed_types = (DocumentType.ATTENDANCE_CERTIFICATE,)
+
     items, total = await service.DocumentService.list_documents(
         db,
         ctx.clinic_id,
         patient_id=patient_id,
         document_type=document_type,
+        allowed_types=allowed_types,
         status=status,
         page=page,
         page_size=page_size,
@@ -130,14 +163,16 @@ async def list_documents(
 async def get_document(
     document_id: uuid.UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     record_access: RecordPatientAccess,
 ) -> ApiResponse[DocumentResponse]:
     """Get a single document."""
+    has_full_read = await _require_read_or_attendance(ctx, db)
     doc = await service.DocumentService.get_document(db, ctx.clinic_id, document_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
+    if not has_full_read and doc.document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
     await record_access(doc.patient_id, "documents")
     return ApiResponse(data=DocumentResponse.model_validate(doc))
 
@@ -149,7 +184,6 @@ async def get_document(
 async def download_document(
     document_id: uuid.UUID,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     record_access: RecordPatientAccess,
 ) -> Response:
@@ -158,9 +192,12 @@ async def download_document(
     Streams the file rendered at generation time. Returns 404 when the
     document is unknown, not yet generated, or its file is missing.
     """
+    has_full_read = await _require_read_or_attendance(ctx, db)
     doc = await service.DocumentService.get_document(db, ctx.clinic_id, document_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
+    if not has_full_read and doc.document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     if doc.status != "generated":
         raise HTTPException(
@@ -192,10 +229,12 @@ async def download_document(
 async def create_document(
     data: DocumentCreate,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[DocumentResponse]:
     """Create a new document."""
+    has_full_write = await _require_write_or_attendance(ctx, db)
+    if not has_full_write and data.document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
     doc = await service.DocumentService.create_document(
         db,
         ctx.clinic_id,
@@ -221,10 +260,21 @@ async def update_document(
     document_id: uuid.UUID,
     data: DocumentUpdate,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[DocumentResponse]:
     """Partial update of a document."""
+    has_full_write = await _require_write_or_attendance(ctx, db)
+    if not has_full_write:
+        existing = await service.DocumentService.get_document(db, ctx.clinic_id, document_id)
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        if existing.document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        if existing.status != DocumentStatus.DRAFT:
+            raise HTTPException(
+                status_code=403,
+                detail="Only draft attendance certificates can be edited with this permission",
+            )
     doc = await service.DocumentService.update_document(
         db,
         ctx.clinic_id,
@@ -261,7 +311,6 @@ async def delete_document(
 async def generate_document(
     data: DocumentGenerateRequest,
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
-    _: Annotated[None, Depends(require_permission("documents.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     locale: str = Query(default="es", pattern=PDF_LOCALE_PATTERN),
 ) -> ApiResponse[DocumentResponse]:
@@ -271,6 +320,13 @@ async def generate_document(
     backend, marks the document as generated, and publishes
     ``DOCUMENT_GENERATED`` on the event bus.
     """
+    has_full_write = await _require_write_or_attendance(ctx, db)
+    if not has_full_write:
+        existing = await service.DocumentService.get_document(db, ctx.clinic_id, data.document_id)
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        if existing.document_type != DocumentType.ATTENDANCE_CERTIFICATE:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
     doc = await service.DocumentService.generate_pdf(
         db, ctx.clinic_id, data.document_id, locale=locale, generated_by=ctx.user_id
     )

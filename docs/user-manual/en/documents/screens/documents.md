@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 698c75eb
+last_verified_commit: 2fff8fb
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -17,6 +17,7 @@ related_endpoints:
 related_permissions:
   - documents.read
   - documents.write
+  - documents.attendance.write
 related_paths:
   - backend/app/modules/documents/frontend/pages/documents/index.vue
   - backend/app/modules/documents/frontend/components/DocumentCreateModal.vue
@@ -58,6 +59,11 @@ by most recent.
 | **Medical certificate** | Diagnosis, description, recommendations and the validity period (*Valid from* / *Valid until*, both optional); the dates set are printed on the PDF in the PDF's language format |
 | **Referral letter** | Referred-to professional, specialty and clinical summary |
 | **Radiology request** | Exam type, region and clinical question |
+| **Treatment need report** | Concise letter for the patient or another specialist with treatment, tooth, clinical reason, orthodontic context, practitioner license number, and mandatory review before generating the PDF |
+| **Completed treatments summary** | Summary list of completed treatments (date, treatment, tooth) with practitioner signature and mandatory review |
+| **Certificate of attendance** | Non-clinical attendance certificate issued by reception or staff for the patient or their companion (date and actual, scheduled, or date-only hours) |
+
+In these three documents the **Letter text** field is filled with a proposed wording built from the data above; you can type over it freely. Once edited it no longer updates by itself, and **Restore suggested text** goes back to the automatic wording. The PDF prints exactly that text (a blank line separates paragraphs). Do not write diagnoses, treatments or health data in the attendance certificate.
 
 ## Clinic letterhead
 
@@ -69,8 +75,10 @@ left blank fall back to the clinic profile.
 ## Who can use it
 
 Admins and dentists can create and generate documents. Assistants
-have read-only access. Other roles need to be granted
-`documents.read` / `.write` explicitly from the module admin UI.
+have read-only access to clinical documents plus `documents.attendance.write`
+for attendance certificates. Receptionists have `documents.attendance.write`
+to create, edit drafts, generate, and download attendance certificates only.
+Custom roles can be granted these permissions from **Settings → Roles**.
 The letterhead editor requires `admin.clinic.write`.
 
 ## Informed consents

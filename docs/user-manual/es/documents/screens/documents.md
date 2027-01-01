@@ -2,7 +2,7 @@
 module: documents
 screen: documents
 route: /documents
-last_verified_commit: 698c75eb
+last_verified_commit: 2fff8fb
 related_endpoints:
   - GET /api/v1/documents
   - POST /api/v1/documents
@@ -17,6 +17,7 @@ related_endpoints:
 related_permissions:
   - documents.read
   - documents.write
+  - documents.attendance.write
 related_paths:
   - backend/app/modules/documents/frontend/pages/documents/index.vue
   - backend/app/modules/documents/frontend/components/DocumentCreateModal.vue
@@ -61,6 +62,11 @@ la clínica, ordenados por los más recientes.
 | **Certificado médico** | Diagnóstico, descripción, recomendaciones y período de validez (*Válido desde* / *Válido hasta*, ambos opcionales); las fechas indicadas se imprimen en el PDF con el formato de fecha de su idioma |
 | **Carta de derivación** | Profesional de destino, especialidad y resumen clínico |
 | **Solicitud de radiología** | Tipo de examen, región y pregunta clínica |
+| **Informe de necesidad de tratamiento** | Informe breve para el paciente u otro especialista con tratamiento, pieza, motivo clínico, contexto de ortodoncia, firma del profesional con su nº de colegiado y revisión obligatoria antes de emitir el PDF |
+| **Informe de tratamientos realizados** | Resumen de tratamientos realizados con fecha, tratamiento y pieza, firma del profesional con su nº de colegiado y revisión obligatoria |
+| **Justificante de asistencia** | Certificado sin datos clínicos ni de salud emitido por recepción o el equipo a nombre del paciente o de su acompañante (fecha y horas reales, previstas o solo el día) |
+
+En estos tres documentos el campo **Texto del informe** se rellena solo con una redacción propuesta a partir de los datos; puedes escribir encima lo que quieras. Una vez modificado ya no se actualiza solo, y **Restaurar texto propuesto** vuelve a la redacción automática. El PDF imprime exactamente ese texto (una línea en blanco separa párrafos). En el justificante de asistencia no escribas diagnósticos, tratamientos ni datos de salud.
 
 ## Membrete de la clínica
 
@@ -72,10 +78,8 @@ Los campos en blanco usan el perfil de la clínica.
 ## Quién puede usarlo
 
 Los administradores y los dentistas pueden crear y generar documentos.
-Los auxiliares tienen acceso de solo lectura. Otros roles necesitan
-que se les conceda `documents.read` / `.write` explícitamente desde
-la interfaz de administración de módulos. El editor de membrete
-requiere `admin.clinic.write`.
+Los auxiliares tienen acceso de solo lectura a documentos clínicos y pueden emitir justificantes de asistencia (`documents.attendance.write`).
+El rol de recepción (`receptionist`) tiene `documents.attendance.write` para crear, editar borradores, generar y descargar únicamente justificantes de asistencia. Otros roles personalizados pueden recibir estos permisos desde **Ajustes → Roles**. El editor de membrete requiere `admin.clinic.write`.
 
 ## Consentimientos informados
 

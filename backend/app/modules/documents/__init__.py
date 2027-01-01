@@ -34,7 +34,8 @@ class DocumentsModule(BaseModule):
         "role_permissions": {
             "admin": ["*"],
             "dentist": ["read", "write"],
-            "assistant": ["read"],
+            "assistant": ["read", "attendance.write"],
+            "receptionist": ["attendance.write"],
         },
         "frontend": {
             "layer_path": "frontend",
@@ -44,7 +45,7 @@ class DocumentsModule(BaseModule):
                     "section": "clinical",
                     "to": "/documents",
                     "icon": "i-lucide-file-text",
-                    "permission": "documents.read",
+                    "permissions_any": ["documents.read", "documents.attendance.write"],
                     "order": 75,
                 }
             ],
@@ -65,7 +66,7 @@ class DocumentsModule(BaseModule):
         return combined
 
     def get_permissions(self) -> list[str]:
-        return ["read", "write"]
+        return ["read", "write", "attendance.write"]
 
     def get_tools(self) -> list:
         return _get_tools()

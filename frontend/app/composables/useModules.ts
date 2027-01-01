@@ -38,7 +38,7 @@ export function useActiveModulesState() {
 
 export function useModules() {
   const { t } = useI18n()
-  const { can } = usePermissions()
+  const { can, canAny } = usePermissions()
   const auth = useAuth()
   const api = useApi()
 
@@ -93,7 +93,9 @@ export function useModules() {
       : []
 
     return [...HOST_NAV, ...moduleNav]
-      .filter(item => !item.permission || can(item.permission))
+      .filter(item => item.permissions_any
+        ? canAny(item.permissions_any)
+        : !item.permission || can(item.permission))
       .slice()
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
       .map(item => ({ ...item, label: t(item.label) }))

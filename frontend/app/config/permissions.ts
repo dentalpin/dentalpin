@@ -256,7 +256,8 @@ export const PERMISSIONS = {
   },
   generatedDocuments: {
     read: 'documents.read',
-    write: 'documents.write'
+    write: 'documents.write',
+    attendanceWrite: 'documents.attendance.write'
   },
   suppliers: {
     read: 'suppliers.read',
