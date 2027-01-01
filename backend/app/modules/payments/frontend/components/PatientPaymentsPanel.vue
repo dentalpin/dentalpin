@@ -97,7 +97,11 @@ const totalLines = computed<TotalLine[]>(() => [
   },
   {
     key: 'onAccount',
-    // The patient card shows paid minus performed work.
+    // "A cuenta" surfaces the *net* available credit (patient_credit =
+    // max(0, paid − earned)), not the gross on_account_balance which
+    // accumulates raw allocations without subtracting earned treatments
+    // already covered by them via FIFO. Reception cares about "how much
+    // is the patient really sitting on", not the bookkeeping figure.
     label: t('payments.patientPanel.kpis.onAccount'),
     value: credit.value,
     role: credit.value > 0 ? 'info' : 'neutral'

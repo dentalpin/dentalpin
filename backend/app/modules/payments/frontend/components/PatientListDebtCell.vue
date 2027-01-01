@@ -27,7 +27,8 @@ const { format } = useCurrency()
 
 const summary = computed(() => props.ctx.summary)
 const hasDebt = computed(() => Number(summary.value?.debt ?? 0) > 0)
-// ``credit`` (paid − performed work) matches the patient card.
+// ``credit`` (paid − performed work) matches the patient card. The gross
+// ``on_account_balance`` keeps counting money already applied to an invoice.
 const hasCredit = computed(() => Number(summary.value?.credit ?? 0) > 0)
 </script>
 

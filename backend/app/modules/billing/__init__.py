@@ -56,13 +56,6 @@ class BillingModule(BaseModule):
         },
     }
 
-    def on_activate(self) -> None:
-        from app.modules.payments.service import PaymentReadService
-
-        from .service import on_account_balances
-
-        PaymentReadService.available_reader = on_account_balances
-
     def get_models(self) -> list:
         return [InvoiceSeries, Invoice, InvoiceItem, InvoicePayment, InvoiceHistory]
 

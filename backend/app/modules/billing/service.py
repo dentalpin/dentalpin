@@ -19,7 +19,6 @@ from app.modules.budget.pricing import check_percentage_cap
 from app.modules.payments.models import Payment as PaymentModel
 from app.modules.payments.models import PaymentAllocation as PaymentAllocationModel
 from app.modules.payments.models import Refund as RefundModel
-from app.modules.payments.service import net_allocations
 
 from .hooks import BillingHookRegistry
 from .models import (
@@ -1842,44 +1841,43 @@ def _gross_for_net_with_links(
     return hi * _CENT
 
 
-async def on_account_balances(
-    db: AsyncSession, clinic_id: UUID, patient_ids: list[UUID]
-) -> dict[UUID, Decimal]:
-    """Use the same availability as the invoice dialog, in one batch for the ledger."""
-    balances: dict[UUID, Decimal] = {}
-    for candidate in await _load_on_account_candidates(db, clinic_id, patient_ids):
-        pid = candidate.payment.patient_id
-        balances[pid] = balances.get(pid, _ZERO) + candidate.available
-    return balances
-
-
 async def _load_on_account_candidates(
     db: AsyncSession,
     clinic_id: UUID,
-    patient_ids: list[UUID],
+    patient_id: UUID,
     *,
     payment_ids: set[UUID] | None = None,
 ) -> list[_OnAccountCandidateState]:
-    """Net on-account allocations less net manual invoice links, in FIFO order."""
+    """Load patient payments with unlinked on-account money, FIFO by date then created_at.
+
+    Available money per payment is the net value (after proportional refund
+    shares via ``allocate_refunds``) of the unlinked ``on_account`` portion
+    (capped by ``payment.amount - Σ all_links`` so a reallocated payment can
+    never be over-linked).
+    """
     if payment_ids is not None and not payment_ids:
         return []
 
-    net = net_allocations(clinic_id, PaymentModel.patient_id.in_(patient_ids))
     on_account_subq = (
         select(
-            net.c.payment_id,
-            func.sum(net.c.amount).label("gross"),
-            func.sum(net.c.net).label("net"),
+            PaymentAllocationModel.payment_id.label("payment_id"),
+            func.sum(PaymentAllocationModel.amount).label("on_account_amount"),
         )
-        .where(net.c.target_type == "on_account")
-        .group_by(net.c.payment_id)
+        .where(
+            PaymentAllocationModel.clinic_id == clinic_id,
+            PaymentAllocationModel.target_type == "on_account",
+        )
+        .group_by(PaymentAllocationModel.payment_id)
         .subquery()
     )
 
     stmt = (
-        select(PaymentModel, on_account_subq.c.gross, on_account_subq.c.net)
+        select(PaymentModel, on_account_subq.c.on_account_amount)
         .join(on_account_subq, on_account_subq.c.payment_id == PaymentModel.id)
-        .where(PaymentModel.clinic_id == clinic_id)
+        .where(
+            PaymentModel.clinic_id == clinic_id,
+            PaymentModel.patient_id == patient_id,
+        )
         .order_by(PaymentModel.payment_date.asc(), PaymentModel.created_at.asc(), PaymentModel.id)
         .execution_options(populate_existing=True)
     )
@@ -1890,7 +1888,7 @@ async def _load_on_account_candidates(
     if not rows:
         return []
 
-    found_ids = [payment.id for payment, _, _ in rows]
+    found_ids = [payment.id for payment, _ in rows]
 
     link_rows = (
         await db.execute(
@@ -1928,7 +1926,7 @@ async def _load_on_account_candidates(
         refunds_by_payment.setdefault(pid, []).append((refund_id, amt))
 
     candidates: list[_OnAccountCandidateState] = []
-    for payment, on_account_gross, on_account_net in rows:
+    for payment, on_account_gross in rows:
         all_links = links_by_payment.get(payment.id, [])
         all_links_gross = sum((amt for _, amt, _ in all_links), _ZERO)
         manual_links_gross = sum((amt for _, amt, b_id in all_links if b_id is None), _ZERO)
@@ -1941,17 +1939,19 @@ async def _load_on_account_candidates(
 
         existing_pairs = [(lid, amt) for lid, amt, _ in all_links]
         refunds = refunds_by_payment.get(payment.id, [])
-        shares = allocate_refunds(refunds, payment.amount, existing_pairs)
-        manual_net = sum(
-            (
-                amount - sum(shares[link_id].values(), _ZERO)
-                for link_id, amount, budget_id in all_links
-                if budget_id is None
-            ),
-            _ZERO,
-        )
-        # The gross cap also protects old payments with links to other targets.
-        available = min(on_account_net - manual_net, gross_cap)
+        if not refunds:
+            available = gross_cap.quantize(_CENT, rounding=ROUND_HALF_UP)
+        else:
+            sentinel = uuid4()
+            shares = allocate_refunds(
+                refunds, payment.amount, [*existing_pairs, (sentinel, gross_cap)]
+            )
+            available = max(
+                _ZERO,
+                (gross_cap - sum(shares[sentinel].values(), _ZERO)).quantize(
+                    _CENT, rounding=ROUND_HALF_UP
+                ),
+            )
         if available <= _ZERO:
             continue
 
@@ -2036,7 +2036,7 @@ class InvoicePaymentService:
         if balance_due <= _ZERO:
             return []
 
-        candidates = await _load_on_account_candidates(db, clinic_id, [invoice.patient_id])
+        candidates = await _load_on_account_candidates(db, clinic_id, invoice.patient_id)
         return [
             {
                 "id": c.payment.id,
@@ -2134,7 +2134,7 @@ class InvoicePaymentService:
 
         remaining = min(balance_due, amount) if amount is not None else balance_due
         candidates = await _load_on_account_candidates(
-            db, clinic_id, [invoice.patient_id], payment_ids=locked_ids
+            db, clinic_id, invoice.patient_id, payment_ids=locked_ids
         )
 
         created_links: list[InvoicePayment] = []
