@@ -216,7 +216,8 @@ async def run_turn(
 
         tu = acc.tool_uses[0]
         real_args = redactor.resolve_args(tu.input)
-        tool = ctx.tools.get(tu.name)
+        # Same set the provider was given for this turn.
+        tool = ctx.tools.get(tu.name) if tu.name in effective else None
 
         if tool is None:
             history.append(
