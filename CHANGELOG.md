@@ -22,6 +22,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
 - **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
 - **Reports:** clicking a tile, a day of the collections chart or a payment method on the reports dashboard opens the detail on the period, day or method you clicked instead of the current month (#1936).
+- **Documents and photos:** images over 80 megapixels that cannot be read at a smaller size are stored without a preview; the original opens instead.
 - **Catalog:** in a language the default treatments have no name in (German, Hungarian, Italian, Polish, Portuguese and others), the treatment edit window shows the Spanish or English name and saves; before, the name was empty and Save did nothing (#1938).
 - **Catalog:** editing a VAT type's name in one language no longer deletes its name in the other languages (#1940).
 - **Patients:** saving the personal-data window no longer erases the ID document, birth date or phone a consent had just saved to the patient; it sends only the fields you changed (#1942).
