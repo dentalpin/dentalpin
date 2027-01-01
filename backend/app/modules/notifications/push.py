@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.webhooks.url_safety import validate_new_url
+
 from .models import PushSubscribeToken, PushSubscription
 
 
@@ -17,6 +19,14 @@ def _require_https_endpoint(endpoint: str | None) -> None:
     # intranet HTTP client.
     if not endpoint or not endpoint.startswith("https://"):
         raise ValueError("subscription endpoint must be an https:// URL")
+
+
+async def _require_public_endpoint(endpoint: str) -> None:
+    """Same host check as the webhooks; the adapter repeats it before a send."""
+    try:
+        await validate_new_url(endpoint)
+    except ValueError as exc:
+        raise ValueError("subscription endpoint is not a push service address") from exc
 
 
 class PushSubscriptionService:
@@ -44,6 +54,7 @@ class PushSubscriptionService:
         _require_https_endpoint(endpoint)
         if not isinstance(keys, dict) or "p256dh" not in keys or "auth" not in keys:
             raise ValueError("subscription needs endpoint + keys.p256dh + keys.auth")
+        await _require_public_endpoint(endpoint)
         existing = (
             await db.execute(
                 select(PushSubscription).where(
@@ -177,6 +188,7 @@ class PushSubscribeTokenService:
         ).scalar_one_or_none()
         if patient is None:
             raise LookupError("Invalid or expired subscribe token")
+        await _require_public_endpoint(endpoint)
         # Atomic single-use: exactly one concurrent redeem wins.
         consumed = (
             await db.execute(
