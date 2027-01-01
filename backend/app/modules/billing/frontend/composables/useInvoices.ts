@@ -337,7 +337,7 @@ export function useInvoices() {
     const disposition = data.payment_disposition ?? (originalId ? creditDisposition.value : 'leave')
     const response = await api.post<ApiResponse<Invoice>>(
       `/api/v1/billing/invoices/${id}/issue`,
-      originalId ? { ...data, payment_disposition: disposition } : data,
+      originalId && disposition !== 'leave' ? { ...data, payment_disposition: disposition } : data,
       { errorToast: false }
     )
 
