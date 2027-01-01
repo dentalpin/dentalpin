@@ -439,6 +439,50 @@ class BudgetDetailResponse(BudgetResponse):
         return self
 
 
+class PublicCatalogItem(BaseModel):
+    """Treatment name on the public quote page."""
+
+    internal_code: str
+    names: dict[str, str]
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublicBudgetItem(BaseModel):
+    """Quote line on the public quote page."""
+
+    id: UUID
+    unit_price: Decimal
+    quantity: int
+    line_total: Decimal
+    net_line_total: Decimal
+    tooth_number: int | None
+    notes: str | None
+    catalog_item: PublicCatalogItem | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublicBudgetDetail(BaseModel):
+    """What the public quote page shows (``PublicBudget`` in
+    ``usePublicBudget.ts``). Build it from a ``BudgetDetailResponse``, which
+    works out ``net_line_total``."""
+
+    id: UUID
+    budget_number: str
+    status: str
+    valid_from: date
+    valid_until: date | None
+    subtotal: Decimal
+    total_discount: Decimal
+    total_tax: Decimal
+    total: Decimal
+    patient_notes: str | None
+    items: list[PublicBudgetItem] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class BudgetListResponse(BaseModel):
     """Schema for budget list item (lighter than full response)."""
 

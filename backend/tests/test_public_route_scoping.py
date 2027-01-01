@@ -25,8 +25,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.main import app
-from app.modules.budget.models import Budget, BudgetSignature
+from app.modules.budget.models import Budget, BudgetItem, BudgetSignature
 from app.modules.budget.pdf import BudgetPDFService
+from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
 from app.modules.integrations.service import IntegrationsService
 from app.modules.notifications.models import PushSubscription
 from app.modules.notifications.push import PushSubscribeTokenService
@@ -200,6 +201,76 @@ async def test_budget_cookie_for_other_budget_401(
     cookie = f"bdg_session_{budget_b.public_token}={value}"
     response = await client.get(f"{BUDGET}/{budget_b.public_token}", headers={"Cookie": cookie})
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_budget_detail_has_the_fields_of_the_page(
+    client: AsyncClient, db_session: AsyncSession, t1_setup: dict
+) -> None:
+    """Keep in step with ``PublicBudget`` in ``usePublicBudget.ts``."""
+    budget, clinic = t1_setup["budget"], t1_setup["clinic"]
+    budget.public_auth_method = "none"
+    budget.global_discount_type = "percentage"
+    budget.global_discount_value = Decimal("10")
+    category = TreatmentCategory(
+        id=uuid4(), clinic_id=clinic.id, key="cat", names={"en": "Cat"}, is_active=True
+    )
+    db_session.add(category)
+    await db_session.flush()
+    treatment = TreatmentCatalogItem(
+        id=uuid4(),
+        clinic_id=clinic.id,
+        category_id=category.id,
+        internal_code="T-1",
+        names={"en": "Filling"},
+        default_price=Decimal("100.00"),
+        is_active=True,
+    )
+    db_session.add(treatment)
+    await db_session.flush()
+    db_session.add(
+        BudgetItem(
+            clinic_id=clinic.id,
+            budget_id=budget.id,
+            catalog_item_id=treatment.id,
+            unit_price=Decimal("100.00"),
+            quantity=1,
+            line_subtotal=Decimal("100.00"),
+            line_total=Decimal("100.00"),
+        )
+    )
+    await db_session.commit()
+
+    response = await client.get(f"{BUDGET}/{budget.public_token}")
+
+    assert response.status_code == 200, response.text
+    data = response.json()["data"]
+    assert set(data) == {
+        "id",
+        "budget_number",
+        "status",
+        "valid_from",
+        "valid_until",
+        "subtotal",
+        "total_discount",
+        "total_tax",
+        "total",
+        "patient_notes",
+        "items",
+    }
+    [item] = data["items"]
+    assert set(item) == {
+        "id",
+        "unit_price",
+        "quantity",
+        "line_total",
+        "net_line_total",
+        "tooth_number",
+        "notes",
+        "catalog_item",
+    }
+    assert Decimal(item["net_line_total"]) == Decimal("90.00")
+    assert item["catalog_item"] == {"internal_code": "T-1", "names": {"en": "Filling"}}
 
 
 @pytest.mark.asyncio

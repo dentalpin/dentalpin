@@ -46,7 +46,7 @@ from app.core.utils.dates import clinic_today_for
 from app.database import get_db
 
 from .models import BudgetAccessLog
-from .schemas import BudgetDetailResponse
+from .schemas import BudgetDetailResponse, PublicBudgetDetail
 from .service import BudgetService
 from .workflow import (
     PUBLIC_AUTH_METHODS,
@@ -316,14 +316,14 @@ async def _require_session(
 
 @public_router.get(
     "/public/budgets/{token}",
-    response_model=ApiResponse[BudgetDetailResponse],
+    response_model=ApiResponse[PublicBudgetDetail],
 )
 @limiter.limit("30/minute")
 async def get_public_budget(
     token: UUID,
     request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
-) -> ApiResponse[BudgetDetailResponse]:
+) -> ApiResponse[PublicBudgetDetail]:
     cookie_value = request.cookies.get(_cookie_name(token))
     budget = await _require_session(token, db, cookie_value)
 
@@ -337,7 +337,8 @@ async def get_public_budget(
 
     # Reload with items eagerly loaded for the response.
     budget = await BudgetService.get_budget(db, budget.clinic_id, budget.id, include_items=True)
-    return ApiResponse(data=BudgetDetailResponse.model_validate(budget))
+    detail = BudgetDetailResponse.model_validate(budget)
+    return ApiResponse(data=PublicBudgetDetail.model_validate(detail))
 
 
 @public_router.post(
