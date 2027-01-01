@@ -24,6 +24,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Reports:** clicking a tile, a day of the collections chart or a payment method on the reports dashboard opens the detail on the period, day or method you clicked instead of the current month (#1936).
 - **Catalog:** in a language the default treatments have no name in (German, Hungarian, Italian, Polish, Portuguese and others), the treatment edit window shows the Spanish or English name and saves; before, the name was empty and Save did nothing (#1938).
 - **Catalog:** editing a VAT type's name in one language no longer deletes its name in the other languages (#1940).
+- **Leads:** the assistant offers creating a lead and converting one to a patient to the same roles as the Leads page.
 - **Patients:** saving the personal-data window no longer erases the ID document, birth date or phone a consent had just saved to the patient; it sends only the fields you changed (#1942).
 - **Reports:** the Budgets report "By professional" card counts each quote for its assigned professional instead of whoever created it, and quotes with no professional show under "Unassigned" (#1944).
 - **Messages:** clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** lists the messages the counter counted, not every matching message ever; a date range filter now covers whole clinic days, so **To date** set to today includes today's messages (#1946).

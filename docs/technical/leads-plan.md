@@ -870,9 +870,9 @@ carries the same permission string as the HTTP route.
 |---|---|---|---|
 | `list_leads` | `READ` | `LeadService.list_leads` | `leads.read` |
 | `get_lead` | `READ` | `LeadService.get_lead` | `leads.read` |
-| `create_lead` | `WRITE` | **`LeadIntakeService.route`** | `leads.write` |
+| `create_lead` | `WRITE` | **`LeadIntakeService.route`** | `leads.write`, `patients.read` |
 | `update_lead` | `WRITE` | `LeadService.update_lead` | `leads.write` |
-| `convert_lead_to_patient` | `WRITE` | `LeadService.convert` | `leads.write` |
+| `convert_lead_to_patient` | `WRITE` | `LeadService.convert` | `leads.write`, `patients.write` |
 | `update_intake_settings` | `WRITE` | `LeadSettingsService.update` | `leads.settings.write` |
 
 **Never expose key rotation or the key toggle as a tool.** An LLM that

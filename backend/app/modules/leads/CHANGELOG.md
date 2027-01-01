@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the `create_lead` and `convert_lead_to_patient` tools declare the permissions of their routes (`patients.read` and `patients.write` next to `leads.write`).
 - fix: use channel-neutral Patients to contact wording for matched-patient enquiries in every UI locale, including fa, zh-CN and pt-BR.
 
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
