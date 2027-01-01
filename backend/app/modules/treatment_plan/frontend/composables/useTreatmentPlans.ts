@@ -39,13 +39,15 @@ export function itemCatalogPrice(item: PlannedTreatmentItem): number | undefined
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-interface EarnedEntriesPreview {
+interface PlanDeletionPreview {
   count: number
   total: string
   protected_count: number
   removable_count: number
   removable_total: string
   has_unlinked_invoices: boolean
+  /** Why the plan cannot be deleted: status, budget_accepted, booked. Empty: it can. */
+  blockers: string[]
 }
 
 export function useTreatmentPlans() {
@@ -212,7 +214,7 @@ export function useTreatmentPlans() {
   }
 
   async function getDeletionPreview(planId: string) {
-    const response = await api.get<ApiResponse<EarnedEntriesPreview>>(
+    const response = await api.get<ApiResponse<PlanDeletionPreview>>(
       `/api/v1/treatment_plan/treatment-plans/${planId}/deletion-preview`,
       { errorToast: false }
     )
