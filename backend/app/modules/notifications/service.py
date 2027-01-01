@@ -1112,8 +1112,14 @@ class ManualSendContext:
     context: dict
     # The recipient: the one passed in, else the appointment's or budget's.
     patient: object | None
-    # The appointment's or budget's own patient, when the type links one.
-    linked_patient_id: UUID | None = None
+
+
+def _require_same_patient(patient, linked_patient_id: UUID | None) -> None:
+    """The appointment or budget must be the chosen patient's own."""
+    if patient is not None and linked_patient_id not in (None, patient.id):
+        raise SendContextError(
+            "patient_mismatch", 400, "The appointment or budget belongs to another patient"
+        )
 
 
 async def _message_locale(db: AsyncSession, clinic_id: UUID, patient) -> str:
@@ -1138,9 +1144,9 @@ async def build_manual_send_context(
     Clinic name/phone/address always; an ``appointment_*`` type requires its
     appointment (date, time, professional), a ``budget_sent`` /
     ``budget_accepted`` its budget (number, totals, treatments). Both must
-    belong to ``clinic_id``. The copilot tool used to fill only
-    ``patient_name``, so its emails went out with no clinic, date or amount
-    (#1181). Raises :class:`SendContextError`.
+    belong to ``clinic_id`` and, when one is given, to ``patient``. The
+    copilot tool used to fill only ``patient_name``, so its emails went out
+    with no clinic, date or amount (#1181). Raises :class:`SendContextError`.
     """
     from app.core.auth.models import Clinic, User
     from app.modules.agenda.models import Appointment
@@ -1148,7 +1154,6 @@ async def build_manual_send_context(
     from app.modules.patients.models import Patient
 
     context = custom_context or {}
-    linked_patient_id = None
 
     if patient:
         context["patient_name"] = f"{patient.first_name} {patient.last_name}"
@@ -1175,7 +1180,7 @@ async def build_manual_send_context(
         ).scalar_one_or_none()
         if not appointment:
             raise SendContextError("appointment_not_found", 404, "Appointment not found")
-        linked_patient_id = appointment.patient_id
+        _require_same_patient(patient, appointment.patient_id)
 
         context["appointment_id"] = str(appointment.id)
         context["appointment_start_at"] = appointment.start_time.isoformat()
@@ -1219,7 +1224,7 @@ async def build_manual_send_context(
         ).scalar_one_or_none()
         if not budget:
             raise SendContextError("budget_not_found", 404, "Budget not found")
-        linked_patient_id = budget.patient_id
+        _require_same_patient(patient, budget.patient_id)
 
         # Use patient from budget if not provided
         if not patient:
@@ -1252,4 +1257,4 @@ async def build_manual_send_context(
                 db, clinic_id, budget.id, money, locale
             )
 
-    return ManualSendContext(context=context, patient=patient, linked_patient_id=linked_patient_id)
+    return ManualSendContext(context=context, patient=patient)
