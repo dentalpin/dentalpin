@@ -702,6 +702,10 @@ async def test_delete_refuses_finished_plans_and_accepted_quotes(
     await db_session.commit()
     r = await client.get(f"{base}/{plan_id}/deletion-preview", headers=auth_headers)
     assert r.json()["data"]["blockers"] == ["budget_accepted"]
+    budget.status = "completed"  # legacy state of an accepted quote
+    await db_session.commit()
+    r = await client.get(f"{base}/{plan_id}/deletion-preview", headers=auth_headers)
+    assert r.json()["data"]["blockers"] == ["budget_accepted"]
     r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
     assert r.status_code == 409, r.text
     assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 200

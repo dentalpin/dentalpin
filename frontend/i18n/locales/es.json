@@ -2308,7 +2308,7 @@
       "blockers": {
         "status": "Un plan completado o archivado forma parte del historial clínico y no se elimina.",
         "budget_accepted": "El presupuesto de este plan está aceptado por el paciente. Un presupuesto aceptado se conserva: cierra el plan si ya no se va a hacer.",
-        "booked": "Este plan tiene tratamientos con cita pendiente. Cancela o desvincula esas citas en la agenda y vuelve a intentarlo."
+        "booked": "Este plan tiene tratamientos vinculados a una cita. Cancela o desvincula esas citas en la agenda y vuelve a intentarlo."
       }
     },
     "confirmations": {

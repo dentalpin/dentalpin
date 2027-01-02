@@ -420,7 +420,15 @@ async def _deletion_blockers(db: AsyncSession, clinic_id: UUID, plan: TreatmentP
     blockers: list[str] = []
     if plan.status not in DELETABLE_PLAN_STATUSES:
         blockers.append("status")
-    if plan.budget_id and plan.budget is not None and plan.budget.status == "accepted":
+    if (
+        plan.budget_id
+        and plan.budget is not None
+        and plan.budget.status
+        in {
+            "accepted",
+            "completed",
+        }
+    ):
         blockers.append("budget_accepted")
     item_ids = [i.id for i in plan.items]
     if item_ids:
