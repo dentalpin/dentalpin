@@ -5,6 +5,8 @@
 - fix: `PATCH /treatment-plans/{id}/status` only completes a plan whose items are all completed or cancelled, or archives a completed one. Confirm, reopen, close and reactivate answer 400 and name their own endpoint; a plan becomes active when its quote is accepted.
 - feat(#1948): register the "plans without an appointment" counter of the Home Pending card from the module (`registerPendingCounter`).
 
+- fix(#1840): subscribe to `odontogram.treatment.deleted` (transactional) and refuse direct odontogram deletion (409) when the treatment belongs to a live treatment plan or a completed plan item; internal plan cleanups pass `check_links=False`.
+
 - fix(#1915): Plan list searches ignore case and accents in patient names and plan titles.
 - fix(#1951): a surface edit on a planned treatment in the classic odontogram (`odontogram.treatment.surfaces_changed`) reprices the plan item's pending sessions and replaces the draft quote line with the new surfaces and price; on a locked plan it is refused with 409 `Plan is locked by an active budget`.
 - fix(#1953): `treatment_plan.treatment_added`, `treatment_removed` and `budget_sync_requested` carry `user_id` (the acting user), so the activity journal names who changed the plan.

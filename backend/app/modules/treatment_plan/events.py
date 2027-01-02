@@ -378,3 +378,42 @@ async def on_treatment_surfaces_changed(data: dict[str, Any], *, db: AsyncSessio
         )
     except PlanLockedError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+async def on_treatment_deleted(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Refuse direct deletion of a treatment that belongs to a live plan (#1840).
+
+    Transactional: raising 409 rolls back the odontogram's soft delete.
+    Internal cleanups initiated by treatment_plan itself (item removal, plan
+    close/archive) pass ``check_links=False``.
+    """
+    if not data.get("check_links", True):
+        return
+    treatment_id_raw = data.get("treatment_id")
+    clinic_id_raw = data.get("clinic_id")
+    if not treatment_id_raw or not clinic_id_raw:
+        return
+
+    from sqlalchemy import or_
+
+    from .models import TreatmentPlan
+
+    linked = await db.scalar(
+        select(PlannedTreatmentItem.id)
+        .join(TreatmentPlan, TreatmentPlan.id == PlannedTreatmentItem.treatment_plan_id)
+        .where(
+            PlannedTreatmentItem.clinic_id == UUID(clinic_id_raw),
+            PlannedTreatmentItem.treatment_id == UUID(treatment_id_raw),
+            TreatmentPlan.deleted_at.is_(None),
+            or_(
+                TreatmentPlan.status.notin_(("closed", "archived", "cancelled")),
+                PlannedTreatmentItem.status == "completed",
+            ),
+        )
+        .limit(1)
+    )
+    if linked is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Treatment belongs to a treatment plan; remove the plan item first",
+        )

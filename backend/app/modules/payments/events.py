@@ -266,7 +266,31 @@ async def _unbook_performed_entry(data: dict[str, Any], *, db: AsyncSession) -> 
 
 
 async def on_treatment_deleted(data: dict[str, Any], *, db: AsyncSession) -> None:
-    """Handler for ``odontogram.treatment.deleted``."""
+    """Handler for ``odontogram.treatment.deleted``.
+
+    Refuses direct deletion when session earned entries exist (#1840), and
+    un-books standalone NULL-session rows in the same transaction (#896).
+    """
+    if data.get("check_links", True):
+        clinic_id = _parse_uuid(data.get("clinic_id"))
+        treatment_id = _parse_uuid(data.get("treatment_id"))
+        if clinic_id and treatment_id:
+            from fastapi import HTTPException
+
+            has_session_earned = await db.scalar(
+                select(PatientEarnedEntry.id)
+                .where(
+                    PatientEarnedEntry.clinic_id == clinic_id,
+                    PatientEarnedEntry.treatment_id == treatment_id,
+                    PatientEarnedEntry.source_session_id.is_not(None),
+                )
+                .limit(1)
+            )
+            if has_session_earned is not None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Treatment has earned session entries",
+                )
     await _unbook_performed_entry(data, db=db)
 
 

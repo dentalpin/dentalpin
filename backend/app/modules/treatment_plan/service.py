@@ -858,7 +858,9 @@ class TreatmentPlanService:
 
             treatment = await db.get(Treatment, treatment_id)
             if treatment and treatment.deleted_at is None and treatment.status == "planned":
-                await TreatmentService.delete(db, clinic_id, treatment_id, user_id)
+                await TreatmentService.delete(
+                    db, clinic_id, treatment_id, user_id, check_links=False
+                )
                 if plan.status == "closed" and plan.closed_at:
                     treatment.deleted_at = plan.closed_at  # marks it as closing's (#1034)
 
@@ -1291,7 +1293,9 @@ class TreatmentPlanService:
             if treatment and treatment.deleted_at is None and treatment.status == "planned":
                 from app.modules.odontogram.service import TreatmentService
 
-                await TreatmentService.delete(db, clinic_id, treatment_id, user_id)
+                await TreatmentService.delete(
+                    db, clinic_id, treatment_id, user_id, check_links=False
+                )
 
         # Snapshot payload — budget needs ``budget_id`` to find the
         # matching line without importing treatment_plan models.

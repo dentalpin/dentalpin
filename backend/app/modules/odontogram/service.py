@@ -503,6 +503,10 @@ class TreatmentNotPerformedError(ValueError):
     """Performer reassignment on a treatment that is not performed (409)."""
 
 
+class TreatmentDeleteConflictError(ValueError):
+    """Deleting a treatment that is still linked to a plan, quote, invoice or session (409)."""
+
+
 class InvalidPerformerError(ValueError):
     """``performed_by`` is not an active professional of this clinic (422)."""
 
@@ -1082,10 +1086,19 @@ class TreatmentService:
         return treatment
 
     @staticmethod
-    async def delete(db: AsyncSession, clinic_id: UUID, treatment_id: UUID, user_id: UUID) -> bool:
+    async def delete(
+        db: AsyncSession,
+        clinic_id: UUID,
+        treatment_id: UUID,
+        user_id: UUID,
+        *,
+        check_links: bool = True,
+    ) -> bool:
         treatment = await TreatmentService.get_treatment(db, clinic_id, treatment_id)
         if not treatment:
             return False
+        if check_links and treatment.budget_item_id is not None:
+            raise TreatmentDeleteConflictError("Treatment is linked to a budget item")
         event_data = {
             "clinic_id": str(clinic_id),
             "patient_id": str(treatment.patient_id),
@@ -1097,13 +1110,20 @@ class TreatmentService:
             "tooth_numbers": [t.tooth_number for t in treatment.teeth],
             "budget_item_id": str(treatment.budget_item_id) if treatment.budget_item_id else None,
             "deleted_by": str(user_id),
+            "old_status": treatment.status,
+            "check_links": check_links,
         }
-        event_data["old_status"] = treatment.status
-        treatment.deleted_at = datetime.now(UTC)
-        await db.flush()
-        # Transactional: un-book the treatment's earned row in this
-        # same transaction (#896).
-        await event_bus.publish(EventType.ODONTOGRAM_TREATMENT_DELETED, event_data, db=db)
+        try:
+            async with db.begin_nested():
+                treatment.deleted_at = datetime.now(UTC)
+                await db.flush()
+                # Transactional: downstream modules guard linked plan/budget/
+                # invoice/session-earned rows (409 rolls this savepoint back)
+                # and un-book standalone earned rows / consumables (#896, #1840).
+                await event_bus.publish(EventType.ODONTOGRAM_TREATMENT_DELETED, event_data, db=db)
+        except Exception:
+            db.expire(treatment)
+            raise
         return True
 
     @staticmethod

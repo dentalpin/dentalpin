@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix(#1363): include the catalog pricing strategy in `odontogram.treatment.performed` so consumables can distinguish per-tooth crowns from a bridge.
+- fix(#1840): `DELETE /treatments/{id}` (`TreatmentService.delete`) refuses treatments linked via `budget_item_id` (409) and wraps the soft-delete + transactional `odontogram.treatment.deleted` event in a savepoint so downstream plan, budget, invoice and session-earned guards roll back cleanly on 409. Adds `check_links` (default `True`) for internal plan-item cleanup.
 - feat(#1818): include the optional batch identifier in the treatment correction event for calls from reports.
 
 - feat(#1818): change the professional of a performed treatment via `PATCH /treatments/{id}/performer` and the edit modal. Only admin gets `odontogram.treatments.reassign_performer` by default. Dentist now has five explicit grants (`read`, `write`, `treatments.read`, `treatments.write`, `treatments.price_override`) instead of `odontogram.*`. The transactional event updates standalone production and patient history.

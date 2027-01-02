@@ -22,12 +22,14 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_maker
+from app.modules.budget.models import BudgetItem
 
-from .models import Invoice, InvoicePayment
+from .models import Invoice, InvoiceItem, InvoicePayment
 from .service import InvoiceSeriesService
 from .workflow import InvoiceWorkflowService
 
@@ -164,3 +166,33 @@ async def on_clinic_created(data: dict[str, Any]) -> None:
         except Exception as exc:  # pragma: no cover - defensive
             logger.error("billing.on_clinic_created failed: %s", exc, exc_info=True)
             await db.rollback()
+
+
+async def on_treatment_deleted(data: dict[str, Any], *, db: AsyncSession) -> None:
+    """Refuse direct deletion of a treatment covered by an active invoice (#1840).
+
+    Transactional: raising 409 rolls back the odontogram's soft delete.
+    """
+    if not data.get("check_links", True):
+        return
+    clinic_id = _uuid(data.get("clinic_id"))
+    treatment_id = _uuid(data.get("treatment_id"))
+    if clinic_id is None or treatment_id is None:
+        return
+
+    linked = await db.scalar(
+        select(InvoiceItem.id)
+        .join(Invoice, Invoice.id == InvoiceItem.invoice_id)
+        .join(BudgetItem, BudgetItem.id == InvoiceItem.budget_item_id)
+        .where(
+            Invoice.clinic_id == clinic_id,
+            Invoice.deleted_at.is_(None),
+            Invoice.status.notin_(("cancelled", "voided")),
+            InvoiceItem.clinic_id == clinic_id,
+            BudgetItem.clinic_id == clinic_id,
+            BudgetItem.treatment_id == treatment_id,
+        )
+        .limit(1)
+    )
+    if linked is not None:
+        raise HTTPException(status_code=409, detail="Treatment is covered by an invoice")

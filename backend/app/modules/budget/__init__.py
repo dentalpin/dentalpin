@@ -5,8 +5,8 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter
-from sqlalchemy import select
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.erasure.types import ErasureContributor
@@ -135,10 +135,39 @@ class BudgetModule(BaseModule):
 
     def get_event_handlers(self) -> dict[str, Any]:
         return {
+            EventType.ODONTOGRAM_TREATMENT_DELETED: self._on_treatment_deleted,
             EventType.TREATMENT_PLAN_TREATMENT_ADDED: self._on_treatment_added_to_plan,
             EventType.TREATMENT_PLAN_TREATMENT_REMOVED: self._on_treatment_removed_from_plan,
             EventType.TREATMENT_PLAN_BUDGET_SYNC_REQUESTED: self._on_sync_requested,
         }
+
+    async def _on_treatment_deleted(self, data: dict[str, Any], *, db: AsyncSession) -> None:
+        """Refuse direct deletion of a treatment referenced by a live quote line (#1840).
+
+        Transactional: raising 409 rolls back the odontogram's soft delete.
+        """
+        if not data.get("check_links", True):
+            return
+        clinic_id_raw = data.get("clinic_id")
+        treatment_id_raw = data.get("treatment_id")
+        if not clinic_id_raw or not treatment_id_raw:
+            return
+        linked = await db.scalar(
+            select(BudgetItem.id)
+            .join(Budget, Budget.id == BudgetItem.budget_id)
+            .where(
+                BudgetItem.clinic_id == UUID(clinic_id_raw),
+                BudgetItem.treatment_id == UUID(treatment_id_raw),
+                Budget.deleted_at.is_(None),
+                or_(
+                    Budget.status.notin_(("cancelled", "rejected", "expired")),
+                    BudgetItem.invoiced_quantity > 0,
+                ),
+            )
+            .limit(1)
+        )
+        if linked is not None:
+            raise HTTPException(status_code=409, detail="Treatment is linked to a budget item")
 
     async def _on_treatment_added_to_plan(self, data: dict[str, Any], *, db: AsyncSession) -> None:
         """Create BudgetItem when a treatment is added to a plan.
