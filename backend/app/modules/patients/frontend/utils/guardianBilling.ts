@@ -19,13 +19,16 @@ export function activeGuardian(guardian: (LegalGuardian & { status?: string }) |
 }
 
 /** A new draft, never a live link. The caller must confirm replacement first. */
-export function billingFromGuardian(guardian: (LegalGuardian & { status?: string }) | null | undefined): BillingDraft | null {
+export function billingFromGuardian(
+  guardian: (LegalGuardian & { status?: string }) | null | undefined,
+  country = 'ES'
+): BillingDraft | null {
   if (!activeGuardian(guardian) || !guardian?.dni?.trim()) return null
   return {
     billing_name: guardian.name,
     billing_tax_id: guardian.dni.trim(),
     billing_email: guardian.email?.trim() || '',
-    billing_address: { street: guardian.address?.trim() || '', city: '', postal_code: '', province: '', country: 'ES' }
+    billing_address: { street: guardian.address?.trim() || '', city: '', postal_code: '', province: '', country }
   }
 }
 

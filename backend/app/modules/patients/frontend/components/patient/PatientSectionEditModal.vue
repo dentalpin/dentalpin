@@ -131,7 +131,7 @@ const billingGuardian = computed(() => activeGuardian(props.patient.legal_guardi
 const guardianCopyAvailable = computed(() => !!billingFromGuardian(props.patient.legal_guardian))
 
 function copyGuardian() {
-  const draft = billingFromGuardian(props.patient.legal_guardian)
+  const draft = billingFromGuardian(props.patient.legal_guardian, props.patient.address?.country || 'ES')
   if (!draft) return
   Object.assign(billingForm, draft)
   guardianCopied.value = true
@@ -630,7 +630,7 @@ const canSave = computed(() => {
           <div
             v-if="guardianCopied"
             role="status"
-            class="rounded-lg border border-green-300 bg-green-50 p-3 text-green-900"
+            class="rounded-lg border border-success/40 bg-success/10 p-3 text-default"
           >
             {{ t('patients.guardianBilling.copied') }}
           </div>
@@ -638,27 +638,27 @@ const canSave = computed(() => {
             <UFormField :label="t('patients.billingName')">
               <UInput
                 v-model="billingForm.billing_name"
-                :ui="{ base: guardianCopied ? 'bg-teal-50' : '' }"
+                :ui="{ base: guardianCopied ? 'bg-primary/10' : '' }"
                 :placeholder="billingPlaceholders.name"
               />
             </UFormField>
             <UFormField :label="t('patients.billingTaxId')">
               <UInput
                 v-model="billingForm.billing_tax_id"
-                :ui="{ base: guardianCopied ? 'bg-teal-50' : '' }"
+                :ui="{ base: guardianCopied ? 'bg-primary/10' : '' }"
                 :placeholder="billingPlaceholders.taxId"
               />
             </UFormField>
             <UFormField :label="t('patients.billingEmail')">
               <UInput
                 v-model="billingForm.billing_email"
-                :ui="{ base: guardianCopied ? (patient.legal_guardian?.email ? 'bg-teal-50' : 'bg-amber-50 ring-1 ring-amber-400') : '' }"
+                :ui="{ base: guardianCopied ? (patient.legal_guardian?.email ? 'bg-primary/10' : 'bg-warning/10 ring-1 ring-warning/40') : '' }"
                 type="email"
                 :placeholder="billingPlaceholders.email"
               />
               <p
                 v-if="guardianCopied && !patient.legal_guardian?.email && !billingForm.billing_email"
-                class="text-sm text-amber-700"
+                class="text-sm text-warning"
               >
                 {{ t('patients.guardianBilling.noEmail') }}
               </p>
@@ -673,7 +673,7 @@ const canSave = computed(() => {
                 <UFormField :label="guardianCopied ? t('patients.guardianBilling.street') : t('invoice.street')">
                   <UInput
                     v-model="billingForm.billing_address.street"
-                    :ui="{ base: guardianCopied && patient.legal_guardian?.address ? 'bg-teal-50' : '' }"
+                    :ui="{ base: guardianCopied && patient.legal_guardian?.address ? 'bg-primary/10' : '' }"
                     :placeholder="billingPlaceholders.street"
                   />
                 </UFormField>
@@ -681,14 +681,14 @@ const canSave = computed(() => {
               <UFormField :label="t('invoice.city')">
                 <UInput
                   v-model="billingForm.billing_address.city"
-                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.city ? 'bg-amber-50 ring-1 ring-amber-400' : '' }"
+                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.city ? 'bg-warning/10 ring-1 ring-warning/40' : '' }"
                   :placeholder="billingPlaceholders.city"
                 />
               </UFormField>
               <UFormField :label="t('invoice.postalCode')">
                 <UInput
                   v-model="billingForm.billing_address.postal_code"
-                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.postal_code ? 'bg-amber-50 ring-1 ring-amber-400' : '' }"
+                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.postal_code ? 'bg-warning/10 ring-1 ring-warning/40' : '' }"
                   :placeholder="billingPlaceholders.postalCode"
                 />
               </UFormField>
@@ -713,7 +713,7 @@ const canSave = computed(() => {
             </p>
             <div
               v-if="guardianCopied && patient.legal_guardian?.address"
-              class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+              class="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-default"
             >
               {{ t('patients.guardianBilling.addressHelp') }}
               <button
