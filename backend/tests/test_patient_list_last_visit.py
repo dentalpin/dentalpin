@@ -69,7 +69,9 @@ async def test_recent_patients_counts_completed_only(db_session: AsyncSession) -
     world, (a, b, c) = await _world_with_three_patients(db_session)
 
     recent = await PatientService.get_recent_patients(db_session, world["clinic_id"])
-    assert [p.id for p in recent] == [a.id, b.id]
+    assert [p.id for p, _ in recent] == [a.id, b.id]
+    # The date returned is the one the ranking used, newest first.
+    assert recent[0][1] > recent[1][1]
 
 
 @pytest.mark.asyncio
@@ -138,7 +140,7 @@ async def test_treatments_and_appointment_ordering(db_session: AsyncSession) -> 
     assert total == 5
     assert [p.id for p in desc] == [p.id for p in (a, b, c, d, e)]
     assert [p.id for p in asc] == [p.id for p in (d, c, b, a, e)]
-    assert [p.id for p in recent] == [p.id for p in (a, b, c, d)]
+    assert [p.id for p, _ in recent] == [p.id for p in (a, b, c, d)]
 
 
 @pytest.mark.asyncio

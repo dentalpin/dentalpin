@@ -16,6 +16,13 @@ missing/malformed means no-op), `treatment_id` (idempotency reference;
 malformed degrades to an unreferenced deduction), and
 `performed_by`/`changed_by`/`user_id` (actor attribution, first match).
 
+For `pricing_strategy=per_tooth`, the handler multiplies the linked
+quantity by the number of entries in `tooth_numbers` before applying the
+stock limit. Three crowns thus use three blanks at one blank per tooth.
+An empty or missing tooth list, a missing strategy or any other pricing
+strategy keeps the original quantity. A bridge priced per role still
+consumes one linked quantity (#1363).
+
 The handler resolves this module's own links for the performed catalog
 item and calls `InventoryService.apply_consumption` with the resolved
 `(inventory_item_id, quantity)` pairs — **subscription inversion**:

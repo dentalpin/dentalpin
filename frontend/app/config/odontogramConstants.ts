@@ -724,6 +724,24 @@ export function isMultiToothOnlyType(treatmentType: string): boolean {
 export const UPPER_ARCH_ORDER: number[] = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 export const LOWER_ARCH_ORDER: number[] = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
 
+const DECIDUOUS_ARCH_ORDERS: number[][] = [
+  [55, 54, 53, 52, 51, 61, 62, 63, 64, 65],
+  [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]
+]
+
+/**
+ * Sort teeth along the arch, left-to-right across the midline
+ * (e.g. 33, 32, 31, 41, 42, 43), NOT by FDI number (31, 32, 33, 41...).
+ * The first/last of the result are the physical ends of a bridge.
+ * Falls back to numeric order when the teeth do not share one arch.
+ */
+export function sortTeethByArch(teeth: readonly number[]): number[] {
+  const orders = [UPPER_ARCH_ORDER, LOWER_ARCH_ORDER, ...DECIDUOUS_ARCH_ORDERS]
+  const order = orders.find(o => teeth.every(n => o.includes(n)))
+  if (!order) return [...teeth].sort((a, b) => a - b)
+  return [...teeth].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+}
+
 export function getArchOrder(toothNumber: number): number[] | null {
   if (UPPER_ARCH_ORDER.includes(toothNumber)) return UPPER_ARCH_ORDER
   if (LOWER_ARCH_ORDER.includes(toothNumber)) return LOWER_ARCH_ORDER

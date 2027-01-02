@@ -19,7 +19,14 @@ from app.modules.inventory.models import StockMovement
 from tests.test_treatments import _ensure_clinic_and_patient, _seed_catalog_items
 
 
-async def _prep(db_session: AsyncSession, client: AsyncClient, h: dict, stock: str = "10"):
+async def _prep(
+    db_session: AsyncSession,
+    client: AsyncClient,
+    h: dict,
+    stock: str = "10",
+    *,
+    catalog_key: str = "crown_id",
+):
     ctx = await _ensure_clinic_and_patient(db_session, client, h)
     # Inventory and link management are admin-only by default.
     await db_session.execute(
@@ -39,7 +46,7 @@ async def _prep(db_session: AsyncSession, client: AsyncClient, h: dict, stock: s
     r = await client.post(
         "/api/v1/treatment_consumables/",
         headers=h,
-        json={"catalog_item_id": cat["crown_id"], "inventory_item_id": item_id, "quantity": "1"},
+        json={"catalog_item_id": cat[catalog_key], "inventory_item_id": item_id, "quantity": "1"},
     )
     assert r.status_code == 201, r.text
     return ctx, cat, item_id, r.json()["data"]["id"]
@@ -80,6 +87,49 @@ async def _ledger(db_session: AsyncSession, item_id: str, tid: str) -> list[tupl
         )
     ).all()
     return sorted((reason, Decimal(delta)) for reason, delta in rows)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("catalog_key", "units"), [("crown_id", 3), ("bridge_id", 1)])
+async def test_multi_tooth_consumption_and_undo(
+    db_session: AsyncSession, client: AsyncClient, auth_headers: dict, catalog_key: str, units: int
+):
+    """Three per-tooth crowns use three blanks, a per-role bridge uses one (#1363)."""
+    ctx, cat, item_id, link_id = await _prep(
+        db_session, client, auth_headers, catalog_key=catalog_key
+    )
+    r = await client.post(
+        f"/api/v1/odontogram/patients/{ctx['patient_id']}/treatments",
+        headers=auth_headers,
+        json={
+            "catalog_item_id": cat[catalog_key],
+            "scope": "multi_tooth",
+            "tooth_numbers": [14, 15, 16],
+            "status": "planned",
+        },
+    )
+    assert r.status_code == 201, r.text
+    tid = r.json()["data"]["id"]
+    await _perform(client, auth_headers, tid)
+    assert await _stock(client, auth_headers, item_id) == 10 - units
+    assert await _ledger(db_session, item_id, tid) == [("consumption", Decimal(-units))]
+
+    # Changing the link must only affect future performances.
+    r = await client.patch(
+        f"/api/v1/treatment_consumables/{link_id}", headers=auth_headers, json={"quantity": "0.5"}
+    )
+    assert r.status_code == 200, r.text
+    r = await client.put(
+        f"/api/v1/odontogram/treatments/{tid}", headers=auth_headers, json={"status": "planned"}
+    )
+    assert r.status_code == 200, r.text
+    assert await _stock(client, auth_headers, item_id) == 10
+    assert await _ledger(db_session, item_id, tid) == [
+        ("consumption", Decimal(-units)),
+        ("correction", Decimal(units)),
+    ]
+    await _perform(client, auth_headers, tid)
+    assert await _stock(client, auth_headers, item_id) == 10 - Decimal("0.5") * units
 
 
 @pytest.mark.asyncio

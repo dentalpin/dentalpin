@@ -38,17 +38,21 @@ class SubjectErasureRegistry:
 
     # --- Registration ---------------------------------------------------
 
+    def register(self, contributor: ErasureContributor, *, owner: str = "core") -> None:
+        """Register a single erasure contributor (e.g. core-owned scopes)."""
+        scope = contributor.scope
+        if scope in self._contributors:
+            raise ErasureRegistryError(
+                f"Erasure scope '{scope}' is already registered (owner: {self._owners[scope]})"
+            )
+        self._contributors[scope] = contributor
+        self._owners[scope] = owner
+        logger.info("Registered erasure contributor: %s", scope)
+
     def register_from(self, module: BaseModule) -> None:
         """Collect every erasure contributor a module exposes."""
         for contributor in module.get_erasure_contributors():
-            scope = contributor.scope
-            if scope in self._contributors:
-                raise ErasureRegistryError(
-                    f"Erasure scope '{scope}' is already registered (owner: {self._owners[scope]})"
-                )
-            self._contributors[scope] = contributor
-            self._owners[scope] = module.name
-            logger.info("Registered erasure contributor: %s", scope)
+            self.register(contributor, owner=module.name)
 
     def unregister_module(self, module_name: str) -> None:
         """Drop every contributor owned by ``module_name``."""
@@ -77,3 +81,19 @@ class SubjectErasureRegistry:
 
 
 erasure_registry = SubjectErasureRegistry()
+
+
+def register_core_contributors(registry: SubjectErasureRegistry | None = None) -> None:
+    """Register core-owned erasure contributors (idempotent for ``owner='core'``).
+
+    Core tables such as ``agent_audit_logs`` do not belong to any module,
+    so they cannot register through ``BaseModule.get_erasure_contributors``.
+    Called at boot by ``mount_modules`` (#685).
+    """
+    from app.core.agents.erasure import AgentsErasureContributor
+
+    target = registry if registry is not None else erasure_registry
+    for contributor in (AgentsErasureContributor(),):
+        if target._owners.get(contributor.scope) == "core":
+            continue
+        target.register(contributor, owner="core")

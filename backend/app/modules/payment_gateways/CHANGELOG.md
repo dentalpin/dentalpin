@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1781): `PaymentRequestService.cancel()` now invokes `GatewayAdapter.cancel_payment()` (skipping on provider-originated cancellation webhooks) so open links/QRs are closed at the provider instead of remaining payable. Late captures arriving after a non-succeeded terminal state are logged, exposed on `PaymentRequestResponse.late_confirmation`, and queryable via `GET /requests?needs_reconciliation=true` (without creating a `Payment`, per ADR 0029).
+
 - fix(#1824): a GDPR erasure now blanks the patient's email and phone in the stored checkout payload of their payment requests (Razorpay `prefill`), and the erasure coverage lists a `payment_gateways` row. They used to stay and `GET /requests/{id}` returned them.
 
 - fix(#1005): a `payment_failed` webhook event flagged `attempt_retryable` (new `GatewayWebhookEvent` field) records the attempt's error and keeps the request open instead of marking it `failed`, so the capture of a successful retry on the same provider reference is booked.

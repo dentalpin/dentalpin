@@ -278,6 +278,28 @@
     "billingAddress": "Morada de faturação",
     "billingComplete": "Completo",
     "billingIncomplete": "Incompleto",
+    "guardianBilling": {
+      "street": "Rua",
+      "guardian": "Tutor legal",
+      "use": "Usar os dados do tutor",
+      "copyHelp": "Copia o nome, o NIF, o e-mail e a morada. Pode revê-los antes de guardar.",
+      "missingId": "Este tutor não tem NIF. Adicione-o em «Editar tutor legal» para lhe faturar.",
+      "editGuardian": "Editar tutor legal",
+      "copied": "Dados do tutor copiados. Reveja-os e prima Guardar; até lá nada muda.",
+      "noEmail": "O tutor não tem e-mail. A fatura será enviada para o e-mail do paciente, se existir.",
+      "noAddress": "O tutor não tem morada guardada: será usada a do paciente.",
+      "addressHelp": "A morada do tutor está numa única linha. Complete a localidade e o código postal, ou",
+      "usePatientAddress": "use os do paciente se viverem na mesma casa.",
+      "confirmTitle": "Substituir os dados de faturação?",
+      "current": "Atualmente faturado a:",
+      "replacement": "Substituir pelos dados do tutor:",
+      "confirmHelp": "Nada muda até premir Guardar na janela anterior.",
+      "keep": "Manter os dados atuais",
+      "replace": "Substituir",
+      "cardMinor": "As faturas serão emitidas ao menor ({name}). Quer faturar ao tutor legal?",
+      "cardPatient": "As faturas serão emitidas ao paciente ({name}). Quer faturar ao tutor legal?",
+      "cardCopied": "As novas faturas serão emitidas a {name}. As faturas já emitidas não mudam."
+    },
     "billingOverrideHelp": "Use estes campos para faturar a terceiros. Os campos vazios usam o nome, DNI/NIE e email do paciente. A morada do paciente só é usada se toda a morada de faturação estiver em branco.",
     "demographics": "Dados demográficos",
     "nationalId": "Documento de identificação",
@@ -601,11 +623,47 @@
       "notes": "Notas",
       "notesPlaceholder": "Observações adicionais...",
       "remove": "Remover responsável",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "Pesquisar tutor já registado",
         "placeholder": "Nome, documento ou telefone...",
         "searching": "A pesquisar...",
-        "noResults": "Nenhum resultado encontrado. Pode introduzir os dados manualmente.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "Paciente",
         "sourceGuardian": "Tutor",
         "copiedFrom": "Dados copiados de {name}. Reveja e guarde",
@@ -1436,7 +1494,9 @@
     },
     "recent": {
       "title": "Pacientes recentes",
-      "empty": "Ainda não há pacientes"
+      "empty": "Ainda não há pacientes",
+      "lastVisit": "Última visita: {when}",
+      "noVisit": "Ainda sem visitas"
     },
     "weekGlance": {
       "title": "Resumo da semana",
@@ -2243,7 +2303,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "Eliminar este plano de tratamento?",
@@ -3318,7 +3384,9 @@
         "upi": "UPI",
         "netbanking": "Net banking",
         "other": "Outro"
-      }
+      },
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Parcialmente reembolsado"
     },
     "creditNote": {
       "title": "Nota de crédito",

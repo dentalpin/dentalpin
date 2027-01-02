@@ -166,6 +166,12 @@ function formatDate(iso: string): string {
 
 function entryDescription(entry: PatientLedgerEntry): string {
   if (entry.entry_type === 'earned' && entry.treatment_name) return entry.treatment_name
+  if (entry.entry_type === 'payment' && entry.description) {
+    const method = entry.description === 'transfer' ? 'bank_transfer' : entry.description
+    const key = `payments.methods.${method}`
+    const label = t(key)
+    return label === key ? entry.description : label
+  }
   if (entry.description) return entry.description
   return t(`payments.patientPanel.timeline.types.${entry.entry_type}`)
 }

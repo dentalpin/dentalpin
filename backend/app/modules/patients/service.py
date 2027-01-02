@@ -5,6 +5,7 @@ Moved from ``app.modules.clinical.service`` in Fase B.1 chunk 2.
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -21,6 +22,7 @@ from app.core.list_query import (
 )
 
 from .models import Patient
+from .names import normalize_person_name
 
 # Public field name → SQL column. Decouples the URL from internal naming
 # and prevents callers from sorting by arbitrary columns.
@@ -103,6 +105,8 @@ def last_visits(clinic_id: UUID):
     )
 
 
+_NAME_FIELDS = ("first_name", "last_name")
+
 # Fields a free-text search term is matched against. Concatenated
 # ``first_name || ' ' || last_name`` is included so a single term can span
 # the name boundary (e.g. matching "an Sm" against "Juan Smith").
@@ -165,16 +169,26 @@ class PatientService:
         db: AsyncSession,
         clinic_id: UUID,
         limit: int = 8,
-    ) -> list[Patient]:
-        """Patients ordered by their latest completed appointment or performed treatment."""
+    ) -> list[tuple[Patient, datetime | None]]:
+        """Patients ordered by their latest completed appointment or performed treatment.
+
+        Each item is ``(patient, last_visit)``, the date the ranking used, so
+        the home widget can show it instead of the record's creation date (an
+        imported clinic has every ``created_at`` on the same day).
+        ``last_visit`` is ``None`` only on the fallback path, when no patient
+        has a visit yet and the list falls back to newest first.
+        """
         visits = last_visits(clinic_id)
         last_visit_rows = (
             await db.execute(
-                select(visits.c.patient_id).order_by(visits.c.last_visit.desc()).limit(limit)
+                select(visits.c.patient_id, visits.c.last_visit)
+                .order_by(visits.c.last_visit.desc())
+                .limit(limit)
             )
         ).all()
 
         ordered_ids: list[UUID] = [row.patient_id for row in last_visit_rows]
+        visited_at = {row.patient_id: row.last_visit for row in last_visit_rows}
 
         if not ordered_ids:
             result = await db.execute(
@@ -186,7 +200,7 @@ class PatientService:
                 .order_by(Patient.created_at.desc())
                 .limit(limit)
             )
-            return list(result.scalars().all())
+            return [(p, None) for p in result.scalars().all()]
 
         result = await db.execute(
             select(Patient).where(
@@ -197,7 +211,7 @@ class PatientService:
         )
         by_id = {p.id: p for p in result.scalars().all()}
         # Preserve the visit-ordered ranking from the raw query.
-        return [by_id[i] for i in ordered_ids if i in by_id]
+        return [(by_id[i], visited_at[i]) for i in ordered_ids if i in by_id]
 
     @staticmethod
     async def list_patients(
@@ -321,6 +335,17 @@ class PatientService:
     ) -> Patient:
         """``created_by`` is the acting staff user (None from imports and
         patient-driven paths); the activity journal reads it as the actor."""
+        # Every creation path (form, CSV, intake, online booking, lead
+        # conversion, agent tools, importers) ends here, so names typed in
+        # capitals are tidied once, in one place.
+        data = {
+            **data,
+            **{
+                key: normalize_person_name(data[key])
+                for key in _NAME_FIELDS
+                if isinstance(data.get(key), str)
+            },
+        }
         patient = Patient(clinic_id=clinic_id, **data)
         db.add(patient)
         await db.flush()
@@ -349,6 +374,12 @@ class PatientService:
         NULL, so ``None`` leaves it unchanged.
         """
         fields = {key: value for key, value in data.items() if key != "status"}
+        for key in _NAME_FIELDS:
+            value = fields.get(key)
+            # A change that only alters the case ("Garcia" -> "GARCIA") is a
+            # deliberate choice (an acronym, a foreign surname): keep it.
+            if isinstance(value, str) and value.casefold() != getattr(patient, key).casefold():
+                fields[key] = normalize_person_name(value)
         for key, value in fields.items():
             setattr(patient, key, value)
 

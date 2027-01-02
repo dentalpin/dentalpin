@@ -97,7 +97,7 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 | `odontogram.surface.updated` | `EventType.ODONTOGRAM_SURFACE_UPDATED` | `odontogram` | — |
 | `odontogram.tooth.updated` | `EventType.ODONTOGRAM_TOOTH_UPDATED` | `odontogram` | — |
 | `odontogram.treatment.added` | `EventType.ODONTOGRAM_TREATMENT_ADDED` | `odontogram` | — |
-| `odontogram.treatment.deleted` | `EventType.ODONTOGRAM_TREATMENT_DELETED` | `odontogram` | `payments`, `treatment_consumables` |
+| `odontogram.treatment.deleted` | `EventType.ODONTOGRAM_TREATMENT_DELETED` | `odontogram` | `billing`, `budget`, `payments`, `treatment_consumables`, `treatment_plan` |
 | `odontogram.treatment.performed` | `EventType.ODONTOGRAM_TREATMENT_PERFORMED` | `odontogram` | `activity_journal`, `patient_timeline`, `payments`, `periodontogram`, `treatment_consumables`, `treatment_plan` |
 | `odontogram.treatment.performer_changed` | `EventType.ODONTOGRAM_TREATMENT_PERFORMER_CHANGED` | `odontogram` | `patient_timeline`, `payments` |
 | `odontogram.treatment.status_changed` | `EventType.ODONTOGRAM_TREATMENT_STATUS_CHANGED` | `odontogram` | `payments`, `treatment_consumables` |
@@ -842,8 +842,11 @@ Maintained by `backend/scripts/generate_catalogs.py`.
 - **Publishers:**
   - `odontogram` — `backend/app/modules/odontogram/service.py`
 - **Subscribers:**
+  - `billing`
+  - `budget`
   - `payments`
   - `treatment_consumables`
+  - `treatment_plan`
 
 ### `odontogram.treatment.performed`
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#1363): include the catalog pricing strategy in `odontogram.treatment.performed` so consumables can distinguish per-tooth crowns from a bridge.
+- fix(#1840): `DELETE /treatments/{id}` (`TreatmentService.delete`) refuses treatments linked via `budget_item_id` (409) and wraps the soft-delete + transactional `odontogram.treatment.deleted` event in a savepoint so downstream plan, budget, invoice and session-earned guards roll back cleanly on 409. Adds `check_links` (default `True`) for internal plan-item cleanup.
 - feat(#1818): include the optional batch identifier in the treatment correction event for calls from reports.
 
 - feat(#1818): change the professional of a performed treatment via `PATCH /treatments/{id}/performer` and the edit modal. Only admin gets `odontogram.treatments.reassign_performer` by default. Dentist now has five explicit grants (`read`, `write`, `treatments.read`, `treatments.write`, `treatments.price_override`) instead of `odontogram.*`. The transactional event updates standalone production and patient history.
@@ -15,6 +17,10 @@
 - feat(#1804): confirm the professional and total price after selecting a performed treatment’s teeth or scope. The catalog preview uses the same pricing as creation. The recording request is atomic and retries use the same treatment ID. Reception is never defaulted; today's active appointment is suggested when unambiguous; a manually chosen professional is remembered in memory for the same patient visit only; Enter confirms when valid and Esc cancels; amount override requires `odontogram.treatments.price_override`.
 
 - feat: the treatment bar shows **Price per instalment** next to the number of instalments (full mouth, arch and tooth) for users with `odontogram.treatments.price_override`; it is prefilled with the catalog price and an invalid amount blocks adding the line.
+- fix: bridge pillar defaults followed FDI number order, so a lower bridge
+  33-43 offered 31 as pillar and 41/42 as pónticos. They now follow the arch
+  order (`sortTeethByArch` / `arch_span_ends`). The tooth hover card is also
+  kept closed while the bridge confirmation dialog is open.
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,

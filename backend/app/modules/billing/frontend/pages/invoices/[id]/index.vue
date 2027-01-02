@@ -1012,11 +1012,34 @@ function goToCreditNoteFor() {
               <div
                 v-for="ip in currentInvoice.invoice_payments"
                 :key="ip.id"
-                class="py-3 first:pt-0 last:pb-0 flex items-center justify-between"
+                class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
               >
                 <div>
-                  <p class="font-medium text-default">
-                    {{ formatCurrency(ip.imputed_amount ?? ip.amount) }}
+                  <div
+                    v-if="Number(ip.refunded_amount ?? 0) > 0"
+                    class="flex flex-wrap items-center gap-2"
+                  >
+                    <span class="line-through text-subtle tabular-nums">
+                      {{ formatCurrency(ip.amount) }}
+                    </span>
+                    <span class="font-medium text-default tabular-nums">
+                      {{ formatCurrency(ip.net_amount ?? 0) }}
+                    </span>
+                    <UBadge
+                      :color="Number(ip.net_amount ?? 0) <= 0 ? 'error' : 'warning'"
+                      variant="subtle"
+                      size="xs"
+                    >
+                      {{ Number(ip.net_amount ?? 0) <= 0
+                        ? t('invoice.payments.refunded')
+                        : t('invoice.payments.partiallyRefunded') }}
+                    </UBadge>
+                  </div>
+                  <p
+                    v-else
+                    class="font-medium text-default tabular-nums"
+                  >
+                    {{ formatCurrency(ip.amount) }}
                   </p>
                   <p class="text-caption text-subtle">
                     {{ formatDate(ip.created_at) }}

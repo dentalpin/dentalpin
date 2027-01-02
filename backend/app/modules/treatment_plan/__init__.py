@@ -133,6 +133,7 @@ class TreatmentPlanModule(BaseModule):
             on_budget_rejected,
             on_budget_renegotiated,
             on_budget_superseded,
+            on_treatment_deleted,
             on_treatment_performed,
             on_treatment_surfaces_changed,
         )
@@ -144,6 +145,7 @@ class TreatmentPlanModule(BaseModule):
             EventType.BUDGET_REJECTED: on_budget_rejected,
             EventType.BUDGET_RENEGOTIATED: on_budget_renegotiated,
             EventType.BUDGET_SUPERSEDED: on_budget_superseded,
+            EventType.ODONTOGRAM_TREATMENT_DELETED: on_treatment_deleted,
             EventType.ODONTOGRAM_TREATMENT_PERFORMED: on_treatment_performed,
             EventType.ODONTOGRAM_TREATMENT_SURFACES_CHANGED: on_treatment_surfaces_changed,
         }

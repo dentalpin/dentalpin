@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
+from app.modules.billing.earned_entries import EarnedEntriesPreview
+
 # ---------------------------------------------------------------------------
 # Nested brief schemas
 # ---------------------------------------------------------------------------
@@ -435,3 +437,12 @@ class GenerateBudgetResponse(BaseModel):
 # Clinical-note schemas moved to the ``clinical_notes`` module — see issue #60.
 
 TreatmentPlanDetailResponse.model_rebuild()
+
+
+class PlanDeletionPreview(EarnedEntriesPreview):
+    """Earned-entry preview plus why the plan cannot be deleted (empty: it can).
+
+    Codes: ``status``, ``budget_accepted``, ``booked``.
+    """
+
+    blockers: list[str] = Field(default_factory=list)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1363): scale the quantity of each active consumable link by the tooth count for `per_tooth` treatments. Undo still restores the amount actually deducted.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1930): performing a treatment no longer deducts a deactivated inventory item. Its links are kept; `GET /treatment_consumables/` and the `get_treatment_consumables` tool return `item_is_active`, and the list shows an "Inactive" badge.
 

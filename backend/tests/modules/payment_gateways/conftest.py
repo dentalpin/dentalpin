@@ -44,11 +44,13 @@ class FakeAdapter:
     def __init__(self) -> None:
         self.unsupported_clinics: set[UUID] = set()
         self.initiate_calls: list = []
+        self.cancel_calls: list = []
         self.refund_calls: list = []
         self._order_seq = 0
         self._refund_seq = 0
         self.next_checkout: GatewayCheckoutResult | None = None
         self.initiate_should_raise: Exception | None = None
+        self.cancel_should_raise: Exception | None = None
         self.refund_should_raise: Exception | None = None
         self.next_refund_result: GatewayRefundInitResult | None = None
         self.next_status_result: GatewayStatusResult | None = None
@@ -73,6 +75,11 @@ class FakeAdapter:
         if self.next_status_result is not None:
             return self.next_status_result
         return GatewayStatusResult(state=request.state)
+
+    async def cancel_payment(self, db, *, request) -> None:
+        self.cancel_calls.append(request.id)
+        if self.cancel_should_raise:
+            raise self.cancel_should_raise
 
     async def parse_webhook_event(self, db, *, clinic_id, payload):
         return None

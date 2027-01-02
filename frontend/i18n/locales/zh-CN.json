@@ -278,6 +278,28 @@
     "billingAddress": "账单地址",
     "billingComplete": "已完善",
     "billingIncomplete": "未完善",
+    "guardianBilling": {
+      "street": "街道",
+      "guardian": "法定监护人",
+      "use": "使用监护人资料",
+      "copyHelp": "复制姓名、税号、电子邮箱和地址。保存前可以先检查。",
+      "missingId": "该监护人没有税号。请在“编辑法定监护人”中添加，才能向其开具发票。",
+      "editGuardian": "编辑法定监护人",
+      "copied": "已复制监护人资料。请检查后点击保存；在此之前不会有任何更改。",
+      "noEmail": "该监护人没有电子邮箱。发票将发送到患者的电子邮箱（如有）。",
+      "noAddress": "该监护人没有已保存的地址：将使用患者的地址。",
+      "addressHelp": "监护人的地址只有一行。请补全城市和邮政编码，或",
+      "usePatientAddress": "如果住在同一处，使用患者的地址。",
+      "confirmTitle": "替换开票资料？",
+      "current": "当前开票对象：",
+      "replacement": "替换为监护人资料：",
+      "confirmHelp": "在上一个窗口点击保存之前，不会有任何更改。",
+      "keep": "保留当前资料",
+      "replace": "替换",
+      "cardMinor": "发票将开给未成年人（{name}）。要向法定监护人开票吗？",
+      "cardPatient": "发票将开给患者（{name}）。要向法定监护人开票吗？",
+      "cardCopied": "新发票将开给 {name}。已开具的发票不会改变。"
+    },
     "billingOverrideHelp": "为第三方开票时请填写这些字段。留空时默认使用患者的姓名、DNI/NIE 和电子邮箱。只有开票地址全部留空时才使用患者的地址。",
     "demographics": "人口统计信息",
     "nationalId": "身份证件",
@@ -601,11 +623,47 @@
       "notes": "备注",
       "notesPlaceholder": "补充说明...",
       "remove": "移除监护人",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
-        "label": "搜索已登记的监护人",
-        "placeholder": "姓名、证件号或电话...",
-        "searching": "搜索中...",
-        "noResults": "未找到结果。您可以手动输入信息。",
+        "label": "Search registered guardian",
+        "placeholder": "Name, ID number, or phone...",
+        "searching": "Searching...",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "患者",
         "sourceGuardian": "监护人",
         "copiedFrom": "已从 {name} 复制信息。请核对并保存",
@@ -1436,7 +1494,9 @@
     },
     "recent": {
       "title": "最近患者",
-      "empty": "暂无患者"
+      "empty": "暂无患者",
+      "lastVisit": "最近就诊:{when}",
+      "noVisit": "暂无就诊记录"
     },
     "weekGlance": {
       "title": "一周概览",
@@ -2243,7 +2303,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "删除此治疗计划？",
@@ -3318,7 +3384,9 @@
         "upi": "UPI",
         "netbanking": "网上银行",
         "other": "其他"
-      }
+      },
+      "refunded": "已退款",
+      "partiallyRefunded": "部分退款"
     },
     "creditNote": {
       "title": "贷项通知单",

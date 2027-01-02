@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import type { PatientExtended } from '~~/app/types'
+import { activeGuardian, hasBillingData } from '../../../utils/guardianBilling'
 
 interface Props {
   patient: PatientExtended
   canEdit: boolean
+  isMinor?: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
-const emit = defineEmits<{ edit: [] }>()
+const emit = defineEmits<{ edit: [], useGuardian: [] }>()
+const guardian = computed(() => activeGuardian(props.patient.legal_guardian))
+const hasBilling = computed(() => hasBillingData({ billing_name: props.patient.billing_name || '', billing_tax_id: props.patient.billing_tax_id || '', billing_email: props.patient.billing_email || '', billing_address: props.patient.billing_address || {} }))
 
 const { t } = useI18n()
 </script>
@@ -80,6 +84,26 @@ const { t } = useI18n()
       {{ t('patients.billingOverrideHelp') }}
     </p>
 
+    <div
+      v-if="guardian && !hasBilling"
+      class="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 flex flex-wrap justify-between gap-2 text-sm"
+    >
+      <span>{{ t(isMinor ? 'patients.guardianBilling.cardMinor' : 'patients.guardianBilling.cardPatient', { name: `${patient.first_name} ${patient.last_name}` }) }}</span>
+      <button
+        v-if="canEdit"
+        type="button"
+        class="font-semibold text-primary"
+        @click="emit('useGuardian')"
+      >
+        {{ t('patients.guardianBilling.use') }} →
+      </button>
+    </div>
+    <div
+      v-else-if="guardian && patient.billing_name?.trim() === guardian.name.trim()"
+      class="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm"
+    >
+      {{ t('patients.guardianBilling.cardCopied', { name: patient.billing_name }) }}
+    </div>
     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
       <DataField
         :label="t('patients.billingName')"

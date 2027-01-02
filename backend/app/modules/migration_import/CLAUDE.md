@@ -69,6 +69,13 @@ mappers. Used to bump `ImportJob.processed_entities`.
 
 ## Gotchas
 
+- **Recall history (#1451).** The importer maps Gesdén reasons to `other`.
+  After all recall batches, keep the latest dated active row per patient
+  and reason. Undated rows sort last and the source UUID breaks ties.
+  Existing active recalls and appointment links take priority. Only
+  unlinked active rows in this file mapped by this job or an unfinished import
+  (`unfinished_job_ids`, #1784) can be marked `cancelled`.
+  This keeps the history without making appointment auto-linking ambiguous.
 - **Staff accounts are looked up through `mappers/_accounts.py`.** An email
   that belongs to staff of another clinic is never attached; the row gets a
   placeholder address derived from clinic + email.
