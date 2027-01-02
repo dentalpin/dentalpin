@@ -80,12 +80,20 @@ describe('Legal guardian dialog', () => {
     const { wrapper, field, submit } = await openDialog(stored)
     await field('phone').setValue('')
     await field('search').trigger('click')
-    await field('add').trigger('click')
+    await field('back').trigger('click')
+    expect(field('name').element.value).toBe(stored.name)
     expect(field('phone').element.value).toBe('')
     await submit()
     expect(wrapper.emitted('save')).toBeUndefined()
     expect(put).not.toHaveBeenCalled()
     expect(del).not.toHaveBeenCalled()
+  })
+
+  it('starts a new guardian blank instead of mixing two people', async () => {
+    const { field } = await openDialog(stored)
+    await field('search').trigger('click')
+    await field('add').trigger('click')
+    for (const name of ['name', 'dni', 'phone', 'email']) expect(field(name).element.value).toBe('')
   })
 
   it('deletes only after explicit confirmation', async () => {

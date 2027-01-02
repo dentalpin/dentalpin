@@ -65,6 +65,7 @@ const localGuardian = ref<LegalGuardian>({ ...emptyGuardian, ...props.modelValue
 const registeredName = ref(props.modelValue?.name)
 const registered = computed(() => registeredName.value !== undefined)
 const searching = ref(!props.modelValue && !props.readonly)
+const hasDraft = computed(() => registered.value || !isEmptyGuardian(localGuardian.value))
 const editing = computed(() => !props.readonly && !searching.value)
 const confirmingRemoval = ref(false)
 const missingPhone = ref(false)
@@ -162,11 +163,25 @@ function searchAgain() {
   void focusField('lookup-input')
 }
 
+/** Leave the search without touching the draft. */
+function backToDraft() {
+  searching.value = false
+  lookupQuery.value = ''
+  void focusField('name')
+}
+
 function addGuardian(prefill: boolean) {
   const { field, value } = query.value
   const incomplete = 'incomplete' in query.value
   searching.value = false
   lookupQuery.value = ''
+  if (hasDraft.value) {
+    // A new person starts blank: keeping the draft would save the new name
+    // with the previous guardian's ID number, phone and address.
+    resetFeedback()
+    localGuardian.value = { ...emptyGuardian }
+    emit('update:modelValue', localGuardian.value)
+  }
   if (prefill && field) {
     editField(field, value)
     incompleteDni.value = !!incomplete
@@ -225,7 +240,7 @@ async function runLookup(q: string) {
 function requestSelectCandidate(candidate: GuardianCandidateSummary) {
   if (copying.value || props.busy || pendingCandidate.value) return
   lookupOpen.value = false
-  if (registered.value || !isEmptyGuardian(localGuardian.value)) {
+  if (hasDraft.value) {
     pendingCandidate.value = candidate
     return
   }
@@ -493,6 +508,18 @@ function getRelationshipLabel(value: string): string {
         @click="addGuardian(false)"
       >
         {{ t('patients.legalGuardian.add') }}
+      </UButton>
+      <UButton
+        v-if="hasDraft"
+        data-test="guardian-back"
+        block
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-arrow-left"
+        :disabled="busy || copying || !!pendingCandidate"
+        @click="backToDraft"
+      >
+        {{ t('common.back') }}
       </UButton>
     </div>
 
