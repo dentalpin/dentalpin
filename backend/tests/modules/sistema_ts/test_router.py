@@ -186,6 +186,8 @@ async def test_item_types_and_documents(
     )
     assert res.status_code == 422
 
+    # The settings page counts the documents of the current year.
+    issued = date((await clinic_today_for(db_session, test_clinic.id)).year, 1, 1)
     db_session.add(SistemaTsSettings(clinic_id=test_clinic.id, enabled=False))
     doc = SistemaTsDocument(
         clinic_id=test_clinic.id,
@@ -193,7 +195,7 @@ async def test_item_types_and_documents(
         patient_id=test_patient.id,
         operation="inserimento",
         p_iva="01234567897",
-        data_emissione=date(2026, 2, 1),
+        data_emissione=issued,
         dispositivo="1",
         num_documento="F/1",
         total_amount=10,
@@ -214,7 +216,7 @@ async def test_item_types_and_documents(
         invoice_number="F/1",
         sequential_number=1,
         status="paid",
-        issue_date=date(2026, 2, 1),
+        issue_date=issued,
         billing_name="x",
         subtotal=10,
         total=10,
@@ -225,7 +227,7 @@ async def test_item_types_and_documents(
     await db_session.flush()
     db_session.add(doc)
     await db_session.commit()
-    res = await client.get("/api/v1/sistema_ts/documents?year=2026", headers=auth_headers)
+    res = await client.get(f"/api/v1/sistema_ts/documents?year={issued.year}", headers=auth_headers)
     assert res.status_code == 200 and res.json()["total"] == 1
     res = await client.get(
         f"/api/v1/sistema_ts/documents/by-invoice/{doc.invoice_id}", headers=auth_headers
