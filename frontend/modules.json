@@ -133,6 +133,8 @@
       "name": "documents",
       "path": "/module_layers/documents/frontend",
       "routes": [
+        "/consents",
+        "/consents/new",
         "/documents",
         "/p/consent"
       ]

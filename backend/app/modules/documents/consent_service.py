@@ -20,7 +20,7 @@ import qrcode
 from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
 from qrcode.constants import ERROR_CORRECT_M
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -33,10 +33,22 @@ from app.core.utils.dates import clinic_today, clinic_zone
 from app.modules.patients.schemas import PatientExtendedUpdate
 from app.modules.patients.service import PatientService
 
+from .consent_links import (
+    consent_counts_by_template,
+    replace_template_treatments,
+    treatments_by_template,
+)
 from .consent_markdown import render_consent_body
-from .consent_pdf import _patient_birth, _patient_id_document
+from .consent_pdf import (
+    patient_birth,
+    patient_id_document,
+    professional_info,
+    resolve_letterhead,
+)
 from .consent_variables import (
+    BLANK,
     COMPLETABLE_VARIABLES,
+    age_and_minor,
     build_values,
     consent_readiness,
     fill_template_variables,
@@ -144,8 +156,21 @@ def _signing_qr(url: str) -> str:
     return "data:image/png;base64," + base64.b64encode(png.getvalue()).decode("ascii")
 
 
-def _template(t: ConsentTemplate) -> dict:
-    return {"id": str(t.id), "title": t.title, "body": t.body, "is_active": t.is_active}
+def _template(
+    t: ConsentTemplate,
+    treatments: list[dict[str, str]] | None = None,
+    consents_count: int = 0,
+) -> dict:
+    return {
+        "id": str(t.id),
+        "title": t.title,
+        "body": t.body,
+        "is_active": t.is_active,
+        "purpose": t.purpose,
+        "sort_order": t.sort_order,
+        "treatments": treatments or [],
+        "consents_count": consents_count,
+    }
 
 
 def _token_hash(token: str) -> str:
@@ -192,11 +217,17 @@ async def _document(
     return doc
 
 
-def _deletable_draft(clinic_id, doc, has_evidence: bool) -> bool:
-    if doc.status != DocumentStatus.DRAFT or doc.file_path is not None or has_evidence:
-        return False
-    # Editing a preview resets status and file_path but leaves the rendered PDF on disk.
-    return not (_documents_root() / str(clinic_id) / f"{doc.id}.pdf").exists()
+def _deletable(doc, has_evidence: bool) -> bool:
+    """Any consent that was never signed or revoked: draft, preview or archived.
+
+    Evidence of either purpose makes it permanent. The unsigned preview PDF
+    (if any) is not evidence: it carries no signature and is removed with it.
+    """
+    return doc.status != DocumentStatus.DELETED and not has_evidence
+
+
+def _remove_preview_file(clinic_id, doc) -> None:
+    (_documents_root() / str(clinic_id) / f"{doc.id}.pdf").unlink(missing_ok=True)
 
 
 async def _evidence(
@@ -339,17 +370,77 @@ class ConsentService:
         stmt = select(ConsentTemplate).where(ConsentTemplate.clinic_id == ctx.clinic_id)
         if not include_archived:
             stmt = stmt.where(ConsentTemplate.is_active.is_(True))
-        rows = (
-            await db.execute(stmt.order_by(ConsentTemplate.title, ConsentTemplate.id))
-        ).scalars()
-        return {"data": [_template(t) for t in rows]}
+        rows = list(
+            (
+                await db.execute(
+                    stmt.order_by(
+                        ConsentTemplate.sort_order, ConsentTemplate.title, ConsentTemplate.id
+                    )
+                )
+            ).scalars()
+        )
+        ids = [t.id for t in rows]
+        links = await treatments_by_template(db, ctx.clinic_id, ids)
+        counts = await consent_counts_by_template(db, ctx.clinic_id, ids)
+        return {"data": [_template(t, links.get(t.id), counts.get(t.id, 0)) for t in rows]}
+
+    @staticmethod
+    async def get_template_treatments(template_id, ctx, db):
+        t = await ConsentService._clinic_template(template_id, ctx, db)
+        links = await treatments_by_template(db, ctx.clinic_id, [t.id])
+        return {"data": links[t.id]}
+
+    @staticmethod
+    async def set_template_treatments(template_id, catalog_item_ids, ctx, db):
+        t = await ConsentService._clinic_template(template_id, ctx, db)
+        return {"data": await replace_template_treatments(db, ctx.clinic_id, t, catalog_item_ids)}
+
+    @staticmethod
+    async def set_template_order(ids, ctx, db):
+        """Positions follow ``ids``; templates not listed keep their place after them."""
+        if len(set(ids)) != len(ids):
+            raise ConsentValidationError("Duplicate template ids")
+        rows = {
+            t.id: t
+            for t in (
+                await db.execute(
+                    select(ConsentTemplate).where(ConsentTemplate.clinic_id == ctx.clinic_id)
+                )
+            ).scalars()
+        }
+        if any(i not in rows for i in ids):
+            raise ConsentValidationError("Unknown template in the order")
+        for position, template_id in enumerate(ids, start=1):
+            rows[template_id].sort_order = position * 10
+        rest = sorted(
+            (t for t in rows.values() if t.id not in set(ids)),
+            key=lambda t: (t.sort_order, t.title),
+        )
+        for offset, template in enumerate(rest, start=len(ids) + 1):
+            template.sort_order = offset * 10
+        await db.flush()
+        return {"data": [str(i) for i in ids]}
 
     @staticmethod
     async def create_template(data, ctx, db):
         title, body = data.title.strip(), data.body.strip()
         if not title or not body:
             raise ConsentValidationError("Title and text are required")
-        t = ConsentTemplate(id=uuid.uuid4(), clinic_id=ctx.clinic_id, title=title, body=body)
+        t = ConsentTemplate(
+            id=uuid.uuid4(),
+            clinic_id=ctx.clinic_id,
+            title=title,
+            body=body,
+            purpose=getattr(data, "purpose", None) or "treatment",
+            sort_order=(
+                await db.scalar(
+                    select(func.coalesce(func.max(ConsentTemplate.sort_order), 0)).where(
+                        ConsentTemplate.clinic_id == ctx.clinic_id
+                    )
+                )
+            )
+            + 10,
+        )
         db.add(t)
         await db.flush()
         return {"data": _template(t)}
@@ -381,8 +472,12 @@ class ConsentService:
         if not data.title.strip() or not data.body.strip():
             raise ConsentValidationError("Title and text are required")
         t.title, t.body = data.title.strip(), data.body.strip()
+        if getattr(data, "purpose", None):
+            t.purpose = data.purpose
         await db.flush()
-        return {"data": _template(t)}
+        links = await treatments_by_template(db, ctx.clinic_id, [t.id])
+        counts = await consent_counts_by_template(db, ctx.clinic_id, [t.id])
+        return {"data": _template(t, links[t.id], counts.get(t.id, 0))}
 
     @staticmethod
     async def consent_signature_status(patient_id, ctx, db, record_access):
@@ -419,15 +514,13 @@ class ConsentService:
         if rows:
             await record_access(patient_id, "documents")
 
-        clinic_id = ctx.clinic_id
-
         def statuses():
             return [
                 {
                     "id": str(row.id),
                     "signed": row.signed,
                     "revoked": row.revoked,
-                    "deletable": _deletable_draft(clinic_id, row, row.signed or row.revoked),
+                    "deletable": _deletable(row, row.signed or row.revoked),
                 }
                 for row in rows
             ]
@@ -449,7 +542,15 @@ class ConsentService:
             raise ConsentNotFoundError("Patient or template not found")
         if not template.is_active:
             raise ConsentConflictError("Archived templates cannot be used for new consents")
-        professional = await _resolve_active_professional(db, ctx.clinic_id, data.professional_id)
+        # Only treatment consents have a practitioner; the others are collected by the
+        # clinic as data controller and never carry one.
+        professional = None
+        if template.purpose == "treatment":
+            if data.professional_id is None:
+                raise ConsentValidationError("A practitioner is required for treatment consents")
+            professional = await _resolve_active_professional(
+                db, ctx.clinic_id, data.professional_id
+            )
         overrides = _extract_overrides(getattr(data, "overrides", None))
         await _apply_patient_overrides(
             db, ctx, patient, overrides, bool(getattr(data, "save_to_patient", False))
@@ -482,13 +583,15 @@ class ConsentService:
             status="draft",
             content=content,
             created_by=ctx.user_id,
-            professional_id=professional.id,
+            professional_id=professional.id if professional else None,
+            template_id=template.id,
+            purpose=template.purpose,
         )
         db.add(doc)
         await db.flush()
         result: dict[str, object] = {
             "id": str(doc.id),
-            "professional_id": str(professional.id),
+            "professional_id": str(professional.id) if professional else None,
             "missing_variables": missing,
         }
         if unknown:
@@ -569,6 +672,75 @@ class ConsentService:
         return {"data": result}
 
     @staticmethod
+    async def preview_consent(document_id, ctx, db, record_access):
+        """What the wizard shows before the tablet: the text and the strip, blanks marked.
+
+        Unsigned, non-archived consents of the caller's clinic only. The blanks
+        (``————``) are wrapped in ``<span class="consent-blank">`` in this
+        response alone: the stored text and the PDF are untouched.
+        """
+        doc = await _document(db, ctx.clinic_id, document_id)
+        await _require_unsigned_consent(db, doc)
+        if doc.status == DocumentStatus.ARCHIVED:
+            raise ConsentConflictError("Archived consents cannot be previewed")
+        patient = await PatientService.get_patient(db, ctx.clinic_id, doc.patient_id)
+        if patient is None:
+            raise ConsentNotFoundError("Patient not found")
+        professional = await db.get(User, doc.professional_id) if doc.professional_id else None
+        content = doc.content or {}
+        text = str(content.get("text") or "")
+        template = None
+        raw_template = doc.template_id or content.get("template_id")
+        if raw_template:
+            try:
+                template_uuid = uuid.UUID(str(raw_template))
+            except ValueError:
+                template_uuid = None
+            if template_uuid is not None:
+                template = (
+                    await db.execute(
+                        select(ConsentTemplate).where(
+                            ConsentTemplate.id == template_uuid,
+                            ConsentTemplate.clinic_id == ctx.clinic_id,
+                        )
+                    )
+                ).scalar_one_or_none()
+        clinic = ctx.clinic
+        communication_language = (clinic.settings or {}).get("communication_language", "es")
+        locale = communication_language if communication_language in PDF_LOCALES else "en"
+        stored = content.get("overrides")
+        values = build_values(
+            patient=patient,
+            clinic_name=DocumentPDFService._letterhead(clinic)["name"],
+            user=professional,
+            today=clinic_today(clinic.timezone),
+            locale=locale,
+            overrides=_merge_stored_overrides(stored, {}),
+        )
+        missing = consent_readiness(template.body, values) if template else []
+        body_html = render_consent_body(text).replace(
+            BLANK, f'<span class="consent-blank">{BLANK}</span>'
+        )
+        await record_access(doc.patient_id, "documents")
+        return {
+            "data": {
+                "id": str(doc.id),
+                "title": doc.title,
+                "body_html": body_html,
+                "blank_count": text.count(BLANK),
+                "missing_variables": missing,
+                "strip": {
+                    "patient_name": values["patient_name"],
+                    "patient_id_document": values["patient_id_document"],
+                    "patient_birth_date": values["patient_birth_date"],
+                    "professional_name": values["professional_name"],
+                    "professional_license": values["professional_license"],
+                },
+                "is_minor": age_and_minor(patient.date_of_birth, clinic_today(clinic.timezone))[1],
+            }
+        }
+
+    @staticmethod
     async def delete_consent(document_id, ctx, db):
         doc = await _document(db, ctx.clinic_id, document_id, lock=True)
         has_evidence = await db.scalar(
@@ -579,11 +751,13 @@ class ConsentService:
                 )
             )
         )
-        if not await asyncio.to_thread(_deletable_draft, doc.clinic_id, doc, has_evidence):
-            raise ConsentConflictError("Only unsigned drafts without a PDF can be deleted")
+        if not _deletable(doc, bool(has_evidence)):
+            raise ConsentConflictError("Signed or revoked consents cannot be deleted")
 
         await _invalidate_consent_links(db, doc)
         doc.status = DocumentStatus.DELETED
+        doc.file_path = None
+        await asyncio.to_thread(_remove_preview_file, doc.clinic_id, doc)
         # Keep the actor and time even when the optional journal is not installed.
         actor = str(ctx.user_id)
         now = datetime.now(UTC).isoformat()
@@ -666,7 +840,8 @@ class ConsentService:
         if not patient or not clinic:
             raise ConsentNotFoundError("Consent not found")
         professional = await db.get(User, doc.professional_id) if doc.professional_id else None
-        overrides = doc.content.get("overrides") or {}
+        overrides = doc.content.get("overrides")
+        overrides = overrides if isinstance(overrides, dict) else {}
         payload = {
             "title": doc.title,
             "text": doc.content["text"],
@@ -674,8 +849,8 @@ class ConsentService:
             "body_html": render_consent_body(doc.content["text"]),
             "patient": f"{patient.first_name} {patient.last_name}",
             # Same values the signed PDF prints, so the page and the PDF agree (#1871).
-            "patient_id_document": _patient_id_document(patient, overrides),
-            "patient_birth": _patient_birth(patient, overrides, link.locale),
+            "patient_id_document": patient_id_document(patient, overrides),
+            "patient_birth": patient_birth(patient, overrides, link.locale),
             "signer_id_proposal": _signer_id_proposal(patient, overrides),
             "clinic": clinic.name,
             "purpose": link.purpose,
@@ -683,6 +858,14 @@ class ConsentService:
         }
         if professional is not None:
             payload["professional"] = f"{professional.first_name} {professional.last_name}"
+            _, license_no = professional_info(professional, overrides)
+            if license_no:
+                payload["professional_license"] = license_no
+        # Same letterhead logo as the PDF (inline ``data:image/`` only). The page shows
+        # no extra patient data beyond the ID document and birth date above.
+        logo = resolve_letterhead(clinic).get("logo") or ""
+        if logo.startswith("data:image/"):
+            payload["clinic_logo"] = logo
         return {"data": payload}
 
     @staticmethod

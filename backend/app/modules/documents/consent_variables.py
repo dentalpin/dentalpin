@@ -40,6 +40,7 @@ VARIABLE_NAMES: tuple[str, ...] = (
     "clinic_name",
     "professional_name",
     "professional_license",
+    "treatment_teeth",
     "date",
 )
 
@@ -50,6 +51,7 @@ COMPLETABLE_VARIABLES: tuple[str, ...] = (
     "patient_birth_date",
     "patient_phone",
     "professional_license",
+    "treatment_teeth",
 )
 
 _INLINE_SPECIAL = re.compile(r"([\\*_`])")
@@ -131,8 +133,17 @@ def build_values(
         "clinic_name": clinic_name,
         "professional_name": professional_name,
         "professional_license": professional_license,
+        # Typed by staff (or proposed by the form from the treatment); never stored on the patient.
+        "treatment_teeth": _override_str("treatment_teeth", None),
         "date": format_pdf_date(today, locale),
     }
+
+
+def age_and_minor(birth: date | None, today: date) -> tuple[int | None, bool]:
+    if birth is None:
+        return None, False
+    age = today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
+    return age, age < 18
 
 
 def template_variables_used(text: str) -> list[str]:

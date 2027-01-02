@@ -47,7 +47,7 @@ consents cannot receive new signing links. A signed consent cannot be edited,
 archived or regenerated; its persisted
 PDF is downloaded verbatim. Revocations have separate signatures, dates,
 PDFs and SHA-256 hashes, without rewriting the original. The public page
-uses no staff session. Evidence includes signer relationship, IP and user
+uses no staff session and mirrors the PDF design (logo, title, patient/practitioner strip with licence); its payload adds `professional_license`, `clinic_logo`, `patient_id_document`, `patient_birth_date` and `patient_national_id` (the clinic decided the strip may show them, as the PDF does) only while the link is valid and unused: an expired or used link is a 404 and reveals nothing. The page proposes `patient_national_id` as the signer's ID only when the signer is the patient. Evidence includes signer relationship, IP and user
 agent. The migration is on the documents branch and is reversible.
 
 The clinic-scoped `GET /consents/signature-status?patient_id=…` returns
@@ -116,8 +116,9 @@ that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
 
 ## Dependencies
 
-`manifest.depends = ["patients"]` — reads patient demographics for the
-PDF body. The `doc_0001` migration FKs to `patients.id` (declared
+`manifest.depends = ["patients", "agenda", "catalog", "treatment_plan"]` — patient demographics
+for the PDF body; `agenda`, `catalog` and `treatment_plan` (`AppointmentTreatment`) for the consents inbox (`consent_inbox.py`,
+the only file that reads appointments). The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
 is no catalog coupling. A medication's optional `notes` prints on the PDF
@@ -239,7 +240,35 @@ Nuxt layer at `frontend/` with:
   the `#body` slot.
 - Settings: letterhead editor card registered via
   `registerSettingsPage` (category `billing`).
-- Navigation: sidebar entry gated on `documents.read`, order 75.
+- Navigation: sidebar entry gated on `documents.read`, order 75, and
+  «Consentimientos» (`/consents`, order 74).
+- Pages `/consents` (inbox: Faltan / Pendientes / Firmados / Revocados, filters, resend,
+  delete unsigned, view signed PDF) and `/consents/new` (3-step wizard: patient+template+
+  practitioner, fill blanks with live ✓/! rows, sign on tablet / QR or link; «En papel»
+  is a disabled placeholder reserved for CK). The template editor sets `purpose` and the
+  linked treatments.
+
+### Consents inbox (CG2)
+- «Faltan» = non-cancelled appointments (default today..+7 d, clinic timezone) whose
+  treatment matches a catalog item linked to an active `treatment` template with no
+  consent signed for that appointment/template pair. Treatment comes from
+  `appointment_treatments.catalog_item_id` and, as fallback, from the legacy free-text
+  `Appointment.treatment_type` matched by normalised name/code.
+- Signed/revoked default to the last 30 days (evidence `signed_at`); pending = all.
+- Unsigned consents (drafts, previews, archived) can be deleted; signed or revoked ones
+  never (409). Deleting kills the pending link and removes the preview PDF.
+- `{{ treatment_teeth }}` («Pieza(s) a tratar») is completable and non-blocking, free text,
+  never saved to the patient.
+- Endpoints: `GET /consents/inbox`, `/consents/inbox/summary`, `GET /consents/{id}/preview`,
+  `GET|PUT /consent-templates/{id}/treatments` (`documents.read` / `documents.write`).
+- Practitioner: only `treatment` templates name one (`professional_id` required there; 422 without it).
+  WhatsApp, data-protection, commercial and review-reminder consents are the clinic's as data
+  controller: no practitioner in the wizard, strip, signing page or the PDF's final block (the clinic
+  is named there). The template editor warns when such a template uses `{{ professional_* }}`.
+- Template order: `consent_templates.sort_order` (migration `doc_0006`), moved with
+  `PUT /consent-templates/order` (full id list); new templates go last; lists and pickers keep it.
+- The signed PDF's final block shows the practitioner as name + licence only (no empty signature line).
+- No nav badge: the menu has no counter mechanism; counts live in the inbox tiles.
 
 ## Gotchas
 

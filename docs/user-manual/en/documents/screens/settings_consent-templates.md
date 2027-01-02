@@ -115,3 +115,7 @@ under the text box.
 
 Users with `documents.write` (admins and dentists by default). Assistants
 can pick a template on the patient card but do not see this page.
+
+## Order, purpose and practitioner
+
+Each template has ↑ ↓ arrows to order the list; that order is what shows when creating a consent. The **purpose** tells treatment consents apart from data protection, WhatsApp, commercial communications and review reminders. Only treatment consents carry a practitioner (and require choosing one); the others name the clinic as controller, and the editor warns if the text uses the practitioner variables. New text applies to consents created afterwards; headings start with `## ` and consents already signed never change.

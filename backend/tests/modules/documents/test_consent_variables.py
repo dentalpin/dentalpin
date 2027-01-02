@@ -36,6 +36,7 @@ FULL = {
     "clinic_name": "Synthetic Dental",
     "professional_name": "Dr. Test",
     "professional_license": "28/1234",
+    "treatment_teeth": "36, 37",
     "date": "26/11/2026",
 }
 
@@ -114,6 +115,7 @@ def test_build_values_uses_real_model_fields():
         "clinic_name": "C",
         "professional_name": "Dr Test",
         "professional_license": "28/1",
+        "treatment_teeth": None,
         "date": "26/11/2026",
     }
     patient.date_of_birth = None
