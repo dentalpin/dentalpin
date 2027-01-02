@@ -268,7 +268,7 @@ def get_tools() -> list[Tool]:
             ),
             parameters=CreateLeadArgs,
             handler=_create_lead,
-            permissions=["leads.write"],
+            permissions=["leads.write", "patients.read"],
             category=ToolCategory.WRITE,
         ),
         Tool(
@@ -290,7 +290,7 @@ def get_tools() -> list[Tool]:
             ),
             parameters=ConvertLeadArgs,
             handler=_convert_lead_to_patient,
-            permissions=["leads.write"],
+            permissions=["leads.write", "patients.write"],
             category=ToolCategory.WRITE,
         ),
         Tool(

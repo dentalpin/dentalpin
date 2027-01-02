@@ -36,7 +36,7 @@ def _ctx(db: AsyncSession, clinic: Clinic) -> AgentContext:
         session_id=uuid4(),
         clinic_id=clinic.id,
         mode=AgentMode.SUPERVISED,
-        permissions=["leads.read", "leads.write"],
+        permissions=["leads.read", "leads.write", "patients.read", "patients.write"],
         tools=tool_registry,
         db=db,
     )
@@ -107,3 +107,8 @@ async def test_exactly_one_tool_is_flagged_as_free_text():
     flagged = {tool.name for tool in get_tools() if tool.exposes_free_text}
 
     assert flagged == {"get_lead"}
+
+
+def test_tools_declare_the_permissions_of_their_routes() -> None:
+    assert _tool("create_lead").permissions == ["leads.write", "patients.read"]
+    assert _tool("convert_lead_to_patient").permissions == ["leads.write", "patients.write"]
