@@ -46,7 +46,7 @@ class TreatmentPlanPlannedWorkProvider:
         self,
         db: AsyncSession,
         clinic_id: UUID,
-        patient_id: UUID,
+        patient_id: UUID | None,
         planned_item_ids: list[UUID],
     ) -> list[str]:
         result = await db.execute(
