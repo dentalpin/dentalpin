@@ -209,285 +209,186 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
 </script>
 
 <template>
-  <DataListLayout
-    :title="t('invoice.title')"
-    :loading="isLoading"
-    :empty="!invoices.length"
-    :error="error"
-    :page="page"
-    :page-size="pageSize"
-    :total="total"
-    :total-pages="totalPages"
-    @update:page="(v) => (page = v)"
-  >
-    <template #actions>
-      <UButton
-        v-if="can(PERMISSIONS.billing.write)"
-        color="primary"
-        variant="solid"
-        icon="i-lucide-plus"
-        @click="createInvoice"
-      >
-        {{ t('invoice.new') }}
-      </UButton>
-    </template>
-
-    <template #toolbar>
-      <FilterBar
-        :active-count="activeFilterCount"
-        @reset="resetFilters"
-      >
-        <template #search>
-          <SearchBar
-            :model-value="filters.q"
-            :placeholder="t('invoice.searchPlaceholder')"
-            max-width="max-w-sm"
-            @update:model-value="(v) => setFilter('q', v)"
-          />
-        </template>
-
-        <FilterChipMulti
-          :model-value="filters.status"
-          :items="statusItems"
-          :label="t('invoice.filters.allStatuses')"
-          icon="i-lucide-circle-dot"
-          @update:model-value="(v) => setFilter('status', v)"
-        />
-
-        <FilterToggle
-          :model-value="filters.overdue"
-          :label="t('invoice.filters.overdueOnly')"
-          icon="i-lucide-clock-alert"
-          @update:model-value="(v) => setFilter('overdue', Boolean(v))"
-        />
-
-        <FilterDateRange v-model="dateRange" />
-
-        <!-- Compliance severity (verifactu, factur-x, …) -->
-        <ModuleSlot
-          name="invoice.list.toolbar.filters"
-          :ctx="{
-            severity: filters.compliance_severity,
-            onChange: applyComplianceSeverity,
-            clinic: currentClinic
-          }"
-        />
-
-        <template #right>
-          <SortMenu
-            :model-value="sort"
-            :options="sortOptions"
-            @update:model-value="(v) => (sort = v)"
-          />
-        </template>
-      </FilterBar>
-    </template>
-
-    <template #empty>
-      <EmptyState
-        icon="i-lucide-receipt"
-        :title="activeFilterCount || filters.q ? t('invoice.noItems') : t('invoice.empty')"
-      >
-        <template
-          v-if="!activeFilterCount && !filters.q && can(PERMISSIONS.billing.write)"
-          #actions
+  <div>
+    <DataListLayout
+      :title="t('invoice.title')"
+      :loading="isLoading"
+      :empty="!invoices.length"
+      :error="error"
+      :page="page"
+      :page-size="pageSize"
+      :total="total"
+      :total-pages="totalPages"
+      @update:page="(v) => (page = v)"
+    >
+      <template #actions>
+        <UButton
+          v-if="can(PERMISSIONS.billing.write)"
+          color="primary"
+          variant="solid"
+          icon="i-lucide-plus"
+          @click="createInvoice"
         >
-          <UButton
-            color="primary"
-            variant="solid"
-            icon="i-lucide-plus"
-            @click="createInvoice"
+          {{ t('invoice.new') }}
+        </UButton>
+      </template>
+
+      <template #toolbar>
+        <FilterBar
+          :active-count="activeFilterCount"
+          @reset="resetFilters"
+        >
+          <template #search>
+            <SearchBar
+              :model-value="filters.q"
+              :placeholder="t('invoice.searchPlaceholder')"
+              max-width="max-w-sm"
+              @update:model-value="(v) => setFilter('q', v)"
+            />
+          </template>
+
+          <FilterChipMulti
+            :model-value="filters.status"
+            :items="statusItems"
+            :label="t('invoice.filters.allStatuses')"
+            icon="i-lucide-circle-dot"
+            @update:model-value="(v) => setFilter('status', v)"
+          />
+
+          <FilterToggle
+            :model-value="filters.overdue"
+            :label="t('invoice.filters.overdueOnly')"
+            icon="i-lucide-clock-alert"
+            @update:model-value="(v) => setFilter('overdue', Boolean(v))"
+          />
+
+          <FilterDateRange v-model="dateRange" />
+
+          <!-- Compliance severity (verifactu, factur-x, …) -->
+          <ModuleSlot
+            name="invoice.list.toolbar.filters"
+            :ctx="{
+              severity: filters.compliance_severity,
+              onChange: applyComplianceSeverity,
+              clinic: currentClinic
+            }"
+          />
+
+          <template #right>
+            <SortMenu
+              :model-value="sort"
+              :options="sortOptions"
+              @update:model-value="(v) => (sort = v)"
+            />
+          </template>
+        </FilterBar>
+      </template>
+
+      <template #empty>
+        <EmptyState
+          icon="i-lucide-receipt"
+          :title="activeFilterCount || filters.q ? t('invoice.noItems') : t('invoice.empty')"
+        >
+          <template
+            v-if="!activeFilterCount && !filters.q && can(PERMISSIONS.billing.write)"
+            #actions
           >
-            {{ t('invoice.emptyAction') }}
-          </UButton>
-        </template>
-      </EmptyState>
-    </template>
-
-    <template #rows>
-      <DataListItem
-        v-for="invoice in invoices"
-        :key="invoice.id"
-        :to="`/invoices/${invoice.id}`"
-      >
-        <template #row>
-          <div class="flex-1 min-w-0 flex items-center gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="text-ui text-default flex items-center gap-2 flex-wrap">
-                <span class="tnum">{{ invoice.invoice_number || t('invoice.draftNoNumber') }}</span>
-                <UBadge
-                  :color="getStatusBadgeColor(invoice.status)"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t(`invoice.status.${invoice.status}`) }}
-                </UBadge>
-                <UBadge
-                  v-if="invoice.is_fully_credited"
-                  color="warning"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.credited') }}
-                </UBadge>
-                <UBadge
-                  v-else-if="isPartiallyCredited(invoice)"
-                  color="warning"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
-                </UBadge>
-                <UBadge
-                  v-if="invoice.is_historical"
-                  color="neutral"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.historical') }}
-                </UBadge>
-                <StatusBadge
-                  v-if="isOverdue(invoice)"
-                  role="danger"
-                  :label="t('invoice.overdue')"
-                  size="xs"
-                  dot
-                />
-                <ModuleSlot
-                  v-if="!invoice.is_historical"
-                  name="invoice.list.row.meta"
-                  :ctx="{ invoice, clinic: currentClinic }"
-                />
-              </div>
-              <div class="text-caption text-subtle truncate">
-                {{ patientName(invoice) }}
-              </div>
-            </div>
-          </div>
-          <div class="shrink-0 flex items-center gap-3 text-end">
-            <span class="hidden lg:inline text-caption text-subtle tnum">
-              {{ formatDate(invoice.issue_date) }}
-            </span>
-            <span
-              class="hidden md:inline text-caption tnum"
-              :class="isOverdue(invoice) ? 'text-danger font-medium' : 'text-subtle'"
+            <UButton
+              color="primary"
+              variant="solid"
+              icon="i-lucide-plus"
+              @click="createInvoice"
             >
-              {{ formatDate(invoice.due_date) }}
-            </span>
-            <div class="text-end">
-              <Money
-                :value="invoice.total"
-                strong
-              />
-              <div
-                v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
-                class="text-caption text-warning tnum"
-              >
-                {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}
-              </div>
-            </div>
-          </div>
-          <div class="shrink-0 flex items-center gap-1">
-            <UButton
-              v-if="can(PERMISSIONS.billing.read)"
-              variant="ghost"
-              color="neutral"
-              icon="i-lucide-eye"
-              size="xs"
-              :aria-label="t('common.viewPdf')"
-              :title="t('common.viewPdf')"
-              data-testid="invoice-row-pdf-btn"
-              @click="openPdfPreview(invoice, $event)"
-            />
-            <UButton
-              v-if="!invoice.is_historical && invoice.status === 'draft' && can(PERMISSIONS.billing.admin)"
-              variant="ghost"
-              color="error"
-              icon="i-lucide-trash-2"
-              size="xs"
-              :aria-label="t('invoice.delete')"
-              :title="t('invoice.delete')"
-              @click="handleDelete(invoice, $event)"
-            />
-            <UIcon
-              name="i-lucide-chevron-right"
-              class="text-subtle"
-            />
-          </div>
-        </template>
+              {{ t('invoice.emptyAction') }}
+            </UButton>
+          </template>
+        </EmptyState>
+      </template>
 
-        <template #card>
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="font-medium text-default truncate flex items-center gap-2 flex-wrap">
-                <span class="tnum">{{ invoice.invoice_number || t('invoice.draftNoNumber') }}</span>
-                <UBadge
-                  :color="getStatusBadgeColor(invoice.status)"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t(`invoice.status.${invoice.status}`) }}
-                </UBadge>
-                <UBadge
-                  v-if="invoice.is_fully_credited"
-                  color="warning"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.credited') }}
-                </UBadge>
-                <UBadge
-                  v-else-if="isPartiallyCredited(invoice)"
-                  color="warning"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
-                </UBadge>
-                <UBadge
-                  v-if="invoice.is_historical"
-                  color="neutral"
-                  variant="subtle"
-                  size="xs"
-                >
-                  {{ t('invoice.historical') }}
-                </UBadge>
-                <ModuleSlot
-                  v-if="!invoice.is_historical"
-                  name="invoice.list.row.meta"
-                  :ctx="{ invoice, clinic: currentClinic }"
-                />
-              </div>
-              <div class="text-caption text-subtle truncate">
-                {{ patientName(invoice) }}
+      <template #rows>
+        <DataListItem
+          v-for="invoice in invoices"
+          :key="invoice.id"
+          :to="`/invoices/${invoice.id}`"
+        >
+          <template #row>
+            <div class="flex-1 min-w-0 flex items-center gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="text-ui text-default flex items-center gap-2 flex-wrap">
+                  <span class="tnum">{{ invoice.invoice_number || t('invoice.draftNoNumber') }}</span>
+                  <UBadge
+                    :color="getStatusBadgeColor(invoice.status)"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t(`invoice.status.${invoice.status}`) }}
+                  </UBadge>
+                  <UBadge
+                    v-if="invoice.is_fully_credited"
+                    color="warning"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.credited') }}
+                  </UBadge>
+                  <UBadge
+                    v-else-if="isPartiallyCredited(invoice)"
+                    color="warning"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                  </UBadge>
+                  <UBadge
+                    v-if="invoice.is_historical"
+                    color="neutral"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.historical') }}
+                  </UBadge>
+                  <StatusBadge
+                    v-if="isOverdue(invoice)"
+                    role="danger"
+                    :label="t('invoice.overdue')"
+                    size="xs"
+                    dot
+                  />
+                  <ModuleSlot
+                    v-if="!invoice.is_historical"
+                    name="invoice.list.row.meta"
+                    :ctx="{ invoice, clinic: currentClinic }"
+                  />
+                </div>
+                <div class="text-caption text-subtle truncate">
+                  {{ patientName(invoice) }}
+                </div>
               </div>
             </div>
-            <div class="text-end shrink-0">
-              <Money
-                :value="invoice.total"
-                strong
-              />
-              <div
-                v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
-                class="text-caption text-warning tnum"
-              >
-                {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 text-caption text-subtle">
-            <span>
-              {{ formatDate(invoice.issue_date) }}
-            </span>
-            <div class="flex items-center gap-2">
-              <span
-                v-if="!invoice.is_historical && invoice.due_date"
-                :class="isOverdue(invoice) ? 'text-danger font-medium' : ''"
-              >
-                {{ isOverdue(invoice)
-                  ? t('invoice.overdueByDays', { days: daysOverdue(invoice) })
-                  : formatDate(invoice.due_date) }}
+            <div class="shrink-0 flex items-center gap-3 text-end">
+              <span class="hidden lg:inline text-caption text-subtle tnum">
+                {{ formatDate(invoice.issue_date) }}
               </span>
+              <span
+                class="hidden md:inline text-caption tnum"
+                :class="isOverdue(invoice) ? 'text-danger font-medium' : 'text-subtle'"
+              >
+                {{ formatDate(invoice.due_date) }}
+              </span>
+              <div class="text-end">
+                <Money
+                  :value="invoice.total"
+                  strong
+                />
+                <div
+                  v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
+                  class="text-caption text-warning tnum"
+                >
+                  {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0 flex items-center gap-1">
               <UButton
                 v-if="can(PERMISSIONS.billing.read)"
                 variant="ghost"
@@ -496,21 +397,122 @@ async function handleDelete(inv: InvoiceListItem, ev: Event) {
                 size="xs"
                 :aria-label="t('common.viewPdf')"
                 :title="t('common.viewPdf')"
-                data-testid="invoice-card-pdf-btn"
+                data-testid="invoice-row-pdf-btn"
                 @click="openPdfPreview(invoice, $event)"
               />
+              <UButton
+                v-if="!invoice.is_historical && invoice.status === 'draft' && can(PERMISSIONS.billing.admin)"
+                variant="ghost"
+                color="error"
+                icon="i-lucide-trash-2"
+                size="xs"
+                :aria-label="t('invoice.delete')"
+                :title="t('invoice.delete')"
+                @click="handleDelete(invoice, $event)"
+              />
+              <UIcon
+                name="i-lucide-chevron-right"
+                class="text-subtle"
+              />
             </div>
-          </div>
-        </template>
-      </DataListItem>
-    </template>
-  </DataListLayout>
+          </template>
 
-  <PdfPreviewModal
-    v-if="pdfPreviewInvoice"
-    :id="pdfPreviewInvoice.id"
-    v-model:open="showPdfPreview"
-    kind="invoice"
-    :draft="pdfPreviewInvoice.status === 'draft'"
-  />
+          <template #card>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-medium text-default truncate flex items-center gap-2 flex-wrap">
+                  <span class="tnum">{{ invoice.invoice_number || t('invoice.draftNoNumber') }}</span>
+                  <UBadge
+                    :color="getStatusBadgeColor(invoice.status)"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t(`invoice.status.${invoice.status}`) }}
+                  </UBadge>
+                  <UBadge
+                    v-if="invoice.is_fully_credited"
+                    color="warning"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.credited') }}
+                  </UBadge>
+                  <UBadge
+                    v-else-if="isPartiallyCredited(invoice)"
+                    color="warning"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.partiallyCredited', { amount: formatCurrency(creditedAmount(invoice)) }) }}
+                  </UBadge>
+                  <UBadge
+                    v-if="invoice.is_historical"
+                    color="neutral"
+                    variant="subtle"
+                    size="xs"
+                  >
+                    {{ t('invoice.historical') }}
+                  </UBadge>
+                  <ModuleSlot
+                    v-if="!invoice.is_historical"
+                    name="invoice.list.row.meta"
+                    :ctx="{ invoice, clinic: currentClinic }"
+                  />
+                </div>
+                <div class="text-caption text-subtle truncate">
+                  {{ patientName(invoice) }}
+                </div>
+              </div>
+              <div class="text-end shrink-0">
+                <Money
+                  :value="invoice.total"
+                  strong
+                />
+                <div
+                  v-if="Number(invoice.balance_due) > 0 && invoice.status !== 'draft'"
+                  class="text-caption text-warning tnum"
+                >
+                  {{ t('invoice.balance') }}: {{ formatCurrency(invoice.balance_due) }}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-caption text-subtle">
+              <span>
+                {{ formatDate(invoice.issue_date) }}
+              </span>
+              <div class="flex items-center gap-2">
+                <span
+                  v-if="!invoice.is_historical && invoice.due_date"
+                  :class="isOverdue(invoice) ? 'text-danger font-medium' : ''"
+                >
+                  {{ isOverdue(invoice)
+                    ? t('invoice.overdueByDays', { days: daysOverdue(invoice) })
+                    : formatDate(invoice.due_date) }}
+                </span>
+                <UButton
+                  v-if="can(PERMISSIONS.billing.read)"
+                  variant="ghost"
+                  color="neutral"
+                  icon="i-lucide-eye"
+                  size="xs"
+                  :aria-label="t('common.viewPdf')"
+                  :title="t('common.viewPdf')"
+                  data-testid="invoice-card-pdf-btn"
+                  @click="openPdfPreview(invoice, $event)"
+                />
+              </div>
+            </div>
+          </template>
+        </DataListItem>
+      </template>
+    </DataListLayout>
+
+    <PdfPreviewModal
+      v-if="pdfPreviewInvoice"
+      :id="pdfPreviewInvoice.id"
+      v-model:open="showPdfPreview"
+      kind="invoice"
+      :draft="pdfPreviewInvoice.status === 'draft'"
+    />
+  </div>
 </template>
