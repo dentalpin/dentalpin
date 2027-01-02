@@ -44,7 +44,7 @@ class PlannedWorkProvider(Protocol):
         self,
         db: AsyncSession,
         clinic_id: UUID,
-        patient_id: UUID,
+        patient_id: UUID | None,
         planned_item_ids: list[UUID],
     ) -> list[str]:
         """Return human-readable errors for any item that cannot be

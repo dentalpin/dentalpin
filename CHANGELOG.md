@@ -11,13 +11,109 @@ frontend as a Nuxt layer under its own Python package.
 
 ## [Unreleased]
 
+## [2.15.0] - 2027-01-02
+
+**Update as soon as you can:** this version closes security problems, some of
+them between clinics that share a server.
+
+New: a Pending card on the home screen, record search, quote and invoice
+PDFs by email or WhatsApp, a Family window for guardians and siblings, an
+optional single odontogram, production by professional, patient intake on a
+clinic tablet, and more control over online booking and reminders. Thanks
+@ricksesp, @ZoliQua, @loka0001, @hirad121, @dentistfrankchen and @enezmeric.
+
+### Upgrade notes
+
+- **Database:** module migrations in documents (`doc_0005`), notifications
+  (`notif_0010`), online_booking (`ob_0010`), patient_intake (`pint_0003`)
+  and patients (`pat_0005`). Run `python -m app.cli db upgrade` as usual.
+- **Search:** `pat_0005` enables the PostgreSQL `unaccent` extension when the
+  database user may do it. Without that right it uses a built-in table, so
+  there is nothing to prepare.
+- **Staff in several clinics:** only an administrator of all their clinics can
+  change the account or create an access link for it.
+- **Roles:** changing the professional of a performed treatment and the
+  production report are for administrators only by default.
+- **Emails:** quote and invoice emails now carry the PDF attached.
+- **Managing users:** a custom role that manages users can no longer give the
+  administrator role, or change the email, role or access link of an
+  administrator. Only an administrator can.
+- **Several clinics on one server:** if you imported data from another program,
+  check each clinic's list in Settings → Users and remove anyone who does not
+  work there. Memberships added by earlier imports are not undone, and access
+  links already sent stay valid for up to seven days.
+- **API:** `PATCH /treatment-plans/{id}/status` only completes or archives a
+  plan; use the confirm, reopen, close and reactivate endpoints for the rest.
+  Schedule availability and analytics accept at most 366 days per request.
+- **Sistema TS (Italy):** the Agenzia delle Entrate certificate shipped with the
+  module expires on 23 January 2027. Until a version ships the new one, upload
+  it in the Sistema TS settings.
+- **Italian e-invoicing (SdI) by PEC:** the mail server must have a valid
+  certificate for the configured IMAP host. Check it with the connection test in
+  the module settings after updating.
+
+### Security
+
+- **Users:** for someone who works in several clinics, only an administrator of all of them can change their account (name, email, licence number, active) or create an access link. Role and "attends patients" stay per clinic (#1988, thanks @ZoliQua).
+- **Migration import:** a staff email that is already registered in another clinic is imported as a separate account with a placeholder email and a warning (#1988, thanks @ZoliQua).
+- **Agenda and payments:** a booking or payment is accepted only for a patient and professional of the same clinic, in the screens, the API and the assistant (#1989, thanks @ZoliQua).
+- **Users:** the administrator role, and the email, role and access link of an administrator, are managed by an administrator (#2044, thanks @ZoliQua).
+- **Quotes:** the online quote page receives only the quote fields it displays (#2050, thanks @ZoliQua).
+- **Treatment plans:** the status endpoint completes a plan with nothing left to do or archives a completed one; the other steps use their own endpoints and permissions (#2039, thanks @ZoliQua).
+- **Assistant:** it runs only the tools offered in that turn, and a failed call names the field and the reason (#2041, thanks @ZoliQua).
+- **Assistant:** creating a lead and converting one to a patient are offered to the same roles as the Leads page (#2049, thanks @ZoliQua).
+- **Messages:** a message about an appointment or quote is sent only to the patient it belongs to (#2045, thanks @ZoliQua).
+- **Browser notifications:** a browser is registered only with the address of a public push service, like the webhooks (#2051, thanks @ZoliQua).
+- **Login:** a failed sign-in always does the same password check (#2046, thanks @ZoliQua).
+- **Schedules:** availability and analytics requests cover at most 366 days (#2043, thanks @ZoliQua).
+- **Documents and photos:** images over 80 megapixels that cannot be read at a smaller size are stored without a preview; the original opens instead (#2047, thanks @ZoliQua).
+- **Patients:** the return link of the patient page only leads to a page of the app (#2055).
+- **Italian e-invoicing (SdI):** reading the PEC mailbox checks the mail server's certificate, as sending already did (#2055).
+- **Assistant:** the log of tool calls shows each user their own; only administrators see everyone's (#2055).
+- **Assistant:** answers no longer show images or other content from external addresses (#2055).
+- **Agenda:** treatments of a plan can only be linked to an appointment of that patient (#2055).
+
+### Added
+
+- **Home:** a **Pending** card counts what is waiting: calls to make, quotes without an answer, plans without an appointment, online booking requests, failed messages and open tasks. Each counter opens its list, and each module adds its own with `registerPendingCounter` (#1956, thanks @ricksesp).
+- **Online booking:** patients can add an appointment to Google Calendar or download the same calendar event as the email attachment from the manage page when the clinic enables appointment calendars (#1949).
+- **Online booking:** option **"The logo already includes the clinic name"** (`logo_includes_name`, off by default, declared through the ADR 0042 module settings registry without a migration) under the logo in Public page settings. When enabled with an uploaded logo, the patient appointment management page (`/p/booking/manage/{clinicId}`) shows only the logo with the clinic name as its `alt` text, and falls back to displaying the clinic name if the image fails to load (#1959).
+- **Patients clinical:** legal guardian lookup in the patient edit modal searches existing non-archived patients and previously entered guardians by name, ID number or phone (with masked IDs in the list, full details fetched and audited on selection, and overwrite confirmation when fields are already filled) (#1977, thanks @ricksesp).
+- **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too (#1961, thanks @hirad121).
+- **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
+- **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered (#1858, thanks @ricksesp).
+- **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).
+- Global record search (#1875): one box on the home screen, plus a header button and the `/` shortcut, finds patients, appointments, quotes, invoices and payments. Each module contributes through `BaseModule.get_search_providers()`, gated by the permission of its own list; no clinical content; the typed text travels in the request body, not the URL. See `docs/technical/global-search.md`.
+- **Quotes and invoices:** preview the PDF, and send it attached by email or by hand through WhatsApp. A clinic setting removes the online quote link from messages (#1716, thanks @ricksesp).
+- **Odontogram:** single odontogram, off by default (Settings → Clinical): one chart to note what the patient needs, record what was already there, prepare the quote and mark treatments as performed (#1778, #1839, thanks @ricksesp).
+- **Patients:** the **Family** window applies one legal guardian and the sibling and parent links to several patients at once (#1981, thanks @ricksesp).
+- **Patient intake:** staff can give the patient a 30-minute link or QR on a clinic tablet to fill in personal data and a health questionnaire, which reception and the dentist review (#1879, thanks @ricksesp).
+- **Reports:** production by professional, with detail, subtotals, CSV and print. Administrators only by default (#1837, thanks @ricksesp).
+- **Reports:** correct the professional of several performed treatments and sessions at once; on a single treatment it can be changed from the odontogram. Administrators only by default (#1847, #1984, thanks @ricksesp).
+- **Agenda:** go to a date from the header, with a month calendar and shortcuts for 2 weeks and 1, 3 or 6 months (#1991, thanks @ricksesp).
+- **Agenda:** booking a treatment with several sessions shows the next instalment and its amount (#1890, thanks @ricksesp).
+- **Treatment plans:** agree a price per instalment when adding a recurring treatment (#1888, thanks @ricksesp).
+- **Treatment plans:** deleting a plan asks whether to keep or remove the production of its completed sessions (#1970, thanks @ricksesp).
+- **Notifications:** appointment reminders can go out a number of open days before the visit, at a chosen time (#1590, thanks @ricksesp).
+- **Notifications:** optional setting to send appointment notices (confirmation, reminder, cancellation) without a signed communication consent. Off by default; opt-outs and "do not contact" still apply (#1753, thanks @ricksesp).
+- **Notifications:** the online booking confirmation and rejection emails can be edited in the templates (#1749, thanks @ricksesp).
+- **Messages:** a tab in the patient record with their messages and consent status, and an overview of what each role can do (#1845, thanks @ricksesp).
+- **Recall reminders:** send the review reminder 1 to 60 days before it is due (#1962, thanks @ricksesp).
+- **Online booking:** the email confirmation step is optional and its time limit configurable (#1594, thanks @ricksesp).
+- **Online booking:** latest start time for online slots, per weekday (#1971, thanks @ricksesp).
+- **Online booking:** reception sees a calendar of free times when accepting a request (#1884, thanks @ricksesp).
+- **Documents:** consents record the practitioner, warn about missing data before signing and have a clearer PDF (#1853, thanks @ricksesp).
+- **Billing:** sort a patient's invoices by any column (#1886, thanks @ricksesp).
+
+### Changed
+
+- **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text (#1867, thanks @ricksesp).
+- **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
+
 ### Fixed
 
 - **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
-- **Users:** for someone who works in several clinics, only an administrator of all of them can change their account (name, email, licence number, active) or create an access link. Role and "attends patients" stay per clinic.
-- **Migration import:** a staff email that is already registered in another clinic is imported as a separate account with a placeholder email and a warning.
-- **Agenda and payments:** patient and professional validation for bookings and payments now lives in the shared services.
-- **Recalls:** make Patients to contact cards open matching lists, add exact-date and closed-item filters, preserve full patient history, and localize contact wording.
+- **Recalls:** the summary cards open the list they count, a switch shows completed recalls, and the screen is now called "Patients to contact" (#1980, thanks @ricksesp).
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
 - **Catalog:** treatments of a deleted category are listed in Settings → Catalog under "Treatments in deleted categories", so they can be edited, moved or deactivated; they had disappeared from the page while still being offered when quoting and planning (#1932).
 - **Procurement:** a deleted supplier or deactivated item no longer shows in the supplier-items list, and new links or purchase orders to them are refused (#1934).
@@ -29,33 +125,12 @@ frontend as a Nuxt layer under its own Python package.
 - **Messages:** clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** lists the messages the counter counted, not every matching message ever; a date range filter now covers whole clinic days, so **To date** set to today includes today's messages (#1946).
 - **Treatment plans:** changing the surfaces of a planned treatment in the odontogram now updates the plan and the draft quote to the new surfaces and price, and is refused once the quote has been sent (#1951).
 - **Activity journal:** booking a visit, creating or archiving a patient, sending a quote or invoice, rejecting a quote, adding or removing plan items, syncing a plan to its quote and creating a recall now record the staff member who did it (#1953).
-- **Recalls:** old scheduled recalls without a linked appointment return to the call list when overdue.
+- **Recalls:** nobody who still has to be called drops out of the call list: overdue months, unanswered calls and old bookings without an appointment stay in it (#1957, thanks @ricksesp).
 - **Recall reminders:** recent edits reopen the catch-up window and scheduled reminders render an absent reason as empty.
-
 - **Migration import:** importing a second file in the same worker could duplicate treatments, skip refunds or carry quote numbers over from another clinic (#1785).
 - **Quotes:** the quotes list no longer marks a quote as expired on its last valid day, and the *Expiring soon* filter uses the clinic's date, not the browser's (#1897).
 - **Razorpay:** dentists, assistants and receptionists can use the UPI QR, Checkout and payment-link options in "Record payment"; they were disabled with an "Access denied" message for everyone but admins (#1909).
 - **Migration import:** resuming an import, or importing a newer file, no longer skips the remaining invoices or books a family payment to one patient, and an import interrupted by a restart can be run again (#1784).
-
-### Added
-
-- **Home:** add a **Pending** card in `dashboard.attention` (`host.dashboard.pending`) whose counters are registered by each module from a plugin in its own layer with `registerPendingCounter` (permission, endpoint, filters, link and label are the module's; a module that is not installed registers nothing). Count and link share one filter definition per counter (overdue calls to make via `status=to_call`, unanswered quotes, plans without appointment, confirmed online booking requests, failed messages in the last 7 days with matching `date_from`, and open staff tasks via `/tasks?status=open`). Shows counts and labels only, hides failing sources while showing a subtle notice instead of "All caught up", dims zero counters, and refreshes on every visit to Home.
-- **Online booking:** patients can add an appointment to Google Calendar or download the same calendar event as the email attachment from the manage page when the clinic enables appointment calendars (#1949).
-- **Online booking:** option **"The logo already includes the clinic name"** (`logo_includes_name`, off by default, declared through the ADR 0042 module settings registry without a migration) under the logo in Public page settings. When enabled with an uploaded logo, the patient appointment management page (`/p/booking/manage/{clinicId}`) shows only the logo with the clinic name as its `alt` text, and falls back to displaying the clinic name if the image fails to load (#1959).
-- **Patients clinical:** legal guardian lookup in the patient edit modal searches existing non-archived patients and previously entered guardians by name, ID number or phone (with masked IDs in the list, full details fetched and audited on selection, and overwrite confirmation when fields are already filled).
-- **Persian (`fa`) interface, stage 2 of 3 (#1329):** every module screen, including the public online booking pages, at exact key parity with English. The country e-invoicing modules (Verifactu, SdI, Sistema TS, NAV Online) stay as they are, like in Hindi. The core strings that newer features had left in English in `fa.json` are translated too.
-- **Agenda:** the Visit days calendar shows colored appointment bars and visit dots, with daily counts by professional and improved contrast on blue chips (#1834).
-- **Users:** the professional's licence (colegiado) number can be set, changed and cleared in Settings → Users (when creating a user and in Edit user, for users who practise as professionals). It was already printed on informed consents but had no way to be entered.
-- **Documents:** the public consent signing page shows the patient's identity document and date of birth in the header and prefills the signer ID field when the patient signs (cleared for a guardian or representative) (#1871, #1874, #1916).
-- Global record search (#1875): one box on the home screen, plus a header button and the `/` shortcut, finds patients, appointments, quotes, invoices and payments. Each module contributes through `BaseModule.get_search_providers()`, gated by the permission of its own list; no clinical content; the typed text travels in the request body, not the URL. See `docs/technical/global-search.md`.
-
-### Changed
-
-- **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text.
-- **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
-
-### Fixed
-
 - **Home:** the today tiles and timeline show the clinic's day when the device is set to another time zone (#1893).
 - **Lists:** the date filter presets (Today, 7 days, 30 days, This month, Quarter, Year) count from the clinic's date, not the device's, so a computer in another time zone no longer asks for the clinic's tomorrow (#1895).
 - **Agenda:** when the browser is in a different time zone from the clinic, the agenda opens on the clinic's today and shows every appointment of the day, instead of missing the evening or morning ones (#1899).
@@ -68,6 +143,23 @@ frontend as a Nuxt layer under its own Python package.
 - **Payments:** "Collect" on a quote prefills the pending amount rounded to cents, and typing it reads as fully settled instead of "pending after 0,00 €" (#1905).
 - **Notifications:** automatic appointment reminders also go out for a clinic that never opened the notification settings; before, it got confirmations but no reminders (#1911).
 - **Notifications:** the reminder timing in Settings → Notifications ("Send 24 hours before", "1 open day before at 10:00", the fallback hours) is translated again in Arabic, Chinese, French, German, Hindi, Hungarian, Italian, Polish, Portuguese, Tamil and Telugu; it was shown in English (#1913).
+- **Verifactu:** on a rejected invoice, staff no longer get a "Fix my fiscal data" button that opens a locked settings page, and hygienists no longer get an "Edit customer data" button they cannot save; the alert says to ask an administrator (#1903).
+- **Billing:** the Invoice from quote page shows the totals of the invoice it creates; with several lines carrying half a cent of VAT, its total was a few cents off (#1907).
+- **Search:** free-text searches ignore case and accents: `rodriguez` finds `Rodríguez` (#1878, #1929, thanks @ricksesp).
+- **Billing:** credit notes are deducted from the pending balance, the overdue lists and the payment limits (#1848, thanks @ricksesp).
+- **Billing:** a new invoice opened from a patient has that patient selected (#1877, thanks @enezmeric).
+- **Payments:** the refunds report opens again (#1775, thanks @ricksesp).
+- **Payments:** the credit shown in the patients list is the same as in the patient's record (#1873, thanks @ricksesp).
+- **Patients:** gender, document, profession, notes and address are shown in the record even when empty (#1868, thanks @ricksesp).
+- **Patients:** the budgets card no longer links to the list of the whole clinic (#1882, thanks @ricksesp).
+- **Treatment plans:** a treatment deleted from the odontogram is no longer offered when booking (#1892, thanks @ricksesp).
+- **Schedules:** past special dates are hidden by default (#1975, thanks @ricksesp).
+- **Verifactu:** the invoice list shows a single severity chip next to the problems-only filter (#1992, thanks @loka0001).
+- **Quotes:** a sent quote follows the clinic's verification setting for its public link (#1862, thanks @loka0001).
+- **Email:** a message the server accepted stays as sent when the connection fails while closing (#1860, thanks @loka0001).
+- **Notifications:** a message for a channel that is not set up stops retrying after the usual attempts (#1861, thanks @loka0001).
+- **Migration import:** a file shared by several patients is attached to all of them (#1863, thanks @loka0001).
+- **Assistant:** a confirmed action that fails halfway no longer leaves part of its changes saved (#1864, thanks @loka0001).
 
 ## [2.14.0] - 2026-12-23
 
@@ -106,7 +198,6 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Added
 
-- **Treatment plans:** clinic opt-in and draft-line operations for the upcoming unified odontogram (#1778).
 - **Treatment plans:** convert diagnosed conditions directly into draft plan treatments inheriting tooth and surfaces — via an optional "Include from diagnosis" checklist when creating a plan (omitted when the patient has no uncovered diagnoses) and an "Unplanned diagnoses" strip inside unlocked draft plans ([#1777](https://github.com/dentalpin/dentalpin/issues/1777)).
 - **Agenda:** mark specialist visit days directly from the calendar toolbar using a multi-select monthly calendar, with high-contrast colored badges in the weekly, daily, and mobile views (informative only; does not block or open booking slots).
 - **Online booking:** a phone assistant, chat or call centre can send requests with a chosen slot straight to the inbox, signed with a per-clinic secret (Online requests → Public page settings); each request shows where it came from (#1548).
@@ -142,8 +233,6 @@ security fix and a long list of corrections. Thanks @ricksesp, @ZoliQua,
 
 ### Fixed
 
-- **Verifactu:** on a rejected invoice, staff no longer get a "Fix my fiscal data" button that opens a locked settings page, and hygienists no longer get an "Edit customer data" button they cannot save; the alert says to ask an administrator (#1903).
-- **Billing:** the Invoice from quote page shows the totals of the invoice it creates; with several lines carrying half a cent of VAT, its total was a few cents off (#1907).
 - **Treatment plans:** cancelling every session cancels the item, removes its unused planned odontogram treatment, and creates no earned payment. Active plans complete when all items are completed or cancelled; non-active plans reject last-session cancellation. Cancelled items remain visible, do not inflate plan totals, and leave accepted quotes unchanged (#1118, #1199, thanks @Ashwandhika-R).
 - **Patients:** the list filtered by debt loads when hundreds of patients match (#1477, thanks @ricksesp).
 - **Patient intake:** sending a first-visit form no longer stops the patient's reminders; communication choices apply once reception reviews them (#1524, thanks @ricksesp).

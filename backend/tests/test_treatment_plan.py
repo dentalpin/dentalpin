@@ -785,28 +785,6 @@ async def test_reactivate_restores_what_closing_removed(
     assert await _treatment_is_deleted(client, auth_headers, pid, by_hand)
 
 
-@pytest.mark.asyncio
-async def test_reopening_through_the_status_route_restores_too(
-    client: AsyncClient, auth_headers: dict, setup: dict
-) -> None:
-    """``PATCH /status`` is the third way out of closed (#1034)."""
-    base = "/api/v1/treatment_plan/treatment-plans"
-    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
-    r = await client.get(f"{base}/{plan_id}", headers=auth_headers)
-    treatment_id = r.json()["data"]["items"][0]["treatment"]["id"]
-    r = await client.post(
-        f"{base}/{plan_id}/close",
-        headers=auth_headers,
-        json={"closure_reason": "cancelled_by_clinic"},
-    )
-    assert r.status_code == 200, r.text
-    r = await client.patch(
-        f"{base}/{plan_id}/status", headers=auth_headers, json={"status": "draft"}
-    )
-    assert r.status_code == 200, r.text
-    assert not await _treatment_is_deleted(client, auth_headers, setup["patient_id"], treatment_id)
-
-
 # -----------------------------------------------------------------------------
 # Lock / unlock on budget generation
 # -----------------------------------------------------------------------------
@@ -877,11 +855,6 @@ async def test_remove_item_allowed_on_draft_budget_blocked_once_sent(
 ) -> None:
     plan_id, item_ids = await _create_plan_with_items(client, auth_headers, setup, [16, 15])
 
-    await client.patch(
-        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/status",
-        headers=auth_headers,
-        json={"status": "active"},
-    )
     await client.post(
         f"/api/v1/treatment_plan/treatment-plans/{plan_id}/generate-budget",
         headers=auth_headers,
@@ -905,7 +878,7 @@ async def test_remove_item_allowed_on_draft_budget_blocked_once_sent(
 
 @pytest.mark.asyncio
 async def test_cancel_plan_removes_planned_treatments(
-    client: AsyncClient, auth_headers: dict, setup: dict
+    client: AsyncClient, auth_headers: dict, db_session: AsyncSession, setup: dict
 ) -> None:
     """Closing an active plan cleans up its orphaned planned Treatments.
 
@@ -922,21 +895,8 @@ async def test_cancel_plan_removes_planned_treatments(
     # their legacy label there — issue #184).
     assert "notes" in treatment_brief
 
-    # draft → pending (auto-creates draft budget)
-    r = await client.post(
-        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/confirm",
-        headers=auth_headers,
-    )
-    assert r.status_code == 200, r.text
-
-    # pending → active (admin override via patch /status, would normally come from
-    # the budget acceptance event; tests do that path explicitly).
-    r = await client.patch(
-        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/status",
-        headers=auth_headers,
-        json={"status": "active"},
-    )
-    assert r.status_code == 200, r.text
+    # draft → pending → active
+    await _activate_plan(client, auth_headers, db_session, plan_id)
 
     # active → closed (cancelled by clinic)
     r = await client.post(
@@ -1361,17 +1321,11 @@ async def test_change_item_doctor_works_when_plan_is_locked(
     plan_id, item_ids = await _create_plan_with_items(client, auth_headers, setup, [16])
     item_id = item_ids[0]
 
-    # Confirm + activate + send the budget → plan ends up locked.
+    # Confirm + send the budget → plan ends up locked.
     # (A draft budget no longer locks — the contract starts at `sent`.)
     r = await client.post(
         f"/api/v1/treatment_plan/treatment-plans/{plan_id}/confirm",
         headers=auth_headers,
-    )
-    assert r.status_code == 200, r.text
-    r = await client.patch(
-        f"/api/v1/treatment_plan/treatment-plans/{plan_id}/status",
-        headers=auth_headers,
-        json={"status": "active"},
     )
     assert r.status_code == 200, r.text
     await _send_plan_budget(client, auth_headers, plan_id)

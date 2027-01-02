@@ -143,6 +143,11 @@ string` (#677; `tests/test_tool_param_types.py` guards it). Returns are native
 too — `jsonify` at the registry coerces `UUID`/`Decimal`/`datetime`, so no
 hand-`str()`.
 
+**A failed call answers with the field and the reason.** Validation errors name
+the argument and what is wrong with it (`describe_validation_error`), database
+errors only their kind. The audit row and the log keep the full text of an error
+raised in the handler.
+
 **Undeclared arguments fail.** Pydantic drops keys a model does not declare, so
 `page: 2` on a tool without `page` used to return page 1 as if it were page 2.
 `tool_registry.call` refuses any key the parameter model does not declare

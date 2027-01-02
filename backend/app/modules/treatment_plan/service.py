@@ -256,6 +256,18 @@ VALID_PLAN_TRANSITIONS: dict[str, set[str]] = {
     "archived": set(),
 }
 
+# Transitions ``PATCH /status`` leaves to another endpoint or event, which
+# also does the follow-up (quote, closure reason, repricing).
+DEDICATED_PLAN_TRANSITIONS: dict[tuple[str, str], str] = {
+    ("draft", "pending"): "Use the confirm endpoint to confirm a plan",
+    ("pending", "draft"): "Use the reopen endpoint to return a plan to draft",
+    ("pending", "active"): "A plan becomes active when the patient accepts its quote",
+    ("draft", "closed"): "Use the close endpoint to close a plan",
+    ("pending", "closed"): "Use the close endpoint to close a plan",
+    ("active", "closed"): "Use the close endpoint to close a plan",
+    ("closed", "draft"): "Use the reactivate endpoint to reopen a closed plan",
+}
+
 VALID_CLOSURE_REASONS: set[str] = {
     "rejected_by_patient",
     "expired",
@@ -664,7 +676,12 @@ class TreatmentPlanService:
         new_status: str,
         user_id: UUID,
     ) -> TreatmentPlan | None:
-        """Update treatment plan status with validation."""
+        """Complete a plan with nothing left to do, or archive a completed one.
+
+        Every other transition raises ``ValueError``: it belongs to the
+        workflow endpoint (or the quote acceptance) that does its
+        follow-up, see ``DEDICATED_PLAN_TRANSITIONS``.
+        """
         plan = await TreatmentPlanService._get_locked(db, clinic_id, plan_id)
         if not plan:
             return None
@@ -675,23 +692,19 @@ class TreatmentPlanService:
 
         if new_status not in VALID_PLAN_TRANSITIONS.get(old_status, set()):
             raise ValueError(f"Invalid status transition from {old_status} to {new_status}")
+        dedicated = DEDICATED_PLAN_TRANSITIONS.get((old_status, new_status))
+        if dedicated:
+            raise ValueError(dedicated)
+        if new_status == "completed" and any(
+            item.status not in ("completed", "cancelled") for item in plan.items
+        ):
+            raise ValueError("Cannot complete a plan with pending treatments")
 
-        # Cannot activate plan without items
-        if new_status == "active" and not plan.items:
-            raise ValueError("Cannot activate plan without treatments")
-
-        if old_status == "closed":
-            await TreatmentPlanService._restore_removed_by_closing(db, clinic_id, plan)
-            plan.closed_at = None
-            plan.closure_reason = None
-            plan.closure_note = None
         plan.status = new_status
-        if new_status == "closed":
-            plan.closed_at = datetime.now(UTC)  # reactivation restores from here (#1034)
 
-        # Terminal transitions drop the plan's hold on its planned Treatments — clean
+        # Archiving drops the plan's hold on its planned Treatments — clean
         # up any that become orphaned so the odontogram reflects reality.
-        if new_status in ("closed", "archived"):
+        if new_status == "archived":
             await TreatmentPlanService._cleanup_orphan_planned_treatments(
                 db, clinic_id, plan, user_id
             )

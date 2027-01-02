@@ -452,6 +452,20 @@ async def delete_professional_override(
 # --- Availability -----------------------------------------------------
 
 
+# Longest range one request may resolve: a full leap year. Availability is
+# computed day by day, so the work grows with the range.
+MAX_RANGE_DAYS = 366
+
+
+def _check_range(start: date, end: date) -> None:
+    if end < start:
+        raise HTTPException(status_code=400, detail="end must be on or after start")
+    if (end - start).days >= MAX_RANGE_DAYS:
+        raise HTTPException(
+            status_code=400, detail=f"date range cannot exceed {MAX_RANGE_DAYS} days"
+        )
+
+
 @router.get("/availability", response_model=ApiResponse[AvailabilityResponse])
 async def get_availability(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
@@ -461,8 +475,7 @@ async def get_availability(
     end: date = Query(...),
     professional_id: UUID | None = Query(default=None),
 ) -> ApiResponse[AvailabilityResponse]:
-    if end < start:
-        raise HTTPException(status_code=400, detail="end must be on or after start")
+    _check_range(start, end)
     timezone, ranges = await AvailabilityService.resolve(
         db, ctx.clinic_id, start, end, professional_id
     )
@@ -495,8 +508,7 @@ async def get_occupancy(
     end: date = Query(...),
     cabinet_id: UUID | None = Query(default=None),
 ) -> ApiResponse[OccupancyResponse]:
-    if end < start:
-        raise HTTPException(status_code=400, detail="end must be on or after start")
+    _check_range(start, end)
     rows = await AnalyticsService.occupancy(db, ctx.clinic_id, start, end, cabinet_id)
     return ApiResponse(
         data=OccupancyResponse(
@@ -516,8 +528,7 @@ async def get_utilization(
     end: date = Query(...),
     professional_id: UUID | None = Query(default=None),
 ) -> ApiResponse[UtilizationResponse]:
-    if end < start:
-        raise HTTPException(status_code=400, detail="end must be on or after start")
+    _check_range(start, end)
     rows = await AnalyticsService.utilization(db, ctx.clinic_id, start, end, professional_id)
     return ApiResponse(
         data=UtilizationResponse(
@@ -536,8 +547,7 @@ async def get_peak_hours(
     start: date = Query(...),
     end: date = Query(...),
 ) -> ApiResponse[PeakHoursResponse]:
-    if end < start:
-        raise HTTPException(status_code=400, detail="end must be on or after start")
+    _check_range(start, end)
     rows = await AnalyticsService.peak_hours(db, ctx.clinic_id, start, end)
     return ApiResponse(
         data=PeakHoursResponse(

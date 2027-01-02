@@ -301,7 +301,11 @@ async def update_plan_status(
     _: Annotated[None, Depends(require_permission("treatment_plan.plans.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[TreatmentPlanResponse]:
-    """Change treatment plan status."""
+    """Complete or archive a plan.
+
+    Confirm, reopen, close and reactivate have their own endpoints, and a
+    plan becomes active when its quote is accepted; those answer 400 here.
+    """
     try:
         plan = await TreatmentPlanService.update_status(
             db, ctx.clinic_id, plan_id, data.status, ctx.user_id

@@ -41,12 +41,12 @@ UUID token, 24 h TTL, single use (`push.py:PushSubscribeTokenService`).
 | Route | Failure shape |
 |---|---|
 | `GET ...` (validate) | unknown / used / expired → 404 `Invalid or expired subscribe token` (`:48`); VAPID unconfigured → 503 (`:52`) |
-| `POST ...` (redeem) | unknown / used / expired / patient-gone → 404 (`:92`, via `LookupError`); malformed subscription → 422 (`:94`) |
+| `POST ...` (redeem) | unknown / used / expired / patient-gone → 404 (`:92`, via `LookupError`); malformed subscription or address → 422 (`:94`) |
 
 Scoping rule: the token row carries `clinic_id` + `patient_id` from mint
 time; redemption atomically consumes single-use (`UPDATE ... WHERE
-used_at IS NULL`, `push.py:182`) and re-validates the patient inside the
-token's clinic (`push.py:171`). The receipt is `{subscribed: true}`
+used_at IS NULL`, `push.py:194`) and re-validates the patient inside the
+token's clinic (`push.py:183`). The receipt is `{subscribed: true}`
 only — no ids leak (`:81`). Same-token and cross-patient replays both
 read 404.
 
