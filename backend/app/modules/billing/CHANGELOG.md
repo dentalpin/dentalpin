@@ -5,6 +5,7 @@
 - fix(#2004): expose per-link `refunded_amount` and `net_amount` on `InvoicePaymentResponse` (computed via `refund_shares_for_payments`, so refunds made after the link count too) and mark refunded / partially refunded payment lines with the original amount struck through, the net amount and a badge on the invoice detail and on the patient billing summary.
 - fix(#1840): subscribe to `odontogram.treatment.deleted` (transactional) and refuse direct odontogram deletion (409) when an active invoice covers a budget item for that treatment.
 
+- feat(#NNNN): add a quick View PDF preview action to every invoice list row and mobile card, reusing `PdfPreviewModal` (watermarked draft preview for drafts, real PDF for issued documents) without navigating away.
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.
