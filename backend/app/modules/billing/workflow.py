@@ -256,7 +256,12 @@ class InvoiceWorkflowService:
         if invoice.credit_note_for_id is not None:
             await InvoiceWorkflowService.assert_within_creditable(db, invoice)
 
-        effective_issue_date = issue_date or today or date.today()
+        clinic_day = today or date.today()
+        effective_issue_date = issue_date or clinic_day
+        if effective_issue_date.year > clinic_day.year:
+            # It would roll a yearly series over to that year, and every invoice
+            # dated today would then be refused as backdated (#689).
+            raise InvoiceWorkflowError("Cannot issue an invoice in a future fiscal year")
 
         # Assign invoice number if not already assigned (drafts don't have numbers)
         if invoice.invoice_number is None:

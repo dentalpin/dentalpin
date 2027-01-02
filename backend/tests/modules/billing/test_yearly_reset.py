@@ -379,6 +379,25 @@ async def test_backdating_into_a_closed_fiscal_year_is_refused(
 
 
 @pytest.mark.asyncio
+async def test_future_fiscal_year_is_refused_and_does_not_lock_the_series(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    """A mistyped year must not roll the series over: every invoice dated
+    today would be refused as backdated from then on."""
+    from app.modules.billing.workflow import InvoiceWorkflowError
+
+    patient = await _patient(db_session, test_clinic)
+    await _series(db_session, test_clinic, last_reset_year=2026)
+    today = date(2026, 6, 1)
+    with pytest.raises(InvoiceWorkflowError, match="future"):
+        await _issue_with_date(
+            db_session, test_clinic, patient, today=today, issue_date=date(2027, 1, 10)
+        )
+    issued = await _issue_with_date(db_session, test_clinic, patient, today=today)
+    assert issued.fiscal_year == 2026
+
+
+@pytest.mark.asyncio
 async def test_backdating_into_unclosed_prior_year_uses_issue_date_year(
     db_session: AsyncSession, test_clinic: Clinic
 ) -> None:
