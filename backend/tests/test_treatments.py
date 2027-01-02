@@ -1155,3 +1155,13 @@ async def test_patch_perform_accepts_price_override_and_enforces_permission(
     assert Decimal(performed.json()["data"]["price_snapshot"]) == Decimal("350.00")
     rows = await _earned_rows(db_session, UUID(tid))
     assert [row.amount for row in rows] == [Decimal("350.00")]
+
+
+def test_bridge_auto_roles_use_arch_order_across_midline():
+    """Auto pillars are the physical ends of the arch (33/43), not min/max FDI (31/43)."""
+    from app.modules.odontogram.service import TreatmentService
+
+    teeth = [{"tooth_number": n, "role": None, "surfaces": None} for n in (31, 32, 33, 41, 42, 43)]
+    out = TreatmentService._assign_roles(teeth, "bridge")
+    pillars = sorted(t["tooth_number"] for t in out if t["role"] == "pillar")
+    assert pillars == [33, 43]

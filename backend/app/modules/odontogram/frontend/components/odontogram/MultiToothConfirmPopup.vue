@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MultiToothTreatmentConfig, TreatmentStatus } from '~~/app/types'
+import { sortTeethByArch } from '~~/app/config/odontogramConstants'
 
 type BridgeRole = 'pillar' | 'pontic'
 
@@ -24,7 +25,7 @@ const { t } = useI18n()
 const toast = useToast()
 
 const isBridge = computed(() => props.config.mode === 'bridge')
-const sortedTeeth = computed(() => [...props.teeth].sort((a, b) => a - b))
+const sortedTeeth = computed(() => sortTeethByArch(props.teeth))
 
 /** Per-tooth role state (bridge only). Default: first+last pillar, middle pontic. */
 const roles = ref<Record<number, BridgeRole>>({})

@@ -41,6 +41,8 @@ const props = withDefaults(defineProps<{
   suppressPopover?: boolean
   /** Teeth currently in an in-progress multi-tooth selection (range/free). */
   multiSelectedTeeth?: number[]
+  /** Keep the hover card closed (e.g. while a confirmation dialog is open). */
+  suppressTooltip?: boolean
 }>(), {
   getGroupId: () => () => null,
   getGroupStatus: () => () => null,
@@ -118,6 +120,7 @@ function isUpperTooth(toothNumber: number): boolean {
         :open="!suppressPopover && popoverTooth === toothNum"
         :open-delay="300"
         :close-delay="100"
+        :open="suppressTooltip ? false : undefined"
         :ui="{ content: 'min-w-48 max-w-72' }"
         @update:open="updatePopover(toothNum, $event)"
       >

@@ -15,6 +15,10 @@
 - feat(#1804): confirm the professional and total price after selecting a performed treatment’s teeth or scope. The catalog preview uses the same pricing as creation. The recording request is atomic and retries use the same treatment ID. Reception is never defaulted; today's active appointment is suggested when unambiguous; a manually chosen professional is remembered in memory for the same patient visit only; Enter confirms when valid and Esc cancels; amount override requires `odontogram.treatments.price_override`.
 
 - feat: the treatment bar shows **Price per instalment** next to the number of instalments (full mouth, arch and tooth) for users with `odontogram.treatments.price_override`; it is prefilled with the catalog price and an invalid amount blocks adding the line.
+- fix: bridge pillar defaults followed FDI number order, so a lower bridge
+  33-43 offered 31 as pillar and 41/42 as pónticos. They now follow the arch
+  order (`sortTeethByArch` / `arch_span_ends`). The tooth hover card is also
+  kept closed while the bridge confirmation dialog is open.
 - fix(#1707): occlusal mesial (M) and distal (D) surfaces were horizontally
   inverted across every quadrant. The Q1 base geometry in `ToothSVGPaths.ts`
   placed M on the left and D on the right, so right-quadrant teeth (11–18,
