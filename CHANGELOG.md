@@ -29,6 +29,7 @@ frontend as a Nuxt layer under its own Python package.
 - **Quotes:** the online quote page receives only the quote fields it displays.
 - **Messages:** clicking **Failed (last 30 days)** or **Skipped by consent (30 days)** lists the messages the counter counted, not every matching message ever; a date range filter now covers whole clinic days, so **To date** set to today includes today's messages (#1946).
 - **Treatment plans:** changing the surfaces of a planned treatment in the odontogram now updates the plan and the draft quote to the new surfaces and price, and is refused once the quote has been sent (#1951).
+- **Users:** the administrator role, and the email, role and access link of an administrator, are managed by an administrator.
 - **Activity journal:** booking a visit, creating or archiving a patient, sending a quote or invoice, rejecting a quote, adding or removing plan items, syncing a plan to its quote and creating a recall now record the staff member who did it (#1953).
 - **Recalls:** old scheduled recalls without a linked appointment return to the call list when overdue.
 - **Recall reminders:** recent edits reopen the catch-up window and scheduled reminders render an absent reason as empty.

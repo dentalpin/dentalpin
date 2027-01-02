@@ -162,3 +162,85 @@ async def test_reactivating_an_admin_is_not_blocked(
         f"/api/v1/auth/users/{inactive.id}", json={"is_active": True}, headers=auth_headers
     )
     assert r.status_code == 200, r.text
+
+
+@pytest.mark.asyncio
+async def test_a_user_manager_manages_staff_but_not_administrators(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    manager_headers: dict[str, str],
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+) -> None:
+    """`admin.users.write` is enough for staff; the admin role takes an admin."""
+    admin_id = await _admin_id(client, auth_headers)
+    role = await client.post(
+        "/api/v1/roles",
+        json={"name": "rolemanager", "permissions": ["admin.roles.write"]},
+        headers=auth_headers,
+    )
+    assert role.status_code == 201, role.text
+
+    def new_user(role: str) -> dict:
+        return {
+            "email": f"{uuid4().hex[:8]}@test.clinic",
+            "password": "Str0ngPassw0rd!!",
+            "first_name": "N",
+            "last_name": "U",
+            "role": role,
+        }
+
+    created = await client.post(
+        "/api/v1/auth/users", json=new_user("receptionist"), headers=manager_headers
+    )
+    assert created.status_code == 201, created.text
+    staff = f"/api/v1/auth/users/{created.json()['data']['id']}"
+
+    for role_name in ("admin", "rolemanager"):
+        r = await client.post(
+            "/api/v1/auth/users", json=new_user(role_name), headers=manager_headers
+        )
+        assert r.status_code == 403, r.text
+        r = await client.put(staff, json={"role": role_name}, headers=manager_headers)
+        assert r.status_code == 403, r.text
+    admin = f"/api/v1/auth/users/{admin_id}"
+    r = await client.post(f"{admin}/invite-link", headers=manager_headers)
+    assert r.status_code == 403, r.text
+    r = await client.put(admin, json={"email": "new@test.clinic"}, headers=manager_headers)
+    assert r.status_code == 403, r.text
+    other = await _second_admin(db_session, test_clinic, active=True)
+    r = await client.put(
+        f"/api/v1/auth/users/{other.id}", json={"role": "receptionist"}, headers=manager_headers
+    )
+    assert r.status_code == 403, r.text
+
+    r = await client.put(staff, json={"role": "usermanager"}, headers=manager_headers)
+    assert r.status_code == 200, r.text
+    r = await client.post(f"{staff}/invite-link", headers=manager_headers)
+    assert r.status_code == 200, r.text
+    r = await client.put(admin, json={"role": "admin", "first_name": "A"}, headers=manager_headers)
+    assert r.status_code == 200, r.text
+    r = await client.put(staff, json={"role": "admin"}, headers=auth_headers)
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.asyncio
+async def test_a_custom_role_with_every_permission_keeps_its_own_account(
+    client: AsyncClient,
+    auth_headers: dict[str, str],
+    manager_headers: dict[str, str],
+    db_session: AsyncSession,
+) -> None:
+    role = await client.get("/api/v1/roles", headers=auth_headers)
+    role_id = next(r["id"] for r in role.json()["data"] if r["name"] == "usermanager")
+    r = await client.put(
+        f"/api/v1/roles/{role_id}", json={"permissions": ["*"]}, headers=auth_headers
+    )
+    assert r.status_code == 200, r.text
+    manager = await db_session.scalar(select(User).where(User.email == "manager@test.clinic"))
+    own = f"/api/v1/auth/users/{manager.id}"
+
+    r = await client.put(own, json={"email": "moved@test.clinic"}, headers=manager_headers)
+    assert r.status_code == 200, r.text
+    r = await client.post(f"{own}/invite-link", headers=manager_headers)
+    assert r.status_code == 200, r.text
