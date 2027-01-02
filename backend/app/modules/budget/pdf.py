@@ -3,7 +3,7 @@
 import asyncio
 import hashlib
 from datetime import UTC, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
@@ -199,7 +199,9 @@ class BudgetPDFService:
         )
         rows = []
         for item, share in zip(budget.items, shares, strict=True):
-            line_discount = (Decimal(str(item.line_discount)) + share).quantize(Decimal("0.01"))
+            line_discount = (Decimal(str(item.line_discount)) + share).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
             net_total = net_line_total(item, share)
             # Strike the line total only when the global discount share lowers
             # it, as the budget page and the public quote page do: line_total

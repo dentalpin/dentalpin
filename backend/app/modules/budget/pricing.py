@@ -8,7 +8,7 @@ this module is the only place that formula lives.
 """
 
 from collections.abc import Sequence
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Protocol
 
 CENT = Decimal("0.01")
@@ -61,7 +61,7 @@ def allocate_global_discount(
         return [
             (
                 (Decimal(str(i.line_subtotal)) - Decimal(str(i.line_discount))) * value / 100
-            ).quantize(CENT)
+            ).quantize(CENT, rounding=ROUND_HALF_UP)
             for i in items
         ]
 
@@ -75,7 +75,7 @@ def allocate_global_discount(
             * Decimal(str(i.line_total))
             / items_total
             / (1 + Decimal(str(i.vat_rate)) / 100)
-        ).quantize(CENT)
+        ).quantize(CENT, rounding=ROUND_HALF_UP)
         for i in items
     ]
     # ponytail: drift lands on the last line; VAT-weighted largest-remainder if a cent ever matters.
@@ -84,7 +84,9 @@ def allocate_global_discount(
         Decimal("0"),
     )
     last_vat = 1 + Decimal(str(items[-1].vat_rate)) / 100
-    shares[-1] = (shares[-1] + (discount - gross_allocated) / last_vat).quantize(CENT)
+    shares[-1] = (shares[-1] + (discount - gross_allocated) / last_vat).quantize(
+        CENT, rounding=ROUND_HALF_UP
+    )
     return shares
 
 
@@ -92,7 +94,7 @@ def net_line_amount(item: _LineTotals, global_share: Decimal) -> Decimal:
     """Ex-tax amount the patient actually agreed to pay for a line."""
     return (
         Decimal(str(item.line_subtotal)) - Decimal(str(item.line_discount)) - global_share
-    ).quantize(CENT)
+    ).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def net_line_total(item: _LineTotals, global_share: Decimal) -> Decimal:
@@ -100,4 +102,4 @@ def net_line_total(item: _LineTotals, global_share: Decimal) -> Decimal:
     discount applied, VAT on the discounted base). ``Σ net_line_total`` is the
     budget total — every price surface shows this figure (issue #181)."""
     base = net_line_amount(item, global_share)
-    return (base * (1 + Decimal(str(item.vat_rate)) / 100)).quantize(CENT)
+    return (base * (1 + Decimal(str(item.vat_rate)) / 100)).quantize(CENT, rounding=ROUND_HALF_UP)

@@ -7,6 +7,7 @@
 
 - feat(#NNNN): add a quick View PDF preview action to every invoice list row and mobile card, reusing `PdfPreviewModal` (watermarked draft preview for drafts, real PDF for issued documents) without navigating away.
 - fix(#689): `InvoiceWorkflowService.issue_invoice` now derives the invoice number and `fiscal_year` from the effective `issue_date`, and `InvoiceNumberService.generate_number` refuses backdating into a fiscal year earlier than a `reset_yearly` series's `last_reset_year` (400 `InvoiceWorkflowError`).
+- fix(#1029): quantize invoice item totals and prorated budget discounts with `ROUND_HALF_UP` in `InvoiceService.calculate_item_totals` and `create_from_budget`, keeping in-memory arithmetic aligned with Postgres `NUMERIC(10,2)` and `budget.pricing`.
 - feat(#1714): Preview draft and issued invoices in the detail menu. Share the same invoice renderer with outgoing email.
 - fix(#1907): the Invoice from quote page's row totals and summary round each line to cents and sum the rounded lines (shared `utils/lineAmounts.ts`, prorated quote discount billed in cents), so the preview shows the totals of the invoice it creates.
 - fix(#1915): Invoice list searches ignore case and accents in patient names.

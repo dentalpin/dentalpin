@@ -1,7 +1,7 @@
 """Budget module service layer - business logic."""
 
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, func, or_, select, text
@@ -16,7 +16,7 @@ from app.core.utils.dates import clinic_day_range, clinic_today_for, clinic_zone
 from app.modules.catalog.models import TreatmentCatalogItem, VatType
 
 from .models import Budget, BudgetHistory, BudgetItem
-from .pricing import allocate_global_discount, check_percentage_cap, net_line_total
+from .pricing import CENT, allocate_global_discount, check_percentage_cap, net_line_total
 from .schemas import TreatmentPlanBrief
 
 
@@ -252,24 +252,32 @@ class BudgetItemService:
     def _calculate_line_totals(item: BudgetItem) -> None:
         """Calculate line totals for an item."""
         # Line subtotal = unit_price * quantity
-        item.line_subtotal = item.unit_price * item.quantity
+        item.line_subtotal = (item.unit_price * item.quantity).quantize(
+            CENT, rounding=ROUND_HALF_UP
+        )
 
         # Apply line discount
         item.line_discount = Decimal("0.00")
         if item.discount_value and item.discount_type:
             if item.discount_type == "percentage":
-                item.line_discount = item.line_subtotal * (item.discount_value / Decimal("100"))
+                item.line_discount = (
+                    item.line_subtotal * (item.discount_value / Decimal("100"))
+                ).quantize(CENT, rounding=ROUND_HALF_UP)
             else:  # absolute
-                item.line_discount = min(item.discount_value, item.line_subtotal)
+                item.line_discount = min(item.discount_value, item.line_subtotal).quantize(
+                    CENT, rounding=ROUND_HALF_UP
+                )
 
         # Taxable amount after discount
         taxable = item.line_subtotal - item.line_discount
 
         # Calculate tax
-        item.line_tax = taxable * Decimal(str(item.vat_rate / 100))
+        item.line_tax = (taxable * Decimal(str(item.vat_rate)) / Decimal("100")).quantize(
+            CENT, rounding=ROUND_HALF_UP
+        )
 
         # Line total
-        item.line_total = taxable + item.line_tax
+        item.line_total = (taxable + item.line_tax).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 async def _validate_professional_in_clinic(

@@ -2,6 +2,7 @@
 
 ## Unreleased
 - fix: `GET /public/budgets/{token}` answers with its own `PublicBudgetDetail` schema (the fields of `PublicBudget` in `usePublicBudget.ts`).
+- fix(#1029): quantize line totals, global discount shares, and PDF line discounts with `ROUND_HALF_UP` (matching billing and Postgres `NUMERIC(10,2)`), so half-cent VAT totals no longer differ by 0.01 from invoices built from the quote.
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - fix(#1840): subscribe to `odontogram.treatment.deleted` (transactional) and refuse direct odontogram deletion (409) when a live or invoiced `BudgetItem` references the treatment.
