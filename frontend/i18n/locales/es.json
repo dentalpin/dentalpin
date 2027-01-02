@@ -278,6 +278,28 @@
     "billingAddress": "Dirección de facturación",
     "billingComplete": "Datos completos",
     "billingIncomplete": "Faltan datos",
+    "guardianBilling": {
+      "street": "Calle",
+      "guardian": "Tutor legal",
+      "use": "Usar datos del tutor",
+      "copyHelp": "Copia nombre, DNI, correo y dirección. Podrás revisarlos antes de guardar.",
+      "missingId": "A este tutor le falta el DNI/NIE. Añádelo en «Editar tutor legal» para poder facturarle.",
+      "editGuardian": "Editar tutor legal",
+      "copied": "Datos del tutor copiados. Revísalos y pulsa Guardar; hasta entonces no se cambia nada.",
+      "noEmail": "El tutor no tiene correo. La factura se enviará al correo del paciente, si lo tiene.",
+      "noAddress": "El tutor no tiene dirección guardada: se usará la del paciente.",
+      "addressHelp": "La dirección del tutor está en una sola línea. Completa ciudad y código postal, o",
+      "usePatientAddress": "usa los del paciente si viven en la misma casa.",
+      "confirmTitle": "¿Sustituir los datos de facturación?",
+      "current": "Ahora se factura a:",
+      "replacement": "Se sustituirá por los datos del tutor:",
+      "confirmHelp": "Hasta que pulses Guardar en la ventana anterior no se cambia nada.",
+      "keep": "Mantener los actuales",
+      "replace": "Sustituir",
+      "cardMinor": "Las facturas saldrán a nombre del menor ({name}). ¿Quieres facturar al tutor?",
+      "cardPatient": "Las facturas saldrán a nombre del paciente ({name}). ¿Quieres facturar al tutor?",
+      "cardCopied": "Las facturas nuevas saldrán a nombre de {name}. Las ya emitidas no cambian."
+    },
     "billingOverrideHelp": "Usa estos campos para facturar a otra persona o entidad. Los campos vacíos toman el nombre, DNI/NIE y correo del paciente. Solo se usa su dirección si dejas en blanco toda la dirección de facturación.",
     "demographics": "Datos demográficos",
     "nationalId": "Documento de identidad",
@@ -347,11 +369,11 @@
       }
     },
     "legalGuardian": {
-      "title": "Tutor Legal",
+      "title": "Tutor legal",
       "hasGuardian": "Tiene tutor legal registrado",
       "noGuardian": "No hay tutor legal registrado",
       "name": "Nombre completo",
-      "namePlaceholder": "Nombre del tutor",
+      "namePlaceholder": "Nombre y apellidos",
       "relationship": "Relación",
       "relationshipPlaceholder": "Seleccionar relación",
       "dni": "DNI/NIE",
@@ -363,7 +385,7 @@
       "address": "Dirección",
       "addressPlaceholder": "Dirección del tutor",
       "notes": "Notas",
-      "notesPlaceholder": "Observaciones adicionales...",
+      "notesPlaceholder": "Observaciones adicionales…",
       "remove": "Eliminar tutor",
       "relationships": {
         "parent": "Padre/Madre",
@@ -371,11 +393,47 @@
         "legal_tutor": "Tutor legal designado",
         "other": "Otro"
       },
+      "new": "Tutor nuevo",
+      "newHint": "no está en la clínica",
+      "registered": "Tutor registrado",
+      "searchAgain": "Buscar otro",
+      "change": "Cambiar por otro",
+      "or": "— o —",
+      "add": "Añadir tutor nuevo",
+      "confirmRemove": "¿Eliminar a {name} como tutor?",
+      "incompleteDni": "Falta la letra del DNI",
+      "missingPhone": "Este contacto no tiene teléfono guardado. Escríbelo para poder guardar.",
+      "saveHelp": "Para guardar, escribe un nombre y un teléfono válidos y revisa los campos marcados.",
+      "errors": {
+        "nameRequired": "Escribe el nombre del tutor.",
+        "phoneRequired": "Falta el teléfono: lo necesitamos para poder avisar al tutor.",
+        "nameLength": "El nombre admite hasta 100 caracteres.",
+        "phoneLength": "El teléfono admite hasta 20 caracteres.",
+        "dniLength": "El DNI/NIE admite hasta 20 caracteres.",
+        "addressLength": "La dirección admite hasta 200 caracteres.",
+        "relationshipLength": "La relación admite hasta 50 caracteres.",
+        "email": "Ese correo no parece válido. Revisa que lleve {'@'} y un punto (ej. nombre{'@'}correo.es).",
+        "name": "Revisa el nombre del tutor.",
+        "phone": "Revisa el teléfono del tutor.",
+        "relationship": "Revisa la relación.",
+        "address": "Revisa la dirección.",
+        "dni": "Revisa el DNI/NIE.",
+        "notes": "Revisa las notas.",
+        "general": "Revisa los datos del tutor y vuelve a intentarlo."
+      },
       "lookup": {
         "label": "Buscar tutor ya registrado",
-        "placeholder": "Nombre, DNI o teléfono...",
+        "placeholder": "Nombre, DNI o teléfono…",
         "searching": "Buscando...",
-        "noResults": "No se encontraron resultados. Puedes escribir los datos manualmente.",
+        "noResults": "Nadie en la clínica con «{query}».",
+        "help": "Busca entre pacientes y tutores de la clínica. Así no hay que teclear dos veces a una madre con varios hijos.",
+        "failed": "No se ha podido buscar en la clínica. Inténtalo de nuevo.",
+        "add": {
+          "phone": "Añadir tutor nuevo con el teléfono {value}",
+          "dni": "Añadir tutor nuevo con el DNI/NIE {value}",
+          "name": "Añadir tutor nuevo con el nombre {value}",
+          "email": "Añadir tutor nuevo con el correo {value}"
+        },
         "sourcePatient": "Paciente",
         "sourceGuardian": "Tutor",
         "copiedFrom": "Datos copiados de {name}. Revísalos y guarda",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "Pacientes recientes",
-      "empty": "No hay pacientes aún"
+      "empty": "No hay pacientes aún",
+      "lastVisit": "Última visita: {when}",
+      "noVisit": "Sin visitas aún"
     },
     "weekGlance": {
       "title": "La semana en un vistazo",
@@ -2279,7 +2339,13 @@
       "removable": "Se puede quitar {count} apunte por {total}. | Se pueden quitar {count} apuntes por {total}.",
       "unlinked": "Este paciente tiene facturas que no se pueden relacionar con un tratamiento concreto. Comprueba que estas cuotas no estén facturadas antes de quitar los apuntes",
       "keep": "Borrar plan y conservar apuntes",
-      "remove": "Borrar plan y quitar los apuntes sin vínculo"
+      "remove": "Borrar plan y quitar los apuntes sin vínculo",
+      "blockedTitle": "No se puede eliminar este plan",
+      "blockers": {
+        "status": "Un plan completado o archivado forma parte del historial clínico y no se elimina.",
+        "budget_accepted": "El presupuesto de este plan está aceptado por el paciente. Un presupuesto aceptado se conserva: cierra el plan si ya no se va a hacer.",
+        "booked": "Este plan tiene tratamientos vinculados a una cita. Cancela o desvincula esas citas en la agenda y vuelve a intentarlo."
+      }
     },
     "confirmations": {
       "delete": "¿Eliminar este plan de tratamiento?",
@@ -3114,7 +3180,9 @@
         "upi": "UPI",
         "netbanking": "Banca online",
         "other": "Otro"
-      }
+      },
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Reembolsado parcialmente"
     },
     "creditNote": {
       "title": "Nota de crédito",

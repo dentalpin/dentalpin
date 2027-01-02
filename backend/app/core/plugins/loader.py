@@ -173,9 +173,11 @@ def mount_modules(app: FastAPI, modules: Iterable[BaseModule]) -> list[BaseModul
     mounted this call.
     """
     from app.core.agents.tools.registry import tool_registry
-    from app.core.erasure.registry import erasure_registry
+    from app.core.erasure.registry import erasure_registry, register_core_contributors
     from app.core.events import event_bus
     from app.core.search.registry import search_registry
+
+    register_core_contributors(erasure_registry)
 
     mounted: list[BaseModule] = []
     for module in modules:

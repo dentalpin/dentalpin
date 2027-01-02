@@ -451,7 +451,7 @@ watch(() => props.patientId, () => {
                       <div
                         v-for="link in invoicePayments.get(invoice.id)"
                         :key="link.id"
-                        class="flex items-center gap-4 text-sm"
+                        class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
                       >
                         <span class="text-muted w-20">
                           {{ formatDate(link.payment.payment_date) }}
@@ -459,8 +459,28 @@ watch(() => props.patientId, () => {
                         <span class="text-muted w-28">
                           {{ getPaymentMethodLabel(link.payment.method) }}
                         </span>
-                        <span class="font-medium text-default">
-                          {{ formatCurrency(link.imputed_amount ?? link.amount) }}
+                        <template v-if="Number(link.refunded_amount ?? 0) > 0">
+                          <span class="line-through text-subtle tabular-nums">
+                            {{ formatCurrency(link.amount) }}
+                          </span>
+                          <span class="font-medium text-default tabular-nums">
+                            {{ formatCurrency(link.net_amount ?? 0) }}
+                          </span>
+                          <UBadge
+                            :color="Number(link.net_amount ?? 0) <= 0 ? 'error' : 'warning'"
+                            variant="subtle"
+                            size="xs"
+                          >
+                            {{ Number(link.net_amount ?? 0) <= 0
+                              ? t('invoice.payments.refunded')
+                              : t('invoice.payments.partiallyRefunded') }}
+                          </UBadge>
+                        </template>
+                        <span
+                          v-else
+                          class="font-medium text-default tabular-nums"
+                        >
+                          {{ formatCurrency(link.amount) }}
                         </span>
                       </div>
                     </div>

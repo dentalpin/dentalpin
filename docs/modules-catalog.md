@@ -13,8 +13,8 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `accounting_export` | 0.1.0 | official | billing, payments | manual | yes | 2 | 0 | 0 | yes |
 | `activity_journal` | 0.1.0 | community | — | manual | yes | 1 | 0 | 33 | yes |
 | `agenda` | 0.4.0 | official | patients, catalog, odontogram | auto | no | 4 | 12 | 1 | yes |
-| `billing` | 0.1.0 | official | patients, catalog, budget, payments | auto | no | 3 | 3 | 3 | yes |
-| `budget` | 0.1.0 | official | patients, catalog, odontogram | auto | no | 5 | 9 | 3 | yes |
+| `billing` | 0.1.0 | official | patients, catalog, budget, payments | auto | no | 3 | 3 | 4 | yes |
+| `budget` | 0.1.0 | official | patients, catalog, odontogram | auto | no | 5 | 9 | 4 | yes |
 | `catalog` | 0.1.0 | official | — | auto | no | 3 | 0 | 1 | yes |
 | `clinical_notes` | 0.2.0 | official | patients, odontogram, treatment_plan, media, agenda | auto | no | 2 | 6 | 0 | yes |
 | `contacts` | 0.1.0 | community | — | manual | yes | 2 | 0 | 0 | yes |
@@ -67,7 +67,7 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | `telephony` | 0.1.0 | community | patients | manual | yes | 4 | 5 | 0 | yes |
 | `treasury` | 0.1.0 | community | — | manual | yes | 2 | 2 | 0 | yes |
 | `treatment_consumables` | 0.1.0 | community | catalog, inventory | manual | yes | 2 | 0 | 3 | yes |
-| `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media, billing | auto | no | 5 | 14 | 8 | yes |
+| `treatment_plan` | 0.1.0 | official | patients, agenda, odontogram, catalog, budget, media, billing | auto | no | 5 | 14 | 9 | yes |
 | `verifactu` | 0.1.0 | official | billing, catalog | manual | yes | 5 | 1 | 2 | yes |
 | `whatsapp_evolution` | 0.1.0 | community | notifications | manual | yes | 2 | 0 | 0 | yes |
 | `whatsapp_kapso` | 0.1.0 | community | notifications, patients | manual | yes | 2 | 0 | 0 | yes |
@@ -194,6 +194,7 @@ Invoices, payments, credit notes, PDF billing.
   - `invoice.sent`
 - **Events consumed:**
   - `clinic.created`
+  - `odontogram.treatment.deleted`
   - `payment.allocated`
   - `payment.refunded`
 - **Module CLAUDE.md:** [`backend/app/modules/billing/CLAUDE.md`](../backend/app/modules/billing/CLAUDE.md)
@@ -225,6 +226,7 @@ Dental treatment quotes, versioning, signatures.
   - `budget.superseded`
   - `budget.viewed`
 - **Events consumed:**
+  - `odontogram.treatment.deleted`
   - `treatment_plan.budget_sync_requested`
   - `treatment_plan.treatment_added`
   - `treatment_plan.treatment_removed`
@@ -1396,6 +1398,7 @@ Patient treatment plans with budget + odontogram sync.
   - `budget.rejected`
   - `budget.renegotiated`
   - `budget.superseded`
+  - `odontogram.treatment.deleted`
   - `odontogram.treatment.performed`
   - `odontogram.treatment.surfaces_changed`
 - **Module CLAUDE.md:** [`backend/app/modules/treatment_plan/CLAUDE.md`](../backend/app/modules/treatment_plan/CLAUDE.md)

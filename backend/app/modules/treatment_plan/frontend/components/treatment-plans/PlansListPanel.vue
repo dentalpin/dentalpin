@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { TreatmentPlan, TreatmentPlanStatus } from '~~/app/types'
 import { PERMISSIONS } from '~~/app/config/permissions'
-import { errorMessage } from '~~/app/utils/error'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { intlLocale } from '~~/app/utils/intlLocale'
+
+import PlanDeletion from './PlanDeletion.vue'
 
 const props = defineProps<{
   q: string
@@ -11,21 +12,17 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const router = useRouter()
-const toast = useToast()
 const { can } = usePermissions()
 const {
   plans,
   total,
   loading,
-  fetchPlans,
-  getDeletionPreview,
-  deletePlan
+  fetchPlans
 } = useTreatmentPlans()
 
-const { format: formatCurrency } = useCurrency()
-const deletionActions = ref<HTMLElement>()
-const checkingDeletion = ref(false)
-const deletion = ref<{ planId: string, preview: Awaited<ReturnType<typeof getDeletionPreview>> }>()
+const planDeletion = ref<{ start: (planId: string) => Promise<void>, checking: boolean }>()
+// Statuses a plan can be deleted from; the server also checks what blocks it.
+const DELETABLE_STATUSES: TreatmentPlanStatus[] = ['draft', 'pending', 'active', 'closed']
 const selectedStatuses = ref<TreatmentPlanStatus[]>([])
 const currentPage = ref(1)
 const pageSize = 20
@@ -73,40 +70,11 @@ function createPlan() {
   router.push('/treatment-plans/new')
 }
 
-async function handleDelete(plan: TreatmentPlan, event: Event) {
+function handleDelete(plan: TreatmentPlan, event: Event) {
   event.preventDefault()
   event.stopPropagation()
-  if (checkingDeletion.value || loading.value) return
-  checkingDeletion.value = true
-  try {
-    const preview = await getDeletionPreview(plan.id)
-    if (preview.count > 0) {
-      deletion.value = { planId: plan.id, preview }
-    } else if (confirm(t('treatmentPlans.confirmations.delete'))) {
-      await confirmDeletion(plan.id)
-    }
-  } catch (e) {
-    toast.add({
-      title: t('common.error'),
-      description: errorMessage(e, t('treatmentPlans.errors.delete')),
-      color: 'error'
-    })
-  } finally {
-    checkingDeletion.value = false
-  }
-}
-
-function focusKeepEntries(event: Event) {
-  event.preventDefault()
-  deletionActions.value?.querySelector('button')?.focus()
-}
-
-async function confirmDeletion(planId: string, removeEarnedEntries = false) {
-  deletion.value = undefined
-  if (!(await deletePlan(planId, removeEarnedEntries))) {
-    // A plan may have been confirmed while the dialog was open.
-    await loadPlans()
-  }
+  if (loading.value) return
+  planDeletion.value?.start(plan.id)
 }
 
 function formatDate(dateStr: string): string {
@@ -196,7 +164,7 @@ function getItemCount(plan: TreatmentPlan): number {
             </span>
           </template>
           <template
-            v-if="can(PERMISSIONS.treatmentPlans.write) && plan.status === 'draft'"
+            v-if="can(PERMISSIONS.treatmentPlans.write) && DELETABLE_STATUSES.includes(plan.status)"
             #actions
           >
             <UButton
@@ -206,7 +174,7 @@ function getItemCount(plan: TreatmentPlan): number {
               size="xs"
               :aria-label="t('treatmentPlans.delete')"
               :title="t('treatmentPlans.delete')"
-              :disabled="checkingDeletion"
+              :disabled="planDeletion?.checking"
               @click="handleDelete(plan, $event)"
             />
           </template>
@@ -219,70 +187,9 @@ function getItemCount(plan: TreatmentPlan): number {
       />
     </UCard>
 
-    <UModal
-      :open="!!deletion"
-      :content="{ onOpenAutoFocus: focusKeepEntries }"
-      :title="t('treatmentPlans.confirmations.delete')"
-      @update:open="!$event && (deletion = undefined)"
-    >
-      <template #body>
-        <div
-          v-if="deletion"
-          class="space-y-3 text-sm"
-        >
-          <p class="font-medium">
-            {{ t('treatmentPlans.deletion.summary', {
-              count: deletion.preview.count,
-              total: formatCurrency(deletion.preview.total)
-            }, deletion.preview.count) }}
-          </p>
-          <p>{{ t('treatmentPlans.deletion.protection') }}</p>
-          <p v-if="deletion.preview.protected_count">
-            {{ t('treatmentPlans.deletion.protected', { count: deletion.preview.protected_count }, deletion.preview.protected_count) }}
-          </p>
-          <p v-if="deletion.preview.removable_count">
-            {{ t('treatmentPlans.deletion.removable', {
-              count: deletion.preview.removable_count,
-              total: formatCurrency(deletion.preview.removable_total)
-            }, deletion.preview.removable_count) }}
-          </p>
-          <UAlert
-            v-if="deletion.preview.has_unlinked_invoices"
-            icon="i-lucide-triangle-alert"
-            color="warning"
-            variant="soft"
-            :description="t('treatmentPlans.deletion.unlinked')"
-          />
-        </div>
-      </template>
-      <template #footer>
-        <div
-          v-if="deletion"
-          ref="deletionActions"
-          class="flex flex-col gap-2 w-full"
-        >
-          <UButton
-            block
-            :label="t('treatmentPlans.deletion.keep')"
-            @click="confirmDeletion(deletion.planId)"
-          />
-          <UButton
-            block
-            color="error"
-            variant="soft"
-            :disabled="deletion.preview.removable_count === 0"
-            :label="t('treatmentPlans.deletion.remove')"
-            @click="confirmDeletion(deletion.planId, true)"
-          />
-          <UButton
-            block
-            color="neutral"
-            variant="ghost"
-            :label="t('common.cancel')"
-            @click="deletion = undefined"
-          />
-        </div>
-      </template>
-    </UModal>
+    <PlanDeletion
+      ref="planDeletion"
+      @deleted="loadPlans"
+    />
   </div>
 </template>

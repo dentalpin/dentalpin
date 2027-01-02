@@ -39,6 +39,7 @@ from .service import (
     InvalidPerformerError,
     OdontogramService,
     TreatmentAlreadyPerformedError,
+    TreatmentDeleteConflictError,
     TreatmentNotPerformedError,
     TreatmentService,
     build_treatment_response,
@@ -532,7 +533,10 @@ async def delete_treatment(
     _: Annotated[None, Depends(require_permission("odontogram.treatments.write"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> None:
-    deleted = await TreatmentService.delete(db, ctx.clinic_id, treatment_id, ctx.user_id)
+    try:
+        deleted = await TreatmentService.delete(db, ctx.clinic_id, treatment_id, ctx.user_id)
+    except TreatmentDeleteConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not deleted:
         raise HTTPException(status_code=404, detail="Treatment not found")
 

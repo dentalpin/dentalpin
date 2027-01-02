@@ -278,6 +278,28 @@
     "billingAddress": "బిల్లింగ్ చిరునామా",
     "billingComplete": "పూర్తి",
     "billingIncomplete": "అసంపూర్ణం",
+    "guardianBilling": {
+      "street": "వీధి",
+      "guardian": "చట్టబద్ధ సంరక్షకుడు",
+      "use": "సంరక్షకుని వివరాలను ఉపయోగించండి",
+      "copyHelp": "పేరు, పన్ను గుర్తింపు సంఖ్య, ఇమెయిల్, చిరునామాను కాపీ చేస్తుంది. సేవ్ చేసే ముందు సరిచూసుకోవచ్చు.",
+      "missingId": "ఈ సంరక్షకునికి పన్ను గుర్తింపు సంఖ్య లేదు. వారి పేరున ఇన్‌వాయిస్ ఇవ్వడానికి «చట్టబద్ధ సంరక్షకుడిని సవరించు»లో జోడించండి.",
+      "editGuardian": "చట్టబద్ధ సంరక్షకుడిని సవరించు",
+      "copied": "సంరక్షకుని వివరాలు కాపీ అయ్యాయి. సరిచూసి సేవ్ నొక్కండి; అప్పటివరకు ఏమీ మారదు.",
+      "noEmail": "సంరక్షకునికి ఇమెయిల్ లేదు. ఉంటే, ఇన్‌వాయిస్ రోగి ఇమెయిల్‌కు పంపబడుతుంది.",
+      "noAddress": "సంరక్షకునికి సేవ్ చేసిన చిరునామా లేదు: రోగి చిరునామా ఉపయోగించబడుతుంది.",
+      "addressHelp": "సంరక్షకుని చిరునామా ఒకే వరుసలో ఉంది. నగరం మరియు పిన్ కోడ్ పూర్తి చేయండి, లేదా",
+      "usePatientAddress": "ఒకే ఇంట్లో ఉంటే రోగి చిరునామాను ఉపయోగించండి.",
+      "confirmTitle": "బిల్లింగ్ వివరాలను మార్చాలా?",
+      "current": "ప్రస్తుతం ఇన్‌వాయిస్ ఇస్తున్నది:",
+      "replacement": "సంరక్షకుని వివరాలతో మార్చండి:",
+      "confirmHelp": "మునుపటి విండోలో సేవ్ నొక్కే వరకు ఏమీ మారదు.",
+      "keep": "ప్రస్తుత వివరాలను ఉంచండి",
+      "replace": "మార్చండి",
+      "cardMinor": "ఇన్‌వాయిస్‌లు మైనర్ ({name}) పేరున జారీ అవుతాయి. చట్టబద్ధ సంరక్షకుని పేరున ఇవ్వాలనుకుంటున్నారా?",
+      "cardPatient": "ఇన్‌వాయిస్‌లు రోగి ({name}) పేరున జారీ అవుతాయి. చట్టబద్ధ సంరక్షకుని పేరున ఇవ్వాలనుకుంటున్నారా?",
+      "cardCopied": "కొత్త ఇన్‌వాయిస్‌లు {name} పేరున జారీ అవుతాయి. ఇంతకుముందు జారీ చేసినవి మారవు."
+    },
     "billingOverrideHelp": "వేరొకరి పేరుతో బిల్లు జారీ చేయడానికి ఈ ఫీల్డ్‌లను పూరించండి. ఖాళీ ఫీల్డ్‌లకు రోగి పేరు, DNI/NIE మరియు ఇమెయిల్ ఉపయోగిస్తారు. బిల్లింగ్ చిరునామా పూర్తిగా ఖాళీగా ఉంటేనే రోగి చిరునామా ఉపయోగిస్తారు.",
     "demographics": "వ్యక్తిగత వివరాలు",
     "nationalId": "గుర్తింపు పత్రం",
@@ -601,11 +623,47 @@
       "notes": "గమనికలు",
       "notesPlaceholder": "అదనపు వ్యాఖ్యలు...",
       "remove": "సంరక్షకుడిని తొలగించండి",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "నమోదైన సంరక్షకుడిని శోధించండి",
         "placeholder": "పేరు, గుర్తింపు సంఖ్య లేదా ఫోన్...",
         "searching": "శోధిస్తోంది...",
-        "noResults": "ఫలితాలు కనబడలేదు. మీరు వివరాలను మాన్యువల్‌గా నమోదు చేయవచ్చు.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "రోగి",
         "sourceGuardian": "సంరక్షకుడు",
         "copiedFrom": "{name} నుండి వివరాలు కాపీ చేయబడ్డాయి. సమీక్షించి సేవ్ చేయండి",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "ఇటీవలి రోగులు",
-      "empty": "ఇంకా రోగులు లేరు"
+      "empty": "ఇంకా రోగులు లేరు",
+      "lastVisit": "చివరి సందర్శన: {when}",
+      "noVisit": "ఇంకా సందర్శనలు లేవు"
     },
     "weekGlance": {
       "title": "వారం ఒక్క చూపులో",
@@ -2279,7 +2339,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "ఈ చికిత్స ప్రణాళికను తొలగించాలా?",
@@ -3354,7 +3420,9 @@
         "upi": "UPI",
         "netbanking": "నెట్ బ్యాంకింగ్",
         "other": "ఇతర"
-      }
+      },
+      "refunded": "తిరిగి చెల్లించబడింది",
+      "partiallyRefunded": "పాక్షికంగా తిరిగి చెల్లించబడింది"
     },
     "creditNote": {
       "title": "క్రెడిట్ నోట్",

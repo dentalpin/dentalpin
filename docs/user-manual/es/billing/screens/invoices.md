@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: e53c3a3b
+last_verified_commit: 1eaf1b86
 ---
 
 # Listado de facturas
@@ -105,3 +105,7 @@ Las facturas originales cubiertas por rectificativas emitidas conservan su estad
 - **"Sin serie activa".** En *Ajustes → Series de facturación* no hay
   ninguna serie marcada como activa para el ejercicio. Activa o
   crea una.
+
+## Vista previa rápida de PDF
+
+Cada fila (y cada tarjeta móvil) incluye un icono de ojo (`Ver PDF`) con permiso `billing.read` que abre el modal compartido de vista previa PDF directamente desde el listado sin entrar en el detalle de la factura. Los borradores muestran la vista previa con marca de agua (`GET /api/v1/billing/invoices/{invoice_id}/pdf/preview`); las facturas emitidas, parciales, pagadas y rectificativas muestran el PDF definitivo (`GET /api/v1/billing/invoices/{invoice_id}/pdf`).

@@ -278,6 +278,28 @@
     "billingAddress": "பில்லிங் முகவரி",
     "billingComplete": "முழுமையானது",
     "billingIncomplete": "முழுமையற்றது",
+    "guardianBilling": {
+      "street": "தெரு",
+      "guardian": "சட்டப்பூர்வ பாதுகாவலர்",
+      "use": "பாதுகாவலர் விவரங்களைப் பயன்படுத்து",
+      "copyHelp": "பெயர், வரி அடையாள எண், மின்னஞ்சல், முகவரி ஆகியவற்றை நகலெடுக்கும். சேமிக்கும் முன் சரிபார்க்கலாம்.",
+      "missingId": "இந்தப் பாதுகாவலருக்கு வரி அடையாள எண் இல்லை. அவர் பெயரில் விலைப்பட்டியல் வழங்க «சட்டப்பூர்வ பாதுகாவலரைத் திருத்து» என்பதில் சேர்க்கவும்.",
+      "editGuardian": "சட்டப்பூர்வ பாதுகாவலரைத் திருத்து",
+      "copied": "பாதுகாவலர் விவரங்கள் நகலெடுக்கப்பட்டன. சரிபார்த்து சேமி என்பதை அழுத்தவும்; அதுவரை எதுவும் மாறாது.",
+      "noEmail": "பாதுகாவலருக்கு மின்னஞ்சல் இல்லை. இருந்தால், விலைப்பட்டியல் நோயாளியின் மின்னஞ்சலுக்கு அனுப்பப்படும்.",
+      "noAddress": "பாதுகாவலருக்குச் சேமித்த முகவரி இல்லை: நோயாளியின் முகவரி பயன்படுத்தப்படும்.",
+      "addressHelp": "பாதுகாவலரின் முகவரி ஒரே வரியில் உள்ளது. நகரம் மற்றும் அஞ்சல் குறியீட்டை நிரப்பவும், அல்லது",
+      "usePatientAddress": "ஒரே வீட்டில் வசித்தால் நோயாளியின் முகவரியைப் பயன்படுத்தவும்.",
+      "confirmTitle": "பில்லிங் விவரங்களை மாற்றவா?",
+      "current": "தற்போது விலைப்பட்டியல் வழங்கப்படுவது:",
+      "replacement": "பாதுகாவலர் விவரங்களால் மாற்று:",
+      "confirmHelp": "முந்தைய சாளரத்தில் சேமி என்பதை அழுத்தும் வரை எதுவும் மாறாது.",
+      "keep": "தற்போதைய விவரங்களை வைத்திரு",
+      "replace": "மாற்று",
+      "cardMinor": "விலைப்பட்டியல்கள் சிறாரின் ({name}) பெயரில் வழங்கப்படும். சட்டப்பூர்வ பாதுகாவலர் பெயரில் வழங்க விரும்புகிறீர்களா?",
+      "cardPatient": "விலைப்பட்டியல்கள் நோயாளியின் ({name}) பெயரில் வழங்கப்படும். சட்டப்பூர்வ பாதுகாவலர் பெயரில் வழங்க விரும்புகிறீர்களா?",
+      "cardCopied": "புதிய விலைப்பட்டியல்கள் {name} பெயரில் வழங்கப்படும். ஏற்கனவே வழங்கிய விலைப்பட்டியல்கள் மாறாது."
+    },
     "billingOverrideHelp": "வேறொருவர் பெயரில் பில் வழங்க இந்தப் புலங்களை நிரப்பவும். காலியான புலங்களுக்கு நோயாளியின் பெயர், DNI/NIE மற்றும் மின்னஞ்சல் பயன்படுத்தப்படும். பில் முகவரி முழுவதும் காலியாக இருந்தால் மட்டுமே நோயாளியின் முகவரி பயன்படுத்தப்படும்.",
     "demographics": "தனிநபர் தகவல்",
     "nationalId": "அடையாள ஆவணம்",
@@ -601,11 +623,47 @@
       "notes": "குறிப்புகள்",
       "notesPlaceholder": "கூடுதல் குறிப்புகள்...",
       "remove": "பாதுகாவலரை அகற்று",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "பதிவுசெய்யப்பட்ட பாதுகாவலரைத் தேடு",
         "placeholder": "பெயர், அடையாள எண் அல்லது தொலைபேசி...",
         "searching": "தேடுகிறது...",
-        "noResults": "முடிவுகள் இல்லை. விவரங்களை கைமுறையாக உள்ளிடலாம்.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "நோயாளி",
         "sourceGuardian": "பாதுகாவலர்",
         "copiedFrom": "{name} இலிருந்து விவரங்கள் நகலெடுக்கப்பட்டன. சரிபார்த்து சேமிக்கவும்",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "சமீபத்திய நோயாளிகள்",
-      "empty": "இதுவரை நோயாளிகள் இல்லை"
+      "empty": "இதுவரை நோயாளிகள் இல்லை",
+      "lastVisit": "கடைசி வருகை: {when}",
+      "noVisit": "இதுவரை வருகைகள் இல்லை"
     },
     "weekGlance": {
       "title": "வார சுருக்கம்",
@@ -2279,7 +2339,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "இந்த சிகிச்சை திட்டத்தை நீக்கவா?",
@@ -3354,7 +3420,9 @@
         "upi": "UPI",
         "netbanking": "இணைய வங்கி",
         "other": "மற்றவை"
-      }
+      },
+      "refunded": "திருப்பி அளிக்கப்பட்டது",
+      "partiallyRefunded": "பகுதியாக திருப்பி அளிக்கப்பட்டது"
     },
     "creditNote": {
       "title": "கடன் குறிப்பு",

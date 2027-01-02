@@ -278,6 +278,28 @@
     "billingAddress": "عنوان الفوترة",
     "billingComplete": "مكتملة",
     "billingIncomplete": "غير مكتملة",
+    "guardianBilling": {
+      "street": "الشارع",
+      "guardian": "الوصي القانوني",
+      "use": "استخدام بيانات الوصي",
+      "copyHelp": "ينسخ الاسم والرقم الضريبي والبريد الإلكتروني والعنوان. يمكنك مراجعتها قبل الحفظ.",
+      "missingId": "ليس لهذا الوصي رقم ضريبي. أضفه في «تعديل الوصي القانوني» لإصدار الفواتير باسمه.",
+      "editGuardian": "تعديل الوصي القانوني",
+      "copied": "تم نسخ بيانات الوصي. راجعها ثم اضغط حفظ؛ لن يتغير شيء قبل ذلك.",
+      "noEmail": "ليس لدى الوصي بريد إلكتروني. سيُرسل الفاتورة إلى بريد المريض إن وُجد.",
+      "noAddress": "ليس لدى الوصي عنوان محفوظ: سيُستخدم عنوان المريض.",
+      "addressHelp": "عنوان الوصي في سطر واحد. أكمل المدينة والرمز البريدي، أو",
+      "usePatientAddress": "استخدم بيانات المريض إذا كانا يسكنان في المنزل نفسه.",
+      "confirmTitle": "هل تريد استبدال بيانات الفوترة؟",
+      "current": "تُصدر الفاتورة حاليًا باسم:",
+      "replacement": "استبدال ببيانات الوصي:",
+      "confirmHelp": "لن يتغير شيء حتى تضغط حفظ في النافذة السابقة.",
+      "keep": "الإبقاء على البيانات الحالية",
+      "replace": "استبدال",
+      "cardMinor": "ستصدر الفواتير باسم القاصر ({name}). هل تريد إصدارها باسم الوصي القانوني؟",
+      "cardPatient": "ستصدر الفواتير باسم المريض ({name}). هل تريد إصدارها باسم الوصي القانوني؟",
+      "cardCopied": "ستصدر الفواتير الجديدة باسم {name}. لا تتغير الفواتير الصادرة سابقًا."
+    },
     "billingOverrideHelp": "استخدم هذه الحقول لإصدار فاتورة لطرف آخر. تستخدم الحقول الفارغة اسم المريض ورقم DNI/NIE وبريده الإلكتروني. لا يُستخدم عنوان المريض إلا إذا كان عنوان الفوترة فارغًا بالكامل.",
     "demographics": "البيانات الديموغرافية",
     "nationalId": "وثيقة الهوية",
@@ -600,11 +622,47 @@
       "notes": "ملاحظات",
       "notesPlaceholder": "ملاحظات إضافية...",
       "remove": "إزالة الولي",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "البحث عن ولي أمر مسجل",
         "placeholder": "الاسم أو رقم الهوية أو الهاتف...",
         "searching": "جارٍ البحث...",
-        "noResults": "لم يتم العثور على نتائج. يمكنك إدخال البيانات يدويًا.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "مريض",
         "sourceGuardian": "ولي أمر",
         "copiedFrom": "تم نسخ البيانات من {name}. راجعها واحفظ",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "المرضى الأخيرون",
-      "empty": "لا يوجد مرضى بعد"
+      "empty": "لا يوجد مرضى بعد",
+      "lastVisit": "آخر زيارة: {when}",
+      "noVisit": "لا زيارات بعد"
     },
     "weekGlance": {
       "title": "الأسبوع بنظرة",
@@ -2279,7 +2339,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "حذف خطة العلاج هذه؟",
@@ -3354,7 +3420,9 @@
         "upi": "UPI",
         "netbanking": "تحويل إلكتروني",
         "other": "أخرى"
-      }
+      },
+      "refunded": "مسترد",
+      "partiallyRefunded": "مسترد جزئياً"
     },
     "creditNote": {
       "title": "إشعار دائن",

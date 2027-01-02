@@ -278,6 +278,28 @@
     "billingAddress": "نشانی صورت‌حساب",
     "billingComplete": "کامل",
     "billingIncomplete": "ناقص",
+    "guardianBilling": {
+      "street": "خیابان",
+      "guardian": "سرپرست قانونی",
+      "use": "استفاده از اطلاعات سرپرست",
+      "copyHelp": "نام، شناسه مالیاتی، ایمیل و نشانی را کپی می‌کند. پیش از ذخیره می‌توانید آن‌ها را بررسی کنید.",
+      "missingId": "این سرپرست شناسه مالیاتی ندارد. برای صدور فاکتور به نام او، آن را در «ویرایش سرپرست قانونی» اضافه کنید.",
+      "editGuardian": "ویرایش سرپرست قانونی",
+      "copied": "اطلاعات سرپرست کپی شد. آن را بررسی کنید و ذخیره را بزنید؛ تا آن زمان چیزی تغییر نمی‌کند.",
+      "noEmail": "سرپرست ایمیل ندارد. فاکتور در صورت وجود به ایمیل بیمار ارسال می‌شود.",
+      "noAddress": "سرپرست نشانی ذخیره‌شده ندارد: از نشانی بیمار استفاده می‌شود.",
+      "addressHelp": "نشانی سرپرست در یک خط است. شهر و کد پستی را کامل کنید، یا",
+      "usePatientAddress": "اگر در یک خانه زندگی می‌کنند، از نشانی بیمار استفاده کنید.",
+      "confirmTitle": "اطلاعات صورتحساب جایگزین شود؟",
+      "current": "در حال حاضر فاکتور به نام:",
+      "replacement": "جایگزینی با اطلاعات سرپرست:",
+      "confirmHelp": "تا زمانی که در پنجره قبلی ذخیره را نزنید، چیزی تغییر نمی‌کند.",
+      "keep": "نگه داشتن اطلاعات فعلی",
+      "replace": "جایگزینی",
+      "cardMinor": "فاکتورها به نام فرد زیر سن قانونی ({name}) صادر می‌شوند. می‌خواهید به نام سرپرست قانونی صادر شوند؟",
+      "cardPatient": "فاکتورها به نام بیمار ({name}) صادر می‌شوند. می‌خواهید به نام سرپرست قانونی صادر شوند؟",
+      "cardCopied": "فاکتورهای جدید به نام {name} صادر می‌شوند. فاکتورهای صادرشده قبلی تغییری نمی‌کنند."
+    },
     "billingOverrideHelp": "برای صدور صورتحساب به نام شخص دیگری این قسمت‌ها را پر کنید. برای قسمت‌های خالی از نام، DNI/NIE و ایمیل بیمار استفاده می‌شود. نشانی بیمار فقط وقتی استفاده می‌شود که تمام نشانی صورتحساب خالی باشد.",
     "demographics": "مشخصات فردی",
     "nationalId": "مدرک شناسایی",
@@ -601,11 +623,47 @@
       "notes": "یادداشت‌ها",
       "notesPlaceholder": "توضیحات بیشتر...",
       "remove": "حذف سرپرست",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "جستجوی سرپرست ثبت‌شده",
         "placeholder": "نام، شماره شناسایی یا تلفن...",
         "searching": "در حال جستجو...",
-        "noResults": "نتیجه‌ای یافت نشد. می‌توانید اطلاعات را به صورت دستی وارد کنید.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "بیمار",
         "sourceGuardian": "سرپرست",
         "copiedFrom": "اطلاعات از {name} کپی شد. بررسی و ذخیره کنید",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "بیماران اخیر",
-      "empty": "هنوز بیماری وجود ندارد"
+      "empty": "هنوز بیماری وجود ندارد",
+      "lastVisit": "آخرین مراجعه: {when}",
+      "noVisit": "هنوز مراجعه‌ای نیست"
     },
     "weekGlance": {
       "title": "نگاهی به هفته",
@@ -2279,7 +2339,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "این طرح درمان حذف شود؟",
@@ -3354,7 +3420,9 @@
         "upi": "UPI",
         "netbanking": "اینترنت‌بانک",
         "other": "سایر"
-      }
+      },
+      "refunded": "بازپرداخت‌شده",
+      "partiallyRefunded": "بازپرداخت جزئی"
     },
     "creditNote": {
       "title": "فاکتور برگشتی",

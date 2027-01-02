@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix(#1451): keep the newest active imported recall per patient and reason, preserving an existing active clinic recall or appointment link. Superseded rows keep their notes, contact history and source mappings as cancelled recalls.
 - fix: a `professional` / `user` whose email belongs to staff of another clinic gets its own account with a placeholder email and a `<entity>.email_already_registered` warning; like `POST /auth/users`, the import never attaches such an account (#95). A person removed from every clinic is restored with a disabled password until a new access link is used, as in #1068.
 - refactor: the appointment mapper passes `historical_import=True` (renamed from `allow_inactive_cabinet`) to `AppointmentService.create_appointment`.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.

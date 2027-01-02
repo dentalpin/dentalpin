@@ -24,12 +24,18 @@ from .models import PatientSegment, PatientSegmentLink
 class PatientSegmentsService:
     @staticmethod
     async def list_segments(db: AsyncSession, clinic_id: UUID) -> list[tuple]:
-        """Segments with member counts, ordered by name."""
+        """Segments with active (non-archived) member counts, ordered by name."""
         stmt = (
-            select(PatientSegment, func.count(PatientSegmentLink.id))
+            select(PatientSegment, func.count(Patient.id))
             .outerjoin(
                 PatientSegmentLink,
                 PatientSegmentLink.segment_id == PatientSegment.id,
+            )
+            .outerjoin(
+                Patient,
+                (Patient.id == PatientSegmentLink.patient_id)
+                & (Patient.clinic_id == clinic_id)
+                & (Patient.status != "archived"),
             )
             .where(PatientSegment.clinic_id == clinic_id)
             .group_by(PatientSegment.id)
@@ -94,6 +100,11 @@ class PatientSegmentsService:
             raise HTTPException(
                 status_code=http_status.HTTP_404_NOT_FOUND, detail="Patient not found"
             )
+        if patient.status == "archived":
+            raise HTTPException(
+                status_code=http_status.HTTP_400_BAD_REQUEST,
+                detail="Cannot assign a segment to an archived patient",
+            )
         row = PatientSegmentLink(clinic_id=clinic_id, segment_id=segment_id, patient_id=patient_id)
         db.add(row)
         try:
@@ -134,6 +145,7 @@ class PatientSegmentsService:
                 PatientSegmentLink.segment_id == segment_id,
                 PatientSegmentLink.clinic_id == clinic_id,
                 Patient.clinic_id == clinic_id,
+                Patient.status != "archived",
             )
             .order_by(Patient.first_name, Patient.last_name)
         )

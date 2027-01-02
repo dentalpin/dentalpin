@@ -28,6 +28,7 @@ from app.core.auth.dependencies import ClinicContext, get_clinic_context, requir
 from app.core.auth.router import limiter
 from app.core.schemas import ApiResponse
 from app.database import get_db
+from app.modules.payment_gateways.constants import PaymentRequestState
 from app.modules.payment_gateways.service import (
     GatewayError,
     GatewayRefundService,
@@ -160,7 +161,24 @@ async def webhook(
             if event.event_type.startswith("refund_"):
                 await _dispatch_refund_event(db, clinic_id, event)
             else:
-                await _dispatch_payment_event(db, clinic_id, event)
+                payment_request = await _dispatch_payment_event(db, clinic_id, event)
+                if (
+                    payment_request is not None
+                    and event.event_type == "payment_succeeded"
+                    and payment_request.state != PaymentRequestState.SUCCEEDED
+                    and (payment_request.raw_status_snapshot or {}).get(
+                        "late_confirmation_after_terminal_state"
+                    )
+                ):
+                    pay_ref = (payment_request.raw_status_snapshot or {}).get(
+                        "late_confirmation_provider_payment_reference", ""
+                    )
+                    await RazorpaySettingsService.record_webhook_error(
+                        db,
+                        settings,
+                        f"Late payment capture {pay_ref} for {payment_request.state} "
+                        f"request {payment_request.id}; not booked (manual reconciliation required)",
+                    )
         await RazorpaySettingsService.record_webhook_processed(db, settings)
     except GatewayError as exc:
         # A data problem (amount mismatch, illegal transition) — not
@@ -240,9 +258,9 @@ async def _rollback_and_record_webhook_error(
     await db.commit()
 
 
-async def _dispatch_payment_event(db: AsyncSession, clinic_id: UUID, event) -> None:
+async def _dispatch_payment_event(db: AsyncSession, clinic_id: UUID, event):
     if not event.provider_reference:
-        return
+        return None
     request = await PaymentRequestService.get_locked_by_provider_reference(
         db, clinic_id, "razorpay", event.provider_reference
     )
@@ -250,8 +268,8 @@ async def _dispatch_payment_event(db: AsyncSession, clinic_id: UUID, event) -> N
         # Unknown request — accept and ignore. Never trust anything in
         # the payload for tenancy beyond having already verified the
         # signature against *this* clinic_id's own secret.
-        return
-    await PaymentRequestService.apply_webhook_event(db, request=request, event=event)
+        return None
+    return await PaymentRequestService.apply_webhook_event(db, request=request, event=event)
 
 
 async def _dispatch_refund_event(db: AsyncSession, clinic_id: UUID, event) -> None:

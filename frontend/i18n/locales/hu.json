@@ -278,6 +278,28 @@
     "billingAddress": "Számlázási cím",
     "billingComplete": "Teljes",
     "billingIncomplete": "Hiányos",
+    "guardianBilling": {
+      "street": "Utca",
+      "guardian": "Törvényes képviselő",
+      "use": "A képviselő adatainak használata",
+      "copyHelp": "Átmásolja a nevet, az adóazonosítót, az e-mailt és a címet. Mentés előtt átnézheti őket.",
+      "missingId": "Ennek a képviselőnek nincs adóazonosítója. Adja meg a „Törvényes képviselő szerkesztése” alatt, hogy számlázhasson neki.",
+      "editGuardian": "Törvényes képviselő szerkesztése",
+      "copied": "A képviselő adatai átmásolva. Nézze át, majd kattintson a Mentés gombra; addig semmi sem változik.",
+      "noEmail": "A képviselőnek nincs e-mail-címe. A számlát a páciens e-mail-címére küldjük, ha van.",
+      "noAddress": "A képviselőnek nincs mentett címe: a páciens címe lesz használva.",
+      "addressHelp": "A képviselő címe egyetlen sor. Egészítse ki a várost és az irányítószámot, vagy",
+      "usePatientAddress": "használja a páciensét, ha egy háztartásban élnek.",
+      "confirmTitle": "Lecseréli a számlázási adatokat?",
+      "current": "Jelenleg ennek számláz:",
+      "replacement": "Csere a képviselő adataira:",
+      "confirmHelp": "Semmi sem változik, amíg az előző ablakban nem kattint a Mentésre.",
+      "keep": "A jelenlegi adatok megtartása",
+      "replace": "Csere",
+      "cardMinor": "A számlák a kiskorú ({name}) nevére lesznek kiállítva. Szeretne a törvényes képviselőnek számlázni?",
+      "cardPatient": "A számlák a páciens ({name}) nevére lesznek kiállítva. Szeretne a törvényes képviselőnek számlázni?",
+      "cardCopied": "Az új számlák {name} nevére lesznek kiállítva. A korábban kiállított számlák nem változnak."
+    },
     "billingOverrideHelp": "Más személy vagy cég nevére szóló számlához töltse ki. Az üres mezők a páciens nevét, DNI/NIE azonosítóját és e-mail-címét veszik át. A páciens címe csak teljesen üres számlázási cím esetén kerül a számlára.",
     "demographics": "Személyes adatok",
     "nationalId": "Személyazonosító okmány",
@@ -601,11 +623,47 @@
       "notes": "Megjegyzések",
       "notesPlaceholder": "További megjegyzések...",
       "remove": "Gondviselő eltávolítása",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "Már regisztrált gondviselő keresése",
         "placeholder": "Név, okmányszám vagy telefon...",
         "searching": "Keresés...",
-        "noResults": "Nincs találat. Az adatokat kézzel is megadhatja.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "Páciens",
         "sourceGuardian": "Gondviselő",
         "copiedFrom": "Adatok átmásolva innen: {name}. Ellenőrizze és mentse",
@@ -1472,7 +1530,9 @@
     },
     "recent": {
       "title": "Legutóbbi páciensek",
-      "empty": "Még nincs páciens"
+      "empty": "Még nincs páciens",
+      "lastVisit": "Utolsó látogatás: {when}",
+      "noVisit": "Még nincs látogatás"
     },
     "weekGlance": {
       "title": "A hét egy pillantásra",
@@ -2279,7 +2339,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "Törli ezt a kezelési tervet?",
@@ -3354,7 +3420,9 @@
         "upi": "UPI",
         "netbanking": "Netbank",
         "other": "Egyéb"
-      }
+      },
+      "refunded": "Visszatérítve",
+      "partiallyRefunded": "Részben visszatérítve"
     },
     "creditNote": {
       "title": "Jóváíró számla",

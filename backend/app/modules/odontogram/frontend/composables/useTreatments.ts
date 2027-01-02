@@ -6,6 +6,7 @@
  * be passed explicitly.
  */
 
+import { errorMessage } from '~~/app/utils/error'
 import type {
   ApiResponse,
   Arch,
@@ -175,7 +176,7 @@ export function useTreatments() {
     } catch (err) {
       toast.add({
         title: t('common.error'),
-        description: t('odontogram.messages.error'),
+        description: errorMessage(err, t('odontogram.messages.error')),
         color: 'error'
       })
       console.error('Error deleting treatment:', err)

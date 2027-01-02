@@ -2,6 +2,11 @@
 
 ## Unreleased
 - fix: the patient page shows its return link only for a path of the app (`utils/inAppPath.ts`).
+- fix: the home **Recent patients** widget shows the patient's **last visit** ("Last visit: today", "yesterday", "3 days ago") instead of the date the record was created, which read the same for every patient of an imported clinic. `GET /patients/recent` now returns `last_visit` (the date it already ranked by; `null` when nobody has a visit yet) via `PatientRecentResponse`; `PatientService.get_recent_patients` returns `(patient, last_visit)` pairs.
+
+- fix(#2033): Saving an unchanged legal guardian closes the dialog without a request. Removing a guardian requires explicit confirmation, and rejected edits stay open for correction.
+
+- feat(#2036): Copy legal guardian details into a patient billing draft after review, without changing issued invoices.
 - feat: add **Family** entry points on the patient detail header actions menu (`PatientStickyHeader.vue`) and legal guardian card (`ContactInfoCard.vue`), mounting `FamilyWindowModal` from `patients_clinical`.
 - fix(#1915): Escape LIKE metacharacters after folding so fullwidth percent, underscore and backslash stay literal.
 - fix(#1942): the **Edit demographics** modal sends only the fields the user changed. It started from the page's copy of the patient and resent every field, so an email-only edit after the consent wizard saved ID, birth date or phone wrote them back as null.
@@ -11,6 +16,7 @@
 - feat(#1875): contributes a provider to the global record search (`patients/search.py`) and the shared `name_match` helper the other providers use.
 - fix(#1377): searches ignore case and diacritics: `rodriguez` finds `Rodríguez` and `munoz` finds `Muñoz`. New SQL function `search_fold(text)` (migration `pat_0005`, also created by `create_all` for tests) uses the `unaccent` extension when the database user can enable it and a built-in `translate()` table otherwise; `app.core.text_search.fold_contains` is the shared helper, used by `app.core.list_query.search_condition` (patients and leads) and by the patient-name matching of the invoice, payment, quote and treatment-plan lists (plan titles too).
 - fix: the patient's budgets list no longer ends with a "View all budgets" link. It opened the clinic-wide `/budgets` list (the page ignores `patient_id`) and the card is already paginated over all of the patient's budgets. The `patientDetail.viewAllBudgets` i18n key is removed.
+- feat: a first or last name that arrives entirely in capitals (`GARCÍA LÓPEZ`) is stored in name case (`García López`) by `PatientService.create_patient` / `update_patient`, so every path is covered (forms, CSV, intake, online booking, lead conversion, agent tools, importers). Conservative: mixed-case values, digits or symbols, non-Latin scripts, one or two letters, organisation words and `van`/`von`/`der`-style prefixes are left as typed; accents are never added. Retyping a stored name changing only its case on edit is kept (deliberate acronyms). See `app/modules/patients/names.py`.
 - feat: the **Edit demographics** modal edits the patient's home address (street, city, postal code, province, country). The field was stored, imported and shown on the Contact card, but could not be changed after creation.
 - feat(#1688): set browser tab titles for `/patients` (`Patients · DentalPin`) and `/patients/[id]` (privacy-safe first name + first surname initial, e.g. `María G. · DentalPin`, falling back to `Patients · DentalPin` while loading or on error).
 - refactor: `secondary_phone_match` is public; telephony uses it for the caller match.

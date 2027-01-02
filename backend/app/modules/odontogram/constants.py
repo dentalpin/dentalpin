@@ -448,3 +448,23 @@ def get_tooth_type(tooth_number: int) -> ToothType:
 def is_valid_tooth_number(tooth_number: int) -> bool:
     """Check if a tooth number is valid according to FDI notation."""
     return tooth_number in ALL_TEETH
+
+
+# Arch sequences left-to-right across the midline. A bridge's physical ends are
+# the first/last tooth in THIS order, not the lowest/highest FDI number
+# (e.g. 33-32-31-41-42-43 ends at 33 and 43, not 31 and 43).
+_ARCH_ORDERS: tuple[tuple[int, ...], ...] = (
+    (18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28),
+    (48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38),
+    (55, 54, 53, 52, 51, 61, 62, 63, 64, 65),
+    (85, 84, 83, 82, 81, 71, 72, 73, 74, 75),
+)
+
+
+def arch_span_ends(tooth_numbers: list[int]) -> tuple[int, int]:
+    """Return the two physical end teeth of a span; numeric min/max if mixed arches."""
+    for order in _ARCH_ORDERS:
+        if all(n in order for n in tooth_numbers):
+            ordered = sorted(tooth_numbers, key=order.index)
+            return ordered[0], ordered[-1]
+    return min(tooth_numbers), max(tooth_numbers)

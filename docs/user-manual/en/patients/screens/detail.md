@@ -3,6 +3,9 @@ module: patients
 screen: detail
 route: /patients/[id]
 related_endpoints:
+  - DELETE /api/v1/patients_clinical/patients/{patient_id}/legal-guardian
+  - PUT /api/v1/patients_clinical/patients/{patient_id}/legal-guardian
+  - GET /api/v1/patients_clinical/patients/{patient_id}/legal-guardian
   - GET /api/v1/patients/{patient_id}
   - PUT /api/v1/patients/{patient_id}
   - DELETE /api/v1/patients/{patient_id}
@@ -40,6 +43,7 @@ related_permissions:
   - odontogram.treatments.write
   - odontogram.treatments.price_override
 related_paths:
+  - backend/app/modules/patients/frontend/components/patient/PatientSectionEditModal.vue
   - backend/app/modules/patients/router.py
   - backend/app/modules/patients/frontend/pages/patients/[id].vue
   - backend/app/modules/patients_clinical/router.py
@@ -54,7 +58,7 @@ related_paths:
   - backend/app/modules/notifications/message_detail.py
   - backend/app/modules/treatment_plan/frontend/components/clinical/UnifiedOdontogramView.vue
   - backend/app/modules/treatment_plan/frontend/composables/useUnifiedOdontogram.ts
-last_verified_commit: 2231c9a52
+last_verified_commit: e30edb810
 screenshots:
   - patients/document-type-after.png
   - treatment_plan/06-suelto-planned.png
@@ -79,6 +83,20 @@ On the **Info** tab, the *Personal info* and *Contact* cards always show gender,
 In **Edit → Demographics**, open **Document type** to see the full options, even when no document type has been selected yet.
 
 In **Edit → Legal guardian**, users who can edit legal guardians and read patients can use the **Search registered guardian** box (by name, ID number, or phone, keyboard-accessible). Results mask the ID number and deduplicate active patients against guardians already entered on other records. Selecting a candidate copies name, ID number, phone, email, and address without changing the relationship or saving automatically; if fields already contain data, it asks for confirmation before replacing them. When there are no results, you can enter details manually as before.
+
+## Legal guardian
+
+In a minor’s record, go to **Contact** and select **Add legal guardian**. Search by name, ID number or phone, or select **Add new guardian**. If the search returns no matches, the action can fill in the field it recognizes. For an ambiguous number, enter the details yourself.
+
+Enter the full name and phone number. If the selected contact has no phone number, add one before saving. A missing DNI letter is a warning. Correct any errors shown next to the fields. Select the help text above **Save** to go to the first field that needs attention.
+
+To edit a registered guardian, use the pencil on the guardian card. **Choose another** opens the search and keeps the draft. Confirm replacement to copy another contact. Saving an empty or unchanged form closes it. To remove the guardian, select **Remove guardian** and confirm.
+
+### Invoice the legal guardian
+
+In **Info → Administration**, open **Edit** and choose **Use guardian details** when a guardian is present. If billing details are empty, the card also offers a link. The copy is not saved until you press **Save**. If billing details already exist, review the comparison and confirm replacement; the old fields are cleared to avoid mixing recipients.
+
+The guardian needs a tax ID; if it is missing, open **Edit legal guardian** and add it. Their address is copied into the street line: review the city and postal code, or use the patient's if they share a home. If the guardian has no address, the patient's address is used; if they have no email, the patient's email is used if available. Previously issued invoices do not change. Later guardian edits do not update billing details automatically.
 
 ## Family window
 
@@ -299,6 +317,7 @@ a **Pending to charge** card at the top.
   touches neither invoices nor quotes; the modal says so.
 - After the payment is recorded, the card disappears (or shrinks)
   depending on how much was collected.
+- Each payment in the timeline shows the payment method in your language.
 - Each payment in the timeline has a row menu: **Assign to quote…**
   (moves an on-account deposit to the chosen quote and, if it has
   issued invoices, applies it) and **Refund**. The menu shows only the

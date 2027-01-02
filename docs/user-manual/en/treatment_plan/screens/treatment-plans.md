@@ -79,17 +79,24 @@ surfaces the follow-up queue.
 1. Click **New plan** (top right) → goes to `/treatment-plans/new`.
 2. Pick patient, professional, and add treatments.
 
-## Delete a draft plan
+## Delete a plan
 
 > Requires `treatment_plan.plans.write`.
 
-Only a *draft* plan shows the bin. A plan that has been confirmed is
-closed instead of deleted. If the draft already had a quote that was
-not yet accepted, deleting the plan cancels that quote, so the patient
-can no longer sign it. A draft whose quote was already accepted (a
-reactivated plan) cannot be deleted; close it instead.
+A *draft*, *pending*, *active* or *closed* plan can be deleted, for example
+a duplicate. The bin is in **List** and in the **⋯** menu of the plan itself.
+If the plan had a quote that was not yet accepted, deleting the plan cancels
+that quote, so the patient can no longer sign it.
 
-In **List**, select the bin on the draft. If the plan has no production
+A plan cannot be deleted, and the screen says why, when it is:
+
+- **completed or archived**, because it is clinical history;
+- **linked to a quote the patient accepted**: close the plan if it will not
+  go ahead;
+- **holding treatments with an upcoming appointment**: cancel or unlink
+  those appointments in the agenda and try again.
+
+When you select the bin, If the plan has no production
 entries, confirm deletion as usual. Otherwise check the count and total.
 
 - **Delete plan and keep entries** is the default for work performed.

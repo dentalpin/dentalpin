@@ -21,6 +21,7 @@ india_gst reusing `billing.write`).
 
 | Path | Method | Permission |
 |---|---|---|
+| `/requests` | GET | `payments.record.read` |
 | `/requests` | POST | `payments.record.write` |
 | `/requests/{id}` | GET | `payments.record.read` |
 | `/requests/{id}/refresh` | POST | `payments.record.write` |

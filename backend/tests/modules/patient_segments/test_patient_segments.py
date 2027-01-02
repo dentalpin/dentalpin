@@ -190,3 +190,83 @@ async def test_http_codes(client, auth_headers, test_clinic: Clinic, test_patien
         f"/api/v1/patient_segments/segments/{seg_id}", headers=auth_headers
     )
     assert dropped.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_archived_patient_excluded_from_count_and_members_and_restored(
+    client, auth_headers, db_session: AsyncSession, test_clinic: Clinic
+):
+    """Archiving a patient hides them from segment count & member list; restoring brings them back (#1400)."""
+    active = Patient(clinic_id=test_clinic.id, first_name="Active", last_name="One")
+    archived = Patient(clinic_id=test_clinic.id, first_name="Archived", last_name="Two")
+    db_session.add_all([active, archived])
+    await db_session.commit()
+    active_id = str(active.id)
+    archived_id = str(archived.id)
+
+    created = await client.post(
+        "/api/v1/patient_segments/segments", json={"name": "VIP"}, headers=auth_headers
+    )
+    assert created.status_code == 201
+    seg_id = created.json()["data"]["id"]
+
+    for pid in (active_id, archived_id):
+        res = await client.post(
+            f"/api/v1/patient_segments/patients/{pid}/segments",
+            json={"segment_id": seg_id},
+            headers=auth_headers,
+        )
+        assert res.status_code == 201
+
+    # Archive the second patient
+    arch_res = await client.delete(f"/api/v1/patients/{archived_id}", headers=auth_headers)
+    assert arch_res.status_code == 204
+
+    segs = await client.get("/api/v1/patient_segments/segments", headers=auth_headers)
+    assert segs.status_code == 200
+    assert [(s["name"], s["member_count"]) for s in segs.json()["data"]] == [("VIP", 1)]
+
+    members = await client.get(
+        f"/api/v1/patient_segments/segments/{seg_id}/patients", headers=auth_headers
+    )
+    assert members.status_code == 200
+    assert [m["patient_id"] for m in members.json()["data"]] == [active_id]
+
+    # Restoring the patient brings them back into count and member list
+    restore_res = await client.post(f"/api/v1/patients/{archived_id}/restore", headers=auth_headers)
+    assert restore_res.status_code == 200
+
+    segs_after = await client.get("/api/v1/patient_segments/segments", headers=auth_headers)
+    assert [(s["name"], s["member_count"]) for s in segs_after.json()["data"]] == [("VIP", 2)]
+
+    members_after = await client.get(
+        f"/api/v1/patient_segments/segments/{seg_id}/patients", headers=auth_headers
+    )
+    assert {m["patient_id"] for m in members_after.json()["data"]} == {active_id, archived_id}
+
+
+@pytest.mark.asyncio
+async def test_assign_archived_patient_rejected(
+    client, auth_headers, db_session: AsyncSession, test_clinic: Clinic
+):
+    """Assigning a segment to an already-archived patient is rejected with 400 (#1400)."""
+    patient = Patient(clinic_id=test_clinic.id, first_name="Old", last_name="Patient")
+    db_session.add(patient)
+    await db_session.commit()
+    patient_id = str(patient.id)
+
+    arch_res = await client.delete(f"/api/v1/patients/{patient_id}", headers=auth_headers)
+    assert arch_res.status_code == 204
+
+    created = await client.post(
+        "/api/v1/patient_segments/segments", json={"name": "Recall"}, headers=auth_headers
+    )
+    assert created.status_code == 201
+    seg_id = created.json()["data"]["id"]
+
+    assign_res = await client.post(
+        f"/api/v1/patient_segments/patients/{patient_id}/segments",
+        json={"segment_id": seg_id},
+        headers=auth_headers,
+    )
+    assert assign_res.status_code == 400

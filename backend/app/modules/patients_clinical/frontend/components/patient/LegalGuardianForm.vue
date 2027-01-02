@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { ApiResponse, LegalGuardian } from '~~/app/types'
+import { classifyGuardianQuery, isEmptyGuardian, validateGuardian } from '~/utils/legalGuardian'
+import type { GuardianErrors, GuardianField } from '~/utils/legalGuardian'
 import { PERMISSIONS } from '~~/app/config/permissions'
 
 interface GuardianCandidateSummary {
@@ -24,6 +26,7 @@ interface Props {
   modelValue: LegalGuardian | null | undefined
   readonly?: boolean
   excludePatientId?: string
+  busy?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -32,6 +35,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
+  'remove': []
   'update:modelValue': [value: LegalGuardian | null]
 }>()
 
@@ -57,13 +61,62 @@ const emptyGuardian: LegalGuardian = {
   notes: undefined
 }
 
-// Local state
-const localGuardian = ref<LegalGuardian>({ ...emptyGuardian })
-const hasGuardian = ref(!!props.modelValue)
-const isUpdatingFromProps = ref(false)
+const localGuardian = ref<LegalGuardian>({ ...emptyGuardian, ...props.modelValue })
+const registeredName = ref(props.modelValue?.name)
+const registered = computed(() => registeredName.value !== undefined)
+const searching = ref(!props.modelValue && !props.readonly)
+const hasDraft = computed(() => registered.value || !isEmptyGuardian(localGuardian.value))
+const editing = computed(() => !props.readonly && !searching.value)
+const confirmingRemoval = ref(false)
+const missingPhone = ref(false)
+const incompleteDni = ref(false)
+const failedLookup = ref(false)
+const copying = ref(false)
+const form = ref<HTMLElement>()
+const serverErrors = ref<GuardianErrors>({})
+const touched = ref(new Set<GuardianField>())
+const errors = computed(() => validateGuardian(localGuardian.value))
+
+function fieldError(field: GuardianField) {
+  const key = serverErrors.value[field] ?? (touched.value.has(field) ? errors.value[field] : undefined)
+  if (key) return t('patients.legalGuardian.errors.' + key)
+  if (field === 'dni' && incompleteDni.value) return t('patients.legalGuardian.incompleteDni')
+  return undefined
+}
+
+async function focusField(field?: GuardianField | 'lookup-input') {
+  await nextTick()
+  const input = form.value?.querySelector<HTMLElement>(field
+    ? `[data-test="guardian-${field}"]`
+    : '[aria-invalid="true"]')
+  input?.focus()
+  input?.scrollIntoView?.({ block: 'nearest' })
+}
+
+function showServerErrors(fields: GuardianErrors) {
+  serverErrors.value = fields
+  searching.value = false
+  void focusField()
+}
+
+function reviewFields() {
+  for (const field of Object.keys(errors.value)) touched.value.add(field as GuardianField)
+  searching.value = false
+  void focusField()
+}
+
+defineExpose({
+  showServerErrors,
+  reviewFields,
+  needsReview: computed(() => !copying.value && !confirmingRemoval.value && !pendingCandidate.value),
+  canSave: computed(() => !copying.value && !confirmingRemoval.value && !pendingCandidate.value
+    && !Object.values(serverErrors.value).some(Boolean)
+    && (!Object.keys(errors.value).length || (!registered.value && isEmptyGuardian(localGuardian.value))))
+})
 
 // Lookup state
 const lookupQuery = ref('')
+const query = computed(() => classifyGuardianQuery(lookupQuery.value))
 const lookupResults = ref<GuardianCandidateSummary[]>([])
 const lookupOpen = ref(false)
 const lookupLoading = ref(false)
@@ -71,58 +124,86 @@ const lookupSearched = ref(false)
 const activeIndex = ref(-1)
 const copiedFromName = ref<string | null>(null)
 const pendingCandidate = ref<GuardianCandidateSummary | null>(null)
+const noMatches = computed(() => lookupOpen.value && lookupSearched.value
+  && !lookupResults.value.length && !lookupLoading.value && !pendingCandidate.value)
 const lookupListboxId = useId()
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 let lookupGeneration = 0
 
-// Initialize from props
-watch(() => props.modelValue, (newVal) => {
-  isUpdatingFromProps.value = true
-  if (newVal) {
-    localGuardian.value = { ...newVal }
-    hasGuardian.value = true
-  } else {
-    localGuardian.value = { ...emptyGuardian }
-    hasGuardian.value = false
-  }
-  nextTick(() => {
-    isUpdatingFromProps.value = false
-  })
-}, { immediate: true })
+// Keep a draft while switching between search and editing.
+watch(() => props.modelValue, (value) => {
+  if (value === localGuardian.value) return
+  localGuardian.value = { ...emptyGuardian, ...value }
+  registeredName.value = value?.name
+  searching.value = !value && !props.readonly
+  resetFeedback()
+}, { flush: 'sync' })
 
-// Watch local changes and emit (skip if update came from props)
-watch([hasGuardian, localGuardian], () => {
-  if (isUpdatingFromProps.value) return
-  // Incomplete edits go up too: the API refuses them, where holding them
-  // back saved the previous value, or deleted, with a success toast (#1064).
-  emit('update:modelValue', hasGuardian.value ? { ...localGuardian.value } : null)
-}, { deep: true })
+function resetFeedback() {
+  touched.value.clear()
+  serverErrors.value = {}
+  missingPhone.value = false
+  incompleteDni.value = false
+  confirmingRemoval.value = false
+  copiedFromName.value = null
+}
+
+function editField(field: GuardianField, value: string) {
+  localGuardian.value[field] = value
+  touched.value.add(field)
+  serverErrors.value[field] = undefined
+  if (field === 'dni') incompleteDni.value = false
+  if (field === 'phone') missingPhone.value = false
+  emit('update:modelValue', localGuardian.value)
+}
+
+function searchAgain() {
+  searching.value = true
+  confirmingRemoval.value = false
+  void focusField('lookup-input')
+}
+
+/** Leave the search without touching the draft. */
+function backToDraft() {
+  searching.value = false
+  lookupQuery.value = ''
+  void focusField('name')
+}
+
+function addGuardian(prefill: boolean) {
+  const { field, value } = query.value
+  const incomplete = 'incomplete' in query.value
+  searching.value = false
+  lookupQuery.value = ''
+  if (hasDraft.value) {
+    // A new person starts blank: keeping the draft would save the new name
+    // with the previous guardian's ID number, phone and address.
+    resetFeedback()
+    localGuardian.value = { ...emptyGuardian }
+    emit('update:modelValue', localGuardian.value)
+  }
+  if (prefill && field) {
+    editField(field, value)
+    incompleteDni.value = !!incomplete
+  }
+  void focusField('name')
+}
 
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
+  lookupGeneration++
 })
-
-function hasExistingGuardianData(): boolean {
-  if (!hasGuardian.value) return false
-  const g = localGuardian.value
-  return Boolean(
-    g.name?.trim()
-    || g.dni?.trim()
-    || g.phone?.trim()
-    || g.email?.trim()
-    || g.address?.trim()
-  )
-}
 
 watch(lookupQuery, (raw) => {
   if (debounceTimer) clearTimeout(debounceTimer)
   const q = raw.trim()
+  lookupGeneration++
+  failedLookup.value = false
+  lookupResults.value = []
+  lookupSearched.value = false
   activeIndex.value = -1
   if (q.length < 2) {
-    lookupGeneration++
-    lookupResults.value = []
     lookupOpen.value = false
-    lookupSearched.value = false
     lookupLoading.value = false
     return
   }
@@ -150,15 +231,16 @@ async function runLookup(q: string) {
   } catch {
     if (current !== lookupGeneration) return
     lookupResults.value = []
-    lookupSearched.value = true
+    failedLookup.value = true
   } finally {
     if (current === lookupGeneration) lookupLoading.value = false
   }
 }
 
 function requestSelectCandidate(candidate: GuardianCandidateSummary) {
+  if (copying.value || props.busy || pendingCandidate.value) return
   lookupOpen.value = false
-  if (hasExistingGuardianData()) {
+  if (hasDraft.value) {
     pendingCandidate.value = candidate
     return
   }
@@ -178,34 +260,45 @@ async function confirmReplace() {
 async function applyCandidate(candidate: GuardianCandidateSummary) {
   if (debounceTimer) clearTimeout(debounceTimer)
   lookupGeneration++
-  lookupLoading.value = true
+  copying.value = true
+  lookupSearched.value = false
+  lookupResults.value = []
   try {
     const response = await api.get<ApiResponse<GuardianCandidateDetail>>(
       `/api/v1/patients_clinical/legal-guardian-candidates/${candidate.source}/${candidate.source_id}`
     )
     const detail = response.data
-    if (!detail) return
-    hasGuardian.value = true
+    if (!detail) throw new Error('Missing guardian candidate')
+    resetFeedback()
+    searching.value = false
     localGuardian.value = {
       ...localGuardian.value,
       name: detail.name,
       dni: detail.dni ?? undefined,
-      phone: detail.phone ?? '',
+      phone: detail.phone?.trim() || '',
       email: detail.email ?? undefined,
       address: detail.address ?? undefined
     }
     copiedFromName.value = detail.name
+    missingPhone.value = !localGuardian.value.phone
+    for (const field of Object.keys(errors.value)) touched.value.add(field as GuardianField)
+    emit('update:modelValue', localGuardian.value)
+    void focusField(missingPhone.value ? 'phone' : 'name')
     lookupQuery.value = ''
     lookupResults.value = []
     lookupOpen.value = false
     lookupSearched.value = false
+  } catch {
+    failedLookup.value = true
+    lookupOpen.value = true
   } finally {
+    copying.value = false
     lookupLoading.value = false
   }
 }
 
 function onLookupFocus() {
-  if (lookupResults.value.length > 0 || lookupSearched.value) {
+  if (lookupResults.value.length > 0 || lookupSearched.value || failedLookup.value) {
     lookupOpen.value = true
   }
 }
@@ -215,7 +308,13 @@ function onLookupKeydown(event: KeyboardEvent) {
     lookupOpen.value = false
     return
   }
-  if (!lookupOpen.value || lookupResults.value.length === 0) return
+  if (!lookupOpen.value || pendingCandidate.value || copying.value || props.busy) return
+  if (event.key === 'Enter' && noMatches.value) {
+    event.preventDefault()
+    addGuardian(true)
+    return
+  }
+  if (!lookupResults.value.length) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     activeIndex.value = (activeIndex.value + 1) % lookupResults.value.length
@@ -241,35 +340,22 @@ function getRelationshipLabel(value: string): string {
   const option = relationshipOptions.value.find(o => o.value === value)
   return option?.label || value
 }
-
-function clearGuardian() {
-  localGuardian.value = { ...emptyGuardian }
-  hasGuardian.value = false
-  copiedFromName.value = null
-  pendingCandidate.value = null
-}
 </script>
 
 <template>
-  <div class="legal-guardian-form">
+  <div
+    ref="form"
+    class="legal-guardian-form"
+  >
     <div
-      v-if="!readonly"
-      class="flex items-center gap-2 mb-4"
-    >
-      <UCheckbox
-        v-model="hasGuardian"
-        :label="t('patients.legalGuardian.hasGuardian')"
-      />
-    </div>
-
-    <div
-      v-if="canLookup"
-      class="mb-4 space-y-2"
+      v-if="searching && canLookup"
+      class="space-y-2"
     >
       <UFormField :label="t('patients.legalGuardian.lookup.label')">
         <div>
           <UInput
             v-model="lookupQuery"
+            :disabled="copying || busy"
             data-test="guardian-lookup-input"
             icon="i-lucide-search"
             role="combobox"
@@ -300,7 +386,14 @@ function clearGuardian() {
               v-else-if="lookupSearched && lookupResults.length === 0"
               class="px-3 py-2 text-sm text-muted"
             >
-              {{ t('patients.legalGuardian.lookup.noResults') }}
+              {{ t('patients.legalGuardian.lookup.noResults', { query: query.value }) }}
+            </p>
+            <p
+              v-else-if="failedLookup"
+              class="p-3 text-sm text-error"
+              role="alert"
+            >
+              {{ t('patients.legalGuardian.lookup.failed') }}
             </p>
             <button
               v-for="(item, idx) in lookupResults"
@@ -372,23 +465,104 @@ function clearGuardian() {
           </UButton>
         </div>
       </div>
-
-      <p
-        v-if="copiedFromName"
-        role="status"
-        class="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-default"
-      >
-        {{ t('patients.legalGuardian.lookup.copiedFrom', { name: copiedFromName }) }}
-      </p>
     </div>
 
     <div
-      v-if="hasGuardian"
+      v-if="searching"
       class="space-y-4"
     >
+      <template v-if="canLookup">
+        <UButton
+          v-if="noMatches"
+          data-test="guardian-prefill"
+          block
+          variant="soft"
+          icon="i-lucide-plus"
+          class="rounded-t-none text-left break-all"
+          :disabled="busy"
+          @click="addGuardian(true)"
+        >
+          {{ query.field ? t('patients.legalGuardian.lookup.add.' + query.field, { value: query.value }) : t('patients.legalGuardian.add') }}
+        </UButton>
+        <p
+          v-else
+          class="mt-1 text-sm text-muted"
+        >
+          {{ t('patients.legalGuardian.lookup.help') }}
+        </p>
+        <p
+          v-if="!noMatches"
+          class="text-center text-sm text-muted"
+        >
+          {{ t('patients.legalGuardian.or') }}
+        </p>
+      </template>
+      <UButton
+        v-if="!canLookup || !noMatches"
+        data-test="guardian-add"
+        block
+        variant="soft"
+        icon="i-lucide-plus"
+        class="border border-dashed border-primary py-3 font-semibold"
+        :disabled="busy || copying || !!pendingCandidate"
+        @click="addGuardian(false)"
+      >
+        {{ t('patients.legalGuardian.add') }}
+      </UButton>
+      <UButton
+        v-if="hasDraft"
+        data-test="guardian-back"
+        block
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-arrow-left"
+        :disabled="busy || copying || !!pendingCandidate"
+        @click="backToDraft"
+      >
+        {{ t('common.back') }}
+      </UButton>
+    </div>
+
+    <div
+      v-else-if="editing || (readonly && modelValue)"
+      class="space-y-4"
+    >
+      <div
+        v-if="editing"
+        class="flex items-center justify-between gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm"
+      >
+        <span
+          v-if="copiedFromName"
+          role="status"
+        >
+          {{ t('patients.legalGuardian.lookup.copiedFrom', { name: copiedFromName }) }}
+        </span>
+        <span v-else>
+          <strong>{{ t(registered ? 'patients.legalGuardian.registered' : 'patients.legalGuardian.new') }}</strong>
+          <span v-if="!registered"> · {{ t('patients.legalGuardian.newHint') }}</span>
+        </span>
+        <UButton
+          v-if="canLookup"
+          data-test="guardian-search"
+          class="shrink-0"
+          variant="link"
+          :disabled="busy"
+          @click="searchAgain"
+        >
+          {{ t(registered ? 'patients.legalGuardian.change' : 'patients.legalGuardian.searchAgain') }}
+        </UButton>
+      </div>
+      <p
+        v-if="missingPhone"
+        class="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm"
+        role="alert"
+      >
+        {{ t('patients.legalGuardian.missingPhone') }}
+      </p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <UFormField
           :label="t('patients.legalGuardian.name')"
+          :error="fieldError('name')"
           required
         >
           <template v-if="readonly">
@@ -398,13 +572,22 @@ function clearGuardian() {
           </template>
           <template v-else>
             <UInput
-              v-model="localGuardian.name"
+              :model-value="localGuardian.name"
+              data-test="guardian-name"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('name')"
               :placeholder="t('patients.legalGuardian.namePlaceholder')"
+              @update:model-value="editField('name', $event)"
+              @blur="touched.add('name')"
             />
           </template>
         </UFormField>
 
-        <UFormField :label="t('patients.legalGuardian.relationship')">
+        <UFormField
+          :label="t('patients.legalGuardian.relationship')"
+          :error="fieldError('relationship')"
+        >
           <template v-if="readonly">
             <p class="text-default">
               {{ getRelationshipLabel(localGuardian.relationship) }}
@@ -412,18 +595,27 @@ function clearGuardian() {
           </template>
           <template v-else>
             <USelect
-              v-model="localGuardian.relationship"
+              :model-value="localGuardian.relationship"
+              data-test="guardian-relationship"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('relationship')"
               :items="relationshipOptions"
               value-key="value"
               label-key="label"
               :placeholder="t('patients.legalGuardian.relationshipPlaceholder')"
+              @update:model-value="editField('relationship', $event)"
+              @blur="touched.add('relationship')"
             />
           </template>
         </UFormField>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <UFormField :label="t('patients.legalGuardian.dni')">
+        <UFormField
+          :label="t('patients.legalGuardian.dni')"
+          :error="fieldError('dni')"
+        >
           <template v-if="readonly">
             <p class="text-default">
               {{ localGuardian.dni || '-' }}
@@ -431,14 +623,21 @@ function clearGuardian() {
           </template>
           <template v-else>
             <UInput
-              v-model="localGuardian.dni"
+              :model-value="localGuardian.dni"
+              data-test="guardian-dni"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('dni')"
               :placeholder="t('patients.legalGuardian.dniPlaceholder')"
+              @update:model-value="editField('dni', $event)"
+              @blur="touched.add('dni')"
             />
           </template>
         </UFormField>
 
         <UFormField
           :label="t('patients.legalGuardian.phone')"
+          :error="fieldError('phone')"
           required
         >
           <template v-if="readonly">
@@ -448,16 +647,25 @@ function clearGuardian() {
           </template>
           <template v-else>
             <UInput
-              v-model="localGuardian.phone"
+              :model-value="localGuardian.phone"
+              data-test="guardian-phone"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('phone')"
               type="tel"
               :placeholder="t('patients.legalGuardian.phonePlaceholder')"
+              @update:model-value="editField('phone', $event)"
+              @blur="touched.add('phone')"
             />
           </template>
         </UFormField>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <UFormField :label="t('patients.legalGuardian.email')">
+        <UFormField
+          :label="t('patients.legalGuardian.email')"
+          :error="fieldError('email')"
+        >
           <template v-if="readonly">
             <p class="text-default">
               {{ localGuardian.email || '-' }}
@@ -465,14 +673,23 @@ function clearGuardian() {
           </template>
           <template v-else>
             <UInput
-              v-model="localGuardian.email"
+              :model-value="localGuardian.email"
+              data-test="guardian-email"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('email')"
               type="email"
               :placeholder="t('patients.legalGuardian.emailPlaceholder')"
+              @update:model-value="editField('email', $event)"
+              @blur="touched.add('email')"
             />
           </template>
         </UFormField>
 
-        <UFormField :label="t('patients.legalGuardian.address')">
+        <UFormField
+          :label="t('patients.legalGuardian.address')"
+          :error="fieldError('address')"
+        >
           <template v-if="readonly">
             <p class="text-default">
               {{ localGuardian.address || '-' }}
@@ -480,14 +697,23 @@ function clearGuardian() {
           </template>
           <template v-else>
             <UInput
-              v-model="localGuardian.address"
+              :model-value="localGuardian.address"
+              data-test="guardian-address"
+              class="w-full"
+              :disabled="busy"
+              :aria-invalid="!!fieldError('address')"
               :placeholder="t('patients.legalGuardian.addressPlaceholder')"
+              @update:model-value="editField('address', $event)"
+              @blur="touched.add('address')"
             />
           </template>
         </UFormField>
       </div>
 
-      <UFormField :label="t('patients.legalGuardian.notes')">
+      <UFormField
+        :label="t('patients.legalGuardian.notes')"
+        :error="fieldError('notes')"
+      >
         <template v-if="readonly">
           <p class="text-default whitespace-pre-wrap">
             {{ localGuardian.notes || '-' }}
@@ -495,23 +721,56 @@ function clearGuardian() {
         </template>
         <template v-else>
           <UTextarea
-            v-model="localGuardian.notes"
+            :model-value="localGuardian.notes"
+            data-test="guardian-notes"
+            class="w-full"
+            :disabled="busy"
+            :aria-invalid="!!fieldError('notes')"
             :placeholder="t('patients.legalGuardian.notesPlaceholder')"
             :rows="2"
+            @update:model-value="editField('notes', $event)"
+            @blur="touched.add('notes')"
           />
         </template>
       </UFormField>
 
       <UButton
-        v-if="!readonly && hasGuardian"
+        v-if="editing && registered && !confirmingRemoval"
+        data-test="guardian-remove"
+        :disabled="busy"
         variant="outline"
         color="error"
         size="sm"
         icon="i-lucide-trash-2"
-        @click="clearGuardian"
+        @click="confirmingRemoval = true"
       >
         {{ t('patients.legalGuardian.remove') }}
       </UButton>
+      <div
+        v-if="confirmingRemoval"
+        role="alertdialog"
+        class="rounded-lg border border-error/30 p-3 space-y-3"
+      >
+        <p>{{ t('patients.legalGuardian.confirmRemove', { name: registeredName }) }}</p>
+        <div class="flex gap-2">
+          <UButton
+            variant="outline"
+            color="neutral"
+            :disabled="busy"
+            @click="confirmingRemoval = false"
+          >
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton
+            data-test="guardian-confirm-remove"
+            color="error"
+            :loading="busy"
+            @click="emit('remove')"
+          >
+            {{ t('patients.legalGuardian.remove') }}
+          </UButton>
+        </div>
+      </div>
     </div>
 
     <div
