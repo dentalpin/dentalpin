@@ -88,8 +88,12 @@ async def on_treatment_performed(data: dict, db) -> None:
             len(skipped),
             data.get("treatment_id"),
         )
+    # A per-tooth link describes one tooth. Global treatments and older
+    # events without a strategy or tooth list still consume one link quantity.
+    teeth = data.get("tooth_numbers")
+    units = len(teeth) if data.get("pricing_strategy") == "per_tooth" and teeth else 1
     links: list[tuple[UUID, Decimal]] = [
-        (row.inventory_item_id, Decimal(str(row.quantity))) for row in rows if row.is_active
+        (row.inventory_item_id, Decimal(str(row.quantity)) * units) for row in rows if row.is_active
     ]
     if not links:
         return

@@ -1056,6 +1056,9 @@ class TreatmentService:
                 if treatment.catalog_item_id
                 else None,
                 "tooth_numbers": [t.tooth_number for t in treatment.teeth],
+                "pricing_strategy": treatment.catalog_item.pricing_strategy
+                if treatment.catalog_item
+                else None,
                 "budget_item_id": str(treatment.budget_item_id)
                 if treatment.budget_item_id
                 else None,

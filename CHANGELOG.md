@@ -112,6 +112,7 @@ clinic tablet, and more control over online booking and reminders. Thanks
 
 ### Fixed
 
+- **Treatment consumables:** performing three crowns priced per tooth now deducts three times the linked quantity. Other pricing strategies still deduct once per treatment (#1363).
 - **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
 - **Recalls:** the summary cards open the list they count, a switch shows completed recalls, and the screen is now called "Patients to contact" (#1980, thanks @ricksesp).
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
