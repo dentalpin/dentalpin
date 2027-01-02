@@ -92,6 +92,12 @@ Escribe el nombre completo y el teléfono. Si el contacto elegido no tiene telé
 
 Para editar el tutor registrado, pulsa el lápiz de la tarjeta. **Cambiar por otro** abre el buscador y conserva el borrador. Confirma la sustitución para copiar otro contacto. Guardar un formulario vacío o sin cambios cierra la ventana. Para quitar al tutor, pulsa **Eliminar tutor** y confirma.
 
+### Facturar al tutor legal
+
+En **Datos → Administración**, si la ficha tiene tutor, abre **Editar** y elige **Usar datos del tutor**. Si no hay datos de facturación también puedes usar el enlace de la tarjeta. La copia no se guarda hasta pulsar **Guardar**. Si ya había datos, revisa la comparación y confirma antes de sustituirlos. Para evitar mezclar destinatarios, la sustitución vacía los datos anteriores.
+
+El tutor debe tener DNI/NIE; si falta, abre **Editar tutor legal** y añádelo. Su dirección se copia en una sola línea en Calle: revisa ciudad y código postal, o usa los del paciente si comparten domicilio. Si no tiene dirección, se usa la del paciente; si no tiene correo, se usa el correo del paciente, si existe. Las facturas ya emitidas no cambian. Una edición posterior del tutor tampoco actualiza automáticamente los datos de facturación.
+
 ## Ventana «Familia»
 
 Desde la ficha de un hijo — mediante el botón **Familia** en la tarjeta de *Tutor legal* o la entrada **Familia** en el menú **Acciones** de la cabecera — recepción puede aplicar un mismo tutor legal hasta a 10 hermanos de una vez y, si el módulo **Relaciones** está instalado, crear los enlaces de hermanos y de padre/madre en un único flujo guiado:

@@ -92,6 +92,12 @@ Enter the full name and phone number. If the selected contact has no phone numbe
 
 To edit a registered guardian, use the pencil on the guardian card. **Choose another** opens the search and keeps the draft. Confirm replacement to copy another contact. Saving an empty or unchanged form closes it. To remove the guardian, select **Remove guardian** and confirm.
 
+### Invoice the legal guardian
+
+In **Info → Administration**, open **Edit** and choose **Use guardian details** when a guardian is present. If billing details are empty, the card also offers a link. The copy is not saved until you press **Save**. If billing details already exist, review the comparison and confirm replacement; the old fields are cleared to avoid mixing recipients.
+
+The guardian needs a tax ID; if it is missing, open **Edit legal guardian** and add it. Their address is copied into the street line: review the city and postal code, or use the patient's if they share a home. If the guardian has no address, the patient's address is used; if they have no email, the patient's email is used if available. Previously issued invoices do not change. Later guardian edits do not update billing details automatically.
+
 ## Family window
 
 From a child's record — via the **Family** button in the *Legal guardian* card or the **Family** item in the header **Actions** menu — reception can assign one legal guardian to up to 10 siblings at once and, when the **Relationships** module is installed, create sibling-to-sibling and parent-to-child links in a single guided flow:
