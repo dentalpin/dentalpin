@@ -1,5 +1,6 @@
 """Smoke tests for the treatment plan module after the Treatment refactor."""
 
+from datetime import date
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -9,12 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership
+from app.modules.budget.models import Budget
 from app.modules.catalog.models import (
     TreatmentCatalogItem,
     TreatmentCategory,
     TreatmentOdontogramMapping,
     VatType,
 )
+from app.modules.treatment_plan.models import TreatmentPlan
 
 
 async def _ensure_clinic_and_patient(
@@ -636,26 +639,72 @@ async def test_delete_plan_removes_planned_treatments_from_odontogram(
 
 
 @pytest.mark.asyncio
-async def test_delete_refuses_non_draft_plans(
+async def test_delete_confirmed_and_active_plans(
     client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
 ) -> None:
-    """Only a draft plan can be deleted: a confirmed or active one is closed (#1565)."""
+    """A confirmed or active plan can be deleted; its open quote is withdrawn."""
     base = "/api/v1/treatment_plan/treatment-plans"
     plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
     r = await client.post(f"{base}/{plan_id}/confirm", headers=auth_headers, json={})
     assert r.status_code == 200, r.text
     budget_id = await _send_plan_budget(client, auth_headers, plan_id)
 
+    r = await client.get(f"{base}/{plan_id}/deletion-preview", headers=auth_headers)
+    assert r.json()["data"]["blockers"] == []
     r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
-    assert r.status_code == 409, r.text
-    assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 200
+    assert r.status_code == 204, r.text
+    assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 404
     r = await client.get(f"/api/v1/budget/budgets/{budget_id}", headers=auth_headers)
-    assert r.json()["data"]["status"] == "sent"
+    assert r.json()["data"]["status"] == "cancelled"
 
     active_id, _ = await _create_plan_with_items(client, auth_headers, setup, [15])
     await _activate_plan(client, auth_headers, db_session, active_id)
+    # Activation needs an accepted quote, which blocks deletion until it is cancelled.
     r = await client.delete(f"{base}/{active_id}", headers=auth_headers)
     assert r.status_code == 409, r.text
+    active = await db_session.get(TreatmentPlan, UUID(active_id))
+    await db_session.refresh(active, ["budget"])
+    active.budget.status = "cancelled"
+    await db_session.commit()
+    r = await client.delete(f"{base}/{active_id}", headers=auth_headers)
+    assert r.status_code == 204, r.text
+
+
+@pytest.mark.asyncio
+async def test_delete_refuses_finished_plans_and_accepted_quotes(
+    client: AsyncClient, auth_headers: dict, setup: dict, db_session: AsyncSession
+) -> None:
+    """A completed plan or one with an accepted quote answers 409 with its blocker."""
+    base = "/api/v1/treatment_plan/treatment-plans"
+    plan_id, _ = await _create_plan_with_items(client, auth_headers, setup, [16])
+    await _activate_plan(client, auth_headers, db_session, plan_id)
+    plan = await db_session.get(TreatmentPlan, UUID(plan_id))
+    plan.status = "completed"
+    await db_session.commit()
+    r = await client.get(f"{base}/{plan_id}/deletion-preview", headers=auth_headers)
+    assert "status" in r.json()["data"]["blockers"]
+    r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
+    assert r.status_code == 409, r.text
+
+    plan.status = "active"
+    await db_session.commit()
+    budget = Budget(
+        clinic_id=plan.clinic_id,
+        patient_id=plan.patient_id,
+        created_by=plan.created_by,
+        budget_number=f"B-{uuid4()}",
+        valid_from=date.today(),
+        status="accepted",
+    )
+    db_session.add(budget)
+    await db_session.flush()
+    plan.budget_id = budget.id
+    await db_session.commit()
+    r = await client.get(f"{base}/{plan_id}/deletion-preview", headers=auth_headers)
+    assert r.json()["data"]["blockers"] == ["budget_accepted"]
+    r = await client.delete(f"{base}/{plan_id}", headers=auth_headers)
+    assert r.status_code == 409, r.text
+    assert (await client.get(f"{base}/{plan_id}", headers=auth_headers)).status_code == 200
 
 
 @pytest.mark.asyncio

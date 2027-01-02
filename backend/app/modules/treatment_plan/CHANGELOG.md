@@ -3,6 +3,7 @@
 ## Unreleased
 - refactor: `validate_bookable_items` accepts no patient (an appointment without one); every item is refused then.
 - fix: `PATCH /treatment-plans/{id}/status` only completes a plan whose items are all completed or cancelled, or archives a completed one. Confirm, reopen, close and reactivate answer 400 and name their own endpoint; a plan becomes active when its quote is accepted.
+- feat(#2034): delete draft, pending, active and closed plans, not only drafts. The deletion preview returns `blockers` (`status`, `budget_accepted`, `booked`) and the delete answers 409 while one applies; the screen explains them. The trash button is also in the plan's menu. A patient's plan list breaks `created_at` ties by `plan_number`, so imported plans no longer shuffle.
 - feat(#1948): register the "plans without an appointment" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - fix(#1840): subscribe to `odontogram.treatment.deleted` (transactional) and refuse direct odontogram deletion (409) when the treatment belongs to a live treatment plan or a completed plan item; internal plan cleanups pass `check_links=False`.
