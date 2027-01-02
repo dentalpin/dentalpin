@@ -56,7 +56,8 @@ se emite un abono.
   dirección fiscal y serie + número (en `issued`). Si el pagador no
   es el paciente se ve un chip *Pagador distinto*.
 - **Cobros enlazados.** Listado de `invoice_payments` con importe y
-  método, y el botón **Cobrar** (facturas `issued`/`partial`). El
+  método (las líneas reembolsadas o reembolsadas parcialmente muestran el
+  importe original tachado junto al neto y su etiqueta), y el botón **Cobrar** (facturas `issued`/`partial`). El
   cobro se registra en el módulo `payments` y se enlaza aquí en la
   misma operación. Si la factura nació de un presupuesto, el cobro
   se asigna a ese presupuesto: la tarjeta *Cobrado* del presupuesto

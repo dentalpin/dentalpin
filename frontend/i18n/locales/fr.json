@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "Banque en ligne",
         "other": "Autre"
-      }
+      },
+      "refunded": "Remboursé",
+      "partiallyRefunded": "Partiellement remboursé"
     },
     "creditNote": {
       "title": "Avoir",

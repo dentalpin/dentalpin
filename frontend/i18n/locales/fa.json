@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "اینترنت‌بانک",
         "other": "سایر"
-      }
+      },
+      "refunded": "بازپرداخت‌شده",
+      "partiallyRefunded": "بازپرداخت جزئی"
     },
     "creditNote": {
       "title": "فاکتور برگشتی",

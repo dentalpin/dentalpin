@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "नेट बैंकिंग",
         "other": "अन्य"
-      }
+      },
+      "refunded": "धनवापसी",
+      "partiallyRefunded": "आंशिक धनवापसी"
     },
     "creditNote": {
       "title": "क्रेडिट नोट",

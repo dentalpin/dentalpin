@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "Netbank",
         "other": "Egyéb"
-      }
+      },
+      "refunded": "Visszatérítve",
+      "partiallyRefunded": "Részben visszatérítve"
     },
     "creditNote": {
       "title": "Jóváíró számla",

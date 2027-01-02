@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "Online-Banking",
         "other": "Sonstige"
-      }
+      },
+      "refunded": "Erstattet",
+      "partiallyRefunded": "Teilweise erstattet"
     },
     "creditNote": {
       "title": "Stornorechnung",

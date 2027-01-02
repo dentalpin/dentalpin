@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "Bankowość internetowa",
         "other": "Inna"
-      }
+      },
+      "refunded": "Zwrócono",
+      "partiallyRefunded": "Częściowo zwrócono"
     },
     "creditNote": {
       "title": "Faktura korygująca",

@@ -3320,7 +3320,9 @@
         "upi": "UPI",
         "netbanking": "网上银行",
         "other": "其他"
-      }
+      },
+      "refunded": "已退款",
+      "partiallyRefunded": "部分退款"
     },
     "creditNote": {
       "title": "贷项通知单",
