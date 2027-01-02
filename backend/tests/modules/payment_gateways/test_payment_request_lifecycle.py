@@ -7,17 +7,19 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
 
+from app.modules.budget.models import Budget
 from app.modules.payment_gateways.adapters import GatewayConfirmation, GatewayWebhookEvent
 from app.modules.payment_gateways.constants import (
     PaymentRequestState,
     PaymentRequestTransitionError,
 )
 from app.modules.payment_gateways.service import GatewayError, PaymentRequestService
-from app.modules.payments.models import Payment
+from app.modules.payments.models import Payment, PaymentAllocation
 
 from .conftest import make_confirmation
 
@@ -160,6 +162,45 @@ async def test_adapter_failure_marks_request_failed_and_persists(
     ).scalar_one()
     assert row.state == PaymentRequestState.FAILED
     assert "provider outage" in row.error_message
+
+
+async def test_capture_after_budget_closes_keeps_original_target(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    budget = Budget(
+        id=uuid4(),
+        clinic_id=gateway_clinic.id,
+        patient_id=gateway_patient.id,
+        budget_number=f"PRES-{uuid4().hex[:6]}",
+        status="accepted",
+        valid_from=date.today(),
+        created_by=gateway_user_id,
+        total=Decimal("500.00"),
+    )
+    db_session.add(budget)
+    await db_session.flush()
+    target = {"target_type": "budget", "target_id": str(budget.id), "amount": "500.00"}
+    request = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        allocations=[target],
+    )
+    budget.status = "expired"
+    await db_session.flush()
+
+    await PaymentRequestService.confirm(
+        db_session, request=request, confirmation=make_confirmation(amount=Decimal("500.00"))
+    )
+
+    assert request.state == PaymentRequestState.SUCCEEDED
+    assert request.allocation_input == [target]
+    allocation = await db_session.scalar(
+        select(PaymentAllocation).where(PaymentAllocation.payment_id == request.payment_id)
+    )
+    assert allocation.budget_id == budget.id
 
 
 async def test_confirm_creates_exactly_one_payment(

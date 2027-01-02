@@ -1130,6 +1130,7 @@ async def apply_payment_to_invoice(
             reference=payload.reference,
             notes=payload.notes,
             context={"prefer_invoice_id": str(invoice_id)},
+            allow_closed_budget=from_budget,
         )
     except PaymentWorkflowError as exc:
         raise HTTPException(status_code=422, detail=str(exc))

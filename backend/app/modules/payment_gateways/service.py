@@ -429,6 +429,17 @@ class PaymentRequestService:
             captured_at = captured_at.replace(tzinfo=UTC)
         clinic_tz = await _get_clinic_tz(db, request.clinic_id)
 
+        # JSON storage serializes budget UUIDs as strings. Restore the
+        # identifiers before checking ownership, without changing the request.
+        allocations = []
+        for item in request.allocation_input:
+            if item["target_type"] == "budget" and item.get("target_id") is not None:
+                try:
+                    item = {**item, "target_id": UUID(str(item["target_id"]))}
+                except ValueError as exc:
+                    raise GatewayError("Invalid budget target") from exc
+            allocations.append(item)
+
         try:
             payment = await record_payment(
                 db,
@@ -439,7 +450,8 @@ class PaymentRequestService:
                 method=confirmation.confirmed_method,
                 payment_date=captured_at.astimezone(clinic_tz).date(),
                 recorded_by=recorded_by or request.created_by,
-                allocations=request.allocation_input,
+                allocations=allocations,
+                allow_closed_budget=True,
                 reference=f"{request.provider_key}:{confirmation.provider_payment_reference}"[:100],
                 notes=None,
                 context=request.context,

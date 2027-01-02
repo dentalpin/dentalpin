@@ -5,7 +5,7 @@ Service-level invariants:
 - ``Σ refund.amount ≤ payment.amount``
 - The patient belongs to the payment's ``clinic_id``.
 - Allocations to ``target_type='budget'`` must reference a budget in
-  the same ``clinic_id``.
+  the same clinic and for the same patient.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from app.modules.patients.models import Patient
 
 from .models import Payment, PaymentAllocation, PaymentHistory, Refund
 
+CLOSED_BUDGET_STATUSES: frozenset[str] = frozenset({"cancelled", "rejected", "expired"})
+
 
 class PaymentWorkflowError(ValueError):
     """Raised when a payment workflow precondition fails (400/422)."""
@@ -38,27 +40,61 @@ async def _validate_allocations_for_clinic(
     db: AsyncSession,
     clinic_id: UUID,
     allocations: list[dict],
+    *,
+    patient_id: UUID,
+    allow_closed_budget: bool = False,
+    existing: list[PaymentAllocation] | None = None,
 ) -> None:
-    """Confirm every budget target exists and belongs to ``clinic_id``."""
-    budget_ids = {
-        a["target_id"]
-        for a in allocations
-        if a["target_type"] == "budget" and a.get("target_id") is not None
-    }
-    if not budget_ids:
+    """Check ownership even for issued invoices and captured funds."""
+    requested: dict[UUID, Decimal] = {}
+    for item in allocations:
+        if item["target_type"] != "budget":
+            continue
+        bid = item.get("target_id")
+        if bid is None:
+            raise PaymentWorkflowError("Budget allocation requires a target")
+        requested[bid] = requested.get(bid, Decimal("0")) + Decimal(str(item["amount"]))
+    if not requested:
         return
 
+    # Compare totals per budget so splitting a row cannot bypass the cap.
+    previous: dict[UUID, Decimal] = {}
+    for allocation in existing or []:
+        if allocation.budget_id is not None:
+            bid = allocation.budget_id
+            previous[bid] = previous.get(bid, Decimal("0")) + allocation.amount
+
     result = await db.execute(
-        select(Budget.id, Budget.clinic_id, Budget.status).where(Budget.id.in_(budget_ids))
+        select(
+            Budget.id,
+            Budget.clinic_id,
+            Budget.patient_id,
+            Budget.status,
+            Budget.deleted_at,
+        ).where(Budget.id.in_(list(requested)))
     )
     rows = {row.id: row for row in result.all()}
 
-    for bid in budget_ids:
+    for bid, amount in requested.items():
         row = rows.get(bid)
-        if row is None:
+        if row is None or row.deleted_at is not None:
             raise PaymentWorkflowError(f"Budget {bid} not found")
         if row.clinic_id != clinic_id:
             raise PaymentWorkflowError(f"Budget {bid} belongs to another clinic")
+        if row.patient_id != patient_id:
+            raise PaymentWorkflowError(
+                f"Budget {bid} belongs to another patient. "
+                "Choose an active budget for this patient or keep the payment on account."
+            )
+        if (
+            row.status in CLOSED_BUDGET_STATUSES
+            and not allow_closed_budget
+            and amount > previous.get(bid, Decimal("0"))
+        ):
+            raise PaymentWorkflowError(
+                f"Budget {bid} is {row.status} and cannot receive payments. "
+                "Choose an active budget or keep the payment on account."
+            )
 
 
 def _allocations_sum(allocations: list[dict]) -> Decimal:
@@ -116,6 +152,7 @@ async def record_payment(
     notes: str | None = None,
     context: dict | None = None,
     idempotency_key: str | None = None,
+    allow_closed_budget: bool = False,
 ) -> Payment:
     """Create a Payment with its allocations transactionally.
 
@@ -123,6 +160,9 @@ async def record_payment(
     already exists for the clinic, that payment is returned and nothing
     is written — a gateway callback / agent retry / public-API retry can
     never double-record money.
+
+    Only issued-invoice collection and confirmed gateway captures may set
+    ``allow_closed_budget``. Never derive this from user-supplied context.
 
     Each item of ``allocations`` is ``{target_type, target_id?, amount}``.
     ``context`` is an opaque dict echoed into every ``payment.allocated``
@@ -160,7 +200,9 @@ async def record_payment(
     if patient is None:
         raise PaymentWorkflowError("Patient not found")
 
-    await _validate_allocations_for_clinic(db, clinic_id, allocations)
+    await _validate_allocations_for_clinic(
+        db, clinic_id, allocations, patient_id=patient_id, allow_closed_budget=allow_closed_budget
+    )
 
     payment = Payment(
         clinic_id=clinic_id,
@@ -282,7 +324,9 @@ async def reallocate_payment(
     if _allocations_sum(new_allocations) != payment.amount:
         raise PaymentWorkflowError("New allocations must sum to payment.amount")
 
-    await _validate_allocations_for_clinic(db, clinic_id, new_allocations)
+    await _validate_allocations_for_clinic(
+        db, clinic_id, new_allocations, patient_id=payment.patient_id, existing=payment.allocations
+    )
 
     previous_state = [
         {

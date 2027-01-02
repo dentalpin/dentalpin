@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#2013): Check patient and clinic ownership on every budget allocation. Reject new manual allocations and increases on closed quotes while allowing existing amounts to stay or decrease.
+
 - fix(#1840): `on_treatment_deleted` refuses direct odontogram deletion (409) when the treatment has session earned entries (`source_session_id IS NOT NULL`); standalone NULL-session rows continue to be un-booked in the same transaction (#896).
 
 - fix: Show translated payment methods in the patient ledger timeline.

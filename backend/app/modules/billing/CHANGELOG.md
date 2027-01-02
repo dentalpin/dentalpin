@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix(#2013): Keep issued invoices collectible after their underlying quote closes.
+
 - fix(#2004): expose per-link `refunded_amount` and `net_amount` on `InvoicePaymentResponse` (computed via `refund_shares_for_payments`, so refunds made after the link count too) and mark refunded / partially refunded payment lines with the original amount struck through, the net amount and a badge on the invoice detail and on the patient billing summary.
 - fix(#1840): subscribe to `odontogram.treatment.deleted` (transactional) and refuse direct odontogram deletion (409) when an active invoice covers a budget item for that treatment.
 
