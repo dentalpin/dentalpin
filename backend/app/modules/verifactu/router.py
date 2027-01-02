@@ -578,12 +578,12 @@ async def retry_all_rejected(
     _: Annotated[None, Depends(require_permission("verifactu.queue.manage"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> ApiResponse[dict]:
-    """Bulk-regenerate every ``rejected`` record for the current clinic.
+    """Bulk-regenerate eligible ``rejected`` records for the current clinic.
 
-    Use case: clinic activated Verifactu with a mistyped NIF and 50
-    invoices got rejected at once. Admin fixes the NIF in clinic
-    settings then triggers this endpoint to re-queue them all in one
-    click. Capped at 200 records per call to bound the transaction.
+    Capped at 200 records per call to bound the transaction. Records that
+    already have chained successors (i.e. are not the chain head) are
+    refused by :func:`regenerate_record` and reported in ``failed`` so
+    bulk retries cannot break the hash chain.
     """
 
     from .hook import regenerate_record
