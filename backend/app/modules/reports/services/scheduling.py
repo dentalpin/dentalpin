@@ -248,9 +248,18 @@ class SchedulingReportService:
                 func.coalesce(
                     func.sum(case((Appointment.status == "completed", 1), else_=0)), 0
                 ).label("completed_count"),
-                # Sum duration in minutes
+                # Sum duration in minutes (completed appointments only, matching get_hours_by_professional)
                 func.coalesce(
-                    func.sum(extract("epoch", Appointment.end_time - Appointment.start_time) / 60),
+                    func.sum(
+                        case(
+                            (
+                                Appointment.status == "completed",
+                                extract("epoch", Appointment.end_time - Appointment.start_time)
+                                / 60,
+                            ),
+                            else_=0,
+                        )
+                    ),
                     0,
                 ).label("total_minutes"),
             )
