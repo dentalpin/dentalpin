@@ -8,6 +8,7 @@ import type {
   PatientAddress,
   PatientBillingAddress
 } from '~~/app/types'
+import { guardianServerErrors, isEmptyGuardian } from '~/utils/legalGuardian'
 import { errorMessage } from '~~/app/utils/error'
 
 type SectionType = 'demographics' | 'emergency' | 'guardian' | 'billing' | 'medical'
@@ -40,7 +41,7 @@ const isSubmitting = ref(false)
 const sectionTitles: Record<SectionType, string> = {
   demographics: 'patients.editDemographics',
   emergency: 'patients.editEmergencyContact',
-  guardian: 'patients.editLegalGuardian',
+  guardian: 'patients.legalGuardian.title',
   billing: 'patients.editBilling',
   medical: 'patients.editMedicalHistory'
 }
@@ -87,6 +88,22 @@ const emergencyForm = ref<EmergencyContact | null>(null)
 
 // Form data for legal guardian
 const guardianForm = ref<LegalGuardian | null>(null)
+const guardianEditor = ref<{
+  canSave: boolean
+  needsReview: boolean
+  reviewFields: () => void
+  showServerErrors: (fields: ReturnType<typeof guardianServerErrors>['fields']) => void
+}>()
+const originalGuardian = ref<LegalGuardian | null>(null)
+const guardianError = ref(false)
+const guardianUnchanged = computed(() => {
+  const draft = guardianForm.value
+  const original = originalGuardian.value
+  if (!draft) return true
+  if (!original) return isEmptyGuardian(draft)
+  return (['name', 'relationship', 'dni', 'phone', 'email', 'address', 'notes'] as const)
+    .every(field => (draft[field] ?? '') === (original[field] ?? ''))
+})
 
 // The form edits in place, so it gets its own copy: Cancel discards it (#1045).
 const medicalDraft = ref<MedicalHistory | null>(null)
@@ -159,7 +176,9 @@ function initializeForm() {
   } else if (props.section === 'emergency') {
     emergencyForm.value = props.patient.emergency_contact ? { ...props.patient.emergency_contact } : null
   } else if (props.section === 'guardian') {
-    guardianForm.value = props.patient.legal_guardian ? { ...props.patient.legal_guardian } : null
+    originalGuardian.value = props.patient.legal_guardian ? { ...props.patient.legal_guardian } : null
+    guardianForm.value = originalGuardian.value ? { ...originalGuardian.value } : null
+    guardianError.value = false
   } else if (props.section === 'medical') {
     medicalDraft.value = props.medicalHistory
       ? JSON.parse(JSON.stringify(props.medicalHistory)) as MedicalHistory
@@ -205,7 +224,14 @@ function closeModal() {
   emit('update:open', false)
 }
 
-async function handleSave() {
+async function handleSave(removeGuardian = false) {
+  if (isSubmitting.value) return
+  if (props.section === 'guardian') {
+    if (removeGuardian && !originalGuardian.value) return
+    if (!removeGuardian && guardianUnchanged.value) return closeModal()
+    if (!removeGuardian && !canSave.value) return
+    guardianError.value = false
+  }
   if (props.section === 'medical') {
     if (medicalDraft.value) emit('saveMedical', medicalDraft.value)
     return
@@ -237,12 +263,11 @@ async function handleSave() {
       }
     } else if (props.section === 'guardian') {
       endpoint = `/api/v1/patients_clinical/patients/${props.patient.id}/legal-guardian`
-      if (guardianForm.value) {
-        updateData = guardianForm.value
-      } else {
-        if (!props.patient.legal_guardian) return closeModal()
+      if (removeGuardian) {
         method = 'del'
         updateData = null
+      } else {
+        updateData = guardianForm.value
       }
     } else if (props.section === 'billing') {
       const billingAddress = addressPayload(billingForm.billing_address)
@@ -278,6 +303,13 @@ async function handleSave() {
     await nextTick()
     emit('save', props.section, (updateData ?? {}) as Record<string, unknown>)
   } catch (error: unknown) {
+    const failure = error as { statusCode?: number, data?: { detail?: unknown } }
+    if (props.section === 'guardian' && failure.statusCode === 422) {
+      const { fields, general } = guardianServerErrors(failure.data?.detail)
+      guardianError.value = general
+      guardianEditor.value?.showServerErrors(fields)
+      return
+    }
     toast.add({
       title: t('common.error'),
       description: errorMessage(error, t('common.serverError')),
@@ -309,6 +341,7 @@ const billingPlaceholders = computed(() => {
 })
 
 const canSave = computed(() => {
+  if (props.section === 'guardian') return guardianEditor.value?.canSave ?? false
   if (props.section === 'medical') return medicalDraft.value !== null
   if (props.section === 'demographics') {
     return demographicsForm.first_name && demographicsForm.last_name
@@ -511,11 +544,21 @@ const canSave = computed(() => {
         <!-- Legal Guardian Form -->
         <div
           v-else-if="section === 'guardian'"
-          class="space-y-4 max-h-[65vh] overflow-y-auto pe-1"
+          class="space-y-4 max-h-[calc(100dvh-16rem)] sm:max-h-[65vh] overflow-y-auto pe-1"
         >
+          <p
+            v-if="guardianError"
+            role="alert"
+            class="text-sm text-error"
+          >
+            {{ t('patients.legalGuardian.errors.general') }}
+          </p>
           <LegalGuardianForm
+            ref="guardianEditor"
             v-model="guardianForm"
+            :busy="isSubmitting"
             :exclude-patient-id="patient?.id"
+            @remove="handleSave(true)"
           />
         </div>
 
@@ -612,6 +655,15 @@ const canSave = computed(() => {
         </div>
 
         <template #footer>
+          <button
+            v-if="section === 'guardian' && !canSave && !isSubmitting && guardianEditor?.needsReview"
+            type="button"
+            data-test="guardian-review"
+            class="mb-2 text-left text-sm text-muted hover:underline"
+            @click="guardianEditor.reviewFields()"
+          >
+            {{ t('patients.legalGuardian.saveHelp') }}
+          </button>
           <div class="flex justify-end gap-3">
             <UButton
               variant="outline"
@@ -623,7 +675,9 @@ const canSave = computed(() => {
             <UButton
               :loading="isSubmitting || isSavingMedical"
               :disabled="!canSave"
-              @click="handleSave"
+              :aria-disabled="!canSave"
+              :class="{ 'opacity-50': section === 'guardian' && !canSave }"
+              @click="handleSave()"
             >
               {{ t('common.save') }}
             </UButton>
