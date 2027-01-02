@@ -108,6 +108,7 @@ duration-only edit uses the saved start instant to compute the new end.
 - `appointment.status_changed` — published alongside specific status events; payload carries `from_status`/`to_status`/`changed_at`/`changed_by`
 - `appointment.cabinet_changed` — cabinet (re)assignment, payload includes `from_cabinet_id`/`to_cabinet_id` (nullable)
 - `agenda.visit_note_updated` — visit-level note (reuses `AppointmentTreatment.notes`)
+- `agenda.day_sheet_printed` — a daily sheet PDF was generated; payload `clinic_id`, `user_id`, `date`, `professional_ids`, `fields`, `appointment_count` (no patient data). Optional sheet blocks come from `day_sheet_registry` providers registered in other modules' `on_activate` (agenda cannot import them).
 
 ## Events consumed
 

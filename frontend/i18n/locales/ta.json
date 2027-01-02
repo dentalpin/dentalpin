@@ -1443,6 +1443,42 @@
       "pendingRemove": "-{count} நாள் நீக்க | -{count} நாட்கள் நீக்க",
       "saved": "வருகை நாட்கள் சேமிக்கப்பட்டன",
       "saveError": "வருகை நாட்களைச் சேமிக்க முடியவில்லை"
+    },
+    "daySheet": {
+      "title": "Daily sheet",
+      "button": "Daily sheet",
+      "back": "Back to the agenda",
+      "print": "Print / save PDF",
+      "professional": "Professional",
+      "allProfessionals": "All (one sheet per professional)",
+      "day": "Day",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "content": "Content",
+      "presetSimple": "Agenda only",
+      "presetPrep": "Preparation",
+      "showTreatment": "Scheduled treatment",
+      "fields": {
+        "notes": "Appointment notes",
+        "last_treatment": "Last treatment",
+        "ortho": "Orthodontic instalments"
+      },
+      "notAllowed": "Your role cannot see this data, so it is not printed either.",
+      "privacyNotice": "The sheet carries health data: it is printed with a confidentiality notice.",
+      "loadError": "The sheet could not be loaded.",
+      "printError": "The PDF could not be generated.",
+      "empty": "No appointments for this day.",
+      "count": "{count} appointments",
+      "time": "Time",
+      "patient": "Patient",
+      "treatment": "Scheduled treatment",
+      "extra": "Consultation notes",
+      "none": "— no treatment indicated —",
+      "noPatient": "No patient",
+      "years": "{count} years",
+      "gap": "Free · {minutes} min",
+      "approximate": "Migrated from the previous system: approximate.",
+      "privacyNoticeRecorded": "The sheet carries health data: it is printed with a confidentiality notice and the Activity log records who printed it and what it included."
     }
   },
   "dashboard": {

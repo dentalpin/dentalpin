@@ -53,6 +53,7 @@ class EventType:
     # carries from_cabinet_id / to_cabinet_id / changed_at / changed_by;
     # either cabinet id can be null (first assignment or an unassign).
     APPOINTMENT_CABINET_CHANGED = "appointment.cabinet_changed"
+    AGENDA_DAY_SHEET_PRINTED = "agenda.day_sheet_printed"
 
     # Treatment events (for future use)
     TREATMENT_COMPLETED = "treatment.completed"

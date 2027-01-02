@@ -76,6 +76,7 @@
       "name": "agenda",
       "path": "/module_layers/agenda/frontend",
       "routes": [
+        "/appointments/day-sheet",
         "/appointments",
         "/p/check-in/:token"
       ]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat(#1993): registers a provider for the agenda daily sheet with the orthodontic instalment (`9 of 18 done`), counted on the plan line linked to the case (gated by `orthodontics.cases.read`).
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1733): new READ tool `list_patient_ortho_cases` (wraps `OrthoCaseService.list_for_patient`, `orthodontics.cases.read`) returns a patient's case ids, so the copilot can call `get_ortho_case_status` / `register_ortho_control` on a case whose control is not overdue; only `list_overdue_ortho_controls` returned case ids before.
 - fix(#1648): the case sheet's photo upload sends a `title` (file name without extension) and `media_category=clinical` to `POST /media/patients/{id}/photos`; it sent only `file` and `media_kind`, so every upload was refused (422, then 400) and nothing was attached to the case.

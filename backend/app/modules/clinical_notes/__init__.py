@@ -66,6 +66,12 @@ class ClinicalNotesModule(BaseModule):
         from .owner_resolvers import register as register_attachment_owners
 
         register_attachment_owners()
+        # Appointment notes for agenda's daily sheet (agenda ∈ depends).
+        from app.modules.agenda.day_sheet import day_sheet_registry
+
+        from .day_sheet_provider import AppointmentNotesDaySheetProvider
+
+        day_sheet_registry.register(AppointmentNotesDaySheetProvider())
 
     def get_models(self) -> list:
         return [ClinicalNote]

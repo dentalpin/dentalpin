@@ -1443,6 +1443,42 @@
       "pendingRemove": "-{count} día por quitar | -{count} días por quitar",
       "saved": "Días de visita guardados",
       "saveError": "No se pudieron guardar los días de visita"
+    },
+    "daySheet": {
+      "title": "Listado del día",
+      "button": "Listado del día",
+      "back": "Volver a la agenda",
+      "print": "Imprimir / guardar PDF",
+      "professional": "Profesional",
+      "allProfessionals": "Todos (una hoja por profesional)",
+      "day": "Día",
+      "previousDay": "Día anterior",
+      "nextDay": "Día siguiente",
+      "content": "Contenido",
+      "presetSimple": "Solo agenda",
+      "presetPrep": "Preparación",
+      "showTreatment": "Tratamiento programado",
+      "fields": {
+        "notes": "Notas de la cita",
+        "last_treatment": "Último tratamiento",
+        "ortho": "Cuotas de ortodoncia"
+      },
+      "notAllowed": "Tu rol no puede ver este dato, así que tampoco sale en el papel.",
+      "privacyNotice": "El papel lleva datos de salud: sale con aviso de confidencialidad.",
+      "loadError": "No se pudo cargar el listado.",
+      "printError": "No se pudo generar el PDF.",
+      "empty": "No hay citas para este día.",
+      "count": "{count} citas",
+      "time": "Hora",
+      "patient": "Paciente",
+      "treatment": "Tratamiento programado",
+      "extra": "Datos para la consulta",
+      "none": "— sin tratamiento indicado —",
+      "noPatient": "Sin paciente",
+      "years": "{count} años",
+      "gap": "Hueco · {minutes} min",
+      "approximate": "Dato migrado del programa anterior: orientativo.",
+      "privacyNoticeRecorded": "El papel lleva datos de salud: sale con aviso de confidencialidad y queda anotado en el Registro de actividad quién lo imprimió y qué incluía."
     }
   },
   "dashboard": {

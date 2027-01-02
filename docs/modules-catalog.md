@@ -11,8 +11,8 @@ Maintained by `backend/scripts/generate_catalogs.py`. CI fails if a manifest cha
 | Module | Version | Category | Depends | Install | Removable | Permissions | Emits | Consumes | FE layer |
 |--------|---------|----------|---------|---------|-----------|-------------|-------|----------|----------|
 | `accounting_export` | 0.1.0 | official | billing, payments | manual | yes | 2 | 0 | 0 | yes |
-| `activity_journal` | 0.1.0 | community | — | manual | yes | 1 | 0 | 32 | yes |
-| `agenda` | 0.4.0 | official | patients, catalog, odontogram | auto | no | 4 | 11 | 1 | yes |
+| `activity_journal` | 0.1.0 | community | — | manual | yes | 1 | 0 | 33 | yes |
+| `agenda` | 0.4.0 | official | patients, catalog, odontogram | auto | no | 4 | 12 | 1 | yes |
 | `billing` | 0.1.0 | official | patients, catalog, budget, payments | auto | no | 3 | 3 | 4 | yes |
 | `budget` | 0.1.0 | official | patients, catalog, odontogram | auto | no | 5 | 9 | 4 | yes |
 | `catalog` | 0.1.0 | official | — | auto | no | 3 | 0 | 1 | yes |
@@ -107,6 +107,7 @@ Append-only staff activity log recorded from module events.
   - `activity_journal.read`
 - **Events emitted:** —
 - **Events consumed:**
+  - `agenda.day_sheet_printed`
   - `appointment.cancelled`
   - `appointment.checked_in`
   - `appointment.completed`
@@ -157,6 +158,7 @@ Appointments, scheduling, cabinets.
   - `agenda.cabinets.read`
   - `agenda.cabinets.write`
 - **Events emitted:**
+  - `agenda.day_sheet_printed`
   - `agenda.visit_note_updated`
   - `appointment.cabinet_changed`
   - `appointment.cancelled`
