@@ -35,6 +35,10 @@ leave an orphan entry behind (issue #183).
 | `odontogram.treatment.status_changed` | `payments/events.py::on_treatment_status_changed` | Same as above when `old_status` is `performed` and `new_status` is not (the edit modal can set a performed treatment back to planned). |
 | `treatment_plan.plan_deleted` | `payments/events.py::on_plan_deleted` | With explicit opt-in, delete the listed session/treatment pairs for this clinic and patient in the publisher's transaction. The publisher excludes invoice-linked treatments. NULL-session rows, payments and allocations stay. |
 | `treatment_plan.item_session_completed` | `payments/events.py::on_session_completed` | Upserts one `PatientEarnedEntry` per session, keyed on `(treatment_id, source_session_id)`. Replaced the legacy `treatment_plan.treatment_completed` subscription with the multi-session feature. |
+| `budget.cancelled` | `payments/events.py::on_budget_cancelled` | Reallocates payment allocations targeting the cancelled budget to `on_account` in the same transaction (`release_budget_allocations`, #2012). |
+| `budget.rejected` | `payments/events.py::on_budget_rejected` | Same on budget rejection (#2012). |
+| `budget.expired` | `payments/events.py::on_budget_expired` | Same on budget expiry (#2012). |
+| `budget.renegotiated` | `payments/events.py::on_budget_renegotiated` | Same when a budget is cancelled for renegotiation (#2012). |
 
 **Exactly-once booking.** A treatment's price lands in the earned
 ledger through exactly one of the two paths. Exclusivity is enforced by

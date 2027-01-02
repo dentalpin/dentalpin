@@ -1,6 +1,7 @@
 # Changelog — budget module
 
 ## Unreleased
+- fix(#2012): `BudgetWorkflowService.check_expired_budgets` publishes `budget.expired` transactionally (`db=db`, ADR 0019) so subscribers (such as `payments` releasing allocations to `on_account`) run in the same transaction.
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.

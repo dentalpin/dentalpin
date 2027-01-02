@@ -97,6 +97,10 @@ returning. Enforced by tests in `tests/test_module_tools.py`.
 | `odontogram.treatment.status_changed` | `on_treatment_status_changed` | Same, when `old_status` is `performed` and `new_status` isn't (#896). |
 | `treatment_plan.plan_deleted` | `on_plan_deleted` | Transactional opt-in removal by clinic, patient and eligible session/treatment pair. The publisher checks invoice links. Payments and NULL-session rows stay. |
 | `treatment_plan.item_session_completed` | `on_session_completed` | Upsert per-session `PatientEarnedEntry` keyed on `(treatment_id, source_session_id)`. Replaces the legacy `treatment_plan.treatment_completed` subscription since the multi-session feature — see ADR/changelog. |
+| `budget.cancelled` | `on_budget_cancelled` | Transactional (ADR 0019): reallocate any payment allocations targeting the cancelled budget to `on_account` (`release_budget_allocations`, #2012). |
+| `budget.rejected` | `on_budget_rejected` | Transactional (ADR 0019): same on budget rejection (falls back to `payment.recorded_by` when `rejected_by` is `null` on public-link reject, #2012). |
+| `budget.expired` | `on_budget_expired` | Transactional (ADR 0019): same on budget expiry (#2012). |
+| `budget.renegotiated` | `on_budget_renegotiated` | Transactional (ADR 0019): same when a budget is cancelled for renegotiation (#2012). |
 
 Both handlers require `unit_price`/`price_snapshot` in the payload. If
 the publisher omits it, the entry is skipped with a warning — see
