@@ -11,6 +11,7 @@ from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership
+from app.modules.media import thumbnails
 from app.modules.patients.models import Patient
 
 
@@ -449,3 +450,22 @@ async def test_patch_self_pair_is_400(
         headers=auth_headers,
     )
     assert response.status_code == 400, response.text
+
+
+def test_thumbnail_skips_images_over_the_pixel_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(thumbnails, "MAX_PIXELS", 1_000_000)
+
+    assert thumbnails._render(_png_bytes((1000, 1000)), thumbnails.THUMB_SIZE, 80) is not None
+    assert thumbnails._render(_png_bytes((1001, 1000)), thumbnails.THUMB_SIZE, 80) is None
+
+
+def test_thumbnail_reads_a_large_jpeg_at_a_smaller_size(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(thumbnails, "MAX_PIXELS", 1_000_000)
+    buf = io.BytesIO()
+    Image.new("RGB", (4000, 3000), color=(255, 0, 0)).save(buf, format="JPEG")
+
+    rendered = thumbnails._render(buf.getvalue(), thumbnails.THUMB_SIZE, 80)
+
+    assert rendered is not None
+    with Image.open(io.BytesIO(rendered)) as img:
+        assert img.size == (256, 192)

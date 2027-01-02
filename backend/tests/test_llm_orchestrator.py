@@ -244,6 +244,61 @@ async def test_free_text_tool_excluded_under_redaction() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("category", [ToolCategory.READ, ToolCategory.WRITE])
+@pytest.mark.parametrize("offered", [True, False])
+async def test_only_offered_tools_run(category: ToolCategory, offered: bool) -> None:
+    """A registered tool that was not offered this turn is an unknown tool."""
+    reg = _FakeRegistry({"x.a": _tool("a", ToolCategory.READ), "x.b": _tool("b", category)})
+    provider = _FakeProvider(
+        [[ToolUse("c1", "x.b", {}), Done("tool_use")], [TextDelta("ok"), Done("stop")]]
+    )
+    history = [ProviderMessage(Role.USER, [TextBlock("hi")])]
+
+    events = await _collect(
+        run_turn(
+            ctx=_ctx(reg),
+            provider=provider,
+            system="s",
+            history=history,
+            tool_names=["x.a", "x.b"] if offered else ["x.a"],
+            redactor=Redactor(enabled=True),
+            model="gpt-4.1",
+        )
+    )
+
+    suspended = any(isinstance(e, ConfirmationRequired) for e in events)
+    if offered:
+        assert suspended or reg.calls == [("x.b", {})]
+        return
+    assert reg.calls == []
+    assert not suspended
+    result = history[2].content[0]
+    assert result.is_error and result.content == {"error": "unknown tool: x.b"}
+
+
+@pytest.mark.asyncio
+async def test_free_text_tool_does_not_run_under_redaction() -> None:
+    reg = _FakeRegistry({"x.note": _tool("note", ToolCategory.READ, free_text=True)})
+    provider = _FakeProvider(
+        [[ToolUse("c1", "x.note", {}), Done("tool_use")], [TextDelta("ok"), Done("stop")]]
+    )
+
+    await _collect(
+        run_turn(
+            ctx=_ctx(reg),
+            provider=provider,
+            system="s",
+            history=[ProviderMessage(Role.USER, [TextBlock("hi")])],
+            tool_names=["x.note"],
+            redactor=Redactor(enabled=True),
+            model="gpt-4.1",
+        )
+    )
+
+    assert reg.calls == []
+
+
+@pytest.mark.asyncio
 async def test_budget_exceeded_short_circuits() -> None:
     class _Broke:
         def check(self) -> bool:

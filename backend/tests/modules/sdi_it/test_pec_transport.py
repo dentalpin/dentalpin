@@ -1,6 +1,7 @@
 """PEC transport with fake smtplib/imaplib: message shape, receipt extraction, SDI reply address."""
 
 import email
+import ssl
 from email.message import EmailMessage
 
 import pytest
@@ -112,9 +113,10 @@ def test_extract_receipts_reads_xml_and_zip_attachments_and_ignores_others():
 class _FakeIMAP:
     messages: dict[bytes, bytes] = {}
     flagged: list[bytes] = []
+    contexts: list = []
 
-    def __init__(self, host, port, timeout=None):
-        pass
+    def __init__(self, host, port, ssl_context=None, timeout=None):
+        _FakeIMAP.contexts.append(ssl_context)
 
     def __enter__(self):
         return self
@@ -156,6 +158,22 @@ async def test_poll_receipts_returns_attachments_and_learns_the_sdi_address(monk
     assert _FakeIMAP.flagged == []  # the queue flags them once they are saved
     await pt.mark_seen(CREDS, result.uids)
     assert sorted(_FakeIMAP.flagged) == [b"11", b"12"]
+
+
+@pytest.mark.asyncio
+async def test_every_mailbox_connection_checks_the_certificate(monkeypatch):
+    _FakeIMAP.messages = {}
+    _FakeIMAP.contexts.clear()
+    monkeypatch.setattr(pt.imaplib, "IMAP4_SSL", _FakeIMAP)
+    monkeypatch.setattr(pt.smtplib, "SMTP_SSL", _FakeSMTP)
+
+    await pt.poll_receipts(CREDS)
+    await pt.mark_seen(CREDS, [b"11"])
+    assert (await pt.test_connection(CREDS))["imap"] == "ok"
+
+    assert len(_FakeIMAP.contexts) == 3
+    for context in _FakeIMAP.contexts:
+        assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
 
 
 def test_build_message_subject_is_the_file_stem():

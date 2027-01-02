@@ -72,8 +72,6 @@ async def _send_notification(ctx: AgentContext, params: SendNotificationArgs) ->
         )
     except SendContextError as exc:
         return {"error": exc.code}
-    if built.linked_patient_id is not None and built.linked_patient_id != patient.id:
-        return {"error": "patient_mismatch"}
     context = built.context
 
     msg = await NotificationGateway.enqueue(

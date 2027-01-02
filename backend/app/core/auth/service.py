@@ -1,7 +1,9 @@
 """Authentication service for JWT and password handling."""
 
 import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
@@ -32,6 +34,12 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
     except ValueError:
         return False
+
+
+@lru_cache(maxsize=1)
+def unused_password_hash() -> str:
+    """Hash no password matches, so a login without an account does the same work."""
+    return hash_password(secrets.token_urlsafe(32))
 
 
 # Length beats composition rules (#354): 12 is the floor NIST 800-63B

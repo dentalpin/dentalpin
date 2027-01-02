@@ -1,6 +1,7 @@
 # Changelog — budget module
 
 ## Unreleased
+- fix: `GET /public/budgets/{token}` answers with its own `PublicBudgetDetail` schema (the fields of `PublicBudget` in `usePublicBudget.ts`).
 - feat(#1948): register the "quotes awaiting an answer" counter of the Home Pending card from the module (`registerPendingCounter`).
 
 - feat(#1714): Preview quotes in the detail menu. Send a sent version again without a new version or a second status transition.

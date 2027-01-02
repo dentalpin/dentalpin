@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix: `CopilotMarkdown` keeps only the tags markdown text produces; no images, media or inline styles.
+- fix: `GET /agents/audit` lists the caller's own tool calls; `agents.manage` lists the clinic's (core agent layer).
+- fix: a tool call resolves against the tools of its turn, and a failed call answers with the field and the reason (or the kind of database error) instead of the raw exception text (core agent layer).
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1311): the "a slot just opened up" nudge is created only when the cancelled appointment is later today (clinic time), and it expires when that slot begins. A visit from last week or in three weeks was shown as a free slot today at that hour.
 - fix(#1783): when a confirmed write raises halfway, what its handler had flushed is rolled back before the error is stored. `resume_turn` committed it, so a purchase order receipt that failed on the second line still added the first one to stock.

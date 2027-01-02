@@ -157,6 +157,43 @@ async def test_login_invalid_credentials(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("imported", [False, True])
+async def test_login_checks_a_password_hash_without_a_password(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    imported: bool,
+) -> None:
+    """No account, or an imported one whose password was never set."""
+    from app.core.auth import router as auth_router
+
+    checked: list[str] = []
+
+    def verify(password: str, password_hash: str) -> bool:
+        checked.append(password_hash)
+        return False
+
+    if imported:
+        db_session.add(
+            User(
+                email="nobody@example.com",
+                password_hash="!migration_disabled:x",
+                first_name="I",
+                last_name="M",
+            )
+        )
+        await db_session.commit()
+    monkeypatch.setattr(auth_router, "verify_password", verify)
+    response = await client.post(
+        "/api/v1/auth/login",
+        data={"username": "nobody@example.com", "password": "whatever-password"},
+    )
+    assert response.status_code == 401
+    assert len(checked) == 1
+    assert checked[0].startswith("$2")
+
+
+@pytest.mark.asyncio
 async def test_me_endpoint(client: AsyncClient, auth_headers: dict[str, str]) -> None:
     """Test /me endpoint returns current user wrapped in ApiResponse."""
     response = await client.get("/api/v1/auth/me", headers=auth_headers)

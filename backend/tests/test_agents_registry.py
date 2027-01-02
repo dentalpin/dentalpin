@@ -297,3 +297,93 @@ async def test_every_existing_module_returns_a_list_of_tools():
         for tool in tools:
             assert hasattr(tool, "name")
             assert hasattr(tool, "handler")
+
+
+def test_validation_error_names_fields_not_values():
+    from typing import Literal
+
+    from pydantic import BaseModel, EmailStr, ValidationError
+
+    from app.core.agents.tools.registry import describe_validation_error
+
+    class Args(BaseModel):
+        email: EmailStr
+        age: int
+        kind: Literal["a", "b"]
+
+    with pytest.raises(ValidationError) as caught:
+        Args.model_validate({"email": "ana@gil..example", "age": "Ana Gil", "kind": "Ana Gil"})
+
+    message = describe_validation_error(caught.value)
+    assert "Ana" not in message and "gil" not in message
+    assert "email: value is not a valid email address" in message
+    assert "age: Input should be a valid integer" in message
+    assert "kind: Input should be 'a' or 'b'" in message
+
+
+@pytest.mark.asyncio
+async def test_call_validation_error_omits_the_input(db_session, test_clinic):
+    agent, session = await _make_agent_and_session(db_session, test_clinic.id)
+    ctx = AgentContext(
+        agent_id=agent.id,
+        session_id=session.id,
+        clinic_id=test_clinic.id,
+        mode=AgentMode.AUTONOMOUS,
+        permissions=["fixture_agents.ping"],
+        tools=tool_registry,
+        db=db_session,
+    )
+    result = await tool_registry.call(ctx, "fixture_agents.ping", {"message": ["Ana Gil"]})
+    assert result.ok is False
+    assert "message" in result.error
+    assert "Ana Gil" not in result.error
+
+
+def _stricter_schema_in_the_handler():
+    from pydantic import BaseModel, EmailStr
+
+    class Stricter(BaseModel):
+        email: EmailStr
+
+    Stricter.model_validate({"email": "ana.gil@clinic"})
+
+
+def _database_error():
+    from sqlalchemy.exc import IntegrityError
+
+    raise IntegrityError("INSERT INTO patients", {"first_name": "Ana Gil"}, Exception("dup"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fail,expected",
+    [
+        (
+            _stricter_schema_in_the_handler,
+            "validation error: email: value is not a valid email address",
+        ),
+        (_database_error, "database error: IntegrityError"),
+    ],
+)
+async def test_handler_error_names_the_reason_only(
+    db_session, test_clinic, monkeypatch, fail, expected
+):
+    from dataclasses import replace
+
+    async def _fails(ctx, params):
+        fail()
+
+    agent, session = await _make_agent_and_session(db_session, test_clinic.id)
+    tool = tool_registry.get("fixture_agents.ping")
+    monkeypatch.setitem(tool_registry._tools, "fixture_agents.ping", replace(tool, handler=_fails))
+    ctx = AgentContext(
+        agent_id=agent.id,
+        session_id=session.id,
+        clinic_id=test_clinic.id,
+        mode=AgentMode.AUTONOMOUS,
+        permissions=["fixture_agents.ping"],
+        tools=tool_registry,
+        db=db_session,
+    )
+    result = await tool_registry.call(ctx, "fixture_agents.ping", {"message": "x"})
+    assert result.error == expected

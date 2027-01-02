@@ -20,6 +20,7 @@ import { errorMessage } from '~~/app/utils/error'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { formatPatientTabTitle } from '../../utils/patientTabTitle'
+import { inAppPath } from '../../utils/inAppPath'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -33,7 +34,7 @@ const patientId = route.params.id as string
 const patientIdRef = computed(() => patientId)
 
 // Handle returnTo query param (from invoice edit page)
-const returnTo = computed(() => route.query.returnTo as string | undefined)
+const returnTo = computed(() => inAppPath(route.query.returnTo))
 
 // The alerts endpoint and the medical-history card need medical.read,
 // which the receptionist role does not have.

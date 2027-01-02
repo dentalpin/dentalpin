@@ -73,9 +73,9 @@ owns the website, not to the front desk. Do not "helpfully" grant
 |---|---|---|---|
 | `list_leads` | READ | `LeadService.list_leads` | `leads.read` |
 | `get_lead` | READ (`exposes_free_text`) | `LeadService.get_lead` | `leads.read` |
-| `create_lead` | WRITE | **`LeadIntakeService.route`** | `leads.write` |
+| `create_lead` | WRITE | **`LeadIntakeService.route`** | `leads.write`, `patients.read` |
 | `update_lead` | WRITE | `LeadService.update_lead` | `leads.write` |
-| `convert_lead_to_patient` | WRITE | `LeadService.convert` | `leads.write` |
+| `convert_lead_to_patient` | WRITE | `LeadService.convert` | `leads.write`, `patients.write` |
 | `update_intake_settings` | WRITE | `LeadSettingsService.update` | `leads.settings.write` |
 
 **Intake-key rotation and the `is_active` toggle are deliberately NOT exposed
