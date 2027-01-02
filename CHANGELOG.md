@@ -67,11 +67,11 @@ clinic tablet, and more control over online booking and reminders. Thanks
 - **Login:** a failed sign-in always does the same password check (#2046, thanks @ZoliQua).
 - **Schedules:** availability and analytics requests cover at most 366 days (#2043, thanks @ZoliQua).
 - **Documents and photos:** images over 80 megapixels that cannot be read at a smaller size are stored without a preview; the original opens instead (#2047, thanks @ZoliQua).
-- **Patients:** the return link of the patient page only leads to a page of the app.
-- **Italian e-invoicing (SdI):** reading the PEC mailbox checks the mail server's certificate, as sending already did.
-- **Assistant:** the log of tool calls shows each user their own; only administrators see everyone's.
-- **Assistant:** answers no longer show images or other content from external addresses.
-- **Agenda:** treatments of a plan can only be linked to an appointment of that patient.
+- **Patients:** the return link of the patient page only leads to a page of the app (#2055).
+- **Italian e-invoicing (SdI):** reading the PEC mailbox checks the mail server's certificate, as sending already did (#2055).
+- **Assistant:** the log of tool calls shows each user their own; only administrators see everyone's (#2055).
+- **Assistant:** answers no longer show images or other content from external addresses (#2055).
+- **Agenda:** treatments of a plan can only be linked to an appointment of that patient (#2055).
 
 ### Added
 
