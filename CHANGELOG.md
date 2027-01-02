@@ -42,6 +42,13 @@ clinic tablet, and more control over online booking and reminders. Thanks
   check each clinic's list in Settings → Users and remove anyone who does not
   work there. Memberships added by earlier imports are not undone, and access
   links already sent stay valid for up to seven days.
+- **Invoice numbers:** the number and fiscal year now follow the issue date.
+  A date in a future year is refused, and so is one in an earlier year once the
+  yearly series has started the new one.
+- **Stock:** treatments priced per tooth now deduct the linked quantity for each
+  tooth. If you had raised a quantity by hand to make up for it, lower it again.
+- **Cabinet hours:** the report counts completed appointments only, so the
+  figures can be lower than before.
 - **API:** `PATCH /treatment-plans/{id}/status` only completes or archives a
   plan; use the confirm, reopen, close and reactivate endpoints for the rest.
   Schedule availability and analytics accept at most 366 days per request.
@@ -104,16 +111,21 @@ clinic tablet, and more control over online booking and reminders. Thanks
 - **Online booking:** reception sees a calendar of free times when accepting a request (#1884, thanks @ricksesp).
 - **Documents:** consents record the practitioner, warn about missing data before signing and have a clearer PDF (#1853, thanks @ricksesp).
 - **Billing:** sort a patient's invoices by any column (#1886, thanks @ricksesp).
+- **Treatment plans:** pending, active and closed plans can be deleted too, also from the plan's own menu. A completed plan, one with an accepted quote or one linked to an appointment is kept, and the screen says why (#2035, thanks @ricksesp).
+- **Billing:** **Use guardian details** copies the legal guardian into a patient's billing details, to review before saving. Issued invoices do not change (#2042, thanks @ricksesp).
+- **Billing:** **View PDF** on every row of the invoice list (#2011, thanks @ricksesp).
 
 ### Changed
 
 - **Payments:** the patient's name in the payments list links to the patient record, opened on Administration > Payments, in the table and the mobile cards. Without permission to read patients it stays plain text (#1867, thanks @ricksesp).
 - **Building from source:** the frontend production build peaks at about 5.3 GB of memory instead of 6.8 GB (#322).
+- **Patients:** a first or last name typed entirely in capitals is stored as a normal name (`GARCÍA LÓPEZ` → `García López`), from any form or import. Retype it in capitals when editing to keep it that way (#2000, thanks @ricksesp).
+- **Patients:** the legal guardian window starts with a search or a new entry, shows errors next to each field and asks before removing the guardian. A new guardian starts blank (#2037, thanks @ricksesp).
 
 ### Fixed
 
-- **Treatment consumables:** performing three crowns priced per tooth now deducts three times the linked quantity. Other pricing strategies still deduct once per treatment (#1363).
-- **Migration import:** importing several years of recalls now keeps the latest open follow-up available for appointment linking. Older entries stay in the patient's history as cancelled (#1451).
+- **Treatment consumables:** performing three crowns priced per tooth now deducts three times the linked quantity. Other pricing strategies still deduct once per treatment (#2007, thanks @dentistfrankchen).
+- **Migration import:** importing several years of recalls now keeps the latest open follow-up available for appointment linking. Older entries stay in the patient's history as cancelled (#2008, thanks @dentistfrankchen).
 - **Sistema TS:** pressing **Send now** while the automatic run is sending no longer sends the same invoice twice, which could leave an accepted invoice shown as rejected (#1972).
 - **Recalls:** the summary cards open the list they count, a switch shows completed recalls, and the screen is now called "Patients to contact" (#1980, thanks @ricksesp).
 - **Treatment consumables:** performing a treatment no longer deducts an inventory item that was deactivated, and the consumables list marks such items as inactive (#1930).
@@ -162,6 +174,18 @@ clinic tablet, and more control over online booking and reminders. Thanks
 - **Notifications:** a message for a channel that is not set up stops retrying after the usual attempts (#1861, thanks @loka0001).
 - **Migration import:** a file shared by several patients is attached to all of them (#1863, thanks @loka0001).
 - **Assistant:** a confirmed action that fails halfway no longer leaves part of its changes saved (#1864, thanks @loka0001).
+- **Billing:** the invoice number and fiscal year come from the issue date, and an issue date in a closed or future fiscal year is refused (#2015, thanks @loka0001).
+- **Billing:** refunded payments are marked on the invoice and in the patient's billing summary, with the amount that is left (#2005, thanks @ricksesp).
+- **Quotes and invoices:** half a cent always rounds up, so an invoice no longer differs by a cent from its quote (#2019, thanks @loka0001).
+- **Odontogram:** a treatment that belongs to a plan, a quote, an invoice or a completed session can no longer be deleted from the chart; the message says what it is linked to (#2009, thanks @loka0001).
+- **Odontogram:** a lower bridge that crosses the midline proposes its two ends as pillars, and the tooth card no longer covers the confirmation window (#1999, thanks @ricksesp).
+- **Razorpay:** cancelling a payment request also closes its link or QR at Razorpay, and money that arrives afterwards is flagged in the webhook status of the Razorpay settings (#2018, thanks @loka0001).
+- **Data erasure:** erasing a patient also removes their details from the assistant's logs (#2016, thanks @loka0001).
+- **Reports:** cabinet hours no longer count cancelled appointments and no-shows (#2020, thanks @loka0001).
+- **Patient segments:** archived patients are not counted or listed, and cannot be added to a segment (#2021, thanks @loka0001).
+- **Home:** Recent patients shows each patient's last visit instead of the day the record was created (#2002, thanks @ricksesp).
+- **Payments:** the patient's payments show the payment method in the language of the screen (#2025, thanks @ricksesp).
+- **Agenda:** the border of the professional filter chips is no longer cut off (#2052, thanks @ricksesp).
 
 ## [2.14.0] - 2026-12-23
 
