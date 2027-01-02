@@ -1436,7 +1436,9 @@
     },
     "recent": {
       "title": "Pacientes recientes",
-      "empty": "No hay pacientes aún"
+      "empty": "No hay pacientes aún",
+      "lastVisit": "Última visita: {when}",
+      "noVisit": "Sin visitas aún"
     },
     "weekGlance": {
       "title": "La semana en un vistazo",

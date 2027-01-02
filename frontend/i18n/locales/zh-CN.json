@@ -1436,7 +1436,9 @@
     },
     "recent": {
       "title": "最近患者",
-      "empty": "暂无患者"
+      "empty": "暂无患者",
+      "lastVisit": "最近就诊:{when}",
+      "noVisit": "暂无就诊记录"
     },
     "weekGlance": {
       "title": "一周概览",

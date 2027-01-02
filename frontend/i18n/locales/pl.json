@@ -1436,7 +1436,9 @@
     },
     "recent": {
       "title": "Ostatni pacjenci",
-      "empty": "Brak pacjentów"
+      "empty": "Brak pacjentów",
+      "lastVisit": "Ostatnia wizyta: {when}",
+      "noVisit": "Brak wizyt"
     },
     "weekGlance": {
       "title": "Tydzień w skrócie",

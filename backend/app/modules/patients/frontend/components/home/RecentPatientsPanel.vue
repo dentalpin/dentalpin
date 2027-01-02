@@ -7,12 +7,14 @@ defineProps<{ ctx?: unknown }>()
 const { t, locale } = useI18n()
 const api = useApi()
 
-const patients = ref<Patient[]>([])
+type RecentPatient = Patient & { last_visit?: string | null }
+
+const patients = ref<RecentPatient[]>([])
 const pending = ref(true)
 
 async function load() {
   try {
-    const res = await api.get<ApiResponse<Patient[]>>('/api/v1/patients/recent?limit=6')
+    const res = await api.get<ApiResponse<RecentPatient[]>>('/api/v1/patients/recent?limit=6')
     patients.value = res.data
   } catch {
     patients.value = []
@@ -28,14 +30,26 @@ function initials(p: Patient): string {
   return [p.first_name?.[0], p.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?'
 }
 
-function relative(iso: string): string {
-  const then = new Date(iso).getTime()
-  const now = Date.now()
-  const diffDays = Math.round((now - then) / 86_400_000)
+function startOfDay(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+
+// Calendar days, not 24 h blocks: a visit this morning reads "today" all
+// day, and last night's reads "yesterday".
+function whenLabel(iso: string): string {
+  const visit = new Date(iso)
+  const days = Math.round((startOfDay(new Date()) - startOfDay(visit)) / 86_400_000)
+  if (days >= 30) {
+    return visit.toLocaleDateString(intlLocale(locale.value), { day: 'numeric', month: 'short', year: 'numeric' })
+  }
   const rtf = new Intl.RelativeTimeFormat(intlLocale(locale.value), { numeric: 'auto' })
-  if (diffDays < 1) return rtf.format(-Math.round((now - then) / 3_600_000), 'hour')
-  if (diffDays < 30) return rtf.format(-diffDays, 'day')
-  return new Date(iso).toLocaleDateString(intlLocale(locale.value), { day: 'numeric', month: 'short' })
+  return rtf.format(-Math.max(days, 0), 'day')
+}
+
+function visitLabel(p: RecentPatient): string {
+  return p.last_visit
+    ? t('dashboard.recent.lastVisit', { when: whenLabel(p.last_visit) })
+    : t('dashboard.recent.noVisit')
 }
 </script>
 
@@ -97,7 +111,7 @@ function relative(iso: string): string {
           </template>
           <template #meta>
             <span class="text-caption text-subtle tnum">
-              {{ relative(p.created_at) }}
+              {{ visitLabel(p) }}
             </span>
           </template>
         </ListRow>

@@ -1436,7 +1436,9 @@
     },
     "recent": {
       "title": "Legutóbbi páciensek",
-      "empty": "Még nincs páciens"
+      "empty": "Még nincs páciens",
+      "lastVisit": "Utolsó látogatás: {when}",
+      "noVisit": "Még nincs látogatás"
     },
     "weekGlance": {
       "title": "A hét egy pillantásra",
