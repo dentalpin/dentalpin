@@ -120,7 +120,9 @@ permission (the patient file used to pass `!odontogram.write`).
 The draft card in the patient file's plans list
 (`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
 → `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
-"Activate" action: `PATCH /status` refuses `draft → active`.
+"Activate" action: `PATCH /status` only completes (every item finished) or
+archives a plan; each other transition has its own endpoint or comes from
+the quote acceptance (`DEDICATED_PLAN_TRANSITIONS`).
 
 ## Events emitted
 
