@@ -197,6 +197,11 @@ const isRecordingPerformed = computed(() =>
 const confirmingPerformed = computed(() =>
   !!performedDraft.value || (isRecordingPerformed.value && (showSurfaceSelector.value || showMultiToothConfirm.value))
 )
+/** The hover card must not cover the selection in progress or the confirm dialog. */
+const suppressToothPopover = computed(() =>
+  showMultiToothConfirm.value
+  || (isRecordingPerformed.value && (isClickToApplyMode.value || confirmingPerformed.value))
+)
 const activeRememberedPerformer = computed(() =>
   rememberedPerformer.value?.patientId === props.patientId
     ? rememberedPerformer.value.professionalId
@@ -1073,12 +1078,11 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
-                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1098,12 +1102,11 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
-                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1136,12 +1139,11 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
-                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
@@ -1161,12 +1163,11 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
                 :multi-selected-teeth="multiToothSelection.teeth"
-                :suppress-tooltip="showMultiToothConfirm"
                 @surface-click="handleSurfaceClick"
                 @tooth-click="handleToothClick"
                 @tooth-context-menu="handleToothContextMenu"
