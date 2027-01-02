@@ -299,6 +299,7 @@ a **Pending to charge** card at the top.
   touches neither invoices nor quotes; the modal says so.
 - After the payment is recorded, the card disappears (or shrinks)
   depending on how much was collected.
+- Each payment in the timeline shows the payment method in your language.
 - Each payment in the timeline has a row menu: **Assign to quote…**
   (moves an on-account deposit to the chosen quote and, if it has
   issued invoices, applies it) and **Refund**. The menu shows only the

@@ -303,6 +303,7 @@ tarjeta de **Pendiente de cobrar** al principio.
   facturas ni presupuestos; el modal lo indica.
 - Tras el cobro, la tarjeta desaparece o reduce su importe según
   cuánto se cobró.
+- En **Movimientos**, cada cobro muestra el método de pago en tu idioma.
 - En el menú de cada cobro del historial: **Asignar a presupuesto…**
   (mueve un anticipo a cuenta al presupuesto elegido y, si tiene
   facturas emitidas, las imputa) y **Reembolsar**. El menú muestra
