@@ -1107,7 +1107,7 @@ function getChildResultStatus(child: ChildEntry): GuardianApplyItemResult | unde
                   v-else-if="adultLookupSearched && adultLookupResults.length === 0"
                   class="px-3 py-2 text-sm text-muted"
                 >
-                  {{ t('patients.legalGuardian.lookup.noResults') }}
+                  {{ t('patients.legalGuardian.lookup.noResults', { query: adultLookupQuery.trim() }) }}
                 </p>
                 <button
                   v-for="item in adultLookupResults"

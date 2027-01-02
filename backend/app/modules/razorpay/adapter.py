@@ -204,6 +204,23 @@ class RazorpayAdapter:
             return GatewayStatusResult(state=request.state, error_message=str(exc)[:300])
         return GatewayStatusResult(state=request.state)
 
+    async def cancel_payment(self, db: AsyncSession, *, request: PaymentRequest) -> None:
+        """Close an open QR code or cancel an open payment link at Razorpay
+        so the customer can no longer pay it after the clinic cancels (#1781).
+
+        Razorpay Orders API (``upi``/``card``) has no cancel/close endpoint,
+        so those rails are a no-op here.
+        """
+        if not request.provider_reference:
+            return
+        if request.requested_method not in ("qr", "payment_link"):
+            return
+        key_id, key_secret = await self._credentials(db, request.clinic_id)
+        if request.requested_method == "qr":
+            await client.close_qr_code(key_id, key_secret, request.provider_reference)
+        elif request.requested_method == "payment_link":
+            await client.cancel_payment_link(key_id, key_secret, request.provider_reference)
+
     # No verify_webhook_signature here — it isn't part of the
     # GatewayAdapter Protocol (removed as unused dead code, review
     # follow-up on PR #470): the router never called it — it calls

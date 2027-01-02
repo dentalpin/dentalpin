@@ -82,17 +82,22 @@ más una vista de pipeline con la cola de seguimiento.
    `/treatment-plans/new`.
 2. Selecciona paciente, profesional y añade tratamientos.
 
-## Borrar un plan en borrador
+## Borrar un plan
 
-> Requiere `treatment_plan.plans.write`.
+Puedes borrar un plan en *borrador*, *pendiente*, *en curso* o *cerrado*,
+por ejemplo un plan repetido. La papelera está en **Listado** y en el menú
+**⋯** del propio plan. Si el plan tenía un presupuesto sin aceptar, al
+borrarlo ese presupuesto se cancela y el paciente ya no puede firmarlo.
 
-Solo un plan en *borrador* muestra la papelera. Un plan ya confirmado
-se cierra en lugar de borrarse. Si el borrador ya tenía un presupuesto
-sin aceptar, al borrar el plan ese presupuesto se cancela y el paciente
-ya no puede firmarlo. Un borrador cuyo presupuesto ya se aceptó (un plan
-reactivado) no se puede borrar; ciérralo en su lugar.
+No se puede borrar, y la pantalla explica por qué, un plan:
 
-En **Listado**, pulsa la papelera del borrador. Si el plan no tiene
+- **completado o archivado**, porque es historial clínico;
+- **con el presupuesto aceptado** por el paciente: ciérralo si no se va a
+  hacer;
+- **con tratamientos que tienen una cita pendiente**: cancela o desvincula
+  esas citas en la agenda y vuelve a intentarlo.
+
+Al pulsar la papelera, Si el plan no tiene
 apuntes de producción, confirma el borrado como de costumbre. Si los
 tiene, revisa el número de apuntes y el importe total.
 

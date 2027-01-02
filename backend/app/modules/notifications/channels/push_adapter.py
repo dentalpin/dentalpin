@@ -14,10 +14,12 @@ import json
 import logging
 from uuid import UUID
 
+import aiohttp
 from pywebpush import WebPushException, webpush_async
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.webhooks.url_safety import validate_before_dispatch
 from app.modules.notifications.models import PushSubscription
 
 from . import vapid as vapid_config
@@ -30,6 +32,17 @@ PUSH_TTL_SECONDS = 24 * 3600
 # plaintext at 3990 to stay under the 4 KB push-service limit.
 PUSH_MAX_BYTES = 3990
 PUSH_TIMEOUT_SECONDS = 10.0
+
+
+async def _refuse_redirect(*_args: object) -> None:
+    raise aiohttp.ClientError("push endpoint answered with a redirect")
+
+
+def _push_session() -> aiohttp.ClientSession:
+    """Session that stays on the checked host: push services never redirect."""
+    trace = aiohttp.TraceConfig()
+    trace.on_request_redirect.append(_refuse_redirect)
+    return aiohttp.ClientSession(trace_configs=[trace])
 
 
 class PushAdapter:
@@ -89,28 +102,31 @@ class PushAdapter:
         )
         payload = _fit_payload(payload)
         sent, pruned = 0, 0
-        for sub in subs:
-            try:
-                await webpush_async(
-                    subscription_info={
-                        "endpoint": sub.endpoint,
-                        "keys": dict(sub.keys or {}),
-                    },
-                    data=payload,
-                    vapid_private_key=vapid,
-                    vapid_claims={"sub": vapid_config.vapid_subject()},
-                    ttl=PUSH_TTL_SECONDS,
-                    timeout=PUSH_TIMEOUT_SECONDS,
-                )
-                sent += 1
-            except WebPushException as exc:
-                if _is_gone(exc):
-                    await db.delete(sub)
-                    pruned += 1
-                else:
+        async with _push_session() as session:
+            for sub in subs:
+                try:
+                    await validate_before_dispatch(sub.endpoint)
+                    await webpush_async(
+                        subscription_info={
+                            "endpoint": sub.endpoint,
+                            "keys": dict(sub.keys or {}),
+                        },
+                        data=payload,
+                        vapid_private_key=vapid,
+                        vapid_claims={"sub": vapid_config.vapid_subject()},
+                        ttl=PUSH_TTL_SECONDS,
+                        timeout=PUSH_TIMEOUT_SECONDS,
+                        aiohttp_session=session,
+                    )
+                    sent += 1
+                except WebPushException as exc:
+                    if _is_gone(exc):
+                        await db.delete(sub)
+                        pruned += 1
+                    else:
+                        logger.warning("webpush send failed for %s: %s", sub.id, exc)
+                except Exception as exc:  # noqa: BLE001 — per-subscription best-effort
                     logger.warning("webpush send failed for %s: %s", sub.id, exc)
-            except Exception as exc:  # noqa: BLE001 — per-subscription best-effort
-                logger.warning("webpush send failed for %s: %s", sub.id, exc)
         await db.flush()
         if sent:
             return AdapterResult(status=SendStatus.SENT, provider="webpush")

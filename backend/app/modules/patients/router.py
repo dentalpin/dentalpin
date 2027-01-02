@@ -31,6 +31,7 @@ from .schemas import (
     PatientExtendedUpdate,
     PatientImportReport,
     PatientListRequest,
+    PatientRecentResponse,
     PatientResponse,
     PatientUpdate,
 )
@@ -39,16 +40,21 @@ from .service import PatientService
 router = APIRouter()
 
 
-@router.get("/recent", response_model=ApiResponse[list[PatientResponse]])
+@router.get("/recent", response_model=ApiResponse[list[PatientRecentResponse]])
 async def get_recent_patients(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("patients.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
     limit: int = Query(default=8, ge=1, le=20),
-) -> ApiResponse[list[PatientResponse]]:
-    """Get recent patients (by last visit or creation date)."""
-    patients = await PatientService.get_recent_patients(db, ctx.clinic_id, limit)
-    return ApiResponse(data=[PatientResponse.model_validate(p) for p in patients])
+) -> ApiResponse[list[PatientRecentResponse]]:
+    """Get recent patients (by last visit or creation date), with the visit date."""
+    rows = await PatientService.get_recent_patients(db, ctx.clinic_id, limit)
+    data = []
+    for patient, last_visit in rows:
+        item = PatientRecentResponse.model_validate(patient)
+        item.last_visit = last_visit
+        data.append(item)
+    return ApiResponse(data=data)
 
 
 @router.get("", response_model=PaginatedApiResponse[PatientResponse])

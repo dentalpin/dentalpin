@@ -297,3 +297,34 @@ async def test_item_whose_treatment_was_deleted_is_rejected(db_session: AsyncSes
         await AppointmentService.validate_planned_items(
             db_session, clinic_id, patient_id, [item.id]
         )
+
+
+@pytest.mark.asyncio
+async def test_an_appointment_without_a_patient_takes_no_plan_items(
+    db_session: AsyncSession,
+) -> None:
+    clinic_id, user_id, patient_id = await _mkclinic(
+        db_session, name="Clinic A", tax_id=f"B{uuid4().int % 10**8:08d}"
+    )
+    other = await _mkclinic(db_session, name="Clinic B", tax_id=f"B{uuid4().int % 10**8:08d}")
+    own = await _mkitem(db_session, clinic_id, user_id, patient_id, plan_status="active")
+    foreign = await _mkitem(db_session, *other, plan_status="active")
+    start = datetime.now(UTC) + timedelta(days=3)
+    slot = {
+        "professional_id": user_id,
+        "start_time": start,
+        "end_time": start + timedelta(minutes=30),
+    }
+
+    for item, reason in ((own, "does not belong to patient"), (foreign, "not found")):
+        with pytest.raises(ValueError, match=reason):
+            await AppointmentService.create_appointment(
+                db_session, clinic_id, {**slot, "planned_item_ids": [item.id]}
+            )
+
+    visit = await AppointmentService.create_appointment(db_session, clinic_id, dict(slot))
+    for item, reason in ((own, "does not belong to patient"), (foreign, "not found")):
+        with pytest.raises(ValueError, match=reason):
+            await AppointmentService.update_appointment(
+                db_session, visit, {"planned_item_ids": [item.id]}
+            )

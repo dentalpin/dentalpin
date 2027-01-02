@@ -33,6 +33,10 @@ marked it; they differ when staff records for someone else). Payments
 attributes the earned entry to `performed_by`; `activity_journal`,
 `patient_timeline` and `treatment_consumables` use `recorded_by` as actor.
 
+The performed event includes the catalog item's `pricing_strategy` (null
+without a catalog item). Consumables use it with `tooth_numbers` to scale
+stock usage for per-tooth treatments (#1363).
+
 `odontogram.treatment.performed` feeds the payments earned ledger — its
 payload carries the `unit_price`/`price_snapshot` the payments handler
 needs. **`unit_price: null` means "revenue already attributed

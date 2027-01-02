@@ -216,6 +216,13 @@ class GatewayAdapter(Protocol):
         confirmation path (that's the webhook)."""
         ...
 
+    async def cancel_payment(self, db: AsyncSession, *, request: PaymentRequest) -> None:
+        """Cancel or close an open payment attempt at the provider (e.g.
+        cancel a payment link or close a QR code) so the customer can no
+        longer pay it after the clinic cancels. Providers or rails with no
+        remote cancel endpoint (e.g. Razorpay Orders) treat this as a no-op."""
+        ...
+
     # No verify_webhook_signature here — signature verification is not
     # part of the adapter contract. The webhook route verifies against
     # the provider settings row it already has loaded (e.g.

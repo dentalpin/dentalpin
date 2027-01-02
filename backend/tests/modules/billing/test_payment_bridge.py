@@ -490,3 +490,48 @@ async def test_anticipo_partial_then_issue_returns_200(
     data = r.json()["data"]
     assert data["status"] == "partial"
     assert Decimal(str(data["total_paid"])) == Decimal("100.00")
+
+
+@pytest.mark.asyncio
+async def test_issued_invoice_still_collectible_after_quote_cancellation(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+) -> None:
+    budget = await _budget(db_session, test_clinic, test_patient, "100.00")
+    inv = await _draft_invoice(db_session, test_clinic, test_patient, "100.00", budget)
+    await _issue(client, auth_headers, inv.id)
+    budget.status = "cancelled"
+    await db_session.commit()
+
+    await _pay_invoice(client, auth_headers, inv.id, "100.00")
+    state = await _surfaces(client, auth_headers, inv.id, test_patient.id, budget.id)
+    assert (state["status"], state["invoice_paid"]) == ("paid", Decimal("100.00"))
+
+
+@pytest.mark.asyncio
+async def test_closed_quote_can_keep_or_reduce_its_share_but_not_increase_it(
+    client: AsyncClient,
+    auth_headers: dict,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+) -> None:
+    budget = await _budget(db_session, test_clinic, test_patient, "100.00")
+
+    def share(amount):
+        return {"target_type": "budget", "target_id": str(budget.id), "amount": amount}
+
+    payment = await _pay(client, auth_headers, test_patient.id, [share("100.00")])
+    budget.status = "cancelled"
+    await db_session.commit()
+    url = f"/api/v1/payments/{payment['id']}/reallocate"
+    for amounts, expected in [
+        ([share("100.00")], 200),
+        ([share("60.00"), {"target_type": "on_account", "amount": "40.00"}], 200),
+        ([share("50.00"), share("50.00")], 422),
+    ]:
+        resp = await client.post(url, headers=auth_headers, json={"allocations": amounts})
+        assert resp.status_code == expected, resp.text

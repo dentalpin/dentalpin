@@ -20,6 +20,7 @@ import { errorMessage } from '~~/app/utils/error'
 import { PERMISSIONS } from '~~/app/config/permissions'
 import { parseDateOnly } from '~~/app/utils/wallClock'
 import { formatPatientTabTitle } from '../../utils/patientTabTitle'
+import { inAppPath } from '../../utils/inAppPath'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -33,7 +34,7 @@ const patientId = route.params.id as string
 const patientIdRef = computed(() => patientId)
 
 // Handle returnTo query param (from invoice edit page)
-const returnTo = computed(() => route.query.returnTo as string | undefined)
+const returnTo = computed(() => inAppPath(route.query.returnTo))
 
 // The alerts endpoint and the medical-history card need medical.read,
 // which the receptionist role does not have.
@@ -201,9 +202,11 @@ const familyModalOpen = ref(false)
 type SectionType = 'demographics' | 'emergency' | 'guardian' | 'billing' | 'medical'
 const editModalOpen = ref(false)
 const editModalSection = ref<SectionType>('demographics')
+const copyGuardianOnOpen = ref(false)
 const isSubmitting = ref(false)
 
-function openSectionModal(section: SectionType) {
+function openSectionModal(section: SectionType, copyGuardian = false) {
+  copyGuardianOnOpen.value = copyGuardian
   // A failed load is retried on open; the modal can't save without it (#1045).
   if (section === 'medical' && medicalHistoryError.value && !medicalHistoryLoaded.value) fetchMedicalHistory()
   editModalSection.value = section
@@ -461,7 +464,9 @@ function collect() {
               <AdministrativeCard
                 :patient="patient"
                 :can-edit="canEditPatient"
+                :is-minor="isMinor"
                 @edit="openSectionModal('billing')"
+                @use-guardian="openSectionModal('billing', true)"
               />
 
               <!-- Danger zone -->
@@ -544,9 +549,11 @@ function collect() {
       v-model:open="editModalOpen"
       :section="editModalSection"
       :patient="patient"
+      :copy-guardian-on-open="copyGuardianOnOpen"
       :medical-history="medicalHistoryLoaded ? medicalHistory : undefined"
       :medical-history-error="medicalHistoryError"
       :is-saving-medical="isSavingMedical"
+      @edit-guardian="editModalOpen = false; nextTick(() => openSectionModal('guardian'))"
       @save="handleSectionSave"
       @save-medical="handleMedicalSave"
     />

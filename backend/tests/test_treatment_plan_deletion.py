@@ -128,7 +128,9 @@ async def invoice(db, plan, item, *, status="draft", linked=True, patient=None):
 async def preview(client, headers, plan):
     response = await client.get(f"{BASE}/{plan.id}/deletion-preview", headers=headers)
     assert response.status_code == 200, response.text
-    return response.json()["data"]
+    data = response.json()["data"]
+    assert data.pop("blockers") == []
+    return data
 
 
 async def remove(client, headers, plan):

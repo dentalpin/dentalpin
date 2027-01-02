@@ -206,3 +206,63 @@ async def test_budget_sent_carries_budget_and_requires_id(
     assert context["clinic_name"] == test_clinic.name
     assert context["total"]
     assert context["treatments"] == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("linked", ["appointment", "budget"])
+async def test_rest_send_refuses_another_patients_record(
+    client,
+    auth_headers,
+    db_session: AsyncSession,
+    test_clinic: Clinic,
+    test_patient: Patient,
+    linked,
+):
+    """The appointment or quote is the chosen patient's own."""
+    test_patient.email = "pat@example.com"
+    sibling = Patient(
+        id=uuid4(),
+        clinic_id=test_clinic.id,
+        first_name="Otro",
+        last_name="Paciente",
+        status="active",
+    )
+    db_session.add(sibling)
+    await db_session.flush()
+
+    async def record(patient_id) -> dict:
+        if linked == "appointment":
+            appointment = await _appointment(db_session, test_clinic.id, patient_id)
+            return {
+                "notification_type": "appointment_confirmation",
+                "appointment_id": str(appointment.id),
+            }
+        creator = (await db_session.execute(select(User).limit(1))).scalar_one()
+        budget = Budget(
+            id=uuid4(),
+            clinic_id=test_clinic.id,
+            patient_id=patient_id,
+            budget_number=f"PRES-{uuid4().hex[:8]}",
+            valid_from=date(2026, 11, 1),
+            created_by=creator.id,
+            subtotal=Decimal("100.00"),
+            total=Decimal("100.00"),
+        )
+        db_session.add(budget)
+        await db_session.commit()
+        return {"notification_type": "budget_sent", "budget_id": str(budget.id)}
+
+    async def send(body: dict):
+        return await client.post(
+            "/api/v1/notifications/send",
+            headers=auth_headers,
+            json={"patient_id": str(test_patient.id), **body},
+        )
+
+    refused = await send(await record(sibling.id))
+    assert refused.status_code == 400, refused.text
+    assert await _rows(db_session, test_clinic.id) == 0
+
+    sent = await send(await record(test_patient.id))
+    assert sent.status_code in (200, 201), sent.text
+    assert await _rows(db_session, test_clinic.id) == 1

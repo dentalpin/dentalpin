@@ -7,17 +7,19 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
 
+from app.modules.budget.models import Budget
 from app.modules.payment_gateways.adapters import GatewayConfirmation, GatewayWebhookEvent
 from app.modules.payment_gateways.constants import (
     PaymentRequestState,
     PaymentRequestTransitionError,
 )
 from app.modules.payment_gateways.service import GatewayError, PaymentRequestService
-from app.modules.payments.models import Payment
+from app.modules.payments.models import Payment, PaymentAllocation
 
 from .conftest import make_confirmation
 
@@ -160,6 +162,45 @@ async def test_adapter_failure_marks_request_failed_and_persists(
     ).scalar_one()
     assert row.state == PaymentRequestState.FAILED
     assert "provider outage" in row.error_message
+
+
+async def test_capture_after_budget_closes_keeps_original_target(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    budget = Budget(
+        id=uuid4(),
+        clinic_id=gateway_clinic.id,
+        patient_id=gateway_patient.id,
+        budget_number=f"PRES-{uuid4().hex[:6]}",
+        status="accepted",
+        valid_from=date.today(),
+        created_by=gateway_user_id,
+        total=Decimal("500.00"),
+    )
+    db_session.add(budget)
+    await db_session.flush()
+    target = {"target_type": "budget", "target_id": str(budget.id), "amount": "500.00"}
+    request = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        allocations=[target],
+    )
+    budget.status = "expired"
+    await db_session.flush()
+
+    await PaymentRequestService.confirm(
+        db_session, request=request, confirmation=make_confirmation(amount=Decimal("500.00"))
+    )
+
+    assert request.state == PaymentRequestState.SUCCEEDED
+    assert request.allocation_input == [target]
+    allocation = await db_session.scalar(
+        select(PaymentAllocation).where(PaymentAllocation.payment_id == request.payment_id)
+    )
+    assert allocation.budget_id == budget.id
 
 
 async def test_confirm_creates_exactly_one_payment(
@@ -482,3 +523,176 @@ def test_gateway_amounts_are_cents_only():
         allocations=[{"target_type": "on_account", "amount": Decimal("100")}],
     )
     assert ok.amount == Decimal("100.00")
+
+
+async def test_cancel_invokes_adapter_cancel_payment_once(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    """#1781: cancelling a payment request must notify the provider so an
+    open link/QR is closed and cannot be paid afterwards; a second cancel
+    is a no-op and must not call the provider again."""
+    request = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        method="payment_link",
+    )
+
+    cancelled = await PaymentRequestService.cancel(db_session, request=request)
+    assert cancelled.state == PaymentRequestState.CANCELLED
+    assert fake_adapter.cancel_calls == [request.id]
+
+    await PaymentRequestService.cancel(db_session, request=cancelled)
+    assert fake_adapter.cancel_calls == [request.id]
+
+
+async def test_cancel_provider_error_raises_gateway_error_and_leaves_request_open(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    """#1781: if the provider refuses or fails to close the link/QR, do not
+    silently mark the request cancelled locally while it remains payable."""
+    request = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        method="payment_link",
+    )
+    fake_adapter.cancel_should_raise = RuntimeError("provider unavailable")
+
+    with pytest.raises(GatewayError, match="Could not cancel payment"):
+        await PaymentRequestService.cancel(db_session, request=request)
+
+    assert request.state == PaymentRequestState.AWAITING_CUSTOMER_ACTION
+    assert request.cancelled_at is None
+
+
+async def test_payment_cancelled_webhook_does_not_call_provider_cancel(
+    db_session, fake_adapter, gateway_clinic, gateway_patient, gateway_user_id
+):
+    """#1781: a provider-originated cancellation webhook must not call back
+    into the provider to cancel an already-cancelled link/QR."""
+    request = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        method="payment_link",
+    )
+
+    result = await PaymentRequestService.apply_webhook_event(
+        db_session,
+        request=request,
+        event=GatewayWebhookEvent(
+            event_type="payment_cancelled",
+            provider_reference=request.provider_reference,
+        ),
+    )
+    assert result.state == PaymentRequestState.CANCELLED
+    assert fake_adapter.cancel_calls == []
+
+
+async def test_late_confirmation_surfaced_on_request_and_reconciliation_list(
+    client,
+    auth_headers,
+    db_session,
+    fake_adapter,
+    gateway_clinic,
+    gateway_patient,
+    gateway_user_id,
+    test_clinic,
+    caplog,
+):
+    """#1781: a late capture after terminal state must not create a Payment
+    (ADR 0029), but must be logged and surfaced to staff via GET /requests/{id}
+    and GET /requests?needs_reconciliation=true (scoped to clinic)."""
+    import logging
+
+    cancelled_req = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        method="payment_link",
+    )
+    await PaymentRequestService.cancel(db_session, request=cancelled_req)
+
+    normal_req = await _create(
+        db_session,
+        fake_adapter,
+        gateway_clinic,
+        gateway_patient,
+        gateway_user_id,
+        method="upi",
+    )
+
+    late_confirmation = make_confirmation("fake_pay_late_1", amount=Decimal("500.00"))
+    with caplog.at_level(logging.WARNING, logger="app.modules.payment_gateways.service"):
+        unchanged = await PaymentRequestService.confirm(
+            db_session, request=cancelled_req, confirmation=late_confirmation
+        )
+    await db_session.commit()
+
+    assert unchanged.state == PaymentRequestState.CANCELLED
+    assert unchanged.payment_id is None
+    assert any("fake_pay_late_1" in rec.message for rec in caplog.records)
+
+    # Single-request read surfaces late_confirmation details.
+    detail_resp = await client.get(
+        f"/api/v1/payment_gateways/requests/{cancelled_req.id}",
+        headers=auth_headers,
+        params={"clinic_id": str(gateway_clinic.id)},
+    )
+    assert detail_resp.status_code == 200
+    detail = detail_resp.json()["data"]
+    assert detail["late_confirmation"] is not None
+    assert detail["late_confirmation"]["terminal_state"] == "cancelled"
+    assert detail["late_confirmation"]["provider_payment_reference"] == "fake_pay_late_1"
+    assert Decimal(detail["late_confirmation"]["amount"]) == Decimal("500.00")
+    assert detail["late_confirmation"]["currency"] == "INR"
+    assert detail["late_confirmation"]["captured_at"] is not None
+
+    # Reconciliation list returns only requests needing reconciliation.
+    list_resp = await client.get(
+        "/api/v1/payment_gateways/requests",
+        headers=auth_headers,
+        params={"clinic_id": str(gateway_clinic.id), "needs_reconciliation": "true"},
+    )
+    assert list_resp.status_code == 200
+    body = list_resp.json()
+    assert body["total"] == 1
+    assert [r["id"] for r in body["data"]] == [str(cancelled_req.id)]
+    assert body["data"][0]["late_confirmation"]["provider_payment_reference"] == "fake_pay_late_1"
+
+    # Non-reconciliation filter excludes the late-confirmed request.
+    clean_resp = await client.get(
+        "/api/v1/payment_gateways/requests",
+        headers=auth_headers,
+        params={"clinic_id": str(gateway_clinic.id), "needs_reconciliation": "false"},
+    )
+    assert clean_resp.status_code == 200
+    assert [r["id"] for r in clean_resp.json()["data"]] == [str(normal_req.id)]
+
+    # Multi-tenant isolation: another clinic sees nothing.
+    other_resp = await client.get(
+        "/api/v1/payment_gateways/requests",
+        headers=auth_headers,
+        params={"clinic_id": str(test_clinic.id), "needs_reconciliation": "true"},
+    )
+    assert other_resp.status_code == 200
+    assert other_resp.json()["total"] == 0
+
+    # No core Payment was created.
+    total_payments = (
+        await db_session.execute(
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.patient_id == gateway_patient.id)
+        )
+    ).scalar()
+    assert total_payments == 0

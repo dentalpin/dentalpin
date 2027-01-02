@@ -159,10 +159,20 @@ def _extract_receipts(raw: bytes) -> tuple[list[tuple[str, str]], str]:
     return out, sender
 
 
+def _open_mailbox(creds: PecCredentials, timeout: int = 30) -> imaplib.IMAP4_SSL:
+    """``IMAP4_SSL`` checks the server certificate only when given a context."""
+    return imaplib.IMAP4_SSL(
+        creds.imap_host,
+        creds.imap_port,
+        ssl_context=ssl.create_default_context(),
+        timeout=timeout,
+    )
+
+
 def _poll_sync(creds: PecCredentials, *, limit: int = 50) -> PollResult:
     result = PollResult()
     try:
-        box = imaplib.IMAP4_SSL(creds.imap_host, creds.imap_port, timeout=30)
+        box = _open_mailbox(creds)
         with box:
             box.login(creds.username, creds.password)
             box.select(creds.imap_folder)
@@ -202,7 +212,7 @@ async def poll_receipts(creds: PecCredentials, *, limit: int = 50) -> PollResult
 
 def _mark_seen_sync(creds: PecCredentials, uids: list[bytes]) -> None:
     try:
-        box = imaplib.IMAP4_SSL(creds.imap_host, creds.imap_port, timeout=30)
+        box = _open_mailbox(creds)
         with box:
             box.login(creds.username, creds.password)
             box.select(creds.imap_folder)
@@ -236,7 +246,7 @@ def _test_sync(creds: PecCredentials) -> dict[str, str]:
     except (smtplib.SMTPException, OSError) as exc:
         out["smtp"] = f"error: {exc}"
     try:
-        box = imaplib.IMAP4_SSL(creds.imap_host, creds.imap_port, timeout=20)
+        box = _open_mailbox(creds, timeout=20)
         with box:
             box.login(creds.username, creds.password)
             status, _ = box.select(creds.imap_folder, readonly=True)

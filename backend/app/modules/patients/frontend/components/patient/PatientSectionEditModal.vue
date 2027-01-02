@@ -8,7 +8,9 @@ import type {
   PatientAddress,
   PatientBillingAddress
 } from '~~/app/types'
+import { guardianServerErrors, isEmptyGuardian } from '~/utils/legalGuardian'
 import { errorMessage } from '~~/app/utils/error'
+import { activeGuardian, billingFromGuardian, hasBillingData, patientAddressParts } from '../../utils/guardianBilling'
 
 type SectionType = 'demographics' | 'emergency' | 'guardian' | 'billing' | 'medical'
 
@@ -20,6 +22,7 @@ interface Props {
   medicalHistory?: MedicalHistory
   medicalHistoryError?: string | null
   isSavingMedical?: boolean
+  copyGuardianOnOpen?: boolean
 }
 
 const props = defineProps<Props>()
@@ -28,6 +31,7 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
   'save': [section: SectionType, data: Record<string, unknown>]
   'saveMedical': [history: MedicalHistory]
+  'editGuardian': []
 }>()
 
 const { t } = useI18n()
@@ -40,7 +44,7 @@ const isSubmitting = ref(false)
 const sectionTitles: Record<SectionType, string> = {
   demographics: 'patients.editDemographics',
   emergency: 'patients.editEmergencyContact',
-  guardian: 'patients.editLegalGuardian',
+  guardian: 'patients.legalGuardian.title',
   billing: 'patients.editBilling',
   medical: 'patients.editMedicalHistory'
 }
@@ -87,6 +91,22 @@ const emergencyForm = ref<EmergencyContact | null>(null)
 
 // Form data for legal guardian
 const guardianForm = ref<LegalGuardian | null>(null)
+const guardianEditor = ref<{
+  canSave: boolean
+  needsReview: boolean
+  reviewFields: () => void
+  showServerErrors: (fields: ReturnType<typeof guardianServerErrors>['fields']) => void
+}>()
+const originalGuardian = ref<LegalGuardian | null>(null)
+const guardianError = ref(false)
+const guardianUnchanged = computed(() => {
+  const draft = guardianForm.value
+  const original = originalGuardian.value
+  if (!draft) return true
+  if (!original) return isEmptyGuardian(draft)
+  return (['name', 'relationship', 'dni', 'phone', 'email', 'address', 'notes'] as const)
+    .every(field => (draft[field] ?? '') === (original[field] ?? ''))
+})
 
 // The form edits in place, so it gets its own copy: Cancel discards it (#1045).
 const medicalDraft = ref<MedicalHistory | null>(null)
@@ -104,6 +124,29 @@ const billingForm = reactive({
     country: 'ES'
   } as PatientBillingAddress
 })
+
+const guardianCopied = ref(false)
+const confirmGuardianCopy = ref(false)
+const billingGuardian = computed(() => activeGuardian(props.patient.legal_guardian))
+const guardianCopyAvailable = computed(() => !!billingFromGuardian(props.patient.legal_guardian))
+
+function copyGuardian() {
+  const draft = billingFromGuardian(props.patient.legal_guardian, props.patient.address?.country || 'ES')
+  if (!draft) return
+  Object.assign(billingForm, draft)
+  guardianCopied.value = true
+  confirmGuardianCopy.value = false
+}
+
+function requestGuardianCopy() {
+  if (!guardianCopyAvailable.value) return
+  if (hasBillingData(billingForm)) confirmGuardianCopy.value = true
+  else copyGuardian()
+}
+
+function usePatientAddress() {
+  Object.assign(billingForm.billing_address, patientAddressParts(props.patient.address))
+}
 
 // Gender options
 const genderOptions = computed(() => [
@@ -159,7 +202,9 @@ function initializeForm() {
   } else if (props.section === 'emergency') {
     emergencyForm.value = props.patient.emergency_contact ? { ...props.patient.emergency_contact } : null
   } else if (props.section === 'guardian') {
-    guardianForm.value = props.patient.legal_guardian ? { ...props.patient.legal_guardian } : null
+    originalGuardian.value = props.patient.legal_guardian ? { ...props.patient.legal_guardian } : null
+    guardianForm.value = originalGuardian.value ? { ...originalGuardian.value } : null
+    guardianError.value = false
   } else if (props.section === 'medical') {
     medicalDraft.value = props.medicalHistory
       ? JSON.parse(JSON.stringify(props.medicalHistory)) as MedicalHistory
@@ -169,6 +214,9 @@ function initializeForm() {
     billingForm.billing_tax_id = props.patient.billing_tax_id || ''
     billingForm.billing_email = props.patient.billing_email || ''
     billingForm.billing_address = props.patient.billing_address ? { ...props.patient.billing_address } : emptyAddress()
+    guardianCopied.value = false
+    confirmGuardianCopy.value = false
+    if (props.copyGuardianOnOpen) requestGuardianCopy()
   }
 }
 
@@ -205,7 +253,14 @@ function closeModal() {
   emit('update:open', false)
 }
 
-async function handleSave() {
+async function handleSave(removeGuardian = false) {
+  if (isSubmitting.value) return
+  if (props.section === 'guardian') {
+    if (removeGuardian && !originalGuardian.value) return
+    if (!removeGuardian && guardianUnchanged.value) return closeModal()
+    if (!removeGuardian && !canSave.value) return
+    guardianError.value = false
+  }
   if (props.section === 'medical') {
     if (medicalDraft.value) emit('saveMedical', medicalDraft.value)
     return
@@ -237,12 +292,11 @@ async function handleSave() {
       }
     } else if (props.section === 'guardian') {
       endpoint = `/api/v1/patients_clinical/patients/${props.patient.id}/legal-guardian`
-      if (guardianForm.value) {
-        updateData = guardianForm.value
-      } else {
-        if (!props.patient.legal_guardian) return closeModal()
+      if (removeGuardian) {
         method = 'del'
         updateData = null
+      } else {
+        updateData = guardianForm.value
       }
     } else if (props.section === 'billing') {
       const billingAddress = addressPayload(billingForm.billing_address)
@@ -278,6 +332,13 @@ async function handleSave() {
     await nextTick()
     emit('save', props.section, (updateData ?? {}) as Record<string, unknown>)
   } catch (error: unknown) {
+    const failure = error as { statusCode?: number, data?: { detail?: unknown } }
+    if (props.section === 'guardian' && failure.statusCode === 422) {
+      const { fields, general } = guardianServerErrors(failure.data?.detail)
+      guardianError.value = general
+      guardianEditor.value?.showServerErrors(fields)
+      return
+    }
     toast.add({
       title: t('common.error'),
       description: errorMessage(error, t('common.serverError')),
@@ -309,6 +370,7 @@ const billingPlaceholders = computed(() => {
 })
 
 const canSave = computed(() => {
+  if (props.section === 'guardian') return guardianEditor.value?.canSave ?? false
   if (props.section === 'medical') return medicalDraft.value !== null
   if (props.section === 'demographics') {
     return demographicsForm.first_name && demographicsForm.last_name
@@ -511,11 +573,21 @@ const canSave = computed(() => {
         <!-- Legal Guardian Form -->
         <div
           v-else-if="section === 'guardian'"
-          class="space-y-4 max-h-[65vh] overflow-y-auto pe-1"
+          class="space-y-4 max-h-[calc(100dvh-16rem)] sm:max-h-[65vh] overflow-y-auto pe-1"
         >
+          <p
+            v-if="guardianError"
+            role="alert"
+            class="text-sm text-error"
+          >
+            {{ t('patients.legalGuardian.errors.general') }}
+          </p>
           <LegalGuardianForm
+            ref="guardianEditor"
             v-model="guardianForm"
+            :busy="isSubmitting"
             :exclude-patient-id="patient?.id"
+            @remove="handleSave(true)"
           />
         </div>
 
@@ -527,25 +599,69 @@ const canSave = computed(() => {
           <p class="text-caption text-subtle">
             {{ t('patients.billingOverrideHelp') }}
           </p>
+          <div
+            v-if="billingGuardian && !guardianCopied"
+            class="rounded-lg border border-default bg-elevated p-3 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div class="text-sm">
+              <strong>{{ t('patients.guardianBilling.guardian') }}:</strong> {{ billingGuardian.name }}
+              <p v-if="guardianCopyAvailable">
+                {{ t('patients.guardianBilling.copyHelp') }}
+              </p>
+              <p v-else>
+                {{ t('patients.guardianBilling.missingId') }}
+                <button
+                  type="button"
+                  class="text-primary font-semibold underline"
+                  @click="emit('editGuardian')"
+                >
+                  {{ t('patients.guardianBilling.editGuardian') }}
+                </button>
+              </p>
+            </div>
+            <UButton
+              :disabled="!guardianCopyAvailable"
+              :aria-disabled="!guardianCopyAvailable"
+              @click="requestGuardianCopy"
+            >
+              {{ t('patients.guardianBilling.use') }}
+            </UButton>
+          </div>
+          <div
+            v-if="guardianCopied"
+            role="status"
+            class="rounded-lg border border-success/40 bg-success/10 p-3 text-default"
+          >
+            {{ t('patients.guardianBilling.copied') }}
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <UFormField :label="t('patients.billingName')">
               <UInput
                 v-model="billingForm.billing_name"
+                :ui="{ base: guardianCopied ? 'bg-primary/10' : '' }"
                 :placeholder="billingPlaceholders.name"
               />
             </UFormField>
             <UFormField :label="t('patients.billingTaxId')">
               <UInput
                 v-model="billingForm.billing_tax_id"
+                :ui="{ base: guardianCopied ? 'bg-primary/10' : '' }"
                 :placeholder="billingPlaceholders.taxId"
               />
             </UFormField>
             <UFormField :label="t('patients.billingEmail')">
               <UInput
                 v-model="billingForm.billing_email"
+                :ui="{ base: guardianCopied ? (patient.legal_guardian?.email ? 'bg-primary/10' : 'bg-warning/10 ring-1 ring-warning/40') : '' }"
                 type="email"
                 :placeholder="billingPlaceholders.email"
               />
+              <p
+                v-if="guardianCopied && !patient.legal_guardian?.email && !billingForm.billing_email"
+                class="text-sm text-warning"
+              >
+                {{ t('patients.guardianBilling.noEmail') }}
+              </p>
             </UFormField>
           </div>
           <div class="mt-4">
@@ -554,9 +670,10 @@ const canSave = computed(() => {
             </h4>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="md:col-span-2">
-                <UFormField :label="t('invoice.street')">
+                <UFormField :label="guardianCopied ? t('patients.guardianBilling.street') : t('invoice.street')">
                   <UInput
                     v-model="billingForm.billing_address.street"
+                    :ui="{ base: guardianCopied && patient.legal_guardian?.address ? 'bg-primary/10' : '' }"
                     :placeholder="billingPlaceholders.street"
                   />
                 </UFormField>
@@ -564,12 +681,14 @@ const canSave = computed(() => {
               <UFormField :label="t('invoice.city')">
                 <UInput
                   v-model="billingForm.billing_address.city"
+                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.city ? 'bg-warning/10 ring-1 ring-warning/40' : '' }"
                   :placeholder="billingPlaceholders.city"
                 />
               </UFormField>
               <UFormField :label="t('invoice.postalCode')">
                 <UInput
                   v-model="billingForm.billing_address.postal_code"
+                  :ui="{ base: guardianCopied && patient.legal_guardian?.address && !billingForm.billing_address.postal_code ? 'bg-warning/10 ring-1 ring-warning/40' : '' }"
                   :placeholder="billingPlaceholders.postalCode"
                 />
               </UFormField>
@@ -586,7 +705,60 @@ const canSave = computed(() => {
                 />
               </UFormField>
             </div>
+            <p
+              v-if="guardianCopied && !patient.legal_guardian?.address"
+              class="mt-3 text-sm text-muted"
+            >
+              {{ t('patients.guardianBilling.noAddress') }}
+            </p>
+            <div
+              v-if="guardianCopied && patient.legal_guardian?.address"
+              class="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-default"
+            >
+              {{ t('patients.guardianBilling.addressHelp') }}
+              <button
+                v-if="patient.address?.city || patient.address?.postal_code"
+                type="button"
+                class="font-semibold text-primary underline"
+                @click="usePatientAddress"
+              >
+                {{ t('patients.guardianBilling.usePatientAddress') }}
+              </button>
+            </div>
           </div>
+          <UModal
+            v-if="confirmGuardianCopy"
+            v-model:open="confirmGuardianCopy"
+            :title="t('patients.guardianBilling.confirmTitle')"
+          >
+            <template #content>
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                :aria-label="t('patients.guardianBilling.confirmTitle')"
+                class="rounded-lg border border-default bg-default p-4 shadow-lg space-y-3"
+              >
+                <h3 class="font-semibold">
+                  {{ t('patients.guardianBilling.confirmTitle') }}
+                </h3>
+                <p>{{ t('patients.guardianBilling.current') }}<br>{{ billingForm.billing_name }} · {{ billingForm.billing_tax_id }}<br>{{ billingForm.billing_email }}<br>{{ Object.values(billingForm.billing_address).filter(Boolean).join(', ') }}</p>
+                <p>{{ t('patients.guardianBilling.replacement') }}<br>{{ patient.legal_guardian?.name }} · {{ patient.legal_guardian?.dni }}<br>{{ patient.legal_guardian?.email }}<br>{{ patient.legal_guardian?.address }}</p>
+                <p class="text-sm text-muted">
+                  {{ t('patients.guardianBilling.confirmHelp') }}
+                </p>
+                <div class="flex gap-2 justify-end">
+                  <UButton
+                    variant="outline"
+                    @click="confirmGuardianCopy = false"
+                  >
+                    {{ t('patients.guardianBilling.keep') }}
+                  </UButton><UButton @click="copyGuardian">
+                    {{ t('patients.guardianBilling.replace') }}
+                  </UButton>
+                </div>
+              </div>
+            </template>
+          </UModal>
         </div>
 
         <!-- Medical History Form -->
@@ -612,6 +784,15 @@ const canSave = computed(() => {
         </div>
 
         <template #footer>
+          <button
+            v-if="section === 'guardian' && !canSave && !isSubmitting && guardianEditor?.needsReview"
+            type="button"
+            data-test="guardian-review"
+            class="mb-2 text-left text-sm text-muted hover:underline"
+            @click="guardianEditor.reviewFields()"
+          >
+            {{ t('patients.legalGuardian.saveHelp') }}
+          </button>
           <div class="flex justify-end gap-3">
             <UButton
               variant="outline"
@@ -623,7 +804,9 @@ const canSave = computed(() => {
             <UButton
               :loading="isSubmitting || isSavingMedical"
               :disabled="!canSave"
-              @click="handleSave"
+              :aria-disabled="!canSave"
+              :class="{ 'opacity-50': section === 'guardian' && !canSave }"
+              @click="handleSave()"
             >
               {{ t('common.save') }}
             </UButton>

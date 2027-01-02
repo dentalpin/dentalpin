@@ -6,7 +6,8 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.agents.tools.schema import tool_to_anthropic_schema, tool_to_openai_schema
 from app.core.agents.tools.tool import Tool, ToolResult
@@ -37,6 +38,26 @@ def undeclared_arguments(model: type[BaseModel], arguments: Any) -> list[str]:
             if isinstance(alias, str):
                 declared.add(alias)
     return sorted(str(key) for key in arguments if key not in declared)
+
+
+def describe_validation_error(exc: Exception) -> str:
+    """Which argument failed and why, without the value that was passed.
+
+    ``str(ValidationError)`` prints every rejected input. The text goes back
+    into the conversation, so it names fields and reasons only.
+    """
+    if not isinstance(exc, ValidationError):
+        return type(exc).__name__
+    parts = []
+    for error in exc.errors(include_url=False, include_input=False):
+        message = error["msg"]
+        # An email's reason quotes part of the address.
+        reason = (error.get("ctx") or {}).get("reason")
+        if reason:
+            message = message.replace(f": {reason}", "")
+        field = ".".join(str(part) for part in error["loc"])
+        parts.append(f"{field}: {message}" if field else message)
+    return "; ".join(parts)
 
 
 class ToolRegistry:
@@ -314,15 +335,16 @@ class ToolRegistry:
         try:
             validated = tool.parameters.model_validate(arguments)
         except Exception as exc:
+            error = f"validation error: {describe_validation_error(exc)}"
             await AuditService.record(
                 ctx,
                 qualified_name,
                 arguments,
-                error=f"validation error: {exc}",
+                error=error,
                 status="FAILED",
                 execution_time_ms=0,
             )
-            return ToolResult(ok=False, error=f"validation error: {exc}")
+            return ToolResult(ok=False, error=error)
 
         t0 = time.monotonic()
         try:
@@ -353,7 +375,15 @@ class ToolRegistry:
                 execution_time_ms=elapsed_ms,
             )
             logger.exception("Tool %s raised", qualified_name)
-            return ToolResult(ok=False, error=str(exc), execution_time_ms=elapsed_ms)
+            # The audit row and the log keep the full text; the caller gets
+            # the field and the reason, or the kind of database error.
+            if isinstance(exc, ValidationError):
+                error = f"validation error: {describe_validation_error(exc)}"
+            elif isinstance(exc, SQLAlchemyError):
+                error = f"database error: {type(exc).__name__}"
+            else:
+                error = str(exc)
+            return ToolResult(ok=False, error=error, execution_time_ms=elapsed_ms)
 
 
 # Global singleton

@@ -19,7 +19,7 @@ import type {
   TreatmentStatus
 } from '~~/app/types'
 import { PERMANENT_TEETH, DECIDUOUS_TEETH, TREATMENT_SHORTCUTS } from '~~/app/constants/odontogram'
-import { calculateToothRange, getMultiToothConfig, isSameArch } from '~~/app/config/odontogramConstants'
+import { calculateToothRange, getMultiToothConfig, isSameArch, sortTeethByArch } from '~~/app/config/odontogramConstants'
 import { viewsForTooth } from '~~/app/utils/treatmentView'
 import { buildInstallmentLabels } from '~~/app/utils/planInstallments'
 import { isSurfaceTreatment } from './TreatmentIcons'
@@ -196,6 +196,11 @@ const isRecordingPerformed = computed(() =>
 )
 const confirmingPerformed = computed(() =>
   !!performedDraft.value || (isRecordingPerformed.value && (showSurfaceSelector.value || showMultiToothConfirm.value))
+)
+/** The hover card must not cover the selection in progress or the confirm dialog. */
+const suppressToothPopover = computed(() =>
+  showMultiToothConfirm.value
+  || (isRecordingPerformed.value && (isClickToApplyMode.value || confirmingPerformed.value))
 )
 const activeRememberedPerformer = computed(() =>
   rememberedPerformer.value?.patientId === props.patientId
@@ -607,7 +612,7 @@ function multiToothPayload(teethRoles: TeethRoles): TreatmentCreate | null {
   if (cfg.mode === 'bridge' && teethRoles?.length) {
     payload.teeth = teethRoles
   } else {
-    payload.tooth_numbers = [...multiToothSelection.value.teeth].sort((a, b) => a - b)
+    payload.tooth_numbers = sortTeethByArch(multiToothSelection.value.teeth)
   }
   return payload
 }
@@ -1073,7 +1078,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1097,7 +1102,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1134,7 +1139,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"
@@ -1158,7 +1163,7 @@ defineExpose({
                 :hovered-tooth="hoveredTooth"
                 :highlighted-teeth="highlightedTeeth"
                 :pending-treatment="pendingTreatment"
-                :suppress-popover="isRecordingPerformed && (isClickToApplyMode || confirmingPerformed)"
+                :suppress-popover="suppressToothPopover"
                 :get-group-id="getToothGroupId"
                 :get-group-status="getToothGroupStatus"
                 :get-group-type="getToothGroupType"

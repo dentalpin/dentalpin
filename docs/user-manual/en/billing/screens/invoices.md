@@ -36,7 +36,7 @@ related_permissions:
 related_paths:
   - backend/app/modules/billing/frontend/pages/invoices/index.vue
   - backend/app/modules/billing/router.py
-last_verified_commit: e53c3a3b
+last_verified_commit: 1eaf1b86
 ---
 
 # Invoice list
@@ -104,3 +104,7 @@ Original invoices covered by issued credit notes keep their real fiscal status (
 - **"No active series".** No invoice series is marked active for
   this fiscal year under *Settings → Invoice series*. Activate or
   create one.
+
+## Quick PDF preview
+
+Every row (and mobile card) includes an eye icon (`View PDF`) gated by `billing.read` that opens the shared PDF preview modal directly from the list without navigating into the invoice detail page. Drafts open the watermarked preview (`GET /api/v1/billing/invoices/{invoice_id}/pdf/preview`); issued, partial, paid, and credit-note invoices open the final PDF (`GET /api/v1/billing/invoices/{invoice_id}/pdf`).

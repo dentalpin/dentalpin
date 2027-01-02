@@ -325,6 +325,9 @@ class InvoicePaymentResponse(BaseModel):
     # ``service.imputed_link_amounts``). Filled by the invoice read
     # endpoints; ``None`` elsewhere (the same as ``amount``).
     imputed_amount: Decimal | None = None
+    # Refund share per link made after the link too (``refund_shares_for_payments``).
+    refunded_amount: Decimal = Decimal("0.00")
+    net_amount: Decimal | None = None
     created_by: UUID
     created_at: datetime
 

@@ -265,8 +265,19 @@ async def test_rollback_discards_deduction(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("event_fields", "quantity"),
+    [
+        pytest.param({}, 3, id="legacy"),
+        pytest.param({"tooth_numbers": [14, 15, 16]}, 3, id="no-strategy"),
+        pytest.param({"pricing_strategy": "per_tooth", "tooth_numbers": []}, 3, id="global"),
+        pytest.param(
+            {"pricing_strategy": "per_tooth", "tooth_numbers": [14, 15, 16]}, 1, id="three-teeth"
+        ),
+    ],
+)
 async def test_auto_deduction_is_idempotent(
-    db_session: AsyncSession, test_clinic: Clinic, links_table
+    db_session: AsyncSession, test_clinic: Clinic, links_table, event_fields: dict, quantity: int
 ):
     """Double-deduction for the same treatment produces only one consumption
     row — the outstanding-deduction check makes the second a no-op (#226)."""
@@ -280,9 +291,10 @@ async def test_auto_deduction_is_idempotent(
     )
     catalog_item_id = uuid4()
     treatment_id = uuid4()
-    await _seed_link(db_session, test_clinic.id, catalog_item_id, item.id, 3)
+    await _seed_link(db_session, test_clinic.id, catalog_item_id, item.id, quantity)
 
     payload = _performance_payload(test_clinic.id, catalog_item_id, treatment_id=treatment_id)
+    payload.update(event_fields)
 
     # First publish — deducts 3.
     await event_bus.publish(EventType.ODONTOGRAM_TREATMENT_PERFORMED, payload, db=db_session)

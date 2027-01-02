@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- fix(#2013): `record_payment` and `reallocate_payment` now reject budget allocations targeting another patient's budget or a closed budget (`cancelled`, `rejected`, `expired`) with a clear error message advising to choose an active budget or keep the payment on account. Draft, sent, accepted, and completed budgets remain allowed.
+- fix(#2013): Check patient and clinic ownership on every budget allocation. Reject new manual allocations and increases on closed quotes while allowing existing amounts to stay or decrease.
+
+- fix(#1840): `on_treatment_deleted` refuses direct odontogram deletion (409) when the treatment has session earned entries (`source_session_id IS NOT NULL`); standalone NULL-session rows continue to be un-booked in the same transaction (#896).
+
+- fix: Show translated payment methods in the patient ledger timeline.
 - refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.

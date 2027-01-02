@@ -278,6 +278,28 @@
     "billingAddress": "Indirizzo di fatturazione",
     "billingComplete": "Completi",
     "billingIncomplete": "Incompleti",
+    "guardianBilling": {
+      "street": "Via",
+      "guardian": "Tutore legale",
+      "use": "Usa i dati del tutore",
+      "copyHelp": "Copia nome, codice fiscale, e-mail e indirizzo. Potrai controllarli prima di salvare.",
+      "missingId": "Questo tutore non ha il codice fiscale. Aggiungilo in «Modifica tutore legale» per fatturargli.",
+      "editGuardian": "Modifica tutore legale",
+      "copied": "Dati del tutore copiati. Controllali e premi Salva; fino ad allora non cambia nulla.",
+      "noEmail": "Il tutore non ha un’e-mail. La fattura sarà inviata all’e-mail del paziente, se presente.",
+      "noAddress": "Il tutore non ha un indirizzo salvato: verrà usato quello del paziente.",
+      "addressHelp": "L’indirizzo del tutore è su una sola riga. Completa città e CAP, oppure",
+      "usePatientAddress": "usa quelli del paziente se vivono nella stessa casa.",
+      "confirmTitle": "Sostituire i dati di fatturazione?",
+      "current": "Attualmente fatturato a:",
+      "replacement": "Sostituisci con i dati del tutore:",
+      "confirmHelp": "Non cambia nulla finché non premi Salva nella finestra precedente.",
+      "keep": "Mantieni i dati attuali",
+      "replace": "Sostituisci",
+      "cardMinor": "Le fatture saranno emesse al minore ({name}). Vuoi fatturare al tutore legale?",
+      "cardPatient": "Le fatture saranno emesse al paziente ({name}). Vuoi fatturare al tutore legale?",
+      "cardCopied": "Le nuove fatture saranno emesse a {name}. Le fatture già emesse non cambiano."
+    },
     "billingOverrideHelp": "Usa questi campi per fatturare a terzi. I campi vuoti usano nome, DNI/NIE ed e-mail del paziente. Il suo indirizzo viene usato solo se l’intero indirizzo di fatturazione è vuoto.",
     "demographics": "Dati anagrafici",
     "nationalId": "Documento d'identità",
@@ -601,11 +623,47 @@
       "notes": "Note",
       "notesPlaceholder": "Osservazioni aggiuntive...",
       "remove": "Rimuovi tutore",
+      "new": "New guardian",
+      "newHint": "not registered at the clinic",
+      "registered": "Registered guardian",
+      "searchAgain": "Search again",
+      "change": "Choose another",
+      "or": "— or —",
+      "add": "Add new guardian",
+      "confirmRemove": "Remove {name} as guardian?",
+      "incompleteDni": "The DNI is missing its letter",
+      "missingPhone": "This contact has no phone number on file. Enter it to save.",
+      "saveHelp": "Enter a valid name and phone number and correct any highlighted fields to save.",
+      "errors": {
+        "nameRequired": "Enter the guardian’s name.",
+        "phoneRequired": "Please enter a phone number so we can contact the guardian.",
+        "nameLength": "Use up to 100 characters for the name.",
+        "phoneLength": "Use up to 20 characters for the phone number.",
+        "dniLength": "Use up to 20 characters for the ID number.",
+        "addressLength": "Use up to 200 characters for the address.",
+        "relationshipLength": "Use up to 50 characters for the relationship.",
+        "email": "This email looks incorrect. Check that it contains {'@'} and a dot (e.g. name{'@'}example.com).",
+        "name": "Check the guardian’s name.",
+        "phone": "Check the guardian’s phone number.",
+        "relationship": "Check the relationship.",
+        "address": "Check the address.",
+        "dni": "Check the ID number.",
+        "notes": "Check the notes.",
+        "general": "Check the guardian’s details and try again."
+      },
       "lookup": {
         "label": "Cerca tutore già registrato",
         "placeholder": "Nome, documento o telefono...",
         "searching": "Ricerca in corso...",
-        "noResults": "Nessun risultato trovato. Puoi inserire i dati manualmente.",
+        "noResults": "No one at the clinic matches “{query}”.",
+        "help": "Search among patients and guardians at the clinic. This saves you from entering the same parent twice for siblings.",
+        "failed": "Could not search the clinic. Try again.",
+        "add": {
+          "phone": "Add new guardian with phone number {value}",
+          "dni": "Add new guardian with ID number {value}",
+          "name": "Add new guardian with name {value}",
+          "email": "Add new guardian with email {value}"
+        },
         "sourcePatient": "Paziente",
         "sourceGuardian": "Tutore",
         "copiedFrom": "Dati copiati da {name}. Controllali e salva",
@@ -1436,7 +1494,9 @@
     },
     "recent": {
       "title": "Pazienti recenti",
-      "empty": "Ancora nessun paziente"
+      "empty": "Ancora nessun paziente",
+      "lastVisit": "Ultima visita: {when}",
+      "noVisit": "Ancora nessuna visita"
     },
     "weekGlance": {
       "title": "La settimana a colpo d'occhio",
@@ -2243,7 +2303,13 @@
       "removable": "You can remove {count} entry totalling {total}. | You can remove {count} entries totalling {total}.",
       "unlinked": "This patient has invoices that cannot be linked to a specific treatment. Check that these instalments have not been invoiced before removing the entries.",
       "keep": "Delete plan and keep entries",
-      "remove": "Delete plan and remove unlinked entries"
+      "remove": "Delete plan and remove unlinked entries",
+      "blockedTitle": "This plan cannot be deleted",
+      "blockers": {
+        "status": "A completed or archived plan is part of the clinical history and is not deleted.",
+        "budget_accepted": "The patient has accepted this plan's quote. An accepted quote is kept: close the plan if it will not go ahead.",
+        "booked": "This plan has treatments linked to an appointment. Cancel or unlink those appointments in the agenda and try again."
+      }
     },
     "confirmations": {
       "delete": "Eliminare questo piano di cura?",
@@ -3318,7 +3384,9 @@
         "upi": "UPI",
         "netbanking": "Internet banking",
         "other": "Altro"
-      }
+      },
+      "refunded": "Rimborsato",
+      "partiallyRefunded": "Parzialmente rimborsato"
     },
     "creditNote": {
       "title": "Nota di credito",

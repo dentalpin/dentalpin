@@ -4,11 +4,20 @@
 import { marked } from 'marked'
 import DOMPurify from 'isomorphic-dompurify'
 
+// What markdown text produces. Nothing here loads a remote address by itself:
+// no images, media or inline styles.
+const ALLOWED_TAGS = [
+  'p', 'br', 'hr', 'strong', 'em', 'del', 'code', 'pre', 'blockquote',
+  'ul', 'ol', 'li', 'input', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td'
+]
+const ALLOWED_ATTR = ['href', 'title', 'align', 'start', 'type', 'checked', 'disabled']
+
 const props = defineProps<{ text: string }>()
 
 const html = computed(() => {
   const raw = marked.parse(props.text, { async: false, breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw, { USE_PROFILES: { html: true } })
+  return DOMPurify.sanitize(raw, { ALLOWED_TAGS, ALLOWED_ATTR })
 })
 </script>
 

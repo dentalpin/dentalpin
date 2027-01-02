@@ -125,12 +125,19 @@ class BillingModule(BaseModule):
         # to budget lifecycle events again.
         from app.core.events import EventType
 
-        from .events import on_clinic_created, on_payment_allocated, on_payment_refunded
+        from .events import (
+            on_clinic_created,
+            on_payment_allocated,
+            on_payment_refunded,
+            on_treatment_deleted,
+        )
 
         return {
-            # Transactional handlers (ADR 0019): run inside the payments
-            # module's session. Budget allocations are mirrored onto the
-            # budget's invoices; refunds recompute invoice status.
+            # Transactional handlers (ADR 0019): run inside the publisher's
+            # session. Budget allocations are mirrored onto the budget's
+            # invoices; refunds recompute invoice status; odontogram deletes
+            # are refused when an invoice covers the treatment (#1840).
+            EventType.ODONTOGRAM_TREATMENT_DELETED: on_treatment_deleted,
             EventType.PAYMENT_ALLOCATED: on_payment_allocated,
             EventType.PAYMENT_REFUNDED: on_payment_refunded,
             # Fresh clinic → default FAC/RECT series.

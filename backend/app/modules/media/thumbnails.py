@@ -32,6 +32,10 @@ logger = logging.getLogger(__name__)
 THUMB_SIZE = (256, 256)
 MEDIUM_SIZE = (1024, 1024)
 
+# Decoding takes memory per pixel, whatever the file size. Same limit as the
+# imaging viewer's renders.
+MAX_PIXELS = 80_000_000
+
 THUMB_SUFFIX = ".thumb.jpg"
 MEDIUM_SUFFIX = ".medium.jpg"
 
@@ -56,11 +60,17 @@ def is_thumbnailable(mime_type: str) -> bool:
 def _render(file_data: bytes, size: tuple[int, int], quality: int) -> bytes | None:
     """Return JPEG bytes of ``file_data`` resized to fit ``size``.
 
-    Returns None if Pillow cannot decode the input — caller logs and
-    skips.
+    Returns None if Pillow cannot decode the input or it has more than
+    ``MAX_PIXELS`` — caller logs and skips.
     """
     try:
         with Image.open(io.BytesIO(file_data)) as img:
+            # A JPEG can be decoded straight to a smaller size, so large phone
+            # photos stay under the limit. Other formats ignore this.
+            img.draft("RGB", (size[0] * 2, size[1] * 2))
+            if img.width * img.height > MAX_PIXELS:
+                logger.warning("Thumbnail skipped: image is %dx%d", img.width, img.height)
+                return None
             # Apply EXIF rotation so portrait phone photos display
             # correctly without per-client rotation logic.
             img = ImageOps.exif_transpose(img)

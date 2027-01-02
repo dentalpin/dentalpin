@@ -554,13 +554,18 @@ async def test_subscribe_token_flow(
     ).status_code == 404
 
 
+@pytest.mark.parametrize(
+    "endpoint",
+    ["http://10.0.0.5/worker", "https://10.0.0.5/worker", "https://127.0.0.1/worker"],
+)
 @pytest.mark.asyncio
-async def test_public_redeem_rejects_http_endpoint(
+async def test_public_redeem_rejects_endpoint(
     client: AsyncClient,
     auth_headers: dict,
     test_clinic: Clinic,
     test_patient: Patient,
     monkeypatch: pytest.MonkeyPatch,
+    endpoint: str,
 ) -> None:
     monkeypatch.setattr(settings, "DENTALPIN_VAPID_PRIVATE_KEY", _test_private_pem())
     minted = await client.post(
@@ -572,7 +577,7 @@ async def test_public_redeem_rejects_http_endpoint(
     bad = await client.post(
         f"/api/v1/notifications/public/push/subscribe/{token}",
         json={
-            "endpoint": "http://10.0.0.5/worker",
+            "endpoint": endpoint,
             "keys": {"p256dh": "p", "auth": "a"},
         },
     )
@@ -743,3 +748,72 @@ async def test_pruning_never_touches_other_clinic(
         len(await PushSubscriptionService.list_for_patient(db_session, other.id, other_patient.id))
         == 1
     )
+
+
+@pytest.mark.asyncio
+async def test_adapter_checks_the_endpoint_before_each_send(
+    test_clinic: Clinic,
+    test_patient: Patient,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    vapid_env: None,
+) -> None:
+    from app.modules.notifications.channels.base import OutboundMessage
+    from app.modules.notifications.models import PushSubscription
+
+    db_session.add(
+        PushSubscription(
+            clinic_id=test_clinic.id,
+            patient_id=test_patient.id,
+            endpoint="https://10.0.0.5/worker",
+            keys={"p256dh": "p", "auth": "a"},
+        )
+    )
+    await db_session.flush()
+    calls = _stub_webpush(monkeypatch)
+    result = await PushAdapter().send(
+        db_session,
+        OutboundMessage(
+            channel=Channel.PUSH,
+            to_address="push",
+            clinic_id=test_clinic.id,
+            template_key="x",
+            patient_id=test_patient.id,
+            subject="t",
+            body_text="Hola",
+        ),
+    )
+    assert result.status == SendStatus.FAILED
+    assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_push_session_does_not_follow_redirects() -> None:
+    import aiohttp
+    from aiohttp import web
+
+    from app.modules.notifications.channels.push_adapter import _push_session
+
+    reached: list[str] = []
+
+    async def start(_request: web.Request) -> web.Response:
+        raise web.HTTPTemporaryRedirect("/target")
+
+    async def target(_request: web.Request) -> web.Response:
+        reached.append("target")
+        return web.Response(status=201)
+
+    app = web.Application()
+    app.add_routes([web.post("/start", start), web.post("/target", target)])
+    runner = web.AppRunner(app)
+    await runner.setup()
+    try:
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
+        host, port = runner.addresses[0][:2]
+        async with _push_session() as session:
+            with pytest.raises(aiohttp.ClientError):
+                await session.post(f"http://{host}:{port}/start")
+    finally:
+        await runner.cleanup()
+    assert reached == []

@@ -299,3 +299,137 @@ async def test_turning_yearly_reset_off_keeps_counting(
     nxt_year = await _issue(db_session, test_clinic, patient, date(2028, 1, 1))
     assert jan.invoice_number == "FAC-2027-0002"
     assert (nxt_year.invoice_number, nxt_year.fiscal_year) == ("FAC-2028-0003", 2028)
+
+
+async def _issue_with_date(
+    db: AsyncSession,
+    clinic: Clinic,
+    patient: Patient,
+    *,
+    today: date,
+    issue_date: date | None = None,
+) -> Invoice:
+    user_id = await _user_id(db)
+    draft = Invoice(
+        id=uuid4(),
+        clinic_id=clinic.id,
+        patient_id=patient.id,
+        status="draft",
+        subtotal=Decimal("60.00"),
+        total=Decimal("60.00"),
+        created_by=user_id,
+    )
+    db.add(draft)
+    await db.flush()
+    db.add(
+        InvoiceItem(
+            id=uuid4(),
+            clinic_id=clinic.id,
+            invoice_id=draft.id,
+            description="Limpieza",
+            unit_price=Decimal("60.00"),
+            quantity=1,
+            vat_rate=0.0,
+            line_subtotal=Decimal("60.00"),
+            line_tax=Decimal("0.00"),
+            line_total=Decimal("60.00"),
+            display_order=0,
+        )
+    )
+    await db.commit()
+    inv = await InvoiceService.get_invoice(
+        db, clinic.id, draft.id, include_items=True, include_payments=False
+    )
+    issued = await InvoiceWorkflowService.issue_invoice(
+        db, inv, user_id, issue_date=issue_date, today=today
+    )
+    await db.commit()
+    return issued
+
+
+@pytest.mark.asyncio
+async def test_backdating_into_a_closed_fiscal_year_is_refused(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    """Part 2 of #689: once a reset_yearly series has moved into 2026,
+    issuing an invoice backdated into 2025 must be refused rather than
+    stamping a 2026 number onto a 2025 issue_date."""
+    from app.modules.billing.workflow import InvoiceWorkflowError
+
+    patient = await _patient(db_session, test_clinic)
+    await _series(db_session, test_clinic, last_reset_year=2025)
+
+    # First invoice in 2026 rolls the series over to 2026.
+    jan = await _issue_with_date(db_session, test_clinic, patient, today=date(2026, 1, 5))
+    assert (jan.invoice_number, jan.fiscal_year, jan.issue_date) == (
+        "FAC-2026-0001",
+        2026,
+        date(2026, 1, 5),
+    )
+
+    # Backdating into 2025 after 2026 has started must fail cleanly.
+    with pytest.raises(InvoiceWorkflowError, match="2025"):
+        await _issue_with_date(
+            db_session,
+            test_clinic,
+            patient,
+            today=date(2026, 1, 6),
+            issue_date=date(2025, 12, 31),
+        )
+
+
+@pytest.mark.asyncio
+async def test_future_fiscal_year_is_refused_and_does_not_lock_the_series(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    """A mistyped year must not roll the series over: every invoice dated
+    today would be refused as backdated from then on."""
+    from app.modules.billing.workflow import InvoiceWorkflowError
+
+    patient = await _patient(db_session, test_clinic)
+    await _series(db_session, test_clinic, last_reset_year=2026)
+    today = date(2026, 6, 1)
+    with pytest.raises(InvoiceWorkflowError, match="future"):
+        await _issue_with_date(
+            db_session, test_clinic, patient, today=today, issue_date=date(2027, 1, 10)
+        )
+    issued = await _issue_with_date(db_session, test_clinic, patient, today=today)
+    assert issued.fiscal_year == 2026
+
+
+@pytest.mark.asyncio
+async def test_backdating_into_unclosed_prior_year_uses_issue_date_year(
+    db_session: AsyncSession, test_clinic: Clinic
+) -> None:
+    """Closing the previous year's books in early January before any
+    new-year invoice is issued draws from the still-open prior year so
+    invoice_number, fiscal_year and issue_date agree."""
+    patient = await _patient(db_session, test_clinic)
+    await _series(db_session, test_clinic, last_reset_year=2025)
+
+    dec_1 = await _issue_with_date(db_session, test_clinic, patient, today=date(2025, 12, 30))
+    assert dec_1.invoice_number == "FAC-2025-0001"
+
+    # Early January 2026, still closing 2025 before issuing any 2026 invoice.
+    dec_2 = await _issue_with_date(
+        db_session,
+        test_clinic,
+        patient,
+        today=date(2026, 1, 2),
+        issue_date=date(2025, 12, 31),
+    )
+    assert (dec_2.invoice_number, dec_2.sequential_number, dec_2.fiscal_year, dec_2.issue_date) == (
+        "FAC-2025-0002",
+        2,
+        2025,
+        date(2025, 12, 31),
+    )
+
+    # First 2026 invoice now resets cleanly to 1.
+    jan_1 = await _issue_with_date(db_session, test_clinic, patient, today=date(2026, 1, 3))
+    assert (jan_1.invoice_number, jan_1.sequential_number, jan_1.fiscal_year, jan_1.issue_date) == (
+        "FAC-2026-0001",
+        1,
+        2026,
+        date(2026, 1, 3),
+    )

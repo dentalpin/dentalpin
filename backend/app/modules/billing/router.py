@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -65,6 +65,7 @@ from .service import (
     compute_paid_summary,
     imputed_link_amounts,
     is_invoice_fully_credited,
+    refund_shares_for_payments,
 )
 from .workflow import InvoiceWorkflowError, InvoiceWorkflowService
 
@@ -96,6 +97,27 @@ async def _attach_imputed_amounts(
     )
     for ip in links:
         ip.imputed_amount = imputed[ip.id]
+
+
+async def _attach_payment_refund_shares(
+    db: AsyncSession,
+    clinic_id: UUID,
+    payment_links: list[InvoicePaymentResponse] | list[InvoicePaymentDetailResponse],
+) -> None:
+    """Populate per-link ``refunded_amount`` and ``net_amount`` via ``refund_shares_for_payments``."""
+    if not payment_links:
+        return
+    cent = Decimal("0.01")
+    zero = Decimal("0.00")
+    shares = await refund_shares_for_payments(
+        db, clinic_id, {link.payment_id for link in payment_links}
+    )
+    for link in payment_links:
+        refunded = sum(shares.get(link.id, {}).values(), zero).quantize(
+            cent, rounding=ROUND_HALF_UP
+        )
+        link.refunded_amount = refunded
+        link.net_amount = max(zero, (link.amount - refunded).quantize(cent, rounding=ROUND_HALF_UP))
 
 
 router = APIRouter()
@@ -353,6 +375,7 @@ async def get_invoice(
         credited_totals.get(invoice.id, Decimal("0.00")),
     )
     await _attach_imputed_amounts(db, ctx.clinic_id, response.invoice_payments)
+    await _attach_payment_refund_shares(db, ctx.clinic_id, response.invoice_payments)
     return ApiResponse(data=response)
 
 
@@ -994,6 +1017,7 @@ async def list_invoice_payments(
         for r in rows
     ]
     await _attach_imputed_amounts(db, ctx.clinic_id, data)
+    await _attach_payment_refund_shares(db, ctx.clinic_id, data)
     return ApiResponse(data=data)
 
 
@@ -1106,6 +1130,7 @@ async def apply_payment_to_invoice(
             reference=payload.reference,
             notes=payload.notes,
             context={"prefer_invoice_id": str(invoice_id)},
+            allow_closed_budget=from_budget,
         )
     except PaymentWorkflowError as exc:
         raise HTTPException(status_code=422, detail=str(exc))

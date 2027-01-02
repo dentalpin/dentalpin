@@ -62,7 +62,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `GET   /treatment-plans`              — list; `treatment_plan.plans.read`
 - `POST  /treatment-plans`              — create; `treatment_plan.plans.write`
 - `GET   /treatment-plans/{id}`         — detail
-- `GET   /treatment-plans/{id}/deletion-preview` — `plans.write`, read-only.
+- `GET   /treatment-plans/{id}/deletion-preview` — `plans.write`, read-only. Earned-entry counts plus `blockers`.
   Returns `count`, `total`, `protected_count`, `removable_count`,
   `removable_total` and `has_unlinked_invoices` for the plan's completed
   sessions. Amounts are decimal strings in the clinic currency.
@@ -77,7 +77,7 @@ it, so the detail endpoint is `/api/v1/treatment_plan/treatment-plans/{id}`).
 - `POST  /treatment-plans/{id}/reopen`      — pending → draft, cancels linked budget
 - `POST  /treatment-plans/{id}/close`       — `plans.close`; any → closed; cancels a linked draft/sent budget (not an accepted one, #1333)
 - `POST  /treatment-plans/{id}/reactivate`  — `plans.reactivate`; closed → draft
-- `DELETE /treatment-plans/{id}`            — `plans.write`; draft plans only, and not one whose linked quote is accepted (409 otherwise); cancels a linked draft/sent quote like `close()` (#1565)
+- `DELETE /treatment-plans/{id}`            — `plans.write`; draft, pending, active or closed plans. 409 while `deletion-preview` lists a blocker: `status` (completed/archived), `budget_accepted`, `booked` (live appointment on an item). Cancels a linked draft/sent quote like `close()` (#1565)
 - `POST  /treatment-plans/{id}/contact-log` — record reception touchpoint
 - `GET   /treatment-plans/pipeline`         — bandeja (5 tabs)
 - `POST  /treatment-plans/{id}/link-budget` — attach an existing quote; refuses terminal quotes, a plan that already has a live quote, and a quote linked to another plan (400). No UI caller — the product path is confirm → generated quote (issue #177).
@@ -120,7 +120,9 @@ permission (the patient file used to pass `!odontogram.write`).
 The draft card in the patient file's plans list
 (`TreatmentPlanMiniCard.vue`) offers the same Confirm (`ConfirmPlanModal`
 → `POST /confirm`), shown only with `plans.confirm` (#1332). There is no
-"Activate" action: `PATCH /status` refuses `draft → active`.
+"Activate" action: `PATCH /status` only completes (every item finished) or
+archives a plan; each other transition has its own endpoint or comes from
+the quote acceptance (`DEDICATED_PLAN_TRANSITIONS`).
 
 ## Events emitted
 

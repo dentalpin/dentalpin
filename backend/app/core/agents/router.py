@@ -19,6 +19,7 @@ from app.core.agents.schemas import (
 )
 from app.core.agents.service import AgentService, ApprovalService, AuditService
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.auth.rbac import has_permission_for
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
 
@@ -152,6 +153,18 @@ async def list_audit(
     agent_id: UUID | None = None,
     limit: int = Query(default=100, ge=1, le=500),
 ) -> PaginatedApiResponse[AuditLogResponse]:
-    logs = await AuditService.list_for_clinic(db, ctx.clinic_id, agent_id=agent_id, limit=limit)
+    """Tool calls with their arguments and results, newest first.
+
+    A row carries whatever its user was allowed to read, so everyone sees
+    their own and ``agents.manage`` sees the whole clinic's.
+    """
+    sees_all = await has_permission_for(db, ctx.clinic_id, ctx.role, "agents.manage")
+    logs = await AuditService.list_for_clinic(
+        db,
+        ctx.clinic_id,
+        agent_id=agent_id,
+        supervisor_id=None if sees_all else ctx.user_id,
+        limit=limit,
+    )
     data = [AuditLogResponse.model_validate(log) for log in logs]
     return PaginatedApiResponse(data=data, total=len(data), page=1, page_size=len(data) or 1)
