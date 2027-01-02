@@ -1,6 +1,7 @@
 # Changelog — notifications module
 
 ## Unreleased
+- fix: `build_manual_send_context` validates that the appointment or quote is the chosen patient's, for both of its callers (`POST /send` and the copilot tool).
 - feat(#1948): register the "failed messages" counter of the Home Pending card from the module (`registerPendingCounter`).
 - feat(#1958): Let clinics select creation or 1–60 calendar days before the recall in the notification settings. The suggested lead is 14 days.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
