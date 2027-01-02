@@ -285,8 +285,22 @@ async function submit() {
 </template>
 
 <style scoped>
-/* Palette shared with the signed PDF (consent_pdf.py). */
-.consent-page { color: #172332; }
+/* Palette shared with the signed PDF (consent_pdf.py); always renders on a
+   light paper surface so dark-mode tablets keep full text contrast. */
+.consent-page {
+  color: #172332;
+  background: #ffffff;
+  color-scheme: light;
+  --ui-bg: #ffffff;
+  --ui-bg-elevated: #f8fafc;
+  --ui-bg-muted: #f1f5f9;
+  --ui-text: #172332;
+  --ui-text-highlighted: #172332;
+  --ui-text-toned: #334155;
+  --ui-text-muted: #516875;
+  --ui-border: #cfe2e5;
+  --ui-border-accented: #b6d2d7;
+}
 .consent-logo { max-height: 3.5rem; max-width: 70%; object-fit: contain; margin-bottom: 1rem; }
 .consent-clinic { font-size: 1rem; font-weight: 600; color: #126d77; margin-bottom: 1rem; }
 .consent-kicker { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: #516875; }
@@ -317,7 +331,7 @@ async function submit() {
 .consent-section { font-size: 1.125rem; font-weight: 700; color: #126d77; }
 .consent-hint { font-size: 0.9375rem; color: #516875; margin-bottom: 0.5rem; }
 .consent-sign { padding-top: 1.25rem; border-top: 1px solid #cfe2e5; }
-.consent-confirm { background: #126d77; }
+.consent-confirm { background: #126d77; color: #ffffff; }
 /* Text stays comfortable to read on a tablet held at arm's length. */
 .consent-body {
   font-size: 1.125rem;

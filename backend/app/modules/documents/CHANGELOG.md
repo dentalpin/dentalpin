@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- fix(consents): `ConsentReadinessPanel` sends every typed override (so corrections after a field leaves `missingVariables` are persisted) and never writes to the patient record on `@blur` (persisting only on explicit Continue); anchor single-sided inbox period filters (`from` in the future or `to` in the past) on the given date instead of returning 422; include all consent purposes in the `pending` inbox tab; use `fold_contains` for accent-insensitive patient search; declare `treatment_plan` in `manifest.depends` and use `AppointmentTreatment`; audit `GET /consents/{id}/preview` via `record_access`; keep `.consent-page` readable in dark mode on a light paper surface.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - feat(consents): the practitioner is required only for `treatment` templates; other purposes carry none and the PDF names the clinic. Templates can be ordered (`sort_order` in `doc_0006`, `PUT /consent-templates/order`). The consent PDF no longer prints an empty practitioner signature line.
 - feat(consents): «Consentimientos» section (`/consents`, `/consents/new`): inbox with Faltan / Pendientes / Firmados / Revocados, 3-step wizard with live data checks, template purpose and linked treatments, `{{ treatment_teeth }}`; `manifest.depends` += `agenda`, `catalog`.

@@ -139,6 +139,7 @@ const step1Valid = computed(() =>
 const draft = ref<{ id: string, key: string } | null>(null)
 const preview = ref<PreviewData | null>(null)
 const initialMissing = ref<string[]>([])
+const readinessPanel = ref<InstanceType<typeof ConsentReadinessPanel> | null>(null)
 
 function draftKey(): string {
   return `${selectedPatient.value?.id}|${templateId.value}|${needsProfessional.value ? professionalId.value : ''}`
@@ -189,9 +190,10 @@ async function toReview() {
   }
 }
 
-// Each datum is saved when its box loses focus; the preview follows.
-async function commitData(payload: { overrides: ConsentOverridesPayload, saveToPatient: boolean }) {
-  if (!draft.value) return
+// Each datum updates the draft preview on blur (never writing to the patient
+// record until the user explicitly continues to the signing step).
+async function commitData(payload: { overrides: ConsentOverridesPayload, saveToPatient: boolean }): Promise<boolean> {
+  if (!draft.value) return false
   busy.value = true
   try {
     await api.post(
@@ -200,8 +202,10 @@ async function commitData(payload: { overrides: ConsentOverridesPayload, saveToP
       { errorToast: false }
     )
     await loadPreview()
+    return true
   } catch {
     toast.add({ title: t('documents.consents.wizard.completeFailed'), color: 'error' })
+    return false
   } finally {
     busy.value = false
   }
@@ -209,7 +213,12 @@ async function commitData(payload: { overrides: ConsentOverridesPayload, saveToP
 
 const missingNow = computed(() => preview.value?.missing_variables ?? [])
 
-function toSign() {
+async function toSign() {
+  const pending = readinessPanel.value?.payload()
+  if (pending && Object.keys(pending.overrides).length > 0) {
+    const ok = await commitData(pending)
+    if (!ok) return
+  }
   if (missingNow.value.length > 0) {
     toast.add({ title: t('documents.consent.continuedWithBlanks'), color: 'warning' })
   }
@@ -395,6 +404,7 @@ onMounted(async () => {
         <aside class="space-y-3">
           <ConsentReadinessPanel
             v-if="initialMissing.length > 0"
+            ref="readinessPanel"
             :missing-variables="missingNow"
             :all-variables="initialMissing"
             :can-write-patient="canWritePatient"

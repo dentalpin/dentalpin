@@ -116,10 +116,9 @@ that character is escaped, so `*Ana*` or `1. Foo` cannot become formatting in
 
 ## Dependencies
 
-`manifest.depends = ["patients", "agenda", "catalog"]` — patient demographics
-for the PDF body; `agenda` and `catalog` for the consents inbox (`consent_inbox.py`,
-the only file that reads appointments; it also reads `appointment_treatments`, owned by
-`treatment_plan`, as a bare `sa.table(...)` with no import or FK). The `doc_0001` migration FKs to `patients.id` (declared
+`manifest.depends = ["patients", "agenda", "catalog", "treatment_plan"]` — patient demographics
+for the PDF body; `agenda`, `catalog` and `treatment_plan` (`AppointmentTreatment`) for the consents inbox (`consent_inbox.py`,
+the only file that reads appointments). The `doc_0001` migration FKs to `patients.id` (declared
 `depends_on = ("pat_0003",)` — patients has no branch label) and
 `users.id` (core). Prescription medication lines are free text; there
 is no catalog coupling. A medication's optional `notes` prints on the PDF

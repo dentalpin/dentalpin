@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
+from app.core.patient_access import RecordPatientAccess
 from app.database import get_db
 
 from . import consent_inbox
@@ -71,5 +72,11 @@ async def consents_inbox_summary(
 
 
 @router.get("/consents/{document_id}/preview")
-async def consent_preview(document_id: uuid.UUID, ctx: Ctx, _: Read, db: Db) -> dict:
-    return await ConsentService.preview_consent(document_id, ctx, db)
+async def consent_preview(
+    document_id: uuid.UUID,
+    ctx: Ctx,
+    _: Read,
+    db: Db,
+    record_access: RecordPatientAccess,
+) -> dict:
+    return await ConsentService.preview_consent(document_id, ctx, db, record_access)

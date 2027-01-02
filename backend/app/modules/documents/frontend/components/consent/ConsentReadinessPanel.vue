@@ -68,24 +68,27 @@ function isReady(name: FieldName): boolean {
 }
 const readyCount = computed(() => shown.value.filter(field => isReady(field.name)).length)
 
-const hasMissingPatientField = computed(() =>
-  props.missingVariables.some(name => PATIENT_FIELDS.has(name))
+const hasPatientField = computed(() =>
+  shown.value.some(field => PATIENT_FIELDS.has(field.name))
 )
 
 const hasAnyInput = computed(() =>
-  shown.value.some(field => props.missingVariables.includes(field.name) && form[field.name].trim().length > 0)
+  shown.value.some(field => form[field.name].trim().length > 0)
 )
 
-function payload() {
+function payload(options?: { saveToPatient?: boolean }) {
   const overrides: ConsentOverridesPayload = {}
   for (const field of shown.value) {
-    if (props.missingVariables.includes(field.name) && form[field.name].trim()) {
-      overrides[field.name] = form[field.name].trim()
+    const value = form[field.name].trim()
+    if (value) {
+      overrides[field.name] = value
     }
   }
   return {
     overrides,
-    saveToPatient: props.canWritePatient && hasMissingPatientField.value && saveToPatient.value
+    saveToPatient: options?.saveToPatient === false
+      ? false
+      : props.canWritePatient && hasPatientField.value && saveToPatient.value
   }
 }
 
@@ -93,9 +96,13 @@ function submitComplete() {
   emit('complete', payload())
 }
 
+// Blur updates the draft preview only; persisting to the patient record waits
+// for the explicit Continue button so the user can untick the box first.
 function commitField() {
-  if (hasAnyInput.value) emit('commit', payload())
+  if (hasAnyInput.value) emit('commit', payload({ saveToPatient: false }))
 }
+
+defineExpose({ payload })
 </script>
 
 <template>
@@ -159,7 +166,7 @@ function commitField() {
     </div>
 
     <UCheckbox
-      v-if="canWritePatient && hasMissingPatientField"
+      v-if="canWritePatient && hasPatientField"
       v-model="saveToPatient"
       :label="t('documents.consent.saveToPatient')"
       data-testid="consent-save-to-patient"

@@ -30,11 +30,11 @@ class DocumentsModule(BaseModule):
         "author": "DentalPin Contributors",
         "license": "BSL-1.1",
         "category": "official",
-        # ``patients`` feeds the document body. ``agenda`` and ``catalog`` are
-        # read only by the consents inbox (``consent_inbox.py``: appointments
-        # whose treatment calls for a consent) and by the template-to-treatment
+        # ``patients`` feeds the document body. ``agenda``, ``catalog`` and
+        # ``treatment_plan`` (``AppointmentTreatment``) are read only by the
+        # consents inbox (``consent_inbox.py``) and by template-to-treatment
         # links (FK to the catalog). Prescriptions stay free text.
-        "depends": ["patients", "agenda", "catalog"],
+        "depends": ["patients", "agenda", "catalog", "treatment_plan"],
         "installable": True,
         "auto_install": False,
         "removable": True,

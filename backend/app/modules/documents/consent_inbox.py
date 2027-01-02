@@ -9,8 +9,7 @@ States
 ------
 ``signed``   a ``sign`` evidence row and no ``revoke`` row.
 ``revoked``  a ``revoke`` evidence row.
-``pending``  an unsigned, non-archived consent of a treatment template (or of a
-             legacy consent without template).
+``pending``  an unsigned, non-archived consent (any purpose).
 ``missing``  a non-cancelled appointment of a patient whose treatment calls for
              an active template that the patient has neither signed (and not
              revoked) nor has as a pending draft. One row per (appointment,
@@ -34,14 +33,16 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import and_, column, exists, func, or_, select, table
+from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import User
+from app.core.text_search import fold_contains
 from app.core.utils.dates import clinic_day_range, clinic_today, clinic_zone
 from app.modules.agenda.models import Appointment
 from app.modules.catalog.models import TreatmentCatalogItem
 from app.modules.patients.models import Patient
+from app.modules.treatment_plan.models import AppointmentTreatment
 
 from .consent_links import catalog_item_name
 from .consent_variables import age_and_minor
@@ -61,12 +62,6 @@ STATUSES: tuple[InboxStatus, ...] = ("missing", "pending", "signed", "revoked")
 MISSING_DEFAULT_DAYS = 7
 DONE_DEFAULT_DAYS = 30
 MAX_RANGE_DAYS = 366
-
-# Created by agenda's first migration; its model lives in ``treatment_plan``, which
-# documents does not depend on, so it is read as a bare table.
-_APPOINTMENT_TREATMENTS = table(
-    "appointment_treatments", column("appointment_id"), column("catalog_item_id")
-)
 
 
 def normalize(text: str | None) -> str:
@@ -95,9 +90,18 @@ def resolve_period(
     default_back: int = 0,
     default_forward: int = 0,
 ) -> Period:
-    """Calendar days on the clinic's clock; defaults apply per status."""
-    start_day = date_from or today - timedelta(days=default_back)
-    end_day = date_to or today + timedelta(days=default_forward)
+    """Calendar days on the clinic's clock; defaults apply per status.
+
+    When only one bound is supplied and the default other bound would invert
+    the range (e.g. ``to`` in the past or ``from`` in the future), anchor the
+    default window on the supplied date instead of failing with 422.
+    """
+    start_day = date_from if date_from is not None else today - timedelta(days=default_back)
+    end_day = date_to if date_to is not None else today + timedelta(days=default_forward)
+    if date_from is None and date_to is not None and end_day < start_day:
+        start_day = date_to - timedelta(days=default_back)
+    elif date_to is None and date_from is not None and end_day < start_day:
+        end_day = date_from + timedelta(days=default_forward)
     if end_day < start_day:
         raise ConsentValidationError("The end of the period is before its start")
     if (end_day - start_day).days > MAX_RANGE_DAYS:
@@ -179,9 +183,10 @@ def _signed_exists(clinic_id: uuid.UUID, purpose: str):
 
 
 def _name_clauses(q: str | None):
-    # ``unaccent`` is not guaranteed to be installed: compare on lower() only.
-    full = func.lower(func.concat(Patient.first_name, " ", Patient.last_name))
-    return [full.like(f"%{word.lower()}%") for word in (q or "").split()]
+    return [
+        or_(fold_contains(Patient.first_name, word), fold_contains(Patient.last_name, word))
+        for word in (q or "").split()
+    ]
 
 
 # --------------------------------------------------------------------------- #
@@ -227,11 +232,9 @@ async def _missing_rows(
     attached: dict[uuid.UUID, set[uuid.UUID]] = {}
     for appointment_id, item_id in (
         await db.execute(
-            select(
-                _APPOINTMENT_TREATMENTS.c.appointment_id, _APPOINTMENT_TREATMENTS.c.catalog_item_id
-            ).where(
-                _APPOINTMENT_TREATMENTS.c.appointment_id.in_(appointment_ids),
-                _APPOINTMENT_TREATMENTS.c.catalog_item_id.is_not(None),
+            select(AppointmentTreatment.appointment_id, AppointmentTreatment.catalog_item_id).where(
+                AppointmentTreatment.appointment_id.in_(appointment_ids),
+                AppointmentTreatment.catalog_item_id.is_not(None),
             )
         )
     ).all():
@@ -353,7 +356,6 @@ def _document_filters(
             ~signed,
             ~revoked,
             GeneratedDocument.status != DocumentStatus.ARCHIVED,
-            or_(GeneratedDocument.purpose.is_(None), GeneratedDocument.purpose == "treatment"),
         )
         if period is not None:
             stmt = stmt.where(

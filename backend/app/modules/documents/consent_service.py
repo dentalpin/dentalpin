@@ -672,7 +672,7 @@ class ConsentService:
         return {"data": result}
 
     @staticmethod
-    async def preview_consent(document_id, ctx, db):
+    async def preview_consent(document_id, ctx, db, record_access):
         """What the wizard shows before the tablet: the text and the strip, blanks marked.
 
         Unsigned, non-archived consents of the caller's clinic only. The blanks
@@ -721,6 +721,7 @@ class ConsentService:
         body_html = render_consent_body(text).replace(
             BLANK, f'<span class="consent-blank">{BLANK}</span>'
         )
+        await record_access(doc.patient_id, "documents")
         return {
             "data": {
                 "id": str(doc.id),

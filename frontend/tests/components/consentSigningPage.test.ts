@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -331,5 +333,17 @@ describe('public consent signing', () => {
       if (showId) expect(idEl.text()).toBe(patient_id_document)
       expect(birthEl.exists()).toBe(showBirth)
     } finally { wrapper.unmount() }
+  })
+
+  it('keeps a light paper background and light UI tokens on .consent-page for dark-mode readability', () => {
+    const sfc = readFileSync(
+      resolve(__dirname, '../../module_layers/documents/frontend/pages/p/consent/index.vue'),
+      'utf8'
+    )
+    const block = sfc.match(/\.consent-page\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(block).toContain('color: #172332')
+    expect(block).toContain('background: #ffffff')
+    expect(block).toContain('color-scheme: light')
+    expect(block).toContain('--ui-text: #172332')
   })
 })

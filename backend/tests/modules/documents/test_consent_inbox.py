@@ -20,9 +20,11 @@ from app.config import settings
 from app.core.auth.models import Clinic, ClinicMembership, User
 from app.core.auth.rbac import invalidate_rbac_cache
 from app.core.auth.service import create_access_token, hash_password
+from app.core.patient_access import PatientAccessLog
 from app.modules.agenda.models import Appointment
 from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
-from app.modules.documents.consent_inbox import match_catalog_items, normalize
+from app.modules.documents import DocumentsModule
+from app.modules.documents.consent_inbox import match_catalog_items, normalize, resolve_period
 from app.modules.documents.models import GeneratedDocument
 from app.modules.patients.models import Patient
 
@@ -547,3 +549,96 @@ async def test_only_treatment_consents_need_and_carry_a_practitioner(
         f"{BASE}/public/consents/current", headers={"Authorization": f"Bearer {token}"}
     )
     assert "professional" not in pub.json()["data"]
+
+
+async def test_single_sided_past_to_or_future_from_anchors_period_without_422(
+    client, auth_headers, test_clinic, test_patient, db_session
+):
+    await _setup(client, auth_headers, db_session, test_clinic, test_patient)
+    past_to = str((datetime.now(UTC) - timedelta(days=60)).date())
+    future_from = str((datetime.now(UTC) + timedelta(days=60)).date())
+
+    for params in ({"to": past_to}, {"from": future_from}):
+        summary_res = await client.get(
+            f"{BASE}/consents/inbox/summary", headers=auth_headers, params=params
+        )
+        assert summary_res.status_code == 200, summary_res.text
+        for status in ("missing", "pending", "signed", "revoked"):
+            inbox_res = await client.get(
+                f"{BASE}/consents/inbox",
+                headers=auth_headers,
+                params={"status": status, **params},
+            )
+            assert inbox_res.status_code == 200, inbox_res.text
+
+    # Unit check on resolve_period anchoring for both bounds.
+    from datetime import date
+
+    today = date(2026, 12, 20)
+    past = resolve_period(UTC, today, None, date(2026, 10, 15), default_back=30)
+    assert past.date_from == date(2026, 9, 15) and past.date_to == date(2026, 10, 15)
+    future = resolve_period(UTC, today, date(2027, 2, 1), None, default_forward=7)
+    assert future.date_from == date(2027, 2, 1) and future.date_to == date(2027, 2, 8)
+
+
+async def test_pending_inbox_includes_non_treatment_purposes(
+    client, auth_headers, test_clinic, test_patient
+):
+    dp_tpl = await _template(client, auth_headers, "Protección de datos", purpose="data_protection")
+    wa_tpl = await _template(client, auth_headers, "Comunicaciones WhatsApp", purpose="whatsapp")
+    for tpl_id in (dp_tpl, wa_tpl):
+        made = await client.post(
+            f"{BASE}/consents",
+            headers=auth_headers,
+            json={"patient_id": str(test_patient.id), "template_id": tpl_id},
+        )
+        assert made.status_code == 201, made.text
+
+    pending = await _inbox(client, auth_headers, "pending")
+    purposes = {row["document"]["purpose"] for row in pending["data"]}
+    assert purposes == {"data_protection", "whatsapp"}
+    assert pending["total"] == 2
+    assert (await _summary(client, auth_headers))["pending"] == 2
+
+
+async def test_inbox_patient_search_is_accent_insensitive_and_escapes_wildcards(
+    client, auth_headers, test_clinic, test_patient, db_session
+):
+    template_id, _, pro = await _setup(client, auth_headers, db_session, test_clinic, test_patient)
+    accented = Patient(
+        clinic_id=test_clinic.id, first_name="Sofía", last_name="Rodríguez", status="active"
+    )
+    db_session.add(accented)
+    await db_session.commit()
+    await _appointment(db_session, test_clinic.id, accented, pro, days=1)
+
+    found = await _inbox(client, auth_headers, "missing", q="sofia rodriguez")
+    assert found["total"] == 1
+    assert found["data"][0]["patient"]["name"] == "Sofía Rodríguez"
+    assert (await _summary(client, auth_headers, q="rodriguez"))["missing"] == 1
+    # Literal % must not act as a SQL LIKE wildcard.
+    assert (await _inbox(client, auth_headers, "missing", q="%"))["total"] == 0
+
+
+async def test_preview_records_patient_access_and_manifest_declares_treatment_plan(
+    client, auth_headers, test_clinic, test_patient, db_session
+):
+    assert "treatment_plan" in DocumentsModule.manifest["depends"]
+    tpl = await _template(client, auth_headers, "WhatsApp", purpose="whatsapp")
+    made = await client.post(
+        f"{BASE}/consents",
+        headers=auth_headers,
+        json={"patient_id": str(test_patient.id), "template_id": tpl},
+    )
+    doc_id = made.json()["data"]["id"]
+    before = {row.id for row in (await db_session.execute(select(PatientAccessLog))).scalars()}
+
+    res = await client.get(f"{BASE}/consents/{doc_id}/preview", headers=auth_headers)
+    assert res.status_code == 200, res.text
+
+    after = (await db_session.execute(select(PatientAccessLog))).scalars().all()
+    new_rows = [row for row in after if row.id not in before]
+    assert any(
+        row.patient_id == test_patient.id and row.resource == "documents" and row.action == "view"
+        for row in new_rows
+    )
