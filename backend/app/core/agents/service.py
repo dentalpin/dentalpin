@@ -118,9 +118,12 @@ class AuditService:
         clinic_id: UUID,
         *,
         agent_id: UUID | None = None,
+        supervisor_id: UUID | None = None,
         limit: int = 100,
     ) -> list[AgentAuditLog]:
         query = select(AgentAuditLog).where(AgentAuditLog.clinic_id == clinic_id)
+        if supervisor_id is not None:
+            query = query.where(AgentAuditLog.supervisor_id == supervisor_id)
         if agent_id is not None:
             query = query.where(AgentAuditLog.agent_id == agent_id)
         query = query.order_by(AgentAuditLog.created_at.desc()).limit(limit)

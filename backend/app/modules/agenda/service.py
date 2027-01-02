@@ -433,12 +433,13 @@ class AppointmentService:
     async def validate_planned_items(
         db: AsyncSession,
         clinic_id: UUID,
-        patient_id: UUID,
-        planned_item_ids: list[UUID],
+        patient_id: UUID | None,
+        planned_item_ids: list[UUID] | None,
     ) -> None:
         """Validate planned treatment items for appointment.
 
-        Raises ValueError with details if validation fails.
+        Raises ValueError with details if validation fails. An appointment
+        without a patient takes none: every item belongs to a patient's plan.
         """
         if not planned_item_ids:
             return
@@ -554,10 +555,9 @@ class AppointmentService:
             db, clinic_id, data, allow_inactive=historical_import
         )
 
-        if planned_item_ids and data.get("patient_id"):
-            await AppointmentService.validate_planned_items(
-                db, clinic_id, data["patient_id"], planned_item_ids
-            )
+        await AppointmentService.validate_planned_items(
+            db, clinic_id, data.get("patient_id"), planned_item_ids
+        )
 
         now = datetime.now(UTC)
         data.setdefault("current_status_since", now)
@@ -696,18 +696,17 @@ class AppointmentService:
         if planned_item_ids:
             planned_item_ids = list(dict.fromkeys(planned_item_ids))
             patient_id = data.get("patient_id") or appointment.patient_id
-            if patient_id:
-                to_validate = planned_item_ids
-                if patient_id == appointment.patient_id:
-                    # The modal resends every link on save. Only a new one is
-                    # a booking: an item completed since it was booked may
-                    # stay (#1017).
-                    await db.refresh(appointment, ["treatments"])
-                    linked = {t.planned_treatment_item_id for t in appointment.treatments}
-                    to_validate = [i for i in planned_item_ids if i not in linked]
-                await AppointmentService.validate_planned_items(
-                    db, appointment.clinic_id, patient_id, to_validate
-                )
+            to_validate = planned_item_ids
+            if patient_id == appointment.patient_id:
+                # The modal resends every link on save. Only a new one is
+                # a booking: an item completed since it was booked may
+                # stay (#1017).
+                await db.refresh(appointment, ["treatments"])
+                linked = {t.planned_treatment_item_id for t in appointment.treatments}
+                to_validate = [i for i in planned_item_ids if i not in linked]
+            await AppointmentService.validate_planned_items(
+                db, appointment.clinic_id, patient_id, to_validate
+            )
 
         for key, value in data.items():
             if value is not None:
