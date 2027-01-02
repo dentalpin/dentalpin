@@ -13,6 +13,7 @@ Slowapi limits are production-only and deliberately unasserted.
 
 from __future__ import annotations
 
+import ipaddress
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -24,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth.models import Clinic, ClinicMembership, User
+from app.core.webhooks import url_safety
 from app.main import app
 from app.modules.budget.models import Budget, BudgetItem, BudgetSignature
 from app.modules.budget.pdf import BudgetPDFService
@@ -359,6 +361,16 @@ async def test_public_signed_budget_pdf_uses_clinic_timezone(
 # ---------------------------------------------------------------------------
 # Notifications push-subscribe
 # ---------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _push_host_resolves(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``ENDPOINT`` has no DNS record; give it a public address."""
+
+    async def resolved(hostname: str) -> list[ipaddress.IPv4Address]:
+        return [ipaddress.IPv4Address("93.184.216.34")]
+
+    monkeypatch.setattr(url_safety, "_resolved_ips", resolved)
 
 
 async def _mint_push(db: AsyncSession, clinic_id: UUID, patient_id: UUID):

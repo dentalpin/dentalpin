@@ -6,6 +6,7 @@
 - feat(#1958): Let clinics select creation or 1–60 calendar days before the recall in the notification settings. The suggested lead is 14 days.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.
 - fix(#1911): the reminder sweep walks every clinic and reads a missing `clinic_notification_settings` row as the defaults. A clinic whose staff never opened a screen loading the notification settings got confirmations but no automatic reminders.
+- fix: push subscriptions use the same address validation as the webhooks (`core/webhooks/url_safety.py`), on registration and before each send.
 - fix(#1913): the reminder timing sentence on the settings page (`sendPrefix`, `byHours`, `byOpenDays`, `atClinicTime`, `atClinicTimeLabel`, `fallbackToggle`, `fallbackIntro`) is translated in the eleven locales that still held English since #1588; the user manual says reminders go to scheduled or confirmed appointments.
 - fix(#1915): Match patient names in the message log regardless of case and accents.
 - fix(#1946): `/logs/summary` counts its `days` window from the clinic's midnight `days` days ago and returns that day as `since`; the Messages header counters set `date_from=since` (and clear `date_to`) on click, "Pending now" clears the dates. `GET /logs` reads a date-only `date_from` / `date_to` as a clinic day (pydantic read `YYYY-MM-DD` as UTC midnight, so `date_to=<today>` dropped today's rows).
