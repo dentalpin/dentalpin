@@ -53,6 +53,19 @@ class CheckoutInfo(BaseModel):
     qr_payload: str | None = None
 
 
+class LateConfirmationInfo(BaseModel):
+    """Surfaced when a provider confirms a payment after the request already
+    reached a non-succeeded terminal state (cancelled/expired/failed). Per
+    ADR 0029 no core Payment is created automatically — staff reconcile this
+    manually."""
+
+    terminal_state: str
+    provider_payment_reference: str
+    amount: Decimal | None = None
+    currency: str | None = None
+    captured_at: datetime | None = None
+
+
 class PaymentRequestResponse(BaseModel):
     id: UUID
     clinic_id: UUID
@@ -72,6 +85,7 @@ class PaymentRequestResponse(BaseModel):
     error_code: str | None = None
     error_message: str | None = None
     payment_id: UUID | None = None
+    late_confirmation: LateConfirmationInfo | None = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -79,6 +93,22 @@ class PaymentRequestResponse(BaseModel):
     @classmethod
     def from_model(cls, request) -> PaymentRequestResponse:
         snap = request.checkout_payload_snapshot or {}
+        raw = request.raw_status_snapshot or {}
+        late_confirmation: LateConfirmationInfo | None = None
+        if raw.get("late_confirmation_after_terminal_state") and raw.get(
+            "late_confirmation_provider_payment_reference"
+        ):
+            late_confirmation = LateConfirmationInfo(
+                terminal_state=raw["late_confirmation_after_terminal_state"],
+                provider_payment_reference=raw["late_confirmation_provider_payment_reference"],
+                amount=(
+                    Decimal(str(raw["late_confirmation_amount"]))
+                    if raw.get("late_confirmation_amount") is not None
+                    else None
+                ),
+                currency=raw.get("late_confirmation_currency"),
+                captured_at=raw.get("late_confirmation_captured_at"),
+            )
         return cls(
             id=request.id,
             clinic_id=request.clinic_id,
@@ -98,6 +128,7 @@ class PaymentRequestResponse(BaseModel):
             error_code=request.error_code,
             error_message=request.error_message,
             payment_id=request.payment_id,
+            late_confirmation=late_confirmation,
             created_at=request.created_at,
         )
 

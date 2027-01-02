@@ -175,3 +175,83 @@ class TestParseWebhookEvent:
         assert event is not None
         assert event.event_type == "payment_authorized"
         assert event.provider_reference == "order_X"
+
+
+class TestCancelPayment:
+    """#1781: RazorpayAdapter.cancel_payment closes QR codes and cancels
+    payment links at Razorpay, and is a no-op for Orders API methods."""
+
+    async def test_cancel_payment_link_calls_client(self, monkeypatch):
+        from types import SimpleNamespace
+        from uuid import uuid4
+
+        from app.modules.razorpay import client as rzp_client
+
+        adapter = RazorpayAdapter()
+        calls: list[tuple] = []
+
+        async def _fake_creds(db, clinic_id):
+            return ("rzp_test_key", "rzp_test_secret")
+
+        async def _fake_cancel_link(key_id, key_secret, payment_link_id):
+            calls.append(("cancel_payment_link", key_id, key_secret, payment_link_id))
+            return {"id": payment_link_id, "status": "cancelled"}
+
+        monkeypatch.setattr(adapter, "_credentials", _fake_creds)
+        monkeypatch.setattr(rzp_client, "cancel_payment_link", _fake_cancel_link)
+
+        req = SimpleNamespace(
+            clinic_id=uuid4(),
+            requested_method="payment_link",
+            provider_reference="plink_CANCEL1",
+        )
+        await adapter.cancel_payment(db=None, request=req)
+        assert calls == [
+            ("cancel_payment_link", "rzp_test_key", "rzp_test_secret", "plink_CANCEL1")
+        ]
+
+    async def test_close_qr_code_calls_client(self, monkeypatch):
+        from types import SimpleNamespace
+        from uuid import uuid4
+
+        from app.modules.razorpay import client as rzp_client
+
+        adapter = RazorpayAdapter()
+        calls: list[tuple] = []
+
+        async def _fake_creds(db, clinic_id):
+            return ("rzp_test_key", "rzp_test_secret")
+
+        async def _fake_close_qr(key_id, key_secret, qr_code_id):
+            calls.append(("close_qr_code", key_id, key_secret, qr_code_id))
+            return {"id": qr_code_id, "status": "closed"}
+
+        monkeypatch.setattr(adapter, "_credentials", _fake_creds)
+        monkeypatch.setattr(rzp_client, "close_qr_code", _fake_close_qr)
+
+        req = SimpleNamespace(
+            clinic_id=uuid4(),
+            requested_method="qr",
+            provider_reference="qr_CLOSE1",
+        )
+        await adapter.cancel_payment(db=None, request=req)
+        assert calls == [("close_qr_code", "rzp_test_key", "rzp_test_secret", "qr_CLOSE1")]
+
+    @pytest.mark.parametrize("method", ["upi", "card"])
+    async def test_order_methods_are_noop(self, monkeypatch, method):
+        from types import SimpleNamespace
+        from uuid import uuid4
+
+        adapter = RazorpayAdapter()
+
+        async def _should_not_be_called(*args, **kwargs):
+            raise AssertionError("Orders API has no cancel endpoint")
+
+        monkeypatch.setattr(adapter, "_credentials", _should_not_be_called)
+
+        req = SimpleNamespace(
+            clinic_id=uuid4(),
+            requested_method=method,
+            provider_reference="order_NOOP1",
+        )
+        await adapter.cancel_payment(db=None, request=req)

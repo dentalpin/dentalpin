@@ -16,7 +16,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -86,6 +86,56 @@ class PaymentRequestService:
             .options(selectinload(PaymentRequest.refund_requests))
         )
         return result.scalar_one_or_none()
+
+    @staticmethod
+    async def list(
+        db: AsyncSession,
+        clinic_id: UUID,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        state: str | None = None,
+        patient_id: UUID | None = None,
+        needs_reconciliation: bool | None = None,
+    ) -> tuple[list[PaymentRequest], int]:
+        """List gateway payment requests for a clinic, optionally filtered by
+        state, patient, or whether a late capture after terminal state needs
+        manual reconciliation (#1781)."""
+        filters = [PaymentRequest.clinic_id == clinic_id]
+        if state is not None:
+            filters.append(PaymentRequest.state == state)
+        if patient_id is not None:
+            filters.append(PaymentRequest.patient_id == patient_id)
+        if needs_reconciliation is True:
+            filters.append(
+                PaymentRequest.raw_status_snapshot.has_key("late_confirmation_after_terminal_state")
+            )
+        elif needs_reconciliation is False:
+            filters.append(
+                or_(
+                    PaymentRequest.raw_status_snapshot.is_(None),
+                    ~PaymentRequest.raw_status_snapshot.has_key(
+                        "late_confirmation_after_terminal_state"
+                    ),
+                )
+            )
+        total = (
+            await db.execute(select(func.count()).select_from(PaymentRequest).where(*filters))
+        ).scalar_one()
+        rows = (
+            (
+                await db.execute(
+                    select(PaymentRequest)
+                    .where(*filters)
+                    .order_by(PaymentRequest.created_at.desc(), PaymentRequest.id.desc())
+                    .offset((page - 1) * page_size)
+                    .limit(page_size)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        return list(rows), total
 
     @staticmethod
     async def get_for_payment(
@@ -311,13 +361,30 @@ class PaymentRequestService:
         """
         if request.state in TERMINAL_REQUEST_STATES:
             if request.state != PaymentRequestState.SUCCEEDED:
+                captured_at = confirmation.captured_at
+                if captured_at.tzinfo is None:
+                    captured_at = captured_at.replace(tzinfo=UTC)
                 request.raw_status_snapshot = {
                     **(request.raw_status_snapshot or {}),
-                    "late_confirmation_after_terminal_state": request.state,
+                    "late_confirmation_after_terminal_state": str(request.state),
                     "late_confirmation_provider_payment_reference": (
                         confirmation.provider_payment_reference
                     ),
+                    "late_confirmation_amount": str(confirmation.amount),
+                    "late_confirmation_currency": confirmation.currency,
+                    "late_confirmation_captured_at": captured_at.isoformat(),
                 }
+                logger.warning(
+                    "%s confirmed payment %s (%s %s) for %s request %s (clinic %s) "
+                    "after terminal state; not booked (manual reconciliation required)",
+                    request.provider_key,
+                    confirmation.provider_payment_reference,
+                    confirmation.amount,
+                    confirmation.currency,
+                    request.state,
+                    request.id,
+                    request.clinic_id,
+                )
                 await db.flush()
             return request  # duplicate delivery or late race — already resolved
 
@@ -419,12 +486,26 @@ class PaymentRequestService:
         return request
 
     @staticmethod
-    async def cancel(db: AsyncSession, *, request: PaymentRequest) -> PaymentRequest:
+    async def cancel(
+        db: AsyncSession,
+        *,
+        request: PaymentRequest,
+        notify_provider: bool = True,
+    ) -> PaymentRequest:
         if request.state in TERMINAL_REQUEST_STATES:
             return request
         validate_payment_request_transition(
             PaymentRequestState(request.state), PaymentRequestState.CANCELLED
         )
+        if notify_provider and request.provider_reference:
+            adapter = gateway_registry.get(request.provider_key)
+            if adapter is not None:
+                try:
+                    await adapter.cancel_payment(db, request=request)
+                except Exception as exc:  # noqa: BLE001 - provider transport/API errors
+                    raise GatewayError(
+                        f"Could not cancel payment with {request.provider_key}: {exc}"
+                    ) from exc
         request.state = PaymentRequestState.CANCELLED
         request.cancelled_at = _now()
         await db.flush()
@@ -474,7 +555,7 @@ class PaymentRequestService:
         if event.event_type == "payment_expired":
             return await PaymentRequestService.expire(db, request=request)
         if event.event_type == "payment_cancelled":
-            return await PaymentRequestService.cancel(db, request=request)
+            return await PaymentRequestService.cancel(db, request=request, notify_provider=False)
         # "unrecognized" and refund_* events are handled by the caller
         # (refund_* dispatch onto GatewayRefundService — see router).
         await db.flush()
