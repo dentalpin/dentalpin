@@ -800,7 +800,9 @@
     "payments": {
       "void": "Cancelar pagamento",
       "voided": "Pagamento cancelado",
-      "voidReasonPlaceholder": "Motivo do cancelamento deste pagamento..."
+      "voidReasonPlaceholder": "Motivo do cancelamento deste pagamento...",
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Parcialmente reembolsado"
     },
     "history": {
       "actions": {
@@ -821,11 +823,7 @@
     },
     "credited": "Estornada",
     "partiallyCredited": "Parcialmente estornada ({amount})",
-    "creditedAmount": "Estornado",
-    "payments": {
-      "refunded": "Reembolsado",
-      "partiallyRefunded": "Parcialmente reembolsado"
-    }
+    "creditedAmount": "Estornado"
   },
   "reports": {
     "billing": {
