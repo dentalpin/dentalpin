@@ -52,7 +52,10 @@ async def test_two_patients_in_a_row_with_uppercase_names(db_session, test_clini
     a = await _signed(db, test_clinic, user_id, first, answers("ANA", "GARCÍA LÓPEZ", "A1"), form)
     b = await _signed(db, test_clinic, user_id, second, answers("BEA", "RUIZ", "B1"), form)
 
-    for intake, patient, name in ((a, first, ("Ana", "García López")), (b, second, ("Bea", "Ruiz"))):
+    for intake, patient, name in (
+        (a, first, ("Ana", "García López")),
+        (b, second, ("Bea", "Ruiz")),
+    ):
         await service.review_admin(
             db,
             test_clinic.id,
@@ -74,7 +77,7 @@ async def test_two_patients_in_a_row_with_uppercase_names(db_session, test_clini
 async def test_uppercase_answer_equal_to_stored_name_is_not_a_change(
     db_session, test_clinic, user_id
 ):
-    """"GARCÍA" typed on the form vs "García" on the record: nothing to apply."""
+    """ "GARCÍA" typed on the form vs "García" on the record: nothing to apply."""
     db = db_session
     patient = Patient(id=uuid4(), clinic_id=test_clinic.id, first_name="Ana", last_name="García")
     db.add(patient)
