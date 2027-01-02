@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix(#1842): `reallocate_payment` locks the payment row (`FOR UPDATE`) and target budget rows before mutating allocations, validates that new allocations sum to the net amount (`amount - refunds`) and rejects fully refunded payments, and enforces each target budget's pending balance (excluding the payment's own prior allocations).
 - refactor: `record_payment` validates the patient in the service (`Patient not found`, 422 over REST). Archived patients can still pay.
 - feat(#1818): lock and correct a single session entry in `LedgerService.reassign_session_performer` and publish `payments.session_performer_changed` in the same transaction.
 - feat(i18n): Persian (`fa`) locale for the module's frontend layer.

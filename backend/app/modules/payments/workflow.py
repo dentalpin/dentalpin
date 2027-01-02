@@ -10,6 +10,7 @@ Service-level invariants:
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -24,6 +25,7 @@ from app.modules.budget.models import Budget
 from app.modules.patients.models import Patient
 
 from .models import Payment, PaymentAllocation, PaymentHistory, Refund
+from .service import _pays_budgets, net_allocations
 
 
 class PaymentWorkflowError(ValueError):
@@ -59,6 +61,58 @@ async def _validate_allocations_for_clinic(
             raise PaymentWorkflowError(f"Budget {bid} not found")
         if row.clinic_id != clinic_id:
             raise PaymentWorkflowError(f"Budget {bid} belongs to another clinic")
+
+
+async def _validate_reallocation_budgets(
+    db: AsyncSession,
+    clinic_id: UUID,
+    payment_id: UUID,
+    allocations: list[dict],
+) -> None:
+    """Lock target budgets, verify clinic scope, and enforce pending balance.
+
+    Collected totals exclude ``payment_id``'s own prior allocations so a
+    payment already allocated to a budget is not double-counted against it.
+    """
+    requested_by_budget: dict[UUID, Decimal] = defaultdict(lambda: Decimal("0"))
+    for a in allocations:
+        if a["target_type"] == "budget" and a.get("target_id") is not None:
+            requested_by_budget[a["target_id"]] += Decimal(str(a["amount"]))
+    if not requested_by_budget:
+        return
+
+    sorted_ids = sorted(requested_by_budget)
+    result = await db.execute(
+        select(Budget.id, Budget.clinic_id, Budget.total, Budget.status)
+        .where(Budget.id.in_(sorted_ids), Budget.deleted_at.is_(None))
+        .order_by(Budget.id)
+        .with_for_update()
+    )
+    rows = {row.id: row for row in result.all()}
+
+    for bid in sorted_ids:
+        row = rows.get(bid)
+        if row is None:
+            raise PaymentWorkflowError(f"Budget {bid} not found")
+        if row.clinic_id != clinic_id:
+            raise PaymentWorkflowError(f"Budget {bid} belongs to another clinic")
+
+    net = net_allocations(clinic_id, _pays_budgets(sorted_ids), Payment.id != payment_id)
+    collected_rows = await db.execute(
+        select(net.c.budget_id, func.coalesce(func.sum(net.c.net), Decimal("0")))
+        .where(net.c.target_type == "budget", net.c.budget_id.in_(sorted_ids))
+        .group_by(net.c.budget_id)
+    )
+    collected_other: dict[UUID, Decimal] = {row[0]: row[1] for row in collected_rows.all()}
+
+    for bid in sorted_ids:
+        budget_total = Decimal(rows[bid].total or 0)
+        pending = max(Decimal("0"), budget_total - collected_other.get(bid, Decimal("0")))
+        requested = requested_by_budget[bid]
+        if requested > pending:
+            raise PaymentWorkflowError(
+                f"Allocation {requested} exceeds pending balance {pending} for budget {bid}"
+            )
 
 
 def _allocations_sum(allocations: list[dict]) -> Decimal:
@@ -272,17 +326,41 @@ async def reallocate_payment(
 ) -> Payment:
     """Replace a payment's allocations atomically.
 
-    New allocations must sum to ``payment.amount``. Previous allocation
-    rows are deleted; new rows are created. One ``payment.allocated``
-    event per new row carries the previous target so subscribers can
-    reconcile budget/on_account/invoice balances.
+    Locks the payment row (``FOR UPDATE``), validates that new allocations
+    sum to the net payment amount (``payment.amount - refunds``) and do not
+    exceed any target budget's pending balance, then replaces the rows and
+    publishes ``payment.allocated`` transactionally so billing's bridge can
+    verify and reconcile linked invoices in the same transaction.
     """
     if not new_allocations:
         raise PaymentWorkflowError("At least one allocation required")
-    if _allocations_sum(new_allocations) != payment.amount:
-        raise PaymentWorkflowError("New allocations must sum to payment.amount")
 
-    await _validate_allocations_for_clinic(db, clinic_id, new_allocations)
+    # Serialize concurrent reallocations and refunds on the same payment.
+    await db.execute(
+        select(Payment.id)
+        .where(Payment.id == payment.id, Payment.clinic_id == clinic_id)
+        .with_for_update()
+    )
+    await db.refresh(payment, attribute_names=["allocations"])
+
+    refunded_result = await db.execute(
+        select(func.coalesce(func.sum(Refund.amount), Decimal("0"))).where(
+            Refund.payment_id == payment.id,
+            Refund.clinic_id == clinic_id,
+        )
+    )
+    already_refunded: Decimal = refunded_result.scalar_one()
+    net_amount = payment.amount - already_refunded
+    if net_amount <= Decimal("0"):
+        raise PaymentWorkflowError(f"Cannot reallocate fully refunded payment {payment.id}")
+
+    allocated_total = _allocations_sum(new_allocations)
+    if allocated_total != net_amount:
+        raise PaymentWorkflowError(
+            f"New allocations sum {allocated_total} does not match net payment amount {net_amount}"
+        )
+
+    await _validate_reallocation_budgets(db, clinic_id, payment.id, new_allocations)
 
     previous_state = [
         {

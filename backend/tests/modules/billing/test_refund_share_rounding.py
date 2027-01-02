@@ -226,7 +226,7 @@ async def test_a_changed_link_recomputes_the_other_invoices_of_the_payment(
             "allocations": [
                 {"target_type": "budget", "target_id": str(budgets[first]), "amount": "40.00"},
                 {"target_type": "budget", "target_id": str(budgets[second]), "amount": "50.00"},
-                {"target_type": "on_account", "amount": "10.00"},
+                {"target_type": "on_account", "amount": "9.99"},
             ]
         },
         headers=auth_headers,
