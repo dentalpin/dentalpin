@@ -177,6 +177,104 @@ class InvoiceWorkflowService:
             setattr(invoice, field, value)
 
     @staticmethod
+    async def _release_credit_payments(
+        db: AsyncSession, credit: Invoice, original: Invoice, actor_id: UUID
+    ) -> None:
+        """Release unrefunded links LIFO, retaining every unrelated allocation."""
+        from sqlalchemy.orm import selectinload
+
+        from app.modules.payments.models import Payment, Refund
+        from app.modules.payments.workflow import reallocate_payment
+
+        from .models import InvoicePayment
+
+        remaining = abs(credit.total)
+        links = (
+            (
+                await db.execute(
+                    select(InvoicePayment)
+                    .where(
+                        InvoicePayment.clinic_id == credit.clinic_id,
+                        InvoicePayment.invoice_id == original.id,
+                    )
+                    .order_by(InvoicePayment.created_at.desc(), InvoicePayment.id.desc())
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for link in links:
+            if remaining <= 0:
+                break
+            payment = await db.scalar(
+                select(Payment)
+                .where(Payment.id == link.payment_id, Payment.clinic_id == credit.clinic_id)
+                .options(selectinload(Payment.allocations))
+                .with_for_update()
+            )
+            if payment is None:
+                continue
+            await db.refresh(payment, ["allocations"])
+            refunded = await db.scalar(
+                select(func.count(Refund.id)).where(
+                    Refund.clinic_id == credit.clinic_id, Refund.payment_id == payment.id
+                )
+            )
+            if refunded:
+                continue
+            take = min(remaining, link.amount)
+            if take == link.amount:
+                await db.delete(link)
+            else:
+                link.amount -= take
+            await db.flush()
+            if original.budget_id:
+                assigned = sum(
+                    (a.amount for a in payment.allocations if a.budget_id == original.budget_id),
+                    Decimal("0"),
+                )
+                linked = await db.scalar(
+                    select(func.coalesce(func.sum(InvoicePayment.amount), Decimal("0")))
+                    .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
+                    .where(
+                        InvoicePayment.clinic_id == credit.clinic_id,
+                        Invoice.clinic_id == credit.clinic_id,
+                        InvoicePayment.payment_id == payment.id,
+                        Invoice.budget_id == original.budget_id,
+                    )
+                )
+                move = min(take, max(Decimal("0"), assigned - linked))
+                if move:
+                    left = move
+                    specs = []
+                    for allocation in payment.allocations:
+                        amount = allocation.amount
+                        if allocation.budget_id == original.budget_id:
+                            reduction = min(left, amount)
+                            amount -= reduction
+                            left -= reduction
+                        if amount:
+                            specs.append(
+                                {
+                                    "target_type": allocation.target_type,
+                                    "target_id": allocation.budget_id,
+                                    "amount": amount,
+                                }
+                            )
+                    specs.append({"target_type": "on_account", "amount": move})
+                    await reallocate_payment(
+                        db,
+                        clinic_id=credit.clinic_id,
+                        payment=payment,
+                        new_allocations=specs,
+                        changed_by=actor_id,
+                        reason="credit note issued",
+                    )
+            remaining -= take
+        await InvoiceWorkflowService.recalc_invoice_status(db, original, actor_id=actor_id)
+
+    @staticmethod
     async def issue_invoice(
         db: AsyncSession,
         invoice: Invoice,
@@ -187,6 +285,7 @@ class InvoiceWorkflowService:
         *,
         apply_on_account: bool = False,
         on_account_amount: Decimal | None = None,
+        payment_disposition: str = "leave",
     ) -> Invoice:
         """Issue an invoice or credit note (transition from draft to issued).
 
@@ -380,6 +479,11 @@ class InvoiceWorkflowService:
                     },
                     notes="Credit note issued. Original invoice status unchanged.",
                 )
+
+                if payment_disposition == "keep_on_account":
+                    await InvoiceWorkflowService._release_credit_payments(
+                        db, invoice, original_invoice, issued_by
+                    )
 
         await db.flush()
 

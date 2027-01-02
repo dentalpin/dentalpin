@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "A számlára {amount} befizetés érkezett. Mi legyen vele?",
+    "creditKeep": "Maradjon előleg másik számlához",
+    "creditLeave": "Később döntök",
+    "creditRefundSkipped": "A visszatérítéssel érintett befizetéseket nem helyeztük át.",
+    "creditRefundHelp": "Pénz visszaadásához használja a Visszatérítés lehetőséget."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Fogorvosi rendelő ügyvitele"

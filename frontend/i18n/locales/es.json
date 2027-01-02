@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Esta factura tiene {amount} cobrados. ¿Qué hacemos con ellos?",
+    "creditKeep": "Dejarlos como cobrado sin factura para aplicarlos a otra factura",
+    "creditLeave": "Lo decido luego",
+    "creditRefundSkipped": "Los cobros con devolución no se han movido.",
+    "creditRefundHelp": "Si hay que devolver el dinero, hazlo con Reembolsar."
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "Gestión de clínica dental"

@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "Esta fatura tem {amount} recebido. O que fazer?",
+    "creditKeep": "Deixar por faturar para outra fatura",
+    "creditLeave": "Decidir depois",
+    "creditRefundSkipped": "Os pagamentos com reembolso não foram movidos.",
+    "creditRefundHelp": "Para devolver dinheiro, use Reembolsar."
+  },
   "actions": {
     "save": "Salvar"
   },

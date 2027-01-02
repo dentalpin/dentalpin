@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "इस बिल पर {amount} प्राप्त हुआ है। इसका क्या करें?",
+    "creditKeep": "दूसरे बिल के लिए बिना बिल के रखें",
+    "creditLeave": "बाद में तय करूँगा",
+    "creditRefundSkipped": "धनवापसी वाले भुगतान नहीं बदले गए।",
+    "creditRefundHelp": "पैसे लौटाने के लिए धनवापसी का उपयोग करें।"
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "डेंटल क्लिनिक प्रबंधन"

@@ -202,6 +202,10 @@ const complianceRejection = computed<{ message?: string } | null>(() => {
   return null
 })
 
+const api = useApi()
+const creditPaymentInfo = ref<{ paid: number, hasRefund: boolean } | null>(null)
+const paymentDisposition = useState<'leave' | 'keep_on_account'>('billing:credit-disposition', () => 'leave')
+
 // Actions
 function goToPatientBilling() {
   const patientId = currentInvoice.value?.patient?.id
@@ -211,6 +215,26 @@ function goToPatientBilling() {
 async function requestIssue() {
   const invoice = currentInvoice.value
   if (invoice?.id !== invoiceId.value || isCheckingIssueBalance.value) return
+  creditPaymentInfo.value = null
+  paymentDisposition.value = 'leave'
+  if (invoice.credit_note_for_id) {
+    isCheckingIssueBalance.value = true
+    try {
+      const originalId = invoice.credit_note_for_id
+      const [original, links] = await Promise.all([
+        api.get<{ data: { total_paid: string | number } }>(`/api/v1/billing/invoices/${originalId}`),
+        api.get<{ data: Array<{ payment: { refunded_total: string | number } }> }>(`/api/v1/billing/invoices/${originalId}/payments`)
+      ])
+      if (invoice.id !== invoiceId.value) return
+      const paid = Number(original.data.total_paid)
+      if (paid > 0) creditPaymentInfo.value = { paid, hasRefund: links.data.some(link => Number(link.payment.refunded_total) > 0) }
+    } catch (e: unknown) {
+      toast.add({ title: t('common.error'), description: errorMessage(e, t('invoice.errors.issue')), color: 'error' })
+      return
+    } finally {
+      isCheckingIssueBalance.value = false
+    }
+  }
   if (mustCompleteBilling.value) {
     goToPatientBilling()
     return
@@ -1151,6 +1175,39 @@ function goToCreditNoteFor() {
               >
                 {{ t('invoice.confirmations.issueWithoutTaxId') }}
               </p>
+              <div
+                v-if="creditPaymentInfo"
+                class="space-y-2"
+              >
+                <p>{{ t('fu.creditPrompt', { amount: formatCurrency(creditPaymentInfo.paid) }) }}</p>
+                <label class="flex items-start gap-2">
+                  <input
+                    v-model="paymentDisposition"
+                    type="radio"
+                    value="keep_on_account"
+                    :disabled="!can(PERMISSIONS.payments.recordWrite)"
+                  >
+                  <span>{{ t('fu.creditKeep') }}</span>
+                </label>
+                <label class="flex items-start gap-2">
+                  <input
+                    v-model="paymentDisposition"
+                    type="radio"
+                    value="leave"
+                  >
+                  <span>{{ t('fu.creditLeave') }}</span>
+                </label>
+                <p
+                  v-if="paymentDisposition === 'keep_on_account' && creditPaymentInfo.hasRefund"
+                  class="text-warning-accent"
+                >
+                  {{ t('fu.creditRefundSkipped') }}
+                </p>
+                <NuxtLink
+                  :to="`/invoices/${currentInvoice?.credit_note_for_id}`"
+                  class="underline"
+                >{{ t('fu.creditRefundHelp') }}</NuxtLink>
+              </div>
             </div>
           </div>
         </div>

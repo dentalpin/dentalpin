@@ -1836,6 +1836,7 @@ export interface InvoiceIssueRequest {
   issue_date?: string
   apply_on_account?: boolean
   on_account_amount?: string
+  payment_disposition?: 'leave' | 'keep_on_account'
 }
 
 export interface InvoiceSendRequest {

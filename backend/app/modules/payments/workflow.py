@@ -269,6 +269,7 @@ async def reallocate_payment(
     payment: Payment,
     new_allocations: list[dict],
     changed_by: UUID,
+    reason: str | None = None,
 ) -> Payment:
     """Replace a payment's allocations atomically.
 
@@ -320,6 +321,7 @@ async def reallocate_payment(
             changed_by=changed_by,
             changed_at=_now(),
             previous_state={"allocations": previous_state},
+            notes=reason,
             new_state={
                 "allocations": [
                     {

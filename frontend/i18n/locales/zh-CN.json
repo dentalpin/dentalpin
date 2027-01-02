@@ -1,4 +1,11 @@
 {
+  "fu": {
+    "creditPrompt": "此发票已收款 {amount}。如何处理？",
+    "creditKeep": "保留为其他发票可用的未开票款",
+    "creditLeave": "稍后决定",
+    "creditRefundSkipped": "有退款的付款未被转移。",
+    "creditRefundHelp": "如需退还款项，请使用退款。"
+  },
   "app": {
     "name": "DentalPin",
     "tagline": "牙科诊所管理"

@@ -626,6 +626,19 @@ class InvoiceIssueRequest(BaseModel):
     apply_on_account: StrictBool = False
     # Maximum net amount shown when the user confirmed the application.
     on_account_amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
+    payment_disposition: Literal["leave", "keep_on_account"] = "leave"
+
+    async def authorized_payment_disposition(self, ctx, db) -> str:
+        """Require payment recording permission only for moving existing money."""
+        from fastapi import HTTPException
+
+        from app.core.auth.rbac import has_permission_for
+
+        if self.payment_disposition == "keep_on_account" and not await has_permission_for(
+            db, ctx.clinic_id, ctx.role, "payments.record.write"
+        ):
+            raise HTTPException(status_code=403, detail="Permission denied: payments.record.write")
+        return self.payment_disposition
 
 
 class CreditNoteItemSelect(BaseModel):
