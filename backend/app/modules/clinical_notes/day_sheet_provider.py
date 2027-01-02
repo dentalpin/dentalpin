@@ -28,6 +28,7 @@ class AppointmentNotesDaySheetProvider:
 
     key = "notes"
     permission = "clinical_notes.notes.read"
+    access_resource = "clinical_notes"
 
     async def collect(
         self,

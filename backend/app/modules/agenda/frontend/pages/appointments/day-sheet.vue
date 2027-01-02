@@ -66,16 +66,22 @@ function query(extra: Record<string, string> = {}): string {
   return params.toString()
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+let loadGeneration = 0
+
 async function load() {
+  if (!ISO_DATE_RE.test(day.value)) return
+  const current = ++loadGeneration
   loading.value = true
   loadFailed.value = false
   try {
     const response = await api.get<ApiResponse<Sheet>>(`${endpoint}?${query()}`)
+    if (current !== loadGeneration) return
     sheet.value = response.data
   } catch {
-    loadFailed.value = true
+    if (current === loadGeneration) loadFailed.value = true
   } finally {
-    loading.value = false
+    if (current === loadGeneration) loading.value = false
   }
 }
 
@@ -89,7 +95,8 @@ function toggleField(key: string, on: boolean | 'indeterminate') {
 }
 
 function shiftDay(delta: number) {
-  const d = parseDateOnly(day.value)
+  const base = ISO_DATE_RE.test(day.value) ? day.value : today
+  const d = parseDateOnly(base)
   d.setDate(d.getDate() + delta)
   day.value = toISODate(d)
 }
@@ -125,9 +132,12 @@ function clock(iso: string): string {
   return iso.slice(11, 16)
 }
 
-const dayLabel = computed(() =>
-  new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'full' }).format(parseDateOnly(day.value))
-)
+const dayLabel = computed(() => {
+  if (!ISO_DATE_RE.test(day.value)) return ''
+  const parsed = parseDateOnly(day.value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  return new Intl.DateTimeFormat(intlLocale(locale.value), { dateStyle: 'full' }).format(parsed)
+})
 
 onMounted(async () => {
   await fetchProfessionals()

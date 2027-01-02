@@ -24,12 +24,15 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.auth.rbac import has_permission_for
+from app.core.patient_access import Action
 from app.core.plugins import module_registry
+from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
+from app.modules.odontogram.constants import TREATMENTS_BY_CATEGORY, TreatmentClinicalCategory
 from app.modules.odontogram.models import Treatment
 
 from .models import Appointment
@@ -43,6 +46,8 @@ if TYPE_CHECKING:
 OPTIONAL_FIELDS: tuple[str, ...] = ("notes", "last_treatment", "ortho")
 MIN_GAP_MINUTES = 15
 MAX_LAST_TREATMENTS = 3
+_DIAGNOSTIC_CATEGORY = TreatmentClinicalCategory.DIAGNOSTICO.value
+_DIAGNOSTIC_TYPES: tuple[str, ...] = tuple(TREATMENTS_BY_CATEGORY[_DIAGNOSTIC_CATEGORY])
 
 
 @dataclass(frozen=True)
@@ -90,6 +95,7 @@ class LastTreatmentProvider:
 
     key = "last_treatment"
     permission = "odontogram.read"
+    access_resource = "odontogram"
 
     async def collect(
         self,
@@ -104,6 +110,11 @@ class LastTreatmentProvider:
         if not patient_ids:
             return {}
         tz = day_start.tzinfo
+        is_diagnostic_catalog = exists().where(
+            TreatmentCatalogItem.id == Treatment.catalog_item_id,
+            TreatmentCategory.id == TreatmentCatalogItem.category_id,
+            TreatmentCategory.key == _DIAGNOSTIC_CATEGORY,
+        )
         base = (
             Treatment.clinic_id == clinic_id,
             Treatment.patient_id.in_(patient_ids),
@@ -111,6 +122,8 @@ class LastTreatmentProvider:
             Treatment.deleted_at.is_(None),
             Treatment.performed_at.is_not(None),
             Treatment.performed_at < day_start,
+            Treatment.clinical_type.not_in(_DIAGNOSTIC_TYPES),
+            ~is_diagnostic_catalog,
         )
         latest = dict(
             (
@@ -190,6 +203,8 @@ def _label(names: dict[str, str] | None, code: str | None, lang: str) -> str:
 def _treatment_label(treatment: Treatment, lang: str) -> str:
     item = treatment.catalog_item
     label = _label(item.names if item else None, item.internal_code if item else None, lang)
+    if not label and treatment.clinical_type:
+        label = treatment.clinical_type.replace("_", " ").capitalize()
     teeth = ", ".join(str(t.tooth_number) for t in treatment.teeth)
     return f"{label} {teeth}".strip() if teeth else label
 
@@ -277,6 +292,8 @@ class DaySheetService:
         fields: Sequence[str],
         lang: str,
         show_treatment: bool = True,
+        record_access=None,
+        access_action: Action = "view",
     ) -> DaySheet:
         wanted = [k for k in OPTIONAL_FIELDS if k in set(fields)]
         unknown = set(fields) - set(OPTIONAL_FIELDS)
@@ -305,9 +322,22 @@ class DaySheetService:
         appointments = [a for a in appointments if a.status != "cancelled"]
         extras: dict[str, dict[UUID, list[DaySheetLine]]] = {}
         for key, provider in providers.items():
-            extras[key] = await provider.collect(
+            collected = await provider.collect(
                 db, ctx.clinic_id, appointments, lang=lang, day_start=day_start
             )
+            extras[key] = collected
+            resource = getattr(provider, "access_resource", None)
+            if record_access is not None and resource:
+                audited_patients = sorted(
+                    {
+                        a.patient_id
+                        for a in appointments
+                        if a.patient_id is not None and collected.get(a.id)
+                    },
+                    key=str,
+                )
+                for patient_id in audited_patients:
+                    await record_access(patient_id, resource, action=access_action)
 
         by_professional: dict[UUID, list[Appointment]] = {}
         for appointment in appointments:

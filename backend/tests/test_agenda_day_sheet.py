@@ -499,3 +499,157 @@ def test_pdf_without_treatment_column_and_without_footer_data():
     assert "Tratamiento programado" not in html
     assert "Gab." not in html  # the room is never printed
     assert 'class="footer"' not in html and "B00000000" not in html
+
+
+@pytest.mark.asyncio
+async def test_last_treatment_excludes_diagnostic_findings_and_falls_back_when_unnamed(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, db_session: AsyncSession
+):
+    from app.modules.catalog.models import TreatmentCatalogItem, TreatmentCategory
+    from app.modules.odontogram.models import Treatment
+
+    pro = await _user(db_session, "Laura", "Ejemplo")
+    ana = await _patient(db_session, test_clinic, "Ana", "Diagnostico", date(1990, 3, 10))
+    await _appt(db_session, test_clinic, pro, ana, local(9, 0), 30)
+
+    diag_cat = TreatmentCategory(
+        clinic_id=test_clinic.id, key="diagnostico", names={"es": "Diagnóstico"}
+    )
+    db_session.add(diag_cat)
+    await db_session.flush()
+    diag_item = TreatmentCatalogItem(
+        clinic_id=test_clinic.id,
+        category_id=diag_cat.id,
+        internal_code="DIAG-1",
+        names={"es": "Caries oclusal"},
+        default_price=0,
+        pricing_strategy="flat",
+        treatment_scope="tooth",
+    )
+    db_session.add(diag_item)
+    await db_session.flush()
+
+    # More recent diagnostic finding (both clinical_type=caries and category=diagnostico): must be skipped.
+    db_session.add(
+        Treatment(
+            clinic_id=test_clinic.id,
+            patient_id=ana.id,
+            clinical_type="caries",
+            scope="tooth",
+            catalog_item_id=diag_item.id,
+            status="performed",
+            recorded_at=datetime(2027, 1, 2, 10, 0, tzinfo=UTC),
+            performed_at=datetime(2027, 1, 2, 10, 0, tzinfo=UTC),
+        )
+    )
+    # Earlier real performed treatment without catalog item: must be selected with fallback name.
+    real_tr = Treatment(
+        clinic_id=test_clinic.id,
+        patient_id=ana.id,
+        clinical_type="filling_composite",
+        scope="global_mouth",
+        catalog_item_id=None,
+        status="performed",
+        recorded_at=datetime(2026, 12, 15, 10, 0, tzinfo=UTC),
+        performed_at=datetime(2026, 12, 15, 10, 0, tzinfo=UTC),
+    )
+    db_session.add(real_tr)
+    await db_session.commit()
+
+    res = await client.get(_url(pro, "last_treatment"), headers=auth_headers)
+    assert res.status_code == 200, res.text
+    lines = res.json()["data"]["professionals"][0]["rows"][0]["extras"]["last_treatment"]
+    assert len(lines) == 1
+    assert "Caries" not in lines[0]["text"]
+    assert "Filling composite" in lines[0]["text"]
+
+
+@pytest.mark.asyncio
+async def test_day_sheet_records_patient_access_for_notes_and_odontogram(
+    client: AsyncClient, auth_headers: dict, test_clinic: Clinic, db_session: AsyncSession
+):
+    from sqlalchemy import select
+
+    from app.core.patient_access import PatientAccessLog
+    from app.modules.clinical_notes.models import NOTE_OWNER_APPOINTMENT, ClinicalNote
+    from app.modules.odontogram.models import Treatment
+
+    pro = await _user(db_session, "Carlos", "Ejemplo")
+    ana = await _patient(db_session, test_clinic, "Ana", "Auditoria", date(1985, 5, 5))
+    appt = await _appt(db_session, test_clinic, pro, ana, local(10, 0), 30)
+    db_session.add(
+        ClinicalNote(
+            clinic_id=test_clinic.id,
+            note_type="appointment_clinical",
+            owner_type=NOTE_OWNER_APPOINTMENT,
+            owner_id=appt.id,
+            body="Revisar sensibilidad",
+            author_id=pro.id,
+        )
+    )
+    db_session.add(
+        Treatment(
+            clinic_id=test_clinic.id,
+            patient_id=ana.id,
+            clinical_type="crown",
+            scope="tooth",
+            catalog_item_id=None,
+            status="performed",
+            recorded_at=datetime(2026, 12, 10, 10, 0, tzinfo=UTC),
+            performed_at=datetime(2026, 12, 10, 10, 0, tzinfo=UTC),
+        )
+    )
+    await db_session.commit()
+
+    before = {row.id for row in (await db_session.execute(select(PatientAccessLog))).scalars()}
+    res = await client.get(_url(pro, "notes,last_treatment"), headers=auth_headers)
+    assert res.status_code == 200, res.text
+    after = [
+        row
+        for row in (await db_session.execute(select(PatientAccessLog))).scalars()
+        if row.id not in before
+    ]
+    assert sorted((row.patient_id, row.resource, row.action) for row in after) == [
+        (ana.id, "clinical_notes", "view"),
+        (ana.id, "odontogram", "view"),
+    ]
+
+    pdf = await client.get(
+        f"/api/v1/agenda/day-sheet.pdf?date={DAY}&professional_id={pro.id}&fields=notes,last_treatment",
+        headers=auth_headers,
+    )
+    assert pdf.status_code == 200, pdf.text
+    downloads = [
+        row
+        for row in (await db_session.execute(select(PatientAccessLog))).scalars()
+        if row.id not in before and row.action == "download"
+    ]
+    assert sorted((row.patient_id, row.resource) for row in downloads) == [
+        (ana.id, "clinical_notes"),
+        (ana.id, "odontogram"),
+    ]
+
+
+def test_day_sheet_pdf_labels_cover_all_pdf_locales():
+    from app.core.pdf_locales import PDF_LOCALES, RTL_LOCALES
+    from app.modules.agenda.day_sheet_pdf import _LABELS
+
+    english_keys = set(_LABELS["en"])
+    for locale in PDF_LOCALES:
+        assert locale in _LABELS, locale
+        assert set(_LABELS[locale]) == english_keys, locale
+        if locale != "en":
+            assert _LABELS[locale] != _LABELS["en"], f"{locale} duplicates English"
+
+    from types import SimpleNamespace
+
+    clinic = SimpleNamespace(name="Clinic", settings={})
+    for locale in RTL_LOCALES:
+        html = DaySheetPDFService.generate_html(
+            clinic,
+            _fake_sheet(1),
+            locale=locale,
+            printed_by="X",
+            printed_at=datetime(2027, 1, 4, 9, 0),
+        )
+        assert 'dir="rtl"' in html

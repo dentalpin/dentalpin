@@ -24,6 +24,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.auth.dependencies import ClinicContext, get_clinic_context, require_permission
 from app.core.auth.router import limiter
+from app.core.patient_access import Action, RecordPatientAccess
 from app.core.schemas import ApiResponse, PaginatedApiResponse
 from app.database import get_db
 from app.modules.odontogram.models import Treatment
@@ -115,6 +116,8 @@ async def _build_day_sheet(
     fields: str | None,
     lang: str,
     show_treatment: bool = True,
+    record_access: RecordPatientAccess | None = None,
+    access_action: Action = "view",
 ) -> DaySheet:
     try:
         return await DaySheetService.build(
@@ -125,6 +128,8 @@ async def _build_day_sheet(
             fields=_parse_sheet_fields(fields),
             lang=lang,
             show_treatment=show_treatment,
+            record_access=record_access,
+            access_action=access_action,
         )
     except DaySheetPermissionError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
@@ -147,6 +152,7 @@ async def get_day_sheet(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
+    record_access: RecordPatientAccess,
     day: date_type = Query(..., alias="date"),
     professional_id: UUID | None = None,
     fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
@@ -155,7 +161,17 @@ async def get_day_sheet(
 ) -> ApiResponse[DaySheet]:
     """Appointments of one day (clinic calendar) per professional, for the screen preview."""
     return ApiResponse(
-        data=await _build_day_sheet(ctx, db, day, professional_id, fields, lang, treatment)
+        data=await _build_day_sheet(
+            ctx,
+            db,
+            day,
+            professional_id,
+            fields,
+            lang,
+            treatment,
+            record_access=record_access,
+            access_action="view",
+        )
     )
 
 
@@ -164,6 +180,7 @@ async def get_day_sheet_pdf(
     ctx: Annotated[ClinicContext, Depends(get_clinic_context)],
     _: Annotated[None, Depends(require_permission("agenda.appointments.read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
+    record_access: RecordPatientAccess,
     day: date_type = Query(..., alias="date"),
     professional_id: UUID | None = None,
     fields: str | None = Query(default=None, description="Comma-separated optional blocks"),
@@ -175,7 +192,17 @@ async def get_day_sheet_pdf(
 
     from app.core.events import EventType, event_bus
 
-    sheet = await _build_day_sheet(ctx, db, day, professional_id, fields, lang, treatment)
+    sheet = await _build_day_sheet(
+        ctx,
+        db,
+        day,
+        professional_id,
+        fields,
+        lang,
+        treatment,
+        record_access=record_access,
+        access_action="download",
+    )
     printed_at = datetime.now(safe_zone(ctx.clinic.timezone))
     try:
         pdf = DaySheetPDFService.generate_pdf(
