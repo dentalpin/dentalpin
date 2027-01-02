@@ -337,7 +337,7 @@ async def get_admin(
                 for key in ("signer_name", "relationship", "signed_at")
             },
             "representative": row.representative,
-            "contact": answers.get("contact"),
+            "contact": service.tidied_contact(answers.get("contact")),
             "choices": answers.get("choices"),
             "acknowledged_notice": answers.get("acknowledged_notice"),
             "form": {
